@@ -102,3 +102,34 @@ describe('useMarginPreviewPlace: the margin view\'s place through the book reade
     expect(readLabPositionLocal().books.frankenstein).toMatchObject({ chapterNumber: 2, paragraphIndex: 2, wordIndex: 0 })
   })
 })
+
+// Continue lists a book after three page turns (Anders, 10 Dec 2026; preReader/continueGate.ts): in the margin view a
+// turn is each three quarters of a screen the reader scrolls (the frame's `turn`), never a move they did not make.
+describe('useMarginPreviewPlace: Continue’s page turns', () => {
+  afterEach(async () => { (await import('../../preReader/continueGate')).resetContinueGateMemory() })
+
+  it('counts the reader’s scrolls by three quarters of a screen; a restore is no turn; the third lists the book', async () => {
+    const { readContinueGate } = await import('../../preReader/continueGate')
+    // The book was first opened after the rule began (its place at 1000, the rule at 500): not on Continue yet.
+    localStorage.setItem('tinct:continue-gate:guest', JSON.stringify({ v: 1, since: 500, books: {}, turns: {} }))
+    cloud = record(place({ updatedAt: 1000 }))
+    const { result } = render()
+    await waitFor(() => expect(fetch).toHaveBeenCalled())
+    await act(async () => { await Promise.resolve() })
+    const listed = () => readContinueGate(null).books.frankenstein !== undefined
+    act(() => result.current.report({ kind: 'open', spot: { page: 2, para: 1, word: 5 }, target: { page: 2, para: 1, word: 5 }, interactions: 0, turn: 4 }))
+    // Scrolled by nothing the reader did (a reflow): no turn.
+    act(() => result.current.report({ kind: 'move', spot: { page: 2, para: 2, word: 0 }, interactions: 0, turn: 5 }))
+    act(() => result.current.report({ kind: 'move', spot: { page: 2, para: 3, word: 0 }, interactions: 2, turn: 6 }))
+    act(() => result.current.report({ kind: 'move', spot: { page: 2, para: 3, word: 4 }, interactions: 3, turn: 6 }))
+    act(() => result.current.report({ kind: 'move', spot: { page: 3, para: 0, word: 0 }, interactions: 4, turn: 7 }))
+    expect(listed()).toBe(false)
+    // The place was saved all along.
+    expect(readLabPositionLocal().books.frankenstein).toMatchObject({ chapterNumber: 3, paragraphIndex: 0 })
+    // Moved to another device's place (an `open`): where the reader starts from again, not a turn.
+    act(() => result.current.report({ kind: 'open', spot: { page: 3, para: 2, word: 0 }, target: { page: 3, para: 2, word: 0 }, interactions: 4, turn: 9 }))
+    expect(listed()).toBe(false)
+    act(() => result.current.report({ kind: 'move', spot: { page: 3, para: 1, word: 0 }, interactions: 5, turn: 8 }))
+    expect(listed()).toBe(true)
+  })
+})

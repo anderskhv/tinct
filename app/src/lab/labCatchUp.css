@@ -257,6 +257,9 @@
   line-height: 1.42;
   text-align: left;
 }
+/* A resting AI, once in the timeline: the phone cards' quiet status line (marginPhone.css .lab-pcard-status). */
+.lab[data-chrome-version="v2"] .lab-catch-up-balance.is-quiet { color: var(--lab-ink-muted); }
+
 .lab[data-chrome-version="v2"] .lab-catch-up-balance.is-link {
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -282,4 +285,6 @@
 .lab-book-primer-parts p { margin: 0; font-size: 16px; line-height: 1.42; }
 .lab-book-primer-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 16px; line-height: 1.35; }
 .lab-book-primer-people strong { font-weight: 600; }
+.lab-book-primer-people.is-gallery { gap: 14px; }
+.lab-book-primer-people.is-gallery p { margin: 4px 0 0; font-size: 15.5px; line-height: 1.45; }
 .lab-book-primer-none { margin: 0; font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; opacity: .75; }

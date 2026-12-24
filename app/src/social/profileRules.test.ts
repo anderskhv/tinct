@@ -220,9 +220,9 @@ describe('New books open in', () => {
   ] as never[]
   const modernOnly = [{ key: 'modern-en', style: 'modern', language: 'en' }] as never[]
 
-  it('Modern English keeps the approved default', () => {
+  it('Modern English opens in Modern English; no choice opens the default, the original (16 Dec 2026)', () => {
     expect(newBookPrimaryEditionKey('pride-and-prejudice', english, 'modern')).toBe('modern-en')
-    expect(newBookPrimaryEditionKey('pride-and-prejudice', english, null)).toBe('modern-en')
+    expect(newBookPrimaryEditionKey('pride-and-prejudice', english, null)).toBe('original-en')
   })
 
   it('Human translations: books written in English open as written; others in a human translation', () => {

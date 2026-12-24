@@ -9,7 +9,11 @@ export interface LabWordPlace {
   wordIndex: number
 }
 
+/** Placement on a leaf, relative to the owning line. No screen coordinates. */
+export interface SpreadPoint { x: number; dy: number; facing?: true }
+
 export interface LabHighlightRange {
+  spreadPoint?: SpreadPoint
   /** Temporary dictionary paint only; never changes persisted word coordinates. */
   lookupWord?: string
   paragraphIndex: number
@@ -53,6 +57,42 @@ export interface LabHighlight {
    * with it.
    */
   cardPlace?: LabNoteCardPlace
+  spreadPoint?: SpreadPoint
+  /**
+   * The reader folded this note to one line in the new reader's notes column (owner, Anders, 18 Dec 2026: notes are
+   * drawn whole, "but allow users to collapse them"; "we should definitely remember those per account"). A display
+   * preference of the note, stored and synced with it; absent: drawn whole. Only on a catalogue book's notes: an own
+   * book's mark record takes no unknown key (userBook/ownTextMarksSync), so its fold stays on the device.
+   */
+  folded?: true
+  /**
+   * The reader highlighted this passage and wrote a note on it (Anders, 24 Dec 2026: "if u highllight somethig then
+   * make a note in the menu of that highlight, it should still show as a highlight with the color"): the new reader
+   * keeps the marker stroke in its colour, where a note alone is a thin underline. Set when a highlight is given a note
+   * and when a note is given a colour. Only on a catalogue book's marks; an own book's is kept on the device, as
+   * `folded` is and for the same reason (newReaderInks keepInkedHere).
+   */
+  inked?: true
+}
+
+/**
+ * What the reader wrote on a passage, for a question asked from its note's card: the note itself, then any other note
+ * of theirs on the same words (a second note opened on a noted passage starts empty). Undefined when there is none.
+ */
+export function notesOnPassage(mark: LabHighlight, all: readonly LabHighlight[]): string | undefined {
+  const at = (p: number, w: number) => p * 1e6 + w
+  const from = at(mark.paragraphIndex, mark.fromWord), to = Math.max(from + 1, at(mark.endParagraphIndex, mark.toWord))
+  const others = all.filter(other => other.id !== mark.id && other.kind !== 'chapter' && other.bookId === mark.bookId && other.editionKey === mark.editionKey
+    && other.chapterNumber === mark.chapterNumber && at(other.paragraphIndex, other.fromWord) < to
+    && Math.max(at(other.paragraphIndex, other.fromWord) + 1, at(other.endParagraphIndex, other.toWord)) > from)
+  const texts = [mark, ...others].map(item => item.note?.trim() ?? '').filter(Boolean)
+  return texts.length ? [...new Set(texts)].join('\n\n') : undefined
+}
+
+/** A note folded or opened again in the notes column: the flag set or dropped, stamped `now` so it syncs as an edit. */
+export function withNoteFolded(highlight: LabHighlight, folded: boolean, now = Date.now()): LabHighlight {
+  const { folded: _old, ...rest } = highlight
+  return { ...rest, ...(folded ? { folded: true as const } : {}), updatedAt: Math.max(now, (highlight.updatedAt ?? 0) + 1) }
 }
 
 export interface LabNoteCardPlace {
@@ -144,6 +184,7 @@ export function createLabHighlight(
     id: `hl-${now}-${Math.random().toString(36).slice(2, 8)}`,
     chapterNumber,
     text: range.text,
+    ...(range.spreadPoint ? { spreadPoint: range.spreadPoint } : {}),
     paragraphIndex: range.paragraphIndex,
     fromWord: range.fromWord,
     endParagraphIndex: range.endParagraphIndex,
@@ -279,12 +320,19 @@ export function highlightColorAt(
   return highlightAt(highlights, chapterNumber, paragraphIndex, wordIndex)?.color ?? null
 }
 
-const COLOR_CLASS: Record<LabHighlightColor, string> = {
+const COLOR_CLASS: Record<string, string> = {
   gold: 'is-hl-warm',
   rose: 'is-hl-rose',
   sage: 'is-hl-sage',
   sky: 'is-hl-sky',
   lavender: 'is-hl-lavender',
+  // Older records' names, drawn as the colour they meant (at render time only: the stored name is kept as it is).
+  yellow: 'is-hl-warm',
+  pink: 'is-hl-rose',
+  red: 'is-hl-rose',
+  green: 'is-hl-sage',
+  blue: 'is-hl-sky',
+  purple: 'is-hl-lavender',
 }
 
 export function labHighlightCssClass(
@@ -311,4 +359,23 @@ export function labHighlightGapCssClass(
   if (joinsSelection) parts.push('is-selecting')
   if (joinsSavedHighlight && color) parts.push(COLOR_CLASS[color] || 'is-hl-warm')
   return parts.join(' ')
+}
+
+/**
+ * The plain highlight a fresh selection continues across a page boundary, or null (owner, 11 Dec 2026, on a real
+ * iPhone: "you can't highlight across a page boundary"). The selection starts on the first word of the page in view
+ * (`pageStart`), and the highlight ends on the word right before it: the last word of the page before, in the same
+ * paragraph or at the end of the paragraph before. `wordCount` gives a paragraph's number of words.
+ */
+export function labHighlightContinued<T extends Pick<LabHighlight, 'paragraphIndex' | 'fromWord' | 'endParagraphIndex' | 'toWord'>>(
+  marks: readonly T[],
+  range: LabHighlightRange,
+  pageStart: { paragraphIndex: number; wordIndex: number } | null | undefined,
+  wordCount: (paragraphIndex: number) => number,
+): T | null {
+  if (!pageStart || range.paragraphIndex !== pageStart.paragraphIndex || range.fromWord !== pageStart.wordIndex) return null
+  if (range.paragraphIndex === 0 && range.fromWord === 0) return null
+  return marks.find(mark => range.fromWord > 0
+    ? mark.endParagraphIndex === range.paragraphIndex && mark.toWord === range.fromWord
+    : mark.endParagraphIndex === range.paragraphIndex - 1 && mark.toWord >= wordCount(range.paragraphIndex - 1)) ?? null
 }

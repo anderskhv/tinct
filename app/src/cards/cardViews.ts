@@ -12,7 +12,7 @@ import { CARDS_COPY } from './cardsCopy'
 // Highlights and chat waiting for their debounce reach the account before the device is wiped.
 import { flushBeforeSignOut } from '../lab/signOutFlush'
 import { croppedPicture, hasAvatarCrop, type AvatarCropSize } from '../social/avatarCrops'
-import { chartWeeks, dayMonth, dayMonthShort, dayMonthShortDate, durationShort, finishedValue, rankOf, readingFigures, shortEmail, weekHeights, weekRange } from './cardsFormat'
+import { chartWeeks, dayMonth, dayMonthShort, dayMonthShortDate, dayMonthYear, durationShort, finishedValue, rankOf, readingFigures, shortEmail, weekHeights, weekRange } from './cardsFormat'
 import { addDays, localDay } from '../readingTime/model'
 import {
   blockedReaderId,
@@ -35,7 +35,7 @@ import {
 import { boardHiddenLine, boardRows, chapterFraction, followBackCount, followButton, followingYouRows, leaderboardAllowed, privacyChange, readerCardView, relationAfter, type PrivacyFields } from './cardsRules'
 import { CardStack, ICONS, el, group, heading, navBar, row, type CardHandle, type CardSpec } from './cardStack'
 import { COVER_BOOK_IDS, EMAIL_CONSENT_TEXT, LIBRARY_BACKGROUND, PICTURE_SETS, backgroundView, pictureView, type BackgroundKind, type NewBooksOpenIn, type PictureKind, type Relation, type Visibility } from '../social/profileRules'
-import { photoInMemory, photoUploadMessage, preparePhoto, privateImageUrl, rememberNewBooksOpenIn, rememberReadingLanguages, uploadProfileImage } from '../social/socialClient'
+import { photoInMemory, photoUploadMessage, preparePhoto, privateImageUrl, rememberNewBooksOpenIn, rememberNewBooksOpenInChosen, newBooksOpenInChosen, readerBeforeOriginalDefault, rememberReadingLanguages, uploadProfileImage } from '../social/socialClient'
 import { PHOTO_COPY } from '../social/photoFile'
 import { photoAccept } from '../social/photoAccept'
 import { markRequestsSeen, pendingRequests, requestsLine } from '../social/followRequests'
@@ -56,9 +56,13 @@ export interface CardsData {
   allowance: AiAllowance | null
   plan: 'premium' | 'free' | null
   firstMonthFreeUntil?: string | null
+  /** The first charge: scheduled, or when it would fall for a plan bought now in the free month (/api/subscription-info). */
+  billingStartsAt?: string | null
+  /** The return from Checkout, said once on the card the purchase started from. */
+  paymentLine?: { card: 'you' | 'account'; text: string }
   /** Premium for life by grant: the plan line says so; no plans on sale, Stripe's Manage only with a subscription too. */
   lifetime?: boolean
-  /** Premium intervals on sale to this reader (free readers only). */
+  /** Premium intervals on sale to this reader (free readers, and the free month). */
   intervals: PremiumInterval[]
   /** "3rd of 5" among friends (/api/social/rank). */
   rank: string | null
@@ -220,9 +224,27 @@ function ownName(env: CardsEnv): string {
   return socialProfile(env)?.name || env.session.accountName || ''
 }
 
+/** Premium that comes only from the free month: the plans are on sale beside it. */
+function inFreeMonth(env: CardsEnv): boolean {
+  return Boolean(env.data.firstMonthFreeUntil && Date.parse(env.data.firstMonthFreeUntil) > Date.now())
+}
+
+/** When a plan bought now is first charged; '' when it is charged at once. */
+function billingStartLine(env: CardsEnv): string {
+  const { billingStartsAt: starts, firstMonthFreeUntil: free } = env.data
+  const date = inFreeMonth(env) ? dayMonthYear(starts) : ''
+  if (!date) return ''
+  // In the last two days the first charge falls after the free month (Stripe's 48 hours): the date alone.
+  return Date.parse(starts!) - Date.parse(free!) < 60_000 ? CARDS_COPY.billingStartsWithFreeEnd(date) : CARDS_COPY.billingStarts(date)
+}
+
+function paymentLine(env: CardsEnv, card: 'you' | 'account'): string {
+  return env.data.paymentLine?.card === card ? env.data.paymentLine.text : ''
+}
+
 function planWord(env: CardsEnv): string {
   if (env.data.lifetime && env.data.plan === 'premium') return CARDS_COPY.premiumForLife
-  if (env.data.firstMonthFreeUntil && Date.parse(env.data.firstMonthFreeUntil) > Date.now()) return 'Premium · first month free'
+  if (inFreeMonth(env)) return 'Premium · first month free'
   return env.data.plan === 'premium' ? CARDS_COPY.premium : env.data.plan === 'free' ? CARDS_COPY.free : ''
 }
 
@@ -458,7 +480,7 @@ export function youCard(env: CardsEnv): CardSpec {
         env.openAiSettings ? row({ label: CARDS_COPY.aiSettings, chevron: true, onClick: env.openAiSettings, testid: 'you-ai-settings' }) : null,
         row({ label: CARDS_COPY.settings, chevron: true, onClick: () => card.stack.push(settingsCard(env)), testid: 'you-settings' }),
       )
-      body.append(...[requestsGroup(env, card), readingGroup, data.allowance ? creditsGroup(env, card, credits) : null, moreGroup].filter(Boolean) as Node[], statusLine(status))
+      body.append(...[requestsGroup(env, card), readingGroup, data.allowance ? creditsGroup(env, card, credits) : null, moreGroup].filter(Boolean) as Node[], statusLine(status || (data.allowance ? '' : paymentLine(env, 'you'))))
       status = ''
       return [hero, body]
     },
@@ -542,8 +564,12 @@ function fileField(): HTMLInputElement {
   return el('input', { type: 'file', accept: photoAccept(), className: 'tc-file', 'aria-hidden': 'true', tabindex: '-1' }) as HTMLInputElement
 }
 
-/** At or above this share of the month's credits used, the Top up (or Get Premium) row shows (Anders, 14 Oct 2026). */
-export const TOP_UP_ROW_FROM_PERCENT = 90
+/** At or above this share of the month's credits used, a Premium reader's Top up row ($5, $10) shows: 50% (Anders,
+ * 9 Dec 2026, owner round 1; it was 90% from 14 Oct 2026). The new reader's t menu shows its AI use row from the same
+ * point (NrTMenu nrAllowanceMatters), so the row that opens these cards always finds Top up there. */
+export const TOP_UP_ROW_FROM_PERCENT = 50
+/** At or above this share used, a free reader's Get Premium row shows (Anders, 14 Oct 2026; unchanged). */
+export const GET_PREMIUM_ROW_FROM_PERCENT = 90
 
 function creditsGroup(env: CardsEnv, card: CardHandle, open: { resets: boolean; buying: boolean; status: string }): HTMLElement {
   const allowance = env.data.allowance!
@@ -584,12 +610,14 @@ function creditsGroup(env: CardsEnv, card: CardHandle, open: { resets: boolean; 
   // for a reader who bought none, never 0 of 0 shown as 100% (15 Oct 2026).
   const topUpLeft = allowance.hasTopUp ? allowance.topUpLeftFraction : null
   const packs = allowance.topUps
-  // Top up only when the month's credits are nearly gone (at least 90% used).
+  // Top up from half the month's credits used (Anders, 9 Dec 2026; 90% before).
   // Top-ups are for Premium readers; a free reader is offered Premium, on the
-  // Account card where Settings → Account offers it (Anders, 14 Oct 2026),
-  // and always once the trial's allowance is over.
-  const nearlyGone = !noAllowance && used >= TOP_UP_ROW_FROM_PERCENT
-  const topUpRow = nearlyGone && env.data.plan === 'premium' && packs.length ? row({
+  // Account card where Settings → Account offers it, when the credits are
+  // nearly gone (at least 90% used; Anders, 14 Oct 2026), and always once the
+  // trial's allowance is over.
+  const topUpOffered = !noAllowance && used >= TOP_UP_ROW_FROM_PERCENT
+  const nearlyGone = !noAllowance && used >= GET_PREMIUM_ROW_FROM_PERCENT
+  const topUpRow = topUpOffered && env.data.plan === 'premium' && packs.length ? row({
     label: open.buying ? 'Opening checkout…' : CARDS_COPY.topUp,
     value: resets ? CARDS_COPY.orWaitUntil(resets) : null,
     chevron: true,
@@ -625,7 +653,7 @@ function creditsGroup(env: CardsEnv, card: CardHandle, open: { resets: boolean; 
     creditsRow,
     topUpLeft !== null ? meter(CARDS_COPY.topUpBar, Math.round((1 - Math.max(0, Math.min(1, topUpLeft))) * 100), CARDS_COPY.used, true, 'you-top-up-bar') : null,
     topUpRow,
-    open.status ? el('p', { className: 'tc-top-up-status', role: 'status', 'aria-live': 'polite', text: open.status, dataset: { testid: 'top-up-status' } }) : null,
+    open.status || paymentLine(env, 'you') ? el('p', { className: 'tc-top-up-status', role: 'status', 'aria-live': 'polite', text: open.status || paymentLine(env, 'you'), dataset: { testid: 'top-up-status' } }) : null,
   )!
 }
 
@@ -1300,15 +1328,20 @@ export function settingsCard(env: CardsEnv): CardSpec {
         body.append(group(row({ label: CARDS_COPY.languages, className: 'is-seg', extra: [el('span', { className: 'tc-chips', role: 'group', 'aria-label': CARDS_COPY.languages },
           chip('English', languages.includes('en'), () => chooseLanguage('en'), 'settings-language-en'),
           chip('Dansk', languages.includes('da'), () => chooseLanguage('da'), 'settings-language-da'))] }))!)
+        // An unchosen 'modern' is the column default: for a reader who started after 16 Dec 2026 books open in
+        // Original, so Settings shows Original (as effectiveNewBooksOpenIn).
+        const shownNewBooks: NewBooksOpenIn = profile.newBooksOpenIn === 'modern' && !newBooksOpenInChosen() && !readerBeforeOriginalDefault() ? 'human' : profile.newBooksOpenIn
         const chooseNewBooks = (value: NewBooksOpenIn) => {
           const before = env.data.profile
           if (!before) return
+          const chosenBefore = newBooksOpenInChosen()
           env.data.profile = { ...before, newBooksOpenIn: value }
           rememberNewBooksOpenIn(value)
+          rememberNewBooksOpenInChosen(true)
           env.changed()
-          void post({ newBooksOpenIn: value }, () => { env.data.profile = before; rememberNewBooksOpenIn(before.newBooksOpenIn) })
+          void post({ newBooksOpenIn: value }, () => { env.data.profile = before; rememberNewBooksOpenIn(before.newBooksOpenIn); rememberNewBooksOpenInChosen(chosenBefore) })
         }
-        body.append(group(row({ label: CARDS_COPY.newBooksOpenIn, className: 'is-seg', extra: [segmented<NewBooksOpenIn>(CARDS_COPY.newBooksOpenIn, [{ value: 'modern', label: CARDS_COPY.modern }, { value: 'human', label: CARDS_COPY.original }], profile.newBooksOpenIn, chooseNewBooks, { testid: 'settings-new-books' })] }))!,
+        body.append(group(row({ label: CARDS_COPY.newBooksOpenIn, className: 'is-seg', extra: [segmented<NewBooksOpenIn>(CARDS_COPY.newBooksOpenIn, [{ value: 'modern', label: CARDS_COPY.modern }, { value: 'human', label: CARDS_COPY.original }], shownNewBooks, chooseNewBooks, { testid: 'settings-new-books' })] }))!,
           el('p', { className: 'tc-foot', text: CARDS_COPY.newBooksFoot }))
         // Reading emails: asked here now, not on the sign-in sheet (onboarding v3). Never on by default.
         const chooseEmails = () => {
@@ -1369,7 +1402,8 @@ export function accountCard(env: CardsEnv): CardSpec {
       const body = el('div', { className: 'tc-body' })
       // Manage (Stripe's portal) only with a Stripe subscription to manage; Premium by
       // grant has none, and its portal would say "No payment method": the plan row alone.
-      const plans = premium
+      const freeMonth = !env.data.lifetime && inFreeMonth(env)
+      const plans = premium && !freeMonth
         ? (env.data.billing ? [row({
           label: CARDS_COPY.manage, chevron: true, testid: 'account-manage', onClick: async () => {
             const url = await openBillingPortal(token)
@@ -1387,7 +1421,15 @@ export function accountCard(env: CardsEnv): CardSpec {
           },
         }))
       const lifetime = premium && env.data.lifetime === true
-      body.append(group(row({ label: lifetime || (env.data.firstMonthFreeUntil && Date.parse(env.data.firstMonthFreeUntil) > Date.now()) ? planWord(env) : premium ? CARDS_COPY.premiumAccount : CARDS_COPY.freeAccount, testid: 'account-plan' }), ...plans)!)
+      body.append(group(row({ label: lifetime || freeMonth ? planWord(env) : premium ? CARDS_COPY.premiumAccount : CARDS_COPY.freeAccount, testid: 'account-plan' }), ...plans)!)
+      const billing = freeMonth && plans.length ? billingStartLine(env) : ''
+      if (billing) body.append(el('p', { className: 'tc-foot', text: billing, dataset: { testid: 'account-billing-start' } }))
+      const returned = paymentLine(env, 'account')
+      if (returned) {
+        const line = statusLine(returned)
+        line.dataset.testid = 'payment-return'
+        body.append(line)
+      }
       if (confirming) {
         body.append(
           el('p', { className: 'tc-foot', style: { margin: '0 16px -16px' }, text: CARDS_COPY.deleteConfirm }),

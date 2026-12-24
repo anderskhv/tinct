@@ -1,6 +1,9 @@
+import { forgetOpeningEntry, hasOpeningEntry } from './firstVisitHistory'
+import { sharedReaderEnabled } from './sharedReader/sharedReaderFlag'
 import { editionHold, isBookTemporarilyHeld } from '../data/editionAvailability'
 import { getBook } from '../data/bookRegistry'
-import { defaultCompareEditionKey, defaultPrimaryEditionKey } from '../data/editionDefaults'
+import { defaultCompareEditionKey, defaultPrimaryEditionKey, modernPrimaryEditionKey } from '../data/editionDefaults'
+import { effectiveNewBooksOpenIn } from '../social/socialClient'
 import { createReaderHandoffIntent, PRE_READER_CATALOGUE, type ReaderHandoffIntent } from '../preReader/catalogue'
 import { clearPendingPurchase, markPendingPurchase, modernReturnFromParams, pendingPurchase, type ModernReturn } from './labModernEditionApi'
 import type { LabPrefs } from './labPrefs'
@@ -9,6 +12,7 @@ import { libraryResumePlace, resumePlace, type LabBookPlace, type LabPositionSta
 import { readLabPositionLocal } from './labPositionStore'
 import type { LabSource } from './labSource'
 import { parseSceneHandoff, sceneHandoffEdition, type SceneHandoff } from './labSceneHandoff'
+import { newReaderEnabled } from './newReader/newReaderFlag'
 import { FREE_MODE_PARAM, FREE_MODE_VALUE, freeModeEditionFor, otherFreeModeEdition } from './freeMode/freeMode'
 import { isEditionWithheld } from '../data/withheldEditions'
 
@@ -48,6 +52,17 @@ export function linkedEditionForPage(): { bookId: string; editionKey: string } |
 export type PageSceneHandoff = SceneHandoff & { bookId: string; chapterNumber: number; editionKey: string }
 let pageSceneHandoff: PageSceneHandoff | null = null
 
+/**
+ * The edition a hand-over's words count in. Scene pages hand over in modern-en or modern-da (sceneHandoffEdition); a
+ * link that names the original (`edition=original-en`, the reader's own Explain link into the middle of a book,
+ * reader redesign F054) counts its words in the original, the edition the reader then shows, with the new reader on.
+ */
+function sceneLinkEdition(value: string | null | undefined): string {
+  // New reader only: the old design is frozen (Anders, 10 Dec 2026).
+  if (value === 'original-en' && newReaderEnabled((() => { try { return window.localStorage } catch { return null } })())) return value
+  return sceneHandoffEdition(value)
+}
+
 /** The scene page hand-over this page was opened with, read with the deep link before the address is cleaned. */
 export function sceneHandoffForPage(): PageSceneHandoff | null {
   return pageSceneHandoff
@@ -60,7 +75,8 @@ export function sceneHandoffForPage(): PageSceneHandoff | null {
 export type LabDeepLinkView = 'margin' | 'two-page' | 'compare'
 export function deepLinkView(params: URLSearchParams | null): LabDeepLinkView | null {
   const view = params?.get('view')
-  return view === 'margin' || view === 'two-page' || view === 'compare' ? view : null
+  // `book` and `scroll` are the 16 Dec 2026 names of two-page and margin (labDesktopLayout VIEW_ALIASES).
+  return view === 'margin' || view === 'two-page' || view === 'compare' ? view : view === 'book' ? 'two-page' : view === 'scroll' ? 'margin' : null
 }
 export function deepLinkViewForPage(): LabDeepLinkView | null {
   return pageDeepLinkView
@@ -79,7 +95,7 @@ export function modernReturnForPage(): ModernReturn | null {
 export function modernReturnHandoff(bookId: string, linkedEdition?: string | null): ReaderHandoffIntent | null {
   const book = getBook(bookId)
   if (!book) return null
-  const primaryEditionKey = defaultPrimaryEditionKey(bookId, book.editions) ?? 'original-en'
+  const primaryEditionKey = newBookPrimaryEdition(bookId, book.editions) ?? 'original-en'
   // The edition the link asks for (linkedEditionKey), when this reader may open it. It is taken here only for a
   // book with no place on this device; a saved place opens in its own edition and the reader changes edition after.
   const linked = linkedEdition && book.editions.some(edition => edition.key === linkedEdition)
@@ -122,6 +138,16 @@ export function freeModeHandoff(bookId: string): ReaderHandoffIntent | null {
   const compareEditionKey = otherFreeModeEdition(primaryEditionKey)
   return createReaderHandoffIntent({ bookId, primaryEditionKey, compareEditionKey, compareChosen: true, resumeLatest: true, savedPlace })
     ?? createReaderHandoffIntent({ bookId, primaryEditionKey, resumeLatest: true, savedPlace })
+}
+
+/**
+ * The edition a link opens a book this reader has never opened in: Modern English for a reader whose default for
+ * new books is Modern English (chosen, or reading before Original became the default, Anders 16 Dec 2026), else
+ * the book's default edition.
+ */
+function newBookPrimaryEdition(bookId: string, editions: Parameters<typeof defaultPrimaryEditionKey>[1]): string | undefined {
+  return (effectiveNewBooksOpenIn() === 'modern' ? modernPrimaryEditionKey(bookId, editions) : undefined)
+    ?? defaultPrimaryEditionKey(bookId, editions)
 }
 
 function localPlace(bookId: string): LabBookPlace | null {
@@ -251,7 +277,12 @@ export function readerHandoffFromUrlParams(params: URLSearchParams | null): Read
   const named = params.get('edition')
   if (!named) {
     const book = getBook(bookId)!
-    const primary = defaultPrimaryEditionKey(bookId, book.editions)
+    // A book this reader has opened keeps its edition (Anders, 16 Dec 2026: "never change an edition for an already
+    // open book"); a new one opens in their default for new books (a reader from before 16 Dec keeps Modern English).
+    const saved = localPlace(bookId)?.primaryEditionKey
+    const kept = saved && book.editions.some(edition => edition.key === saved) && !editionHold(bookId, saved) && !isEditionWithheld(bookId, saved) ? saved : null
+    if (kept) return open(kept) ?? open('original-en')
+    const primary = newBookPrimaryEdition(bookId, book.editions)
     const compare = primary ? defaultCompareEditionKey(bookId, book.editions, primary, book.year) : undefined
     const paired = primary && compare
       ? createReaderHandoffIntent({ bookId, primaryEditionKey: primary, compareEditionKey: compare, savedPlace, startAtSavedPlace: true })
@@ -262,10 +293,56 @@ export function readerHandoffFromUrlParams(params: URLSearchParams | null): Read
   return open(named) ?? (named === 'original-en' ? null : open('original-en'))
 }
 
+/**
+ * A deep link to a chapter the book does not have (`chapter=999`: an old shared or bookmarked link after a chapter
+ * renumbering, or a typo). Its chapter cannot be checked when the link is read (the book's chapter list arrives with
+ * its text), so the reader asks here once the book has loaded: `loadedChapter` is the chapter the loader actually
+ * opened, which differs from the one asked for when that one does not exist. The link is then ignored, as a link
+ * without a chapter is (`modernReturnHandoff`): the place this device saved in the book is returned, and the reader
+ * opens there instead of writing the book's first chapter over it (UX audit 16 Dec 2026, A2). Null for a link whose
+ * chapter exists, for a hand-off that is not a chapter link, for the Bible (its loader never substitutes a chapter:
+ * LabApp keeps the one asked for) and when this device has no place in the book (the first chapter is then right).
+ */
+export function savedPlaceForMissingChapter(handoff: ReaderHandoffIntent | null, loadedChapter: number): { chapterNumber: number; paragraphIndex: number; wordIndex: number } | null {
+  const asked = handoff?.savedPlace?.chapterNumber
+  if (!handoff || !handoff.startAtSavedPlace || handoff.bookId === 'bible' || asked === undefined || asked === loadedChapter) return null
+  const saved = localPlace(handoff.bookId)
+  return saved ? { chapterNumber: saved.sequentialChapter, paragraphIndex: saved.paragraphIndex, wordIndex: saved.wordIndex } : null
+}
+
+// A fresh title has no position by design. Keep only the catalogue identity on
+// this history entry so Refresh and Back can reopen it. Never replay a page,
+// chapter, account or the one-shot handoff. A real place always wins.
+function openingEntry(intent: ReaderHandoffIntent | null, params: URLSearchParams | null): ReaderHandoffIntent | null {
+  try {
+    if (!params || !sharedReaderEnabled(window.location.search) || !newReaderEnabled(window.localStorage)) return intent
+    if (['book', 'chapter', 'heldBook', 'modern', 'userBook', 'share', FREE_MODE_PARAM].some(key => params.has(key))) {
+      forgetOpeningEntry()
+      return intent
+    }
+    const history = window.history
+    if (intent) {
+      if (pageFirstOpening) {
+        const { bookId, primaryEditionKey } = intent
+        history.replaceState({ ...history.state, tinctOpening: { bookId, primaryEditionKey } }, '')
+      } else forgetOpeningEntry()
+      return intent
+    }
+    const opening = history.state?.tinctOpening
+    if (!hasOpeningEntry()) return null
+    const resume = modernReturnHandoff(opening.bookId, opening.primaryEditionKey)
+    pageFirstOpening = Boolean(resume && opening.entered !== true && !localPlace(opening.bookId))
+    return resume
+  } catch {
+    return intent
+  }
+}
+
 /** React StrictMode may evaluate component initializers twice; consume storage once per document. */
 export function consumeLabReaderHandoffForPage(): ReaderHandoffIntent | null {
   if (!pageHandoffRead) {
     pageHandoffRead = true
+    pageFirstOpening = false
     const params = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search)
     const heldBook = params?.get('heldBook')
     const heldEdition = params?.get('heldEdition') || 'original-en'
@@ -279,7 +356,10 @@ export function consumeLabReaderHandoffForPage(): ReaderHandoffIntent | null {
           savedPlace: { bookId: heldBook, chapterNumber: positive('chapter', 1), paragraphIndex: positive('paragraph', 0), wordIndex: positive('word', 0), page: 0 } })
       : pageModernReturn
         ? handoffForModernReturn(pageModernReturn, consumeLabReaderHandoff())
-        : consumeLabReaderHandoff() ?? readerHandoffFromUrlParams(params)
+        : openingEntry(consumeLabReaderHandoff() ?? readerHandoffFromUrlParams(params), params)
+    if ((pageModernReturn || heldBook) && hasOpeningEntry()) {
+      try { forgetOpeningEntry() } catch { /* Best effort only. */ }
+    }
     if (pageModernReturn && params) forgetParams(params, ['book', 'modern', 'session_id'])
     const shareId = params?.get('share')
     if (pageHandoff && shareId && /^[a-hj-km-np-z2-9]{7}$/.test(shareId)) pageSharedLink = { id: shareId, ref: (params?.get('ref') || '').slice(0, 80) }
@@ -290,7 +370,7 @@ export function consumeLabReaderHandoffForPage(): ReaderHandoffIntent | null {
     const sceneHash = typeof window === 'undefined' ? null : parseSceneHandoff(window.location.hash)
     pageSceneHandoff = sceneHash && !heldBook && pageHandoff && params?.has('chapter') && pageHandoff.bookId === params.get('book')
       && pageHandoff.savedPlace?.chapterNumber === Number(params.get('chapter'))
-      ? { ...sceneHash, bookId: pageHandoff.bookId, chapterNumber: pageHandoff.savedPlace.chapterNumber, editionKey: sceneHandoffEdition(params.get('edition')) }
+      ? { ...sceneHash, bookId: pageHandoff.bookId, chapterNumber: pageHandoff.savedPlace.chapterNumber, editionKey: sceneLinkEdition(params.get('edition')) }
       : null
     if (!heldBook && pageHandoff && params?.has('chapter') && readerHandoffFromUrlParams(params)) forgetDeepLinkParams(params)
   }

@@ -98,6 +98,14 @@ export const CARDS_COPY = {
   yearly: 'Yearly',
   yearlyPrice: '$50/year',
   paymentFailed: 'Payment could not start. Please try again.',
+  // Buying in the free month, and the return from Checkout (mockup approved by Anders, 24 Dec 2026).
+  billingStartsWithFreeEnd: (date: string) => `Billing starts on ${date}, when your free month ends.`,
+  billingStarts: (date: string) => `Billing starts on ${date}.`,
+  premiumBillingStarts: (date: string) => `You have Premium. Billing starts on ${date}.`,
+  paymentReceivedPremium: 'Payment received. You have Premium.',
+  paymentReceived: 'Payment received.',
+  checkoutConfirming: 'Checkout is complete. Your plan will update here shortly.',
+  checkoutCancelled: 'Checkout cancelled. You were not charged.',
   // The old Settings sheet (SettingsSheet.tsx): the subscription "Manage" button and Delete account
   manage: 'Manage',
   deleteAccount: 'Delete account',

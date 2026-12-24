@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leather book delight study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+/* Delight study (16 Dec 2026): a fork of ../plate/index.html with prototypes switched on by ?d=… and played by
+   delight.js. The book, the room and the chrome are the plate reference unchanged. Original comment follows.
+   A working reference for the leather book: the app's spread geometry (DESIGN-RULES 5.2), its theme colours
+   (tokens.css), live Compare text, and the photographed book drawn under it by book-plate.js. Only the canvas is
+   new; everything else stands for what production already has. Open it over http (e.g. `npx serve .`), resize the
+   window, switch theme and cover. */
+:root { --paper: #ede8dc; --room: #e4ddcd; --ink: #1a1712; --meta: #6a6256; }
+:root[data-theme="light"] { --paper: #f6f3ec; --room: #d6cfbf; --ink: #14110d; --meta: #635b50; }
+:root[data-theme="white"] { --paper: #ffffff; --room: #e9e9e6; --ink: #1a1a1a; --meta: #5c5c5c; }
+:root[data-theme="dark"]  { --paper: #1e1f22; --room: radial-gradient(90% 80% at 46% 44%, #1a1b1e, #111214 70%, #0d0e10); --ink: #cfcac0; --meta: #9c9890; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { background: var(--room); color: var(--ink); font-family: system-ui, sans-serif; }
+.bar { position: absolute; inset: 0 0 auto 0; height: 56px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; color: var(--ink); }
+.bar b { font-family: 'EB Garamond', serif; font-size: 18px; font-weight: 500; }
+.bar i { font-family: 'EB Garamond', serif; color: var(--meta); font-size: 17px; }
+.foot { position: absolute; left: 0; right: 0; height: 18px; line-height: 18px; text-align: center; font-size: 12px; color: var(--meta); }
+
+/* the book: the app's geometry (core/styles.css, owner ruling 14 Dec 2026): 66 px down (bar 56 + 10), H − 108 high
+   (42 px under it for the board's foot and the line under the book), W − 128 wide up to 1712. ?band=N takes N px of
+   the window's height instead of 108 (smaller = taller book; see STEPS.md, "A taller book"). */
+.book { --band: 108px; --w: min(1712px, calc(100vw - 128px)); --h: calc(100vh - var(--band));
+  position: absolute; left: calc((100vw - var(--w)) / 2); top: 66px; width: var(--w); height: var(--h); }
+.plate { position: absolute; left: -160px; top: -160px; width: calc(100% + 320px); height: calc(100% + 320px); pointer-events: none; z-index: -1; }
+.book { z-index: 0; }
+.page { position: absolute; top: 0; height: 100%; width: 50%; box-sizing: border-box;
+  padding: clamp(36px, calc(var(--h) * .077), 66px) 74px clamp(34px, calc(var(--h) * .068), 60px) 50px;
+  font-family: 'EB Garamond', serif; font-size: 19.5px; line-height: 1.42; }
+@media (min-height: 860px) { .page { font-size: 21.45px; } }
+.page.l { left: 0; padding-left: 74px; padding-right: 50px; }
+.page.r { left: 50%; }
+.rh { position: absolute; top: calc(clamp(36px, calc(var(--h) * .077), 66px) - 1.9em); left: 0; right: 0; text-align: center;
+  font-size: 11.5px; letter-spacing: .28em; color: var(--meta); text-transform: uppercase; }
+.page.l .rh { padding-left: 24px; } .page.r .rh { padding-right: 24px; }
+.fo { position: absolute; bottom: calc(clamp(34px, calc(var(--h) * .068), 60px) - 2em); left: 0; right: 0; text-align: center; font-size: 14px; color: var(--meta); }
+.sp { font-variant: small-caps; letter-spacing: .06em; color: var(--meta); margin: .55em 0 0; font-size: .82em; }
+.page p { margin: 0; text-align: justify; hyphens: auto; }
+.page p.v { text-indent: 1em; }
+
+/* the chat panel, as production draws it (owner's screenshot, 15 Dec 2026): 280 px at the window's right under the bar,
+   the bar's own colour (DESIGN-RULES 9.2c), a hairline at its left; the question in an italic bubble, the answer in the
+   book face, the field at the foot. Same 500 ms and curve as the book. */
+:root { --panel: #e7e2d6; --rule: rgba(60,50,30,.13); --bubble: #dad3c8; --field: #f5f3e8; --mark: #a3493b; }
+:root[data-theme="light"] { --panel: #efebe2; --bubble: #e2dccf; --field: #faf8f3; }
+:root[data-theme="white"] { --panel: #f3f3f1; --bubble: #e6e6e3; --field: #ffffff; }
+:root[data-theme="dark"] { --panel: #18191c; --rule: rgba(255,255,255,.09); --bubble: #26272b; --field: #1e1f23; --mark: #c46a5a; }
+/* the bar is the room: no band, no rule between it and the book (Anders, 15 Dec) */
+.bar { background: transparent; box-sizing: border-box; z-index: 4; }
+.chat { position: fixed; top: 56px; right: 0; bottom: 0; width: 280px; box-sizing: border-box; padding: 22px 18px 16px 24px;
+  background: var(--panel); border-left: 1px solid var(--rule); display: flex; flex-direction: column; gap: 18px;
+  font-family: 'EB Garamond', serif; transform: translateX(100%); transition: transform 500ms cubic-bezier(.22,.8,.24,1); z-index: 3; }
+:root[data-chat="1"] .chat { transform: none; }
+.chat header { display: flex; align-items: center; gap: 8px; font-size: 17px; color: var(--meta); }
+.chat header .mark { color: var(--mark); font-size: 13px; }
+.chat header .x { margin-left: auto; font-size: 18px; color: var(--meta); cursor: pointer; }
+.chat .q { align-self: flex-end; max-width: 86%; background: var(--bubble); padding: 10px 14px; border-radius: 14px; font-style: italic; font-size: 15.5px; line-height: 1.45; }
+.chat .a { font-size: 15.5px; line-height: 1.5; }
+.chat .field { margin-top: auto; display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 12px 0 16px; border-radius: 21px;
+  border: 1px solid var(--rule); background: var(--field); color: var(--meta); font-style: italic; font-size: 15px; }
+.chat .field span { flex: 1; } .chat .field svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; }
+@media (prefers-reduced-motion: reduce) { .chat { transition: none; } }
+.text { position: absolute; inset: 0; }
+.tools button { font: inherit; padding: 3px 9px; border-radius: 6px; border: 1px solid rgba(128,128,128,.4); background: rgba(255,255,255,.7); }
+.tools { position: fixed; left: 12px; bottom: 10px; display: flex; gap: 6px; font-size: 12px; z-index: 5; }
+.tools select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid rgba(128,128,128,.4); background: rgba(255,255,255,.7); }
+/* study chrome */
+#label { position: fixed; right: 14px; bottom: 10px; z-index: 9; font: 600 12px/1 system-ui, sans-serif; letter-spacing: .08em;
+  text-transform: uppercase; padding: 6px 9px; border-radius: 6px; background: rgba(20,18,15,.72); color: #f3efe6; }
+#label:empty { display: none; }
+/* phone and tablet upright (?phone=1): one page, the spine a sliver from the left edge, the board just inside the right */
+:root.phone .book { --band: 116px; --pw: calc(100vw - 42px); --w: calc(var(--pw) * 2); left: calc(24px - var(--pw)); top: 62px; }
+:root.phone .page { font-size: 17.2px; line-height: 1.45; padding: 46px 20px 42px 24px; }
+:root.phone .page.l { padding: 46px 24px 42px 20px; }
+:root.phone .rh { top: 18px; font-size: 10px; letter-spacing: .24em; }
+:root.phone .fo { bottom: 14px; font-size: 12.5px; }
+:root.phone.tablet .page { font-size: 21px; padding: 74px 64px 66px 70px; }
+:root.phone.tablet .rh { top: 38px; font-size: 11.5px; }
+:root.phone.tablet .fo { bottom: 30px; font-size: 14px; }
+:root.phone .bar { height: 52px; font-size: 14px; }
+:root.phone .bar b { font-size: 16.5px; } :root.phone .bar i { font-size: 15px; }
+</style>
+</head>
+<body>
+<div id="pool"></div>
+<div class="bar"><b>Romeo and Juliet</b><i id="where">Act 1 · Scene 4</i></div>
+<div class="book" id="book">
+  <canvas class="plate" id="plate"></canvas>
+  <div class="text" id="text">
+  <div class="page l">
+    <div class="rh">Original</div>
+    <p>You are a lover, borrow Cupid’s wings, And soar with them above a common bound.</p>
+    <div class="sp">Romeo.</div>
+    <p class="v">I am too sore enpiercèd with his shaft To soar with his light feathers, and so bound, I cannot bound a pitch above dull woe. Under love’s heavy burden do I sink.</p>
+    <div class="sp">Mercutio.</div>
+    <p class="v">And, to sink in it, should you burden love; Too great oppression for a tender thing.</p>
+    <div class="sp">Romeo.</div>
+    <p class="v">Is love a tender thing? It is too rough, Too rude, too boisterous; and it pricks like thorn.</p>
+    <div class="sp">Mercutio.</div>
+    <p class="v">If love be rough with you, be rough with love; Prick love for pricking, and you beat love down. Give me a case to put my visage in: [<i>Putting on a mask.</i>] A visor for a visor.</p>
+    <div class="fo">15</div>
+  </div>
+  <div class="page r">
+    <div class="rh">Modern English · AI</div>
+    <div class="sp" style="margin-top:0">Mercutio.</div>
+    <p class="v">You’re a lover. Borrow Cupid’s wings and fly above ordinary limits.</p>
+    <div class="sp">Romeo.</div>
+    <p class="v">I’m too deeply pierced by his arrow to fly on his light feathers. I’m so weighed down that I can’t jump above this misery. I’m sinking under love’s heavy burden.</p>
+    <div class="sp">Mercutio.</div>
+    <p class="v">And if you sink into it, you’d be a burden on love. That’s too much pressure for such a tender thing.</p>
+    <div class="sp">Romeo.</div>
+    <p class="v">Is love a tender thing? It’s too rough, too wild, too violent. It stings like a thorn.</p>
+    <div class="sp">Mercutio.</div>
+    <p class="v">If love plays rough with you, play rough with love. If it pricks you, give it a prick back and beat it down. Give me a mask for my face. [<i>He puts it on.</i>]</p>
+    <div class="fo">16</div>
+  </div>
+  </div>
+</div>
+<div class="foot" id="foot">14% of scene</div>
+<aside class="chat" aria-label="Chat">
+  <header><span class="mark">∴</span>Chat<span class="x" id="chatX" aria-label="Close">×</span></header>
+  <div class="q">What does Romeo mean by “I cannot bound a pitch above dull woe”?</div>
+  <div class="a">A <i>pitch</i> is the highest point a falcon climbs to. Mercutio tells him to soar; Romeo answers that love’s arrow has pinned him down, and his sadness is too heavy to rise above.</div>
+  <div class="field"><span>Ask about this scene…</span>
+    <svg viewBox="0 0 16 16"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"/><path d="M3 8a5 5 0 0 0 10 0M8 13v2"/></svg>
+    <svg viewBox="0 0 16 16"><path d="M3 6v4M6 4v8M9 5.5v5M12 7v2"/></svg>
+    <svg viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4"/></svg></div>
+</aside>
+<div id="label"></div>
+<div class="tools">
+  <button id="chatBtn" type="button">Chat</button>
+  <select id="theme"><option value="">Book</option><option value="light">Light</option><option value="white">White</option><option value="dark">Dark</option></select>
+  <select id="cover"></select>
+</div>
+<script type="module">
+import { loadPlate, drawBook } from '../plate/book-plate.js'
+import { setDock } from '../plate/dock.js'
+const q = new URLSearchParams(location.search)
+const root = document.documentElement, theme = document.getElementById('theme'), cover = document.getElementById('cover')
+if (q.get('theme')) theme.value = q.get('theme')
+if (q.get('phone')) { root.classList.add('phone'); if (innerWidth > 600) root.classList.add('tablet') }
+const plate = await loadPlate(new URL('../plate/', import.meta.url))
+const { covers } = await (await fetch(new URL('../plate/covers.json', import.meta.url))).json()
+for (const c of covers) cover.add(new Option(c.name, c.top + ',' + c.bottom))
+const picked = covers.find((c) => c.id === q.get('cover'))
+if (picked) cover.value = picked.top + ',' + picked.bottom
+// ?room=ddd8cd sets the room colour (the neutral ground of flat/13); ?progress=0…1 shows the stacks for that place
+if (q.get('room')) document.body.style.background = '#' + q.get('room')
+if (q.get('band')) document.getElementById('book').style.setProperty('--band', +q.get('band') + 'px')
+// the delight studies open a new book: page 1, so no stack of read pages on the left unless ?progress= says otherwise
+let progress = q.has('progress') ? +q.get('progress') : 0
+// The shadow under the book must end above the foot line's letters (4.5:1 on the room). By default it is worked out
+// from the geometry: from the board's foot (the photo's board stands 18 of 1338 page px under the pages) to the top of
+// the foot line's letters, less 2 px. ?reach=N sets it by hand; ?reach=photo lets it run as in the photograph.
+const FOOT_GAP = 14            // the foot line's 18 px box stands 14 px under the pages (centre 23 px, as in the app)
+const autoReach = (h) => { const [, gy0, , gy1] = plate.geo.pages; return Math.max(4, FOOT_GAP + 3 - (plate.geo.size[1] - gy1) / (gy1 - gy0) * h - 2) }
+const reachParam = q.get('reach')
+// beside the chat: the page box keeps its height, narrows by s and slides by dx (dock.js); the plate is drawn for it
+const dockState = { s: 1, dx: 0, drawn: { s: 1, dx: 0 } }
+const book = document.getElementById('book'), canvas = document.getElementById('plate'), foot = document.getElementById('foot')
+const pageBoxAt = (s, dx) => ({ x: 160 + dx, y: 160, w: book.clientWidth * s, h: book.clientHeight })
+function draw(s = dockState.drawn.s, dx = dockState.drawn.dx) {
+  root.dataset.theme = theme.value
+  const css = getComputedStyle(root)
+  let [top, bottom] = cover.value.split(',')
+  const shadowReach = reachParam === 'photo' ? undefined : reachParam ? +reachParam : autoReach(book.clientHeight)
+  drawBook(canvas, plate, { pageBox: pageBoxAt(s, dx), paper: css.getPropertyValue('--paper').trim(), coverTop: top, coverBottom: bottom, progress, shadowReach, room: getComputedStyle(document.body).backgroundColor,
+    board: theme.value !== 'dark' })   // Dark has no board (Anders, 15 Dec: boardless Dark stands)
+  foot.style.top = (book.offsetTop + book.clientHeight + FOOT_GAP) + 'px'
+  document.body.dataset.ready = '1'
+}
+const dock = (open, reduced) => {
+  root.dataset.chat = open ? '1' : ''
+  return setDock(dockState, open, { book, text: document.getElementById('text'), blocks: [...book.querySelectorAll('.page > *')],
+    canvas, plate, pageBoxAt, draw, progress, followers: [foot], reduced })
+}
+document.getElementById('chatBtn').onclick = () => dock(root.dataset.chat !== '1')
+document.getElementById('chatX').onclick = () => dock(false)
+theme.onchange = cover.onchange = () => draw()
+// a resize while docked: dock again at once for the new window (no motion), which redraws the plate
+addEventListener('resize', () => { if (root.dataset.chat === '1') dock(true, true); else draw() })
+await document.fonts.ready
+draw()
+if (q.get('chat') === '1') dock(true, true)
+window.__kit = { plate, draw, drawBook, book, canvas, pageBoxAt, cover, theme, covers, root, foot, q,
+  setProgress: (p) => { progress = p; draw() } }
+await (await import('./delight.js')).init(window.__kit)
+</script>
+</body>
+</html>

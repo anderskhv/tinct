@@ -35,7 +35,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 22,
+    "x": 26,
     "y": 60,
     "width": 78.75,
     "height": 22
@@ -46,7 +46,7 @@
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "1 · Loomings ∨",
    "box": {
-    "x": 119.75,
+    "x": 123.75,
     "y": 57.5,
     "width": 125.5,
     "height": 27
@@ -55,7 +55,7 @@
   {
    "name": "progress line",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "page 1 of 20 · 0% of chapter",
+   "text": "1",
    "box": {
     "x": 0,
     "y": 801,
@@ -68,48 +68,48 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 687
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 140.25
+    "height": 83.8
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 11 Dec 2026: the initial spans its lines, rule 2.8] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 282.75,
-    "width": 62,
-    "height": 62
+    "y": 217.8,
+    "width": 69.5,
+    "height": 69.5
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 0,
-    "y": 334.75,
+    "y": 440,
     "width": 390,
-    "height": 509.25
+    "height": 404
    },
    "attrs": {
     "data-panel": "advanced",
@@ -164,16 +164,16 @@
    "count": 0
   },
   {
-   "name": "← back one level (rule 9.5, R-074)",
+   "name": "← back one level (rule 9.5, R-074) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-back\"]",
    "text": "←",
    "box": {
-    "x": 20,
-    "y": 357
+    "x": 14,
+    "y": 462
    }
   },
   {
-   "name": "panel title \"Advanced settings\"",
+   "name": "panel title \"Advanced settings\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-title\"]",
    "text": "Advanced settings",
    "style": {
@@ -181,161 +181,161 @@
     "font-size": "token:nr-type-panel-title-size"
    },
    "box": {
-    "x": 51,
-    "y": 353.75
+    "x": 38.3,
+    "y": 460.7
    }
   },
   {
-   "name": "× closes everything (R-074)",
+   "name": "one control in the head: ← back, no × (owner ruling 9 Dec 2026, owner round 1; R-074)",
    "selector": "[data-testid=\"nr-panel-close\"]",
-   "text": "×"
+   "count": 0
   },
   {
-   "name": "label \"TEXT\"",
+   "name": "label \"TEXT\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"text\"]",
-   "text": "TEXT",
+   "text": "Text",
    "domText": "Text",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 20,
-    "y": 416
+    "x": 14,
+    "y": 504
    }
   },
   {
-   "name": "row \"Font\"",
+   "name": "row \"Font\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"font\"] [data-testid=\"nr-row-label\"]",
    "text": "Font",
    "box": {
-    "x": 20,
-    "y": 449
+    "x": 14,
+    "y": 533.1
    }
   },
   {
-   "name": "row \"Font\": value (ink, as the reference draws the name)",
+   "name": "row \"Font\": value (ink, as the reference draws the name) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"font\"] [data-testid=\"nr-row-value\"]",
    "text": "EB Garamond",
    "style": {
     "color": "token:nr-ink"
    },
    "box": {
-    "x": 253.75,
-    "y": 447.5
+    "x": 274.6,
+    "y": 532
    }
   },
   {
-   "name": "row \"Alignment\"",
+   "name": "row \"Alignment\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"alignment\"] [data-testid=\"nr-row-label\"]",
    "text": "Alignment",
    "box": {
-    "x": 20,
-    "y": 495
+    "x": 14,
+    "y": 577.1
    }
   },
   {
-   "name": "row \"Alignment\": value",
+   "name": "row \"Alignment\": value [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"alignment\"] [data-testid=\"nr-row-value\"]",
    "text": "Justified",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 290.5,
-    "y": 495.75
+    "x": 309.9,
+    "y": 577.8
    }
   },
   {
-   "name": "label \"LINE SPACING\"",
+   "name": "label \"LINE SPACING\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"line-spacing\"]",
-   "text": "LINE SPACING",
+   "text": "Line spacing",
    "domText": "Line spacing",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 20,
-    "y": 544
+    "x": 14,
+    "y": 618
    }
   },
   {
-   "name": "line spacing: the value",
+   "name": "line spacing: the value [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-slider\"][data-setting=\"line-spacing\"] [data-testid=\"nr-slider-value\"]",
    "text": "1.48",
    "style": {
     "font-variant-numeric~": "tabular-nums"
    },
    "box": {
-    "x": 339,
-    "y": 577.5
+    "x": 351.6,
+    "y": 643
    }
   },
   {
-   "name": "label \"PARAGRAPH SPACING\"",
+   "name": "label \"PARAGRAPH SPACING\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"paragraph-spacing\"]",
-   "text": "PARAGRAPH SPACING",
+   "text": "Paragraph spacing",
    "domText": "Paragraph spacing",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 20,
-    "y": 624
+    "x": 14,
+    "y": 676
    }
   },
   {
-   "name": "paragraph spacing: the value",
+   "name": "paragraph spacing: the value [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-slider\"][data-setting=\"paragraph-spacing\"] [data-testid=\"nr-slider-value\"]",
    "text": "0.28",
    "style": {
     "font-variant-numeric~": "tabular-nums"
    },
    "box": {
-    "x": 339,
-    "y": 657.5
+    "x": 351.6,
+    "y": 701
    }
   },
   {
-   "name": "label \"MARGINS\"",
+   "name": "label \"MARGINS\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"margins\"]",
-   "text": "MARGINS",
+   "text": "Margins",
    "domText": "Margins",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 20,
-    "y": 704
+    "x": 14,
+    "y": 734
    }
   },
   {
-   "name": "margins: the value",
+   "name": "margins: the value [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-slider\"][data-setting=\"margins\"] [data-testid=\"nr-slider-value\"]",
    "text": "1",
    "style": {
     "font-variant-numeric~": "tabular-nums"
    },
    "box": {
-    "x": 361,
-    "y": 737.5
+    "x": 368.9,
+    "y": 759
    }
   },
   {
-   "name": "\"restore defaults\" (production sheet.restore, drawn in small caps)",
+   "name": "\"restore defaults\" (production sheet.restore, drawn in small caps) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-restore-defaults\"]",
-   "text": "restore defaults",
+   "text": "Restore defaults",
    "domText": "Restore defaults",
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 137,
-    "y": 782
+    "x": 152.7,
+    "y": 792
    }
   },
   {

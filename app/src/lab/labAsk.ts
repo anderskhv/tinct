@@ -23,11 +23,19 @@ export interface LabAskTurn {
   paragraphIndex?: number
   /** Passage the reader attached to this question. Kept separate from the visible question. */
   highlightedText?: string
+  /** What the reader wrote in their own note on that passage, when they ask from the note's card. */
+  readerNote?: string
   cancelled?: boolean
   /** A quick-model explanation (Explain, or a chapter-notes card) carried into
    *  the conversation. Shown as before; the companion receives it as unverified
    *  context, never as its own earlier answer (see separateShownExplanations). */
   shownExplanation?: boolean
+}
+
+/** A question as the companion receives it: the passage it is about and the reader's own note on it, then the question. */
+export function askedContent(turn: Pick<LabAskTurn, 'highlightedText' | 'readerNote'>, content: string): string {
+  return `${turn.highlightedText ? `[The reader highlighted this passage:\n${turn.highlightedText}]\n\n` : ''}${
+    turn.readerNote ? `[The reader wrote this note on ${turn.highlightedText ? 'that passage' : 'the page'}, in their own words:\n${turn.readerNote}]\n\n` : ''}${content}`
 }
 
 /**

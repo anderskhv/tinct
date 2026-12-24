@@ -15,7 +15,7 @@ English is the strategy. Danish is optional, not a launch, QA or marketing requi
 
 ## Hard bans
 
-- **Zero Anthropic API spend in development.** Generate content in the conversation and write it to files. The API key is for the production reader chat only.
+- **Zero Anthropic API spend in development**, with one exception: the `Claude (grant)` GitHub workflow (`.github/workflows/claude.yml`, started by Anders with `@claude`) is paid by Tinct's Anthropic startup grant and may run book and coding tasks (Anders, 15 Dec 2026). Everywhere else, generate content in the conversation and write it to files; the production API key is for the reader only.
 - Never run `generate-editions.cjs`.
 - Never run raw `wrangler`; use the npm scripts.
 

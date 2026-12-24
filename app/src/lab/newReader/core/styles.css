@@ -12,9 +12,11 @@
 /* The harness and the device set the inset and a fixture's cloth on <html>; the reader root re-declares the tokens,
    so it takes those two from <html> again. */
 [data-new-reader="1"] .lab[data-new-reader="1"] {
+  -webkit-tap-highlight-color: transparent; /* fb17 M2: inherited, so no control draws Safari's blue flash */
   --nr-safe-top: inherit;
-  /* Text size: the frame's size × the reader's setting ÷ the default setting for this window (DESIGN-RULES.md 2.9). */
-  --nr-scale: 1;
+  /* Text size: the frame's size × the reader's setting ÷ the default setting for this window (DESIGN-RULES.md 2.9;
+     LabApp sets --nr-setting-scale), × 1.1 on a spread window at least 860 px high (--nr-window-scale, below). */
+  --nr-scale: calc(var(--nr-setting-scale, 1) * var(--nr-window-scale, 1));
   --nr-line: calc(1.5 * var(--lab-line-height, 1.48) / 1.48);
   --nr-gap: max(0px, calc(var(--lab-paragraph-gap, .28em) - .28em));
   color: var(--nr-ink);
@@ -53,14 +55,17 @@
   outline-offset: 2px;
   border-radius: 3px;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-header button:focus-visible {
-  outline-color: var(--nr-focus-ring-on-dark);
-}
 
 /* The page behind the reader: the room. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) { background: var(--nr-room-spread); }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) { background: var(--nr-room-margin); }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] { background: var(--nr-paper); }
+/* Match the phone grain's average white before its tile arrives. LabApp reads
+   this token on html for the window and Safari's toolbar tint. */
+html[data-new-reader="1"]:has(.lab[data-new-reader="1"][data-nr-layout="phone"]:is([data-theme="light"], [data-theme="white"]):not([data-eink="true"])),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"]:is([data-theme="light"], [data-theme="white"]):not([data-eink="true"]) {
+  --nr-paper: #f8f8f8;
+}
 [data-new-reader="1"] .nr-room {
   position: fixed;
   inset: 0;
@@ -96,6 +101,20 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header > * { pointer-events: auto; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-header { color: var(--nr-chrome-paper); }
+/* Rule 9.2a (owner ruling 11 Dec 2026, extending 9.2a-phone to the desktop): in every desktop layout and theme the closed
+   bar is the colour of the surface it sits on, with no band and no hairline: the margin reader's room, or on the spread
+   and in Compare no paint at all, so the room itself shows through (its lamp, its pool of light and the board's shadow:
+   painting the room's gradient again left a 1-3 level step at the bar's foot, owner, 11 Dec 2026: "I still spot an edge").
+   While a panel hangs from it, bar and panel are one surface in --nr-bar with the hairline outlining both (rule 9.2c;
+   below, "The bar stays as it is while a panel is open"). Its words are the paper chrome's in every layout. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop {
+  color: var(--nr-chrome-paper);
+  background: var(--nr-room-margin);
+  box-shadow: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-header.is-desktop {
+  background: transparent;
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-back {
   position: absolute;
   left: 30px;
@@ -111,17 +130,26 @@
   white-space: nowrap;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-title { font: 600 17px var(--nr-font-book); line-height: normal; }
+/* A long book or article title truncates with an ellipsis and never reaches the back arrow (D10, Anders, 17 Dec 2026). The
+   line is centred, so it keeps the room the icons take on the right (the edition, play, Aa, t: about 260px) on the left
+   too; the title and a long chapter name give way first. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-line { box-sizing: border-box; max-width: calc(100% - 2 * var(--nr-header-reserve, 260px)); min-width: 0; }
+[data-new-reader="1"] .nr-header.is-desktop .nr-header-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-dot { margin: 0 10px; opacity: .5; font: 400 16px var(--nr-font-book); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-chapter { font: italic 400 16px var(--nr-font-book); line-height: normal; opacity: .85; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-chapter .nr-header-chevron { font-style: normal; font-size: 12px; opacity: .7; margin-left: 8px; }
+/* The edition part stands beside the icons, in sentence case ("Modern English ∨"), and fades with them; the centre holds
+   only "Book · Chapter", so the title is centred and never moves (rules 9.1, 6.8; owner ruling 9 Dec 2026 (owner round 1)).
+   It stands the icons' own 30 px from ▶, the flex gap alone (owner ruling 11 Dec 2026: it stood 44 px off, about 100
+   device pixels on a Retina screen, while the icons are 30 px apart). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-edition {
-  margin-left: 10px;
-  font: 400 15px var(--nr-font-book);
+  margin-right: 0;
+  font: 400 16px var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .12em;
-  font-variant: small-caps;
+  white-space: nowrap;
   opacity: .85;
 }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-edition .nr-header-chevron { margin-left: 2px; font-size: 12px; opacity: .7; white-space: pre; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header-icons {
   position: absolute;
   right: 30px;
@@ -134,6 +162,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-aa { font: 600 17px var(--nr-font-book); line-height: normal; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-t { font: 500 21px var(--nr-font-book); line-height: normal; position: relative; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header-t-mark { display: inline-block; }
+[data-new-reader="1"] .is-phone .nr-header-t-mark { position: relative; top: -2px }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header-t.is-spinning .nr-header-t-mark { animation: nr-t-spin 440ms cubic-bezier(.45, 0, .55, 1) 1; }
 @keyframes nr-t-spin {
   0% { transform: rotate(0deg); }
@@ -150,6 +179,8 @@
   background: var(--nr-end-call);
 }
 
+/* Header labels must never acquire the yellow reading selection on repeated clicks. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header button { -webkit-user-select: none; user-select: none; }
 /* Quiet (M-09): only "Book · Chapter", in dim grey; every control stays where it is and still answers. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop :is(.nr-header-back, .nr-header-edition, .nr-header-icons, .nr-header-chevron) {
   transition: opacity 140ms ease;
@@ -159,38 +190,110 @@
   opacity: 0;
   transition: opacity 240ms ease;
 }
+/* Quiet (Anders, 16 Dec 2026, leather-book ruling 10): only "Title · Chapter" shows, at half strength (delight.js
+   QUIET = .5); the edition menu, play, Aa and t come with the pointer at the top or over the bar, and on keyboard focus. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) {
-  color: var(--nr-chrome-dim);
-  transition: color 240ms ease;
+  opacity: .5;
+  transition: opacity 240ms ease;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-title { font-weight: 500; }
-/* The line settles to its centre at once; the parts that go quiet fade (M-09). A still taken mid-turn (F023) sees it centred. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-line {
-  transform: translateX(var(--nr-quiet-shift, 0px));
+/* The title keeps its weight, so "Book · Chapter" stays exactly where it stood (owner ruling 9 Dec 2026 (owner round 1)). */
+/* The margin reader (owner ruling, Anders, 14 Dec 2026): hard-hide the top bar completely on downward scroll with no
+   gradual transparency, and run the sheet edge-to-edge top-to-bottom with no top or bottom fade/bar. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop { transition: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop.is-quiet {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-header.is-quiet :is(.nr-header-title, .nr-header-dot, .nr-header-chapter) {
-  color: var(--nr-chrome-paper-dim);
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-thin="1"] .lab-page-wrap[data-nr-surface] {
+  top: 0;
+  bottom: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* The phone's top bar: T + 42 px, padding T 22px 0 (measurements.md "Phone upright"). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone {
   height: calc(var(--nr-safe-top) + 42px);
-  padding: var(--nr-safe-top) 22px 0;
+  padding: var(--nr-safe-top) 22px 0 var(--nr-phone-side, 26px);
   justify-content: flex-start;
   gap: 8px;
   color: var(--nr-ink);
+  /* Owner ruling 10 Dec 2026 (on a real iPhone): "the top bar on phone should have the same logic as in prod.. it should
+     be same color as the reader itself and grey out after first page turn". The phone's bar is the page's own paper, with
+     no band and no hairline, as production's phone bar is (lab.css `.lab[data-chrome-version="v2"]:is(.is-phone,
+     .has-phone-chrome) .lab-header`). It overrides rule 9.2a on the phone; desktop keeps its band. While a panel drops
+     from the bar, bar and panel still share --nr-bar (rule 9.2c; panels/styles.css). */
   background: var(--nr-paper);
-  transition: opacity 160ms ease;
+  box-shadow: none;
+  /* Its own layer for good. The page slide used to give it one at every turn, and Safari paints a new layer once
+     without its paper texture: the bar blinked with the page (Anders, 24 Dec 2026). */
+  will-change: transform;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet { opacity: var(--lab-quiet-chrome-opacity, .58); }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { height: 42px; gap: 8px; min-width: 0; flex: 0 1 auto; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title { font: 600 17px var(--nr-font-book); line-height: normal; flex: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-dot { color: var(--nr-meta); font: 400 16px var(--nr-font-book); }
+/* Production's quiet bar after a page turn, mirrored (owner ruling 10 Dec 2026; lab.css "Passive reading", "Hidden chrome";
+   MOTION M-09 "Phone: keep production"): the title and the chapter grey to .58 over 160 ms, the pill loses its bubble and
+   its ∨, and ▶ and t go (production does not draw them). A press anywhere on the quiet bar brings it back and does nothing
+   else (NrHeader). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { transition: opacity 160ms ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill { transition: background-color 160ms ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-icons { transition: opacity 160ms ease, visibility 0s linear 0s; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet { pointer-events: auto; background: transparent; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-line { opacity: var(--lab-quiet-chrome-opacity, .58); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-pill { background-color: transparent; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-pill-chevron { opacity: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-icons {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms ease, visibility 0s linear 160ms;
+}
+/* The chapter leads; the title gives way first (owner ruling, Anders, 11 Dec 2026, on Notes from Underground: "more
+   'Notes From...' and then more space for chapter"; DESIGN-RULES.md 7.1). The order and the type stay: title · pill.
+   Lit, the pill never shrinks: it may take the whole line but the title's least room and the dot's
+   (--nr-phone-title-least: the title's first word with "…" or 48 px, whichever is smaller, set by NrHeader; owner
+   ruling, Anders, 11 Dec 2026: "Notes…" before the chapter is cut), and its name is cut a word at a time only past that
+   (NrHeader); the title takes what is left, cut with "…". Quiet, nothing moves: NrHeader holds the title at the width it had lit (`data-title-held`), the hidden ▶ and t
+   leave the flow where they stood, and the pill's box stays as it is while the line counts it shorter by its hidden ∨,
+   the ∨'s gap and its right padding (--nr-phone-pill-tail): the room they give back goes to the chapter's name, so a
+   name cut while lit reads further, or whole, while reading. The lit bar may cut more; it never jumps. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone { --nr-phone-title-least: 48px; --nr-phone-dot-room: 19px; --nr-phone-pill-tail: 42px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { height: 42px; gap: 8px; min-width: 0; flex: 1 1 0%; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title {
+  font: 600 17px var(--nr-font-book);
+  line-height: normal;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-align: left;
+  position: relative;
+}
+/* A title too long for its box is cut in the text itself, at the last letter that fits with no space before the "…"
+   (NrHeader cutTitle; never the browser's letter-by-letter "Notes …"). The full title stays the button's text and
+   sets its width, unseen; the cut is drawn over it. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title[data-shown] .nr-header-title-text { color: transparent; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title[data-shown]::after {
+  content: attr(data-shown);
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-dot { color: var(--nr-meta); font: 400 16px var(--nr-font-book); flex: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-icons { position: absolute; right: 22px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet .nr-header-pill { margin-right: calc(-1 * var(--nr-phone-pill-tail)); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet:not([data-title-held]) .nr-header-pill {
+  max-width: calc(100% - var(--nr-phone-title-least) - var(--nr-phone-dot-room) + var(--nr-phone-pill-tail));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet[data-title-held] .nr-header-title { flex: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone.is-quiet[data-title-held] .nr-header-pill { flex: 0 1 auto; max-width: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill {
   display: flex;
   gap: 18px;
   align-items: center;
+  flex: none;
   min-width: 0;
+  max-width: calc(100% - var(--nr-phone-title-least) - var(--nr-phone-dot-room));
   padding: 4px 14px;
   border-radius: var(--nr-r-pill);
   background: var(--nr-bubble-pill, rgba(32,26,19,.07));
@@ -207,20 +310,112 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play { display: flex; align-items: center; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play svg { display: block; width: 15px; height: 15px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t { font: 500 19px var(--nr-font-book); line-height: normal; position: relative; }
+/* The smallest phones (Anders's iPhone, 308 px; owner ruling 11 Dec 2026): a slightly closer bar, so "Notes… · Part 1,
+   Chapter 1 ∨ ▶ t" fits lit. The pill's inner gap and padding, the line's gaps and the icons' gap close up a little;
+   the type does not change. */
+@media (max-width: 340px) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone { --nr-phone-dot-room: 15px; --nr-phone-pill-tail: 24px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-line { gap: 6px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-pill { gap: 6px; padding: 4px 9px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-icons { gap: 20px; }
+}
+/* The t's tap target (owner, 11 Dec 2026, on a real iPhone: "needed several presses"): an invisible 44 × 53 px area round
+   the glyph, wider towards the screen's edge, so a thumb anywhere near the t opens the menu; the glyph does not move. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t::before { content: ''; position: absolute; right: -19px; width: 44px; top: -14px; bottom: -14px; z-index: 1; }
 
 /* ── The spread (measurements.md "Two-page spread"; "Geometry as formulas of the window") ──────────────────────── */
 
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) {
-  --nr-book-w: min(1312px, calc(100vw - 128px));
-  --nr-book-h: calc(100vh - 180px);
+/* The largest book (owner ruling 9 Dec 2026, owner round 1, item 2), with room round its board (owner ruling 10 Dec
+   2026, book margins): the board stands 24 px (--tui-space-6) under the bar and the book 64 px (--tui-space-8 +
+   --tui-space-4) from the window's sides, so the board's edge stays clear of the page-turn arrows at the window's edge
+   (6–34 px) at the fullest stacks. Under the board the band to the window's foot looks the same as the room above it
+   (owner, 10 Dec 2026: "the bottom (incl the footer) should have same space as top"): the foot line's 18 px with the
+   top's 24 px of room shared round it, 12 px above and 12 px below, so the band is 42 px and the foot line stands 26
+   px under the pages (board 9 + stack tail 5 + 12). The book is H − 145 high (bar 56 + room 24 + board 9 above, 56
+   below) and W − 128 wide (at most 1712 px, so a line stays readable on a very wide window), centred, 89 px down. The
+   page margins at head and foot, the running head and the folio follow the page's height. The title page
+   (.nr-front.is-spread, opening/styles.css) lays its book out by the same formulas, so its leaves stand exactly where
+   the reader's do. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread {
+  /* Taller two-page spread (owner ruling, Anders, 14 Dec 2026: "Book should be slightly taller... use total space
+     vertically"). Placed 12 px lower (owner, Anders, 16 Dec 2026: "slightly closer to the bottom, slightly further from
+     the top"): 22 px under the 56 px bar (y 78), and H - 114px tall, 36 px left below for the board's foot and the foot
+     line 17 px under the pages. The book is 6 px shorter than it was (H - 108), the least that keeps the foot line as
+     clear of the board's spine as before and inside the window; the width is unchanged. */
+  --nr-book-h: calc(100dvh - 130px); /* 17 Dec 2026 (Anders, round 2): option c lifted 4 px, was H - 114 */
+  --nr-book-w: min(1712px, calc(100vw - 128px));
   --nr-book-x: calc((100vw - var(--nr-book-w)) / 2);
-  --nr-book-y: 97px;
+  --nr-book-y: 76px; /* was 78 */
+  --nr-page-pad-top: clamp(32px, calc(var(--nr-book-h) * .068), 58px);
+  --nr-page-pad-bottom: clamp(30px, calc(var(--nr-book-h) * .060), 52px);
+  --nr-page-furniture-gap: clamp(10px, calc(var(--nr-book-h) * .019), 16px);
+  --nr-running-head-y: calc(var(--nr-page-pad-top) - 17px - var(--nr-page-furniture-gap));
+  --nr-folio-y: calc(var(--nr-page-pad-bottom) - 17px - var(--nr-page-furniture-gap));
+  --nr-foot-gap: 17px;
+  /* Book text 10 % larger on a window at least 860 px high (the line keeps about its old length). */
+  --nr-window-scale: 1;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-fullscreen="true"] { --nr-book-y: 90px; }
+/* A half-screen desktop still fits two readable columns. Recover half the
+   deficit from the desk, the rest from the page margins. Each line stays
+   347px wide at the default setting, right through the 1070px handoff. */
+@media (min-width: 940px) and (max-width: 1069.98px) and (hover: hover) and (pointer: fine) {
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-nr-pane]),
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread {
+    --nr-recover: calc((1070px - 100vw) / 2);
+    --nr-book-w: calc(100vw - 128px + var(--nr-recover));
+    --nr-margin-outer: calc(74px - .3125 * var(--nr-recover));
+    --nr-margin-inner: calc(50px - .1875 * var(--nr-recover));
+  }
+}
+/* The book is 6 px shorter than H − 108 since 16 Dec 2026, but its pages hold the same text as before: the head and
+   foot margins give 3 px each, so the text block keeps its height (690.6 px at 1440 × 900) and every page breaks where it
+   did. Not in the free-mode panes (editions/edges.css), which lay their own book out. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-nr-pane]),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread {
+  --nr-page-pad-top: calc(clamp(32px, calc((var(--nr-book-h) + 6px) * .068), 58px) - 3px);
+  --nr-page-pad-bottom: calc(clamp(30px, calc((var(--nr-book-h) + 6px) * .060), 52px) - 3px);
+}
+@media (min-height: 860px) {
+  [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-window-scale: 1.1; }
+}
+/* Full-screen Book mode uses one rectangle for the title, plate, visible
+   text, measuring page and moving paper. Fit the spread to the viewport,
+   leaving its photographed leather rim and no desk outside the book. */
+[data-new-reader="1"] .lab[data-new-reader="1"].is-fullscreen[data-nr-layout="spread"]:not([data-nr-pane]),
+[data-new-reader="1"] .lab[data-new-reader="1"].is-fullscreen[data-nr-layout="spread"]:not([data-nr-pane]) .nr-front.is-spread {
+  --nr-book-w: 100vw;
+  --nr-book-h: 100dvh;
+  --nr-book-x: 0px;
+  --nr-book-y: 0px;
+  /* Extend the paper, keeping the previous text measure and height at
+     the same viewport. A change of chrome alone must not repaginate. */
+  --nr-extra-x: max(calc(64px - var(--nr-recover, 0px) / 2), calc((100vw - 1712px) / 2));
+  --nr-page-pad-top: calc(clamp(32px, (100dvh - 124px) * .068, 58px) + 62px);
+  --nr-page-pad-bottom: calc(clamp(30px, (100dvh - 124px) * .060, 52px) + 62px);
+  --nr-folio-y: 16px;
+  --nr-running-head-y: 20px;
+}
+
+[data-new-reader="1"] .lab[data-new-reader="1"].is-fullscreen[data-nr-layout="spread"]:not([data-nr-pane]) > .nr-room {
+  background: var(--nr-cloth-top, #24231f);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"].is-fullscreen[data-nr-layout="spread"]:not([data-nr-pane]) .nr-book[data-nr-plate="ready"] ~ .nr-leaf-layer {
+  clip-path: var(--nr-screen-paper, none);
+}
+
+/* No top bar and no foot (full screen, and chapter 1 right after the title page): the same book, centred in the
+   window, so nothing is laid out again when the bar returns. Centred on a whole pixel: the book is H − 145 high, so
+   on an even window height its centre falls on a half pixel, and the opening's copy of the title page (drawn in a 3D
+   layer) and the reader's own page would then rasterise their text and edges half a pixel apart at the hand-off. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-fullscreen="true"],
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="tail"]:not([data-nr-fly-boot]):is([data-nr-layout="spread"], [data-nr-layout="compare"]),
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-book-y: round(down, calc((100dvh - var(--nr-book-h)) / 2), 1px); }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] {
-  --desktop-pad-x: calc(var(--nr-margin-outer) * var(--lab-reader-margin-scale, 1));
-  --desktop-pad-top: var(--nr-text-top);
-  --desktop-pad-bottom: 65px;
+  --desktop-pad-x: calc(var(--nr-margin-outer) * var(--lab-reader-margin-scale, 1) + var(--nr-extra-x, 0px));
+  --desktop-pad-top: var(--nr-page-pad-top);
+  --desktop-pad-bottom: var(--nr-page-pad-bottom);
   --desktop-gutter: calc(2 * var(--nr-margin-inner) * var(--lab-reader-margin-scale, 1));
   position: fixed;
   left: var(--nr-book-x);
@@ -266,21 +461,10 @@
   z-index: 0;
   pointer-events: none;
 }
-[data-new-reader="1"] .nr-cloth {
-  position: absolute;
-  top: calc(-1 * var(--nr-cloth-out));
-  bottom: -13px;
-  left: calc(-1 * var(--nr-cloth-out));
-  right: calc(-1 * var(--nr-cloth-out));
-  border-radius: var(--nr-r-cloth);
-  background: var(--nr-cloth-sheen), linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
-  box-shadow: var(--nr-sh-book);
-}
-[data-new-reader="1"] .nr-block {
-  position: absolute;
-  inset: 0;
-  box-shadow: -3px 2px 0 -1px var(--nr-paper), -5px 3px 0 -1px var(--nr-page-edge), 3px 2px 0 -1px var(--nr-paper), 5px 3px 0 -1px var(--nr-page-edge);
-}
+/* The board (.nr-cloth), the page block with its stacks (.nr-block) and the fold (.nr-page-shade) are drawn in
+   ../realism/styles.css, the book's look in every theme; here they only stand in place. */
+[data-new-reader="1"] .nr-cloth { position: absolute; inset: 0; }
+[data-new-reader="1"] .nr-block { position: absolute; inset: 0; }
 [data-new-reader="1"] .nr-page {
   position: absolute;
   top: 0;
@@ -293,11 +477,9 @@
 [data-new-reader="1"] .nr-page.is-left { left: 0; }
 [data-new-reader="1"] .nr-page.is-right { left: 50%; }
 [data-new-reader="1"] .nr-page-shade { position: absolute; inset: 0; z-index: 0; }
-[data-new-reader="1"] .nr-page.is-left .nr-page-shade { background: var(--nr-page-shade-left); }
-[data-new-reader="1"] .nr-page.is-right .nr-page-shade { background: var(--nr-page-shade-right); }
 [data-new-reader="1"] .nr-running-head {
   position: absolute;
-  top: var(--nr-running-head-top);
+  top: var(--nr-running-head-y, var(--nr-running-head-top));
   left: 0;
   right: 0;
   z-index: 1;
@@ -318,7 +500,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: var(--nr-folio-bottom);
+  bottom: var(--nr-folio-y, var(--nr-folio-bottom));
   z-index: 1;
   text-align: center;
   font: 400 var(--nr-type-folio-size) var(--nr-font-book);
@@ -327,36 +509,12 @@
   font-variant-numeric: oldstyle-nums;
 }
 
-/* Light: the room is paper-coloured; the cloth shows only as its edge (5 px, 6 px at the foot). */
-[data-new-reader="1"][data-theme="light"]:not([data-eink="true"]) .nr-cloth {
-  top: -5px; bottom: -6px; left: -5px; right: -5px;
-  border-radius: 3px;
-  box-shadow: 0 18px 40px rgba(60,50,30,.25);
-}
-[data-new-reader="1"][data-theme="light"]:not([data-eink="true"]) .nr-page.is-right .nr-page-shade {
-  background: linear-gradient(90deg, rgba(38,26,10,.28) 0, rgba(38,26,10,.13) 12px, rgba(38,26,10,.06) 38px, rgba(38,26,10,.02) 90px, rgba(38,26,10,0) 150px), linear-gradient(rgba(38,26,10,.035), rgba(38,26,10,.035));
-}
-/* White: white pages, no cloth. */
-[data-new-reader="1"][data-theme="white"]:not([data-eink="true"]) .nr-cloth { display: none; }
-[data-new-reader="1"][data-theme="white"]:not([data-eink="true"]) .nr-block { box-shadow: 0 0 0 1px #d4d4d0, 0 12px 30px rgba(0,0,0,.07); }
-[data-new-reader="1"][data-theme="white"]:not([data-eink="true"]) .nr-page.is-right .nr-page-shade {
-  background: linear-gradient(90deg, rgba(0,0,0,.2) 0, rgba(0,0,0,.09) 12px, rgba(0,0,0,.04) 38px, rgba(0,0,0,.015) 90px, rgba(0,0,0,0) 150px), linear-gradient(rgba(0,0,0,.02), rgba(0,0,0,.02));
-}
-/* Dark: the cloth is the charcoal board. */
-[data-new-reader="1"][data-theme="dark"]:not([data-eink="true"]) .nr-block {
-  box-shadow: -3px 2px 0 -1px var(--nr-paper), -5px 3px 0 -1px #2c2e31, 3px 2px 0 -1px var(--nr-paper), 5px 3px 0 -1px #2c2e31;
-}
-/* e-ink: no gradients, no shadows; 1 px black rules replace the cloth and the fold. */
-[data-new-reader="1"][data-eink="true"] .nr-cloth { display: none; }
-[data-new-reader="1"][data-eink="true"] .nr-block { box-shadow: 0 0 0 1.5px #000; }
-[data-new-reader="1"][data-eink="true"] .nr-page.is-right { box-shadow: inset 1px 0 0 #000; }
-
-/* The foot under the book (rule 5.8): 35 px under the book, 18 px high, centred. */
+/* The foot under the book (rule 5.8): 26 px under the pages, 12 px under the board, centred in the 42 px band to the window's foot (owner ruling 10 Dec 2026), 18 px high, centred. */
 [data-new-reader="1"] .nr-foot.is-desktop {
   position: fixed;
   left: 0;
   right: 0;
-  top: calc(var(--nr-book-y, 97px) + var(--nr-book-h, 720px) + 35px);
+  top: calc(var(--nr-book-y, 89px) + var(--nr-book-h, 755px) + var(--nr-foot-gap, 26px));
   z-index: 3;
   height: 18px;
   display: flex;
@@ -370,23 +528,31 @@
   height: 18px;
   color: var(--nr-chrome-2);
 }
-[data-new-reader="1"] .nr-progress:hover { text-decoration: underline dotted 1px; text-underline-offset: 4px; }
+/* The foot stays plain text on hover (owner round 1): the pointer and one step stronger grey say it can be clicked. */
+[data-new-reader="1"] .nr-foot.is-desktop .nr-progress:hover { color: var(--nr-chrome); }
 /* The phone's foot (measurements.md "Phone upright"): box top H − 43, 17 px high. */
 [data-new-reader="1"] .nr-foot.is-phone {
   position: fixed;
   left: 0;
   right: 0;
-  top: calc(100vh - 43px);
+  top: calc(var(--lab-vvh, 100svh) - 43px);
   height: 17px;
   z-index: 3;
   display: flex;
   justify-content: center;
 }
 [data-new-reader="1"] .nr-foot.is-phone .nr-progress {
+  position: relative;
+  min-width: 44px;
   font: 400 13px var(--nr-font-book);
   line-height: 17px;
   height: 17px;
   color: var(--nr-meta);
+}
+[data-new-reader="1"] .nr-foot.is-phone .nr-progress::before {
+  content: '';
+  position: absolute;
+  inset: -13px 0 -14px;
 }
 /* The mouse's page buttons stay where production has them, restyled: meta grey, no fill (rule 5.8). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-turn .lab-page-turn-btn {
@@ -396,6 +562,12 @@
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn .lab-page-turn-btn { color: var(--nr-chrome-2); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-turn { background: none; border: 0; box-shadow: none; }
+/* e-ink: the profile paints the buttons white (public/lab/display-profile.css); on the new spread they stand on the
+   board's outline, so they stay clear there and never cut it (owner round 1, item 1). */
+html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) :is(.lab-page-prev, .lab-page-next) {
+  background: transparent !important;
+  border-color: transparent !important;
+}
 
 /* ── Book text on a page (measurements.md "Rules that hold in every layout") ────────────────────────────────────── */
 
@@ -407,15 +579,20 @@
   margin: 0 0 var(--nr-gap);
   color: var(--nr-ink);
   letter-spacing: 0;
+  /* The page draws its text at 400 (production's .lab-passage.is-reading); the pagers' measuring boxes sit outside the
+     passage and took e-ink's body weight (500), so e-ink pages were measured in wider words and held a line fewer
+     (F320: 19 lines where the page draws 20). Measured and drawn text now share one weight. */
+  font-weight: 400;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure) .lab-hearing-line {
   font-size: calc(var(--nr-text-spread-size) * var(--nr-scale));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.lab-page-wrap[data-nr-surface], .lab-native-page-measure) .lab-hearing-line {
   font-size: calc(var(--nr-text-phone-size) * var(--nr-scale));
+  letter-spacing: var(--nr-phone-tracking, 0px);
 }
 /* A paragraph carried over from the page before opens without an indent. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .lab-hearing-line:is([data-nr-resumed="true"], .is-kind-resumed) { text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .lab-native-page-measure) .lab-hearing-line:is([data-nr-resumed="true"], .is-kind-resumed) { text-indent: 0; }
 /* The chapter's first paragraph: no indent, and its first letter is drawn by the initial (kept in the text). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child,
@@ -434,6 +611,22 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-hearing-stage > .lab-next-chapter-opening > .lab-opening-passage > .lab-hearing-line:first-child::first-letter {
   font-size: 0;
 }
+/* The Bible: verse 1's number (not printed) stands before the first word, and the paragraph's ::first-letter finds no
+   letter behind it, so the page wraps the word's first letter (LabPassage, nr-first-letter) and hides it here
+   (read-through bug 5: "A" + "A Psalm of David."). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child .nr-first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child:not(.lab-native-page-flow *) .nr-first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line:first-child .nr-first-letter,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-initial:not(.has-word-initial):not([hidden]) ~ .lab-hearing-stage > .lab-next-chapter-opening > .lab-opening-passage > .lab-hearing-line:first-child .nr-first-letter {
+  font-size: 0;
+}
+/* And where that word is the letter alone ("¹ I will lift up my eyes"): the verse number and the word go together. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child > .lab-verse-unit:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child:not(.lab-native-page-flow *) > .lab-verse-unit:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-hearing-stage > .lab-opening-passage > .lab-hearing-line:first-child > .lab-verse-unit:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-hearing-stage > .lab-next-chapter-opening > .lab-opening-passage > .lab-hearing-line:first-child > .lab-verse-unit:first-child {
+  display: none;
+}
 /* A first word that is the initial's letter alone ("I stuffed…", F019, F348): the word goes, and the space after it
    falls at the start of the line, where it is not drawn, so the next word starts the line. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head.has-word-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child > .lab-hearing-word:first-child,
@@ -444,17 +637,26 @@
   display: none;
 }
 
+/* Large text on the phone (data-nr-text="large", text size 1.2 and up): the room beside the initial holds three or four
+   words a line, and justified they stood far apart ("he     next     morning", read-through 2 bug F). The paragraph
+   beside the initial is set ragged there; justifying does not move a line break, so the pages are the same. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-text="large"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-book-columns > .lab-book-col:first-child > .lab-hearing-stage > .lab-hearing-line:first-child,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-text="large"] .nr-chapter-head.has-initial:not([hidden]) ~ .lab-hearing-stage > .lab-hearing-line:first-child {
+  text-align: left;
+  text-align-last: auto;
+}
+
 /* ── The chapter head (measurements.md "Chapter head, primer line and initial") ─────────────────────────────────── */
 
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head {
   /* --u: the head's scale against the margin reader's (spread .7083, phone .62); the text size scales it too. */
   --u: .7083;
-  --dc: 71px;
-  --dt: 8px;
   position: relative;
   display: block;
   margin: 0 0 calc(38px * var(--u) * var(--nr-scale));
-  padding: 0;
+  /* The room above the chapter line, as padding: a margin there would run out through the phone page's column and move
+     the whole page down (LabNativePaginator measures the column, not the head). */
+  padding: calc(18px * var(--u) * var(--nr-scale)) 0 0;
   max-width: none;
   border: 0;
   background: none;
@@ -463,34 +665,33 @@
   font-family: var(--nr-font-book);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head[hidden] { display: none; }
-[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-chapter-head { --u: 1; --dc: 79px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-chapter-head { --u: .62; --dc: 62px; --dt: 7px; }
-/* The title and the chapter line are set solid (line-height 1) as the frames set them; their boxes are the frames'
-   boxes, 1.28 em high, with the glyphs where a solid line puts them: .14 em of padding above and below, taken back by
-   a relative shift and a negative margin, so nothing moves. */
-[data-new-reader="1"] .nr-head-book {
-  position: relative;
-  top: -.14em;
-  margin-bottom: -.28em;
-  padding: .14em 0 .14em .13em;
-  font: 500 calc(48px * var(--u) * var(--nr-scale)) / 1 var(--nr-font-book);
-  letter-spacing: .13em;
-  text-transform: uppercase;
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .nr-chapter-head { --u: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-chapter-head { --u: .62; }
+/* The initial spans its lines exactly (owner ruling 11 Dec 2026: "top aligned with line 1's cap height, bottom on line
+   N's baseline"), at every text size, line spacing and face. Its size and its drop are worked out from the text:
+   --nr-dc-t is the layout's text size before the scale (both are multiplied by --nr-scale where they are used), --nr-line
+   the line height in ems, and the face's ascent, descent and capital height in ems (labFontMetrics, set on the reader).
+   A line box puts its baseline at half the line height plus half of (ascent − descent); the capital stands `cap` above
+   it. So the box drops lh/2 + ((ascent − descent)/2 − cap) × size into the first line and is (N − 1) lines plus one
+   capital high. N is 3, or 2 for the two-line initial (rule 17.4). Declared on the reader and again on the head, so the
+   head's two-line count and the Compare columns' room beside the initial read the same values. */
+[data-new-reader="1"] .lab[data-new-reader="1"],
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage-header.nr-chapter-head {
+  --nr-dc-cap: var(--lab-font-cap, .66);
+  --dc: calc((var(--nr-dl, 3) - 1) * var(--nr-line) * var(--nr-dc-t) + var(--nr-dc-cap) * var(--nr-dc-t));
+  --dt: calc(var(--nr-line) * var(--nr-dc-t) / 2 + ((var(--lab-font-ascent, 1.01) - var(--lab-font-descent, .3)) / 2 - var(--nr-dc-cap)) * var(--nr-dc-t));
 }
-[data-new-reader="1"] .nr-head-rule {
-  width: 62%;
-  height: 3px;
-  margin: calc(26px * var(--u) * var(--nr-scale)) auto 0;
-  background: radial-gradient(50% 50% at 50% 50%, var(--nr-ink) 0, var(--nr-ink) 55%, rgba(26,23,18,.55) 85%, transparent 100%);
-}
-[data-new-reader="1"][data-theme="dark"] .nr-head-rule {
-  background: radial-gradient(50% 50% at 50% 50%, #cfcac0 0, #cfcac0 45%, rgba(207,202,192,.4) 80%, transparent 100%);
-}
-[data-new-reader="1"][data-eink="true"] .nr-head-rule { background: #000; height: 1px; width: 40%; }
+[data-new-reader="1"] .lab[data-new-reader="1"] { --nr-dc-t: var(--nr-text-spread-size); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] { --nr-dc-t: var(--nr-text-phone-size); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] { --nr-dc-t: var(--nr-text-margin-size); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] { --nr-dc-t: var(--nr-text-sideways-size); }
+/* The chapter line is set solid (line-height 1) as the frames set it; its box is the frames' box, 1.28 em high, with
+   the glyphs where a solid line puts them: .14 em of padding above and below, taken back by a relative shift and a
+   negative margin, so nothing moves. No book title above it (owner ruling 9 Dec 2026, owner round 1, item 3, option A). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head .lab-passage-headline.nr-head-chapter {
   position: relative;
   top: -.14em;
-  margin: calc(32px * var(--u) * var(--nr-scale)) 0 -.28em;
+  margin: 0 0 -.28em;
   padding: .14em 0 .14em .09em;
   font: 600 calc(30px * var(--u) * var(--nr-scale)) / 1 var(--nr-font-book);
   letter-spacing: .09em;
@@ -505,16 +706,17 @@
   line-height: normal;
   color: var(--nr-meta);
 }
+/* No rule under the chapter title, on every surface (Anders, 16 Dec 2026). */
 [data-new-reader="1"] .nr-primer-line {
-  margin: calc(14px * var(--u) * var(--nr-scale)) 0 0;
+  margin: calc(16px * var(--u) * var(--nr-scale)) 0 0;
   font: 400 calc(14px * var(--nr-scale)) var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .16em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-accent);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-primer-line .nr-head-link,
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link { text-transform: lowercase; color: inherit; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link { text-transform: none; color: inherit; }
 [data-new-reader="1"] .nr-primer-line .nr-ast {
   font-variant: normal;
   letter-spacing: 0;
@@ -523,6 +725,29 @@
 }
 [data-new-reader="1"] .nr-sep { color: var(--nr-meta); }
 [data-new-reader="1"] .nr-primer-line .nr-sep { color: inherit; }
+/* Primer and Summary are two links, clearly apart (owner ruling 11 Dec 2026: "sit too close"): the dot between them in
+   meta grey with room either side. */
+[data-new-reader="1"] .nr-primer-line .nr-head-link + .nr-sep { margin: 0 .55em; color: var(--nr-meta); }
+
+/* The chapter's AI links are quiet, like an epigraph (owner ruling 11 Dec 2026, mockup opt1: "I like this .. could we do
+   same style at chapter end?"): "Primer · Summary" and the end's "Summary · Next chapter →" in the page's own grey ink,
+   small italic, no ⁂ and no blue; the accent comes only on hover and keyboard focus. Meta grey on every paper is at
+   least 4.5:1 (Book 4.9, Light 6.0, White 6.7, Dark 5.7; e-ink black). The open card's link keeps its underline, grey. */
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-primer-line, .nr-end-line) {
+  font-style: italic;
+  letter-spacing: .01em;
+  color: var(--nr-meta);
+}
+/* The ⁂ goes from sight but keeps its room, so the head and the end keep their heights and no line of the book moves
+   (the head's ⁂ set the line's height; the end's stood over the line). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-primer-line:not(.nr-half-title-primer) .nr-ast { display: inline-block; width: 0; margin: 0; visibility: hidden; }
+/* A biblical book's half-title keeps its ⁂ as the page's ornament over the line, in the same grey (no blue). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-ast { visibility: hidden; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-primer-line, .nr-end-line) .nr-head-link { color: inherit; font-style: inherit; letter-spacing: inherit; transition: color 200ms; }
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-primer-line, .nr-end-line) .nr-head-link:is(:hover, :focus-visible):not(:disabled) { color: var(--nr-accent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-head-link + .nr-sep,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-end-line .nr-sep { margin: 0 .55em; color: inherit; }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-primer-line, .nr-end-line) .nr-head-link { transition: none; } }
 /* The head's bottom room before the text: 38 px × u in the margin reader and on the spread (44 px in the margin reader). */
 
 /* The initial: a float at the end of the head, reaching into the first paragraph (three lines deep). */
@@ -557,19 +782,6 @@
   text-align: center;
   text-indent: 0;
 }
-[data-new-reader="1"] .nr-first-hint.is-under {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% + 4px);
-  font-size: 14px;
-}
-[data-new-reader="1"] .nr-first-hint.is-sheet {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(30px - var(--nr-sheet-pad-top));
-}
 [data-new-reader="1"] .nr-first-hint.is-phone {
   margin-top: 9px;
   font-size: 14.5px;
@@ -595,19 +807,22 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-chapter-end.nr-end { font-size: calc(var(--nr-text-phone-size) * var(--nr-scale)); }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .lab-chapter-end.nr-end { font-size: calc(var(--nr-text-margin-size) * var(--nr-scale)); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-chapter-end.nr-end[hidden] { display: none; }
+/* Compare: one passage runs across both pages, so the end stood over the fold (Anders, 23 Dec 2026: "compare mode puts
+   chapter end in the middle - looks awkard"). It stands on the right-hand page, under the last lines read. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .is-compare > .lab-chapter-end.nr-end { margin-left: calc(50% + var(--desktop-gutter) / 2); }
 [data-new-reader="1"] .nr-end-ast { color: var(--nr-accent); font-size: 26px; line-height: 1; }
 [data-new-reader="1"] .nr-end-line {
   margin-top: 8px;
   font: 400 14px var(--nr-font-book);
   line-height: normal;
-  letter-spacing: .16em;
-  font-variant: small-caps;
+  letter-spacing: 0;
+  font-variant-caps: normal;
   color: var(--nr-accent);
 }
 /* The markup keeps the spaces of "summary · next chapter →"; they stand for most of the frame's .45 em margins. */
 [data-new-reader="1"] .nr-end-line .nr-sep { margin: 0 .05em; }
-/* "next chapter →" is set a little closer on the desktop layouts (the frames' .nx); the phone sets it as the line. */
-[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-nr-layout="phone"]) .nr-end-line .nr-head-link.is-next { letter-spacing: .12em; }
+/* "Next chapter →" is set as the rest of the line, small italic (owner ruling 11 Dec 2026; it was spaced .12em, the
+   frames' .nx). */
 [data-new-reader="1"] .nr-end-quiet {
   margin: 26px auto 0;
   display: grid;
@@ -626,8 +841,8 @@
 }
 [data-new-reader="1"] .nr-quiet-link {
   font-style: normal;
-  font-variant: small-caps;
-  letter-spacing: .14em;
+  font-variant-caps: normal;
+  letter-spacing: 0;
   color: var(--nr-accent);
   text-decoration: none;
 }
@@ -657,6 +872,21 @@
   width: 100%;
 }
 [data-new-reader="1"] .nr-loading-bar.is-last { width: 70%; }
+/* The phone waits on the new edition's page map. No flash on a quick switch (N-11). */
+[data-new-reader="1"] .nr-phone-edition-wait {
+  position: absolute;
+  inset: 0;
+  height: var(--nr-phone-block);
+  overflow: hidden;
+  pointer-events: none;
+  animation: nr-phone-edition-delay 400ms step-end;
+}
+@keyframes nr-phone-edition-delay { from { visibility: hidden; } to { visibility: visible; } }
+[data-new-reader="1"] .nr-phone-edition-wait .nr-loading-bar {
+  margin-block: calc((var(--nr-phone-line) - 9px) / 2);
+  background: var(--nr-ink);
+  opacity: .1;
+}
 /* Beside the initial the bars stop short, at 62 % of the measure (F272: 853–1183 in a column of 770–1302). */
 [data-new-reader="1"] .nr-loading-bar.is-beside { margin-left: calc(71px * var(--nr-scale) * 1.15); width: 62%; }
 [data-new-reader="1"] .nr-loading-bar.is-beside.is-last { width: calc(70% - 71px * var(--nr-scale) * 1.15); }
@@ -698,18 +928,32 @@
 /* ── The margin reader (measurements.md "Margin reader"; rules 6.1–6.10; N-07) ────────────────────────────────── */
 
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) {
-  /* The notes column narrows first (300 px at 1440 and wider, never under 240 px); then the sheet. */
+  /* The notes column narrows first (at least 240 px); margin cards expand to fill all width right of the sheet. */
   --nr-notes-col: clamp(240px, calc(300px - (1440px - 100vw)), 300px);
   --nr-sheet-left: clamp(64px, calc(100vw * 104 / 1440), 112px);
-  --nr-sheet-width: min(984px, calc(100vw - var(--nr-sheet-left) - 30px - var(--nr-notes-col) - 22px));
-  --nr-sheet-side: calc((var(--nr-sheet-width) - var(--nr-measure)) / 2);
+  --nr-sheet-avail: calc(100vw - var(--nr-sheet-left) - 30px - var(--nr-notes-col) - 24px);
+  --nr-sheet-width: min(calc(var(--nr-measure-base, var(--nr-measure)) + 192px), var(--nr-sheet-avail));
+  --nr-sheet-side: clamp(44px, calc(((var(--nr-sheet-width) - var(--nr-measure)) / 2) * var(--lab-reader-margin-scale, 1)), calc(var(--nr-sheet-width) * .26));
+}
+/* The desktop margin reader's text is 20 % wider than the book's measure (744 px at default margins), and responds
+   to Aa -> Margins (--lab-reader-margin-scale: narrow widens text, wide narrows text with deeper side margins). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] {
+  --nr-measure-base: min(744px, max(620px, calc(var(--nr-sheet-avail) - 192px)));
+  --nr-measure: var(--nr-measure-base);
+}
+/* Scroll mode (leather book step 5, Anders 16 Dec 2026; delight.js scrollGeo): the sheet at x 117, min(946 px,
+   window − 494 px) wide; the measure as above, so a wider sheet only deepens its side margins. Set from the first render
+   (LabApp's inline --nr-sheet-left and --nr-sheet-width, with data-nr-scroll-sheet), so the text is laid out once. With "Continue into the next chapter" off the chapter's
+   window is the sheet: its paper and its side margins, as a chapter's sheet has them. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll-sheet="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:not(:has(.book-scroll-chapter)) {
+  padding: var(--nr-sheet-pad-top) var(--nr-sheet-side) var(--nr-sheet-pad-bottom);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) .lab-page-wrap[data-nr-surface] {
   position: fixed;
   left: 0;
   right: 0;
   top: var(--nr-header-h);
-  bottom: 14px;
+  bottom: 0;
   height: auto;
   margin: 0;
   padding: 0;
@@ -717,8 +961,8 @@
   background: none;
   border: 0;
   box-shadow: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 30px), transparent 100%);
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) { --continuous-paper-pad: 0px; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader {
@@ -774,6 +1018,21 @@
   background: var(--nr-sheet-spine), var(--nr-paper);
   box-shadow: 0 0 0 1px rgba(32,26,19,.08);
 }
+/* The leather book on the desktop (owner, Anders, 11 Dec 2026; realism/styles.css "The leather book"): once the reader
+   is ready, the band down the spine and along the top is the book's leather in its cover colour, and the sheet is the
+   grained paper, lifted by the grain's mean so ink/paper contrast is unchanged on average (rule 2.10). The spine
+   shade, the gaps (6.2), the fades and the room are as they were. Dark, e-ink, the phone held sideways and a tablet
+   keep today's sheet. */
+@media (hover: hover) and (pointer: fine) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before {
+    background: var(--nr-leather, none) 0 0 / 280px 280px, linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+    background-blend-mode: overlay, normal;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after {
+    background: var(--nr-sheet-spine), var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper-lift);
+    background-blend-mode: normal, multiply;
+  }
+}
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before {
   background: #000;
   top: calc(var(--nr-sheet-room) - 1px);
@@ -797,16 +1056,33 @@
   --nr-sheet-left: 30px;
   --nr-sheet-width: calc(100vw - 234px);
 }
+/* No fade at the top (there is no header to read under); the sheet fades out over its last 50px, which run 10px past
+   the window's foot (F026: reference .spg, top and bottom -10px, mask #000 to calc(100% - 50px), then transparent):
+   from 40px above the foot to a fifth of its strength at the foot. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] {
   top: 0;
   bottom: 0;
-  -webkit-mask-image: none;
-  mask-image: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 40px), rgba(0,0,0,.2) 100%);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 40px), rgba(0,0,0,.2) 100%);
+}
+/* Sideways the sheet is plain paper: no spine shading beside the cloth strip (F026: reference .spg). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after {
+  background: var(--nr-paper);
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter,
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .continuous-reader[data-book-scroll="true"] .book-scroll-chapter + .book-scroll-chapter {
   padding-left: 50px;
   padding-right: 40px;
+}
+/* Sideways the cloth is a 6px strip inside the sheet's left edge, x 30 to 36, with no edge along the top (F026:
+   reference .spg::before; S1 review, the edge stood outside at x 24). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before {
+  top: var(--nr-sheet-room);
+  left: 0;
+  right: auto;
+  width: 6px;
+  border-radius: 0;
+  z-index: 0;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .lab-page-wrap[data-nr-surface] .lab-hearing-line {
   font-size: calc(17.5px * var(--nr-scale));
@@ -824,17 +1100,33 @@
 /* ── The phone page (measurements.md "Phone upright") ──────────────────────────────────────────────────────────── */
 
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
-  /* The text block: x 26, y T + 62, W − 52 wide, as many whole lines as fit in H − T − 167. The page holds 24 px
-     more below them: production's clearance the paginators keep at a page's foot (LAB_OVERFLOW_CLEAR_PX). */
+  /* The text block: x 26, y T + 52, W − 52 wide, the paginator fits whole lines in H − T − 107. The page holds 24 px
+     more below them: production's clearance the paginators keep at a page's foot (LAB_OVERFLOW_CLEAR_PX).
+     Owner ruling 10 Dec 2026 ("looks like there could be a few more lines on each page - we want to use the screen real
+     estate we have"): the block starts 10 px under the bar (it was 20) and runs to 12 px above the progress line (which
+     stands at H − 43; it was 62 px above it), so a page holds about two lines more at the same type size.
+     H is the visible window (--lab-vvh, the shell's own height), never 100vh: on iOS Safari 100vh is the large
+     viewport, toolbars retracted, so the page was laid out a few lines taller than the reader sees, the slide showed
+     those lines and the page then lost them as it landed (owner, 11 Dec 2026: "the last lines appearing and
+     disappearing"; scripts/check-new-reader-phone-lastline.mjs). */
+  --nr-phone-top: 52px;
+  --nr-phone-bottom: 55px;
   --nr-phone-line: calc(var(--nr-text-phone-line) * var(--nr-scale) * var(--lab-line-height, 1.48) / 1.48);
-  --nr-phone-block: round(down, calc(100vh - var(--nr-safe-top) - 167px), var(--nr-phone-line));
+  --nr-phone-block: calc(var(--lab-vvh, 100svh) - var(--nr-safe-top) - var(--nr-phone-top) - var(--nr-phone-bottom));
+  /* The page's hidden layout may hold a last line whose ink ends this far under the block: the block holds whole lines
+     and its foot stands 12px above the progress line, but a page counts a line as fitting only if its ink ends above
+     the page box's foot less the 24px clearance, and a last line whose ink ended a pixel under the block's foot (font
+     metrics at 110%) was left to the next page: a whole blank line above the progress line (owner, 12 Dec 2026, iPhone,
+     Proverbs 29 at 110%: "I think one more line fits"). 3px is under what the after-paint check allows (the bar's top
+     less the same 24px leaves 5.4px), so the line that now fits is never cut after it lands (DESIGN-RULES 7.1e). */
+  --nr-phone-tolerance: 3px;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] {
   position: fixed;
   left: var(--nr-phone-side);
   width: calc(100vw - 2 * var(--nr-phone-side));
-  top: calc(var(--nr-safe-top) + 62px);
-  height: calc(var(--nr-phone-block) + 24px);
+  top: calc(var(--nr-safe-top) + var(--nr-phone-top));
+  height: calc(var(--nr-phone-block) + 24px + var(--nr-phone-tolerance));
   margin: 0;
   padding: 0;
   z-index: 2;
@@ -881,36 +1173,70 @@
 [data-new-reader="1"] .nr-leaf-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 [data-new-reader="1"] .nr-leaf-layer:empty { display: none; }
 [data-new-reader="1"] .nr-leaf-spread { position: absolute; inset: 0; }
+/* Note marks on the page the leaf uncovers: under everything that moves (NrLeafTurn). */
+[data-new-reader="1"] .nr-leaf-under { position: absolute; inset: 0; z-index: 0; isolation: isolate; }
 [data-new-reader="1"] .nr-leaf { position: absolute; overflow: hidden; }
+[data-new-reader="1"] .nr-leaf.is-left { clip-path: var(--nr-page-clip-left, none); }
+[data-new-reader="1"] .nr-leaf.is-right { clip-path: var(--nr-page-clip-right, none); }
 [data-new-reader="1"] .nr-leaf-inner { position: absolute; }
-[data-new-reader="1"] .nr-leaf-shade { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; }
+/* The turning leaf (NrLeafCurl): strips of the leaf, each its own clip of the page copy, with its light and shade. A
+   strip is contained (its copy lays out nothing outside it) and hides its back, so the old page shows on the front
+   and the new page on the back. */
+[data-new-reader="1"] .nr-strip { backface-visibility: hidden; contain: strict; clip-path: none; }
+[data-new-reader="1"] .nr-strip-light { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; }
+/* The soft shadow on the page beneath the leaf, cut to that page. */
+[data-new-reader="1"] .nr-curl-shadow-clip { position: absolute; overflow: hidden; pointer-events: none; }
+[data-new-reader="1"] .nr-curl-shadow { position: absolute; top: 0; height: 100%; width: 360px; opacity: 0; }
+[data-new-reader="1"] .nr-curl-shadow.is-right { left: 0; transform-origin: 0 50%; background: linear-gradient(90deg, rgba(0,0,0,.9) 0, rgba(0,0,0,.42) 22%, rgba(0,0,0,.12) 55%, rgba(0,0,0,0) 100%); }
+[data-new-reader="1"] .nr-curl-shadow.is-left { right: 0; transform-origin: 100% 50%; background: linear-gradient(270deg, rgba(0,0,0,.9) 0, rgba(0,0,0,.42) 22%, rgba(0,0,0,.12) 55%, rgba(0,0,0,0) 100%); }
 
 /* ── The desktop panel shell (NrPanelShell; rules 9.2, 9.2b; measurements.md § 2 "The join") ───────────────────── */
 
+/* Rules 9.2a, 9.2c (owner ruling 9 Dec 2026 (owner round 1), scenario 5): the panel is the bar's own surface, --nr-bar. It starts 1px up, over the
+   bar's hairline, so the two meet with no line between them; the hairline runs on down its open sides and foot and
+   along the curved joins. Its shadow falls on the page only, cut at the bar's bottom edge. Inside the panel --nr-panel
+   is the bar's colour too, so every header and surface drawn in the panel's paper is the same colour. */
 [data-new-reader="1"] .nr-panel.is-desktop {
+  --nr-panel: var(--nr-bar);
   position: fixed;
-  top: var(--nr-header-h);
+  top: calc(var(--nr-header-h) - 1px);
   z-index: 40;
-  background: var(--nr-panel);
+  box-sizing: border-box;
+  background: var(--nr-bar);
   color: var(--nr-ink);
+  border: 0 solid var(--nr-bar-line);
+  border-width: 0 1px 1px;
   border-radius: 0 0 var(--nr-r-panel) var(--nr-r-panel);
-  box-shadow: var(--nr-sh-panel);
-  /* Rule 9.2c: the shadow falls on the page only, cut at the bar's bottom edge, never upward onto the bar. */
+  box-shadow: var(--nr-bar-shadow);
   clip-path: inset(0 -140px -140px -140px);
 }
-/* Rules 9.2a, 9.2c: while a desktop panel is open the whole bar is the panel's paper, the same token, edge to edge. */
+/* While a panel is open the bar is the panel's band, --nr-bar, with its hairline (the panel covers the hairline where they
+   meet): bar and panel are one surface (rule 9.2c), as on the phone. Closed, the bar is the surface's own colour (9.2a). */
 [data-new-reader="1"][data-nr-open~="desktop"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-desktop {
-  background: var(--nr-panel);
-  box-shadow: none;
+  background: var(--nr-bar);
+  box-shadow: inset 0 -1px 0 var(--nr-bar-line);
   opacity: 1;
+  transform: none;
   filter: none;
   mix-blend-mode: normal;
 }
-[data-new-reader="1"] .nr-panel.is-desktop.is-flush-right { border-bottom-right-radius: 0; }
-[data-new-reader="1"] .nr-panel.is-desktop.is-flush-left { border-bottom-left-radius: 0; }
+[data-new-reader="1"] .nr-panel.is-desktop.is-flush-right { border-bottom-right-radius: 0; border-right-width: 0; }
+[data-new-reader="1"] .nr-panel.is-desktop.is-flush-left { border-bottom-left-radius: 0; border-left-width: 0; }
+/* The joins of update 1 keep their 16px quarter circle in the bar's colour (background-color --nr-bar, shaped by a
+   mask); the hairline is drawn along the curve, in line with the panel's 1px side and the bar's hairline. */
 [data-new-reader="1"] .nr-panel-join { position: absolute; top: 0; width: 16px; height: 16px; pointer-events: none; }
-[data-new-reader="1"] .nr-panel-join.is-left { left: -16px; background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--nr-panel) 16px); }
-[data-new-reader="1"] .nr-panel-join.is-right { right: -16px; background: radial-gradient(circle at 100% 100%, transparent 15.5px, var(--nr-panel) 16px); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel-join.is-left, [data-new-reader="1"] .nr-panel-join.is-left {
+  left: -16px;
+  background: radial-gradient(circle at 0 100%, transparent 15.25px, var(--nr-bar-line) 15.5px, var(--nr-bar-line) 16.25px, transparent 16.75px) var(--nr-bar);
+  -webkit-mask-image: radial-gradient(circle at 0 100%, transparent 15.25px, #000 15.5px);
+  mask-image: radial-gradient(circle at 0 100%, transparent 15.25px, #000 15.5px);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel-join.is-right, [data-new-reader="1"] .nr-panel-join.is-right {
+  right: -16px;
+  background: radial-gradient(circle at 100% 100%, transparent 15.25px, var(--nr-bar-line) 15.5px, var(--nr-bar-line) 16.25px, transparent 16.75px) var(--nr-bar);
+  -webkit-mask-image: radial-gradient(circle at 100% 100%, transparent 15.25px, #000 15.5px);
+  mask-image: radial-gradient(circle at 100% 100%, transparent 15.25px, #000 15.5px);
+}
 [data-new-reader="1"] .nr-panel-body { position: relative; height: 100%; overflow: auto; border-radius: inherit; }
 
 /* Reduced motion and e-ink: the bar changes state in 0 ms (M-09). */
@@ -918,3 +1244,110 @@
   [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-header, .nr-header *) { transition: none !important; }
 }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] :is(.nr-header, .nr-header *) { transition: none !important; }
+
+@media (pointer: coarse) {
+  /* Keep the line centred until it needs the space at the left of the tools.
+     Leave the back arrow 82 px and the edition and tools 294 px. */
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop:has(.nr-header-aa) .nr-header-line {
+    max-width: calc(100% - 376px);
+    transform: translateX(min(0px, 50vw - 294px - 50%));
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop:has(.nr-header-aa) :is(.nr-header-title, .nr-header-chapter) {
+    min-width: 44px;
+  }
+  /* Truncate the lettering only. Clipping the button would cut off its touch area. */
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop:has(.nr-header-aa) .nr-header-chapter-text {
+    display: block;
+    /* Let italic strokes overhang without moving the label or its hit area. */
+    padding-inline: 3px;
+    margin-inline: -3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-icons:has(.nr-header-aa) {
+    gap: 32px;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop .nr-header-title {
+    min-height: 44px;
+  }
+}
+/* Full screen (F036, R-010): the picture draws no exit control; production's corner hotspot stays where a pointer or a
+   tab finds it and shows on hover or keyboard focus. Leaving is `f` or Escape, as the key hint says (morning review). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-fullscreen-exit-hotspot { opacity: 0; transition: opacity 150ms ease-out; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-fullscreen-exit-hotspot:is(:hover, :focus-visible) { opacity: 1; }
+
+/* ── An iPad held upright reads the phone reader (Anders, 16 Dec 2026, leather-book ruling 6) ─────────────────────────
+   at iPad sizes: the phone page scaled 1.5× (the mock-up, delight/media/p/ipad-up.jpg, is the phone reader laid out at
+   547 px and scaled 1.5×), so the text is 28.5 px on 42.75 px lines and the measure about 65 characters, centred. Only
+   a touch screen at least 744 px wide (the smallest iPad's short side) held upright reads the phone layout that wide. */
+@media (min-width: 744px) and (orientation: portrait) and (pointer: coarse) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
+    --nr-window-scale: 1.5;
+    --nr-phone-side: 39px;
+    --nr-phone-top: 78px;
+    --nr-phone-bottom: 82.5px;
+  }
+  /* Chrome and the page's px-set lines follow the same 1.5× (chrome only: never the paginated text). */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.nr-header, .nr-first-hint, .nr-end-line, .nr-end-quiet) { zoom: 1.5; }
+  /* The page inset is already scaled. The zoomed bar takes the unscaled inset. */
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.is-phone { padding-left: calc(var(--nr-tablet-inset, var(--nr-phone-side)) / 1.5); }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-progress { font-size: 19.5px; }
+}
+
+/* lab.css caps tablet passages at 50rem through 1024px. Centre that same measure. */
+@media (min-width: 744px) and (max-width: 1024px) and (orientation: portrait) and (pointer: coarse) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
+    --nr-tablet-inset: max(var(--nr-phone-side), 50vw - 25rem);
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] {
+    left: var(--nr-tablet-inset);
+    width: calc(100vw - 2 * var(--nr-tablet-inset));
+  }
+}
+
+/* The entry hold (NrSpreadBook, owner feedback 18 Dec 2026: "a returning book flickers quite a bit"): a book the reader
+   comes back to is shown once and whole. While the root says data-nr-enter="hold" (from the book's first layout until
+   its plate is drawn: 2.4 s at most after the reader has settled, 6 s in all) the room's own colour lies over the reader, which is laid out and painted under
+   it (so the plate's canvas is on screen when the cover goes); at "in" the cover fades off in 140 ms and is removed. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-enter]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: inherit;
+  pointer-events: none;
+  opacity: 1;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-enter="in"]::after { opacity: 0; transition: opacity 140ms linear; }
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-enter="in"]::after { transition: none; }
+}
+
+html[data-nr-switch-book]::view-transition-old(root), html[data-nr-switch-book]::view-transition-new(root) {
+  animation-duration: 125ms;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="lab-word"].is-notebook-passage {
+  background-color: color-mix(in srgb, var(--nr-ink) 16%, transparent) !important;
+  border-radius: 2px;
+}
+html[data-nr-switch-book="waiting"]::view-transition-old(root),
+html[data-nr-switch-book="waiting"]::view-transition-new(root) { animation-play-state: paused; }
+
+/* Account prompts reached from the reading and listening limits. */
+[data-new-reader="1"] .lab .lab-account-overlay .lab-account-sheet {
+  background: var(--nr-sheet);
+  color: var(--nr-ink);
+  border: 1px solid var(--nr-panel-line);
+  box-shadow: var(--nr-bar-shadow);
+  font-family: var(--nr-font-book);
+}
+[data-new-reader="1"] .lab .lab-account-overlay.is-desktop-popover .lab-account-sheet { border-radius: 6px; }
+[data-new-reader="1"] .lab .lab-account-sheet .lab-account-title { font: 500 24px/1.15 var(--nr-font-book); }
+[data-new-reader="1"] .lab .lab-account-sheet :is(.lab-account-body,.lab-account-secondary,.lab-account-close) { color: var(--nr-ink); }
+[data-new-reader="1"] .lab .lab-account-sheet .lab-account-body { font: 400 17px/1.4 var(--nr-font-book); }
+[data-new-reader="1"] .lab .lab-account-sheet .lab-account-primary { background: var(--nr-ink); color: var(--nr-sheet); border-color: transparent; }
+[data-new-reader="1"] .lab .lab-account-sheet .lab-account-secondary { font: italic 17px/1.3 var(--nr-font-book); min-height: 44px; }
+
+@media (any-pointer: coarse) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .lab-fullscreen-exit-hotspot { opacity: .8; }
+}

@@ -33,7 +33,7 @@ export const SHOWN_EXPLANATION_LABEL = 'Brief explanation the reader was shown, 
  */
 export function buildLabTalkReference(
   context: LabAskContext,
-  turns: Array<{ role: string; content: string; highlightedText?: string; cancelled?: boolean; shownExplanation?: boolean }>,
+  turns: Array<{ role: string; content: string; highlightedText?: string; readerNote?: string; cancelled?: boolean; shownExplanation?: boolean }>,
   /** The book's prepared story so far (voice/storySoFar.ts). Only chapters before the reader's are included. */
   story?: readonly StorySoFarChapter[] | null,
 ): string {
@@ -54,6 +54,7 @@ export function buildLabTalkReference(
         role: turn.shownExplanation ? 'shown_explanation' : turn.role,
         ...(turn.shownExplanation ? { about: SHOWN_EXPLANATION_LABEL } : {}),
         ...(quote ? { quote: quote.slice(0, 1200) } : {}),
+        ...(turn.readerNote ? { readerNote: turn.readerNote.slice(0, 1200) } : {}),
         content: turn.content.replace(/\s+/g, ' ').trim().slice(0, 1200),
       }]
     })

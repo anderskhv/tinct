@@ -90,15 +90,15 @@ describe('requests', () => {
     for (const pack of ['chat_pack_200', 'top_up_10'] as const) {
       const fetchImpl = vi.fn(async (_input: string, _init?: RequestInit) => Response.json({ url: 'https://checkout.stripe.com/c/pay' }))
       expect(await startTopUpCheckout('tok', pack, fetchImpl)).toBe('https://checkout.stripe.com/c/pay')
-      expect(JSON.parse(String(fetchImpl.mock.calls[0][1]?.body))).toEqual({ type: pack })
+      expect(JSON.parse(String(fetchImpl.mock.calls[0][1]?.body))).toEqual({ type: pack, return_to: '/' })
     }
   })
 
-  it('names the reader on chapter notes and Catch me up only while the switch is on', () => {
+  it('names the reader on chapter notes and Catch me up, switch on or off, so their cards never draw on the guest ceiling', () => {
     expect(allowanceAuthHeaders('tok')).toEqual({ Authorization: 'Bearer tok' })
     expect(allowanceAuthHeaders(null)).toEqual({})
     switchState.on = false
-    expect(allowanceAuthHeaders('tok')).toEqual({})
+    expect(allowanceAuthHeaders('tok')).toEqual({ Authorization: 'Bearer tok' })
   })
 })
 

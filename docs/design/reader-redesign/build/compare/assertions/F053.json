@@ -30,7 +30,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 22,
+    "x": 26,
     "y": 60,
     "width": 78.75,
     "height": 22
@@ -41,7 +41,7 @@
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "4 · The Counterpane ∨",
    "box": {
-    "x": 119.75,
+    "x": 123.75,
     "y": 57.5,
     "width": 168,
     "height": 27
@@ -59,13 +59,13 @@
    }
   },
   {
-   "name": "text region",
+   "name": "text region [phone page, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 684
    }
   },
   {
@@ -108,6 +108,11 @@
   {
    "name": "one quiet line at a time (R-154)",
    "selector": "[data-testid=\"nr-notice\"]",
+   "count": 1
+  },
+  {
+   "name": "the fold lies on the page’s spine side (rule 7.13; owner ruling 9 Dec 2026, owner round 1)",
+   "selector": "[data-testid=\"lab-root\"][data-nr-leaf]",
    "count": 1
   }
  ],

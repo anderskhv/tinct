@@ -5,7 +5,8 @@ import { HOLD_READER_LINE } from '../data/editionAvailability'
  * No storage migration, deletion, preference substitution or network write.
  * The hold's own reason is internal and never shown (9 Dec 2026): one neutral line instead.
  */
-export function EditionHoldPanel({ title, edition, highlights, onRecover }: {
+export function EditionHoldPanel({ title, edition, highlights, onRecover, libraryHref = '/library' }: {
+  libraryHref?: string
   title: string
   edition: string
   highlights: readonly { id: string; text?: string; note?: string; chapterNumber: number; editionKey?: string }[]
@@ -18,7 +19,7 @@ export function EditionHoldPanel({ title, edition, highlights, onRecover }: {
     <p>Your saved place, highlights, notes and reading history are retained. We have not switched your edition.</p>
     <p>You can open the preserved edition to recover a passage or use Contents to review your notes. This recovery view does not advance your saved reading place or history.</p>
     <button type="button" onClick={onRecover}>Open preserved edition and annotations</button>
-    <p><a href="/library">Return to the library</a></p>
+    <p><a href={libraryHref}>Return to the library</a></p>
     <details><summary>Saved highlights and notes ({highlights.length})</summary>
       {highlights.map(mark => <section key={mark.id}>
         <p>Chapter {mark.chapterNumber} · {mark.editionKey}</p>

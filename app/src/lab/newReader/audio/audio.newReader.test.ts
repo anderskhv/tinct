@@ -2,7 +2,7 @@
  * Slice S5 (audio): the chapter time of the ribbon (build/DATA.md § 4) and the one speed list (DESIGN-RULES.md 13.2).
  */
 import { describe, expect, it } from 'vitest'
-import { chapterShare, chapterTimeText, formatChapterTime, speedLabel, speedSteps } from './time'
+import { chapterShare, chapterTimeText, estimatedChapterClock, formatChapterTime, speedLabel, speedSteps } from './time'
 import { NR_COPY_S5 } from '../../../i18n/newReaderCopy/s5'
 
 describe('formatChapterTime (DATA.md § 4 rule 2)', () => {
@@ -16,19 +16,18 @@ describe('formatChapterTime (DATA.md § 4 rule 2)', () => {
   })
 })
 
-describe('chapterTimeText (DATA.md § 4 rules 1, 4, 6)', () => {
+describe('chapterTimeText (DATA.md § 4 rules 1, 6)', () => {
   it('reads elapsed / total', () => {
-    expect(chapterTimeText(148, 852, false)).toBe('2:28 / 14:12')
+    expect(chapterTimeText(148, 852)).toBe('2:28 / 14:12')
   })
-  it('puts "~" before an estimated total, and none once it is known', () => {
-    expect(chapterTimeText(148, 852, true)).toBe('2:28 / ~14:12')
-    expect(chapterTimeText(148, 852, false)).not.toContain('~')
+  it('never shows "~" (Anders, 16 Dec 2026: cut the tilde)', () => {
+    expect(chapterTimeText(148, 852)).not.toContain('~')
   })
   it('never shows elapsed above the total', () => {
-    expect(chapterTimeText(900, 852, false)).toBe('14:12 / 14:12')
+    expect(chapterTimeText(900, 852)).toBe('14:12 / 14:12')
   })
   it('shows no text while there is no total', () => {
-    expect(chapterTimeText(0, 0, false)).toBeNull()
+    expect(chapterTimeText(0, 0)).toBeNull()
   })
   it('gives the scrubber a share between 0 and 1', () => {
     expect(chapterShare(426, 852)).toBe(.5)
@@ -51,5 +50,22 @@ describe('S5 words (owner ruling Q-001)', () => {
       expect(row.en.length, key).toBeGreaterThan(0)
       expect(row.da.length, key).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('estimatedChapterClock: the ribbon keeps a clock when the clips are not built (read-through 2, bug E)', () => {
+  const paragraphs = ['a'.repeat(160), 'one two three four', 'b'.repeat(32)]
+  it('totals production\'s estimate (the measured 16 characters a second, at least a second a paragraph)', () => {
+    expect(estimatedChapterClock(paragraphs, null)).toEqual({ time: 0, duration: 10 + 18 / 16 + 2 })
+  })
+  it('counts the paragraphs before the place and the words before it in its own paragraph', () => {
+    const clock = estimatedChapterClock(paragraphs, { paragraphIndex: 1, wordIndex: 2 })
+    expect(clock.time).toBeCloseTo(10 + 'one two'.length / 16)
+    expect(chapterTimeText(clock.time, clock.duration)).toBe('0:10 / 0:13')
+  })
+  it('never runs past the chapter; no place reads as the chapter\'s start', () => {
+    expect(estimatedChapterClock(paragraphs, { paragraphIndex: 9, wordIndex: 0 }).time).toBeCloseTo(10 + 18 / 16 + 2)
+    expect(estimatedChapterClock(paragraphs, { paragraphIndex: 1, wordIndex: 99 }).time).toBeCloseTo(10 + 18 / 16)
+    expect(estimatedChapterClock([], { paragraphIndex: 0, wordIndex: 0 })).toEqual({ time: 0, duration: 0 })
   })
 })

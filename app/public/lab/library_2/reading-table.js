@@ -472,6 +472,9 @@ function wire(view, table, demo, keepBookId, options={}) {
   async function continueReading(index = current) {
     const b = table.reading[index];
     if (!b || document.body.classList.contains('leaving')) return;
+    // The reader is leaving for the book: the hero's "so far" summary still waiting to be asked for is not
+    // (read-through 2, bug D: a paid /api/lab-recap went out as the Bible opened).
+    clearTimeout(summaryTimer);
     if(options.onOpen){try{await options.onOpen(b.bookId,b.linked?'linked':'reading',books[index].querySelector('.rt-front img'));}catch{options.onError?.('This book could not open. Please try again.');}return;}
     document.body.classList.add('leaving');
     const destination = demo || !view.api ? Promise.resolve(`/library?book=${encodeURIComponent(b.bookId)}&view=book-detail`) : view.api.readerDestination(b.bookId, null);
@@ -549,7 +552,7 @@ function wire(view, table, demo, keepBookId, options={}) {
     // Its own entry, held: a removal mid-preparation renumbers the row.
     const entry = table.reading[i];
     const img = book.querySelector('.rt-front img');
-    if(options.prepareCover&&!entry.own){const canvas=document.createElement('canvas');try{await options.prepareCover(entry.bookId,canvas);const blob=await new Promise(resolve=>{try{canvas.toBlob(resolve,'image/jpeg',.88);}catch{resolve(null);}});wearCover(book,img,blob?URL.createObjectURL(blob):canvas.toDataURL('image/jpeg',.88));}catch{}}
+    if(options.prepareCover&&!entry.own){const canvas=document.createElement('canvas');try{await options.prepareCover(entry.bookId,canvas);if(canvas.dataset.leather)img.dataset.leather=canvas.dataset.leather;const blob=await new Promise(resolve=>{try{canvas.toBlob(resolve,'image/jpeg',.88);}catch{resolve(null);}});wearCover(book,img,blob?URL.createObjectURL(blob):canvas.toDataURL('image/jpeg',.88));}catch{}}
     else if(entry.own){try{const src=deskCover(entry);if(!tableCovers.has(src))thumbFor.set(src,entry.bookId);wearCover(book,img,await tableCover(src));}catch{}}
     const [{ name, colour }] = await Promise.all([
       prepareArtwork(entry),

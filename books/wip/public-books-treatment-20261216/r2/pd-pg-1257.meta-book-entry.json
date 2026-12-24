@@ -1,0 +1,820 @@
+{
+ "book": {
+  "id": "pd-pg-1257",
+  "title": "The Three Musketeers",
+  "author": "Alexandre Dumas",
+  "description": "D'Artagnan rides to Paris to join the King's Musketeers and falls in with Athos, Porthos and Aramis against Cardinal Richelieu and the spy Milady. Dumas's adventure of friendship, duels and court intrigue in 1620s France.",
+  "year": 1865,
+  "wordCount": 228589,
+  "coverColor": "#1c1c1a",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Translation",
+    "aligned": false,
+    "hasAudio": false,
+    "year": null
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-1257",
+  "title": "The Three Musketeers",
+  "author": "Alexandre Dumas",
+  "summary": "D'Artagnan rides to Paris to join the King's Musketeers and falls in with Athos, Porthos and Aramis against Cardinal Richelieu and the spy Milady. Dumas's adventure of friendship, duels and court intrigue in 1620s France.",
+  "blurb": "D'Artagnan rides to Paris to join the King's Musketeers and falls in with Athos, Porthos and Aramis against Cardinal Richelieu and the spy Milady. Dumas's adventure of friendship, duels and court intrigue in 1620s France.",
+  "displayYear": "1844",
+  "wordCount": 228589,
+  "cover": {
+   "kind": "generated",
+   "background": "#1c1c1a",
+   "accent": "#e9dfc4",
+   "spine": "#1c1c1a"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-1257/cover",
+   "srcSet": "/api/public-books/pd-pg-1257/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "adventure"
+  ],
+  "houseIds": [
+   "novel"
+  ],
+  "placement": [
+   {
+    "houseId": "novel",
+    "houseTitle": "Fiction",
+    "houseSubtitle": "Novels and stories, by tradition",
+    "houseHue": 25,
+    "shelfId": "adventure",
+    "shelfTitle": "Adventure",
+    "shelfSubtitle": "Journeys, wagers and the open sea",
+    "shelfHue": 60
+   }
+  ],
+  "topics": [
+   "novel",
+   "modern",
+   "Adventure",
+   "Fiction"
+  ],
+  "form": "novel",
+  "era": "modern",
+  "year": 1844,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Translation",
+    "translator": null,
+    "year": null,
+    "aligned": false,
+    "group": "human",
+    "provenance": "human-translation",
+    "provenanceLabel": "Human translation (translator not named)",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 228589,
+    "readingStructure": {
+     "totalParagraphs": 8155,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "The Three Musketeers",
+       "paragraphCount": 2
+      },
+      {
+       "number": 2,
+       "title": "Author’s Preface",
+       "paragraphCount": 13
+      },
+      {
+       "number": 3,
+       "title": "Chapter 1. The Three Presents of D’Artagnan the Elder",
+       "paragraphCount": 115
+      },
+      {
+       "number": 4,
+       "title": "Chapter 2. The Antechamber of M. De Tréville",
+       "paragraphCount": 63
+      },
+      {
+       "number": 5,
+       "title": "Chapter 3. The Audience",
+       "paragraphCount": 91
+      },
+      {
+       "number": 6,
+       "title": "Chapter 4. The Shoulder of Athos, the Baldric of Porthos and the Handkerchief of Aramis",
+       "paragraphCount": 76
+      },
+      {
+       "number": 7,
+       "title": "Chapter 5. The King’s Musketeers and the Cardinal’s Guards",
+       "paragraphCount": 120
+      },
+      {
+       "number": 8,
+       "title": "Chapter 6. His Majesty King Louis XIII.",
+       "paragraphCount": 189
+      },
+      {
+       "number": 9,
+       "title": "Chapter 7. The Interior of the Musketeers",
+       "paragraphCount": 44
+      },
+      {
+       "number": 10,
+       "title": "Chapter 8. Concerning a Court Intrigue",
+       "paragraphCount": 127
+      },
+      {
+       "number": 11,
+       "title": "Chapter 9. D’Artagnan Shows Himself",
+       "paragraphCount": 119
+      },
+      {
+       "number": 12,
+       "title": "Chapter 10. A Mousetrap in the Seventeenth Century",
+       "paragraphCount": 127
+      },
+      {
+       "number": 13,
+       "title": "Chapter 11. In Which the Plot Thickens",
+       "paragraphCount": 221
+      },
+      {
+       "number": 14,
+       "title": "Chapter 12. George Villiers, Duke of Buckingham",
+       "paragraphCount": 65
+      },
+      {
+       "number": 15,
+       "title": "Chapter 13. Monsieur Bonacieux",
+       "paragraphCount": 111
+      },
+      {
+       "number": 16,
+       "title": "Chapter 14. The Man of Meung",
+       "paragraphCount": 185
+      },
+      {
+       "number": 17,
+       "title": "Chapter 15. Men of the Robe and Men of the Sword",
+       "paragraphCount": 86
+      },
+      {
+       "number": 18,
+       "title": "Chapter 16. In Which M. Séguier, Keeper of the Seals, Looks More Than Once for the Bell",
+       "paragraphCount": 134
+      },
+      {
+       "number": 19,
+       "title": "Chapter 17. Bonacieux at Home",
+       "paragraphCount": 178
+      },
+      {
+       "number": 20,
+       "title": "Chapter 18. Lover and Husband",
+       "paragraphCount": 140
+      },
+      {
+       "number": 21,
+       "title": "Chapter 19. Plan of Campaign",
+       "paragraphCount": 146
+      },
+      {
+       "number": 22,
+       "title": "Chapter 20. The Journey",
+       "paragraphCount": 156
+      },
+      {
+       "number": 23,
+       "title": "Chapter 21. The Countess De Winter",
+       "paragraphCount": 101
+      },
+      {
+       "number": 24,
+       "title": "Chapter 22. The Ballet of La Merlaison",
+       "paragraphCount": 57
+      },
+      {
+       "number": 25,
+       "title": "Chapter 23. The Rendezvous",
+       "paragraphCount": 161
+      },
+      {
+       "number": 26,
+       "title": "Chapter 24. The Pavilion",
+       "paragraphCount": 88
+      },
+      {
+       "number": 27,
+       "title": "Chapter 25. PORTHOS",
+       "paragraphCount": 236
+      },
+      {
+       "number": 28,
+       "title": "Chapter 26. Aramis and His Thesis",
+       "paragraphCount": 190
+      },
+      {
+       "number": 29,
+       "title": "Chapter 27. The Wife of Athos",
+       "paragraphCount": 247
+      },
+      {
+       "number": 30,
+       "title": "Chapter 28. The Return",
+       "paragraphCount": 218
+      },
+      {
+       "number": 31,
+       "title": "Chapter 29. Hunting for the Equipments",
+       "paragraphCount": 100
+      },
+      {
+       "number": 32,
+       "title": "Chapter 30. D’Artagnan and the Englishman",
+       "paragraphCount": 91
+      },
+      {
+       "number": 33,
+       "title": "Chapter 31. English and French",
+       "paragraphCount": 88
+      },
+      {
+       "number": 34,
+       "title": "Chapter 32. A Procurator’s Dinner",
+       "paragraphCount": 101
+      },
+      {
+       "number": 35,
+       "title": "Chapter 33. Soubrette and Mistress",
+       "paragraphCount": 148
+      },
+      {
+       "number": 36,
+       "title": "Chapter 34. In Which the Equipment of Aramis and Porthos Is Treated of",
+       "paragraphCount": 107
+      },
+      {
+       "number": 37,
+       "title": "Chapter 35. A Gascon a Match for Cupid",
+       "paragraphCount": 72
+      },
+      {
+       "number": 38,
+       "title": "Chapter 36. Dream of Vengeance",
+       "paragraphCount": 135
+      },
+      {
+       "number": 39,
+       "title": "Chapter 37. Milady’s Secret",
+       "paragraphCount": 83
+      },
+      {
+       "number": 40,
+       "title": "Chapter 38. How, Without Incommoding Himself, Athos Procures His Equipment",
+       "paragraphCount": 146
+      },
+      {
+       "number": 41,
+       "title": "Chapter 39. A VISION",
+       "paragraphCount": 109
+      },
+      {
+       "number": 42,
+       "title": "Chapter 40. A Terrible Vision",
+       "paragraphCount": 79
+      },
+      {
+       "number": 43,
+       "title": "Chapter 41. The Siege of La Rochelle",
+       "paragraphCount": 120
+      },
+      {
+       "number": 44,
+       "title": "Chapter 42. The Anjou Wine",
+       "paragraphCount": 117
+      },
+      {
+       "number": 45,
+       "title": "Chapter 43. The Sign of the Red Dovecot",
+       "paragraphCount": 82
+      },
+      {
+       "number": 46,
+       "title": "Chapter 44. The Utility of Stovepipes",
+       "paragraphCount": 108
+      },
+      {
+       "number": 47,
+       "title": "Chapter 45. A Conjugal Scene",
+       "paragraphCount": 72
+      },
+      {
+       "number": 48,
+       "title": "Chapter 46. The Bastion Saint-Gervais",
+       "paragraphCount": 100
+      },
+      {
+       "number": 49,
+       "title": "Chapter 47. The Council of the Musketeers",
+       "paragraphCount": 278
+      },
+      {
+       "number": 50,
+       "title": "Chapter 48. A Family Affair",
+       "paragraphCount": 178
+      },
+      {
+       "number": 51,
+       "title": "Chapter 49. FATALITY",
+       "paragraphCount": 81
+      },
+      {
+       "number": 52,
+       "title": "Chapter 50. Chat Between Brother and Sister",
+       "paragraphCount": 70
+      },
+      {
+       "number": 53,
+       "title": "Chapter 51. OFFICER",
+       "paragraphCount": 83
+      },
+      {
+       "number": 54,
+       "title": "Chapter 52. CAPTIVITY: The First Day",
+       "paragraphCount": 61
+      },
+      {
+       "number": 55,
+       "title": "Chapter 53. CAPTIVITY: The Second Day",
+       "paragraphCount": 88
+      },
+      {
+       "number": 56,
+       "title": "Chapter 54. CAPTIVITY: The Third Day",
+       "paragraphCount": 95
+      },
+      {
+       "number": 57,
+       "title": "Chapter 55. CAPTIVITY: The Fourth Day",
+       "paragraphCount": 92
+      },
+      {
+       "number": 58,
+       "title": "Chapter 56. CAPTIVITY: The Fifth Day",
+       "paragraphCount": 147
+      },
+      {
+       "number": 59,
+       "title": "Chapter 57. Means for Classical Tragedy",
+       "paragraphCount": 86
+      },
+      {
+       "number": 60,
+       "title": "Chapter 58. ESCAPE",
+       "paragraphCount": 145
+      },
+      {
+       "number": 61,
+       "title": "Chapter 59. What Took Place at Portsmouth August 23, 1628",
+       "paragraphCount": 148
+      },
+      {
+       "number": 62,
+       "title": "Chapter 60. In France",
+       "paragraphCount": 51
+      },
+      {
+       "number": 63,
+       "title": "Chapter 61. The Carmelite Convent at Béthune",
+       "paragraphCount": 178
+      },
+      {
+       "number": 64,
+       "title": "Chapter 62. Two Varieties of Demons",
+       "paragraphCount": 127
+      },
+      {
+       "number": 65,
+       "title": "Chapter 63. The Drop of Water",
+       "paragraphCount": 225
+      },
+      {
+       "number": 66,
+       "title": "Chapter 64. The Man in the Red Cloak",
+       "paragraphCount": 46
+      },
+      {
+       "number": 67,
+       "title": "Chapter 65. TRIAL",
+       "paragraphCount": 107
+      },
+      {
+       "number": 68,
+       "title": "Chapter 66. EXECUTION",
+       "paragraphCount": 60
+      },
+      {
+       "number": 69,
+       "title": "Chapter 67. CONCLUSION",
+       "paragraphCount": 131
+      },
+      {
+       "number": 70,
+       "title": "Epilogue",
+       "paragraphCount": 14
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 8155,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "The Three Musketeers",
+     "paragraphCount": 2
+    },
+    {
+     "number": 2,
+     "title": "Author’s Preface",
+     "paragraphCount": 13
+    },
+    {
+     "number": 3,
+     "title": "Chapter 1. The Three Presents of D’Artagnan the Elder",
+     "paragraphCount": 115
+    },
+    {
+     "number": 4,
+     "title": "Chapter 2. The Antechamber of M. De Tréville",
+     "paragraphCount": 63
+    },
+    {
+     "number": 5,
+     "title": "Chapter 3. The Audience",
+     "paragraphCount": 91
+    },
+    {
+     "number": 6,
+     "title": "Chapter 4. The Shoulder of Athos, the Baldric of Porthos and the Handkerchief of Aramis",
+     "paragraphCount": 76
+    },
+    {
+     "number": 7,
+     "title": "Chapter 5. The King’s Musketeers and the Cardinal’s Guards",
+     "paragraphCount": 120
+    },
+    {
+     "number": 8,
+     "title": "Chapter 6. His Majesty King Louis XIII.",
+     "paragraphCount": 189
+    },
+    {
+     "number": 9,
+     "title": "Chapter 7. The Interior of the Musketeers",
+     "paragraphCount": 44
+    },
+    {
+     "number": 10,
+     "title": "Chapter 8. Concerning a Court Intrigue",
+     "paragraphCount": 127
+    },
+    {
+     "number": 11,
+     "title": "Chapter 9. D’Artagnan Shows Himself",
+     "paragraphCount": 119
+    },
+    {
+     "number": 12,
+     "title": "Chapter 10. A Mousetrap in the Seventeenth Century",
+     "paragraphCount": 127
+    },
+    {
+     "number": 13,
+     "title": "Chapter 11. In Which the Plot Thickens",
+     "paragraphCount": 221
+    },
+    {
+     "number": 14,
+     "title": "Chapter 12. George Villiers, Duke of Buckingham",
+     "paragraphCount": 65
+    },
+    {
+     "number": 15,
+     "title": "Chapter 13. Monsieur Bonacieux",
+     "paragraphCount": 111
+    },
+    {
+     "number": 16,
+     "title": "Chapter 14. The Man of Meung",
+     "paragraphCount": 185
+    },
+    {
+     "number": 17,
+     "title": "Chapter 15. Men of the Robe and Men of the Sword",
+     "paragraphCount": 86
+    },
+    {
+     "number": 18,
+     "title": "Chapter 16. In Which M. Séguier, Keeper of the Seals, Looks More Than Once for the Bell",
+     "paragraphCount": 134
+    },
+    {
+     "number": 19,
+     "title": "Chapter 17. Bonacieux at Home",
+     "paragraphCount": 178
+    },
+    {
+     "number": 20,
+     "title": "Chapter 18. Lover and Husband",
+     "paragraphCount": 140
+    },
+    {
+     "number": 21,
+     "title": "Chapter 19. Plan of Campaign",
+     "paragraphCount": 146
+    },
+    {
+     "number": 22,
+     "title": "Chapter 20. The Journey",
+     "paragraphCount": 156
+    },
+    {
+     "number": 23,
+     "title": "Chapter 21. The Countess De Winter",
+     "paragraphCount": 101
+    },
+    {
+     "number": 24,
+     "title": "Chapter 22. The Ballet of La Merlaison",
+     "paragraphCount": 57
+    },
+    {
+     "number": 25,
+     "title": "Chapter 23. The Rendezvous",
+     "paragraphCount": 161
+    },
+    {
+     "number": 26,
+     "title": "Chapter 24. The Pavilion",
+     "paragraphCount": 88
+    },
+    {
+     "number": 27,
+     "title": "Chapter 25. PORTHOS",
+     "paragraphCount": 236
+    },
+    {
+     "number": 28,
+     "title": "Chapter 26. Aramis and His Thesis",
+     "paragraphCount": 190
+    },
+    {
+     "number": 29,
+     "title": "Chapter 27. The Wife of Athos",
+     "paragraphCount": 247
+    },
+    {
+     "number": 30,
+     "title": "Chapter 28. The Return",
+     "paragraphCount": 218
+    },
+    {
+     "number": 31,
+     "title": "Chapter 29. Hunting for the Equipments",
+     "paragraphCount": 100
+    },
+    {
+     "number": 32,
+     "title": "Chapter 30. D’Artagnan and the Englishman",
+     "paragraphCount": 91
+    },
+    {
+     "number": 33,
+     "title": "Chapter 31. English and French",
+     "paragraphCount": 88
+    },
+    {
+     "number": 34,
+     "title": "Chapter 32. A Procurator’s Dinner",
+     "paragraphCount": 101
+    },
+    {
+     "number": 35,
+     "title": "Chapter 33. Soubrette and Mistress",
+     "paragraphCount": 148
+    },
+    {
+     "number": 36,
+     "title": "Chapter 34. In Which the Equipment of Aramis and Porthos Is Treated of",
+     "paragraphCount": 107
+    },
+    {
+     "number": 37,
+     "title": "Chapter 35. A Gascon a Match for Cupid",
+     "paragraphCount": 72
+    },
+    {
+     "number": 38,
+     "title": "Chapter 36. Dream of Vengeance",
+     "paragraphCount": 135
+    },
+    {
+     "number": 39,
+     "title": "Chapter 37. Milady’s Secret",
+     "paragraphCount": 83
+    },
+    {
+     "number": 40,
+     "title": "Chapter 38. How, Without Incommoding Himself, Athos Procures His Equipment",
+     "paragraphCount": 146
+    },
+    {
+     "number": 41,
+     "title": "Chapter 39. A VISION",
+     "paragraphCount": 109
+    },
+    {
+     "number": 42,
+     "title": "Chapter 40. A Terrible Vision",
+     "paragraphCount": 79
+    },
+    {
+     "number": 43,
+     "title": "Chapter 41. The Siege of La Rochelle",
+     "paragraphCount": 120
+    },
+    {
+     "number": 44,
+     "title": "Chapter 42. The Anjou Wine",
+     "paragraphCount": 117
+    },
+    {
+     "number": 45,
+     "title": "Chapter 43. The Sign of the Red Dovecot",
+     "paragraphCount": 82
+    },
+    {
+     "number": 46,
+     "title": "Chapter 44. The Utility of Stovepipes",
+     "paragraphCount": 108
+    },
+    {
+     "number": 47,
+     "title": "Chapter 45. A Conjugal Scene",
+     "paragraphCount": 72
+    },
+    {
+     "number": 48,
+     "title": "Chapter 46. The Bastion Saint-Gervais",
+     "paragraphCount": 100
+    },
+    {
+     "number": 49,
+     "title": "Chapter 47. The Council of the Musketeers",
+     "paragraphCount": 278
+    },
+    {
+     "number": 50,
+     "title": "Chapter 48. A Family Affair",
+     "paragraphCount": 178
+    },
+    {
+     "number": 51,
+     "title": "Chapter 49. FATALITY",
+     "paragraphCount": 81
+    },
+    {
+     "number": 52,
+     "title": "Chapter 50. Chat Between Brother and Sister",
+     "paragraphCount": 70
+    },
+    {
+     "number": 53,
+     "title": "Chapter 51. OFFICER",
+     "paragraphCount": 83
+    },
+    {
+     "number": 54,
+     "title": "Chapter 52. CAPTIVITY: The First Day",
+     "paragraphCount": 61
+    },
+    {
+     "number": 55,
+     "title": "Chapter 53. CAPTIVITY: The Second Day",
+     "paragraphCount": 88
+    },
+    {
+     "number": 56,
+     "title": "Chapter 54. CAPTIVITY: The Third Day",
+     "paragraphCount": 95
+    },
+    {
+     "number": 57,
+     "title": "Chapter 55. CAPTIVITY: The Fourth Day",
+     "paragraphCount": 92
+    },
+    {
+     "number": 58,
+     "title": "Chapter 56. CAPTIVITY: The Fifth Day",
+     "paragraphCount": 147
+    },
+    {
+     "number": 59,
+     "title": "Chapter 57. Means for Classical Tragedy",
+     "paragraphCount": 86
+    },
+    {
+     "number": 60,
+     "title": "Chapter 58. ESCAPE",
+     "paragraphCount": 145
+    },
+    {
+     "number": 61,
+     "title": "Chapter 59. What Took Place at Portsmouth August 23, 1628",
+     "paragraphCount": 148
+    },
+    {
+     "number": 62,
+     "title": "Chapter 60. In France",
+     "paragraphCount": 51
+    },
+    {
+     "number": 63,
+     "title": "Chapter 61. The Carmelite Convent at Béthune",
+     "paragraphCount": 178
+    },
+    {
+     "number": 64,
+     "title": "Chapter 62. Two Varieties of Demons",
+     "paragraphCount": 127
+    },
+    {
+     "number": 65,
+     "title": "Chapter 63. The Drop of Water",
+     "paragraphCount": 225
+    },
+    {
+     "number": 66,
+     "title": "Chapter 64. The Man in the Red Cloak",
+     "paragraphCount": 46
+    },
+    {
+     "number": 67,
+     "title": "Chapter 65. TRIAL",
+     "paragraphCount": 107
+    },
+    {
+     "number": 68,
+     "title": "Chapter 66. EXECUTION",
+     "paragraphCount": 60
+    },
+    {
+     "number": 69,
+     "title": "Chapter 67. CONCLUSION",
+     "paragraphCount": 131
+    },
+    {
+     "number": 70,
+     "title": "Epilogue",
+     "paragraphCount": 14
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100013,
+  "public": {
+   "workId": "pg:1257",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/1257",
+   "licence": "Public domain",
+   "addedAt": "2026-10-08T15:32:46.576Z"
+  }
+ }
+}

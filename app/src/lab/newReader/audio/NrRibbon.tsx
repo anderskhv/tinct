@@ -7,10 +7,17 @@
  * One line takes the place of label, scrubber and time when there is something to say: "back to the voice", the end of
  * the book, the guest's five minutes, a narration failure, no audio, offline (N-44, N-46, N-47). Every control calls the
  * handler production's dock and phone bar call; the ribbon holds no playback state of its own.
+ *
+ * Talk is this ribbon too (owner ruling, Anders, 11 Dec 2026, option A refined: Talk looks and sits exactly like the
+ * narration ribbon, in every layout; DESIGN-RULES.md 12.5a). With `talk` the same frame, place and motion hold Talk's
+ * row (ai/talk/NrTalkRibbon.tsx) instead of narration's. The last control is the toggle between the two: Talk's mark
+ * in narration's ribbon, ▶ in Talk's; LabApp's handlers keep production's hand-over (narration pauses while Talk runs
+ * and resumes after).
  */
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { NrLayout } from '../core/seam'
+import { prepareAudioSettings } from './audioSettingsEntry'
 import { NrSpeedTray } from './NrSpeedTray'
 import { speedLabel } from './time'
 
@@ -55,10 +62,26 @@ export interface NrRibbonProps {
   /** "back to the voice ↓/↑" (N-44): the arrow points to where the voice is. */
   voiceAway?: { direction: 'up' | 'down'; onPress: () => void } | null
   message?: NrRibbonMessage | null
-  /** The spread: where the book stands, so the ribbon lies along its foot (measurements: x 64, y 829, w 1312). */
+  /** The spread: where the book stands, so the ribbon lies along its foot, in the foot line's room (measurements:
+   *  x 64, y 849, w 1312 at 1440 x 900; the board reaches 41 px under the pages to hold it). */
   bookBox?: { left: number; width: number; bottom: number } | null
   /** The margin reader: the sheet's left edge and width (the ribbon is 6 px wider on the left). */
   sheetBox?: { left: number; width: number } | null
+  /** Talk's row (rule 12.5a): while Talk runs the ribbon holds it in place of narration's. */
+  talk?: ReactNode
+  /** The toggle between narration and Talk, the row's last control: where it goes and what it does. */
+  toggle?: { to: 'talk' | 'narration'; onPress: () => void } | null
+}
+
+/** Talk's mark for the toggle: a small ring of dots, the dotted orb drawn still. */
+function TalkMarkIcon({ size }: { size: number }) {
+  const dots = Array.from({ length: 10 }, (_, i) => {
+    const angle = (i / 10) * Math.PI * 2
+    return <circle key={i} cx={12 + Math.cos(angle) * 7.5} cy={12 + Math.sin(angle) * 7.5} r={1.25} />
+  })
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+    {dots}<circle cx="12" cy="12" r="2.6" />
+  </svg>
 }
 
 const SKIP_DESKTOP = 30
@@ -104,6 +127,9 @@ function ArrowIcon({ up }: { up: boolean }) {
 
 export function NrRibbon(props: NrRibbonProps) {
   const t = useReaderText()
+  // Only a listener needs the panel on the first click. A failed warmup
+  // is retried by the normal lazy import if the reader opens settings.
+  useEffect(() => { void prepareAudioSettings().catch(() => undefined) }, [])
   const phone = props.layout === 'phone'
   const skip = phone ? SKIP_PHONE : SKIP_DESKTOP
   const ref = useRef<HTMLDivElement>(null)
@@ -128,11 +154,14 @@ export function NrRibbon(props: NrRibbonProps) {
   }, [])
 
   const place: Record<string, string | number> = {}
-  if (props.layout === 'spread' && props.bookBox) { place.left = props.bookBox.left; place.width = props.bookBox.width; place.top = props.bookBox.bottom + 12 }
-  if ((props.layout === 'margin' || props.layout === 'sideways') && props.sheetBox) { place.left = props.sheetBox.left - 6; place.width = props.sheetBox.width + 6 }
+  // 17 Dec 2026 (Anders, round 2): the ribbon is the foot of the cloth itself: its ends are the painted leather's edges (0.5 px in
+  // from the pages' left, 1.41 % of the width past their right; the photographed leather slides 17.9 px left over a whole book, measured on the plate), and it starts 8 px above the pages' foot so it covers the dark fold at the gutter.
+  if (props.layout === 'spread' && props.bookBox) { place.left = props.bookBox.left - 17.9 * (parseFloat(getComputedStyle(document.querySelector('[data-testid="nr-book"]') ?? document.body).getPropertyValue('--nr-book-progress')) || 0); place.width = props.bookBox.width * 1.0141; place.top = props.bookBox.bottom - 8 }
+  if ((props.layout === 'margin' || props.layout === 'sideways') && props.sheetBox) { place.left = props.sheetBox.left; place.width = props.sheetBox.width } // 17 Dec 2026 (Anders): aligned to the paper, no 6 px out on the left
 
-  const label = <span className="nr-ribbon-label" data-testid="nr-ribbon-label">
-    {props.narration}<span className="nr-ribbon-gap"> </span><i className="nr-ribbon-dot">·</i><span className="nr-ribbon-gap"> </span><span className="nr-ribbon-chapter">{props.chapter}</span>
+  // A chapter name too long for the phone's ribbon ends in "…" (its CSS): designed clipping (COMPARE.md § 9, data-audit).
+  const label = <span className="nr-ribbon-label" data-testid="nr-ribbon-label" data-audit="clip-ok">
+    <span className="nr-ribbon-kind">{props.narration}<span className="nr-ribbon-gap"> </span><i className="nr-ribbon-dot">·</i></span><span className="nr-ribbon-gap"> </span><span className="nr-ribbon-chapter">{props.chapter}</span>
   </span>
   const track = <span className="nr-ribbon-track" role="slider" tabIndex={0}
     aria-label={t('foot.chapterPosition')} aria-valuemin={props.slider.min} aria-valuemax={props.slider.max} aria-valuenow={props.slider.now}
@@ -162,9 +191,26 @@ export function NrRibbon(props: NrRibbonProps) {
       </span>)}
     </span> : null
 
+  const toggle = props.toggle ? <button type="button" className={`nr-ribbon-toggle is-to-${props.toggle.to}`} data-testid="nr-ribbon-toggle"
+    data-to={props.toggle.to} aria-label={props.toggle.to === 'talk' ? t('menu.talk') : t('nr.ribbon.aiNarration')}
+    title={props.toggle.to === 'talk' ? (phone ? t('menu.talk') : `${t('menu.talk')}  T`) : t('nr.ribbon.aiNarration')}
+    aria-keyshortcuts={props.toggle.to === 'talk' && !phone ? 'T' : undefined} onClick={props.toggle.onPress}>
+    {props.toggle.to === 'talk' ? <TalkMarkIcon size={phone ? 22 : 20} /> : <DiscIcon playing={false} loading={false} size={phone ? 16 : 14} />}
+  </button> : null
+
+  if (props.talk) {
+    return <div ref={ref} className={`nr-ribbon is-${props.layout} is-talk`} data-testid="nr-ribbon" data-mode="talk" role="region"
+      aria-label={t('menu.talk')} style={place}>
+      <div className="nr-ribbon-row">
+        {props.talk}
+        {toggle}
+      </div>
+    </div>
+  }
+
   const chip = <span className={`nr-ribbon-chipwrap${props.trayOpen ? ' is-open' : ''}`}>
     {props.trayOpen && <NrSpeedTray speed={props.speed} phone={phone} onChoose={props.onChooseSpeed} onClose={props.onCloseTray} />}
-    <button type="button" className="nr-ribbon-speed" data-testid="nr-ribbon-speed" aria-expanded={props.trayOpen} aria-haspopup="listbox"
+    <button type="button" className="nr-ribbon-speed" data-testid="nr-ribbon-speed" aria-expanded={props.trayOpen} aria-haspopup="dialog"
       aria-label={`${t('sheet.speed')} ${speedLabel(props.speed)}`} onClick={props.onSpeed}>{speedLabel(props.speed)}</button>
   </span>
 
@@ -200,6 +246,7 @@ export function NrRibbon(props: NrRibbonProps) {
       <button type="button" className="nr-ribbon-settings" data-testid="nr-ribbon-settings" aria-label={t('menu.audioSettings')} onClick={props.onSettings}>
         <SettingsIcon size={phone ? 22 : 20} />
       </button>
+      {toggle}
     </div>
   </div>
 }

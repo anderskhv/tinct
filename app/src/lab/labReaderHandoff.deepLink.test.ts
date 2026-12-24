@@ -109,3 +109,43 @@ it('a link from the Danish page asks for modern Danish, and never moves a saved 
   expect(readerHandoffFromUrlParams(params('book=crito&ref=nudansk'))).toMatchObject({ bookId: 'crito', primaryEditionKey: 'original-en', resumeLatest: true, savedPlace: { chapterNumber: 2, paragraphIndex: 4, wordIndex: 3 } })
   localStorage.removeItem(LAB_POSITION_STORAGE_KEY)
 })
+
+// UX audit 16 Dec 2026 (A2): /reader?book=frankenstein&chapter=999 opened chapter 1 and wrote it over the saved place.
+it('a deep link to a chapter the book does not have gives back the place this device saved in the book', async () => {
+  const { readerHandoffFromUrlParams, savedPlaceForMissingChapter } = await import('./labReaderHandoff')
+  const { LAB_POSITION_STORAGE_KEY } = await import('./labPosition')
+  localStorage.setItem(LAB_POSITION_STORAGE_KEY, JSON.stringify({ books: { frankenstein: { bookId: 'frankenstein', headerBook: 'Frankenstein', chapterNumber: 5, sequentialChapter: 5, paragraphIndex: 6, wordIndex: 136, pageIndex: 0, primaryEditionKey: 'original-en', updatedAt: Date.now(), deviceId: 'd', rev: 1 } }, finished: {} }))
+  const missing = readerHandoffFromUrlParams(new URLSearchParams('book=frankenstein&chapter=999'))
+  // The loader opened the first chapter in place of the one asked for.
+  expect(savedPlaceForMissingChapter(missing, 1)).toEqual({ chapterNumber: 5, paragraphIndex: 6, wordIndex: 136 })
+  // A chapter that exists is opened as linked (the documented choice), and so is a link with nothing saved.
+  expect(savedPlaceForMissingChapter(readerHandoffFromUrlParams(new URLSearchParams('book=frankenstein&chapter=3')), 3)).toBeNull()
+  // A book-only link resumes already; it is never second-guessed.
+  expect(savedPlaceForMissingChapter(readerHandoffFromUrlParams(new URLSearchParams('book=frankenstein')), 1)).toBeNull()
+  expect(savedPlaceForMissingChapter(null, 1)).toBeNull()
+  localStorage.removeItem(LAB_POSITION_STORAGE_KEY)
+  expect(savedPlaceForMissingChapter(missing, 1)).toBeNull()
+})
+
+// Anders, 16 Dec 2026: "never change an edition for an already open book, and if we have existing users on modern
+// english as their default keep that as their default".
+it('a chapter link keeps the edition of a book the reader has opened, and a pre-change reader\'s Modern default', async () => {
+  const { readerHandoffFromUrlParams } = await import('./labReaderHandoff')
+  const { LAB_POSITION_STORAGE_KEY } = await import('./labPosition')
+  const { ORIGINAL_DEFAULT_SINCE, READER_BEFORE_ORIGINAL_KEY } = await import('../social/socialClient')
+  const place = (bookId: string, primaryEditionKey: string, updatedAt: number) => ({ [bookId]: { bookId, headerBook: bookId, chapterNumber: 3, sequentialChapter: 3, paragraphIndex: 1, wordIndex: 0, primaryEditionKey, updatedAt, deviceId: 'd', rev: 1 } })
+  const store = (books: object) => localStorage.setItem(LAB_POSITION_STORAGE_KEY, JSON.stringify({ books, finished: {} }))
+  const link = (bookId: string) => readerHandoffFromUrlParams(new URLSearchParams(`book=${bookId}&chapter=2&paragraph=4`))
+  localStorage.removeItem(READER_BEFORE_ORIGINAL_KEY)
+  // A new reader: a never-opened book opens in the default (the original); an opened one keeps Modern English.
+  store(place('frankenstein', 'modern-en', ORIGINAL_DEFAULT_SINCE + 1000))
+  expect(link('frankenstein')).toMatchObject({ primaryEditionKey: 'modern-en', savedPlace: { chapterNumber: 2, paragraphIndex: 4 } })
+  expect(link('pride-and-prejudice')?.primaryEditionKey).toBe('original-en')
+  // A reader from before the change: a never-opened book opens in Modern English, an opened one in its own edition.
+  store({ ...place('frankenstein', 'original-en', ORIGINAL_DEFAULT_SINCE + 1000), ...place('odyssey', 'modern-en', ORIGINAL_DEFAULT_SINCE - 1000) })
+  expect(link('frankenstein')?.primaryEditionKey).toBe('original-en')
+  expect(link('pride-and-prejudice')?.primaryEditionKey).toBe('modern-en')
+  expect(readerHandoffFromUrlParams(new URLSearchParams('book=pride-and-prejudice'))?.primaryEditionKey).toBe('modern-en')
+  localStorage.removeItem(LAB_POSITION_STORAGE_KEY)
+  localStorage.removeItem(READER_BEFORE_ORIGINAL_KEY)
+})

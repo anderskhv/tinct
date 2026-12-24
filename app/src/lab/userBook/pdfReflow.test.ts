@@ -25,7 +25,7 @@ type Item = [string, number[], number, string]
 interface Fixture { pageList: Array<{ n: number; view: number[]; items: Item[] }> }
 interface Entry { id: string; label: string; page: number; kind: string; parent: null }
 interface Scan { title: string; author: string; textPages: number; entries: Entry[]; language: string }
-let fromPages: (pages: unknown[], scan: Scan) => UserBookEdition | null
+let fromPages: (pages: unknown[], scan: Scan, letters?: Map<string, unknown> | null, asks?: { key: string }[] | null, rules?: number) => UserBookEdition | null
 let textRows: (items: unknown[]) => unknown[]
 let converter: number
 
@@ -237,4 +237,56 @@ describe('The title of a paper whose running heads repeat it (Constructor Theory
     expect(api.sameTitleLonger('The Yellow Wallpaper', null)).toBe('The Yellow Wallpaper')
     expect(api.sameTitleLonger('A Treatise', 'Notes')).toBe('A Treatise')
   })
+})
+
+describe('scanned essays with a poem above an illustrated initial', () => {
+  const opening = [
+    'Across the bay the lanterns glow,', 'Beyond the point the waters gleam;',
+    'Upon the rocks the shadows grow,', 'Along the shore the children dream.',
+  ]
+  const credit = '—A. Poet, “The Shore”'
+  function convert(lines: string[], rules: number) {
+    const row = (text: string, x: number, y: number, size = 10) => ({
+      text, x, x2: x === 190 ? 310 : 344, y, size, ocr: true, font: 'Scan', words: text.split(' ').length, chars: text.length,
+    })
+    const rows = [
+      ...lines.map((s, i) => row(s, 75, 540 - i * 13, 9)), row(credit, 190, 488, 7),
+      row('he first storm broke across the bay and the old harbour,', 72, 448),
+      row('the sailors made for the boats as the lamps swung over', 72, 435),
+      row('the water and the cliffs became a wall of stone against', 72, 422),
+      ...Array.from({ length: 19 }, (_, i) => row('the sky. The first light found the boats that he had left on the shore.', 36, 409 - 13 * i)),
+    ]
+    const pages = [{ n: 1, x0: 0, y0: 0, w: 400, h: 620, rows }]
+    const scan = { ...constructorScan, title: 'The Shore', textPages: 1, entries: [] }
+    const asks: { key: string }[] = []
+    fromPages(pages, scan, null, asks, rules)
+    const letters = new Map(asks.map(({ key }) => [key, { letter: 'T', score: .95, next: .2 }]))
+    return fromPages(pages, scan, letters, null, rules)!.chapters[0]
+  }
+  it('keeps the line endings, credit and the initial as part of the first word', () => {
+    const chapter = convert(opening, PDF_TEXT_CONVERTER)
+    expect(chapter.paragraphs.slice(0, 5)).toEqual([...opening, credit])
+    expect(chapter.kinds?.slice(0, 5)).toEqual(Array(5).fill('line'))
+    expect(chapter.paragraphs[5]).toMatch(/^The first storm/)
+  })
+  it('leaves wrapped prose together and can still reconstruct the earlier edition', () => {
+    const prose = ['This is a description of a long journey', 'through the hills and meadows of the', 'southern coast where all the boats', 'were sheltered during the storm.']
+    expect(convert(prose, PDF_TEXT_CONVERTER).paragraphs[0]).toContain(prose.join(' '))
+    expect(convert(opening, 8).paragraphs[0]).toContain(opening.join(' '))
+  })
+})
+
+it('keeps printed endnotes in order even when they reach the foot of the page', () => {
+  const row = (text: string, y: number, size = 10) => ({
+    text, x: 42, x2: 340, y, size, ocr: true, font: 'Scan', words: text.split(' ').length, chars: text.length,
+  })
+  const rows = [
+    ...Array.from({ length: 20 }, (_, i) => row('Some ordinary words on the subject in the body of this short article.', 560 - i * 13)),
+    row('NOTES', 220, 8),
+    ...Array.from({ length: 9 }, (_, i) => row(`${i + 1}. Author, Another Text, ${i + 23}.`, 190 - i * 13, 7)),
+  ]
+  const pages = [{ n: 1, x0: 0, y0: 0, w: 400, h: 620, rows }]
+  const chapter = fromPages(pages, { ...constructorScan, textPages: 1, entries: [] })!.chapters[0]
+  expect(chapter.paragraphs.slice(-10)).toEqual(rows.slice(-10).map(r => r.text))
+  expect(chapter.notes).toBeUndefined()
 })

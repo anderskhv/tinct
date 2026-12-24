@@ -35,8 +35,8 @@ describe('the book list comes from the registry', () => {
     const listed = new Set(modernEnglishBooks().map(entry => entry.id))
     expect(listed.size).toBeGreaterThan(100)
     for (const entry of BOOKS) expect(listed.has(entry.id), entry.id).toBe(hasLiveModernEnglish(entry))
-    // A whole-book hold (Symposium), a withheld modern-en (the Bible) and a book with no Modern English are out.
-    expect(listed.has('symposium')).toBe(false)
+    // A whole-book hold (Social Contract), a withheld modern-en (the Bible) and a book with no Modern English are out.
+    expect(listed.has('social-contract')).toBe(false)
     expect(listed.has('bible')).toBe(false)
     expect(listed.has('the-sovereign-child')).toBe(false)
     expect(listed.has('meditations')).toBe(true)
@@ -47,7 +47,7 @@ describe('the book list comes from the registry', () => {
     expect(hasLiveModernEnglish(book({ localOnly: true }))).toBe(false)
     expect(hasLiveModernEnglish(book({ noModernEdition: true }))).toBe(false)
     expect(hasLiveModernEnglish(book({ editions: [book({}).editions[0]] }))).toBe(false)
-    expect(hasLiveModernEnglish(book({ id: 'symposium' }))).toBe(false)
+    expect(hasLiveModernEnglish(book({ id: 'social-contract' }))).toBe(false)
   })
 
   it('names the source from the original-en edition: translator and year, else the original', () => {
@@ -132,7 +132,7 @@ describe('the page', () => {
       expect(moved.status).toBe(301)
       expect(moved.headers.get('Location')).toBe('/modern-english')
     }
-    expect(readFileSync('public/sitemap.xml', 'utf8')).toContain('<loc>https://tinct.app/modern-english</loc>')
+    expect(readFileSync('public/sitemap-core.xml', 'utf8')).toContain('<loc>https://tinct.app/modern-english</loc>')
     expect(readFileSync('public/llms.txt', 'utf8')).toContain('https://tinct.app/modern-english')
     // robots.txt neither names nor blocks it.
     expect(readFileSync('public/robots.txt', 'utf8')).not.toContain('modern-english')
@@ -232,7 +232,7 @@ describe('the Danish page', () => {
       expect(moved.status).toBe(301)
       expect(moved.headers.get('Location')).toBe('/nudansk')
     }
-    expect(readFileSync('public/sitemap.xml', 'utf8')).toContain('<loc>https://tinct.app/nudansk</loc>')
+    expect(readFileSync('public/sitemap-core.xml', 'utf8')).toContain('<loc>https://tinct.app/nudansk</loc>')
     expect(readFileSync('scripts/generate-sitemap.cjs', 'utf8')).toContain('${ORIGIN}/nudansk')
     expect(readFileSync('public/llms.txt', 'utf8')).toContain('https://tinct.app/nudansk')
   })

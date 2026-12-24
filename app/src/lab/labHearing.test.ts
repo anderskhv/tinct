@@ -27,6 +27,7 @@ import {
   isOrphanLeftoverPage,
   LAB_ORPHAN_PAGE_WORDS,
   labChapterProgress,
+  labChapterPageStartPercent,
   labNavPageList,
   labVerseMarkerDisplay,
   hearingFollowPaintActive,
@@ -45,6 +46,7 @@ import {
   restorePageIndexForAnchor,
   snapPageEndToPriorSentence,
   snapShrinkEndToSentence,
+  spreadIndexForPlace,
   wrapWordsToLineBoxes,
   nextHearingSpeed,
   parseHearingSpeed,
@@ -865,6 +867,92 @@ describe('followOnReadingPage', () => {
   })
 })
 
+describe('spreadIndexForPlace (owner round 1, item 14: tap-to-play never re-pairs the spread)', () => {
+  // Ten pages of 40 words in one paragraph: page n holds words 40n to 40n + 39.
+  const pages = Array.from({ length: 10 }, (_, n) => ({ paragraphIndex: 0, from: n * 40, to: n * 40 + 40 }))
+  const on = (page: number) => ({ paragraphIndex: 0, wordIndex: page * 40 + 5 })
+  const spread = { spread: true }
+
+  it('keeps the spread when the place is on its left or right page', () => {
+    expect(spreadIndexForPlace(pages, on(4), 4, spread)).toBe(4)
+    // The right page never becomes the left page.
+    expect(spreadIndexForPlace(pages, on(5), 4, spread)).toBe(4)
+    // An odd pairing (a book reopened at a saved word) is kept too.
+    expect(spreadIndexForPlace(pages, on(4), 3, spread)).toBe(3)
+    expect(spreadIndexForPlace(pages, on(3), 3, spread)).toBe(3)
+  })
+
+  it('moves by whole spreads to the spread a page turn would reach', () => {
+    expect(spreadIndexForPlace(pages, on(6), 4, spread)).toBe(6)
+    expect(spreadIndexForPlace(pages, on(7), 4, spread)).toBe(6)
+    expect(spreadIndexForPlace(pages, on(9), 4, spread)).toBe(8)
+    expect(spreadIndexForPlace(pages, on(3), 4, spread)).toBe(2)
+    expect(spreadIndexForPlace(pages, on(2), 4, spread)).toBe(2)
+    expect(spreadIndexForPlace(pages, on(0), 4, spread)).toBe(0)
+    expect(spreadIndexForPlace(pages, on(8), 3, spread)).toBe(7)
+    expect(spreadIndexForPlace(pages, on(1), 3, spread)).toBe(1)
+    // From an odd pairing, page 0 is shown as the spread [0, 1].
+    expect(spreadIndexForPlace(pages, on(0), 3, spread)).toBe(0)
+  })
+
+  it('always shows the place: it is on the left or the right page of the spread returned', () => {
+    for (let current = 0; current < pages.length; current++) {
+      for (let target = 0; target < pages.length; target++) {
+        for (const firstPageOnRight of [false, true]) {
+          const index = spreadIndexForPlace(pages, on(target), current, { spread: true, firstPageOnRight })
+          const alone = firstPageOnRight && index === 0
+          expect(alone ? [0] : [index, index + 1]).toContain(target)
+          // Moves keep the pairing: whole spreads from where the reader is, unless the chapter's opening intervenes.
+          if (!firstPageOnRight && index !== 0) expect(Math.abs(index - current) % 2).toBe(0)
+        }
+      }
+    }
+  })
+
+  it('honours a chapter opening on the right-hand page (DESIGN-RULES 5.3)', () => {
+    const opening = { spread: true, firstPageOnRight: true }
+    // Index 0 is the opening alone on the right; the spreads after it are [1, 2], [3, 4], ...
+    expect(spreadIndexForPlace(pages, on(0), 0, opening)).toBe(0)
+    expect(spreadIndexForPlace(pages, on(1), 0, opening)).toBe(1)
+    expect(spreadIndexForPlace(pages, on(2), 0, opening)).toBe(1)
+    expect(spreadIndexForPlace(pages, on(4), 0, opening)).toBe(3)
+    expect(spreadIndexForPlace(pages, on(2), 1, opening)).toBe(1)
+    expect(spreadIndexForPlace(pages, on(4), 1, opening)).toBe(3)
+    // Back to the opening goes to the opening on the right, never to a spread [0, 1].
+    expect(spreadIndexForPlace(pages, on(0), 3, opening)).toBe(0)
+    expect(spreadIndexForPlace(pages, on(1), 3, opening)).toBe(1)
+    // From an even pairing, page 1 cannot share a spread with the opening: it is shown as [1, 2].
+    expect(spreadIndexForPlace(pages, on(1), 2, opening)).toBe(1)
+  })
+
+  it('leaves the phone and Compare (one page at a time) on the page that holds the place', () => {
+    expect(spreadIndexForPlace(pages, on(5), 4, { spread: false })).toBe(5)
+    expect(spreadIndexForPlace(pages, on(7), 4, { spread: false })).toBe(7)
+    expect(spreadIndexForPlace(pages, on(0), 4, { spread: false, firstPageOnRight: true })).toBe(0)
+  })
+
+  it('copes with an index from a longer map and with no pages', () => {
+    expect(spreadIndexForPlace(pages, on(9), 40, spread)).toBe(9)
+    // Clamped to the last page (9), whose spread with page 8 is [7, 8].
+    expect(spreadIndexForPlace(pages, on(8), 40, spread)).toBe(7)
+    expect(spreadIndexForPlace(pages, on(2), -3, spread)).toBe(2)
+    expect(spreadIndexForPlace([], on(2), 4, spread)).toBe(0)
+  })
+
+  it('reads multi-paragraph pages by their segments', () => {
+    const mixed = [
+      { paragraphIndex: 0, from: 0, to: 30, segments: [{ paragraphIndex: 0, from: 0, to: 30 }, { paragraphIndex: 1, from: 0, to: 10 }] },
+      { paragraphIndex: 1, from: 10, to: 50 },
+      { paragraphIndex: 1, from: 50, to: 60, segments: [{ paragraphIndex: 1, from: 50, to: 60 }, { paragraphIndex: 2, from: 0, to: 20 }] },
+      { paragraphIndex: 2, from: 20, to: 60 },
+    ]
+    expect(spreadIndexForPlace(mixed, { paragraphIndex: 1, wordIndex: 20 }, 0, spread)).toBe(0)
+    expect(spreadIndexForPlace(mixed, { paragraphIndex: 2, wordIndex: 5 }, 0, spread)).toBe(2)
+    expect(spreadIndexForPlace(mixed, { paragraphIndex: 2, wordIndex: 30 }, 0, spread)).toBe(2)
+    expect(spreadIndexForPlace(mixed, { paragraphIndex: 1, wordIndex: 55 }, 1, spread)).toBe(1)
+  })
+})
+
 describe('hearing follow paint', () => {
   const wordFollow = { kind: 'word' as const, paragraphIndex: 0, wordIndex: 2 }
 
@@ -914,5 +1002,26 @@ describe('paint corrections preserve the native measurement snapshot', () => {
     const grown = growPageTailInParagraph([page], 0, 2, 4)
     expect(chapterPageSegments(grown[0])[1].to).toBe(4)
     expect(page.segments[1].to).toBe(2)
+  })
+})
+
+describe('labChapterPageStartPercent (the new reader\'s "% of chapter": the share read before the visible page)', () => {
+  const paragraphs = Array.from({ length: 8 }, (_, index) => Array.from({ length: 50 }, (__, word) => `w${index}_${word}`).join(' '))
+  const pages: ChapterHearingPage[] = [
+    { paragraphIndex: 0, from: 0, to: 50, segments: [{ paragraphIndex: 0, from: 0, to: 50 }, { paragraphIndex: 1, from: 0, to: 50 }, { paragraphIndex: 2, from: 0, to: 50 }] },
+    { paragraphIndex: 3, from: 0, to: 50, segments: [{ paragraphIndex: 3, from: 0, to: 50 }, { paragraphIndex: 4, from: 0, to: 50 }, { paragraphIndex: 5, from: 0, to: 50 }] },
+    { paragraphIndex: 6, from: 0, to: 50, segments: [{ paragraphIndex: 6, from: 0, to: 50 }, { paragraphIndex: 7, from: 0, to: 50 }] },
+  ]
+  it('reads 0 % on page 1, evenly more after, and 100 % on the last page', () => {
+    const at = (pageIndex: number, reachesEnd = false) => labChapterPageStartPercent({ paragraphs, pages, pageIndex, reachesEnd })
+    expect(at(0)).toBe(0)
+    expect(at(1)).toBe(50)
+    expect(at(2)).toBe(100)
+    // production's figure counted the whole visible page: page 1 of this chapter read 38 %
+    expect(labChapterProgress({ paragraphs, pages, pageIndex: 0 }).percent).toBeGreaterThan(30)
+  })
+  it('reads 100 % on a spread that holds the last page, and 0 % with no pages yet', () => {
+    expect(labChapterPageStartPercent({ paragraphs, pages, pageIndex: 1, reachesEnd: true })).toBe(100)
+    expect(labChapterPageStartPercent({ paragraphs, pages: [], pageIndex: 0, reachesEnd: false })).toBe(0)
   })
 })

@@ -4,6 +4,7 @@
  * currency or amount, only the fraction used, a state and the reset time.
  * Nothing renders unless the Worker says the allowance is switched on.
  */
+import { checkoutReturnTo } from '../cards/paymentReturn'
 import { AI_ALLOWANCE_ENFORCED } from '../aiAllowanceSwitch'
 import { apiUrl } from '../utils/apiUrl'
 
@@ -123,11 +124,13 @@ export async function isAllowanceUsedResponse(response: { status: number; json()
 /**
  * The reader's session for AI routes that also serve signed-out readers
  * (chapter notes, Catch me up), so the Worker can charge and gate a signed-in
- * reader's own generations. Cached answers stay free. Sent only while the
- * allowance is switched on; off, these requests are unchanged.
+ * reader's own generations. Cached answers stay free. Sent whether or not the
+ * allowance is switched on: a signed-in reader's cards draw only on their own
+ * allowance and never on the guest ceiling, so the Worker must know them
+ * (Anders, 9 Dec 2026: "signed in users shouldn't be blocked").
  */
-export function allowanceAuthHeaders(token: string | null | undefined, enforced: boolean = AI_ALLOWANCE_ENFORCED): Record<string, string> {
-  return enforced && token ? { Authorization: `Bearer ${token}` } : {}
+export function allowanceAuthHeaders(token: string | null | undefined): Record<string, string> {
+  return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
 /** Switch off (src/aiAllowanceSwitch.ts): resolves to null without a request. */
@@ -151,7 +154,7 @@ export async function startTopUpCheckout(token: string, pack: TopUpPack, fetchIm
       signal: abort.signal,
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: pack }),
+      body: JSON.stringify({ type: pack, return_to: checkoutReturnTo() }),
     })
     if (!response.ok) return null
     const data = await response.json() as { url?: unknown }

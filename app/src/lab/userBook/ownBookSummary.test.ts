@@ -48,7 +48,6 @@ function world(model: Model, deps: Partial<OwnCatchUpDeps> = {}) {
     return handleOwnCatchUp(new Request(new URL(url, 'https://tinct.app'), init), env, ctx, {
       verifyUser: async () => ({ id: USER }),
       checkRateLimit: async () => true,
-      reserveGuestSpend: async () => true,
       allowsAi: async () => true,
       ...deps,
       fetchAnthropic: async payload => {

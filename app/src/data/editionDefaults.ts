@@ -3,14 +3,20 @@ import { editionDifficulty } from '../lab/editionDifficulty'
 import type { Edition } from '../types'
 
 /**
- * Default editions, approved 2026-09-25. One policy for every entry point:
- * the library, handoffs, the reader and the legacy app.
+ * Default editions, Anders 16 Dec 2026 (replaces the 25 Sep 2026 ruling of
+ * Modern English). One policy for every entry point: the library, handoffs,
+ * the reader and the legacy app.
  *
- * - Read: Tinct Modern English; the Bible reads the Berean Standard Bible.
- *   The audiobook follows the main edition.
- * - Compare: the original for more recent English works (1700 on, e.g.
- *   Pride and Prejudice, The Awakening); otherwise the easiest-to-read human
- *   translation, by the reviewed difficulty ratings.
+ * - Read: the book's original English (`original-en`; for a translated work
+ *   the classic public-domain English translation, e.g. Butler's Odyssey,
+ *   never a non-English text). The Bible reads the Berean Standard Bible.
+ *   A machine-made "original" is never a default; a book with no human
+ *   English original reads Tinct Modern English. The audiobook follows the
+ *   main edition.
+ * - Compare: Tinct Modern English where the book has one. Otherwise (the
+ *   Bible, or a book read in Modern English) the original for more recent
+ *   English works (1700 on); else the easiest-to-read human translation, by
+ *   the reviewed difficulty ratings.
  *
  * These are defaults only. A reader's saved edition for a book always wins.
  */
@@ -37,6 +43,7 @@ export function defaultPrimaryEditionKey(bookId: string, allEditions: readonly E
   const editions = allEditions.filter(edition => !editionHold(bookId, edition.key) && !isMachineMadeOriginal(bookId, edition.key))
   const byKey = (key: string) => editions.find(edition => edition.key === key)?.key
   return (bookId === 'bible' ? byKey('bsb-en') : undefined)
+    ?? byKey('original-en')
     ?? byKey('modern-en')
     ?? editions.find(edition => edition.style === 'modern' && edition.language === 'en')?.key
     ?? byKey('original-en')
@@ -52,6 +59,9 @@ export function defaultCompareEditionKey(
 ): string | undefined {
   if (NO_DEFAULT_COMPARE.has(bookId)) return undefined
   const comparable = editions.filter(edition => !editionHold(bookId, edition.key) && edition.key !== primaryKey && edition.aligned !== false && !isMachineMadeOriginal(bookId, edition.key))
+  // Read in the original: compare with Tinct Modern English where there is one (16 Dec 2026).
+  const modern = comparable.find(edition => edition.key === 'modern-en')
+  if (modern && primaryKey === 'original-en') return modern.key
   const human = comparable.filter(edition => edition.style !== 'modern' && edition.language === 'en')
   // An English work has no non-English original in the catalogue.
   const englishWork = !editions.some(edition => edition.style === 'original' && edition.language !== 'en')
@@ -109,5 +119,16 @@ export function newBookPrimaryEditionKey(bookId: string, editions: readonly Edit
     const danish = editions.find(edition => edition.language === 'da' && isOfferedDanishEdition(bookId, edition.key) && !editionHold(bookId, edition.key))
     if (danish) return danish.key
   }
-  return openIn === 'human' ? humanPrimaryEditionKey(bookId, editions) : defaultPrimaryEditionKey(bookId, editions)
+  if (openIn === 'human') return humanPrimaryEditionKey(bookId, editions)
+  if (openIn === 'modern') return modernPrimaryEditionKey(bookId, editions)
+  return defaultPrimaryEditionKey(bookId, editions)
+}
+
+/** "New books open in: Modern English": Tinct Modern English where the book has it (the Bible keeps the BSB). */
+export function modernPrimaryEditionKey(bookId: string, allEditions: readonly EditionLike[]): string | undefined {
+  const editions = allEditions.filter(edition => !editionHold(bookId, edition.key) && !isMachineMadeOriginal(bookId, edition.key))
+  if (bookId === 'bible') return defaultPrimaryEditionKey(bookId, allEditions)
+  return editions.find(edition => edition.key === 'modern-en')?.key
+    ?? editions.find(edition => edition.style === 'modern' && edition.language === 'en')?.key
+    ?? defaultPrimaryEditionKey(bookId, allEditions)
 }

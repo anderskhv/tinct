@@ -59,8 +59,8 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 305 |
-| `structural` | 37: F008, F023, F048, F058, F059, F130, F137, F138, F167, F177, F189, F196, F203, F238, F240–F243, F257, F272, F286, F287, F289, F298–F300, F305, F326, F333–F337, F339, F343, F348, F349 |
+| `pixel` | 93 |
+| `structural` | 249: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F054–F072, F077, F078, F082–F085, F088, F090, F091, F093–F095, F097, F098, F102, F103, F106–F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F277–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307–F310, F315–F321, F323–F329, F332–F345, F347–F349 |
 | `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
@@ -109,7 +109,7 @@ The harness reads these sets from `states.json`; nobody writes them by hand. Eve
 
 | Set | Marks | What it is | Frames |
 |---|---|---|---|
-| `moby-ch1-a` | 5 | moby-dick, original-en, chapter 1: 3 saved AI cards, 2 notes, in reading order. Generated from the reference pages of F018, F026, F027. | F018, F026, F027 |
+| `moby-ch1-a` | 5 | moby-dick, original-en, chapter 1: 3 saved AI cards, 2 notes, in reading order. Generated from the reference pages of F018, F026, F027. | F018, F026 |
 | `moby-ch1-b` | 7 | moby-dick, original-en, chapter 1: 5 saved AI cards, 2 notes, in reading order. Generated from the reference pages of F021, F022, F025, F028, F029, F030, F031, F034, F036, F080, F085, F087, F102, F103, F275, F304, F305, F316, F317, F318, F319, F320. | F021, F022, F025, F028–F031, F034, F036, F080, F102, F275, F304, F305, F316–F320 |
 | `moby-ch1-c` | 4 | moby-dick, original-en, chapter 1: 3 saved AI cards, 1 highlight, in reading order. Generated from the reference pages of F067, F097, F098. | F067, F097 |
 | `moby-ch1-d` | 4 | moby-dick, original-en, chapter 1: 3 saved AI cards, 1 note, in reading order. Generated from the reference pages of F104, F105, F109, F253, F276. | F104, F105, F109, F253, F276 |
@@ -141,7 +141,7 @@ These files hold chat turns, AI answers and uploaded books. Their text is the sa
 | `ai/evaluate-water.json` | The evaluate answer of F095, on "meditation and water are wedded for ever": "Partly. Studies of “blue space” find people near water report better mood and lower stress, and a large English survey tied two hours a week in nature to better health. A lifelong pull to the sea, for everyone, is Ishmael’s flourish, not a finding." with two sources: "White and others, Scientific Reports, 2019: 120 minutes a week in nature" and "Wallace J. Nichols, Blue Mind, 2014". | F095 | S4 |
 | `ai/counterpoint-water.json` | The counterpoint answer of F096: "Water may not mean much at all. Ishmael is a restless young man explaining his own restlessness, and he turns a habit into a law of nature: “all men” and “every one” carry the argument, not evidence." | F096 | S4 |
 | `ai/ask-magic.json` | The answer to "What magic does he mean?", asked on "There is magic in it." (F103, F105, F107; F109 stops the stream after its first 103 characters): "The pull water has on anyone left to wander. Set a daydreamer walking, he says, and “he will infallibly lead you to water”. It is the chapter’s claim that “meditation and water are wedded for ever”." | F103, F105, F107, F109 | S4 |
-| `ai/explain-lath.json` | The explain answer of F255, on "lath and plaster": "Indoor walls: people shut in at work all week." | F255 | S4 |
+| `ai/explain-lath.json` | The explain answer of F255, on "lath and plaster": "Indoor walls: people shut in at work all week." | F090, F255 | S4 |
 | `ai/primer-ch1.json` | The primer of chapter 1 (F055–F057, F281). Where you are: "The first chapter. No ship yet: Ishmael, the narrator, explains why he goes to sea whenever he feels low." Watch for: "Water as a mirror: the crowds staring out to sea, the painter’s stream, Narcissus at the pool." Words: "hypos low spirits · spleen gloom · Manhattoes Manhattan". | F055–F057, F281 | S4 |
 | `ai/summary-ch1.json` | The summary of chapter 1 (F059, F060, F062): "Ishmael goes to sea whenever he feels grim: it is his “substitute for pistol and ball”. Everyone, he says, is drawn to water, where we see “the ungraspable phantom of life”. He sails only as a paid common sailor, never as a passenger. This time he picks a whaling voyage, pulled by the idea of the great whale." | F059, F060, F062 | S4 |
 | `ai/catch-up-none.json` | The catch-me-up answer at the start of chapter 1 (F181, F186, F191): no chapter lines; the card shows only "you are here" and the place. | F181, F186, F191 | S4 |
@@ -158,7 +158,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | Key | Frames |
 |---|---|
 | `account` | 21: F014, F015, F019, F051–F053, F058, F061, F248–F251, F275–F280, F327–F329 |
-| `ai` | 47: F033, F054–F057, F059, F060, F062, F091–F096, F103, F105, F107–F110, F181, F182, F186, F187, F191–F196, F252–F257, F268, F275–F278, F281–F283, F335–F337 |
+| `ai` | 48: F033, F054–F057, F059, F060, F062, F090–F096, F103, F105, F107–F110, F181, F182, F186, F187, F191–F196, F252–F257, F268, F275–F278, F281–F283, F335–F337 |
 | `allowance` | 7: F158, F281–F286 |
 | `audio` | 44: F213–F249, F262–F267, F270 |
 | `chat` | 16: F178, F179, F184, F189, F193–F197, F256, F257, F278, F284–F286, F309 |
@@ -171,7 +171,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `followRequests` | 2: F159, F160 |
 | `freeMode` | 3: F327–F329 |
 | `guestAiActions` | 4: F275–F278 |
-| `header` | 17: F018, F022, F023, F214, F217, F221, F222, F229, F238–F242, F248, F262–F264 |
+| `header` | 18: F018, F022, F023, F067, F214, F217, F221, F222, F229, F238–F242, F248, F262–F264 |
 | `lastReadAt` | 3: F051–F053 |
 | `link` | 3: F054, F098, F101 |
 | `marks` | 95: F018, F021, F022, F025–F031, F034, F036, F050, F063, F064, F067, F069–F090, F094, F095, F097–F099, F102–F105, F108, F109, F111–F127, F132–F140, F252, F253, F255, F268, F275, F276, F296, F297, F301–F305, F316–F320, F332, F333 |
@@ -181,10 +181,10 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `network` | 6: F016, F145, F268–F271 |
 | `now` | 3: F301–F303 |
 | `offlineBooks` | 4: F145, F161, F162, F165 |
-| `open` | 178: F027, F033, F054–F057, F059, F060, F062, F077–F079, F081, F083, F084, F088–F097, F099, F102–F158, F160–F212, F250–F261, F268, F269, F275–F286, F293–F296, F308–F315, F326, F335–F337 |
+| `open` | 175: F027, F033, F054–F057, F059, F060, F062, F077–F079, F081, F083, F084, F088–F093, F095–F097, F099, F102–F107, F109–F158, F160–F212, F250–F261, F268, F269, F275–F286, F293–F296, F308–F315, F326, F336, F337 |
 | `otherBooks` | 2: F144, F145 |
 | `pagination` | 228: F008, F020–F025, F028–F038, F041, F042, F044, F047, F048, F051, F054, F055, F057–F059, F061–F063, F065–F070, F072, F073, F077, F078, F080–F085, F088, F090, F091, F093–F095, F097–F099, F101–F103, F106–F108, F110–F118, F120–F124, F126–F130, F134–F138, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F182–F212, F214, F217, F221, F222, F229, F238–F242, F248, F250–F252, F254–F264, F268, F269, F272, F275, F277–F281, F283–F290, F292–F301, F304–F307, F315–F326, F328, F329, F338–F345, F347–F351 |
-| `place` | 247: F008, F019–F025, F028–F038, F040–F044, F046, F048–F051, F053, F055, F057–F063, F065–F070, F072–F078, F080–F085, F087, F088, F090, F091, F093–F095, F097, F099, F102, F103, F106–F108, F110, F112, F115, F129, F135, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F183–F212, F214, F215, F217, F218, F221–F227, F229, F231, F232, F235, F238–F252, F254–F264, F266–F270, F272, F274, F275, F277–F290, F292–F310, F312, F314–F326, F328, F329, F333–F345, F347–F349 |
+| `place` | 249: F008, F015, F016, F019–F025, F028–F038, F040–F044, F046, F048–F051, F053, F055, F057–F063, F065–F070, F072–F078, F080–F085, F087, F088, F090, F091, F093–F095, F097, F099, F102, F103, F106–F108, F110, F112, F115, F129, F135, F142–F145, F147, F149, F151–F154, F156–F160, F162, F164–F167, F169, F170, F172, F174–F177, F183–F212, F214, F215, F217, F218, F221–F227, F229, F231, F232, F235, F238–F252, F254–F264, F266–F270, F272, F274, F275, F277–F290, F292–F310, F312, F314–F326, F328, F329, F333–F345, F347–F349 |
 | `prefs` | 6: F168–F170, F177, F306, F307 |
 | `progressMode` | 5: F028–F031, F301 |
 | `quiz` | 3: F335–F337 |
@@ -192,7 +192,7 @@ Every key is defined in STATE-PAGE.md § 3. This table says which frames use it.
 | `reducedMotion` | 1: F305 |
 | `routes` | 6: F131, F210, F255, F272–F274 |
 | `scroll` | 43: F018, F019, F026, F027, F039, F045, F052, F060, F064, F079, F086, F089, F092, F096, F104, F105, F109, F111, F114, F117–F121, F128, F131, F132, F134, F137, F139, F141, F182, F234–F237, F253, F276, F282, F291, F302, F311, F313 |
-| `steps` | 268: F002, F004–F016, F023, F027, F028, F033, F036, F042, F043, F048–F050, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F097, F099, F102–F272, F274–F286, F293–F296, F298–F301, F303–F305, F308–F315, F326, F335–F337 |
+| `steps` | 271: F002, F004–F016, F018, F023, F027, F028, F033, F036, F042, F043, F048–F050, F054–F057, F059, F060, F062–F068, F070–F072, F077–F079, F081–F097, F099, F102–F272, F274–F286, F290, F293–F296, F298–F301, F303–F305, F308–F315, F326, F330, F335–F337 |
 | `talk` | 20: F180, F185, F190, F198–F208, F258–F261, F279, F280 |
 | `text` | 5: F332, F333, F335–F337 |
 
@@ -235,6 +235,12 @@ Caption on the board: The book comes forward
 
 **Shows.** The Moby-Dick cover has lifted out of the library and is turning open on a plain dark room; the first paper page shows behind it at the right. No top bar, no library chrome.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The first opening as the book coming forward with a frontispiece cover, and the phone's cover filling the screen | The cover lifts into the closed book and opens in place (owner ruling 9 Dec 2026 (owner round 1), item 11, option A); timings in MOTION M-01, M-02 | rule 15.1, 15.1a |
+
 **Code.**
 - app/public/lab/library_2/app.js:406 openBook() -> openingBook() (cover opens into the Introduction overlay)
 - app/public/lab/library_2/motion.js (library motion helpers)
@@ -269,11 +275,19 @@ Caption on the board: The book comes forward
 <a id="f002"></a>
 ### F002 — tp-d
 
-[picture](../frames/01-open/F002-tp-d.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
+[picture](../frames/01-open/F002-tp-d.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural · owner's sample
 
 Caption on the board: It opens on the title page, full screen
 
 **Shows.** End of the opening motion: the open book fills the screen with no top bar. Left page is the cover painting in a paper frame; right page is the title page (author, title, subtitle, edition pills with Modern English chosen, difficulty two dots of five, sample sentence, the author block, INTRODUCTION head and the first lines of the introduction, folio iii).
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The title page on the right-hand page facing the cover on the left | The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back | rule 15.2, 15.3, 5.3 |
+| A page shows only its own print | Owner feedback 18 Dec 2026: "I like whisper"; "Lets do no show through on phone or scroll read - only two page". On the desktop two-page spread, in White and Paper, each page carries the print of its leaf's other side at 4.5 %, drawn once the spread has stood (`.nr-ghost`, realism/showThrough.ts); the blank page facing chapter 1 carries the title page's. None in Dark, e-ink, Compare, Scroll, on the phone or on a turning leaf. No frame's checks change. | rule 5.1 |
+| The marbled endpaper with a gilt vein and a grey sheen, in the left page's own shape over the stack of leaves; T2: "at rest on the endpaper the book off the paper is the plate's own, pixel for pixel"; the phone opening's parity with the reference including the reference's marble | Owner feedback 18 Dec 2026: "Lets go paler, printed"; "rn they look like a page you can turn due to the stitching and 3d, it should look more like the backside of the hardcover front page". The marble is the binding's colour let down with the paper, cream veins, the paper's grain over the ink (all colours; dimmed in Dark); the pastedown is a plain rectangle inside the board's rim: leather turned in at head, fore-edge and tail, the sheet, a joint at the spine. T2 now holds the book off the paper and off that rectangle to the plate, pixel for pixel, and names the rectangle. The phone opening's parity gives the port the reference's own endpaper picture: it judges the motion, not the marble. | rule 15.1 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -337,6 +351,12 @@ Caption on the board: The cover fills the screen
 
 **Shows.** Phone still of the opening motion: the Moby-Dick cover (painting above, pale title band with "Moby Dick" and "HERMAN MELVILLE") fills the whole screen with rounded device corners; no chrome.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The first opening as the book coming forward with a frontispiece cover, and the phone's cover filling the screen | The cover lifts into the closed book and opens in place (owner ruling 9 Dec 2026 (owner round 1), item 11, option A); timings in MOTION M-01, M-02 | rule 15.1, 15.1a |
+
 **Code.**
 - app/public/lab/library_2/app.js:406 openBook() -> openingBook() (cover opens into the Introduction overlay)
 - app/public/lab/library_2/motion.js (library motion helpers)
@@ -375,6 +395,15 @@ Caption on the board: The cover fills the screen
 Caption on the board: Then the title page, full screen
 
 **Shows.** Phone landing of the opening motion: identical to F009 (title page, full screen, no top bar, Modern English chosen).
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -434,11 +463,19 @@ Caption on the board: Then the title page, full screen
 <a id="f005"></a>
 ### F005 — tp-d
 
-[picture](../frames/01-open/F002-tp-d.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/01-open/F002-tp-d.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Modern English chosen
 
 **Shows.** Same title spread as F002 at rest: Modern English pill filled, difficulty shows two dots of five, sample sentence is the Modern English first sentence.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The title page on the right-hand page facing the cover on the left | The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back | rule 15.2, 15.3, 5.3 |
+| A page shows only its own print | Owner feedback 18 Dec 2026: "I like whisper"; "Lets do no show through on phone or scroll read - only two page". On the desktop two-page spread, in White and Paper, each page carries the print of its leaf's other side at 4.5 %, drawn once the spread has stood (`.nr-ghost`, realism/showThrough.ts); the blank page facing chapter 1 carries the title page's. None in Dark, e-ink, Compare, Scroll, on the phone or on a turning leaf. No frame's checks change. | rule 5.1 |
+| The marbled endpaper with a gilt vein and a grey sheen, in the left page's own shape over the stack of leaves; T2: "at rest on the endpaper the book off the paper is the plate's own, pixel for pixel"; the phone opening's parity with the reference including the reference's marble | Owner feedback 18 Dec 2026: "Lets go paler, printed"; "rn they look like a page you can turn due to the stitching and 3d, it should look more like the backside of the hardcover front page". The marble is the binding's colour let down with the paper, cream veins, the paper's grain over the ink (all colours; dimmed in Dark); the pastedown is a plain rectangle inside the board's rim: leather turned in at head, fore-edge and tail, the sheet, a joint at the spine. T2 now holds the book off the paper and off that rectangle to the plate, pixel for pixel, and names the rectangle. The phone opening's parity gives the port the reference's own endpaper picture: it judges the motion, not the marble. | rule 15.1 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -495,11 +532,19 @@ Caption on the board: Modern English chosen
 <a id="f006"></a>
 ### F006 — tp-d-hover
 
-[picture](../frames/02-title/F006-tp-d-hover.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen, pointer over original · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
+[picture](../frames/02-title/F006-tp-d-hover.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen, pointer over original · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural · owner's sample
 
 Caption on the board: Pointing at a version shows its difficulty
 
 **Shows.** Pointer rests on the "original · 1851" pill: its outline darkens and the difficulty line shows four dots of five (the rating of the edition under the pointer). The Modern English pill stays filled.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The title page on the right-hand page facing the cover on the left | The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back | rule 15.2, 15.3, 5.3 |
+| A page shows only its own print | Owner feedback 18 Dec 2026: "I like whisper"; "Lets do no show through on phone or scroll read - only two page". On the desktop two-page spread, in White and Paper, each page carries the print of its leaf's other side at 4.5 %, drawn once the spread has stood (`.nr-ghost`, realism/showThrough.ts); the blank page facing chapter 1 carries the title page's. None in Dark, e-ink, Compare, Scroll, on the phone or on a turning leaf. No frame's checks change. | rule 5.1 |
+| The marbled endpaper with a gilt vein and a grey sheen, in the left page's own shape over the stack of leaves; T2: "at rest on the endpaper the book off the paper is the plate's own, pixel for pixel"; the phone opening's parity with the reference including the reference's marble | Owner feedback 18 Dec 2026: "Lets go paler, printed"; "rn they look like a page you can turn due to the stitching and 3d, it should look more like the backside of the hardcover front page". The marble is the binding's colour let down with the paper, cream veins, the paper's grain over the ink (all colours; dimmed in Dark); the pastedown is a plain rectangle inside the board's rim: leather turned in at head, fore-edge and tail, the sheet, a joint at the spine. T2 now holds the book off the paper and off that rectangle to the plate, pixel for pixel, and names the rectangle. The phone opening's parity gives the port the reference's own endpaper picture: it judges the motion, not the marble. | rule 15.1 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -557,11 +602,19 @@ Caption on the board: Pointing at a version shows its difficulty
 <a id="f007"></a>
 ### F007 — tp-d1
 
-[picture](../frames/02-title/F007-tp-d1.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/02-title/F007-tp-d1.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: The author, then the introduction
 
 **Shows.** The spread after the title page: running head "introduction" on both pages, the end of the opening paragraph, then "STRUCTURE" with four run-in entries (Chapters 1-27, 28-47, 48-99, 100 - epilogue) and "PEOPLE & IDEAS" with Ishmael and Queequeg; folios iv and v.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The introduction's first spread reached by a turn forward from the title page | Reached by a turn back from the landing; the author block and the introduction two columns a spread, with the running head on both pages | rule 15.2, 15.3 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| A page shows only its own print | Owner feedback 18 Dec 2026: "I like whisper"; "Lets do no show through on phone or scroll read - only two page". On the desktop two-page spread, in White and Paper, each page carries the print of its leaf's other side at 4.5 %, drawn once the spread has stood (`.nr-ghost`, realism/showThrough.ts); the blank page facing chapter 1 carries the title page's. None in Dark, e-ink, Compare, Scroll, on the phone or on a turning leaf. No frame's checks change. | rule 5.1 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -612,7 +665,7 @@ Caption on the board: The author, then the introduction
 **Fixture.**
 
 ```json
-{"id": "F007", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowRight"}]}}
+{"id": "F007", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}, {"do": "key", "key": "ArrowLeft"}]}}
 ```
 - A first opening: the book starts on the title page, and one page turn forward brings the page the picture shows. A new turn finishes the one that is running (`../spec/MOTION.md` M-06), so the steps need no wait between turns.
 - Which heads stand on this page depends on the built pagination of the introduction; if the build breaks the pages elsewhere, the frame shows it.
@@ -630,7 +683,9 @@ Caption on the board: The introduction ends; chapter 1 starts on the right
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Chapter 1 facing the introduction's last leaf | Chapter 1 faces the title page; the introduction never faces chapter 1 | rule 5.3, 15.2 |
 | The left page before chapter 1 carries the running head "INTRODUCTION" and the folio "x" | When the introduction ends on a right-hand page, the page facing chapter 1 is blank: no running head, no folio. When it ends on a left-hand page, chapter 1 faces the introduction's last page and no blank page is added. The ← stays in its corner. Which case the build gives depends on its pagination, so the frame is `structural` | rule 5.3 |
+| A page shows only its own print | Owner feedback 18 Dec 2026: "I like whisper"; "Lets do no show through on phone or scroll read - only two page". On the desktop two-page spread, in White and Paper, each page carries the print of its leaf's other side at 4.5 %, drawn once the spread has stood (`.nr-ghost`, realism/showThrough.ts); the blank page facing chapter 1 carries the title page's. None in Dark, e-ink, Compare, Scroll, on the phone or on a turning leaf. No frame's checks change. | rule 5.1 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -683,6 +738,15 @@ Caption on the board: The introduction ends; chapter 1 starts on the right
 Caption on the board: Title page
 
 **Shows.** Phone title page, full screen, no top bar: quiet ← top-left, author, title, subtitle, two edition pills (Modern English filled), difficulty two dots, sample sentence, hairline, author block with portrait at the left, "INTRODUCTION" and the first seven lines of the introduction, folio i.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -745,6 +809,15 @@ Caption on the board: Structure
 
 **Shows.** Phone introduction page ii: end of the opening paragraph, "STRUCTURE" head and three run-in entries (Chapters 1-27, 28-47, 48-99). Quiet ← stays top-left. No top bar.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
+
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
 - app/public/lab/library_2/intro-data/<book>.json (author name, years, occupation, biography, preface)
@@ -798,6 +871,15 @@ Caption on the board: People and ideas
 
 **Shows.** Phone introduction page iii: the "Chapter 100 - epilogue" entry, then "PEOPLE & IDEAS" and the Ishmael entry.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
+
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
 - app/public/lab/library_2/intro-data/<book>.json (author name, years, occupation, biography, preface)
@@ -849,6 +931,15 @@ Caption on the board: People and ideas, continued
 
 **Shows.** Phone introduction page iv: Queequeg and "Ahab and Starbuck" entries; the lower half of the page is empty; folio iv. The next turn starts chapter 1.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's title page and introduction one turn back from chapter 1, the landing being chapter 1 | Owner ruling 10 Dec 2026 ("Phone opening is missing the pages where you select edition, people and ideas etc"): the phone's first opening lands on the title page (F004 = F009 is the landing), and the reader pages forward through F010–F012 into chapter 1. The pictures are unchanged; their fixtures are the ones handed over, a first opening that waits for the title page | rule 15.2, MOTION M-02 |
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
+
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
 - app/public/lab/library_2/intro-data/<book>.json (author name, years, occupation, biography, preface)
@@ -890,11 +981,19 @@ Caption on the board: People and ideas, continued
 <a id="f013"></a>
 ### F013 — tp-book-d
 
-[picture](../frames/02-title/F013-tp-book-d.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/02-title/F013-tp-book-d.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Primer and summary for the whole book
 
 **Shows.** Title spread with one extra line under the sample sentence: "⁂ the whole book · primer · summary" in teal small caps. Everything else as F005.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The title page on the right-hand page facing the cover on the left | The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back | rule 15.2, 15.3, 5.3 |
+| A page shows only its own print | Owner feedback 18 Dec 2026: "I like whisper"; "Lets do no show through on phone or scroll read - only two page". On the desktop two-page spread, in White and Paper, each page carries the print of its leaf's other side at 4.5 %, drawn once the spread has stood (`.nr-ghost`, realism/showThrough.ts); the blank page facing chapter 1 carries the title page's. None in Dark, e-ink, Compare, Scroll, on the phone or on a turning leaf. No frame's checks change. | rule 5.1 |
+| The marbled endpaper with a gilt vein and a grey sheen, in the left page's own shape over the stack of leaves; T2: "at rest on the endpaper the book off the paper is the plate's own, pixel for pixel"; the phone opening's parity with the reference including the reference's marble | Owner feedback 18 Dec 2026: "Lets go paler, printed"; "rn they look like a page you can turn due to the stitching and 3d, it should look more like the backside of the hardcover front page". The marble is the binding's colour let down with the paper, cream veins, the paper's grain over the ink (all colours; dimmed in Dark); the pastedown is a plain rectangle inside the board's rim: leather turned in at head, fore-edge and tail, the sheet, a joint at the spine. T2 now holds the book off the paper and off that rectangle to the plate, pixel for pixel, and names the rectangle. The phone opening's parity gives the port the reference's own endpaper picture: it judges the motion, not the marble. | rule 15.1 |
 
 **Code.**
 - app/public/lab/library_2/app.js:450 renderIntro(), :421 renderOpening(), :441 renderSlipEdition(), :419 primerRow() (production counterpart: the library Introduction overlay)
@@ -955,11 +1054,17 @@ Caption on the board: Primer and summary for the whole book
 <a id="f014"></a>
 ### F014 — tp-d-account
 
-[picture](../frames/02-title/F014-tp-d-account.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/02-title/F014-tp-d-account.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en chosen · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Not signed in
 
 **Shows.** Title spread, signed out: one quiet italic line under the sample sentence, "an account keeps your place on every device · create one", the link in teal small caps. No box, no button, no "not now".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The title page on the right-hand page facing the cover on the left | The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back | rule 15.2, 15.3, 5.3 |
 
 **Code.**
 - app/src/lab/LabSavePlaceBox.tsx:205-223 (production account lines live at the chapter end and as Welcome back, not on a title page)
@@ -1013,6 +1118,14 @@ Caption on the board: Not signed in, phone
 
 **Shows.** Phone title page, signed out: the same quiet line wraps to two centred lines under the sample sentence ("an account keeps your place on every device · CREATE ONE").
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
+
 **Code.**
 - app/src/lab/LabSavePlaceBox.tsx:205-223 (production account lines live at the chapter end and as Welcome back, not on a title page)
 - app/src/lab/labCopy.ts:94-101 savePlace* strings
@@ -1052,7 +1165,7 @@ Caption on the board: Not signed in, phone
 **Fixture.**
 
 ```json
-{"id": "F015", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F015", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}], "place": {"front": "last"}}}
 ```
 
 <a id="f016"></a>
@@ -1063,6 +1176,14 @@ Caption on the board: Not signed in, phone
 Caption on the board: Offline, phone
 
 **Shows.** Phone title page while offline and the book text is not on the device: quiet line "offline · this book opens when you're connected · your downloaded books", the last three words a teal small-caps link.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone opening onto the title page | The phone lands on chapter 1's first page; the title page and introduction are one swipe back, as drawn | rule 15.2 |
+| The author block after the title page: portrait, "the author", name and years, occupation (as first drawn; F004, F009–F012, F015 and F016 are redrawn from the build, `../UPDATES.md` update 6) | No author block for now (owner ruling, Anders, 10 Dec 2026: "Let's skip the about author content for now"; `SHOW_AUTHOR_BLOCK` in `app/src/lab/newReader/opening/NrFrontMatter.tsx`). The title page keeps the author's name; the introduction follows the title page directly, on the phone, the spread, the margin reader and Compare. A book with no introduction has nothing one turn back on the spread and no second sheet in the margin reader | rule 15.4 |
+| The phone's title page with the introduction beginning under it on the same page | Owner ruling 11 Dec 2026 (the welcome mock-up): the title page is the book's first page on its own — author, title, subtitle, edition pills, difficulty, the opening line, "Primer · Summary" in page-ink grey italic, "swipe to turn", and the account line small at the foot for a reader not signed in; the introduction follows as ordinary pages from page ii, so its pages break one page later. The pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 15.3 |
 
 **Code.**
 - app/src/lab/LabSavePlaceBox.tsx:205-223 (production account lines live at the chapter end and as Welcome back, not on a title page)
@@ -1108,7 +1229,7 @@ Caption on the board: Offline, phone
 **Fixture.**
 
 ```json
-{"id": "F016", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"network": "offline", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}]}}
+{"id": "F016", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"network": "offline", "firstVisit": true, "steps": [{"do": "wait", "for": "[data-testid=\"nr-chapter-head\"]"}, {"do": "key", "key": "ArrowLeft"}, {"do": "wait", "for": "[data-testid=\"nr-title-page\"]"}], "place": {"front": "last"}}}
 ```
 - The book's text is not stored on the device and the device is offline: the edition file request fails.
 
@@ -1118,11 +1239,21 @@ Caption on the board: Offline, phone
 <a id="f017"></a>
 ### F017 — mr-first
 
-[picture](../frames/03-reading/F017-mr-first.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/03-reading/F017-mr-first.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: First visit: one hint above the text
 
 **Shows.** Margin reader at the top of chapter 1 on a first visit: paper sheet with the cloth border on the left and top; a grey italic hint line at the top of the sheet above the book title; then title, "CHAPTER 1.", "Loomings.", "⁂ primer · summary", engraved initial C and the text. The notes column on the right is empty. Header fully visible.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| Only the first spread used One Ink in the leather comparison. | “Love the One ink. Lets go with that.” and “yes” to extending it to the other chapter headings. Apply the existing setting to Loomings and The Carpet-Bag in the base comparison, retaining every pixel check. | Anders, 20 Dec 2026 |
+| A first-visit hint crowded the desktop heading. | “too crowded.. lets kill this part ss3”. Check absence on both desktop layouts. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1187 continuousReader, :1200 bookScroll, :8290 <BookScrollReader>
@@ -1184,7 +1315,15 @@ Caption on the board: Reading: the top bar fades
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| The margin reader's top bar fully lit while reading | The top bar fades while reading and returns on upward scroll | rule 6.8, MOTION M-09 |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The margin reader's top bar slid up out of the window while reading (y −56), the reading window rising to the top of the window | In Scroll mode the bar goes away on scrolling down by fading and rising 6 px (Scroll mode's bar timeline, the reference's S.scrollread): it stands at y −6 with its words and controls at opacity 0, and the reading window stays under the top roller (y 56). Rule 6.8 still brings it back with the pointer at the top or keyboard focus (DECISIONS, 16 Dec 2026, "6.8 applies in Scroll"). Frame and reference picture re-baselined, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 6.8, M-09 |
+| The margin reader's top bar fully lit while reading | The top bar hides immediately (no gradual fade) on a downward scroll and returns on an upward scroll; hidden, the reading window spans top to bottom (`top: 0; bottom: 0; mask-image: none`) with no top or bottom bar or blur fade (owner ruling 14 Dec 2026, superseding 10 Dec 14px/30px blur-line fade) | rule 6.8, MOTION M-09 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| A thin AI underline under the passage of every saved AI card | In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: "I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines", and of the other layouts: "this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents | rule 5.5 |
+| A note closed to its first words (up to six lines) in the notes column | A note is drawn whole, with its lists and emphasis; a mark at the right of its label folds it to one line and opens it again. The fold is kept with the note in the reader's account, a field of the stored note ("we should definitely remember those per account"); an own book's notes keep it on the device, because their stored record takes no new field. Owner feedback, Anders, 18 Dec 2026: "for notes don't collapse them by default but keep them expanded, but allow users to collapse them". A chapter's Primer and Summary keep a line in the column too ("Summaries and Primers disappear from the margin - all actions should stay") | rule 6.4 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| The book percentage remains on the desk in a still frame. | “could we ahve that only appear when you're scrolling and gradually fade when not?” Capture the resting frame after the fade and check the visible and hidden states during real wheel input. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1187 continuousReader, :1200 bookScroll, :8290 <BookScrollReader>
@@ -1237,18 +1376,26 @@ Caption on the board: Reading: the top bar fades
 **Fixture.**
 
 ```json
-{"id": "F018", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": "moby-ch1-a", "scroll": {"paragraph": 0, "top": -395}, "header": "quiet"}}
+{"id": "F018", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": "moby-ch1-a", "scroll": {"paragraph": 0, "top": -370}, "steps": [{"do": "scroll", "paragraph": 0, "top": -395}], "header": "quiet"}}
 ```
 - The header has faded after scrolling down (../spec/MOTION.md M-09).
 
 <a id="f019"></a>
 ### F019 — mr-end
 
-[picture](../frames/03-reading/F019-mr-end.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/03-reading/F019-mr-end.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: Each chapter on its own sheet
 
 **Shows.** Margin reader at the end of chapter 1: last lines, a teal ⁂, "summary · next chapter →" in teal small caps, a short hairline, the quiet line "keep your place on every device · create a free account"; the sheet ends; 28 px of room; a new sheet begins with "CHAPTER 2.", "The Carpet-Bag.", "⁂ primer · summary" and an engraved initial I. No book title on chapter 2.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| Only the first spread used One Ink in the leather comparison. | “Love the One ink. Lets go with that.” and “yes” to extending it to the other chapter headings. Apply the existing setting to Loomings and The Carpet-Bag in the base comparison, retaining every pixel check. | Anders, 20 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1187 continuousReader, :1200 bookScroll, :8290 <BookScrollReader>
@@ -1304,7 +1451,7 @@ Caption on the board: Each chapter on its own sheet
 <a id="f020"></a>
 ### F020 — rd-open
 
-[picture](../frames/03-reading/F020-rd-open.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/03-reading/F020-rd-open.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: First visit: chapter 1 on the right page
 
@@ -1314,7 +1461,13 @@ Caption on the board: First visit: chapter 1 on the right page
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The first-visit hint at the top of the right page, above the book title, in `#6a6256` | The hint sits directly under the "⁂ primer · summary" line, centred on the page, in the pale AI grey of the hint, `--nr-hint` (`#8a8273`, as F017) | rule 5.3b |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| A thin AI underline under the passage of every saved AI card | In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: "I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines", and of the other layouts: "this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents | rule 5.5 |
+| The desktop selection tip crowded the chapter opening. | “too crowded.. lets kill this part ss3” Remove the desktop tip, keeping Primer and Summary. | Anders, 21 Dec 2026 |
+| A first-visit hint crowded the desktop heading. | “too crowded.. lets kill this part ss3”. Check absence on both desktop layouts. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1214-1215 desktopPaging / desktopSpread, :8540 <LabDesktopPaginator>
@@ -1366,11 +1519,19 @@ Caption on the board: First visit: chapter 1 on the right page
 <a id="f021"></a>
 ### F021 — rd-show
 
-[picture](../frames/03-reading/F021-rd-show.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/03-reading/F021-rd-show.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Header visible
 
 **Shows.** Two-page spread, pages 2-3 of chapter 1, header visible: ← at the left, centred "Moby-Dick · Chapter 1 — Loomings · original · 1851 ∨", and ▶, Aa, t at the right. Running heads "moby-dick" (left) and "loomings" (right), folios 2 and 3, small note numbers in the outer margins (pale for AI, gold for the reader's), thin underlines on anchored passages, "14% of chapter" under the book.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The Book toolbar has no fullscreen control and single margin notes have numbers. | Anders, 22 Dec 2026, “u never release full screen mode either?” and “lets go longhand”. Check the exact Play and Aa offsets, the fullscreen glyph between Aa and t, and the Longhand paths at the original note anchors. On the touch tablet, compare the edition, Play and Aa pixel for pixel at their new positions to allow separate 44 px tap areas. Exclude only the verified glyph bounds from the previous release comparison. All surrounding pixels retain the same thresholds. | Book toolbar and margin notes |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| A thin AI underline under the passage of every saved AI card | In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: "I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines", and of the other layouts: "this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents | rule 5.5 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1214-1215 desktopPaging / desktopSpread, :8540 <LabDesktopPaginator>
@@ -1427,7 +1588,7 @@ Caption on the board: Header visible
 <a id="f022"></a>
 ### F022 — rd-dim
 
-[picture](../frames/03-reading/F022-rd-dim.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/03-reading/F022-rd-dim.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Header dims while you read
 
@@ -1437,7 +1598,7 @@ Caption on the board: Header dims while you read
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| "∨" after the chapter in the dimmed header | The dimmed header shows only "Moby-Dick · Chapter 1 — Loomings" | rule 5.4 |
+| "∨" after the chapter in the dimmed header | The dimmed header shows only "Moby-Dick · Chapter 1 — Loomings", centred on the window where it stood lit: the title never moves (Owner ruling 9 Dec 2026 (owner round 1)) | rule 5.4, 9.1 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1214-1215 desktopPaging / desktopSpread, :8540 <LabDesktopPaginator>
@@ -1499,8 +1660,11 @@ Caption on the board: The leaf turns (audio uses the same turn)
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The old turn was already showing the back of the page at 43.2%. | Anders, 22 Dec 2026, “you especially see it if you're looking at the middle of the book”. With one continuous hinge, both faces project to x 742.9 at width 142.65 at the same instant. The front is still facing the reader until the halfway crossing. | M-06 |
+| The turning leaf drawn in perspective, reaching above the book's head and below its foot while it stands up | Owner, Anders, 16 Dec 2026 (recording of a Bible page turn: "page turns has an issue where the left page becomes too big (height) when it turns"): no perspective; every strip of the leaf keeps the page's exact height at every moment, the turn shows in its width alone | rule 5.7a, M-06 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 | Book shadow `rgba(0,0,0,.5)` and cloth sheen from `rgba(255,240,210,.06)` in the audio frames | Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` | rule 2.3 |
+| The text passed through the shaded binding during the curl. | “still see shades change when I turn the page in two page spread”. Hold the binding still and hinge the text at its outer edge throughout. At 0.432 the back starts at x 575.5, with the same width and height. | Anders, 20 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1214-1215 desktopPaging / desktopSpread, :8540 <LabDesktopPaginator>
@@ -1535,17 +1699,24 @@ Caption on the board: The leaf turns (audio uses the same turn)
 **Fixture.**
 
 ```json
-{"id": "F023", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.66}, "steps": [{"do": "key", "key": "ArrowRight"}], "header": "quiet", "pagination": {"folio": 4}}}
+{"id": "F023", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.432}, "steps": [{"do": "key", "key": "ArrowRight"}], "header": "quiet", "pagination": {"folio": 4}}}
 ```
 
 <a id="f024"></a>
 ### F024 — ph-first
 
-[picture](../frames/03-reading/F024-ph-first.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/03-reading/F024-ph-first.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: First visit: the hint under the primer
 
 **Shows.** Phone, first page of chapter 1 on a first visit: top bar "Moby-Dick · [1 · Loomings ∨]" with ▶ and t; book title in spaced capitals over a rule, "CHAPTER 1.", "Loomings.", "⁂ primer · summary", then one grey italic line "hold any passage to highlight or ask"; engraved initial C and justified text; foot "page 1 of 20 · 0% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:637-641 isPhone / showPhoneChrome, :8523 <LabNativePaginator>
@@ -1600,6 +1771,16 @@ Caption on the board: A page
 
 **Shows.** Phone page 3 of chapter 1: top bar visible, justified text, three anchored passages with thin underlines (one gold, two pale); no note numbers in the margin; foot "page 3 of 20 · 11% of chapter".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+| Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread | Owner feedback 18 Dec 2026: "On White we go A, on 'Paper' we go B warm"; "texture once nailed should also be for scroll mode of course". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand. | rule 2.10, 7.13 |
+| The title starts outside the text column and the paper ends below the running head. | “the text and the title in top menu should be left aligned” and “you have the paper going all the way up. Yes, I agree with that.” Full-frame references from GitHub run 50544032683, shard 2, reviewed at 390 × 844. | Anders, 19 Dec 2026 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
+| Flat bar above the paper in the full handset reference. | “paper going all the way up”. Include the paper behind the title in the frozen comparison. | Anders, 19 Dec 2026 |
+
 **Code.**
 - app/src/lab/LabApp.tsx:637-641 isPhone / showPhoneChrome, :8523 <LabNativePaginator>
 - app/src/lab/LabNativePaginator.tsx
@@ -1651,6 +1832,13 @@ Caption on the board: Sideways
 
 **Shows.** Phone held sideways: the margin reader layout with no header and no progress foot; text column at the left with thin underlines on three passages, and a narrow margin at the right carrying note numbers 2 (gold) and 3 (pale) level with their passages. The cloth border shows at the far left edge.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A thin AI underline under the passage of every saved AI card | In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: "I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines", and of the other layouts: "this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents | rule 5.5 |
+| Only the first spread used One Ink in the leather comparison. | “Love the One ink. Lets go with that.” and “yes” to extending it to the other chapter headings. Apply the existing setting to Loomings and The Carpet-Bag in the base comparison, retaining every pixel check. | Anders, 20 Dec 2026 |
+
 **Code.**
 - app/src/lab/labDesktopLayout.ts:82-99 HANDHELD_MARGIN_MIN_WIDTH / handheld margin rule (phone-landscape >= 740 px reads the margin reader)
 - app/src/lab/LabApp.tsx:634-641 handheldMargin
@@ -1692,6 +1880,14 @@ Caption on the board: Sideways: the card sits beside its passage
 
 **Shows.** Phone sideways after tapping note number 3: the number is ringed; an "explain" card (label, ×, one-line answer, "Ask a follow-up" field with mic, talk and send) opens from the number, sitting below the anchored words "lath and plaster" and to their right so the passage stays readable.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| A thin AI underline under the passage of every saved AI card | In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: "I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines", and of the other layouts: "this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents | rule 5.5 |
+| Three controls in the phone follow-up | “take out talk button in mobile follow ups”. Keep dictation and Send, including during loading. | Anders, 20 Dec 2026 |
+
 **Code.**
 - app/src/lab/labDesktopLayout.ts:82-99 HANDHELD_MARGIN_MIN_WIDTH / handheld margin rule (phone-landscape >= 740 px reads the margin reader)
 - app/src/lab/LabApp.tsx:634-641 handheldMargin
@@ -1726,13 +1922,13 @@ Caption on the board: Sideways: the card sits beside its passage
 **Fixture.**
 
 ```json
-{"id": "F027", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone-sideways", "theme": "book", "viewport": {"width": 844, "height": 390, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": "moby-ch1-a", "scroll": {"paragraph": 2, "top": -45}, "open": {"card": "explain"}}}
+{"id": "F027", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone-sideways", "theme": "book", "viewport": {"width": 844, "height": 390, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m2", "number": 2}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "Indoor walls: people shut in at work all week.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m4", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "The line of the chapter.", "id": "m5", "number": 5}], "scroll": {"paragraph": 2, "top": -45}, "open": {"card": "explain"}}}
 ```
 
 <a id="f028"></a>
 ### F028 — pr-spread-ch
 
-[picture](../frames/03-reading/F028-pr-spread-ch.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/03-reading/F028-pr-spread-ch.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Spread foot: % of chapter
 
@@ -1742,7 +1938,9 @@ Caption on the board: Spread foot: % of chapter
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The spread's top bar lit, with its edition menu, while the reader marks a passage or rests on the foot line | Every opening on the spread and in Compare lands with the top bar quiet (Anders, 16 Dec 2026, leather-book ruling 10: "start with the top menu faded out as it is when you flip a page"): "← Title · Chapter" at half strength, the edition menu, ▶, Aa and t hidden until the pointer comes to the top or a control has keyboard focus. Marking a passage does not light it. F067's fixture says so (`../states/fixture-changes.json`) | rule 6.8a |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| Back remained visible above a quiet spread. | “we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:719-721 readerProgressMode / toggleReaderProgressMode
@@ -1793,7 +1991,7 @@ Caption on the board: Spread foot: % of chapter
 <a id="f029"></a>
 ### F029 — pr-spread-bk
 
-[picture](../frames/03-reading/F029-pr-spread-bk.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/03-reading/F029-pr-spread-bk.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Tap: % of book
 
@@ -1864,7 +2062,10 @@ Caption on the board: Phone foot: page and chapter
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread | Owner feedback 18 Dec 2026: "On White we go A, on 'Paper' we go B warm"; "texture once nailed should also be for scroll mode of course". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand. | rule 2.10, 7.13 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:719-721 readerProgressMode / toggleReaderProgressMode
@@ -1917,7 +2118,10 @@ Caption on the board: Phone foot: book
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread | Owner feedback 18 Dec 2026: "On White we go A, on 'Paper' we go B warm"; "texture once nailed should also be for scroll mode of course". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand. | rule 2.10, 7.13 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:719-721 readerProgressMode / toggleReaderProgressMode
@@ -1960,11 +2164,18 @@ Caption on the board: Phone foot: book
 <a id="f032"></a>
 ### F032 — eg-tablet
 
-[picture](../frames/03-reading/F032-eg-tablet.png) · tablet upright 1024x1366 · tablet upright (one tall page) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/03-reading/F032-eg-tablet.png) · tablet upright 1024x1366 · tablet upright (one tall page) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: Tablet upright: one tall page
 
 **Shows.** Tablet upright: full desktop header; one tall paper page with cloth edges, chapter 1 head with engraved initial, about 30 lines of justified text, folio 1, "0% of chapter" under the page. No margin column.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The tablet Book toolbar has no fullscreen control and the title button is only as tall as its lettering. | Anders, 22 Dec 2026, “u never release full screen mode either?” We chose 28 px gaps on touch tablets to fit eight independent 44 px tap areas. The edition moves 44 px left. The title keeps its ink position and gains a taller button. Narrow tablets shift the centre labels left only as far as the tools require. | rule 9.1 |
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 
 **Code.**
 - app/src/lab/labDesktopLayout.ts:55-80 readerDeviceClass(), defaultDesktopReaderLayout() (iPad upright -> margin reader; iPad landscape -> two-page)
@@ -2009,7 +2220,7 @@ Caption on the board: Tablet upright: one tall page
 <a id="f033"></a>
 ### F033 — tab-card
 
-[picture](../frames/03-reading/F033-tab-card.png) · tablet upright 1024x1366 · tablet upright (one tall page) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/03-reading/F033-tab-card.png) · tablet upright 1024x1366 · tablet upright (one tall page) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Tablet upright: a card
 
@@ -2019,7 +2230,13 @@ Caption on the board: Tablet upright: a card
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The tablet Book toolbar has no fullscreen control and the title button is only as tall as its lettering. | Anders, 22 Dec 2026, “u never release full screen mode either?” We chose 28 px gaps on touch tablets to fit eight independent 44 px tap areas. The edition moves 44 px left. The title keeps its ink position and gains a taller button. Narrow tablets shift the centre labels left only as far as the tools require. | rule 9.1 |
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field | A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: "A. tipped in sheet, but keep the arrow that today's has to point to where its coming from". In Dark the slip is the dark page's stock a step lifted, never cream ("in the dark mode, the cards need to be dark as well. They can't be bright"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip | rule 5.6, 11.7 |
+| The card carries its own ground and the arrow is a separate square. | Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”. | The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground. |
 
 **Code.**
 - app/src/lab/labDesktopLayout.ts:55-80
@@ -2067,11 +2284,18 @@ Caption on the board: Tablet upright: a card
 <a id="f034"></a>
 ### F034 — tab-flat
 
-[picture](../frames/03-reading/F034-tab-flat.png) · tablet flat 1366x1024 · two-page spread, scaled to the height · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/03-reading/F034-tab-flat.png) · tablet flat 1366x1024 · two-page spread, scaled to the height · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Tablet flat: the spread, scaled to the height
 
 **Shows.** Tablet lying flat: the two-page spread scaled to the screen height, so each page carries more lines (about 38) than at 1440x900; header visible; note numbers in the outer margins; "14% of chapter" under the book.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The tablet Book toolbar has no fullscreen control and the title button is only as tall as its lettering. | Anders, 22 Dec 2026, “u never release full screen mode either?” We chose 28 px gaps on touch tablets to fit eight independent 44 px tap areas. The edition moves 44 px left. The title keeps its ink position and gains a taller button. Narrow tablets shift the centre labels left only as far as the tools require. | rule 9.1 |
+| The Book toolbar has no fullscreen control and single margin notes have numbers. | Anders, 22 Dec 2026, “u never release full screen mode either?” and “lets go longhand”. Check the exact Play and Aa offsets, the fullscreen glyph between Aa and t, and the Longhand paths at the original note anchors. On the touch tablet, compare the edition, Play and Aa pixel for pixel at their new positions to allow separate 44 px tap areas. Exclude only the verified glyph bounds from the previous release comparison. All surrounding pixels retain the same thresholds. | Book toolbar and margin notes |
 
 **Code.**
 - app/src/lab/labDesktopLayout.ts:74-80 defaultDesktopReaderLayout() -> "two-page" for ipad-landscape
@@ -2119,11 +2343,17 @@ Caption on the board: Tablet flat: the spread, scaled to the height
 <a id="f035"></a>
 ### F035 — eg-narrow
 
-[picture](../frames/03-reading/F035-eg-narrow.png) · narrow desktop window 1100x760 · one pane (single paged page) · theme Book · edition original-en · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/03-reading/F035-eg-narrow.png) · narrow desktop window 1100x760 · two-page spread (a narrow window keeps it down to 1070 px) · theme Book · edition original-en · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
-Caption on the board: Narrow window: one page
+Caption on the board: Narrow window: the spread holds
 
-**Shows.** Narrow desktop window (1100x760): desktop header; one centred paper page with cloth edges showing chapter 1 (title, head, engraved initial, text, folio 1) and "0% of chapter" below. No second page, no margin column.
+**Shows.** Narrow desktop window (1100x760): desktop header; the two-page spread at the spread's formulas, chapter 1 opening on the right-hand page (title, head, engraved initial, text, folio 2) with the left page blank, and "0% of chapter" below. Re-drawn for the owner ruling of 17 Dec 2026 (the spread holds until the phone layout); the picture until then showed one page.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 
 **Code.**
 - app/src/lab/labChrome.ts:141-157 isLabPhoneSurface() (a desktop window is a phone surface only at innerWidth <= 430)
@@ -2134,7 +2364,7 @@ Caption on the board: Narrow window: one page
 **Reach it.** Needs the new layout. Fixture: desktop, viewport 1100x760.
 
 **Change.**
-1. When the desktop window is too narrow for the margin reader or the spread, show one paged page (the right-hand page of the spread, centred). Threshold: production's breakpoint, window width 1100 px or narrower (lab.css:4306; ../spec/INTERACTION.md R-006). The stored layout choice is kept and returns when the window widens.
+1. A narrow desktop window keeps the two-page spread down to 1070 px wide (labChrome.ts NR_SPREAD_MIN_WIDTH: the narrowest spread whose column holds the phone's 17.8 em measure at 19.5 px) and reads the phone layout below it, with nothing in between (owner ruling, Anders, 17 Dec 2026: "we should stick with 2 page book until it's small enough we go to mobile style"; replaces the one page of N-05). At 1100 x 760 the spread follows its own formulas (tokens/measurements.md): book 972 x 646 at x 64, y 78; pages 486; text block 362 from the inner margin. The stored layout choice is never written by the width.
 2. Cards open as on the spread. Page turns as on the spread.
 3. Header: remove the notebook button; show "· original · 1851 ∨" (edition control) after the chapter line; title from the display title ("Moby-Dick"). See F021.
 
@@ -2168,11 +2398,17 @@ Caption on the board: Narrow window: one page
 <a id="f036"></a>
 ### F036 — full-sp
 
-[picture](../frames/03-reading/F036-full-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/03-reading/F036-full-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Full screen; the keys shown once
 
 **Shows.** Full screen on the spread: no header; the book sits higher; under it a small dark pill reads "j · k turn the page · f leaves full screen · ? all keys".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Appearance has a Full screen row and F opens full screen (the row above). | Anders, 23 Dec 2026, evening, “lets disable full screen mode for now, doesn't work well yet”. | F147 and F326 have no row, and the controls below Layout return to their earlier places. F036 is drawn with the hidden switch on, so the code that is put away stays checked. |
 
 **Code.**
 - app/src/lab/LabApp.tsx:1214-1215 desktopPaging / desktopSpread, :8540 <LabDesktopPaginator>
@@ -2225,7 +2461,7 @@ Caption on the board: Full screen; the keys shown once
 <a id="f037"></a>
 ### F037 — ret-find-sp
 
-[picture](../frames/04-returning/F037-ret-find-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F037-ret-find-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Finding your place
 
@@ -2279,7 +2515,7 @@ Caption on the board: Finding your place
 <a id="f038"></a>
 ### F038 — ret-place-sp
 
-[picture](../frames/04-returning/F038-ret-place-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F038-ret-place-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: There
 
@@ -2477,7 +2713,7 @@ Caption on the board: Phone, there
 <a id="f042"></a>
 ### F042 — ret-late-sp
 
-[picture](../frames/04-returning/F042-ret-late-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
+[picture](../frames/04-returning/F042-ret-late-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural · owner's sample
 
 Caption on the board: The page moves; the way back is offered
 
@@ -2573,7 +2809,7 @@ Caption on the board: Phone
 <a id="f044"></a>
 ### F044 — cont-sp
 
-[picture](../frames/04-returning/F044-cont-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F044-cont-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Further on another device
 
@@ -2628,6 +2864,12 @@ Caption on the board: Further on another device
 Caption on the board: Margin reader
 
 **Shows.** Margin reader in chapter 4; at the foot of the sheet, centred: "further on this device · continue from chapter 5".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
 
 **Code.**
 - app/src/lab/labFurtherPlace.ts:30 furtherPlaceHere(), :50 furtherPlaceLabel(), :67 furtherPlaceTarget()
@@ -2716,7 +2958,7 @@ Caption on the board: Phone
 <a id="f047"></a>
 ### F047 — bib-cont-sp
 
-[picture](../frames/04-returning/F047-bib-cont-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F047-bib-cont-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: The Bible
 
@@ -2728,6 +2970,7 @@ Caption on the board: The Bible
 |---|---|---|
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
+| Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, "Verse number") | Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: "btw lets have black verse numbers not blue in our texts, also fix". Size, face, weight and place are unchanged. Re-baselined: the assertion "verse numbers in the accent (N-57)" of F287, F288, F289, F291 and F292 is now "verse numbers in the text's own ink, as the words beside them", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone | rule 16.2 |
 
 **Code.**
 - app/src/lab/labFurtherPlace.ts:30 furtherPlaceHere(), :50 furtherPlaceLabel(), :67 furtherPlaceTarget()
@@ -2869,7 +3112,7 @@ Caption on the board: From contents
 <a id="f049"></a>
 ### F049 — back-toc-p
 
-[picture](../frames/04-returning/F049-back-toc-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
+[picture](../frames/04-returning/F049-back-toc-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural · owner's sample
 
 Caption on the board: Phone
 
@@ -2923,6 +3166,12 @@ Caption on the board: From notes & highlights
 
 **Shows.** Margin reader in chapter 3 after opening a note from notes & highlights: the sentence "Better sleep with a sober cannibal than a drunken Christian" is highlighted in soft ochre; its gold note "1 your note" sits in the margin; at the foot of the sheet: "back to reading".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+
 **Code.**
 - app/src/lab/LabApp.tsx:973 recentChapterReturn, :8659-8667 button `lab-continue-chapter` "Continue from last position"
 - app/src/lab/LabApp.tsx:982 notebookReturn, :8644-8651 button `lab-notebook-return` "Back to reading"
@@ -2971,7 +3220,7 @@ Caption on the board: From notes & highlights
 <a id="f051"></a>
 ### F051 — wb-sp
 
-[picture](../frames/04-returning/F051-wb-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F051-wb-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Not signed in, a later day
 
@@ -3029,6 +3278,12 @@ Caption on the board: Not signed in, a later day
 Caption on the board: Margin reader
 
 **Shows.** Margin reader, chapter 4: the same welcome-back line centred at the foot of the sheet.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
 
 **Code.**
 - app/src/lab/LabSavePlaceBox.tsx:208-225 LabSavePlaceWelcome
@@ -3124,7 +3379,7 @@ Caption on the board: Phone
 <a id="f054"></a>
 ### F054 — link-sp
 
-[picture](../frames/04-returning/F054-link-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/04-returning/F054-link-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Mid-book, the shared passage explained
 
@@ -3134,7 +3389,9 @@ Caption on the board: Mid-book, the shared passage explained
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The first-visit hint under the book while the link's Explain card shows its answer | No hint: after the first successful Ask, Explain or Simplify the hint never returns (owner ruling 16 Nov 2026, `../DECISIONS.md`); the foot shows the chapter's progress. Before an answer, on a chapter other than the book's first, the hint is the quiet line under the book (rule 5.3b) | rule 5.3b |
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
+| The desktop selection tip crowded the chapter opening. | “too crowded.. lets kill this part ss3” Remove the desktop tip, keeping Primer and Summary. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/labSceneHandoff.ts:1-12 (/read/{book}/{scene} -> /reader?book=…&chapter=…#scene=explain&sel=…)
@@ -3191,7 +3448,7 @@ Caption on the board: Mid-book, the shared passage explained
 <a id="f055"></a>
 ### F055 — ai-primer
 
-[picture](../frames/05-chapter/F055-ai-primer.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/05-chapter/F055-ai-primer.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Primer under the chapter head
 
@@ -3201,7 +3458,13 @@ Caption on the board: Primer under the chapter head
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The page at full strength behind an open card | The rest of the spread fades to opacity .78 while a card is open | rule 5.6, MOTION M-15 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field | A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: "A. tipped in sheet, but keep the arrow that today's has to point to where its coming from". In Dark the slip is the dark page's stock a step lifted, never cream ("in the dark mode, the cards need to be dark as well. They can't be bright"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip | rule 5.6, 11.7 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| The card carries its own ground and the arrow is a separate square. | Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”. | The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground. |
 
 **Code.**
 - app/src/lab/LabChapterNotesSheet.tsx (Primer card / sheet)
@@ -3263,11 +3526,25 @@ Caption on the board: Primer under the chapter head
 <a id="f056"></a>
 ### F056 — mr-primer
 
-[picture](../frames/05-chapter/F056-mr-primer.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/05-chapter/F056-mr-primer.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Margin reader: primer in the margin
 
 **Shows.** Margin reader, top of chapter 1: "primer · summary" underlined; the primer card sits in the notes column level with the chapter head (same content and ask field).
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| The sheet 223 px down the chapter with the primer card open (chapter head at y −47, the card at y 56 under the top bar) | Opening the primer card moves no text: the chapter head stays at y 176 as in F017 and the card stands level with it (y 267). The 223 px were the compare click, sent while Scroll mode still unrolled the sheet and retried by Playwright, which scrolls its target to the window's top between tries; the fixture now waits for the opening to end (`../states/fixture-changes.json`). A card that appears whole where it stands is the owner's feedback of 17 Dec 2026, item D4 ("Cards jump up") | rule 5.6 |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| Margin cards anchored to the earlier chapter heading | Same ruling, “yes” to “extend the new typography across every chapter”. The links sit 4.5 px lower to clear the chapter title. Keep both cards aligned to the links. | Anders, 20 Dec 2026 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabChapterNotesSheet.tsx (Primer card / sheet)
@@ -3322,17 +3599,25 @@ Caption on the board: Margin reader: primer in the margin
 **Fixture.**
 
 ```json
-{"id": "F056", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "primer", "mode": "done", "text": "primer-ch1"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-primer-line-primer\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"primer\"]"}], "open": {"card": "primer"}}}
+{"id": "F056", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "primer", "mode": "done", "text": "primer-ch1"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-scroll=\"1\"]"}, {"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-scroll-open=\"1\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-primer-line-primer\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"primer\"]"}], "open": {"card": "primer"}}}
 ```
 
 <a id="f057"></a>
 ### F057 — k-primer-p
 
-[picture](../frames/05-chapter/F057-k-primer-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/05-chapter/F057-k-primer-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone
 
 **Shows.** Phone, chapter 1: the page and the top bar are dimmed by the scrim; a bottom card with a grab handle shows "⁂ primer", ×, the three sections and the ask field.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| Three controls in the phone follow-up | “take out talk button in mobile follow ups”. Keep dictation and Send, including during loading. | Anders, 20 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabChapterNotesSheet.tsx (Primer card / sheet)
@@ -3400,6 +3685,7 @@ Caption on the board: Next chapter faces: no link needed
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
 | The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
@@ -3465,6 +3751,11 @@ Caption on the board: Summary
 | The frame shows | Build | Rule |
 |---|---|---|
 | The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field | A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: "A. tipped in sheet, but keep the arrow that today's has to point to where its coming from". In Dark the slip is the dark page's stock a step lifted, never cream ("in the dark mode, the cards need to be dark as well. They can't be bright"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip | rule 5.6, 11.7 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| The card carries its own ground and the arrow is a separate square. | Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”. | The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground. |
 
 **Code.**
 - app/src/lab/LabChapterEnd.tsx:30-50 (Summary, Quiz me, Next chapter →, finished card, save-place box)
@@ -3522,11 +3813,22 @@ Caption on the board: Summary
 <a id="f060"></a>
 ### F060 — mr-summary
 
-[picture](../frames/05-chapter/F060-mr-summary.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/05-chapter/F060-mr-summary.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Summary in the margin
 
 **Shows.** Margin reader at the end of chapter 1: ⁂, "summary · next chapter →" with "summary" underlined; the summary card sits in the notes column level with the chapter end; below, the next sheet starts chapter 2.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabChapterEnd.tsx:30-50 (Summary, Quiz me, Next chapter →, finished card, save-place box)
@@ -3578,7 +3880,7 @@ Caption on the board: Summary in the margin
 <a id="f061"></a>
 ### F061 — end-phone
 
-[picture](../frames/05-chapter/F061-end-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/05-chapter/F061-end-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: Chapter end
 
@@ -3588,6 +3890,8 @@ Caption on the board: Chapter end
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Chapter 1's spread and phone pages broken where the rule under the chapter title still stood | With no rule under the title (rule 8.1, 16 Dec 2026) chapter 1's first page holds one more line, so later pages break one line later: F078's paragraph 3 starts on the left page's last line (its select step names the right page's fragment, `../states/fixture-changes.json`), F091's defined word stands a line higher (its card above it 5.5px taller), F296's marked sentence starts on the left page and ends on the right (a number beside each end; the note card opens beside the number on the left page), and F061's last phone page holds more lines (structural, `../build/COMPARE.md`) | rule 8.1 |
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Body text set ragged-right | Justified, as on every other phone page (F245 shows the same page justified) | rule 2.4 |
 
 **Code.**
@@ -3632,7 +3936,7 @@ Caption on the board: Chapter end
 <a id="f062"></a>
 ### F062 — k-summary-p
 
-[picture](../frames/05-chapter/F062-k-summary-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/05-chapter/F062-k-summary-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Summary
 
@@ -3643,6 +3947,8 @@ Caption on the board: Summary
 | The frame shows | Build | Rule |
 |---|---|---|
 | Body text set ragged-right | Justified, as on every other phone page (F245 shows the same page justified) | rule 2.4 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| Three controls in the phone follow-up | “take out talk button in mobile follow ups”. Keep dictation and Send, including during loading. | Anders, 20 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabChapterEnd.tsx:30-50 (Summary, Quiz me, Next chapter →, finished card, save-place box)
@@ -3682,7 +3988,7 @@ Caption on the board: Summary
 **Fixture.**
 
 ```json
-{"id": "F062", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 14}, "ai": {"kind": "summary", "mode": "done", "text": "summary-ch1"}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-summary\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"summary\"]"}], "open": {"card": "summary"}}}
+{"id": "F062", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 14, "word": 60}, "ai": {"kind": "summary", "mode": "done", "text": "summary-ch1"}, "pagination": {"page": 20, "pages": 20, "chapterPercent": 100}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-summary\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"summary\"]"}], "open": {"card": "summary"}}}
 ```
 
 <a id="marking"></a>
@@ -3691,7 +3997,7 @@ Caption on the board: Summary
 <a id="f063"></a>
 ### F063 — sel-spread
 
-[picture](../frames/06-marking/F063-sel-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F063-sel-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Spread
 
@@ -3756,7 +4062,7 @@ Caption on the board: Spread
 <a id="f064"></a>
 ### F064 — sel-margin
 
-[picture](../frames/06-marking/F064-sel-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F064-sel-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Margin reader
 
@@ -3766,8 +4072,12 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -3840,7 +4150,7 @@ Caption on the board: Margin reader
 <a id="f065"></a>
 ### F065 — sel-phone
 
-[picture](../frames/06-marking/F065-sel-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F065-sel-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: structural · owner's sample
 
 Caption on the board: Phone: two rows
 
@@ -3850,8 +4160,13 @@ Caption on the board: Phone: two rows
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Colour dots in reverse order | Soft ochre first, then production's colours in production's order (as F067, F072) | rule 11.4 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| The phone's selection bar anchored to the document's selection (`data-anchor="selection"`) | On a touch screen the document keeps no selection in the book text, as in the reader with the switch off, so iOS has none to draw in its blue (owner, iPhone Safari, 18 Dec 2026: "The iOS blue still comes at highlights - can we fix once and for all?"; "the production version we have right now, I never see anything blue when I use Safari, but in ours I do"). The bar hangs on the first painted word of the selection instead: `data-anchor="nr-selection"`, the word carrying `data-anchor-id="nr-selection"`; its place is unchanged. Re-baselined: that attribute in the two assertions. A desktop pointer keeps `selection`. `app/scripts/check-new-reader-touch-selection.mjs` | rule 11.3, R-088 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| 50px rows | “Mobile pop up menu slightly too big”. Use 45px rows. | Anders, 20 Dec 2026 |
+| The mobile palette stacked beneath selection actions. | “the mobile menu is still two rows”. Swap actions and colours in one row for both fresh and saved marks. | Anders, 22 Dec 2026 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneBar.tsx:170 lab-phone-bar, :180-205 buttons (lab-pbar-*), :209-212 More menu (lab-phone-more, lab-pmore-{id})
@@ -3894,7 +4209,7 @@ Caption on the board: Phone: two rows
 <a id="f066"></a>
 ### F066 — more-spread
 
-[picture](../frames/06-marking/F066-more-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F066-more-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: structural · owner's sample
 
 Caption on the board: One fixed list
 
@@ -3904,7 +4219,10 @@ Caption on the board: One fixed list
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -3978,7 +4296,7 @@ Caption on the board: One fixed list
 <a id="f067"></a>
 ### F067 — more-saved-spread
 
-[picture](../frames/06-marking/F067-more-saved-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F067-more-saved-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: A saved highlight: Simplify and Remove
 
@@ -3988,7 +4306,12 @@ Caption on the board: A saved highlight: Simplify and Remove
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The spread's top bar lit, with its edition menu, while the reader marks a passage or rests on the foot line | Every opening on the spread and in Compare lands with the top bar quiet (Anders, 16 Dec 2026, leather-book ruling 10: "start with the top menu faded out as it is when you flip a page"): "← Title · Chapter" at half strength, the edition menu, ▶, Aa and t hidden until the pointer comes to the top or a control has keyboard focus. Marking a passage does not light it. F067's fixture says so (`../states/fixture-changes.json`) | rule 6.8a |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| The selection bar of a saved highlight ending in the word "Remove" | A bin, named "Remove" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: "remove should just be a trash icon". The AI lines and kept cards of the notes column carry the same bin ("should we [have] a trash icon for AI cards in margin reader"): it removes the card with no question, and production's undo line offers it back | rule 11.5 |
+| Back remained visible above a quiet spread. | “we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -4060,13 +4383,13 @@ Caption on the board: A saved highlight: Simplify and Remove
 **Fixture.**
 
 ```json
-{"id": "F067", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m1\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}], "marks": "moby-ch1-c", "pagination": {"chapterPercent": 14, "folio": 2}}}
+{"id": "F067", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m1\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}], "marks": "moby-ch1-c", "pagination": {"chapterPercent": 14, "folio": 2}, "header": "quiet"}}
 ```
 
 <a id="f068"></a>
 ### F068 — more-phone
 
-[picture](../frames/06-marking/F068-more-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F068-more-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: structural · owner's sample
 
 Caption on the board: Phone
 
@@ -4077,6 +4400,8 @@ Caption on the board: Phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneBar.tsx:170 lab-phone-bar, :180-205 buttons (lab-pbar-*), :209-212 More menu (lab-phone-more, lab-pmore-{id})
@@ -4137,7 +4462,7 @@ Caption on the board: Phone
 <a id="f069"></a>
 ### F069 — hl-spread
 
-[picture](../frames/06-marking/F069-hl-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F069-hl-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Soft ochre by default
 
@@ -4204,7 +4529,7 @@ Caption on the board: Soft ochre by default
 <a id="f070"></a>
 ### F070 — hl-spread-pick
 
-[picture](../frames/06-marking/F070-hl-spread-pick.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F070-hl-spread-pick.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Five colours
 
@@ -4214,7 +4539,10 @@ Caption on the board: Five colours
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The spread's top bar lit, with its edition menu, while the reader marks a passage or rests on the foot line | Every opening on the spread and in Compare lands with the top bar quiet (Anders, 16 Dec 2026, leather-book ruling 10: "start with the top menu faded out as it is when you flip a page"): "← Title · Chapter" at half strength, the edition menu, ▶, Aa and t hidden until the pointer comes to the top or a control has keyboard focus. Marking a passage does not light it. F067's fixture says so (`../states/fixture-changes.json`) | rule 6.8a |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| The selection bar of a saved highlight ending in the word "Remove" | A bin, named "Remove" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: "remove should just be a trash icon". The AI lines and kept cards of the notes column carry the same bin ("should we [have] a trash icon for AI cards in margin reader"): it removes the card with no question, and production's undo line offers it back | rule 11.5 |
+| Back remained visible above a quiet spread. | “we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/careHighlight.ts:17 CARE_INKS, :29 CARE_INKS_NIGHT, :66 careStroke(), :104 careStrokeBox() (the hand-applied marker stroke)
@@ -4278,7 +4606,7 @@ Caption on the board: Five colours
 <a id="f071"></a>
 ### F071 — hl-margin
 
-[picture](../frames/06-marking/F071-hl-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F071-hl-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: structural · owner's sample
 
 Caption on the board: Margin reader
 
@@ -4288,8 +4616,13 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The margin reader's top bar lit, with its edition menu, while the reader marks a passage | Scroll mode lands with the top bar quiet ("← Title · Chapter" at half strength, risen 3 px, the edition menu, ▶, Aa and t away) and marking a passage does not light it, as on the spread (row F028, F067, F070); the pointer at the top or keyboard focus lights it (rule 6.8 in Scroll). Frame and reference picture re-baselined, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 6.8 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| The selection bar of a saved highlight ending in the word "Remove" | A bin, named "Remove" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: "remove should just be a trash icon". The AI lines and kept cards of the notes column carry the same bin ("should we [have] a trash icon for AI cards in margin reader"): it removes the card with no question, and production's undo line offers it back | rule 11.5 |
+| Back remained visible above a quiet spread. | “we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/careHighlight.ts:17 CARE_INKS, :29 CARE_INKS_NIGHT, :66 careStroke(), :104 careStrokeBox() (the hand-applied marker stroke)
@@ -4344,7 +4677,7 @@ Caption on the board: Margin reader
 <a id="f072"></a>
 ### F072 — hl-phone
 
-[picture](../frames/06-marking/F072-hl-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F072-hl-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: structural · owner's sample
 
 Caption on the board: Phone
 
@@ -4354,7 +4687,13 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| The phone's selection bar anchored to the document's selection (`data-anchor="selection"`) | On a touch screen the document keeps no selection in the book text, as in the reader with the switch off, so iOS has none to draw in its blue (owner, iPhone Safari, 18 Dec 2026: "The iOS blue still comes at highlights - can we fix once and for all?"; "the production version we have right now, I never see anything blue when I use Safari, but in ours I do"). The bar hangs on the first painted word of the selection instead: `data-anchor="nr-selection"`, the word carrying `data-anchor-id="nr-selection"`; its place is unchanged. Re-baselined: that attribute in the two assertions. A desktop pointer keeps `selection`. `app/scripts/check-new-reader-touch-selection.mjs` | rule 11.3, R-088 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| The selection bar of a saved highlight ending in the word "Remove" | A bin, named "Remove" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: "remove should just be a trash icon". The AI lines and kept cards of the notes column carry the same bin ("should we [have] a trash icon for AI cards in margin reader"): it removes the card with no question, and production's undo line offers it back | rule 11.5 |
+| 50px rows | “Mobile pop up menu slightly too big”. Use 45px rows. | Anders, 20 Dec 2026 |
+| The mobile palette stacked beneath selection actions. | “the mobile menu is still two rows”. Swap actions and colours in one row for both fresh and saved marks. | Anders, 22 Dec 2026 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneBar.tsx:170 lab-phone-bar, :180-205 buttons (lab-pbar-*), :209-212 More menu (lab-phone-more, lab-pmore-{id})
@@ -4400,7 +4739,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F072", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}], "marks": [{"paragraph": 2, "from": 249, "to": 272, "kind": "highlight", "anchor": "fixed in ocean reveries", "color": "gold", "id": "m1"}, {"paragraph": 2, "from": 274, "to": 305, "kind": "highlight", "anchor": "Some leaning against the spiles", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 475, "to": 599, "kind": "highlight", "anchor": "But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks.", "color": "sage", "id": "m3"}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}}}
+{"id": "F072", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}], "marks": [{"paragraph": 2, "from": 618, "to": 644, "kind": "highlight", "anchor": "Are the green fields gone?", "color": "gold", "id": "m1"}, {"paragraph": 2, "from": 645, "to": 663, "kind": "highlight", "anchor": "What do they here?", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 475, "to": 599, "kind": "highlight", "anchor": "But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks.", "color": "sage", "id": "m3"}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}}}
 ```
 
 <a id="f073"></a>
@@ -4417,6 +4756,7 @@ Caption on the board: Phone, Dark
 | The frame shows | Build | Rule |
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/careHighlight.ts:17 CARE_INKS, :29 CARE_INKS_NIGHT, :66 careStroke(), :104 careStrokeBox() (the hand-applied marker stroke)
@@ -4452,7 +4792,7 @@ Caption on the board: Phone, Dark
 **Fixture.**
 
 ```json
-{"id": "F073", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "dark", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 2, "from": 249, "to": 272, "kind": "highlight", "anchor": "fixed in ocean reveries", "color": "gold", "id": "m1"}, {"paragraph": 2, "from": 274, "to": 305, "kind": "highlight", "anchor": "Some leaning against the spiles", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 475, "to": 599, "kind": "highlight", "anchor": "But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks.", "color": "sage", "id": "m3"}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}}}
+{"id": "F073", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "dark", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 2, "from": 618, "to": 644, "kind": "highlight", "anchor": "Are the green fields gone?", "color": "gold", "id": "m1"}, {"paragraph": 2, "from": 645, "to": 663, "kind": "highlight", "anchor": "What do they here?", "color": "rose", "id": "m2"}, {"paragraph": 2, "from": 475, "to": 599, "kind": "highlight", "anchor": "But these are all landsmen; of week days pent up in lath and plaster—tied to counters, nailed to benches, clinched to desks.", "color": "sage", "id": "m3"}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}}}
 ```
 
 <a id="f074"></a>
@@ -4585,7 +4925,7 @@ Caption on the board: Phone, another passage
 <a id="f077"></a>
 ### F077 — nt-mine
 
-[picture](../frames/06-marking/F077-nt-mine.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F077-nt-mine.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Your note open
 
@@ -4658,7 +4998,7 @@ Caption on the board: Your note open
 <a id="f078"></a>
 ### F078 — nt-write
 
-[picture](../frames/06-marking/F078-nt-write.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F078-nt-write.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Writing a note
 
@@ -4668,6 +5008,7 @@ Caption on the board: Writing a note
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Chapter 1's spread and phone pages broken where the rule under the chapter title still stood | With no rule under the title (rule 8.1, 16 Dec 2026) chapter 1's first page holds one more line, so later pages break one line later: F078's paragraph 3 starts on the left page's last line (its select step names the right page's fragment, `../states/fixture-changes.json`), F091's defined word stands a line higher (its card above it 5.5px taller), F296's marked sentence starts on the left page and ends on the right (a number beside each end; the note card opens beside the number on the left page), and F061's last phone page holds more lines (structural, `../build/COMPARE.md`) | rule 8.1 |
 | The note being written is drawn as a lit AI card: its number 5 in teal `#1f4a5c`, the passage on a grey wash with a teal underline | A note is saved as it is typed: number 5 in gold and the passage in the full soft-ochre stroke, as F077 draws a note that is open | rule 5.5, 5.5a, 11.3 |
 
 **Code.**
@@ -4744,7 +5085,16 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Note card with × only; padding 14px 16px 12px, outline `rgba(32,26,19,.06)`, tools in the book face | The note card of F077: drag handle, gold number, "YOUR NOTE", minimise, delete, then "B", "I", "•" and "⁂ ASK". Padding 13px 16px 12px, outline `rgba(32,26,19,.07)`, tools in system UI 700 13.5px | rule 11.6, 2.3 |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| "YOUR NOTE" and "EXPLAIN" in small capitals; no delete | The card as drawn (owner ruling 10 Dec 2026, "design is correct here over prod"), with "Note" and "Explain" in sentence case and delete in the foot before "⁂ ask". Tools in system UI 700 13.5px | rule 11.6, 2.6 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| A note closed to its first words (up to six lines) in the notes column | A note is drawn whole, with its lists and emphasis; a mark at the right of its label folds it to one line and opens it again. The fold is kept with the note in the reader's account, a field of the stored note ("we should definitely remember those per account"); an own book's notes keep it on the device, because their stored record takes no new field. Owner feedback, Anders, 18 Dec 2026: "for notes don't collapse them by default but keep them expanded, but allow users to collapse them". A chapter's Primer and Summary keep a line in the column too ("Summaries and Primers disappear from the margin - all actions should stay") | rule 6.4 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
+| A closed note lay under or over the open card. | “an open note should then push down / up the unopened one”. The open card stays where it opened; notes above its line move up, those below move down, and all return when it closes. | Anders, 24 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7214-7229 note / chapter-note card body (PhoneNoteBody), :6614-6663 note save and close, :6678 desktopCardId
@@ -4802,7 +5152,7 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F079", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m2", "number": 2}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m4", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m5", "number": 5}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m6", "number": 6}], "scroll": {"paragraph": 0, "top": -395}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"2\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "open": {"card": "note"}}}
+{"id": "F079", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m2", "number": 2}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m4", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "The line of the chapter.", "id": "m5", "number": 5}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "answer": "The youth who drowned reaching for his own reflection.", "id": "m6", "number": 6}], "scroll": {"paragraph": 0, "top": -395}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"2\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "open": {"card": "note"}}}
 ```
 
 <a id="f080"></a>
@@ -4813,6 +5163,14 @@ Caption on the board: Margin reader
 Caption on the board: Phone
 
 **Shows.** Phone, page 3: no margin numbers. Passages with an AI note carry a thin grey underline; the passage with the reader's note carries a thin gold underline ("fixed in ocean reveries").
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+| Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread | Owner feedback 18 Dec 2026: "On White we go A, on 'Paper' we go B warm"; "texture once nailed should also be for scroll mode of course". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand. | rule 2.10, 7.13 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabPassage.tsx (underlines for saved cards and notes)
@@ -4864,7 +5222,8 @@ Caption on the board: Phone, note open
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Label "your note · loomings" | "your note" | rule 11.6 |
+| Label "your note · loomings"; minimise and delete in the head; "⁂ ASK" | "Note" and × in the head; delete in the foot before "⁂ ask" (owner ruling 10 Dec 2026) | rule 11.6 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7214-7229 note / chapter-note card body (PhoneNoteBody), :6614-6663 note save and close, :6678 desktopCardId
@@ -4912,14 +5271,14 @@ Caption on the board: Phone, note open
 **Fixture.**
 
 ```json
-{"id": "F081", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "He makes running away to sea sound like a cure. Narcissus is the key he hands us: we go to the water to look at ourselves.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "open": {"card": "note"}}}
+{"id": "F081", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "He makes running away to sea sound like a cure. Narcissus is the key he hands us: we go to the water to look at ourselves.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 249, "to": 272, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-note\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "open": {"card": "note"}}}
 ```
-- Open the note card: tap the underlined words of the note.
+- Select “fixed in ocean reveries” and press the pencil to open the existing note.
 
 <a id="f082"></a>
 ### F082 — nt-stack-sp
 
-[picture](../frames/06-marking/F082-nt-stack-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F082-nt-stack-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Three notes on one line
 
@@ -4982,14 +5341,14 @@ Caption on the board: Three notes on one line
 **Fixture.**
 
 ```json
-{"id": "F082", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 0}], "marks": [{"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m1", "number": 1, "answer": "Two ends of lower Manhattan’s waterfront, east and south."}, {"paragraph": 2, "from": 115, "to": 124, "kind": "note", "anchor": "Whitehall", "color": "gold", "note": "Whitehall: the ferries. Still there.", "id": "m2", "number": 2}, {"paragraph": 2, "from": 166, "to": 182, "kind": "ai", "anchor": "silent sentinels", "ai": "explain", "id": "m3", "number": 3}], "pagination": {"chapterPercent": 14, "folio": 2}}}
+{"id": "F082", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"]", "index": 0}], "marks": [{"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m1", "number": 1, "answer": "Two ends of lower Manhattan’s waterfront, east and south."}, {"paragraph": 2, "from": 112, "to": 124, "kind": "note", "anchor": "by Whitehall", "color": "gold", "note": "Whitehall: the ferries. Still there.", "id": "m2", "number": 2}, {"paragraph": 2, "from": 166, "to": 182, "kind": "ai", "anchor": "silent sentinels", "ai": "explain", "id": "m3", "number": 3}], "pagination": {"chapterPercent": 14, "folio": 2}}}
 ```
 - Three marks must fall on one line: place the three marks inside the same line once pagination is built.
 
 <a id="f083"></a>
 ### F083 — nt-long-sp
 
-[picture](../frames/06-marking/F083-nt-long-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F083-nt-long-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: A long note scrolls
 
@@ -5053,7 +5412,7 @@ Caption on the board: A long note scrolls
 <a id="f084"></a>
 ### F084 — nt-break-sp
 
-[picture](../frames/06-marking/F084-nt-break-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F084-nt-break-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S3 · compare: structural · owner's sample
 
 Caption on the board: A highlight across the page turn
 
@@ -5105,14 +5464,14 @@ Caption on the board: A highlight across the page turn
 **Fixture.**
 
 ```json
-{"id": "F084", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-kind=\"note\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "marks": [{"id": "m1", "kind": "note", "paragraph": 2, "from": 600, "toParagraph": 3, "to": 95, "anchor": "How then is this? Are the green fields gone? What do they here? But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive.", "color": "gold", "note": "The question and its answer, either side of the turn.", "number": 1}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "note"}}}
+{"id": "F084", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-kind=\"note\"]", "index": 0}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}], "marks": [{"id": "m1", "kind": "note", "paragraph": 2, "from": 544, "toParagraph": 3, "to": 95, "anchor": "tied to counters, nailed to benches, clinched to desks. How then is this? Are the green fields gone? What do they here? But look! here come more crowds, pacing straight for the water, and seemingly bound for a dive.", "color": "gold", "note": "The question and its answer, either side of the turn.", "number": 1}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "note"}}}
 ```
 - One note on a passage that runs from the end of paragraph 2 to the first sentence of paragraph 3 (`toParagraph`, production's `endParagraphIndex`). The picture shows it with the page turn inside it: its number 1 stands beside both parts. That holds only where the built pagination turns the page between the two paragraphs; elsewhere the note has one number, and the frame shows it.
 
 <a id="f085"></a>
 ### F085 — nt-undo-sp
 
-[picture](../frames/06-marking/F085-nt-undo-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F085-nt-undo-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Note removed · undo
 
@@ -5175,6 +5534,16 @@ Caption on the board: Margin reader
 
 **Shows.** Margin reader after a highlight was removed: at the foot of the sheet, centred, "highlight removed · undo".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+
 **Code.**
 - app/src/lab/LabApp.tsx:335-336 MARGIN_UNDO_MS = 6000, :959-962, :9039 `source-margin-undo` "Deleted. Undo", :9040 `lab-undo-notice`
 - app/src/lab/labHighlightUndo.ts:47-55 labHighlightUndoMessage()
@@ -5218,7 +5587,7 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F086", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m2", "number": 2}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m3", "number": 3}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m4", "number": 4}, {"id": "m9", "kind": "highlight", "paragraph": 2, "from": 63, "to": 93, "anchor": "Corlears Hook to Coenties Slip", "color": "gold"}], "scroll": {"paragraph": 0, "top": -395}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m9\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-remove\"]"}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}]}}
+{"id": "F086", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m2", "number": 2}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m3", "number": 3}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "The line of the chapter.", "id": "m4", "number": 4}, {"id": "m9", "kind": "highlight", "paragraph": 2, "from": 63, "to": 93, "anchor": "Corlears Hook to Coenties Slip", "color": "gold"}], "scroll": {"paragraph": 0, "top": -395}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m9\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-remove\"]"}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}]}}
 ```
 - The marks are the four the picture shows and one plain highlight, `m9`, on "Corlears Hook to Coenties Slip". The steps click that highlight and remove it with the bin of its bar; the line "highlight removed · undo" shows.
 
@@ -5230,6 +5599,14 @@ Caption on the board: Margin reader
 Caption on the board: Phone
 
 **Shows.** Phone after a note was deleted: the foot reads "note removed · undo" in place of the progress line.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+| Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread | Owner feedback 18 Dec 2026: "On White we go A, on 'Paper' we go B warm"; "texture once nailed should also be for scroll mode of course". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand. | rule 2.10, 7.13 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:335-336 MARGIN_UNDO_MS = 6000, :959-962, :9039 `source-margin-undo` "Deleted. Undo", :9040 `lab-undo-notice`
@@ -5267,7 +5644,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F087", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}, {"id": "m9", "kind": "note", "paragraph": 3, "from": 105, "to": 166, "anchor": "Nothing will content them but the extremest limit of the land", "color": "gold", "note": "Everyone heads for the edge of the land."}], "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m9\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}, {"do": "click", "target": "[data-testid=\"nr-card-remove\"]"}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}]}}
+{"id": "F087", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}, {"id": "m9", "kind": "note", "paragraph": 3, "from": 105, "to": 166, "anchor": "Nothing will content them but the extremest limit of the land", "color": "gold", "note": "Everyone heads for the edge of the land."}], "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"3\"]", "from": 105, "to": 166, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-note\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"note\"]"}, {"do": "click", "target": "[data-testid=\"nr-card-remove\"]"}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}]}}
 ```
 - The marks are the set `moby-ch1-b` and one more note, `m9`, on "Nothing will content them but the extremest limit of the land". The steps open that note and remove it with the bin in its card; the line "note removed · undo" shows.
 - `m9` has no `number`: the frame is taken after the removal, when the seven marks that are left print 1 to 7. Before the removal `m9` prints 5 and the three marks after it print one more.
@@ -5275,7 +5652,7 @@ Caption on the board: Phone
 <a id="f088"></a>
 ### F088 — ex-spread
 
-[picture](../frames/06-marking/F088-ex-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F088-ex-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Under the passage
 
@@ -5286,6 +5663,12 @@ Caption on the board: Under the passage
 | The frame shows | Build | Rule |
 |---|---|---|
 | The page at full strength behind an open card | The rest of the spread fades to opacity .78 while a card is open | rule 5.6, MOTION M-15 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field | A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: "A. tipped in sheet, but keep the arrow that today's has to point to where its coming from". In Dark the slip is the dark page's stock a step lifted, never cream ("in the dark mode, the cards need to be dark as well. They can't be bright"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip | rule 5.6, 11.7 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| A thin AI underline under the passage of every saved AI card | In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: "I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines", and of the other layouts: "this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents | rule 5.5 |
+| The card carries its own ground and the arrow is a separate square. | Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”. | The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground. |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
@@ -5348,6 +5731,20 @@ Caption on the board: In the margin
 
 **Shows.** Margin reader: the same explain answer as an open card in the notes column level with its passage; folded notes above and below show number, label and one grey line.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
+
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
 - app/src/lab/sharedReader/LabDesktopCard.tsx:67-74
@@ -5397,17 +5794,25 @@ Caption on the board: In the margin
 **Fixture.**
 
 ```json
-{"id": "F089", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m2", "number": 2}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "Indoor walls: people shut in at work all week.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m4", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m5", "number": 5}], "scroll": {"paragraph": 0, "top": -395}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"}], "open": {"card": "explain"}}}
+{"id": "F089", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m2", "number": 2}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "Indoor walls: people shut in at work all week.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m4", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "The line of the chapter.", "id": "m5", "number": 5}], "scroll": {"paragraph": 0, "top": -395}, "steps": [{"do": "click", "target": "[data-testid=\"nr-margin-number\"][data-number=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"}], "open": {"card": "explain"}}}
 ```
 
 <a id="f090"></a>
 ### F090 — ex-phone
 
-[picture](../frames/06-marking/F090-ex-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F090-ex-phone.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone
 
 **Shows.** Phone: explain as a bottom card: grab handle, "explain", ×, the answer "Indoor walls: people shut in at work all week.", the ask field. The page and top bar are dimmed; the anchor words "lath and plaster" are underlined.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| Three controls in the phone follow-up | “take out talk button in mobile follow ups”. Keep dictation and Send, including during loading. | Anders, 20 Dec 2026 |
+| Phone popup waits on the selected action or send control, then changes height | Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits. | rule 11.7 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
@@ -5449,14 +5854,14 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F090", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m4\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "Indoor walls: people shut in at work all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}, "open": {"card": "explain"}}}
+{"id": "F090", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card-answer\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "Indoor walls: people shut in at work all week.", "id": "m4", "number": 4}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"page": 3, "pages": 20, "chapterPercent": 11}, "open": {"card": "explain"}, "ai": {"kind": "explain", "mode": "done", "text": "explain-lath"}}}
 ```
-- Phone upright has no margin numbers (../DESIGN-RULES.md 7.4): the step taps the marked words (`nr-mark`) to open the card.
+- Select “lath and plaster” and press Explain. The canned reply matches the saved explanation. A tap on the passage now follows the ordinary phone page controls.
 
 <a id="f091"></a>
 ### F091 — define-sp
 
-[picture](../frames/06-marking/F091-define-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F091-define-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: The sense that fits first
 
@@ -5466,7 +5871,16 @@ Caption on the board: The sense that fits first
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Chapter 1's spread and phone pages broken where the rule under the chapter title still stood | With no rule under the title (rule 8.1, 16 Dec 2026) chapter 1's first page holds one more line, so later pages break one line later: F078's paragraph 3 starts on the left page's last line (its select step names the right page's fragment, `../states/fixture-changes.json`), F091's defined word stands a line higher (its card above it 5.5px taller), F296's marked sentence starts on the left page and ends on the right (a number beside each end; the note card opens beside the number on the left page), and F061's last phone page holds more lines (structural, `../build/COMPARE.md`) | rule 8.1 |
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| The Define card with no label row: the word is its first line and only × stands at its head (the phone has neither a label nor a ×). A click on a word on the desktop opens production's dark brown popover with "•••" and × instead of this card | Owner ruling 16 Dec 2026 (Anders, on his screenshot of "salvation": "the word cards should be designed more like the explain cards. They have the right content though."): the Define card is the Explain card's shell: a small grey "Define" label at the top left, × at the right (none on the phone's sheet), the word as the heading in the book face, then its numbered senses in Explain's body type, in every theme. A click on a word in the new reader opens this card, never the dark popover. The cards' boxes, drawn without the label row, are unchanged: the label stands in the row the × already had | rule 11.8, 7.5a, check-new-reader-word-card.mjs |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| The Define card with three senses: "here …", then "2 a fanciful idea or notion." and "3 in music, a dreamy instrumental piece." | The card shows one sense, the one for this context ("here daydreams: being lost in thought, as if asleep with open eyes."), and the dictionary's first sense only when the lookup gave none; it appears once, complete. The card is 57 to 63 px shorter (with the 36 px field). Owner feedback, Anders, 17 Dec 2026, item D15: "Show only the relevant definition (the sense for this context), and only show the card once it is fully ready". The pixel frame F092 keeps its pixel comparison against a reference picture redrawn from this build | rule 11.8 |
+| An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field | A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: "A. tipped in sheet, but keep the arrow that today's has to point to where its coming from". In Dark the slip is the dark page's stock a step lifted, never cream ("in the dark mode, the cards need to be dark as well. They can't be bright"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip | rule 5.6, 11.7 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| The Define card's sense led by a teal "here" | The sense starts its line: "daydreams: being lost in thought, as if asleep with open eyes." Owner feedback, Anders, 18 Dec 2026: "we should drop the colored 'here'". One sense is shown (D15), so nothing else needs telling apart | rule 11.8 |
+| The card carries its own ground and the arrow is a separate square. | Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”. | The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground. |
 
 **Code.**
 - app/src/components/reader/useDefine.ts, DefinitionFallback.tsx, contextualLookup.ts
@@ -5530,6 +5944,24 @@ Caption on the board: Margin reader
 
 **Shows.** Margin reader: the same define card in the notes column level with the word; no number, no bin.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| The Define card with no label row: the word is its first line and only × stands at its head (the phone has neither a label nor a ×). A click on a word on the desktop opens production's dark brown popover with "•••" and × instead of this card | Owner ruling 16 Dec 2026 (Anders, on his screenshot of "salvation": "the word cards should be designed more like the explain cards. They have the right content though."): the Define card is the Explain card's shell: a small grey "Define" label at the top left, × at the right (none on the phone's sheet), the word as the heading in the book face, then its numbered senses in Explain's body type, in every theme. A click on a word in the new reader opens this card, never the dark popover. The cards' boxes, drawn without the label row, are unchanged: the label stands in the row the × already had | rule 11.8, 7.5a, check-new-reader-word-card.mjs |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| The Define card with three senses: "here …", then "2 a fanciful idea or notion." and "3 in music, a dreamy instrumental piece." | The card shows one sense, the one for this context ("here daydreams: being lost in thought, as if asleep with open eyes."), and the dictionary's first sense only when the lookup gave none; it appears once, complete. The card is 57 to 63 px shorter (with the 36 px field). Owner feedback, Anders, 17 Dec 2026, item D15: "Show only the relevant definition (the sense for this context), and only show the card once it is fully ready". The pixel frame F092 keeps its pixel comparison against a reference picture redrawn from this build | rule 11.8 |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| The Define card's sense led by a teal "here" | The sense starts its line: "daydreams: being lost in thought, as if asleep with open eyes." Owner feedback, Anders, 18 Dec 2026: "we should drop the colored 'here'". One sense is shown (D15), so nothing else needs telling apart | rule 11.8 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
+
 **Code.**
 - app/src/components/reader/useDefine.ts, DefinitionFallback.tsx, contextualLookup.ts
 - app/src/lab/LabApp.tsx:6854 openPhoneCard({ kind: "define" … }), :8993 ask.saveCard(… kind: "define") (production saves a define card), :9015
@@ -5580,11 +6012,24 @@ Caption on the board: Margin reader
 <a id="f093"></a>
 ### F093 — define-p
 
-[picture](../frames/06-marking/F093-define-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F093-define-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural
 
 Caption on the board: Phone: the card stays below the word
 
 **Shows.** Phone: define as a bottom card (grab handle, ×, "reveries", the three senses, "Ask about this word"); the word stays visible above the card with its first-pass marker.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| The Define card with no label row: the word is its first line and only × stands at its head (the phone has neither a label nor a ×). A click on a word on the desktop opens production's dark brown popover with "•••" and × instead of this card | Owner ruling 16 Dec 2026 (Anders, on his screenshot of "salvation": "the word cards should be designed more like the explain cards. They have the right content though."): the Define card is the Explain card's shell: a small grey "Define" label at the top left, × at the right (none on the phone's sheet), the word as the heading in the book face, then its numbered senses in Explain's body type, in every theme. A click on a word in the new reader opens this card, never the dark popover. The cards' boxes, drawn without the label row, are unchanged: the label stands in the row the × already had | rule 11.8, 7.5a, check-new-reader-word-card.mjs |
+| The phone's Define sheet 251 px tall, its top at y 593 | The sheet is 274 px tall, its top at y 570: it keeps its foot on the screen's foot and grows by the "Define" label row the owner ruling of 16 Dec 2026 adds (rule 11.8, the row above). The frame's box assertion follows the ruling (±2 px as before). | rule 11.8, 7.5a |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| The Define card with three senses: "here …", then "2 a fanciful idea or notion." and "3 in music, a dreamy instrumental piece." | The card shows one sense, the one for this context ("here daydreams: being lost in thought, as if asleep with open eyes."), and the dictionary's first sense only when the lookup gave none; it appears once, complete. The card is 57 to 63 px shorter (with the 36 px field). Owner feedback, Anders, 17 Dec 2026, item D15: "Show only the relevant definition (the sense for this context), and only show the card once it is fully ready". The pixel frame F092 keeps its pixel comparison against a reference picture redrawn from this build | rule 11.8 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| The Define card's sense led by a teal "here" | The sense starts its line: "daydreams: being lost in thought, as if asleep with open eyes." Owner feedback, Anders, 18 Dec 2026: "we should drop the colored 'here'". One sense is shown (D15), so nothing else needs telling apart | rule 11.8 |
+| Three controls in the phone follow-up | “take out talk button in mobile follow ups”. Keep dictation and Send, including during loading. | Anders, 20 Dec 2026 |
 
 **Code.**
 - app/src/components/reader/useDefine.ts, DefinitionFallback.tsx, contextualLookup.ts
@@ -5634,7 +6079,7 @@ Caption on the board: Phone: the card stays below the word
 <a id="f094"></a>
 ### F094 — ev-look-sp
 
-[picture](../frames/06-marking/F094-ev-look-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F094-ev-look-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Evaluate looks it up
 
@@ -5644,7 +6089,9 @@ Caption on the board: Evaluate looks it up
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Two wait lines one under the other ("I’ll look that up." and, greyer, "Still looking, back in a moment."), and no dots | Production's form: the three wait dots, and under them one status line; a new line takes the earlier one's place (`../spec/MOTION.md` M-28; `app/src/lab/LabAskPane.tsx:678-681`). The frame is taken when the last line stands: "Still looking, back in a moment." | `../spec/MOTION.md` M-28 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| A card that waits for its answer drawn as a whole card: label, ×, the three wait dots (F094: one status line under them, "Still looking, back in a moment."), and in F108 the ask field already in place | A card that waits is a slim loading bar where the card will stand, at the answered card's width (37 px high; "Loading" to a screen reader): no label, no ×, no dots, no status line, no field and no words arriving one by one. The whole card takes its place when the answer is complete. Owner feedback, Anders, 17 Dec 2026, item D4: "Cards jump up and you see the words being generated. Prefer a small loading bar, then the card appears when it's ready." F094's last step waits for the bar (`../states/fixture-changes.json`). Since 18 Dec 2026 this holds in the margin reader only (the row for F094, F108, F110 below) | rule 5.6 |
+| A card standing while its answer is on its way: on the spread the slim loading bar of 17 Dec 2026 where the card will be (F094 Evaluate, F108 Explain), on the phone the "⁂ ask" bottom card with the question and three wait dots, no field (F110) | On the phone and on a page no card stands until its answer is whole. The wait shows on what was pressed: a 1px ink line draws back and forth under the control (the selection bar's "Explain", the ··· of a More row, "Summary" or "Primer" under a title, the t of catch me up, a send arrow), the selected passage breathes, the selection's bar stays, the control is `aria-busy` and a polite live region says "Preparing the answer", then "The answer is ready". The card then appears once, complete, at its final size: the phone's sheet rises by transform alone (320 ms) and afterwards keeps its height (a follow-up's answer is added whole and scrolls inside it); a card on a page appears where it stays. F110: the Ask card stays as it stood (the quoted passage and the field, which shows the question sent) with the line under its send arrow; question and answer are drawn together when the answer is whole. The margin reader keeps the loading bar of 17 Dec 2026 (F109 and every margin frame are unchanged). Owner ruling, Anders, 18 Dec 2026: "not a fan of the load icon at the bottom of cards and then the cards springing up"; of three mocks he picked "wait, then rise": "Let's go with that for all AI cards everywhere (phone, two page spread) - but not margin reader/scroll there we just do what we currently do". F094 and F108 stay `structural`, their last step waiting for the line under the pressed control (`../states/fixture-changes.json`); F110 keeps its pixel comparison, against a reference picture redrawn from this build with `compare.cjs --snapshot` and the pinned Chromium (the line and the breathing are endless animations, which a compare picture draws at their start) | rule 5.6, M-28 |
 
 **Code.**
 - app/src/lab/labCompanion.ts:53-55 (web-search wait lines), :300-309
@@ -5659,7 +6106,7 @@ Caption on the board: Evaluate looks it up
 
 **Change.**
 1. Card: paper surface, hairline border, soft shadow, label in lowercase small caps ("explain"), × at the right, answer in serif, then the ask field "Ask a follow-up" (production card.followPlaceholder) with mic, talk and send icons.
-2. While waiting, the card shows the three wait dots and under them production's one status line in italic grey (a new line takes the earlier one's place), and no ask field. The picture's two stacked lines without dots are an erratum. The field appears with the answer.
+2. While its answer is on its way no card stands on the spread (Anders, 18 Dec 2026, "wait, then rise"; ERRATA F094, F108, F110): the selection and its bar stay, a 1px ink line draws under the control that was pressed, the passage breathes, and the whole card appears once when the answer is complete. The slim loading bar of 17 Dec 2026 is the margin reader's only.
 
 **Copy.**
 
@@ -5691,7 +6138,7 @@ Caption on the board: Evaluate looks it up
 **Fixture.**
 
 ```json
-{"id": "F094", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "evaluate", "mode": "waiting", "status": ["I’ll look that up.", "Still looking, back in a moment."]}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 585, "to": 625}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-wait-line\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "evaluate"}}}
+{"id": "F094", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "evaluate", "mode": "waiting", "status": ["I’ll look that up.", "Still looking, back in a moment."]}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 585, "to": 625}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"evaluate\"]"}, {"do": "wait", "for": "[data-testid=\"nr-wait-u\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 2, "from": 527, "to": 543, "kind": "ai", "anchor": "lath and plaster", "ai": "explain", "answer": "The stuff of indoor walls: people shut in all week.", "id": "m4", "number": 4}], "pagination": {"chapterPercent": 14, "folio": 2}}}
 ```
 - Marks: the first four of the set `moby-ch1-b` only. The picture has no number 5 or 6 on the right page and no note on the passage being evaluated.
 - The two wait lines are status lines of the stream (`ai.status`): the canned answer sends them, then holds.
@@ -5699,7 +6146,7 @@ Caption on the board: Evaluate looks it up
 <a id="f095"></a>
 ### F095 — ev-sp
 
-[picture](../frames/06-marking/F095-ev-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/06-marking/F095-ev-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: The answer, with sources
 
@@ -5710,6 +6157,11 @@ Caption on the board: The answer, with sources
 | The frame shows | Build | Rule |
 |---|---|---|
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field | A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: "A. tipped in sheet, but keep the arrow that today's has to point to where its coming from". In Dark the slip is the dark page's stock a step lifted, never cream ("in the dark mode, the cards need to be dark as well. They can't be bright"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip | rule 5.6, 11.7 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| The card carries its own ground and the arrow is a separate square. | Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”. | The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground. |
 
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
@@ -5781,6 +6233,23 @@ Caption on the board: Counterpoint in the margin
 
 **Shows.** Margin reader: an open "⁂ counterpoint" card in the notes column, anchored at "Narcissus" in the text, with a three-sentence objection and the ask field.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
+| A closed note lay under or over the open card. | “an open note should then push down / up the unopened one”. The open card stays where it opened; notes above its line move up, those below move down, and all return when it closes. | Anders, 24 Dec 2026 |
+
 **Code.**
 - app/src/lab/LabApp.tsx:7195 ResponseCard (LabDesktopCard on desktop, LabPhoneCard on phone), :7456 margin card content, :8985 <LabPhoneCard>, :9043
 - app/src/lab/sharedReader/LabDesktopCard.tsx:67-74
@@ -5827,7 +6296,7 @@ Caption on the board: Counterpoint in the margin
 <a id="f097"></a>
 ### F097 — share-desk
 
-[picture](../frames/06-marking/F097-share-desk.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F097-share-desk.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S3 selecting, highlights, notes, cards, share · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Sharing a passage
 
@@ -5897,7 +6366,7 @@ Caption on the board: Sharing a passage
 <a id="f098"></a>
 ### F098 — shared-open-spread
 
-[picture](../frames/06-marking/F098-shared-open-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
+[picture](../frames/06-marking/F098-shared-open-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural · owner's sample
 
 Caption on the board: Where the link lands
 
@@ -5964,6 +6433,7 @@ Caption on the board: Phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabShareSheet.tsx:85 default prefs, :291 status copy, :345-366 controls (lab-share-highlight, lab-share-tagline, lab-share-copy-image, lab-share-download)
@@ -6006,7 +6476,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F099", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 0, "to": 141, "kind": "highlight", "anchor": "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf.", "color": "gold", "id": "m1"}], "pagination": {"page": 2, "pages": 20, "chapterPercent": 5}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m1\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "wait", "for": "[data-testid=\"nr-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"share-image\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"share\"]"}, {"do": "click", "target": "[data-testid=\"nr-share-option\"][data-option=\"tagline\"]"}], "open": {"panel": "share"}}}
+{"id": "F099", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 1}, "marks": [{"paragraph": 1, "from": 0, "to": 141, "kind": "highlight", "anchor": "There now is your insular city of the Manhattoes, belted round by wharves as Indian isles by coral reefs—commerce surrounds it with her surf.", "color": "gold", "id": "m1"}], "pagination": {"page": 2, "pages": 20, "chapterPercent": 5}, "steps": [{"do": "click", "target": "[data-testid=\"nr-mark\"][data-anchor-id=\"m1\"]"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-actions\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "wait", "for": "[data-testid=\"nr-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"share-image\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"share\"]"}, {"do": "click", "target": "[data-testid=\"nr-share-option\"][data-option=\"tagline\"]"}], "open": {"panel": "share"}}}
 ```
 - The steps click the saved highlight `m1`, open More and choose "Share as image", then tick "Read free at tinct.app" (off by default, `app/src/lab/LabShareSheet.tsx:85`), so all three options are ticked as the picture shows.
 
@@ -6109,7 +6579,7 @@ Caption on the board: Opened from the link
 <a id="f102"></a>
 ### F102 — sp-ask-type
 
-[picture](../frames/07-ask/F102-sp-ask-type.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/07-ask/F102-sp-ask-type.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Typing a question
 
@@ -6120,6 +6590,11 @@ Caption on the board: Typing a question
 | The frame shows | Build | Rule |
 |---|---|---|
 | The page at full strength behind an open card | The rest of the spread fades to opacity .78 while a card is open | rule 5.6, MOTION M-15 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field | A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: "A. tipped in sheet, but keep the arrow that today's has to point to where its coming from". In Dark the slip is the dark page's stock a step lifted, never cream ("in the dark mode, the cards need to be dark as well. They can't be bright"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip | rule 5.6, 11.7 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| The card carries its own ground and the arrow is a separate square. | Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”. | The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground. |
 
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
@@ -6175,7 +6650,7 @@ Caption on the board: Typing a question
 <a id="f103"></a>
 ### F103 — sp-ask-ans
 
-[picture](../frames/07-ask/F103-sp-ask-ans.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/07-ask/F103-sp-ask-ans.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: The answer
 
@@ -6186,6 +6661,11 @@ Caption on the board: The answer
 | The frame shows | Build | Rule |
 |---|---|---|
 | A card whose answer has arrived, with no margin number on its passage | Production saves an AI answer when it arrives, and the number appears at that moment, lit while the card is open: 1 in F033, F054 and F091, 5 in F095, 6 in F103 (the note and the card after it print 7 and 8). In the margin reader an open card stands in the notes column and carries no number (F092, F096, F105) | rule 5.5a, `spec/INTERACTION.md` R-110 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field | A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: "A. tipped in sheet, but keep the arrow that today's has to point to where its coming from". In Dark the slip is the dark page's stock a step lifted, never cream ("in the dark mode, the cards need to be dark as well. They can't be bright"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip | rule 5.6, 11.7 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| The card carries its own ground and the arrow is a separate square. | Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”. | The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground. |
 
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
@@ -6250,6 +6730,21 @@ Caption on the board: Typing in the margin
 
 **Shows.** Margin reader: the ask card in the notes column level with the selected sentence, holding the quoted sentence and the typed question; folded notes above it.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
+
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
 - app/src/lab/LabAskPane.tsx
@@ -6309,6 +6804,22 @@ Caption on the board: The answer beside the passage
 
 **Shows.** Margin reader after sending: the "⁂ ask" card with the question, the answer and the "Ask a follow-up" field in the notes column.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| The first typed Ask waits in a short card. The answered card is taller. | Anders, “also in margin reader, as soon as you hit enter you should see the card in the margin with the answer loading”. On Enter the slim field gives way to the margin card with the question and a single ⁂ loading indicator (F109). Anders clarified, “yes, these are good except they should load until (a) full response is visible or (b) the whole visible field can be filled with text - in other words to create stability and calm - makes sense?” Replace the stars when the answer finishes or complete lines fill the visible reply area, whichever comes first. The card stays in place, 256 px tall in both the waiting and answered (F105) fixtures. | M-28, typed Ask |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
+
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
 - app/src/lab/LabAskPane.tsx
@@ -6364,11 +6875,19 @@ Caption on the board: The answer beside the passage
 <a id="f106"></a>
 ### F106 — ph-ask-type
 
-[picture](../frames/07-ask/F106-ph-ask-type.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/07-ask/F106-ph-ask-type.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Typing
 
 **Shows.** Phone: the ask bottom card: "ask", ×, the quoted sentence, the field with the typed question; the selected sentence stays visible above with the first-pass marker.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| Three controls in the phone follow-up | “take out talk button in mobile follow ups”. Keep dictation and Send, including during loading. | Anders, 20 Dec 2026 |
+| Phone popup waits on the selected action or send control, then changes height | Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits. | rule 11.7 |
 
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
@@ -6407,17 +6926,25 @@ Caption on the board: Typing
 **Fixture.**
 
 ```json
-{"id": "F106", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
+{"id": "F106", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 4, "word": 41}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
 ```
 
 <a id="f107"></a>
 ### F107 — ph-ask-ans
 
-[picture](../frames/07-ask/F107-ph-ask-ans.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/07-ask/F107-ph-ask-ans.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: The answer
 
 **Shows.** Phone after sending: bottom card "⁂ ask", ×, question in italic grey, the answer, the "Ask a follow-up" field.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| Three controls in the phone follow-up | “take out talk button in mobile follow ups”. Keep dictation and Send, including during loading. | Anders, 20 Dec 2026 |
+| Phone popup waits on the selected action or send control, then changes height | Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits. | rule 11.7 |
 
 **Code.**
 - app/src/components/reader/SelectionDeskBar.tsx:222 onComposeAsk, :351-360 in-place ask field (lab-dbar-ask-send)
@@ -6463,7 +6990,7 @@ Caption on the board: The answer
 <a id="f108"></a>
 ### F108 — ai-pend-sp
 
-[picture](../frames/07-ask/F108-ai-pend-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/07-ask/F108-ai-pend-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Waiting
 
@@ -6475,6 +7002,8 @@ Caption on the board: Waiting
 |---|---|---|
 | The page at full strength behind an open card | The rest of the spread fades to opacity .78 while a card is open | rule 5.6, MOTION M-15 |
 | The card that is waiting (F108) or failed (F252, F268) is drawn as saved card 4: number 4 lit in the left margin, "lath and plaster" underlined, numbers 5 and 6 on the right page | The card is a fresh one: the steps select "lath and plaster" and choose Explain. Nothing is saved until an answer arrives, so its passage carries the thin first pass and no underline and has no margin number. The left margin shows 1, 2, 3; the right page shows 4 and 5 | rule 5.5a, 11.3, `spec/INTERACTION.md` R-110 |
+| A card that waits for its answer drawn as a whole card: label, ×, the three wait dots (F094: one status line under them, "Still looking, back in a moment."), and in F108 the ask field already in place | A card that waits is a slim loading bar where the card will stand, at the answered card's width (37 px high; "Loading" to a screen reader): no label, no ×, no dots, no status line, no field and no words arriving one by one. The whole card takes its place when the answer is complete. Owner feedback, Anders, 17 Dec 2026, item D4: "Cards jump up and you see the words being generated. Prefer a small loading bar, then the card appears when it's ready." F094's last step waits for the bar (`../states/fixture-changes.json`). Since 18 Dec 2026 this holds in the margin reader only (the row for F094, F108, F110 below) | rule 5.6 |
+| A card standing while its answer is on its way: on the spread the slim loading bar of 17 Dec 2026 where the card will be (F094 Evaluate, F108 Explain), on the phone the "⁂ ask" bottom card with the question and three wait dots, no field (F110) | On the phone and on a page no card stands until its answer is whole. The wait shows on what was pressed: a 1px ink line draws back and forth under the control (the selection bar's "Explain", the ··· of a More row, "Summary" or "Primer" under a title, the t of catch me up, a send arrow), the selected passage breathes, the selection's bar stays, the control is `aria-busy` and a polite live region says "Preparing the answer", then "The answer is ready". The card then appears once, complete, at its final size: the phone's sheet rises by transform alone (320 ms) and afterwards keeps its height (a follow-up's answer is added whole and scrolls inside it); a card on a page appears where it stays. F110: the Ask card stays as it stood (the quoted passage and the field, which shows the question sent) with the line under its send arrow; question and answer are drawn together when the answer is whole. The margin reader keeps the loading bar of 17 Dec 2026 (F109 and every margin frame are unchanged). Owner ruling, Anders, 18 Dec 2026: "not a fan of the load icon at the bottom of cards and then the cards springing up"; of three mocks he picked "wait, then rise": "Let's go with that for all AI cards everywhere (phone, two page spread) - but not margin reader/scroll there we just do what we currently do". F094 and F108 stay `structural`, their last step waiting for the line under the pressed control (`../states/fixture-changes.json`); F110 keeps its pixel comparison, against a reference picture redrawn from this build with `compare.cjs --snapshot` and the pinned Chromium (the line and the breathing are endless animations, which a compare picture draws at their start) | rule 5.6, M-28 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:126-146 PhoneStreamAnswer status "loading" -> <PhoneWait/>, "streaming" -> partial answer
@@ -6486,7 +7015,7 @@ Caption on the board: Waiting
 **Reach it.** Click Explain on a slow connection (DevTools: Slow 3G).
 
 **Change.**
-1. Waiting: three dots pulsing in sequence (1.2 s loop, designer default) in the answer area. The card opens at once at its final width; it grows downward as text arrives.
+1. While its answer is on its way no card stands on the spread (Anders, 18 Dec 2026, "wait, then rise"; ERRATA F094, F108, F110): the selection and its bar stay, a 1px ink line draws under the control that was pressed, the passage breathes, and the whole card appears once when the answer is complete. The slim loading bar of 17 Dec 2026 is the margin reader's only.
 
 **Copy.**
 
@@ -6518,7 +7047,7 @@ Caption on the board: Waiting
 **Fixture.**
 
 ```json
-{"id": "F108", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "explain", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 5}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 6}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "explain"}}}
+{"id": "F108", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "ai": {"kind": "explain", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-wait-u\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 4}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 5}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 6}], "pagination": {"chapterPercent": 14, "folio": 2}}}
 ```
 - The card is a fresh one: the steps select "lath and plaster" (paragraph 2, characters 527 to 543) and choose Explain. The passage has no saved mark, so the marks are 1 to 3 on the left page and 4 and 5 on the right (see the erratum).
 
@@ -6530,6 +7059,20 @@ Caption on the board: Waiting
 Caption on the board: The answer arriving
 
 **Shows.** Margin reader: the "⁂ ask" card mid-answer: the question, then the answer text arriving with a caret after "he will infallibly"; no ask field until the answer is complete.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| The first typed Ask waits in a short card. The answered card is taller. | Anders, “also in margin reader, as soon as you hit enter you should see the card in the margin with the answer loading”. On Enter the slim field gives way to the margin card with the question and a single ⁂ loading indicator (F109). Anders clarified, “yes, these are good except they should load until (a) full response is visible or (b) the whole visible field can be filled with text - in other words to create stability and calm - makes sense?” Replace the stars when the answer finishes or complete lines fill the visible reply area, whichever comes first. The card stays in place, 256 px tall in both the waiting and answered (F105) fixtures. | M-28, typed Ask |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:126-146 PhoneStreamAnswer status "loading" -> <PhoneWait/>, "streaming" -> partial answer
@@ -6587,6 +7130,17 @@ Caption on the board: Phone
 
 **Shows.** Phone: the "⁂ ask" bottom card waiting: the question in italic grey and three dots; no field yet; the card is short and the page shows above it.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| A card standing while its answer is on its way: on the spread the slim loading bar of 17 Dec 2026 where the card will be (F094 Evaluate, F108 Explain), on the phone the "⁂ ask" bottom card with the question and three wait dots, no field (F110) | On the phone and on a page no card stands until its answer is whole. The wait shows on what was pressed: a 1px ink line draws back and forth under the control (the selection bar's "Explain", the ··· of a More row, "Summary" or "Primer" under a title, the t of catch me up, a send arrow), the selected passage breathes, the selection's bar stays, the control is `aria-busy` and a polite live region says "Preparing the answer", then "The answer is ready". The card then appears once, complete, at its final size: the phone's sheet rises by transform alone (320 ms) and afterwards keeps its height (a follow-up's answer is added whole and scrolls inside it); a card on a page appears where it stays. F110: the Ask card stays as it stood (the quoted passage and the field, which shows the question sent) with the line under its send arrow; question and answer are drawn together when the answer is whole. The margin reader keeps the loading bar of 17 Dec 2026 (F109 and every margin frame are unchanged). Owner ruling, Anders, 18 Dec 2026: "not a fan of the load icon at the bottom of cards and then the cards springing up"; of three mocks he picked "wait, then rise": "Let's go with that for all AI cards everywhere (phone, two page spread) - but not margin reader/scroll there we just do what we currently do". F094 and F108 stay `structural`, their last step waiting for the line under the pressed control (`../states/fixture-changes.json`); F110 keeps its pixel comparison, against a reference picture redrawn from this build with `compare.cjs --snapshot` and the pinned Chromium (the line and the breathing are endless animations, which a compare picture draws at their start) | rule 5.6, M-28 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
+| Three controls in the phone follow-up | “take out talk button in mobile follow ups”. Keep dictation and Send, including during loading. | Anders, 20 Dec 2026 |
+| Phone popup waits on the selected action or send control, then changes height | Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits. | rule 11.7 |
+
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:126-146 PhoneStreamAnswer status "loading" -> <PhoneWait/>, "streaming" -> partial answer
 - app/src/lab/marginPhone/LabPhoneCard.tsx (PhoneWait)
@@ -6597,7 +7151,7 @@ Caption on the board: Phone
 **Reach it.** Click Explain on a slow connection (DevTools: Slow 3G).
 
 **Change.**
-1. Phone waiting card is only as tall as its content; it grows as the answer arrives, up to the height that still leaves the passage visible.
+1. Phone: while the first answer is on its way the Ask card stays exactly as it stood (the quoted passage and the field, which shows the question sent), a 1px ink line draws under the send arrow, and there are no dots; when the answer is whole the question and the answer are drawn together and the sheet rises into their height once, by transform alone (Anders, 18 Dec 2026, "wait, then rise"; ERRATA F094, F108, F110).
 
 **Copy.**
 
@@ -6618,7 +7172,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F110", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
+{"id": "F110", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 4, "word": 41}, "ai": {"kind": "ask", "mode": "waiting"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
 ```
 
 <a id="panels"></a>
@@ -6632,6 +7186,16 @@ Caption on the board: Phone
 Caption on the board: Read chapters ticked
 
 **Shows.** Margin reader, chapter 4: the contents panel hangs from the chapter line in the header. Tabs "Contents" (active) and "Notes & highlights", search icon, ×. Rows: "Title page iii", "Introduction iv" in italics; chapters 1-3 with a check and an ochre dash; chapter 4 "The Counterpane" with a left bar, underline and "34%"; chapters 5-18 with page numbers; the list fades out at the panel foot.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -6660,6 +7224,7 @@ Caption on the board: Read chapters ticked
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Contents | production | app/src/lab/LabContentsV2.tsx:401-427 (tab) |
 | Notes & highlights | new | Production calls the view "Highlights & notes" (LabContentsV2.tsx:429) and the phone list "Notebook". The design's tab name wins; the word "Notebook" leaves the UI. |
+| 2 highlights | new | The name a screen reader hears for a chapter row's highlight count (the marker stroke and its figure; DESIGN-RULES 10.1, owner ruling 10 Dec 2026); "{n} highlights" in newReaderCopy s2.ts nr.contents.highlightCount. |
 
 **Sample text.**
 - Moby-Dick
@@ -6694,18 +7259,24 @@ Caption on the board: Read chapters ticked
 **Fixture.**
 
 ```json
-{"id": "F111", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
+{"id": "F111", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
 - The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`).
 
 <a id="f112"></a>
 ### F112 — s-a-sp
 
-[picture](../frames/08-panels/F112-s-a-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F112-s-a-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
 **Shows.** The same panel over the two-page spread (pages 42-43). The whole page behind the panel is dimmed by the scrim, and the whole top bar is paper-coloured while the panel is open; foot "The Counterpane · 34% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -6858,8 +7429,12 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`) | The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) | rule 3.2 |
 | Teal current-chapter bar in Dark | Accent grey `rgba(179,174,164,.13)`; no teal in Dark | rule 3.2 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Dark as warm and blue-tinted charcoals (paper #1e1f22, ink #cfcac0, bar #222327, accent #b3aea4, …) | Owner feedback 18 Dec 2026: "dark mode needs to be fully greyscale - maybe dark red/brown is OK, but should feel dark". Every Dark token is the grey of its own luminance (paper #1f1f1f, ink #cacaca, bar #232323, accent #aeaeae; `--nr-bar-docked` #131313); the highlight inks and each book's leather keep their colours. The four frames' colour literals follow (structural or pixel as before; their pictures still pass). | rule 3.2 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -6923,14 +7498,14 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F114", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
+{"id": "F114", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [1, 2, 3], "marks": "moby-7-entries", "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPercent": 34, "chapterPages": {"1": 1, "2": 11, "3": 17, "5": 49, "6": 53, "7": 57, "8": 61, "9": 65, "10": 81, "11": 89, "12": 93, "13": 97, "14": 105, "15": 109, "16": 115, "17": 137, "18": 147, "19": 153, "20": 159, "21": 163, "22": 169, "23": 177, "24": 179}, "frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
 - The ochre dash on chapters 1 to 3 comes from the mark set `moby-7-entries`, which has entries in those chapters and none in chapter 4, so the page behind the panel shows no mark. The page numbers of the rows are pinned (`pagination.chapterPages`, `pagination.frontPages`).
 
 <a id="f115"></a>
 ### F115 — moby-dark-sp
 
-[picture](../frames/08-panels/F115-moby-dark-sp.png) · desktop 1440x900 · two-page spread · theme Dark · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F115-moby-dark-sp.png) · desktop 1440x900 · two-page spread · theme Dark · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
@@ -6940,8 +7515,10 @@ Caption on the board: Spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
 | Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`) | The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) | rule 3.2 |
 | Teal current-chapter bar in Dark | Accent grey `rgba(179,174,164,.13)`; no teal in Dark | rule 3.2 |
+| Dark as warm and blue-tinted charcoals (paper #1e1f22, ink #cfcac0, bar #222327, accent #b3aea4, …) | Owner feedback 18 Dec 2026: "dark mode needs to be fully greyscale - maybe dark red/brown is OK, but should feel dark". Every Dark token is the grey of its own luminance (paper #1f1f1f, ink #cacaca, bar #232323, accent #aeaeae; `--nr-bar-docked` #131313); the highlight inks and each book's leather keep their colours. The four frames' colour literals follow (structural or pixel as before; their pictures still pass). | rule 3.2 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7027,6 +7604,7 @@ Caption on the board: Phone
 |---|---|---|
 | Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`) | The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) | rule 3.2 |
 | Teal current-chapter bar in Dark | Accent grey `rgba(179,174,164,.13)`; no teal in Dark | rule 3.2 |
+| Dark as warm and blue-tinted charcoals (paper #1e1f22, ink #cfcac0, bar #222327, accent #b3aea4, …) | Owner feedback 18 Dec 2026: "dark mode needs to be fully greyscale - maybe dark red/brown is OK, but should feel dark". Every Dark token is the grey of its own luminance (paper #1f1f1f, ink #cacaca, bar #232323, accent #aeaeae; `--nr-bar-docked` #131313); the highlight inks and each book's leather keep their colours. The four frames' colour literals follow (structural or pixel as before; their pictures still pass). | rule 3.2 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7100,10 +7678,16 @@ Caption on the board: The Bible
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`) | The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) | rule 3.2 |
 | Teal current-chapter bar in Dark | Accent grey `rgba(179,174,164,.13)`; no teal in Dark | rule 3.2 |
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
-| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are the text's own ink (`../states/NEW-BEHAVIOUR.md` N-57; owner feedback 18 Dec 2026, they were `--nr-accent` before). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| Scroll mode with a lower roller under the end of Psalm 23, a chapter in the middle of the book | The lower roller stands only at the very end of the book, under its last chapter; a chapter's end inside the book runs on as paper. Owner feedback, Anders, 17 Dec 2026, item D5: "The end of the scroll only shows at the very end of the book, not at each chapter." The five frames keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Dark as warm and blue-tinted charcoals (paper #1e1f22, ink #cfcac0, bar #222327, accent #b3aea4, …) | Owner feedback 18 Dec 2026: "dark mode needs to be fully greyscale - maybe dark red/brown is OK, but should feel dark". Every Dark token is the grey of its own luminance (paper #1f1f1f, ink #cacaca, bar #232323, accent #aeaeae; `--nr-bar-docked` #131313); the highlight inks and each book's leather keep their colours. The four frames' colour literals follow (structural or pixel as before; their pictures still pass). | rule 3.2 |
+| Berean half-lines set separately with hanging indents | Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones. | rule 16.2 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7196,7 +7780,7 @@ Caption on the board: The Bible
 **Fixture.**
 
 ```json
-{"id": "F117", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F117", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "dark", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101, "chapter": 501}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
 - `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
 - No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203).
@@ -7214,8 +7798,15 @@ Caption on the board: Top level
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
-| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are the text's own ink (`../states/NEW-BEHAVIOUR.md` N-57; owner feedback 18 Dec 2026, they were `--nr-accent` before). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| Scroll mode with a lower roller under the end of Psalm 23, a chapter in the middle of the book | The lower roller stands only at the very end of the book, under its last chapter; a chapter's end inside the book runs on as paper. Owner feedback, Anders, 17 Dec 2026, item D5: "The end of the scroll only shows at the very end of the book, not at each chapter." The five frames keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| Berean half-lines set separately with hanging indents | Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones. | rule 16.2 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7318,7 +7909,7 @@ Caption on the board: Top level
 **Fixture.**
 
 ```json
-{"id": "F118", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Bible\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "pagination": {"frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
+{"id": "F118", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101, "chapter": 501}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Bible\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "pagination": {"frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
 - Contents opens in the Psalms (rule 10.5). The steps then click the first breadcrumb, "Bible", which opens the top view; the last step waits for a row of that view.
 - `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
@@ -7336,8 +7927,15 @@ Caption on the board: A group
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
-| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are the text's own ink (`../states/NEW-BEHAVIOUR.md` N-57; owner feedback 18 Dec 2026, they were `--nr-accent` before). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| Scroll mode with a lower roller under the end of Psalm 23, a chapter in the middle of the book | The lower roller stands only at the very end of the book, under its last chapter; a chapter's end inside the book runs on as paper. Owner feedback, Anders, 17 Dec 2026, item D5: "The end of the scroll only shows at the very end of the book, not at each chapter." The five frames keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| Berean half-lines set separately with hanging indents | Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones. | rule 16.2 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7423,7 +8021,7 @@ Caption on the board: A group
 **Fixture.**
 
 ```json
-{"id": "F119", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "open": {"panel": "contents"}}}
+{"id": "F119", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101, "chapter": 501}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "open": {"panel": "contents"}}}
 ```
 - Contents opens in the Psalms (rule 10.5). The steps then click the breadcrumb "Wisdom & Poetry", which opens that group's view; the last step waits for a row of that view. On the phone the crumb prints "Wisdom"; its `data-label` is the full name.
 - `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
@@ -7441,8 +8039,16 @@ Caption on the board: Psalms, at your place
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
-| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are the text's own ink (`../states/NEW-BEHAVIOUR.md` N-57; owner feedback 18 Dec 2026, they were `--nr-accent` before). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| The edition part ("Original · 1851 ∨") 44px from ▶ | Owner ruling 11 Dec 2026: 30px from ▶, the icons' own spacing, still right-aligned; the centred title does not move. The edition panel under it (F295) moves with it | rule 9.1 |
+| Scroll mode with a lower roller under the end of Psalm 23, a chapter in the middle of the book | The lower roller stands only at the very end of the book, under its last chapter; a chapter's end inside the book runs on as paper. Owner feedback, Anders, 17 Dec 2026, item D5: "The end of the scroll only shows at the very end of the book, not at each chapter." The five frames keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| Berean half-lines set separately with hanging indents | Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones. | rule 16.2 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7536,7 +8142,7 @@ Caption on the board: Psalms, at your place
 **Fixture.**
 
 ```json
-{"id": "F120", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F120", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101, "chapter": 501}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "key", "key": "Escape"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]", "gone": true}, {"do": "key", "key": "Enter"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-chapter=\"501\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
 - `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
 - No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203).
@@ -7554,8 +8160,13 @@ Caption on the board: Proverbs 28
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
-| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are the text's own ink (`../states/NEW-BEHAVIOUR.md` N-57; owner feedback 18 Dec 2026, they were `--nr-accent` before). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7648,7 +8259,7 @@ Caption on the board: Proverbs 28
 **Fixture.**
 
 ```json
-{"id": "F121", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [629, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
+{"id": "F121", "book": "bible", "chapter": "Proverbs 28", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [629, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101, "chapter": 656}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "key", "key": "Escape"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]", "gone": true}, {"do": "key", "key": "Enter"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-chapter=\"656\"]"}], "pagination": {"chapterPercent": 40}, "open": {"panel": "contents"}}}
 ```
 - `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
 - No drill-in steps: contents opens in the biblical book the reader is in, at their chapter's row (rule 10.5; `../spec/INTERACTION.md` R-127, R-203).
@@ -7656,7 +8267,7 @@ Caption on the board: Proverbs 28
 <a id="f122"></a>
 ### F122 — bib-ps-sp
 
-[picture](../frames/08-panels/F122-bib-ps-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F122-bib-ps-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: Psalms, spread
 
@@ -7667,7 +8278,7 @@ Caption on the board: Psalms, spread
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
-| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: the biblical book's name over the tapered rule ("PSALMS"; F123 "PROVERBS"), "PSALM 23." (F123 "CHAPTER 28."), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
+| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: "PSALM 23." (F123 "CHAPTER 28.") with the short tapered rule under it (no biblical book's name above it: owner ruling 9 Dec 2026 (owner round 1), rule 5.3a), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7768,7 +8379,7 @@ Caption on the board: Psalms, spread
 <a id="f123"></a>
 ### F123 — bib-pr-sp
 
-[picture](../frames/08-panels/F123-bib-pr-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/08-panels/F123-bib-pr-sp.png) · desktop 1440x900 · two-page spread · theme Book (oxblood cloth) · edition bible bsb-en (Berean Standard) · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Proverbs, spread
 
@@ -7779,7 +8390,7 @@ Caption on the board: Proverbs, spread
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
-| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: the biblical book's name over the tapered rule ("PSALMS"; F123 "PROVERBS"), "PSALM 23." (F123 "CHAPTER 28."), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
+| The left page begins with verse 1 ("¹ …"): no chapter head and no initial, although the chapter opens there | The chapter opening of `../states/NEW-BEHAVIOUR.md` N-57 on the left page: "PSALM 23." (F123 "CHAPTER 28.") with the short tapered rule under it (no biblical book's name above it: owner ruling 9 Dec 2026 (owner round 1), rule 5.3a), "⁂ primer · summary", the initial, and no number on verse 1. The head lies inside the page's text region, where only the mean colour is judged; if the initial takes it past the limit, declare the head and the initial as one accepted region | rule 5.3, 5.3a, 2.8 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7894,7 +8505,16 @@ Caption on the board: Proverbs, spread
 
 Caption on the board: Top level
 
-**Shows.** Phone, Bible contents top level, full page: top bar "The Bible · [Psalm 23 ∧]"; tabs; crumb "Bible" and "↩ Psalm 23"; Title page, Introduction; OLD TESTAMENT (39 books) groups with statuses; NEW TESTAMENT (27 books) groups.
+**Shows.** Phone, the Bible's contents after tapping Ruth (owner ruling 11 Dec 2026, mock-up "a"): Ruth's four chapters at the top, each read with ✓; the title page and introduction; then "Old Testament · 39 books" with every book as a row and its status ("read", "{n} of {total} chapters read", "{n} chapters"; Psalms names "Psalm 23"), and the New Testament after it. As first drawn: the top level with groups, crumbs and "↩ Psalm 23" (ERRATA.md).
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's Bible contents in levels: a breadcrumb ("Bible", "Old Test.", "Wisdom & Poetry"), the testaments' groups as rows, a group's books, and the way back "↩ Psalm 23" | Owner ruling 11 Dec 2026 (mock-up "a": "the current book's chapters first, then all books grouped by Old/New Testament in one scroll"; "remove the 'back to Proverbs 30' link entirely"; "that list also needs to show highlights and notes for each line"): one list, the reader's book's chapters, then the title page and introduction, then every book under its testament heading; tapping a book shows its chapters at the top of the list; no groups, no breadcrumb, no "other books", no way-back link; a row with marks counts them in words. F124 and F125 now tap Ruth and Job (`../states/fixture-changes.json`); the four pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 10.5 |
+| The phone's Bible contents with chapter rows titled by the first line of each chapter ("O LORD, who may abide in Your tent?") and their counts after the title on the same line, and nothing between the tabs and the list | Owner ruling 12 Dec 2026 ("I miss the quick navigation at the top that the production table of contents has, for example Bible, NT, History, Acts"; "chapter rows should not show the first line of each chapter, show the chapter title instead, plus how many highlights and how many notes"): one row of quick jumps under the tabs (the shown book, each testament, each group; a chip scrolls the list to that heading and the chips for where the list stands are in ink), chapter rows titled by the chapter ("Psalm 15", "Proverbs 28"), the counts in words to the right of the title on the same line, then the ✓ or the % (a long title is cut with an ellipsis before the counts lose a word). The rows' checks name `data-label="Psalm 15"` where they named the first line; the four pictures are redrawn from the build (`../UPDATES.md` update 15). The desktop's first-line rows (F117–F123) are unchanged | rule 10.5 |
+| The phone's own Bible Contents: one flat list (the shown book's chapters, then every book under its testament; 11 Dec 2026, mock-up "a"), no breadcrumb, no "other books", and a row of round quick-jump chips under the tabs ("Proverbs", "Old Testament", "The Pentateuch", "Historical…"; PR #1071, 12 Dec 2026) | Anders, 19 Dec 2026: "In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills", and of the desktop's Contents on the test link: "this is the toc from the link exactly as I want it". The phone draws the desktop's Contents (`NrBibleContents`, one level per view): the crumb path Bible › Old Test. › group › book in the desktop's look (meta grey links, ›, the current step in ink, no pills), the book's head with its count and "other books", then its chapter rows; sized for the phone ("Testament" shortened to "Test.", a long group name cut with an ellipsis). Kept from the 12 Dec phone ruling, for the owner to overrule: a phone chapter row is titled by the chapter ("Proverbs 23"), not its first line, with the counts to its right. The way-back link stays off the phone (11 Dec). The flat list's assertions ("mock-up a") in F124 and F125 and the "no breadcrumb" and "no other books" assertions are withdrawn; the path assertions take their place | rule 10.5 |
+| The short testament name and the retired flat list | Anders, 19 Dec 2026: “Path "Bible › New Testament › General Epistles › 2 Peter", the book head with "other books", then the chapter rows. No round pills.” Keep the full testament name. F124 opens Bible, F125 opens Wisdom & Poetry. F126 and F127 use the desktop book head and count, with “Proverbs 23” style chapter titles on the phone. | rule 10.5 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -7984,7 +8604,7 @@ Caption on the board: Top level
 ```json
 {"id": "F124", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Bible\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Wisdom & Poetry\"]"}], "pagination": {"frontPages": {"title": 3, "introduction": 4}}, "open": {"panel": "contents"}}}
 ```
-- Contents opens in the Psalms (rule 10.5). The steps then click the first breadcrumb, "Bible", which opens the top view; the last step waits for a row of that view.
+- Owner ruling 11 Dec 2026 (mock-up "a"): the phone's Bible contents is one list with no levels, so there is no crumb to click. Contents opens at Psalm 23; the steps tap the row of Ruth, whose chapters then head the list; the last step waits for its last chapter's row.
 
 <a id="f125"></a>
 ### F125 — bib-grp-p
@@ -7993,7 +8613,16 @@ Caption on the board: Top level
 
 Caption on the board: A group
 
-**Shows.** Phone, a group: crumbs "Bible › Old Test. › Wisdom & Poetry", "↩ Psalm 23"; Job (read), Psalms (current, "Psalm 23"), Proverbs (11 of 31 read), Ecclesiastes (12 chapters), Song of Solomon (8 chapters); then "Major Prophets ›".
+**Shows.** Phone, the Bible's contents after tapping Job (owner ruling 11 Dec 2026, mock-up "a"): Job's 42 chapters at the top, each read with ✓, chapter 1 counting its highlight in words; below them the title page, the introduction and every book under its testament. As first drawn: the group Wisdom & Poetry with crumbs and "↩ Psalm 23" (ERRATA.md).
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's Bible contents in levels: a breadcrumb ("Bible", "Old Test.", "Wisdom & Poetry"), the testaments' groups as rows, a group's books, and the way back "↩ Psalm 23" | Owner ruling 11 Dec 2026 (mock-up "a": "the current book's chapters first, then all books grouped by Old/New Testament in one scroll"; "remove the 'back to Proverbs 30' link entirely"; "that list also needs to show highlights and notes for each line"): one list, the reader's book's chapters, then the title page and introduction, then every book under its testament heading; tapping a book shows its chapters at the top of the list; no groups, no breadcrumb, no "other books", no way-back link; a row with marks counts them in words. F124 and F125 now tap Ruth and Job (`../states/fixture-changes.json`); the four pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 10.5 |
+| The phone's Bible contents with chapter rows titled by the first line of each chapter ("O LORD, who may abide in Your tent?") and their counts after the title on the same line, and nothing between the tabs and the list | Owner ruling 12 Dec 2026 ("I miss the quick navigation at the top that the production table of contents has, for example Bible, NT, History, Acts"; "chapter rows should not show the first line of each chapter, show the chapter title instead, plus how many highlights and how many notes"): one row of quick jumps under the tabs (the shown book, each testament, each group; a chip scrolls the list to that heading and the chips for where the list stands are in ink), chapter rows titled by the chapter ("Psalm 15", "Proverbs 28"), the counts in words to the right of the title on the same line, then the ✓ or the % (a long title is cut with an ellipsis before the counts lose a word). The rows' checks name `data-label="Psalm 15"` where they named the first line; the four pictures are redrawn from the build (`../UPDATES.md` update 15). The desktop's first-line rows (F117–F123) are unchanged | rule 10.5 |
+| The phone's own Bible Contents: one flat list (the shown book's chapters, then every book under its testament; 11 Dec 2026, mock-up "a"), no breadcrumb, no "other books", and a row of round quick-jump chips under the tabs ("Proverbs", "Old Testament", "The Pentateuch", "Historical…"; PR #1071, 12 Dec 2026) | Anders, 19 Dec 2026: "In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills", and of the desktop's Contents on the test link: "this is the toc from the link exactly as I want it". The phone draws the desktop's Contents (`NrBibleContents`, one level per view): the crumb path Bible › Old Test. › group › book in the desktop's look (meta grey links, ›, the current step in ink, no pills), the book's head with its count and "other books", then its chapter rows; sized for the phone ("Testament" shortened to "Test.", a long group name cut with an ellipsis). Kept from the 12 Dec phone ruling, for the owner to overrule: a phone chapter row is titled by the chapter ("Proverbs 23"), not its first line, with the counts to its right. The way-back link stays off the phone (11 Dec). The flat list's assertions ("mock-up a") in F124 and F125 and the "no breadcrumb" and "no other books" assertions are withdrawn; the path assertions take their place | rule 10.5 |
+| The short testament name and the retired flat list | Anders, 19 Dec 2026: “Path "Bible › New Testament › General Epistles › 2 Peter", the book head with "other books", then the chapter rows. No round pills.” Keep the full testament name. F124 opens Bible, F125 opens Wisdom & Poetry. F126 and F127 use the desktop book head and count, with “Proverbs 23” style chapter titles on the phone. | rule 10.5 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -8075,7 +8704,7 @@ Caption on the board: A group
 ```json
 {"id": "F125", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-crumb\"][data-label=\"Wisdom & Poetry\"]"}, {"do": "wait", "for": "[data-testid=\"nr-contents-row\"][data-label=\"Psalms\"]"}], "open": {"panel": "contents"}}}
 ```
-- Contents opens in the Psalms (rule 10.5). The steps then click the breadcrumb "Wisdom & Poetry", which opens that group's view; the last step waits for a row of that view. On the phone the crumb prints "Wisdom"; its `data-label` is the full name.
+- Owner ruling 11 Dec 2026 (mock-up "a"): the phone's Bible contents is one list with no levels, so there is no crumb to click. Contents opens at Psalm 23; the steps tap the row of Job, whose chapters then head the list; the last step waits for its last chapter's row.
 
 <a id="f126"></a>
 ### F126 — bib-ps-p
@@ -8091,6 +8720,10 @@ Caption on the board: Psalms
 | The frame shows | Build | Rule |
 |---|---|---|
 | A read chapter whose title is cut with "…" has no ✓ (F126 row 20; F127 rows 18, 21, 22, 25) | Every read chapter shows its ✓, and a marked chapter its ochre dash. The title is cut earlier to leave room for them | rule 10.1 |
+| The phone's Bible contents in levels: a breadcrumb ("Bible", "Old Test.", "Wisdom & Poetry"), the testaments' groups as rows, a group's books, and the way back "↩ Psalm 23" | Owner ruling 11 Dec 2026 (mock-up "a": "the current book's chapters first, then all books grouped by Old/New Testament in one scroll"; "remove the 'back to Proverbs 30' link entirely"; "that list also needs to show highlights and notes for each line"): one list, the reader's book's chapters, then the title page and introduction, then every book under its testament heading; tapping a book shows its chapters at the top of the list; no groups, no breadcrumb, no "other books", no way-back link; a row with marks counts them in words. F124 and F125 now tap Ruth and Job (`../states/fixture-changes.json`); the four pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 10.5 |
+| The phone's Bible contents with chapter rows titled by the first line of each chapter ("O LORD, who may abide in Your tent?") and their counts after the title on the same line, and nothing between the tabs and the list | Owner ruling 12 Dec 2026 ("I miss the quick navigation at the top that the production table of contents has, for example Bible, NT, History, Acts"; "chapter rows should not show the first line of each chapter, show the chapter title instead, plus how many highlights and how many notes"): one row of quick jumps under the tabs (the shown book, each testament, each group; a chip scrolls the list to that heading and the chips for where the list stands are in ink), chapter rows titled by the chapter ("Psalm 15", "Proverbs 28"), the counts in words to the right of the title on the same line, then the ✓ or the % (a long title is cut with an ellipsis before the counts lose a word). The rows' checks name `data-label="Psalm 15"` where they named the first line; the four pictures are redrawn from the build (`../UPDATES.md` update 15). The desktop's first-line rows (F117–F123) are unchanged | rule 10.5 |
+| The phone's own Bible Contents: one flat list (the shown book's chapters, then every book under its testament; 11 Dec 2026, mock-up "a"), no breadcrumb, no "other books", and a row of round quick-jump chips under the tabs ("Proverbs", "Old Testament", "The Pentateuch", "Historical…"; PR #1071, 12 Dec 2026) | Anders, 19 Dec 2026: "In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills", and of the desktop's Contents on the test link: "this is the toc from the link exactly as I want it". The phone draws the desktop's Contents (`NrBibleContents`, one level per view): the crumb path Bible › Old Test. › group › book in the desktop's look (meta grey links, ›, the current step in ink, no pills), the book's head with its count and "other books", then its chapter rows; sized for the phone ("Testament" shortened to "Test.", a long group name cut with an ellipsis). Kept from the 12 Dec phone ruling, for the owner to overrule: a phone chapter row is titled by the chapter ("Proverbs 23"), not its first line, with the counts to its right. The way-back link stays off the phone (11 Dec). The flat list's assertions ("mock-up a") in F124 and F125 and the "no breadcrumb" and "no other books" assertions are withdrawn; the path assertions take their place | rule 10.5 |
+| The short testament name and the retired flat list | Anders, 19 Dec 2026: “Path "Bible › New Testament › General Epistles › 2 Peter", the book head with "other books", then the chapter rows. No round pills.” Keep the full testament name. F124 opens Bible, F125 opens Wisdom & Poetry. F126 and F127 use the desktop book head and count, with “Proverbs 23” style chapter titles on the phone. | rule 10.5 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -8197,6 +8830,10 @@ Caption on the board: Proverbs 28
 | The frame shows | Build | Rule |
 |---|---|---|
 | A read chapter whose title is cut with "…" has no ✓ (F126 row 20; F127 rows 18, 21, 22, 25) | Every read chapter shows its ✓, and a marked chapter its ochre dash. The title is cut earlier to leave room for them | rule 10.1 |
+| The phone's Bible contents in levels: a breadcrumb ("Bible", "Old Test.", "Wisdom & Poetry"), the testaments' groups as rows, a group's books, and the way back "↩ Psalm 23" | Owner ruling 11 Dec 2026 (mock-up "a": "the current book's chapters first, then all books grouped by Old/New Testament in one scroll"; "remove the 'back to Proverbs 30' link entirely"; "that list also needs to show highlights and notes for each line"): one list, the reader's book's chapters, then the title page and introduction, then every book under its testament heading; tapping a book shows its chapters at the top of the list; no groups, no breadcrumb, no "other books", no way-back link; a row with marks counts them in words. F124 and F125 now tap Ruth and Job (`../states/fixture-changes.json`); the four pictures are redrawn from the build (`../UPDATES.md` update 13) | rule 10.5 |
+| The phone's Bible contents with chapter rows titled by the first line of each chapter ("O LORD, who may abide in Your tent?") and their counts after the title on the same line, and nothing between the tabs and the list | Owner ruling 12 Dec 2026 ("I miss the quick navigation at the top that the production table of contents has, for example Bible, NT, History, Acts"; "chapter rows should not show the first line of each chapter, show the chapter title instead, plus how many highlights and how many notes"): one row of quick jumps under the tabs (the shown book, each testament, each group; a chip scrolls the list to that heading and the chips for where the list stands are in ink), chapter rows titled by the chapter ("Psalm 15", "Proverbs 28"), the counts in words to the right of the title on the same line, then the ✓ or the % (a long title is cut with an ellipsis before the counts lose a word). The rows' checks name `data-label="Psalm 15"` where they named the first line; the four pictures are redrawn from the build (`../UPDATES.md` update 15). The desktop's first-line rows (F117–F123) are unchanged | rule 10.5 |
+| The phone's own Bible Contents: one flat list (the shown book's chapters, then every book under its testament; 11 Dec 2026, mock-up "a"), no breadcrumb, no "other books", and a row of round quick-jump chips under the tabs ("Proverbs", "Old Testament", "The Pentateuch", "Historical…"; PR #1071, 12 Dec 2026) | Anders, 19 Dec 2026: "In top menu it should be navigation. Like Bible -> Old Testament -> Genesis etc not those round pills", and of the desktop's Contents on the test link: "this is the toc from the link exactly as I want it". The phone draws the desktop's Contents (`NrBibleContents`, one level per view): the crumb path Bible › Old Test. › group › book in the desktop's look (meta grey links, ›, the current step in ink, no pills), the book's head with its count and "other books", then its chapter rows; sized for the phone ("Testament" shortened to "Test.", a long group name cut with an ellipsis). Kept from the 12 Dec phone ruling, for the owner to overrule: a phone chapter row is titled by the chapter ("Proverbs 23"), not its first line, with the counts to its right. The way-back link stays off the phone (11 Dec). The flat list's assertions ("mock-up a") in F124 and F125 and the "no breadcrumb" and "no other books" assertions are withdrawn; the path assertions take their place | rule 10.5 |
+| The short testament name and the retired flat list | Anders, 19 Dec 2026: “Path "Bible › New Testament › General Epistles › 2 Peter", the book head with "other books", then the chapter rows. No round pills.” Keep the full testament name. F124 opens Bible, F125 opens Wisdom & Poetry. F126 and F127 use the desktop book head and count, with “Proverbs 23” style chapter titles on the phone. | rule 10.5 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:401-427 (panel, header, tabs, crumbs, tree), :295-316 tree rows (label, ProgressPie, tags), :95-98 ProgressPie, :425 Introduction row
@@ -8295,7 +8932,12 @@ Caption on the board: ← left of the field
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
 | Search for "whale": the fourth title row "61 Stubb Kills a Whale 479"; "776 passages"; a second row from the same paragraph ("…he rolled his island bulk; …"); "show more · 773 remaining" | The rows production's `searchContents()` finds in the edition's text (`../states/NEW-BEHAVIOUR.md` N-16). Title rows: 42, 55, 56, then 57 "Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in" (cut with "…" where it meets the leader; page 461, pinned), then "10 more chapters". "779 passages", one row for each paragraph that holds the word: row 1 as drawn; row 2 is the picture's third row ("…two there floated into my inmost soul, …"); row 3 is "Chapter 2 · The Carpet-Bag" with "…Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those…". Then "show more · 776 remaining". F128 and F129 stay `pixel`: declare as accepted regions the fourth title row, the two counts and passage rows 2 and 3 (about 8% of the frame). F130 is compared `structural` | `../states/NEW-BEHAVIOUR.md` N-16 (designer default) |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:406 search button -> showOverlay("search"), :429-431 overlay head (input placeholder "Search book or chats…"), :443 scopes All / Book / Chats, :446-451 results, :394 "Show more · {n} remaining", :398 history status
@@ -8356,14 +8998,14 @@ Caption on the board: ← left of the field
 **Fixture.**
 
 ```json
-{"id": "F128", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPages": {"42": 313, "55": 445, "56": 453, "57": 461}}, "open": {"panel": "search"}}}
+{"id": "F128", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whale"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"chapterPages": {"42": 313, "55": 445, "56": 453, "57": 461}}, "open": {"panel": "search"}}}
 ```
 - The rows are the ones production's search finds in the edition's text, not all the rows of the picture (see the erratum). The page numbers of the four title rows are pinned by chapter number (`pagination.chapterPages`).
 
 <a id="f129"></a>
 ### F129 — find-sp
 
-[picture](../frames/08-panels/F129-find-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F129-find-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
@@ -8373,6 +9015,7 @@ Caption on the board: Spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
 | Search for "whale": the fourth title row "61 Stubb Kills a Whale 479"; "776 passages"; a second row from the same paragraph ("…he rolled his island bulk; …"); "show more · 773 remaining" | The rows production's `searchContents()` finds in the edition's text (`../states/NEW-BEHAVIOUR.md` N-16). Title rows: 42, 55, 56, then 57 "Of Whales in Paint; in Teeth; in Wood; in Sheet-Iron; in" (cut with "…" where it meets the leader; page 461, pinned), then "10 more chapters". "779 passages", one row for each paragraph that holds the word: row 1 as drawn; row 2 is the picture's third row ("…two there floated into my inmost soul, …"); row 3 is "Chapter 2 · The Carpet-Bag" with "…Tyre of this Carthage;—the place where the first dead American whale was stranded. Where else but from Nantucket did those…". Then "show more · 776 remaining". F128 and F129 stay `pixel`: declare as accepted regions the fourth title row, the two counts and passage rows 2 and 3 (about 8% of the frame). F130 is compared `structural` | `../states/NEW-BEHAVIOUR.md` N-16 (designer default) |
 
 **Code.**
@@ -8527,6 +9170,16 @@ Caption on the board: Chats
 
 **Shows.** Search for "harpooneer" in the Chats scope: under the scopes, two italic grey lines: "Showing conversations saved on this device. Cloud history is unavailable." and "No matches."
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+
 **Code.**
 - app/src/lab/LabContentsV2.tsx:406 search button -> showOverlay("search"), :429-431 overlay head (input placeholder "Search book or chats…"), :443 scopes All / Book / Chats, :446-451 results, :394 "Show more · {n} remaining", :398 history status
 - app/src/lab/LabApp.tsx:947 contentsSearch (Ctrl+F / Cmd+F opens contents straight into search), :8953
@@ -8567,7 +9220,7 @@ Caption on the board: Chats
 **Fixture.**
 
 ```json
-{"id": "F131", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/api/lab-chat-history": 500}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "harpooneer"}, {"do": "click", "target": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "search"}}}
+{"id": "F131", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"routes": {"/api/lab-chat-history": 500}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "harpooneer"}, {"do": "click", "target": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "search"}}}
 ```
 - The last step chooses the scope "Chats". The canned `/api/lab-chat-history` fails (`routes`), so only conversations saved on this device are searched, and none matches.
 
@@ -8584,8 +9237,15 @@ Caption on the board: The Bible: go to a chapter
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
 | Header edition part "· original · 1851 ∨" on a Bible frame | The translation's short name: "Berean Standard ∨" | rule 9.1 |
-| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are `--nr-accent` (`../states/NEW-BEHAVIOUR.md` N-57). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| The sheet behind the panel in an older drawing: verse 1 carries "¹" and no initial, the verse numbers are ink, and in F117–F120 and F132 Psalm 24 follows on the same sheet under a plain centred line "Psalm 24" | Build the rules. The chapter opens with its engraved initial and verse 1 has no number; verse numbers are the text's own ink (`../states/NEW-BEHAVIOUR.md` N-57; owner feedback 18 Dec 2026, they were `--nr-accent` before). After the last line of Psalm 23, "forever.", the reader sees the chapter-end line (⁂ over "summary · next chapter →"), then the end of the paper, 28px of room, and a new sheet that begins with "PSALM 24.", "⁂ primer · summary" and its initial. The fixture's `scroll` puts verse 1 where the picture has it (top at y 101). The frame stays `pixel`: declare as accepted regions the initial's square and, in every frame but F121, the sheet below y 746 where the panel does not cover it (three rectangles, together under 10% of the picture) | rule 6.2, 2.8 |
+| Scroll mode with a lower roller under the end of Psalm 23, a chapter in the middle of the book | The lower roller stands only at the very end of the book, under its last chapter; a chapter's end inside the book runs on as paper. Owner feedback, Anders, 17 Dec 2026, item D5: "The end of the scroll only shows at the very end of the book, not at each chapter." The five frames keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| Berean half-lines set separately with hanging indents | Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones. | rule 16.2 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:406 search button -> showOverlay("search"), :429-431 overlay head (input placeholder "Search book or chats…"), :443 scopes All / Book / Chats, :446-451 results, :394 "Show more · {n} remaining", :398 history status
@@ -8662,7 +9322,7 @@ Caption on the board: The Bible: go to a chapter
 **Fixture.**
 
 ```json
-{"id": "F132", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}], "open": {"panel": "search"}}}
+{"id": "F132", "book": "bible", "chapter": "Psalms 23", "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"finished": [[1, 50], [233, 236], [437, 478], [479, 486], [491, 500], [645, 655], [958, 973], [998, 1018]], "marks": [{"id": "bib-gen1", "kind": "highlight", "chapter": 1, "paragraph": 0, "from": 2, "to": 57, "anchor": "In the beginning God created the heavens and the earth.", "color": "gold"}, {"id": "bib-job1", "kind": "highlight", "chapter": 437, "paragraph": 0, "from": 73, "to": 94, "anchor": "blameless and upright", "color": "gold"}, {"id": "bib-ps19", "kind": "highlight", "chapter": 497, "paragraph": 1, "from": 0, "to": 37, "anchor": "The heavens declare the glory of God;", "color": "gold"}, {"id": "bib-ps22", "kind": "highlight", "chapter": 500, "paragraph": 1, "from": 0, "to": 15, "anchor": "My God, my God,", "color": "gold"}, {"id": "bib-ps23", "kind": "highlight", "chapter": 501, "paragraph": 8, "from": 54, "to": 62, "anchor": "of death", "color": "gold"}, {"id": "bib-prov27", "kind": "highlight", "chapter": 655, "paragraph": 0, "from": 2, "to": 30, "anchor": "Do not boast about tomorrow,", "color": "gold"}, {"id": "bib-john3", "kind": "highlight", "chapter": 1000, "paragraph": 7, "from": 3, "to": 29, "anchor": "For God so loved the world", "color": "gold"}], "scroll": {"paragraph": 0, "top": 101, "chapter": 501}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "Prov 28"}], "open": {"panel": "search"}}}
 ```
 - `scroll` puts the first verse line where the picture has it: its top stands 101px under the top of the window, so the chapter head is above the window.
 
@@ -8757,6 +9417,16 @@ Caption on the board: The tab in contents
 
 **Shows.** Margin reader: the panel on the "Notes & highlights" tab, filter "All" active, "Copy all · Download" at the right. Chapter 1 "Loomings" (4): an ochre highlight (p. 2), a note on "fixed in ocean reveries" (p. 2), an Explain card on "lath and plaster" (p. 2), a sky highlight (p. 3). Chapter 2 "The Carpet-Bag" (2): a rose highlight and a note (p. 11). Chapter 3 "The Spouter-Inn" (1): a sage highlight (p. 17). Each entry has a bin.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
 - app/src/lab/labSuperMenu.ts:47 LAB_NOTEBOOK_LABEL = "Notebook"
@@ -8823,7 +9493,7 @@ Caption on the board: The tab in contents
 **Fixture.**
 
 ```json
-{"id": "F134", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-7-entries", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"markPages": {"m1": 2, "m2": 2, "m3": 2, "m4": 3, "m5": 11, "m6": 11, "m7": 17}}, "open": {"panel": "notes"}}}
+{"id": "F134", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "marks": "moby-7-entries", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "pagination": {"markPages": {"m1": 2, "m2": 2, "m3": 2, "m4": 3, "m5": 11, "m6": 11, "m7": 17}}, "open": {"panel": "notes"}}}
 ```
 - Seven entries over chapters 1 to 4: canned marks file `moby-7-entries`.
 - The page number of each entry ("p. 2") is pinned by mark id (`pagination.markPages`).
@@ -8831,7 +9501,7 @@ Caption on the board: The tab in contents
 <a id="f135"></a>
 ### F135 — nh-toc-sp
 
-[picture](../frames/08-panels/F135-nh-toc-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F135-nh-toc-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Spread
 
@@ -8922,6 +9592,12 @@ Caption on the board: Phone
 
 **Shows.** Phone: notes & highlights as the full page under the top bar: tabs, filter row with "Copy all · Download", the chapter groups and entries in larger type; the list runs off the foot of the screen.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| On the phone, a highlight in notes & highlights as a colour mark with its passage set in the colour | Owner ruling 11 Dec 2026 (on #1058): each highlight shows the first line of its passage, cut with "…" on one line, in the book's font, beside its colour mark. The picture is redrawn under the bar from the build (`../UPDATES.md` update 13) | rule 10.7 |
+
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
 - app/src/lab/labSuperMenu.ts:47 LAB_NOTEBOOK_LABEL = "Notebook"
@@ -9003,7 +9679,9 @@ Caption on the board: 300 entries, grouped by chapter
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | The summary line "301 entries · 10 chapters" after one entry was removed; "18 more in this chapter" under two entries of a chapter that holds 21; rows of chapter 3 that quote “Landlord, I’ll not sleep with him.”, which is not in the edition's text | The count after the removal: "300 entries · 10 chapters". The open chapter shows its first two entries, with the line "removed · undo" where the removed one stood, then "19 more in this chapter": the entries of the chapter that are not shown (`../states/NEW-BEHAVIOUR.md` N-18). The list is in reading order and quotes the edition's text (the set `moby-301-entries` in `../states/states.json`), so its rows are not the picture's rows. The frame is compared `structural` | `../states/STATES.md` F137 (designer default) |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
@@ -9074,7 +9752,7 @@ Caption on the board: 300 entries, grouped by chapter
 **Fixture.**
 
 ```json
-{"id": "F137", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-entry\"]"}, {"do": "click", "target": "[data-testid=\"nr-entry-remove\"]", "index": 1}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}], "marks": "moby-301-entries", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}, "pagination": {"markPages": {"m21": 21, "m23": 23}}}}
+{"id": "F137", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-chapter\"][data-chapter=\"3\"]"}, {"do": "wait", "for": "[data-testid=\"nr-entry\"]"}, {"do": "click", "target": "[data-testid=\"nr-entry-remove\"]", "index": 1}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"removed\"]"}], "marks": "moby-301-entries", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}, "pagination": {"markPages": {"m21": 21, "m23": 23}}}}
 ```
 - 301 entries over 10 chapters: canned marks file `moby-301-entries`. With more than 30 entries the chapters start folded, so the steps open chapter 3 (22 entries) and remove its second entry.
 - After the removal 300 entries remain, 21 of them in chapter 3. The open chapter shows its first entry, the line "removed · undo" where the second was, the next entry, and "19 more in this chapter". The list is in reading order and quotes the edition's text, so its rows are not the picture's rows; the frame is compared `structural`.
@@ -9178,7 +9856,12 @@ Caption on the board: Made in the other edition
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
 | Header "· original · 1851 ∨" while the reader is in Modern English | "· modern english · ai ∨", the fixture's edition | rule 9.1, 15.6 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
@@ -9233,7 +9916,7 @@ Caption on the board: Made in the other edition
 **Fixture.**
 
 ```json
-{"id": "F139", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]"}], "marks": "moby-original-only-5", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}}}
+{"id": "F139", "book": "moby-dick", "chapter": 4, "edition": "modern-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}, {"do": "click", "target": "[data-testid=\"nr-notes-filter\"][data-filter=\"highlights\"]"}], "marks": "moby-original-only-5", "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}}}
 ```
 - Canned marks file `moby-original-only-5`: three highlights and two notes, all with `edition: "original-en"`, none in modern-en.
 - The last step chooses the filter "Highlights".
@@ -9311,6 +9994,17 @@ Caption on the board: From the book title
 
 **Shows.** Margin reader: the reading-now panel hangs from the book title: "READING NOW", one row (cover, "Moby-Dick", "Chapter 4 — The Counterpane", check), "Library →".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+
 **Code.**
 - app/src/lab/LabBookSwitcher.tsx:60-104 (head "Reading now", rows with cover, short title, chapter label, ✓, "Library →"), :68-98
 - app/src/lab/LabApp.tsx:814 bookSwitcherOpen, :7951 book title button, :8033 <LabBookSwitcher>
@@ -9346,17 +10040,24 @@ Caption on the board: From the book title
 **Fixture.**
 
 ```json
-{"id": "F141", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "hover", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "reading-now"}}}
+{"id": "F141", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "hover", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-header\"][data-quiet=\"false\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-title\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"reading-now\"]"}, {"do": "wait", "ms": 3000}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "reading-now"}}}
 ```
 
 <a id="f142"></a>
 ### F142 — rnow-sp
 
-[picture](../frames/08-panels/F142-rnow-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F142-rnow-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
 **Shows.** The same panel over the two-page spread, hanging from "Moby-Dick" at the left of the centred header group.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
+| Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
 
 **Code.**
 - app/src/lab/LabBookSwitcher.tsx:60-104 (head "Reading now", rows with cover, short title, chapter label, ✓, "Library →"), :68-98
@@ -9404,11 +10105,18 @@ Caption on the board: Spread
 <a id="f143"></a>
 ### F143 — p-switcher
 
-[picture](../frames/08-panels/F143-p-switcher.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F143-p-switcher.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Phone
 
 **Shows.** Phone, chapter 1 opening: page and top bar dimmed; bottom card with grab handle, "READING NOW", ×, one row (cover, "Moby-Dick", "Chapter 1 — Loomings", check) and "LIBRARY →".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
 
 **Code.**
 - app/src/lab/LabBookSwitcher.tsx:60-104 (head "Reading now", rows with cover, short title, chapter label, ✓, "Library →"), :68-98
@@ -9453,7 +10161,7 @@ Caption on the board: Phone
 <a id="f144"></a>
 ### F144 — r8-rnow-many-p
 
-[picture](../frames/08-panels/F144-r8-rnow-many-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F144-r8-rnow-many-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: Several books
 
@@ -9463,6 +10171,8 @@ Caption on the board: Several books
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
 | The open book's row reads "Chapter 4 — The Counterpane" while the page behind is chapter 1 | The row prints the open book's place: "Chapter 1 — Loomings" | `../spec/INTERACTION.md` R-063 |
 
 **Code.**
@@ -9517,7 +10227,7 @@ Caption on the board: Several books
 <a id="f145"></a>
 ### F145 — r8-rnow-off-p
 
-[picture](../frames/08-panels/F145-r8-rnow-off-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F145-r8-rnow-off-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Offline
 
@@ -9527,6 +10237,8 @@ Caption on the board: Offline
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Reading now in 77px rows (phone 94px) under a "READING NOW" label, as tall as its books | Owner ruling 9 Dec 2026 (owner round 1), option i: 52px rows (phone 54px), small covers, the list scrolls, Library stays at the foot, "Reading now" | rule 9.2d |
 | The open book's row reads "Chapter 4 — The Counterpane" while the page behind is chapter 1 | The row prints the open book's place: "Chapter 1 — Loomings" | `../spec/INTERACTION.md` R-063 |
 
 **Code.**
@@ -9583,17 +10295,22 @@ Caption on the board: Offline
 <a id="f146"></a>
 ### F146 — f-appearance-mr
 
-[picture](../frames/08-panels/F146-f-appearance-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F146-f-appearance-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Appearance
 
-**Shows.** Margin reader, chapter 1 top, undimmed. The Appearance sheet hangs from "Aa": LAYOUT rows Margin (checked), Two-page, Compare with hints; THEME swatches Book (ringed), Light, White, Dark; TEXT SIZE slider; "Advanced settings ›"; "restore defaults".
+**Shows.** Margin reader, chapter 1 top, undimmed. The Appearance sheet hangs from "Aa": LAYOUT rows Two-page, Margin (checked), Compare with hints (Two-page first: owner ruling, Anders, 10 Dec 2026; the rows redrawn from the built reader); THEME swatches Book (ringed), Light, White, Dark; TEXT SIZE slider; "Advanced settings ›"; "restore defaults".
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Aa → Layout rows "Two-page" ("Turn through two facing pages.") and "Margin" ("Flowing text with room for passage cards."); the theme "Book" | In the new reader the layouts are **Book** ("Turn the pages of the book.") and **Scroll** ("One long page, with room for passage cards beside it."), and the theme is **Paper** (Anders, 16 Dec 2026, leather book: Two-page → Book, Margin → Scroll, theme Book → Paper). The Scroll hint takes two lines in the desktop sheet, so the rows under it stand 12.8px lower and the sheet is 12.8px taller. The old reader keeps its names | rule 4.1 |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712 | Owner feedback 18 Dec 2026: "We reduce themes to 'White', 'Paper', and 'Dark'". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before). | rule 9.3 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:364-450 layer "reading" (layout choices lab-v2-layout-{layout}, whole-book scroll lab-v2-book-scroll, themes lab-v2-theme-{theme}, size lab-v2-size, lab-v2-advanced)
@@ -9626,8 +10343,8 @@ Caption on the board: Appearance
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Appearance | production | app/src/i18n/readerCopy.ts:37 menu.appearance |
 | LAYOUT | production | app/src/i18n/readerCopy.ts:58 sheet.layout |
-| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Turn through two facing pages. | production | app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint |
+| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Read compatible versions side by side. | production | app/src/i18n/readerCopy.ts:64 sheet.layoutCompareHint |
 | Book | production | app/src/lab/labV2Sheet.ts:43 LAB_V2_THEMES |
 | Light | production | app/src/lab/labV2Sheet.ts:44 LAB_V2_THEMES |
@@ -9661,18 +10378,23 @@ Caption on the board: Appearance
 <a id="f147"></a>
 ### F147 — f-appearance-sp
 
-[picture](../frames/08-panels/F147-f-appearance-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F147-f-appearance-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
-**Shows.** The same Appearance sheet over the two-page spread with "Two-page" checked; the spread is not dimmed.
+**Shows.** The same Appearance sheet over the two-page spread with "Two-page" first and checked (owner ruling, Anders, 10 Dec 2026; the rows redrawn from the built reader); the spread is not dimmed.
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
+| Aa → Layout rows "Two-page" ("Turn through two facing pages.") and "Margin" ("Flowing text with room for passage cards."); the theme "Book" | In the new reader the layouts are **Book** ("Turn the pages of the book.") and **Scroll** ("One long page, with room for passage cards beside it."), and the theme is **Paper** (Anders, 16 Dec 2026, leather book: Two-page → Book, Margin → Scroll, theme Book → Paper). The Scroll hint takes two lines in the desktop sheet, so the rows under it stand 12.8px lower and the sheet is 12.8px taller. The old reader keeps its names | rule 4.1 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712 | Owner feedback 18 Dec 2026: "We reduce themes to 'White', 'Paper', and 'Dark'". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before). | rule 9.3 |
+| Appearance omitted fullscreen. | Anders, 23 Dec 2026, “the full screen icon we should actually put into the AA menu” and “we should have that keyboard shortcut so you can trigger it fast”. | The Full screen row shows F and takes 44 px. Theme and the following controls move down by that amount. |
+| Appearance has a Full screen row and F opens full screen (the row above). | Anders, 23 Dec 2026, evening, “lets disable full screen mode for now, doesn't work well yet”. | F147 and F326 have no row, and the controls below Layout return to their earlier places. F036 is drawn with the hidden switch on, so the code that is put away stays checked. |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:364-450 layer "reading" (layout choices lab-v2-layout-{layout}, whole-book scroll lab-v2-book-scroll, themes lab-v2-theme-{theme}, size lab-v2-size, lab-v2-advanced)
@@ -9705,8 +10427,8 @@ Caption on the board: Spread
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Appearance | production | app/src/i18n/readerCopy.ts:37 menu.appearance |
 | LAYOUT | production | app/src/i18n/readerCopy.ts:58 sheet.layout |
-| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Turn through two facing pages. | production | app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint |
+| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Read compatible versions side by side. | production | app/src/i18n/readerCopy.ts:64 sheet.layoutCompareHint |
 | Book | production | app/src/lab/labV2Sheet.ts:43 LAB_V2_THEMES |
 | Light | production | app/src/lab/labV2Sheet.ts:44 LAB_V2_THEMES |
@@ -9750,7 +10472,13 @@ Caption on the board: Advanced
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:336 layer "advanced" head, rows Font, Alignment, sliders (line spacing, paragraph spacing, margins), :315-318 Shakespeare layout select
@@ -9807,7 +10535,7 @@ Caption on the board: Advanced
 <a id="f149"></a>
 ### F149 — f-advanced-sp
 
-[picture](../frames/08-panels/F149-f-advanced-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F149-f-advanced-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Advanced, spread
 
@@ -9817,6 +10545,7 @@ Caption on the board: Advanced, spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -9885,7 +10614,13 @@ Caption on the board: Font, with ← back
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:334 layer "font"
@@ -9941,7 +10676,7 @@ Caption on the board: Font, with ← back
 <a id="f151"></a>
 ### F151 — f-font-sp
 
-[picture](../frames/08-panels/F151-f-font-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F151-f-font-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: Font, spread
 
@@ -9951,6 +10686,7 @@ Caption on the board: Font, spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -10008,11 +10744,20 @@ Caption on the board: Font, spread
 <a id="f152"></a>
 ### F152 — p-appearance
 
-[picture](../frames/08-panels/F152-p-appearance.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F152-p-appearance.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Appearance
 
 **Shows.** Phone, chapter 1 top, undimmed: bottom card "← Appearance ×" with THEME swatches (Book ringed, Light, White, Dark), TEXT SIZE slider, "Advanced settings ›", "restore defaults". No LAYOUT group on the phone.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Aa → Layout rows "Two-page" ("Turn through two facing pages.") and "Margin" ("Flowing text with room for passage cards."); the theme "Book" | In the new reader the layouts are **Book** ("Turn the pages of the book.") and **Scroll** ("One long page, with room for passage cards beside it."), and the theme is **Paper** (Anders, 16 Dec 2026, leather book: Two-page → Book, Margin → Scroll, theme Book → Paper). The Scroll hint takes two lines in the desktop sheet, so the rows under it stand 12.8px lower and the sheet is 12.8px taller. The old reader keeps its names | rule 4.1 |
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+| Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712 | Owner feedback 18 Dec 2026: "We reduce themes to 'White', 'Paper', and 'Dark'". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before). | rule 9.3 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:364-450 layer "reading" (layout choices lab-v2-layout-{layout}, whole-book scroll lab-v2-book-scroll, themes lab-v2-theme-{theme}, size lab-v2-size, lab-v2-advanced)
@@ -10069,11 +10814,18 @@ Caption on the board: Appearance
 <a id="f153"></a>
 ### F153 — p-advanced
 
-[picture](../frames/08-panels/F153-p-advanced.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F153-p-advanced.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Advanced
 
 **Shows.** Phone bottom card "← Advanced settings ×" with Font, Alignment, the three sliders and "restore defaults"; page undimmed.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:336 layer "advanced" head, rows Font, Alignment, sliders (line spacing, paragraph spacing, margins), :315-318 Shakespeare layout select
@@ -10126,11 +10878,18 @@ Caption on the board: Advanced
 <a id="f154"></a>
 ### F154 — p-font
 
-[picture](../frames/08-panels/F154-p-font.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F154-p-font.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: Font
 
 **Shows.** Phone bottom card "← Font ×" with the four reading fonts (EB Garamond checked) and Atkinson Hyperlegible; page undimmed.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:334 layer "font"
@@ -10192,7 +10951,14 @@ Caption on the board: From the t
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabSuperMenu.tsx:159-225 (lab-super-layer, lab-super-scrim, lab-super-menu, rows lab-super-row-{id}, detail, request dot)
@@ -10248,7 +11014,7 @@ Caption on the board: From the t
 <a id="f156"></a>
 ### F156 — f-tmenu-sp
 
-[picture](../frames/08-panels/F156-f-tmenu-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F156-f-tmenu-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
@@ -10258,6 +11024,8 @@ Caption on the board: Spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
+| The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -10315,11 +11083,19 @@ Caption on the board: Spread
 <a id="f157"></a>
 ### F157 — p-tmenu
 
-[picture](../frames/08-panels/F157-p-tmenu.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F157-p-tmenu.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Phone: flows from the lit top bar
 
 **Shows.** Phone: the top bar turns to paper and the menu flows down from it as one shape (the "t" ringed): "⁂ Chat | Talk", "⁂ Catch me up", Appearance, Book settings, Audio settings, AI settings, then "Library" and "Profile ›". The page below is dimmed.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
+| Smaller t menu labels | “increase slightly font size in t menu” | Anders, 20 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabSuperMenu.tsx:159-225 (lab-super-layer, lab-super-scrim, lab-super-menu, rows lab-super-row-{id}, detail, request dot)
@@ -10375,7 +11151,7 @@ Caption on the board: Phone: flows from the lit top bar
 <a id="f158"></a>
 ### F158 — r8-tmenu-use-d
 
-[picture](../frames/08-panels/F158-r8-tmenu-use-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F158-r8-tmenu-use-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: AI use
 
@@ -10385,6 +11161,8 @@ Caption on the board: AI use
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
+| The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -10426,7 +11204,8 @@ Caption on the board: AI use
 | AI settings | production | app/src/i18n/readerCopy.ts:40 menu.aiSettings |
 | Profile | production | app/src/i18n/readerCopy.ts:45 menu.profile |
 | AI use | production | app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY.label |
-| Resets 1 January | production | app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY.resets |
+| 55% | new | Owner ruling 9 Dec 2026 (owner round 1, item 9 option B): the AI use row shows the share used and a ›, and opens Profile › AI credits, in place of the reset date. READER_COPY nr.menu.aiUsePercent ({percent}%; Danish "{percent} %"). |
+| AI use: 55% used. Open AI credits in Profile | new | The row's accessible name (READER_COPY nr.menu.aiUseOpen). Owner ruling 9 Dec 2026 (owner round 1, item 9 option B): the AI use row shows the share used and a ›, and opens Profile › AI credits, in place of the reset date. |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
 
 **Sample text.**
@@ -10449,7 +11228,7 @@ Caption on the board: AI use
 <a id="f159"></a>
 ### F159 — r8-treq-d
 
-[picture](../frames/08-panels/F159-r8-treq-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F159-r8-treq-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: A follow request
 
@@ -10459,6 +11238,8 @@ Caption on the board: A follow request
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
+| The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
 **Code.**
@@ -10502,7 +11283,7 @@ Caption on the board: A follow request
 <a id="f160"></a>
 ### F160 — r8-tmenu-req-d
 
-[picture](../frames/08-panels/F160-r8-tmenu-req-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F160-r8-tmenu-req-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: The request, opened
 
@@ -10512,6 +11293,8 @@ Caption on the board: The request, opened
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
+| The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -10586,7 +11369,14 @@ Caption on the board: Reading angle last
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| Book settings row "Main version" | Owner ruling 9 Dec 2026 (owner round 1): "Edition" | R-158 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:451-497 layer "editions" (rows Main version lab-v2-main-edition, Compare version, offline row, reading angle)
@@ -10619,6 +11409,7 @@ Caption on the board: Reading angle last
 | Remove | new | Production removes a highlight with a bare bin icon (aria label "Remove highlight"); the design uses the word (../DESIGN-RULES.md 11.5). |
 | Reading angle | production | app/src/lab/LabAiSettings.tsx:38 |
 | In AI settings | production | app/src/i18n/readerCopy.ts:76 sheet.inAiSettings |
+| Edition | production | app/src/i18n/readerCopy.ts:121 top.edition |
 
 **Sample text.**
 - MOBY-DICK
@@ -10641,7 +11432,7 @@ Caption on the board: Reading angle last
 <a id="f162"></a>
 ### F162 — f-book-sp
 
-[picture](../frames/08-panels/F162-f-book-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F162-f-book-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Spread
 
@@ -10651,6 +11442,8 @@ Caption on the board: Spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
+| Book settings row "Main version" | Owner ruling 9 Dec 2026 (owner round 1): "Edition" | R-158 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -10686,6 +11479,7 @@ Caption on the board: Spread
 | Reading angle | production | app/src/lab/LabAiSettings.tsx:38 |
 | In AI settings | production | app/src/i18n/readerCopy.ts:76 sheet.inAiSettings |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
+| Edition | production | app/src/i18n/readerCopy.ts:121 top.edition |
 
 **Sample text.**
 - moby-dick
@@ -10717,7 +11511,13 @@ Caption on the board: Main version
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -10768,7 +11568,7 @@ Caption on the board: Main version
 <a id="f164"></a>
 ### F164 — f-mainversion-sp
 
-[picture](../frames/08-panels/F164-f-mainversion-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F164-f-mainversion-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Main version, spread
 
@@ -10778,6 +11578,7 @@ Caption on the board: Main version, spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -10830,11 +11631,18 @@ Caption on the board: Main version, spread
 <a id="f165"></a>
 ### F165 — p-book
 
-[picture](../frames/08-panels/F165-p-book.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F165-p-book.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S2 panels · judged in S2 · compare: structural · owner's sample
 
 Caption on the board: Phone
 
 **Shows.** Phone bottom card "← Book settings ×": Main version "original · 1851 ›", Available offline (✓, "Remove"), Reading angle / "In AI settings" ›. No Compare version row on the phone.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Book settings row "Main version" | Owner ruling 9 Dec 2026 (owner round 1): "Edition" | R-158 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:451-497 layer "editions" (rows Main version lab-v2-main-edition, Compare version, offline row, reading angle)
@@ -10865,6 +11673,7 @@ Caption on the board: Phone
 | Remove | new | Production removes a highlight with a bare bin icon (aria label "Remove highlight"); the design uses the word (../DESIGN-RULES.md 11.5). |
 | Reading angle | production | app/src/lab/LabAiSettings.tsx:38 |
 | In AI settings | production | app/src/i18n/readerCopy.ts:76 sheet.inAiSettings |
+| Edition | production | app/src/i18n/readerCopy.ts:121 top.edition |
 
 **Sample text.**
 - Moby-Dick
@@ -10886,11 +11695,17 @@ Caption on the board: Phone
 <a id="f166"></a>
 ### F166 — p-mainversion
 
-[picture](../frames/08-panels/F166-p-mainversion.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: pixel
+[picture](../frames/08-panels/F166-p-mainversion.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S2 panels · judged in S2 · compare: structural
 
 Caption on the board: Main version, phone
 
 **Shows.** Phone bottom card "← Main version ×" with the two editions and their difficulty dots; the original is checked.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -10949,6 +11764,7 @@ Caption on the board: Modern English, with its price
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 | A library book (Moby-Dick, Great Expectations) whose Modern English is sold or still being written, lying on that book's own cloth; in F167 the row "original · 1851" has a difficulty line | Production sells Modern English only for a book a reader added, so the fixture opens the book as an added copy (`../build/STATE-PAGE.md` § 3). An added copy lies on the default cloth and its original has no difficulty line. The frame is `structural`: it is judged on its subject's parts only (the price on the row; the wait page; the line "modern english is ready · switch") | rule 2.7, 15.3, 15.6b |
@@ -11009,18 +11825,20 @@ Caption on the board: Modern English, with its price
 <a id="f168"></a>
 ### F168 — f-audio-mr
 
-[picture](../frames/08-panels/F168-f-audio-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/08-panels/F168-f-audio-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Margin reader
 
-**Shows.** "← Audio settings ×" over the dimmed margin reader: Audiobook version / "Follow main version" ›; VOICE rows Helios male (✓), Ara female, Orion male, Eve female; SPEED tray with 1× checked; "Every voice is AI narration."
+**Shows.** "← Audio settings ×" over the dimmed margin reader: Audiobook version / "Follow main version" ›; VOICE rows Helios male (✓), Ara female, Orion male, Eve female; SPEED tray with 1× checked; "Every voice is AI narration." (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:284-312 voiceRows (lab-v2-narration-voice select; Ara, Helios, Orion, Eve; lab-v2-audio-speed select), :513-521 layer "audio" (Audiobook version row lab-v2-audio-edition)
@@ -11035,10 +11853,9 @@ Caption on the board: Margin reader
 
 **Change.**
 1. Desktop: the sheet hangs from its header control (Aa or t) at the right edge as one paper shape joined to the header; head row with ← (back one level) where the sheet has a parent, the title in serif, ×.
-2. Row "Audiobook version" with the value "Follow main version" under it and "›".
+2. Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then "›". It replaces "Audiobook version" with "Follow main version" under it.
 3. "VOICE": one row per voice (production shows a select): "Helios · male", "Ara · female", "Orion · male", "Eve · female", a check on the active one. Signed out: Orion and Eve show "account" at the right and open the account prompt (production rule, LabV2Sheet.tsx:80-82).
-4. "SPEED": the speed tray, a dark-green list "0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 2.5×, 3×" with a check on the current value. This list is the one speed control everywhere (also on the audio ribbon). The frame draws eight rows. Build production's eleven steps (0.5× to 3× in steps of 0.25) in the same row style, fastest at the top (../DESIGN-RULES.md 13.2).
-5. Foot note: "Every voice is AI narration."
+4. Owner ruling 9 Dec 2026 (owner round 1): no "SPEED" head and no list. One row, "Speed" at the left and the chosen speed in a soft pill at the right with its neighbours peeking either side (0.75× [1×] 1.25×); tap a neighbour to step, swipe to scrub through the eleven speeds, arrow keys step (../DESIGN-RULES.md 13.2 as amended). The same row is the ribbon's speed tray.
 
 **Copy.**
 
@@ -11049,20 +11866,22 @@ Caption on the board: Margin reader
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
 | Ara | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Wording rulings.**
-- "Every voice is AI narration." is new copy built on production's label "AI narration" (labCopy.ts:70).
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - MOBY-DICK
@@ -11086,17 +11905,18 @@ Caption on the board: Margin reader
 <a id="f169"></a>
 ### F169 — f-audio-sp
 
-[picture](../frames/08-panels/F169-f-audio-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/08-panels/F169-f-audio-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Spread
 
-**Shows.** The same Audio settings sheet over the dimmed spread.
+**Shows.** The same Audio settings sheet over the dimmed spread. (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -11113,11 +11933,10 @@ Caption on the board: Spread
 
 **Change.**
 1. Desktop: the sheet hangs from its header control (Aa or t) at the right edge as one paper shape joined to the header; head row with ← (back one level) where the sheet has a parent, the title in serif, ×.
-2. Row "Audiobook version" with the value "Follow main version" under it and "›".
+2. Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then "›". It replaces "Audiobook version" with "Follow main version" under it.
 3. "VOICE": one row per voice (production shows a select): "Helios · male", "Ara · female", "Orion · male", "Eve · female", a check on the active one. Signed out: Orion and Eve show "account" at the right and open the account prompt (production rule, LabV2Sheet.tsx:80-82).
-4. "SPEED": the speed tray, a dark-green list "0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 2.5×, 3×" with a check on the current value. This list is the one speed control everywhere (also on the audio ribbon). The frame draws eight rows. Build production's eleven steps (0.5× to 3× in steps of 0.25) in the same row style, fastest at the top (../DESIGN-RULES.md 13.2).
-5. Foot note: "Every voice is AI narration."
-6. The line under the book stays while the panel is open: "14% of chapter" (../DESIGN-RULES.md 5.8). The frame leaves it out; that is an erratum.
+4. Owner ruling 9 Dec 2026 (owner round 1): no "SPEED" head and no list. One row, "Speed" at the left and the chosen speed in a soft pill at the right with its neighbours peeking either side (0.75× [1×] 1.25×); tap a neighbour to step, swipe to scrub through the eleven speeds, arrow keys step (../DESIGN-RULES.md 13.2 as amended). The same row is the ribbon's speed tray.
+5. The line under the book stays while the panel is open: "14% of chapter" (../DESIGN-RULES.md 5.8). The frame leaves it out; that is an erratum.
 
 **Copy.**
 
@@ -11127,21 +11946,23 @@ Caption on the board: Spread
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
 | Ara | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
 
 **Wording rulings.**
-- "Every voice is AI narration." is new copy built on production's label "AI narration" (labCopy.ts:70).
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - moby-dick
@@ -11164,17 +11985,18 @@ Caption on the board: Spread
 <a id="f170"></a>
 ### F170 — p-audio
 
-[picture](../frames/08-panels/F170-p-audio.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/08-panels/F170-p-audio.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone
 
-**Shows.** Phone bottom card "← Audio settings ×" with the same rows, the speed tray and the foot note.
+**Shows.** Phone bottom card "← Audio settings ×" with the same rows, the speed tray and the foot note. (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:284-312 voiceRows (lab-v2-narration-voice select; Ara, Helios, Orion, Eve; lab-v2-audio-speed select), :513-521 layer "audio" (Audiobook version row lab-v2-audio-edition)
@@ -11189,10 +12011,9 @@ Caption on the board: Phone
 
 **Change.**
 1. Phone: bottom card with grab handle, ← , title, ×. The page and top bar dim under it except for Appearance, Advanced settings and Font, which leave the page undimmed so the change shows live.
-2. Row "Audiobook version" with the value "Follow main version" under it and "›".
+2. Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then "›". It replaces "Audiobook version" with "Follow main version" under it.
 3. "VOICE": one row per voice (production shows a select): "Helios · male", "Ara · female", "Orion · male", "Eve · female", a check on the active one. Signed out: Orion and Eve show "account" at the right and open the account prompt (production rule, LabV2Sheet.tsx:80-82).
-4. "SPEED": the speed tray, a dark-green list "0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 2.5×, 3×" with a check on the current value. This list is the one speed control everywhere (also on the audio ribbon). The frame draws eight rows. Build production's eleven steps (0.5× to 3× in steps of 0.25) in the same row style, fastest at the top (../DESIGN-RULES.md 13.2).
-5. Foot note: "Every voice is AI narration."
+4. Owner ruling 9 Dec 2026 (owner round 1): no "SPEED" head and no list. One row, "Speed" at the left and the chosen speed in a soft pill at the right with its neighbours peeking either side (0.75× [1×] 1.25×); tap a neighbour to step, swipe to scrub through the eleven speeds, arrow keys step (../DESIGN-RULES.md 13.2 as amended). The same row is the ribbon's speed tray.
 
 **Copy.**
 
@@ -11200,20 +12021,22 @@ Caption on the board: Phone
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
 | Ara | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Wording rulings.**
-- "Every voice is AI narration." is new copy built on production's label "AI narration" (labCopy.ts:70).
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - Moby-Dick
@@ -11236,7 +12059,7 @@ Caption on the board: Phone
 <a id="f171"></a>
 ### F171 — f-aithisbook-mr
 
-[picture](../frames/08-panels/F171-f-aithisbook-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/08-panels/F171-f-aithisbook-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: This book: reading angle
 
@@ -11246,7 +12069,11 @@ Caption on the board: This book: reading angle
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| AI settings set larger than the other settings panels (the panel 305 px tall on "This book", 561 px on "General", 364 px on the phone) | AI settings use the menu tokens of Appearance (12 px UI text, 11 px labels and hints, 14.5 px book-face input text, 14 px side padding): the panel is 238 px tall on "This book", 437 px on "General" and 285 px on the phone. Owner feedback, Anders, 17 Dec 2026, item D7: "Audio settings and AI settings are bigger (font, spacing) than the other settings. Make them as tight as Appearance." | rule 7.5b |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
 
 **Code.**
 - app/src/lab/LabAiSettings.tsx:26-40 AI_SETTINGS_COPY, :93-135 General (Length grid, instructions, per action), :212 reading angle field
@@ -11301,7 +12128,7 @@ Caption on the board: This book: reading angle
 <a id="f172"></a>
 ### F172 — f-aithisbook-sp
 
-[picture](../frames/08-panels/F172-f-aithisbook-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/08-panels/F172-f-aithisbook-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: This book, spread
 
@@ -11313,6 +12140,7 @@ Caption on the board: This book, spread
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| AI settings set larger than the other settings panels (the panel 305 px tall on "This book", 561 px on "General", 364 px on the phone) | AI settings use the menu tokens of Appearance (12 px UI text, 11 px labels and hints, 14.5 px book-face input text, 14 px side padding): the panel is 238 px tall on "This book", 437 px on "General" and 285 px on the phone. Owner feedback, Anders, 17 Dec 2026, item D7: "Audio settings and AI settings are bigger (font, spacing) than the other settings. Make them as tight as Appearance." | rule 7.5b |
 
 **Code.**
 - app/src/lab/LabAiSettings.tsx:26-40 AI_SETTINGS_COPY, :93-135 General (Length grid, instructions, per action), :212 reading angle field
@@ -11367,7 +12195,7 @@ Caption on the board: This book, spread
 <a id="f173"></a>
 ### F173 — f-aigeneral-mr
 
-[picture](../frames/08-panels/F173-f-aigeneral-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/08-panels/F173-f-aigeneral-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: General
 
@@ -11377,7 +12205,11 @@ Caption on the board: General
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
+| AI settings set larger than the other settings panels (the panel 305 px tall on "This book", 561 px on "General", 364 px on the phone) | AI settings use the menu tokens of Appearance (12 px UI text, 11 px labels and hints, 14.5 px book-face input text, 14 px side padding): the panel is 238 px tall on "This book", 437 px on "General" and 285 px on the phone. Owner feedback, Anders, 17 Dec 2026, item D7: "Audio settings and AI settings are bigger (font, spacing) than the other settings. Make them as tight as Appearance." | rule 7.5b |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
 
 **Code.**
 - app/src/lab/LabAiSettings.tsx:26-40 AI_SETTINGS_COPY, :93-135 General (Length grid, instructions, per action), :212 reading angle field
@@ -11449,7 +12281,7 @@ Caption on the board: General
 <a id="f174"></a>
 ### F174 — f-aigeneral-sp
 
-[picture](../frames/08-panels/F174-f-aigeneral-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/08-panels/F174-f-aigeneral-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: General, spread
 
@@ -11461,6 +12293,7 @@ Caption on the board: General, spread
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| AI settings set larger than the other settings panels (the panel 305 px tall on "This book", 561 px on "General", 364 px on the phone) | AI settings use the menu tokens of Appearance (12 px UI text, 11 px labels and hints, 14.5 px book-face input text, 14 px side padding): the panel is 238 px tall on "This book", 437 px on "General" and 285 px on the phone. Owner feedback, Anders, 17 Dec 2026, item D7: "Audio settings and AI settings are bigger (font, spacing) than the other settings. Make them as tight as Appearance." | rule 7.5b |
 
 **Code.**
 - app/src/lab/LabAiSettings.tsx:26-40 AI_SETTINGS_COPY, :93-135 General (Length grid, instructions, per action), :212 reading angle field
@@ -11532,11 +12365,19 @@ Caption on the board: General, spread
 <a id="f175"></a>
 ### F175 — p-ai-thisbook
 
-[picture](../frames/08-panels/F175-p-ai-thisbook.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/08-panels/F175-p-ai-thisbook.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone, this book
 
 **Shows.** Phone bottom card "← AI settings ×", tab "This book": the scope line, READING ANGLE, hint and field with mic.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| AI settings set larger than the other settings panels (the panel 305 px tall on "This book", 561 px on "General", 364 px on the phone) | AI settings use the menu tokens of Appearance (12 px UI text, 11 px labels and hints, 14.5 px book-face input text, 14 px side padding): the panel is 238 px tall on "This book", 437 px on "General" and 285 px on the phone. Owner feedback, Anders, 17 Dec 2026, item D7: "Audio settings and AI settings are bigger (font, spacing) than the other settings. Make them as tight as Appearance." | rule 7.5b |
+| General as a grid of boxed dot buttons under Brief / Standard / Detailed heads, a pill round "Upload .md", an underlined "Reset to defaults", and a tall card from y 112 | Anders, 19 Dec 2026: AI settings "doesn't look like other settings", from the reader and from Profile. On the phone it is Appearance's card: the same sheet and head (panel class `nr-s … is-phone`), its height its content's, labels as Appearance's, a hairline row per action with the three lengths as one segmented choice in words (the chosen one with the ink ring of a chosen theme), "Reset to defaults" drawn as "Restore defaults", no pill. F176's column heads (count 0 on the phone) and tall box, and F175's box, are restated. The desktop panel (F171–F174) is unchanged | rule 7.5b, 7.5d |
 
 **Code.**
 - app/src/lab/LabAiSettings.tsx:26-40 AI_SETTINGS_COPY, :93-135 General (Length grid, instructions, per action), :212 reading angle field
@@ -11588,11 +12429,18 @@ Caption on the board: Phone, this book
 <a id="f176"></a>
 ### F176 — p-ai-general
 
-[picture](../frames/08-panels/F176-p-ai-general.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/08-panels/F176-p-ai-general.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone, general
 
 **Shows.** Phone: AI settings (General) as a tall bottom card: LENGTH grid, "Reset to defaults", YOUR INSTRUCTIONS with "Upload .md", hint, text area, the per-action line.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| General as a grid of boxed dot buttons under Brief / Standard / Detailed heads, a pill round "Upload .md", an underlined "Reset to defaults", and a tall card from y 112 | Anders, 19 Dec 2026: AI settings "doesn't look like other settings", from the reader and from Profile. On the phone it is Appearance's card: the same sheet and head (panel class `nr-s … is-phone`), its height its content's, labels as Appearance's, a hairline row per action with the three lengths as one segmented choice in words (the chosen one with the ink ring of a chosen theme), "Reset to defaults" drawn as "Restore defaults", no pill. F176's column heads (count 0 on the phone) and tall box, and F175's box, are restated. The desktop panel (F171–F174) is unchanged | rule 7.5b, 7.5d |
 
 **Code.**
 - app/src/lab/LabAiSettings.tsx:26-40 AI_SETTINGS_COPY, :93-135 General (Length grid, instructions, per action), :212 reading angle field
@@ -11671,10 +12519,12 @@ Caption on the board: Advanced: verse lines or flowing text
 | The frame shows | Build | Rule |
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
-| The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294) | `../states/STATES.md` (the fixture) |
+| The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture | `../states/STATES.md` (the fixture) |
 | Edition part "· original · 1851 ∨" on Hamlet (F177); "· original ∨" on The Brothers Karamazov (F342) and on every small header of the two boards (F350, F351) | Style · year from the registry label (`app/src/data/bookRegistry.ts`). Hamlet: "original" (the label "Original Text" has no year). The Brothers Karamazov: "garnett · 1912". On the boards: Moby-Dick "original · 1851", Frankenstein "original · 1831", Pride and Prejudice "original · 1813", The Odyssey "butler · 1900", Crime and Punishment "garnett · 1914", The Bible "Berean Standard" | rule 15.6a, 9.1 |
 | The page dimmed behind the Advanced panel (F177) and the Appearance panel (F326) | Appearance, Advanced and Font do not dim the page. The frame is compared `structural` | rule 9.3 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| Clear probe columns over a panel, kept 10 px from every pseudo-element that has content | The probe skips a pseudo-element that marks itself as a hit area (nr-hit, access/styles.css), the invisible 44 px hit area of a touch screen's controls; a pseudo that draws (the phone t's ring) still counts. One-shot group E, 16 Dec 2026 (owner brief: tap targets of at least 44 px without changing how the controls look). | rule 9.2c |
+| The line under the book reads "11% of chapter" | "5% of chapter": the share read before the visible page, so page 1 of a chapter reads 0 % and a chapter's last page 100 % (it counted the whole visible page: 79 % and 92 % on page 1 of a short chapter). On this spread of Hamlet the share before the left-hand page is 5 %. Owner brief via the books audit, 16 Dec 2026. | rule 5.8 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:336 layer "advanced" head, rows Font, Alignment, sliders (line spacing, paragraph spacing, margins), :315-318 Shakespeare layout select
@@ -11738,7 +12588,7 @@ Caption on the board: Advanced: verse lines or flowing text
 <a id="f178"></a>
 ### F178 — r8-chat-margin-d
 
-[picture](../frames/09-asking/F178-r8-chat-margin-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F178-r8-chat-margin-d.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chat in the margin
 
@@ -11748,6 +12598,8 @@ Caption on the board: Chat in the margin
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 | The line "4 earlier messages" above two exchanges | No line. Production folds earlier messages only beyond 40 (`LAB_ASK_WINDOW`, `app/src/lab/LabAskPane.tsx:70`), and that stands; the canned chat holds the two exchanges the picture shows (`chat/moby-earlier-2-turns.json`). The thread starts with the divider "chapter 3 — the spouter-inn", 28px higher than drawn. Declare the thread, x 1020 to 1420, y 116 to 472, as an accepted region | `../spec/INTERACTION.md` § 22, "Chat: one thread per book" (production kept) |
 
@@ -11809,7 +12661,7 @@ Caption on the board: Chat in the margin
 <a id="f179"></a>
 ### F179 — d-chat-margin-thread
 
-[picture](../frames/09-asking/F179-d-chat-margin-thread.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F179-d-chat-margin-thread.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: A conversation
 
@@ -11819,6 +12671,8 @@ Caption on the board: A conversation
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -11875,7 +12729,7 @@ Caption on the board: A conversation
 <a id="f180"></a>
 ### F180 — d-talk-margin
 
-[picture](../frames/09-asking/F180-d-talk-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/09-asking/F180-d-talk-margin.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Talk
 
@@ -11885,6 +12739,9 @@ Caption on the board: Talk
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | Margin reader: chapter head 40px below the sheet top; scroll area to the window bottom with 18px and 44px fades | Chapter head 84px below the sheet top; scroll area ends at y 886; fades 26px top, 30px bottom | rule 2.3 |
 
 **Code.**
@@ -11942,11 +12799,23 @@ Caption on the board: Talk
 <a id="f181"></a>
 ### F181 — mr-cu-1
 
-[picture](../frames/09-asking/F181-mr-cu-1.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F181-mr-cu-1.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chapter 1: you are here
 
 **Shows.** Margin reader, top of chapter 1: a catch-me-up card in the notes column: "⁂ catch me up ×", one entry "you are here · Chapter 1 — Loomings, at the start", "Ask a follow-up".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| Margin cards anchored to the earlier chapter heading | Same ruling, “yes” to “extend the new typography across every chapter”. The links sit 4.5 px lower to clear the chapter title. Keep both cards aligned to the links. | Anders, 20 Dec 2026 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
@@ -12005,6 +12874,19 @@ Caption on the board: Chapter 4: the story so far
 
 **Shows.** Margin reader in chapter 4: the catch-me-up card with entries for chapters 1, 2 and 3 (two to five lines each), then "you are here · Chapter 4 — The Counterpane, 34% in" and the ask field.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
 - app/src/lab/LabApp.tsx:999 desktopCatchup, :6995 onCatchUp, :7443 desktopCatchupShown
@@ -12054,13 +12936,13 @@ Caption on the board: Chapter 4: the story so far
 **Fixture.**
 
 ```json
-{"id": "F182", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "catch-up", "mode": "done", "text": "catch-up-ch4-short"}, "scroll": {"paragraph": 0, "top": -212}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "open": {"card": "catch-up"}, "pagination": {"chapterPercent": 34}}}
+{"id": "F182", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "catch-up", "mode": "done", "text": "catch-up-ch4-short"}, "scroll": {"paragraph": 0, "top": -212, "chapter": 4}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"catch-me-up\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"catch-up\"]"}], "open": {"card": "catch-up"}, "pagination": {"chapterPercent": 34}}}
 ```
 
 <a id="f183"></a>
 ### F183 — d-chat-spread
 
-[picture](../frames/09-asking/F183-d-chat-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F183-d-chat-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chat
 
@@ -12072,6 +12954,7 @@ Caption on the board: Chat
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -12122,7 +13005,7 @@ Caption on the board: Chat
 <a id="f184"></a>
 ### F184 — d-chat-spread-thread
 
-[picture](../frames/09-asking/F184-d-chat-spread-thread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F184-d-chat-spread-thread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: A conversation
 
@@ -12134,6 +13017,7 @@ Caption on the board: A conversation
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -12190,7 +13074,7 @@ Caption on the board: A conversation
 <a id="f185"></a>
 ### F185 — d-talk-spread
 
-[picture](../frames/09-asking/F185-d-talk-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F185-d-talk-spread.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Talk
 
@@ -12200,6 +13084,7 @@ Caption on the board: Talk
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -12258,7 +13143,7 @@ Caption on the board: Talk
 <a id="f186"></a>
 ### F186 — d-cu-spread-1
 
-[picture](../frames/09-asking/F186-d-cu-spread-1.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F186-d-cu-spread-1.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Catch me up
 
@@ -12271,6 +13156,8 @@ Caption on the board: Catch me up
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 | The card's place line disagrees with the foot line: "at the start" over "14% of chapter" (F186); "34% in" over "19% of chapter" (F192) | One figure for one measure: the place line prints the foot line's percentage (the pinned `chapterPercent`): "Chapter 1 — Loomings, 14% in" (F186), "19% in" (F192). "at the start" is the wording at 0% | rule 5.8 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
 
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
@@ -12323,7 +13210,7 @@ Caption on the board: Catch me up
 <a id="f187"></a>
 ### F187 — d-cu-spread-4
 
-[picture](../frames/09-asking/F187-d-cu-spread-4.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F187-d-cu-spread-4.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Catch me up, chapter 4
 
@@ -12335,6 +13222,8 @@ Caption on the board: Catch me up, chapter 4
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
 
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
@@ -12395,11 +13284,19 @@ Caption on the board: Catch me up, chapter 4
 <a id="f188"></a>
 ### F188 — p-chat
 
-[picture](../frames/09-asking/F188-p-chat.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F188-p-chat.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chat
 
 **Shows.** Phone, chapter 1 top, dimmed: a short bottom card "⁂ chat ×" with the field "Ask about Chapter 1 — Loomings…" and mic, talk, send.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
+| Small Chat send target | “chat send icon too hard to hit”. Reserve room for a 44px target and let the prompt wrap. | Anders, 20 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -12456,7 +13353,9 @@ Caption on the board: A conversation
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -12509,11 +13408,18 @@ Caption on the board: A conversation
 <a id="f190"></a>
 ### F190 — p-talk
 
-[picture](../frames/09-asking/F190-p-talk.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/09-asking/F190-p-talk.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Talk
 
 **Shows.** Phone: Talk as a bottom card (about 60% height): "⁂ talk ×", large orb, "Listening", Mute / 1× Speed / End.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
@@ -12567,11 +13473,18 @@ Caption on the board: Talk
 <a id="f191"></a>
 ### F191 — p-cu-1
 
-[picture](../frames/09-asking/F191-p-cu-1.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F191-p-cu-1.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Catch me up
 
 **Shows.** Phone: catch me up as a short bottom card: "⁂ catch me up ×", "you are here · Chapter 1 — Loomings, at the start", "Ask a follow-up".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
@@ -12621,7 +13534,7 @@ Caption on the board: Catch me up
 <a id="f192"></a>
 ### F192 — p-cu-4
 
-[picture](../frames/09-asking/F192-p-cu-4.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F192-p-cu-4.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Catch me up, chapter 4
 
@@ -12632,6 +13545,7 @@ Caption on the board: Catch me up, chapter 4
 | The frame shows | Build | Rule |
 |---|---|---|
 | The card's place line disagrees with the foot line: "at the start" over "14% of chapter" (F186); "34% in" over "19% of chapter" (F192) | One figure for one measure: the place line prints the foot line's percentage (the pinned `chapterPercent`): "Chapter 1 — Loomings, 14% in" (F186), "19% in" (F192). "at the start" is the wording at 0% | rule 5.8 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 
 **Code.**
 - app/src/lab/LabCatchUpSheet.tsx:204-266 (lab-catch-up, -body, -entry, -fold, -here, -chat, -talk, -close)
@@ -12686,7 +13600,7 @@ Caption on the board: Catch me up, chapter 4
 <a id="f193"></a>
 ### F193 — r8-chat-pend-d
 
-[picture](../frames/09-asking/F193-r8-chat-pend-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F193-r8-chat-pend-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Waiting
 
@@ -12698,6 +13612,7 @@ Caption on the board: Waiting
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -12757,7 +13672,7 @@ Caption on the board: Waiting
 <a id="f194"></a>
 ### F194 — r8-chat-stream-d
 
-[picture](../frames/09-asking/F194-r8-chat-stream-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F194-r8-chat-stream-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Arriving
 
@@ -12769,6 +13684,7 @@ Caption on the board: Arriving
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -12829,7 +13745,7 @@ Caption on the board: Arriving
 <a id="f195"></a>
 ### F195 — r8-chat-look-d
 
-[picture](../frames/09-asking/F195-r8-chat-look-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F195-r8-chat-look-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Looking it up
 
@@ -12842,6 +13758,7 @@ Caption on the board: Looking it up
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 | Two wait lines one under the other ("I’ll look that up." and, greyer, "Still looking, back in a moment."), and no dots | Production's form: the three wait dots, and under them one status line; a new line takes the earlier one's place (`../spec/MOTION.md` M-28; `app/src/lab/LabAskPane.tsx:678-681`). The frame is taken when the last line stands: "Still looking, back in a moment." | `../spec/MOTION.md` M-28 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -12914,7 +13831,9 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -12969,7 +13888,7 @@ Caption on the board: Phone
 <a id="f197"></a>
 ### F197 — r8-chat-old-d
 
-[picture](../frames/09-asking/F197-r8-chat-old-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F197-r8-chat-old-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: An earlier conversation
 
@@ -12983,6 +13902,7 @@ Caption on the board: An earlier conversation
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 | The line "4 earlier messages" above two exchanges | No line. Production folds earlier messages only beyond 40 (`LAB_ASK_WINDOW`, `app/src/lab/LabAskPane.tsx:70`), and that stands; the canned chat holds the two exchanges the picture shows (`chat/moby-earlier-2-turns.json`). The thread starts with the divider "chapter 3 — the spouter-inn", 28px higher than drawn. Declare the thread, x 1020 to 1420, y 116 to 472, as an accepted region | `../spec/INTERACTION.md` § 22, "Chat: one thread per book" (production kept) |
 | The page behind the chat is chapter 1 (its text and the running head "loomings") although the header and the chat place the reader in chapter 9 | The page shows the fixture's chapter, chapter 9: the right-hand running head reads "the sermon". The text is a book-text region; declare the running head as an accepted region | rule 5.1, 9.1 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -13042,7 +13962,7 @@ Caption on the board: An earlier conversation
 <a id="f198"></a>
 ### F198 — r8-talk-conn-d
 
-[picture](../frames/09-asking/F198-r8-talk-conn-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F198-r8-talk-conn-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Connecting, AI voice stated
 
@@ -13052,6 +13972,7 @@ Caption on the board: Connecting, AI voice stated
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13115,7 +14036,7 @@ Caption on the board: Connecting, AI voice stated
 <a id="f199"></a>
 ### F199 — r8-talk-think-d
 
-[picture](../frames/09-asking/F199-r8-talk-think-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F199-r8-talk-think-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Thinking
 
@@ -13125,6 +14046,7 @@ Caption on the board: Thinking
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13184,7 +14106,7 @@ Caption on the board: Thinking
 <a id="f200"></a>
 ### F200 — r8-talk-speak-d
 
-[picture](../frames/09-asking/F200-r8-talk-speak-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F200-r8-talk-speak-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Speaking
 
@@ -13194,6 +14116,7 @@ Caption on the board: Speaking
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13252,7 +14175,7 @@ Caption on the board: Speaking
 <a id="f201"></a>
 ### F201 — r8-talk-muted-d
 
-[picture](../frames/09-asking/F201-r8-talk-muted-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/09-asking/F201-r8-talk-muted-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Microphone off
 
@@ -13262,6 +14185,7 @@ Caption on the board: Microphone off
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13322,7 +14246,7 @@ Caption on the board: Microphone off
 <a id="f202"></a>
 ### F202 — r8-talk-min-d
 
-[picture](../frames/09-asking/F202-r8-talk-min-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F202-r8-talk-min-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Minimised
 
@@ -13332,6 +14256,7 @@ Caption on the board: Minimised
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -13377,7 +14302,7 @@ Caption on the board: Minimised
 **Fixture.**
 
 ```json
-{"id": "F202", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "talk": {"status": "listening", "minimised": true}, "steps": [{"do": "key", "key": "t"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"talk": true}}}
+{"id": "F202", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "talk": {"status": "listening"}, "steps": [{"do": "key", "key": "t"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"talk": true}}}
 ```
 - Talk is the small bar: `talk.minimised`.
 
@@ -13394,6 +14319,8 @@ Caption on the board: Talk moves the book, with undo
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 | The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
@@ -13459,11 +14386,18 @@ Caption on the board: Talk moves the book, with undo
 <a id="f204"></a>
 ### F204 — r8-talk-conn-p
 
-[picture](../frames/09-asking/F204-r8-talk-conn-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F204-r8-talk-conn-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Connecting
 
 **Shows.** Phone Talk card while connecting: faint orb, "Connecting to AI…", "you are talking with an AI voice", Mute / 1× Speed / End.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
@@ -13518,11 +14452,18 @@ Caption on the board: Connecting
 <a id="f205"></a>
 ### F205 — r8-talk-think-p
 
-[picture](../frames/09-asking/F205-r8-talk-think-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F205-r8-talk-think-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Thinking
 
 **Shows.** Phone Talk card: "Thinking".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
@@ -13575,11 +14516,18 @@ Caption on the board: Thinking
 <a id="f206"></a>
 ### F206 — r8-talk-speak-p
 
-[picture](../frames/09-asking/F206-r8-talk-speak-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F206-r8-talk-speak-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Speaking
 
 **Shows.** Phone Talk card: orb at full ink, "Speaking".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
@@ -13632,11 +14580,18 @@ Caption on the board: Speaking
 <a id="f207"></a>
 ### F207 — r8-talk-muted-p
 
-[picture](../frames/09-asking/F207-r8-talk-muted-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F207-r8-talk-muted-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Microphone off
 
 **Shows.** Phone Talk card muted: faint orb, "Microphone off", ink-filled mic disc with "Unmute".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
@@ -13690,11 +14645,19 @@ Caption on the board: Microphone off
 <a id="f208"></a>
 ### F208 — r8-talk-min-p
 
-[picture](../frames/09-asking/F208-r8-talk-min-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F208-r8-talk-min-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Minimised
 
 **Shows.** Phone with Talk minimised: a thin strip under the top bar reads "⁂ talk · listening" at the left and "open · end" at the right in teal small caps; the page is fully readable below.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
@@ -13738,14 +14701,14 @@ Caption on the board: Minimised
 **Fixture.**
 
 ```json
-{"id": "F208", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "listening", "minimised": true}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"talk": true}}}
+{"id": "F208", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 0}, "talk": {"status": "listening"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}, {"do": "click", "target": "[data-testid=\"nr-menu-row\"][data-row=\"talk\"]"}, {"do": "wait", "for": "[data-testid=\"nr-talk\"]"}], "pagination": {"page": 1, "pages": 20, "chapterPercent": 0}, "open": {"talk": true}}}
 ```
 - Talk is the small bar: `talk.minimised`.
 
 <a id="f209"></a>
 ### F209 — r8-dict-listen-d
 
-[picture](../frames/09-asking/F209-r8-dict-listen-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F209-r8-dict-listen-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Listening
 
@@ -13757,6 +14720,7 @@ Caption on the board: Listening
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/useLabDictation.ts:30-41 DICTATION_MAX_SECONDS = 60, DICTATION_COPY
@@ -13802,7 +14766,7 @@ Caption on the board: Listening
 <a id="f210"></a>
 ### F210 — r8-dict-write-d
 
-[picture](../frames/09-asking/F210-r8-dict-write-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F210-r8-dict-write-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Writing it down
 
@@ -13814,6 +14778,7 @@ Caption on the board: Writing it down
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/useLabDictation.ts:30-41 DICTATION_MAX_SECONDS = 60, DICTATION_COPY
@@ -13859,7 +14824,7 @@ Caption on the board: Writing it down
 <a id="f211"></a>
 ### F211 — r8-dict-none-d
 
-[picture](../frames/09-asking/F211-r8-dict-none-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/09-asking/F211-r8-dict-none-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: No speech heard
 
@@ -13871,6 +14836,7 @@ Caption on the board: No speech heard
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/useLabDictation.ts:30-41 DICTATION_MAX_SECONDS = 60, DICTATION_COPY
@@ -13916,11 +14882,19 @@ Caption on the board: No speech heard
 <a id="f212"></a>
 ### F212 — r8-dict-listen-p
 
-[picture](../frames/09-asking/F212-r8-dict-listen-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/09-asking/F212-r8-dict-listen-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone
 
 **Shows.** Phone chat card while dictating: field "Listening — tap stop to finish", red square stop button, send.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
+| Small Chat send target | “chat send icon too hard to hit”. Reserve room for a 44px target and let the prompt wrap. | Anders, 20 Dec 2026 |
 
 **Code.**
 - app/src/lab/useLabDictation.ts:30-41 DICTATION_MAX_SECONDS = 60, DICTATION_COPY
@@ -13966,7 +14940,7 @@ Caption on the board: Phone
 <a id="f213"></a>
 ### F213 — m-A-book-play
 
-[picture](../frames/10-audio/F213-m-A-book-play.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/10-audio/F213-m-A-book-play.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Margin reader
 
@@ -13976,6 +14950,7 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| "~" before an estimated chapter total, `2:28 / ~14:12` | No "~", ever (Anders, 16 Dec 2026: "Also dont like the tilde we have for length in the player itself. if we think its inaccurate we should fix the inaccuracy, if we think its fairly accurate we just cut the tilde"). Recorded editions take the manifest's real lengths; streamed narration times groups not yet recorded at the chapter's own recorded pace, else the voice's measured 16 characters a second (`app/src/lab/narrationPace.ts`) | rule 13.1 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -14036,7 +15011,7 @@ Caption on the board: Margin reader
 <a id="f214"></a>
 ### F214 — s-A-book-play
 
-[picture](../frames/10-audio/F214-s-A-book-play.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F214-s-A-book-play.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Spread
 
@@ -14103,7 +15078,7 @@ Caption on the board: Spread
 <a id="f215"></a>
 ### F215 — p-A-book-play
 
-[picture](../frames/10-audio/F215-p-A-book-play.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F215-p-A-book-play.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone
 
@@ -14170,7 +15145,7 @@ Caption on the board: Phone
 <a id="f216"></a>
 ### F216 — m-A-dark-play
 
-[picture](../frames/10-audio/F216-m-A-dark-play.png) · desktop 1440x900 · margin reader · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F216-m-A-dark-play.png) · desktop 1440x900 · margin reader · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Margin reader, Dark
 
@@ -14242,7 +15217,7 @@ Caption on the board: Margin reader, Dark
 <a id="f217"></a>
 ### F217 — s-A-dark-play
 
-[picture](../frames/10-audio/F217-s-A-dark-play.png) · desktop 1440x900 · two-page spread · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/10-audio/F217-s-A-dark-play.png) · desktop 1440x900 · two-page spread · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Spread, Dark
 
@@ -14309,7 +15284,7 @@ Caption on the board: Spread, Dark
 <a id="f218"></a>
 ### F218 — p-A-dark-play
 
-[picture](../frames/10-audio/F218-p-A-dark-play.png) · phone 390x844 · phone · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F218-p-A-dark-play.png) · phone 390x844 · phone · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone, Dark
 
@@ -14376,7 +15351,7 @@ Caption on the board: Phone, Dark
 <a id="f219"></a>
 ### F219 — m-A-book-load-0
 
-[picture](../frames/10-audio/F219-m-A-book-load-0.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F219-m-A-book-load-0.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Loading
 
@@ -14386,6 +15361,7 @@ Caption on the board: Loading
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| ■ in the header whenever the ribbon is up | ■ only while the voice is actually going (playing, starting, resting between chapters). A ribbon up only to say there is no audio, or one paused, keeps ▶, which plays or resumes (desktop audit 16 Dec 2026, item 4; one-shot plan F3, Anders: "start on everything else"). Talk keeps ■ while a call is up | rule 13.4 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -14445,7 +15421,7 @@ Caption on the board: Loading
 <a id="f220"></a>
 ### F220 — m-A-book-pause-42
 
-[picture](../frames/10-audio/F220-m-A-book-pause-42.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F220-m-A-book-pause-42.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Paused
 
@@ -14513,7 +15489,7 @@ Caption on the board: Paused
 <a id="f221"></a>
 ### F221 — s-A-book-load-0
 
-[picture](../frames/10-audio/F221-s-A-book-load-0.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/10-audio/F221-s-A-book-load-0.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Spread, loading
 
@@ -14578,7 +15554,7 @@ Caption on the board: Spread, loading
 <a id="f222"></a>
 ### F222 — s-A-book-pause-50
 
-[picture](../frames/10-audio/F222-s-A-book-pause-50.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F222-s-A-book-pause-50.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Spread, paused
 
@@ -14653,6 +15629,7 @@ Caption on the board: Phone, loading
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| ■ in the header whenever the ribbon is up | ■ only while the voice is actually going (playing, starting, resting between chapters). A ribbon up only to say there is no audio, or one paused, keeps ▶, which plays or resumes (desktop audit 16 Dec 2026, item 4; one-shot plan F3, Anders: "start on everything else"). Talk keeps ■ while a call is up | rule 13.4 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -14706,7 +15683,7 @@ Caption on the board: Phone, loading
 <a id="f224"></a>
 ### F224 — p-A-book-pause-45
 
-[picture](../frames/10-audio/F224-p-A-book-pause-45.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F224-p-A-book-pause-45.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone, paused
 
@@ -14770,7 +15747,7 @@ Caption on the board: Phone, paused
 <a id="f225"></a>
 ### F225 — p-A-book-play-8
 
-[picture](../frames/10-audio/F225-p-A-book-play-8.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/10-audio/F225-p-A-book-play-8.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: 0:08
 
@@ -14933,7 +15910,7 @@ Caption on the board: 0:55
 <a id="f228"></a>
 ### F228 — m-A-book-play-x1.25-v1
 
-[picture](../frames/10-audio/F228-m-A-book-play-x1.25-v1.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F228-m-A-book-play-x1.25-v1.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Rises from the ribbon
 
@@ -14943,7 +15920,7 @@ Caption on the board: Rises from the ribbon
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -14956,9 +15933,9 @@ Caption on the board: Rises from the ribbon
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -14971,6 +15948,7 @@ Caption on the board: Rises from the ribbon
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - MOBY-DICK
@@ -14994,7 +15972,7 @@ Caption on the board: Rises from the ribbon
 <a id="f229"></a>
 ### F229 — s-A-book-play-v1
 
-[picture](../frames/10-audio/F229-s-A-book-play-v1.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/10-audio/F229-s-A-book-play-v1.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Spread
 
@@ -15004,7 +15982,7 @@ Caption on the board: Spread
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 | Book shadow `rgba(0,0,0,.5)` and cloth sheen from `rgba(255,240,210,.06)` in the audio frames | Shadow `0 30px 60px rgba(0,0,0,.55)`; sheen from `rgba(255,240,210,.09)` | rule 2.3 |
 
@@ -15018,9 +15996,9 @@ Caption on the board: Spread
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15029,6 +16007,7 @@ Caption on the board: Spread
 | ai narration | production | app/src/lab/labCopy.ts:70 aiNarration |
 | speed | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - moby-dick
@@ -15052,7 +16031,7 @@ Caption on the board: Spread
 <a id="f230"></a>
 ### F230 — m-A-dark-play-x1.5-v1
 
-[picture](../frames/10-audio/F230-m-A-dark-play-x1.5-v1.png) · desktop 1440x900 · margin reader · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F230-m-A-dark-play-x1.5-v1.png) · desktop 1440x900 · margin reader · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Dark, 1.5×
 
@@ -15062,7 +16041,7 @@ Caption on the board: Dark, 1.5×
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`) | The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) | rule 3.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
@@ -15076,9 +16055,9 @@ Caption on the board: Dark, 1.5×
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15091,6 +16070,7 @@ Caption on the board: Dark, 1.5×
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.5 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - MOBY-DICK
@@ -15114,7 +16094,7 @@ Caption on the board: Dark, 1.5×
 <a id="f231"></a>
 ### F231 — p-A-book-play-spd
 
-[picture](../frames/10-audio/F231-p-A-book-play-spd.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F231-p-A-book-play-spd.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone
 
@@ -15124,7 +16104,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
 **Code.**
@@ -15137,9 +16117,9 @@ Caption on the board: Phone
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15150,6 +16130,7 @@ Caption on the board: Phone
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | speed | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - Moby-Dick
@@ -15171,7 +16152,7 @@ Caption on the board: Phone
 <a id="f232"></a>
 ### F232 — p-A-dark-play-spd
 
-[picture](../frames/10-audio/F232-p-A-dark-play-spd.png) · phone 390x844 · phone · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F232-p-A-dark-play-spd.png) · phone 390x844 · phone · theme Dark · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone, Dark
 
@@ -15181,7 +16162,7 @@ Caption on the board: Phone, Dark
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
 | Dark theme in slightly different greys (`#202124`, `#8e8b85`, `#a19d95`) | The Dark tokens (page `#1e1f22`, secondary text `#9c9890`, accent `#b3aea4`) | rule 3.2 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
 
@@ -15195,9 +16176,9 @@ Caption on the board: Phone, Dark
 **Reach it.** While audio plays, click the speed pill.
 
 **Change.**
-1. One speed control everywhere: the speed tray. It rises from the ribbon's speed pill: a column on the ribbon's dark green with the head "speed" in small caps and the values 3×, 2.75×, 2.5×, 2.25×, 2×, 1.75×, 1.5×, 1.25×, 1×, 0.75×, 0.5× (fastest at the top; the frames draw eight of these eleven rows, ../DESIGN-RULES.md 13.2), a check left of the current value; the pill below shows the current value on a lighter fill.
+1. Owner ruling 9 Dec 2026 (owner round 1) (../DESIGN-RULES.md 13.2 as amended): the tray is a tab of the ribbon's cloth standing on the ribbon's top edge over the speed pill, holding the one speed row: "Speed" and the chosen speed in a soft pill with its neighbours peeking either side. It replaces the column of eleven rows.
 2. It replaces production's Slower / Faster stepper. The rows are production's own steps (AUDIO_SPEED_MIN 0.5, AUDIO_SPEED_MAX 3, AUDIO_SPEED_STEP 0.25), so every stored speed has a row.
-3. Choosing a value applies it at once and closes the tray. Escape or a click outside closes it.
+3. Owner ruling 9 Dec 2026 (owner round 1): each step applies at once and the tray stays open; Escape, a click outside or the pill closes it.
 
 **Copy.**
 
@@ -15208,6 +16189,7 @@ Caption on the board: Phone, Dark
 | ai narration · loomings | production | app/src/lab/labCopy.ts:70 aiNarration |
 | speed | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Sample text.**
 - Moby-Dick
@@ -15241,6 +16223,7 @@ Caption on the board: You read elsewhere; one link back
 |---|---|---|
 | ‖ (pause) in the header during audio | ■ in the header while the ribbon is up, as F219 draws it (phone: F223): a filled square in the colour and place of ▶ (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:325 (pills wait 500 ms off the voice), :5613-5690 Listen from here (backToVoice, listenFromHere), :8668-8673 pills `lab-back-to-voice` "↑ Back to the voice" and "Listen from here"
@@ -15280,7 +16263,7 @@ Caption on the board: You read elsewhere; one link back
 **Fixture.**
 
 ```json
-{"id": "F233", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "scroll", "paragraph": 0, "top": -129}, {"do": "wait", "for": "[data-testid=\"nr-ribbon-return\"]"}]}}
+{"id": "F233", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}, {"do": "scroll", "paragraph": 0, "top": 30}, {"do": "wait", "for": "[data-testid=\"nr-ribbon-return\"]"}]}}
 ```
 - The reader has scrolled away from the voice, towards the start of the chapter. The link "back to the voice ↓" shows 500 ms after the scroll ends (`../spec/INTERACTION.md` R-139).
 - The voice stands at the word "gone?" of paragraph 2 (`audio.at`); the step `scroll` moves the view away from it after the voice has started, and the last step waits for the link "back to the voice ↓".
@@ -15300,6 +16283,7 @@ Caption on the board: The text follows the voice
 |---|---|---|
 | ‖ (pause) in the header during audio | ■ in the header while the ribbon is up, as F219 draws it (phone: F223): a filled square in the colour and place of ▶ (`../tokens/measurements.md`, "Header: stop ■"). ■ stops narration and closes the ribbon. Pause is on the ribbon only | rule 13.4 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:3942-3955 pausedTransportVisible, audioBarActive (phone), desktopAudioBarActive
@@ -15347,13 +16331,13 @@ Caption on the board: The text follows the voice
 **Fixture.**
 
 ```json
-{"id": "F234", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 148, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 1, "top": -83}}}
+{"id": "F234", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 148, "duration": 852, "speed": 1, "at": {"paragraph": 2, "word": 108}}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 1, "top": -83}}}
 ```
 
 <a id="f235"></a>
 ### F235 — end-m-book-rest
 
-[picture](../frames/10-audio/F235-end-m-book-rest.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **new** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F235-end-m-book-rest.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **new** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Chapter end: a short rest
 
@@ -15414,7 +16398,7 @@ Caption on the board: Chapter end: a short rest
 **Fixture.**
 
 ```json
-{"id": "F235", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 14}, "audio": {"status": "playing", "time": 852, "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 13, "top": -176}}}
+{"id": "F235", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"paragraph": 14}, "audio": {"status": "playing", "time": 852, "duration": 852, "speed": 1}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 13, "top": -176}}}
 ```
 - The voice has reached the chapter's end and is in its 2000 ms rest (../DESIGN-RULES.md 13.8): `time` equals `duration`.
 
@@ -15435,6 +16419,7 @@ Caption on the board: Next chapter: title read
 | "⁂ primer for chapter 2" (F242: "⁂ primer for the epilogue") | "⁂ primer · summary" | rule 8.2 |
 | Book title above chapter 2 in the margin reader | Chapter 2's sheet starts with "CHAPTER 2." | rule 6.3 |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
 
 **Code.**
 - app/src/lab/useLabListen.ts:176, :227 nextChapterAudio, :977 and :1251 (the chapter boundary is "a clip boundary like any other": no pause), :216 titleClip, :1681-1687 includeTitleAtChapterStart
@@ -15479,7 +16464,7 @@ Caption on the board: Next chapter: title read
 **Fixture.**
 
 ```json
-{"id": "F236", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 3}}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"paragraph": 0, "top": 470}}}
+{"id": "F236", "book": "moby-dick", "chapter": 2, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "playing", "time": 1, "duration": 544, "speed": 1, "at": {"title": true, "word": 3}}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"chapter": 2, "paragraph": 0, "top": 470}}}
 ```
 - The voice is reading the chapter title of the next chapter (first clip).
 
@@ -15498,6 +16483,7 @@ Caption on the board: End of the book
 |---|---|---|
 | Ribbon link "back to library" | "back to the library" | rule 13.4a |
 | Chapter head rule at opacity .9 in the audio frames | Opacity 1 | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
 
 **Code.**
 - app/src/lab/useLabListen.ts:176, :227 nextChapterAudio, :977 and :1251 (the chapter boundary is "a clip boundary like any other": no pause), :216 titleClip, :1681-1687 includeTitleAtChapterStart
@@ -15543,7 +16529,7 @@ Caption on the board: End of the book
 **Fixture.**
 
 ```json
-{"id": "F237", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "ended", "duration": 852, "speed": 1}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"chapter": 136, "paragraph": 2, "top": -272}}}
+{"id": "F237", "book": "moby-dick", "chapter": 136, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"audio": {"status": "ended", "duration": 852, "speed": 1}, "steps": [{"do": "focus", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "scroll": {"chapter": 136, "paragraph": 2, "top": -272}}}
 ```
 - Chapter 136 is the Epilogue, the last chapter of Moby-Dick (135 numbered chapters plus the Epilogue). Check the number against the edition file.
 - The last chapter has ended: the ribbon shows the end-of-book line (../spec/INTERACTION.md R-141).
@@ -15605,13 +16591,13 @@ Caption on the board: The leaf turns
 **Fixture.**
 
 ```json
-{"id": "F238", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.66}, "audio": {"status": "playing", "time": 250, "duration": 852, "speed": 1, "at": {"paragraph": 5, "word": 24}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 4}}}
+{"id": "F238", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "motion": {"id": "M-06", "progress": 0.432}, "audio": {"status": "playing", "time": 250, "duration": 852, "speed": 1, "at": {"paragraph": 5, "word": 24}}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "click", "target": "[data-testid=\"nr-header-play\"]"}, {"do": "wait", "for": "[data-testid=\"nr-ribbon\"]"}], "header": "quiet", "pagination": {"folio": 4}}}
 ```
 
 <a id="f239"></a>
 ### F239 — end-s-book-after
 
-[picture](../frames/10-audio/F239-end-s-book-after.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F239-end-s-book-after.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Next spread
 
@@ -16045,7 +17031,7 @@ Caption on the board: Chapter end
 <a id="f246"></a>
 ### F246 — end-p-book-title
 
-[picture](../frames/10-audio/F246-end-p-book-title.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F246-end-p-book-title.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Next chapter
 
@@ -16173,7 +17159,7 @@ Caption on the board: End of the book
 <a id="f248"></a>
 ### F248 — n8-s-guest
 
-[picture](../frames/10-audio/F248-n8-s-guest.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F248-n8-s-guest.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: 5 minutes a day
 
@@ -16235,7 +17221,7 @@ Caption on the board: 5 minutes a day
 <a id="f249"></a>
 ### F249 — n8-p-guest
 
-[picture](../frames/10-audio/F249-n8-p-guest.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F249-n8-p-guest.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Phone
 
@@ -16296,17 +17282,18 @@ Caption on the board: Phone
 <a id="f250"></a>
 ### F250 — r8-audio-guest-d
 
-[picture](../frames/10-audio/F250-r8-audio-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/10-audio/F250-r8-audio-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Orion and Eve need an account
 
-**Shows.** Audio settings over the dimmed spread, signed out: VOICE rows Helios male (✓), Ara female, Orion "with an account" (greyed), Eve "with an account" (greyed); SPEED tray with 1× checked; "Every voice is AI narration."
+**Shows.** Audio settings over the dimmed spread, signed out: VOICE rows Helios male (✓), Ara female, Orion "with an account" (greyed), Eve "with an account" (greyed); SPEED tray with 1× checked; "Every voice is AI narration." (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -16332,8 +17319,8 @@ Caption on the board: Orion and Eve need an account
 | Aa | production | app/src/lab/LabApp.tsx:8011 (Aa button) |
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
@@ -16341,13 +17328,16 @@ Caption on the board: Orion and Eve need an account
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | with an account | new |  |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
 
 **Wording rulings.**
 - "with an account" is new copy.
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - moby-dick
@@ -16369,17 +17359,18 @@ Caption on the board: Orion and Eve need an account
 <a id="f251"></a>
 ### F251 — r8-audio-guest-p
 
-[picture](../frames/10-audio/F251-r8-audio-guest-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/10-audio/F251-r8-audio-guest-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Phone
 
-**Shows.** Phone bottom card "← Audio settings ×", signed out: the same four voice rows with Orion and Eve greyed "with an account", the speed tray, the foot note.
+**Shows.** Phone bottom card "← Audio settings ×", signed out: the same four voice rows with Orion and Eve greyed "with an account", the speed tray, the foot note. (Owner ruling 9 Dec 2026 (owner round 1): built as "Audiobook · Original ›", the voice rows, the speed row "Speed 0.75× [1×] 1.25×", no foot line.)
 
 **Errata.** Build the ruling, not the picture.
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Eight speed rows; the order differs between the tray and Audio settings | Eleven rows (0.5× to 3× in steps of 0.25), fastest at the top, the same list in the tray, in Audio settings and on the phone | rule 13.2 |
+| Eight speed rows; the order differs between the tray and Audio settings | Owner ruling 9 Dec 2026 (owner round 1): no list. One row, "Speed" with the chosen speed in a soft pill and its neighbours peeking (0.75× [1×] 1.25×), the same row in the tray, in Audio settings and on the phone; the tray is a tab of the cloth on the ribbon's top edge over the chip | rule 13.2 |
+| Row "Audiobook version" with "Follow main version" under it; the section head "SPEED"; the foot line "Every voice is AI narration." | Owner ruling 9 Dec 2026 (owner round 1): one line, "Audiobook" at the left and the edition the narration reads at the right in its plain name ("Original", "Modern English"), then ›; no "SPEED" head (the speed row says "Speed"); no foot line (the ribbon's "AI narration" stays) | rule 13.2 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:80-82 (signed out: Orion and Eve need an account), :284-312 voiceRows
@@ -16400,8 +17391,8 @@ Caption on the board: Phone
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Audio settings | production | app/src/i18n/readerCopy.ts:39 menu.audioSettings |
-| Audiobook version | production | app/src/i18n/readerCopy.ts:54 sheet.audiobookVersion |
-| Follow main version | production | app/src/i18n/readerCopy.ts:83 sheet.followMain |
+| Audiobook | new | Owner ruling 9 Dec 2026 (owner round 1): the edition row reads "Audiobook" with the edition the narration reads at the right, in place of "Audiobook version" / "Follow main version" (production's sheet.audiobookVersion, sheet.followMain stay in the old reader). |
+| Original | production | app/src/i18n/readerCopy.ts:122 edition.original |
 | VOICE | production | app/src/i18n/readerCopy.ts:100 sheet.voice |
 | Helios | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
 | male | production | app/src/i18n/readerCopy.ts:102 sheet.male |
@@ -16409,12 +17400,15 @@ Caption on the board: Phone
 | female | production | app/src/i18n/readerCopy.ts:101 sheet.female |
 | with an account | new |  |
 | Eve | production | app/src/worker/routes/narration.ts:192 (voice label from /api/narration/voices) |
-| SPEED | production | app/src/lab/labVoiceCall.ts:19-51 LAB_CALL_COPY |
-| Every voice is AI narration. | new | One line under the voice list; "AI narration" is production's term (labCopy.ts:70). |
+| Speed | production | app/src/i18n/readerCopy.ts:104 sheet.speed |
 | 1× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 0.75× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1.25× | production | app/src/lab/LabAudioSpeedPopover.tsx:4-33 (speed value) |
+| 1 times | new | Owner ruling 9 Dec 2026 (owner round 1): the speed slider's value as screen readers read it (aria-valuetext). |
 
 **Wording rulings.**
 - "with an account" is new copy.
+- Owner ruling 9 Dec 2026 (owner round 1): "Every voice is AI narration." is removed; the ribbon's "AI narration" label stays.
 
 **Sample text.**
 - Moby-Dick
@@ -16439,7 +17433,7 @@ Caption on the board: Phone
 <a id="f252"></a>
 ### F252 — ai-fail-sp
 
-[picture](../frames/11-wrong/F252-ai-fail-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F252-ai-fail-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Could not be loaded
 
@@ -16450,6 +17444,10 @@ Caption on the board: Could not be loaded
 | The frame shows | Build | Rule |
 |---|---|---|
 | The card that is waiting (F108) or failed (F252, F268) is drawn as saved card 4: number 4 lit in the left margin, "lath and plaster" underlined, numbers 5 and 6 on the right page | The card is a fresh one: the steps select "lath and plaster" and choose Explain. Nothing is saved until an answer arrives, so its passage carries the thin first pass and no underline and has no margin number. The left margin shows 1, 2, 3; the right page shows 4 and 5 | rule 5.5a, 11.3, `spec/INTERACTION.md` R-110 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field | A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: "A. tipped in sheet, but keep the arrow that today's has to point to where its coming from". In Dark the slip is the dark page's stock a step lifted, never cream ("in the dark mode, the cards need to be dark as well. They can't be bright"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip | rule 5.6, 11.7 |
+| A card whose answer failed, with the follow-up field under its notice | Its notice and Try again alone: there is nothing to follow up on. Owner feedback, Anders, 18 Dec 2026, on a Summary that said "The answer could not be loaded" and worked on Try again. A chapter's notes and a catch-me-up entry that time out or fail with a server error are also asked for once more, unseen, before a failure is shown (never after a refusal or a limit) | R-182 |
+| The card carries its own ground and the arrow is a separate square. | Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”. | The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground. |
 
 **Code.**
 - app/src/lab/labCompanion.ts:297-311 class LabChatError ("The answer service is busy. Please try again shortly." :306, "The answer was interrupted. Please try again." :309)
@@ -16514,6 +17512,20 @@ Caption on the board: Could not be loaded
 Caption on the board: Busy
 
 **Shows.** Margin reader with three earlier margin cards (your note, explain, ask) and an open "⁂ ask" card: the question "What magic does he mean?", then "The answer service is busy. Please try again shortly." and "try again".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
 
 **Code.**
 - app/src/lab/labCompanion.ts:297-311 class LabChatError ("The answer service is busy. Please try again shortly." :306, "The answer was interrupted. Please try again." :309)
@@ -16580,6 +17592,16 @@ Caption on the board: Interrupted, phone
 
 **Shows.** Phone with a bottom card "⁂ ask ×": the question "What magic does he mean?", then "The answer was interrupted. Please try again." and "try again"; the sentence "There is magic in it." stays marked on the page; foot "page 4 of 20 · 16% of chapter".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
+| Three controls in the phone follow-up | “take out talk button in mobile follow ups”. Keep dictation and Send, including during loading. | Anders, 20 Dec 2026 |
+| Phone popup waits on the selected action or send control, then changes height | Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits. | rule 11.7 |
+
 **Code.**
 - app/src/lab/labCompanion.ts:297-311 class LabChatError ("The answer service is busy. Please try again shortly." :306, "The answer was interrupted. Please try again." :309)
 - app/src/i18n/readerCopy.ts:186-188 card.tryAgain "Try again", card.retry "Retry", card.loadFailed "The answer could not be loaded. Please try again."
@@ -16621,18 +17643,28 @@ Caption on the board: Interrupted, phone
 **Fixture.**
 
 ```json
-{"id": "F254", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "ask", "mode": "interrupted", "error": "server", "chars": 0}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
+{"id": "F254", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "ai": {"kind": "ask", "mode": "interrupted", "error": "server", "chars": 0}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"ai-interrupted\"]"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
 ```
 - The route fails before any text arrives (`ai.mode` "interrupted", `chars` 0), so the card shows the error line and nothing else, as the picture does. What happens to text that had already arrived is production's behaviour.
 
 <a id="f255"></a>
 ### F255 — ai-save-sp
 
-[picture](../frames/11-wrong/F255-ai-save-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F255-ai-save-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Kept on this device only
 
 **Shows.** Two-page spread with an explain card that has its answer ("Indoor walls: people shut in at work all week."), and under it the italic line "Kept on this device only: it could not be saved to your account." with the actions "retry saving" and "copy".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field | A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: "A. tipped in sheet, but keep the arrow that today's has to point to where its coming from". In Dark the slip is the dark page's stock a step lifted, never cream ("in the dark mode, the cards need to be dark as well. They can't be bright"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip | rule 5.6, 11.7 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| The card carries its own ground and the arrow is a separate square. | Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”. | The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground. |
 
 **Code.**
 - app/src/lab/useLabAsk.ts:456 notice "This card could not be saved on this device. Copy it before leaving the reader."
@@ -16687,7 +17719,7 @@ Caption on the board: Kept on this device only
 **Fixture.**
 
 ```json
-{"id": "F255", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "routes": {"/rest/v1/rpc/commit_user_data": 500}, "ai": {"kind": "explain", "mode": "done", "text": "explain-lath"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "explain"}}}
+{"id": "F255", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "routes": {"/rest/v1/rpc/commit_user_data": 500}, "ai": {"kind": "explain", "mode": "done", "text": "explain-lath"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"2\"]", "from": 527, "to": 543}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-explain\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"explain\"]"}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "ms": 5000}, {"do": "wait", "for": "[data-testid=\"nr-notice\"][data-notice=\"kept-on-device\"]"}], "marks": [{"paragraph": 1, "from": 18, "to": 48, "kind": "ai", "anchor": "insular city of the Manhattoes", "ai": "explain", "answer": "Manhattan, given an old, slightly Dutch name, as if it were a foreign island.", "id": "m1", "number": 1}, {"paragraph": 2, "from": 63, "to": 93, "kind": "ai", "anchor": "Corlears Hook to Coenties Slip", "ai": "explain", "id": "m2", "number": 2}, {"paragraph": 2, "from": 249, "to": 272, "kind": "note", "anchor": "fixed in ocean reveries", "color": "gold", "note": "Everyone ends up at the edge, staring. Still true at any beach.", "id": "m3", "number": 3}, {"paragraph": 3, "from": 504, "to": 534, "kind": "ai", "anchor": "magnetic virtue of the needles", "ai": "ask", "answer": "Half-joking: the ships’ compasses pulling landsmen to the shore.", "id": "m5", "number": 5}, {"paragraph": 4, "from": 585, "to": 625, "kind": "note", "anchor": "meditation and water are wedded for ever", "color": "gold", "note": "A note on this passage.", "id": "m6", "number": 6}, {"paragraph": 5, "from": 1674, "to": 1683, "kind": "ai", "anchor": "Narcissus", "ai": "explain", "id": "m7", "number": 7}], "pagination": {"chapterPercent": 14, "folio": 2}, "open": {"card": "explain"}}}
 ```
 - The card answers and is kept on the device, then the account write fails: the Supabase `commit_user_data` call answers 500 (cards are stored with chat history: useLabAsk.ts:438-460, labChatHistory.ts).
 - The card is a fresh one: the steps select "lath and plaster" (paragraph 2, characters 527 to 543) and choose Explain. The passage has no saved mark, so the marks are 1 to 3 on the left page and 4 and 5 on the right (see the erratum).
@@ -16695,7 +17727,7 @@ Caption on the board: Kept on this device only
 <a id="f256"></a>
 ### F256 — r8-chat-fail-d
 
-[picture](../frames/11-wrong/F256-r8-chat-fail-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F256-r8-chat-fail-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chat could not answer
 
@@ -16707,6 +17739,7 @@ Caption on the board: Chat could not answer
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -16778,7 +17811,9 @@ Caption on the board: Chat busy, phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -16836,7 +17871,7 @@ Caption on the board: Chat busy, phone
 <a id="f258"></a>
 ### F258 — r8-talk-lost-d
 
-[picture](../frames/11-wrong/F258-r8-talk-lost-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F258-r8-talk-lost-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Connection lost: reconnect
 
@@ -16846,6 +17881,7 @@ Caption on the board: Connection lost: reconnect
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | Talk heading "Connection lost" | Production's "Disconnected" | rule 12.1 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
@@ -16911,7 +17947,7 @@ Caption on the board: Connection lost: reconnect
 <a id="f259"></a>
 ### F259 — r8-talk-mic-d
 
-[picture](../frames/11-wrong/F259-r8-talk-mic-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F259-r8-talk-mic-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Microphone blocked
 
@@ -16921,6 +17957,7 @@ Caption on the board: Microphone blocked
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -16983,7 +18020,7 @@ Caption on the board: Microphone blocked
 <a id="f260"></a>
 ### F260 — r8-talk-lost-p
 
-[picture](../frames/11-wrong/F260-r8-talk-lost-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F260-r8-talk-lost-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone
 
@@ -16993,6 +18030,8 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | Talk heading "Connection lost" | Production's "Disconnected" | rule 12.1 |
 
 **Code.**
@@ -17052,11 +18091,18 @@ Caption on the board: Phone
 <a id="f261"></a>
 ### F261 — r8-talk-mic-p
 
-[picture](../frames/11-wrong/F261-r8-talk-mic-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/11-wrong/F261-r8-talk-mic-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Phone, microphone
 
 **Shows.** Phone bottom card "⁂ talk ×" with no orb: "Microphone access is blocked", "Allow the microphone for this site in your browser settings, then tap Talk again.", red disc "Close".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
 - app/src/lab/LabVoiceDesktop.tsx:87-170 LabVoiceDesktopPanel (lab-voice-panel, -context, -minimize, -status, -notice), :172-243 LabVoicePill (minimised)
@@ -17114,7 +18160,7 @@ Caption on the board: Phone, microphone
 <a id="f262"></a>
 ### F262 — n8-s-limit
 
-[picture](../frames/11-wrong/F262-n8-s-limit.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/11-wrong/F262-n8-s-limit.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Daily limit reached
 
@@ -17179,7 +18225,7 @@ Caption on the board: Daily limit reached
 <a id="f263"></a>
 ### F263 — n8-s-changed
 
-[picture](../frames/11-wrong/F263-n8-s-changed.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/11-wrong/F263-n8-s-changed.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Passage changed
 
@@ -17242,7 +18288,7 @@ Caption on the board: Passage changed
 <a id="f264"></a>
 ### F264 — n8-s-nostart
 
-[picture](../frames/11-wrong/F264-n8-s-nostart.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/11-wrong/F264-n8-s-nostart.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Could not start
 
@@ -17306,7 +18352,7 @@ Caption on the board: Could not start
 <a id="f265"></a>
 ### F265 — n8-m-stalled
 
-[picture](../frames/11-wrong/F265-n8-m-stalled.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel · owner's sample
+[picture](../frames/11-wrong/F265-n8-m-stalled.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural · owner's sample
 
 Caption on the board: Stopped loading
 
@@ -17434,7 +18480,7 @@ Caption on the board: No audio for this chapter
 <a id="f267"></a>
 ### F267 — n8-p-uned
 
-[picture](../frames/11-wrong/F267-n8-p-uned.png) · phone 390x844 · phone · theme Book · edition modern-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/11-wrong/F267-n8-p-uned.png) · phone 390x844 · phone · theme Book · edition modern-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: No audio for this edition
 
@@ -17499,7 +18545,7 @@ Caption on the board: No audio for this edition
 <a id="f268"></a>
 ### F268 — ai-off-sp
 
-[picture](../frames/11-wrong/F268-ai-off-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F268-ai-off-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Explain needs a connection
 
@@ -17510,6 +18556,8 @@ Caption on the board: Explain needs a connection
 | The frame shows | Build | Rule |
 |---|---|---|
 | The card that is waiting (F108) or failed (F252, F268) is drawn as saved card 4: number 4 lit in the left margin, "lath and plaster" underlined, numbers 5 and 6 on the right page | The card is a fresh one: the steps select "lath and plaster" and choose Explain. Nothing is saved until an answer arrives, so its passage carries the thin first pass and no underline and has no margin number. The left margin shows 1, 2, 3; the right page shows 4 and 5 | rule 5.5a, 11.3, `spec/INTERACTION.md` R-110 |
+| An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field | A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: "A. tipped in sheet, but keep the arrow that today's has to point to where its coming from". In Dark the slip is the dark page's stock a step lifted, never cream ("in the dark mode, the cards need to be dark as well. They can't be bright"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip | rule 5.6, 11.7 |
+| The card carries its own ground and the arrow is a separate square. | Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”. | The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground. |
 
 **Code.**
 - app/src/lab/labCopy.ts:71 askUnavailable, :74 offlineCast "You can read this introduction now. Chat needs a connection."
@@ -17565,11 +18613,19 @@ Caption on the board: Explain needs a connection
 <a id="f269"></a>
 ### F269 — r8-off-chat-p
 
-[picture](../frames/11-wrong/F269-r8-off-chat-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/11-wrong/F269-r8-off-chat-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Chat
 
 **Shows.** Phone offline with the chat card open ("⁂ chat ×"): the field with its placeholder "Ask about Chapter 1 — Loomings…" and under it the line "Chat needs a connection. You can keep reading."
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
+| Small Chat send target | “chat send icon too hard to hit”. Reserve room for a 44px target and let the prompt wrap. | Anders, 20 Dec 2026 |
 
 **Code.**
 - app/src/lab/labCopy.ts:71 askUnavailable, :74 offlineCast "You can read this introduction now. Chat needs a connection."
@@ -17618,7 +18674,7 @@ Caption on the board: Chat
 <a id="f270"></a>
 ### F270 — n8-p-offline
 
-[picture](../frames/11-wrong/F270-n8-p-offline.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: pixel
+[picture](../frames/11-wrong/F270-n8-p-offline.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S5 audio · judged in S5 · compare: structural
 
 Caption on the board: Audio
 
@@ -17680,7 +18736,7 @@ Caption on the board: Audio
 <a id="f271"></a>
 ### F271 — e-offline
 
-[picture](../frames/11-wrong/F271-e-offline.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel · owner's sample
+[picture](../frames/11-wrong/F271-e-offline.png) · desktop 1440x900 · two-page spread, full screen (no top bar) · theme Book · edition modern-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural · owner's sample
 
 Caption on the board: Offline
 
@@ -17690,6 +18746,7 @@ Caption on the board: Offline
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The title page on the right-hand page facing the cover on the left | The landing: the title page alone on chapter 1's left page, centred, with no cover and no opening line, facing chapter 1's first page; the author block and the introduction one page turn back | rule 15.2, 15.3, 5.3 |
 | The lit header "Moby-Dick · Title page ∨ ▶ Aa t" and the foot "Title page" on the offline title page | No header and no foot on the title page. The quiet ← stays in the page's corner | rule 15.2 |
 
 **Code.**
@@ -17751,6 +18808,7 @@ Caption on the board: Text on its way
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
 | The left page blank while chapter 2 loads on the right page | The fixture goes to chapter 2 from contents, and its text never arrives. Arriving directly, the loading chapter opens on the left-hand page: its head, the square for the initial and the bars. The right-hand page carries bars over its whole text block (`../states/NEW-BEHAVIOUR.md` N-11). No page is blank. The frame is compared `structural` | rule 5.3 |
 
 **Code.**
@@ -17801,7 +18859,7 @@ Caption on the board: Text on its way
 <a id="f273"></a>
 ### F273 — err-ed-sp
 
-[picture](../frames/11-wrong/F273-err-ed-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/11-wrong/F273-err-ed-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Edition unavailable
 
@@ -17860,6 +18918,14 @@ Caption on the board: Chapter unavailable, phone
 
 **Shows.** Phone with the pill "12 · Biographical ∨" and an empty page: ⁂, "That chapter is temporarily unavailable.", italic "Your current reading place has been preserved.", and "TRY AGAIN · BACK TO CHAPTER 4".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+| Flat paper under the text on the phone, the faint 16 Dec grain on the margin reader's sheet, the plate's own photographed paper on the spread | Owner feedback 18 Dec 2026: "On White we go A, on 'Paper' we go B warm"; "texture once nailed should also be for scroll mode of course". The theme's paper tile lies under the type on the spread's plate, the turning leaf, the phone's page, the margin reader's and Scroll's sheets (Scroll's veil under the text column 40 % of the paper, was 72 %); the textured mean is the theme's `--nr-paper`, so rule 2.10's gate still holds in every layout (check-new-reader-leather.mjs, unchanged in its limit). Dark and e-ink: no texture. The six phone frames failed on the fold's strip at the fore-edge (12 blocks) and keep their pixel comparison against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the other pixel frames pass against their pictures as they stand. | rule 2.10, 7.13 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
+
 **Code.**
 - app/src/lab/LabApp.tsx:8206-8220 `lab-reader-load-error` (message, `readerLoadAction` button "Read it in the {edition}", link "Return to the library")
 - app/src/lab/LabApp.tsx:2499 setReaderLoadAction(); :2590 "This edition is temporarily unavailable. Choose another edition from settings or return to the library."
@@ -17906,11 +18972,20 @@ Caption on the board: Chapter unavailable, phone
 <a id="f275"></a>
 ### F275 — lim-guest-sp
 
-[picture](../frames/12-limits/F275-lim-guest-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F275-lim-guest-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: The eleventh question
 
 **Shows.** Two-page spread, signed out: an "ask" card with the quoted sentence “There is magic in it.”, the typed question "What magic does he mean?" kept in the field, and under it "Create a free account to keep using AI. Your question is kept." with "create one" and "sign in".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field | A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: "A. tipped in sheet, but keep the arrow that today's has to point to where its coming from". In Dark the slip is the dark page's stock a step lifted, never cream ("in the dark mode, the cards need to be dark as well. They can't be bright"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip | rule 5.6, 11.7 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| The card carries its own ground and the arrow is a separate square. | Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”. | The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground. |
 
 **Code.**
 - app/src/lab/labAccountPrompt.ts:28-35 LAB_AI_ACTIONS_KEY "tinct:lab-ai-actions", LAB_FREE_AI_ACTIONS = 10; gateLabAiAction()
@@ -17978,6 +19053,21 @@ Caption on the board: Margin reader
 
 **Shows.** Margin reader, signed out: the same ask card in the margin column under three earlier cards, with the kept question and the account line.
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
+
 **Code.**
 - app/src/lab/labAccountPrompt.ts:28-35 LAB_AI_ACTIONS_KEY "tinct:lab-ai-actions", LAB_FREE_AI_ACTIONS = 10; gateLabAiAction()
 - app/src/lab/LabAccountPrompt.tsx:24-73 LabAccountSheet (`lab-account-sheet`, `lab-account-dismiss`)
@@ -18037,11 +19127,21 @@ Caption on the board: Margin reader
 <a id="f277"></a>
 ### F277 — lim-guest-p
 
-[picture](../frames/12-limits/F277-lim-guest-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F277-lim-guest-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Phone
 
 **Shows.** Phone, signed out: bottom card "ask ×" with the quote, the kept question and the account line; foot "page 4 of 20 · 16% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| Three controls in the phone follow-up | “take out talk button in mobile follow ups”. Keep dictation and Send, including during loading. | Anders, 20 Dec 2026 |
+| Phone popup waits on the selected action or send control, then changes height | Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits. | rule 11.7 |
 
 **Code.**
 - app/src/lab/labAccountPrompt.ts:28-35 LAB_AI_ACTIONS_KEY "tinct:lab-ai-actions", LAB_FREE_AI_ACTIONS = 10; gateLabAiAction()
@@ -18085,13 +19185,13 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F277", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"page": 3}, "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
+{"id": "F277", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"account": "guest", "place": {"paragraph": 4, "word": 41}, "guestAiActions": 10, "ai": {"kind": "ask", "mode": "error", "error": "guest-limit"}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he mean?"}, {"do": "key", "key": "Enter"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}, "open": {"card": "ask"}}}
 ```
 
 <a id="f278"></a>
 ### F278 — r8-lim-guest-d
 
-[picture](../frames/12-limits/F278-r8-lim-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F278-r8-lim-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: In chat
 
@@ -18103,6 +19203,7 @@ Caption on the board: In chat
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/labAccountPrompt.ts:28-35 LAB_AI_ACTIONS_KEY "tinct:lab-ai-actions", LAB_FREE_AI_ACTIONS = 10; gateLabAiAction()
@@ -18166,7 +19267,7 @@ Caption on the board: In chat
 <a id="f279"></a>
 ### F279 — r8-talk-guest-d
 
-[picture](../frames/12-limits/F279-r8-talk-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F279-r8-talk-guest-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Talk: two minutes
 
@@ -18176,6 +19277,7 @@ Caption on the board: Talk: two minutes
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
 
@@ -18236,11 +19338,18 @@ Caption on the board: Talk: two minutes
 <a id="f280"></a>
 ### F280 — r8-talk-guest-p
 
-[picture](../frames/12-limits/F280-r8-talk-guest-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F280-r8-talk-guest-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Talk, phone
 
 **Shows.** Phone bottom card "⁂ talk ×", signed out, after the trial: the same heading, line and "Close" disc.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Talk as a panel hanging from the t on the desktop (360px, "⁂ Talk" with –, a minimised tab "⁂ talk · listening" with ▾ ×, F202) and as a bottom card on the phone (a minimised strip under the bar, F208), with large round controls and words under them | Owner ruling, Anders, 11 Dec 2026 (option A, "Yes A", refined the same day): Talk is the narration ribbon in every layout, phone included: the ribbon's frame, size and place, holding the small dotted orb, the state word with one caption line (or the state's quiet line), and mute, speed "1×" and the red end as small round controls; its last control toggles back to narration (▶). No panel, card, label, minimise or minimised form; the line under the book steps aside as for narration. F202 and F208 show Talk as it runs (their fixtures no longer minimise it, `../states/fixture-changes.json`) | rule 12.5a |
 
 **Code.**
 - app/src/lab/labAccountPrompt.ts:28-35 LAB_AI_ACTIONS_KEY "tinct:lab-ai-actions", LAB_FREE_AI_ACTIONS = 10; gateLabAiAction()
@@ -18296,7 +19405,7 @@ Caption on the board: Talk, phone
 <a id="f281"></a>
 ### F281 — lim-low-sp
 
-[picture](../frames/12-limits/F281-lim-low-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F281-lim-low-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Running low
 
@@ -18306,7 +19415,13 @@ Caption on the board: Running low
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | "AI use" row with no padding | Padding 6px 0, as in the t menu | rule 2.3 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| An AI card on the spread as a rounded card: `--nr-card` paper, 12px corners, the card shadow, its label in sentence case at 12.5px, the follow-up a bordered rounded field | A tipped-in slip: the page’s own paper and grain, 1px corners, a hairline edge and a low shadow, the label and a primer's headings in letter-spaced small capitals, the follow-up a ruled line; the pointer stays, cut from the same paper. Owner pick, Anders, 18 Dec 2026, of the card mocks: "A. tipped in sheet, but keep the arrow that today's has to point to where its coming from". In Dark the slip is the dark page's stock a step lifted, never cream ("in the dark mode, the cards need to be dark as well. They can't be bright"): the lifted-paper variable had no Dark, White or e-ink value and carried Book's. The spread only (Compare, the phone's sheet and the margin reader keep their own). The frames stay `structural`; their paper, label and field checks state the slip | rule 5.6, 11.7 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| The card carries its own ground and the arrow is a separate square. | Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”. | The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground. |
 
 **Code.**
 - app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY (label "AI use", resets "Resets {date}", low "Running low.", usedUpUntil "AI features are paused until {date}. Reading and listening carry on.", topUp "$5", topUpMore "$10", topUpAction "Buy a $5 top-up", topUpMoreAction "Buy a $10 top-up", topUpFailed "Could not open checkout. Try again.")
@@ -18370,7 +19485,7 @@ Caption on the board: Running low
 <a id="f282"></a>
 ### F282 — lim-out-mr
 
-[picture](../frames/12-limits/F282-lim-out-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel · owner's sample
+[picture](../frames/12-limits/F282-lim-out-mr.png) · desktop 1440x900 · margin reader · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural · owner's sample
 
 Caption on the board: Used up: top up $5 or $10
 
@@ -18380,7 +19495,11 @@ Caption on the board: Used up: top up $5 or $10
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | "AI use" row with no padding | Padding 6px 0, as in the t menu | rule 2.3 |
+| A card in the margin reader's notes column as a white rounded box with a shadow, × at its head, a bordered pill for the follow-up | The PDF reader's margin card, copied into the new reader's own styles: no box; a 1px rule down its left with a short leader toward its passage; the label in italic; a – that puts it away and, on a kept card, a bin; the answer set on the desk at 17px/1.45; the follow-up one ruled line. Your note's card takes the same look. Owner feedback, Anders, 18 Dec 2026: "One thing we should take from PDF-reader though are the margin cards. both the lines and how they look on screen is better than the boxes IMO". F079, F089, F092, F096, F104, F105, F109, F182, F253 and F276 keep their pixel comparison, against pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 6.6 |
+| A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
 
 **Code.**
 - app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY (label "AI use", resets "Resets {date}", low "Running low.", usedUpUntil "AI features are paused until {date}. Reading and listening carry on.", topUp "$5", topUpMore "$10", topUpAction "Buy a $5 top-up", topUpMoreAction "Buy a $10 top-up", topUpFailed "Could not open checkout. Try again.")
@@ -18446,6 +19565,9 @@ Caption on the board: Phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | "AI use" row with no padding | Padding 6px 0, as in the t menu | rule 2.3 |
+| The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
+| Phone popup waits on the selected action or send control, then changes height | Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits. | rule 11.7 |
 
 **Code.**
 - app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY (label "AI use", resets "Resets {date}", low "Running low.", usedUpUntil "AI features are paused until {date}. Reading and listening carry on.", topUp "$5", topUpMore "$10", topUpAction "Buy a $5 top-up", topUpMoreAction "Buy a $10 top-up", topUpFailed "Could not open checkout. Try again.")
@@ -18496,7 +19618,7 @@ Caption on the board: Phone
 <a id="f284"></a>
 ### F284 — r8-lim-low-d
 
-[picture](../frames/12-limits/F284-r8-lim-low-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F284-r8-lim-low-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: In chat
 
@@ -18508,6 +19630,7 @@ Caption on the board: In chat
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY (label "AI use", resets "Resets {date}", low "Running low.", usedUpUntil "AI features are paused until {date}. Reading and listening carry on.", topUp "$5", topUpMore "$10", topUpAction "Buy a $5 top-up", topUpMoreAction "Buy a $10 top-up", topUpFailed "Could not open checkout. Try again.")
@@ -18568,7 +19691,7 @@ Caption on the board: In chat
 <a id="f285"></a>
 ### F285 — r8-lim-out-d
 
-[picture](../frames/12-limits/F285-r8-lim-out-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/12-limits/F285-r8-lim-out-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: Used up, chat
 
@@ -18580,6 +19703,7 @@ Caption on the board: Used up, chat
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY (label "AI use", resets "Resets {date}", low "Running low.", usedUpUntil "AI features are paused until {date}. Reading and listening carry on.", topUp "$5", topUpMore "$10", topUpAction "Buy a $5 top-up", topUpMoreAction "Buy a $10 top-up", topUpFailed "Could not open checkout. Try again.")
@@ -18652,7 +19776,9 @@ Caption on the board: Phone, chat
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The chat thread is drawn from its top although it is longer than its box, so its newest lines are below the fold: the waiting row (F196), the busy line (F257), the second exchange (F189, F286) | The thread stands at its newest line when the chat opens and when a question is sent or fails: production's pinning, kept (`app/src/lab/LabAskPane.tsx:254`; `../spec/INTERACTION.md` § 22, "pinning to the newest line"). The frame is compared `structural` | `../spec/INTERACTION.md` § 22 (designer default) |
+| The phone chat card with a × at the right of its head | No ×: a phone card is dismissed by a swipe down on its grab or head, its scrim and Escape (owner ruling 11 Dec 2026, rule 7.5a; Anders, 16 Dec 2026, on the phone settings and chat cards: "can't be scrolled away", rule 7.5c, one-shot D7). The frames' assertion now requires the × to be absent (`count: 0`) instead of present. | rule 7.5a, 7.5c |
 
 **Code.**
 - app/src/lab/labAiAllowance.ts:10-24 AI_USAGE_COPY (label "AI use", resets "Resets {date}", low "Running low.", usedUpUntil "AI features are paused until {date}. Reading and listening carry on.", topUp "$5", topUpMore "$10", topUpAction "Buy a $5 top-up", topUpMoreAction "Buy a $10 top-up", topUpFailed "Could not open checkout. Try again.")
@@ -18722,9 +19848,12 @@ Caption on the board: John 3
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | The left page blank; the chapter opens on the right page | A chapter after the first opens on a right-hand page only when the reader reads on through a chapter that ends on the left-hand page facing it. The fixture opens the chapter directly, so it opens on the left-hand page of the spread and runs on to the right-hand page. No page is blank. The frame is compared `structural` | rule 5.3 |
+| Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, "Verse number") | Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: "btw lets have black verse numbers not blue in our texts, also fix". Size, face, weight and place are unchanged. Re-baselined: the assertion "verse numbers in the accent (N-57)" of F287, F288, F289, F291 and F292 is now "verse numbers in the text's own ink, as the words beside them", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone | rule 16.2 |
+| All-capitals chapter headers | Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading. | Anders, 20 Dec 2026 |
 
 **Code.**
 - app/src/data/bookRegistry.ts:132-183 BIBLE (editions bsb-en "Berean Standard Bible", kjv-en "King James Version (1611)", web-en "World English Bible", webc-en "World English Bible, Catholic Edition")
@@ -18783,7 +19912,7 @@ Caption on the board: John 3
 <a id="f288"></a>
 ### F288 — bib-sp2
 
-[picture](../frames/13-bible/F288-bib-sp2.png) · desktop 1440x900 · two-page spread · theme Book · edition bsb-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/13-bible/F288-bib-sp2.png) · desktop 1440x900 · two-page spread · theme Book · edition bsb-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Verses running on
 
@@ -18795,6 +19924,7 @@ Caption on the board: Verses running on
 |---|---|---|
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
+| Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, "Verse number") | Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: "btw lets have black verse numbers not blue in our texts, also fix". Size, face, weight and place are unchanged. Re-baselined: the assertion "verse numbers in the accent (N-57)" of F287, F288, F289, F291 and F292 is now "verse numbers in the text's own ink, as the words beside them", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone | rule 16.2 |
 
 **Code.**
 - app/src/data/bookRegistry.ts:132-183 BIBLE (editions bsb-en "Berean Standard Bible", kjv-en "King James Version (1611)", web-en "World English Bible", webc-en "World English Bible, Catholic Edition")
@@ -18860,8 +19990,12 @@ Caption on the board: Psalm 23 as poetry
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
+| Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, "Verse number") | Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: "btw lets have black verse numbers not blue in our texts, also fix". Size, face, weight and place are unchanged. Re-baselined: the assertion "verse numbers in the accent (N-57)" of F287, F288, F289, F291 and F292 is now "verse numbers in the text's own ink, as the words beside them", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone | rule 16.2 |
 | The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
+| All-capitals chapter headers | Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading. | Anders, 20 Dec 2026 |
+| Berean half-lines set separately with hanging indents | Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones. | rule 16.2 |
 
 **Code.**
 - app/src/data/bookRegistry.ts:132-183 BIBLE (editions bsb-en "Berean Standard Bible", kjv-en "King James Version (1611)", web-en "World English Bible", webc-en "World English Bible, Catholic Edition")
@@ -18954,7 +20088,7 @@ Caption on the board: Psalm 23 as poetry
 <a id="f290"></a>
 ### F290 — bib-between-sp
 
-[picture](../frames/13-bible/F290-bib-between-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition bsb-en · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/13-bible/F290-bib-between-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition bsb-en · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Malachi ends; Matthew begins
 
@@ -18964,8 +20098,9 @@ Caption on the board: Malachi ends; Matthew begins
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Half-title line "⁂ primer for the book" | "⁂ primer · summary", the ordinary line. It opens the primer and the summary of chapter 1 of the biblical book; production has no primer and no summary for a single biblical book | rule 8.2 |
+| Half-title line "⁂ primer for the book" | "⁂ primer · summary", the ordinary line. It opens the whole biblical book's primer and summary (scope `book:<name>`, cards labelled "Colossians · Primer" / "Colossians · Summary"). Amended 16 Dec 2026: Anders approved a book-level Primer and Summary for each book of the Bible ("1 yes"; the bug: "pressing Primer on the title page of Colossians opened chapter 1's Primer"); before it, the links opened chapter 1's. check-new-reader-title-primer.mjs's request expectation changed with it | rule 8.2 |
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
+| Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, "Verse number") | Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: "btw lets have black verse numbers not blue in our texts, also fix". Size, face, weight and place are unchanged. Re-baselined: the assertion "verse numbers in the accent (N-57)" of F287, F288, F289, F291 and F292 is now "verse numbers in the text's own ink, as the words beside them", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone | rule 16.2 |
 
 **Code.**
 - app/src/data/bookRegistry.ts:132-183 BIBLE (editions bsb-en "Berean Standard Bible", kjv-en "King James Version (1611)", web-en "World English Bible", webc-en "World English Bible, Catholic Edition")
@@ -19024,7 +20159,7 @@ Caption on the board: Malachi ends; Matthew begins
 **Fixture.**
 
 ```json
-{"id": "F290", "book": "bible", "chapter": 929, "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloth": {"top": "#4c1a19", "bottom": "#3f1516"}, "pagination": {"chapterPercent": 100, "folio": 1286}, "place": {"paragraph": 3}}}
+{"id": "F290", "book": "bible", "chapter": 930, "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloth": {"top": "#4c1a19", "bottom": "#3f1516"}, "pagination": {"chapterPercent": 100, "folio": 1286}, "place": {"paragraph": 0}, "steps": [{"do": "key", "key": "ArrowLeft"}, {"do": "wait", "ms": 1500}]}}
 ```
 - `cloth` is the colour the frame was drawn with; the table in ../build/data/cloth/cloth.json is what the app uses (../build/DATA.md § 2).
 - The place is the last paragraph of the chapter (Revelation 22 has four paragraphs in this edition).
@@ -19042,7 +20177,14 @@ Caption on the board: Margin reader
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
+| Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, "Verse number") | Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: "btw lets have black verse numbers not blue in our texts, also fix". Size, face, weight and place are unchanged. Re-baselined: the assertion "verse numbers in the accent (N-57)" of F287, F288, F289, F291 and F292 is now "verse numbers in the text's own ink, as the words beside them", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone | rule 16.2 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+| The book percentage remains on the desk in a still frame. | “could we ahve that only appear when you're scrolling and gradually fade when not?” Capture the resting frame after the fade and check the visible and hidden states during real wheel input. | Anders, 19 Dec 2026 |
 
 **Code.**
 - app/src/data/bookRegistry.ts:132-183 BIBLE (editions bsb-en "Berean Standard Bible", kjv-en "King James Version (1611)", web-en "World English Bible", webc-en "World English Bible, Catholic Edition")
@@ -19088,17 +20230,27 @@ Caption on the board: Margin reader
 **Fixture.**
 
 ```json
-{"id": "F291", "book": "bible", "chapter": 1000, "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"scroll": {"paragraph": 1, "top": 20}}}
+{"id": "F291", "book": "bible", "chapter": 1000, "edition": "bsb-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"scroll": {"paragraph": 1, "top": 20, "chapter": 1000}}}
 ```
 
 <a id="f292"></a>
 ### F292 — bib-ps-p
 
-[picture](../frames/13-bible/F292-bib-ps-p.png) · phone 390x844 · phone · theme Book · edition bsb-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/13-bible/F292-bib-ps-p.png) · phone 390x844 · phone · theme Book · edition bsb-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Psalm 23, phone
 
 **Shows.** Phone at Psalm 23: top bar "The Bible · Psalm 23 ∨"; "PSALMS", rule, "PSALM 23.", "⁂ primer · summary", initial A beside "Psalm of David.", the psalm in lines (verses 2-4 numbered, following lines indented, long lines turned over); foot "page 1 of 2 · 0% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+| Verse numbers in teal (`#1f4a5c`, `--nr-accent`; `../tokens/measurements.md`, "Verse number") | Verse numbers are the text's own ink in every theme: ink in Light, Book and White, the Dark text colour in Dark, never the accent. Owner feedback 18 Dec 2026: "btw lets have black verse numbers not blue in our texts, also fix". Size, face, weight and place are unchanged. Re-baselined: the assertion "verse numbers in the accent (N-57)" of F287, F288, F289, F291 and F292 is now "verse numbers in the text's own ink, as the words beside them", `rgb(32, 26, 19)` (the words' ink in these Book-theme frames); the pictures did not change their verdict (a verse number is book text, judged by its region's mean colour). `app/scripts/check-new-reader-drawn-highlighter.mjs` D4 holds the colour against the words in every theme, in the spread, Scroll and on the phone | rule 16.2 |
+| All-capitals chapter headers | Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading. | Anders, 20 Dec 2026 |
+| Berean half-lines set separately with hanging indents | Anders, 23 Dec 2026, “Formatted like prose - let’s do the same for the berean bible”. Keep the original numbered verses and addresses in running paragraphs, including behind open panels. Retain verse breaks in plays, with flush wraps on phones. | rule 16.2 |
 
 **Code.**
 - app/src/data/bookRegistry.ts:132-183 BIBLE (editions bsb-en "Berean Standard Bible", kjv-en "King James Version (1611)", web-en "World English Bible", webc-en "World English Bible, Catholic Edition")
@@ -19165,7 +20317,7 @@ Caption on the board: Psalm 23, phone
 <a id="f293"></a>
 ### F293 — r8-bib-missing-d
 
-[picture](../frames/13-bible/F293-r8-bib-missing-d.png) · desktop 1440x900 · two-page spread · theme Book · edition webc-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/13-bible/F293-r8-bib-missing-d.png) · desktop 1440x900 · two-page spread · theme Book · edition webc-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Tobit: only some translations
 
@@ -19176,9 +20328,10 @@ Caption on the board: Tobit: only some translations
 | The frame shows | Build | Rule |
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
-| The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294) | `../states/STATES.md` (the fixture) |
+| The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture | `../states/STATES.md` (the fixture) |
 | Rows "World English Bible, Catholic" and "King James Version" | Production's edition labels: "World English Bible, Catholic Edition", "King James Version (1611)" | `../README.md` § 4 (production stands) |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The interface language hid Danish even when selected in Profile. | “danish should only be for people that select it in their profile” Use reading languages across opening, settings and Compare. Keep resumed editions and use browser language only without a saved choice. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -19233,7 +20386,7 @@ Caption on the board: Tobit: only some translations
 <a id="f294"></a>
 ### F294 — r8-bib-missing-p
 
-[picture](../frames/13-bible/F294-r8-bib-missing-p.png) · phone 390x844 · phone · theme Book · edition webc-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/13-bible/F294-r8-bib-missing-p.png) · phone 390x844 · phone · theme Book · edition webc-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Phone
 
@@ -19243,8 +20396,11 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294) | `../states/STATES.md` (the fixture) |
+| Tobit's half-title at the top of the phone's first page of the book, above chapter 1's head | On the phone a biblical book's title page is a page of its own before its chapter 1 (Anders, 16 Dec 2026, leather book step 3: "the title block and chapter 1's drop cap never share a page"); chapter 1's page starts with its own head | rule 8.2 |
+| The page behind the panel shows Moby-Dick text (F294 also the Moby-Dick title) | The fixture's own book: Hamlet (F177), The Bible at Tobit 1 (F293, F294), Tobit's half-title on the spread's left-hand page (N-58). F293 and F294 are compared `structural`, as F177 is: the page differs over most of the picture | `../states/STATES.md` (the fixture) |
 | Rows "World English Bible, Catholic" and "King James Version" | Production's edition labels: "World English Bible, Catholic Edition", "King James Version (1611)" | `../README.md` § 4 (production stands) |
+| All-capitals chapter headers | Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading. | Anders, 20 Dec 2026 |
+| The interface language hid Danish even when selected in Profile. | “danish should only be for people that select it in their profile” Use reading languages across opening, settings and Compare. Keep resumed editions and use browser language only without a saved choice. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -19301,7 +20457,7 @@ Caption on the board: Phone
 <a id="f295"></a>
 ### F295 — r8-ed-open-d
 
-[picture](../frames/14-edition/F295-r8-ed-open-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/14-edition/F295-r8-ed-open-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: The edition control
 
@@ -19313,7 +20469,10 @@ Caption on the board: The edition control
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | Header "Loomings· ORIGINAL · 1851 ∧" with no space before the dot | The header of F020 with ∧ in place of ∨ while the edition panel is open: "Moby-Dick · Chapter 1 — Loomings · original · 1851 ∧" | rule 9.1 |
+| The edition panel's rows in spaced small caps ("original · 1851", "modern english · ai"), each with "difficulty" and dots, in registry order, and the promise "You stay on this paragraph." at the foot | The owner's ruling of 9 Dec 2026 (owner round 1, item 10, mock C3): rows in sentence case, the edition read first with its check ("Original · 1851 ✓", "Modern English"), no title, no small caps, no difficulty dots, no promise line; on desktop, when the book has a Compare partner, a last line "Read both side by side" ("Read two side by side" when three or more editions are offered; Anders, 16 Dec 2026: books with three or more editions read "Read two side by side"; with exactly two, "Read both side by side") in the book's ink and the rows' own type, with no icon, which opens Compare's picker (owner ruling 10 Dec 2026, items 1 and 2); in Compare the last line is "Read one edition" (item 3) | rule 15.6, 15.6a |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The interface language hid Danish even when selected in Profile. | “danish should only be for people that select it in their profile” Use reading languages across opening, settings and Compare. Keep resumed editions and use browser language only without a saved choice. | Anders, 21 Dec 2026 |
+| Multiple translations filled the title page with controls. | “we need to think about how to present many, many editions”. Use a single choice for four or more on the title page and keep the header list scrollable. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -19349,6 +20508,10 @@ Caption on the board: The edition control
 | difficulty ●●○○○ | new | Replaces production's words Easy / Medium / Hard (editionDifficulty.ts:126; sheet.difficulty "Reading difficulty"). |
 | You stay on this paragraph. | new |  |
 | 14% of chapter | production | app/src/i18n/readerCopy.ts:257 foot.chapterPercent |
+| Original · 1851 | new | The owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295; DESIGN-RULES.md 15.6). |
+| Modern English | new | The owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295; DESIGN-RULES.md 15.6). |
+| Read both side by side | new | The owner's ruling of 9 Dec 2026, owner round 1 item 10 (ERRATA F295; DESIGN-RULES.md 15.6). |
+| Read two side by side | new | Anders, 16 Dec 2026: books with three or more editions read "Read two side by side"; with exactly two, "Read both side by side" (ERRATA F295; DESIGN-RULES.md 15.6). |
 
 **Wording rulings.**
 - "You stay on this paragraph." is new copy.
@@ -19374,11 +20537,18 @@ Caption on the board: The edition control
 <a id="f296"></a>
 ### F296 — ed-after-sp
 
-[picture](../frames/14-edition/F296-ed-after-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition modern-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/14-edition/F296-ed-after-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition modern-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: Same paragraph; the note says where it was made
 
 **Shows.** Two-page spread in Modern English at the same paragraph (header "· modern english · ai ∨"): the sentence "Nothing will satisfy them but the very outermost edge of the land" is highlighted; its note card is open ("1 your note", – and bin): "Everyone heads for the edge of the land.", under it in small italic grey "made in the original · 1851", then B I • and "⁂ ask"; foot "14% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Chapter 1's spread and phone pages broken where the rule under the chapter title still stood | With no rule under the title (rule 8.1, 16 Dec 2026) chapter 1's first page holds one more line, so later pages break one line later: F078's paragraph 3 starts on the left page's last line (its select step names the right page's fragment, `../states/fixture-changes.json`), F091's defined word stands a line higher (its card above it 5.5px taller), F296's marked sentence starts on the left page and ends on the right (a number beside each end; the note card opens beside the number on the left page), and F061's last phone page holds more lines (structural, `../build/COMPARE.md`) | rule 8.1 |
+| The saved note sat below the sentence, away from its Longhand mark. | Anders, 23 Dec 2026, “pressed the note and it popped up not close and with "broken arrows".. same issue in full screen browser - it doesn't point at the note field... and the arrow should feel like its part of the shape”. | Open the note from the centre of the ink. Its paper starts 16 px below the mark and the tip is part of the paper outline. At this width the card starts at x 968 and the tip lies 35 px inside its right edge. |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
@@ -19446,6 +20616,14 @@ Caption on the board: Phone
 
 **Shows.** Phone in Modern English at the same paragraph: the sentence "Nothing will satisfy them but the very outermost edge of the land" carries the highlight made in the original; top bar "Moby-Dick · 1 · Loomings ∨"; foot "page 4 of 20 · 16% of chapter".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
+| The phone prints the full chapter progress line at rest. | Anders, 23 Dec 2026. Show just the page number until tapped. Keep the full chapter progress as the accessible name of the collapsed button. | rule 7.3 |
+
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:265-275 picker (mainEdition / compareEdition / audioEdition), :540-562 edition options, difficulty, "AI-generated", modern offer (lab-v2-modern-offer)
 - app/src/lab/editionDifficulty.ts:126 (Easy / Medium / Hard)
@@ -19485,7 +20663,7 @@ Caption on the board: Phone
 **Fixture.**
 
 ```json
-{"id": "F297", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "marks": [{"paragraph": 3, "from": 105, "to": 166, "kind": "note", "anchor": "Nothing will content them but the extremest limit of the land", "color": "gold", "note": "A note on this passage.", "id": "m1", "number": 1, "edition": "original-en"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}}}
+{"id": "F297", "book": "moby-dick", "chapter": 1, "edition": "modern-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 2}, "marks": [{"paragraph": 3, "from": 105, "to": 166, "kind": "note", "anchor": "Nothing will content them but the extremest limit of the land", "color": "gold", "note": "A note on this passage.", "id": "m1", "number": 1, "edition": "original-en"}], "pagination": {"page": 4, "pages": 20, "chapterPercent": 16}}}
 ```
 - The note was made in the original (`edition` on the mark); its anchor is the original's wording. The reader shows it on the matching sentence of Modern English.
 
@@ -19569,6 +20747,7 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Edition label "Tinct Modern English · AI" | "modern english · ai" | rule 15.6 |
 | A library book (Moby-Dick, Great Expectations) whose Modern English is sold or still being written, lying on that book's own cloth; in F167 the row "original · 1851" has a difficulty line | Production sells Modern English only for a book a reader added, so the fixture opens the book as an added copy (`../build/STATE-PAGE.md` § 3). An added copy lies on the default cloth and its original has no difficulty line. The frame is `structural`: it is judged on its subject's parts only (the price on the row; the wait page; the line "modern english is ready · switch") | rule 2.7, 15.3, 15.6b |
 
@@ -19695,7 +20874,7 @@ Caption on the board: Ready
 <a id="f301"></a>
 ### F301 — end-sp
 
-[picture](../frames/15-end/F301-end-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: pixel
+[picture](../frames/15-end/F301-end-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S6 title page, opening, returning, continue-from, The End · judged in S6 · compare: structural
 
 Caption on the board: Spread
 
@@ -19707,6 +20886,8 @@ Caption on the board: Spread
 |---|---|---|
 | "135 chapters · 41 highlights · 12 notes · 9 hours listened" | The chapter count is the number of entries in the edition's contents (the fixture's Moby-Dick: "136 chapters"). "9 hours listened" stands only when production records listening time for the book and the figure is above zero | rule 15.10 |
 | Header chapter "Epilogue" | The edition's title for the unit, as F237 and F242 draw it: "Epilogue — The Drama’s Done" | rule 9.1, `spec/INTERACTION.md` R-057 |
+| The last leaf repeats the full title in italic and uses coloured links. | “yes to the finish book style except the green links lets stick to the one-ink as the default mode”. In place of the repeated title, offer “Close book” on the spread and phone or “Close scroll” on the margin sheet. Use the text’s ink for the action, links and ornament. Retain the dates, counts, summary, sharing when enabled and return to the library. | Anders, 23 Dec 2026 |
+| The reference ends on the open leaf. | “I think a bit too quiet.. was thinking to see the book phyiscally close... the scroll roll up, etc.. and then some stats and if youve had many qs and interactions a possibiltiy to recap based on that or write your own notes?” Show the closing motion unless reduced motion or e-ink is active. Show recorded figures. Reveal the reader’s own moments only on request and offer a final note. Returning restores the last text. | Anders, 23 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabChapterEnd.tsx:30-50 (chapter end: production's last chapter ends with Summary only)
@@ -19782,6 +20963,9 @@ Caption on the board: Margin reader
 |---|---|---|
 | "135 chapters · 41 highlights · 12 notes · 9 hours listened" | The chapter count is the number of entries in the edition's contents (the fixture's Moby-Dick: "136 chapters"). "9 hours listened" stands only when production records listening time for the book and the figure is above zero | rule 15.10 |
 | Header chapter "Epilogue" | The edition's title for the unit, as F237 and F242 draw it: "Epilogue — The Drama’s Done" | rule 9.1, `spec/INTERACTION.md` R-057 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The last leaf repeats the full title in italic and uses coloured links. | “yes to the finish book style except the green links lets stick to the one-ink as the default mode”. In place of the repeated title, offer “Close book” on the spread and phone or “Close scroll” on the margin sheet. Use the text’s ink for the action, links and ornament. Retain the dates, counts, summary, sharing when enabled and return to the library. | Anders, 23 Dec 2026 |
+| The reference ends on the open leaf. | “I think a bit too quiet.. was thinking to see the book phyiscally close... the scroll roll up, etc.. and then some stats and if youve had many qs and interactions a possibiltiy to recap based on that or write your own notes?” Show the closing motion unless reduced motion or e-ink is active. Show recorded figures. Reveal the reader’s own moments only on request and offer a final note. Returning restores the last text. | Anders, 23 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabChapterEnd.tsx:30-50 (chapter end: production's last chapter ends with Summary only)
@@ -19852,6 +21036,8 @@ Caption on the board: Phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | "135 chapters · 41 highlights · 12 notes · 9 hours listened" | The chapter count is the number of entries in the edition's contents (the fixture's Moby-Dick: "136 chapters"). "9 hours listened" stands only when production records listening time for the book and the figure is above zero | rule 15.10 |
+| The last leaf repeats the full title in italic and uses coloured links. | “yes to the finish book style except the green links lets stick to the one-ink as the default mode”. In place of the repeated title, offer “Close book” on the spread and phone or “Close scroll” on the margin sheet. Use the text’s ink for the action, links and ornament. Retain the dates, counts, summary, sharing when enabled and return to the library. | Anders, 23 Dec 2026 |
+| The reference ends on the open leaf. | “I think a bit too quiet.. was thinking to see the book phyiscally close... the scroll roll up, etc.. and then some stats and if youve had many qs and interactions a possibiltiy to recap based on that or write your own notes?” Show the closing motion unless reduced motion or e-ink is active. Show recorded figures. Reveal the reader’s own moments only on request and offer a final note. Returning restores the last text. | Anders, 23 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabChapterEnd.tsx:30-50 (chapter end: production's last chapter ends with Summary only)
@@ -19913,7 +21099,7 @@ Caption on the board: Phone
 <a id="f304"></a>
 ### F304 — a11y-focus-sp
 
-[picture](../frames/16-access/F304-a11y-focus-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/16-access/F304-a11y-focus-sp.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Focus ring and name on t
 
@@ -20026,7 +21212,7 @@ Caption on the board: Reduced motion: pages cross-fade
 **Fixture.**
 
 ```json
-{"id": "F305", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 3}, "reducedMotion": true, "motion": {"id": "M-06", "progress": 0.5}, "steps": [{"do": "key", "key": "ArrowRight"}], "marks": "moby-ch1-b", "pagination": {"chapterPercent": 17, "folio": 4}}}
+{"id": "F305", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "reducedMotion": true, "motion": {"id": "M-06", "progress": 0.5}, "steps": [{"do": "key", "key": "ArrowRight"}], "marks": "moby-ch1-b", "pagination": {"chapterPercent": 17, "folio": 4}}}
 ```
 
 <a id="f306"></a>
@@ -20042,7 +21228,11 @@ Caption on the board: Largest text: long words break
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | A stretched line ("coral reefs—commerce") at the largest text size | The frame's line breaks are not matched. Long words hyphenate and no line is stretched | rule 17.4 |
+| Flat paper on the phone at the largest text size | The theme's paper stock under the text on the phone, as in F025, F030, F031, F080, F087 and F274 (owner feedback, Anders, 18 Dec 2026, fb18-paper); its grain showed at the page's right edge, the one band outside the masked text. The reference picture is redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium; the frame stays `pixel`, no threshold or assertion changed | rule 2.10 |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
+| The phone prints the full chapter progress line at rest. | Anders, 23 Dec 2026. Show just the page number until tapped. Keep the full chapter progress as the accessible name of the collapsed button. | rule 7.3 |
 
 **Code.**
 - app/src/lab/labPrefs.ts:40-42 LAB_MIN_FONT_SIZE 0.8, LAB_MAX_FONT_SIZE 2.2, LAB_FONT_SIZES [0.8, 1.0, 1.2, 1.5, 1.8, 2.2]
@@ -20084,11 +21274,18 @@ Caption on the board: Largest text: long words break
 <a id="f307"></a>
 ### F307 — a11y-small-p
 
-[picture](../frames/16-access/F307-a11y-small-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/16-access/F307-a11y-small-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Smallest text
 
 **Shows.** Phone at the smallest text size: chapter 1 head ("MOBY-DICK", "CHAPTER 1.", "Loomings.", "⁂ primer · summary"), the initial C three lines deep, 24 lines of small justified text ending the first paragraph; foot "page 1 of 14 · 0% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/labPrefs.ts:40-42 LAB_MIN_FONT_SIZE 0.8, LAB_MAX_FONT_SIZE 2.2, LAB_FONT_SIZES [0.8, 1.0, 1.2, 1.5, 1.8, 2.2]
@@ -20132,11 +21329,18 @@ Caption on the board: Smallest text
 <a id="f308"></a>
 ### F308 — kb-ask-p
 
-[picture](../frames/16-access/F308-kb-ask-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/16-access/F308-kb-ask-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Asking
 
 **Shows.** Phone with the keyboard up while asking: page dimmed, "There is magic in it." marked; the card shows "ask ×", the quoted line “There is magic in it.”, and the field with "What magic does he me" and the microphone, talk and send buttons; the keyboard below.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's keyboard drawn under the sheet | The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts | `../README.md` § 4 (production stands) |
+| Phone popup waits on the selected action or send control, then changes height | Anders, 23 Dec 2026, “immediately pull up the card and then show the loading in the message itself”. Keep the question and sheet in place through a single in-message wait. Reveal the whole answer at once. Define, Primer and Summary retain their waits. | rule 11.7 |
 
 **Code.**
 - app/src/lab/labChrome.ts:309-312, :453, :488, :549-629 (visible viewport from `window.visualViewport`; sheets sit on the keyboard)
@@ -20174,7 +21378,7 @@ Caption on the board: Asking
 **Fixture.**
 
 ```json
-{"id": "F308", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"page": 3}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he me"}], "open": {"card": "ask"}}}
+{"id": "F308", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "phone", "theme": "book", "viewport": {"width": 390, "height": 844, "scale": 2}, "state": {"place": {"paragraph": 4, "word": 41}, "steps": [{"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"4\"]", "from": 192, "to": 213, "via": "range"}, {"do": "click", "target": "[data-testid=\"nr-selection-ask\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"ask\"]"}, {"do": "type", "target": "[data-testid=\"nr-card-input\"]", "text": "What magic does he me"}], "open": {"card": "ask"}}}
 ```
 - The steps open the ask card on "There is magic in it." and type "What magic does he me" without sending.
 - The on-screen keyboard is part of the picture, not of the page: compare only the area above it (set `viewport.clip` to the top 500 px once built).
@@ -20182,7 +21386,7 @@ Caption on the board: Asking
 <a id="f309"></a>
 ### F309 — kb-chat-p
 
-[picture](../frames/16-access/F309-kb-chat-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/16-access/F309-kb-chat-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: Chat
 
@@ -20192,7 +21396,8 @@ Caption on the board: Chat
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Phone chat sheet label in italic 16px | Small caps 14px with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard | rule 2.3 |
+| The phone's keyboard drawn under the sheet | The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts | `../README.md` § 4 (production stands) |
+| Phone chat sheet label in italic 16px | Sentence case 14px (rule 2.6) with the 1px rule under it; top radius 22px, 14px only while the sheet sits on the keyboard | rule 2.3 |
 
 **Code.**
 - app/src/lab/labChrome.ts:309-312, :453, :488, :549-629 (visible viewport from `window.visualViewport`; sheets sit on the keyboard)
@@ -20238,11 +21443,17 @@ Caption on the board: Chat
 <a id="f310"></a>
 ### F310 — kb-note-p
 
-[picture](../frames/16-access/F310-kb-note-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/16-access/F310-kb-note-p.png) · phone 390x844 · phone · theme Book · edition original-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: A note
 
 **Shows.** Phone with the keyboard up while writing a note: card "your note ×", the quoted line “There is magic in it.”, the note text "The sea as a spell" with the caret on an underline; the keyboard below.
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The phone's keyboard drawn under the sheet | The keyboard is the phone's own, which no web page draws and the state page cannot show (the sheet stands at the foot of the window). The three frames are compared `structural`: their checks judge the sheet, its corners and its parts | `../README.md` § 4 (production stands) |
 
 **Code.**
 - app/src/lab/labChrome.ts:309-312, :453, :488, :549-629 (visible viewport from `window.visualViewport`; sheets sit on the keyboard)
@@ -20295,6 +21506,16 @@ Caption on the board: Nothing saved yet
 
 **Shows.** Margin reader (chapter 4), dimmed, with the contents panel on the "Notes & highlights" tab: filter row "AI · Highlights · Notes · All" (All active), "Copy all · Download", then "Nothing saved in this book yet." and the hint "select a passage to highlight it, or click the margin to write a note".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
 - app/src/lab/labSuperMenu.ts:47 LAB_NOTEBOOK_LABEL = "Notebook"
@@ -20344,7 +21565,7 @@ Caption on the board: Nothing saved yet
 **Fixture.**
 
 ```json
-{"id": "F311", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}}}
+{"id": "F311", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-tab\"][data-tab=\"notes\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"notes\"]"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "notes"}}}
 ```
 
 <a id="f312"></a>
@@ -20414,6 +21635,16 @@ Caption on the board: No matches
 
 **Shows.** Margin reader, dimmed, with the search panel: field "← ⌕ whael ×", scopes "ALL" (underlined), "BOOK", "CHATS", then "No matches for “whael”. · SEARCH FOR WHALE".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
+| The scroll's rollers end in bright polished gold finials (`#6e5224` → `#f3dc9c` → `#4a3814`) | The finials are matte gilt: a duller, flatter gold (`#5c4724` → `#cdb27a` → `#44341a`) with a hairline inner edge (feedback 17 Dec 2026, D8; Anders approved the look from before and after screenshots, 17 Dec 2026). Nothing else in the frame changes. In these 30 `pixel` frames only the finials' pixels of the reference picture were redrawn, from `compare.cjs --snapshot` of the build with the pinned full Chromium; the frames stay `pixel` and no threshold or assertion changed | rule 2.3 |
+| Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
+| The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
+| Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
+
 **Code.**
 - app/src/lab/LabContentsV2.tsx:406 search button -> showOverlay("search"), :429-431 overlay head (input placeholder "Search book or chats…"), :443 scopes All / Book / Chats, :446-451 results, :394 "Show more · {n} remaining", :398 history status
 - app/src/lab/LabApp.tsx:947 contentsSearch (Ctrl+F / Cmd+F opens contents straight into search), :8953
@@ -20459,7 +21690,7 @@ Caption on the board: No matches
 **Fixture.**
 
 ```json
-{"id": "F313", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whael"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "search"}}}
+{"id": "F313", "book": "moby-dick", "chapter": 4, "edition": "original-en", "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "focus", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "click", "target": "[data-testid=\"nr-header-chapter\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"contents\"]"}, {"do": "click", "target": "[data-testid=\"nr-contents-search\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"search\"]"}, {"do": "type", "target": "[data-testid=\"nr-search-input\"]", "text": "whael"}], "scroll": {"paragraph": 0, "top": -12, "chapter": 4}, "open": {"panel": "search"}}}
 ```
 
 <a id="f314"></a>
@@ -20519,7 +21750,7 @@ Caption on the board: Phone
 <a id="f315"></a>
 ### F315 — r8-empty-chat-d
 
-[picture](../frames/17-empty/F315-r8-empty-chat-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: pixel
+[picture](../frames/17-empty/F315-r8-empty-chat-d.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S4 AI · judged in S4 · compare: structural
 
 Caption on the board: No conversations yet
 
@@ -20531,6 +21762,7 @@ Caption on the board: No conversations yet
 |---|---|---|
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| The book beside the docked chat squeezed sideways to 84 % (the page wrap `scaleX`, every line redrawn by a stand-in): the text columns 447.7 px wide at x 90.3 and 622.1, the folios 14.3 px high, the line under the book a window-wide box slid 140 px left | The book beside the docked chat is the book set again at the narrower width, with no transform: its box is the room left of the 280 px column less 28 px on either side (1104 × 770 at 1440 × 900, x 28, y 76), the pages re-flowed at the reader's place, the text columns 428 px wide at x 102 and 630 with the page's own margins, the folios 17 px high, the line under the book centred under the book (its box ends at the column, x 0, 1160 wide). The turning leaf, the marks, the board and the turn tabs are the docked book's own. Owner feedback 18 Dec, Anders: "the book format goes bad when you open chat", "page turns are bad when chat is up", "when chat is closed the highlight now is missing the text to the right". The frames' box assertions follow (±2 px as before); the frames stay structural. | rule 10.4a |
 
 **Code.**
 - app/src/lab/LabAskPane.tsx:602 lab-ask-pane, :606 resizer, :614 close, :630-683 thread (lab-ask-thread, lab-ask-older "{n} earlier messages", lab-ask-location dividers, lab-ask-turn-user, lab-ask-history-passage, lab-ask-turn-assistant, lab-ask-pending, lab-ask-lookup), :484-582 composer (lab-ask-input, lab-ask-mic, lab-ask-voice, lab-ask-send)
@@ -20584,11 +21816,17 @@ Caption on the board: No conversations yet
 <a id="f316"></a>
 ### F316 — th-book
 
-[picture](../frames/18-themes/F316-th-book.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/18-themes/F316-th-book.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Book
 
 **Shows.** Book theme on the two-page spread: dark green-black room, sea-green cloth edge, warm paper pages with the fold lit from the left, ink text, teal ⁂ accents, AI numbers pale, the reader's number gold. Same page in every theme: pages 2-3 of chapter 1 with six margin numbers and their underlined passages, running heads, folios, "14% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712 | Owner feedback 18 Dec 2026: "We reduce themes to 'White', 'Paper', and 'Dark'". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before). | rule 9.3 |
 
 **Code.**
 - app/src/lab/labPrefs.ts:88 LabTheme = "system" | "light" | "white" | "dark" | "book"; :96 labStoredTheme(); :238 default theme
@@ -20643,11 +21881,18 @@ Caption on the board: Book
 <a id="f317"></a>
 ### F317 — th-light
 
-[picture](../frames/18-themes/F317-th-light.png) · desktop 1440x900 · two-page spread · theme Light · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/18-themes/F317-th-light.png) · desktop 1440x900 · two-page spread · theme Light · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Light
 
 **Shows.** Light theme: warm paper room, the book as paler pages with a thin dark edge at top and bottom, header in ink on paper, same marks. Same page in every theme: pages 2-3 of chapter 1 with six margin numbers and their underlined passages, running heads, folios, "14% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712 | Owner feedback 18 Dec 2026: "We reduce themes to 'White', 'Paper', and 'Dark'". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before). | rule 9.3 |
+| White on Light's cream: paper #f1eee7, room #d6cfbf with a warm lamp, bar #e2dccf, cards #fffdf8 (row above, the first build of 18 Dec) | Owner on the stills, 18 Dec 2026: "Looks great but white should be more white background but not complete - maybe a grey tone". White is a neutral near-white: paper #f7f7f5 (body ink 17.6:1), room #e8e8e6 with no lamp, bar #f0f0ee, cards #fdfdfc, and every grey White took from the paper restated neutral; it reads apart from Paper (#ece7d8) at a glance. The frames are structural and follow the tokens; no picture is redrawn for it. | rule 9.3 |
 
 **Code.**
 - app/src/lab/labPrefs.ts:88 LabTheme = "system" | "light" | "white" | "dark" | "book"; :96 labStoredTheme(); :238 default theme
@@ -20702,11 +21947,18 @@ Caption on the board: Light
 <a id="f318"></a>
 ### F318 — th-white
 
-[picture](../frames/18-themes/F318-th-white.png) · desktop 1440x900 · two-page spread · theme White · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/18-themes/F318-th-white.png) · desktop 1440x900 · two-page spread · theme White · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: White
 
 **Shows.** White theme: pale grey room, pure white pages with no cloth edge and a faint fold shadow, ink text, same marks. Same page in every theme: pages 2-3 of chapter 1 with six margin numbers and their underlined passages, running heads, folios, "14% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712 | Owner feedback 18 Dec 2026: "We reduce themes to 'White', 'Paper', and 'Dark'". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before). | rule 9.3 |
+| White on Light's cream: paper #f1eee7, room #d6cfbf with a warm lamp, bar #e2dccf, cards #fffdf8 (row above, the first build of 18 Dec) | Owner on the stills, 18 Dec 2026: "Looks great but white should be more white background but not complete - maybe a grey tone". White is a neutral near-white: paper #f7f7f5 (body ink 17.6:1), room #e8e8e6 with no lamp, bar #f0f0ee, cards #fdfdfc, and every grey White took from the paper restated neutral; it reads apart from Paper (#ece7d8) at a glance. The frames are structural and follow the tokens; no picture is redrawn for it. | rule 9.3 |
 
 **Code.**
 - app/src/lab/labPrefs.ts:88 LabTheme = "system" | "light" | "white" | "dark" | "book"; :96 labStoredTheme(); :238 default theme
@@ -20761,11 +22013,17 @@ Caption on the board: White
 <a id="f319"></a>
 ### F319 — th-dark
 
-[picture](../frames/18-themes/F319-th-dark.png) · desktop 1440x900 · two-page spread · theme Dark · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/18-themes/F319-th-dark.png) · desktop 1440x900 · two-page spread · theme Dark · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Dark
 
 **Shows.** Dark theme: charcoal room, slightly lighter charcoal cloth and pages, soft grey text, all accents grey (no teal, no gold): underlines and numbers in the muted grey. Same page in every theme: pages 2-3 of chapter 1 with six margin numbers and their underlined passages, running heads, folios, "14% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712 | Owner feedback 18 Dec 2026: "We reduce themes to 'White', 'Paper', and 'Dark'". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before). | rule 9.3 |
 
 **Code.**
 - app/src/lab/labPrefs.ts:88 LabTheme = "system" | "light" | "white" | "dark" | "book"; :96 labStoredTheme(); :238 default theme
@@ -20820,11 +22078,17 @@ Caption on the board: Dark
 <a id="f320"></a>
 ### F320 — th-eink
 
-[picture](../frames/18-themes/F320-th-eink.png) · desktop 1440x900 · two-page spread · theme e-ink · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/18-themes/F320-th-eink.png) · desktop 1440x900 · two-page spread · theme e-ink · edition original-en · **restyle** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: e-ink
 
 **Shows.** E-ink mode: white screen, the spread drawn as two white pages inside a 1 px black frame with a 1 px gutter line, no shading, black text, margin numbers and underlines in black (AI underlines dotted). Same page in every theme: pages 2-3 of chapter 1 with six margin numbers and their underlined passages, running heads, folios, "14% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712 | Owner feedback 18 Dec 2026: "We reduce themes to 'White', 'Paper', and 'Dark'". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before). | rule 9.3 |
 
 **Code.**
 - app/src/lab/labPrefs.ts:88 LabTheme = "system" | "light" | "white" | "dark" | "book"; :96 labStoredTheme(); :238 default theme
@@ -20879,11 +22143,17 @@ Caption on the board: e-ink
 <a id="f321"></a>
 ### F321 — th-dark-p
 
-[picture](../frames/18-themes/F321-th-dark-p.png) · phone 390x844 · phone · theme Dark · edition original-en · **restyle** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/18-themes/F321-th-dark-p.png) · phone 390x844 · phone · theme Dark · edition original-en · **restyle** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: Dark
 
 **Shows.** Phone in the Dark theme at the top of chapter 1: charcoal page, grey text, chapter head, "⁂ primer · summary" in grey, the engraved initial C in outline on charcoal; foot "page 1 of 20 · 0% of chapter".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 
 **Code.**
 - app/src/lab/labPrefs.ts:88 LabTheme = "system" | "light" | "white" | "dark" | "book"; :96 labStoredTheme(); :238 default theme
@@ -20935,6 +22205,13 @@ Caption on the board: e-ink
 
 **Shows.** Phone in e-ink mode at the top of chapter 1: white page, black text, the tapered rule as a plain 1 px line, initial C in solid black; foot "page 1 of 20 · 0% of chapter".
 
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Phone paper stopped below the title and the text area was rounded down. | “paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields. | Anders, 19 Dec 2026 |
+
 **Code.**
 - app/src/lab/labPrefs.ts:88 LabTheme = "system" | "light" | "white" | "dark" | "book"; :96 labStoredTheme(); :238 default theme
 - app/src/lab/LabApp.tsx:2439-2456 (writes `data-theme` on <html>), :7801-7810 (reader root classes and `data-theme={resolvedTheme}`)
@@ -20982,7 +22259,7 @@ Caption on the board: e-ink
 <a id="f323"></a>
 ### F323 — cmp-c
 
-[picture](../frames/19-compare/F323-cmp-c.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/19-compare/F323-cmp-c.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Aligned paragraphs
 
@@ -20993,6 +22270,8 @@ Caption on the board: Aligned paragraphs
 | The frame shows | Build | Rule |
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
+| The interface language hid Danish even when selected in Profile. | “danish should only be for people that select it in their profile” Use reading languages across opening, settings and Compare. Keep resumed editions and use browser language only without a saved choice. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:759 desktopCompareActive, :1158-1160 desktopCompareEnabled (`prefs.compareOpen && prefs.primaryEdition !== prefs.compareEdition`), :2048 layout choice, :7074 command x "Compare editions"
@@ -21046,7 +22325,7 @@ Caption on the board: Aligned paragraphs
 <a id="f324"></a>
 ### F324 — cmp-c-open
 
-[picture](../frames/19-compare/F324-cmp-c-open.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/19-compare/F324-cmp-c-open.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Chapter opening
 
@@ -21056,7 +22335,9 @@ Caption on the board: Chapter opening
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:759 desktopCompareActive, :1158-1160 desktopCompareEnabled (`prefs.compareOpen && prefs.primaryEdition !== prefs.compareEdition`), :2048 layout choice, :7074 command x "Compare editions"
@@ -21115,7 +22396,7 @@ Caption on the board: Chapter opening
 <a id="f325"></a>
 ### F325 — cmp-c-next
 
-[picture](../frames/19-compare/F325-cmp-c-next.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/19-compare/F325-cmp-c-next.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: Next spread
 
@@ -21126,6 +22407,7 @@ Caption on the board: Next spread
 | The frame shows | Build | Rule |
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:759 desktopCompareActive, :1158-1160 desktopCompareEnabled (`prefs.compareOpen && prefs.primaryEdition !== prefs.compareEdition`), :2048 layout choice, :7074 command x "Compare editions"
@@ -21186,9 +22468,16 @@ Caption on the board: Not available for two versions
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| Aa → Layout rows "Two-page" ("Turn through two facing pages.") and "Margin" ("Flowing text with room for passage cards."); the theme "Book" | In the new reader the layouts are **Book** ("Turn the pages of the book.") and **Scroll** ("One long page, with room for passage cards beside it."), and the theme is **Paper** (Anders, 16 Dec 2026, leather book: Two-page → Book, Margin → Scroll, theme Book → Paper). The Scroll hint takes two lines in the desktop sheet, so the rows under it stand 12.8px lower and the sheet is 12.8px taller. The old reader keeps its names | rule 4.1 |
+| Aa → Layout rows in the order Margin, Two-page, Compare | Two-page first, then Margin, then Compare, on the desktop (owner ruling, Anders, 10 Dec 2026: "also put two page spread as the first option when Aa is opened on desktop"). F146 and F147 are redrawn in those rows from the built reader | rule 4.1 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
+| Compare greyed for the two versions, with "Compare isn’t available for these two versions: their paragraphs don’t line up." at the foot | No greyed row and no reason line: since the owner's ruling of 9 Dec 2026 (owner round 1, item 11) Compare never offers a pair whose paragraphs do not line up, and a stored one falls back to None. Compare is offered for the book's partner (Q-S7-43) | rule 15.6 |
 | The page dimmed behind the Advanced panel (F177) and the Appearance panel (F326) | Appearance, Advanced and Font do not dim the page. The frame is compared `structural` | rule 9.3 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
+| Four themes in Appearance (Book, Light, White, Dark); Light's paper #f6f3ec, White's #ffffff with a grey room, Book's #ede8dc with ink #1a1712 | Owner feedback 18 Dec 2026: "We reduce themes to 'White', 'Paper', and 'Dark'". The new reader's Appearance offers White, Paper and Dark (E-ink where the device offers it); a stored Light or White is read as White, Book as Paper, Dark as Dark, Match system by the system; nothing stored is rewritten (`newReader/panels/themes.ts`). White is the stock he chose from the review's stills, on Light's room: `--nr-paper` #f1eee7, and the White block of `tokens.css` holds Light's values. Paper is Book with `--nr-paper` #ece7d8 and White's ink #14110d. In F146, F147, F152 and F326 the Light option's checks are gone and the three options stand at their built places (structural, as before). | rule 9.3 |
+| Appearance omitted fullscreen. | Anders, 23 Dec 2026, “the full screen icon we should actually put into the AA menu” and “we should have that keyboard shortcut so you can trigger it fast”. | The Full screen row shows F and takes 44 px. Theme and the following controls move down by that amount. |
+| Appearance has a Full screen row and F opens full screen (the row above). | Anders, 23 Dec 2026, evening, “lets disable full screen mode for now, doesn't work well yet”. | F147 and F326 have no row, and the controls below Layout return to their earlier places. F036 is drawn with the hidden switch on, so the code that is put away stays checked. |
 
 **Code.**
 - app/src/lab/LabV2Sheet.tsx:364-450 layer "reading" (layout choices lab-v2-layout-{layout}, whole-book scroll lab-v2-book-scroll, themes lab-v2-theme-{theme}, size lab-v2-size, lab-v2-advanced)
@@ -21219,8 +22508,8 @@ Caption on the board: Not available for two versions
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Appearance | production | app/src/i18n/readerCopy.ts:37 menu.appearance |
 | LAYOUT | production | app/src/i18n/readerCopy.ts:58 sheet.layout |
-| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Turn through two facing pages. | production | app/src/i18n/readerCopy.ts:63 sheet.layoutTwoPageHint |
+| Flowing text with room for passage cards. | production | app/src/i18n/readerCopy.ts:62 sheet.layoutMarginHint |
 | Read compatible versions side by side. | production | app/src/i18n/readerCopy.ts:64 sheet.layoutCompareHint |
 | Book | production | app/src/lab/labV2Sheet.ts:43 LAB_V2_THEMES |
 | Light | production | app/src/lab/labV2Sheet.ts:44 LAB_V2_THEMES |
@@ -21261,7 +22550,7 @@ Caption on the board: Not available for two versions
 <a id="f327"></a>
 ### F327 — fr-margin-d
 
-[picture](../frames/20-free/F327-fr-margin-d.png) · desktop 1440x900 · margin reader · theme Book · edition modern-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/20-free/F327-fr-margin-d.png) · desktop 1440x900 · margin reader · theme Book · edition modern-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Original · Modern
 
@@ -21271,8 +22560,11 @@ Caption on the board: Original · Modern
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The margin reader's sheet at x 104, 936 px wide, its text at x 200, the notes column and its cards from x 1066–1070, 346–350 px wide | In Scroll mode (leather book step 5, Anders 16 Dec 2026; the approved reference `docs/design/leather-book-2026-12-11/delight/delight.js`) the sheet takes the reference's geometry: x 117 and min(946, window − 494) wide, the text at x 218 with its measure unchanged (744 px at 1440), the notes column and its cards 23 px further right and 23 px narrower (x 1089–1093, 323–327 px). Only the side margins deepen; every line breaks where it did. Frames and their reference pictures re-baselined to the Scroll build, approved by Anders 17 Dec 2026 ("yes to both": the Scroll re-baseline) | rule 2.3 |
 | Free mode header still shows "· original · 1851 ∨" | No edition part in free mode; the switch "original · modern · both" names the edition. The header string that remains is centred as a whole, like every header string | `../states/NEW-BEHAVIOUR.md` N-66 (designer default) |
 | The first-visit hint in the notes column, on two lines | One line near the top of the sheet, as F017 | rule 6.10 |
+| A first-visit hint crowded the desktop heading. | “too crowded.. lets kill this part ss3”. Check absence on both desktop layouts. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/freeMode/freeMode.ts:1-30 (what free mode is: `/reader?book={id}&mode=free`), :114 FREE_MODE, :208-217 source line ("Modern English made with AI from {author}’s original")
@@ -21328,7 +22620,7 @@ Caption on the board: Original · Modern
 <a id="f328"></a>
 ### F328 — cmp-c
 
-[picture](../frames/19-compare/F323-cmp-c.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/19-compare/F323-cmp-c.png) · desktop 1440x900 · Compare (two editions on one spread) · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Both: Compare
 
@@ -21340,6 +22632,7 @@ Caption on the board: Both: Compare
 |---|---|---|
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
 | The ordinary Compare header in free mode | The free-mode header: the switch with "both" underlined in place of "· compare ∨"; no ▶, no Aa | `../states/NEW-BEHAVIOUR.md` N-66 |
+| "¶n" at the gutter edge of each page at each paragraph's first line; one folio, centred under the gutter | Owner ruling 11 Dec 2026: no paragraph numbers; the same folio at the foot of each page, centred on it, as the spread's folios | rule 16.1 |
 
 **Code.**
 - app/src/lab/freeMode/freeMode.ts:1-30 (what free mode is: `/reader?book={id}&mode=free`), :114 FREE_MODE, :208-217 source line ("Modern English made with AI from {author}’s original")
@@ -21395,7 +22688,7 @@ Caption on the board: Both: Compare
 <a id="f329"></a>
 ### F329 — fr-phone
 
-[picture](../frames/20-free/F329-fr-phone.png) · phone 390x844 · phone · theme Book · edition modern-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/20-free/F329-fr-phone.png) · phone 390x844 · phone · theme Book · edition modern-en · **restyle** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Phone
 
@@ -21405,6 +22698,8 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Phone foot "1 / 15" in free mode | "page 1 of 15 · 0% of chapter", at the right of the "ORIGINAL · MODERN" band | rule 7.3 |
 
 **Code.**
@@ -21469,7 +22764,9 @@ Caption on the board: Preparing it
 
 | The frame shows | Build | Rule |
 |---|---|---|
-| Header "Field notes, 2026 · Preparing ∨" | "Field notes, 2026 · Preparing", no ∨ | rule 4.8 |
+| A full-page preparation sheet replaces the PDF during conversion. | Anders, 22 Dec 2026: “when it's loading, it just gave me sort of a white screen saying opening your book or something. That sort of seemed a little bit out of character. Maybe it should just be sort of something that's happening in the bar, in the menu itself.” Show the current conversion stage beside the title and animate the menu mark. Keep the original PDF open. The header replaces the startup indicator. F330 remains a pixel comparison. | rule 4.8 |
+| Header "Field notes, 2026 · Preparing ∨" | "Field notes, 2026 · Preparing", no ∨ (superseded by the 22 Dec 2026 conversion header ruling above) | rule 4.8 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/userBook/UserBookReader.tsx (own-book reader shell; :415-420 conversion errors)
@@ -21516,7 +22813,7 @@ Caption on the board: Preparing it
 **Fixture.**
 
 ```json
-{"id": "F330", "book": "own:field-notes-2026", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {}}
+{"id": "F330", "book": "own:field-notes-2026", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"steps": [{"do": "wait", "for": "[data-testid=\"nr-pdf-stage\"][data-stage=\"scanning\"][data-state=\"now\"]"}]}}
 ```
 - Canned own book `canned/own/field-notes-2026.json`: {"kind": "pdf", "stage": "scanning", "pages": 84}.
 
@@ -21535,6 +22832,7 @@ Caption on the board: A scan: its pages only
 |---|---|---|
 | "This PDF has no recognised text, so it opens as its original pages only." | Production's sentence: "This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages." | rule 12.1 |
 | Header "Your books · Survey 1911 (scan) ∨" | "Survey 1911 (scan) · Original pages", no ∨: the title slot holds the PDF's title and the second part names the state | rule 4.8 |
+| The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
 - app/src/lab/userBook/UserBookReader.tsx (own-book reader shell; :415-420 conversion errors)
@@ -21584,11 +22882,19 @@ Caption on the board: A scan: its pages only
 <a id="f332"></a>
 ### F332 — own-tinct
 
-[picture](../frames/20-free/F332-own-tinct.png) · desktop 1440x900 · margin reader · theme Book · edition tinct-text · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/20-free/F332-own-tinct.png) · desktop 1440x900 · margin reader · theme Book · edition tinct-text · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: As a Tinct book
 
 **Shows.** An uploaded PDF read as a Tinct book in the margin reader: header "Symposium · The Gathering ∨" with ▶, Aa, t; the sheet has "SYMPOSIUM", "CHAPTER 1.", "The Gathering.", the small-caps line "FROM YOUR PDF · PLATO, SYMPOSIUM", an engraved initial C and the text with two underlined passages; in the margin a collapsed explain note (1) and the reader's note (2, gold) "So the whole book is a report of a report."
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| Imported articles opened as chapters with an illuminated source credit. | “at least like the layout should be like the new, the new scroll reader” Use the document title for the opening and default new articles to Scroll on desktop. | Anders, 21 Dec 2026 |
+| The converted document and its quiz used the earlier flat sheet. | “the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/userBook/UserBookReader.tsx (own-book reader shell; :415-420 conversion errors)
@@ -21727,6 +23033,7 @@ Caption on the board: Phone: turn sideways for pages
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | An uploaded PDF's original pages drawn as set text | The reader draws the pages of the PDF itself. The frame is compared `structural` | `../build/COMPARE.md` § 5 |
 
 **Code.**
@@ -21787,6 +23094,8 @@ Caption on the board: Writing questions…
 |---|---|---|
 | Three buttons in the quiz answer field | Two: microphone and send | rule 11.10 |
 | Header "Moby-Dick · Chapter 1 — Loomings · your PDF ∨" and Moby-Dick text standing in for the uploaded book | The fixture's own book: header "Symposium · The Gathering ∨" with no edition part, and the text of the text set `own-symposium` (`../states/states.json`, `canned_text`). The words "your PDF" never stand in the header. The frame is compared `structural` | rule 4.8 |
+| The margin reader's quiz card standing while its questions are written: "⁂ Quiz me ×" with "Writing questions…" and three waiting dots | No card stands while the questions are on their way: Quiz me at the chapter end is busy (aria-busy) with the wait's line drawn under it, and the card appears once, whole, when the questions are in. Owner feedback, Anders, 18 Dec 2026 (fb18-margin): the margin reader takes the same wait as the phone and the spread. The frame's last step waits for that line; it stays `structural` | rule 8.5 |
+| The converted document and its quiz used the earlier flat sheet. | “the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:257-340 quiz card (VERDICT_WORD, one open question at a time, typed answer, verdict, "Show answer", "Next question →", score, "Try another quiz")
@@ -21830,7 +23139,7 @@ Caption on the board: Writing questions…
 **Fixture.**
 
 ```json
-{"id": "F335", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "waiting"}, "quiz": {"status": "loading"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F335", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "waiting"}, "quiz": {"status": "loading"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-wait-u\"]"}], "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
@@ -21851,6 +23160,9 @@ Caption on the board: Nearly. Show answer · next question
 |---|---|---|
 | Three buttons in the quiz answer field | Two: microphone and send | rule 11.10 |
 | Header "Moby-Dick · Chapter 1 — Loomings · your PDF ∨" and Moby-Dick text standing in for the uploaded book | The fixture's own book: header "Symposium · The Gathering ∨" with no edition part, and the text of the text set `own-symposium` (`../states/states.json`, `canned_text`). The words "your PDF" never stand in the header. The frame is compared `structural` | rule 4.8 |
+| An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
+| The converted document and its quiz used the earlier flat sheet. | “the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller. | Anders, 21 Dec 2026 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:257-340 quiz card (VERDICT_WORD, one open question at a time, typed answer, verdict, "Show answer", "Next question →", score, "Try another quiz")
@@ -21900,7 +23212,7 @@ Caption on the board: Nearly. Show answer · next question
 **Fixture.**
 
 ```json
-{"id": "F336", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 2, "of": 3, "verdict": "nearly"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F336", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 2, "of": 3, "verdict": "nearly"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-quiz-verdict\"][data-number=\"2\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
@@ -21920,6 +23232,8 @@ Caption on the board: Score · try another quiz
 | The frame shows | Build | Rule |
 |---|---|---|
 | Header "Moby-Dick · Chapter 1 — Loomings · your PDF ∨" and Moby-Dick text standing in for the uploaded book | The fixture's own book: header "Symposium · The Gathering ∨" with no edition part, and the text of the text set `own-symposium` (`../states/states.json`, `canned_text`). The words "your PDF" never stand in the header. The frame is compared `structural` | rule 4.8 |
+| The converted document and its quiz used the earlier flat sheet. | “the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller. | Anders, 21 Dec 2026 |
+| A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:257-340 quiz card (VERDICT_WORD, one open question at a time, typed answer, verdict, "Show answer", "Next question →", score, "Try another quiz")
@@ -21965,7 +23279,7 @@ Caption on the board: Score · try another quiz
 **Fixture.**
 
 ```json
-{"id": "F337", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 3, "of": 3, "right": 2, "done": true}, "steps": [{"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F337", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 3, "of": 3, "right": 2, "done": true}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-quiz-action\"][data-action=\"again\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
@@ -21977,7 +23291,7 @@ Caption on the board: Score · try another quiz
 <a id="f338"></a>
 ### F338 — e-numbered
 
-[picture](../frames/21-edges/F338-e-numbered.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/21-edges/F338-e-numbered.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Numbered only
 
@@ -21987,7 +23301,9 @@ Caption on the board: Numbered only
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Edition part without the middle dot: "original 1813", "butler 1900", "original 1674" | One format, style · year: "original · 1813", "butler · 1900", "original · 1674" | rule 9.1, 15.6a |
+| All-capitals chapter headers | Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading. | Anders, 20 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabChapterHeading.tsx:55-152 (heading, book opening, dividers)
@@ -22053,6 +23369,7 @@ Caption on the board: A long name set whole
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The left page blank; the chapter opens on the right page | A chapter after the first opens on a right-hand page only when the reader reads on through a chapter that ends on the left-hand page facing it. The fixture opens the chapter directly, so it opens on the left-hand page of the spread and runs on to the right-hand page. No page is blank. The frame is compared `structural` | rule 5.3 |
 | Edition part without the middle dot: "original 1813", "butler 1900", "original 1674" | One format, style · year: "original · 1813", "butler · 1900", "original · 1674" | rule 9.1, 15.6a |
 | Header and pill "Book 17 — Telemachus and his mother meet…"; F340 sets the argument in five lines | "Book 17" alone (phone pill "Book 17 ∨"); the argument shows two lines, then "…", and opens on a click | rule 16.3 |
@@ -22109,7 +23426,7 @@ Caption on the board: A long name set whole
 <a id="f340"></a>
 ### F340 — e-argument-p
 
-[picture](../frames/21-edges/F340-e-argument-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/21-edges/F340-e-argument-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: Phone
 
@@ -22119,6 +23436,8 @@ Caption on the board: Phone
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | Header and pill "Book 17 — Telemachus and his mother meet…"; F340 sets the argument in five lines | "Book 17" alone (phone pill "Book 17 ∨"); the argument shows two lines, then "…", and opens on a click | rule 16.3 |
 
 **Code.**
@@ -22168,7 +23487,7 @@ Caption on the board: Phone
 <a id="f341"></a>
 ### F341 — e-quote-p
 
-[picture](../frames/21-edges/F341-e-quote-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel · owner's sample
+[picture](../frames/21-edges/F341-e-quote-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural · owner's sample
 
 Caption on the board: A long book title on two lines
 
@@ -22178,8 +23497,10 @@ Caption on the board: A long book title on two lines
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
-| Phone pill "A Case of Id… ∨" with no number | "3 · A Case of… ∨" | rule 7.1 |
+| Phone pill "A Case of Id… ∨" with no number | "3 · A Case of Identity ∨", the book's short title cut first: "Sherlock Ho… · 3 · A Case of Identity ∨" (owner ruling, Anders, 11 Dec 2026: the chapter leads) | rule 7.1 |
 
 **Code.**
 - app/src/lab/LabChapterHeading.tsx:55-152 (heading, book opening, dividers)
@@ -22194,7 +23515,7 @@ Caption on the board: A long book title on two lines
 **Change.**
 1. A long book title breaks onto two centred lines at a word boundary, balanced; it is never shrunk or truncated on the page.
 2. Top bar: the book title is its short form, "Sherlock Holmes", from the `short` entry of the display-title table (`../build/DATA.md` § 9). A book with no `short` entry shows its title, cut with "…" where the bar is too narrow (designer default).
-3. Pill: number first, then the name, truncating the name only: "3 · A Case of… ∨" (../DESIGN-RULES.md 7.1). The frame's pill has no number; the rule wins.
+3. Pill: number first, then the name, whole: "3 · A Case of Identity ∨"; the book's short title gives way first, "Sherlock Ho…" (../DESIGN-RULES.md 7.1; owner ruling, Anders, 11 Dec 2026: the chapter leads). The frame's pill has no number; the rule wins.
 
 **Copy.**
 
@@ -22206,11 +23527,11 @@ Caption on the board: A long book title on two lines
 
 **Wording rulings.**
 - "⁂ primer · summary" under every chapter head.
-- Pill "3 · A Case of… ∨" (rule 7.1).
+- Pill "3 · A Case of Identity ∨", the short title cut first, "Sherlock Ho…" (rule 7.1; owner ruling, Anders, 11 Dec 2026).
 
 **Sample text.**
 - Sherlock Holmes
-- 3 · A Case of…
+- 3 · A Case of Identity
 - THE ADVENTURES OF SHERLOCK HOLMES
 - CHAPTER 3.
 - A Case of Identity.
@@ -22229,7 +23550,7 @@ Caption on the board: A long book title on two lines
 <a id="f342"></a>
 ### F342 — e-part
 
-[picture](../frames/21-edges/F342-e-part.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/21-edges/F342-e-part.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: A part title faces its chapter
 
@@ -22239,6 +23560,7 @@ Caption on the board: A part title faces its chapter
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
 | Edition part "· original · 1851 ∨" on Hamlet (F177); "· original ∨" on The Brothers Karamazov (F342) and on every small header of the two boards (F350, F351) | Style · year from the registry label (`app/src/data/bookRegistry.ts`). Hamlet: "original" (the label "Original Text" has no year). The Brothers Karamazov: "garnett · 1912". On the boards: Moby-Dick "original · 1851", Frankenstein "original · 1831", Pride and Prejudice "original · 1813", The Odyssey "butler · 1900", Crime and Punishment "garnett · 1914", The Bible "Berean Standard" | rule 15.6a, 9.1 |
 
@@ -22306,10 +23628,12 @@ Caption on the board: Verse keeps its lines
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Other books drawn with older cloth colours | The cloth table wins | rule 2.7 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | Edition part without the middle dot: "original 1813", "butler 1900", "original 1674" | One format, style · year: "original · 1813", "butler · 1900", "original · 1674" | rule 9.1, 15.6a |
 | The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
+| All-capitals chapter headers | Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading. | Anders, 20 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabChapterHeading.tsx:55-152 (heading, book opening, dividers)
@@ -22388,11 +23712,18 @@ Caption on the board: Verse keeps its lines
 <a id="f344"></a>
 ### F344 — e-play-p
 
-[picture](../frames/21-edges/F344-e-play-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/21-edges/F344-e-play-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: A play: no initial
 
 **Shows.** Hamlet on the phone: top bar "Hamlet · Act 1, Scene 1 ∨"; "HAMLET", rule, "ACT 1, SCENE 1.", italic "Elsinore. A platform before the castle.", "⁂ primer · summary", the stage direction "Enter Francisco and Barnardo, two sentinels." in centred italic, then speeches with the speaker in small caps and turned-over lines indented; no engraved initial; foot "page 1 of 18 · 0% of scene".
+
+**Errata.** Build the ruling, not the picture.
+
+| The frame shows | Build | Rule |
+|---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 
 **Code.**
 - app/src/lab/LabChapterHeading.tsx:55-152 (heading, book opening, dividers)
@@ -22451,7 +23782,7 @@ Caption on the board: A play: no initial
 <a id="f345"></a>
 ### F345 — e-letter-p
 
-[picture](../frames/21-edges/F345-e-letter-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: pixel
+[picture](../frames/21-edges/F345-e-letter-p.png) · phone 390x844 · phone · theme Book · edition original-en · **changed** · built in S7 Bible, Compare, edition switch, free mode, PDFs, tablet, accessibility, edge cases · judged in S7 · compare: structural
 
 Caption on the board: A letter: address and date first
 
@@ -22461,8 +23792,12 @@ Caption on the board: A letter: address and date first
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
+| The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | A sea motif (waves, shells, rigging) on the initial of a book that is not Moby-Dick | Sea motifs are for Moby-Dick only; other books use vines, patchwork or rope by the rule in `../build/DATA.md` § 1 | rule 2.8 |
 | Phone foot "1 / 8 of letter · 0%" | "page 1 of 8 · 0% of letter" | rule 7.3 |
+| All-capitals chapter headers | Anders, 20 Dec 2026, “yes” to “extend the new typography across every chapter and give each biblical book its own opening engraving.” Match the printed case of each One Ink heading. | Anders, 20 Dec 2026 |
+| Compare placed both letter initials beside the address and concealed the first letter of the translation. | “chose frankenstein, chose compare mode, this is what it looked like” Keep the address and date intact above each initial and match the two titles. | Anders, 21 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabChapterHeading.tsx:55-152 (heading, book opening, dividers)
@@ -22574,7 +23909,7 @@ Caption on the board: Six chapters, six initials
 <a id="f347"></a>
 ### F347 — ini-ch1
 
-[picture](../frames/22-own/F347-ini-ch1.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S1 core reading · judged in S1 · compare: pixel · owner's sample
+[picture](../frames/22-own/F347-ini-ch1.png) · desktop 1440x900 · two-page spread · theme Book · edition original-en · **new** · built in S1 core reading · judged in S1 · compare: structural · owner's sample
 
 Caption on the board: Chapter 1
 
@@ -22584,6 +23919,8 @@ Caption on the board: Chapter 1
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
 
 **Code.**
@@ -22646,6 +23983,8 @@ Caption on the board: Chapter 2
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
 | The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 
@@ -22711,6 +24050,8 @@ Caption on the board: Chapter 3
 
 | The frame shows | Build | Rule |
 |---|---|---|
+| The desktop Book toolbar ends with Aa and t. | Anders, 22 Dec 2026, “u never release full screen mode either?” The implementation puts a 44 px Full screen button between Aa and t. Equal 18.5 px gaps in this toolbar keep the edition, centred title and t in place. Other modes keep their spacing. | rule 9.1 |
+| A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | Moby-Dick cloth in teal `#24404d → #1a313b` | Sea-green `#2b392a → #212c21` (the cloth table in `../build/data/cloth/cloth.json` wins for every book) | rule 2.7 |
 | The end of one chapter on the left page and the head of the next on the right | The picture shows the ending on the left and the next head on the right; which side the ending falls on depends on the built pagination. Build production's rule (5.3); the frame is judged on its subject's parts only. The subject is the chapter's end in F058, F059, F240 and F242: their fixtures open the chapter at its last paragraph. It is the arrival in F048, F203, F241, F289, F343, F348 and F349: their fixtures arrive at the chapter directly (opened there, from contents, by Talk), so it opens on the left-hand page. The frame is compared `structural` | rule 5.3 |
 

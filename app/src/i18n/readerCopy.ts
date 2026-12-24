@@ -19,6 +19,7 @@
  */
 import type { LanguageCode } from './languages'
 import { NEW_READER_COPY } from './newReaderCopy'
+import { READER_COPY_AI } from './readerCopyAi'
 
 /** English always; every other language may leave a row out (English is shown). */
 export type ReaderCopyRow = { en: string } & Partial<Record<Exclude<LanguageCode, 'en'>, string>>
@@ -65,6 +66,13 @@ export const READER_COPY = {
   'sheet.layoutCompareHint': { en: 'Read compatible versions side by side.', da: 'Læs to udgaver, der passer sammen, side om side.' },
   'sheet.bookScroll': { en: 'Whole-book scroll', da: 'Rul gennem hele bogen' },
   'sheet.themeBook': { en: 'Book', da: 'Bog' },
+  // The new reader's names (NrSettings), Anders 16 Dec 2026 (leather book): Two-page is Book, Margin is Scroll, the theme Book is
+  // Paper (one "Book" in the sheet). Stored ids stay two-page / margin / book. The old reader (frozen) keeps its names.
+  'sheet.layoutScroll': { en: 'Scroll', da: 'Margen' },
+  'sheet.layoutBook': { en: 'Book', da: 'To sider' },
+  'sheet.layoutScrollHint': { en: 'One long page, with room for passage cards beside it.', da: 'Løbende tekst med plads til kort i margenen.' },
+  'sheet.layoutBookHint': { en: 'Turn the pages of the book.', da: 'Bladr gennem to sider ad gangen.' },
+  'sheet.themePaper': { en: 'Paper', da: 'Bog' },
   'sheet.themeLight': { en: 'Light', da: 'Lys' },
   'sheet.themeWhite': { en: 'White', da: 'Hvid' },
   'sheet.themeDark': { en: 'Dark', da: 'Mørk' },
@@ -155,6 +163,24 @@ export const READER_COPY = {
   'more.copyHint': { en: 'The passage, to paste elsewhere', da: 'Tekststykket, til at sætte ind et andet sted' },
   'more.shareHint': { en: 'The quote as a card to post', da: 'Citatet som et kort, du kan dele' },
   'more.pageHint': { en: 'This passage on its original page', da: 'Tekststykket på sin originale side' },
+  // Notes & highlights in the new reader (docs/design/reader-redesign F139, F140; DATA.md § 6): the marks made in
+  // another edition. The forms the package does not word itself (one mark, one kind only) are rows of their own, whole
+  // sentences; the package's own form is S3's nr.notes.otherBoth.
+  // The count line of a long list (N-18; F137, F138; the package words it only in its erratum): it counts entries
+  // (highlights, notes and AI cards), "poster" in Danish.
+  'notes.count': { en: '{entries} entries · {chapters} chapters', da: '{entries} poster · {chapters} kapitler' },
+  'notes.otherHighlights': { en: '{h} highlights were made in {title}', da: '{h} fremhævninger blev lavet i {title}' },
+  'notes.otherHighlight': { en: '1 highlight was made in {title}', da: '1 fremhævning blev lavet i {title}' },
+  'notes.otherNotes': { en: '{n} notes were made in {title}', da: '{n} noter blev lavet i {title}' },
+  'notes.otherNote': { en: '1 note was made in {title}', da: '1 note blev lavet i {title}' },
+  'notes.otherHighlightNote': { en: '1 highlight and 1 note were made in {title}', da: '1 fremhævning og 1 note blev lavet i {title}' },
+  'notes.otherHighlightNotes': { en: '1 highlight and {n} notes were made in {title}', da: '1 fremhævning og {n} noter blev lavet i {title}' },
+  'notes.otherHighlightsNote': { en: '{h} highlights and 1 note were made in {title}', da: '{h} fremhævninger og 1 note blev lavet i {title}' },
+  // The note card's format tools (new reader, NrNoteCard; production's NoteField names them in English only).
+  'note.format': { en: 'Format', da: 'Formatering' },
+  'note.bold': { en: 'Bold', da: 'Fed' },
+  'note.italic': { en: 'Italic', da: 'Kursiv' },
+  'note.bulletedList': { en: 'Bulleted list', da: 'Punktopstilling' },
   'color.gold': { en: 'Gold', da: 'Guld' },
   'color.rose': { en: 'Rose', da: 'Rosa' },
   'color.sage': { en: 'Sage', da: 'Salvie' },
@@ -173,6 +199,8 @@ export const READER_COPY = {
   'card.talk': { en: 'Talk', da: 'Tal' },
   'card.primer': { en: 'Primer', da: 'Introduktion' },
   'card.summary': { en: 'Summary', da: 'Resumé' },
+  // The book's people, opened from the title page's whole-book line (Anders, 16 Dec 2026).
+  'card.characters': { en: 'Character gallery', da: 'Persongalleri' },
   'card.recap': { en: 'Recap', da: 'Tilbageblik' },
   'card.catchUp': { en: 'Catch me up', da: 'Bring mig ajour' },
   'card.delete': { en: 'Delete', da: 'Slet' },
@@ -295,6 +323,8 @@ export const READER_COPY = {
   // A saved place or link in a book removed from the library (editionAvailability.ts removedBooks): one quiet line, then the library.
   'notice.bookLeft': { en: 'That book has left the library.', da: 'Den bog er ikke længere i biblioteket.' },
   'notice.bookLeftLibrary': { en: 'Go to the library', da: 'Gå til biblioteket' },
+  // ── The AI surfaces' production words outside this table, for the new reader (readerCopyAi.ts) ──
+  ...READER_COPY_AI,
   // ── The new reader (docs/design/reader-redesign/), one file per slice: newReaderCopy/ ──
   ...NEW_READER_COPY,
 } as const satisfies Record<string, ReaderCopyRow>

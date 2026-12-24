@@ -125,6 +125,50 @@ describe('lab sign-in runtime', () => {
     expect(document.querySelector('[data-mode-copy="account"]')).toBeNull()
   })
 
+  it.each([
+    ['/library?sharedReader=1', '1', '/library?sharedReader=1'],
+    ['/reader?sharedReader=1&card=account', '1', '/library?sharedReader=1'],
+    ['/preparing?own=file&sharedReader=1', '1', '/byob?sharedReader=1'],
+    ['/preparing?own=file', '1', '/library'],
+    ['/library?sharedReader=1', '0', '/library'],
+    ['/library?sharedReader=0', '1', '/library'],
+    ['//elsewhere.invalid/library?sharedReader=1', '1', '/library'],
+  ])('preserves the preview before the sign-in runtime arrives for %s flag %s', async (host, flag, expected) => {
+    localStorage.setItem('tinct:new-reader', flag)
+    history.replaceState(null, '', '/sign-in?returnTo=' + encodeURIComponent(host))
+    document.body.replaceChildren()
+    runFirstPaint()
+    mountSignInShell()
+    await flush()
+    expect(document.querySelector('[data-auth-back]')?.getAttribute('href')).toBe(expected)
+  })
+
+  it.each([
+    ['/library?sharedReader=1', '1', '/library?sharedReader=1'],
+    ['/reader?view=two-page&sharedReader=1', '1', '/reader?view=two-page&sharedReader=1'],
+    ['/library', '1', '/library?card=account'],
+    ['/library?sharedReader=1', '0', '/library?sharedReader=1&card=account'],
+  ])('only drops the protected card on preview cancellation from %s with newReader=%s', async (host, flag, back) => {
+    localStorage.setItem('tinct:new-reader', flag)
+    auth.getSession.mockResolvedValueOnce({ data: { session: null } } as never)
+    history.replaceState(null, '', '/sign-in?mode=account&returnTo=' + encodeURIComponent(host))
+    mountSignInShell()
+    await import('./labSignIn')
+    await flush()
+    expect(document.querySelector('[data-auth-back]')?.getAttribute('href')).toBe(back)
+    expect(new URLSearchParams(location.search).get('returnTo')).toBe(host + (host.includes('?') ? '&' : '?') + 'card=account')
+  })
+
+  it('reopens the requested preview card when a sign-in tab is refreshed with a session', async () => {
+    localStorage.setItem('tinct:new-reader', '1')
+    const host = '/library?sharedReader=1&card=account'
+    history.replaceState(null, '', '/sign-in?returnTo=' + encodeURIComponent(host))
+    mountSignInShell()
+    await import('./labSignIn')
+    await flush()
+    expect(navigation).toHaveBeenCalledWith(host, true)
+  })
+
   it('falls back to the library for a foreign returnTo', async () => {
     history.replaceState(null, '', '/sign-in?returnTo=https%3A%2F%2Fevil.example%2Freader')
     mountSignInShell()
@@ -179,7 +223,7 @@ describe('lab sign-in providers', () => {
     expect([...legal.querySelectorAll('a')].map(a => [a.textContent, a.getAttribute('href')])).toEqual([['Terms', '/terms'], ['Privacy notice', '/privacy']])
     expect(legal.querySelector('input')).toBeNull()
     expect(document.querySelector('[data-auth-providers]')!.compareDocumentPosition(legal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    // Changed 2 Dec 2026 (Anders): the reading-email box is back on the sheet, above Google (before: none here).
+    // Changed 2 Dec 2026 (Anders): the reading-email box is back on the sheet; just above Continue with email since 24 Dec 2026.
     expect(legal.contains(document.querySelector('[name=emailOptIn]'))).toBe(false)
   })
 
@@ -666,7 +710,7 @@ describe('Google sign-in on tinct.app', () => {
   })
 })
 
-// The reading-email consent above Google (Anders, 2 Dec 2026; lab/signUpConsent.ts). Recorded as before the
+// The reading-email consent (Anders, 2 Dec 2026; above Continue with email since 24 Dec; lab/signUpConsent.ts). Recorded as before the
 // one-step sheet: the new auth user's metadata for an email code, and POST /api/profile { consent } for a new
 // account (Google round trip included). A returning reader's choice is never touched from here.
 describe('sign-up email consent', () => {
@@ -716,14 +760,14 @@ describe('sign-up email consent', () => {
     await settle()
   }
 
-  it('is one unticked line above Continue with Google, and its words toggle it', async () => {
+  it('is one unticked line just above Continue with email, and its words toggle it', async () => {
     await signedOut()
     expect(box().type).toBe('checkbox')
     expect(box().checked).toBe(false)
     expect(box().hasAttribute('checked')).toBe(false)
     expect(label().textContent).toBe('Email me about my reading and next books')
     expect(label().contains(box())).toBe(true)
-    expect(label().compareDocumentPosition(document.querySelector('[data-oauth="google"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(label().nextElementSibling?.matches('[data-auth-submit]')).toBe(true)
     label().querySelector('span')!.click()
     expect(box().checked).toBe(true)
     label().querySelector('span')!.click()

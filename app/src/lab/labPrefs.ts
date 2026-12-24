@@ -325,6 +325,19 @@ export function labFontFamilyCss(family: LabFontFamily): string {
   return "'EB Garamond', Georgia, 'Times New Roman', serif"
 }
 
+/**
+ * The reading face's vertical metrics in em (ascent and descent of its line box, and its capital height), measured
+ * with canvas in Chromium and WebKit. The new reader's drop cap is sized from them so that it spans its lines exactly:
+ * top on the first line's capital height, bottom on the last line's baseline (owner ruling 11 Dec 2026).
+ */
+export function labFontMetrics(family: LabFontFamily): { ascent: number; descent: number; cap: number } {
+  if (family === 'literata') return { ascent: 1.18, descent: 0.31, cap: 0.73 }
+  if (family === 'baskerville') return { ascent: 0.97, descent: 0.27, cap: 0.77 }
+  if (family === 'sourceserif') return { ascent: 1.04, descent: 0.34, cap: 0.68 }
+  if (family === 'atkinson') return { ascent: 0.95, descent: 0.29, cap: 0.68 }
+  return { ascent: 1.01, descent: 0.30, cap: 0.66 }
+}
+
 function isMetric(value: unknown): value is ProgressMetric {
   return value === 'percent' || value === 'time' || value === 'page' || value === 'location'
 }

@@ -231,6 +231,8 @@ export async function ensureNarration(
     if (code === LISTEN_TRIAL_USED_CODE) markListenTrialUsed()
     throw new NarrationEnsureError('Sign in to prepare narration', 'unauthenticated', 401)
   }
+  // Audiobooks are Premium (Anders, 24 Dec 2026): as for an own book, the reader says so.
+  if (response.status === 402) throw new NarrationEnsureError('Premium required', 'own_book_premium', 402)
   if (response.status === 503) {
     const reason = await response.json().then((body: { reason?: unknown }) => body?.reason, () => undefined)
     if (reason === 'rate_limit_unavailable') throw new NarrationEnsureError('Narration temporarily unavailable', 'http', 503)
@@ -319,6 +321,7 @@ export function narrationFailureMessage(reason: string | undefined): string {
     case 'unavailable': return 'This passage has no narration yet. Try again.'
     case 'validation_failed': return 'The narration came back damaged and was not saved. Try again.'
     case 'rate_limited': return 'Too many narration requests. Wait a moment and try again.'
+    case 'playback': return 'Tap to play'
     case 'modern_pending': return 'This chapter can be narrated once its Modern English text is ready.'
     case 'own_book_limit':
     case 'own_book_cap':

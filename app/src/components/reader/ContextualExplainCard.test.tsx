@@ -121,3 +121,18 @@ it('shows the calm resting message when AI is paused', async () => {
   await screen.findByText('AI is resting — try again later.')
   expect(screen.queryByText(/couldn’t be loaded/)).toBeNull()
 })
+
+it('a guest\'s spent day asks them to sign in; a signed-in reader at zero gets the allowance line (Explain, Simplify, quiz)', async () => {
+  render(<ContextualExplainCard passage="The passage." request={vi.fn().mockRejectedValue(new LabChatError('ai_resting', 'guest_ceiling'))} onAsk={vi.fn()} onClose={vi.fn()} />)
+  const line = await screen.findByTestId('lab-explain-refusal')
+  expect(line.textContent).toBe('Free AI for guests is used up for today. Sign in to keep going.')
+  expect(line.querySelector('a')?.getAttribute('href')).toMatch(/^\/sign-in\?returnTo=/)
+  expect(screen.queryByText('AI is resting — try again later.')).toBeNull()
+  cleanup()
+  render(<ContextualExplainCard passage="The passage." request={vi.fn().mockRejectedValue(new LabChatError('allowance_used'))} onAsk={vi.fn()} onClose={vi.fn()} />)
+  expect((await screen.findByTestId('lab-explain-refusal')).textContent).toBe('Your AI chat balance is empty. Top up to continue.')
+  expect(screen.queryByText('Try again')).toBeNull()
+  cleanup()
+  render(<ContextualExplainCard passage="The passage." request={vi.fn().mockRejectedValue(new LabChatError('ai_resting', 'provider_budget'))} onAsk={vi.fn()} onClose={vi.fn()} />)
+  expect((await screen.findByTestId('lab-explain-refusal')).textContent).toBe('AI is resting — try again later.')
+})

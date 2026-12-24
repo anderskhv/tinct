@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom'
 import { describe, expect, it } from 'vitest'
 import { BOOKS, getBook } from './data/bookRegistry'
 import notes from './data/editionNotes.generated.json'
+import chapterPagesManifest from './data/chapterPages.generated.json'
 import { handleSeoAndStaticRequest, HOME_H1, HOME_TITLE } from './worker/routes/seo'
 import { renderChapterPages, renderShelfHubs } from './seo/chapterPages'
 import { withoutRestrictedCards } from './worker/lib/regionGate'
@@ -39,12 +40,28 @@ describe('the home page (/)', () => {
   it('is titled and headed by search intent, under 60 characters', async () => {
     const html = await home()
     expect(html).toContain(`<title>${HOME_TITLE}</title>`)
-    expect(HOME_TITLE).toBe('Read Classics in Modern English with an AI Companion | Tinct')
+    // SEO Week 1 (Anders, 10 Dec 2026): the new title, and the h1 shown above the featured book.
+    expect(HOME_TITLE).toBe('Tinct: classics in modern English beside the original')
     expect(HOME_TITLE.length).toBeLessThanOrEqual(60)
-    expect(html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g)).toEqual([`<h1 class="sr-only">${HOME_H1}</h1>`])
+    expect(html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g)).toEqual([`<h1 class="home-h1">${HOME_H1}</h1>`])
+    expect(HOME_H1).toBe('Read classic books in modern English')
+    expect(html).toContain(`<div class="hero-copy"><h1 class="home-h1">${HOME_H1}</h1>`)
   })
 
-  it('names the organisation and the site, with only what terms.html says (no sameAs)', async () => {
+  it('links every shelf hub and every book page as plain HTML (SEO Week 1)', async () => {
+    const html = await home()
+    const books = [...html.matchAll(/<a href="\/read\/([a-z0-9-]+)">/g)].map(match => match[1])
+    expect(new Set(books).size).toBeGreaterThanOrEqual(100)
+    expect(books).toContain('odyssey')
+    const hubs = [...html.matchAll(/<a href="\/read\/shelf\/([a-z0-9-]+)">/g)].map(match => match[1])
+    // Every indexable shelf hub (16 at SEO Week 1, 21 after Wave 4 on 10 Dec 2026), once each.
+    const indexableHubs = Object.entries(chapterPagesManifest.hubs as Record<string, boolean>).filter(([, indexable]) => indexable).map(([id]) => id)
+    expect(hubs.slice().sort()).toEqual(indexableHubs.sort())
+    expect(html).toContain('<nav class="site-footer-books" aria-label="All books"><details><summary>All books</summary><ul>')
+  })
+
+  // sameAs: Tinct's own profiles, confirmed by Anders on 10 Dec 2026.
+  it('names the organisation and the site, with what terms.html says and its confirmed profiles', async () => {
     const html = await home()
     const [organization] = typed(html, '/', 'Organization')
     expect(organization).toEqual({
@@ -53,11 +70,11 @@ describe('the home page (/)', () => {
       legalName: 'Tinct ApS',
       founder: { '@type': 'Person', name: 'Anders K. Hvelplund' },
       address: { '@type': 'PostalAddress', addressLocality: 'Copenhagen', addressCountry: 'DK' },
+      sameAs: ['https://www.instagram.com/tinctapp/', 'https://www.tiktok.com/@tinct.app', 'https://www.youtube.com/@Tinct'],
     })
     expect(existsSync('public/brand/20260921/apple-touch-icon.png')).toBe(true)
     expect(read('public/terms.html')).toContain('operated by Tinct ApS (CVR 46867645), Luftmarinegade 130, 1432 København K, Denmark (contact@tinct.app)')
     expect(typed(html, '/', 'WebSite')).toHaveLength(1)
-    expect(html).not.toContain('sameAs')
   })
 })
 

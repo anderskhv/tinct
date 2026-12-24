@@ -37,6 +37,11 @@ vi.mock('./readingMemory/deviceStore', async original => ({
 vi.mock('./preReader/libraryRecap', async original => ({
   ...await original<typeof import('./preReader/libraryRecap')>(), readingList: calls.readingList,
 }))
+// These rows stand for books already being read: Continue's three-turn rule (preReader/continueGate.ts) is
+// proved with real places in libraryTwoReadingContinue.test.ts, not here.
+vi.mock('./preReader/continueGate', async original => ({
+  ...await original<typeof import('./preReader/continueGate')>(), readContinueGate: () => null,
+}))
 
 function gate<T>() {
   let resolve!: (value: T) => void
@@ -275,6 +280,21 @@ it('hands Continue the exact saved edition and location without writing a readin
   expect(await api.readerDestination('frankenstein',null)).toBe('/reader')
   expect(JSON.parse(sessionStorage.getItem('tinct:lab-reader-handoff')!)).toMatchObject({bookId:'frankenstein',primaryEditionKey:'original-en',savedPlace:{bookId:'frankenstein',chapterNumber:7,page:4,paragraphIndex:11,wordIndex:23}})
   expect(localStorage.getItem('tinct-lab-position')).toBe(before)
+})
+
+it('opens a discovery cover with the in-flight catalogue, without downloading it again for the place or edition', async () => {
+  const fetch = vi.fn().mockRejectedValue(new Error('unexpected download'))
+  vi.stubGlobal('fetch', fetch)
+  calls.auth.mockResolvedValue({ data: { session: null } })
+  calls.localPositions.mockReturnValue(emptyLabPositionState('device-a', null))
+  const api = await import('./libraryTwoReading')
+  const catalogue = Promise.resolve({ books: [{ id: 'frankenstein', title: 'Frankenstein', author: 'Mary Shelley',
+    editions: [{ key: 'original-en', language: 'en', style: 'original' }] }] })
+  expect(await api.readerDestination('frankenstein', null, { catalogue })).toBe('/reader')
+  expect(fetch.mock.calls.filter(([url]) => String(url).includes('catalogue.json'))).toHaveLength(0)
+  expect(JSON.parse(sessionStorage.getItem('tinct:lab-reader-handoff')!)).toMatchObject({
+    bookId: 'frankenstein', primaryEditionKey: 'original-en', savedPlace: { chapterNumber: 1, page: 0, paragraphIndex: 0, wordIndex: 0 },
+  })
 })
 
 it('paints only the resolved viewer’s cached shelf while fresh cloud state is pending',async()=>{
@@ -713,6 +733,63 @@ describe('the introduction picker shows the edition Begin reading opens', () => 
         expect(await opened(api, id, shown)).toBe(shown)
       }
     }
+  })
+
+  // The profile column defaults to 'modern', so a stored 'modern' only counts once the reader picked it in
+  // Settings on this device (tinct:new-books-open-in-chosen); otherwise the catalogue default, Original, opens.
+  it('a stored Modern opens Modern only when the reader chose it on this device', async () => {
+    const originalFirst = books.map(book => ({ ...book, defaultEditionKey: 'original-en' }))
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ books: originalFirst }))))
+    localStorage.setItem('tinct:new-books-open-in', 'modern')
+    let api = await import('./libraryTwoReading')
+    expect(await api.initialEdition('frankenstein')).toBe('original-en')
+    expect(await opened(api, 'frankenstein', 'original-en')).toBe('original-en')
+    vi.resetModules()
+    const social = await import('./social/socialClient')
+    social.rememberNewBooksOpenInChosen(true)
+    expect(localStorage.getItem('tinct:new-books-open-in-chosen')).toBe('1')
+    api = await import('./libraryTwoReading')
+    expect(await api.initialEdition('frankenstein')).toBe('modern-en')
+    expect(await opened(api, 'frankenstein', 'modern-en')).toBe('modern-en')
+    // Sign-out wipes the choice with the value it qualifies: the next account starts from the default.
+    const { clearLocalUserData } = await import('./services/storage')
+    clearLocalUserData()
+    expect(localStorage.getItem('tinct:new-books-open-in-chosen')).toBeNull()
+  })
+
+  // Anders, 16 Dec 2026: "if we have existing users on modern english as their default keep that as their default".
+  it('a reader from before Original became the default keeps Modern English for new books; a new reader gets Original', async () => {
+    const originalFirst = books.map(book => ({ ...book, defaultEditionKey: 'original-en' }))
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ books: originalFirst }))))
+    const { ORIGINAL_DEFAULT_SINCE } = await import('./social/socialClient')
+    const placeAt = (updatedAt: number) => JSON.stringify({ books: { hamlet: { bookId: 'hamlet', chapterNumber: 1, sequentialChapter: 1, paragraphIndex: 0, wordIndex: 0, primaryEditionKey: 'modern-en', updatedAt, deviceId: 'd', rev: 1 } } })
+    // Started after the change (anonymous, a place from today on): the catalogue default.
+    localStorage.setItem('tinct-lab-position', placeAt(ORIGINAL_DEFAULT_SINCE + 1000))
+    let api = await import('./libraryTwoReading')
+    expect(await api.initialEdition('frankenstein')).toBe('original-en')
+    expect(localStorage.getItem('tinct:read-before-original-default')).toBeNull()
+    // Read here before it: Modern English, remembered even after reading on bumps the place's time.
+    vi.resetModules()
+    localStorage.setItem('tinct-lab-position', placeAt(ORIGINAL_DEFAULT_SINCE - 86_400_000))
+    api = await import('./libraryTwoReading')
+    expect(await api.initialEdition('frankenstein')).toBe('modern-en')
+    expect(await opened(api, 'frankenstein', 'modern-en')).toBe('modern-en')
+    localStorage.setItem('tinct-lab-position', placeAt(ORIGINAL_DEFAULT_SINCE + 1000))
+    expect(await api.initialEdition('the-prince')).toBe('modern-en')
+    // An explicit Original still wins for such a reader.
+    localStorage.setItem('tinct:new-books-open-in', 'human')
+    expect(await api.initialEdition('the-prince')).toBe('original-en')
+  })
+
+  it('an account created before the change keeps its stored Modern English as a real choice', async () => {
+    const social = await import('./social/socialClient')
+    const profile = (accountCreatedAt: string) => async () => new Response(JSON.stringify({ profile: { handle: 'reader', newBooksOpenIn: 'modern', readingLanguages: ['en'], accountCreatedAt } }))
+    await social.fetchOwnProfile('t', null, profile(new Date(social.ORIGINAL_DEFAULT_SINCE + 1000).toISOString()) as never)
+    expect(social.newBooksOpenInChosen()).toBe(false)
+    expect(social.effectiveNewBooksOpenIn()).toBeNull()
+    await social.fetchOwnProfile('t', null, profile('2026-03-01T10:00:00Z') as never)
+    expect(social.newBooksOpenInChosen()).toBe(true)
+    expect(social.effectiveNewBooksOpenIn()).toBe('modern')
   })
 
   it('a Danish reading language shows and opens the offered Danish edition', async () => {

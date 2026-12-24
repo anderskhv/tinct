@@ -39,3 +39,18 @@ it('excludes tombstones and safely names a Markdown download', () => {
   expect(markdown).toContain('0 entries')
   expect(sharedNotebookFilename('Bad / title:*?')).toBe('Bad title notebook.md')
 })
+
+it('exports structured Define JSON answers as readable prose', () => {
+  const defineCard: ChatConversation = {
+    ...card,
+    id: 'mc-def',
+    messages: [{ id: 'a', role: 'assistant', content: JSON.stringify({ kind: 'definition', definition: 'Noun. A sovereign ruler.' }), timestamp: 1780000000002 }],
+    card: { id: 'def', kind: 'define', chapterNumber: 2, text: 'monarch', at: 1780000000001, u: 1780000000002 },
+  }
+  const markdown = sharedNotebookMarkdown({
+    title: 'My EPUB', bookId: 'epub:abc', editionKey: 'own-en', highlights: [], chapterNotes: [],
+    conversations: [defineCard], chapterTitle: n => `Chapter ${n}`, quote: () => null,
+  })
+  expect(markdown).toContain('**A.** Noun. A sovereign ruler.')
+  expect(markdown).not.toContain('"kind"')
+})

@@ -30,7 +30,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 22,
+    "x": 26,
     "y": 60,
     "width": 78.75,
     "height": 22
@@ -41,36 +41,36 @@
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "1 · Loomings ∨",
    "box": {
-    "x": 119.75,
+    "x": 123.75,
     "y": 57.5,
     "width": 125.5,
     "height": 27
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [phone page, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 140.25
+    "height": 94.5
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [phone page, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 282.75,
+    "y": 227,
     "width": 62,
     "height": 62
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
@@ -163,9 +163,9 @@
    "count": 0
   },
   {
-   "name": "\"ai narration · {chapter}\" on the ribbon (rule 13.1)",
+   "name": "\"ai narration · {chapter}\" on the ribbon (rule 13.1) [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-ribbon-label\"]",
-   "text": "ai narration · loomings",
+   "text": "AI narration · Loomings",
    "domText": "AI narration · Loomings",
    "style": {
     "font-size": "11.5px",
@@ -216,6 +216,11 @@
     "background-color": "token:nr-audio-word"
    },
    "text": "a"
+  },
+  {
+   "name": "the fold lies on the page’s spine side (rule 7.13; owner ruling 9 Dec 2026, owner round 1)",
+   "selector": "[data-testid=\"lab-root\"][data-nr-leaf]",
+   "count": 1
   }
  ],
  "accept": []

@@ -1,0 +1,170 @@
+{
+ "book": {
+  "id": "pd-pg-2467",
+  "title": "Ghosts",
+  "author": "Henrik Ibsen",
+  "description": "Mrs Alving opens an orphanage in her late husband's name to bury the truth about him, and her son comes home carrying it. Ibsen's play about inherited lies was banned on several stages for its subject.",
+  "wordCount": 24229,
+  "coverColor": "#1e1c15",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Archer (1907)",
+    "aligned": false,
+    "hasAudio": false,
+    "translator": "William Archer",
+    "year": 1907
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-2467",
+  "title": "Ghosts",
+  "author": "Henrik Ibsen",
+  "summary": "Mrs Alving opens an orphanage in her late husband's name to bury the truth about him, and her son comes home carrying it. Ibsen's play about inherited lies was banned on several stages for its subject.",
+  "blurb": "Mrs Alving opens an orphanage in her late husband's name to bury the truth about him, and her son comes home carrying it. Ibsen's play about inherited lies was banned on several stages for its subject.",
+  "displayYear": "1881",
+  "wordCount": 24229,
+  "cover": {
+   "kind": "generated",
+   "background": "#1e1c15",
+   "accent": "#e9dfc4",
+   "spine": "#1e1c15"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-2467/cover",
+   "srcSet": "/api/public-books/pd-pg-2467/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "modern-drama"
+  ],
+  "houseIds": [
+   "drama"
+  ],
+  "placement": [
+   {
+    "houseId": "drama",
+    "houseTitle": "Drama",
+    "houseSubtitle": "The plays, in four Shakespearean modes and a Greek tradition",
+    "houseHue": 265,
+    "shelfId": "modern-drama",
+    "shelfTitle": "Modern Drama",
+    "shelfSubtitle": "Goethe's Faust",
+    "shelfHue": 265
+   }
+  ],
+  "topics": [
+   "drama",
+   "modern",
+   "Modern Drama",
+   "Drama"
+  ],
+  "form": "drama",
+  "era": "modern",
+  "year": 1881,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Archer (1907)",
+    "translator": "William Archer",
+    "year": 1907,
+    "aligned": false,
+    "group": "human",
+    "provenance": "human-translation",
+    "provenanceLabel": "Human translation by William Archer",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 24229,
+    "readingStructure": {
+     "totalParagraphs": 1181,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Introduction",
+       "paragraphCount": 12
+      },
+      {
+       "number": 2,
+       "title": "A Family-Drama in Three Acts",
+       "paragraphCount": 4
+      },
+      {
+       "number": 3,
+       "title": "Act 1",
+       "paragraphCount": 461
+      },
+      {
+       "number": 4,
+       "title": "Act 2 — [The same room. The mist still lies heavy over the landscape.]",
+       "paragraphCount": 431
+      },
+      {
+       "number": 5,
+       "title": "Act 3",
+       "paragraphCount": 273
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 1181,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "Introduction",
+     "paragraphCount": 12
+    },
+    {
+     "number": 2,
+     "title": "A Family-Drama in Three Acts",
+     "paragraphCount": 4
+    },
+    {
+     "number": 3,
+     "title": "Act 1",
+     "paragraphCount": 461
+    },
+    {
+     "number": 4,
+     "title": "Act 2 — [The same room. The mist still lies heavy over the landscape.]",
+     "paragraphCount": 431
+    },
+    {
+     "number": 5,
+     "title": "Act 3",
+     "paragraphCount": 273
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100014,
+  "public": {
+   "workId": "pg:2467",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/8121",
+   "licence": "Public domain",
+   "addedAt": "2026-10-09T06:39:48.753Z"
+  }
+ }
+}

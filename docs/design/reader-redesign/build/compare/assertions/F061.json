@@ -35,7 +35,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 22,
+    "x": 26,
     "y": 60,
     "width": 78.75,
     "height": 22
@@ -46,7 +46,7 @@
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "1 · Loomings ∨",
    "box": {
-    "x": 119.75,
+    "x": 123.75,
     "y": 57.5,
     "width": 125.5,
     "height": 27
@@ -55,7 +55,7 @@
   {
    "name": "progress line",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "page 20 of 20 · 100% of chapter",
+   "text": "20",
    "box": {
     "x": 0,
     "y": 801,
@@ -68,15 +68,15 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 687
    }
   },
   {
-   "name": "chapter-end line",
+   "name": "chapter-end line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-end\"]",
-   "text": "summary · next chapter →",
+   "text": "Summary · Next chapter →",
    "box": {
     "width": 338,
     "height": 18
@@ -94,22 +94,22 @@
    }
   },
   {
-   "name": "summary on the chapter-end line",
+   "name": "summary on the chapter-end line [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-end-summary\"]",
-   "text": "summary",
+   "text": "Summary",
    "box": {
-    "x": 91,
-    "width": 64.75,
+    "x": 113.3,
+    "width": 52.1,
     "height": 18
    }
   },
   {
-   "name": "next chapter on the chapter-end line",
+   "name": "next chapter on the chapter-end line [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
    "selector": "[data-testid=\"nr-chapter-end-next\"]",
-   "text": "next chapter →",
+   "text": "Next chapter →",
    "box": {
-    "x": 173.5,
-    "width": 125.5,
+    "x": 191.3,
+    "width": 86.7,
     "height": 18
    }
   },
@@ -120,14 +120,19 @@
    "box": {}
   },
   {
-   "name": "the account link",
+   "name": "the account link [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-account-link\"]",
    "text": "create a free account",
    "box": {
-    "x": 156.75,
-    "width": 193.75,
-    "height": 46
+    "x": 227.6,
+    "width": 126.7,
+    "height": 22
    }
+  },
+  {
+   "name": "the fold lies on the page’s spine side (rule 7.13; owner ruling 9 Dec 2026, owner round 1)",
+   "selector": "[data-testid=\"lab-root\"][data-nr-leaf]",
+   "count": 1
   }
  ],
  "accept": []

@@ -55,36 +55,36 @@
    }
   },
   {
-   "name": "edition in the top bar",
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-header-edition\"]",
-   "text": "· original · 1851 ∨",
+   "text": "Original · 1851 ∨",
    "box": {
     "y": 18.5,
     "height": 19
    }
   },
   {
-   "name": "the sheet",
+   "name": "the sheet [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-sheet\"]",
    "box": {
     "x": 104,
-    "width": 984
+    "width": 936
    }
   },
   {
-   "name": "text region",
+   "name": "text region [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
-    "x": 286,
-    "width": 620
+    "x": 200,
+    "width": 744
    }
   },
   {
-   "name": "The End",
+   "name": "The End [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-end-page\"]",
    "box": {
     "x": 104,
-    "width": 984
+    "width": 936
    }
   },
   {
@@ -120,7 +120,7 @@
    }
   },
   {
-   "name": "\"THE END\" in spaced capitals",
+   "name": "\"THE END\" in spaced capitals [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-heading\"]",
    "text": "THE END",
    "domText": "The end",
@@ -130,18 +130,18 @@
     "color": "token:nr-ink"
    },
    "box": {
-    "y": 495
+    "y": 366.2
    }
   },
   {
-   "name": "the full title in italic",
+   "name": "the full title in italic [owner ruling 10 Dec 2026: notes closer to the text]",
    "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-book\"]",
    "text": "Moby-Dick; or, The Whale",
    "style": {
     "font-style": "italic"
    },
    "box": {
-    "y": 570
+    "y": 440.2
    }
   },
   {
@@ -164,9 +164,9 @@
    }
   },
   {
-   "name": "\"summary of the book\"",
+   "name": "\"summary of the book\" [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-action\"][data-action=\"summary\"]",
-   "text": "summary of the book",
+   "text": "Summary of the book",
    "domText": "Summary of the book",
    "style": {
     "color": "token:nr-accent"
@@ -182,9 +182,9 @@
    }
   },
   {
-   "name": "\"back to the library\"",
+   "name": "\"back to the library\" [no all caps, owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-end-page\"] [data-testid=\"nr-end-action\"][data-action=\"library\"]",
-   "text": "back to the library",
+   "text": "Back to the library",
    "domText": "Back to the library",
    "style": {
     "color": "token:nr-accent"

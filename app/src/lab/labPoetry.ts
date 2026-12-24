@@ -45,7 +45,7 @@ const VERSES_PER_PARAGRAPH = 5
 
 /** Chapter texts of editions whose poetry is stored one line per paragraph. */
 const lineated = new Set<string>()
-const joinCache = new WeakMap<string[], boolean[]>()
+let joinCache = new WeakMap<string[], boolean[]>()
 
 function chapterKey(paragraphs: string[]): string {
   return `${paragraphs.length}\u0001${paragraphs[0] ?? ''}\u0001${paragraphs[paragraphs.length - 1] ?? ''}`
@@ -115,11 +115,60 @@ export function lineatedProseJoins(paragraphs: string[]): boolean[] {
   return joins
 }
 
+/**
+ * The new reader sets a poetry chapter as poetry, one line per stored paragraph (DESIGN-RULES.md 16.2; STATES.md F289
+ * change 6): it turns this on when its code loads (newReader/editions). Off, which is always the case with the new
+ * reader's switch off, every chapter is joined exactly as before.
+ */
+let poetryAsLines = false
+export function setPoetryAsLines(on: boolean): void {
+  if (poetryAsLines === on) return
+  poetryAsLines = on
+  joinCache = new WeakMap<string[], boolean[]>()
+}
+
+/** A paragraph that does not open with a verse number and follows one that does (or another such line). */
+function continuationLines(paragraphs: string[]): boolean[] {
+  let inVerse = false
+  return paragraphs.map(text => {
+    if (verseNumber(text) != null) { inVerse = true; return false }
+    return inVerse
+  })
+}
+
+/**
+ * A Bible chapter of a lineated edition where more than half the paragraphs are continuation lines (designer default)
+ * and the chapter is not mostly prose by its words. 1 Peter 2 quotes the Prophets line by line between long prose
+ * paragraphs: 17 of its 31 paragraphs are lines, but nearly three quarters of its words stand in prose paragraphs, and
+ * set as a poem every prose paragraph hung indented under its verse number (owner feedback 18 Dec). Such a chapter
+ * is prose with quotations, joined as every other edition sets it.
+ */
+export function isPoetryChapter(paragraphs: string[]): boolean {
+  if (!lineated.has(chapterKey(paragraphs))) return false
+  const lines = continuationLines(paragraphs)
+  if (lines.filter(Boolean).length * 2 <= paragraphs.length) return false
+  const words = paragraphs.map(wordCount)
+  const prose = words.reduce((sum, count) => sum + (count > PROSE_LINE_MAX_WORDS ? count : 0), 0)
+  return prose * 2 <= words.reduce((sum, count) => sum + count, 0)
+}
+
+/**
+ * In a poetry chapter set as lines: whether paragraph `index` opens a verse ('start') or continues one ('line').
+ * A paragraph too long to be a line of verse is the prose a poetry chapter carries (a narrative frame in the
+ * Prophets): null, an ordinary paragraph with no hanging indent (owner feedback 18 Dec).
+ */
+export function poetryLineKind(paragraphs: string[], index: number): 'start' | 'line' | null {
+  if (!poetryAsLines || !isPoetryChapter(paragraphs)) return null
+  const text = paragraphs[index] ?? ''
+  if (wordCount(text) > PROSE_LINE_MAX_WORDS) return null
+  return verseNumber(text) != null || index === 0 ? 'start' : 'line'
+}
+
 /** Join flags for a chapter; all false for any chapter not registered as lineated. */
 export function proseJoins(paragraphs: string[]): boolean[] {
   let joins = joinCache.get(paragraphs)
   if (!joins) {
-    joins = lineated.has(chapterKey(paragraphs)) ? lineatedProseJoins(paragraphs) : paragraphs.map(() => false)
+    joins = lineated.has(chapterKey(paragraphs)) && !(poetryAsLines && isPoetryChapter(paragraphs)) ? lineatedProseJoins(paragraphs) : paragraphs.map(() => false)
     joinCache.set(paragraphs, joins)
   }
   return joins

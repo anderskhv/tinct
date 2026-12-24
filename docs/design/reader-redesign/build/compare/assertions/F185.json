@@ -1,0 +1,263 @@
+{
+ "frame": "F185",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 599.9,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 1 — Loomings",
+   "box": {
+    "x": 701.7,
+    "y": 17.5,
+    "width": 138.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "Original · 1851 ∨",
+   "box": {
+    "x": 1173.1,
+    "y": 18.5,
+    "width": 104.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the book [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-book\"]",
+   "box": {
+    "x": 64,
+    "y": 78,
+    "width": 1312,
+    "height": 770
+   }
+  },
+  {
+   "name": "left page [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-page-left\"]",
+   "box": {
+    "x": 64,
+    "y": 78,
+    "width": 656,
+    "height": 770
+   }
+  },
+  {
+   "name": "right page [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "box": {
+    "x": 720,
+    "y": 78,
+    "width": 656,
+    "height": 770
+   }
+  },
+  {
+   "name": "no running head on the left-hand page [owner ruling 16 Dec 2026: \"we should actually cut these top headers, except for compare mode\"]",
+   "selector": "[data-testid=\"nr-running-head-left\"]",
+   "count": 0
+  },
+  {
+   "name": "no running head on the right-hand page [owner ruling 16 Dec 2026: \"we should actually cut these top headers, except for compare mode\"]",
+   "selector": "[data-testid=\"nr-running-head-right\"]",
+   "count": 0
+  },
+  {
+   "name": "left folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-folio-left\"]",
+   "text": "2",
+   "box": {
+    "x": 64,
+    "y": 817.1,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "right folio [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-folio-right\"]",
+   "text": "3",
+   "box": {
+    "x": 720,
+    "y": 817.1,
+    "width": 656,
+    "height": 17
+   }
+  },
+  {
+   "name": "text region 1 [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 138,
+    "y": 125.8,
+    "width": 532,
+    "height": 676.7
+   }
+  },
+  {
+   "name": "text region 2 [book margins, 10 Dec 2026] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-text\"]",
+   "index": 1,
+   "box": {
+    "x": 770,
+    "y": 125.8,
+    "width": 532,
+    "height": 676.7
+   }
+  },
+  {
+   "name": "dot between book title and chapter",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "Aa in the top bar",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "Talk status [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-talk-status\"]",
+   "text": "Listening",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-on-cloth"
+   }
+  },
+  {
+   "name": "Talk control \"Mute\" [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-talk-mute\"]",
+   "attrs": {
+    "aria-label": "Mute"
+   }
+  },
+  {
+   "name": "Talk control \"1×\" [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-talk-speed\"]",
+   "text": "1×"
+  },
+  {
+   "name": "Talk control \"End\" [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-talk-end\"]",
+   "attrs": {
+    "aria-label": "End"
+   }
+  },
+  {
+   "name": "the line under the book stays, under Talk's ribbon on the spread (rule 5.8 as amended 17 Dec 2026: the chapter % stays visible) [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "count": 1
+  },
+  {
+   "name": "right page: no padding, no line while a panel is open (rule 2.3)",
+   "selector": "[data-testid=\"nr-page-right\"]",
+   "style": {
+    "padding-top": "0px",
+    "padding-bottom": "0px",
+    "border-bottom-width": "0px"
+   }
+  },
+  {
+   "name": "Talk is the narration ribbon, in its frame and place [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a] [owner ruling 14 Dec 2026] [owner ruling 16 Dec 2026] [Anders's round-2 picks, 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-ribbon\"]",
+   "attrs": {
+    "data-mode": "talk"
+   },
+   "box": {
+    "x": 64,
+    "y": 838,
+    "width": 1330.5,
+    "height": 44
+   }
+  },
+  {
+   "name": "Talk's row inside the ribbon [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon\"] [data-testid=\"nr-talk\"]",
+   "count": 1
+  },
+  {
+   "name": "no Talk panel or card [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"talk\"], .nr-talk-layer",
+   "count": 0
+  },
+  {
+   "name": "the toggle back to narration (▶) [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon-toggle\"]",
+   "attrs": {
+    "data-to": "narration"
+   }
+  }
+ ],
+ "accept": [
+  {
+   "rect": [
+    720,
+    812,
+    656,
+    6
+   ],
+   "reason": "ERRATA (rule 2.3): no padding and no line at the right page's foot while a panel is open"
+  }
+ ]
+}

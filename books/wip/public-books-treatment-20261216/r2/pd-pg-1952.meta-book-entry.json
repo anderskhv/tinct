@@ -1,0 +1,129 @@
+{
+ "book": {
+  "id": "pd-pg-1952",
+  "title": "The Yellow Wallpaper",
+  "author": "Charlotte Perkins Gilman",
+  "description": "A woman confined by her physician husband to a rented nursery for a 'rest cure' writes in secret, and comes to see a figure behind the room's wallpaper. Gilman's story drew on her own treatment.",
+  "wordCount": 6082,
+  "coverColor": "#171c19",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1892)",
+    "aligned": false,
+    "hasAudio": false,
+    "year": 1892
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-1952",
+  "title": "The Yellow Wallpaper",
+  "author": "Charlotte Perkins Gilman",
+  "summary": "A woman confined by her physician husband to a rented nursery for a 'rest cure' writes in secret, and comes to see a figure behind the room's wallpaper. Gilman's story drew on her own treatment.",
+  "blurb": "A woman confined by her physician husband to a rented nursery for a 'rest cure' writes in secret, and comes to see a figure behind the room's wallpaper. Gilman's story drew on her own treatment.",
+  "displayYear": "1892",
+  "wordCount": 6082,
+  "cover": {
+   "kind": "generated",
+   "background": "#171c19",
+   "accent": "#e9dfc4",
+   "spine": "#171c19"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-1952/cover",
+   "srcSet": "/api/public-books/pd-pg-1952/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "american-novels"
+  ],
+  "houseIds": [
+   "novel"
+  ],
+  "placement": [
+   {
+    "houseId": "novel",
+    "houseTitle": "Fiction",
+    "houseSubtitle": "Novels and stories, by tradition",
+    "houseHue": 25,
+    "shelfId": "american-novels",
+    "shelfTitle": "American Novels",
+    "shelfSubtitle": "Melville and Chopin",
+    "shelfHue": 200
+   }
+  ],
+  "topics": [
+   "short-stories",
+   "modern",
+   "American Novels",
+   "Fiction"
+  ],
+  "form": "short-stories",
+  "era": "modern",
+  "year": 1892,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1892)",
+    "translator": null,
+    "year": 1892,
+    "aligned": false,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 6082,
+    "readingStructure": {
+     "totalParagraphs": 268,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "The Yellow Wallpaper",
+       "paragraphCount": 268
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 268,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "The Yellow Wallpaper",
+     "paragraphCount": 268
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100029,
+  "public": {
+   "workId": "pg:1952",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/1952",
+   "licence": "Public domain",
+   "addedAt": "2026-10-09T07:46:13.782Z"
+  }
+ }
+}

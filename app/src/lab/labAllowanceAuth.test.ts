@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 /**
- * Chapter notes and Catch me up serve signed-out readers too. While the AI
- * allowance is on they carry the reader's session, so the Worker charges and
- * gates a signed-in reader's own generations; while it is off the requests
- * are exactly as before (no session, no token read).
+ * Chapter notes and Catch me up serve signed-out readers too. They carry the
+ * reader's session whether or not the AI allowance is on, so the Worker charges
+ * and gates a signed-in reader's own generations and never refuses them at the
+ * guest ceiling (Anders, 9 Dec 2026: "signed in users shouldn't be blocked").
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -23,19 +23,19 @@ const headersOf = (fetchImpl: ReturnType<typeof vi.fn>) => (fetchImpl.mock.calls
 beforeEach(() => { localStorage.clear(); resetCatchUpMemory() })
 afterEach(() => { switchState.on = false })
 
-describe('switch off: requests unchanged', () => {
-  it('chapter notes neither read the token nor send it', async () => {
+describe('switch off: the reader is still named, so their cards never draw on the guest ceiling', () => {
+  it('chapter notes read the token and send it', async () => {
     const readToken = vi.fn(async () => 'tok')
     const fetchImpl = vi.fn(async () => notesResponse())
     expect(await fetchChapterNotes(notesRequest, { fetchImpl, readToken })).toMatchObject({ ok: true })
-    expect(readToken).not.toHaveBeenCalled()
-    expect(headersOf(fetchImpl).Authorization).toBeUndefined()
+    expect(readToken).toHaveBeenCalled()
+    expect(headersOf(fetchImpl).Authorization).toBe('Bearer tok')
   })
 
-  it('Catch me up sends no session for an earlier chapter', async () => {
+  it('Catch me up sends the session for an earlier chapter', async () => {
     const fetchImpl = vi.fn(async () => Response.json({ summary: 'Anna arrives in Moscow and meets Vronsky at the station.' }))
     await fetchCatchUpEntry(pastUnit, { token: 'tok', fetchImpl })
-    expect(headersOf(fetchImpl).Authorization).toBeUndefined()
+    expect(headersOf(fetchImpl).Authorization).toBe('Bearer tok')
   })
 })
 

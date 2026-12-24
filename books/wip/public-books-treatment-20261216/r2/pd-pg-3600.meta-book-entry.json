@@ -1,0 +1,1385 @@
+{
+ "book": {
+  "id": "pd-pg-3600",
+  "title": "Essays of Michel de Montaigne — Complete",
+  "author": "Michel de Montaigne",
+  "description": "Montaigne's essays, from On Idleness to Of Experience, in Charles Cotton's translation: a man testing his judgement on everything from cannibals to friendship to his kidney stones, and inventing the essay as he goes.",
+  "wordCount": 500856,
+  "coverColor": "#1c1b17",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Cotton/Hazlitt (1877)",
+    "aligned": false,
+    "hasAudio": false,
+    "translator": "Charles Cotton, ed. W. Carew Hazlitt",
+    "year": 1877
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-3600",
+  "title": "Essays of Michel de Montaigne — Complete",
+  "author": "Michel de Montaigne",
+  "summary": "Montaigne's essays, from On Idleness to Of Experience, in Charles Cotton's translation: a man testing his judgement on everything from cannibals to friendship to his kidney stones, and inventing the essay as he goes.",
+  "blurb": "Montaigne's essays, from On Idleness to Of Experience, in Charles Cotton's translation: a man testing his judgement on everything from cannibals to friendship to his kidney stones, and inventing the essay as he goes.",
+  "displayYear": "1580",
+  "wordCount": 500856,
+  "cover": {
+   "kind": "generated",
+   "background": "#1c1b17",
+   "accent": "#e9dfc4",
+   "spine": "#1c1b17"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-3600/cover",
+   "srcSet": "/api/public-books/pd-pg-3600/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "modern-philosophy"
+  ],
+  "houseIds": [
+   "philosophy"
+  ],
+  "placement": [
+   {
+    "houseId": "philosophy",
+    "houseTitle": "Philosophy",
+    "houseSubtitle": "What is real, how to live",
+    "houseHue": 215,
+    "shelfId": "modern-philosophy",
+    "shelfTitle": "Modern Philosophy",
+    "shelfSubtitle": "Descartes through Nietzsche",
+    "shelfHue": 215
+   }
+  ],
+  "topics": [
+   "philosophy",
+   "early-modern",
+   "Modern Philosophy",
+   "Philosophy"
+  ],
+  "form": "philosophy",
+  "era": "early-modern",
+  "year": 1580,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Cotton/Hazlitt (1877)",
+    "translator": "Charles Cotton, ed. W. Carew Hazlitt",
+    "year": 1877,
+    "aligned": false,
+    "group": "human",
+    "provenance": "human-translation",
+    "provenanceLabel": "Human translation by Charles Cotton, ed. W. Carew Hazlitt",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 500856,
+    "readingStructure": {
+     "totalParagraphs": 6960,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Preface",
+       "paragraphCount": 12
+      },
+      {
+       "number": 2,
+       "title": "The Life of Montaigne",
+       "paragraphCount": 37
+      },
+      {
+       "number": 3,
+       "title": "1.——To Monsieur de MONTAIGNE",
+       "paragraphCount": 24
+      },
+      {
+       "number": 4,
+       "title": "2.——To Monseigneur, Monseigneur de MONTAIGNE.",
+       "paragraphCount": 4
+      },
+      {
+       "number": 5,
+       "title": "3.——To Monsieur, Monsieur de LANSAC",
+       "paragraphCount": 3
+      },
+      {
+       "number": 6,
+       "title": "4.——To Monsieur, Monsieur de MESMES, Lord of Roissy and Malassize, Privy",
+       "paragraphCount": 3
+      },
+      {
+       "number": 7,
+       "title": "5.——To Monsieur, Monsieur de L’HOSPITAL, Chancellor of France",
+       "paragraphCount": 9
+      },
+      {
+       "number": 8,
+       "title": "—[ Printed before the ‘Vers Francois’ of Etienne de la Boetie, 8vo, Paris, 1572.]",
+       "paragraphCount": 8
+      },
+      {
+       "number": 9,
+       "title": "7.——To Mademoiselle de MONTAIGNE, my Wife.",
+       "paragraphCount": 3
+      },
+      {
+       "number": 10,
+       "title": "8.——To Monsieur DUPUY",
+       "paragraphCount": 2
+      },
+      {
+       "number": 11,
+       "title": "9.——To the Jurats of Bordeaux.",
+       "paragraphCount": 2
+      },
+      {
+       "number": 12,
+       "title": "—[The original is among the archives of Toulouse.]",
+       "paragraphCount": 2
+      },
+      {
+       "number": 13,
+       "title": "11.——To the same.",
+       "paragraphCount": 1
+      },
+      {
+       "number": 14,
+       "title": "12",
+       "paragraphCount": 3
+      },
+      {
+       "number": 15,
+       "title": "13.——To Mademoiselle PAULMIER.",
+       "paragraphCount": 2
+      },
+      {
+       "number": 16,
+       "title": "14.——To the King, Henry IV.",
+       "paragraphCount": 4
+      },
+      {
+       "number": 17,
+       "title": "15.——To the same.",
+       "paragraphCount": 4
+      },
+      {
+       "number": 18,
+       "title": "16.——To the Governor of Guienne.",
+       "paragraphCount": 9
+      },
+      {
+       "number": 19,
+       "title": "Chapter 1 — That Men by Various Ways Arrive at the Same End",
+       "paragraphCount": 11
+      },
+      {
+       "number": 20,
+       "title": "Chapter 2 — Of Sorrow",
+       "paragraphCount": 34
+      },
+      {
+       "number": 21,
+       "title": "Chapter 3 — That Our Affections Carry Themselves Beyond Us",
+       "paragraphCount": 33
+      },
+      {
+       "number": 22,
+       "title": "Chapter 4 — That the Soul Expends Its Passions Upon False Objects, Where the True Are Wanting",
+       "paragraphCount": 20
+      },
+      {
+       "number": 23,
+       "title": "Chapter 5 — Whether the Governor of a Place Besieged Ought Himself to Go Out to Parley",
+       "paragraphCount": 13
+      },
+      {
+       "number": 24,
+       "title": "Chapter 6 — That the Hour of Parley Dangerous",
+       "paragraphCount": 15
+      },
+      {
+       "number": 25,
+       "title": "Chapter 7 — That the Intention Is Judge of Our Actions",
+       "paragraphCount": 2
+      },
+      {
+       "number": 26,
+       "title": "Chapter 8 — Of Idleness",
+       "paragraphCount": 18
+      },
+      {
+       "number": 27,
+       "title": "Chapter 9 — Of Liars",
+       "paragraphCount": 11
+      },
+      {
+       "number": 28,
+       "title": "Chapter 10 — Of Quick or Slow Speech",
+       "paragraphCount": 5
+      },
+      {
+       "number": 29,
+       "title": "Chapter 11 — Of Prognostications",
+       "paragraphCount": 48
+      },
+      {
+       "number": 30,
+       "title": "Chapter 12 — Of Constancy",
+       "paragraphCount": 9
+      },
+      {
+       "number": 31,
+       "title": "Chapter 13 — The Ceremony of the Interview of Princes",
+       "paragraphCount": 4
+      },
+      {
+       "number": 32,
+       "title": "Chapter 14 — That Men Are Justly Punished for Being Obstinate in the Defence of a Fort That Is Not in Reason to Be Defended",
+       "paragraphCount": 4
+      },
+      {
+       "number": 33,
+       "title": "Chapter 15 — Of the Punishment of Cowardice",
+       "paragraphCount": 6
+      },
+      {
+       "number": 34,
+       "title": "Chapter 16 — A Proceeding of Some Ambassadors",
+       "paragraphCount": 13
+      },
+      {
+       "number": 35,
+       "title": "Chapter 17 — Of Fear",
+       "paragraphCount": 13
+      },
+      {
+       "number": 36,
+       "title": "Chapter 18 — That Men Are Not to Judge of Our Happiness Till After Death",
+       "paragraphCount": 20
+      },
+      {
+       "number": 37,
+       "title": "Chapter 19 — That to Study Philosopy Is to Learn to Die",
+       "paragraphCount": 178
+      },
+      {
+       "number": 38,
+       "title": "Chapter 20 — Of the Force of Imagination",
+       "paragraphCount": 31
+      },
+      {
+       "number": 39,
+       "title": "Chapter 21 — That the Profit of One Man Is the Damage of Another",
+       "paragraphCount": 4
+      },
+      {
+       "number": 40,
+       "title": "Chapter 22 — Of Custom, and That We Should Not Easily Change a Law Received",
+       "paragraphCount": 61
+      },
+      {
+       "number": 41,
+       "title": "Chapter 23 — Various Events From the Same Counsel",
+       "paragraphCount": 23
+      },
+      {
+       "number": 42,
+       "title": "Chapter 24 — Of Pedantry",
+       "paragraphCount": 79
+      },
+      {
+       "number": 43,
+       "title": "Chapter 25 — Of the Education of Children",
+       "paragraphCount": 183
+      },
+      {
+       "number": 44,
+       "title": "Chapter 26 — That It Is Folly to Measure Truth and Error by Our Own Capacity",
+       "paragraphCount": 31
+      },
+      {
+       "number": 45,
+       "title": "Chapter 27 — Of Friendship",
+       "paragraphCount": 80
+      },
+      {
+       "number": 46,
+       "title": "Chapter 28 — Nine and Twenty Sonnets of Estienne De La Boitie",
+       "paragraphCount": 3
+      },
+      {
+       "number": 47,
+       "title": "Chapter 29 — Of Moderation",
+       "paragraphCount": 27
+      },
+      {
+       "number": 48,
+       "title": "Chapter 30 — Of Cannibals",
+       "paragraphCount": 56
+      },
+      {
+       "number": 49,
+       "title": "Chapter 31 — That a Man Is Soberly to Judge of the Divine Ordinances",
+       "paragraphCount": 8
+      },
+      {
+       "number": 50,
+       "title": "Chapter 32 — That We Are to Avoid Pleasures, Even at the Expense of Life",
+       "paragraphCount": 4
+      },
+      {
+       "number": 51,
+       "title": "Chapter 33 — That Fortune Is Often-Times Observed to Act by the Rule of Reason",
+       "paragraphCount": 14
+      },
+      {
+       "number": 52,
+       "title": "Chapter 34 — Of One Defect in Our Government",
+       "paragraphCount": 3
+      },
+      {
+       "number": 53,
+       "title": "Chapter 35 — Of the Custom of Wearing Clothes",
+       "paragraphCount": 16
+      },
+      {
+       "number": 54,
+       "title": "Chapter 36 — Of Cato the Younger",
+       "paragraphCount": 39
+      },
+      {
+       "number": 55,
+       "title": "Chapter 37 — That We Laugh and Cry for the Same Thing",
+       "paragraphCount": 36
+      },
+      {
+       "number": 56,
+       "title": "Chapter 38 — Of Solitude",
+       "paragraphCount": 92
+      },
+      {
+       "number": 57,
+       "title": "Chapter 39 — A Consideration Upon Cicero",
+       "paragraphCount": 20
+      },
+      {
+       "number": 58,
+       "title": "Chapter 40 — That the Relish for Good and Evil Depends in Great Measure Upon the Opinion We Have of Them",
+       "paragraphCount": 102
+      },
+      {
+       "number": 59,
+       "title": "Chapter 41 — Not to Communicate a Man’s Honour",
+       "paragraphCount": 15
+      },
+      {
+       "number": 60,
+       "title": "Chapter 42 — Of the Inequality Amoungst Us",
+       "paragraphCount": 111
+      },
+      {
+       "number": 61,
+       "title": "Chapter 43 — Of Sumptuary Laws",
+       "paragraphCount": 8
+      },
+      {
+       "number": 62,
+       "title": "Chapter 44 — Of Sleep",
+       "paragraphCount": 2
+      },
+      {
+       "number": 63,
+       "title": "Chapter 45 — Of the Battle of Dreux",
+       "paragraphCount": 6
+      },
+      {
+       "number": 64,
+       "title": "Chapter 46 — Of Names",
+       "paragraphCount": 31
+      },
+      {
+       "number": 65,
+       "title": "Chapter 47 — Of the Uncertainty of Our Judgment",
+       "paragraphCount": 29
+      },
+      {
+       "number": 66,
+       "title": "Chapter 48 — Of War Horses, or Destriers",
+       "paragraphCount": 66
+      },
+      {
+       "number": 67,
+       "title": "Chapter 49 — Of Ancient Customs",
+       "paragraphCount": 58
+      },
+      {
+       "number": 68,
+       "title": "Chapter 50 — Of Democritus and Heraclitus",
+       "paragraphCount": 12
+      },
+      {
+       "number": 69,
+       "title": "Chapter 51 — Of the Vanity of Words",
+       "paragraphCount": 18
+      },
+      {
+       "number": 70,
+       "title": "Chapter 52 — Of the Parsimony of the Ancients",
+       "paragraphCount": 3
+      },
+      {
+       "number": 71,
+       "title": "Chapter 53 — Of a Saying of Caesar",
+       "paragraphCount": 21
+      },
+      {
+       "number": 72,
+       "title": "Chapter 54 — Of Vain Subtleties",
+       "paragraphCount": 9
+      },
+      {
+       "number": 73,
+       "title": "Chapter 55 — Of Smells",
+       "paragraphCount": 21
+      },
+      {
+       "number": 74,
+       "title": "Chapter 56 — Of Prayers",
+       "paragraphCount": 50
+      },
+      {
+       "number": 75,
+       "title": "Chapter 57 — Of Age",
+       "paragraphCount": 16
+      },
+      {
+       "number": 76,
+       "title": "Chapter 1 — Of the Inconstancy of Our Actions",
+       "paragraphCount": 51
+      },
+      {
+       "number": 77,
+       "title": "Chapter 2 — Of Drunkenness",
+       "paragraphCount": 73
+      },
+      {
+       "number": 78,
+       "title": "Chapter 3 — A Custom of the Isle of Cea",
+       "paragraphCount": 84
+      },
+      {
+       "number": 79,
+       "title": "Chapter 4 — To-Morrow’s a New Day",
+       "paragraphCount": 5
+      },
+      {
+       "number": 80,
+       "title": "Chapter 5 — Of Conscience",
+       "paragraphCount": 30
+      },
+      {
+       "number": 81,
+       "title": "Chapter 6 — Use Makes Perfect",
+       "paragraphCount": 62
+      },
+      {
+       "number": 82,
+       "title": "Chapter 7 — Of Recompenses of Honour",
+       "paragraphCount": 12
+      },
+      {
+       "number": 83,
+       "title": "Chapter 8 — Of the Affection of Fathers to Their Children",
+       "paragraphCount": 51
+      },
+      {
+       "number": 84,
+       "title": "Chapter 9 — Of the Arms of the Parthians",
+       "paragraphCount": 28
+      },
+      {
+       "number": 85,
+       "title": "Chapter 10 — Of Books",
+       "paragraphCount": 36
+      },
+      {
+       "number": 86,
+       "title": "Chapter 11 — Of Cruelty",
+       "paragraphCount": 99
+      },
+      {
+       "number": 87,
+       "title": "Chapter 12 — Apology for Raimond Sebond",
+       "paragraphCount": 1367
+      },
+      {
+       "number": 88,
+       "title": "Chapter 13 — Of Judging of the Death of Another",
+       "paragraphCount": 57
+      },
+      {
+       "number": 89,
+       "title": "Chapter 14 — That Our Mind Hinders Itself",
+       "paragraphCount": 3
+      },
+      {
+       "number": 90,
+       "title": "Chapter 15 — That Our Desires Are Augmented by Difficulty",
+       "paragraphCount": 61
+      },
+      {
+       "number": 91,
+       "title": "Chapter 16 — Of Glory",
+       "paragraphCount": 130
+      },
+      {
+       "number": 92,
+       "title": "Chapter 17 — Of Presumption",
+       "paragraphCount": 218
+      },
+      {
+       "number": 93,
+       "title": "Chapter 18 — Of Giving the Lie",
+       "paragraphCount": 25
+      },
+      {
+       "number": 94,
+       "title": "Chapter 19 — Of Liberty of Conscience",
+       "paragraphCount": 10
+      },
+      {
+       "number": 95,
+       "title": "Chapter 20 — That We Taste Nothing Pure",
+       "paragraphCount": 31
+      },
+      {
+       "number": 96,
+       "title": "Chapter 21 — Against Idleness",
+       "paragraphCount": 13
+      },
+      {
+       "number": 97,
+       "title": "Chapter 22 — Of Posting",
+       "paragraphCount": 9
+      },
+      {
+       "number": 98,
+       "title": "Chapter 23 — Of Ill Means Employed to a Good End",
+       "paragraphCount": 36
+      },
+      {
+       "number": 99,
+       "title": "Chapter 24 — Of the Roman Grandeur",
+       "paragraphCount": 9
+      },
+      {
+       "number": 100,
+       "title": "Chapter 25 — Not to Counterfeit Being Sick",
+       "paragraphCount": 9
+      },
+      {
+       "number": 101,
+       "title": "Chapter 26 — Of Thumbs",
+       "paragraphCount": 16
+      },
+      {
+       "number": 102,
+       "title": "Chapter 27 — Cowardice the Mother of Cruelty",
+       "paragraphCount": 52
+      },
+      {
+       "number": 103,
+       "title": "Chapter 28 — All Things Have Their Season",
+       "paragraphCount": 22
+      },
+      {
+       "number": 104,
+       "title": "Chapter 29 — Of Virtue",
+       "paragraphCount": 30
+      },
+      {
+       "number": 105,
+       "title": "Chapter 30 — Of a Monstrous Child",
+       "paragraphCount": 9
+      },
+      {
+       "number": 106,
+       "title": "Chapter 31 — Of Anger",
+       "paragraphCount": 46
+      },
+      {
+       "number": 107,
+       "title": "Chapter 32 — Defence of Seneca and Plutarch",
+       "paragraphCount": 11
+      },
+      {
+       "number": 108,
+       "title": "Chapter 33 — The Story of Spurina",
+       "paragraphCount": 19
+      },
+      {
+       "number": 109,
+       "title": "Chapter 34 — Observation on the Means to Carry on a War According to Julius Caesar",
+       "paragraphCount": 48
+      },
+      {
+       "number": 110,
+       "title": "Chapter 35 — Of Three Good Women",
+       "paragraphCount": 22
+      },
+      {
+       "number": 111,
+       "title": "Chapter 36 — Of the Most Excellent Men",
+       "paragraphCount": 48
+      },
+      {
+       "number": 112,
+       "title": "Chapter 37 — Of the Resemblance of Children to Their Fathers",
+       "paragraphCount": 89
+      },
+      {
+       "number": 113,
+       "title": "Chapter 1 — Of Profit and Honesty",
+       "paragraphCount": 83
+      },
+      {
+       "number": 114,
+       "title": "Chapter 2 — Of Repentance",
+       "paragraphCount": 45
+      },
+      {
+       "number": 115,
+       "title": "Chapter 3 — Of Three Commerces",
+       "paragraphCount": 60
+      },
+      {
+       "number": 116,
+       "title": "Chapter 4 — Of Diversion",
+       "paragraphCount": 67
+      },
+      {
+       "number": 117,
+       "title": "Chapter 5 — Upon Some Verses of Virgil",
+       "paragraphCount": 519
+      },
+      {
+       "number": 118,
+       "title": "Chapter 6 — Of Coaches",
+       "paragraphCount": 94
+      },
+      {
+       "number": 119,
+       "title": "Chapter 7 — Of the Inconvenience of Greatness",
+       "paragraphCount": 14
+      },
+      {
+       "number": 120,
+       "title": "Chapter 8 — Of the Art of Conference",
+       "paragraphCount": 111
+      },
+      {
+       "number": 121,
+       "title": "Chapter 9 — Of Vanity",
+       "paragraphCount": 378
+      },
+      {
+       "number": 122,
+       "title": "Chapter 10 — Of Managing the Will",
+       "paragraphCount": 151
+      },
+      {
+       "number": 123,
+       "title": "Chapter 11 — Of Cripples",
+       "paragraphCount": 72
+      },
+      {
+       "number": 124,
+       "title": "Chapter 12 — Of Physiognomy",
+       "paragraphCount": 170
+      },
+      {
+       "number": 125,
+       "title": "Chapter 13 — Of Experience",
+       "paragraphCount": 297
+      },
+      {
+       "number": 126,
+       "title": "Apology:",
+       "paragraphCount": 1
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 3904,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "Preface",
+     "paragraphCount": 12
+    },
+    {
+     "number": 2,
+     "title": "The Life of Montaigne",
+     "paragraphCount": 37
+    },
+    {
+     "number": 3,
+     "title": "1.——To Monsieur de MONTAIGNE",
+     "paragraphCount": 24
+    },
+    {
+     "number": 4,
+     "title": "2.——To Monseigneur, Monseigneur de MONTAIGNE.",
+     "paragraphCount": 4
+    },
+    {
+     "number": 5,
+     "title": "3.——To Monsieur, Monsieur de LANSAC",
+     "paragraphCount": 3
+    },
+    {
+     "number": 6,
+     "title": "4.——To Monsieur, Monsieur de MESMES, Lord of Roissy and Malassize, Privy",
+     "paragraphCount": 3
+    },
+    {
+     "number": 7,
+     "title": "5.——To Monsieur, Monsieur de L’HOSPITAL, Chancellor of France",
+     "paragraphCount": 9
+    },
+    {
+     "number": 8,
+     "title": "—[ Printed before the ‘Vers Francois’ of Etienne de la Boetie, 8vo, Paris, 1572.]",
+     "paragraphCount": 8
+    },
+    {
+     "number": 9,
+     "title": "7.——To Mademoiselle de MONTAIGNE, my Wife.",
+     "paragraphCount": 3
+    },
+    {
+     "number": 10,
+     "title": "8.——To Monsieur DUPUY",
+     "paragraphCount": 2
+    },
+    {
+     "number": 11,
+     "title": "9.——To the Jurats of Bordeaux.",
+     "paragraphCount": 2
+    },
+    {
+     "number": 12,
+     "title": "—[The original is among the archives of Toulouse.]",
+     "paragraphCount": 2
+    },
+    {
+     "number": 13,
+     "title": "11.——To the same.",
+     "paragraphCount": 1
+    },
+    {
+     "number": 14,
+     "title": "12",
+     "paragraphCount": 3
+    },
+    {
+     "number": 15,
+     "title": "13.——To Mademoiselle PAULMIER.",
+     "paragraphCount": 2
+    },
+    {
+     "number": 16,
+     "title": "14.——To the King, Henry IV.",
+     "paragraphCount": 4
+    },
+    {
+     "number": 17,
+     "title": "15.——To the same.",
+     "paragraphCount": 4
+    },
+    {
+     "number": 18,
+     "title": "16.——To the Governor of Guienne.",
+     "paragraphCount": 9
+    },
+    {
+     "number": 19,
+     "title": "Chapter 1 — That Men by Various Ways Arrive at the Same End",
+     "paragraphCount": 11
+    },
+    {
+     "number": 20,
+     "title": "Chapter 2 — Of Sorrow",
+     "paragraphCount": 16
+    },
+    {
+     "number": 21,
+     "title": "Chapter 3 — That Our Affections Carry Themselves Beyond Us",
+     "paragraphCount": 20
+    },
+    {
+     "number": 22,
+     "title": "Chapter 4 — That the Soul Expends Its Passions Upon False Objects, Where the True Are Wanting",
+     "paragraphCount": 11
+    },
+    {
+     "number": 23,
+     "title": "Chapter 5 — Whether the Governor of a Place Besieged Ought Himself to Go Out to Parley",
+     "paragraphCount": 11
+    },
+    {
+     "number": 24,
+     "title": "Chapter 6 — That the Hour of Parley Dangerous",
+     "paragraphCount": 9
+    },
+    {
+     "number": 25,
+     "title": "Chapter 7 — That the Intention Is Judge of Our Actions",
+     "paragraphCount": 2
+    },
+    {
+     "number": 26,
+     "title": "Chapter 8 — Of Idleness",
+     "paragraphCount": 9
+    },
+    {
+     "number": 27,
+     "title": "Chapter 9 — Of Liars",
+     "paragraphCount": 9
+    },
+    {
+     "number": 28,
+     "title": "Chapter 10 — Of Quick or Slow Speech",
+     "paragraphCount": 4
+    },
+    {
+     "number": 29,
+     "title": "Chapter 11 — Of Prognostications",
+     "paragraphCount": 21
+    },
+    {
+     "number": 30,
+     "title": "Chapter 12 — Of Constancy",
+     "paragraphCount": 7
+    },
+    {
+     "number": 31,
+     "title": "Chapter 13 — The Ceremony of the Interview of Princes",
+     "paragraphCount": 4
+    },
+    {
+     "number": 32,
+     "title": "Chapter 14 — That Men Are Justly Punished for Being Obstinate in the Defence of a Fort That Is Not in Reason to Be Defended",
+     "paragraphCount": 4
+    },
+    {
+     "number": 33,
+     "title": "Chapter 15 — Of the Punishment of Cowardice",
+     "paragraphCount": 5
+    },
+    {
+     "number": 34,
+     "title": "Chapter 16 — A Proceeding of Some Ambassadors",
+     "paragraphCount": 9
+    },
+    {
+     "number": 35,
+     "title": "Chapter 17 — Of Fear",
+     "paragraphCount": 8
+    },
+    {
+     "number": 36,
+     "title": "Chapter 18 — That Men Are Not to Judge of Our Happiness Till After Death",
+     "paragraphCount": 9
+    },
+    {
+     "number": 37,
+     "title": "Chapter 19 — That to Study Philosopy Is to Learn to Die",
+     "paragraphCount": 85
+    },
+    {
+     "number": 38,
+     "title": "Chapter 20 — Of the Force of Imagination",
+     "paragraphCount": 23
+    },
+    {
+     "number": 39,
+     "title": "Chapter 21 — That the Profit of One Man Is the Damage of Another",
+     "paragraphCount": 2
+    },
+    {
+     "number": 40,
+     "title": "Chapter 22 — Of Custom, and That We Should Not Easily Change a Law Received",
+     "paragraphCount": 44
+    },
+    {
+     "number": 41,
+     "title": "Chapter 23 — Various Events From the Same Counsel",
+     "paragraphCount": 19
+    },
+    {
+     "number": 42,
+     "title": "Chapter 24 — Of Pedantry",
+     "paragraphCount": 46
+    },
+    {
+     "number": 43,
+     "title": "Chapter 25 — Of the Education of Children",
+     "paragraphCount": 118
+    },
+    {
+     "number": 44,
+     "title": "Chapter 26 — That It Is Folly to Measure Truth and Error by Our Own Capacity",
+     "paragraphCount": 15
+    },
+    {
+     "number": 45,
+     "title": "Chapter 27 — Of Friendship",
+     "paragraphCount": 38
+    },
+    {
+     "number": 46,
+     "title": "Chapter 28 — Nine and Twenty Sonnets of Estienne De La Boitie",
+     "paragraphCount": 2
+    },
+    {
+     "number": 47,
+     "title": "Chapter 29 — Of Moderation",
+     "paragraphCount": 20
+    },
+    {
+     "number": 48,
+     "title": "Chapter 30 — Of Cannibals",
+     "paragraphCount": 37
+    },
+    {
+     "number": 49,
+     "title": "Chapter 31 — That a Man Is Soberly to Judge of the Divine Ordinances",
+     "paragraphCount": 5
+    },
+    {
+     "number": 50,
+     "title": "Chapter 32 — That We Are to Avoid Pleasures, Even at the Expense of Life",
+     "paragraphCount": 4
+    },
+    {
+     "number": 51,
+     "title": "Chapter 33 — That Fortune Is Often-Times Observed to Act by the Rule of Reason",
+     "paragraphCount": 11
+    },
+    {
+     "number": 52,
+     "title": "Chapter 34 — Of One Defect in Our Government",
+     "paragraphCount": 3
+    },
+    {
+     "number": 53,
+     "title": "Chapter 35 — Of the Custom of Wearing Clothes",
+     "paragraphCount": 10
+    },
+    {
+     "number": 54,
+     "title": "Chapter 36 — Of Cato the Younger",
+     "paragraphCount": 22
+    },
+    {
+     "number": 55,
+     "title": "Chapter 37 — That We Laugh and Cry for the Same Thing",
+     "paragraphCount": 16
+    },
+    {
+     "number": 56,
+     "title": "Chapter 38 — Of Solitude",
+     "paragraphCount": 50
+    },
+    {
+     "number": 57,
+     "title": "Chapter 39 — A Consideration Upon Cicero",
+     "paragraphCount": 13
+    },
+    {
+     "number": 58,
+     "title": "Chapter 40 — That the Relish for Good and Evil Depends in Great Measure Upon the Opinion We Have of Them",
+     "paragraphCount": 70
+    },
+    {
+     "number": 59,
+     "title": "Chapter 41 — Not to Communicate a Man’s Honour",
+     "paragraphCount": 8
+    },
+    {
+     "number": 60,
+     "title": "Chapter 42 — Of the Inequality Amoungst Us",
+     "paragraphCount": 54
+    },
+    {
+     "number": 61,
+     "title": "Chapter 43 — Of Sumptuary Laws",
+     "paragraphCount": 6
+    },
+    {
+     "number": 62,
+     "title": "Chapter 44 — Of Sleep",
+     "paragraphCount": 2
+    },
+    {
+     "number": 63,
+     "title": "Chapter 45 — Of the Battle of Dreux",
+     "paragraphCount": 3
+    },
+    {
+     "number": 64,
+     "title": "Chapter 46 — Of Names",
+     "paragraphCount": 19
+    },
+    {
+     "number": 65,
+     "title": "Chapter 47 — Of the Uncertainty of Our Judgment",
+     "paragraphCount": 19
+    },
+    {
+     "number": 66,
+     "title": "Chapter 48 — Of War Horses, or Destriers",
+     "paragraphCount": 45
+    },
+    {
+     "number": 67,
+     "title": "Chapter 49 — Of Ancient Customs",
+     "paragraphCount": 34
+    },
+    {
+     "number": 68,
+     "title": "Chapter 50 — Of Democritus and Heraclitus",
+     "paragraphCount": 8
+    },
+    {
+     "number": 69,
+     "title": "Chapter 51 — Of the Vanity of Words",
+     "paragraphCount": 11
+    },
+    {
+     "number": 70,
+     "title": "Chapter 52 — Of the Parsimony of the Ancients",
+     "paragraphCount": 3
+    },
+    {
+     "number": 71,
+     "title": "Chapter 53 — Of a Saying of Caesar",
+     "paragraphCount": 6
+    },
+    {
+     "number": 72,
+     "title": "Chapter 54 — Of Vain Subtleties",
+     "paragraphCount": 9
+    },
+    {
+     "number": 73,
+     "title": "Chapter 55 — Of Smells",
+     "paragraphCount": 12
+    },
+    {
+     "number": 74,
+     "title": "Chapter 56 — Of Prayers",
+     "paragraphCount": 31
+    },
+    {
+     "number": 75,
+     "title": "Chapter 57 — Of Age",
+     "paragraphCount": 10
+    },
+    {
+     "number": 76,
+     "title": "Chapter 1 — Of the Inconstancy of Our Actions",
+     "paragraphCount": 30
+    },
+    {
+     "number": 77,
+     "title": "Chapter 2 — Of Drunkenness",
+     "paragraphCount": 42
+    },
+    {
+     "number": 78,
+     "title": "Chapter 3 — A Custom of the Isle of Cea",
+     "paragraphCount": 45
+    },
+    {
+     "number": 79,
+     "title": "Chapter 4 — To-Morrow’s a New Day",
+     "paragraphCount": 5
+    },
+    {
+     "number": 80,
+     "title": "Chapter 5 — Of Conscience",
+     "paragraphCount": 16
+    },
+    {
+     "number": 81,
+     "title": "Chapter 6 — Use Makes Perfect",
+     "paragraphCount": 33
+    },
+    {
+     "number": 82,
+     "title": "Chapter 7 — Of Recompenses of Honour",
+     "paragraphCount": 9
+    },
+    {
+     "number": 83,
+     "title": "Chapter 8 — Of the Affection of Fathers to Their Children",
+     "paragraphCount": 37
+    },
+    {
+     "number": 84,
+     "title": "Chapter 9 — Of the Arms of the Parthians",
+     "paragraphCount": 15
+    },
+    {
+     "number": 85,
+     "title": "Chapter 10 — Of Books",
+     "paragraphCount": 26
+    },
+    {
+     "number": 86,
+     "title": "Chapter 11 — Of Cruelty",
+     "paragraphCount": 51
+    },
+    {
+     "number": 87,
+     "title": "Chapter 12 — Apology for Raimond Sebond",
+     "paragraphCount": 515
+    },
+    {
+     "number": 88,
+     "title": "Chapter 13 — Of Judging of the Death of Another",
+     "paragraphCount": 30
+    },
+    {
+     "number": 89,
+     "title": "Chapter 14 — That Our Mind Hinders Itself",
+     "paragraphCount": 2
+    },
+    {
+     "number": 90,
+     "title": "Chapter 15 — That Our Desires Are Augmented by Difficulty",
+     "paragraphCount": 30
+    },
+    {
+     "number": 91,
+     "title": "Chapter 16 — Of Glory",
+     "paragraphCount": 72
+    },
+    {
+     "number": 92,
+     "title": "Chapter 17 — Of Presumption",
+     "paragraphCount": 122
+    },
+    {
+     "number": 93,
+     "title": "Chapter 18 — Of Giving the Lie",
+     "paragraphCount": 14
+    },
+    {
+     "number": 94,
+     "title": "Chapter 19 — Of Liberty of Conscience",
+     "paragraphCount": 10
+    },
+    {
+     "number": 95,
+     "title": "Chapter 20 — That We Taste Nothing Pure",
+     "paragraphCount": 20
+    },
+    {
+     "number": 96,
+     "title": "Chapter 21 — Against Idleness",
+     "paragraphCount": 10
+    },
+    {
+     "number": 97,
+     "title": "Chapter 22 — Of Posting",
+     "paragraphCount": 8
+    },
+    {
+     "number": 98,
+     "title": "Chapter 23 — Of Ill Means Employed to a Good End",
+     "paragraphCount": 16
+    },
+    {
+     "number": 99,
+     "title": "Chapter 24 — Of the Roman Grandeur",
+     "paragraphCount": 6
+    },
+    {
+     "number": 100,
+     "title": "Chapter 25 — Not to Counterfeit Being Sick",
+     "paragraphCount": 7
+    },
+    {
+     "number": 101,
+     "title": "Chapter 26 — Of Thumbs",
+     "paragraphCount": 9
+    },
+    {
+     "number": 102,
+     "title": "Chapter 27 — Cowardice the Mother of Cruelty",
+     "paragraphCount": 28
+    },
+    {
+     "number": 103,
+     "title": "Chapter 28 — All Things Have Their Season",
+     "paragraphCount": 11
+    },
+    {
+     "number": 104,
+     "title": "Chapter 29 — Of Virtue",
+     "paragraphCount": 20
+    },
+    {
+     "number": 105,
+     "title": "Chapter 30 — Of a Monstrous Child",
+     "paragraphCount": 7
+    },
+    {
+     "number": 106,
+     "title": "Chapter 31 — Of Anger",
+     "paragraphCount": 26
+    },
+    {
+     "number": 107,
+     "title": "Chapter 32 — Defence of Seneca and Plutarch",
+     "paragraphCount": 11
+    },
+    {
+     "number": 108,
+     "title": "Chapter 33 — The Story of Spurina",
+     "paragraphCount": 15
+    },
+    {
+     "number": 109,
+     "title": "Chapter 34 — Observation on the Means to Carry on a War According to Julius Caesar",
+     "paragraphCount": 29
+    },
+    {
+     "number": 110,
+     "title": "Chapter 35 — Of Three Good Women",
+     "paragraphCount": 13
+    },
+    {
+     "number": 111,
+     "title": "Chapter 36 — Of the Most Excellent Men",
+     "paragraphCount": 26
+    },
+    {
+     "number": 112,
+     "title": "Chapter 37 — Of the Resemblance of Children to Their Fathers",
+     "paragraphCount": 61
+    },
+    {
+     "number": 113,
+     "title": "Chapter 1 — Of Profit and Honesty",
+     "paragraphCount": 59
+    },
+    {
+     "number": 114,
+     "title": "Chapter 2 — Of Repentance",
+     "paragraphCount": 33
+    },
+    {
+     "number": 115,
+     "title": "Chapter 3 — Of Three Commerces",
+     "paragraphCount": 38
+    },
+    {
+     "number": 116,
+     "title": "Chapter 4 — Of Diversion",
+     "paragraphCount": 39
+    },
+    {
+     "number": 117,
+     "title": "Chapter 5 — Upon Some Verses of Virgil",
+     "paragraphCount": 269
+    },
+    {
+     "number": 118,
+     "title": "Chapter 6 — Of Coaches",
+     "paragraphCount": 55
+    },
+    {
+     "number": 119,
+     "title": "Chapter 7 — Of the Inconvenience of Greatness",
+     "paragraphCount": 14
+    },
+    {
+     "number": 120,
+     "title": "Chapter 8 — Of the Art of Conference",
+     "paragraphCount": 74
+    },
+    {
+     "number": 121,
+     "title": "Chapter 9 — Of Vanity",
+     "paragraphCount": 223
+    },
+    {
+     "number": 122,
+     "title": "Chapter 10 — Of Managing the Will",
+     "paragraphCount": 94
+    },
+    {
+     "number": 123,
+     "title": "Chapter 11 — Of Cripples",
+     "paragraphCount": 45
+    },
+    {
+     "number": 124,
+     "title": "Chapter 12 — Of Physiognomy",
+     "paragraphCount": 104
+    },
+    {
+     "number": 125,
+     "title": "Chapter 13 — Of Experience",
+     "paragraphCount": 191
+    },
+    {
+     "number": 126,
+     "title": "Apology:",
+     "paragraphCount": 1
+    },
+    {
+     "number": 127,
+     "title": "Project Gutenberg Editor’s Bookmarks:",
+     "paragraphCount": 4
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100038,
+  "public": {
+   "workId": "pg:3600",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/3600",
+   "licence": "Public domain",
+   "addedAt": "2026-12-08T23:09:49.165Z"
+  }
+ }
+}

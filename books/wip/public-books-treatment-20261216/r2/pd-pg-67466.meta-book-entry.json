@@ -1,0 +1,345 @@
+{
+ "book": {
+  "id": "pd-pg-67466",
+  "title": "Thoughts on the Education of Daughters",
+  "author": "Mary Wollstonecraft",
+  "description": "Wollstonecraft's first book, short chapters on raising and educating girls, on manners, reading and marriage, written five years before A Vindication of the Rights of Woman.",
+  "year": 1787,
+  "wordCount": 15469,
+  "coverColor": "#1f1e14",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1787)",
+    "aligned": false,
+    "hasAudio": false,
+    "year": 1787
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-67466",
+  "title": "Thoughts on the Education of Daughters",
+  "author": "Mary Wollstonecraft",
+  "summary": "Wollstonecraft's first book, short chapters on raising and educating girls, on manners, reading and marriage, written five years before A Vindication of the Rights of Woman.",
+  "blurb": "Wollstonecraft's first book, short chapters on raising and educating girls, on manners, reading and marriage, written five years before A Vindication of the Rights of Woman.",
+  "displayYear": "1787",
+  "wordCount": 15469,
+  "cover": {
+   "kind": "generated",
+   "background": "#1f1e14",
+   "accent": "#e9dfc4",
+   "spine": "#1f1e14"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-67466/cover",
+   "srcSet": "/api/public-books/pd-pg-67466/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "on-liberty"
+  ],
+  "houseIds": [
+   "politics"
+  ],
+  "placement": [
+   {
+    "houseId": "politics",
+    "houseTitle": "Politics & The State",
+    "houseSubtitle": "Power, liberty, foundations",
+    "houseHue": 90,
+    "shelfId": "on-liberty",
+    "shelfTitle": "On Liberty",
+    "shelfSubtitle": "Rousseau, Wollstonecraft, Mill",
+    "shelfHue": 90
+   }
+  ],
+  "topics": [
+   "political",
+   "early-modern",
+   "On Liberty",
+   "Politics & The State"
+  ],
+  "form": "political",
+  "era": "early-modern",
+  "year": 1787,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1787)",
+    "translator": null,
+    "year": 1787,
+    "aligned": false,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 15469,
+    "readingStructure": {
+     "totalParagraphs": 170,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Thoughts on the Education of Daughters: WITH Reflections on Female Conduct, IN The more important Duties of Life",
+       "paragraphCount": 5
+      },
+      {
+       "number": 2,
+       "title": "Preface",
+       "paragraphCount": 1
+      },
+      {
+       "number": 3,
+       "title": "The NURSERY.",
+       "paragraphCount": 7
+      },
+      {
+       "number": 4,
+       "title": "Moral Discipline",
+       "paragraphCount": 12
+      },
+      {
+       "number": 5,
+       "title": "Exterior Accomplishments",
+       "paragraphCount": 7
+      },
+      {
+       "number": 6,
+       "title": "Artificial Manners",
+       "paragraphCount": 8
+      },
+      {
+       "number": 7,
+       "title": "Dress",
+       "paragraphCount": 9
+      },
+      {
+       "number": 8,
+       "title": "The Fine Arts.",
+       "paragraphCount": 9
+      },
+      {
+       "number": 9,
+       "title": "Reading",
+       "paragraphCount": 11
+      },
+      {
+       "number": 10,
+       "title": "Boarding-Schools",
+       "paragraphCount": 2
+      },
+      {
+       "number": 11,
+       "title": "The TEMPER.",
+       "paragraphCount": 8
+      },
+      {
+       "number": 12,
+       "title": "Unfortunate Situation of Females, fashionably educated, and left without a Fortune.",
+       "paragraphCount": 11
+      },
+      {
+       "number": 13,
+       "title": "Love",
+       "paragraphCount": 6
+      },
+      {
+       "number": 14,
+       "title": "Matrimony",
+       "paragraphCount": 8
+      },
+      {
+       "number": 15,
+       "title": "Desultory Thoughts",
+       "paragraphCount": 8
+      },
+      {
+       "number": 16,
+       "title": "The Benefits Which Arise From Disappointments",
+       "paragraphCount": 7
+      },
+      {
+       "number": 17,
+       "title": "On the Treatment of Servants",
+       "paragraphCount": 7
+      },
+      {
+       "number": 18,
+       "title": "The Observance of Sunday",
+       "paragraphCount": 4
+      },
+      {
+       "number": 19,
+       "title": "On the Misfortune of Fluctuating Principles",
+       "paragraphCount": 13
+      },
+      {
+       "number": 20,
+       "title": "Benevolence",
+       "paragraphCount": 7
+      },
+      {
+       "number": 21,
+       "title": "Card-Playing",
+       "paragraphCount": 6
+      },
+      {
+       "number": 22,
+       "title": "The Theatre",
+       "paragraphCount": 8
+      },
+      {
+       "number": 23,
+       "title": "Public Places",
+       "paragraphCount": 6
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 177,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "Preface",
+     "paragraphCount": 9
+    },
+    {
+     "number": 2,
+     "title": "The NURSERY.",
+     "paragraphCount": 7
+    },
+    {
+     "number": 3,
+     "title": "Moral Discipline",
+     "paragraphCount": 12
+    },
+    {
+     "number": 4,
+     "title": "Exterior Accomplishments",
+     "paragraphCount": 7
+    },
+    {
+     "number": 5,
+     "title": "Artificial Manners",
+     "paragraphCount": 8
+    },
+    {
+     "number": 6,
+     "title": "Dress",
+     "paragraphCount": 9
+    },
+    {
+     "number": 7,
+     "title": "The Fine Arts.",
+     "paragraphCount": 9
+    },
+    {
+     "number": 8,
+     "title": "Reading",
+     "paragraphCount": 11
+    },
+    {
+     "number": 9,
+     "title": "Boarding-Schools",
+     "paragraphCount": 2
+    },
+    {
+     "number": 10,
+     "title": "The TEMPER.",
+     "paragraphCount": 8
+    },
+    {
+     "number": 11,
+     "title": "Unfortunate Situation of Females, fashionably educated, and left without a Fortune.",
+     "paragraphCount": 11
+    },
+    {
+     "number": 12,
+     "title": "Love",
+     "paragraphCount": 6
+    },
+    {
+     "number": 13,
+     "title": "Matrimony",
+     "paragraphCount": 8
+    },
+    {
+     "number": 14,
+     "title": "Desultory Thoughts",
+     "paragraphCount": 8
+    },
+    {
+     "number": 15,
+     "title": "The Benefits Which Arise From Disappointments",
+     "paragraphCount": 7
+    },
+    {
+     "number": 16,
+     "title": "On the Treatment of Servants",
+     "paragraphCount": 7
+    },
+    {
+     "number": 17,
+     "title": "The Observance of Sunday",
+     "paragraphCount": 4
+    },
+    {
+     "number": 18,
+     "title": "On the Misfortune of Fluctuating Principles",
+     "paragraphCount": 13
+    },
+    {
+     "number": 19,
+     "title": "Benevolence",
+     "paragraphCount": 7
+    },
+    {
+     "number": 20,
+     "title": "Card-Playing",
+     "paragraphCount": 6
+    },
+    {
+     "number": 21,
+     "title": "The Theatre",
+     "paragraphCount": 8
+    },
+    {
+     "number": 22,
+     "title": "Public Places",
+     "paragraphCount": 10
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100020,
+  "public": {
+   "workId": "pg:67466",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/67466",
+   "licence": "Public domain",
+   "addedAt": "2026-10-09T07:02:12.761Z"
+  }
+ }
+}

@@ -138,6 +138,7 @@ html #librarian-panel{top:var(--visual-top,0px);bottom:auto;height:var(--visual-
 html.vv-keyboard #librarian-panel{top:var(--visual-top,0px);bottom:auto;height:var(--visual-height,100dvh);max-height:var(--visual-height,100dvh)}
 html #librarian-panel .orb-space{height:clamp(90px,15svh,140px);min-height:72px;margin-bottom:14px}}
 /* Approved Read button: a pill, matching the genre and reading-time pills. */
+html[data-nr-library="1"] #read-featured[aria-busy="true"]{filter:brightness(.8);cursor:progress;transition:none}
 #read-featured{border-radius:999px;padding-left:max(22px,1.6em);padding-right:max(20px,1.45em)}
 /* Returning readers: the hero becomes a reading table (reading-table.js). The html
    class is set before first paint from the last known shelf, so the featured hero never flashes. */
@@ -268,6 +269,7 @@ html.returning .hero-shade{background:linear-gradient(0deg,var(--bg),#10180fbb 1
 #scene{background-image:var(--initial-scene);background-size:cover;background-position:70% center}
 #hero-book>canvas{position:absolute;inset:0}
 #hero-book>canvas:not([data-painted]){opacity:0}
+html[data-await-binding] #hero-book:not(:has(canvas[data-leather])){visibility:hidden}
 #hero-cover-preview{display:block;width:100%;height:100%;object-fit:fill}
 .hero-dots button[aria-busy=true]{cursor:progress}
 .hero{touch-action:pan-y pinch-zoom}
@@ -630,3 +632,27 @@ html[data-eink="true"] .conj-big img{box-shadow:none}
 .site-footer nav{display:block}.site-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .site-footer a{display:inline-block;padding:5px 0;color:inherit;text-decoration:none}.site-footer a:hover,.site-footer a:focus-visible{color:var(--cream);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:699px){.site-footer{padding-left:20px;padding-right:20px;gap:16px 32px}.site-footer nav{flex:1 1 140px}}
+
+/* SEO Week 1 (10 Dec 2026): the home page's h1 over the featured book, shelf covers as links, the footer's book list. */
+.hero-copy .home-h1{margin:0 0 14px;font:500 15px/1.35 var(--tui-font-ui,system-ui,-apple-system,'Segoe UI',sans-serif);color:var(--muted);letter-spacing:0}
+@media(max-width:699px){.hero-copy .home-h1{font-size:13px;margin-bottom:8px}}
+a.book-card.cover-button{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.site-footer-books{flex:1 1 100%}.site-footer-books summary{cursor:pointer;padding:5px 0;width:max-content}
+.site-footer-books ul{display:block;columns:4 180px;column-gap:32px;margin-top:8px}.site-footer-books li{break-inside:avoid}
+
+/* Keep the cover on the table and the primary action in view on a short, wide phone. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  html[data-nr-library="1"]:not(.returning) #library .hero { height: 100svh; min-height: 320px; }
+  html[data-nr-library="1"]:not(.returning) #library .hero-copy { top: 54%; bottom: auto; left: 5%; width: 52%; transform: translateY(-45%); text-align: left; }
+  html[data-nr-library="1"]:not(.returning) #library #hero-title { font-size: clamp(26px, 5vw, 40px); }
+  html[data-nr-library="1"]:not(.returning) #library #hero-book { top: auto !important; height: 54% !important; bottom: 17% !important; right: 12%; transform: none; }
+  html[data-nr-library="1"]:not(.returning) #library .hero-actions { justify-content: flex-start; margin-top: 10px; }
+  html[data-nr-library="1"]:not(.returning) #library .hero-dots { bottom: 8px; }
+  html[data-nr-library="1"]:not(.returning) #library #shelves { margin-top: 0; }
+}
+
+/* Keep the compact menu glyph in place and use the empty inset on its left for a 44px touch target. */
+@media (max-width:699px) and (pointer:coarse) {
+  html[data-nr-library="1"] #menu-toggle { position:relative }
+  html[data-nr-library="1"] #menu-toggle::before { content:''; position:absolute; inset:0 0 0 -10px }
+}

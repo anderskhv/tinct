@@ -18,6 +18,7 @@ import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
+import { until } from './lib/waits.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.resolve(process.env.NEW_READER_OFF_DIST || path.join(HERE, '..', 'dist'))
@@ -129,7 +130,7 @@ for (const phone of [false, true]) {
     ok(`${name}: newReader=1 marks <html> and the reader root`, got.html === '1' && got.root === '1', got)
     ok(`${name}: newReader=1 is gone from the address and stored`, !/newReader=/.test(got.search) && got.stored === '1', got)
     ok(`${name}: with the switch on the root carries the build`, typeof got.build === 'string' && got.build.length > 0, got)
-    await page.waitForTimeout(1000)
+    await until(`${name}: the new reader's chunk to be requested with the switch on`, () => requests.some(url => NEW_CHUNK.test(url)))
     ok(`${name}: with the switch on the new reader's chunk loads`, requests.some(url => NEW_CHUNK.test(url)), requests.filter(url => /assets\//.test(url)).length)
     await page.goto(base, { waitUntil: 'domcontentloaded' })
     await ready(page)

@@ -179,9 +179,24 @@
   var deviceAt = cloud ? cloudAt - 86400000 : NOW - 60000
   var positionState = { books: {}, finished: {}, owner: SIGNED_IN ? USER_ID : null, hidden: {}, lastSettledBookId: null, lastSettledAt: 0, updatedAt: deviceAt, deviceId: DEVICE }
   var wantsRecord = Boolean(cloud || state.finished || R.otherBooks)
+  // The Bible's places are kept per biblical book (labPosition.ts placeFromChapterRef): the key is biblicalBookId of
+  // the chapter's title ("Psalms 23" -> "psalms"), chapterNumber the chapter within that book, sequentialChapter the
+  // edition's chapter. A fixture names a Bible chapter by that title.
+  function biblicalPin(title, sequentialChapter, paragraphIndex, at, device) {
+    var match = OPEN_BOOK === 'bible' && typeof title === 'string' && title.trim().match(/^(.*\S)\s+(\d+)$/)
+    if (!match) return null
+    var id = match[1].toLowerCase().replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    var pin = bookPlace(id, Number(match[2]), paragraphIndex, at, device)
+    pin.headerBook = match[1]
+    pin.sequentialChapter = sequentialChapter
+    pin.primaryEditionKey = EDITION
+    return pin
+  }
   if (cloud && !OWN) {
-    positionState.books[OPEN_BOOK] = bookPlace(OPEN_BOOK, CHAPTER, place.paragraph || 0, deviceAt, DEVICE)
-    positionState.lastSettledBookId = OPEN_BOOK
+    var devicePin = biblicalPin(F.chapter, CHAPTER, place.paragraph || 0, deviceAt, DEVICE)
+    var deviceKey = devicePin ? devicePin.bookId : OPEN_BOOK
+    positionState.books[deviceKey] = devicePin || bookPlace(OPEN_BOOK, CHAPTER, place.paragraph || 0, deviceAt, DEVICE)
+    positionState.lastSettledBookId = deviceKey
     positionState.lastSettledAt = deviceAt
   }
   if (Array.isArray(state.finished)) {
@@ -234,7 +249,15 @@
   if (address) {
     var params = address.searchParams
     params.set('sharedReader', '1')
-    if (LAYOUT === 'spread' || LAYOUT === 'one-pane' || LAYOUT === 'tablet-flat') { params.set('layout', 'desktop'); params.set('view', 'two-page') }
+    // `layoutChoice` (§ 3, "Address overrides"): a desktop fixture opened with no `view=` link, as a reader who never
+    // chose a layout (`none`) or who stored one for the book. The reader then decides the layout itself.
+    var CHOICE = overrides.get('layoutChoice')
+    var CHOSEN = /^(none|margin|two-page|compare)$/.test(CHOICE || '') && (LAYOUT === 'spread' || LAYOUT === 'margin' || LAYOUT === 'compare')
+    if (CHOSEN) {
+      params.set('layout', 'desktop')
+      if (CHOICE !== 'none') setJson(local, 'tinct:reader-desktop-layout', (function () { var stored = {}; stored[OPEN_BOOK] = CHOICE; return stored })())
+    }
+    else if (LAYOUT === 'spread' || LAYOUT === 'one-pane' || LAYOUT === 'tablet-flat') { params.set('layout', 'desktop'); params.set('view', 'two-page') }
     else if (LAYOUT === 'margin') { params.set('layout', 'desktop'); params.set('view', 'margin') }
     else if (LAYOUT === 'compare') { params.set('layout', 'desktop'); params.set('view', 'compare') }
     else if (LAYOUT === 'tablet-upright') params.set('layout', 'desktop')
@@ -258,7 +281,9 @@
   if (!state.hyphenation) {
     var hyph = document.createElement('style')
     hyph.setAttribute('data-state-page', 'hyphenation')
-    hyph.textContent = '[data-testid="nr-text"], [data-testid="nr-text"] * { -webkit-hyphens: manual !important; hyphens: manual !important; }'
+    // Slide copies are inert and deliberately stripped of test ids. Apply
+    // this fixture's typography to both sides of the page turn as well.
+    hyph.textContent = ':is([data-testid="nr-text"], .nr-slide-page .lab-hearing-stage), :is([data-testid="nr-text"], .nr-slide-page .lab-hearing-stage) * { -webkit-hyphens: manual !important; hyphens: manual !important; }'
     document.head.appendChild(hyph)
   }
   // The old reader's desktop dock is a composited layer (a backdrop blur, moved by a transform); Chromium rasters it
@@ -337,7 +362,7 @@
     if (ai.mode === 'waiting') return NEVER
     if (ai.mode === 'error') {
       if (ai.error === 'offline') return REFUSED
-      if (ai.error === 'allowance') return json(402, { error: 'allowance_used_up', code: 'allowance_used_up' })
+      if (ai.error === 'allowance') return json(402, { error: 'allowance_used', code: 'allowance_used' })
       if (ai.error === 'guest-limit') return json(429, { error: 'guest_limit', code: 'guest_limit' })
       if (ai.error === 'busy') return { status: 200, headers: { 'content-type': 'text/event-stream' }, body: 'data: ' + JSON.stringify({ type: 'error', error: { type: 'rate_limit_error', message: 'busy' } }) + '\n\n' }
       if (ai.error === 'overloaded') return { status: 200, headers: { 'content-type': 'text/event-stream' }, body: 'data: ' + JSON.stringify({ type: 'error', error: { type: 'overloaded_error', message: 'overloaded' } }) + '\n\n' }
@@ -397,6 +422,14 @@
     var chapterNumber = R.cloudChapter || (typeof cloud.chapter === 'number' ? cloud.chapter : CHAPTER)
     var record = { books: {}, finished: positionState.finished, owner: USER_ID, hidden: {}, lastSettledBookId: OPEN_BOOK, lastSettledAt: cloudAt, updatedAt: cloudAt, deviceId: 'state-page-' + (cloud.device || 'phone') }
     record.books[OPEN_BOOK] = bookPlace(OPEN_BOOK, chapterNumber, cloud.paragraph || 0, cloudAt, record.deviceId)
+    // The Bible's places are kept per biblical book (see biblicalPin); a record keyed "bible" is one production never
+    // sends, and the reader found no account place in it (F047).
+    var cloudPin = biblicalPin(cloud.chapter, chapterNumber, cloud.paragraph || 0, cloudAt, record.deviceId)
+    if (cloudPin) {
+      record.books = {}
+      record.books[cloudPin.bookId] = cloudPin
+      record.lastSettledBookId = cloudPin.bookId
+    }
     return json(200, record)
   }
 
@@ -501,7 +534,8 @@
       return json(200, { usedFraction: a.usedFraction, monthUsedFraction: a.usedFraction, topUpLeftFraction: a.hasTopUp ? 0.5 : null, state: a.state,
         resetsAt: a.resetsAt || '2027-01-01T00:00:00Z', hasTopUp: Boolean(a.hasTopUp), hasAllowance: ACCOUNT !== 'guest', topUps: ['chat_pack_200', 'top_up_10'] })
     }
-    if (p === '/api/user-books' || p.indexOf('/api/user-books/') === 0) return json(200, p === '/api/user-books/places' ? { places: [] } : { books: [] })
+    // An add-on may list the reader's own books on the account (H.accountBooks; the S7 add-on lists its own PDF).
+    if (p === '/api/user-books' || p.indexOf('/api/user-books/') === 0) return json(200, p === '/api/user-books/places' ? { places: [] } : { books: p === '/api/user-books' && H.accountBooks ? H.accountBooks : [] })
     if (p === '/api/edition-patches') return json(200, [])
     if (ADDED && p === '/api/public-books/' + ADDED) return json(200, R.added ? { book: R.added.record, entry: R.added.entry } : { book: addedRecord() })
     if (ADDED && p === '/api/public-books/' + ADDED + '/modern-en') return json(200, modernStatus())
@@ -894,7 +928,14 @@
       fail('the reader showed its load-error state')
       return
     }
-    if (F.layout === 'library' ? document.readyState === 'complete' : root && root.getAttribute('data-reader-ready') === 'true') { finish(); return }
+    // The new reader asks for its marking (slice S3) once the reader is ready; the state is ready when it has come.
+    // Scroll mode (leather book step 5) mounts after the reader is ready and may unroll the sheet on arrival (about 2 s,
+    // drawn frame by frame): the state is the reader at rest, so it waits for Scroll mode to be up and the unroll done.
+    // While the reader is still finding its place behind the veil (data-nr-veil; ready through nrFindingReady), Scroll
+    // mode has not mounted yet (it waits for the page to be laid out at the place). Such a fixture is a frame of the veil
+    // by design (spec/MOTION.md M-04: F037, F039, F040 are the "waiting" frames of "Finding your place…").
+    var scrollSettled = !root || root.getAttribute('data-nr-scroll-sheet') !== '1' || root.getAttribute('data-nr-veil') === 'true' || (root.getAttribute('data-nr-scroll') === '1' && !root.hasAttribute('data-nr-scroll-open'))
+    if (F.layout === 'library' ? document.readyState === 'complete' : root && root.getAttribute('data-reader-ready') === 'true' && html.getAttribute('data-nr-marking') !== 'loading' && scrollSettled) { finish(); return }
     if (NATIVE.Date.now() - started > 20000) { fail('20 seconds passed without the reader being ready'); return }
     NATIVE.setTimeout(poll, 50)
   }

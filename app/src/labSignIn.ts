@@ -21,9 +21,9 @@ import { supabase } from './services/supabase'
 import { signInErrorMessage } from './services/browserAuthStorage'
 import { funnel, setFunnelToken, trackFunnel } from './utils/funnel'
 import { setSignedInCookie } from './utils/authCookie'
-import { cardUrl } from './cards/cardRoutes'
+import { CARD_PARAM, cardUrl, isCardName } from './cards/cardRoutes'
 import { enhanceSignInPage } from './social/signUpSteps'
-import { SIGN_IN_FREE_LINE, currentSignInEntry, signInBookTitle, signInSheetCopy } from './lab/signInEntry'
+import { SIGN_IN_PLANS, currentSignInEntry, signInBookTitle, signInSheetCopy } from './lab/signInEntry'
 import { fetchOwnProfile } from './social/socialClient'
 import { GOOGLE_FAILED_MESSAGE, GOOGLE_RETURN_CALLBACK, finishGoogleReturn, googleClientId, googleClientIdKnown, parseGoogleReturn, peekGoogleReturnTo, startGoogleSignIn, takeGoogleFlow } from './lab/googleSignIn'
 import { recordSignupConsent, rememberSignupConsent, signupConsentMetadata, takeSignupConsent } from './lab/signUpConsent'
@@ -44,7 +44,7 @@ const codeBox = root?.querySelector<HTMLElement>('[data-code]')
 const codeInput = root?.querySelector<HTMLInputElement>('[data-code-input]')
 const codeResend = root?.querySelector<HTMLButtonElement>('[data-code-resend]')
 const codeWait = root?.querySelector<HTMLElement>('[data-code-wait]')
-// The unticked reading-email line above Google (Anders, 2 Dec 2026; lab/signUpConsent.ts).
+// The unticked reading-email line, just above Continue with email since 24 Dec 2026; it counts for Google too (lab/signUpConsent.ts).
 const emailOptIn = root?.querySelector<HTMLInputElement>('[name=emailOptIn]')
 const initialParams = new URLSearchParams(location.search)
 // The old account page (?mode=account, "Your Tinct account") is the Account card now:
@@ -74,13 +74,17 @@ if (returnedTokens.get('type') === 'recovery') mode = 'reset'
 // What opened the sheet (lab/signInEntry.ts): its title and line, and the sign-up event's `entry`.
 const entry = currentSignInEntry(location.search, googleReturn || authReturn)
 
-/** The sheet's title, line and small print for its entry. /byob's file and paste variants put their own after (context.js). */
+/** The sheet's title and line for its entry, and what each plan holds. /byob's file and paste variants put their own after (context.js). */
 function applyEntryCopy() {
   const { title, line } = signInSheetCopy(entry, entry === 'save_place' ? signInBookTitle() : null)
   const set = (selector: string, text: string) => { const node = root?.querySelector<HTMLElement>(selector); if (node) node.textContent = text }
   set('[data-signin-title]', title)
   set('[data-signin-copy]', line)
-  set('[data-signin-free]', SIGN_IN_FREE_LINE)
+  root?.querySelector<HTMLElement>('[data-signin-copy]')?.toggleAttribute('hidden', !line)
+  for (const [selector, plan] of [['[data-signin-free]', SIGN_IN_PLANS.free], ['[data-signin-premium]', SIGN_IN_PLANS.premium]] as const) {
+    set(`${selector} b`, plan.name)
+    set(`${selector} span`, plan.holds)
+  }
 }
 applyEntryCopy()
 
@@ -262,9 +266,10 @@ function showCodeScreen(purpose: 'code' | 'confirm') {
   setBusy(false)
   const set = (selector: string, text: string) => { const node = root?.querySelector<HTMLElement>(selector); if (node) node.textContent = text }
   set('[data-code-title]', purpose === 'confirm' ? 'Confirm your email' : 'Check your email')
-  set('[data-code-lead]', purpose === 'confirm' ? 'Once only: enter the 6-digit code we sent to' : 'We sent a 6-digit code to')
+  set('[data-code-lead]', purpose === 'confirm' ? 'Once only: enter the 6-digit code we sent to' : 'Your code went to')
   set('[data-code-email]', codeEmail)
-  set('[data-code-hint]', purpose === 'confirm' ? 'It confirms your address and takes you on.' : 'It signs you in as soon as the last digit is in.')
+  set('[data-code-hint]', purpose === 'confirm' ? 'It confirms your address and takes you on.' : '')
+  root?.querySelector<HTMLElement>('[data-code-hint]')?.toggleAttribute('hidden', purpose !== 'confirm')
   const change = root?.querySelector<HTMLElement>('[data-code-change]')
   if (change) change.hidden = purpose === 'confirm'
   const gmail = root?.querySelector<HTMLElement>('[data-open-gmail]')
@@ -506,10 +511,24 @@ root?.addEventListener('click', async event => {
 
 form?.addEventListener('submit', submitAuth)
 
+// A guest cancelling sign-in must not return to a protected card. The library would
+// immediately send them back here. Keep the requested card for successful auth.
+function previewCardHost(): string | null {
+  const url = new URL(returnTo, location.origin)
+  if (url.searchParams.get('sharedReader') !== '1' || !isCardName(url.searchParams.get(CARD_PARAM))) return null
+  // Explicit device opt-in only. Importing the reader's flag into sign-in would
+  // split it out of the reader bundle, adding a request even with the switch off.
+  try { if (localStorage.getItem('tinct:new-reader') !== '1') return null } catch { return null }
+  url.searchParams.delete(CARD_PARAM)
+  return url.pathname + url.search + url.hash
+}
+
 async function initialize() {
+  const cardHost = previewCardHost()
   const back = root?.querySelector<HTMLAnchorElement>('[data-auth-back]')
   if (back) {
-    back.href = preparingReturn ? '/byob' : returnTo
+    const previewAdd = preparingReturn && new URL(returnTo, location.origin).searchParams.get('sharedReader') === '1'
+    back.href = preparingReturn ? (previewAdd ? '/byob?sharedReader=1' : '/byob') : cardHost ?? returnTo
     back.textContent = preparingReturn ? '← Back' : /\/(?:reader|read\/|phone|desktop)/.test(returnTo) ? '← Back to reading' : '← Library'
   }
   root?.querySelectorAll<HTMLElement>('[data-return]').forEach(button => {
@@ -544,7 +563,7 @@ async function initialize() {
       else if (authReturn) { setBusy(true); await completeSignIn(data.session, callback === 'signup') }
       else if (mode === 'welcome') setMode('welcome')
       // Signed in already: the account is the cards, over the page the reader came from.
-      else { navigateAfterAuth(accountLink || preparingReturn ? returnTo : cardUrl('you', returnTo), true); return }
+      else { navigateAfterAuth(accountLink || preparingReturn || cardHost ? returnTo : cardUrl('you', returnTo), true); return }
       rememberPendingProvider(null)
     } else {
       setMode(mode === 'welcome' || mode === 'reset' ? 'signin' : mode)

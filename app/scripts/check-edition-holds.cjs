@@ -14,7 +14,7 @@ const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:5197'
 let server
 if (!process.env.TEST_ORIGIN) {
   const hub=fs.readFileSync('dist/read/index.html','utf8')
-  const sitemap=fs.readFileSync('dist/sitemap.xml','utf8')
+  const sitemap=require('./lib/sitemapFiles.cjs').readSitemapXml('dist/sitemap.xml')
   for(const id of [...manifest.wholeBooks,...(manifest.removedBooks||[])]){
     assert.ok(!hub.includes('/read/'+id),id+' absent from static discovery')
     assert.ok(!sitemap.includes('/read/'+id),id+' absent from sitemap')
@@ -92,7 +92,7 @@ if (!process.env.TEST_ORIGIN) {
     const writes=[]
     await page.route('**/api/**',r=>{ if (!['GET','HEAD'].includes(r.request().method())) writes.push(r.request().url());return r.fulfill({status:404,body:'{}'}) })
     await page.route('**/*.supabase.co/**',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}))
-    await page.route('**/library**',r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Library</title><p data-testid="library-stub">Library</p>'}))
+    await page.route(url=>url.pathname==='/library',r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Library</title><p data-testid="library-stub">Library</p>'}))
     const place={bookId,headerBook:bookId,chapterNumber:2,sequentialChapter:2,paragraphIndex:3,wordIndex:1,pageIndex:0,primaryEditionKey:'modern-en',updatedAt:1700000000000,deviceId:'removed-test-device',rev:1}
     const position={books:{[bookId]:place},recentChapters:{},finished:{},hidden:{},lastSettledBookId:bookId,lastSettledAt:place.updatedAt,updatedAt:place.updatedAt,deviceId:place.deviceId,owner:null}
     const highlights=[{id:'removed-note',bookId,editionKey:'modern-en',chapterNumber:2,paragraphIndex:3,fromWord:0,endParagraphIndex:3,toWord:2,color:'yellow',text:'Kept quotation',note:'Kept personal note',kept:true}]

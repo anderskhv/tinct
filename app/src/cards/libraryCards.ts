@@ -43,7 +43,16 @@ const STYLE = `
 .social-prompt p{margin:0;color:#b1bba4;font-size:16px;line-height:1.4}
 .social-prompt .go{display:block;width:100%;margin-top:14px;padding:11px;border:0;border-radius:999px;background:#eee7d0;color:#10150f;text-align:center;font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer}
 .social-prompt .later{display:block;width:100%;min-height:40px;margin-top:4px;border:0;background:transparent;color:#b1bba4;font:15px Georgia,serif;cursor:pointer}
+html[data-nr-library="1"] .social-prompt{box-sizing:border-box;max-height:calc(100dvh - 40px - env(safe-area-inset-bottom));overflow-y:auto;background:#232323;color:#eeeae2;border-radius:8px;font:17px/1.4 "EB Garamond",Georgia,serif}
+html[data-nr-library="1"] .social-prompt b{font:600 23px/1.2 "EB Garamond",Georgia,serif}
+html[data-nr-library="1"] .social-prompt ul{font-size:17px}
+html[data-nr-library="1"] .social-prompt .go{font:600 17px/1.25 "EB Garamond",Georgia,serif;background:#eeeae2;color:#232323}
+html[data-nr-library="1"] .social-prompt .later{font:italic 17px/1.25 "EB Garamond",Georgia,serif;color:#ccc}
 `
+
+function cardReturn(card: CardName): string {
+  return cardUrl(card, new URLSearchParams(location.search).get('sharedReader') === '1' ? '/library?sharedReader=1' : null)
+}
 
 function signedIn(): boolean {
   return document.documentElement.classList.contains('signed-in')
@@ -69,7 +78,7 @@ function open(start: CardName = 'you'): void {
     // (that page bounces straight back, and with ?card= would loop); the tap is reported.
     const state = sessionStorageState()
     if (state.raw) { trackFunnel('cards_open_stuck', { ...state, phase: 'no-session' }); return }
-    location.assign(`/sign-in?returnTo=${encodeURIComponent(cardUrl(start))}`)
+    location.assign(`/sign-in?returnTo=${encodeURIComponent(cardReturn(start))}`)
   }).catch(error => {
     console.error('account cards: could not open', error)
     trackFunnel('cards_open_failed', { ...sessionStorageState(), retrying })
@@ -241,7 +250,7 @@ function boot(): void {
   // An old link opened while signed out: sign in, then come back to the card.
   if (pending) {
     observer.disconnect()
-    location.assign(`/sign-in?returnTo=${encodeURIComponent(cardUrl(pending))}`)
+    location.assign(`/sign-in?returnTo=${encodeURIComponent(cardReturn(pending))}`)
   }
 }
 

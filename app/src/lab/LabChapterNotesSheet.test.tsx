@@ -99,6 +99,28 @@ describe('LabChapterNotesSheet errors', () => {
     expect(screen.getByTestId('lab-chapter-notes-retry').textContent).toBe('Retry')
   })
 
+  it('a guest\'s spent day (cause guest_ceiling) asks them to sign in, with the link; never "AI is resting"', async () => {
+    answer(503, { type: 'error', error: { type: 'ai_resting', message: 'Free AI for guests is used up for today. Sign in to keep going.', cause: 'guest_ceiling' } })
+    renderSheet()
+    const line = await screen.findByTestId('lab-chapter-notes-guest')
+    expect(line.textContent).toBe('Free AI for guests is used up for today. Sign in to keep going.')
+    expect(line.querySelector('a')?.getAttribute('href')).toMatch(/^\/sign-in\?returnTo=/)
+    expect(screen.queryByTestId('lab-chapter-notes-resting')).toBeNull()
+  })
+
+  it('a provider pause (provider_rate_limit) is "AI is resting"; a signed-in reader at zero (402) gets the allowance line', async () => {
+    answer(503, { type: 'error', error: { type: 'ai_resting', message: 'AI is resting — try again later.', cause: 'provider_rate_limit' } })
+    renderSheet()
+    expect((await screen.findByTestId('lab-chapter-notes-resting')).textContent).toBe(LAB_COPY.aiResting)
+    expect(screen.queryByTestId('lab-chapter-notes-guest')).toBeNull()
+    cleanup()
+    answer(402, { error: 'allowance_used' })
+    renderSheet()
+    expect((await screen.findByTestId('lab-chapter-notes-balance')).textContent).toBe(LAB_COPY.balanceEmpty)
+    expect(screen.queryByTestId('lab-chapter-notes-resting')).toBeNull()
+    expect(screen.queryByTestId('lab-chapter-notes-guest')).toBeNull()
+  })
+
   it('a failure with no copy of its own (404, 502) stays a bare Retry', async () => {
     answer(404, { error: 'Chapter not available' })
     renderSheet()

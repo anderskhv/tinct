@@ -25,6 +25,7 @@ Format as in `../QUESTIONS.md`. Numbered Q-S5-nn so they do not collide with oth
 - What I chose: not built. Reading the title needs the Worker to synthesise a title clip per chapter and voice (a paid synthesis on first play), and the Worker serves readers with the switch off too, so the change would reach them. That is outside a switched slice and needs the owner's go-ahead (CLAUDE.md "Ask Anders first": spending money). The rest, the label and time switching to the new chapter and the page turn are built; F236 and F246 fail on the washed title word until the owner decides.
 - Why: a design-versus-production conflict that costs money and changes switch-off behaviour: the owner's decision, not a fallback.
 - Cost to change later: medium (Worker route and a narration text per chapter title; S5's ribbon needs no change)
+- **Answered (owner ruling, 9 Dec 2026):** chapter titles are read aloud. It is being built in #990 (`narration/chapter-titles`, "Narration reads each chapter's title aloud"), green, awaiting release; F236's title check waits for it.
 
 ## Q-S5-04 — The ribbon on the phone: the holder, 38 px disc
 - Slice / frames: S5 · every phone audio frame

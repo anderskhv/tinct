@@ -1,0 +1,500 @@
+{
+ "book": {
+  "id": "pd-pg-202",
+  "title": "My Bondage and My Freedom",
+  "author": "Frederick Douglass",
+  "description": "Douglass's second autobiography, written ten years after his first, retells his enslavement in Maryland, his escape and his work as an abolitionist, and argues with the movement that made him famous.",
+  "year": 1855,
+  "wordCount": 133857,
+  "coverColor": "#211d12",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1855)",
+    "aligned": false,
+    "hasAudio": false,
+    "year": 1855
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-202",
+  "title": "My Bondage and My Freedom",
+  "author": "Frederick Douglass",
+  "summary": "Douglass's second autobiography, written ten years after his first, retells his enslavement in Maryland, his escape and his work as an abolitionist, and argues with the movement that made him famous.",
+  "blurb": "Douglass's second autobiography, written ten years after his first, retells his enslavement in Maryland, his escape and his work as an abolitionist, and argues with the movement that made him famous.",
+  "displayYear": "1855",
+  "wordCount": 133857,
+  "cover": {
+   "kind": "generated",
+   "background": "#211d12",
+   "accent": "#e9dfc4",
+   "spine": "#211d12"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-202/cover",
+   "srcSet": "/api/public-books/pd-pg-202/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "ancient-history"
+  ],
+  "houseIds": [
+   "history"
+  ],
+  "placement": [
+   {
+    "houseId": "history",
+    "houseTitle": "History",
+    "houseSubtitle": "The first historians",
+    "houseHue": 60,
+    "shelfId": "ancient-history",
+    "shelfTitle": "Ancient History",
+    "shelfSubtitle": "The first historians",
+    "shelfHue": 60
+   }
+  ],
+  "topics": [
+   "history",
+   "modern",
+   "Ancient History",
+   "History"
+  ],
+  "form": "history",
+  "era": "modern",
+  "year": 1855,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1855)",
+    "translator": null,
+    "year": 1855,
+    "aligned": false,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 133857,
+    "readingStructure": {
+     "totalParagraphs": 759,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "My Bondage and My Freedom",
+       "paragraphCount": 22
+      },
+      {
+       "number": 2,
+       "title": "Editor’s Preface",
+       "paragraphCount": 12
+      },
+      {
+       "number": 3,
+       "title": "Introduction",
+       "paragraphCount": 41
+      },
+      {
+       "number": 4,
+       "title": "Chapter 1. Childhood",
+       "paragraphCount": 18
+      },
+      {
+       "number": 5,
+       "title": "Chapter 2. Removed from My First Home",
+       "paragraphCount": 10
+      },
+      {
+       "number": 6,
+       "title": "Chapter 3. Parentage",
+       "paragraphCount": 19
+      },
+      {
+       "number": 7,
+       "title": "Chapter 4. A General Survey of the Slave Plantation",
+       "paragraphCount": 29
+      },
+      {
+       "number": 8,
+       "title": "Chapter 5. Gradual Initiation to the Mysteries of Slavery",
+       "paragraphCount": 9
+      },
+      {
+       "number": 9,
+       "title": "Chapter 6. Treatment of Slaves on Lloyd’s Plantation",
+       "paragraphCount": 20
+      },
+      {
+       "number": 10,
+       "title": "Chapter 7. Life in the Great House",
+       "paragraphCount": 9
+      },
+      {
+       "number": 11,
+       "title": "Chapter 8. A Chapter of Horrors",
+       "paragraphCount": 9
+      },
+      {
+       "number": 12,
+       "title": "Chapter 9. Personal Treatment",
+       "paragraphCount": 13
+      },
+      {
+       "number": 13,
+       "title": "Chapter 10. Life in Baltimore",
+       "paragraphCount": 8
+      },
+      {
+       "number": 14,
+       "title": "Chapter 11. “A Change Came O’er the Spirit of My Dream”",
+       "paragraphCount": 10
+      },
+      {
+       "number": 15,
+       "title": "Chapter 12. Religious Nature Awakened",
+       "paragraphCount": 10
+      },
+      {
+       "number": 16,
+       "title": "Chapter 13. The Vicissitudes of Slave Life",
+       "paragraphCount": 41
+      },
+      {
+       "number": 17,
+       "title": "Chapter 14. Experience in St. Michael’s",
+       "paragraphCount": 30
+      },
+      {
+       "number": 18,
+       "title": "Chapter 15. Covey, the Negro Breaker",
+       "paragraphCount": 19
+      },
+      {
+       "number": 19,
+       "title": "Chapter 16. Another Pressure of the Tyrant’s Vice",
+       "paragraphCount": 9
+      },
+      {
+       "number": 20,
+       "title": "Chapter 17. The Last Flogging",
+       "paragraphCount": 25
+      },
+      {
+       "number": 21,
+       "title": "Chapter 18. New Relations and Duties",
+       "paragraphCount": 51
+      },
+      {
+       "number": 22,
+       "title": "Chapter 19. The Run-Away Plot",
+       "paragraphCount": 65
+      },
+      {
+       "number": 23,
+       "title": "Chapter 20. Apprenticeship Life",
+       "paragraphCount": 28
+      },
+      {
+       "number": 24,
+       "title": "Chapter 21. My Escape from Slavery",
+       "paragraphCount": 18
+      },
+      {
+       "number": 25,
+       "title": "Chapter 22. Liberty Attained",
+       "paragraphCount": 28
+      },
+      {
+       "number": 26,
+       "title": "Chapter 23. Introduced to the Abolitionists",
+       "paragraphCount": 9
+      },
+      {
+       "number": 27,
+       "title": "Chapter 24. Twenty-One Months in Great Britain",
+       "paragraphCount": 32
+      },
+      {
+       "number": 28,
+       "title": "Chapter 25. Various Incidents",
+       "paragraphCount": 20
+      },
+      {
+       "number": 29,
+       "title": "Reception Speech 10. At Finsbury Chapel, Moorfields, England, May 12",
+       "paragraphCount": 15
+      },
+      {
+       "number": 30,
+       "title": "Dr. Campbell’s Reply",
+       "paragraphCount": 5
+      },
+      {
+       "number": 31,
+       "title": "Letter to His Old Master. 11. To My Old Master, Thomas Auld",
+       "paragraphCount": 12
+      },
+      {
+       "number": 32,
+       "title": "The Nature of Slavery. Extract from a Lecture on Slavery, at Rochester",
+       "paragraphCount": 19
+      },
+      {
+       "number": 33,
+       "title": "Inhumanity of Slavery. Extract from A Lecture on Slavery, at Rochester",
+       "paragraphCount": 25
+      },
+      {
+       "number": 34,
+       "title": "What to the Slave Is the Fourth of July?. Extract from an Oration, at",
+       "paragraphCount": 14
+      },
+      {
+       "number": 35,
+       "title": "The Internal Slave Trade. Extract from an Oration, at Rochester, July",
+       "paragraphCount": 13
+      },
+      {
+       "number": 36,
+       "title": "The Slavery Party. Extract from a Speech Delivered before the A. A. S.",
+       "paragraphCount": 9
+      },
+      {
+       "number": 37,
+       "title": "The Anti-Slavery Movement. Extracts from a Lecture before Various",
+       "paragraphCount": 12
+      },
+      {
+       "number": 38,
+       "title": "Footnotes",
+       "paragraphCount": 21
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 759,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "My Bondage and My Freedom",
+     "paragraphCount": 22
+    },
+    {
+     "number": 2,
+     "title": "Editor’s Preface",
+     "paragraphCount": 12
+    },
+    {
+     "number": 3,
+     "title": "Introduction",
+     "paragraphCount": 41
+    },
+    {
+     "number": 4,
+     "title": "Chapter 1. Childhood",
+     "paragraphCount": 18
+    },
+    {
+     "number": 5,
+     "title": "Chapter 2. Removed from My First Home",
+     "paragraphCount": 10
+    },
+    {
+     "number": 6,
+     "title": "Chapter 3. Parentage",
+     "paragraphCount": 19
+    },
+    {
+     "number": 7,
+     "title": "Chapter 4. A General Survey of the Slave Plantation",
+     "paragraphCount": 29
+    },
+    {
+     "number": 8,
+     "title": "Chapter 5. Gradual Initiation to the Mysteries of Slavery",
+     "paragraphCount": 9
+    },
+    {
+     "number": 9,
+     "title": "Chapter 6. Treatment of Slaves on Lloyd’s Plantation",
+     "paragraphCount": 20
+    },
+    {
+     "number": 10,
+     "title": "Chapter 7. Life in the Great House",
+     "paragraphCount": 9
+    },
+    {
+     "number": 11,
+     "title": "Chapter 8. A Chapter of Horrors",
+     "paragraphCount": 9
+    },
+    {
+     "number": 12,
+     "title": "Chapter 9. Personal Treatment",
+     "paragraphCount": 13
+    },
+    {
+     "number": 13,
+     "title": "Chapter 10. Life in Baltimore",
+     "paragraphCount": 8
+    },
+    {
+     "number": 14,
+     "title": "Chapter 11. “A Change Came O’er the Spirit of My Dream”",
+     "paragraphCount": 10
+    },
+    {
+     "number": 15,
+     "title": "Chapter 12. Religious Nature Awakened",
+     "paragraphCount": 10
+    },
+    {
+     "number": 16,
+     "title": "Chapter 13. The Vicissitudes of Slave Life",
+     "paragraphCount": 41
+    },
+    {
+     "number": 17,
+     "title": "Chapter 14. Experience in St. Michael’s",
+     "paragraphCount": 30
+    },
+    {
+     "number": 18,
+     "title": "Chapter 15. Covey, the Negro Breaker",
+     "paragraphCount": 19
+    },
+    {
+     "number": 19,
+     "title": "Chapter 16. Another Pressure of the Tyrant’s Vice",
+     "paragraphCount": 9
+    },
+    {
+     "number": 20,
+     "title": "Chapter 17. The Last Flogging",
+     "paragraphCount": 25
+    },
+    {
+     "number": 21,
+     "title": "Chapter 18. New Relations and Duties",
+     "paragraphCount": 51
+    },
+    {
+     "number": 22,
+     "title": "Chapter 19. The Run-Away Plot",
+     "paragraphCount": 65
+    },
+    {
+     "number": 23,
+     "title": "Chapter 20. Apprenticeship Life",
+     "paragraphCount": 28
+    },
+    {
+     "number": 24,
+     "title": "Chapter 21. My Escape from Slavery",
+     "paragraphCount": 18
+    },
+    {
+     "number": 25,
+     "title": "Chapter 22. Liberty Attained",
+     "paragraphCount": 28
+    },
+    {
+     "number": 26,
+     "title": "Chapter 23. Introduced to the Abolitionists",
+     "paragraphCount": 9
+    },
+    {
+     "number": 27,
+     "title": "Chapter 24. Twenty-One Months in Great Britain",
+     "paragraphCount": 32
+    },
+    {
+     "number": 28,
+     "title": "Chapter 25. Various Incidents",
+     "paragraphCount": 20
+    },
+    {
+     "number": 29,
+     "title": "Reception Speech 10. At Finsbury Chapel, Moorfields, England, May 12",
+     "paragraphCount": 15
+    },
+    {
+     "number": 30,
+     "title": "Dr. Campbell’s Reply",
+     "paragraphCount": 5
+    },
+    {
+     "number": 31,
+     "title": "Letter to His Old Master. 11. To My Old Master, Thomas Auld",
+     "paragraphCount": 12
+    },
+    {
+     "number": 32,
+     "title": "The Nature of Slavery. Extract from a Lecture on Slavery, at Rochester",
+     "paragraphCount": 19
+    },
+    {
+     "number": 33,
+     "title": "Inhumanity of Slavery. Extract from A Lecture on Slavery, at Rochester",
+     "paragraphCount": 25
+    },
+    {
+     "number": 34,
+     "title": "What to the Slave Is the Fourth of July?. Extract from an Oration, at",
+     "paragraphCount": 14
+    },
+    {
+     "number": 35,
+     "title": "The Internal Slave Trade. Extract from an Oration, at Rochester, July",
+     "paragraphCount": 13
+    },
+    {
+     "number": 36,
+     "title": "The Slavery Party. Extract from a Speech Delivered before the A. A. S.",
+     "paragraphCount": 9
+    },
+    {
+     "number": 37,
+     "title": "The Anti-Slavery Movement. Extracts from a Lecture before Various",
+     "paragraphCount": 12
+    },
+    {
+     "number": 38,
+     "title": "Footnotes",
+     "paragraphCount": 21
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100017,
+  "public": {
+   "workId": "pg:202",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/202",
+   "licence": "Public domain",
+   "addedAt": "2026-10-09T06:57:10.112Z"
+  }
+ }
+}

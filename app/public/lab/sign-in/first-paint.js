@@ -1,3 +1,24 @@
+// The Library link is usable before the sign-in module arrives. Keep the
+// preview on an early cancellation. Never copy a return URL into this link.
+// The module takes over with its validated destination once it is ready.
+(function () {
+  try {
+    if (localStorage.getItem('tinct:new-reader') !== '1') return;
+    var target = new URLSearchParams(location.search).get('returnTo');
+    if (!target || !/^\/(library|reader|preparing)\?/.test(target) ||
+        new URL(target, location.origin).searchParams.get('sharedReader') !== '1') return;
+    function setBack() {
+      var back = document.querySelector('[data-auth-back]');
+      if (!back) return false;
+      if (back.getAttribute('href') === '/library') back.setAttribute('href', target.startsWith('/preparing?') ? '/byob?sharedReader=1' : '/library?sharedReader=1');
+      return true;
+    }
+    if (setBack()) return;
+    var observer = new MutationObserver(function () { if (setBack()) observer.disconnect(); });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+  } catch { /* Storage can be unavailable. Keep the safe Library default. */ }
+})();
+
 // Back from Google through the Worker (/sign-in?callback=google#code=…): the page says "Signing you in…"
 // from its first paint while the code is exchanged, never the sign-in form (Anders, 9 Nov 2026: the form
 // flashed before the profile step). A classic script in the head, so it runs before the body paints; the

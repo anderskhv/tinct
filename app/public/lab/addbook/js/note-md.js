@@ -790,6 +790,11 @@ var TinctNoteMd = (() => {
         toggle(key === "b" ? "b" : "i");
         return;
       }
+      if (mod && event.shiftKey && !event.altKey && (event.code === "Digit8" || key === "8" || key === "*")) {
+        event.preventDefault();
+        command("bullet");
+        return;
+      }
       if (mod && !event.altKey && (key === "z" || key === "y")) {
         event.preventDefault();
         const back = key === "z" && !event.shiftKey;

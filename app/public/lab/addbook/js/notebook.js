@@ -23,9 +23,28 @@
   const EMPTY = { highlights: 'No highlights saved for this book.', notes: 'No notes saved for this book.' };
   const UNDO_MS = 6000;
 
-  /** An answer as plain prose: citation tags as "(p. 3)", links as their words, no Markdown marks. */
+  /** An answer as plain prose: unwrap structured JSON envelopes, citation tags as "(p. 3)", links as their words, no Markdown marks. */
   function plain(text) {
-    return String(text || '')
+    let raw = String(text || '').trim();
+    if (/^(?:\{|\[|```)/.test(raw)) {
+      const fenced = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(raw);
+      const candidate = fenced ? fenced[1].trim() : raw;
+      if (candidate.startsWith('{') || candidate.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(candidate);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            if (parsed.kind === 'person') raw = [parsed.subtitle, parsed.body].filter(Boolean).join(' ').trim() || String(parsed.name || '').trim();
+            else if (parsed.kind === 'place') raw = String(parsed.description || parsed.name || '').trim();
+            else {
+              const keys = ['definition', 'gist', 'summary', 'feedback', 'answer', 'description', 'body', 'text', 'thesis', 'subtitle', 'name'];
+              const found = keys.map(k => parsed[k]).find(v => typeof v === 'string' && v.trim());
+              raw = found ? found.trim() : '';
+            }
+          } else raw = '';
+        } catch { /* Not JSON: format as prose below. */ }
+      }
+    }
+    return raw
       .replace(/\{\s*((?:p|pp|ch|fig|figure|table|eq|sec|§)\.?\s*[^{}]{1,40}?)\s*\}/gi, '($1)')
       .replace(/!?\[([^\]]*)\]\((?:[^()]|\([^)]*\))*\)/g, '$1')
       .replace(/(\*\*|__)(.+?)\1/g, '$2')

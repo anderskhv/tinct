@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { COMPANION_LOOKUP_MODEL, COMPANION_MAX_TOKENS, COMPANION_NEARBY_PARAGRAPHS, LAB_EXPLAIN_PROMPT, buildCompanionSystem, buildCompanionSystemParts, buildMarginSystemParts, companionReplyLanguage, parseCompanionRequest } from './companion/companionRequest'
 import { DANISH, ENGLISH } from './i18n/languages'
 import { buildLabAskInstructions } from './companion/labAskPrompt'
-import { CONTEXTUAL_LOOKUP_PROMPT } from './components/reader/contextualLookup'
+import { BOOK_CONTEXTUAL_LOOKUP_PROMPT } from './components/reader/contextualLookup'
 import { handleChat, handleLabChat, resetLibraryCatalogueCacheForTest } from './worker/routes/chat'
 import { createAllowanceGate } from './worker/lib/aiAllowance'
 
@@ -135,7 +135,17 @@ describe('signed-out companion route', () => {
   it('builds define prompts server-side', async () => {
     const { bodies } = captureAnthropic()
     await handleLabChat(post({ companion: { intent: 'define', context, selection: 'Athena' } }), { ANTHROPIC_API_KEY: 'k' }, ctx().ctx, async () => true, async () => true)
-    expect(bodies[0].messages).toEqual([{ role: 'user', content: `${CONTEXTUAL_LOOKUP_PROMPT}\n<word>Athena</word>` }])
+    // A request with no marked sentence (an older client, a typed word) is the word alone, as before.
+    expect(bodies[0].messages).toEqual([{ role: 'user', content: `${BOOK_CONTEXTUAL_LOOKUP_PROMPT}\n<word>Athena</word>` }])
+  })
+
+  it('define carries the pressed use of the word, marked in its sentence (Anders, 18 Dec 2026, "wrath")', async () => {
+    const { bodies } = captureAnthropic()
+    const inSentence = 'but now you also put them all away: anger, [[wrath]], malice, slander.'
+    await handleLabChat(post({ companion: { intent: 'define', context, selection: 'wrath', inSentence } }), { ANTHROPIC_API_KEY: 'k' }, ctx().ctx, async () => true, async () => true)
+    expect(bodies[0].messages).toEqual([{ role: 'user', content: `${BOOK_CONTEXTUAL_LOOKUP_PROMPT}\n<word>wrath</word>\n<in_sentence>${inSentence}</in_sentence>` }])
+    expect(bodies[0].max_tokens).toBe(COMPANION_MAX_TOKENS.define)
+    expect(bodies[0].model).toBe(COMPANION_LOOKUP_MODEL)
   })
 
   it('answers calmly without calling the provider when the daily ceiling is spent', async () => {

@@ -13,7 +13,7 @@ describe('the sign-in sheet by what opened it (Anders, 24 Nov 2026)', () => {
     expect(SIGN_IN_COPY).toEqual({
       save_place: { title: 'Keep your place', line: 'Pick up {book} at this page on any device.', lineWithoutBook: 'Pick up where you are on any device.' },
       listen: { title: 'Keep listening', line: 'Listen on from this sentence, on any device.' },
-      general: { title: 'Sign in or join Tinct', line: 'Your books, places, highlights and notes on every device.' },
+      general: { title: 'Sign in or join Tinct', line: '' },
     })
     expect(signInSheetCopy('save_place', 'Middlemarch')).toEqual({ title: 'Keep your place', line: 'Pick up Middlemarch at this page on any device.' })
     expect(signInSheetCopy('save_place', '  ')).toEqual({ title: 'Keep your place', line: 'Pick up where you are on any device.' })

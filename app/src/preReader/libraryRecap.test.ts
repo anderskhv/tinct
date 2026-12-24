@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { applyReadingMemoryEvents, emptyReadingMemory, eventFromSession } from '../readingMemory/sessions'
-import { bibleChapterFixture, genesisOneFixture, platoDialogueFixture, sessionFor } from '../readingMemory/fixtures.test-helpers'
+import { bibleChapterFixture, genesisOneFixture, pagesFor, platoDialogueFixture, sessionFor, type ChapterFixture } from '../readingMemory/fixtures.test-helpers'
+import { createReadingMemoryRecorder } from '../readingMemory/recorder'
+import { compareWordPlace } from '../readingMemory/textRange'
 import type { ReadingSession } from '../readingMemory/types'
 import type { LabBookPlace, LabPositionState } from '../lab/labPosition'
 import {
   catalogueBookIdForPlace,
   compactChapterTitle,
   continueTargetFor,
+  memoryResumePlace,
   heroAside,
   heroHeadline,
   inProgressLabel,
@@ -211,6 +214,55 @@ describe('library recap helpers', () => {
     const memory = sessionFor(genesisOneFixture(), { id: 'g1', state: 'progressed', startedAt: T0, lastActiveAt: T0 + 90_000, page: 2 })
     const same = place({ bookId: 'genesis', headerBook: 'Genesis', chapterNumber: 1, sequentialChapter: 1, paragraphIndex: 3, wordIndex: 5, pageIndex: 1, updatedAt: T0 + 1_000 })
     expect(continueTargetFor({ book: books.get('bible'), session: memory, place: same })).toMatchObject({ chapterNumber: 1, pageIndex: 1, paragraphIndex: 3, wordIndex: 5, source: 'position' })
+  })
+
+  // Triage 11 Dec 2026: open a book, turn no page, go back, Continue: it came back a page on (Genesis 1:9, not 1:1).
+  // A first opening writes no position record, so Continue resumes from the reading log; the reader opens on the page
+  // that holds the word it is given, so that word must lie on the page that was seen.
+  describe('Continue from the reading log alone lands on the page that was seen', () => {
+    const recorded = (fixture: ChapterFixture, seen: number[]) => {
+      let saved = emptyReadingMemory()
+      let clock = T0
+      const recorder = createReadingMemoryRecorder({ deviceId: 'device-a', now: () => clock, createId: () => 'glance', load: () => saved, save: state => { saved = state } })
+      const pages = pagesFor(fixture, 30)
+      for (const pageIndex of seen) {
+        clock += 5_000
+        recorder.observe({
+          bookId: fixture.bookId, editionKey: fixture.editionKey, chapterNumber: fixture.chapterNumber, chapterLabel: fixture.chapterLabel,
+          paragraphs: fixture.paragraphs, pageIndex, totalPages: pages.length, pageStart: pages[pageIndex].start, pageEnd: pages[pageIndex].end,
+          ready: true, completionSignal: false,
+        })
+      }
+      recorder.end()
+      return { session: Object.values(saved.sessions)[0], pages }
+    }
+    const onPage = (place: { paragraphIndex: number; wordIndex: number }, page: ReturnType<typeof pagesFor>[number]) =>
+      compareWordPlace(place, page.start) >= 0 && compareWordPlace(place, page.end) < 0
+
+    it.each([genesisOneFixture(), platoDialogueFixture()])('a glance at the first page resumes at that page\'s first word ($bookId)', fixture => {
+      const { session, pages } = recorded(fixture, [0])
+      expect(session.state).toBe('started')
+      const target = continueTargetFor({ book: books.get(fixture.bookId === 'bible' ? 'bible' : 'plato-republic'), session, place: null })
+      expect(target).toMatchObject({ source: 'memory', chapterNumber: fixture.chapterNumber, pageIndex: 0, paragraphIndex: 0, wordIndex: 0 })
+      expect(onPage(target!, pages[0])).toBe(true)
+      // The page after it is where the old target (the anchor's exclusive end) opened.
+      expect(onPage({ paragraphIndex: session.anchor.paragraphIndex, wordIndex: session.anchor.wordIndex }, pages[1])).toBe(true)
+    })
+
+    it('a glance at a later page (a resumed session) resumes at that page\'s first word', () => {
+      const fixture = genesisOneFixture()
+      const { session, pages } = recorded(fixture, [2])
+      expect(memoryResumePlace(session)).toEqual(pages[2].start)
+    })
+
+    it('a session that turned pages resumes on the last page seen, not the one after it', () => {
+      const fixture = genesisOneFixture()
+      const { session, pages } = recorded(fixture, [0, 1, 2])
+      expect(session.state).toBe('progressed')
+      const target = continueTargetFor({ book: books.get('bible'), session, place: null })
+      expect(target?.pageIndex).toBe(2)
+      expect(onPage(target!, pages[2])).toBe(true)
+    })
   })
 
   it('resolves Continue to the memory anchor when it is newer and in another chapter, keeping the recap', () => {

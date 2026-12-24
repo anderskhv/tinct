@@ -1,5 +1,5 @@
 import { consumeDismissGesture } from '../../utils/consumeDismissGesture'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
 import type { CharacterSelection, NamesakeNotice } from '../../services/characters/characterCards'
 import { subtitleRepeatsBody } from '../../services/characters/cardSubtitle'
@@ -15,6 +15,7 @@ import { ChatIcon, HighlightIcon } from '../../lab/LabReaderIcons'
 import { useLabKeyboardDock } from '../../lab/useLabKeyboardDock'
 import { LAB_KEYBOARD_SHEET_ATTR } from '../../lab/labChrome'
 import { SelectionDeskBar, type DeskBarState, type DeskMoreId } from './SelectionDeskBar'
+import { newReaderMarking } from '../../lab/newReaderMarkingSeam'
 
 /** The companion's passage actions the explanation card can show besides Explain (the margin reader's bar and •••). */
 export type ExplainIntent = 'simplify' | 'factcheck' | 'counterpoint'
@@ -106,6 +107,8 @@ export interface SelectionPopupProps {
   sharedReader?: boolean
   /** One in-card persistence status for a shared contextual answer. */
   saveError?: boolean
+  /** The new reader's switch is on (newReaderMarkingSeam.ts): its bar, with Share as image for any selection. */
+  newReaderBar?: { onShare?: () => void; onNote?: () => void; ownPdf?: boolean; slimAsk?: { start: (seed: string) => void; field: () => ReactNode } }
 }
 
 /** A passage quoted in the note editor, cut at 120 characters with … (margin.js cut). */
@@ -242,6 +245,7 @@ export function SelectionPopup({
   darkBar = false,
   sharedReader = false,
   saveError = false,
+  newReaderBar,
 }: SelectionPopupProps) {
   const windowRef = useReaderWindow<HTMLDivElement>(popupMode === 'define' ? 'define' : 'explain', lab && (popupMode === 'explain' || popupMode === 'define'))
   const combinedRef = useCallback((node: HTMLDivElement | null) => { popupRef.current = node; windowRef(node) }, [popupRef, windowRef])
@@ -411,6 +415,12 @@ export function SelectionPopup({
   useEffect(() => {
     const outside = (event: PointerEvent) => {
       if (popupRef.current?.contains(event.target as Node)) return
+      // Shift+click on a line of a spread that carries this selection on extends it (LabPassage): not outside.
+      if (event.shiftKey && event.pointerType === 'mouse'
+        && (event.target as Element | null)?.closest?.('[data-selection-extends] .lab-hearing-line')
+        && !(event.target as Element).closest('.lab-book-col-compare')) return
+      // The new reader's slim type-to-ask field closes itself: back to the bar when empty (NrSelectionBar).
+      if (popupRef.current?.hasAttribute('data-slim-ask')) return
       // A sheet opened above the popup (the account sheet after the free AI uses)
       // owns its own taps: its first button tap was eaten here (desktop QA, 9 Oct).
       if ((event.target as Element | null)?.closest?.('.lab-v2-sheet-layer, [aria-modal="true"]')) { dismissRef.current(); return }
@@ -422,7 +432,7 @@ export function SelectionPopup({
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       // The private Ask field and More menu close one level inside the bar.
-      if (sharedReader && (event.target as Element | null)?.closest?.('.lab-dbar-ask-field, [data-shared-reader-menu]')) return
+      if (sharedReader && (event.target as Element | null)?.closest?.('.lab-dbar-ask-field, .nr-sel-ask, [data-shared-reader-menu]')) return
       event.preventDefault(); event.stopImmediatePropagation(); dismissRef.current()
     }
     window.addEventListener('keydown', onKey, true)
@@ -440,7 +450,7 @@ export function SelectionPopup({
   const trapKeys = (event: React.KeyboardEvent<HTMLDivElement>) => {
     event.stopPropagation()
     if (event.key === 'Escape') {
-      if (sharedReader && (event.target as Element | null)?.closest?.('.lab-dbar-ask-field, [data-shared-reader-menu]')) return
+      if (sharedReader && (event.target as Element | null)?.closest?.('.lab-dbar-ask-field, .nr-sel-ask, [data-shared-reader-menu]')) return
       event.preventDefault(); dismissRef.current()
     }
     if (event.key === 'Tab') {
@@ -457,6 +467,55 @@ export function SelectionPopup({
   const selectionKey = `${selection.x}:${selection.y}:${selection.text}`
   if (openedOnMark.current?.key !== selectionKey) openedOnMark.current = { key: selectionKey, existing: !!selection.existingHighlightId }
   const darkDesk = darkBar && lab && !keyboardDock
+  // The new reader's bar (newReader/marking, slice S3): the same handlers, its own look and contents (rule 11.1).
+  const nrMarking = newReaderBar ? newReaderMarking() : null
+  if (nrMarking && newReaderBar && darkDesk && (popupMode === 'main' || popupMode === 'colors')) {
+    const NrSelectionBar = nrMarking.NrSelectionBar
+    const markId = selection.existingHighlightId
+    const ask = contextualExplain
+    const remember = (color: HighlightColor) => {
+      setLastColor(color)
+      try { localStorage.setItem('tinct-highlight-color', color) } catch { /* private mode */ }
+    }
+    return (
+      <NrSelectionBar
+        ref={combinedRef}
+        variant="desk"
+        saved={openedOnMark.current.existing}
+        color={currentHighlightColor ?? lastColor}
+        marked={!!markId}
+        noted={!!selection.existingNote}
+        text={selection.text}
+        fallback={{ x: selection.x, y: selection.y }}
+        cursor={{ x: selection.x, y: selection.y + (selection.showBelow ? -12 : 12) }}
+        containerProps={{ tabIndex: -1, onKeyDown: trapKeys, 'data-popup-home': homeMode, onClick: (e: React.MouseEvent) => e.stopPropagation(), onMouseUp: (e: React.MouseEvent) => e.stopPropagation(), onTouchEnd: (e: React.TouchEvent) => e.stopPropagation() }}
+        onAsk={seed => (onPassageAsk ? onPassageAsk(seed) : onExplain())}
+        // Typing over a selection opens Ask with what was typed in its field (owner ruling 11 Dec 2026, as production's
+        // SelectionDeskBar does in the shared reader).
+        typeToAsk={!!sharedReader && !!onPassageAsk}
+        // What is typed opens a slim Ask field where the bar stood (owner ruling, Anders, 16 Dec 2026).
+        slimAsk={sharedReader ? newReaderBar.slimAsk : undefined}
+        onDismiss={() => dismissRef.current()}
+        onExplain={() => (ask ? openContextualExplanation() : onExplain())}
+        onSimplify={() => (ask ? openContextualExplanation('simplify') : onExplain())}
+        onEvaluate={() => (ask ? openContextualExplanation('factcheck') : onExplain())}
+        onCounterpoint={() => (ask ? openContextualExplanation('counterpoint') : onExplain())}
+        onCopy={onCopy}
+        onShare={newReaderBar.onShare}
+        onDefine={() => { if (onPassageAction) onPassageAction('define'); else onDefine() }}
+        onShowPage={onShowPage}
+        ownPdf={newReaderBar.ownPdf}
+        onHighlight={() => {
+          const color = currentHighlightColor ?? lastColor
+          remember(color)
+          onColorClick(color)
+        }}
+        onSwatch={color => { remember(color); onColorClick(color) }}
+        onNote={() => (newReaderBar.onNote ? newReaderBar.onNote() : requestNote(currentHighlightColor ?? lastColor))}
+        onRemove={() => { if (markId) (selection.highlightIds ?? [markId]).forEach(id => onDeleteHighlight?.(id)); dismissPopup() }}
+      />
+    )
+  }
   if (darkDesk && (popupMode === 'main' || popupMode === 'colors')) {
     const barState: DeskBarState = openedOnMark.current.existing ? 'existing' : popupMode === 'colors' ? 'colors' : 'menu'
     const markId = selection.existingHighlightId

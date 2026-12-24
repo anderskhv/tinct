@@ -35,7 +35,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 22,
+    "x": 26,
     "y": 60,
     "width": 78.75,
     "height": 22
@@ -46,7 +46,7 @@
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "1 · Loomings ∨",
    "box": {
-    "x": 119.75,
+    "x": 123.75,
     "y": 57.5,
     "width": 125.5,
     "height": 27
@@ -55,7 +55,7 @@
   {
    "name": "progress line",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "page 1 of 20 · 0% of chapter",
+   "text": "1",
    "box": {
     "x": 0,
     "y": 801,
@@ -68,35 +68,35 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 687
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 138.25
+    "height": 83.8
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 11 Dec 2026: the initial spans its lines, rule 2.8] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 280.75,
-    "width": 62,
-    "height": 62
+    "y": 217.8,
+    "width": 69.5,
+    "height": 69.5
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
@@ -114,20 +114,16 @@
    }
   },
   {
-   "name": "book title on the chapter head",
+   "name": "no book title on the chapter head (rule 5.3a; owner ruling 9 Dec 2026 (owner round 1))",
    "selector": "[data-testid=\"nr-head-book\"]",
-   "text": "MOBY-DICK",
-   "box": {
-    "y": 107,
-    "height": 39
-   }
+   "count": 0
   },
   {
    "name": "chapter 1 on its head",
    "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"1\"] [data-testid=\"nr-head-chapter\"]",
    "text": "CHAPTER 1.",
    "box": {
-    "y": 174.75,
+    "y": 110.6,
     "height": 25
    }
   },
@@ -136,10 +132,16 @@
    "selector": "[data-testid=\"nr-chapter-head\"][data-chapter=\"1\"] [data-testid=\"nr-head-name\"]",
    "text": "Loomings.",
    "box": {
-    "y": 203.5,
+    "y": 137.9,
     "height": 17
    }
+  },
+  {
+   "name": "the fold lies on the page’s spine side (rule 7.13; owner ruling 9 Dec 2026, owner round 1)",
+   "selector": "[data-testid=\"lab-root\"][data-nr-leaf]",
+   "count": 1
   }
  ],
- "accept": []
+ "accept": [
+  {"rect": [96, 800, 198, 20], "reason": "Phone footer, 23 Dec. The old progress sentence is now a single checked numeral until tapped."}]
 }

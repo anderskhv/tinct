@@ -1,0 +1,181 @@
+{
+ "book": {
+  "id": "pd-pg-1911",
+  "title": "Concerning Christian Liberty; with Letter of Martin Luther to Pope Leo X.",
+  "author": "Martin Luther",
+  "description": "Luther's treatise On the Freedom of a Christian, with the letter to Pope Leo X that he sent with it: a Christian is lord of all and subject to none, and servant of all. Written in the year of his break with Rome.",
+  "wordCount": 18490,
+  "coverColor": "#1b1c17",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Wace & Buchheim (1883)",
+    "aligned": true,
+    "hasAudio": false,
+    "year": 1883
+   },
+   {
+    "key": "modern-en",
+    "language": "en",
+    "style": "modern",
+    "label": "Modern English",
+    "aligned": true,
+    "hasAudio": false
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-1911",
+  "title": "Concerning Christian Liberty; with Letter of Martin Luther to Pope Leo X.",
+  "author": "Martin Luther",
+  "summary": "Luther's treatise On the Freedom of a Christian, with the letter to Pope Leo X that he sent with it: a Christian is lord of all and subject to none, and servant of all. Written in the year of his break with Rome.",
+  "blurb": "Luther's treatise On the Freedom of a Christian, with the letter to Pope Leo X that he sent with it: a Christian is lord of all and subject to none, and servant of all. Written in the year of his break with Rome.",
+  "displayYear": "1520",
+  "wordCount": 18490,
+  "cover": {
+   "kind": "generated",
+   "background": "#1b1c17",
+   "accent": "#e9dfc4",
+   "spine": "#1b1c17"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-1911/cover",
+   "srcSet": "/api/public-books/pd-pg-1911/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "bible-and-devotion"
+  ],
+  "houseIds": [
+   "scripture"
+  ],
+  "placement": [
+   {
+    "houseId": "scripture",
+    "houseTitle": "Scripture & Devotion",
+    "houseSubtitle": "Sacred texts and contemplatives",
+    "houseHue": 230,
+    "shelfId": "bible-and-devotion",
+    "shelfTitle": "Bible & Devotion",
+    "shelfSubtitle": "Scripture, and the books read alongside it",
+    "shelfHue": 230
+   }
+  ],
+  "topics": [
+   "scripture",
+   "early-modern",
+   "Bible & Devotion",
+   "Scripture & Devotion"
+  ],
+  "form": "scripture",
+  "era": "early-modern",
+  "year": 1520,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Wace & Buchheim (1883)",
+    "translator": "Henry Wace and C. A. Buchheim",
+    "year": 1883,
+    "aligned": true,
+    "group": "human",
+    "provenance": "human-translation",
+    "provenanceLabel": "Human translation by Henry Wace and C. A. Buchheim",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 18490,
+    "readingStructure": {
+     "totalParagraphs": 126,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Letter of Martin Luther to Pope Leo X.",
+       "paragraphCount": 22
+      },
+      {
+       "number": 2,
+       "title": "Concerning Christian Liberty",
+       "paragraphCount": 104
+      }
+     ]
+    }
+   },
+   {
+    "key": "modern-en",
+    "language": "en",
+    "style": "modern",
+    "label": "Modern English",
+    "translator": null,
+    "year": null,
+    "aligned": true,
+    "group": "modern",
+    "provenance": "tinct-ai-adaptation",
+    "provenanceLabel": "Tinct AI adaptation",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 18490,
+    "readingStructure": {
+     "totalParagraphs": 126,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Letter of Martin Luther to Pope Leo X.",
+       "paragraphCount": 22
+      },
+      {
+       "number": 2,
+       "title": "Concerning Christian Liberty",
+       "paragraphCount": 104
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 126,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "Letter of Martin Luther to Pope Leo X.",
+     "paragraphCount": 22
+    },
+    {
+     "number": 2,
+     "title": "Concerning Christian Liberty",
+     "paragraphCount": 104
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100035,
+  "public": {
+   "workId": "pg:1911",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/1911",
+   "licence": "Public domain",
+   "addedAt": "2026-10-24T20:58:28.026Z"
+  }
+ }
+}

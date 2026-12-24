@@ -126,6 +126,21 @@ describe('readerBootPreloads matches the loader byte for byte', () => {
     expect((await loaderRequests('the-awakening', 'modern-en', 3)).sort()).toEqual([...expected].sort())
   })
 
+  it('the new reader (switch on): no patches request, in the boot or the loader (speed pass, 10 Dec 2026)', async () => {
+    vi.stubGlobal('document', { documentElement: { getAttribute: (name: string) => (name === 'data-new-reader' ? '1' : null) } })
+    {
+      const options = { version: VERSION, shardedEditionIds: CHAPTER_SHARDED_EDITION_IDS, noPatches: true }
+      const whole = readerBootPreloads(readerBootHandoff(handoff('the-awakening', 'modern-en', 3))!, options)
+      expect(whole).toHaveLength(1)
+      expect((await loaderRequests('the-awakening', 'modern-en', 3)).sort()).toEqual([...whole].sort())
+      const plan = readerBootHandoff(handoff('moby-dick', 'modern-en', 12))!
+      const sharded = [...readerBootPreloads(plan, options), ...readerBootChapterPreloads(plan, fakeManifest('moby-dick', 'modern-en', true), options)]
+      const requested = await loaderRequests('moby-dick', 'modern-en', 12)
+      expect(requested.some(url => url.includes('edition-patches'))).toBe(false)
+      expect(requested.filter(url => !sharded.includes(url))).toHaveLength(0)
+    }
+  })
+
   it('a chapter-sharded edition: the manifest and patches, then the pack holding the chapter window', async () => {
     expect(CHAPTER_SHARDED_EDITION_IDS).toContain('moby-dick-modern-en')
     // Manifest and patches at once; the manifest names the file for chapters 12 and 11.
@@ -231,7 +246,7 @@ describe('readerBootDeepLink', () => {
   })
 
   it('leaves to the app what it cannot know exactly', () => {
-    expect(readerBootDeepLink('?book=odyssey&chapter=3', exceptions)).toEqual({ bookId: 'odyssey', primaryEditionKey: 'modern-en', chapterNumber: 3 })
+    expect(readerBootDeepLink('?book=odyssey&chapter=3', exceptions)).toEqual({ bookId: 'odyssey', primaryEditionKey: 'original-en', chapterNumber: 3 })
     expect(readerBootDeepLink('?book=odyssey', exceptions)).toBeNull() // resumes the reader's own place
     expect(readerBootDeepLink('?book=odyssey&chapter=0', exceptions)).toBeNull()
     expect(readerBootDeepLink('?book=odyssey&chapter=x', exceptions)).toBeNull()
@@ -363,20 +378,21 @@ describe('readerBootMarginPreview (round 3)', () => {
   const at = (search: string, o: { sticky?: string; position?: string; prefs?: string } = {}, exceptions: Record<string, string> = {}) =>
     readerBootMarginPreview(search, key => ({ 'tinct:margin-preview': o.sticky, 'tinct-lab-position': o.position } as Record<string, string | undefined>)[key] ?? null, o.prefs ?? null, exceptions, 'v1')
   it('the edition the preview will read, only when the boot can be sure', () => {
-    expect(at('?book=frankenstein&margin=1')).toEqual(urls('modern-en'))
-    expect(at('?book=frankenstein', { sticky: '1' })).toEqual(urls('modern-en'))
-    expect(at('?book=frankenstein&margin=1', { position: placed('original-en') })).toEqual(urls('original-en'))
-    expect(at('?book=frankenstein&margin=1', { prefs: JSON.stringify({ primaryEdition: 'modern-en' }) })).toEqual(urls('modern-en'))
+    // The default is the original (Anders, 16 Dec 2026).
+    expect(at('?book=frankenstein&margin=1')).toEqual(urls('original-en'))
+    expect(at('?book=frankenstein', { sticky: '1' })).toEqual(urls('original-en'))
+    expect(at('?book=frankenstein&margin=1', { position: placed('modern-en') })).toEqual(urls('modern-en'))
+    expect(at('?book=frankenstein&margin=1', { prefs: JSON.stringify({ primaryEdition: 'original-en' }) })).toEqual(urls('original-en'))
     // Off: nothing.
     expect(at('?book=frankenstein')).toEqual([])
     expect(at('?book=frankenstein&margin=0', { sticky: '1' })).toEqual([])
     expect(at('?book=bible&margin=1', {}, readerBootPrimaryExceptions())).toEqual([])
-    // Listed only for its missing English original, a Modern English book still previews Modern English.
-    expect(at('?book=master-and-margarita&margin=1', {}, readerBootPrimaryExceptions())).toEqual(urls('modern-en', 'master-and-margarita'))
+    // A book whose default is not the original (no English original): the boot is not sure.
+    expect(at('?book=master-and-margarita&margin=1', {}, readerBootPrimaryExceptions())).toEqual([])
     expect(at('?margin=1')).toEqual([])
-    // In doubt: another chosen main edition, a book whose default is not Modern English, a place without a usable edition, unreadable storage.
-    expect(at('?book=frankenstein&margin=1', { prefs: JSON.stringify({ version: 2, shared: { primaryEdition: 'original-en' } }) })).toEqual([])
-    expect(at('?book=x-book&margin=1', {}, { 'x-book': 'original-en' })).toEqual([])
+    // In doubt: another chosen main edition, a book whose default is not the original, a place without a usable edition, unreadable storage.
+    expect(at('?book=frankenstein&margin=1', { prefs: JSON.stringify({ version: 2, shared: { primaryEdition: 'modern-en' } }) })).toEqual([])
+    expect(at('?book=x-book&margin=1', {}, { 'x-book': 'modern-en' })).toEqual([])
     expect(at('?book=frankenstein&margin=1', { position: placed('../x') })).toEqual([])
     expect(at('?book=frankenstein&margin=1', { position: JSON.stringify({ books: { frankenstein: {} } }) })).toEqual([])
     expect(at('?book=frankenstein&margin=1', { position: '{' })).toEqual([])

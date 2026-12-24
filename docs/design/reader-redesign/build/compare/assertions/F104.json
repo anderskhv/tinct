@@ -1,0 +1,280 @@
+{
+ "frame": "F104",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 56
+   }
+  },
+  {
+   "name": "back arrow",
+   "selector": "[data-testid=\"nr-header-back\"]",
+   "text": "←",
+   "box": {
+    "x": 30,
+    "y": 16,
+    "width": 19,
+    "height": 24
+   }
+  },
+  {
+   "name": "book title in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 599.9,
+    "y": 17,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar [owner round 1, 9 Dec 2026]",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "Chapter 1 — Loomings",
+   "box": {
+    "x": 701.7,
+    "y": 17.5,
+    "width": 138.5,
+    "height": 21
+   }
+  },
+  {
+   "name": "edition in the top bar [owner round 1, 9 Dec 2026] [owner ruling 11 Dec 2026: 30 px from ▶]",
+   "selector": "[data-testid=\"nr-header-edition\"]",
+   "text": "Original · 1851 ∨",
+   "box": {
+    "x": 1173.1,
+    "y": 18.5,
+    "width": 104.5,
+    "height": 19
+   }
+  },
+  {
+   "name": "the sheet [round 2: merged rulings] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-sheet\"]",
+   "box": {
+    "x": 117,
+    "width": 946
+   }
+  },
+  {
+   "name": "text region [round 2: merged rulings] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 218,
+    "width": 744
+   }
+  },
+  {
+   "name": "margin note 2 [owner ruling 10 Dec 2026] [round 2: merged rulings] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"2\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "note"
+   },
+   "anchored": {
+    "dy": -2
+   },
+   "box": {
+    "x": 1093,
+    "y": 51.25,
+    "width": 323,
+    "height": 63.25
+   },
+   "text": "2 Note Everyone ends up at the edge, staring. Still true at any beach."
+  },
+  {
+   "name": "margin note 3 [owner ruling 10 Dec 2026] [round 2: merged rulings] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"3\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": -2
+   },
+   "box": {
+    "x": 1093,
+    "y": 180.25,
+    "width": 323,
+    "height": 38.75
+   },
+   "text": "3 Explain The stuff of indoor walls: people shut in all week."
+  },
+  {
+   "name": "margin note 4 [owner ruling 10 Dec 2026] [round 2: merged rulings] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"4\"]",
+   "attrs": {
+    "data-compare": "anchored",
+    "data-kind": "ai"
+   },
+   "anchored": {
+    "dy": -2
+   },
+   "box": {
+    "x": 1093,
+    "y": 502.75,
+    "width": 323,
+    "height": 38.75
+   },
+   "text": "4 Ask Half-joking: the ships’ compasses pulling landsmen to the shore."
+  },
+  {
+   "name": "ask card [owner ruling 10 Dec 2026] [round 2: merged rulings] [owner ruling 11 Dec 2026] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026] [Anders 17 Dec 2026, feedback D4: the follow-up field is 36px high] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 24 Dec 2026: the card level with its line; notes make room, ERRATA]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
+   "attrs": {
+    "data-compare": "anchored"
+   },
+   "anchored": {
+    "dy": -3
+   },
+   "box": {
+    "x": 1089,
+    "y": 630.75,
+    "width": 327,
+    "height": 107.4
+   }
+  },
+  {
+   "name": "dot between book title and chapter",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "Aa in the top bar",
+   "selector": "[data-testid=\"nr-header-aa\"]",
+   "text": "Aa"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the word \"primer\" of the primer line [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-primer-line-primer\"]",
+   "text": "Primer",
+   "domText": "Primer"
+  },
+  {
+   "name": "the word \"summary\" of the primer line [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-primer-line-summary\"]",
+   "text": "Summary",
+   "domText": "Summary"
+  },
+  {
+   "name": "margin note 1 [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"1\"]",
+   "text": "1 Explain Manhattan, given an old, slightly Dutch name, as if it were a foreign island."
+  },
+  {
+   "name": "the card's paper [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"]",
+   "style": {
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-top-left-radius": "0px",
+    "box-shadow": "none"
+   }
+  },
+  {
+   "name": "card label [owner ruling 10 Dec 2026] [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-label\"]",
+   "text": "Ask",
+   "style": {
+    "font-size": "14px",
+    "color": "rgb(86, 78, 67)",
+    "font-family~": "EB Garamond",
+    "font-variant-caps": "normal"
+   },
+   "domText": "Ask"
+  },
+  {
+   "name": "close (×), production's name \"Close card\" (readerCopy card.close) [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-close\"]",
+   "text": "–",
+   "attrs": {
+    "aria-label": "Close card"
+   }
+  },
+  {
+   "name": "the quoted passage",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-quote\"]",
+   "text": "“There is magic in it.”",
+   "attrs": {
+    "data-compare": "flow"
+   },
+   "style": {
+    "font-style": "italic"
+   }
+  },
+  {
+   "name": "the ask field [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input\"]",
+   "style": {
+    "border-top-color": "rgb(42, 37, 30)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-top-left-radius": "0px"
+   }
+  },
+  {
+   "name": "microphone, talk and send in the ask field (rule 11.10)",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-input-button\"]",
+   "count": 3
+  },
+  {
+   "name": "the asked passage keeps the first-pass wash, not an underline (rule 11.3, F104) [owner ruling 10 Dec 2026]",
+   "selector": ".lab-card-passage-line",
+   "style": {
+    "background-color": "rgba(206, 156, 58, 0.17)",
+    "border-bottom-width": "0px"
+   }
+  },
+  {
+   "name": "margin number 3 at the picture's x and in the AI's blue [owner ruling 10 Dec 2026] [round 2: merged rulings] [owner ruling 14 Dec 2026] [leather book step 5, Anders 16 Dec 2026: Scroll mode; re-baseline approved by Anders 17 Dec 2026]",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"3\"] [data-testid=\"nr-margin-number\"]",
+   "box": {
+    "x": 1077
+   },
+   "style": {
+    "color": "rgb(108, 128, 135)"
+   }
+  },
+  {
+   "name": "margin number 2 in the notes' gold [owner ruling 10 Dec 2026] [margin-number contrast, 10 Dec 2026: the darker gold]",
+   "selector": "[data-testid=\"nr-margin-note\"][data-number=\"2\"] [data-testid=\"nr-margin-number\"]",
+   "style": {
+    "color": "rgb(124, 92, 13)"
+   }
+  }
+ ],
+ "accept": []
+}

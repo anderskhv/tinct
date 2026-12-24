@@ -22,7 +22,8 @@ export function loadCatalogueData() {
     const early = window.__library2Catalogue;
     delete window.__library2Catalogue;
     const native = window.Capacitor?.isNativePlatform?.()
-      ? import('/lab/native-books.js').then(() => window.__tinctNativeBooks.catalogue())
+      // The build writes the content-hashed name in (scripts/stamp-library-bridge-preloads.cjs stampNativeBooks).
+      ? import(/*__NATIVE_BOOKS__*/'/lab/native-books.js').then(() => window.__tinctNativeBooks.catalogue())
       : null;
     // Books not served in this visitor's country leave discovery, search and the shelves (restricted-books.js).
     const restricted = loadRestrictedBookIds();

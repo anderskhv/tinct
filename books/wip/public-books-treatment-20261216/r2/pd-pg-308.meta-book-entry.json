@@ -1,0 +1,339 @@
+{
+ "book": {
+  "id": "pd-pg-308",
+  "title": "Three Men in a Boat (to Say Nothing of the Dog)",
+  "author": "Jerome K. Jerome",
+  "description": "Three friends and a fox terrier take a boat up the Thames from Kingston to Oxford, and almost everything goes wrong. Jerome's comic travel book, still very funny.",
+  "wordCount": 66504,
+  "coverColor": "#181d1b",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1889)",
+    "aligned": false,
+    "hasAudio": false,
+    "year": 1889
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-308",
+  "title": "Three Men in a Boat (to Say Nothing of the Dog)",
+  "author": "Jerome K. Jerome",
+  "summary": "Three friends and a fox terrier take a boat up the Thames from Kingston to Oxford, and almost everything goes wrong. Jerome's comic travel book, still very funny.",
+  "blurb": "Three friends and a fox terrier take a boat up the Thames from Kingston to Oxford, and almost everything goes wrong. Jerome's comic travel book, still very funny.",
+  "displayYear": "1889",
+  "wordCount": 66504,
+  "cover": {
+   "kind": "generated",
+   "background": "#181d1b",
+   "accent": "#e9dfc4",
+   "spine": "#181d1b"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-308/cover",
+   "srcSet": "/api/public-books/pd-pg-308/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "satirical-novels"
+  ],
+  "houseIds": [
+   "novel"
+  ],
+  "placement": [
+   {
+    "houseId": "novel",
+    "houseTitle": "Fiction",
+    "houseSubtitle": "Novels and stories, by tradition",
+    "houseHue": 25,
+    "shelfId": "satirical-novels",
+    "shelfTitle": "Satire",
+    "shelfSubtitle": "Voltaire and the philosophical tale",
+    "shelfHue": 35
+   }
+  ],
+  "topics": [
+   "novel",
+   "modern",
+   "Satire",
+   "Fiction"
+  ],
+  "form": "novel",
+  "era": "modern",
+  "year": 1889,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1889)",
+    "translator": null,
+    "year": 1889,
+    "aligned": false,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 66504,
+    "readingStructure": {
+     "totalParagraphs": 1418,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "Three Men in a Boat (to say nothing of the dog).",
+       "paragraphCount": 12
+      },
+      {
+       "number": 2,
+       "title": "Preface",
+       "paragraphCount": 2
+      },
+      {
+       "number": 3,
+       "title": "Chapter 1",
+       "paragraphCount": 87
+      },
+      {
+       "number": 4,
+       "title": "Chapter 2",
+       "paragraphCount": 47
+      },
+      {
+       "number": 5,
+       "title": "Chapter 3",
+       "paragraphCount": 53
+      },
+      {
+       "number": 6,
+       "title": "Chapter 4",
+       "paragraphCount": 97
+      },
+      {
+       "number": 7,
+       "title": "Chapter 5",
+       "paragraphCount": 78
+      },
+      {
+       "number": 8,
+       "title": "Chapter 6",
+       "paragraphCount": 60
+      },
+      {
+       "number": 9,
+       "title": "Chapter 7",
+       "paragraphCount": 63
+      },
+      {
+       "number": 10,
+       "title": "Chapter 8",
+       "paragraphCount": 87
+      },
+      {
+       "number": 11,
+       "title": "Chapter 9",
+       "paragraphCount": 82
+      },
+      {
+       "number": 12,
+       "title": "Chapter 10",
+       "paragraphCount": 71
+      },
+      {
+       "number": 13,
+       "title": "Chapter 11",
+       "paragraphCount": 65
+      },
+      {
+       "number": 14,
+       "title": "Chapter 12",
+       "paragraphCount": 98
+      },
+      {
+       "number": 15,
+       "title": "Chapter 13",
+       "paragraphCount": 107
+      },
+      {
+       "number": 16,
+       "title": "Chapter 14",
+       "paragraphCount": 85
+      },
+      {
+       "number": 17,
+       "title": "Chapter 15",
+       "paragraphCount": 102
+      },
+      {
+       "number": 18,
+       "title": "Chapter 16",
+       "paragraphCount": 21
+      },
+      {
+       "number": 19,
+       "title": "Chapter 17",
+       "paragraphCount": 68
+      },
+      {
+       "number": 20,
+       "title": "Chapter 18",
+       "paragraphCount": 51
+      },
+      {
+       "number": 21,
+       "title": "Chapter 19",
+       "paragraphCount": 80
+      },
+      {
+       "number": 22,
+       "title": "Footnotes.",
+       "paragraphCount": 2
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 1418,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "Three Men in a Boat (to say nothing of the dog).",
+     "paragraphCount": 12
+    },
+    {
+     "number": 2,
+     "title": "Preface",
+     "paragraphCount": 2
+    },
+    {
+     "number": 3,
+     "title": "Chapter 1",
+     "paragraphCount": 87
+    },
+    {
+     "number": 4,
+     "title": "Chapter 2",
+     "paragraphCount": 47
+    },
+    {
+     "number": 5,
+     "title": "Chapter 3",
+     "paragraphCount": 53
+    },
+    {
+     "number": 6,
+     "title": "Chapter 4",
+     "paragraphCount": 97
+    },
+    {
+     "number": 7,
+     "title": "Chapter 5",
+     "paragraphCount": 78
+    },
+    {
+     "number": 8,
+     "title": "Chapter 6",
+     "paragraphCount": 60
+    },
+    {
+     "number": 9,
+     "title": "Chapter 7",
+     "paragraphCount": 63
+    },
+    {
+     "number": 10,
+     "title": "Chapter 8",
+     "paragraphCount": 87
+    },
+    {
+     "number": 11,
+     "title": "Chapter 9",
+     "paragraphCount": 82
+    },
+    {
+     "number": 12,
+     "title": "Chapter 10",
+     "paragraphCount": 71
+    },
+    {
+     "number": 13,
+     "title": "Chapter 11",
+     "paragraphCount": 65
+    },
+    {
+     "number": 14,
+     "title": "Chapter 12",
+     "paragraphCount": 98
+    },
+    {
+     "number": 15,
+     "title": "Chapter 13",
+     "paragraphCount": 107
+    },
+    {
+     "number": 16,
+     "title": "Chapter 14",
+     "paragraphCount": 85
+    },
+    {
+     "number": 17,
+     "title": "Chapter 15",
+     "paragraphCount": 102
+    },
+    {
+     "number": 18,
+     "title": "Chapter 16",
+     "paragraphCount": 21
+    },
+    {
+     "number": 19,
+     "title": "Chapter 17",
+     "paragraphCount": 68
+    },
+    {
+     "number": 20,
+     "title": "Chapter 18",
+     "paragraphCount": 51
+    },
+    {
+     "number": 21,
+     "title": "Chapter 19",
+     "paragraphCount": 80
+    },
+    {
+     "number": 22,
+     "title": "Footnotes.",
+     "paragraphCount": 2
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100026,
+  "public": {
+   "workId": "pg:308",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/308",
+   "licence": "Public domain",
+   "addedAt": "2026-10-09T07:41:14.037Z"
+  }
+ }
+}

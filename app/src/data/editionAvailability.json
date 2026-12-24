@@ -1,36 +1,14 @@
 {
   "version": 1,
-  "date": "2026-11-18",
+  "date": "2026-12-09",
   "wholeBooks": [
     "discourse-on-inequality",
-    "second-treatise",
-    "social-contract",
-    "symposium"
+    "social-contract"
   ],
   "removedBooks": [
     "discourse-on-inequality",
     "social-contract"
   ],
-  "editions": {
-    "second-treatise/original-en": {
-      "reason": "Held out of the library at Anders's instruction (2026-10-02 rights holds).",
-      "sha256": "efbd7cabd14ed99f98aabae7a95f48e8102db75f0b7aaae0054d0ffe4675b0d0"
-    },
-    "second-treatise/modern-en": {
-      "reason": "Held out of the library at Anders's instruction (2026-10-02 rights holds).",
-      "sha256": "f6799fa25a28d93cec6029b76e929c788c4d123d02450b517fd128c3a73e6dd2"
-    },
-    "symposium/original-en": {
-      "reason": "Held out of the library at Anders's instruction (2026-10-02 rights holds).",
-      "sha256": "3521a12d5d5acd6d4ac83f53747192c5ae592f7bf5e965c9c9bff881965495a6"
-    },
-    "symposium/modern-en": {
-      "reason": "Held out of the library at Anders's instruction (2026-10-02 rights holds).",
-      "sha256": "1e970b7beb3f098095ecf1a9fc7d78a8855d75e6ffc3bba14edc69db0e05374f"
-    }
-  },
-  "wholeBookReasons": {
-    "second-treatise": "Held out of the library at Anders's instruction (2026-10-02 rights holds).",
-    "symposium": "Held out of the library at Anders's instruction (2026-10-02 rights holds)."
-  }
+  "editions": {},
+  "wholeBookReasons": {}
 }

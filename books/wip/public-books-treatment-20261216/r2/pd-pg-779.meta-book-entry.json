@@ -1,0 +1,226 @@
+{
+ "book": {
+  "id": "pd-pg-779",
+  "title": "The Tragical History of Doctor Faustus",
+  "author": "Christopher Marlowe",
+  "description": "A Wittenberg scholar sells his soul to Lucifer for twenty-four years of knowledge, power and pleasure, and spends them on tricks. Marlowe's tragedy, in the 1604 quarto, is the first great English play of damnation and the source of the line about the face that launched a thousand ships.",
+  "wordCount": 12430,
+  "coverColor": "#191a19",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1604)",
+    "aligned": true,
+    "hasAudio": false,
+    "year": 1604
+   },
+   {
+    "key": "modern-en",
+    "language": "en",
+    "style": "modern",
+    "label": "Modern English",
+    "aligned": true,
+    "hasAudio": false
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-pg-779",
+  "title": "The Tragical History of Doctor Faustus",
+  "author": "Christopher Marlowe",
+  "summary": "A Wittenberg scholar sells his soul to Lucifer for twenty-four years of knowledge, power and pleasure, and spends them on tricks. Marlowe's tragedy, in the 1604 quarto, is the first great English play of damnation and the source of the line about the face that launched a thousand ships.",
+  "blurb": "A Wittenberg scholar sells his soul to Lucifer for twenty-four years of knowledge, power and pleasure, and spends them on tricks. Marlowe's tragedy, in the 1604 quarto, is the first great English play of damnation and the source of the line about the face that launched a thousand ships.",
+  "displayYear": "1604",
+  "wordCount": 12430,
+  "cover": {
+   "kind": "generated",
+   "background": "#191a19",
+   "accent": "#e9dfc4",
+   "spine": "#191a19"
+  },
+  "art": {
+   "src": "/api/public-books/pd-pg-779/cover",
+   "srcSet": "/api/public-books/pd-pg-779/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "modern-drama"
+  ],
+  "houseIds": [
+   "drama"
+  ],
+  "placement": [
+   {
+    "houseId": "drama",
+    "houseTitle": "Drama",
+    "houseSubtitle": "The plays, in four Shakespearean modes and a Greek tradition",
+    "houseHue": 265,
+    "shelfId": "modern-drama",
+    "shelfTitle": "Modern Drama",
+    "shelfSubtitle": "Goethe's Faust",
+    "shelfHue": 265
+   }
+  ],
+  "topics": [
+   "drama",
+   "early-modern",
+   "Modern Drama",
+   "Drama"
+  ],
+  "form": "drama",
+  "era": "early-modern",
+  "year": 1604,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1604)",
+    "translator": null,
+    "year": 1604,
+    "aligned": true,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 12430,
+    "readingStructure": {
+     "totalParagraphs": 1294,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "The Tragical History of Doctor Faustus",
+       "paragraphCount": 5
+      },
+      {
+       "number": 2,
+       "title": "Dramatis Personae",
+       "paragraphCount": 26
+      },
+      {
+       "number": 3,
+       "title": "Prologue",
+       "paragraphCount": 30
+      },
+      {
+       "number": 4,
+       "title": "Part One",
+       "paragraphCount": 684
+      },
+      {
+       "number": 5,
+       "title": "Part Two",
+       "paragraphCount": 120
+      },
+      {
+       "number": 6,
+       "title": "Part Three",
+       "paragraphCount": 418
+      },
+      {
+       "number": 7,
+       "title": "Epilogue",
+       "paragraphCount": 11
+      }
+     ]
+    }
+   },
+   {
+    "key": "modern-en",
+    "language": "en",
+    "style": "modern",
+    "label": "Modern English",
+    "translator": null,
+    "year": null,
+    "aligned": true,
+    "group": "modern",
+    "provenance": "tinct-ai-adaptation",
+    "provenanceLabel": "Line-by-line AI-based translation",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 19550,
+    "readingStructure": {
+     "totalParagraphs": 211,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "The Tragical History of Doctor Faustus",
+       "paragraphCount": 8
+      },
+      {
+       "number": 2,
+       "title": "Dramatis Personae",
+       "paragraphCount": 1
+      },
+      {
+       "number": 3,
+       "title": "The Tragical History of Doctor Faustus",
+       "paragraphCount": 4
+      },
+      {
+       "number": 4,
+       "title": "Footnotes:",
+       "paragraphCount": 198
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 211,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "The Tragical History of Doctor Faustus",
+     "paragraphCount": 8
+    },
+    {
+     "number": 2,
+     "title": "Dramatis Personae",
+     "paragraphCount": 1
+    },
+    {
+     "number": 3,
+     "title": "The Tragical History of Doctor Faustus",
+     "paragraphCount": 4
+    },
+    {
+     "number": 4,
+     "title": "Footnotes:",
+     "paragraphCount": 198
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100041,
+  "public": {
+   "workId": "pg:779",
+   "source": "Gutenberg",
+   "sourceName": "Project Gutenberg",
+   "sourceUrl": "https://www.gutenberg.org/ebooks/779",
+   "licence": "Public domain",
+   "addedAt": "2026-12-11T12:27:51.866Z"
+  }
+ }
+}

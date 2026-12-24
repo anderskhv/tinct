@@ -334,7 +334,18 @@ export function importedArticle(reply) {
   const cleaned = cleanPaste({plain: String(reply.text || '')});
   return {html: from + cleaned.html, title: cleaned.title || site, author: cleaned.author || '', source: url};
  }
- return {html: from + String(reply?.html || ''), title: String(reply?.title || '').trim() || site, author: String(reply?.author || '').trim(), source: url};
+ // Linked articles are text-only. Keep the extraction result intact for the source
+ // inspector, but never turn a picture's detached caption into a book paragraph.
+ // The template is inert, so this pass cannot request remote media.
+ const body = document.createElement('template');
+ body.innerHTML = String(reply?.html || '');
+ for (const caption of body.content.querySelectorAll('figcaption')) {
+  const parent = caption.parentElement;
+  if (parent?.localName === 'figure' && parent.querySelector('table,pre,blockquote,code')) continue;
+  caption.remove();
+  if (parent?.localName === 'figure' && !parent.textContent.trim() && !parent.children.length) parent.remove();
+ }
+ return {html: from + body.innerHTML, title: String(reply?.title || '').trim() || site, author: String(reply?.author || '').trim(), source: url};
 }
 
 export function pasteEpub({source, format = 'auto', title, author = '', start = 0, end = 0, uid = '', sourceUrl = ''}) {

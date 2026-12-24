@@ -35,7 +35,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 22,
+    "x": 26,
     "y": 60,
     "width": 78.75,
     "height": 22
@@ -46,7 +46,7 @@
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "4 · The Counterpane ∧",
    "box": {
-    "x": 119.75,
+    "x": 123.75,
     "y": 57.5,
     "width": 168,
     "height": 27
@@ -57,9 +57,9 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 687
    }
   },
   {
@@ -96,10 +96,10 @@
    "count": 1
   },
   {
-   "name": "contents takes the full page under the top bar, in paper (rules 7.6, 9.2c)",
+   "name": "contents takes the full page under the top bar, in paper (rules 7.6, 9.2c) [owner round 1, 9 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "style": {
-    "background-color": "token:nr-paper",
+    "background-color": "token:nr-bar",
     "border-top-left-radius": "0px",
     "border-top-right-radius": "0px"
    }
@@ -142,55 +142,55 @@
    "count": 0
   },
   {
-   "name": "scope \"All\"",
+   "name": "scope \"All\" [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"all\"]",
    "text": "All",
    "attrs": {
     "aria-pressed": "true"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-ink"
    },
    "box": {
     "x": 22,
-    "y": 154
+    "y": 147
    }
   },
   {
-   "name": "scope \"Book\"",
+   "name": "scope \"Book\" [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"book\"]",
    "text": "Book",
    "attrs": {
     "aria-pressed": "false"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 72,
-    "y": 154
+    "x": 53.3,
+    "y": 147
    }
   },
   {
-   "name": "scope \"Chats\"",
+   "name": "scope \"Chats\" [owner ruling 10 Dec 2026] [read-through 10 Dec 2026, bug 18: sentence case, rule 2.6]",
    "selector": "[data-testid=\"nr-search-scope\"][data-scope=\"chats\"]",
    "text": "Chats",
    "attrs": {
     "aria-pressed": "false"
    },
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 133.25,
-    "y": 154
+    "x": 95.7,
+    "y": 147
    }
   },
   {
-   "name": "the no-matches line with the query (F313)",
+   "name": "the no-matches line with the query (F313) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-status\"]",
    "text": "No matches for “whael”. · search for whale",
    "style": {
@@ -199,28 +199,52 @@
    },
    "box": {
     "x": 26,
-    "y": 202
+    "y": 185
    }
   },
   {
-   "name": "the suggestion link (N-16)",
+   "name": "the suggestion link (N-16) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-search-suggest\"]",
    "text": "search for whale",
    "domText": "search for whale",
    "style": {
     "color": "token:nr-accent",
-    "font-variant-caps": "small-caps"
+    "font-variant-caps": "normal"
    },
    "box": {
-    "x": 179.5,
-    "y": 203
+    "x": 165.2,
+    "y": 188
    }
   },
   {
    "name": "no result groups",
    "selector": "[data-testid=\"nr-search-group\"]",
    "count": 0
+  },
+  {
+   "name": "the fold lies on the page’s spine side (rule 7.13; owner ruling 9 Dec 2026, owner round 1)",
+   "selector": "[data-testid=\"lab-root\"][data-nr-leaf]",
+   "count": 1
   }
  ],
- "accept": []
+ "accept": [{"rect": [114.0, 54.0, 180.0, 36.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries"}, {"rect": [162.0, 186.0, 120.0, 20.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries"}, {"rect": [50.0, 146.0, 108.0, 20.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries"}, {"rect": [26.0, 146.0, 24.0, 16.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries"}, {"rect": [34.0, 162.0, 16.0, 12.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries"}, {"rect": [262.0, 66.0, 16.0, 12.0], "reason": "rule 7.1b, 10.1, 10.7 (owner ruling 11 Dec 2026): the open chapter pill keeps its quiet fill (no white ring), the open tab's rule stands on the tab bar, marks are counted in words, no page reference on the phone's entries"}, 
+  {
+   "rect": [
+    12,
+    140,
+    170,
+    36
+   ],
+   "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): contents search labels in sentence case with no letter-spacing; the picture draws them in small capitals"
+  },
+  {
+   "rect": [
+    160,
+    186,
+    132,
+    26
+   ],
+   "reason": "rule 2.6 (read-through 10 Dec 2026, bug 18): the suggestion \"search for whale\" in sentence case with no letter-spacing; the picture draws it in small capitals"
+  }
+ ]
 }

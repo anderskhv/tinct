@@ -5,25 +5,99 @@
 import type { ReaderText } from '../../../i18n/readerCopy'
 import type { NrDisplayPin } from '../nrDisplayPin'
 
-export interface NrEditionLike { key: string; label: string; style?: string; year?: number; language?: string }
+export interface NrEditionLike { key: string; label: string; style?: string; year?: number | null; language?: string; translator?: string | null }
+
+/**
+ * A translator's surname from a record's name: "Isabel Florence Hapgood" → "Hapgood", "R. H. M. (Robert Harvey Monro)
+ * Elwes" → "Elwes", "Roger, Sir L'Estrange" → "L'Estrange"; of several ("Henry Wace, C. A. Buchheim", "A and B"), the
+ * first one's.
+ */
+function translatorSurname(name: string): string {
+  const people = name.replace(/\([^)]*\)/g, ' ').split(/\s*(?:;|&|\band\b)\s*/)[0]
+  // The Worker joins several translators with ", "; a lone comma part of one word is Gutenberg's "Surname, Forename".
+  const parts = people.split(/\s*,\s*/).filter(Boolean)
+  const person = parts.length > 1 && parts.every(part => part.split(/\s+/).length > 1) ? parts[0] : parts.join(' ')
+  const words = person.split(/\s+/).filter(word => word && !/^(jr|sr|ed|sir|dr)\.?$/i.test(word))
+  return words[words.length - 1] ?? ''
+}
 
 /**
  * One format for an edition's name, style · year, from the registry label (DESIGN-RULES.md 15.6, 15.6a):
- * "Original (1851)" → "original · 1851", "Butler (Prose, 1900)" → "butler · 1900", "Original Text" → "original".
- * Tinct's Modern English is "modern english · ai". Stored in lower case, as the screen shows it in small caps.
+ * "Original (1851)" → "original · 1851", "Butler (Prose, 1900)" → "Butler · 1900", "Original Text" → "original".
+ * Tinct's Modern English is "Modern English · AI". A common word is stored in lower case for running sentences ("made
+ * in the original · 1851"); a name keeps the label's letters as spelled ("Cotton/Hazlitt · 1877", "McKechnie · 1914",
+ * "L’Estrange · 1882"), and a label (nrEditionLabel) only makes the first letter upper case. Bug fix, 16 Dec 2026: the
+ * whole name was lower-cased and then capitalised, so the pills read "Cotton/hazlitt" and "Mckechnie".
+ *
+ * The first word names the edition only where it is a name or "Original": a label that opens with a word for an
+ * unnamed translation ("Authorized translation (1920)", "Translation") is drawn "Translation", and one that opens
+ * with an article (a title, "The Wind in the Willows (1908)") is drawn by its style ("Original · 1908").
+ *
+ * A book added through Add to Tinct (`pd-…`) carries its credit in the record (16 Dec 2026). A corrected record has the
+ * curated form ("Hapgood (1887)"), drawn as above. An older record has `label: 'Translated by <name>'` and a `year` that
+ * is the work's own first publication, not the translation's (Jowett's Gorgias says -353): it is drawn as the
+ * translator's surname alone ("Hapgood"), never "translated", and never with that year. An older "Original" record
+ * with no year in its label takes the record's `year`, the work's first publication, as the curated originals do.
  */
+/** A first word that names no one: an unnamed translation, or an article opening a title. */
+const UNNAMED_TRANSLATION = /^(authori[sz]ed|translation|translated|anonymous|unattributed)$/i
+const ARTICLE = /^(the|a|an|il|lo|la|le|les|el|der|die|das)$/i
+const COMMON = /^(original|translation|verse|prose|modern|moderne)$/i
+
 export function nrEditionName(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
   if (!edition) return ''
-  if (edition.key === 'modern-en') return t ? t('nr.editionModern') : 'modern english · ai'
+  if (edition.key === 'modern-en') return t ? t('nr.editionModern') : 'Modern English · AI'
   const label = edition.label.trim()
-  const style = (label.split(/[\s(,]+/)[0] || edition.style || '').toLowerCase()
+  const translated = /^translated by\s+(.+)$/i.exec(label)
+  const surname = translated ? translatorSurname(edition.translator?.trim() || translated[1]) : ''
+  const first = label.split(/[\s(,]+/)[0] || ''
+  const word = surname || (UNNAMED_TRANSLATION.test(first) ? 'Translation' : ARTICLE.test(first) ? edition.style || '' : first) || edition.style || ''
+  // A common word ("original", "translation") is lower case in running sentences ("made in the original · 1851"); a
+  // name keeps its letters as spelled ("made in the Cotton/Hazlitt · 1877"). Labels upper-case the first letter.
+  const style = COMMON.test(word) ? word.toLowerCase() : word
   const years = label.match(/\b(\d{3,4})\b/g)
-  const year = years ? years[years.length - 1] : null
+  const recordYear = !translated && /^original$/i.test(label) && typeof edition.year === 'number' && Number.isInteger(edition.year) && edition.year >= 1000 && edition.year <= 2100
+    ? String(edition.year) : null
+  const year = years ? years[years.length - 1] : recordYear
   return year ? `${style} · ${year}` : style
 }
 
-/** "Chapter 1 — Loomings" → { unit: "Chapter 1", name: "Loomings" }; a title with no " — " is all unit. */
+/**
+ * An edition's name as a label, in sentence case: the title page's pills, Compare's page labels, the edition rows of
+ * the settings ("Original · 1851", "Butler · 1900", "Modern English · AI"). Owner ruling 10 Dec 2026: no all caps; these
+ * were the lower-case name drawn in small capitals.
+ */
+export function nrEditionLabel(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
+  if (edition?.key === 'modern-da') return 'Moderne dansk'
+  if (edition?.key === 'original-en' && /^Original \(English\)$/i.test(edition.label)) return 'Original · English'
+  const name = nrEditionName(edition, t)
+  const label = name.charAt(0).toLocaleUpperCase() + name.slice(1)
+  return edition?.key === 'original-da' ? label + ' · Dansk' : label
+}
+
+/**
+ * The header's edition part, in sentence case (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.1):
+ * "Original · 1851", "Butler · 1900", and Tinct's Modern English as "Modern English". The panels keep nrEditionName.
+ */
+export function nrHeaderEditionName(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
+  if (!edition) return ''
+  if (edition.key === 'modern-en') return t ? t('nr.header.editionModern') : 'Modern English'
+  return nrEditionLabel(edition, t)
+}
+
+/** Translate structural labels only. The edition supplies the actual chapter name. */
+export function localizedUnit(title: string, language: string): string {
+  if (language !== 'da') return title
+  return title.replace(/(^| · )(Chapter|Book|Part|Letter|Act|Scene)(?=\s+(?:\d+|[IVXLCDM]+)\b)/gi,
+    (_, prefix, word: string) => prefix + ({ chapter: 'Kapitel', book: 'Bog', part: 'Del', letter: 'Brev', act: 'Akt', scene: 'Scene' } as Record<string, string>)[word.toLowerCase()])
+}
+
+/** "Chapter 1 — Loomings" → { unit: "Chapter 1", name: "Loomings" }; numbered chapters also use a full stop as separator. */
 export function chapterParts(title: string): { unit: string; name: string | null; number: string | null } {
+  // Some editions put a sentence-length argument after "Chapter 1.".
+  // Split only that prefix, never punctuation in the title itself.
+  const numbered = /^((?:Chapter|Kapitel)\s+(\d+))\.\s+(.+)$/i.exec(title.trim())
+  if (numbered) return { unit: numbered[1], number: numbered[2], name: numbered[3] }
   const at = title.search(/\s+[—–]\s+/)
   const unit = (at >= 0 ? title.slice(0, at) : title).trim()
   const name = at >= 0 ? title.slice(at).replace(/^\s+[—–]\s+/, '').trim() : null
@@ -35,9 +109,14 @@ export function chapterParts(title: string): { unit: string; name: string | null
  * (STATES.md F339, F340: production's `is-long-title` threshold, LabChapterHeading.tsx). */
 export const ARGUMENT_CHARS = 64
 
-/** The unit's label for the top bar and the pill: "Book 17" alone when its name is an argument (rule 16.3). */
+/**
+ * The unit's label for the top bar and the pill: "Book 17" alone when its name is an argument (rule 16.3), and a
+ * play's scene or act by its unit alone, "Act 1, Scene 1", as F177 draws it (rule 7.1a, read as the frame reads it:
+ * Q-S7-44, 9 Dec 2026).
+ */
 export function headerChapterLabel(title: string): string {
   const parts = chapterParts(title)
+  if (parts.name && /^\s*(?:act|scene)\b/i.test(parts.unit)) return parts.unit
   return parts.name && parts.name.length > ARGUMENT_CHARS ? parts.unit : title
 }
 

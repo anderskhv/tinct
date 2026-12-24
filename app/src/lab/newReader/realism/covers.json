@@ -1,0 +1,41 @@
+{
+ "about": "Six leather colours for the board. top/bottom are the gradient drawBook() lays under board-shade.webp (overlay blend); the side boards show exactly this colour, the photograph adds the grain, the lit edges and the shadowed foot. Forest green is the photo's own leather (#27352b on its side boards). Dark theme deepens them (x0.6) when it draws a board.",
+ "covers": [
+  {
+   "id": "forest",
+   "name": "Forest green",
+   "top": "#2a3a2f",
+   "bottom": "#233127"
+  },
+  {
+   "id": "oxblood",
+   "name": "Oxblood",
+   "top": "#4e1d1c",
+   "bottom": "#3c1615"
+  },
+  {
+   "id": "navy",
+   "name": "Navy",
+   "top": "#1f2b45",
+   "bottom": "#172036"
+  },
+  {
+   "id": "cognac",
+   "name": "Cognac",
+   "top": "#6a4024",
+   "bottom": "#52311c"
+  },
+  {
+   "id": "black",
+   "name": "Black",
+   "top": "#252423",
+   "bottom": "#1a1918"
+  },
+  {
+   "id": "plum",
+   "name": "Plum",
+   "top": "#3e2438",
+   "bottom": "#2e1a2a"
+  }
+ ]
+}

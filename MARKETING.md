@@ -81,6 +81,7 @@ Fill this in as you go. Record each sub's actual rules after reading the sidebar
 |---|---|---|---|
 | r/classicliterature | _verify_ | High | Edition and translation questions are the core A lead. |
 | r/books | _verify_ (historically strict) | Medium | Assume no product mentions unless the rules say otherwise. |
+| r/ELATeachers | **No standalone self-promotion; only in the weekly "Self-Promotion Friday" post** (verified 1 Dec 2026, rule 3) | High | Teachers; disclose AI. Help in Shakespeare threads during the week, link only when asked. |
 | r/suggestmeabook | _verify_ | Medium | Recommend books, not apps. |
 | r/AskLiteraryStudies, r/literature | _verify_ | Low–medium | Expert audience; an AI reader will get pushback. Help without links. |
 | r/TrueChristian, r/Bible, r/Christianity | _verify_ | Low–medium | B leads mostly: habit advice, no link unless asked for a reading tool. |
@@ -141,6 +142,7 @@ Lessons from drafting it: answer the question they actually asked (here: what th
 | Date | Post | Result | Lesson |
 |---|---|---|---|
 | 2026-10-08 | r/classicliterature: stock Frankenstein cover + Jeanette Winterson quote, title "attention earthlings: …" | 0 votes, 0 comments | A publisher's cover plus someone else's praise gives nobody anything to respond to. The gimmicky opener reads as low effort. |
+| ~2026-11-11 | r/FreeEBOOKS: link post with the marketing banner, title "read the classics free… original language and modern-English", body with AI note and the paid-tier paragraph | 923 views, 0 score, 0 comments (at least one downvote) | Wrong audience (they want downloadable files, not a web app). The banner reads as an ad. "Made with AI and reviewed" implies human review, so use "checked by a separate AI review". "Original language" is wrong for translated books. The pricing paragraph reads as a sales pitch. Lead with a real page screenshot instead. |
 
 **Patterns that tend to work on book subreddits**
 - Your own experience: "I just finished X and can't stop thinking about Y."

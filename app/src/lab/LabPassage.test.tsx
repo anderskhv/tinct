@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { NewReaderSeamContext } from './newReaderSeam'
+import { loadNewReaderMarking } from './newReaderMarkingSeam'
+import type { NrSeam } from './newReader/core/seam'
+import type { LabHighlight } from './labHighlights'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -632,6 +636,48 @@ describe('mouse word lookup and dragging', () => {
   describe('page-turn zones take precedence over word lookup', () => {
     const surface = () => vi.spyOn(screen.getByTestId('lab-book'), 'getBoundingClientRect')
       .mockReturnValue({ left: 0, right: 800, top: 0, bottom: 600, width: 800, height: 600, x: 0, y: 0, toJSON: () => ({}) } as DOMRect)
+
+    const ink = { id: 'ink', chapterNumber: 1, paragraphIndex: 0, fromWord: 1, endParagraphIndex: 0, toWord: 3, color: 'gold' as const }
+    const note = { ...ink, id: 'note', note: 'My note' }
+    async function tapPassage(layout: 'phone' | 'sideways' | 'spread' | null, marks: LabHighlight[], x: number, ai = false) {
+      const turn = vi.fn(), select = vi.fn()
+      if (layout) expect(await loadNewReaderMarking()).toBeTruthy()
+      const seam = layout ? { layout, aiAnchors: ai ? [{ ...ink, id: 'ai', kind: 'explain' }] : [] } as NrSeam : null
+      render(<NewReaderSeamContext.Provider value={seam}>
+        <LabPassage {...props()} chapterNumber={1} highlights={marks} tapZones={layout === 'sideways' ? 'none' : 'all'}
+          onSelectRange={select} onPageTurn={turn} />
+      </NewReaderSeamContext.Provider>)
+      surface()
+      const word = screen.getAllByTestId('lab-word')[1]
+      fireEvent.pointerDown(word, { pointerType: 'touch', clientX: x, clientY: 100 })
+      fireEvent.pointerUp(word, { pointerType: 'touch', clientX: x, clientY: 100 })
+      return { turn, select }
+    }
+
+    it.each([['explanation', true, 780, 1], ['note', false, 20, -1]] as const)(
+      'turns once through a saved %s on a phone', async (_, ai, x, direction) => {
+        const { turn, select } = await tapPassage('phone', ai ? [] : [note], x, ai)
+        expect(turn).toHaveBeenCalledExactlyOnceWith(direction)
+        expect(select).not.toHaveBeenCalled()
+      })
+
+    it.each(['phone', 'sideways'] as const)('uses ordinary word lookup away from turn zones on %s', async layout => {
+      const { turn, select } = await tapPassage(layout, [note], 400, true)
+      expect(turn).not.toHaveBeenCalled()
+      expect(select).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ text: 'two' }), 400, 100, undefined, 'word')
+    })
+
+    it('keeps the highlight controls even under a newer note and an explanation', async () => {
+      const { turn, select } = await tapPassage('phone', [ink, note], 780, true)
+      expect(turn).not.toHaveBeenCalled()
+      expect(select).toHaveBeenCalledExactlyOnceWith(expect.anything(), 780, 100, undefined, 'lookup', 'ink')
+    })
+
+    it.each(['spread', null] as const)('retains the saved note tap for layout %s', async layout => {
+      const { turn, select } = await tapPassage(layout, [note], 780)
+      expect(turn).not.toHaveBeenCalled()
+      expect(select).toHaveBeenCalledExactlyOnceWith(expect.anything(), 780, 100, undefined, 'lookup', 'note')
+    })
 
     it('turns the page and opens no definition when the zone is live for this pointer', () => {
       const select = vi.fn(), turn = vi.fn()

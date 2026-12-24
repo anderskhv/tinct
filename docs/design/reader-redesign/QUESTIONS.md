@@ -216,3 +216,150 @@ Format — one entry per question, newest last:
 - What I chose: the picture, as the review asked: the bars beside the square are 62 % of the measure, the others as STATES.md says; the square is `rgba(32,26,19,.12)` against the bars' `.08`. STATES.md is generated from the package and a slice does not edit its prose: the F272 prose is left as it stands, and this entry records where it is stale.
 - Why: README § 5 step 4; the package is the designer's.
 - Cost to change later: small
+
+## Q-OR1-01 — Owner ruling: owner round 1, items 1–3 (size, chapter head, realism)
+- Slice / frames: owner round 1 (after S6) · every spread, Compare and chapter-opening frame
+- What was unclear: nothing; the owner ruled on 9 Dec 2026 from screenshot mock-ups. Item 2: the largest book (the mock-up b3-max (review folder feedback-book)). Item 3: chapter head option A (the mock-up d2-rule-under (review folder feedback-book)): the chapter line only, today's size, a short tapered rule under it; no book title on chapter openings. Item 1: the book made real, locked as round 3.1 with the headband removed (the review folder item1-realism-r31): cloth board ("ii+") in Book, Light and White, paper block ("i+") in Dark, lines in e-ink, a faint fold only on the phone. Not decided, not built: the ribbon marker and the reading lamp.
+- What the package says: `DESIGN-RULES.md` 2.7, 3.2, 3.3, 5.1, 5.2, 5.3a, 6.3, 8.1 said otherwise before this round.
+- What I chose: **Owner ruling, 9 Dec 2026 (owner round 1).** Built as ruled; the rules now read as above (2.9a, 2.10, 3.1b and 7.13 are new), with `tokens/`, `measurements.md`, `NEW-BEHAVIOUR.md`, `ERRATA.md` (F122, F123) and `DESIGNER-DEFAULTS.md` (D-180 retired) following.
+- Why: an owner ruling outranks the package (`README.md` § 4).
+- Cost to change later: medium (the look is one stylesheet, `app/src/lab/newReader/realism/styles.css`, with its SVG files)
+
+## Q-OR1-02 — The largest book on a very wide window, and the foot's room
+- Slice / frames: owner round 1 · every spread
+- What was unclear: the mock-up drops today's 1312 px cap on the book's width, so on a 2560 px window a line would run past 100 characters. It also leaves the foot 4 px under the board; the owner asked for "a few px more", and a book 6 px shorter loses a line at 1440 × 900 and 1280 × 720.
+- What the package says: nothing for windows wider than the mock-up's 1440.
+- What I chose: width `min(W − 88, 1712 px)` (the same at every window up to 1800 px wide); height `H − 106` as ruled; the book 2 px higher (y 65, the board's top edge on the bar's bottom edge) and the foot 21 px under the book (8.5 px under the board, 4 px more than the mock-up). The page still holds 20 lines at 1440 × 900, 17 at 1280 × 720 and 11 at 1000 × 520, as in the mock-up.
+- Why: README § 5 (keep the ruling's lines; the cap only bites where the mock-up was never looked at).
+- Cost to change later: small
+
+## Q-OR1-03 — Full screen, the title page and chapter 1 after it
+- Slice / frames: owner round 1 · F002–F016, F036
+- What was unclear: the size mock-up names the reading spread only. Today the title page, chapter 1 right after it and full screen place the same book 7 px higher (y 90).
+- What the package says: `measurements.md` (title page y 90; full screen y 90).
+- What I chose: those three use the same book, centred in the window (`(H − book height) ÷ 2`: y 53 at 1440 × 900), with the reader's page margins and text size. The book's height never changes when the bar comes back, so nothing is laid out again on the first turn.
+- Why: README § 5; a book that changed height when the bar returns would move the reader's words under them.
+- Cost to change later: small
+
+## Q-OR1-04 — The audio ribbon on the larger spread
+- Slice / frames: owner round 1 · F214 and the spread ribbon frames
+- What was unclear: the ribbon stood 12 px under the book with the board growing 60 px to hold it; under the largest book only the foot line's 41 px remain, and Dark has no board any more.
+- What the package says: rule 5.8 (the ribbon takes the foot line's place); `measurements.md` (ribbon y 829).
+- What I chose: the ribbon stands 5 px under the pages (y 864 at 1440 × 900, 34 px high) and the board reaches down to the window's foot to hold it; in Dark, with no board, the ribbon is a strip of the charcoal cloth `#26282b` of its own, radius 3 px.
+- Why: README § 5 step 1 (rule 5.8 decides: it takes the foot line's room).
+- Cost to change later: small
+
+## Q-OR1-05 — No book title on any chapter head, own books included
+- Slice / frames: owner round 1 · F017, F024, F122, F123, F335–F337 and every chapter opening
+- What was unclear: a reader's own book has no title page, and the review's README suggested chapter 1 "could keep it" there; the Bible's heads carried the biblical book's name.
+- What the package says: the ruling: "No book title on chapter openings. The book title stays on the title page and in the left running head." CLAUDE.md: a reader's own book gets the same reading experience as a library book.
+- What I chose: no chapter head carries a title, in any layout, for any book (the Bible's biblical book name stands on its half-title). The room above the chapter line is the head's padding, not a margin, so it can never run out through the phone page's column (the paginator warning in the feedback-book review README); checked: page 1 → page 2 on the phone continues word for word.
+- Why: the ruling's wording; own books feel like the Tinct library.
+- Cost to change later: small
+
+## Q-OR1-06 — Frames the rulings redraw: structural, and the phone's fold
+- Slice / frames: owner round 1 · 193 frames (list in `PROGRESS.md`, owner round 1)
+- What was unclear: the frames still draw the old book, the old chapter head and flat phone pages. The larger book changes more than 15 % of every spread picture; the shorter head moves every chapter opening.
+- What the package says: `build/COMPARE.md` § 5 difference 5: "A frame whose ruling changes more than 15 % of its picture is not declared this way: it is `structural`". A change of kind is a QUESTIONS entry.
+- What I chose: under the owner's approval for this round's frame and assertion edits: a frame with an assertion file is `structural` when the build failed its picture test after the rulings (75 frames); a frame without one yet (judged in S3, S4, S7) is `structural` when it is a spread, Compare or tablet-flat frame or shows a chapter head (118 frames). Frames that still pass stay `pixel`. The phone's fold (rule 7.13) is declared once in `assertions/_accept.json` (two 16 px strips, 8.2 % of a phone frame), and every phone `pixel` frame with an assertion file gains a check that the reader marks the page's hand (`data-nr-leaf`). Box values in the assertion files follow the new geometry (the formulas in `measurements.md`; head parts as built); the book title's checks became count-0 checks (rule 5.3a).
+- Why: COMPARE.md § 5 as written. Redrawing the 348 pictures from the reference pages would restore the pixel test and is the better long-term fix; it is a package job, not a build job. Accepted for now by the coordinator (9 Dec 2026, standing rule): the redrawing is part of the whole-project acceptance pass.
+- Cost to change later: large (to redraw the frames)
+
+## Q-OR1-07 — Book progress for the page stacks, and the phone page's hand
+- Slice / frames: owner round 1 · every spread; every phone page
+- What was unclear: the mock-up fixes progress at 4 % and draws a right-hand phone page only.
+- What the package says: the round's README: "`--fb-p` wired to real book progress"; "the phone fold switching sides on left-hand pages".
+- What I chose: progress is production's book page estimate (page n of N), or the state page's pinned book percentage, in 26 steps over a whole book (so the board changes size, and is painted again, at most 26 times in a book). A phone page is a right-hand page when it is the chapter's 1st, 3rd, 5th … page (spine on the left), otherwise a left-hand page (spine on the right).
+- Why: README § 5 step 4.
+- Cost to change later: small
+
+## Q-OR1-08 — Nothing costly before the reader is ready
+- Slice / frames: owner round 1 · TESTS.md V3, V4
+- What was unclear: the realism look, drawn at once, held the first frame back (measured on one machine, 15 interleaved pairs: switch-on time 1.13–1.23 × switch-off against 1.02–1.09 × before the round). The cost was the SVG drawings (noise filters), the board's 0.5 px warp and weft, the two deep table shadows and the full-page fold gradients.
+- What the package says: TESTS.md V3 (new ≤ old × 1.10); the owner round's brief: "the effects must not add work before ready".
+- What I chose: the reader marks its root `data-nr-settled` in the first idle moment after it is first ready (at most 300 ms; set on the element, nothing renders again). The SVGs (leaf edges, tail, taper, weave), the warp and weft and the deep shadows wait for it; the deep shadows then fade in over 240 ms (none with reduced motion). Each fold gradient is sized to the strip it shades. After: switch-on ÷ switch-off 1.071 (before the round 1.094); CPU time to the ready mark, all renderer threads, median of 7: 1486 ms against 1444 ms before (+3 %, inside the run-to-run spread). The SVGs are separate files, never inlined (`vite.config.ts`).
+- Why: README § 5; TESTS.md V3 budget.
+- Cost to change later: small
+
+## Q-OR1-09 — Which part of the book is its own compositing layer (readability first)
+- Slice / frames: owner round 1 · page turn (M-06)
+- What was unclear: the brief asks for the big shadows on their own layer so page turns do not paint them. A first build promoted the whole book (board, block, pages); Chrome's layer tree (CDP `LayerTree`, each layer's command log) showed the text then in a layer of its own with no opaque paper under it, where Chromium cannot draw subpixel (LCD) text. With nothing promoted, the text is already in a composited layer (the reader overlaps fixed parts of the page), but together with its paper.
+- What the package says: nothing. The coordinator's ruling (9 Dec 2026): readability is the owner's first goal; the promoted layer holds only the book's background, the text stays unpromoted above it.
+- What I chose: `will-change: transform` on the board (`.nr-book > .nr-cloth`, in Dark the shadow caster) and on the deep shadows (`.nr-book::after`) only; the paper, the fold and the text are not promoted. Checked on the built page, Light and Dark: the text's layer holds the text (806 runs) and its paper (2 paper fills), as with nothing promoted; `getComputedStyle` of the passage, the page wrap and the book: `will-change: auto`, `transform: none`. Raster time over three turns at 1440 × 900, quiet machine: Book 912 ms with no layer, 300 ms with the whole book, 321 ms with this; Dark 378, 310, 314 ms. Headless Chromium draws greyscale text even with `--enable-lcd-text`, so LCD itself could not be seen here; the layer tree is the proof.
+- Why: the coordinator's ruling; measured.
+- Cost to change later: small (two selectors in `app/src/lab/newReader/realism/styles.css`)
+
+## Q-OR1-10 — The foot line's hover
+- Slice / frames: owner round 1 · the spread's foot
+- What was unclear: the dotted underline under "34% of chapter" on hover is to go; the foot is still a button.
+- What the package says: rule 5.8 (a click switches chapter and book progress).
+- What I chose: no underline; the pointer cursor and one step stronger grey on hover (`--nr-chrome` in place of `--nr-chrome-2`: lighter on the Book and Dark rooms, darker on Light and White, the same black in e-ink).
+- Why: the round's instruction ("keep a quiet hover cue").
+- Cost to change later: small
+
+## Q-OR1-11 — Where the opening runs, and how the library hands it over
+- Slice / frames: owner round 1, item 11 · F001–F004
+- What was unclear: the build plan splits the motion between the library (the lift) and the reader (the swing) at a still frame, so that the library fades while the reader loads. A page that has navigated stops drawing, so the library cannot keep fading once the reader's page has come.
+- What the package says: MOTION M-01, M-02 (as rewritten for the ruling); the build plan in the owner-round review folder item11-opening.
+- What I chose: the reader's page draws the whole motion from its first frame (`newReader/opening/openingRun.ts`). The library navigates at the tap with a cross-document view transition: its picture stays on top as the transition's old image and fades into the reader's room over the ruling's 820 ms, under the book, which has a layer of its own. Where the browser has no cross-document view transition the library first dims to the room itself (240 ms, the cover kept on top) and the reader's first frame is that same picture. The library draws nothing else of the motion, so there is one geometry function (`openingScene.ts`), held to the reader's formulas by a unit test and to the reader's own pixels by `scripts/check-new-reader-opening.mjs`. The shelf's cover leaves the library's picture only when the reader moves it: with reduced motion, or a cover that settles, the picture keeps it (a cover motion that comes too late to start draws the cover still in its place and settles it away with the picture).
+- Why: the ruling's timeline (room fade to 820 ms over a swing from 400 ms) needs the library's picture in the reader's page; README § 5 step 4, the closest pattern.
+- Cost to change later: medium
+
+## Q-OR1-12 — Prefetch on hover, not prerender
+- Slice / frames: owner round 1, item 11
+- What was unclear: the prototype's defaults prerender the reader on hover (Chrome, Edge) so that the swing starts on time.
+- What the package says: the build plan allows "prerender or preload on hover".
+- What I chose: prefetch only (the reader's page by speculation rules, and the title page's three files). A prerendered reader is a running reader: it would boot with whatever book was open last and could write a place or a preference for a book the reader never opened (AGENTS.md, position invariants). When the reader is not ready at 400 ms the closed book waits for it, as the plan says; after 1.5 s from the tap the book settles in (c).
+- Why: the reading position comes first (DESIGN-RULES 18.1).
+- Cost to change later: medium (prerender needs a reader that boots read-only until it is shown)
+
+## Q-OR1-13 — The margin reader and Compare have no spread to land on
+- Slice / frames: owner round 1, item 11 · F002
+- What was unclear: on desktop the reader's default layout is the margin reader (production: two-page only when chosen, or on an iPad lying flat). The landing [title page | chapter 1] needs a left page.
+- What the package says: rule 15.2 (as rewritten) and MOTION M-01 describe the spread; nothing for a layout with no left page.
+- What I chose: in the margin reader and in Compare the first opening lands on the first spread of the title page and introduction (the title page on its left page, no cover), as before the ruling but without the cover, and the board swings onto it; chapter 1 follows by the page turn. In the two-page layout it lands on [title page | chapter 1].
+- Why: README § 5 step 4 (the closest pattern: the front matter's own spread has the same geometry as the reader's). **Needs the owner's decision** if the margin reader should land differently.
+- **Answered** (owner ruling 10 Dec 2026 on item 11: "No the margin reader should open the margin reader not the two page spread - and show it as two 'pages'", the two pages one under the other; 10 Dec 2026): the margin reader and Compare land in their own layout, with the bar, the title page's sheet over the next page's, scrolling; never a spread (DESIGN-RULES 15.2, MOTION M-02a). Compare has no sheet of its own, so its front matter stands on the margin reader's sheet geometry; chapter 1 then opens in Compare.
+- Cost to change later: small
+
+## Q-OR1-14 — The landing's title page leaves out the opening line
+- Slice / frames: owner round 1, item 11 · F002
+- What was unclear: rule 15.3 put the opening line (chapter 1's first words) on the title page; on the landing chapter 1's first words face it.
+- What the package says: the approved prototype's title page has author, title, subtitle, pills and difficulty only.
+- What I chose: the prototype's title page, centred on chapter 1's left page, plus the whole-book line and the quiet line where production shows them (N-50). The opening line stays on the phone's title page and on the front matter of the margin reader and Compare.
+- Why: the owner approved the prototype "as prototyped".
+- Cost to change later: small
+
+## Q-OR1-15 — Own books and direct links
+- Slice / frames: owner round 1, item 11
+- What was unclear: the plan gives (c) to direct links and to own books without a cover, and the cover motion to own books with one.
+- What the package says: DESIGN-RULES 15.1a (as rewritten).
+- What I chose: a reader's own book never starts from the shelf's first opening (it opens from My shelf as a book being read, or from Add a book by a direct link), so it gets (c): the reader's first page fades in and rises 10 px when the reader opens at a book's start with no opening over it. The cover motion for an own book with a cover is not built.
+- Why: production has no first opening of an own book from the shelf.
+- Cost to change later: medium
+
+## Q-OR1-16 — The hand-off check's measure
+- Slice / frames: owner round 1, item 11
+- What was unclear: the plan asks that the last frame of the motion and the first frame of the reader differ by "about zero".
+- What I chose: `scripts/check-new-reader-opening.mjs` fails when more than 3 % of pixels differ at all (16 levels) or more than 0.3 % differ by more than 96 levels (something moved or is missing). The board's inside is the reader's own left half drawn in a 3D layer, where the browser antialiases glyph edges a little differently: measured on the built check, the spread differs in 0.3–0.6 % of pixels (the title's edges; at most 0.04 % over 96 levels) in light and dark; the phone is identical (0 %).
+- Why: measured.
+- Cost to change later: small
+
+## Q-PH-1 — A late reader still gets the cover (rule 15.1a), pending the owner
+- Slice / frames: owner feedback 10 Dec 2026 ("on phone I still dont see any animations"), M-01, M-02
+- What was unclear: rule 15.1a settled every opening whose reader was not ready 1.5 s after the tap; on the owner's iPhone it was always later, so he never saw the cover.
+- What I chose: the 1.5 s now only decides whether the cover motion starts. Once it has started it finishes: the closed book (on the phone the full-screen cover) waits for the reader and swings when it is ready, up to 4 s after the tap (`OPENING_LATE_MS`; proposed at 2.8 s, raised to 4 s on the lead's recommendation, 10 Dec 2026); later than that the book settles in (c). Also: the reader's head scripts and the 2× covers are now kept by the browser (they were revalidated on every load), and the library warms the opening script, so the tap no longer pays serial round trips before the first frame; and a phone window whose toolbar grew or shrank between the library and the reader no longer refuses the opening (the height may differ by up to 30 %).
+- Why: the owner's words; measured on a throttled phone profile (PR notes).
+- Cost to change later: small (one constant)
+
+
+
+## Q-ACC-01 — The whole-project compare: pixel frames whose pictures the rulings changed
+- Slice / frames: whole-project acceptance, item 2 · F039, F040, F041, F043, F045, F046, F050, F052, F053, F054, F101, F223, F226, F227, F234, F237, F244, F245, F247, F266, F302, F303; F233, F236
+- What was unclear: these frames are `pixel` and their pictures predate the rulings of 9 and 10 Dec 2026 (the phone bar and page, the margin reader's wider text, the book margins, sentence case, the book made real). Updates 3, 5, 6 and 7 redrew such regions from the built reader; these were never redrawn. F054 is the one spread frame still `pixel` (every other spread frame became `structural` with #1006), and the rulings changed nearly all of its picture. F233 and F236 stopped in their fixture steps; their fixtures are corrected in `UPDATES.md` update 9 and they now fail on pixels only.
+- What the package says: `build/COMPARE.md` § 5 (a ruling that changes more than 15% of a picture makes the frame `structural`; a change of kind is a question) and `UPDATES.md` update 3 (redraw only the ruling's regions).
+- What I chose: checks corrected (update 8); pictures, kinds and the two fixtures left as they are. Redrawing the reading area of these frames from the built reader, or making F054 `structural`, was not allowed to this agent.
+- Why: a redraw this large, or a change of kind, needs the owner's or the coordinator's go-ahead.
+- Cost to change later: small (per frame: the region and a rerun)
+- **Answered, 10 Dec 2026: owner approval** (Anders, relayed by the coordinator after side-by-side sheets): the 21 pictures replaced by today's build, F054 `structural`; F233 and F236 replaced under the same approval (`UPDATES.md` update 10).
+

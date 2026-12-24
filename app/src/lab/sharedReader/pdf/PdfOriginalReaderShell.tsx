@@ -1,3 +1,4 @@
+import { useReaderText } from '../../../i18n/useReaderCopy'
 import { useLabReadingYear } from '../../useLabReadingYear'
 import { useLabFunnelVisibleTime } from '../../useLabFunnel'
 import { PDF_SOURCE_PAGE_CHARS, PDF_SOURCE_CHARS } from './pdfOriginalSourceLimits'
@@ -12,7 +13,7 @@ import { isLabPhoneSurface, labPhoneSurfaceInput } from '../../labChrome'
 import type { ChatConversation, HighlightColor } from '../../../types'
 import { SelectionDeskBar, type DeskMoreId } from '../../../components/reader/SelectionDeskBar'
 import { LabSuperMenu } from '../../LabSuperMenu.tsx'
-import { labSuperMenuRows } from '../../labSuperMenu'
+import { labSuperMenuRows, type LabSuperMenuId } from '../../labSuperMenu'
 import { LabSuperButton } from '../../LabSuperButton'
 import { LabInlineMarkdown } from '../../LabMarkdown'
 import { PdfOriginalAnswer, pdfOriginalAnswerPreview } from './PdfOriginalAnswer'
@@ -43,6 +44,7 @@ import { type PdfOriginalHighlight, type PdfOriginalOutlineEntry, type PdfOrigin
 import { PdfContinuousSurface } from './PdfContinuousSurface'
 import { PdfNoteField } from './PdfNoteField'
 import { PdfRotateHint } from './PdfRotateHint'
+import { newReaderCore, newReaderPanels, newReaderPanelsSettled, onNewReaderPanels, ReaderLoadRecovery, requestNewReaderPanels } from '../../newReaderSeam'
 import { PdfSnipLayer } from './PdfSnipLayer'
 import { snipSource } from './pdfOriginalSnip'
 import { pdfRenderedWordsIn } from './pdfOriginalSelection'
@@ -128,6 +130,8 @@ export interface PdfOriginalReaderShellProps extends Pick<PdfOriginalSurfaceProp
   unitRules?: PdfOriginalUnitRules
   /** Finds a bookmark-less paper's sections (pdfSectionHeadings); null turns detection off. */
   sectionDetector?: PdfSectionDetector | null
+  /** The new reader's switch (newReader/newReaderFlag.ts): its bar over these pages, and its upright-phone state. */
+  newReader?: boolean
 }
 /** The Notebook's filters, in the margin reader's order (public/lab/addbook/js/notebook.js FILTERS). */
 type PdfNotebookFilter = 'ai' | 'highlights' | 'notes' | 'all'
@@ -205,7 +209,7 @@ export function withCardSource(marks: PdfOriginalHighlight[] | undefined, card: 
 }
 
 const detectSections = pdfSectionDetector(loadPdfEngine)
-export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, onBeforeLeave, bytes, initialPlace, onVisiblePlace, onDocument, onSelection, onOpenText, textAvailable = false, textOffer = false, textBusy = false, autoConvert = false, textProgress, textError, textRetry = true, initialZoom = 1, onZoom, services, serviceStatus, onRetryServices, scanOutline, unitRules, sectionDetector }: PdfOriginalReaderShellProps) {
+export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, onBeforeLeave, bytes, initialPlace, onVisiblePlace, onDocument, onSelection, onOpenText, textAvailable = false, textOffer = false, textBusy = false, autoConvert = false, textProgress, textError, textRetry = true, initialZoom = 1, onZoom, services, serviceStatus, onRetryServices, scanOutline, unitRules, sectionDetector, newReader = false }: PdfOriginalReaderShellProps) {
   const root = useRef<HTMLDivElement>(null)
   // The document's reading angle: the same stored value as its Tinct text's (labReadingAngle.ts).
   const [angle] = useReadingAngle(bookId)
@@ -216,7 +220,9 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   // This book's own lengths (AI settings) ride on this document's requests (labAiPrefs.ts).
   useEffect(() => { setAiSettingsBook(bookId); return () => setAiSettingsBook(null) }, [bookId])
   const [scrollHost, setScrollHost] = useState<HTMLElement | null>(null)
+  const t = useReaderText()
   const [pane, setPane] = useState<Pane>(null)
+  const [fromMenu, setFromMenu] = useState(false)
   const panelRef = useReaderWindow<HTMLElement>('settings', !!pane && pane !== 'menu' && pane !== 'contents' && pane !== 'switcher')
   const [pages, setPages] = useState(0)
   const listeningRef = useRef(false)
@@ -258,7 +264,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const dictation = useLabDictation('own-pdf', setFollowDraft, { signedIn: !!services?.dictation, getAuthToken: () => services?.dictation?.getAuthToken(), getKeyterms: () => [], language: 'en' })
   useEffect(() => { if (dictation.notice) setStatus(dictation.notice) }, [dictation.notice])
   // The place is kept before the page goes (as the book switcher keeps it), then My shelf.
-  const leaveForShelf = () => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place); window.location.assign(OWN_SHELF_HREF) }
+  const leaveForShelf = () => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place); window.location.assign(newReader ? OWN_SHELF_HREF.replace('sharedReader=1', 'sharedReader=1&newReader=1') : OWN_SHELF_HREF) }
   // Play is a toggle while a page is heard or starting (the margin reader's top Play, tinct-listen.js topPlay).
   const listening = !!(services?.audio?.playing || services?.audio?.pending)
   // Read aloud tried and then gone (its route failed): Play goes away and the reader is told once, as in the margin reader.
@@ -303,6 +309,19 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const marginLayout = device.handheld && device.landscape && pageZoom < PDF_CARDS_ZOOM
   const phone = handheld && !marginLayout
   const sideways = device.handheld && device.landscape
+  // The new reader (STATES.md F333, F334; DESIGN-RULES.md 4.4, 4.8): its bar over these pages; a phone held upright
+  // draws no pages, only the line that asks for the phone on its side. Its bar names the unit, so the page counts as
+  // ready once the file's pages and their units are known (`data-reader-ready`). Null with the switch off: nothing changes.
+  const nr = newReader ? newReaderCore() : null
+  const [, panelsReady] = useState(0)
+  const panels = nr ? newReaderPanels() : null
+  useEffect(() => {
+    if (!nr || panels) return
+    requestNewReaderPanels()
+    return onNewReaderPanels(() => panelsReady(n => n + 1))
+  }, [nr, panels])
+  const nrUpright = !!nr && device.handheld && !device.landscape
+  const nrLayout = phone ? 'phone' as const : marginLayout ? 'sideways' as const : 'margin' as const
   /** What the page is drawn at: the slider's size, or (sideways) Fit in the margin layout and a share of it in cards. */
   const surfaceZoom = !sideways ? pageZoom : marginLayout ? Math.min(pageZoom, 1) : pageZoom / PDF_CARDS_ZOOM
   const chooseZoom = (value: number) => { const next = Math.max(.5, Math.min(3, Math.round(value * 100) / 100)); setPageZoom(next); onZoom?.(next) }
@@ -345,15 +364,20 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const offerKey = `tinct-addbook:text-offer-dismissed:${bookId}`
   const [offerDismissed, setOfferDismissed] = useState(() => { try { return localStorage.getItem(offerKey) === '1' } catch { return false } })
   const dismissOffer = () => { setOfferDismissed(true); try { localStorage.setItem(offerKey, '1') } catch { /* private mode */ } }
-  const openTextLabel = textBusy ? 'Converting…' : textAvailable ? 'Read as EPUB' : 'Convert to EPUB'
+  const openTextLabel = textBusy ? 'Converting…' : nr ? (textAvailable ? 'Tinct book' : 'Convert to Tinct book') : textAvailable ? 'Read as EPUB' : 'Convert to EPUB'
   const conversionRequested = useRef(false)
   useEffect(() => {
     if (!autoConvert || conversionRequested.current || !onOpenText) return
     conversionRequested.current = true
-    setPane('reading')
+    if (!nr) setPane('reading')
     void onOpenText(place)
-  }, [autoConvert, onOpenText, place])
+  }, [autoConvert, onOpenText, place, nr])
   const conversionStage = textProgress?.stage === 'text' ? `Preparing pages ${textProgress.done ?? 0} of ${textProgress.total ?? pages}` : ({ loading: 'Opening the PDF…', scanning: 'Checking the text and chapters…', images: 'Preparing illustrations…', saving: 'Saving your Tinct book…' }[textProgress?.stage ?? 'loading'])
+  // Keep the stage (and counts where available) readable beside the title
+  // on a narrow phone. The live region and settings retain the full wording.
+  const headerStage = !phone ? conversionStage : textProgress?.stage === 'text'
+    ? `Pages ${textProgress.done ?? 0} / ${textProgress.total ?? pages}`
+    : ({ loading: 'Opening PDF…', scanning: 'Checking text…', images: 'Illustrations…', saving: 'Saving…' }[textProgress?.stage ?? 'loading'])
   const conversionProgress = <progress aria-label="Conversion progress" {...(textProgress?.stage === 'text' && textProgress.total ? { max: textProgress.total, value: textProgress.done ?? 0 } : {})} />
   const conversionStatus = textBusy && <div className="pdf-original-reader__conversion" role="status"><p>{conversionStage}</p>{conversionProgress}</div>
   // Conversion stays in view however it started (Anders, 6 Nov 2026): accepting the offer, or a pane closed while it
@@ -361,7 +385,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const [conversionFollowed, setConversionFollowed] = useState(false)
   useEffect(() => { if (textBusy) setConversionFollowed(true) }, [textBusy])
   const openText = () => { if (!onOpenText || textBusy) return; setConversionFollowed(true); void onOpenText(place) }
-  const conversionBar = !!onOpenText && pane !== 'reading' && pane !== 'book' && (textBusy || conversionFollowed && !!textError)
+  const conversionBar = !(nr && textBusy) && !!onOpenText && pane !== 'reading' && pane !== 'book' && (textBusy || conversionFollowed && !!textError)
   const primerPages = unit ? pdfPrimerPages(unit) : []
   const catchupPages = rules && unit ? pdfCatchUpPages(rules, unit, place.page) : []
   const atUnitEnd = !!unit && unit.to === place.page && endPage === place.page
@@ -824,21 +848,8 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       messages: item.turns.map((turn, index) => ({ id: `${item.id}:${index}`, role: turn.role, content: turn.content, timestamp: item.at, bookId, chapterNumber: chapterIndex + 1 })),
     }]
   })
-  return <div ref={root} className={`lab pdf-original-reader ${phone ? 'is-phone' : 'is-desktop'}${marginLayout ? ' is-sideways' : ''} ${theme === 'dark' ? 'is-night' : ''} ${theme === 'book' ? 'is-book-theme' : ''}${theme === 'white' ? ' is-white-theme' : ''}`} style={marginLayout ? { '--pdf-sideways-margin': marginWidth + 'px' } as CSSProperties : undefined} data-testid="lab-root" data-shared-reader="true" data-reader-ready="true" data-pdf-original="true" data-reading-scroll={readingScrollActive ? 'true' : undefined} data-chrome-version="v2" data-theme={theme}>
-    <header className="lab-header"><a className="lab-v2-library-back" href={OWN_SHELF_HREF} aria-label="Back to library" title="Your books" onClick={event => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); leaveForShelf() }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5.6M11 6.2 5.2 12l5.8 5.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></a><div className="lab-header-brand"><h1 className="lab-header-work"><button type="button" className="lab-header-book" data-testid="lab-header-book" aria-label={`Switch books, currently ${title}`} aria-expanded={pane === 'switcher'} aria-haspopup="dialog" onClick={() => setPane(pane === 'switcher' ? null : 'switcher')}><span>{title}</span></button></h1><span className="lab-title-sep" aria-hidden="true"> · </span><button type="button" className="lab-header-chapter" aria-label="Contents" onClick={() => setPane(pane === 'contents' ? null : 'contents')}>{chapterTitle}</button></div>
-      <div className="lab-header-controls pdf-original-reader__head-actions"><button className="lab-v2-aa" aria-label="Appearance" onClick={() => setPane(pane === 'reading' ? null : 'reading')}>Aa</button>{!phone && <button className="lab-header-notebook" data-testid="lab-header-notebook" aria-label="Notebook" title="Notebook" onClick={() => setPane(pane === 'notebook' ? null : 'notebook')}><ReaderNotebookIcon /></button>}{!services?.audio?.unavailable && (listening
-        ? <button className="lab-v2-play" aria-label="Pause" title="Pause" onClick={() => { services?.audio?.pause(); setRevision(n => n + 1) }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.4 6.5v11M15.6 6.5v11" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg></button>
-        : <button className="lab-v2-play" aria-label="Listen" title={services?.listen && services.audio?.available && !currentText ? 'This page has no text to read aloud' : undefined} disabled={!services?.listen || !services.audio?.available || !currentText} onClick={() => { listenTried.current = true; services?.listen?.(place.page, currentText) }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.6 6.4v11.2L17.8 12 8.6 6.4Z" fill="currentColor" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round" /></svg></button>)}<LabSuperButton open={pane === 'menu'} onToggle={() => setPane(pane === 'menu' ? null : 'menu')} reducedMotion /></div></header>
-    {pane === 'switcher' && <PdfBookSwitcher owner={owner} bookId={bookId} title={title} chapterLabel={chapterTitle} onClose={() => setPane(null)} beforeLeave={() => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place) }} />}
-    {pane === 'contents' && <LabContentsV2 open bookId={bookId} title={title} editionKey="pdf-original" editionLabel="Original PDF pages" chapters={units.map((entry, index) => ({ number: index + 1, title: entry.title || `Pages ${entry.from}–${entry.to}` }))} chaptersReady={pages > 0} currentChapter={unitIndex + 1} currentPage={place.page - (unit?.from ?? 1) + 1} totalPages={unit ? unit.to - unit.from + 1 : pages} statuses={new Map()} conversations={contentsConversations} historyStatus="ready" highlights={(services?.marks ?? []).filter(mark => !hidden.has('highlight:' + mark.id)).map(mark => ({ id: mark.id, bookId, editionKey: 'pdf-original', chapterNumber: Math.max(0, units.findIndex(entry => mark.page >= entry.from && mark.page <= entry.to)) + 1, paragraphIndex: mark.page - 1, endParagraphIndex: mark.page - 1, fromWord: 0, toWord: mark.text.split(/\s+/).length, text: mark.text, color: mark.color as HighlightColor, note: mark.note, updatedAt: mark.at }))} unassignedHighlights={[]} onOpenHighlight={highlight => { const mark = services?.marks.find(mark => mark.id === highlight.id); if (mark) jump(mark.page, mark.rects[0]?.[1] ?? 0) }} onClose={() => setPane(null)} onSwitchBook={() => setPane('switcher')} onSelectChapter={number => { const entry = units[number - 1]; if (entry) jump(entry.start, pdfUnitFrac(entry)) }} onWarmChapter={() => {}} onOpenPassage={source => { const entry = units[source.chapterNumber - 1]; if (entry) jump(entry.start, pdfUnitFrac(entry)) }} onContinueConversation={conversation => contentsSources.find(item => item.id === conversation.id)?.open()} navigationFooter={<form className="pdf-original-reader__page-jump" onSubmit={event => { event.preventDefault(); const target = Number(pageInput); if (Number.isInteger(target) && target >= 1 && target <= pages) { jump(target); setPageInput('') } }}><label htmlFor="pdf-page-number">Go to page</label><input id="pdf-page-number" type="number" min="1" max={pages || undefined} value={pageInput} onChange={event => setPageInput(event.target.value)} /><button type="submit" disabled={!pageInput}>Go</button></form>} />}
-    <LabSuperMenu open={pane === 'menu'} phone={phone} privateBook ownPdf sharedReader onClose={() => setPane(null)}
-      rows={labSuperMenuRows({phone, privateBook:true, ownPdf:true, sharedReader:true, summarize:true}).flatMap(row => {
-        if (row.id === 'conversation') return currentText ? [{...row, modes: services?.TalkCard ? row.modes : ['chat' as const]}] : []
-        if (row.id === 'catchup' && services?.captureRegion) return [...(catchupPages.length && currentText && services.askUnit && services.getPageText && services.saveUnitCard ? [row] : []), { id: 'snip' as const, label: 'Explain a figure' }]
-        if (row.id === 'summarize' && !currentText || row.id === 'catchup' && !(catchupPages.length && currentText && services?.askUnit && services.getPageText && services.saveUnitCard) || row.id === 'audio' && !services?.audio) return []
-        return [row]
-      })}
-      onSelect={id => {
+  const selectMenu = (id: LabSuperMenuId) => {
+        setFromMenu(true)
         if (id === 'text') setPane('reading')
         else if (id === 'editions') setPane('book')
         else if (id === 'audio') setPane('audio')
@@ -851,7 +862,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
         else if (id === 'summarize' && unit) { const whole = pdfDocumentUnit(title, pages); void (whole ? runUnit('recap', pdfCompleteUnitPages(whole), whole, undefined, { unit, pages: pdfCompleteUnitPages(unit, true) }) : runUnit('recap', pdfCompleteUnitPages(unit, true))) }
         else if (id === 'talk') { if (card) minimiseCard(); setCard({kind:'talk', selection:pageSelection(), text:''}); setPane(null) }
         else if (id === 'library') leaveForShelf()
-        else if (id === 'account') window.location.assign('/library?card=you&sharedReader=1')
+        else if (id === 'account') window.location.assign(newReader ? '/library?card=you&sharedReader=1&newReader=1' : '/library?card=you&sharedReader=1')
         else if (id === 'chat') {
         const source: PdfOriginalSelection = { page: place.page, text: currentText, rects: [[place.page, .1, Math.min(.999, place.frac), .001, .001]] }
         const retained = card?.kind === 'ask-compose' && card.selection.page === place.page ? { card, question } : foldedDraft?.card.kind === 'ask-compose' && foldedDraft.card.selection.page === place.page ? foldedDraft : null
@@ -859,8 +870,77 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
         root.current?.querySelector<HTMLTextAreaElement>('.source-margin-item[data-open="true"] .lab-pcard-follow-input')?.focus({ preventScroll: true })
 
         }
-      }} />
-    {pane && pane !== 'menu' && pane !== 'contents' && pane !== 'switcher' && <div className="lab-v2-sheet-layer"><button type="button" className="lab-super-scrim" aria-label="Dismiss panel" onClick={() => setPane(null)} /><section ref={panelRef} className="lab-v2-sheet pdf-original-reader__panel" role="dialog" aria-label={pane === 'reading' ? 'Appearance' : pane === 'book' ? 'Book settings' : pane === 'audio' ? 'Audio settings' : 'Notebook'}>
+  }
+  const pdfChapters = units.map((entry, index) => ({ number: index + 1, title: entry.title || `Pages ${entry.from}–${entry.to}` }))
+  const pageJump = <form className="pdf-original-reader__page-jump" onSubmit={event => { event.preventDefault(); const target = Number(pageInput); if (Number.isInteger(target) && target >= 1 && target <= pages) { jump(target); setPageInput('') } }}><label htmlFor="pdf-page-number">Go to page</label><input id="pdf-page-number" type="number" min="1" max={pages || undefined} value={pageInput} onChange={event => setPageInput(event.target.value)} /><button type="submit" disabled={!pageInput}>Go</button></form>
+  const pdfHighlights = (services?.marks ?? []).filter(mark => !hidden.has('highlight:' + mark.id)).map(mark => ({ id: mark.id, bookId, editionKey: 'pdf-original', chapterNumber: Math.max(0, units.findIndex(entry => mark.page >= entry.from && mark.page <= entry.to)) + 1, paragraphIndex: mark.page - 1, endParagraphIndex: mark.page - 1, fromWord: 0, toWord: mark.text.split(/\s+/).length, text: mark.text, color: mark.color as HighlightColor, note: mark.note, updatedAt: mark.at }))
+  const selectChapter = (number: number) => {
+    const entry = units[number - 1]
+    if (entry) jump(entry.start, pdfUnitFrac(entry))
+  }
+  const settings = pane === 'reading' || pane === 'book' || pane === 'audio' || pane === 'notebook'
+  const settingsTitle = pane === 'reading' ? 'Appearance' : pane === 'book' ? 'Book settings' : pane === 'audio' ? 'Audio settings' : 'Notebook'
+  const panelName = pane === 'reading' ? 'aa' : pane === 'book' ? 'book-settings' : pane === 'audio' ? 'audio-settings' : 'notebook'
+  const panelWidth = pane === 'reading' ? 320 : pane === 'notebook' ? 440 : 336
+  const zoomLimit = sideways ? 3 : pageZoomLimit
+  const audioControls = pane === 'audio' && services?.audio && <div className="pdf-original-reader__settings"><label htmlFor="pdf-audio-speed">Narration speed</label><select id="pdf-audio-speed" value={services.audio.speed} onChange={event => { services.audio?.setSpeed(Number(event.target.value)); setRevision(n => n + 1) }}>{[.75, 1, 1.25, 1.5, 2].map(value => <option key={value} value={value}>{value}×</option>)}</select>{services.audio.playing && <button onClick={() => { services.audio?.pause(); setRevision(n => n + 1) }}>Pause</button>}{!services.audio.playing && services.audio.resume && <button onClick={() => { if (services.audio?.resume?.()) setPane(null) }}>Continue</button>}{!services.audio.available && <p>Audio is unavailable for this page.</p>}</div>
+  const notebookControls = pane === 'notebook' && <div className="pdf-original-reader__notebook">{!!services?.recoverableTalkCount && services.adoptRecoverableTalk && <div className="pdf-original-reader__recovery" role="status"><p>{services.recoverableTalkCount} older {services.recoverableTalkCount === 1 ? 'Talk conversation has' : 'Talk conversations have'} no account label. If {services.recoverableTalkCount === 1 ? 'it is' : 'they are'} yours, attach {services.recoverableTalkCount === 1 ? 'it' : 'them'} to this account and review {services.recoverableTalkCount === 1 ? 'it' : 'them'} here.</p><button onClick={() => { setStatus(services.adoptRecoverableTalk?.() ? 'Older Talk conversations attached to this account.' : 'Could not attach older Talk conversations.'); setRevision(n => n + 1) }}>Attach older Talk conversations</button></div>}<div className="pdf-original-reader__notebook-tools"><button onClick={() => { void navigator.clipboard?.writeText(exportMarkdown()).then(() => setStatus('Notebook copied.')).catch(() => setStatus('Copy failed.')) }}>Copy all</button><button onClick={() => { const url = URL.createObjectURL(new Blob([exportMarkdown()], { type: 'text/markdown;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = filename(title); document.body.append(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 0) }}>Download</button></div><div className="pdf-original-reader__filters">{PDF_NOTEBOOK_FILTERS.map(([value, label]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}</div>{!saved.length && <p>{filter === 'highlights' ? 'No highlights saved for this book.' : filter === 'notes' ? 'No notes saved for this book.' : 'No saved entries on these pages.'}</p>}{saved.map(item => <article key={item.kind + item.id} className="pdf-original-reader__saved"><div className="pdf-original-reader__saved-head"><button onClick={() => { if (item.page !== null) { const point = item.kind === 'card' ? services?.cards.find(card => card.id === item.id)?.data?.sourceAnchor as { page?: number; frac?: number } | undefined : undefined; const rect = item.rects.find(rect => item.kind === 'highlight' ? rect.length === 4 : rect.length === 5 && rect[0] === item.page); jump(point?.page ?? item.page, point?.frac ?? rect?.[item.kind === 'highlight' ? 1 : 2] ?? 0) }; if (item.kind === 'card') { const found = services?.cards.find(card => card.id === item.id); if (found) openSavedCard(found) } else if (item.kind === 'highlight') { const found = services?.marks.find(mark => mark.id === item.id); if (found) openSavedMark(found) } else setCard({ kind: 'talk-review', selection: { page: item.page ?? place.page, text: '', rects: [] }, text: '', turns: item.turns, saved: true, sourceUnverified: item.page === null }) }}>{item.page === null ? item.label : `Original PDF page ${item.page} · ${item.label}`}</button>{item.kind !== 'talk' && <button onClick={() => deleteEntry(item)} aria-label={'Delete ' + item.label + ' on page ' + item.page}>Delete</button>}</div>{item.text && <blockquote>{item.text}</blockquote>}{item.sourceRange && <p>Source · Original PDF pages {item.sourceRange.from}–{item.sourceRange.to}</p>}{item.note && <p>{item.note}</p>}{item.turns.map((turn, index) => <div key={index} className={`pdf-original-reader__saved-turn${turn.role === 'user' ? ' lab-pcard-you' : ''}`}>{turn.role === 'assistant' && (index === 0 || index === 1 && item.turns[0]?.role === 'user') ? <PdfOriginalAnswer kind={item.label} raw={turn.content} /> : turn.content}</div>)}</article>)}</div>
+  return <div ref={root} className={`lab pdf-original-reader ${phone ? 'is-phone' : 'is-desktop'}${marginLayout ? ' is-sideways' : ''} ${theme === 'dark' ? 'is-night' : ''} ${theme === 'book' ? 'is-book-theme' : ''}${theme === 'white' ? ' is-white-theme' : ''}`} style={marginLayout ? { '--pdf-sideways-margin': marginWidth + 'px' } as CSSProperties : undefined} data-testid="lab-root" data-shared-reader="true" data-reader-ready={!nr || nrUpright || (pages > 0 && rules) ? 'true' : 'false'} data-pdf-original="true" data-reading-scroll={readingScrollActive ? 'true' : undefined} data-chrome-version="v2" data-theme={theme}{...(nr ? { 'data-new-reader': '1', 'data-nr-layout': nrLayout, 'data-book-id': bookId, 'data-nr-pdf-pages': nrUpright ? 'upright' : 'pages' } : {})}>
+    {nr ? <nr.NrHeader layout={nrLayout} title={phone ? nr.ownPhoneTitle(title) : title} chapter={textBusy ? headerStage : chapterTitle} edition={null}
+      controlsLit panelOpen={!!pane} phoneLit onBack={leaveForShelf}
+      onTitle={() => setPane(pane === 'switcher' ? null : 'switcher')} titleExpanded={pane === 'switcher'}
+      onChapter={() => setPane(pane === 'contents' ? null : 'contents')} open={{ chapter: pane === 'contents', aa: pane === 'reading' }}
+      play={services?.audio?.unavailable ? null : listening
+        ? { label: 'Pause', icon: 'pause', onPress: () => { services?.audio?.pause(); setRevision(n => n + 1) } }
+        : { label: 'Listen', icon: 'play', disabled: !services?.listen || !services.audio?.available || !currentText, onPress: () => { listenTried.current = true; services?.listen?.(place.page, currentText) } }}
+      onAa={phone ? null : () => { setFromMenu(false); setPane(pane === 'reading' ? null : 'reading') }}
+      t={{ open: pane === 'menu', spin: textBusy, onToggle: () => setPane(pane === 'menu' ? null : 'menu') }} />
+    : <header className="lab-header"><a className="lab-v2-library-back" href={OWN_SHELF_HREF} aria-label="Back to library" title="Your books" onClick={event => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); leaveForShelf() }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5.6M11 6.2 5.2 12l5.8 5.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></a><div className="lab-header-brand"><h1 className="lab-header-work"><button type="button" className="lab-header-book" data-testid="lab-header-book" aria-label={`Switch books, currently ${title}`} aria-expanded={pane === 'switcher'} aria-haspopup="dialog" onClick={() => setPane(pane === 'switcher' ? null : 'switcher')}><span>{title}</span></button></h1><span className="lab-title-sep" aria-hidden="true"> · </span><button type="button" className="lab-header-chapter" aria-label="Contents" onClick={() => setPane(pane === 'contents' ? null : 'contents')}>{chapterTitle}</button></div>
+      <div className="lab-header-controls pdf-original-reader__head-actions"><button className="lab-v2-aa" aria-label="Appearance" onClick={() => setPane(pane === 'reading' ? null : 'reading')}>Aa</button>{!phone && <button className="lab-header-notebook" data-testid="lab-header-notebook" aria-label="Notebook" title="Notebook" onClick={() => setPane(pane === 'notebook' ? null : 'notebook')}><ReaderNotebookIcon /></button>}{!services?.audio?.unavailable && (listening
+        ? <button className="lab-v2-play" aria-label="Pause" title="Pause" onClick={() => { services?.audio?.pause(); setRevision(n => n + 1) }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.4 6.5v11M15.6 6.5v11" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg></button>
+        : <button className="lab-v2-play" aria-label="Listen" title={services?.listen && services.audio?.available && !currentText ? 'This page has no text to read aloud' : undefined} disabled={!services?.listen || !services.audio?.available || !currentText} onClick={() => { listenTried.current = true; services?.listen?.(place.page, currentText) }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.6 6.4v11.2L17.8 12 8.6 6.4Z" fill="currentColor" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round" /></svg></button>)}<LabSuperButton open={pane === 'menu'} onToggle={() => setPane(pane === 'menu' ? null : 'menu')} reducedMotion /></div></header>}
+    {nr && textBusy && <span role="status" className="lab-visually-hidden" data-testid="nr-pdf-stage" data-stage={textProgress?.stage ?? 'loading'} data-state="now">{conversionStage}</span>}
+    {nr && pane && !panels && newReaderPanelsSettled() && <ReaderLoadRecovery onContinue={() => setPane(null)}
+      beforeReload={() => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place) }} />}
+    {pane === 'switcher' && (!nr || panels) && <PdfBookSwitcher panels={panels} phone={phone} owner={owner} bookId={bookId} title={title} chapterLabel={chapterTitle} onClose={() => setPane(null)} beforeLeave={() => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place) }} />}
+    {!nr && pane === 'contents' && <LabContentsV2 open bookId={bookId} title={title} editionKey="pdf-original" editionLabel="Original PDF pages" chapters={pdfChapters} chaptersReady={pages > 0} currentChapter={unitIndex + 1} currentPage={place.page - (unit?.from ?? 1) + 1} totalPages={unit ? unit.to - unit.from + 1 : pages} statuses={new Map()} conversations={contentsConversations} historyStatus="ready" highlights={pdfHighlights} unassignedHighlights={[]} onOpenHighlight={highlight => { const mark = services?.marks.find(mark => mark.id === highlight.id); if (mark) jump(mark.page, mark.rects[0]?.[1] ?? 0) }} onClose={() => setPane(null)} onSwitchBook={() => setPane('switcher')} onSelectChapter={number => { const entry = units[number - 1]; if (entry) jump(entry.start, pdfUnitFrac(entry)) }} onWarmChapter={() => {}} onOpenPassage={source => { const entry = units[source.chapterNumber - 1]; if (entry) jump(entry.start, pdfUnitFrac(entry)) }} onContinueConversation={conversation => contentsSources.find(item => item.id === conversation.id)?.open()} navigationFooter={pageJump} />}
+    {panels && pane === 'contents' && <panels.NrContents phone={phone} open bookId={bookId} title={title} editionKey="pdf-original"
+      chapters={pdfChapters} chaptersReady={pages > 0 && !!units.length} currentChapter={unitIndex + 1}
+      currentPercent={unit ? (place.page - unit.from + place.frac) / (unit.to - unit.from + 1) * 100 : 0}
+      finished={new Set()} chapterPages={new Map(units.map((entry, i) => [i + 1, entry.start]))}
+      conversations={contentsConversations} historyStatus="ready" highlights={pdfHighlights}
+      onOpenHighlight={highlight => { const mark = services?.marks.find(item => item.id === highlight.id); if (mark) jump(mark.page, mark.rects[0]?.[1] ?? 0) }}
+      onClose={() => setPane(null)} onSelectChapter={selectChapter} onWarmChapter={() => {}}
+      onOpenPassage={source => { const entry = units[source.chapterNumber - 1]; if (entry) jump(entry.from + source.paragraphIndex) }}
+      onContinueConversation={conversation => contentsSources.find(item => item.id === conversation.id)?.open()}
+      pdfOriginal={{ pageJump, searchText: async cancelled => {
+        // Read each source page at most once and only after Search opens.
+        const text = new Map<number, string>()
+        const chapters = []
+        for (const [i, entry] of units.entries()) {
+          const paragraphs = []
+          for (let page = entry.from; page <= entry.to; page++) {
+            if (cancelled()) return { chapters: [] }
+            if (!text.has(page)) text.set(page, pageText[page] ?? await services?.getPageText?.(page) ?? '')
+            paragraphs.push(text.get(page)!)
+          }
+          chapters.push({ ...pdfChapters[i], paragraphs })
+        }
+        return { chapters }
+      } }} />}
+    {panels ? pane === 'menu' && <panels.NrTMenu phone={phone} privateBook ownPdf followRequests={0} getToken={null}
+      pdfActions={{ text: !!currentText, talk: !!services?.TalkCard, audio: !!services?.audio, figure: !!services?.captureRegion,
+        catchup: !!(catchupPages.length && currentText && services?.askUnit && services.getPageText && services.saveUnitCard) }}
+      onSelect={selectMenu} onClose={() => setPane(null)} /> :
+    !nr && <LabSuperMenu open={pane === 'menu'} phone={phone} privateBook ownPdf sharedReader onClose={() => setPane(null)}
+      rows={labSuperMenuRows({phone, privateBook:true, ownPdf:true, sharedReader:true, summarize:true}).flatMap(row => {
+        if (row.id === 'conversation') return currentText ? [{...row, modes: services?.TalkCard ? row.modes : ['chat' as const]}] : []
+        if (row.id === 'catchup' && services?.captureRegion) return [...(catchupPages.length && currentText && services.askUnit && services.getPageText && services.saveUnitCard ? [row] : []), { id: 'snip' as const, label: 'Explain a figure' }]
+        if (row.id === 'summarize' && !currentText || row.id === 'catchup' && !(catchupPages.length && currentText && services?.askUnit && services.getPageText && services.saveUnitCard) || row.id === 'audio' && !services?.audio) return []
+        return [row]
+      })}
+      onSelect={selectMenu} />}
+    {!nr && settings && <div className="lab-v2-sheet-layer"><button type="button" className="lab-super-scrim" aria-label="Dismiss panel" onClick={() => setPane(null)} /><section ref={panelRef} className="lab-v2-sheet pdf-original-reader__panel" role="dialog" aria-label={pane === 'reading' ? 'Appearance' : pane === 'book' ? 'Book settings' : pane === 'audio' ? 'Audio settings' : 'Notebook'}>
       {(pane === 'notebook') && <nav className="pdf-original-reader__contents-tabs" aria-label="Book navigation"><button  onClick={() => setPane('contents')}>Contents</button><button aria-current={pane === 'notebook' ? 'page' : undefined} onClick={() => setPane('notebook')}>Notebook</button></nav>}
       <div className="lab-v2-head is-titled pdf-original-reader__panel-head" data-reader-window-handle><h2 className="lab-v2-title">{pane === 'reading' ? 'Appearance' : pane === 'book' ? 'Book settings' : pane === 'audio' ? 'Audio settings' : 'Notebook'}</h2><button className="lab-v2-dismiss" onClick={() => setPane(null)} aria-label="Close panel">×</button></div><div className="lab-v2-sheet-body">
       {pane === 'reading' && <div className="pdf-original-reader__settings">
@@ -869,9 +949,46 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
         {onOpenText && <button className="pdf-original-reader__edition" disabled={textBusy} onClick={openText}>{openTextLabel}</button>}{conversionStatus}{textError && <p role="status">{textError}</p>}
       </div>}
       {pane === 'book' && <div className="pdf-original-reader__settings"><p>Reading edition</p><p aria-current="true">Original PDF pages</p>{onOpenText && <button disabled={textBusy} onClick={openText}>{openTextLabel}</button>}{conversionStatus}{textError && <p role="status">{textError}</p>}</div>}
-      {pane === 'audio' && services?.audio && <div className="pdf-original-reader__settings"><label htmlFor="pdf-audio-speed">Narration speed</label><select id="pdf-audio-speed" value={services.audio.speed} onChange={event => { services.audio?.setSpeed(Number(event.target.value)); setRevision(n => n + 1) }}>{[.75, 1, 1.25, 1.5, 2].map(value => <option key={value} value={value}>{value}×</option>)}</select>{services.audio.playing && <button onClick={() => { services.audio?.pause(); setRevision(n => n + 1) }}>Pause</button>}{!services.audio.playing && services.audio.resume && <button onClick={() => { if (services.audio?.resume?.()) setPane(null) }}>Continue</button>}{!services.audio.available && <p>Audio is unavailable for this page.</p>}</div>}
-      {pane === 'notebook' && <div className="pdf-original-reader__notebook">{!!services?.recoverableTalkCount && services.adoptRecoverableTalk && <div className="pdf-original-reader__recovery" role="status"><p>{services.recoverableTalkCount} older {services.recoverableTalkCount === 1 ? 'Talk conversation has' : 'Talk conversations have'} no account label. If {services.recoverableTalkCount === 1 ? 'it is' : 'they are'} yours, attach {services.recoverableTalkCount === 1 ? 'it' : 'them'} to this account and review {services.recoverableTalkCount === 1 ? 'it' : 'them'} here.</p><button onClick={() => { setStatus(services.adoptRecoverableTalk?.() ? 'Older Talk conversations attached to this account.' : 'Could not attach older Talk conversations.'); setRevision(n => n + 1) }}>Attach older Talk conversations</button></div>}<div className="pdf-original-reader__notebook-tools"><button onClick={() => { void navigator.clipboard?.writeText(exportMarkdown()).then(() => setStatus('Notebook copied.')).catch(() => setStatus('Copy failed.')) }}>Copy all</button><button onClick={() => { const url = URL.createObjectURL(new Blob([exportMarkdown()], { type: 'text/markdown;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = filename(title); document.body.append(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 0) }}>Download</button></div><div className="pdf-original-reader__filters">{PDF_NOTEBOOK_FILTERS.map(([value, label]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}</div>{!saved.length && <p>{filter === 'highlights' ? 'No highlights saved for this book.' : filter === 'notes' ? 'No notes saved for this book.' : 'No saved entries on these pages.'}</p>}{saved.map(item => <article key={item.kind + item.id} className="pdf-original-reader__saved"><div className="pdf-original-reader__saved-head"><button onClick={() => { if (item.page !== null) { const point = item.kind === 'card' ? services?.cards.find(card => card.id === item.id)?.data?.sourceAnchor as { page?: number; frac?: number } | undefined : undefined; const rect = item.rects.find(rect => item.kind === 'highlight' ? rect.length === 4 : rect.length === 5 && rect[0] === item.page); jump(point?.page ?? item.page, point?.frac ?? rect?.[item.kind === 'highlight' ? 1 : 2] ?? 0) }; if (item.kind === 'card') { const found = services?.cards.find(card => card.id === item.id); if (found) openSavedCard(found) } else if (item.kind === 'highlight') { const found = services?.marks.find(mark => mark.id === item.id); if (found) openSavedMark(found) } else setCard({ kind: 'talk-review', selection: { page: item.page ?? place.page, text: '', rects: [] }, text: '', turns: item.turns, saved: true, sourceUnverified: item.page === null }) }}>{item.page === null ? item.label : `Original PDF page ${item.page} · ${item.label}`}</button>{item.kind !== 'talk' && <button onClick={() => deleteEntry(item)} aria-label={'Delete ' + item.label + ' on page ' + item.page}>Delete</button>}</div>{item.text && <blockquote>{item.text}</blockquote>}{item.sourceRange && <p>Source · Original PDF pages {item.sourceRange.from}–{item.sourceRange.to}</p>}{item.note && <p>{item.note}</p>}{item.turns.map((turn, index) => <div key={index} className={`pdf-original-reader__saved-turn${turn.role === 'user' ? ' lab-pcard-you' : ''}`}>{turn.role === 'assistant' && (index === 0 || index === 1 && item.turns[0]?.role === 'user') ? <PdfOriginalAnswer kind={item.label} raw={turn.content} /> : turn.content}</div>)}</article>)}</div>}
+      {audioControls}
+      {notebookControls}
     </div></section></div>}
+    {panels && settings && <panels.NrPanelFrame panel={panelName} label={settingsTitle} onClose={() => setPane(null)}
+      className={`nr-s is-${panelName} nr-pdf-controls${phone ? ' is-phone' : ''}`}
+      place={phone ? { kind: 'sheet' } : { kind: 'desktop', width: panelWidth, x: window.innerWidth - panelWidth }}
+      scrim={pane === 'reading' ? null : phone ? 'sheet' : 'panel'}>
+      <panels.NrPanelHead title={settingsTitle} backLabel={t('nr.panel.back')} closeLabel={t('sheet.close')}
+        onBack={fromMenu ? () => setPane('menu') : undefined} onClose={() => setPane(null)} />
+      <div className="nr-s-body">
+        {pane === 'reading' && <>
+          <p className="nr-s-label">{t('nr.sheet.theme')}</p>
+          <div className="nr-s-themes" role="radiogroup" aria-label={t('nr.sheet.theme')}>
+            {panels.NR_THEMES.map(({ theme: value, name }) => {
+              const active = panels.nrThemeOf(prefs.theme, systemDark) === value
+              return <button type="button" key={value} role="radio" className={`nr-s-theme is-${value}${active ? ' is-on' : ''}`}
+                data-testid="nr-option" data-option={value} aria-checked={active} onClick={() => chooseTheme(value)}>
+                <i><span data-testid="nr-option-face">Aa</span></i><span data-testid="nr-option-name">{t(name)}</span>
+              </button>
+            })}
+          </div>
+          <label htmlFor="pdf-page-size" className="nr-s-label">Page size</label>
+          <div className="nr-s-slider" data-testid="nr-slider" data-setting="pdf-page-size">
+            <input id="pdf-page-size" type="range" className="nr-s-range" min="0.5" max={zoomLimit} step="0.05"
+              value={Math.min(pageZoom, zoomLimit)} onChange={event => chooseZoom(Number(event.target.value))}
+              style={{ '--nr-f': (Math.min(pageZoom, zoomLimit) - .5) / Math.max(.01, zoomLimit - .5) } as CSSProperties} />
+            <span className="nr-s-value">{Math.round(pageZoom * 100)}%</span>
+            <button type="button" className="nr-pdf-fit" onClick={() => chooseZoom(1)}>Fit</button>
+          </div>
+        </>}
+        {(pane === 'reading' || pane === 'book') && <>
+          <p className="nr-s-label">Reading edition</p>
+          <div className="nr-s-row" aria-current="true">Original PDF pages<span className="nr-s-tick">✓</span></div>
+          {onOpenText && <button className="nr-s-row" type="button" disabled={textBusy} onClick={openText}>{openTextLabel}</button>}
+          {conversionStatus}{textError && <p role="status">{textError}</p>}
+        </>}
+        {audioControls}
+        {notebookControls}
+      </div>
+    </panels.NrPanelFrame>}
     {conversionBar ? <div className="pdf-original-reader__text-offer" role="status" data-testid="pdf-text-offer" data-state={textBusy ? 'converting' : 'failed'}>
       {textBusy ? <><span>Preparing the Tinct book.</span><span className="pdf-original-reader__text-offer-stage">{conversionStage}</span>{conversionProgress}</> : <>
         <span>{textError}</span>
@@ -883,14 +1000,14 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       <button type="button" className="is-primary" onClick={() => { dismissOffer(); openText() }}>Read as Tinct book</button>
       <button type="button" onClick={dismissOffer}>Keep pages</button>
     </div>}
-    <main className="lab-body"><div className="lab-page-wrap"><PdfContinuousSurface headingActionsInMargin={!phone} sections={units.flatMap(entry => entry.frac === undefined ? [] : [{ key: entry.key, title: entry.title, page: entry.start, frac: entry.frac }])} bytes={bytes} initialPlace={initialPlace} requestedPlace={requestedPlace} onScrollHost={setScrollHost} onRegionCapture={services?.setPdfRegionCapture} onFigureAction={(action, source) => { if (action === 'highlight') { services?.saveHighlight(source, 'gold'); setRevision(n => n + 1) } else if (services?.cards.some(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))) { const existing = services.cards.find(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))!; openSavedCard(existing) } else if (action === 'ask') { setSelection(null); setQuestion(''); setCard({ kind: 'ask-compose', selection: source, text: '' }) } else void run('explain', source) }} headingActions={headingActions} activeCardId={card?.id} onSourceActivate={source => { if (source.kind === 'card') { const item = services?.cards.find(item => item.id === source.id); if (item) openSavedCard(item) } else { const item = services?.marks.find(item => item.id === source.id); if (item) openSavedMark(item) } }} highlights={withCardSource(services?.marks, card ?? (askingSelection && selection ? { selection } : null))} cards={services?.cards} follow={services?.follow} phone={phone} initialZoom={surfaceZoom} requestedZoom={surfaceZoom} onZoom={value => { if (!marginLayout) chooseZoom(sideways ? value * PDF_CARDS_ZOOM : value) }} onZoomRequest={marginLayout ? chooseZoom : undefined} zoomBase={marginLayout ? pageZoom : undefined} onZoomLimit={setPageZoomLimit} onVisiblePlace={next => { if (visiblePage.current !== next.page) { setTurnPage(next.page); if (phone) cancelPending(); setEndPage(null); setSelection(null); setBarState('menu'); setCard(current => current?.kind === 'talk' ? null : phone && !current?.saved ? null : current) }; visiblePage.current = next.page; setPlace(next); onVisiblePlace(next) }} onDocument={count => { pageCount.current = count; setPages(count); onDocument?.(count) }} onOutline={setOutline} onPageEnd={(page, atEnd) => setEndPage(current => atEnd ? page : current === page ? null : current)} onPageText={(page, text) => { setPageText(current => current[page] === text ? current : { ...current, [page]: text }); services?.setPdfPageText?.(page, text, pageCount.current) }} onSelection={next => { const selected = window.getSelection(); const range = selected?.rangeCount ? selected.getRangeAt(0) : null; const rect = range && typeof range.getBoundingClientRect === 'function' ? range.getBoundingClientRect() : null; if (rect?.width) setSelectionPoint({ x: rect.left, y: rect.top }); setSelection(next); setBarState('menu'); onSelection?.(next); setStatus('') }} /></div></main>
+    {nrUpright && nr ? <nr.NrPdfRotate /> : <main className="lab-body" {...(nr ? { 'data-testid': 'nr-pdf-pages' } : {})}><div className="lab-page-wrap"><PdfContinuousSurface headingActionsInMargin={!phone} sections={units.flatMap(entry => entry.frac === undefined ? [] : [{ key: entry.key, title: entry.title, page: entry.start, frac: entry.frac }])} bytes={bytes} initialPlace={initialPlace} requestedPlace={requestedPlace} onScrollHost={setScrollHost} onRegionCapture={services?.setPdfRegionCapture} onFigureAction={(action, source) => { if (action === 'highlight') { services?.saveHighlight(source, 'gold'); setRevision(n => n + 1) } else if (services?.cards.some(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))) { const existing = services.cards.find(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))!; openSavedCard(existing) } else if (action === 'ask') { setSelection(null); setQuestion(''); setCard({ kind: 'ask-compose', selection: source, text: '' }) } else void run('explain', source) }} headingActions={headingActions} activeCardId={card?.id} onSourceActivate={source => { if (source.kind === 'card') { const item = services?.cards.find(item => item.id === source.id); if (item) openSavedCard(item) } else { const item = services?.marks.find(item => item.id === source.id); if (item) openSavedMark(item) } }} highlights={withCardSource(services?.marks, card ?? (askingSelection && selection ? { selection } : null))} cards={services?.cards} follow={services?.follow} phone={phone} initialZoom={surfaceZoom} requestedZoom={surfaceZoom} onZoom={value => { if (!marginLayout) chooseZoom(sideways ? value * PDF_CARDS_ZOOM : value) }} onZoomRequest={marginLayout ? chooseZoom : undefined} zoomBase={marginLayout ? pageZoom : undefined} onZoomLimit={setPageZoomLimit} onVisiblePlace={next => { if (visiblePage.current !== next.page) { setTurnPage(next.page); if (phone) cancelPending(); setEndPage(null); setSelection(null); setBarState('menu'); setCard(current => current?.kind === 'talk' ? null : phone && !current?.saved ? null : current) }; visiblePage.current = next.page; setPlace(next); onVisiblePlace(next) }} onDocument={count => { pageCount.current = count; setPages(count); onDocument?.(count) }} onOutline={setOutline} onPageEnd={(page, atEnd) => setEndPage(current => atEnd ? page : current === page ? null : current)} onPageText={(page, text) => { setPageText(current => current[page] === text ? current : { ...current, [page]: text }); services?.setPdfPageText?.(page, text, pageCount.current) }} onSelection={next => { const selected = window.getSelection(); const range = selected?.rangeCount ? selected.getRangeAt(0) : null; const rect = range && typeof range.getBoundingClientRect === 'function' ? range.getBoundingClientRect() : null; if (rect?.width) setSelectionPoint({ x: rect.left, y: rect.top }); setSelection(next); setBarState('menu'); onSelection?.(next); setStatus('') }} /></div></main>}
     {phone && unit && atUnitEnd && !selection && !card && !voicePills && <aside className="pdf-original-reader__unit-actions" aria-label={`After ${unit.title || 'these pages'}`}>
       <strong>After {unit.title || `pages ${unit.from}–${unit.to}`}</strong>
       {currentText && completeUnitPages.length > 0 && services?.getPageText && services.askUnit && services.saveUnitCard && <button onClick={() => void runUnit('recap', completeUnitPages)}>Summary</button>}
       {currentText && completeUnitPages.length > 0 && services?.getPageText && services.askUnitQuiz && services.askUnitQuizCheck && services.saveUnitQuizCardWithId && <button onClick={() => void runUnitQuiz()}>Quiz me</button>}
       {services?.saveUnitNote && <button onClick={() => openUnitNote()}>Note</button>}
     </aside>}
-    {phone && <nav className={`lab-page-turn pdf-original-reader__footer${phone ? ' is-phone-rail' : ''}`} aria-label="Page">
+    {phone && !nrUpright && <nav className={`lab-page-turn pdf-original-reader__footer${phone ? ' is-phone-rail' : ''}`} aria-label="Page">
       <button className="lab-page-turn-btn" aria-label="Previous PDF page" disabled={place.page <= 1} onClick={() => jump(place.page - 1)}>‹</button>
       <button className="lab-chapter-progress is-interactive" onClick={() => setPane('contents')} aria-label={`Page ${place.page}${pages ? ` of ${pages}` : ''}. Contents`}><span className="lab-chapter-progress-info">Page {place.page}{pages ? ` of ${pages}` : ''}</span></button>
       <button className="lab-page-turn-btn" aria-label="Next PDF page" disabled={!pages || place.page >= pages} onClick={() => jump(place.page + 1)}>›</button>
@@ -904,7 +1021,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       setSnipping(false)
       if (services?.captureRegion) void run('explain', snipSource(pick.page, pick.region, pick.caption, services.captureRegion))
     }} />}
-    {!selection && !card && !pane && !snipping && !conversionBar && !voicePills && <PdfRotateHint bookId={bookId} handheld={device.handheld} landscape={device.landscape} ready={pages > 0} />}
+    {!nr && !selection && !card && !pane && !snipping && !conversionBar && !voicePills && <PdfRotateHint bookId={bookId} handheld={device.handheld} landscape={device.landscape} ready={pages > 0} />}
     {selection && handheld && !card && <LabPhoneBar withDefine onListen={listenSelection} existingColor={highlightedSelection === selection ? highlightColor : undefined} text={selection.text} fallbackX={selectionPoint.x} fallbackY={selectionPoint.y}
       onAsk={() => { setQuestion(''); setCard({ kind: 'ask-compose', selection, text: '' }) }}
       onExplain={() => void run('explain', selection)} onSimplify={() => void run('simplify', selection)}

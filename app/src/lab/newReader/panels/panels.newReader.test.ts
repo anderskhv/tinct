@@ -4,9 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
-  nrChapterFirstPages, nrChapterPageLabel, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrDifficultyDots,
+  nrChapterFirstPages, nrChapterMarks, nrChapterPageLabel, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrDifficultyDots,
   nrEditDistance, nrFrontPageLabel, nrRoman, nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
 } from './model'
+import { frontPhonePage, frontSpread } from '../opening/frontMatter'
 import { nrAllowanceMatters } from './NrTMenu'
 import { nrEditionName } from '../core/text'
 import { searchContents } from '../../labContents'
@@ -20,10 +21,12 @@ import { NR_COPY_S2 } from '../../../i18n/newReaderCopy/s2'
 describe('contents rows (DESIGN-RULES.md 10.1; N-04, N-14)', () => {
   const chapters = [1, 2, 3, 4, 5].map(number => ({ number, title: `Chapter ${number} — Name ${number}`, wordCount: 3000 }))
   it('ticks finished chapters only, never the current one, and marks the current row', () => {
-    const rows = nrContentsRows({ chapters, current: 4, finished: new Set([1, 2, 3, 4]), marked: new Set([2]), pages: new Map(), pin: null })
+    const rows = nrContentsRows({ chapters, current: 4, finished: new Set([1, 2, 3, 4]), marks: nrChapterMarks([{ chapterNumber: 2, isNote: false }, { chapterNumber: 2, isNote: false }, { chapterNumber: 2, isNote: true }]), pages: new Map(), pin: null })
     expect(rows.map(row => row.read)).toEqual([true, true, true, false, false])
     expect(rows.map(row => row.current)).toEqual([false, false, false, true, false])
-    expect(rows[1].marked).toBe(true)
+    // Owner ruling 10 Dec 2026: a row counts its highlights and notes (it was one ochre dash).
+    expect(rows[1].marks).toEqual({ highlights: 2, notes: 1 })
+    expect(rows[0].marks).toEqual({ highlights: 0, notes: 0 })
     expect(rows[3]).toMatchObject({ number: '4', name: 'Name 4' })
   })
   it('numbers each chapter from the words before it, as the folio does', () => {
@@ -40,6 +43,13 @@ describe('contents rows (DESIGN-RULES.md 10.1; N-04, N-14)', () => {
     expect(nrFrontPageLabel('introduction', { frontPages: { introduction: 4 } })).toBe('iv')
     expect(nrCurrentPercent(12.4, null)).toBe(12)
     expect(nrCurrentPercent(12, { chapterPercent: 34 })).toBe(34)
+  })
+  it('points Introduction to the folio of the edition selector on every front surface', () => {
+    expect(nrFrontPageLabel('introduction', null, 'page')).toBe(frontPhonePage(0).folio)
+    expect(nrFrontPageLabel('introduction', null, 'spread')).toBe(frontSpread(0, true).left.folio)
+    expect(nrFrontPageLabel('introduction', null, 'sheet')).toBe('iii')
+    expect(nrFrontPageLabel('introduction', null)).toBe('ii')
+    expect(nrFrontPageLabel('introduction', { frontPages: { introduction: 4 } }, 'page')).toBe('iv')
   })
   it('stands the current row sixth from the top (phone: eighth) (R-203)', () => {
     expect(nrContentsFirstRow(3, false)).toBe(0)
@@ -75,9 +85,9 @@ describe('search (DESIGN-RULES.md 10.3; N-16; D-047, D-211)', () => {
 })
 
 describe('editions (DESIGN-RULES.md 15.3, 15.6, 15.6a; D-059, D-066)', () => {
-  it('names an edition style · year, and Modern English as "modern english · ai"', () => {
+  it('names an edition style · year, and Modern English as "Modern English · AI"', () => {
     expect(nrEditionName({ key: 'original-en', label: 'Original (1851)', style: 'original' } as never)).toBe('original · 1851')
-    expect(nrEditionName({ key: 'modern-en', label: 'Modern English', style: 'modern' } as never)).toBe('modern english · ai')
+    expect(nrEditionName({ key: 'modern-en', label: 'Modern English', style: 'modern' } as never)).toBe('Modern English · AI')
   })
   it('draws difficulty as five dots from production’s three levels', () => {
     expect(nrDifficultyDots('Easy')).toBe('●●○○○')

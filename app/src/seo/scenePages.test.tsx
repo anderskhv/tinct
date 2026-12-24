@@ -36,14 +36,17 @@ describe('scene addresses', () => {
   })
 
   it('titles and describes the scene as the brief asks', () => {
-    // Titles and descriptions by search intent (Anders, 19 Nov 2026, docs/seo-brief-2026-11-19.md §3).
-    // At most 60 characters since 1 Dec 2026 (SEO audit): the longest form that fits.
-    expect(scenePageTitle(book('hamlet'), 'Act 3, Scene 1 — A Room in the Castle', 4)).toBe('Hamlet, Act 3, Scene 1 of 4 in modern English | Tinct')
-    expect(scenePageTitle(book('hamlet'), 'Prologue')).toBe('Hamlet, Prologue: full text in modern English | Tinct')
-    expect(scenePageTitle(book('romeo-and-juliet'), 'Act 2, Scene 2 — Capulet\'s Orchard', 6)).toBe('Romeo and Juliet, Act 2, Scene 2 of 6 | Tinct')
-    const description = scenePageDescription(book('hamlet'), 'Act 3, Scene 1 — A Room in the Castle')
-    expect(description).toBe('Read Act 3, Scene 1 of Hamlet free, in modern English beside the original. No sign-up.')
-    expect(description.length).toBeLessThanOrEqual(155)
+    // Anders, 10 Dec 2026: the play, the act and scene, "in modern English"; at most 60 characters.
+    expect(scenePageTitle(book('hamlet'), 'Act 1, Scene 5 — A More Remote Part of the Castle')).toBe('Hamlet Act 1, Scene 5 in modern English | Tinct')
+    expect(scenePageTitle(book('hamlet'), 'Prologue')).toBe('Hamlet Prologue in modern English | Tinct')
+    expect(scenePageTitle(book('romeo-and-juliet'), 'Act 2, Scene 2 — Capulet\'s Orchard')).toBe('Romeo and Juliet Act 2, Scene 2 in modern English | Tinct')
+    // A famous passage follows the scene where it fits whole (famousPassages.ts); one that does not is left out.
+    expect(scenePageTitle(book('hamlet'), 'Act 3, Scene 1 — A Room in the Castle', famousPassage('hamlet', 8))).toBe('Hamlet Act 3, Scene 1: “To be, or not to be” | Tinct')
+    expect(scenePageTitle(book('hamlet'), 'Act 1, Scene 5 — A More Remote Part of the Castle', famousPassage('hamlet', 5))).toBe('Hamlet Act 1, Scene 5 in modern English | Tinct')
+    // The description is the scene's own first words in Modern English, from its first speech, cut at a word.
+    const description = scenePageDescription(['[Enter Ghost and Hamlet]', "HAMLET. Where are you taking me? Speak — I'll go no further.", 'GHOST. Listen to me.', 'HAMLET. I will.', 'GHOST. My time is almost up. Soon I must return to the sulphurous, tormenting flames.', 'HAMLET. Oh, you poor ghost!'])
+    expect(description).toBe('HAMLET. Where are you taking me? Speak — I’ll go no further. GHOST. Listen to me. HAMLET. I will. GHOST. My time is almost up. Soon I must return to…')
+    expect(description.length).toBeLessThanOrEqual(151)
   })
 
   it('the committed manifest is what the editions give (rebuild with scripts/seo/build-scene-pages.mjs)', () => {
@@ -71,21 +74,24 @@ describe('scene page text', () => {
       for (const [at, text] of chapter.paragraphs.entries()) {
         if (!text.includes('_')) expect(paragraphs[at].textContent).toBe(curlyQuotes(text))
       }
-      // The play's name in the heading, "Act 3, Scene 1 of 4" after it, hidden (SEO audit, 1 Dec 2026; Anders, 2 Dec
-      // 2026: the scene shows in the top bar), the place under the author.
+      // The play's name and its author above the text, then the page's own h1 (Anders, 10 Dec 2026): "Hamlet, Act 1,
+      // Scene 5: A More Remote Part of the Castle", the play's name in it for screen readers and search engines only.
       const [scene, place] = chapter.title.split(' — ')
       const h1 = doc.querySelector('h1')!
-      expect(h1.querySelector('.sr-only')!.textContent).toMatch(new RegExp(`^: ${scene}( of \\d+)?$`))
-      expect(h1.textContent).toMatch(new RegExp(`^${BOOKS[id]}: ${scene}( of \\d+)?$`))
+      expect(doc.querySelector('.book-head')!.firstElementChild!.outerHTML).toBe(`<p class="book-head-title">${BOOKS[id]}</p>`)
+      expect(h1.querySelector('.sr-only')!.textContent).toBe(`${BOOKS[id]}, `)
+      expect(h1.textContent).toBe(`${BOOKS[id]}, ${scene}${place ? `: ${place}` : ''}`)
       expect(doc.querySelector('.book-head-author')!.textContent).toBe('William Shakespeare')
-      if (place) expect(doc.querySelector('.book-head .chapter-name')!.textContent).toBe(place)
       expect(doc.querySelectorAll('h1')).toHaveLength(1)
-      const shown = h1.textContent!.slice(BOOKS[id].length + 2)
       expect(doc.title.length).toBeLessThanOrEqual(60)
-      // A scene with a famous passage names it instead of "of N" (famousPassages.ts).
+      // A scene with a famous passage names it after the scene where it fits (famousPassages.ts).
       const passage = index === 0 ? null : famousPassage(id, chapter.number)
-      if (passage) expect(passageTitleNames(passage).some(name => doc.title.includes(name)) && doc.title.includes(BOOKS[id])).toBe(true)
-      else expect([`${BOOKS[id]}, ${shown}: full text in modern English | Tinct`, `${BOOKS[id]}, ${shown} in modern English | Tinct`, `${BOOKS[id]}, ${shown} | Tinct`]).toContain(doc.title)
+      const plain = `${BOOKS[id]} ${scene} in modern English | Tinct`
+      expect([plain, ...(passage ? passageTitleNames(passage).map(name => `${BOOKS[id]} ${scene}: ${name} | Tinct`) : [])]).toContain(doc.title)
+      // The description is the scene's own text.
+      const description = doc.querySelector('meta[name="description"]')!.getAttribute('content')!
+      expect(description.length).toBeLessThanOrEqual(151)
+      expect(paragraphs.map(p => p.textContent).join(' ')).toContain(description.replace(/…$/, ''))
       // The first scene is the play's book page (/read/{play}), so it points there.
       expect(doc.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe(index === 0 ? `https://tinct.app/read/${id}` : `https://tinct.app/read/${id}/${page.slug}`)
       // No Listen, anywhere.

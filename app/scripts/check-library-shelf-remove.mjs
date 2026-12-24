@@ -125,6 +125,10 @@ async function context(browser, origin, supabase, state) {
     if (url.pathname === '/rest/v1/user_data' && route.request().method() === 'GET' && (url.searchParams.get('key') || '').startsWith('like.library-shelf:')) {
       return route.fulfill({ json: [...state.account.rows.values()].filter(row => row.key.startsWith('library-shelf:')) })
     }
+    // The account's Continue (src/preReader/continueGate.ts), read with the completion records.
+    if (url.pathname === '/rest/v1/user_data' && route.request().method() === 'GET' && (url.searchParams.get('or') || '').includes('key.eq.continue-gate')) {
+      return route.fulfill({ json: [...state.account.rows.values()].filter(row => row.key === 'continue-gate') })
+    }
     return route.fulfill({ json: [] })
   })
   return c
@@ -306,8 +310,11 @@ try {
   const now = Date.now()
   // Unsaved (or removed) ten days ago, read two days ago: the account row is already a tombstone.
   await scenario(browser, origin, supabase, { label: 'old-tombstone', id: 'the-prince', title: 'The Prince', placeAt: now - 2 * DAY, shelf: [{ key: 'library-shelf:the-prince', value: null, rev: 3, updated_at: new Date(now - 10 * DAY).toISOString() }] })
-  // Read on another device whose clock runs a minute ahead of this one; no shelf row yet.
-  await scenario(browser, origin, supabase, { label: 'clock-ahead', id: 'the-prince', title: 'The Prince', placeAt: Date.now() + 60000, shelf: [] })
+  // Read on another device whose clock runs a minute ahead of this one; no shelf row yet. Read there, not only opened:
+  // its page turns listed it on the account's Continue (the rule began yesterday, 10 Dec 2026), so the book is on
+  // Currently reading here too.
+  const ahead = Date.now() + 60000
+  await scenario(browser, origin, supabase, { label: 'clock-ahead', id: 'the-prince', title: 'The Prince', placeAt: ahead, shelf: [{ key: 'continue-gate', value: { since: now - DAY, books: { 'the-prince': ahead } }, rev: 1, updated_at: new Date(now).toISOString() }] })
   await linkedDesk(browser, origin, supabase, { label: 'linked-desk', ids: ['frankenstein', 'the-republic', 'the-prince'] })
   await linkedDesk(browser, origin, supabase, { label: 'linked-only', ids: ['frankenstein'] })
 } finally {

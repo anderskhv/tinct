@@ -79,10 +79,20 @@ describe('a pasted link or pasted text', () => {
     expect(edition.title).toBe('The quiet return of the river otter')
     expect(edition.chapters).toHaveLength(1)
     const paragraphs = edition.chapters[0].paragraphs
+    expect(paragraphs.join(' ')).not.toContain('An otter photographed below the footbridge')
     expect(paragraphs[0]).toBe('From The Northern Ledger')
     expect(paragraphs.some(p => p.startsWith('For most of the last century, the river'))).toBe(true)
     expect(paragraphs[paragraphs.length - 1]).toContain('would not believe it if they did.')
     expect(paragraphs.join('\n')).not.toMatch(/Advertisement|Comments|cookies|Share on/)
+  })
+
+  it('drops publisher photo labels but keeps similar prose, quotes and table captions', () => {
+    const page = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'worker/__fixtures__/articles/news.html'), 'utf8')
+    const article = extractArticle(page.replace('<figure>', '<p class="wp-caption-text">Photograph by Alex</p><p>Figure 2 explains why the river changed course.</p><figure>'), 'https://news.example.org/otters') as ExtractedArticle
+    expect(article.html).not.toContain('Photograph by Alex')
+    expect(article.html).toContain('Figure 2 explains why')
+    const source = '<figure><blockquote>First line</blockquote><figcaption>Attribution</figcaption></figure><table><caption>Results</caption></table>'
+    expect(importedArticle({ kind: 'html', html: source }).html).toContain(source)
   })
 
   it('plain text from a link is read as a plain-text paste', () => {

@@ -131,20 +131,22 @@ describe('one-step sign-up (Anders, 24 Nov 2026)', () => {
 })
 
 describe('the sheet says what opened it (Anders, 24 Nov 2026)', () => {
-  const sheet = () => ({ title: q('[data-signin-title]').textContent, line: q('[data-signin-copy]').textContent, free: q('[data-signin-free]').textContent })
-  const FREE = 'Reading is free. Your first month of Premium is free, no card.'
+  const sheet = () => ({ title: q('[data-signin-title]').textContent, line: q('[data-signin-copy]').textContent, free: q('[data-signin-free]').textContent, premium: q('[data-signin-premium]').textContent })
+  // Two plan lines since 24 Dec 2026 (Anders); before, one line of small print.
+  const FREE = 'Free for good. Every library book, highlights and notes.'
+  const PREMIUM = 'Premium, first month free. Audiobooks, Ask, Talk and your own books. No card.'
   const open = async (search: string) => { mount(true, search); await import('../labSignIn'); await flush() }
 
   it('from inside a book: Keep your place, naming the book the reader left', async () => {
     const { rememberSignInBook } = await import('../lab/signInEntry')
     rememberSignInBook('The Odyssey')
     await open('?returnTo=%2Freader&from=save_place')
-    expect(sheet()).toEqual({ title: 'Keep your place', line: 'Pick up The Odyssey at this page on any device.', free: FREE })
+    expect(sheet()).toEqual({ title: 'Keep your place', line: 'Pick up The Odyssey at this page on any device.', free: FREE, premium: PREMIUM })
   })
 
   it('from inside a book whose title is not known: the line without it', async () => {
     await open('?returnTo=%2Freader&from=save_place')
-    expect(sheet()).toEqual({ title: 'Keep your place', line: 'Pick up where you are on any device.', free: FREE })
+    expect(sheet()).toEqual({ title: 'Keep your place', line: 'Pick up where you are on any device.', free: FREE, premium: PREMIUM })
   })
 
   it('a stale title (over 30 minutes) is not used', async () => {
@@ -155,26 +157,30 @@ describe('the sheet says what opened it (Anders, 24 Nov 2026)', () => {
 
   it('the keep listening prompt: Keep listening', async () => {
     await open('?returnTo=%2Freader&from=listen')
-    expect(sheet()).toEqual({ title: 'Keep listening', line: 'Listen on from this sentence, on any device.', free: FREE })
+    expect(sheet()).toEqual({ title: 'Keep listening', line: 'Listen on from this sentence, on any device.', free: FREE, premium: PREMIUM })
   })
 
   it('anything else, an unknown entry included: Sign in or join Tinct', async () => {
     for (const search of ['?returnTo=%2Flibrary', '?returnTo=%2Flibrary&from=nonsense']) {
       vi.resetModules()
       await open(search)
-      expect(sheet()).toEqual({ title: 'Sign in or join Tinct', line: 'Your books, places, highlights and notes on every device.', free: FREE })
+      expect(sheet()).toEqual({ title: 'Sign in or join Tinct', line: '', free: FREE, premium: PREMIUM })
     }
   })
 
-  it('the small print sits under the line, left-aligned with it; the only centred note left is the code note under the button', () => {
+  it('the page itself carries the same plan lines, under the title and never centred', () => {
     const html = readFileSync(resolve(__dirname, '../../public/lab/sign-in/index.html'), 'utf8')
     const doc = new DOMParser().parseFromString(html, 'text/html')
-    const free = doc.querySelector('[data-signin-free]')!
-    expect(free.previousElementSibling?.matches('[data-signin-copy]')).toBe(true)
-    expect(free.classList.contains('auth-note')).toBe(false)
-    expect(free.textContent).toBe(FREE)
-    expect(html).toMatch(/\.auth-free\{[^}]*font-size:13px/)
-    expect(html).not.toMatch(/\.auth-free\{[^}]*text-align:center/)
+    const plans = doc.querySelector('.auth-plans')!
+    expect(plans.closest('[data-mode-copy="signin"]')?.querySelector('h1')).not.toBeNull()
+    expect([...plans.children].map(line => line.textContent)).toEqual([FREE, PREMIUM])
+    expect(html).not.toMatch(/\.auth-(free|plans)\{[^}]*text-align:center/)
+  })
+
+  it('the reading-email line is unticked, just above Continue with email', () => {
+    const doc = new DOMParser().parseFromString(readFileSync(resolve(__dirname, '../../public/lab/sign-in/index.html'), 'utf8'), 'text/html')
+    expect(doc.querySelector('[data-auth-submit]')!.previousElementSibling?.matches('[data-email-optin-field]')).toBe(true)
+    expect(doc.querySelector<HTMLInputElement>('[name=emailOptIn]')!.hasAttribute('checked')).toBe(false)
   })
 
   it('signup_completed carries the entry, kept across a provider round trip in this tab', async () => {

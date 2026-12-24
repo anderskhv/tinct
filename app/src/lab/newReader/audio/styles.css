@@ -20,6 +20,14 @@
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+/* Inside a saved highlight the spoken word is a deeper pass of the same highlighter: a neutral wash with no rim, so
+   the highlight keeps its own colour and edge (rule 13.5b, M-21; owner ruling 9 Dec 2026, owner round 1, item 13).
+   In Light, White and Book the stroke multiplies over it (marking/styles.css); in Dark it lies over the stroke. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage .lab-hearing-word[class*="is-hl-"] [data-testid="nr-audio-word"] {
+  background-color: var(--nr-audio-word-in-highlight) !important;
+  box-shadow: none !important;
+  border-radius: var(--nr-r-word-in-highlight);
+}
 @media (prefers-reduced-motion: reduce) {
   [data-new-reader="1"] .lab[data-new-reader="1"] .lab-passage .lab-hearing-word { transition: none; }
 }
@@ -52,29 +60,57 @@
 [data-new-reader="1"] .nr-ribbon.is-margin,
 [data-new-reader="1"] .nr-ribbon.is-sideways {
   bottom: 0;
-  height: 58px;
+  height: 50px; /* was 58 (17 Dec 2026, Anders: a little shorter) */
   background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
   box-shadow: 0 -1px 0 rgba(0, 0, 0, .08); /* the hairline over the ribbon in F213 (measured; no token) */
 }
 [data-new-reader="1"] .nr-ribbon.is-margin .nr-ribbon-row,
 [data-new-reader="1"] .nr-ribbon.is-sideways .nr-ribbon-row { inset: 0; padding: 0 26px 0 30px; gap: 10px; }
-/* The spread: along the book's foot, on the cloth, which grows under the pages to hold it (F214). */
+/* The spread: along the book's foot, on the cloth, which grows under the pages to hold it (F214). The largest book
+   (owner round 1, item 2) leaves the foot line's 41 px under the pages: the ribbon stands 5 px under them and the board
+   reaches down to the window's foot (realism/styles.css reads --nr-board-ribbon). */
 [data-new-reader="1"] .nr-ribbon.is-spread,
-[data-new-reader="1"] .nr-ribbon.is-compare { height: 34px; }
+[data-new-reader="1"] .nr-ribbon.is-compare { height: 37px; } /* no fill of its own: the controls lie on the board's foot, as in F214 (Anders, 17 Dec 2026: "looks inserted, not like an organic piece") */
 [data-new-reader="1"] .nr-ribbon.is-spread .nr-ribbon-row,
-[data-new-reader="1"] .nr-ribbon.is-compare .nr-ribbon-row { inset: 0; padding: 0 18px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-ribbon="spread"] .nr-cloth,
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-ribbon="compare"] .nr-cloth { bottom: -60px; }
-/* The phone: the screen's foot, 84 high, the controls row 44 high at 12 (F215). */
+[data-new-reader="1"] .nr-ribbon.is-compare .nr-ribbon-row { inset: 8px 0 0; padding: 0 18px; } /* centred on the leather under the pages */
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) { --nr-board-ribbon: 29px; --nr-foot-gap: 32px; /* the % line stays, 3 px under the ribbon's cloth */ }
+/* Book's 54px foot holds 36px of leather and the 18px progress line without moving the text.
+   Centre the full 32px play button on the board, clear of the page and the rolled edge. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-ribbon="spread"] { --nr-board-ribbon: 36px; --nr-foot-gap: 35px; }
+[data-new-reader="1"] .nr-ribbon.is-spread { height: 44px; }
+/* With the photographed plate drawn (realism, data-nr-plate="ready") the plate canvas lies in its own layer under
+   .nr-book, so the CSS cloth that grows under the pages for the ribbon would paint over the whole spread: a dark veil
+   over the text (desktop audit 16 Dec 2026, item 4). Only the strip under the pages, where the ribbon lies, keeps it. */
+[data-new-reader="1"] .lab[data-new-reader="1"]:not([data-eink="true"]):is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) .nr-book[data-nr-plate="ready"] > .nr-cloth {
+  clip-path: inset(calc(100% - var(--nr-board-ribbon)) 0 0 0);
+}
+/* Once the photographed board is drawn deeper to hold the controls (realism/bookPlate.ts `foot`, data-nr-plate-foot),
+   the leather under them is the plate's own and the CSS strip is not drawn at all. */
+[data-new-reader="1"] .lab[data-nr-plate-foot] .nr-book[data-nr-plate="ready"] > .nr-cloth.nr-cloth { clip-path: inset(100%) !important; }
+/* The phone: a compact band at the screen's foot in the reader's own colours, never the book's cloth (owner ruling 11
+   Dec 2026: the cover's dark red was "jarring" on the phone and Safari tinted its bottom bar with it). 52 px for the
+   controls row (44 px, at 4), plus the home indicator's room; a hairline sets it off from the page. The page colour
+   at the screen's foot keeps Safari's bar (and theme-color) the page's colour. */
 [data-new-reader="1"] .nr-ribbon.is-phone {
+  --nr-cloth-top: var(--nr-paper);
+  --nr-cloth-bottom: var(--nr-paper);
+  --nr-cloth-flat: var(--nr-paper);
+  --nr-on-cloth: var(--nr-ink);
+  --nr-on-cloth-2: var(--nr-meta);
+  --nr-on-cloth-3: var(--nr-field-line);
   left: 0;
   right: 0;
   bottom: 0;
-  height: 84px;
-  background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
+  height: calc(52px + env(safe-area-inset-bottom, 0px));
+  background: var(--nr-paper);
+  box-shadow: 0 -1px 0 var(--nr-field-line);
 }
-[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-row { left: 0; right: 0; top: 12px; height: 44px; padding: 0 16px; gap: 10px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-ribbon:is(.is-margin, .is-sideways, .is-phone) { background: var(--nr-cloth-flat); }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-row { left: 0; right: 0; top: 4px; height: 44px; padding: 0 14px; gap: 10px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-ribbon:is(.is-margin, .is-sideways) { background: var(--nr-cloth-flat); }
+/* Not while it loads: the ring is drawn in the ribbon's ink on the empty disc. In the paper's colour it was paper on
+   paper, an empty circle (Anders, 18 Dec 2026, iPhone: "you can't see the load icon for audio loading"). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-play:not(.is-loading) { color: var(--nr-paper); }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-mid { gap: 4px; }
 
 [data-new-reader="1"] .nr-ribbon-skip,
 [data-new-reader="1"] .nr-ribbon-settings { display: inline-grid; place-items: center; flex: none; color: var(--nr-on-cloth); }
@@ -91,8 +127,10 @@
   place-items: center;
   flex: none;
 }
-[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-play { width: 38px; height: 38px; }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-play { width: 34px; height: 34px; }
 [data-new-reader="1"] .nr-ribbon-play svg { display: block; }
+/* The press lands on the disc, never its icon: the icon swaps as the voice loads or stalls, and a press whose node is replaced before release is no click (lab.css, .lab-v2-play). */
+[data-new-reader="1"] .nr-ribbon-play > * { pointer-events: none; }
 /* Loading (F219, F221, F223): a ring on the disc, no fill. */
 [data-new-reader="1"] .nr-ribbon .nr-ribbon-play.is-loading { background: transparent; color: var(--nr-on-cloth); box-shadow: inset 0 0 0 1px var(--nr-on-cloth-3); }
 [data-new-reader="1"] .nr-ribbon-spin { display: inline-grid; place-items: center; }
@@ -102,9 +140,9 @@
 [data-new-reader="1"][data-eink="true"] .nr-ribbon-spin svg { animation: none; }
 [data-new-reader="1"] .nr-ribbon .nr-ribbon-cancel {
   font: 400 13px var(--nr-font-book);
-  letter-spacing: .18em;
-  font-variant: small-caps;
-  text-transform: lowercase;
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  text-transform: none;
   white-space: nowrap;
   color: var(--nr-on-cloth-2);
 }
@@ -113,9 +151,9 @@
 /* "AI narration · Loomings": small caps; the chapter in the ribbon's ink (measurements: ain8, dt8, ttl). */
 [data-new-reader="1"] .nr-ribbon-label {
   font: 400 12.5px var(--nr-font-book);
-  letter-spacing: .16em;
-  font-variant: small-caps;
-  text-transform: lowercase;
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  text-transform: none;
   white-space: nowrap;
   color: var(--nr-on-cloth-2);
   line-height: 18px;
@@ -123,10 +161,16 @@
 /* A long chapter name is cut with an ellipsis inside the label's own room, never run under the controls beside it:
    the name gives way, "AI narration ·" stays (as the pill's name gives way and its number stays, rule 7.1). */
 [data-new-reader="1"] .nr-ribbon-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Where the room is short (the phone), "AI narration ·" gives way before the chapter's name, which is cut only when it
+   alone does not fit (read-through 10 Dec 2026, bug 16: the phone's ribbon read "AI narration · Psalms 1…"). */
+[data-new-reader="1"] .nr-ribbon-label { display: flex; align-items: baseline; }
+[data-new-reader="1"] .nr-ribbon-kind { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-new-reader="1"] .nr-ribbon-label > .nr-ribbon-chapter { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The spaces round the dot are in the text (its words read "AI narration · Loomings"); the dot's margins draw the gap. */
 [data-new-reader="1"] .nr-ribbon-gap { font-size: 0; line-height: 0; letter-spacing: 0; }
-[data-new-reader="1"] .nr-ribbon-dot { font-style: normal; font-size: 14px; line-height: 1; letter-spacing: .2em; margin: 0 7px; color: var(--nr-on-cloth-2); }
-[data-new-reader="1"] .nr-ribbon-chapter { font-size: 14px; line-height: 1; letter-spacing: .2em; color: var(--nr-on-cloth); }
+/* No letter-spacing (rule 2.6; Anders's production screenshot of 16 Dec 2026 showed "P h i l i p p i a n s 1"). */
+[data-new-reader="1"] .nr-ribbon-dot { font-style: normal; font-size: 14px; line-height: 1; letter-spacing: 0; margin: 0 7px; color: var(--nr-on-cloth-2); }
+[data-new-reader="1"] .nr-ribbon-chapter { font-size: 14px; line-height: 1; letter-spacing: 0; color: var(--nr-on-cloth); }
 [data-new-reader="1"] .nr-ribbon-track { position: relative; height: 1px; flex: 1; min-width: 60px; cursor: pointer; }
 [data-new-reader="1"] .nr-ribbon-track::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: currentColor; opacity: .28; }
 [data-new-reader="1"] .nr-ribbon-fill { position: absolute; left: 0; top: -.5px; height: 2px; background: currentColor; border-radius: 1px; }
@@ -140,7 +184,7 @@
 
 /* The phone's middle: label over the scrubber over the time, centred (F215). */
 [data-new-reader="1"] .nr-ribbon-mid { flex: 1; display: grid; gap: 7px; min-width: 0; }
-[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-label { display: block; text-align: center; font-size: 11.5px; letter-spacing: .16em; margin-bottom: -3px; line-height: normal; }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-label { display: block; text-align: center; font-size: 12px; letter-spacing: 0; margin-bottom: -2px; line-height: normal; }
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-gap,
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-dot,
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-chapter { font-size: inherit; letter-spacing: inherit; color: inherit; margin: 0; }
@@ -163,46 +207,21 @@
 }
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-speed { padding: 3px 8px; }
 [data-new-reader="1"] .nr-ribbon-chipwrap.is-open .nr-ribbon-speed { box-shadow: none; background: var(--nr-on-cloth-3); }
+/* The tray (owner ruling 9 Dec 2026, owner round 1; rule 13.2 as amended): a tab of the ribbon's cloth whose foot stands
+   on the ribbon's top edge and whose right side stands 14 px inside the ribbon's right end (NrSpeedTray sets both);
+   it holds the one speed control in the cloth's colours. */
 [data-new-reader="1"] .nr-speed-tray {
   position: absolute;
-  left: 50%;
-  bottom: -14px;
-  transform: translateX(-50%);
-  width: 96px;
-  padding: 12px 0 52px;
+  right: -14px;
+  bottom: 100%;
+  padding: 6px 14px 6px 18px;
   background: var(--nr-cloth-mid);
   border-radius: 10px 10px 0 0;
-  display: grid;
   z-index: 1;
   box-shadow: var(--nr-sh-tray);
 }
-[data-new-reader="1"] .nr-speed-tray.is-phone { bottom: -12px; }
-[data-new-reader="1"] .nr-speed-tray-label {
-  font: 400 12px var(--nr-font-book);
-  letter-spacing: .2em;
-  font-variant: small-caps;
-  text-transform: lowercase;
-  color: var(--nr-on-cloth-2);
-  text-align: center;
-  padding-bottom: 4px;
-}
-[data-new-reader="1"] .nr-ribbon .nr-speed-tray .nr-speed-option {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 5px 0 5px 22px;
-  font: 400 16px var(--nr-font-book);
-  font-variant-numeric: lining-nums;
-  color: var(--nr-on-cloth-2);
-  text-align: left;
-  line-height: normal;
-}
-[data-new-reader="1"] .nr-ribbon .nr-speed-tray .nr-speed-option.is-on { color: var(--nr-on-cloth); }
-/* The tick of the chosen speed is drawn, not written, so the row's words are its speed alone ("1.25×"). */
-[data-new-reader="1"] .nr-speed-option.is-on em::before { content: "✓"; }
 /* The quiet bar on the desktop hides its icons (S1); the ■ in it goes at once, so a still of the quiet bar never holds it half gone (F238). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-desktop.is-quiet .nr-header-play { opacity: 0; transition: none; }
-[data-new-reader="1"] .nr-speed-tray .nr-speed-option em { font-style: normal; width: 12px; margin-left: -16px; font-size: 13px; }
 
 /* One line in the place of label, scrubber and time (N-44, N-46, N-47). */
 [data-new-reader="1"] .nr-ribbon-line {
@@ -212,9 +231,9 @@
   flex: 1;
   min-width: 0;
   font: 400 14px var(--nr-font-book);
-  letter-spacing: .16em;
-  font-variant: small-caps;
-  text-transform: lowercase;
+  letter-spacing: 0;
+  font-variant-caps: normal;
+  text-transform: none;
   white-space: nowrap;
   color: var(--nr-on-cloth);
   line-height: 18px;
@@ -242,110 +261,108 @@
   gap: 2px 7px;
   white-space: normal;
   text-align: center;
-  line-height: 1.35;
-  font-size: 12.5px;
-  letter-spacing: .08em;
+  line-height: 1.3;
+  font-size: 13px;
+  /* Words, not spaced out, so a message fits the compact band in two lines (owner ruling 11 Dec 2026). */
+  letter-spacing: 0;
 }
+/* The guest listening limit needs two complete lines inside the 52px band.
+   At the narrowest widths use the end-of-book layout while playback is paused. */
+[data-new-reader="1"] .nr-ribbon.is-phone:has([data-action="account"]) .nr-ribbon-row { gap: 4px; padding-inline: 8px; }
+[data-new-reader="1"] .nr-ribbon.is-phone:has([data-action="account"]) .nr-ribbon-line-dot { display: none; }
+[data-new-reader="1"] .nr-ribbon.is-phone:has([data-action="account"]) .nr-ribbon-message { flex-basis: 100%; }
+@media (max-width: 374px) {
+  [data-new-reader="1"] .nr-ribbon.is-phone:has([data-action="account"]) .nr-ribbon-skip { display: none; }
+}
+
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line.is-end .nr-ribbon-message { flex-basis: 100%; text-align: center; }
 [data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-line.is-end > .nr-ribbon-message + .nr-ribbon-action-wrap .nr-ribbon-line-dot { display: none; }
 [data-new-reader="1"] .nr-ribbon.is-phone.is-end .nr-ribbon-skip { display: none; }
 [data-new-reader="1"] .nr-ribbon.is-phone.is-end .nr-ribbon-row { gap: 14px; padding-left: 22px; }
 
-/* ── Audio settings (N-22): the panel's body, desktop and phone ──────────────────────────────────────────────────── */
-/* Desktop: S2's panel frame draws the scrim behind the hanging panel (panels/styles.css, the spread's included).
-   Rule 7.7: the phone card dims the page and the top bar under one scrim, over the reader's foot and S2's cards. */
-[data-new-reader="1"] .nr-scrim.is-sheet.is-audio { position: fixed; inset: 0; z-index: 190; background: var(--nr-scrim-sheet); }
-[data-new-reader="1"] .nr-audio-settings { font: 400 15px/1.4 var(--nr-font-ui); color: var(--nr-ink); }
-[data-new-reader="1"] .nr-audio-settings button {
-  appearance: none;
-  -webkit-appearance: none;
-  background: none;
-  border: 0;
-  margin: 0;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-[data-new-reader="1"] .nr-audio-head { display: flex; align-items: center; gap: 10px; padding: 13px 20px 9px; border-bottom: 1px solid var(--nr-head-line); }
-[data-new-reader="1"] .nr-audio-settings .nr-audio-back { font: 20px/1 var(--nr-font-ui); color: var(--nr-ink); margin-right: 2px; }
-[data-new-reader="1"] .nr-audio-title { margin: 0; font: 500 22px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-audio-settings .nr-audio-close { margin-left: auto; font: 18px var(--nr-font-ui); color: var(--nr-meta); }
-[data-new-reader="1"] .nr-audio-body { padding: 6px 20px 18px; }
-[data-new-reader="1"] .nr-audio-settings .nr-audio-row {
+/* The one speed control (rule 13.2 as amended by the owner ruling of 9 Dec 2026, owner round 1; NrSpeedControl): one row,
+   "Speed" at the left, the chosen speed in a soft pill at the right with its neighbours peeking either side. The figures
+   are the system UI's, tabular. The panel's tokens by default; the ribbon's tray gives it the cloth's. */
+[data-new-reader="1"] .nr-speed-row {
+  --nr-speed-ink: var(--nr-ink);
+  --nr-speed-meta: var(--nr-meta);
+  --nr-speed-pill: color-mix(in srgb, var(--nr-ink) 8%, transparent);
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 46px;
-  padding: 6px 0;
+  min-height: 50px;
   border-bottom: 1px solid var(--nr-row-line);
+  font: 400 15px var(--nr-font-ui);
+  color: var(--nr-speed-ink);
 }
-[data-new-reader="1"] .nr-audio-row-text { display: grid; gap: 1px; }
-[data-new-reader="1"] .nr-audio-row-label { font-size: 15px; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-audio-row-value { font: 13px var(--nr-font-ui); color: var(--nr-meta); }
-[data-new-reader="1"] .nr-audio-chevron { margin-left: auto; color: var(--nr-meta); font-size: 17px; }
-[data-new-reader="1"] .nr-audio-section {
-  margin: 16px 0 6px;
-  font: 600 11px var(--nr-font-ui);
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--nr-meta);
+[data-new-reader="1"] .nr-speed-row.is-cloth {
+  --nr-speed-ink: var(--nr-on-cloth);
+  --nr-speed-meta: var(--nr-on-cloth-2);
+  --nr-speed-pill: color-mix(in srgb, var(--nr-on-cloth) 14%, transparent);
+  width: auto;
+  min-height: 44px;
+  border-bottom: 0;
+  font-size: 14px;
+  white-space: nowrap;
 }
-/* The voice rows set their names 2 px lower than a plain row (F168: "Helios" at y 215.25 in a row from 200). */
-[data-new-reader="1"] .nr-audio-settings .nr-audio-row.nr-voice-row { padding: 8px 0 4px; }
-[data-new-reader="1"] .nr-voice-name { font-size: 15px; color: var(--nr-ink); }
-[data-new-reader="1"] .nr-voice-persona { margin-left: auto; color: var(--nr-meta); font-size: 14px; white-space: nowrap; text-transform: lowercase; }
-[data-new-reader="1"] .nr-voice-tick { margin-left: 12px; width: 18px; text-align: right; color: var(--nr-accent); font-size: 16px; flex: none; }
-[data-new-reader="1"] .nr-audio-settings .nr-voice-row.is-locked .nr-voice-name { opacity: .4; }
-[data-new-reader="1"] .nr-speed-list {
-  display: grid;
-  width: 112px;
-  padding: 8px 0;
-  margin-top: 4px;
-  background: linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
-  border-radius: 10px;
-  color: var(--nr-on-cloth);
-}
-[data-new-reader="1"] .nr-audio-settings .nr-speed-list .nr-speed-option {
+[data-new-reader="1"] .nr-speed-peek {
   position: relative;
-  display: block;
-  padding: 2px 0 2px 44px;
-  font: 400 15px/1.45 var(--nr-font-book);
-  color: var(--nr-on-cloth-2);
-  font-variant-numeric: lining-nums;
-}
-[data-new-reader="1"] .nr-audio-settings .nr-speed-list .nr-speed-option.is-on { color: var(--nr-on-cloth); }
-[data-new-reader="1"] .nr-speed-list .nr-speed-option em { position: absolute; left: 24px; font-style: normal; font-size: 13px; }
-[data-new-reader="1"] .nr-audio-note { margin: 12px 0 10px; font: 13px/1.45 var(--nr-font-ui); color: var(--nr-meta); }
-/* The phone: a tool sheet (measurements.md § 3), as tall as its rows up to the tallest the package draws (F170, top at y 165);
-   taller, its body scrolls. */
-[data-new-reader="1"] .nr-panel.is-phone-sheet {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 191;
-  max-height: calc(100% - 165px);
-  display: flex;
-  flex-direction: column;
-  background: var(--nr-sheet);
-  border-radius: 22px 22px 0 0;
-  box-shadow: var(--nr-sh-sheet);
+  margin-left: auto;
+  width: 196px;
+  height: 36px;
+  flex: none;
   overflow: hidden;
-  padding-bottom: 26px;
-  color: var(--nr-ink);
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 9px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
 }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-settings { display: flex; flex-direction: column; min-height: 0; }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-body { overflow: auto; min-height: 0; }
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-audio-head { padding: 5px 20px 9px; }
-/* The grab handle is S2's (panels/styles.css); in this flex card it keeps its own height. */
-[data-new-reader="1"] .nr-panel.is-phone-sheet .nr-sheet-grab { flex: none; }
-/* Audio settings is reached from t: while it hangs from the bar, t is its opener, in the opener's ink (F168, F169, F250). */
-[data-new-reader="1"] .lab[data-new-reader="1"]:has(.nr-panel[data-panel="audio-settings"]:not(.is-phone-sheet)) .nr-header.is-desktop .nr-header-t { color: var(--nr-chrome-open); }
+[data-new-reader="1"] .nr-speed-peek:focus { outline: none; }
+[data-new-reader="1"] .nr-speed-peek:focus-visible .nr-speed-pill { box-shadow: 0 0 0 2px var(--nr-speed-ink); }
+[data-new-reader="1"] .nr-speed-pill {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  bottom: 2px;
+  width: 56px;
+  margin-left: -28px;
+  border-radius: 9px;
+  background: var(--nr-speed-pill);
+}
+[data-new-reader="1"] .nr-speed-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  transition: transform 180ms cubic-bezier(.2, .8, .2, 1);
+}
+[data-new-reader="1"] .nr-speed-peek.is-dragging .nr-speed-track { transition: none; }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .nr-speed-track { transition: none; } }
+[data-new-reader="1"][data-eink="true"] .nr-speed-track { transition: none; }
+[data-new-reader="1"] .nr-speed-step {
+  width: 56px;
+  flex: none;
+  text-align: center;
+  font: 400 14px var(--nr-font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--nr-speed-meta);
+}
+[data-new-reader="1"] .nr-speed-step.is-on { font-size: 15px; font-weight: 600; color: var(--nr-speed-ink); }
 /* The phone ■ stands where the ▶'s triangle stood (F231, F249: its centre 3 px right of the glyph box's centre). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play[data-state="stop"] svg { transform: translateX(3px); }
+/* The bar's ▶ while it waits (aria-busy: the narration's voices are still being asked for, or the voice is starting with
+   no ribbon up): the ribbon's turning ring round the glyph, so a wait never looks like a control that does nothing. */
+[data-new-reader="1"] .nr-header-play[aria-busy] { position: relative; }
+[data-new-reader="1"] .nr-header-play[aria-busy] svg { opacity: .35; }
+[data-new-reader="1"] .nr-header-play[aria-busy]::before { content: ""; position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px; box-sizing: border-box; border: 1.5px solid; border-right-color: transparent; border-radius: 50%; animation: nr-ribbon-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .nr-header-play[aria-busy]::before { animation: none; } }
+[data-new-reader="1"][data-eink="true"] .nr-header-play[aria-busy]::before { animation: none; }
 /* The end of the book in the margin reader (F237): the last sheet runs on as blank paper under its end line to y 682,
    then the desk shows, so the reader can scroll the end up into the window (measured on F237; no rule gives it). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:has(.nr-end[data-book-end="true"]) {
@@ -358,3 +375,23 @@
 [data-new-reader="1"] .nr-slide-layer { position: fixed; left: 0; right: 0; z-index: 3; overflow: hidden; pointer-events: none; }
 [data-new-reader="1"] .nr-slide-layer:empty { display: none; }
 [data-new-reader="1"] .nr-slide-page { position: absolute; inset: 0; }
+[data-new-reader="1"] .nr-slide-page > :is(.nr-slide-stock, .nr-slide-fold) { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* The toggle between narration and Talk (rule 12.5a), the row's last control: Talk's mark in narration's ribbon, ▶ in
+   Talk's (ai/talk/styles.css fills Talk's row). A ring on the cloth, the size of the ribbon's play disc. */
+[data-new-reader="1"] .nr-ribbon .nr-ribbon-toggle {
+  width: 32px;
+  height: 32px;
+  margin-left: 6px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--nr-on-cloth);
+  box-shadow: inset 0 0 0 1px var(--nr-on-cloth-3);
+}
+[data-new-reader="1"] .nr-ribbon.is-spread .nr-ribbon-toggle,
+[data-new-reader="1"] .nr-ribbon.is-compare .nr-ribbon-toggle { width: 28px; height: 28px; }
+[data-new-reader="1"] .nr-ribbon.is-phone .nr-ribbon-toggle { width: 36px; height: 36px; margin-left: 0; }
+[data-new-reader="1"] .nr-ribbon-toggle svg { display: block; }
+[data-new-reader="1"] .nr-ribbon-toggle > * { pointer-events: none; }

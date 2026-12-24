@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 vi.setConfig({ testTimeout: 30_000 })
 const slow = { timeout: 8_000 }
 import { LabCatchUpSheet } from './LabCatchUpSheet'
-import { CATCH_UP_CONCURRENCY, catchUpContextText, catchUpMemoryKey, fetchCatchUpEntry, nextCatchUpKeys, resetCatchUpMemory } from './labCatchUp'
+import { CATCH_UP_CONCURRENCY, CATCH_UP_INITIAL_WANTED, catchUpContextText, catchUpMemoryKey, fetchCatchUpEntry, nextCatchUpKeys, resetCatchUpMemory } from './labCatchUp'
 import { CATCH_UP_BLOCK_LIMIT, CATCH_UP_CHAPTER_LIMIT, CATCH_UP_PROMPT_VERSION, CATCH_UP_ROUTE } from '../catchUp'
 import { LAB_RECAP_ROUTE } from '../recapSummary'
 import { LAB_COPY } from './labCopy'
@@ -174,15 +174,75 @@ describe('LabCatchUpSheet', () => {
     expect(calls.length).toBeLessThanOrEqual(CATCH_UP_CONCURRENCY)
   })
 
-  it('a resting AI (503 ai_resting) says so above Retry, in the existing copy; any other failure is Retry alone', async () => {
-    stubFetch(call => call.body.unitId === 'ch-59'
+  // Changed 9 Dec 2026 (Anders, Calvin's Institutes: "AI is resting" and a Retry on every chapter): a resting AI is
+  // one quiet line, as the phone cards say it, under the first entry it held back, with no Retry; any other failure
+  // is still Retry alone.
+  it('a resting AI (503 ai_resting) is one quiet line in the existing copy, without Retry; any other failure is Retry alone', async () => {
+    stubFetch(call => call.body.unitId === 'ch-59' || call.body.unitId === 'ch-60'
       ? { status: 503, body: { type: 'error', error: { type: 'ai_resting', message: 'AI is resting — try again later.' } } }
       : { status: 404, body: { error: 'Chapter not available' } })
     renderSheet()
     const resting = await screen.findByTestId('lab-catch-up-resting', {}, slow)
     expect(resting.textContent).toBe(LAB_COPY.aiResting)
-    await waitFor(() => expect(screen.getAllByTestId('lab-catch-up-retry').length).toBe(screen.getAllByTestId('lab-catch-up-entry').length), slow)
+    await waitFor(() => expect(screen.getAllByTestId('lab-catch-up-entry').map(node => node.getAttribute('data-state'))).toEqual(['error', 'error', 'error']), slow)
+    // The 404 entry keeps its Retry; the two resting entries have none, and the line is said once, under ch-59.
+    expect(screen.getAllByTestId('lab-catch-up-retry')).toHaveLength(1)
     expect(screen.getAllByTestId('lab-catch-up-resting')).toHaveLength(1)
+    expect(screen.getAllByTestId('lab-catch-up-entry')[1].contains(resting)).toBe(true)
+  })
+
+  it('the whole book\'s Summary takes every stored entry in one request, then asks only for the missing ones it shows', async () => {
+    // The first and the third entry were written before, for some reader.
+    let keys: string[] = []
+    const calls = stubFetch(call => call.body.stored === true
+      // Read when the sheet reads the answer, after it has laid out its entries.
+      ? { status: 200, body: { get entries() { return { [keys[0]]: 'Stored recap one.', [keys[2]]: 'Stored recap three.', 'ch-999': 'Not in this plan.' } }, version: CATCH_UP_PROMPT_VERSION } }
+      : okBodies(call))
+    renderSheet({ wholeBook: true, chapters: normal, chapterNumber: 1, paragraphIndex: 0 })
+    keys = screen.getAllByTestId('lab-catch-up-entry').map(node => node.getAttribute('data-key')!)
+    expect(keys.length).toBeGreaterThan(CATCH_UP_CONCURRENCY + 2)
+    expect(await screen.findByText('Stored recap one.', {}, slow)).toBeTruthy()
+    expect(screen.getByText('Stored recap three.')).toBeTruthy()
+    await waitFor(() => expect(screen.getByText(`Recap of ${keys[1]}.`)).toBeTruthy(), slow)
+    // One lookup first, for the whole book and no place (the reader chose the whole book); then only missing ones.
+    expect(calls[0].body).toEqual({ stored: true, bookId: 'plain', editionKey, bookTitle: 'Plain' })
+    expect(calls.filter(call => call.body.stored === true)).toHaveLength(1)
+    await waitFor(() => expect(calls.length).toBeGreaterThan(1), slow)
+    const generated = calls.slice(1).map(call => call.body.unitId)
+    expect(generated).not.toContain(keys[0])
+    expect(generated).not.toContain(keys[2])
+    expect(calls.slice(1).every(call => call.body.stored === undefined)).toBe(true)
+    // Without a scroll observer (jsdom), only the first few entries are asked for, never the whole book.
+    await new Promise(resolve => setTimeout(resolve, 50))
+    const all = calls.slice(1).map(call => call.body.unitId)
+    expect(all.length).toBeLessThanOrEqual(CATCH_UP_INITIAL_WANTED)
+    expect(all).not.toContain(keys[0])
+    expect(all).not.toContain(keys[2])
+  })
+
+  it('the whole book\'s Summary still loads when the stored lookup fails', async () => {
+    const calls = stubFetch(call => call.body.stored === true ? { status: 500, body: {} } : okBodies(call))
+    renderSheet({ wholeBook: true, chapterNumber: 1, paragraphIndex: 0 })
+    expect(await screen.findByText('Recap of chs-1-58.', {}, slow)).toBeTruthy()
+    expect(calls[0].body.stored).toBe(true)
+  })
+
+  it('the catch-up timeline (a few entries) asks for them directly, with no stored lookup', async () => {
+    const calls = stubFetch(okBodies)
+    renderSheet()
+    await waitFor(() => expect(calls).toHaveLength(3), slow)
+    expect(calls.some(call => call.body.stored === true)).toBe(false)
+  })
+
+  it('a guest\'s spent day (cause guest_ceiling) asks them to sign in instead of "AI is resting"', async () => {
+    stubFetch(call => call.body.unitId === 'ch-59'
+      ? { status: 503, body: { type: 'error', error: { type: 'ai_resting', message: 'Free AI for guests is used up for today. Sign in to keep going.', cause: 'guest_ceiling' } } }
+      : { status: 404, body: { error: 'Chapter not available' } })
+    renderSheet()
+    const line = await screen.findByTestId('lab-catch-up-guest', {}, slow)
+    expect(line.textContent).toBe('Free AI for guests is used up for today. Sign in to keep going.')
+    expect(line.querySelector('a')?.getAttribute('href')).toMatch(/^\/sign-in\?returnTo=/)
+    expect(screen.queryByTestId('lab-catch-up-resting')).toBeNull()
   })
 
   it('the Bible: only the biblical book the reader is in; earlier books are never asked for', async () => {

@@ -1,3 +1,4 @@
+import { speakerAtBreak } from './labVerseLines'
 import { chapterPageSegments, type ChapterHearingPage, type ChapterPageSegment } from './labHearing'
 
 function pageOf(segments: ChapterPageSegment[]): ChapterHearingPage {
@@ -27,6 +28,7 @@ export function fitChapterEnd(
   fits: (segments: ChapterPageSegment[], first: boolean) => boolean,
   cleanStart?: (paragraphIndex: number, wordIndex: number) => boolean,
   lineStarts?: (segments: ChapterPageSegment[], first: boolean) => readonly number[] | null,
+  speakerParagraphs?: readonly string[],
 ): ChapterHearingPage[] {
   if (!pages.length) return pages
   const last = chapterPageSegments(pages[pages.length - 1])
@@ -118,6 +120,18 @@ export function fitChapterEnd(
       candidate = cut - 1
       while (candidate >= 1 && !(lineStart(candidate) && fits(split(candidate)[1], false))) candidate -= 1
       if (candidate >= 1) cut = candidate
+    }
+  }
+  // A speaker's period also looks like a sentence ending. If the actions
+  // push the dialogue onto a fresh leaf, carry its label when it fits.
+  if (speakerParagraphs) {
+    const place = at(cut)
+    if (place) {
+      const name = speakerAtBreak(speakerParagraphs[place.paragraphIndex], place.wordIndex)
+      if (name != null && name >= last[place.segmentIndex].from) {
+        const beforeName = cut - (place.wordIndex - name)
+        if (beforeName > 0 && fits(split(beforeName)[1], false)) cut = beforeName
+      }
     }
   }
   const [before, after] = split(cut)

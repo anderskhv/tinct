@@ -35,7 +35,7 @@
    "selector": "[data-testid=\"nr-header-title\"]",
    "text": "Moby-Dick",
    "box": {
-    "x": 22,
+    "x": 26,
     "y": 60,
     "width": 78.75,
     "height": 22
@@ -46,7 +46,7 @@
    "selector": "[data-testid=\"nr-header-chapter\"]",
    "text": "1 · Loomings ∨",
    "box": {
-    "x": 119.75,
+    "x": 123.75,
     "y": 57.5,
     "width": 125.5,
     "height": 27
@@ -55,7 +55,7 @@
   {
    "name": "progress line",
    "selector": "[data-testid=\"nr-progress\"]",
-   "text": "page 1 of 20 · 0% of chapter",
+   "text": "1",
    "box": {
     "x": 0,
     "y": 801,
@@ -68,48 +68,48 @@
    "selector": "[data-testid=\"nr-text\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 627
+    "height": 687
    }
   },
   {
-   "name": "chapter head",
+   "name": "chapter head [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
-    "y": 112,
+    "y": 102,
     "width": 338,
-    "height": 140.25
+    "height": 83.8
    }
   },
   {
-   "name": "drawn initial",
+   "name": "drawn initial [owner ruling 11 Dec 2026: the initial spans its lines, rule 2.8] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 282.75,
-    "width": 62,
-    "height": 62
+    "y": 217.8,
+    "width": 69.5,
+    "height": 69.5
    }
   },
   {
-   "name": "primer line",
+   "name": "primer line [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-primer-line\"]",
-   "text": "⁂ primer · summary",
+   "text": "Primer · Summary",
    "box": {
     "width": 338,
     "height": 21
    }
   },
   {
-   "name": "panel",
+   "name": "panel [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 0,
-    "y": 461.75,
+    "y": 534,
     "width": 390,
-    "height": 382.25
+    "height": 310
    },
    "attrs": {
     "data-panel": "aa",
@@ -164,16 +164,16 @@
    "count": 0
   },
   {
-   "name": "← back one level (rule 9.5, R-074)",
+   "name": "← back one level (rule 9.5, R-074) [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-back\"]",
    "text": "←",
    "box": {
-    "x": 20,
-    "y": 484
+    "x": 14,
+    "y": 556
    }
   },
   {
-   "name": "panel title \"Appearance\"",
+   "name": "panel title \"Appearance\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-panel-title\"]",
    "text": "Appearance",
    "style": {
@@ -181,14 +181,14 @@
     "font-size": "token:nr-type-panel-title-size"
    },
    "box": {
-    "x": 51,
-    "y": 480.75
+    "x": 38.3,
+    "y": 554.7
    }
   },
   {
-   "name": "× closes everything (R-074)",
+   "name": "one control in the head: ← back, no × (owner ruling 9 Dec 2026, owner round 1; R-074)",
    "selector": "[data-testid=\"nr-panel-close\"]",
-   "text": "×"
+   "count": 0
   },
   {
    "name": "no LAYOUT group on the phone",
@@ -196,29 +196,29 @@
    "count": 0
   },
   {
-   "name": "label \"THEME\"",
+   "name": "label \"THEME\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"theme\"]",
-   "text": "THEME",
+   "text": "Theme",
    "domText": "Theme",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 20,
-    "y": 543
+    "x": 14,
+    "y": 598
    }
   },
   {
-   "name": "theme \"Book\": its \"Aa\" face",
+   "name": "theme \"Book\": its \"Aa\" face [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"book\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 49.75,
-    "y": 579.5
+    "x": 186.8,
+    "y": 632.5
    }
   },
   {
@@ -229,52 +229,24 @@
    }
   },
   {
-   "name": "theme \"Book\": name",
+   "name": "theme \"Book\": name [owner ruling 10 Dec 2026] [leather book step 2, Anders 16 Dec 2026: Book, Scroll, Paper]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"book\"] [data-testid=\"nr-option-name\"]",
-   "text": "Book",
+   "text": "Paper",
    "box": {
-    "x": 45,
-    "y": 627
+    "x": 179.7,
+    "y": 666
    }
   },
   {
-   "name": "theme \"Light\": its \"Aa\" face",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-face\"]",
-   "text": "Aa",
-   "style": {
-    "font-family~": "EB Garamond"
-   },
-   "box": {
-    "x": 139.75,
-    "y": 579.5
-   }
-  },
-  {
-   "name": "theme \"Light\"",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"]",
-   "attrs": {
-    "aria-checked": "false"
-   }
-  },
-  {
-   "name": "theme \"Light\": name",
-   "selector": "[data-testid=\"nr-option\"][data-option=\"light\"] [data-testid=\"nr-option-name\"]",
-   "text": "Light",
-   "box": {
-    "x": 135.5,
-    "y": 627
-   }
-  },
-  {
-   "name": "theme \"White\": its \"Aa\" face",
+   "name": "theme \"White\": its \"Aa\" face [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"white\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 229.75,
-    "y": 579.5
+    "x": 63.5,
+    "y": 632.5
    }
   },
   {
@@ -285,24 +257,24 @@
    }
   },
   {
-   "name": "theme \"White\": name",
+   "name": "theme \"White\": name [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"white\"] [data-testid=\"nr-option-name\"]",
    "text": "White",
    "box": {
-    "x": 223,
-    "y": 627
+    "x": 56.7,
+    "y": 666
    }
   },
   {
-   "name": "theme \"Dark\": its \"Aa\" face",
+   "name": "theme \"Dark\": its \"Aa\" face [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"dark\"] [data-testid=\"nr-option-face\"]",
    "text": "Aa",
    "style": {
     "font-family~": "EB Garamond"
    },
    "box": {
-    "x": 319.75,
-    "y": 579.5
+    "x": 310.1,
+    "y": 632.5
    }
   },
   {
@@ -313,12 +285,12 @@
    }
   },
   {
-   "name": "theme \"Dark\": name",
+   "name": "theme \"Dark\": name [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"dark\"] [data-testid=\"nr-option-name\"]",
    "text": "Dark",
    "box": {
-    "x": 316,
-    "y": 627
+    "x": 306.1,
+    "y": 666
    }
   },
   {
@@ -327,17 +299,17 @@
    "count": 0
   },
   {
-   "name": "label \"TEXT SIZE\"",
+   "name": "label \"TEXT SIZE\" [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-settings-label\"][data-label=\"text-size\"]",
-   "text": "TEXT SIZE",
+   "text": "Text size",
    "domText": "Text size",
    "style": {
-    "text-transform": "uppercase",
+    "text-transform": "none",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 20,
-    "y": 658
+    "x": 14,
+    "y": 690
    }
   },
   {
@@ -345,26 +317,26 @@
    "selector": "[data-testid=\"nr-slider\"][data-setting=\"text-size\"]"
   },
   {
-   "name": "\"Advanced settings ›\" row",
+   "name": "\"Advanced settings ›\" row [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-aa-row\"][data-row=\"advanced\"] [data-testid=\"nr-row-label\"]",
    "text": "Advanced settings",
    "box": {
-    "x": 20,
-    "y": 735
+    "x": 14,
+    "y": 751.1
    }
   },
   {
-   "name": "\"restore defaults\" (production sheet.restore, drawn in small caps)",
+   "name": "\"restore defaults\" (production sheet.restore, drawn in small caps) [owner ruling 10 Dec 2026]",
    "selector": "[data-testid=\"nr-restore-defaults\"]",
-   "text": "restore defaults",
+   "text": "Restore defaults",
    "domText": "Restore defaults",
    "style": {
-    "font-variant-caps": "small-caps",
+    "font-variant-caps": "normal",
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 137,
-    "y": 782
+    "x": 152.7,
+    "y": 792
    }
   },
   {

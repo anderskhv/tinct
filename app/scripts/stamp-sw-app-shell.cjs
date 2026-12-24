@@ -59,6 +59,12 @@ if (fs.existsSync(builtAssets)) {
   for (const name of fs.readdirSync(builtAssets)) if (OFFLINE_REQUIRED_BUNDLE.test(name)) urls.add(`/assets/${name}`)
 }
 
+// The edition-versions map (scripts/edition-versions.ts): offline, the reader
+// still asks for book text under the content tags the book was saved under.
+if (fs.existsSync(builtAssets)) {
+  for (const name of fs.readdirSync(builtAssets)) if (/^edition-versions-[0-9a-f]{10}\.json$/.test(name)) urls.add(`/assets/${name}`)
+}
+
 const sortedUrls = [...urls].sort()
 // Every other bundle in assets/: imported on demand (the voice call, a PDF,
 // collections), cached by sw.js on first use or when a book is made available
@@ -81,6 +87,11 @@ let sw = read(swPath)
 sw = sw.replace(
   /const APP_SHELL_CACHE_NAME = ['"][^'"]+['"]/,
   `const APP_SHELL_CACHE_NAME = 'tinct-app-shell-${digest}'`,
+)
+// The library's cache is per deploy too: a new deploy's library replaces the old copy when the new worker activates.
+sw = sw.replace(
+  /const LIBRARY_CACHE_NAME = ['"][^'"]+['"]/,
+  `const LIBRARY_CACHE_NAME = 'tinct-library-${digest}'`,
 )
 sw = sw.replace(
   /const APP_SHELL_PRECACHE_URLS = \[[\s\S]*?\]/,

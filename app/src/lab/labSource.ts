@@ -7,14 +7,15 @@ import { ensurePublicBook, isPublicBookId } from '../utils/publicBooks'
 import { loadPublicModernEdition, modernChapterPending, modernChapterWritten, MODERN_EDITION_KEY } from './labModernEdition'
 import { getBook } from '../data/bookRegistry'
 import { migrateWithheldEdition } from '../data/withheldEditions'
-import { loadEditionWindow, loadEditionChapterList, readEditionChapterEntry } from '../data/editionLoader'
+import { loadEditionWindow, loadEditionChapterList, noteEditionManifest, readEditionChapterEntry } from '../data/editionLoader'
 import { editionShardManifestUrl } from '../data/editionUrls'
+import { dataFileVersion, editionBuildVersion, loadEditionVersions } from '../data/editionVersions'
 import { followParagraphFromManifest, type FollowParagraph, type ManifestParagraph } from './labFollow'
 import { labAudioManifestUrl, type LabAudioTitleClip } from './labListen'
 import { hasRecordedAudio } from '../data/audioAvailability'
 import { bookHasThreads } from '../data/threadsAvailability'
 import { LAB_COPY } from './labCopy'
-import { loadVerseLines, registerVerseLines, registerNewlineVerseLines, registerShakespeareSpeakers } from './labVerseLines'
+import { loadVerseLines, registerVerseLines, registerNewlineVerseLines, registerShakespeareSpeakers, isPlayText, isPlayBook, notePlayBook } from './labVerseLines'
 import { registerChapterStructure, registerArgument } from './labParagraphStyle'
 import { bookFigures, type LabFigure } from './labFigures'
 import { isUserBookId } from './userBook/userBookId'
@@ -276,7 +277,7 @@ function spoilerSafeCast(characters: ThreadCharacter[], chapterNumber: number): 
 
 async function loadThreadsJson(): Promise<{ characters?: ThreadCharacter[] }> {
   if (threadsJsonCache) return threadsJsonCache
-  const threadsResp = await fetch(`/data/editions/${LAB_BOOK_ID}-threads.json?v=${encodeURIComponent(labBuildVersion())}`).catch(() => null)
+  const threadsResp = await fetch(`/data/editions/${LAB_BOOK_ID}-threads.json?v=${encodeURIComponent(await dataFileVersion(`editions/${LAB_BOOK_ID}-threads.json`))}`).catch(() => null)
   const threadsJson = threadsResp && 'ok' in threadsResp && threadsResp.ok
     ? await threadsResp.json() as { characters?: ThreadCharacter[] }
     : { characters: [] }
@@ -292,7 +293,7 @@ async function loadBookThreadsJson(bookId: string): Promise<{ characters?: Threa
   if (cached) return cached
   // A book without a Cast file would only log a 404; nothing to ask for.
   if (!bookHasThreads(bookId)) return { characters: [] }
-  const response = await fetch(`/data/editions/${bookId}-threads.json?v=${encodeURIComponent(labBuildVersion())}`).catch(() => null)
+  const response = await fetch(`/data/editions/${bookId}-threads.json?v=${encodeURIComponent(await dataFileVersion(`editions/${bookId}-threads.json`))}`).catch(() => null)
   let data: { characters?: ThreadCharacter[] } = { characters: [] }
   if (response?.ok) {
     try {
@@ -365,14 +366,10 @@ export function resetLabThreadsCache(): void {
   threadsJsonCache = null
 }
 
-function labBuildVersion(): string {
-  return typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : 'dev'
-}
-
 async function loadBibleManifest(editionKey = LAB_EDITION_KEY): Promise<BibleManifest> {
   const cached = bibleManifestCache.get(editionKey)
   if (cached) return cached
-  const url = editionShardManifestUrl(LAB_BOOK_ID, editionKey, labBuildVersion())
+  const url = editionShardManifestUrl(LAB_BOOK_ID, editionKey, editionBuildVersion(), await loadEditionVersions())
   const res = await fetch(url)
   if (!res.ok) throw new Error(`bible manifest HTTP ${res.status}`)
   const data = await res.json() as { chapters?: BibleManifest['chapters']; sections?: Section[] }
@@ -380,6 +377,8 @@ async function loadBibleManifest(editionKey = LAB_EDITION_KEY): Promise<BibleMan
     throw new Error('bible manifest empty')
   }
   const manifest = { chapters: data.chapters, sections: data.sections }
+  // Its packs are read under the content tags it records (editionLoader readEditionChapterEntry).
+  noteEditionManifest(LAB_BOOK_ID, editionKey, data)
   bibleManifestCache.set(editionKey, manifest)
   return manifest
 }
@@ -466,14 +465,14 @@ export async function loadLabSource(
     const threadsPromise = editions?.readingFirst ? undefined : loadThreadsJson().catch(() => ({ characters: [] }))
     const manifest = await loadBibleManifest(primary)
     const entry = manifest.chapters.find(item => item.number === chapterNumber) || manifest.chapters[0]
-    if (!entry) return bibleFallbackSource()
+    if (!entry) throw new Error('bible chapter not in manifest')
 
     const [paragraphs, compareParagraphs] = await Promise.all([
       loadBibleChapterText(primary, entry.number),
       // A chapter the compare edition does not have (Tobit in a 66-book Bible) is never fetched: Compare says so instead.
       (editions?.readingFirst && !editions.compare) || !bibleEditionHasChapter(compare, entry.number) ? Promise.resolve([]) : loadBibleChapterText(compare, entry.number).catch(() => []),
     ])
-    if (paragraphs.length === 0) return bibleFallbackSource()
+    if (paragraphs.length === 0) throw new Error('bible chapter text unavailable')
 
     const chapters = manifest.chapters.map(item => ({
       number: item.number,
@@ -488,6 +487,8 @@ export async function loadLabSource(
     const supporting = editions?.readingFirst
       ? { followParagraphs: paragraphs.map((text, index) => ({ index, text })), cast: [] }
       : await supplement()
+    // An edition switch carries the place from the text on screen by verse (labVersePlace.ts): which edition that is.
+    noteChapterEdition(paragraphs, primary)
     return { ...sourceFromChapter({
       chapterNumber: entry.number,
       chapterTitle: entry.title,
@@ -500,7 +501,11 @@ export async function loadLabSource(
       sections: manifest.sections,
       cast: supporting.cast,
     }), ...(editions?.readingFirst ? { supplement } : {}) }
-  } catch {
+  } catch (error) {
+    // The reader's own loads (readingFirst) are told: the placeholder Genesis is never another chapter, so the reader
+    // dropped it and stood empty, with no retry, until a refresh (Anders, 17 Dec 2026, D16: Scroll with no text, the
+    // phone's empty page and chapter picker). Told, the load is tried again (labTextRetry) and then says it failed.
+    if (editions?.readingFirst) throw error
     return bibleFallbackSource()
   }
 }
@@ -521,6 +526,11 @@ export interface LabBookSourceSelection {
    * added book load both editions together as before.
    */
   compareAfterFirstPage?: boolean
+  /**
+   * With `compareAfterFirstPage` (the new reader): the Compare edition is asked for only once this settles, so it
+   * waits for the first page and an idle moment, or for the reader to open the edition menu or Compare (LabApp).
+   */
+  compareWhen?: Promise<void>
 }
 
 /**
@@ -545,7 +555,7 @@ function verseLineSidecar(bookId: string, editions: Edition[]) {
   if (!editions.some(edition => edition.hasVerseLines)) return null
   let pending = verseLineSidecars.get(bookId)
   if (!pending) {
-    pending = loadVerseLines(bookId, labBuildVersion())
+    pending = dataFileVersion(`editions/${bookId}-lines.json`).then(version => loadVerseLines(bookId, version))
     verseLineSidecars.set(bookId, pending)
   }
   return pending
@@ -644,12 +654,12 @@ export async function loadLabBookSource(input: LabBookSourceSelection): Promise<
   // Requested once the main edition's text is in, with the same window and
   // the same per-chapter preparation the paired load gives it below.
   const pendingCompare = compareLater && compareEdition
-    ? loadText(compareEdition.key).catch(() => null).then((later) => {
+    ? (selection.compareWhen ?? Promise.resolve()).then(() => loadText(compareEdition.key)).catch(() => null).then((later) => {
       const chapter = later?.chapters.find(item => item.number === entry.number)
       const paragraphs = chapter?.paragraphs ?? []
       registerChapterStructure(chapter)
       if (setsNewlineVerse(compareEdition)) registerNewlineVerseLines(paragraphs)
-      if (primaryData.speakers || later?.speakers) {
+      if (primaryData.speakers || later?.speakers || isPlayBook(registryBook.id) || isPlayText(entry.paragraphs)) {
         registerShakespeareSpeakers(entry.paragraphs)
         registerShakespeareSpeakers(paragraphs)
       }
@@ -660,7 +670,10 @@ export async function loadLabBookSource(input: LabBookSourceSelection): Promise<
   registerChapterStructure(entry)
   registerChapterStructure(compareChapter)
   // A play set with its speakers in its speeches (Shakespeare, or a play a reader added: EditionData.speakers).
-  if (registryBook.author === 'William Shakespeare' || primaryData.speakers || compareData?.speakers) {
+  // Any chapter that reads as a play (isPlayText: Faust, The Importance of Being Earnest, ...) gets the same speaker
+  // typography: the speaker's label on its own line, the speech under it (owner ruling, Anders, 16 Dec 2026).
+  const playBook = notePlayBook(registryBook.id, primaryData)
+  if (registryBook.author === 'William Shakespeare' || primaryData.speakers || compareData?.speakers || playBook || isPlayText(entry.paragraphs)) {
     registerShakespeareSpeakers(entry.paragraphs)
     registerShakespeareSpeakers(compareParagraphs)
   }

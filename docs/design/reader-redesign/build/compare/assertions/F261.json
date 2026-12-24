@@ -1,0 +1,182 @@
+{
+ "frame": "F261",
+ "checks": [
+  {
+   "name": "new reader is on",
+   "selector": "html",
+   "attrs": {
+    "data-new-reader": "1"
+   }
+  },
+  {
+   "name": "reader root in the fixture's theme",
+   "selector": "[data-testid=\"lab-root\"]",
+   "attrs": {
+    "data-new-reader": "1",
+    "data-theme": "book"
+   }
+  },
+  {
+   "name": "no notebook button (rule 9.1, § 14)",
+   "selector": "[data-testid=\"lab-header-notebook\"]",
+   "count": 0
+  },
+  {
+   "name": "top bar",
+   "selector": "[data-testid=\"nr-header\"]",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 390,
+    "height": 92
+   }
+  },
+  {
+   "name": "book title in the top bar",
+   "selector": "[data-testid=\"nr-header-title\"]",
+   "text": "Moby-Dick",
+   "box": {
+    "x": 26,
+    "y": 60,
+    "width": 78.75,
+    "height": 22
+   }
+  },
+  {
+   "name": "chapter in the top bar",
+   "selector": "[data-testid=\"nr-header-chapter\"]",
+   "text": "1 · Loomings ∨",
+   "box": {
+    "x": 123.75,
+    "y": 57.5,
+    "width": 125.5,
+    "height": 27
+   }
+  },
+  {
+   "name": "the line under the book steps aside while Talk's ribbon is up (rule 5.8) [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-progress\"]",
+   "count": 0
+  },
+  {
+   "name": "text region",
+   "selector": "[data-testid=\"nr-text\"]",
+   "box": {
+    "x": 26,
+    "y": 102,
+    "width": 338,
+    "height": 687
+   }
+  },
+  {
+   "name": "chapter head [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
+   "selector": "[data-testid=\"nr-chapter-head\"]",
+   "box": {
+    "x": 26,
+    "y": 102,
+    "width": 338,
+    "height": 83.8
+   }
+  },
+  {
+   "name": "drawn initial [owner ruling 11 Dec 2026: the initial spans its lines, rule 2.8] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
+   "selector": "[data-testid=\"nr-initial\"]",
+   "box": {
+    "x": 26,
+    "y": 217.8,
+    "width": 69.5,
+    "height": 69.5
+   }
+  },
+  {
+   "name": "primer line [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-primer-line\"]",
+   "text": "Primer · Summary",
+   "box": {
+    "width": 338,
+    "height": 21
+   }
+  },
+  {
+   "name": "dot between book title and chapter pill",
+   "selector": "[data-testid=\"nr-header-sep\"]",
+   "text": "·"
+  },
+  {
+   "name": "the t in the top bar",
+   "selector": "[data-testid=\"nr-header-t\"]",
+   "text": "t",
+   "attrs": {
+    "aria-label": "Tinct menu: chat, talk, settings"
+   }
+  },
+  {
+   "name": "the word \"primer\" of the primer line [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-primer-line-primer\"]",
+   "text": "Primer",
+   "domText": "Primer"
+  },
+  {
+   "name": "the word \"summary\" of the primer line [owner ruling 10 Dec 2026]",
+   "selector": "[data-testid=\"nr-primer-line-summary\"]",
+   "text": "Summary",
+   "domText": "Summary"
+  },
+  {
+   "name": "quiet line (rule 12.2) [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a] [owner rulings 11 Dec 2026, merged in release/bundle-11dec: Talk is the narration ribbon (12.5a), the phone's ribbon a compact band on the page's paper (13.1a)]",
+   "selector": "[data-testid=\"nr-notice\"][data-notice=\"mic-denied\"]",
+   "text": "Allow the microphone for this site in your browser settings, then tap Talk again.",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-meta",
+    "font-family~": "EB Garamond"
+   }
+  },
+  {
+   "name": "Talk status [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a] [owner rulings 11 Dec 2026, merged in release/bundle-11dec: Talk is the narration ribbon (12.5a), the phone's ribbon a compact band on the page's paper (13.1a)]",
+   "selector": "[data-testid=\"nr-talk-status\"]",
+   "text": "Microphone access is blocked",
+   "style": {
+    "font-style": "italic",
+    "color": "token:nr-ink"
+   }
+  },
+  {
+   "name": "Talk control \"Close\" [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-talk-close\"]",
+   "attrs": {
+    "aria-label": "Close"
+   }
+  },
+  {
+   "name": "Talk is the narration ribbon, in its frame and place [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a] [owner rulings 11 Dec 2026, merged in release/bundle-11dec: Talk is the narration ribbon (12.5a), the phone's ribbon a compact band on the page's paper (13.1a)]",
+   "selector": "[data-testid=\"nr-ribbon\"]",
+   "attrs": {
+    "data-mode": "talk"
+   },
+   "box": {
+    "x": 0,
+    "y": 792,
+    "width": 390,
+    "height": 52
+   }
+  },
+  {
+   "name": "Talk's row inside the ribbon [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon\"] [data-testid=\"nr-talk\"]",
+   "count": 1
+  },
+  {
+   "name": "no Talk panel or card [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-panel\"][data-panel=\"talk\"], .nr-talk-layer",
+   "count": 0
+  },
+  {
+   "name": "the toggle back to narration (▶) [owner ruling 11 Dec 2026: Talk is the narration ribbon, rule 12.5a]",
+   "selector": "[data-testid=\"nr-ribbon-toggle\"]",
+   "attrs": {
+    "data-to": "narration"
+   }
+  }
+ ]
+}

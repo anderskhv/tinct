@@ -1,0 +1,199 @@
+{
+ "book": {
+  "id": "pd-ws-en-q62656433-1vl0imw",
+  "title": "Shakespeare's Sonnets",
+  "author": "William Shakespeare",
+  "description": "The 154 sonnets, in the Yale edition of 1923: to a fair young man, to a dark lady, on time, beauty and the poet's own verse.",
+  "wordCount": 11136,
+  "coverColor": "#1f1c14",
+  "coverAccent": "#e9dfc4",
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1609)",
+    "aligned": false,
+    "hasAudio": false,
+    "year": 1609
+   }
+  ]
+ },
+ "entry": {
+  "id": "pd-ws-en-q62656433-1vl0imw",
+  "title": "Shakespeare's Sonnets",
+  "author": "William Shakespeare",
+  "summary": "The 154 sonnets, in the Yale edition of 1923: to a fair young man, to a dark lady, on time, beauty and the poet's own verse.",
+  "blurb": "The 154 sonnets, in the Yale edition of 1923: to a fair young man, to a dark lady, on time, beauty and the poet's own verse.",
+  "displayYear": "1609",
+  "wordCount": 11136,
+  "cover": {
+   "kind": "generated",
+   "background": "#1f1c14",
+   "accent": "#e9dfc4",
+   "spine": "#1f1c14"
+  },
+  "art": {
+   "src": "/api/public-books/pd-ws-en-q62656433-1vl0imw/cover",
+   "srcSet": "/api/public-books/pd-ws-en-q62656433-1vl0imw/cover 1x"
+  },
+  "paper": true,
+  "shelfIds": [
+   "poetry"
+  ],
+  "houseIds": [
+   "epic"
+  ],
+  "placement": [
+   {
+    "houseId": "epic",
+    "houseTitle": "Poetry & Epic",
+    "houseSubtitle": "From Gilgamesh to Milton",
+    "houseHue": 35,
+    "shelfId": "poetry",
+    "shelfTitle": "Poetry",
+    "shelfSubtitle": "Sonnets and shorter poems",
+    "shelfHue": 330
+   }
+  ],
+  "topics": [
+   "epic",
+   "early-modern",
+   "Poetry",
+   "Poetry & Epic"
+  ],
+  "form": "epic",
+  "era": "early-modern",
+  "year": 1609,
+  "editions": [
+   {
+    "key": "original-en",
+    "language": "en",
+    "style": "original",
+    "label": "Original (1609)",
+    "translator": null,
+    "year": 1609,
+    "aligned": false,
+    "group": "human",
+    "provenance": "published-edition",
+    "provenanceLabel": "Published public-domain edition",
+    "availability": {
+     "chapterText": true,
+     "audio": false,
+     "compare": false
+    },
+    "discoveryAvailable": true,
+    "wordCount": 11136,
+    "readingStructure": {
+     "totalParagraphs": 934,
+     "chapters": [
+      {
+       "number": 1,
+       "title": "The Text",
+       "paragraphCount": 189
+      },
+      {
+       "number": 2,
+       "title": "Notes",
+       "paragraphCount": 96
+      },
+      {
+       "number": 3,
+       "title": "Appendix A",
+       "paragraphCount": 8
+      },
+      {
+       "number": 4,
+       "title": "Appendix B",
+       "paragraphCount": 9
+      },
+      {
+       "number": 5,
+       "title": "Appendix C",
+       "paragraphCount": 7
+      },
+      {
+       "number": 6,
+       "title": "Appendix D",
+       "paragraphCount": 21
+      },
+      {
+       "number": 7,
+       "title": "Appendix E",
+       "paragraphCount": 18
+      },
+      {
+       "number": 8,
+       "title": "Index",
+       "paragraphCount": 586
+      }
+     ]
+    }
+   }
+  ],
+  "defaultEditionKey": "original-en",
+  "defaultCompareEditionKey": null,
+  "availability": {
+   "cover": true,
+   "chapterText": true,
+   "audio": false,
+   "compare": false,
+   "optionalPreface": false
+  },
+  "readingStructure": {
+   "totalParagraphs": 934,
+   "chapters": [
+    {
+     "number": 1,
+     "title": "The Text",
+     "paragraphCount": 189
+    },
+    {
+     "number": 2,
+     "title": "Notes",
+     "paragraphCount": 96
+    },
+    {
+     "number": 3,
+     "title": "Appendix A",
+     "paragraphCount": 8
+    },
+    {
+     "number": 4,
+     "title": "Appendix B",
+     "paragraphCount": 9
+    },
+    {
+     "number": 5,
+     "title": "Appendix C",
+     "paragraphCount": 7
+    },
+    {
+     "number": 6,
+     "title": "Appendix D",
+     "paragraphCount": 21
+    },
+    {
+     "number": 7,
+     "title": "Appendix E",
+     "paragraphCount": 18
+    },
+    {
+     "number": 8,
+     "title": "Index",
+     "paragraphCount": 586
+    }
+   ]
+  },
+  "discoveryAvailable": true,
+  "catalogueIndex": 100032,
+  "public": {
+   "workId": "ws:en:Q62656433",
+   "source": "Wikisource",
+   "sourceName": "Wikisource",
+   "sourceUrl": "https://en.wikisource.org/wiki/Shakespeare%27s_Sonnets_(1923)_Yale",
+   "licence": "CC BY-SA 4.0",
+   "addedAt": "2026-10-09T07:54:04.137Z"
+  }
+ }
+}

@@ -303,7 +303,7 @@ describe('built and served like the modern-English page', () => {
   })
 
   it('is in the sitemap and llms.txt, and robots.txt neither names nor blocks it', () => {
-    expect(readFileSync('public/sitemap.xml', 'utf8')).toContain('<loc>https://tinct.app/shakespeare</loc>')
+    expect(readFileSync('public/sitemap-core.xml', 'utf8')).toContain('<loc>https://tinct.app/shakespeare</loc>')
     expect(readFileSync('scripts/generate-sitemap.cjs', 'utf8')).toContain('${ORIGIN}/shakespeare')
     expect(readFileSync('public/llms.txt', 'utf8')).toContain('https://tinct.app/shakespeare')
     expect(readFileSync('public/robots.txt', 'utf8')).not.toContain('shakespeare')

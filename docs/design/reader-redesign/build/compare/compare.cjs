@@ -34,6 +34,8 @@ const crypto = require('crypto')
 
 const HERE = __dirname
 const PKG = path.resolve(HERE, '..', '..')
+/** The browser checks' waits on a real signal (app/scripts/lib/waits.mjs): a timeout throws with what was last seen. */
+const WAITS = pathToFileURL(path.resolve(PKG, '..', '..', '..', 'app', 'scripts', 'lib', 'waits.mjs')).href
 
 // ---------------------------------------------------------------------------------------------------------------
 // Thresholds (COMPARE.md § Thresholds). Change them there first, then here.
@@ -54,7 +56,9 @@ const T = {
   anchorTolerancePx: 2,     // an anchored part "moved" when its box is further than this from the design's box
   // Book-text regions (data-compare="flow") may cover at most this share of a frame, by fixture layout. The figures
   // are the text blocks of the design at the frames' windows (tokens/measurements.md) plus 2 points.
-  flowMaxAreaPct: { spread: 50, compare: 50, margin: 42, 'one-pane': 33, 'tablet-upright': 42, 'tablet-flat': 55, phone: 66, 'phone-sideways': 63 },
+  // margin: 50 since the owner's ruling of 10 Dec 2026 made the margin reader's text block 20 % wider (744 px; was 42).
+  // phone: 72 since the owner's ruling of 10 Dec 2026 made the phone's text block 338 × 684 at 390 × 844 (it was 338 × 627): 70.2 % + 2 (was 66).
+  flowMaxAreaPct: { spread: 50, compare: 50, margin: 50, 'one-pane': 33, 'tablet-upright': 42, 'tablet-flat': 55, phone: 72, 'phone-sideways': 63 },
   flowMaxAreaPctOther: 66,
 }
 const STRICT = { ...T, pixelDelta: 0.02, neighbour: 0, strictMaxPct: 0, cellDelta: 1, coarseMaxPct: 0, clusterMaxCells: 0, flowMeanDelta: 0.5 }
@@ -906,7 +910,27 @@ async function scrollTo(page, scroll, vp) {
   for (let i = 0; i < 60; i++) {
     const top = await page.evaluate(sel => { const el = document.querySelector(sel); return el ? el.getBoundingClientRect().top : null }, selector)
     if (top === null) throw new Error(`scroll: no ${selector}`)
-    if (Math.abs(top - want) <= 0.5) return
+    if (Math.abs(top - want) <= 0.5) {
+      // Neighbouring chapters can finish layout after the wheel event.
+      // Keep using real wheel input until the target stays put at rest,
+      // before a panel takes focus and prevents any further scrolling.
+      const settled = await page.evaluate(async ({ selector, want }) => {
+        const node = document.querySelector(selector)
+        let host = node?.parentElement
+        while (host && host.scrollHeight <= host.clientHeight) host = host.parentElement
+        const height = host?.scrollHeight
+        const start = performance.now()
+        do {
+          await new Promise(resolve => requestAnimationFrame(resolve))
+          if (!node?.isConnected || Math.abs(node.getBoundingClientRect().top - want) > 0.5 ||
+              height !== host?.scrollHeight) return false
+        } while (performance.now() - start < 180)
+        return true
+      }, { selector, want })
+      if (settled) return
+      last = null
+      continue
+    }
     if (last !== null && Math.abs(top - last) < 0.01 && i > 3) throw new Error(`scroll: the page stops with paragraph ${scroll.paragraph} at ${Math.round(top)}px, wanted ${want}px`)
     last = top
     await page.mouse.wheel(0, top - want)
@@ -934,6 +958,9 @@ async function settleHeader(page, fstate, vp, timeout) {
   if (!(await quiet()) || hovering) return null
   await page.mouse.move(2, 2)
   try { await page.waitForFunction(() => { const el = document.querySelector('[data-testid="nr-header"]'); return el && el.getAttribute('data-quiet') !== 'true' }, null, { timeout }) } catch { return 'the fixture says the header is lit; it stayed quiet with the pointer at the top of the window' }
+  // Scroll mode eases the bar back in with a CSS transition (leather book step 5): the picture is the bar at rest, once
+  // its transitions have ended, not the frame data-quiet changes in.
+  await page.waitForFunction(() => { const el = document.querySelector('[data-testid="nr-header"]'); return !el || !el.getAnimations({ subtree: true }).some(a => a.playState === 'running') }, null, { timeout }).catch(() => {})
   return null
 }
 
@@ -1014,13 +1041,33 @@ async function runFrame(ctx, frame) {
         result.frontPresses = await turnToChapterHead(page)
       }
       if (act && fstate.scroll) await scrollTo(page, fstate.scroll, vp)
-      if (act && Array.isArray(fstate.steps) && fstate.steps.length) await runSteps(page, fstate.steps, stepTimeout, vp)
+      // A step can send the reader back to setting its pages (F036: "f" for full screen makes the spread a new size; the
+      // reader hides the text and reports data-reader-ready="false" until the pages are set again, 0.4 s here and
+      // seconds on a loaded runner). The state page was ready before the steps (STATE-PAGE.md § 5), so the picture
+      // waits until the reader says so again: two frames later it was read with both text regions "not visible"
+      // (CI, 17 Dec 2026, F036 in S4, 2 assertions, on several branches).
+      const hasSteps = act && Array.isArray(fstate.steps) && fstate.steps.length > 0
+      const readerSet = () => page.evaluate(() => { const root = document.querySelector('[data-testid="lab-root"]'); return root ? root.getAttribute('data-reader-ready') : null })
+      const wasSet = hasSteps ? await readerSet() : null
+      if (hasSteps) await runSteps(page, fstate.steps, stepTimeout, vp)
+      if (wasSet === 'true') {
+        const { until } = await import(WAITS)
+        await until('the reader to report ready again after the steps (data-reader-ready="true")', readerSet, ready => ready !== 'false', { timeout: args.timeout })
+      }
       // state.talk.muted / .minimised (STATE-PAGE.md § 3) are reached with real clicks, after the fixture's own steps.
       const talkSteps = [fstate.talk && fstate.talk.muted && 'nr-talk-mute', fstate.talk && fstate.talk.minimised && 'nr-talk-minimise'].filter(Boolean)
       if (act && talkSteps.length) await runSteps(page, talkSteps.map(id => ({ do: 'click', target: `[data-testid="${id}"]` })), stepTimeout, vp)
       if (act && !/^(phone|phone-sideways|library|board)$/.test(String(fixture && fixture.layout))) {
         const headerProblem = await settleHeader(page, fstate, vp, 6000)
         if (headerProblem) result.reasons.push(headerProblem)
+      }
+      // A real wheel movement also wakes the progress readout. A still frame
+      // must reach rest, even when the header settles before the readout.
+      if (act && fstate.scroll && !fstate.motion && !args.boot) {
+        await page.waitForFunction(() => {
+          const progress = document.querySelector('[data-testid="nr-scroll-progress"]')
+          return !progress || (!progress.closest('[data-nr-scrolling]') && getComputedStyle(progress).opacity === '0')
+        }, undefined, { timeout: 4000 })
       }
       const mustBeOpen = act ? openSelector(fstate.open) : null
       if (mustBeOpen && !(await page.locator(mustBeOpen).first().isVisible().catch(() => false))) result.reasons.push(`the fixture says ${JSON.stringify(fstate.open)} is open; ${mustBeOpen} is not visible`)

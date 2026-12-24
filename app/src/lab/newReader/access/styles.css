@@ -1,0 +1,78 @@
+/* Touch, access and the short phone (group E of the one-shot release, 16 Dec 2026). Loaded last, so each rule here
+   wins by order over the same-weight rules of the slice files, and every one is scoped to [data-new-reader="1"]. */
+
+/* ── E1. The native selection over a saved highlight ──────────────────────────────────────────────────────────────
+   The new reader paints its own marker stroke (marking/styles.css, rule 11.3) and keeps the browser's selection
+   transparent, so on a desktop it shows nothing of its own. On a touch screen a fully transparent ::selection is
+   dropped (Anders, 16 Dec 2026, iPhone Safari: "it opens the iOS blue highlight on top of the existing one"), and the
+   system's blue is drawn over our colour. A touch screen gets a faint ink tint instead: it darkens whatever lies
+   under it, paper or any of the five highlight colours, by the same small step, so a selection over a highlight reads
+   as the same highlight, selected, and the native handles stay.
+   18 Dec 2026: the tint did not keep the blue off his iPhone. Since then the reader keeps no selection of the document
+   in the book text on a touch screen, as production (marking/nrSelection.ts readerOwnsSelection), so there is nothing
+   for iOS to draw; this tint remains for a selection the system still makes by itself. */
+@media (pointer: coarse) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-passage, .lab-opening-passage, [data-testid="nr-text"]) ::selection,
+  [data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-passage, .lab-opening-passage, [data-testid="nr-text"]).has-applied-selection *::selection,
+  [data-new-reader="1"] .lab[data-new-reader="1"] [data-testid="nr-text"]::selection {
+    background: rgba(40, 34, 24, .1);
+    color: inherit;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"].is-night :is(.lab-passage, .lab-opening-passage, [data-testid="nr-text"]) ::selection,
+  [data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] :is(.lab-passage, .lab-opening-passage, [data-testid="nr-text"]) ::selection {
+    background: rgba(235, 230, 218, .14);
+  }
+}
+
+/* ── E2. Hit areas of 44 × 44 px on a touch screen ─────────────────────────────────────────────────────────────────
+   Phone and tablet (a coarse pointer). The controls keep their size and place: an invisible box of at least 44 × 44
+   px is centred on each, drawn by a pseudo-element, so nothing shifts. A desktop pointer keeps the small targets. */
+@media (pointer: coarse) {
+  [data-new-reader="1"] .nr-panel-head :is(.nr-panel-back, .nr-panel-close),
+  [data-new-reader="1"] .lab[data-new-reader="1"] :is(
+    .nr-header-play, .nr-header-aa, .nr-header-edition, .nr-header-chapter, .nr-header-pill,
+    button.nr-card-close, button.nr-card-minimise, .nr-chat-tool, .nr-panel-close
+  ) { position: relative; }
+  [data-new-reader="1"] .nr-panel-head :is(.nr-panel-back, .nr-panel-close)::after,
+  [data-new-reader="1"] .lab[data-new-reader="1"] :is(
+    .nr-header-back, .nr-header-play, .nr-header-aa, .nr-header-t, .nr-header-edition, .nr-header-chapter, .nr-header-pill,
+    button.nr-card-close, button.nr-card-minimise, .nr-chat-tool, .nr-panel-close
+  )::after {
+    content: '';
+    --nr-hit: 1; /* marks a box that draws nothing (scripts/check-new-reader-panels.mjs does not count it as ink) */
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+  /* Clip the title only at its sides. Overflow hidden also clipped its tap area to one line of type. */
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title { overflow: visible; clip-path: inset(-11px 0); }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-title::before { content: ''; --nr-hit: 1; position: absolute; inset: -11px 0; }
+  /* Settings can open outside .lab, from Library Profile. Extend to the panel edge (14px inset). */
+  [data-new-reader="1"] .nr-panel-head .nr-panel-back::after { left: -14px; transform: translateY(-50%); }
+  [data-new-reader="1"] .nr-panel .nr-panel-head button.nr-panel-close::after { left: auto; right: -14px; transform: translateY(-50%); }
+  /* The phone's t already has a larger box (core/styles.css ::before, 44 × 56 px, wider towards the edge). */
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-t::after { content: none; }
+  /* The phone's 30px gap is shared by the hit boxes: 11px beyond Play, 19px before the t (core/styles.css). */
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-icons { gap: 30px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header.is-phone .nr-header-play::after { left: auto; right: -11px; transform: translateY(-50%); }
+  /* The ← stands 30 px from the window's edge on a tablet: its box grows to the right and downwards only. */
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-header-back::after { left: 0; transform: translate(-6px, -50%); width: 44px; }
+}
+
+/* ── E4. The t menu on a phone held sideways ───────────────────────────────────────────────────────────────────────
+   About 395 px of rows hang from a bar in a window 390 px high: Profile and Library stood below the screen's edge with
+   no way to reach them. The drop is never taller than the room under the bar, and its rows scroll inside it. */
+[data-new-reader="1"] .nr-panel.is-drop:not(.is-full) {
+  max-height: calc(100vh - var(--nr-safe-top, 0px) - 41px);
+  max-height: calc(100dvh - var(--nr-safe-top, 0px) - 41px);
+}
+[data-new-reader="1"] .nr-panel.is-drop:not(.is-full) > .nr-panel-inner {
+  max-height: inherit;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}

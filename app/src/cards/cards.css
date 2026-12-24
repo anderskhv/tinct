@@ -244,3 +244,44 @@ button.tc-av { padding: 0; }
 .tc-name-pencil svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.4; }
 
 .tc-top-up-status { font-size: 13px; color: var(--tc-sec); line-height: 1.45; margin: 12px 16px; }
+
+/* The library and reader share one Profile stack. Keep the chosen painting,
+   avatar and controls, and carry the reader's paper and ink through its pages. */
+html:is([data-new-reader="1"], [data-nr-library="1"]) .tcards {
+  --tc-ground: var(--nr-sheet, #f4f0e8);
+  --tc-ink: var(--nr-ink, #14110d);
+  --tc-cell: var(--tc-ground);
+  --tc-sec: color-mix(in srgb, var(--tc-ink) 72%, var(--tc-ground));
+  --tc-ter: color-mix(in srgb, var(--tc-ink) 48%, var(--tc-ground));
+  --tc-sep: color-mix(in srgb, var(--tc-ink) 16%, var(--tc-ground));
+  --tc-track: var(--tc-sep);
+  --tc-seg: color-mix(in srgb, var(--tc-ink) 9%, var(--tc-ground));
+  --tc-thumb: var(--tc-ground);
+  --tc-fill: var(--tc-ink);
+  --tc-play: var(--nr-font-book, 'EB Garamond', Georgia, serif);
+  --tc-sans: var(--tc-play);
+}
+html[data-nr-library="1"] .tcards.is-dark { --tc-ground: #232323; --tc-ink: #cacaca; }
+html:is([data-new-reader="1"], [data-nr-library="1"]) .tcards {
+  &.is-desk .tc-card {
+    --tc-radius: 6px;
+    box-shadow: var(--nr-bar-shadow, 0 14px 32px rgb(30 24 14 / 14%)), 0 0 0 1px var(--tc-sep);
+    max-width: calc(100vw - 56px);
+  }
+  & .tc-title { font-size: 23px; font-weight: 500; }
+  & .tc-nm b { font-size: 26px; font-weight: 600; }
+  & .tc-g { border-radius: 0; border-block: 1px solid var(--tc-sep); }
+  & .tc-gh { font-size: 16px; font-style: italic; }
+  & .tc-r { font-size: 18px; letter-spacing: normal; }
+  & .tc-r + .tc-r::before { right: 16px; }
+  & .tc-nav .tc-disc { background: transparent; color: var(--tc-sec); }
+}
+@media (max-width: 360px) {
+  html:is([data-new-reader="1"], [data-nr-library="1"]) .tcards .tc-r.is-seg:has(.tc-seg) {
+    flex-wrap: wrap;
+    padding-block: 10px;
+    gap: 8px;
+    & .tc-l { flex-basis: 100%; }
+    & .tc-seg { margin-left: 0; }
+  }
+}

@@ -188,7 +188,7 @@ For every frame the script prints three shares of the frame's area, on the conso
 
 | Share | What it counts | Cap |
 |---|---|---|
-| `flow` | Book-text regions (difference 2), less the pieces under a part that lies over the page | By the fixture's layout: `spread` 50 %, `compare` 50 %, `margin` 42 %, `one-pane` 33 %, `tablet-upright` 42 %, `tablet-flat` 55 %, `phone` 66 %, `phone-sideways` 63 %, any other 66 %. Each cap is the share the design's text block takes at the frames' window (`../tokens/measurements.md`, "Geometry as formulas of the window"), with 1 to 3 points of room. |
+| `flow` | Book-text regions (difference 2), less the pieces under a part that lies over the page | By the fixture's layout: `spread` 50 %, `compare` 50 %, `margin` 50 % (42 % until the owner's ruling of 10 Dec 2026 made the margin reader's text block 20 % wider), `one-pane` 33 %, `tablet-upright` 42 %, `tablet-flat` 55 %, `phone` 66 %, `phone-sideways` 63 %, any other 66 %. Each cap is the share the design's text block takes at the frames' window (`../tokens/measurements.md`, "Geometry as formulas of the window"), with 1 to 3 points of room. |
 | `accepted` | Ignored regions and accepted regions (differences 4 and 5) | 15 % |
 | `anchored` | The two rectangles of each anchored part that moved (difference 3) | 30 % |
 
@@ -202,12 +202,14 @@ Console line: `12/41 F113 pass   px 0.02% blk 0.00% flow 21.4% accepted 0.4% anc
 | `structural` | Shown in the report, not judged | Required, and must include a `box` (or `anchored`) for every element the frame shows and a `text` for every string. For a frame that is judged on its subject's parts only (the list below says which), that means every part and string of the subject and of the surroundings that do not depend on it. | A frame whose picture cannot be the test: see the list below |
 | `manual` | Shown, not judged | Not required | A frame that is not an app screen. You open it, compare by eye against what you built, and write one line in `../PROGRESS.md`. |
 
-`states.json` marks 305 frames `pixel`, 37 `structural` and 9 `manual`.
+`states.json` marks 298 frames `pixel`, 44 `structural` and 9 `manual` (seven frames turned `structural` by the owner ruling of 9 Dec 2026, owner round 1; row below).
 
 | Structural frames | Why the picture is not the test |
 |---|---|
 | F023, F238, F243, F305 | A still from the middle of a motion. The browser draws the in-between differently from the design tool. |
 | F177, F326 | The ruling removes the dimming of the whole page (`../ERRATA.md`). |
+| F062, F064, F065, F068, F072, F090, F093, F106, F107, F192, F277 | The owner's rulings of 11 Dec 2026 change the card or bar over more than the accepted share: smaller card text, no × on the phone's card, the phone's one-row selection bar, More without a greyed Define (`../ERRATA.md`). Judged on their assertions, which carry the rulings' measures. |
+| F061, F146 | Leather book steps 2 and 3 (Anders, 16 Dec 2026): F146's Appearance sheet names Book and Scroll with longer hints and the Paper theme, so every row under the layout list stands 12.8px lower and the change, with the frame's existing chapter-head accepts, passes the 15 % accepted share; F061's last phone page holds more lines once the chapter head lost its rule (`../ERRATA.md`). Judged on their assertions, which carry the rulings' measures. |
 | F008 | The picture shows chapter 1 on the right beside a blank left page. That is so when the introduction ends on a right-hand page; when your pagination ends it on a left-hand page, chapter 1 faces the introduction's last page and no page is blank (rule 5.3; `../ERRATA.md`). Assert chapter 1's head, initial and primer line on the right-hand page in both cases; assert nothing about the left-hand page. |
 | F287, F339 | The ruling fills a page the picture draws blank: a chapter reached directly opens on the left-hand page and runs on to the right (rule 5.3; `../ERRATA.md`). |
 | F272 | The frame is reached through contents, so the loading chapter opens on the left-hand page and the right-hand page carries bars (`../states/NEW-BEHAVIOUR.md` N-11). The picture draws the loading chapter on the right beside a blank left page (`../ERRATA.md`, row F272). |
@@ -217,6 +219,8 @@ Console line: `12/41 F113 pass   px 0.02% blk 0.00% flow 21.4% accepted 0.4% anc
 | F189, F196, F257, F286 | The picture draws the phone chat thread from its top. The build pins a thread to its newest line, as production does (`../ERRATA.md`). |
 | F167, F298, F299, F300 | The picture draws a library book (Moby-Dick, Great Expectations) in a state only a book a reader added can be in. The fixture opens an added copy (`STATE-PAGE.md` § 3, "A book whose Modern English is sold"): default cloth, no difficulty line for its original. Judged on the subject's parts (`../ERRATA.md`). F298, F299 and F300 wait 30 seconds in their steps, as production does before it offers the original. |
 | F333, F334 | The reader draws the pages of the PDF itself; the picture draws them as set text. |
+| F168, F169, F170, F250, F251, F231, F232 | Owner ruling 9 Dec 2026 (owner round 1; `../DESIGN-RULES.md` 13.2 as amended, `../ERRATA.md`): the speed list becomes one row and the foot line goes, so Audio settings is about 330 px shorter (the phone card's top stands 255 px lower), and on the phone the speed tray is a wide tab on the ribbon instead of a tall column. Each changes more than 15 % of its picture. The assertion files hold every part of Audio settings and of the tray with its box and text. |
+| F054 | Owner approval, 10 Dec 2026 (Anders, relayed by the coordinator after side-by-side sheets): the one spread frame still `pixel` after #1006 made every other spread frame `structural`; the book made real, the book margins and the 16 Nov ruling on the first-visit hint change most of its picture (`../UPDATES.md` update 10). |
 | F335, F336, F337 | The page shows the fixture's own book ("Symposium"); the picture shows Moby-Dick standing in for it (`../ERRATA.md`). |
 
 A structural frame passes when every assertion passes and the page raised no error. Its picture is in the report and in the contact sheet for the eye.

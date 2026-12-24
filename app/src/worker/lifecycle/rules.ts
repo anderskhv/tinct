@@ -4,7 +4,7 @@
  * every trigger and suppression rule is testable without a database.
  */
 
-import { PREMIUM_EXTENDED_UNTIL, PREMIUM_EXTENSION_FROM, TRIAL_RESET_AT } from '../lib/aiAllowance'
+import { PREMIUM_EXTENDED_UNTIL, PREMIUM_EXTENSION_FROM, TRIAL_RESET_AT, trialEndsAt as premiumTrialEndsAt } from '../lib/aiAllowance'
 
 export const HOUR = 3600 * 1000
 export const DAY = 24 * HOUR
@@ -18,11 +18,16 @@ export const KEEP_READING_IDLE_MS = 3 * DAY
 export const KEEP_READING_GAP_MS = 7 * DAY
 /** "Stop after 2 ignored." */
 export const KEEP_READING_MAX_IGNORED = 2
-/** Trial notices: day 25 (ending) and day 30 (ended), from real sign-up. */
+/** The ended notice: day 30 from real sign-up. */
 export const TRIAL_DAYS = 30
-export const TRIAL_ENDING_DAY = 25
-/** A notice blocked by the 3-day rule waits, but not past these days. */
-export const TRIAL_ENDING_LAST_DAY = 29
+/**
+ * The ending notice goes 4 days before free Premium really ends (Anders, 24 Dec
+ * 2026: "a few days before"). Held by the 3-day rule or quiet hours it waits,
+ * but never into the last 12 hours.
+ */
+export const FREE_PREMIUM_ENDING_MS = 4 * DAY
+export const FREE_PREMIUM_ENDING_LAST_MS = 12 * HOUR
+/** A notice blocked by the 3-day rule waits, but not past this day. */
 export const TRIAL_ENDED_LAST_DAY = 36
 /** "None between 21:00 and 08:00 in the reader's time zone." */
 export const QUIET_HOURS = { from: 21, to: 8 }
@@ -67,6 +72,7 @@ export interface ReaderFacts {
   optedIn: boolean
   /** Ship 2's confirmed email: true / false, or null when the column does not exist yet. */
   confirmed: boolean | null
+  /** A subscription in force or already bought, whose billing may be scheduled (engine.ts profileSubscribed). */
   subscribed: boolean
   /** Premium for life by grant (lib/aiAllowance.ts hasLifetimeGrant): no trial, so no trial notice. */
   lifetime?: boolean
@@ -119,15 +125,18 @@ export function mayReceiveOptIn(facts: Pick<ReaderFacts, 'optedIn' | 'confirmed'
   return facts.optedIn && facts.confirmed === true
 }
 
-export function trialEndsAt(facts: Pick<ReaderFacts, 'createdAt'>): number {
-  return facts.createdAt + TRIAL_DAYS * DAY
+/** When free Premium really ends: the entitlement's own rule (lib/aiAllowance.ts), with the trial reset and the extension. */
+export function freePremiumEndsAt(facts: Pick<ReaderFacts, 'createdAt'>, now: number): number | null {
+  if (!Number.isFinite(facts.createdAt)) return null
+  const profile = { created_at: new Date(facts.createdAt).toISOString(), subscription_status: null, subscription_period_end: null }
+  return premiumTrialEndsAt(profile, new Date(now))?.getTime() ?? null
 }
 
 export type TrialPlan = { template: 'trial-ending' | 'trial-ended'; dedupeKey: string }
 
 /**
  * From the trial reset (lib/aiAllowance.ts TRIAL_RESET_AT, 15 Oct 2026),
- * accounts created before it get no trial notices: their trial no longer runs from sign-up,
+ * accounts created before it get no ended notice: their trial no longer runs from sign-up,
  * so the sign-up schedule would be wrong, and counting from the reset would
  * send every one of them the same notice on the same day.
  */
@@ -139,9 +148,9 @@ export function trialResetAccount(facts: Pick<ReaderFacts, 'createdAt'>, now: nu
 /**
  * The Premium extension (lib/aiAllowance.ts PREMIUM_EXTENDED_UNTIL, 9 Nov 2026):
  * an account whose 30-day trial ends before 4 Jan 2027 keeps Premium until then,
- * so its sign-up schedule ("Your free month ends on …") would be wrong. It gets
- * no trial notice, as the reset's accounts; whether to announce the end of the
- * extension is a separate choice for Anders.
+ * so the sign-up schedule of the ended notice would be wrong and it gets none,
+ * as the reset's accounts. The ending notice reaches both groups: it counts back
+ * from the real end (Anders, 24 Dec 2026).
  */
 export function extendedTrialAccount(facts: Pick<ReaderFacts, 'createdAt'>, now: number): boolean {
   return now >= PREMIUM_EXTENSION_FROM.getTime() && facts.createdAt + TRIAL_DAYS * DAY < PREMIUM_EXTENDED_UNTIL.getTime()
@@ -149,14 +158,15 @@ export function extendedTrialAccount(facts: Pick<ReaderFacts, 'createdAt'>, now:
 
 export function planTrialNotice(facts: ReaderFacts, now: number): TrialPlan | null {
   if (facts.subscribed || facts.lifetime) return null
+  const ends = freePremiumEndsAt(facts, now)
+  if (ends !== null && now >= ends - FREE_PREMIUM_ENDING_MS && now < ends - FREE_PREMIUM_ENDING_LAST_MS) {
+    return alreadySent(facts.log, 'trial-ending:-') ? null : { template: 'trial-ending', dedupeKey: 'trial-ending:-' }
+  }
   if (trialResetAccount(facts, now)) return null
   if (extendedTrialAccount(facts, now)) return null
   const day = (now - facts.createdAt) / DAY
   if (day >= TRIAL_DAYS && day < TRIAL_ENDED_LAST_DAY + 1) {
     return alreadySent(facts.log, 'trial-ended:-') ? null : { template: 'trial-ended', dedupeKey: 'trial-ended:-' }
-  }
-  if (day >= TRIAL_ENDING_DAY && day < TRIAL_ENDING_LAST_DAY + 1) {
-    return alreadySent(facts.log, 'trial-ending:-') ? null : { template: 'trial-ending', dedupeKey: 'trial-ending:-' }
   }
   return null
 }
