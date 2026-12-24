@@ -376,6 +376,23 @@
 [data-new-reader="1"] .nr-slide-layer:empty { display: none; }
 [data-new-reader="1"] .nr-slide-page { position: absolute; inset: 0; }
 [data-new-reader="1"] .nr-slide-page > :is(.nr-slide-stock, .nr-slide-fold) { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Swipe to fold (audio/pageFold.ts): half-planes that meet at the crease, the page inside each held still. */
+[data-new-reader="1"] .nr-fold { position: absolute; inset: 0; }
+/* Each sheet is a layer of its own: the words of the page underneath stay underneath. */
+[data-new-reader="1"] .nr-fold .nr-slide-page { isolation: isolate; }
+[data-new-reader="1"] :is(.nr-fold-window, .nr-fold-sheet, .nr-fold-roll, .nr-fold-fall) { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+[data-new-reader="1"] .nr-fold-window { overflow: hidden; }
+[data-new-reader="1"] .nr-fold-sheet { will-change: transform; }
+[data-new-reader="1"] .nr-fold-sheet.is-back { box-shadow: 0 0 20px rgba(60,45,20,.24); overflow: hidden; }
+[data-new-reader="1"] .nr-slide-page.is-back > .lab-page-wrap { opacity: .05 !important; }
+[data-new-reader="1"] .nr-fold-roll { width: 120px; height: 3000px; will-change: transform; background: linear-gradient(90deg, rgba(60,45,20,.10), rgba(60,45,20,.035) 9%, rgba(255,252,240,.40) 26%, rgba(255,252,240,.12) 55%, transparent); }
+[data-new-reader="1"] .nr-fold-fall { width: 60px; height: 3000px; will-change: transform, opacity; background: linear-gradient(90deg, rgba(60,45,20,.15), rgba(60,45,20,.07) 30%, rgba(60,45,20,.02) 65%, transparent); }
+[data-new-reader="1"][data-theme="dark"] .nr-fold-roll { background: linear-gradient(90deg, rgba(0,0,0,.30), rgba(0,0,0,.10) 9%, rgba(255,255,255,.05) 26%, rgba(255,255,255,.015) 55%, transparent); }
+[data-new-reader="1"][data-theme="dark"] .nr-fold-fall { background: linear-gradient(90deg, rgba(0,0,0,.42), rgba(0,0,0,.18) 30%, rgba(0,0,0,.05) 65%, transparent); }
+[data-new-reader="1"] [data-nr-folding]:not(.nr-slide-layer *) { opacity: 0 !important; transition: none !important; }
+/* The spine's shade steps aside while pages move (NrPageSlide `calm`). */
+[data-new-reader="1"] .nr-room::before { transition: opacity .22s linear; }
+[data-new-reader="1"] .nr-room[data-nr-calm]::before { opacity: 0; transition: none; }
 
 /* The toggle between narration and Talk (rule 12.5a), the row's last control: Talk's mark in narration's ribbon, ▶ in
    Talk's (ai/talk/styles.css fills Talk's row). A ring on the cloth, the size of the ribbon's play disc. */

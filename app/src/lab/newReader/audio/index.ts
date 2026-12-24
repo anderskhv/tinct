@@ -11,4 +11,4 @@ export { NrAudioSettings, NR_AUDIO_VOICES } from './audioSettingsEntry'
 export type { NrAudioSettingsProps, NrVoiceKey } from './NrAudioSettings'
 export { formatChapterTime, chapterTimeText, chapterShare, estimatedChapterClock, speedSteps, speedLabel } from './time'
 // The phone's page slide (MOTION.md M-07): the narration turns the phone's pages with it (F243), as every other source does.
-export { NrPageSlide, type NrSlideTurn } from './NrPageSlide'
+export { NrPageSlide, type NrNeighbour, type NrSlideTurn } from './NrPageSlide'

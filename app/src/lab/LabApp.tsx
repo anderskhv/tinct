@@ -32,7 +32,7 @@ import { LabChapterNoteEditor } from './LabChapterNoteEditor'
 import { useFinishedCard } from '../social/useFinishedCard'
 import { CHAPTER_CHAT_MESSAGES, createChapterChatRequest, recapHighlightPassages } from './labChapterChat'
 import { LabDesktopPaginator, type LabLeafCapacity } from './LabDesktopPaginator'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { cloneElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ComponentType, type ReactElement, type ReactNode, type MutableRefObject, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { sourceAuthorship, withAuthorship } from '../companion/authorship'
 import {
   applyNarrationPilotFlag,
@@ -61,7 +61,7 @@ import { useSelectionActions } from './labSelectionActions'
 import { aiPrefsFor, setAiSettingsBook, useAiSettings, writeReplyLanguageChoice } from './labAiPrefs'
 import { aiReplyLanguage } from '../aiSettings'
 import { ENGLISH, REPLY_LANGUAGE_MENU, editionLanguage, languagePackage } from '../i18n/languages'
-import { readerTextFor, type ReaderCopyKey } from '../i18n/readerCopy'
+import { readerNumber, readerTextFor, type ReaderCopyKey } from '../i18n/readerCopy'
 import { ReaderLanguageContext } from '../i18n/useReaderCopy'
 import { parseReplyLanguageChoice, resolveReplyLanguage } from '../companion/replyLanguage'
 import { readerEditionChoices } from '../social/readingLanguages'
@@ -328,6 +328,7 @@ import { NewReaderSeamContext, ReaderLoadRecovery, loadNewReaderLater, newReader
 import { loadNewReaderMarking, newReaderMarking, newReaderMarkingSettled, onNewReaderMarking } from './newReaderMarkingSeam'
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 import type { NrPassageKind } from './newReader/ai/cards/NrPassageCard'
+import type { NrNeighbour } from './newReader/audio/NrPageSlide'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
 
@@ -4860,6 +4861,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const aheadText = ahead && ahead.key === aheadKey ? ahead : null
   const aheadCurrent = aheadResting ? aheadText : null
   const ignoreAheadPages = useCallback(() => {}, [])
+  // The next chapter's first page, for a picture of it under a fold (NrPageSlide `neighbour`).
+  const nrAheadFirst = useRef<{ paragraphs: string[]; page: ChapterHearingPage } | null>(null)
+  const keepAheadPages = useCallback((pages: ChapterHearingPage[], content?: string[], partial?: boolean) => {
+    if (content && pages[0] && !partial) nrAheadFirst.current = { paragraphs: content, page: pages[0] }
+  }, [])
   const goNextRef = useRef<() => void>(() => {})
   // The new reader's two ends of the book (slice S6): back from chapter 1's first page into the introduction, and on
   // past the last page to The End. Each returns whether it acted; both stay null with the switch off.
@@ -7254,6 +7260,40 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     && nrPaintedPhone.current.chapter === book.chapterNumber && nrPaintedPhone.current.edition !== nrPhoneText
   const nrPhonePaged = !!nr && showPhoneChrome && measuredPaging && !desktopPaging && !mobileCompareActive
     && !chapterCoverTitle && !readerLoadError && !initialResolving && !modern.wait
+  // The page beside this one, drawn as this one is but deaf: NrPageSlide pictures it under a page folded from the finger.
+  // Null whenever a swipe would do anything but turn to it at once; the swipe then turns when it ends, as a tap does.
+  const nrPassageRef = useRef<ReactElement<ComponentProps<typeof LabPassage>> | null>(null)
+  const nrGoPrevRef = useRef(goPrev)
+  nrGoPrevRef.current = goPrev
+  const nrNeighbourRef = useRef<(direction: 1 | -1) => NrNeighbour | null>(() => null)
+  const nrEdgeTurn = useCallback((direction: 1 | -1 | 0) => {
+    const onPageTurn = nrPhonePagedRef.current ? nrPassageRef.current?.props.onPageTurn : undefined
+    if (direction) onPageTurn?.(direction)
+    return !!onPageTurn
+  }, [])
+  const nrPhonePagedRef = useRef(false)
+  nrPhonePagedRef.current = nrPhonePaged
+  const nrNeighbour = useCallback((direction: 1 | -1) => nrNeighbourRef.current(direction), [])
+  nrNeighbourRef.current = direction => {
+    const passage = nrPassageRef.current
+    if (!passage?.props.onPageTurn || !nrPhonePaged || !nrPageLaidOut || nativeHeadOnlyRef.current > 0 || nrReadTitlePair.current
+      || (direction > 0 && modernBlocksNextRef.current)) return null
+    const turn = () => { setReaderControlsVisible(false); if (direction > 0) goNextRef.current(); else nrGoPrevRef.current() }
+    const deaf = { inertWords: true, keyboardSelection: false, selectingRange: null, chapterEnd: undefined, follow: { kind: 'none' as const }, playing: false, inlineHearingPaint: false,
+      onPageTurn: undefined, onSelectionPageTurn: undefined, onSelectRange: undefined, onSelectingChange: undefined, onCrossChapterSelecting: undefined, onToggleControls: undefined, onSeekToWord: undefined }
+    const pages = labNavPageList(pagesStableRef.current, workingPagesRef.current, readingPagesRef.current)
+    const index = Math.max(0, Math.min(readingPageIndexRef.current, Math.max(0, pages.length - 1))) + direction
+    if (pages[index]) {
+      const figure = labBookPageEstimate({ currentPage: index + 1, totalPages: pages.length, chapterNumber: book.chapterNumber, chapterWeights: book.chapters, wordsPerPage: measuredWordsPerPage, bookWordCount }).page
+      return { chapter: book.chapterNumber, foot: footProgressLabel ? readerNumber(uiLang, readerProgressMode === 'book' ? figure : index + 1) : null, turn,
+        page: cloneElement(passage, { ...deaf, readingPage: pages[index], chapterEnd: index === pages.length - 1 && !book.chaptersProvisional ? passageChapterEnd() : undefined }) }
+    }
+    const first = nrAheadFirst.current
+    if (direction < 0 || !aheadText || aheadChapterNumber == null || first?.paragraphs !== aheadText.paragraphs || !nrAheadSeam || nrHalfTitleRef.current.spread) return null
+    return { chapter: aheadChapterNumber, foot: null, turn,
+      page: <NewReaderSeamContext.Provider value={nrAheadSeam}>{cloneElement(passage, { ...deaf, readingPage: first.page, chapterPages: [first.page], paragraphs: aheadText.paragraphs, chapterTitle: aheadText.title,
+        chapterNumber: aheadChapterNumber, highlights: highlightsApi.highlights.filter(mark => mark.chapterNumber === aheadChapterNumber), markedIndexes: new Set<number>(), footnotes: undefined, focusParagraph: null, discussedParagraph: null })}</NewReaderSeamContext.Provider> }
+  }
   const nrPhoneChapterWait = nrPhonePaged && !nrPageLaidOut && nrPaintedPhone.current?.bookId === book.bookId
     && nrPaintedPhone.current?.chapter !== book.chapterNumber
   const nrFindingReady = nrPageLaidOut && nrWaited && initialResolving
@@ -7704,6 +7744,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     leaveForLibrary(privateLibraryDestination(labLibraryIntroductionUrl(book.bookId || 'bible', prefs.primaryEdition, readerPreviewSearch(window.location.search)), sharedReader))
   }, [book.bookId, introductionRequested, notePlace, prefs.primaryEdition, rememberLibraryPlace, tocOpen, sharedReader])
 
+  const passageChapterEnd = () => <LabChapterEnd
+    chapterTitle={book.chapterTitle} chapterNumber={book.chapterNumber}
+    docked={desktopPaging && desktopEndInFooter}
+    hasNext={nextLabChapter(book.chapters, book.chapterNumber) != null} onContinue={goNext}
+    busy={false} onDiscuss={() => openChapterNotes(CHAPTER_SUMMARY_KIND, book.chapterNumber, 'pill', 'summary', 'end')}
+    onNote={pill => openChapterNoteRef.current(book.chapterNumber, pill)}
+    finishedCard={finishedCard}
+  />
   const showChapterEnd = !initialResolving && !book.chaptersProvisional
     && nativeMeasuredContent === readerParagraphs && readingPages.length > 0
     && readingPageIndex + (desktopSpread && !openingOnRight ? 1 : 0) >= readingPages.length - 1
@@ -11747,19 +11795,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               discussedParagraph: desktopVoiceOpen ? callParagraph : null,
               layoutKey: readerLayoutKey,
             }}
-          />) : <LabPassage
+          />) : (nrPassageRef.current = <LabPassage
             plannedHyphens={measuredPaging && !desktopPaging}
             pendingLayout={measuredPaging && ((nativeMeasuredContent !== readerParagraphs && nativeHeadContent !== readerParagraphs) || desktopPaging && desktopMeasuredKey !== desktopLayoutKey)}
             onPreviewChapter={() => openChapterNotes('primer', book.chapterNumber, 'pill')}
             chapterActionsBusy={ask.typedLoading}
-            chapterEnd={showChapterEnd ? <LabChapterEnd
-              chapterTitle={book.chapterTitle} chapterNumber={book.chapterNumber}
-              docked={desktopPaging && desktopEndInFooter}
-              hasNext={nextLabChapter(book.chapters, book.chapterNumber) != null} onContinue={goNext}
-              busy={false} onDiscuss={() => openChapterNotes(CHAPTER_SUMMARY_KIND, book.chapterNumber, 'pill', 'summary', 'end')}
-              onNote={pill => openChapterNoteRef.current(book.chapterNumber, pill)}
-              finishedCard={finishedCard}
-            /> : undefined}
+            chapterEnd={showChapterEnd ? passageChapterEnd() : undefined}
             desktopSpread={desktopSpread}
             selectionChapters={desktopSpread && !desktopCompareActive ? selectionChapters : undefined}
             onCrossChapterSelect={desktopSpread && !desktopCompareActive ? selectAcrossChapters : undefined}
@@ -11844,7 +11885,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             onToggleControls={showPhoneChrome && !phoneAsk && !selectionPopup
               ? () => setReaderControlsVisible(visible => !visible)
               : undefined}
-          />}
+          />)}
           {desktopPaging && !chapterCoverTitle && !initialResolving && desktopMeasuredKey === desktopLayoutKey && nativeMeasuredContent === readerParagraphs && <div className="lab-desktop-page-footers" data-testid="lab-desktop-page-footers">
             <span>{desktopCompareActive && <b>{bookEditions.find(edition => edition.key === prefs.primaryEdition)?.style === 'original' ? 'Original' : 'Read'} · {primaryEditionLabel}</b>}<span>{labPageFolio(openingOnRight && carriedEndingCurrent ? carriedEndingCurrent.folio : bookPageEstimate.page)}</span></span>
             <span>{desktopCompareActive ? <><b>{editionLabelFor(prefs.compareEdition, allBookEditions).replace(/^Modern English$/i, 'Tinct Modern English')}</b><span>{labPageFolio(bookPageEstimate.page)}</span></> : openingOnRight ? <span>{labPageFolio(bookPageEstimate.page)}</span> : chapterProgress.currentPage < chapterProgress.totalPages ? <span>{labPageFolio(bookPageEstimate.page + 1)}</span> : null}</span>
@@ -11887,7 +11928,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             paragraphs={aheadCurrent.paragraphs}
             editionKey={readerEditionKey}
             layoutKey={layoutKeyFor(readerEditionKey, aheadChapterNumber!)}
-            onPages={ignoreAheadPages}
+            onPages={showPhoneChrome ? keepAheadPages : ignoreAheadPages}
           />}
           {!chapterCoverTitle && aheadCurrent && desktopPaging && !desktopCompareActive && <LabDesktopPaginator
             chapterActions hasNextChapter={nextLabChapter(book.chapters, aheadChapterNumber!) != null}
@@ -11947,7 +11988,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             onChooseEdition={privateBook ? undefined : () => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
             onRetry={() => { const failed = nrFailedChapterRef.current; setReaderLoadError(''); if (failed) void goToChapter(failed.number, failed.landing) }}
             onBack={() => { nrFailedChapterRef.current = null; setReaderLoadError('') }} />}
-          {nr && nrLayout === 'phone' && <nr.NrPageSlide key={book.bookId} turn={pageTurn} holdChapter={nrPhoneChapterWait} chapterTurn={nrPhoneChapterTurnRef.current?.chapter === book.chapterNumber ? nrPhoneChapterTurnRef.current.direction : null} />}
+          {nr && nrLayout === 'phone' && <nr.NrPageSlide key={book.bookId} turn={pageTurn} holdChapter={nrPhoneChapterWait} chapter={book.chapterNumber} neighbour={nrNeighbour} onEdge={nrEdgeTurn} chapterTurn={nrPhoneChapterTurnRef.current?.chapter === book.chapterNumber ? nrPhoneChapterTurnRef.current.direction : null} />}
         </div>
         )}
         {desktopVoiceOpen && !callMinimized && !nrChat && (

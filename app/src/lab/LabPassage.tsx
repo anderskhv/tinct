@@ -1341,7 +1341,8 @@ export function LabPassage({
       && Math.abs(deltaX) <= 10
       && Math.abs(deltaY) <= 10
       && duration <= 500
-      ? labTapPageDirection(event.clientX, surfaceRect.left, surfaceRect.width)
+      // A word may stand a little past the text's edge: a tap on it there is a tap at the page's edge.
+      ? labTapPageDirection(phone ? Math.max(surfaceRect.left, Math.min(surfaceRect.right, event.clientX)) : event.clientX, surfaceRect.left, surfaceRect.width)
       : null
     const wordTap = newReader && drag.touch && !selectingRange && !nativeSelecting && duration <= 500
     if (tap == null && (wordTap || drag.pointerType === 'mouse' || savedHighlight || savedAiPassage) && !drag.selecting && drag.start && onSelectRange

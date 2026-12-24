@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+/**
+ * The phone's swipe folds the page from the finger; a tap slides it (Anders, 24 Dec 2026), from the screen's very edge too. Checked on a built dist, at
+ * 127.0.0.1, other hosts stubbed, headless, in Chromium (real touches) and WebKit (pointer events):
+ *   1. a page taken and put back leaves the page, the screen and the saved place exactly as they were;
+ *   2. a swipe turns one page, forward and back, to the page a tap turns to; nothing of the picture stays behind;
+ *   3. the page uncovered under the fold is the page that stays, to the pixel;
+ *   4. into the next chapter too; back into the chapter before, the swipe still turns;
+ *   5. quick swipes and quick taps each count, without waiting for the page before to land;
+ *   6. a finger that rests on a word selects and does not fold; an up-swipe still turns; reduced motion does not fold.
+ *
+ *   node scripts/check-new-reader-phone-fold.mjs [--out dir]     (READER_ENGINES=webkit,chromium)
+ */
+import * as playwright from '@playwright/test'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const outAt = process.argv.indexOf('--out'), OUT = outAt > 0 ? path.resolve(process.argv[outAt + 1]) : null
+if (OUT) fs.mkdirSync(OUT, { recursive: true })
+const { origin, close } = await serveDist(path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist')))
+const results = []
+const W = 393, H = 660, wait = ms => new Promise(done => setTimeout(done, ms))
+
+async function open(engine, theme, extra = {}, place = ['frankenstein', 5, 4]) {
+  const browser = await playwright[engine].launch({ headless: true })
+  const context = await readerContext(browser, origin, { phone: true, viewport: { width: W, height: H }, ...extra, init: { handoff: handoffAt(...place), local: { 'tinct-lab-prefs': JSON.stringify({ theme, darkMode: theme === 'dark' }) } } })
+  const page = await context.newPage(), errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto(`${origin}/reader?layout=phone&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+  await readerReady(page)
+  await page.waitForFunction(() => document.querySelector('.lab[data-nr-settled="true"]'), null, { timeout: 30000 })
+  await page.waitForTimeout(2500)
+  const cdp = engine === 'chromium' ? await context.newCDPSession(page) : null
+  const send = (type, x, y) => cdp
+    ? cdp.send('Input.dispatchTouchEvent', { type: { down: 'touchStart', move: 'touchMove', up: 'touchEnd' }[type], touchPoints: type === 'up' ? [] : [{ x, y }] })
+    : page.evaluate(([type, x, y]) => { const on = window.__on = type === 'down' || !window.__on?.isConnected ? document.elementFromPoint(x, y) : window.__on
+      on.dispatchEvent(new PointerEvent('pointer' + type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, button: type === 'move' ? -1 : 0, buttons: type === 'up' ? 0 : 1 })) }, [type, x, y])
+  /** A finger from (x, y), over the points given, `gap` ms apart; lifted unless `hold`. */
+  const drag = async (x, y, to, { gap = 12, hold = false, rest = 0 } = {}) => {
+    await send('down', x, y); if (rest) await wait(rest)
+    let at = [x, y]
+    for (const [tx, ty, steps = 6] of to) { const from = at; for (let i = 1; i <= steps; i++) { at = [from[0] + (tx - from[0]) * i / steps, from[1] + (ty - from[1]) * i / steps]; await send('move', ...at); await wait(gap) } }
+    if (!hold) await send('up', ...at)
+    return () => send('up', ...at)
+  }
+  const text = () => page.evaluate(() => [...document.querySelectorAll('.lab-page-wrap[data-nr-surface] > .lab-passage [data-testid="lab-word"]')].slice(0, 12).map(word => word.textContent.trim()).join(' '))
+  const saved = () => page.evaluate(() => Object.entries(localStorage).filter(([key]) => /place|position/i.test(key)).map(([key, value]) => key + value.replace(/"(at|updatedAt|savedAt|ts|time)":[^,}]+/g, '')).sort().join('|'))
+  const state = () => page.evaluate(() => ({ fold: document.querySelectorAll('.nr-fold').length, sheets: document.querySelector('.nr-slide-layer')?.childElementCount ?? 0, hidden: document.querySelectorAll('[data-nr-folding]').length, calm: document.querySelectorAll('[data-nr-calm],[data-nr-sliding]').length }))
+  const quiet = () => page.waitForTimeout(150).then(() => page.waitForFunction(() => !document.querySelector('.nr-slide-layer')?.childElementCount && !document.querySelector('[data-nr-calm],[data-nr-sliding]'), null, { timeout: 8000 })).then(() => page.waitForTimeout(250))
+  const shot = async name => { const buffer = await page.screenshot(); if (OUT && name) fs.writeFileSync(path.join(OUT, `${engine}-${theme}-${name}.png`), buffer); return buffer.toString('base64') }
+  const differ = (a, b, clip) => page.evaluate(async ([a, b, clip]) => {
+    const [p, q] = await Promise.all([a, b].map(async data => { const image = new Image(); image.src = 'data:image/png;base64,' + data; await image.decode(); const c = document.createElement('canvas'); c.width = image.width; c.height = image.height; const x = c.getContext('2d'); x.drawImage(image, 0, 0); return x.getImageData(...clip.map(v => v * devicePixelRatio)).data }))
+    let off = 0; for (let i = 0; i < p.length; i += 4) { let run = 0; for (let k = -8; k <= 8; k += 4) run += (p[i + k] ?? 0) - (q[i + k] ?? 0); if (Math.abs(run / 5) > 48) off++ }
+    return +(off / p.length * 400).toFixed(3)
+  }, [a, b, clip])
+  return { browser, page, errors, drag, text, saved, state, quiet, shot, differ, tap: async x => { await send('down', x, 300); await wait(30); await send('up', x, 300) } }
+}
+
+async function run(engine, theme) {
+  const name = `${engine}, ${theme}`
+  const ok = (label, pass, detail) => { results.push(!!pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}: ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 300) : ''}`) }
+  const r = await open(engine, theme)
+  try {
+    // The pages a tap turns to, for comparison.
+    const pages = [await r.text()]
+    for (let i = 0; i < 2; i++) { await r.tap(388); await r.quiet(); pages.push(await r.text()) }
+    for (let i = 0; i < 2; i++) { await r.tap(5); await r.quiet() }
+    ok('taps turn and come back', new Set(pages).size === 3 && await r.text() === pages[0], pages.map(p => p.slice(0, 24)))
+
+    await r.shot('0-before'); const place = await r.saved()
+    let lift = await r.drag(340, 430, [[250, 420], [170, 410]], { hold: true })
+    await wait(120)
+    const held = await r.state(); await r.shot('1-held')
+    ok('the page folds under the finger; the reader itself has not moved', held.fold === 1 && await r.text() === pages[0] && await r.saved() === place, held)
+    await lift(); await r.quiet()
+    ok('let go past the turn, it turns', await r.text() === pages[1], (await r.text()).slice(0, 30))
+    await r.drag(60, 430, [[330, 430]]); await r.quiet()
+    ok('a swipe to the right turns back', await r.text() === pages[0])
+    const again = await r.shot('2-back')
+    const placed = await r.saved()
+    await r.drag(340, 200, [[250, 210], [338, 210]]); await r.quiet()
+    ok('a page put back leaves the screen and the saved place as they were', await r.text() === pages[0] && await r.saved() === placed && await r.differ(again, await r.shot(), [0, 0, W, H]) < .1, { off: await r.differ(again, await r.shot(), [0, 0, W, H]) })
+
+    // What the fold uncovers is what stays.
+    lift = await r.drag(389, 330, [[200, 330], [8, 330, 14]], { hold: true }); await wait(150)
+    const uncovered = await r.shot('3-uncovered'); await lift(); await r.quiet()
+    const landed = await r.shot('4-landed')
+    ok('the page uncovered is the page that stays', await r.text() === pages[1] && await r.differ(uncovered, landed, [280, 60, W - 310, H - 60]) < .3, { off: await r.differ(uncovered, landed, [280, 60, W - 310, H - 60]) })
+
+    // Quick swipes: each counts.
+    await r.drag(60, 430, [[330, 430]]); await r.quiet()
+    for (let i = 0; i < 2; i++) await r.drag(330, 430, [[230, 430, 3]], { gap: 8 })
+    await r.quiet()
+    ok('two quick swipes turn two pages', await r.text() === pages[2], (await r.text()).slice(0, 30))
+    await r.drag(60, 430, [[180, 430, 3]], { gap: 8 }); await r.tap(20); await r.quiet()
+    ok('a tap on a page still coming down counts', await r.text() === pages[0], (await r.text()).slice(0, 30))
+    await r.drag(200, 500, [[200, 300, 4]], { gap: 8 }); await r.quiet()
+    ok('an up-swipe still turns', await r.text() === pages[1])
+    await r.tap(20); await r.quiet()
+
+    // A resting finger selects.
+    const word = await r.page.evaluate(() => { const box = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"], .lab-passage [data-testid="lab-word"]')][30].getBoundingClientRect(); return [box.left + box.width / 2, box.top + box.height / 2] })
+    lift = await r.drag(...word, [[word[0] + (word[0] > 200 ? -120 : 120), word[1]]], { rest: 260, hold: true })
+    const selecting = await r.state(); await lift(); await wait(500)
+    ok('a finger that rests first selects and does not fold', !selecting.fold && await r.text() === pages[0] && await r.page.evaluate(() => !!document.querySelector('[data-testid="nr-selection-bar"]')), selecting)
+    ok('nothing is left over the page; no errors', !r.errors.length && (await r.state()).fold === 0 && (await r.state()).hidden === 0, r.errors)
+  } catch (error) { ok('ran', false, String(error).slice(0, 300)) }
+  await r.browser.close()
+}
+
+async function chapters(engine) {
+  const name = `${engine}, chapter turn`
+  const ok = (label, pass, detail) => { results.push(!!pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}: ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 300) : ''}`) }
+  const r = await open(engine, 'book', {}, ['the-manual', 13, 1])
+  try {
+    const chapter = () => r.page.evaluate(() => document.querySelector('.nr-header .nr-header-pill')?.textContent)
+    const from = await chapter()
+    let guard = 0
+    while (guard++ < 6 && await chapter() === from) {
+      await wait(1800)
+      const lift = await r.drag(360, 430, [[150, 420, 10]], { hold: true }); await wait(100)
+      const state = await r.state(); await r.shot(`chapter-${guard}`); await lift(); await r.quiet()
+      if (await chapter() !== from) ok('the swipe folds into the next chapter', state.fold === 1, { from, to: await chapter(), state })
+    }
+    const first = await r.text(); await r.shot('chapter-landed')
+    ok('it lands on the next chapter', await chapter() !== from, first.slice(0, 40))
+    await r.drag(60, 430, [[330, 430]]); await wait(1200); await r.quiet()
+    ok('a swipe back goes to the chapter before', await chapter() === from, await chapter())
+    ok('no errors', !r.errors.length, r.errors)
+  } catch (error) { ok('ran', false, String(error).slice(0, 300)) }
+  await r.browser.close()
+  const still = await open(engine, 'book', { reducedMotion: 'reduce' })
+  try {
+    const start = await still.text(), lift = await still.drag(340, 430, [[170, 430]], { hold: true }), state = await still.state(); await lift(); await still.quiet()
+    ok('reduced motion: no fold, the swipe turns', !state.fold && await still.text() !== start, state)
+  } catch (error) { ok('reduced motion ran', false, String(error).slice(0, 300)) }
+  await still.browser.close()
+}
+
+const engines = (process.env.READER_ENGINES || 'chromium,webkit').split(',')
+await Promise.all(engines.flatMap(engine => [run(engine, 'book'), run(engine, 'dark'), chapters(engine)]))
+close()
+console.log(`${results.filter(Boolean).length} of ${results.length}`)
+process.exit(results.every(Boolean) ? 0 : 1)
