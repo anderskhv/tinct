@@ -38,6 +38,7 @@ import type { UsageEnv } from '../lib/rateLimit'
  * text, so a changed paragraph simply stops matching and is regenerated.
  */
 
+import { loadPremiumAccess } from '../lib/aiAllowance'
 import { corsHeaders, jsonResponse } from '../lib/responses'
 import { supabaseGet, type SupabaseEnv } from '../lib/supabase'
 import {
@@ -1098,6 +1099,8 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
   let guest = false
   // Cost ledger owner: the signed-in reader, else the hashed IP key, or "warm".
   let ledger: AiIdentity = { guest: WARM_GUEST_KEY }
+  // Audiobooks are Premium (Anders, 24 Dec 2026), the free month included. Read beside the chapter's text, so listening waits no longer.
+  let premium: Promise<boolean | null> | null = null
   if (caller === 'warm') {
     userId = 'warm'
   } else {
@@ -1110,6 +1113,7 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
     if (caller === 'prepare' && user?.email.trim().toLowerCase() === 'ahvelplund@fastmail.com') {
       return new Response(null, { status: 204 })
     }
+    if (caller === 'reader' && user) premium = loadPremiumAccess(env, user.id, new Date((deps.now || Date.now)()))
     userId = user?.id || `guest:${request.headers.get('cf-connecting-ip') || 'unknown'}`
     ledger = { userId: user?.id ?? null, guest: ledgerGuestKey(request) }
   }
@@ -1159,6 +1163,8 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
   const textStartedAt = Date.now()
   const text = await loadChapterParagraphs(request, env, bookId, editionKey, chapter, bookTransition ? body.nextChapter : undefined)
   const textMs = Date.now() - textStartedAt
+  // Only a plan that was read refuses: an unreadable one never stops a paying reader's book.
+  if (await premium === false) return jsonResponse({ error: 'Premium required', reason: 'premium_required' }, 402, request)
   if (!text) return jsonResponse({ error: bookTransition ? 'Book transition unavailable' : 'Chapter text unavailable' }, 404, request)
   if (text.modernPending) return modernPendingResponse(request)
 

@@ -2,7 +2,7 @@ import { getAllowedOrigin, jsonResponse } from '../lib/responses'
 import { isValidUUID, timingSafeEqual } from '../lib/security'
 import { recordServerEvent } from './events'
 import { supabaseGet, supabaseInsert, supabaseRpc, supabaseUpdate, supabaseUpdateReturningId, type SupabaseEnv } from '../lib/supabase'
-import { fetchEntitlementProfile, hasLifetimeGrant, hasPremiumAccess, premiumSource, trialEndsAt, firstMonthGrantWindow, type AllowanceProfile, isTopUpType, TOP_UP_TYPES, TOP_UPS, topUpCreditMicros, type TopUpType } from '../lib/aiAllowance'
+import { fetchEntitlementProfile, hasLifetimeGrant, hasPremiumAccess, premiumSource, trialEndsAt, PREMIUM_EXTENDED_UNTIL, firstMonthGrantWindow, type AllowanceProfile, isTopUpType, TOP_UP_TYPES, TOP_UPS, topUpCreditMicros, type TopUpType } from '../lib/aiAllowance'
 import { AI_ALLOWANCE_ENFORCED } from '../../aiAllowanceSwitch'
 import { periodEnd, periodEndIso, stripeRequest } from '../lib/stripe'
 import { checkoutReturnUrls } from '../../cards/paymentReturn'
@@ -144,6 +144,20 @@ export function freePremiumEndsAt(profile: AllowanceProfile, granted: boolean, n
   const grant = granted && source === 'subscription' ? firstMonthGrantWindow(profile) : null
   if (!grant) return null
   return trialEnd && trialEnd > grant.end ? trialEnd : grant.end
+}
+
+/**
+ * When the free month of an account without Premium ended: the sign-up month
+ * (and its extension) or the first-month grant, whichever was last. Null when a
+ * paid plan ended after it: that reader chose, and is not told about a trial.
+ */
+export function freePremiumEndedAt(profile: AllowanceProfile, granted: boolean): Date | null {
+  const created = Date.parse(profile.created_at ?? '')
+  // Asked at the account's first moment, trialEndsAt would miss the extension: ask at the extension's own end.
+  const trialEnd = Number.isFinite(created) ? trialEndsAt(profile, new Date(Math.max(created, PREMIUM_EXTENDED_UNTIL.getTime()))) : null
+  const last = Date.parse(profile.subscription_period_end ?? '')
+  if (Number.isFinite(last) && (!trialEnd || last > trialEnd.getTime())) return granted ? new Date(last) : null
+  return trialEnd
 }
 
 /**
@@ -736,7 +750,8 @@ export async function handleSubscriptionInfo(request: Request, env: BillingEnv, 
   const lifetime = hasLifetimeGrant(entitlement)
   const stripeEnd = typeof stripeSubscription?.currentPeriodEnd === 'string' ? Date.parse(stripeSubscription.currentPeriodEnd) : 0
   const paid = stripeSubscription && (stripeSubscription.status === 'active' || stripeSubscription.status === 'trialing' || stripeSubscription.status === 'past_due' || stripeEnd > now.getTime())
-  const freeEnd = !paid ? freePremiumEndsAt(entitlement, await hasFirstMonthReceipt(env, user.id, entitlement), now) : null
+  const granted = !paid && await hasFirstMonthReceipt(env, user.id, entitlement)
+  const freeEnd = !paid ? freePremiumEndsAt(entitlement, granted, now) : null
   // The first charge: scheduled already, or where it would fall if this reader bought a plan now.
   const scheduled = stripeSubscription?.status === 'trialing' && stripeSubscription.cancelAtPeriodEnd !== true
   const billingStart = scheduled ? stripeSubscription!.currentPeriodEnd : freeEnd ? billingStartsAt(freeEnd, now).toISOString() : null
@@ -744,6 +759,8 @@ export async function handleSubscriptionInfo(request: Request, env: BillingEnv, 
     premium: hasPremiumAccess(entitlement, now),
     lifetime,
     first_month_free_until: freeEnd ? freeEnd.toISOString() : null,
+    // For the one-time "You are now on Free" note (lab/planNotes.ts).
+    first_month_ended_at: !paid && !freeEnd && !hasPremiumAccess(entitlement, now) ? freePremiumEndedAt(entitlement, granted)?.toISOString() ?? null : null,
     billing_starts_at: billingStart,
     subscription_status: profile.subscription_status,
     subscription_period_end: profile.subscription_period_end,

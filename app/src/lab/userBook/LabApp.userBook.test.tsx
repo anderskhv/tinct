@@ -328,7 +328,7 @@ describe('Listen for a user book', () => {
 })
 
 describe('Listen for a user book without Premium', () => {
-  it('opens the account cards, with their Premium offer, when the server answers 402', async () => {
+  it('says audiobooks are Premium when the server answers 402, and Get Premium opens the plans (24 Dec 2026; the account cards at once before)', async () => {
     vi.mocked(fetchNarrationPilotInfo).mockResolvedValue({ enabled: true, provider: 'grok', voices: [{ key: 'f', label: 'Ara', persona: 'female' }], ownBooks: true })
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input)
@@ -338,8 +338,12 @@ describe('Listen for a user book without Premium', () => {
     }))
     render(<LabApp pathname="/lab/desktop" authToken="token-a" userBook={loaded()} />)
     fireEvent.click(await screen.findByTestId('lab-v2-play'))
-    await waitFor(() => expect(accountCards.open).toHaveBeenCalled())
+    const note = await screen.findByTestId('plan-note')
+    expect(note.textContent).toContain('Audiobooks are part of Premium')
+    expect(accountCards.open).not.toHaveBeenCalled()
     expect(screen.queryByTestId('lab-narration-error')).toBeNull()
+    fireEvent.click(screen.getByTestId('plan-note-plans'))
+    await waitFor(() => expect(accountCards.open).toHaveBeenCalled())
   })
 })
 

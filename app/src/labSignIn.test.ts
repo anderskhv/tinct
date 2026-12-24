@@ -223,7 +223,7 @@ describe('lab sign-in providers', () => {
     expect([...legal.querySelectorAll('a')].map(a => [a.textContent, a.getAttribute('href')])).toEqual([['Terms', '/terms'], ['Privacy notice', '/privacy']])
     expect(legal.querySelector('input')).toBeNull()
     expect(document.querySelector('[data-auth-providers]')!.compareDocumentPosition(legal) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    // Changed 2 Dec 2026 (Anders): the reading-email box is back on the sheet, above Google (before: none here).
+    // Changed 2 Dec 2026 (Anders): the reading-email box is back on the sheet; just above Continue with email since 24 Dec 2026.
     expect(legal.contains(document.querySelector('[name=emailOptIn]'))).toBe(false)
   })
 
@@ -710,7 +710,7 @@ describe('Google sign-in on tinct.app', () => {
   })
 })
 
-// The reading-email consent above Google (Anders, 2 Dec 2026; lab/signUpConsent.ts). Recorded as before the
+// The reading-email consent (Anders, 2 Dec 2026; above Continue with email since 24 Dec; lab/signUpConsent.ts). Recorded as before the
 // one-step sheet: the new auth user's metadata for an email code, and POST /api/profile { consent } for a new
 // account (Google round trip included). A returning reader's choice is never touched from here.
 describe('sign-up email consent', () => {
@@ -760,14 +760,14 @@ describe('sign-up email consent', () => {
     await settle()
   }
 
-  it('is one unticked line above Continue with Google, and its words toggle it', async () => {
+  it('is one unticked line just above Continue with email, and its words toggle it', async () => {
     await signedOut()
     expect(box().type).toBe('checkbox')
     expect(box().checked).toBe(false)
     expect(box().hasAttribute('checked')).toBe(false)
     expect(label().textContent).toBe('Email me about my reading and next books')
     expect(label().contains(box())).toBe(true)
-    expect(label().compareDocumentPosition(document.querySelector('[data-oauth="google"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(label().nextElementSibling?.matches('[data-auth-submit]')).toBe(true)
     label().querySelector('span')!.click()
     expect(box().checked).toBe(true)
     label().querySelector('span')!.click()

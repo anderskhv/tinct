@@ -364,6 +364,19 @@ describe('first month Premium labels', () => {
     // The grant is over, but the reset trial (to 14 Nov) still gives Premium: that end is named, not the grant's.
     expect(await info({ ...profile, subscription_period_end: '2026-10-01T00:00:00Z' }, receipt)).toMatchObject({ premium: true, first_month_free_until: '2026-11-14T00:00:00.000Z' })
   })
+  it('says when the free month ended, only to a reader on Free who had no plan after it', async () => {
+    const at = async (when: string, profile: Record<string, unknown>) => {
+      vi.useFakeTimers(); vi.setSystemTime(new Date(when))
+      vi.stubGlobal('fetch', vi.fn(async input => Response.json(String(input).includes('user_data?') ? [] : [profile])))
+      return (await handleSubscriptionInfo(new Request('https://tinct.app/api/subscription-info'), { ...stripeEnv, STRIPE_SECRET_KEY: '' }, user)).json()
+    }
+    const early = { created_at: '2026-11-20T09:00:00Z', subscription_status: null }
+    expect(await at('2027-01-03T12:00:00Z', early)).toMatchObject({ premium: true, first_month_ended_at: null })
+    expect(await at('2027-01-05T12:00:00Z', early)).toMatchObject({ premium: false, first_month_free_until: null, first_month_ended_at: '2027-01-04T00:00:00.000Z' })
+    expect(await at('2027-02-01T12:00:00Z', { created_at: '2026-12-24T09:00:00Z', subscription_status: null })).toMatchObject({ first_month_ended_at: '2027-01-23T09:00:00.000Z' })
+    expect(await at('2027-04-05T12:00:00Z', { ...early, subscription_status: 'canceled', period_start: '2027-03-01T00:00:00Z', subscription_period_end: '2027-04-01T00:00:00Z' })).toMatchObject({ premium: false, first_month_ended_at: null })
+    expect(await at('2027-01-05T12:00:00Z', { ...early, subscription_status: 'active' })).toMatchObject({ premium: true, first_month_ended_at: null })
+  })
   it('does not label an active paying account as a free month', async () => {
     expect(await info({ created_at: now.toISOString(), subscription_status: 'active' })).toMatchObject({ premium: true, first_month_free_until: null })
   })

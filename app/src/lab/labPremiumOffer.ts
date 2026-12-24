@@ -15,6 +15,8 @@ export type SubscriptionInfo = {
   /** Premium for life by grant (Worker: lib/aiAllowance.ts hasLifetimeGrant): never offered a plan. */
   lifetime?: boolean
   first_month_free_until?: string | null
+  /** When the free month ended, for a reader on Free since (Worker: billing.ts). */
+  first_month_ended_at?: string | null
   /** The first charge: scheduled already, or when it would fall if this reader in the free month bought a plan now. */
   billing_starts_at?: string | null
   subscription_status?: string | null

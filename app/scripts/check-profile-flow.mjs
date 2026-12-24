@@ -55,7 +55,7 @@ try {
     await page.waitForFunction(() => document.querySelector('#tinct-lab-sign-in')?.dataset.ready === 'true')
     assert.equal(await page.locator('[data-signin-title]').innerText(), 'Keep your place')
     assert.equal(await page.locator('[data-signin-copy]').innerText(), 'Pick up The Odyssey at this page on any device.')
-    assert.equal(await page.locator('[data-signin-free]').innerText(), 'Reading is free. Your first month of Premium is free, no card.')
+    assert.equal(await page.locator('[data-signin-free]').textContent(), 'Free for good. Every library book, highlights and notes.')
     const selectors = { ...DEFAULT_SELECTORS, card: '.auth-card', text: '.auth-card h1,.auth-copy,.auth-free,.auth-note,.auth-legal', tap: '[data-mode-copy=signin] button, [data-auth-submit], [data-oauth=google]', bar: null, menu: null, foot: null }
     assert.deepEqual(await checkLayout(page, { selectors }), [])
     await page.screenshot({ path: `${output}/${size}-sheet.png`, fullPage: true })

@@ -44,7 +44,7 @@ describe('Talk pricing fact', () => {
 
   it('switch on: a monthly amount of AI use, no message count', () => {
     const fact = tinctPricingFact(true)
-    expect(fact).toContain('Premium is $5 per month and includes audiobooks, adding any book and a monthly amount of AI use, shown as a bar in the app.')
+    expect(fact).toContain('Library books, Explain and Simplify are free. Premium is $5 per month and adds audiobooks, asking about any page, Talk and your own books, with a monthly amount of AI use shown as a bar in the app.')
     expect(fact).toContain('When it runs out, you can still read and listen.')
     expect(fact).not.toMatch(/messages|\b100\b|\b200\b/)
   })
