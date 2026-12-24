@@ -11,7 +11,8 @@
  *      the first turn as on later ones, within a chapter and into the next and the last;
  *   2. over the whole window, bar and foot included (the fold's shade used to jump across them in one frame),
  *      the slide's first frame is the page before it and its last frame the page after it, texture included (mean
- *      difference under one level; at most .1 % of pixels off by more than 48, a letter's antialiasing);
+ *      difference under one level, 1.25 at the landing: Linux draws the paper's grain half a level further from the
+ *      canvas than a Mac on every turn, up to 1.003, and flat paper, the fault itself, scores 1.5 to 2.5; at most .1 % of pixels off by more than 48, a letter's antialiasing);
  *   3. a turn into another chapter slides, forward and back, as a turn within one does; a jump by link does not;
  *   4. the top bar has a layer of its own before the turn.
  * In the Paper and White themes. Built dist on 127.0.0.1; other hosts stubbed; headless.
@@ -101,7 +102,7 @@ async function run(engine, theme) {
       const last = await differ(end, await shot(`${index}-after`)), to = await chapter()
       const label = `${name}, turn ${index + 1} (${from} → ${to})`
       ok(`${label}: both sheets carry drawn paper, no image to decode`, sheets.length === 2 && sheets.every(s => s.drawn && s.covers && !s.images), sheets)
-      ok(`${label}: the slide starts on the page that was there and ends on the page that stays`, first.mean < 1 && first.off < .1 && last.mean < 1 && last.off < .1, { first, last })
+      ok(`${label}: the slide starts on the page that was there and ends on the page that stays`, first.mean < 1 && first.off < .1 && last.mean < 1.25 && last.off < .1, { first, last })
     }
     ok(`${name}: no page errors`, !errors.length, errors)
     await context.close()
