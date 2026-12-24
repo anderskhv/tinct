@@ -1184,6 +1184,10 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
    and the new page on the back. */
 [data-new-reader="1"] .nr-strip { backface-visibility: hidden; contain: strict; clip-path: none; }
 [data-new-reader="1"] .nr-strip-light { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; }
+/* The page's outer edge, lifted under the pointer (edgeLift.ts). Each part stands by itself in the layer's depth. */
+[data-new-reader="1"] .nr-edge-lift { display: contents; }
+[data-new-reader="1"] .nr-edge-shadow { position: absolute; opacity: 0; pointer-events: none; background: linear-gradient(90deg, rgba(0,0,0,0) 55%, #000); }
+[data-new-reader="1"] .nr-edge-shadow.is-left { background: linear-gradient(270deg, rgba(0,0,0,0) 55%, #000); }
 /* The soft shadow on the page beneath the leaf, cut to that page. */
 [data-new-reader="1"] .nr-curl-shadow-clip { position: absolute; overflow: hidden; pointer-events: none; }
 [data-new-reader="1"] .nr-curl-shadow { position: absolute; top: 0; height: 100%; width: 360px; opacity: 0; }
