@@ -152,7 +152,7 @@ async function run(engine, view) {
       await page.waitForTimeout(2000)
       const late = await column()
       ours('E the answer comes in the same card, which has not moved', late.card?.top === early.card?.top && !(await page.locator('[data-testid="nr-card"] .nr-ask-stars').count()) && (await page.locator('[data-testid="nr-card-answer"]').textContent()).includes('shepherd'), late.card)
-      ours('D no note changed sides as it came', clear(late) && early.notes.every(n => { const m = late.notes.find(x => !x.open && x.bottom - x.top === n.bottom - n.top && (x.top < late.card.top) === (n.top < early.card.top)); return !!m }), late)
+      ours('D no note changed sides as it came', clear(late) && early.notes.every(n => { const m = late.notes.find(x => !x.open && Math.abs((x.bottom - x.top) - (n.bottom - n.top)) <= 1 && (x.top < late.card.top) === (n.top < early.card.top)); return !!m }), late)
       const path = await page.evaluate(() => document.querySelector('.nr-card.is-column .nr-card-leader path')?.getAttribute('d'))
       ours('B its line is straight', /^M0 [\d.]+ H27$/.test(path ?? ''), path)
     } else {

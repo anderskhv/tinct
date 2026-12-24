@@ -62,7 +62,17 @@ async function run(engine, theme) {
       for (let i = 0; i < pixels[0].length; i += 4) { const x = (i / 4 % width) / k, y = Math.floor(i / 4 / width) / k
         // The bar and the foot: only the 20 px at each edge, where the fold's shade lies and no word does.
         if ((y < top || y > bottom) && x > 20 && x < innerWidth - 20) continue
-        n++; const d = Math.max(Math.abs(pixels[0][i] - pixels[1][i]), Math.abs(pixels[0][i + 1] - pixels[1][i + 1]), Math.abs(pixels[0][i + 2] - pixels[1][i + 2])); sum += d; if (d > 48) off++ }
+        n++
+        // The large differences, on five device pixels side by side averaged: a letter may land up to a pixel to the side
+        // when the page is painted again (Chromium rounds each glyph), which nobody sees. A line or a shade that moved up
+        // or down, or went missing, still counts.
+        let d = 0, wide = 0
+        for (let c = 0; c < 3; c++) {
+          d = Math.max(d, Math.abs(pixels[0][i + c] - pixels[1][i + c]))
+          let run = 0; for (let k = -8; k <= 8; k += 4) run += (pixels[0][i + c + k] ?? 0) - (pixels[1][i + c + k] ?? 0)
+          wide = Math.max(wide, Math.abs(run / 5))
+        }
+        sum += d; if (wide > 48) off++ }
       return { mean: +(sum / n).toFixed(3), off: +(off / n * 100).toFixed(3) }
     }, [a.toString('base64'), b.toString('base64'), words.top, words.bottom])
     const chapter = () => page.evaluate(() => document.querySelector('[data-testid="nr-text"]')?.closest('[data-chapter]')?.getAttribute('data-chapter') ?? document.querySelector('.nr-header-line')?.textContent)
