@@ -9,8 +9,8 @@
  *   1. the title page's Summary sends ONE request: `/api/lab-chapter-notes`, kind `end`, scope `whole`, from the
  *      book's first chapter; nothing goes to `/api/lab-catch-up`;
  *   2. the answer is one card, "<book> · Summary", its paragraphs as written, with no range headings, no timeline;
- *   3. while the answer is on its way no card stands on the spread and the phone (wait, then rise); Scroll shows its
- *      loading bar;
+ *   3. while the answer is on its way no card stands on the spread (wait, then rise); Scroll shows its loading bar; the
+ *      phone's card stands at once with its stars (Anders, 25 Dec 2026);
  *   4. a failure (the first try and its silent retry) is the card's own notice with Try again, and Try again asks once more; the old timeline never opens;
  *   5. the same reader's second press sends nothing (the card is on the device);
  *   6. the chapter's own Summary under its head still asks for the chapter (no `scope`), its own card.
@@ -117,10 +117,10 @@ for (const layout of LAYOUTS) {
   await reader.page.waitForTimeout(500)
   const waiting = await reader.page.evaluate(selector => {
     const card = document.querySelector(selector)
-    return { card: !!card, bar: !!document.querySelector('[data-testid="nr-card-load"]'), holder: !!document.querySelector('[data-testid="nr-card-holder"]'), timeline: !!document.querySelector('.lab-catch-up, [data-testid="lab-catch-up-sheet"], [data-testid="nr-catch-up"]') }
+    return { card: !!card, stars: !!card?.querySelector('.nr-stars'), bar: !!document.querySelector('[data-testid="nr-card-load"]'), holder: !!document.querySelector('[data-testid="nr-card-holder"]'), timeline: !!document.querySelector('.lab-catch-up, [data-testid="lab-catch-up-sheet"], [data-testid="nr-catch-up"]') }
   }, CARD)
-  ok(`${tag}: while the answer is on its way ${layout.quiet ? 'no card stands (wait, then rise)' : 'the margin shows its loading bar'}`,
-    layout.quiet ? !waiting.card && waiting.holder && !waiting.timeline : waiting.card && waiting.bar && !waiting.timeline, waiting)
+  ok(`${tag}: while the answer is on its way ${layout.phone ? 'the card stands with its stars' : layout.quiet ? 'no card stands (wait, then rise)' : 'the margin shows its loading bar'}`,
+    layout.phone ? waiting.card && waiting.stars && !waiting.timeline : layout.quiet ? !waiting.card && waiting.holder && !waiting.timeline : waiting.card && waiting.bar && !waiting.timeline, waiting)
   await shot(reader.page, `${tag}-wait`)
   const drawn = await cardHas(reader.page, 'WHOLE-ONE')
   await reader.page.waitForTimeout(500)

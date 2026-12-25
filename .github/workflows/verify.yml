@@ -942,6 +942,11 @@ jobs:
       - name: Play on the spread, no veil and ▶/■ that tells the truth (F3)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-play-veil.mjs
+      # Anders, 25 Dec 2026: held blank paper on the phone makes a note where the finger is, and its mark stays there
+      # (after closing, a turn, a reload, under a fold); a held word is still selected, a tap turns, a swipe folds.
+      - name: Notes on the phone's blank paper
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-paper-note.mjs --engines chromium
       # Owner, 10 Dec 2026, on a real iPhone: the phone's page turn lost its last line for a moment and the text jumped.
       # The slide's first and last frames against the page before and after, the copy's words against the page's, and
       # the page standing still after the turn (Chromium with the iPhone's viewport and touch, 390 × 844 and 390 × 664).
