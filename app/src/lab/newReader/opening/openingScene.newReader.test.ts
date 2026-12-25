@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  flightPose, flightProgress,
+  OPENING_FLIGHT, flightPose, flightProgress,
   OPENING_BOOK, OPENING_LATE_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SLOW_MS, OPENING_SPREAD, OPENING_STACK, openingDesktopLayout, openingTooLate, stackAngles, stackSwing, pageGroundStart, pageOpening, sheetBox, sheetOpening, pageStart, pageSwing, parseOpeningRecord,
   spreadOpening, spreadStart, spreadSwing, swingProgress, type OpeningRecord,
 } from './openingScene'
@@ -239,9 +239,14 @@ describe('the book flies from the shelf to the desk in one motion (Anders, 25 De
     const end = flightPose(1, shelf, desk).R
     for (const k of ['x', 'y', 'w', 'h'] as const) expect(end[k]).toBeCloseTo(desk[k], 6)
   })
-  it('neither creeps at the start nor rushes later', () => {
-    const steps = Array.from({ length: 60 }, (_, i) => flightProgress((i + 1) / 60) - flightProgress(i / 60))
-    expect(Math.max(...steps) * 60).toBeLessThan(1.45)
-    expect(flightProgress(.15)).toBeGreaterThan(.13)
+  it('neither creeps at the start nor rushes later, and never stands still before the end', () => {
+    const steps = Array.from({ length: 62 }, (_, i) => flightProgress((i + 1) / 62) - flightProgress(i / 62)) // 60 a second
+    expect(Math.max(...steps)).toBeLessThan(.036)
+    expect(flightProgress(.12)).toBeGreaterThan(.13)
+    const { ms, tail, rest } = OPENING_FLIGHT
+    expect(flightProgress(ms / (ms + tail))).toBeCloseTo(1 - rest, 6)
+    expect(Math.min(...steps)).toBeGreaterThan(0)
+    // No step in the speed anywhere: the change from one frame to the next is small.
+    for (let i = 1; i < steps.length; i++) expect(Math.abs(steps[i] - steps[i - 1]), `frame ${i}`).toBeLessThan(.011)
   })
 })

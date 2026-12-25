@@ -691,7 +691,7 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
   const store=desk=>{try{sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(desk));return true;}catch{return false;}};
   let picture=null;
   if(card)try{picture=await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1),
-   keep:url=>store({...stamp,picture:url,card,bound:canvas.dataset.leather==='1',...(openingRise?{lifted:true}:{}),...(scroll?{scroll:true}:{})})});}catch{}
+   keep:url=>store({...stamp,picture:url,card,bound:canvas.dataset.leather==='1',...(openingRise?{riseAt:openingRiseAt}:{}),...(scroll?{scroll:true}:{})})});}catch{}
   // Its presence tells the reader's page to fly the book (openingRun.ts); without it this function flies it, as before.
   // Scroll mode's flight (openingRun.ts `scrollFly`) needs the picture: without it the opening is the one every reader has.
   if(scroll&&!picture)throw new Error('no picture of the shelf');
@@ -731,8 +731,8 @@ function newOpeningPhone(W,id){
 }
 // The desktop's book rises at the tap and stays up: the reader's page takes it from there (openingRun.ts), so it only grows
 // (Anders, 25 Dec 2026: "first becomes smaller"). A phone's card gives under the finger.
-let openingRise=null;
-function openingTap(canvas,rise=false){if(reduced.matches)return;try{openingRise?.cancel();openingRise=null;if(rise){openingRise=canvas.animate([{transform:'none'},{transform:'translateY(-3px) scale(1.03)'}],{duration:180,easing:'ease-out',fill:'forwards',composite:'add'});return;}canvas.animate([{transform:'scale(1)',easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(.97)',offset:.5,easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(1)'}],{duration:180,easing:'linear',composite:'add'});}catch{}}
+let openingRise=null,openingRiseAt=0;
+function openingTap(canvas,rise=false){if(reduced.matches)return;try{openingRise?.cancel();openingRise=null;if(rise){openingRiseAt=Date.now();openingRise=canvas.animate([{transform:'none',easing:'ease-out'},{offset:.18,transform:'translateY(-3px) scale(1.03)'},{transform:'translateY(-7px) scale(1.06)'}],{duration:1000,fill:'forwards',composite:'add'});return;}canvas.animate([{transform:'scale(1)',easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(.97)',offset:.5,easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(1)'}],{duration:180,easing:'linear',composite:'add'});}catch{}}
 async function openNewReaderBook(book,canvas){
  if(newOpening||leaving)return;newOpening={};leaving=true;
  // The tap has the connection: the reader's warm-up stops sending (its covers are dropped).

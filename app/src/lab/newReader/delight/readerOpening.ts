@@ -13,7 +13,7 @@ import grainUrl from '../realism/leather-grain.webp'
 import { coverURL, mountBookOpening, type BookOpening } from './bookOpening'
 import { warmMarble } from './edges'
 import { manualClock, play } from './clock'
-import { bookGeom } from './motion'
+import { E, bezier, bookGeom } from './motion'
 import { openingTwo } from '../opening/openingTwo'
 
 export type FlyleafPages = 'flyleaf' | 'first'
@@ -187,11 +187,18 @@ function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }
     if (!changing.length) return
     // Visibility interpolates as visible between keyframes. Switch faces together
     // at edge-on so the cover print never shows through its reverse.
-    const kfs = t.map((f, i) => { const o: Keyframe = { offset: f.offset }
-      if (i + 1 < t.length && f.visibility !== t[i + 1].visibility) o.easing = 'steps(1, end)'
-      for (const p of changing) if (f[p] !== '') o[p] = f[p]; return o })
+    // What the compositor cannot play (the clip that goes on the last frame, the faces' switch) is a motion of its own. In
+    // one motion with the glide it kept the whole of it on the page's busy thread: the title page came after its cover,
+    // and a strip of it showed beyond the spine (Anders's recording, 25 Dec 2026).
+    const glides = (p: string) => p === 'transform' || p === 'translate' || (p === 'opacity' && !changing.includes('visibility'))
+    for (const props of [changing.filter(glides), changing.filter(p => !glides(p))]) {
+      if (!props.length) continue
+      const kfs = t.map((f, i) => { const o: Keyframe = { offset: f.offset }
+        if (props.includes('visibility') && i + 1 < t.length && f.visibility !== t[i + 1].visibility) o.easing = 'steps(1, end)'
+        for (const p of props) if (f[p] !== '') o[p] = f[p]; return o })
+      runs.push(e.animate(kfs, { duration: a.dur, easing: 'linear', fill: 'both' }))
+    }
     e.style.display = ''
-    runs.push(e.animate(kfs, { duration: a.dur, easing: 'linear', fill: 'both' }))
   })
   // No layout while it plays: each strip keeps one width. The leaf sets a strip's width so neighbours overlap by about
   // 1.6 screen px (seamless edge-on); here every strip but the free edge's overlaps its neighbour by 11 px of its own
@@ -216,11 +223,26 @@ function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }
     stop,
     async start() {
       if (cancelled) return
+      // Its layers show for the first time now. Their first paint is over before the clock starts: in Safari the cover's
+      // first visible frame stood 80 degrees open (Anders's recording, 25 Dec 2026).
+      // Chrome's compositor starts the clock on that first frame by itself.
+      if (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium/.test(navigator.userAgent)) await new Promise<void>(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok())))
+      if (cancelled) return
       runs.forEach(r => r.play())
       await Promise.all(runs.map(r => r.finished.catch(() => undefined)))
       if (!cancelled) { a.frame(a.dur); stop() }
     },
   }
+}
+
+/** The second opening's board: it leaves at once (the flight's motion goes on in it) and has no long tail before the room comes. */
+const secondSwing = bezier(.25, .15, .55, 1)
+/** How far into `E.inOut`, the curve the frames are drawn with, the board stands at `u` of its time. */
+export function throughSwing(u: number): number {
+  const want = secondSwing(Math.max(0, Math.min(1, u)))
+  let low = 0, high = 1
+  for (let i = 0; i < 30; i++) { const mid = (low + high) / 2; if (E.inOut(mid) < want) low = mid; else high = mid }
+  return u >= 1 ? 1 : u <= 0 ? 0 : (low + high) / 2
 }
 
 export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpening | null> {
@@ -244,7 +266,7 @@ export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpen
       // The second opening (D12): the rest of S.open in `span` ms, made while the book flies, played once it has landed.
       const rest = book.open.dur - from
       stop?.(); stop = null
-      const swing = baked(o.root, { dur: two.span, frame: (t) => book.open.frame(from + rest * (t / two.span) ** .75) }) // the board leaves at once: the flight's motion goes on in it
+      const swing = baked(o.root, { dur: two.span, frame: (t) => book.open.frame(from + rest * throughSwing(t / two.span)) })
       // Resizing can replace the prepared board before the previous flight
       // lands. Its tracks must no longer move the shared pages underneath.
       stop = swing.stop
