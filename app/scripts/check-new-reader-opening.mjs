@@ -639,7 +639,7 @@ for (const book of ['bible', BOOK]) {
       check('opening 2: no frame without the book from the tap to the landing', before.length > 10 && before.every(s => s.card || s.fly), `${before.filter(s => !s.card && !s.fly).length} of ${before.length} frames empty`)
       check('opening 2: the library\'s picture stays whole until the board opens', seen.filter(s => s.shelf === 'over').length > 10 && seen.every(s => s.shelf !== 'over' || s.opacity === 1) && seen.every(s => s.opacity == null || s.opacity === 1 || s.now >= t.handover - 20))
       const fading = seen.filter(s => s.shelf === 'under' && s.opacity > 0 && s.opacity < 1)
-      check('opening 2: it dissolves gradually once the board opens (about 1.5 s)', fading.length > 10 && fading.at(-1).now - t.handover > 1000 && fading.at(-1).now - t.handover < 2200, `${fading.length} frames, last ${fading.length ? Math.round(fading.at(-1).now - t.handover) : '-'} ms after the hand-over`)
+      check('opening 2: it dissolves gradually once the board opens (about 0.9 s: the 520 ms swing, then the room)', fading.length > 10 && fading.at(-1).now - t.handover > 750 && fading.at(-1).now - t.handover < 2200, `${fading.length} frames, last ${fading.length ? Math.round(fading.at(-1).now - t.handover) : '-'} ms after the hand-over`)
       check('opening 2: ends on the reader\'s spread, endpaper facing the title page', await onSpread(page) && await visible(page, '[data-testid="nr-front-landing"]'))
       check('opening 2: no place written', await placeOf(page) == null)
       console.log(`  opening 2 (report only): flight ${Math.round(t.landed - t.flight)} ms, rest on the closed cover ${Math.round(t.handover - t.landed)} ms, waited ${!!t.waited}`)
