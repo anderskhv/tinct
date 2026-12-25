@@ -12,9 +12,13 @@ export interface CharacterSelection { card: ReleasedCard; cutoff: PassagePoint; 
 export interface VerifiedCharacters { edition: CharacterEdition; paragraphs: Record<string, string[]> }
 export const normalizeParagraph = (text: string) => text.replace(/\n/g, ' ').replace(/ {2,}/g, ' ')
 export const comparePoint = (a: PassagePoint, b: PassagePoint) => a.chapterNumber - b.chapterNumber || a.paragraphIndex - b.paragraphIndex || a.offset - b.offset
+/** Every byte's two hex digits. A long novel is checked in thousands of digests; formatting each byte afresh was most of that work. */
+const HEX = Array.from({ length: 256 }, (_, byte) => byte.toString(16).padStart(2, '0'))
 export async function sha256(data: string | ArrayBuffer): Promise<string> {
   const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data
-  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), byte => byte.toString(16).padStart(2, '0')).join('')
+  let hex = ''
+  for (const byte of new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) hex += HEX[byte]
+  return hex
 }
 const EN = ['original-en', 'modern-en']
 /**

@@ -613,8 +613,11 @@ export const LabNativePaginator = memo(function LabNativePaginator({
         // starts, its last line's spacing, right after fitting it) reads that
         // layout instead of building it again.
         let onStage = ''
+        // The furthest paragraph any trial has laid out.
+        let reached = 0
         const stageRows = measureRowsState()
         const paint = (segments: ChapterPageSegment[], first: boolean, withEnd: boolean) => {
+          for (const segment of segments) reached = Math.max(reached, segment.paragraphIndex)
           const trial = JSON.stringify([segments, first, withEnd])
           if (trial === onStage && stage.isConnected) return
           onStage = trial
@@ -681,9 +684,28 @@ export const LabNativePaginator = memo(function LabNativePaginator({
         const planAt = performance.now()
         // Painted as the page paints it, a transcript turn's time and speaker
         // included: the speaker's heavier weight moves the line ends.
-        const planKey = yield* planHyphenationSteps(stage, paragraphs, breakLang, (p, words, text, plan, paragraphIndex) => {
+        const planTo = (count: number) => planHyphenationSteps(stage, count < paragraphs.length ? paragraphs.slice(0, count) : paragraphs, breakLang, (p, words, text, plan, paragraphIndex) => {
           labMeasureParagraphInto(p, words, { text, from: 0 }, { plan, turn: transcriptTurns(paragraphs)?.get(paragraphIndex) })
         }, header.matches('.nr-chapter-head.has-initial') ? header : undefined)
+        // An opening page shown before the rest (`headFirst`) waits only for the plans it can use: those of the column
+        // flow's first three pages. The others are made before any later page is laid out (`planRest`), so every page
+        // is measured and painted with the plans it always had. Planning a long chapter whole held its first page back
+        // 0.8 s on a slow phone (25 Dec 2026).
+        const headPlans = headFirstRef.current && !publishedPages && !keepPages?.length && pages.length >= HEAD_FIRST_MIN_PAGES
+          ? Math.min(paragraphs.length, pages[HEAD_FIRST_MIN_PAGES - 1].paragraphIndex + 1) : paragraphs.length
+        let planned = headPlans
+        const planKey = yield* planTo(headPlans)
+        const planRest = function* (): Generator<void, string> {
+          if (planned >= paragraphs.length) return planKey
+          planned = paragraphs.length
+          // The planner lays its paragraph out alone on the stage, as before the first trial.
+          header.hidden = true
+          stage.replaceChildren()
+          onStage = ''
+          const key = yield* planTo(paragraphs.length)
+          onStage = ''
+          return key
+        }
         traceLayout('hyphen-plan', planAt)
         onStage = ''
         const lengths = sourceWords.map(words => words.length)
@@ -706,20 +728,32 @@ export const LabNativePaginator = memo(function LabNativePaginator({
           if (!measured) measuredRef.current.set(paragraphs, measured = new Map())
           const known = measured.get(layout) ?? sharedChapterMap(layout, paragraphs)
           if (known) {
+            yield* planRest()
             pages = known
             traceHow = 'cached'
             measured.delete(layout)
           } else {
             const preflight = pages
             const opening: { page: ChapterHearingPage | null; closed: readonly ChapterHearingPage[] } = { page: null, closed: [] }
-            const steps = measuredDesktopPageSteps(lengths, fits, wordBreaks, Infinity, paragraphs, undefined, lineStarts, tailGap, closed => {
+            const layOut = () => measuredDesktopPageSteps(lengths, fits, wordBreaks, Infinity, paragraphs, undefined, lineStarts, tailGap, closed => {
               if (!opening.page && closed.length) opening.page = closed[0]
               opening.closed = closed
             }, keepSpeakers)
+            let steps = layOut()
             const headOnly = headFirstRef.current && !publishedPages && preflight.length >= HEAD_FIRST_MIN_PAGES
+            if (!headOnly) yield* planRest()
             const layoutAt = performance.now()
             let step = headOnly ? steps.next() : nativePaginationSlice(steps)
             while (!step.done && headOnly && !opening.page) step = steps.next()
+            if (planned < paragraphs.length && (step.done || reached >= planned)) {
+              // The opening page looked past the planned paragraphs: plan them all and lay it out again.
+              yield* planRest()
+              opening.page = null
+              opening.closed = []
+              steps = layOut()
+              step = steps.next()
+              while (!step.done && !opening.page) step = steps.next()
+            }
             const start = !step.done && opening.page ? labResumeAfterPage(opening.page, lengths) : null
             const head = headOnly && start && opening.page ? [opening.page, ...provisionalPagesAfter(preflight, start)] : null
             if (!step.done) {
@@ -743,6 +777,13 @@ export const LabNativePaginator = memo(function LabNativePaginator({
                 }
               }
               const layoutMap = measured
+              const laidOut = steps
+              const remaining = (function* (): Generator<unknown, ChapterHearingPage[] | null> {
+                // Plans made with another set of loaded fonts belong to another layout: measure afresh.
+                const key = yield* planRest()
+                if (key !== planKey) return null
+                return yield* laidOut
+              })()
               // The same layout carries on from the page it closed, on the
               // same stage, once that page has painted (two frames, then a task).
               const pending = { frame: 0, timer: 0 }
@@ -764,9 +805,9 @@ export const LabNativePaginator = memo(function LabNativePaginator({
                   return
                 }
                 const drainAt = performance.now()
-                const next = nativePaginationSlice(steps)
+                const next = nativePaginationSlice(remaining)
                 if (!next.done) { rest = pending; pending.timer = window.setTimeout(finish, 0); return }
-                stageMeasuring(false)
+                if (!next.value) { schedule(); return }
                 let full = next.value
                 const fitAt = performance.now()
                 traceLayout('finish-drain', drainAt)
@@ -777,6 +818,8 @@ export const LabNativePaginator = memo(function LabNativePaginator({
                 while (layoutMap.size > MEASURED_LAYOUTS) layoutMap.delete(layoutMap.keys().next().value!)
                 if (end) end.hidden = true
                 stage.replaceChildren()
+                // Only now: it lays the whole column flow back in, which the end's trials above would each wait for.
+                stageMeasuring(false)
                 if (placements.length === wordNodes.length && chapterPagesCover(paragraphs, full) && (!publishedPages || publishedPartial || !sameChapterPages(publishedPages, full))) {
                   publishedPages = full
                   publishedPartial = false
