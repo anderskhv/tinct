@@ -6,6 +6,7 @@ Live log per CLAUDE.md. Format: one row per decision, logged at the moment it's 
 
 | Date | Decision | Category | Escalated? | Reasoning |
 |---|---|---|---|---|
+| 2026-12-24 | The desktop page lifts as it turns, reaching 12 px past the book's head and foot at its highest on every screen, with a slightly deeper shadow. | Reader | Anders | He liked the lift in the moving picture. On 16 Dec he had ruled out 26 to 56 px, so the reach is capped. The marbled first page, resting pages and notes are untouched. |
 | 2026-12-24 | Paper behind Safari's bars is on for the new reader in Safari on an iPhone, and nowhere else. | Reader | Anders | He read with it on his iPhone ("works really well") and released it. Other browsers show nothing behind their bars. |
 | 2026-12-24 | A swipe back from a chapter's first page folds to the last page of the chapter before, as every other swipe does. The page is laid out while the reader rests on the first page. | Reader | Anders | "it scrolls instead of peels". A Bible book's title page still turns as before. |
 | 2026-12-24 | Sideways on a phone, an open card's margin number hides and a saved card stands level with its line. | Reader | No | The number lay across the card's text. |

@@ -202,8 +202,9 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
   }
   for (const way of ['forward', 'back']) {
     const t = runs.docked[way], c = runs.closed[way]
-    const outside = t.frames.filter(f => f.n === 0 || f.left < t.book.left - 2 || f.right > t.book.right + 2 || f.top < t.book.top - 2 || f.bottom > t.book.bottom + 2)
-    ok(`T1 ${way}: beside the column the leaf stands in every frame, inside the book's box, with no sideways scale above it`, t.length > 0 && t.frames.length === STEPS + 1 && outside.length === 0 && t.frames.every(f => !f.scaled), { book: t.book, bad: outside.length, first: outside[0] ?? null })
+    // It lifts up to 12 px past the head and the foot (Anders, 24 Dec 2026; NrLeafCurl.ts LIFT), never past the sides.
+    const outside = t.frames.filter(f => f.n === 0 || f.left < t.book.left - 2 || f.right > t.book.right + 2 || f.top < t.book.top - 12.5 || f.bottom > t.book.bottom + 12.5)
+    ok(`T1 ${way}: beside the column the leaf stands in every frame, between the book's sides and no more than 12 px past its head or foot, with no sideways scale above it`, t.length > 0 && t.frames.length === STEPS + 1 && outside.length === 0 && t.frames.every(f => !f.scaled), { book: t.book, bad: outside.length, first: outside[0] ?? null })
     const first = way === 'forward' ? t.frames[0] : t.frames[STEPS]
     ok(`T1 ${way}: lying flat the leaf covers its page edge to edge (the docked page's own width)`, Math.abs((first.right - first.left) - t.book.page) < 4, { leaf: Math.round(first.right - first.left), page: Math.round(t.book.page) })
     const a = share(t), b = share(c)

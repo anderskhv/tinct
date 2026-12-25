@@ -4,9 +4,9 @@
  * audit 2 F4; the plate speed report of 16 Dec 2026). Switch on, built dist served on 127.0.0.1, every other host
  * stubbed, headless Chromium.
  *
- *   L1  the turning leaf keeps the page's exact height: its strips' bounding box, sampled every frame of a turn forward
- *       and back on the Bible's spread, never reaches above the page's head or below its foot (it reached 26–56 px past
- *       them in perspective: "the left page becomes too big (height) when it turns")
+ *   L1  the turning leaf lifts a little: its strips' bounding box, sampled every frame of a turn forward and back on
+ *       the Bible's spread, reaches past the page's head and foot, and never by more than 12 px (Anders, 24 Dec 2026; it
+ *       reached 26-56 px before 16 Dec 2026: "the left page becomes too big (height) when it turns")
  *   L2  the turning leaf shows only the faces that face the reader, in Chromium and WebKit: sampled every frame of a
  *       turn forward and back, no strip is shown while it faces away (its normal points from the reader) and exactly
  *       one face of each strip is shown (computed visibility and opacity). WebKit did not honour backface-visibility on the strips, so past 90° the old
@@ -167,12 +167,12 @@ async function leafDuring(page, key) {
   return { frames: sample.frames.length, over: Math.round(over * 100) / 100, head: sample.head, foot: sample.foot }
 }
 
-// ---- L1: the turning leaf keeps the page's height (the Bible on the spread, as in the owner's recording) ----
+// ---- L1: the turning leaf lifts, by no more than 12 px (the Bible on the spread, as in the owner's recording) ----
 {
   const { context, page, errors } = await open(handoffAt('bible', GALATIANS_1 + 2, 0, 0, 'bsb-en'))
   for (const key of ['ArrowRight', 'ArrowLeft']) {
     const leaf = await leafDuring(page, key)
-    ok(`L1 ${key === 'ArrowRight' ? 'forward' : 'back'}: the turning leaf never reaches past the page's head or foot (overshoot ≤ 0.5 px over every frame)`, leaf.frames >= 5 && leaf.over <= 0.5, leaf)
+    ok(`L1 ${key === 'ArrowRight' ? 'forward' : 'back'}: the turning leaf lifts, and reaches no more than 12 px past the page's head or foot over every frame`, leaf.frames >= 5 && leaf.over > 4 && leaf.over <= 12.5, leaf)
     await page.waitForTimeout(900)
   }
   ok('L1: no page error', errors.length === 0, errors)
