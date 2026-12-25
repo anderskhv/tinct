@@ -16,7 +16,7 @@
  * the reader's first load (S1 V2).
  */
 import { drawCover, type Leather } from './cover'
-import { canvasURL, edgeCut, leftHalfURL, pageShape, type PageShape, type PlateSource } from './edges'
+import { canvasURL, edgeCut, leftHalfURL, pageShape, plateInMemory, type PageShape, type PlateSource } from './edges'
 import { LeafView, imageFace } from './leafView'
 import { OPEN_DUR, openFrame, rigidPhi, type BookGeom } from './motion'
 import type { Animation } from './clock'
@@ -89,7 +89,7 @@ function shapeFace(G: BookGeom, shp: PageShape, content: HTMLElement | null, sid
 }
 
 export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpening> {
-  const { G, plate } = o
+  const { G } = o, plate = plateInMemory(o.plate)
   const lw = G.W / 2 + G.ov.r, lh = G.H + G.ov.t + G.ov.b
   const ret = o.variant === 'return'
   const cut = edgeCut(G, plate)

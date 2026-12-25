@@ -68,6 +68,17 @@ export async function canvasURL(c: HTMLCanvasElement, pixels?: ImageData): Promi
 
 const canvas = (w: number, h: number): HTMLCanvasElement => Object.assign(document.createElement('canvas'), { width: w, height: h })
 
+/**
+ * The plate copied into memory once, for the opening's cuts. Each cut read the plate itself back from the graphics card,
+ * which stopped the book's flight for 50 ms in all (Chrome, 25 Dec 2026). The plate on the page stays the card's own.
+ */
+export function plateInMemory(P: PlateSource): PlateSource {
+  const c = canvas(P.canvas.width, P.canvas.height), x = c.getContext('2d', { willReadFrequently: true })
+  if (!x) return P
+  x.drawImage(P.canvas, 0, 0)
+  return { ...P, canvas: c }
+}
+
 /** Where the left page's paper begins (CSS px from the page block's left): the board comes right up to it. */
 export function edgeCut(G: BookGeom, P: PlateSource): number {
   const { dpr } = P, y = Math.round((P.oy + G.H / 2) * dpr), n = Math.round(G.mid / 3 * dpr)
