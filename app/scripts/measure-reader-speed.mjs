@@ -200,7 +200,11 @@ async function measureLibrary(build, server, engine, surface, quick) {
   try {
     const from = server.log.length
     await page.goto(`${server.origin}/library?sharedReader=1&newReader=1`, { waitUntil: 'commit' })
-    await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 60000 })
+    // The cover is painted before it is seen: it stays hidden, and takes no tap, until its binding is drawn (library_2/styles.css, data-await-binding).
+    await page.waitForFunction(() => {
+      const cover = document.querySelector('#hero-book canvas[data-painted]')
+      return cover && document.documentElement.classList.contains('library-ready') && getComputedStyle(cover).visibility === 'visible'
+    }, null, { timeout: 60000 })
     const libraryAt = await page.evaluate(() => Math.round(performance.now()))
     await wait(quick ? 700 : 9000)
     const libraryKb = Math.round(server.log.slice(from).reduce((sum, item) => sum + item.bytes, 0) / 1024)

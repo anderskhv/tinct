@@ -10,6 +10,8 @@
  * map is whole: a chapter opened from its start first carries a stand-in map, which must not be compared.
  * A place is book:chapter:paragraph[:edition]. WebKit is the one that matters: two changes that kept every page in
  * Chromium moved pages there (25 Dec 2026).
+ * WebKit can break a few chapters in two ways from one opening to the next, in the same build (the-republic:2:0,
+ * crime-and-punishment:3:0, bold-conjectures-volume-1:23:4): run a place that differs again, on both builds, before blaming the change.
  * Built dists on 127.0.0.1, headless and muted; every other host and every /api/ route is stubbed.
  */
 import { chromium, webkit } from '@playwright/test'
@@ -23,7 +25,7 @@ const option = (name, fallback) => { const at = args.indexOf(name); return at >=
 const PLACES = option('--places', [
   'moby-dick:1:0', 'moby-dick:1:6', 'moby-dick:54:0', 'moby-dick:54:10', 'pride-and-prejudice:18:20', 'hamlet:3:4', 'king-lear:1:0',
   'bible:1:0:kjv-en', 'crime-and-punishment:3:0', 'the-republic:2:0', 'jane-eyre:5:0', 'sonnets:1:0', 'middlemarch:64:7',
-  'on-liberty:4:17', 'bold-conjectures-volume-1:23:4', 'werther:56:0:modern-en',
+  'on-liberty:4:17', 'bold-conjectures-volume-1:23:4', 'werther:76:0',
 ].join()).split(',')
 const [width, height] = option('--size', '390x844').split('x').map(Number)
 const builds = [option('--dist', 'dist'), option('--compare', '')]
@@ -70,16 +72,19 @@ async function maps(dist, engine) {
   return found
 }
 
+// Failed until every place has been compared: a run cut short must not pass.
+process.exitCode = 1
 let bad = 0
 for (const engine of option('--engines', 'webkit,chromium').split(',')) {
   const [old, now] = await Promise.all(builds.map(dist => maps(dist, engine)))
-  let pages = 0
+  let pages = 0, alike = 0
   for (const place of PLACES) {
     const a = old[place], b = now[place]
     if (a.error || b.error || !a.maps.length) { bad++; console.log(`FAIL ${engine} ${place}: not read (${a.error || b.error || 'no page map'})`); continue }
     if (JSON.stringify(a) !== JSON.stringify(b)) { bad++; console.log(`FAIL ${engine} ${place}: the pages differ (${a.maps.map(map => JSON.parse(map).length)} and ${b.maps.map(map => JSON.parse(map).length)})`); continue }
+    alike++
     pages += Math.max(...a.maps.map(map => JSON.parse(map).length))
   }
-  console.log(`${engine} ${width}x${height}: ${PLACES.length} places compared, ${pages} pages alike`)
+  console.log(`${engine} ${width}x${height}: ${alike} of ${PLACES.length} places alike, ${pages} pages`)
 }
 process.exit(bad ? 1 : 0)

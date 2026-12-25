@@ -89,7 +89,8 @@ export async function shapedServer(dist, { rtt = 0, mbps = 0, api = () => null }
     return entry
   }
   const server = http2.createSecureServer({ key, cert, allowHTTP1: false })
-  server.on('session', session => { session.openedAt = performance.now(); session.on('error', () => {}) })
+  const sessions = new Set()
+  server.on('session', session => { sessions.add(session); session.on('close', () => sessions.delete(session)); session.on('error', () => {}) })
   server.on('stream', (stream, headers) => {
     stream.on('error', () => {})
     const url = new URL(headers[':path'], 'https://localhost')
@@ -128,6 +129,6 @@ export async function shapedServer(dist, { rtt = 0, mbps = 0, api = () => null }
     origin: `https://localhost:${server.address().port}`, spki, log,
     /** Another line speed from here on (0 and 0 is the machine's own speed). */
     shape(next) { net.rtt = next.rtt; net.mbps = next.mbps; line = sharedLine(next.mbps) },
-    close: () => { server.close(); setTimeout(() => process.exit(process.exitCode ?? 0), 200).unref() },
+    close: () => { server.close(); for (const session of sessions) session.destroy() },
   }
 }
