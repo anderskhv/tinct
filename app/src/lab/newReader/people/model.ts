@@ -5,11 +5,11 @@
  */
 export type State = [chapter: number, who: string, card: string, now: string]
 /** '' stays, 'v' passes through, 'r' is only reported to be there. */
-export type Stop = [chapter: number, place: string, text: string, kind: '' | 'v' | 'r', note?: string]
+export type Stop = [chapter: number, place: string, text: string, kind: '' | 'v' | 'r', note?: string, then?: [chapter: number, text: string][]]
 export interface Person {
   name: string; short: string; weight: 0 | 1 | 2; parent?: string; spouse?: string; died?: number
   first: Record<string, [number, number] | null>; seen: number[]
-  states: State[]; story: [number, string][]; trips: Stop[]
+  states: State[]; trips: Stop[]
 }
 export interface Place { name: string; at: [number, number]; what: string; in: string; rough?: boolean; notes: [number, string][]; area?: Area }
 /** Somewhere without one spot: a stretch of land, or a mountain range along a line. */
@@ -51,18 +51,6 @@ export function stateOf(person: Person, here: Here): { who: string; card: string
 
 export const bookOf = (data: PeopleData, chapter: number) => last(data.books.filter(book => book[0] <= chapter))?.[1] ?? ''
 
-/** Their story so far, one paragraph for each of the book's parts. */
-export function storyOf(data: PeopleData, id: string, here: Here): [string, string][] {
-  const parts: [string, string][] = []
-  for (const [chapter, text] of data.people[id].story) {
-    if (chapter >= here.chapter) continue
-    const book = bookOf(data, chapter), part = last(parts)
-    if (part?.[0] === book) part[1] += ` ${text}`
-    else parts.push([book, text])
-  }
-  return parts
-}
-
 /** What each other person is to this one, said from this one's side. The newest entry wins. */
 export function tiesOf(data: PeopleData, id: string, here: Here): Record<string, string> {
   const ties: Record<string, string> = {}
@@ -74,7 +62,17 @@ export function tiesOf(data: PeopleData, id: string, here: Here): Record<string,
   return ties
 }
 
-export const tripOf = (data: PeopleData, id: string, here: Here) => (data.people[id]?.trips ?? []).filter(stop => stop[0] < here.chapter)
+/** The people who matter to someone just now: the bigger parts first, and of those the ones something last happened with. */
+export function circleOf(data: PeopleData, id: string, here: Here): [id: string, tie: string][] {
+  const latest: Record<string, number> = {}
+  data.ties.forEach(([a, b, chapter], index) => { if (chapter < here.chapter) { if (a === id) latest[b] = index; else if (b === id) latest[a] = index } })
+  return Object.entries(tiesOf(data, id, here)).sort(([a], [b]) => data.people[b].weight - data.people[a].weight || latest[b] - latest[a]).slice(0, CIRCLE)
+}
+const CIRCLE = 7
+
+/** Where they have been. What happened at a stop later on is added once the reader has got there. */
+export const tripOf = (data: PeopleData, id: string, here: Here): Stop[] => (data.people[id]?.trips ?? []).filter(stop => stop[0] < here.chapter)
+  .map(stop => { const more = stop[5]?.filter(entry => entry[0] < here.chapter); return more?.length ? [stop[0], stop[1], [stop[2], ...more.map(entry => entry[1])].join(' '), stop[3], stop[4]] : stop })
 export const dead = (person: Person, here: Here) => person.died !== undefined && person.died < here.chapter
 
 /** Where someone is now. A passing visit goes stale after a few chapters unheard of, a home after many. */

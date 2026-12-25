@@ -6,7 +6,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { plateOutline, spreadClip } from '../core/leafClip'
-import { bookOf, crowdOf, isPlace, placeOf, statusOf, storyOf, toldOf, tripOf, type Here, type MapShapes, type PeopleData } from './model'
+import { bookOf, crowdOf, isPlace, placeOf, statusOf, toldOf, tripOf, type Here, type MapShapes, type PeopleData } from './model'
 import { Beside, type PeopleBox, type PeopleSurface } from './NrPeopleView'
 import { Head, Linked } from './parts'
 import { areaBox, drawArea } from './area'
@@ -226,6 +226,9 @@ export function NrPeopleMap({ data, here, surface, box, rootRef, style, pick, st
         if (!inside(point)) continue
         const area = data.places[id].area, shape = area && areaBox(area, place2d), node = element('div', `nr-pm-label${area ? ' is-area' : ''}${later(id) ? ' is-later' : ''}`), title = element('button', '', data.places[id].name)
         title.dataset.go = `@${id}`
+        // The numbers of the list, so a stop there can be found here.
+        const visits = person ? trip.flatMap((entry, index) => entry[1] === id && index <= at ? [index] : []) : []
+        if (visits.length && trip.length > 1) { const numbers = element('span', 'nr-pm-nr'); visits.forEach((index, n) => numbers.append(n ? ', ' : ' ', index === at ? element('b', '', String(index + 1)) : String(index + 1))); title.append(numbers) }
         node.append(title)
         const who = crowd[id] ?? []
         if (who.length) {
@@ -403,12 +406,12 @@ export function NrPeopleMap({ data, here, surface, box, rootRef, style, pick, st
       {person && <Beside surface={surface} box={box} label={data.people[person].name} onClose={() => onPick(null)} scrollKey={person}>
         <div className="nr-pm-card is-page">
           <Head data={data} id={person} name={data.people[person].name} className="nr-panel-head" quiet>
-            {statusOf(data, person, here)} <button type="button" className="nr-pm-way" onClick={() => onStory(person)}>{t(data.people[person].weight && storyOf(data, person, here).length ? 'people.story' : 'people.people')}</button>
+            {statusOf(data, person, here)} <button type="button" className="nr-pm-way" onClick={() => onStory(person)}>{t('people.people')}</button>
           </Head>
           <ol className="nr-pm-stops">{trip.map((entry, index) => {
             const part = bookOf(data, entry[0])
             return <li key={index}><button type="button" aria-pressed={index === at} data-stop={index} onClick={() => onPick(person, index)}>
-              <i>{index && bookOf(data, trip[index - 1][0]) === part ? '' : part}</i><span><b>{data.places[entry[1]].name}</b>{entry[2]}</span>
+              <i>{index && bookOf(data, trip[index - 1][0]) === part ? '' : part}</i><span><b>{trip.length > 1 && <span className="nr-pm-nr">{index + 1} </span>}{data.places[entry[1]].name}</b>{entry[2]}</span>
             </button></li>
           })}</ol>
         </div>

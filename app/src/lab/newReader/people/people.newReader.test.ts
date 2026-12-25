@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { crowdOf, dead, met, plain, rankOf, stateOf, storyOf, tiesOf, tripOf, whoIsAt, type Here, type PeopleData } from './model'
+import { circleOf, crowdOf, dead, met, plain, rankOf, stateOf, tiesOf, tripOf, whoIsAt, type Here, type PeopleData } from './model'
 
 const data = JSON.parse(readFileSync('public/data/people/war-and-peace.v1.json', 'utf8')) as PeopleData
 const at = (chapter: number, paragraph = 0, edition = 'modern-en'): Here => ({ chapter, paragraph, edition })
@@ -18,11 +18,24 @@ describe('People and Map', () => {
       const later = person.states.filter((entry, index) => index > 0 && entry[0] >= chapter)
       for (const entry of later) if (entry[2]) expect([id, state.card]).not.toEqual([id, entry[2]])
       for (const stop of tripOf(data, id, here)) expect(stop[0]).toBeLessThan(chapter)
-      const story = storyOf(data, id, here).map(part => part[1]).join(' ')
-      for (const [when, text] of person.story) expect(story.includes(text)).toBe(when < chapter)
+      const told = tripOf(data, id, here).map(stop => stop[2]).join(' ')
+      for (const stop of person.trips) for (const [when, text] of stop[5] ?? []) if (when >= chapter) expect([id, told.includes(text)]).toEqual([id, false])
       if (person.died !== undefined && person.died >= chapter) expect(dead(person, here)).toBe(false)
       for (const other of Object.keys(tiesOf(data, id, here))) expect(met(data, other, here)).toBe(true)
     }
+  })
+
+  it('adds what happened at a stop once the reader has got there', () => {
+    const petersburg = (chapter: number) => tripOf(data, 'natasha', at(chapter)).find(stop => stop[1] === 'petersburg')![2]
+    expect(petersburg(118)).not.toContain('Andrew')
+    expect(petersburg(131)).toContain('They get engaged')
+  })
+
+  it('shows only the people who matter to someone, the main ones first', () => {
+    const circle = circleOf(data, 'helene', at(153))
+    expect(circle[0]).toEqual(['pierre', 'her husband, though only in name'])
+    expect(circle.length).toBeLessThanOrEqual(7)
+    for (const id of Object.keys(data.people)) expect(circleOf(data, id, at(361)).length).toBeLessThanOrEqual(7)
   })
 
   it('lists a person once they are named, and not a paragraph before', () => {

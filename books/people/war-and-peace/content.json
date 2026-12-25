@@ -199,220 +199,155 @@
      "now": "Quarrelling with Nicholas about politics"
     }
    ],
-   "story": [
-    {
-     "ch": 6,
-     "text": "The clumsy, illegitimate son of rich old Count Bezukhov.",
-     "quote": "Pierre was an awkward man"
-    },
-    {
-     "ch": 10,
-     "text": "Sent back to Moscow for helping tie a policeman to a bear.",
-     "quote": "Bezukhov's son was sent back to Moscow"
-    },
-    {
-     "ch": 25,
-     "text": "His father died and left him everything, title included.",
-     "quote": "it's Monsieur Pierre who has inherited everything"
-    },
-    {
-     "ch": 51,
-     "text": "Let himself be steered into proposing to Hélène.",
-     "quote": "drawn closer and closer to the terrible precipice"
-    },
-    {
-     "ch": 73,
-     "text": "Challenged Dolokhov over Hélène, and shot him in the side.",
-     "quote": "He was pressing one hand to his left side"
-    },
-    {
-     "ch": 85,
-     "text": "Broke with Hélène and left for Petersburg.",
-     "quote": "After his confrontation with his wife, Pierre left for Petersburg"
-    },
-    {
-     "ch": 88,
-     "text": "Joined the Freemasons, looking for a way to live.",
-     "quote": "Two of the brothers led Pierre to the altar"
-    },
-    {
-     "ch": 94,
-     "text": "Went to his Kiev estates with plans for reform. His steward talked him round.",
-     "quote": "steps would be taken immediately to free his serfs"
-    },
-    {
-     "ch": 114,
-     "text": "Too low to resist, he let Hélène come back.",
-     "quote": "they wanted to reunite him with his wife"
-    },
-    {
-     "ch": 146,
-     "text": "Gave up his diary and the Masons after Andrew and Natasha’s engagement. He is in Moscow, drinking.",
-     "quote": "He stopped keeping a diary, avoided the Brothers"
-    },
-    {
-     "ch": 165,
-     "text": "Confronted Anatole, took back Natasha’s letters and made him leave.",
-     "quote": "He took a heavy paperweight and lifted it threateningly"
-    },
-    {
-     "ch": 167,
-     "text": "Told Natasha that if he were free he would ask for her hand.",
-     "quote": "I would this moment ask on my knees for your hand"
-    },
-    {
-     "ch": 187,
-     "text": "Realised that he loves Natasha, and stopped visiting.",
-     "quote": "ask on his knees for her hand"
-    },
-    {
-     "ch": 222,
-     "text": "Watched the battle of Borodino from inside a battery.",
-     "quote": "ran back to the battery"
-    },
-    {
-     "ch": 247,
-     "text": "Disappeared from his house, and asked for a pistol.",
-     "quote": "peasant clothes and a pistol"
-    },
-    {
-     "ch": 263,
-     "text": "Pulled a child from a fire, fought a soldier, and was arrested by the French.",
-     "quote": "pounded him with his fists"
-    },
-    {
-     "ch": 274,
-     "text": "Taken out to be shot, and spared.",
-     "quote": "did not understand that he was saved"
-    },
-    {
-     "ch": 291,
-     "text": "Four weeks a prisoner, and calmer than he had ever been.",
-     "quote": "peace of mind and inner harmony"
-    },
-    {
-     "ch": 313,
-     "text": "Freed by Denisov and Dolokhov’s men.",
-     "quote": "Pierre sat among them sobbing"
-    },
-    {
-     "ch": 329,
-     "text": "Ill for three months. He learned that Andrew and Hélène were dead.",
-     "quote": "bedridden for three mon"
-    },
-    {
-     "ch": 335,
-     "text": "Met Natasha again, and told Mary that he loves her.",
-     "quote": "loved her and her alone all my life"
-    },
-    {
-     "ch": 342,
-     "text": "Married Natasha.",
-     "quote": "Natasha's marriage to Bezukhov"
-    },
-    {
-     "ch": 351,
-     "text": "Is helping to lead a society that wants to change Russia.",
-     "quote": "broaden the scope of the society"
-    }
-   ],
    "trips": [
     {
      "ch": 2,
      "place": "petersburg",
-     "text": "Back from abroad. Went to Anna Pavlovna’s party, then on to Anatole’s.",
-     "quote": "Anna Pavlovna"
+     "text": "Just back from years abroad, he goes to Anna Pavlovna’s party and says all the wrong things.",
+     "quote": "Anna Pavlovna",
+     "then": [
+      {
+       "ch": 9,
+       "text": "He ends the night drinking at Anatole’s."
+      }
+     ]
     },
     {
      "ch": 16,
      "place": "moscow",
-     "text": "Sent away for tying a policeman to a bear. Inherited his father’s fortune.",
-     "quote": "expelled from the city for disorderly behavior and sent to Moscow"
+     "text": "He is sent away from Petersburg for helping to tie a policeman to a bear. In Moscow his father is dying.",
+     "quote": "expelled from the city for disorderly behavior and sent to Moscow",
+     "then": [
+      {
+       "ch": 25,
+       "text": "His father dies and leaves him everything."
+      }
+     ]
     },
     {
      "ch": 51,
      "place": "petersburg",
-     "text": "Married Hélène.",
+     "text": "Now that he is rich, Prince Vasili takes him in and steers him into marrying his daughter Hélène.",
      "quote": "had not left Prince Vasili's house"
     },
     {
      "ch": 72,
      "place": "moscow",
-     "text": "Shot Dolokhov in a duel.",
-     "quote": "drove to the Sokolniki forest"
+     "text": "Everyone says that Hélène and Dolokhov are lovers, and Pierre has challenged Dolokhov to a duel.",
+     "quote": "drove to the Sokolniki forest",
+     "then": [
+      {
+       "ch": 73,
+       "text": "He shoots him."
+      }
+     ]
     },
     {
      "ch": 74,
      "place": "petersburg",
-     "text": "Left Hélène and set off for Petersburg.",
+     "text": "After the duel he leaves Hélène and sets off for Petersburg alone.",
      "quote": "told him to pack for Petersburg"
     },
     {
      "ch": 85,
      "place": "torzhok",
-     "text": "Met an old Freemason while waiting for horses.",
+     "text": "Stuck here waiting for fresh horses, he meets a stranger, an old Freemason.",
      "quote": "At the Torzhok post station",
-     "kind": "v"
+     "kind": "v",
+     "then": [
+      {
+       "ch": 88,
+       "text": "The old man changes how he thinks about his life."
+      }
+     ]
     },
     {
      "ch": 94,
      "place": "kiev",
-     "text": "Tried to improve his serfs’ lives.",
+     "text": "Now a Freemason, he goes to his estates to free his serfs. His stewards make sure that little changes.",
      "quote": "When he reached Kiev"
     },
     {
      "ch": 95,
      "place": "bogucharovo",
-     "text": "Visited Andrew.",
+     "text": "On the way back he visits Andrew, and tries to convince him that life has a purpose.",
      "quote": "Bogucharovo lay in a flat",
      "kind": "v"
     },
     {
      "ch": 114,
      "place": "petersburg",
-     "text": "Took Hélène back.",
+     "text": "The Freemasons disappoint him. He is too low to resist when Hélène asks to come back.",
      "quote": "I am living with my wife again"
     },
     {
      "ch": 146,
      "place": "moscow",
-     "text": "Gave up on the Masons and fell back into drinking.",
-     "quote": "to avoid embarrassing her he left for Moscow"
+     "text": "He moves away so as not to embarrass Hélène. He has given up on the Freemasons, and drinks.",
+     "quote": "to avoid embarrassing her he left for Moscow",
+     "then": [
+      {
+       "ch": 167,
+       "text": "He tells Natasha that if he were free, he would ask for her hand."
+      }
+     ]
     },
     {
      "ch": 210,
      "place": "borodino",
-     "text": "Went to see the battle, and ended up in it.",
-     "quote": "Pierre was leaving Mozhaysk"
+     "text": "He comes to see the battle for himself.",
+     "quote": "Pierre was leaving Mozhaysk",
+     "then": [
+      {
+       "ch": 222,
+       "text": "He ends up in the middle of it."
+      }
+     ]
     },
     {
      "ch": 239,
      "place": "moscow",
-     "text": "Stayed behind to kill Napoleon. Was arrested instead.",
-     "quote": "Pierre reached Moscow"
+     "text": "He goes back to the city as everyone else is leaving it.",
+     "quote": "Pierre reached Moscow",
+     "then": [
+      {
+       "ch": 263,
+       "text": "He stays behind to kill Napoleon, and is arrested instead."
+      }
+     ]
     },
     {
      "ch": 313,
      "place": "shamshevo",
-     "text": "Marched out of Moscow as a prisoner, and freed here.",
+     "text": "The French take him along as a prisoner when they retreat. Here Russian horsemen attack and set him free.",
      "quote": "the village of Shamshevo"
     },
     {
      "ch": 329,
      "place": "orel",
-     "text": "Ill for three months.",
+     "text": "Worn out by his time as a prisoner, he lies ill for three months.",
      "quote": "he reached Orel"
     },
     {
      "ch": 332,
      "place": "moscow",
-     "text": "Found Natasha again.",
-     "quote": "Pierre arrived in Moscow"
+     "text": "He is well again, and comes back to the city.",
+     "quote": "Pierre arrived in Moscow",
+     "then": [
+      {
+       "ch": 335,
+       "text": "He calls on Princess Mary, and finds Natasha with her."
+      },
+      {
+       "ch": 342,
+       "text": "He and Natasha marry."
+      }
+     ]
     },
     {
      "ch": 346,
      "place": "bald-hills",
-     "text": "Staying with Nicholas and Mary, with Natasha and the children.",
+     "text": "He is married to Natasha now. They are staying with Nicholas and Mary.",
      "quote": "had been staying at her brother"
     }
    ],
@@ -489,76 +424,29 @@
      "now": "Died as the French drew near"
     }
    ],
-   "story": [
-    {
-     "ch": 25,
-     "text": "Runs Bald Hills by the clock and teaches Mary geometry himself.",
-     "quote": "gave her lessons in algebra and geometry until she was twenty"
-    },
-    {
-     "ch": 75,
-     "text": "Takes Kutuzov’s letter to mean that Andrew is dead.",
-     "quote": "fell before my eyes, a standard in his hand"
-    },
-    {
-     "ch": 92,
-     "text": "Back in service, overseeing recruitment.",
-     "quote": "one of eight commanders in chief appointed to oversee the recruitment"
-    },
-    {
-     "ch": 129,
-     "text": "Told Andrew to put off marrying Natasha for a year.",
-     "quote": "I ask you to put it off for a year"
-    },
-    {
-     "ch": 147,
-     "text": "Has moved to Moscow with Mary. His memory is going, and he courts Mademoiselle Bourienne in front of his daughter.",
-     "quote": "He showed unmistakable signs of senility"
-    },
-    {
-     "ch": 152,
-     "text": "Would not see Natasha when she called, then walked in on her in his dressing gown.",
-     "quote": "in a dressing gown and a white nightcap, came in"
-    },
-    {
-     "ch": 175,
-     "text": "Shut Mary out, and ordered Andrew to leave when he defended her.",
-     "quote": "I have said, and always will say, th"
-    },
-    {
-     "ch": 193,
-     "text": "Went through his papers and his will while the French came closer.",
-     "quote": "sitting at his open bureau"
-    },
-    {
-     "ch": 198,
-     "text": "Had a stroke. He asked Mary to forgive him, and died.",
-     "quote": "stroke paralyzing his right side"
-    }
-   ],
    "trips": [
     {
      "ch": 25,
      "place": "bald-hills",
-     "text": "Running the estate by the clock.",
+     "text": "He lives on his estate with his daughter Mary, and runs the house strictly by the clock.",
      "quote": "At Bald Hills"
     },
     {
      "ch": 147,
      "place": "moscow",
-     "text": "Moved here with Mary, and leads the grumbling against the government.",
+     "text": "He moves to the city for the winter with Mary, and people who dislike the government gather around him.",
      "quote": "and his daughter moved to Moscow"
     },
     {
      "ch": 175,
      "place": "bald-hills",
-     "text": "Back home, and quarrelling with everyone.",
+     "text": "He is back on his estate. He orders Andrew out of the house for taking Mary’s side.",
      "quote": "reaching Bald Hills"
     },
     {
      "ch": 198,
      "place": "bogucharovo",
-     "text": "Died here after a stroke.",
+     "text": "With the French close by he has a stroke, and is brought here, to Andrew’s estate. He dies here.",
      "quote": "at Bogucharovo"
     }
    ],
@@ -734,171 +622,105 @@
      "now": "Died of his wound"
     }
    ],
-   "story": [
-    {
-     "ch": 6,
-     "text": "Bored by Petersburg and cold to his wife. He is about to leave for the war.",
-     "quote": "listened with cold indifference to his wife"
-    },
-    {
-     "ch": 28,
-     "text": "Left for Kutuzov’s army. Mary made him take an icon.",
-     "quote": "I want to bless you with this icon"
-    },
-    {
-     "ch": 68,
-     "text": "Fell at Austerlitz carrying the standard. Lying there, he found the sky mattered and Napoleon did not.",
-     "quote": "Where is it, that vast sky I never knew until now"
-    },
-    {
-     "ch": 77,
-     "text": "Came home alive on the night his wife died giving birth to their son.",
-     "quote": "She was lying dead, in the same position he had seen her in five minutes before"
-    },
-    {
-     "ch": 92,
-     "text": "Done with the army. He lives apart on his own estate, Bogucharovo.",
-     "quote": "had firmly resolved not to continue his military service"
-    },
-    {
-     "ch": 109,
-     "text": "After a night at the Rostovs’ estate, he decided life was not finished at thirty-one.",
-     "quote": "No, life is not over at thirty-one!"
-    },
-    {
-     "ch": 130,
-     "text": "Engaged to Natasha. His father insisted on a year’s wait, so he kept it quiet and left her free to change her mind.",
-     "quote": "he didn't wish to bind Natasha"
-    },
-    {
-     "ch": 151,
-     "text": "Due back from abroad any day.",
-     "quote": "Prince Andrew was expected in Moscow any day"
-    },
-    {
-     "ch": 166,
-     "text": "Came back to find Natasha had broken it off. He says he cannot forgive her.",
-     "quote": "I didn't say I could forgive her"
-    },
-    {
-     "ch": 175,
-     "text": "Went looking for Anatole, and quarrelled with his father on the way.",
-     "quote": "stooping to a quarrel with him"
-    },
-    {
-     "ch": 178,
-     "text": "Turned down a place at court and asked for a regiment.",
-     "quote": "by not asking to remain attached"
-    },
-    {
-     "ch": 195,
-     "text": "Rode past Bald Hills on the retreat, and found it empty.",
-     "quote": "No one was at the stone entrance gates"
-    },
-    {
-     "ch": 206,
-     "text": "Turned down a safe place on Kutuzov’s staff.",
-     "quote": "grown attached to my regiment"
-    },
-    {
-     "ch": 227,
-     "text": "Badly wounded at Borodino. In the dressing station he saw Anatole, and forgave him.",
-     "quote": "his amputated leg"
-    },
-    {
-     "ch": 261,
-     "text": "Natasha came to him in the night to ask his forgiveness. He told her he loves her.",
-     "quote": "the love I first felt, while dy"
-    },
-    {
-     "ch": 279,
-     "text": "Died in Yaroslavl, with Natasha and Mary beside him.",
-     "quote": "felt himself dying"
-    }
-   ],
    "trips": [
     {
      "ch": 6,
      "place": "petersburg",
-     "text": "Told Pierre never to marry.",
+     "text": "Bored with society and with his marriage, he is about to leave for the war.",
      "quote": "Prince Andrew"
     },
     {
      "ch": 28,
      "place": "bald-hills",
-     "text": "Left his wife with his father.",
+     "text": "He leaves his pregnant wife with his father and his sister Mary, and goes to join the army.",
      "quote": "A coach drawn by six horses stood waiting",
      "kind": "v"
     },
     {
      "ch": 31,
      "place": "braunau",
-     "text": "Joined Kutuzov’s staff.",
+     "text": "He joins the army in Austria, as an aide to its commander, Kutuzov.",
      "quote": "had received him warmly"
     },
     {
      "ch": 37,
      "place": "krems",
-     "text": "Sent off with news of a victory.",
+     "text": "The Russians win a battle here. Kutuzov sends him to tell the Austrian court.",
      "quote": "having arrived at Krems excited but not tired",
      "kind": "v"
     },
     {
      "ch": 38,
      "place": "brunn",
-     "text": "Told the Austrian court, which hardly cared.",
+     "text": "He brings the court the news of the victory, and finds that nobody much cares.",
      "quote": "Prince Andrew stayed in Brünn",
      "kind": "v"
     },
     {
      "ch": 43,
      "place": "schongrabern",
-     "text": "Watched the battle from Tushin’s guns.",
+     "text": "He is back in time for a battle, where a small Russian force has to hold off the French.",
      "quote": "arrived at Grunth and reported to Bagration",
      "kind": "v"
     },
     {
      "ch": 68,
      "place": "austerlitz",
-     "text": "Wounded, and left for dead.",
+     "text": "He picks up a fallen standard and charges. He is badly wounded and left with the local people.",
      "quote": "Prince Andrew Bolkonski lay bleeding heavily"
     },
     {
      "ch": 76,
      "place": "bald-hills",
-     "text": "Came home the night his wife died.",
-     "quote": "It's Andrew!"
+     "text": "His family thinks that he is dead. He gets home on the night his wife is giving birth.",
+     "quote": "It's Andrew!",
+     "then": [
+      {
+       "ch": 77,
+       "text": "She dies."
+      }
+     ]
     },
     {
      "ch": 95,
      "place": "bogucharovo",
-     "text": "Shut himself away on his own estate.",
+     "text": "He has had enough of war and of people. He lives here on his own estate, near his father’s.",
      "quote": "Bogucharovo lay in a flat"
     },
     {
      "ch": 108,
      "place": "otradnoe",
-     "text": "Overheard Natasha at her window.",
+     "text": "He spends a night at the Rostovs’ house, and hears Natasha at her window, too happy to sleep.",
      "quote": "Prince Andrew went to visit him",
      "kind": "v"
     },
     {
      "ch": 111,
      "place": "petersburg",
-     "text": "Danced with Natasha, and got engaged to her.",
-     "quote": "In Petersburg he now felt"
+     "text": "He helps to rewrite the country’s laws.",
+     "quote": "In Petersburg he now felt",
+     "then": [
+      {
+       "ch": 123,
+       "text": "He dances with Natasha at her first ball."
+      },
+      {
+       "ch": 130,
+       "text": "They get engaged, but his father makes them wait a year."
+      }
+     ]
     },
     {
      "ch": 132,
      "place": "switzerland",
-     "text": "Wrote to Mary about the engagement.",
+     "text": "His father has made him wait a year to marry Natasha. He spends it abroad for his health, and writes to Mary from here.",
      "quote": "letter from Prince Andrew in Switzerland",
      "kind": "r"
     },
     {
      "ch": 140,
      "place": "rome",
-     "text": "Delayed by his old wound.",
+     "text": "His old wound has opened again, so he is late coming home to Natasha.",
      "quote": "this time from Rome",
      "kind": "r",
      "note": "On his way home, and expected in Moscow any day."
@@ -906,70 +728,94 @@
     {
      "ch": 166,
      "place": "moscow",
-     "text": "Came home to find the engagement over.",
+     "text": "He comes home to find that Natasha has broken off their engagement because of Anatole.",
      "quote": "Andrew",
      "kind": "v"
     },
     {
      "ch": 175,
      "place": "moldavia",
-     "text": "Went looking for Anatole.",
+     "text": "He joins the army fighting the Turks, hoping to find Anatole here and challenge him.",
      "quote": "left for Turkey",
      "kind": "v"
     },
     {
      "ch": 175,
      "place": "bald-hills",
-     "text": "Quarrelled with his father.",
+     "text": "On his way to join the army facing Napoleon, he stops at home and quarrels with his father over Mary.",
      "quote": "visited Bald Hills",
      "kind": "v"
     },
     {
      "ch": 176,
      "place": "drissa",
-     "text": "Asked the Emperor for a regiment.",
+     "text": "He joins the army at the Emperor’s headquarters.",
      "quote": "the bank of the Drissa",
-     "kind": "v"
+     "kind": "v",
+     "then": [
+      {
+       "ch": 178,
+       "text": "The Emperor offers him a place at court. He asks for a regiment instead."
+      }
+     ]
     },
     {
      "ch": 195,
      "place": "smolensk",
-     "text": "Led his regiment in the retreat.",
+     "text": "He commands a regiment now. The city is burning, and the Russians are retreating.",
      "quote": "From Smolensk the troops continued",
      "kind": "v"
     },
     {
      "ch": 205,
      "place": "tsarevo",
-     "text": "Turned down a place on Kutuzov’s staff.",
+     "text": "He comes to see Kutuzov, who is in command again.",
      "quote": "arrived at Tsarevo-Zaimishche",
-     "kind": "v"
+     "kind": "v",
+     "then": [
+      {
+       "ch": 206,
+       "text": "Kutuzov offers him a safe place on his staff. He stays with his men."
+      }
+     ]
     },
     {
      "ch": 215,
      "place": "borodino",
-     "text": "Badly wounded.",
-     "quote": "Prince Andrew"
+     "text": "The night before the great battle outside Moscow, he tells Pierre what he thinks of war.",
+     "quote": "Prince Andrew",
+     "then": [
+      {
+       "ch": 227,
+       "text": "A shell wounds him badly."
+      }
+     ]
     },
     {
      "ch": 246,
      "place": "moscow",
-     "text": "Carried out of the city with the Rostovs.",
+     "text": "The Rostovs are taking wounded soldiers out of the city. Nobody has told Natasha that he is one of them.",
      "quote": "Prince Andrew is here",
      "kind": "v"
     },
     {
      "ch": 261,
      "place": "mytishchi",
-     "text": "Found by Natasha.",
+     "text": "Natasha finds him among the wounded and asks him to forgive her. He tells her that he loves her.",
      "quote": "Natasha",
      "kind": "v"
     },
     {
      "ch": 277,
      "place": "yaroslavl",
-     "text": "Nursed by Natasha until he died.",
-     "quote": "with the Rostovs at Yaroslavl"
+     "text": "Natasha nurses him here, and his sister Mary comes to him.",
+     "quote": "with the Rostovs at Yaroslavl",
+     "then": [
+      {
+       "ch": 279,
+       "text": "He dies with them both beside him."
+      }
+     ]
     }
    ],
    "parent": "old-prince-bolkonski",
@@ -1013,29 +859,24 @@
      "now": "Died in childbirth"
     }
    ],
-   "story": [
-    {
-     "ch": 2,
-     "text": "Expecting a child, and still charming every room.",
-     "quote": "being pregnant, no longer attended large gatherings"
-    },
-    {
-     "ch": 26,
-     "text": "Andrew has brought her to his father’s house for the birth while he goes to war.",
-     "quote": "The little princess had put on weight since they'd last been here"
-    },
-    {
-     "ch": 77,
-     "text": "Died giving birth to a son, on the night Andrew came home.",
-     "quote": "Three days later the little princess was buried"
-    }
-   ],
    "trips": [
     {
      "ch": 2,
      "place": "petersburg",
-     "text": "Went to Anna Pavlovna’s party.",
+     "text": "She is Andrew’s wife, expecting a baby, and enjoying the city’s parties.",
      "quote": "little princess"
+    },
+    {
+     "ch": 28,
+     "place": "bald-hills",
+     "text": "Andrew goes to the war and leaves her here with his father, who frightens her.",
+     "quote": "little princess",
+     "then": [
+      {
+       "ch": 77,
+       "text": "She dies here giving birth to a son."
+      }
+     ]
     }
    ],
    "spouse": "andrew",
@@ -1151,120 +992,65 @@
      "now": "Bringing up her children and Andrew’s son"
     }
    ],
-   "story": [
-    {
-     "ch": 25,
-     "text": "Lives at Bald Hills with her father and her companion, Mademoiselle Bourienne.",
-     "quote": "together with his daughter, Princess Mary, and her companion, Mademoiselle Bourienne"
-    },
-    {
-     "ch": 54,
-     "text": "Refused Anatole after finding him with Mademoiselle Bourienne.",
-     "quote": "My wish is never to leave you, Father"
-    },
-    {
-     "ch": 92,
-     "text": "Spends her days with Andrew’s motherless baby.",
-     "quote": "doing her best to take a mother's place with her little nephew"
-    },
-    {
-     "ch": 147,
-     "text": "In Moscow with her father, who humiliates her with Mademoiselle Bourienne.",
-     "quote": "his growing closeness to Mademoiselle Bourienne"
-    },
-    {
-     "ch": 152,
-     "text": "Received Natasha stiffly and disliked her on sight.",
-     "quote": "From the first glance, Princess Mary did not like Natasha"
-    },
-    {
-     "ch": 198,
-     "text": "Nursed her father until he died.",
-     "quote": "daughter dear"
-    },
-    {
-     "ch": 204,
-     "text": "Trapped at Bogucharovo by her own peasants until Nicholas got her away.",
-     "quote": "fallen in love with a man"
-    },
-    {
-     "ch": 277,
-     "text": "Crossed the country with Andrew’s son to reach him.",
-     "quote": "her brother was with the Rostovs at Yaroslavl"
-    },
-    {
-     "ch": 279,
-     "text": "Was with Andrew when he died.",
-     "quote": "Both Princess Mary and Natasha"
-    },
-    {
-     "ch": 320,
-     "text": "Took Natasha to Moscow with her. They have become close friends.",
-     "quote": "Princess Mary and Natasha together"
-    },
-    {
-     "ch": 343,
-     "text": "Went to see Nicholas, and asked him why he was so cold.",
-     "quote": "the unexpectedly cold reception from Nicholas"
-    },
-    {
-     "ch": 344,
-     "text": "Married Nicholas.",
-     "quote": "Nicholas married Princess Mary"
-    },
-    {
-     "ch": 352,
-     "text": "Keeps a diary about bringing up the children.",
-     "quote": "a blue exercise book"
-    }
-   ],
    "trips": [
     {
      "ch": 25,
      "place": "bald-hills",
-     "text": "Living under her father’s rules.",
+     "text": "She lives on the family estate with her father, who teaches her geometry and frightens her.",
      "quote": "At Bald Hills"
     },
     {
      "ch": 147,
      "place": "moscow",
-     "text": "Moved here with her father for the winter.",
+     "text": "Her father moves them to the city for the winter. She is lonely here.",
      "quote": "and his daughter moved to Moscow"
     },
     {
      "ch": 175,
      "place": "bald-hills",
-     "text": "Back home, and shut out by her father.",
+     "text": "They are home again. Her father hardly speaks to her.",
      "quote": "reaching Bald Hills"
     },
     {
      "ch": 198,
      "place": "bogucharovo",
-     "text": "Nursed her father until he died.",
-     "quote": "at Bogucharovo"
+     "text": "The French are coming. She brings her father here after his stroke, and nurses him until he dies.",
+     "quote": "at Bogucharovo",
+     "then": [
+      {
+       "ch": 204,
+       "text": "The peasants won’t let her leave, until Nicholas rides up and gets her away."
+      }
+     ]
     },
     {
      "ch": 268,
      "place": "voronezh",
-     "text": "Met Nicholas again at her aunt’s.",
+     "text": "She is safe at her aunt’s house, and meets Nicholas again.",
      "quote": "She is here in Voronezh"
     },
     {
      "ch": 277,
      "place": "yaroslavl",
-     "text": "Reached Andrew before he died.",
-     "quote": "nearing Yaroslavl"
+     "text": "She travels here to find her brother Andrew. Natasha is nursing him.",
+     "quote": "nearing Yaroslavl",
+     "then": [
+      {
+       "ch": 279,
+       "text": "He dies with them both beside him."
+      }
+     ]
     },
     {
      "ch": 320,
      "place": "moscow",
-     "text": "Brought Natasha here to see the doctors.",
+     "text": "She brings Natasha, who is ill with grief, to see the doctors.",
      "quote": "Princess Mary left for Moscow"
     },
     {
      "ch": 344,
      "place": "bald-hills",
-     "text": "Married Nicholas.",
+     "text": "She has married Nicholas, and they live on her family’s estate.",
      "quote": "moved to Bald Hills"
     }
    ],
@@ -1344,78 +1130,41 @@
      "now": "Died, leaving large debts"
     }
    ],
-   "story": [
-    {
-     "ch": 10,
-     "text": "Welcomes all Moscow to dinner for his wife’s and daughter’s name day.",
-     "quote": "on behalf of our two dear ones whose name day we're celebrating"
-    },
-    {
-     "ch": 84,
-     "text": "Agreed to find the 43,000 rubles Nicholas lost, without a word of blame.",
-     "quote": "hard to raise"
-    },
-    {
-     "ch": 117,
-     "text": "So short of money that he went to Petersburg to look for a government post.",
-     "quote": "apply for a government position"
-    },
-    {
-     "ch": 151,
-     "text": "In Moscow with Natasha and Sonya to order the trousseau and sell the estate nearby.",
-     "quote": "the estate near Moscow had to be sold"
-    },
-    {
-     "ch": 183,
-     "text": "Moved the family to Moscow while Natasha was ill.",
-     "quote": "settled in town"
-    },
-    {
-     "ch": 245,
-     "text": "Let Natasha give the family’s carts to the wounded.",
-     "quote": "cart"
-    },
-    {
-     "ch": 342,
-     "text": "Died, owing twice what he owned.",
-     "quote": "twice the value of the estate"
-    }
-   ],
    "trips": [
     {
      "ch": 10,
      "place": "moscow",
-     "text": "Gave a great dinner on the name day.",
+     "text": "He gives a great dinner for his wife and daughter, who share a name day.",
      "quote": "name day"
     },
     {
      "ch": 108,
      "place": "otradnoe",
-     "text": "Moved to the country to save money.",
+     "text": "He has spent far too much, and moves the family to the country to save money.",
      "quote": "house at Otradnoe"
     },
     {
      "ch": 117,
      "place": "petersburg",
-     "text": "Looked for a government post.",
+     "text": "He looks for a paid government post to clear his debts.",
      "quote": "had come to Petersburg to look for one"
     },
     {
      "ch": 135,
      "place": "otradnoe",
-     "text": "Went hunting with his children.",
+     "text": "He found no post. He is back in the country, and still keeps a pack of hounds.",
      "quote": "Nicholas"
     },
     {
      "ch": 151,
      "place": "moscow",
-     "text": "Came to sell an estate.",
+     "text": "He brings Natasha and Sonya with him, and hopes to sell an estate.",
      "quote": "old Count Rostov went to Moscow"
     },
     {
      "ch": 277,
      "place": "yaroslavl",
-     "text": "Left Moscow with the family.",
+     "text": "The family flees here before the French reach Moscow.",
      "quote": "with the Rostovs at Yaroslavl"
     }
    ],
@@ -1501,89 +1250,53 @@
      "now": "Living with Nicholas"
     }
    ],
-   "story": [
-    {
-     "ch": 10,
-     "text": "Forty-five, and worn out by twelve children.",
-     "quote": "she had borne twelve children"
-    },
-    {
-     "ch": 119,
-     "text": "Asked Boris to stop calling on Natasha.",
-     "quote": "he stopped coming to the Rostovs'"
-    },
-    {
-     "ch": 145,
-     "text": "Told Nicholas that neither parent would bless a marriage to Sonya.",
-     "quote": "neither she nor his father would"
-    },
-    {
-     "ch": 151,
-     "text": "Too ill to travel to Moscow with the others.",
-     "quote": "The countess was still unwell and unable to travel"
-    },
-    {
-     "ch": 183,
-     "text": "Came to Moscow, still weak, to be with Natasha.",
-     "quote": "she went to Moscow with Petya"
-    },
-    {
-     "ch": 271,
-     "text": "Begged Sonya to give up Nicholas.",
-     "quote": "The old countess thought more and more"
-    },
-    {
-     "ch": 320,
-     "text": "Came out of her room an old woman, a month after Petya died.",
-     "quote": "Sonya and the count tried to take Natasha's place"
-    },
-    {
-     "ch": 349,
-     "text": "Past sixty, and hardly touched by anything now.",
-     "quote": "The countess was now over sixty"
-    }
-   ],
    "trips": [
     {
      "ch": 10,
      "place": "moscow",
-     "text": "Gave a great dinner on her name day.",
+     "text": "She and her youngest daughter have the same name day, and the house is full of guests.",
      "quote": "name day"
     },
     {
      "ch": 119,
      "place": "petersburg",
-     "text": "Put a stop to Boris’s visits.",
+     "text": "Boris is courting Natasha, but he has no money. The countess asks him to stop coming.",
      "quote": "Mama"
     },
     {
      "ch": 145,
      "place": "otradnoe",
-     "text": "Fell ill and stayed behind.",
-     "quote": "the countess stayed in the country"
+     "text": "She wants Nicholas to marry for money, and quarrels with him over Sonya.",
+     "quote": "the countess stayed in the country",
+     "then": [
+      {
+       "ch": 151,
+       "text": "She is too ill to travel when the others go to Moscow."
+      }
+     ]
     },
     {
      "ch": 183,
      "place": "moscow",
-     "text": "Came to be with Natasha through her illness.",
+     "text": "Natasha is seriously ill. The countess comes to be with her.",
      "quote": "she went to Moscow with Petya"
     },
     {
      "ch": 277,
      "place": "yaroslavl",
-     "text": "Left Moscow with the family.",
+     "text": "The family flees here before the French reach Moscow.",
      "quote": "with the Rostovs at Yaroslavl"
     },
     {
      "ch": 342,
      "place": "moscow",
-     "text": "Lived with Nicholas in a small flat.",
+     "text": "Her husband has died and left only debts. She lives in a small flat with Nicholas.",
      "quote": "Sivtsev Vrazhek"
     },
     {
      "ch": 344,
      "place": "bald-hills",
-     "text": "Lives with Nicholas and Mary.",
+     "text": "She lives with Nicholas and his wife Mary.",
      "quote": "his mother, and Sonya"
     }
    ],
@@ -1615,35 +1328,24 @@
      "now": "Married to Berg"
     }
    ],
-   "story": [
-    {
-     "ch": 12,
-     "text": "Pretty, sensible, and somehow never liked for it.",
-     "quote": "the smile did nothing to enhance Vera's beauty"
-    },
-    {
-     "ch": 117,
-     "text": "Accepted Berg.",
-     "quote": "Berg proposed to Vera and was accepted"
-    },
-    {
-     "ch": 126,
-     "text": "Married, and giving careful little parties with Berg.",
-     "quote": "sat Berg and his wife"
-    }
-   ],
    "trips": [
     {
      "ch": 12,
      "place": "moscow",
-     "text": "Living at home.",
+     "text": "She is the eldest Rostov daughter, and still lives at home.",
      "quote": "Vera"
     },
     {
      "ch": 117,
      "place": "petersburg",
-     "text": "Married Berg.",
-     "quote": "Berg proposed to Vera"
+     "text": "Berg, an officer, proposes to her as he planned to years ago.",
+     "quote": "Berg proposed to Vera",
+     "then": [
+      {
+       "ch": 126,
+       "text": "They marry and set up house."
+      }
+     ]
     }
    ],
    "parent": "count-rostov",
@@ -1781,195 +1483,148 @@
      "now": "Quarrelling with Pierre about politics"
     }
    ],
-   "story": [
-    {
-     "ch": 12,
-     "text": "Left university for the hussars.",
-     "quote": "He's joining the hussars"
-    },
-    {
-     "ch": 47,
-     "text": "Hurt in the arm in his first real fight.",
-     "quote": "Something warm and wet spread under his arm"
-    },
-    {
-     "ch": 55,
-     "text": "Promoted after his wound.",
-     "quote": "he's been made an officer"
-    },
-    {
-     "ch": 69,
-     "text": "Back in Moscow, and brought his friend Denisov to stay.",
-     "quote": "Rostov convinced him to travel together as far as Moscow"
-    },
-    {
-     "ch": 82,
-     "text": "Lost 43,000 rubles to Dolokhov at cards in one night. His father paid.",
-     "quote": "You owe forty-three thousand, Count"
-    },
-    {
-     "ch": 99,
-     "text": "Back with the regiment, living on little to repay his parents.",
-     "quote": "he had resolved to repay his parents within five years"
-    },
-    {
-     "ch": 133,
-     "text": "Went home on leave because the family’s money was running out.",
-     "quote": "it was time for him to come back"
-    },
-    {
-     "ch": 145,
-     "text": "Resolved to marry Sonya, quarrelled with his mother over it, and went back to his regiment.",
-     "quote": "Nicholas left at the beginning of January to rejoin his regiment"
-    },
-    {
-     "ch": 182,
-     "text": "Captured a French officer, was given a medal, and felt uneasy about it.",
-     "quote": "a dimple in the chin"
-    },
-    {
-     "ch": 204,
-     "text": "Got Princess Mary away from Bogucharovo before the French came.",
-     "quote": "kiss her hand"
-    },
-    {
-     "ch": 270,
-     "text": "Met Mary again in Voronezh, and wished he were free.",
-     "quote": "Why am I not free"
-    },
-    {
-     "ch": 271,
-     "text": "Had a letter from Sonya setting him free.",
-     "quote": "Sonya's letter from Troitsa"
-    },
-    {
-     "ch": 342,
-     "text": "Left the army to pay off his father’s debts.",
-     "quote": "obligation to pay the debts"
-    },
-    {
-     "ch": 344,
-     "text": "Married Mary, and made Bald Hills pay.",
-     "quote": "Nicholas married Princess Mary"
-    },
-    {
-     "ch": 351,
-     "text": "Told Pierre he would fight him if it came to a rising.",
-     "quote": "lead a squadron against you"
-    }
-   ],
    "trips": [
     {
      "ch": 12,
      "place": "moscow",
-     "text": "Left university to join the hussars.",
+     "text": "He has left university to become a soldier.",
      "quote": "Nicholas"
     },
     {
      "ch": 32,
      "place": "braunau",
-     "text": "Joined Denisov’s squadron.",
+     "text": "He joins the army in Austria, and shares quarters with his commander, Denisov.",
      "quote": "The squadron in which Nikolai Rostov served"
     },
     {
      "ch": 35,
      "place": "enns",
-     "text": "Under fire for the first time, at the bridge.",
+     "text": "The Russians have to burn a bridge here. It is the first time he is under fire.",
      "quote": "the bridge"
     },
     {
      "ch": 49,
      "place": "schongrabern",
-     "text": "Hurt in his first charge.",
+     "text": "In his first charge his horse is shot. He runs, and hurts his arm.",
      "quote": "The cadet was Rostov"
     },
     {
      "ch": 56,
      "place": "olmutz",
-     "text": "Visited Boris and Berg in camp.",
+     "text": "He visits his childhood friend Boris, who is camped nearby with the Guards.",
      "quote": "ten miles from Olmutz",
      "kind": "v"
     },
     {
      "ch": 67,
      "place": "austerlitz",
-     "text": "Rode across the battlefield looking for the Emperor.",
+     "text": "He rides across the whole battlefield with a message, looking for the Emperor.",
      "quote": "Rostov had been sent to find Kutuzov"
     },
     {
      "ch": 69,
      "place": "moscow",
-     "text": "Home on leave. Lost 43,000 rubles to Dolokhov soon after.",
-     "quote": "returned home on leave"
+     "text": "He is home on leave, and brings his friend Denisov.",
+     "quote": "returned home on leave",
+     "then": [
+      {
+       "ch": 82,
+       "text": "Dolokhov wins 43,000 rubles from him at cards."
+      }
+     ]
     },
     {
      "ch": 99,
      "place": "front",
-     "text": "Back with Denisov and the regiment.",
-     "quote": "concentrated near Bartenstein"
+     "text": "He is back with Denisov and the regiment.",
+     "quote": "concentrated near Bartenstein",
+     "then": [
+      {
+       "ch": 100,
+       "text": "The men are starving."
+      }
+     ]
     },
     {
      "ch": 102,
      "place": "hospital",
-     "text": "Visited Denisov.",
+     "text": "Denisov is here with a wound, and faces trial for taking food for his men. Nicholas promises to help him.",
      "quote": "Denisov lay asleep on his bed",
      "kind": "v"
     },
     {
      "ch": 103,
      "place": "tilsit",
-     "text": "Took Denisov’s petition to the Emperor.",
+     "text": "He brings Denisov’s plea for a pardon to the Emperor.",
      "quote": "Rostov rode to Tilsit",
-     "kind": "v"
+     "kind": "v",
+     "then": [
+      {
+       "ch": 106,
+       "text": "It is refused."
+      }
+     ]
     },
     {
      "ch": 133,
      "place": "otradnoe",
-     "text": "Home again. Promised to marry Sonya.",
+     "text": "The family is running out of money, and he comes home to help.",
      "quote": "from the moment Nicholas returned"
     },
     {
      "ch": 145,
      "place": "regiment",
-     "text": "Went back after quarrelling with his mother.",
+     "text": "He has promised to marry Sonya, who is poor. His mother is furious, and he goes back to the army.",
      "quote": "to rejoin his regiment"
     },
     {
      "ch": 182,
      "place": "ostrovno",
-     "text": "Took a French officer prisoner.",
+     "text": "Napoleon has invaded. Nicholas leads a charge and takes a French officer prisoner.",
      "quote": "the action at Ostrovna"
     },
     {
      "ch": 203,
      "place": "bogucharovo",
-     "text": "Got Princess Mary away from the French.",
+     "text": "He rides over from his camp, looking for hay.",
      "quote": "ten miles from Bogucharovo",
-     "kind": "v"
+     "kind": "v",
+     "then": [
+      {
+       "ch": 204,
+       "text": "He finds Princess Mary trapped by her own peasants, and gets her away before the French come."
+      }
+     ]
     },
     {
      "ch": 267,
      "place": "voronezh",
-     "text": "Buying horses. Met Mary again.",
-     "quote": "sent to Voronezh"
+     "text": "The army sends him here to buy horses.",
+     "quote": "sent to Voronezh",
+     "then": [
+      {
+       "ch": 270,
+       "text": "He meets Mary again and falls in love."
+      }
+     ]
     },
     {
      "ch": 342,
      "place": "paris",
-     "text": "Was here with the army when his father died.",
+     "text": "He is here with the victorious army when he hears that his father has died.",
      "quote": "Russian army in Paris",
      "kind": "v"
     },
     {
      "ch": 342,
      "place": "moscow",
-     "text": "Paid off his father’s debts.",
+     "text": "He leaves the army to look after his mother, and pays off his father’s debts.",
      "quote": "Sivtsev Vrazhek"
     },
     {
      "ch": 344,
      "place": "bald-hills",
-     "text": "Married Mary, and farms the estate.",
+     "text": "He has married Mary, and runs her family’s estate.",
      "quote": "moved to Bald Hills"
     }
    ],
@@ -2133,137 +1788,102 @@
      "now": "A wife, and a mother of four"
     }
    ],
-   "story": [
-    {
-     "ch": 13,
-     "text": "Thirteen. She kissed Boris in the conservatory and made him promise to wait four years.",
-     "quote": "kissed him full on the lips"
-    },
-    {
-     "ch": 84,
-     "text": "Got her first proposal, from Denisov, and refused it.",
-     "quote": "he's proposed, Mama!"
-    },
-    {
-     "ch": 119,
-     "text": "Sixteen. Her mother ended Boris’s visits.",
-     "quote": "had a talk with him, after which he stopped coming"
-    },
-    {
-     "ch": 130,
-     "text": "Danced with Prince Andrew at her first ball. Now engaged to him, with a year to wait.",
-     "quote": "Natasha's engagement to Bolkonsky was not announced"
-    },
-    {
-     "ch": 152,
-     "text": "Called on Andrew’s father and sister, and was humiliated.",
-     "quote": "Natasha suddenly drew into herself"
-    },
-    {
-     "ch": 155,
-     "text": "Met Anatole in Hélène’s box, and it shook her.",
-     "quote": "sat down beside her and told her he had long wanted this pleasure"
-    },
-    {
-     "ch": 160,
-     "text": "Wrote to Princess Mary to end the engagement, meaning to run away with Anatole.",
-     "quote": "wrote the answer to Princess Mary"
-    },
-    {
-     "ch": 166,
-     "text": "Learned that Anatole was already married, and took arsenic. She survived.",
-     "quote": "poisoned herself the night after she was told Anatole was married"
-    },
-    {
-     "ch": 183,
-     "text": "Was ill for months after losing Andrew.",
-     "quote": "Natasha's illness was so serious"
-    },
-    {
-     "ch": 245,
-     "text": "Made her parents give the family’s carts to the wounded.",
-     "quote": "cart"
-    },
-    {
-     "ch": 261,
-     "text": "Found Andrew among the wounded, asked him to forgive her, and nursed him.",
-     "quote": "Natasha"
-    },
-    {
-     "ch": 279,
-     "text": "Was with Andrew when he died.",
-     "quote": "Both Princess Mary and Natasha"
-    },
-    {
-     "ch": 319,
-     "text": "Petya was killed. She stayed with her mother day and night.",
-     "quote": "the terribly wild cries of her mother"
-    },
-    {
-     "ch": 337,
-     "text": "Learned that Pierre loves her.",
-     "quote": "when I'm his wife and you marry Nicholas"
-    },
-    {
-     "ch": 347,
-     "text": "Married Pierre in 1813. They have three daughters and a son.",
-     "quote": "three daughters and a son"
-    }
-   ],
    "trips": [
     {
      "ch": 11,
      "place": "moscow",
-     "text": "Kissed Boris on her name day.",
+     "text": "It is her name day, and the house is full of guests. She is a girl who can’t sit still.",
      "quote": "Natasha"
     },
     {
      "ch": 108,
      "place": "otradnoe",
-     "text": "Couldn’t sleep for happiness. Andrew overheard her.",
+     "text": "The family has moved to the country. Andrew stays the night, and hears her talking at her window.",
      "quote": "to the Rostovs' house at Otradnoe"
     },
     {
      "ch": 117,
      "place": "petersburg",
-     "text": "Went to her first ball and got engaged to Andrew.",
-     "quote": "Soon after their arrival in Petersburg"
+     "text": "The family comes here while her father looks for a post.",
+     "quote": "Soon after their arrival in Petersburg",
+     "then": [
+      {
+       "ch": 123,
+       "text": "At her first ball she dances with Andrew."
+      },
+      {
+       "ch": 130,
+       "text": "They get engaged, but have to wait a year."
+      }
+     ]
     },
     {
      "ch": 133,
      "place": "otradnoe",
-     "text": "Waited for Andrew to come back.",
+     "text": "She is engaged to Andrew, but his father has made them wait a year. She waits for him here.",
      "quote": "Petya and Natasha surprised Nicholas most"
     },
     {
      "ch": 151,
      "place": "moscow",
-     "text": "Came to meet Andrew’s family.",
-     "quote": "old Count Rostov went to Moscow with Natasha and Sonya"
+     "text": "Her father brings her to the city to meet Andrew’s family and order her wedding clothes.",
+     "quote": "old Count Rostov went to Moscow with Natasha and Sonya",
+     "then": [
+      {
+       "ch": 163,
+       "text": "She tries to run away with Anatole, and is stopped."
+      },
+      {
+       "ch": 183,
+       "text": "She is ill for months."
+      }
+     ]
     },
     {
      "ch": 260,
      "place": "mytishchi",
-     "text": "Found Andrew among the wounded.",
+     "text": "The family stops here on the way out of Moscow, with the wounded soldiers they have taken along.",
      "quote": "Little Mytishchi",
-     "kind": "v"
+     "kind": "v",
+     "then": [
+      {
+       "ch": 261,
+       "text": "She learns that Andrew is one of them, and goes to him in the night."
+      }
+     ]
     },
     {
      "ch": 277,
      "place": "yaroslavl",
-     "text": "Nursed Andrew until he died.",
-     "quote": "with the Rostovs at Yaroslavl"
+     "text": "She nurses Andrew here.",
+     "quote": "with the Rostovs at Yaroslavl",
+     "then": [
+      {
+       "ch": 279,
+       "text": "He dies."
+      }
+     ]
     },
     {
      "ch": 320,
      "place": "moscow",
-     "text": "Came with Mary, and met Pierre again.",
-     "quote": "insisted that Natasha go with her"
+     "text": "She has been ill with grief. Mary brings her here to see the doctors.",
+     "quote": "insisted that Natasha go with her",
+     "then": [
+      {
+       "ch": 335,
+       "text": "Pierre comes to call."
+      },
+      {
+       "ch": 342,
+       "text": "She marries him."
+      }
+     ]
     },
     {
      "ch": 346,
      "place": "bald-hills",
-     "text": "Staying with Nicholas and Mary, with her children.",
+     "text": "She is married to Pierre. They are staying with her brother Nicholas.",
      "quote": "had been staying at her brother"
     }
    ],
@@ -2318,56 +1938,39 @@
      "now": "Killed in Denisov’s raid"
     }
    ],
-   "story": [
-    {
-     "ch": 11,
-     "text": "A small boy at the name-day party.",
-     "quote": "little Petya, his youngest"
-    },
-    {
-     "ch": 136,
-     "text": "Old enough to follow Natasha to the wolf hunt.",
-     "quote": "She was followed by Petya, who always kept close to her"
-    },
-    {
-     "ch": 188,
-     "text": "Went to see the Emperor, and came home with a biscuit he had thrown.",
-     "quote": "a plateful of biscuits"
-    },
-    {
-     "ch": 241,
-     "text": "Joined the army.",
-     "quote": "joined Obolensky's Cossack regiment"
-    },
-    {
-     "ch": 309,
-     "text": "Galloped ahead in Denisov’s raid, and was shot dead.",
-     "quote": "lay motionless with his arms flung out"
-    }
-   ],
    "trips": [
     {
      "ch": 11,
      "place": "moscow",
-     "text": "Living at home.",
+     "text": "He is the youngest Rostov, a small boy.",
      "quote": "Petya"
     },
     {
      "ch": 135,
      "place": "otradnoe",
-     "text": "Rode with the hunt.",
+     "text": "The family has moved to the country. He is old enough to ride with the hunt.",
      "quote": "Petya ran in"
     },
     {
      "ch": 183,
      "place": "moscow",
-     "text": "Came with his mother. Joined the army.",
-     "quote": "she went to Moscow with Petya"
+     "text": "He comes with his mother when Natasha is ill.",
+     "quote": "she went to Moscow with Petya",
+     "then": [
+      {
+       "ch": 188,
+       "text": "He wants to join the army, and his parents say no."
+      },
+      {
+       "ch": 241,
+       "text": "They let him join at last."
+      }
+     ]
     },
     {
      "ch": 309,
      "place": "shamshevo",
-     "text": "Killed in Denisov’s raid.",
+     "text": "He joins Denisov’s men for a raid on the French, rides ahead of everyone, and is killed.",
      "quote": "lay motionless with his arms flung out"
     }
    ],
@@ -2429,78 +2032,53 @@
      "now": "Living with Nicholas and Mary"
     }
    ],
-   "story": [
-    {
-     "ch": 13,
-     "text": "Loves Nicholas, who kissed her in the conservatory.",
-     "quote": "He drew her close and kissed her"
-    },
-    {
-     "ch": 79,
-     "text": "Refused Dolokhov, a fine match on paper, because she loves Nicholas.",
-     "quote": "she refused him!"
-    },
-    {
-     "ch": 145,
-     "text": "Nicholas means to marry her. His mother is against it.",
-     "quote": "told his mother of his love for Sonya"
-    },
-    {
-     "ch": 163,
-     "text": "Found Anatole’s letter and gave the plan away to save Natasha.",
-     "quote": "having found Sonya weeping in the corridor, made her confess everything"
-    },
-    {
-     "ch": 246,
-     "text": "Discovered that Andrew was among the wounded, and told the countess.",
-     "quote": "Prince Andrew is here"
-    },
-    {
-     "ch": 271,
-     "text": "Wrote to Nicholas to set him free.",
-     "quote": "Sonya's letter from Troitsa"
-    },
-    {
-     "ch": 345,
-     "text": "Lives with Nicholas and Mary at Bald Hills.",
-     "quote": "Sonya had lived in his house"
-    }
-   ],
    "trips": [
     {
      "ch": 12,
      "place": "moscow",
-     "text": "Brought up with the Rostov children.",
+     "text": "She lives with the Rostovs because her uncle, the count, brought her up. She is in love with her cousin Nicholas.",
      "quote": "Sonya"
     },
     {
      "ch": 133,
      "place": "otradnoe",
-     "text": "Promised to Nicholas.",
-     "quote": "the faithful, unchanging love of this girl"
+     "text": "She has moved to the country with the family. Nicholas comes home on leave, and still means to marry her.",
+     "quote": "the faithful, unchanging love of this girl",
+     "then": [
+      {
+       "ch": 145,
+       "text": "Nicholas’s mother is furious."
+      }
+     ]
     },
     {
      "ch": 151,
      "place": "moscow",
-     "text": "Came with Natasha and the count.",
-     "quote": "with Natasha and Sonya"
+     "text": "The count brings her and Natasha to the city. Nicholas is away with his regiment.",
+     "quote": "with Natasha and Sonya",
+     "then": [
+      {
+       "ch": 163,
+       "text": "She stops Natasha from running away with Anatole."
+      }
+     ]
     },
     {
      "ch": 277,
      "place": "yaroslavl",
-     "text": "With the Rostovs. Gave Nicholas up.",
+     "text": "She has fled Moscow with the family. By now she has written to Nicholas and set him free to marry Princess Mary.",
      "quote": "Sonya"
     },
     {
      "ch": 342,
      "place": "moscow",
-     "text": "Looking after the countess.",
+     "text": "The count has died, and there is no money. She lives in a small flat with Nicholas and helps to look after his mother.",
      "quote": "his mother and Sonya"
     },
     {
      "ch": 344,
      "place": "bald-hills",
-     "text": "Lives with Nicholas and Mary.",
+     "text": "Nicholas has married Mary. Sonya lives with them, and has never married.",
      "quote": "his mother, and Sonya"
     }
    ],
@@ -2560,75 +2138,43 @@
      "now": "Pleased with his new medal"
     }
    ],
-   "story": [
-    {
-     "ch": 1,
-     "text": "Smooth, important, and seeking a post for his son.",
-     "quote": "Prince Vasili wanted this post for his own son"
-    },
-    {
-     "ch": 24,
-     "text": "Tried to get hold of the old count’s will, and failed.",
-     "quote": "Prince Vasili bowed his head and spread his hands"
-    },
-    {
-     "ch": 51,
-     "text": "Pushed Pierre and Hélène together until it counted as an engagement.",
-     "quote": "Prince Vasili had to settle things with Pierre"
-    },
-    {
-     "ch": 156,
-     "text": "Paid half of Anatole’s debts and sent him to Moscow.",
-     "quote": "pay half his debts for the last time"
-    },
-    {
-     "ch": 196,
-     "text": "Changed his mind about Kutuzov as soon as the Emperor did.",
-     "quote": "commander in chief"
-    },
-    {
-     "ch": 336,
-     "text": "Pleased with a new post and a new medal.",
-     "quote": "gotten a new post"
-    }
-   ],
    "trips": [
     {
      "ch": 1,
      "place": "petersburg",
-     "text": "First to arrive at Anna Pavlovna’s party.",
+     "text": "He comes to a party early, to ask for a post for one of his sons.",
      "quote": "Prince Vasili Kuragin"
     },
     {
      "ch": 21,
      "place": "moscow",
-     "text": "Tried to get hold of the old count’s will.",
+     "text": "Old Count Bezukhov is dying. Vasili tries to get hold of his will, so that Pierre won’t inherit.",
      "quote": "Prince Vasili",
      "kind": "v"
     },
     {
      "ch": 51,
      "place": "petersburg",
-     "text": "Married Hélène to Pierre.",
+     "text": "Pierre inherited everything, so Vasili marries his daughter Hélène to him.",
      "quote": "Prince Vasili's house"
     },
     {
      "ch": 52,
      "place": "bald-hills",
-     "text": "Brought Anatole to meet Mary.",
+     "text": "He takes his son Anatole to propose to Princess Mary, who is also rich.",
      "quote": "he and his son came the next day",
      "kind": "v"
     },
     {
      "ch": 89,
      "place": "petersburg",
-     "text": "Told Pierre to go back to Hélène.",
+     "text": "He tells Pierre to go back to Hélène. Pierre shows him the door.",
      "quote": "Prince Vasili suddenly walked into the room"
     },
     {
      "ch": 196,
      "place": "petersburg",
-     "text": "Moving between the parties at court.",
+     "text": "He moves between the rival parties at court, and agrees with each of them.",
      "quote": "Prince Vasili"
     }
    ],
@@ -2706,104 +2252,68 @@
      "now": "Died suddenly"
     }
    ],
-   "story": [
-    {
-     "ch": 2,
-     "text": "Turns heads at Anna Pavlovna’s party.",
-     "quote": "the beautiful Hélène, came to collect her father"
-    },
-    {
-     "ch": 51,
-     "text": "About to become Countess Bezukhova.",
-     "quote": "their beautiful daughter Hélène",
-     "at": 50
-    },
-    {
-     "ch": 70,
-     "text": "Moscow gossip says she and Dolokhov are having an affair.",
-     "quote": "has completely compromised her"
-    },
-    {
-     "ch": 90,
-     "text": "Back in Petersburg without Pierre, and much pitied.",
-     "quote": "abandoned by her husband"
-    },
-    {
-     "ch": 115,
-     "text": "Reunited with Pierre, and running the most admired salon in the city.",
-     "quote": "To be received in the Countess Bezukhova's salon"
-    },
-    {
-     "ch": 155,
-     "text": "Introduced her brother to Natasha at the opera.",
-     "quote": "her eyes shifting uneasily from Natasha to Anatole"
-    },
-    {
-     "ch": 158,
-     "text": "Helped Anatole to be alone with Natasha.",
-     "quote": "Helene"
-    },
-    {
-     "ch": 236,
-     "text": "Set about divorcing Pierre, with two men waiting to marry her.",
-     "quote": "the possibility of divorce"
-    },
-    {
-     "ch": 265,
-     "text": "Died suddenly in Petersburg.",
-     "quote": "had suddenly died of that terrible illness"
-    }
-   ],
    "trips": [
     {
      "ch": 2,
      "place": "petersburg",
-     "text": "Went to Anna Pavlovna’s party.",
+     "text": "She comes to a party to collect her father, and everyone stops to look at her.",
      "quote": "the beautiful Hélène"
     },
     {
      "ch": 74,
      "place": "moscow",
-     "text": "Left by Pierre after the duel.",
+     "text": "She has married Pierre. People say that Dolokhov is her lover. Pierre shoots him in a duel, and leaves her.",
      "quote": "Moscow their house was always full of guests"
     },
     {
      "ch": 90,
      "place": "petersburg",
-     "text": "Returned without Pierre, and was made much of.",
+     "text": "She comes back alone. Everyone is sorry for her, and nobody blames her.",
      "quote": "when Helene returned to Petersburg"
     },
     {
      "ch": 115,
      "place": "erfurt",
-     "text": "A great success when the emperors met.",
+     "text": "She is said to have been a great success here, when Napoleon and the Russian Emperor met.",
      "quote": "Helene had been at Erfurt",
      "kind": "r"
     },
     {
      "ch": 115,
      "place": "petersburg",
-     "text": "Became Petersburg’s leading hostess.",
+     "text": "Pierre has let her come back to live in his house. Everyone in the city wants to be invited there.",
      "quote": "return from Erfurt"
     },
     {
      "ch": 153,
      "place": "moscow",
-     "text": "Sat in the next box at the opera.",
-     "quote": "She was Countess Bezukhova"
+     "text": "She sits in the box next to Natasha’s at the opera.",
+     "quote": "She was Countess Bezukhova",
+     "then": [
+      {
+       "ch": 155,
+       "text": "She introduces Natasha to her brother Anatole."
+      }
+     ]
     },
     {
      "ch": 170,
      "place": "vilna",
-     "text": "Here with the court.",
+     "text": "She is here with the Emperor’s court on the night the news of Napoleon’s invasion arrives.",
      "quote": "meeting Helene in Vilna",
      "kind": "v"
     },
     {
      "ch": 235,
      "place": "petersburg",
-     "text": "Tried to divorce Pierre. Died here.",
-     "quote": "returned with the court from Vilna"
+     "text": "She wants to divorce Pierre and marry again.",
+     "quote": "returned with the court from Vilna",
+     "then": [
+      {
+       "ch": 265,
+       "text": "She dies suddenly."
+      }
+     ]
     }
    ],
    "parent": "prince-vasili",
@@ -2875,87 +2385,66 @@
      "now": "Lost a leg at Borodino"
     }
    ],
-   "story": [
-    {
-     "ch": 9,
-     "text": "Throws wild parties and drags Pierre into them.",
-     "quote": "Anatole kept refilling Pierre's glass"
-    },
-    {
-     "ch": 54,
-     "text": "Came to Bald Hills to marry Mary’s money, and flirted with Mademoiselle Bourienne.",
-     "quote": "I will never be your son's wife"
-    },
-    {
-     "ch": 155,
-     "text": "Sat with Natasha at the opera and set out to win her.",
-     "quote": "Anatole left the box, calm and cheerful"
-    },
-    {
-     "ch": 156,
-     "text": "Has a wife in Poland. Only his closest friends know.",
-     "quote": "he had gotten married two years before"
-    },
-    {
-     "ch": 162,
-     "text": "Came for Natasha at night and was nearly caught.",
-     "quote": "Betrayed!"
-    },
-    {
-     "ch": 165,
-     "text": "Left for Petersburg after Pierre confronted him.",
-     "quote": "The next day Anatole left for Petersburg"
-    },
-    {
-     "ch": 227,
-     "text": "Lost a leg at Borodino.",
-     "quote": "his amputated leg"
-    }
-   ],
    "trips": [
     {
      "ch": 9,
      "place": "petersburg",
-     "text": "Gave wild parties.",
+     "text": "He gives wild parties with his friend Dolokhov. Pierre can’t keep away from them.",
      "quote": "where Anatole lived"
     },
     {
      "ch": 53,
      "place": "bald-hills",
-     "text": "Came to marry Mary, and was refused.",
+     "text": "His father brings him to propose to rich Princess Mary.",
      "quote": "Anatole decided that life at Bald Hills",
-     "kind": "v"
+     "kind": "v",
+     "then": [
+      {
+       "ch": 54,
+       "text": "She finds him with her companion, and says no."
+      }
+     ]
     },
     {
      "ch": 121,
      "place": "petersburg",
-     "text": "Seen at Natasha’s first ball.",
+     "text": "He is at Natasha’s first ball.",
      "quote": "Anatole Kuragin"
     },
     {
      "ch": 153,
      "place": "moscow",
-     "text": "The talk of the town, with Dolokhov.",
-     "quote": "Anatole Kuragin"
+     "text": "He is seen everywhere with Dolokhov.",
+     "quote": "Anatole Kuragin",
+     "then": [
+      {
+       "ch": 156,
+       "text": "His father has sent him here to find a rich wife."
+      },
+      {
+       "ch": 162,
+       "text": "He tries to run away with Natasha."
+      }
+     ]
     },
     {
      "ch": 165,
      "place": "petersburg",
-     "text": "Sent away from Moscow by Pierre.",
+     "text": "He already had a wife when he tried to run away with Natasha. Pierre has made him leave Moscow.",
      "quote": "Petersburg",
      "kind": "v"
     },
     {
      "ch": 175,
      "place": "moldavia",
-     "text": "Got himself posted here to avoid Andrew.",
+     "text": "Andrew is looking for him, so he has got himself posted to the army here.",
      "quote": "to join the army in Moldavia",
      "kind": "r"
     },
     {
      "ch": 227,
      "place": "borodino",
-     "text": "Lost a leg.",
+     "text": "He is wounded in the great battle, and loses a leg.",
      "quote": "his amputated leg"
     }
    ],
@@ -3039,125 +2528,78 @@
      "now": "Freed Pierre with Denisov"
     }
    ],
-   "story": [
-    {
-     "ch": 9,
-     "text": "Won a bet by drinking a bottle of rum on an outside window ledge.",
-     "quote": "sitting on the outer ledge"
-    },
-    {
-     "ch": 10,
-     "text": "Lost his rank for tying a policeman to a bear, with Pierre and Anatole.",
-     "quote": "Dolokhov has been demoted to the ranks"
-    },
-    {
-     "ch": 48,
-     "text": "Captured a French officer, and made sure his superiors noticed.",
-     "quote": "was the first to seize a surrendering French officer"
-    },
-    {
-     "ch": 73,
-     "text": "Mocked Pierre about Hélène, was challenged, and was shot in the side.",
-     "quote": "he collapsed onto the snow beside it"
-    },
-    {
-     "ch": 79,
-     "text": "Proposed to Sonya, who loves Nicholas. She refused him.",
-     "quote": "He proposed to Sonya!"
-    },
-    {
-     "ch": 82,
-     "text": "Took 43,000 rubles off Nicholas at cards. He chose the figure: his age plus Sonya’s.",
-     "quote": "forty-three was the sum of his own age and Sonya's"
-    },
-    {
-     "ch": 153,
-     "text": "Back in Moscow after the Caucasus and Persia, and all the ladies talk of him.",
-     "quote": "Dolokhov the Persian"
-    },
-    {
-     "ch": 161,
-     "text": "Arranged the horses, the priest and the money for Anatole to carry off Natasha.",
-     "quote": "the preparations made by Dolokhov a few days before"
-    },
-    {
-     "ch": 212,
-     "text": "Asked Pierre to forgive him, the night before Borodino.",
-     "quote": "I beg you to forgive me"
-    },
-    {
-     "ch": 307,
-     "text": "Rode into the French camp in a French coat, with Petya.",
-     "quote": "French greatcoats"
-    },
-    {
-     "ch": 313,
-     "text": "Freed the Russian prisoners with Denisov.",
-     "quote": "Dolokhov's Cossack was counting"
-    }
-   ],
    "trips": [
     {
      "ch": 9,
      "place": "petersburg",
-     "text": "Drank a bottle of rum on a window ledge.",
+     "text": "He lives at Anatole’s. For a bet, he drinks a bottle of rum sitting on a high window ledge.",
      "quote": "Dolokhov"
     },
     {
      "ch": 30,
      "place": "braunau",
-     "text": "Serving as a common soldier, as a punishment.",
+     "text": "He tied a policeman to a bear. As a punishment he is sent to the war as a common soldier.",
      "quote": "reduced to the ranks in this regiment"
     },
     {
      "ch": 43,
      "place": "schongrabern",
-     "text": "Traded insults with the French across the lines.",
+     "text": "Between the two armies, he trades insults with the French.",
      "quote": "The soldier they were all laughing about was Dolokhov"
     },
     {
      "ch": 67,
      "place": "austerlitz",
-     "text": "An officer again, and wounded.",
+     "text": "He has won back his rank, and fights in the great battle here.",
      "quote": "Dolokhov — now an officer"
     },
     {
      "ch": 71,
      "place": "moscow",
-     "text": "Shot by Pierre. Then refused by Sonya.",
-     "quote": "Dolokhov"
+     "text": "He is back from the war. People say that he is the lover of Pierre’s wife, Hélène.",
+     "quote": "Dolokhov",
+     "then": [
+      {
+       "ch": 73,
+       "text": "Pierre shoots him in a duel."
+      },
+      {
+       "ch": 79,
+       "text": "He proposes to Sonya, and is refused."
+      }
+     ]
     },
     {
      "ch": 153,
      "place": "caucasus",
-     "text": "Said to have been here, and to have run away.",
+     "text": "After he left Moscow, people said that he had come here and then had to run away.",
      "quote": "He was in the Caucasus and ran away",
      "kind": "r"
     },
     {
      "ch": 153,
      "place": "persia",
-     "text": "Said to have killed the Shah’s brother.",
+     "text": "People also said that he served a prince here, and killed the Shah’s brother.",
      "quote": "some ruling prince in Persia",
      "kind": "r"
     },
     {
      "ch": 153,
      "place": "moscow",
-     "text": "Back, and the talk of the town.",
+     "text": "He is back, and all the ladies are talking about him.",
      "quote": "stood Dolokhov in a Persian outfit"
     },
     {
      "ch": 212,
      "place": "borodino",
-     "text": "Asked Pierre to forgive him.",
+     "text": "He meets Pierre the night before the battle, and asks him to forgive the past.",
      "quote": "I beg you to forgive me",
      "kind": "v"
     },
     {
      "ch": 306,
      "place": "shamshevo",
-     "text": "Raiding the retreating French.",
+     "text": "The French are retreating. He leads a small band that attacks them on the road.",
      "quote": "Dolokhov"
     }
    ],
@@ -3235,102 +2677,61 @@
      "now": "Staying at Bald Hills"
     }
    ],
-   "story": [
-    {
-     "ch": 32,
-     "text": "Commands Nicholas’s squadron and shares his quarters.",
-     "quote": "Denisov, who had been losing at cards all night"
-    },
-    {
-     "ch": 69,
-     "text": "Came to Moscow with Nicholas on leave.",
-     "quote": "Denisov was heading to Voronezh"
-    },
-    {
-     "ch": 84,
-     "text": "Proposed to Natasha. Her mother gently sent him away.",
-     "quote": "Denisov had proposed"
-    },
-    {
-     "ch": 100,
-     "text": "Took an infantry food convoy by force to feed his men.",
-     "quote": "Denisov and his hussars had seized it by force"
-    },
-    {
-     "ch": 102,
-     "text": "Wounded and facing trial. Gave Nicholas a petition for the Emperor.",
-     "quote": "simply asked for a pardon"
-    },
-    {
-     "ch": 205,
-     "text": "Asked Kutuzov for men to raid the French supply lines.",
-     "quote": "better known as V"
-    },
-    {
-     "ch": 301,
-     "text": "Leads a band raiding the retreating French.",
-     "quote": "at the height of the guerrilla fervor"
-    },
-    {
-     "ch": 309,
-     "text": "Lost Petya in a raid.",
-     "quote": "the yelp of a dog"
-    },
-    {
-     "ch": 346,
-     "text": "Retired, and staying at Bald Hills.",
-     "quote": "the retired General"
-    }
-   ],
    "trips": [
     {
      "ch": 32,
      "place": "braunau",
-     "text": "Commanding Nicholas’s squadron.",
+     "text": "He commands the squadron that Nicholas joins, and the two become friends.",
      "quote": "cavalry captain Denisov"
     },
     {
      "ch": 36,
      "place": "enns",
-     "text": "Led the squadron at the bridge.",
+     "text": "The Russians have to burn a bridge here, and his men are sent to do it.",
      "quote": "Denisov"
     },
     {
      "ch": 69,
      "place": "moscow",
-     "text": "Came home with Nicholas on leave.",
-     "quote": "stay with him there"
+     "text": "He comes home on leave with Nicholas, and stays with the Rostovs.",
+     "quote": "stay with him there",
+     "then": [
+      {
+       "ch": 84,
+       "text": "He proposes to Natasha, and is gently refused."
+      }
+     ]
     },
     {
      "ch": 100,
      "place": "front",
-     "text": "Seized a food convoy for his men.",
+     "text": "His men are starving, so he takes food that was meant for another regiment.",
      "quote": "Denisov and Rostov were living in an earth dugout"
     },
     {
      "ch": 102,
      "place": "hospital",
-     "text": "Wounded, and waiting for trial.",
+     "text": "He is wounded, and will be tried for taking the food. Nicholas comes to see him.",
      "quote": "Denisov lay asleep on his bed",
      "kind": "v"
     },
     {
      "ch": 205,
      "place": "tsarevo",
-     "text": "Asked Kutuzov for men to raid the French.",
+     "text": "Napoleon has invaded. Denisov asks Kutuzov for men, so that he can cut off the French supplies.",
      "quote": "Tsarevo-Zaimishche",
      "kind": "v"
     },
     {
      "ch": 301,
      "place": "shamshevo",
-     "text": "Raiding the retreating French.",
+     "text": "The French are retreating. He leads a band that attacks them from the forest.",
      "quote": "between Mikulino and Shamshevo"
     },
     {
      "ch": 346,
      "place": "bald-hills",
-     "text": "Staying with Nicholas.",
+     "text": "He is a guest of Nicholas and Mary.",
      "quote": "the retired General",
      "kind": "v"
     }
@@ -3391,106 +2792,76 @@
      "now": "On the staff at Borodino"
     }
    ],
-   "story": [
-    {
-     "ch": 4,
-     "text": "His mother begged Prince Vasili to get him into the Guards.",
-     "quote": "Your son will be transferred to the Guards"
-    },
-    {
-     "ch": 13,
-     "text": "Promised Natasha he would ask for her hand in four years.",
-     "quote": "In another four years"
-    },
-    {
-     "ch": 58,
-     "text": "Asked Prince Andrew to find him a place on someone’s staff.",
-     "quote": "secure the best position he could"
-    },
-    {
-     "ch": 90,
-     "text": "An aide to someone important, and soon close to Hélène.",
-     "quote": "aide-de-camp to a very important personage"
-    },
-    {
-     "ch": 119,
-     "text": "Began calling on Natasha again until the countess stopped it.",
-     "quote": "called Boris aside"
-    },
-    {
-     "ch": 150,
-     "text": "Weighed up two heiresses, Mary and Julie, and chose Julie.",
-     "quote": "There he wavered between the two richest heiresses"
-    },
-    {
-     "ch": 170,
-     "text": "Married to Julie, and first at court to hear that the French had crossed the border.",
-     "quote": "Boris was the first to hear"
-    },
-    {
-     "ch": 212,
-     "text": "On the staff at Borodino.",
-     "quote": "Boris was elegantly dressed"
-    }
-   ],
    "trips": [
     {
      "ch": 14,
      "place": "moscow",
-     "text": "Staying with the Rostovs.",
+     "text": "He grew up with the Rostov children, and is staying with them before he joins the Guards.",
      "quote": "Boris"
     },
     {
      "ch": 56,
      "place": "olmutz",
-     "text": "In camp with the Guards.",
+     "text": "He is camped here with the Guards. Nicholas comes to see him.",
      "quote": "ten miles from Olmutz",
      "kind": "v"
     },
     {
      "ch": 66,
      "place": "austerlitz",
-     "text": "Fought in the front line.",
+     "text": "He is with the Guards, who find themselves in the front line.",
      "quote": "We attacked|Our regiment attacked",
      "kind": "v"
     },
     {
      "ch": 90,
      "place": "petersburg",
-     "text": "Came as a courier from the army.",
+     "text": "He is sent here with messages from the army. Hélène invites him to her house.",
      "quote": "had just arrived as a special courier",
      "kind": "v"
     },
     {
      "ch": 103,
      "place": "tilsit",
-     "text": "Got himself taken along to see the emperors.",
+     "text": "Napoleon and the Russian Emperor meet here to make peace. He gets himself taken along.",
      "quote": "Boris Drubetskoy had asked",
      "kind": "v"
     },
     {
      "ch": 117,
      "place": "petersburg",
-     "text": "Began calling on Natasha again.",
-     "quote": "were Boris"
+     "text": "He is making his way here.",
+     "quote": "were Boris",
+     "then": [
+      {
+       "ch": 119,
+       "text": "He begins to call on Natasha again, until her mother asks him to stop."
+      }
+     ]
     },
     {
      "ch": 148,
      "place": "moscow",
-     "text": "Came on leave, and got engaged to Julie.",
-     "quote": "who had come to Moscow on leave"
+     "text": "He needs a rich wife, and has to choose between Princess Mary and Julie.",
+     "quote": "who had come to Moscow on leave",
+     "then": [
+      {
+       "ch": 150,
+       "text": "He chooses Julie."
+      }
+     ]
     },
     {
      "ch": 170,
      "place": "vilna",
-     "text": "Here with the court.",
+     "text": "He is here with the court, and is the first to hear that Napoleon has invaded.",
      "quote": "Boris was the first to hear",
      "kind": "v"
     },
     {
      "ch": 212,
      "place": "borodino",
-     "text": "On the staff.",
+     "text": "He is on the staff at the great battle.",
      "quote": "Boris was elegantly dressed",
      "kind": "v"
     }
@@ -3527,34 +2898,17 @@
      "now": "Shot on the retreat"
     }
    ],
-   "story": [
-    {
-     "ch": 275,
-     "text": "Shared his potatoes with Pierre.",
-     "quote": "baked potatoes"
-    },
-    {
-     "ch": 310,
-     "text": "Fell ill on the march.",
-     "quote": "Karataev fell ill again with the fever"
-    },
-    {
-     "ch": 312,
-     "text": "Was too ill to walk, and was shot.",
-     "quote": "came the sound of a shot"
-    }
-   ],
    "trips": [
     {
      "ch": 275,
      "place": "moscow",
-     "text": "A prisoner in the same shed as Pierre.",
+     "text": "He is a prisoner of the French, in the same shed as Pierre. He shares his potatoes with him.",
      "quote": "Karataev"
     },
     {
      "ch": 312,
      "place": "shamshevo",
-     "text": "Shot on the march.",
+     "text": "The French take their prisoners along when they retreat. He is too ill to keep up, and they shoot him.",
      "quote": "came the sound of a shot"
     }
    ],
@@ -3622,89 +2976,58 @@
      "now": "Died after the victory"
     }
    ],
-   "story": [
-    {
-     "ch": 29,
-     "text": "Commands the army in Austria.",
-     "quote": "the headquarters of the commander in chief, Kutuzov"
-    },
-    {
-     "ch": 68,
-     "text": "Lost at Austerlitz, as he had said he would.",
-     "quote": "Prince Andrew"
-    },
-    {
-     "ch": 196,
-     "text": "Given command of all the armies.",
-     "quote": "Kutuzov was appointed commander in chief"
-    },
-    {
-     "ch": 225,
-     "text": "Held his ground at Borodino.",
-     "quote": "The enemy is beaten"
-    },
-    {
-     "ch": 233,
-     "text": "Decided to give up Moscow.",
-     "quote": "Kutuzov"
-    },
-    {
-     "ch": 296,
-     "text": "Heard that the French had left Moscow, and wept.",
-     "quote": "Russia is saved"
-    },
-    {
-     "ch": 328,
-     "text": "Honoured, put aside, and dead soon after.",
-     "quote": "And Kutuzov died"
-    }
-   ],
    "trips": [
     {
      "ch": 29,
      "place": "braunau",
-     "text": "Commanding the army.",
+     "text": "He commands the Russian army that has come to help the Austrians.",
      "quote": "Braunau served as the headquarters"
     },
     {
      "ch": 68,
      "place": "austerlitz",
-     "text": "Lost the battle.",
+     "text": "He is sure that the battle will be lost. The Emperor overrules him, and it is.",
      "quote": "Napoleon",
      "kind": "v"
     },
     {
      "ch": 175,
      "place": "moldavia",
-     "text": "Commanding the war against the Turks.",
+     "text": "He commands the war against the Turks.",
      "quote": "reached Bucharest, where Kutuzov"
     },
     {
      "ch": 205,
      "place": "tsarevo",
-     "text": "Took command of the army.",
+     "text": "Napoleon has invaded, and the country wants Kutuzov. He takes command of the whole army here.",
      "quote": "Kutuzov was reviewing the troops",
      "kind": "v"
     },
     {
      "ch": 225,
      "place": "borodino",
-     "text": "Held his ground.",
+     "text": "He fights Napoleon in the great battle outside Moscow, and does not give way.",
      "quote": "Kutuzov",
      "kind": "v"
     },
     {
      "ch": 233,
      "place": "moscow",
-     "text": "Decided to give the city up.",
+     "text": "He gives up the city without a fight, to save the army.",
      "quote": "Kutuzov",
      "kind": "v"
     },
     {
      "ch": 327,
      "place": "vilna",
-     "text": "Followed the French to the border. Died soon after.",
-     "quote": "Kutuzov entered Vilna"
+     "text": "He has followed the French to the border and driven them out.",
+     "quote": "Kutuzov entered Vilna",
+     "then": [
+      {
+       "ch": 328,
+       "text": "The Emperor takes away his command, and he dies soon after."
+      }
+     ]
     }
    ],
    "named": "Kutuzov",
@@ -3764,73 +3087,57 @@
      "now": "Has left his army behind"
     }
    ],
-   "story": [
-    {
-     "ch": 68,
-     "text": "Won at Austerlitz.",
-     "quote": "It was Napoleon, accompanied by two aides-de-camp"
-    },
-    {
-     "ch": 104,
-     "text": "Made peace with the Russian Emperor at Tilsit.",
-     "quote": "Napoleon the Order of Saint Andrew"
-    },
-    {
-     "ch": 170,
-     "text": "Crossed the border into Russia.",
-     "quote": "Napoleon ordered the crossing of the Niemen"
-    },
-    {
-     "ch": 228,
-     "text": "Failed to break the Russians at Borodino.",
-     "quote": "The terrible sight of the battlefield"
-    },
-    {
-     "ch": 248,
-     "text": "Waited outside Moscow for someone to surrender it.",
-     "quote": "standing among his troops on Poklonny Hill"
-    },
-    {
-     "ch": 315,
-     "text": "Lost most of his army on the road home.",
-     "quote": "abandoned all their heavy baggage"
-    }
-   ],
    "trips": [
     {
      "ch": 68,
      "place": "austerlitz",
-     "text": "Won the battle.",
+     "text": "He beats the Russians and the Austrians in one day.",
      "quote": "It was Napoleon",
      "kind": "v"
     },
     {
      "ch": 104,
      "place": "tilsit",
-     "text": "Made peace with Russia.",
+     "text": "He makes peace with the Russian Emperor here.",
      "quote": "Napoleon",
      "kind": "v"
     },
     {
      "ch": 174,
      "place": "vilna",
-     "text": "Took over the rooms the Russian Emperor had just left.",
+     "text": "He has invaded Russia, and moves into the rooms that the Russian Emperor has just left.",
      "quote": "Napoleon",
      "kind": "v"
     },
     {
      "ch": 224,
      "place": "borodino",
-     "text": "Could not break the Russians.",
+     "text": "He attacks the Russians outside Moscow.",
      "quote": "Napoleon",
-     "kind": "v"
+     "kind": "v",
+     "then": [
+      {
+       "ch": 228,
+       "text": "For once he cannot break them."
+      }
+     ]
     },
     {
      "ch": 248,
      "place": "moscow",
-     "text": "Held the city for a month.",
+     "text": "He waits outside the city for someone to surrender it.",
      "quote": "Poklonny Hill",
-     "kind": "v"
+     "kind": "v",
+     "then": [
+      {
+       "ch": 249,
+       "text": "Everyone has left."
+      },
+      {
+       "ch": 297,
+       "text": "After a month he has to leave too."
+      }
+     ]
     }
    ],
    "named": "Napoleon|Bonaparte",
@@ -3853,18 +3160,17 @@
      "now": "Full of gossip"
     }
    ],
-   "story": [],
    "trips": [
     {
      "ch": 18,
      "place": "moscow",
-     "text": "Went to the Rostovs’ name-day dinner.",
+     "text": "He is the countess’s cousin, and a guest at the Rostovs’ dinner.",
      "quote": "Shinshin"
     },
     {
      "ch": 153,
      "place": "moscow",
-     "text": "At the opera with the Rostovs.",
+     "text": "He goes to the opera with the Rostovs.",
      "quote": "replied Shinshin"
     }
    ],
@@ -3912,64 +3218,43 @@
      "now": "Bought furniture as Moscow fell"
     }
    ],
-   "story": [
-    {
-     "ch": 14,
-     "text": "Vera’s admirer, and teased for it.",
-     "quote": "Go flirt with Berg as much as you want"
-    },
-    {
-     "ch": 117,
-     "text": "Proposed to Vera, as he told a friend he would four years earlier.",
-     "quote": "That girl will be my wife"
-    },
-    {
-     "ch": 126,
-     "text": "Married, and proud of his new study.",
-     "quote": "new furniture, sat Berg"
-    },
-    {
-     "ch": 194,
-     "text": "Was at Smolensk while it burned.",
-     "quote": "Berg"
-    },
-    {
-     "ch": 245,
-     "text": "Came to borrow a cart for some furniture while Moscow was being abandoned.",
-     "quote": "Berg drove up"
-    }
-   ],
    "trips": [
     {
      "ch": 18,
      "place": "moscow",
-     "text": "Went to the Rostovs’ name-day dinner.",
+     "text": "He is an officer, and a guest at the Rostovs’ dinner.",
      "quote": "Berg"
     },
     {
      "ch": 56,
      "place": "olmutz",
-     "text": "In camp with Boris.",
+     "text": "He is camped here with the Guards, and shares quarters with Boris.",
      "quote": "all the way with Berg",
      "kind": "v"
     },
     {
      "ch": 117,
      "place": "petersburg",
-     "text": "Married Vera.",
-     "quote": "Berg proposed to Vera"
+     "text": "He proposes to Vera, the Rostovs’ eldest daughter.",
+     "quote": "Berg proposed to Vera",
+     "then": [
+      {
+       "ch": 126,
+       "text": "They marry and set up house."
+      }
+     ]
     },
     {
      "ch": 194,
      "place": "smolensk",
-     "text": "Here while the city burned.",
+     "text": "He is here on duty while the city burns.",
      "quote": "Berg",
      "kind": "v"
     },
     {
      "ch": 245,
      "place": "moscow",
-     "text": "Came to borrow a cart for some furniture.",
+     "text": "Everyone is fleeing the city. He comes to borrow a cart for some furniture.",
      "quote": "Berg drove up",
      "kind": "v"
     }
@@ -4012,39 +3297,17 @@
      "now": "Leaving Moscow"
     }
    ],
-   "story": [
-    {
-     "ch": 25,
-     "text": "Sends Mary all the Moscow gossip.",
-     "quote": "the talk of all Moscow"
-    },
-    {
-     "ch": 150,
-     "text": "Rich, melancholy, and engaged to Boris at last.",
-     "quote": "The engaged couple, no longer speaking of trees"
-    },
-    {
-     "ch": 170,
-     "text": "Married to Boris, who has left her in Moscow.",
-     "quote": "left his wife in Moscow"
-    },
-    {
-     "ch": 207,
-     "text": "Gave a farewell party, and left before the French came.",
-     "quote": "hosting a farewell party"
-    }
-   ],
    "trips": [
     {
      "ch": 18,
      "place": "moscow",
-     "text": "Went to the Rostovs’ name-day dinner.",
+     "text": "She is a rich girl, and a guest at the Rostovs’ dinner.",
      "quote": "Julie Karagina"
     },
     {
      "ch": 150,
      "place": "moscow",
-     "text": "Got engaged to Boris.",
+     "text": "She gets engaged to Boris, who needs a rich wife.",
      "quote": "Julie"
     }
    ],
@@ -4081,56 +3344,29 @@
      "now": "Wanted to trust the French"
     }
    ],
-   "story": [
-    {
-     "ch": 25,
-     "text": "Lives at Bald Hills as Mary’s companion.",
-     "quote": "her companion, Mademoiselle Bourienne"
-    },
-    {
-     "ch": 54,
-     "text": "Mary found her in the conservatory with Anatole, and forgave her.",
-     "quote": "they understood each other perfectly regarding the first act of their romance"
-    },
-    {
-     "ch": 147,
-     "text": "The old prince now flatters and embraces her to wound Mary.",
-     "quote": "kissed Mademoiselle Bourienne's hand"
-    },
-    {
-     "ch": 166,
-     "text": "Took Natasha’s letter from Mary and gave it to the old prince.",
-     "quote": "Mademoiselle Bourienne had stolen it from Princess Mary"
-    },
-    {
-     "ch": 200,
-     "text": "Advised Mary to stay and trust a French general.",
-     "quote": "proclamation"
-    }
-   ],
    "trips": [
     {
      "ch": 25,
      "place": "bald-hills",
-     "text": "Living in the house as Mary’s companion.",
+     "text": "She is French, and lives in the house as Princess Mary’s companion.",
      "quote": "Bourienne"
     },
     {
      "ch": 147,
      "place": "moscow",
-     "text": "Came with Mary and the old prince.",
+     "text": "She comes to the city with Mary and the old prince.",
      "quote": "Bourienne"
     },
     {
      "ch": 175,
      "place": "bald-hills",
-     "text": "Went back with the family.",
+     "text": "She goes home with the family.",
      "quote": "Bourienne"
     },
     {
      "ch": 200,
      "place": "bogucharovo",
-     "text": "Wanted Mary to stay and trust the French.",
+     "text": "The French are close. She advises Mary to stay and trust them.",
      "quote": "Mademoiselle Bourienne"
     }
    ],
@@ -4167,40 +3403,24 @@
      "now": "Told Hélène the truth"
     }
    ],
-   "story": [
-    {
-     "ch": 18,
-     "text": "Says what she thinks to anyone.",
-     "quote": "the terrible dragon"
-    },
-    {
-     "ch": 151,
-     "text": "The count, Natasha and Sonya are staying at her Moscow house.",
-     "quote": "decided to stay with Marya Dmitrievna Akhrosimova"
-    },
-    {
-     "ch": 163,
-     "text": "Caught the plan in time and locked Natasha in her room.",
-     "quote": "she locked her in"
-    },
-    {
-     "ch": 236,
-     "text": "Told Hélène to her face what she thought of her marrying again.",
-     "quote": "Marya Dmitri"
-    }
-   ],
    "trips": [
     {
      "ch": 18,
      "place": "moscow",
-     "text": "Went to the Rostovs’ name-day dinner.",
+     "text": "She says what she thinks to everyone, and is a guest at the Rostovs’ dinner.",
      "quote": "Marya Dmitri"
     },
     {
      "ch": 151,
      "place": "moscow",
-     "text": "Has the Rostovs staying with her.",
-     "quote": "decided to stay with Marya"
+     "text": "The count, Natasha and Sonya are staying at her house.",
+     "quote": "decided to stay with Marya",
+     "then": [
+      {
+       "ch": 163,
+       "text": "She stops Natasha from running away with Anatole."
+      }
+     ]
     }
    ],
    "named": "Marya Dmitri",
@@ -4230,30 +3450,23 @@
      "now": "Has married off Boris"
     }
    ],
-   "story": [
-    {
-     "ch": 24,
-     "text": "Kept Prince Vasili from getting hold of the old count’s will.",
-     "quote": "Anna Mikhaylovna"
-    }
-   ],
    "trips": [
     {
      "ch": 4,
      "place": "petersburg",
-     "text": "Begged Prince Vasili to help Boris.",
+     "text": "She has no money left. She begs Prince Vasili to help her son Boris get into the Guards.",
      "quote": "Anna Mikhaylovna"
     },
     {
      "ch": 10,
      "place": "moscow",
-     "text": "Stayed with the Rostovs.",
+     "text": "She and Boris are staying with the Rostovs, her old friends.",
      "quote": "Anna Mikhaylovna returned to Moscow"
     },
     {
      "ch": 150,
      "place": "moscow",
-     "text": "Here with Boris.",
+     "text": "She is here with Boris, looking for a rich wife for him.",
      "quote": "Anna Mikhaylovna"
     }
    ],
@@ -4283,35 +3496,23 @@
      "now": "Still giving parties"
     }
    ],
-   "story": [
-    {
-     "ch": 50,
-     "text": "Invited Pierre, and sat him beside Hélène.",
-     "quote": "Anna Pavlovna"
-    },
-    {
-     "ch": 196,
-     "text": "Still giving parties, now patriotic ones.",
-     "quote": "Anna Pavlovna"
-    }
-   ],
    "trips": [
     {
      "ch": 1,
      "place": "petersburg",
-     "text": "Gave the party that opens the book.",
+     "text": "She gives the party that opens the book.",
      "quote": "Anna Pavlovna Scherer"
     },
     {
      "ch": 90,
      "place": "petersburg",
-     "text": "Gave another party, with Boris as the guest of honour.",
+     "text": "She gives another party, and Boris is the guest she shows off.",
      "quote": "Anna Pavlovna"
     },
     {
      "ch": 196,
      "place": "petersburg",
-     "text": "Still giving parties.",
+     "text": "Her parties go on, and are now fiercely patriotic.",
      "quote": "Anna Pavlovna"
     }
    ],
@@ -4568,8 +3769,8 @@
    "berg",
    "shinshin",
    18,
-   "made fun of him",
-   "a man he made fun of"
+   "teased him",
+   "a man he teased"
   ],
   [
    "old-prince-bolkonski",
@@ -4624,8 +3825,8 @@
    "pierre",
    "anna-pavlovna",
    50,
-   "invited him to meet Hélène",
-   "invited to meet Hélène"
+   "gave the party where he sat with Hélène",
+   "she seated him next to Hélène"
   ],
   [
    "pierre",
@@ -4673,15 +3874,15 @@
    "boris",
    "andrew",
    58,
-   "the patron he went to",
-   "came to him for a post"
+   "the powerful friend he asked for help",
+   "asked him for help with his career"
   ],
   [
    "andrew",
    "napoleon",
    68,
    "his hero, until Austerlitz",
-   "a wounded officer he stopped beside"
+   "a wounded officer he stopped to look at"
   ],
   [
    "kutuzov",
@@ -4757,15 +3958,15 @@
    "pierre",
    "helene",
    114,
-   "his wife, back under one roof",
-   "her husband, in name"
+   "his wife, though only in name",
+   "her husband, though only in name"
   ],
   [
    "helene",
    "boris",
    115,
-   "called “my page” by her",
-   "calls him “my page”"
+   "a young officer who is always at her house",
+   "always welcome at her house"
   ],
   [
    "vera",
@@ -4806,15 +4007,15 @@
    "countess-rostova",
    "nicholas-rostov",
    145,
-   "her son, defying her over Sonya",
-   "his mother, against his marriage"
+   "her son, who won’t give Sonya up",
+   "his mother, who is against his marriage"
   ],
   [
    "countess-rostova",
    "sonya",
    145,
-   "not the match she wants for Nicholas",
-   "against her marrying Nicholas"
+   "too poor to marry Nicholas, she thinks",
+   "doesn’t want her to marry Nicholas"
   ],
   [
    "nicholas-rostov",
@@ -4827,15 +4028,15 @@
    "princess-mary",
    "bourienne",
    147,
-   "siding with her father",
-   "avoids her now"
+   "on her father’s side now",
+   "the daughter of the house, who avoids her"
   ],
   [
    "old-prince-bolkonski",
    "bourienne",
    147,
-   "his favourite, to spite Mary",
-   "flatters and embraces her"
+   "he pays her attention to hurt Mary",
+   "an old man who makes a fuss of her"
   ],
   [
    "boris",
@@ -4897,8 +4098,8 @@
    "anatole",
    "natasha",
    155,
-   "the girl he is pursuing",
-   "pursuing her"
+   "he wants to win her",
+   "has set out to win her"
   ],
   [
    "natasha",
@@ -4911,8 +4112,8 @@
    "anatole",
    "dolokhov",
    161,
-   "planned the abduction for him",
-   "left the planning to him"
+   "planned the elopement for him",
+   "a friend, whose elopement he planned"
   ],
   [
    "anatole",
@@ -4925,8 +4126,8 @@
    "natasha",
    "sonya",
    163,
-   "her cousin, who gave the plan away",
-   "her cousin, whom she kept from eloping"
+   "her cousin, who stopped her from eloping",
+   "her cousin, whom she stopped from eloping"
   ],
   [
    "marya-dmitrievna",
@@ -5009,8 +4210,8 @@
    "andrew",
    "denisov",
    205,
-   "once in love with Natasha too",
-   "once engaged to Natasha"
+   "also loved Natasha once",
+   "was once engaged to Natasha"
   ],
   [
    "pierre",
@@ -5184,7 +4385,7 @@
    "pierre",
    "platon-karataev",
    312,
-   "the soldier who taught him to live",
+   "a friend from the prison shed, who was shot",
    "his friend among the prisoners"
   ],
   [
@@ -5282,8 +4483,8 @@
    "pierre",
    "nicholas-rostov",
    351,
-   "his brother-in-law, against his politics",
-   "his brother-in-law, in a political society"
+   "his brother-in-law, who is against his politics",
+   "his brother-in-law, who has joined a political society"
   ]
  ],
  "places": {

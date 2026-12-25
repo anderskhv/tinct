@@ -11,7 +11,7 @@ import type { NrLayout } from '../core/seam'
 import { NrFrontispiece } from '../opening/NrFrontispiece'
 import { NR_SHEET_SWIPE_HANDLE } from '../panels/NrPanelFrame'
 import { useSheetSwipe } from '../panels/useSheetSwipe'
-import { met, stateOf, storyOf, tiesOf, tripOf, type Here, type PeopleData } from './model'
+import { circleOf, met, stateOf, tripOf, type Here, type PeopleData } from './model'
 import { NrPeopleMap } from './NrPeopleMap'
 import { Head, Linked } from './parts'
 
@@ -119,14 +119,12 @@ function People({ data, here, surface, box, pick, everyone, onEveryone, onPick, 
   onEveryone: () => void; onPick: (id: string | null) => void; onMap: (id: string) => void
 }) {
   const t = useReaderText()
-  const list = useRef<HTMLUListElement>(null)
+  const list = useRef<HTMLElement & HTMLUListElement & HTMLDivElement>(null)
   // Someone whose card the reader opened is in the list even if the page's first paragraph comes before their name.
   const known = useCallback((id: string) => id === pick || met(data, id, here), [data, here, pick])
-  const ties = pick ? tiesOf(data, pick, here) : null
   const minor = Object.keys(data.people).filter(id => data.people[id].weight === 0 && known(id))
-  const minorShown = everyone || (!!pick && data.people[pick].weight === 0)
-  const line = (id: string) => ties ? ties[id] ?? '' : stateOf(data.people[id], here).now
-  const press = (id: string) => ({ type: 'button' as const, 'data-person': id, 'aria-pressed': id === pick, onClick: () => onPick(id === pick ? null : id) })
+  const line = (id: string) => stateOf(data.people[id], here).now
+  const press = (id: string) => ({ type: 'button' as const, 'data-person': id, 'aria-pressed': id === pick, onClick: () => onPick(id) })
 
   // Each family line runs from under the parent's name to the child's.
   useLayoutEffect(() => {
@@ -137,37 +135,42 @@ function People({ data, here, surface, box, pick, everyone, onEveryone, onPick, 
       if (row.dataset.kid && parent && name) name.style.setProperty('--up', `${Math.max(4, name.getBoundingClientRect().top + name.offsetHeight / 2 - parent.bottom + 3)}px`)
     }
   })
-  // On the phone the chosen person's row stands above the sheet.
+  // Everyone again: the list stands where the reader left it.
+  const left = useRef(0)
   useLayoutEffect(() => {
-    if (surface === 'sheet' && pick) list.current?.querySelector(`[data-person="${pick}"]`)?.scrollIntoView({ block: 'start' })
-  }, [surface, pick])
+    const node = list.current
+    if (!node) return
+    node.scrollTop = pick ? 0 : left.current
+    return () => { if (!pick) left.current = node.scrollTop }
+  }, [pick])
 
   const houses = data.houses.map(house => house.filter(known)).filter(house => house.length)
   const person = pick ? data.people[pick] : null
   const state = person ? stateOf(person, here) : null
-  const story = pick && person!.weight ? storyOf(data, pick, here) : []
   return <>
-    <ul ref={list} className={`nr-pm-list${pick ? ' has-pick' : ''}`} data-testid="nr-people-list">
+    {pick ? <div ref={list} className="nr-pm-list is-circle" data-testid="nr-people-circle">
+      <button type="button" className="nr-pm-toggle" onClick={() => onPick(null)} data-testid="nr-people-all">{t('people.everyone')}</button>
+      <ul>{circleOf(data, pick, here).map(([id, tie]) => <li key={id}><button {...press(id)} className={`nr-pm-tie${data.people[id].weight === 2 ? ' is-main' : ''}`}><b>{data.people[id].name}</b><i>{tie}</i></button></li>)}</ul>
+    </div> : <ul ref={list} className="nr-pm-list" data-testid="nr-people-list">
       {houses.map(house => <li key={house[0]}><ul>{house.map(id => {
         const { name, weight, parent, spouse } = data.people[id]
         const kid = !!parent && house.includes(parent), wed = !!spouse && house.includes(spouse)
         const deep = wed && !!data.people[spouse!].parent && house.includes(data.people[spouse!].parent!)
         const heads = house.some(other => data.people[other].parent === id)
         return <li key={id}><button {...press(id)} data-head={heads || undefined} data-kid={kid || undefined}
-          className={`nr-pm-row${weight === 2 ? ' is-main' : ''}${kid ? ' is-kid' : ''}${wed ? ' is-wed' : ''}${deep ? ' is-deep' : ''}${pick && id !== pick && !ties![id] ? ' is-far' : ''}`}>
+          className={`nr-pm-row${weight === 2 ? ' is-main' : ''}${kid ? ' is-kid' : ''}${wed ? ' is-wed' : ''}${deep ? ' is-deep' : ''}`}>
           <span className="nr-pm-n">{wed && <i>m. </i>}<span>{name}</span></span><span className="nr-pm-c">{line(id)}</span>
         </button></li>
       })}</ul></li>)}
       {minor.length > 0 && <li className="nr-pm-minor">
-        {minorShown && <ul>{minor.map(id => <li key={id}><button {...press(id)} className={pick && id !== pick && !ties![id] ? 'is-far' : ''}><b>{data.people[id].name}</b>{line(id) && <i>, {line(id)}</i>}</button></li>)}</ul>}
-        {!(pick && person!.weight === 0) && <button type="button" className="nr-pm-toggle" onClick={onEveryone} data-testid="nr-people-minor">{t(everyone ? 'people.hideMinor' : 'people.showMinor')}</button>}
+        {everyone && <ul>{minor.map(id => <li key={id}><button {...press(id)}><b>{data.people[id].name}</b>{line(id) && <i>, {line(id)}</i>}</button></li>)}</ul>}
+        <button type="button" className="nr-pm-toggle" onClick={onEveryone} data-testid="nr-people-minor">{t(everyone ? 'people.hideMinor' : 'people.showMinor')}</button>
       </li>}
-    </ul>
+    </ul>}
     {pick && person && state ? <Beside surface={surface} box={box} label={person.name} onClose={() => onPick(null)} scrollKey={pick}>
       <div className={`nr-pm-card is-page${person.weight === 0 ? ' is-minor' : ''}`} aria-live="polite">
         <Head data={data} id={pick} name={person.name} className="nr-panel-head"><Linked data={data} text={state.who} here={here} self={pick} onPerson={onPick} /></Head>
-        {story.length ? <dl className="nr-pm-story">{story.map(([book, text]) => <div key={book}><dt>{book}</dt><dd>{text}</dd></div>)}</dl>
-          : state.card && <p className="nr-pm-told"><Linked data={data} text={state.card} here={here} self={pick} onPerson={onPick} /></p>}
+        {state.card && <p className="nr-pm-told"><Linked data={data} text={state.card} here={here} self={pick} onPerson={onPick} /></p>}
         {tripOf(data, pick, here).length > 0 && <div className="nr-pm-links"><button type="button" onClick={() => onMap(pick)}>{t('people.map')}</button></div>}
       </div>
     </Beside> : surface === 'book' && <div className="nr-pm-plate"><NrFrontispiece bookId={data.bookId} /></div>}

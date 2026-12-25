@@ -16,17 +16,18 @@ new version number there and in the file name.
 - **No spoilers.** `ch` is the chapter at whose end the entry is true. It is shown from the next chapter. Only a person's
   first `who` is shown at once, when they are first named, so it may say no more than that scene does. A place's `what` is
   shown from the start, so it may not say what happens there.
-- **Every story line and stop is quoted.** `quote` is words from that chapter in the `quotedFrom` edition; the script stops
+- **Every stop is quoted.** `quote` is words from that chapter in the `quotedFrom` edition; the script stops
   if they are not there. `a|b` accepts either.
-- **Plain words.** Say what happened, in the book's order. No themes, no analysis, no "ties that matter".
+- **Plain words.** Say what happened, in the book's order. No themes, no analysis, no "ties that matter". Full sentences that need nothing
+  else on the page: say "Pierre shoots him in a duel", not "Lost the duel".
 
 ## Fields
 
 - `people.<id>`: `name`, `weight` (2 main, 1, 0 minor), `named` (how the text names them, without accents), `from` (first
   chapter to look for them, where an earlier namesake would be found), `died`, `parent` / `spouse` for the family lines.
   - `states`: `who` (who they are; empty means as before), `card` (what has just happened to them), `now` (the list's line).
-  - `story`: their story, one line each, shown under the book's own parts.
-  - `trips`: where they go. `kind`: `v` passing through, `r` only reported to be there, none for a stay.
+  - `trips`: where they go. `text` is whole sentences someone who has forgotten the book can follow: why they are there and what
+    happens, true at `ch`. `then` adds what happens there later (`[{ch, text}]`), shown once the reader has passed that chapter. `kind`: `v` passing through, `r` only reported to be there, none for a stay.
 - `ties`: what two people are to each other: `[a, b, chapter, b as a sees them, a as b sees them]`.
 - `houses`: the order of the list, families together.
 - `places`: `at` [longitude, latitude], `rough` where the book leaves it vague, `in` ("In Moscow"), `what`, `notes`. `area` for

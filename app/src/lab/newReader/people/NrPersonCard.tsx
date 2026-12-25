@@ -1,7 +1,7 @@
 /** The card for a name pressed in the text: who they are, and what has happened to them up to here. A place has one too. */
 import type { ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
-import { isOther, isPlace, otherOf, placeOf, stateOf, storyOf, toldOf, tripOf, type Here, type PeopleData } from './model'
+import { isOther, isPlace, otherOf, placeOf, stateOf, toldOf, tripOf, type Here, type PeopleData } from './model'
 import { Head, Linked } from './parts'
 
 export function personCardName(data: PeopleData, id: string): string {
@@ -23,7 +23,7 @@ export function NrPersonCard({ data, id, here, onPerson, onStory, onMap, more }:
     <Head data={data} id={id} name={personCardName(data, id)}>{link(state.who)}</Head>
     {state.card && <p className="nr-pm-told">{link(state.card)}</p>}
     <div className="nr-pm-links">
-      {person && <button type="button" onClick={() => onStory(id)}>{t(storyOf(data, id, here).length && person.weight ? 'people.story' : 'people.people')}</button>}
+      {person && <button type="button" onClick={() => onStory(id)}>{t('people.people')}</button>}
       {(place || person && tripOf(data, id, here).length > 0) && <button type="button" onClick={() => onMap(id)}>{t('people.map')}</button>}
       {more}
     </div>

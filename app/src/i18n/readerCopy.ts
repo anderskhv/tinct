@@ -204,7 +204,7 @@ export const READER_COPY = {
   // People and Map (newReader/people), and the person's card.
   'people.people': { en: 'People', da: 'Personer' },
   'people.map': { en: 'Map', da: 'Kort' },
-  'people.story': { en: 'Story', da: 'Historie' },
+  'people.everyone': { en: 'All characters', da: 'Alle personer' },
   'people.closePeople': { en: 'Close people', da: 'Luk personer' },
   'people.closeMap': { en: 'Close map', da: 'Luk kortet' },
   'people.main': { en: 'Main character', da: 'Hovedperson' },
