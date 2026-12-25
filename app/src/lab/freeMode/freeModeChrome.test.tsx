@@ -43,21 +43,12 @@ describe('free reading mode chrome', () => {
     expect(document.body.textContent).not.toMatch(/Primer|Summary|Quiz|explained/)
   })
 
-  it('on a first visit, draws the phone’s hint line under the first chapter’s heading, with no Primer or Summary', () => {
+  it('on a first visit, draws the heading alone, with no Primer, Summary or line of instructions', () => {
     const first = { ...pills, firstVisit: true } as MarginPhonePills
     render(<MarginPhoneContext.Provider value={first}><LabChapterHeading title="Book 1" preview onPreview={() => {}} /></MarginPhoneContext.Provider>)
-    expect(screen.getByTestId('lab-first-hint').textContent).toBe('Press and hold any passage to have it explained, simplified, or to ask about it.')
     expect(screen.queryAllByRole('button')).toHaveLength(0)
     expect(screen.queryByTestId('lab-book-opening')).toBeNull()
-    expect(document.body.textContent).not.toMatch(/Primer|Summary|Quiz/)
-    cleanup()
-    // A measuring copy draws the same line, so the pages are laid out with it.
-    render(<MarginPhoneContext.Provider value={first}><LabChapterHeading title="Book 1" preview measuring /></MarginPhoneContext.Provider>)
-    expect(document.querySelector('.lab-first-hint-line')).toBeTruthy()
-    cleanup()
-    // Not under a later chapter's heading.
-    render(<MarginPhoneContext.Provider value={first}><LabChapterHeading title="Book 2" preview /></MarginPhoneContext.Provider>)
-    expect(screen.queryByTestId('lab-first-hint')).toBeNull()
+    expect(document.body.textContent).not.toMatch(/Primer|Summary|Quiz|Press and hold/)
   })
 
   it('on the desktop, keeps the margin’s first-visit hint without its Primer, and no start actions after it', () => {

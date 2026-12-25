@@ -16,7 +16,8 @@ export type NrCardPlacement = 'page' | 'column' | 'sheet' | 'panel'
 
 export function nrCardPlacement(layout: NrLayout): NrCardPlacement {
   if (layout === 'phone') return 'sheet'
-  if (layout === 'margin') return 'column'
+  // A phone held sideways reads the margin reader too: over the text a card had room for one line (Anders, 24 Dec 2026).
+  if (layout === 'margin' || layout === 'sideways') return 'column'
   return 'page'
 }
 

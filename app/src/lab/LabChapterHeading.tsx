@@ -35,8 +35,9 @@ export function StartActionIcon({ name }: { name: 'primer' | 'summary' | 'angle'
 interface Segment { key: string; icon: 'primer' | 'summary' | 'angle' | 'quiz'; label: string; aria: string; testId: string; run?: (anchor: DOMRect) => void }
 
 /** One soft pill of segments (approved option C): paper-tone fill, no border, hairlines between. */
-function StartPill({ kind, segments, measuring, busy, testId, t }: { kind: 'book' | 'chapter'; segments: Segment[]; measuring: boolean; busy: boolean; testId: string; t: ReaderText }): ReactNode {
-  return <div className={`lab-start-pill is-${kind}`} role="group" aria-label={t(kind === 'book' ? 'start.wholeBook' : 'start.thisChapter')} data-testid={measuring ? undefined : testId}>
+function StartPill({ kind, segments, measuring, unseen = false, busy, testId, t }: { kind: 'book' | 'chapter'; segments: Segment[]; measuring: boolean; /** Its room only. */ unseen?: boolean; busy: boolean; testId: string; t: ReaderText }): ReactNode {
+  return <div className={`lab-start-pill is-${kind}`} role="group" aria-label={t(kind === 'book' ? 'start.wholeBook' : 'start.thisChapter')} data-testid={measuring ? undefined : testId}
+    style={unseen ? { visibility: 'hidden' } : undefined} aria-hidden={unseen || undefined}>
     {segments.map(segment => <button key={segment.key} type="button" className="lab-start-seg" data-testid={measuring ? undefined : segment.testId}
       disabled={busy} tabIndex={measuring ? -1 : 0} aria-label={segment.aria}
       onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
@@ -91,23 +92,20 @@ function TodaysChapterHeading({ title, preview: previewAsked = false, busy = fal
   // The phone's margin mode before the start actions: ✧ Primer · ✧ Catch me up on the heading's line, beside it.
   const chips = preview && !!margin && !margin.layout
   const book = phone && margin?.book && margin.book.firstChapterTitle === title ? margin.book : null
-  // The simple first page (Anders, 16 Nov 2026): no book pill, one Primer, and under the first chapter's heading the
-  // line on how to use the selection actions. Measuring copies draw the same, so the pages are laid out with it.
+  // The simple first page (Anders, 16 Nov 2026): one Primer, and the book pill unseen in its own space, so that its
+  // arrival after the first use moves no word from its page (its place under the reader is worth the room).
   const firstVisit = phone && !!margin?.firstVisit
-  const bookPill = book && !firstVisit
-  // Free reading mode keeps the phone's first-visit line under the first chapter's heading, with no actions beside it.
-  const freeHint = FREE_MODE && marginPills?.layout === 'phone' && !!marginPills.firstVisit && marginPills.book?.firstChapterTitle === title
   return <header className={`lab-passage-header${chips || phone || (preview && !margin) ? ' has-preview' : ''}${preview && title.length > 64 ? ' is-long-title' : ''}${opening || book ? ' has-book-opening' : ''}`}>
     {opening && <div className="lab-book-opening" data-testid={measuring ? undefined : 'lab-book-opening'}>
       <p className="lab-book-opening-title">{opening.title}</p>
       {opening.subtitle && <p className="lab-book-opening-subtitle">{opening.subtitle}</p>}
       {opening.author && <p className="lab-book-opening-author">{opening.author}</p>}
-      {bookPill && <StartPill kind="book" segments={bookSegments(book, t)} measuring={measuring} busy={busy} testId="lab-book-start" t={t} />}
+      {book && <StartPill kind="book" segments={bookSegments(book, t)} measuring={measuring || firstVisit} unseen={firstVisit} busy={busy} testId="lab-book-start" t={t} />}
     </div>}
     {!opening && book && <div className="lab-book-opening is-tinct" data-testid={measuring ? undefined : 'lab-book-opening'}>
       <p className="lab-book-opening-title">{book.title}</p>
       {book.author && <p className="lab-book-opening-author">{book.author}</p>}
-      {bookPill && <StartPill kind="book" segments={bookSegments(book, t)} measuring={measuring} busy={busy} testId="lab-book-start" t={t} />}
+      {book && <StartPill kind="book" segments={bookSegments(book, t)} measuring={measuring || firstVisit} unseen={firstVisit} busy={busy} testId="lab-book-start" t={t} />}
     </div>}
     {opening?.front && <div className={`lab-book-front is-${opening.front.kind}`} data-testid={measuring ? undefined : 'lab-book-front'}>
       {opening.front.lines.map((line, index) => <p key={index}>{line}</p>)}
@@ -140,7 +138,6 @@ function TodaysChapterHeading({ title, preview: previewAsked = false, busy = fal
         </button>}
       </div>
     </div>}
-    {((firstVisit && book) || freeHint) && <p className="lab-first-hint-line" data-testid={measuring ? undefined : 'lab-first-hint'}>{t('start.firstHint')}</p>}
     {chips && margin && <div className="lab-unit-pills is-start" data-testid={measuring ? undefined : 'lab-unit-start'}>
       <div className="lab-unit-acts">
         <button type="button" className="lab-chapter-preview" data-testid={measuring ? undefined : 'lab-unit-primer'} disabled={busy}

@@ -286,6 +286,14 @@
     hyph.textContent = ':is([data-testid="nr-text"], .nr-slide-page .lab-hearing-stage), :is([data-testid="nr-text"], .nr-slide-page .lab-hearing-stage) * { -webkit-hyphens: manual !important; hyphens: manual !important; }'
     document.head.appendChild(hyph)
   }
+  // The frames draw the margin reader on a flat desk under even light. Since 24 Dec 2026 the desk has a pool of light
+  // and the paper curves away at its sides (delight/scrollMode.css; ERRATA.md). The state page puts the light out, so
+  // the frames go on holding everything else there to the pixel; check-new-reader-scroll-design.mjs holds the light (`lit=1`).
+  var unlit = document.createElement('style')
+  unlit.setAttribute('data-state-page', 'unlit')
+  unlit.textContent = '.lab[data-nr-layout="margin"][data-nr-scroll="1"] { --nr-desk-light: var(--nr-room-margin) !important; --nr-lit-left: .20 !important; --nr-lit-right: 0 !important; --nr-lit-curve: 0 !important; }'
+    + ' .lab[data-nr-layout="margin"][data-nr-scroll="1"][data-theme="dark"] { --nr-lit-left: .42 !important; }'
+  if (overrides.get('lit') !== '1') document.head.appendChild(unlit)
   // The old reader's desktop dock is a composited layer (a backdrop blur, moved by a transform); Chromium rasters it
   // a little differently from one take to the next under load, and the right edge of its ▶ moved by a few levels in
   // some takes of O09 (the old-reader baseline, COMPARE.md § 8). The state page draws the old dock flat, in the same

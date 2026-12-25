@@ -114,7 +114,22 @@ export const isOfferedDanishEdition = (bookId: string, editionKey: string | unde
 /** Whether Tinct offers an edition's language: every non-Danish edition, and Danish only by the allowlist above. */
 export const isEditionLanguageOffered = (bookId: string, edition: { key: string; language?: string }): boolean =>
   edition.language !== 'da' || isOfferedDanishEdition(bookId, edition.key)
+/**
+ * Books removed from the library (`removedBooks`; Anders, 9 Dec 2026: The Social Contract and Discourse on Inequality,
+ * whose only English text is G. D. H. Cole's 1913 translation, still in copyright). Each is also in `wholeBooks`, so
+ * every discovery filter keeps it out, and every edition of it is held below. Unlike a hold, nothing offers it back:
+ * old links go to the library (worker/lib/removedBooks.ts), the reader sends a saved place there with a quiet line
+ * instead of the hold panel, and no list shows it. Readers' saved places, highlights and notes stay stored untouched.
+ */
+export const REMOVED_BOOK_IDS: readonly string[] = manifest.removedBooks
+export const isBookRemoved = (bookId: string | null | undefined): boolean => Boolean(bookId) && REMOVED_BOOK_IDS.includes(bookId as string)
+const REMOVED_BOOK_HOLD: { reason: string } = Object.freeze({ reason: 'Removed from the library.' })
+/** What a reader is told about a held edition: never the hold's own reason, which is internal (9 Dec 2026). */
+export const HOLD_READER_LINE = 'This edition isn’t available to read right now.'
 export function editionHold(bookId: string, editionKey: string | undefined): { reason: string } | undefined {
+  // Every edition of a removed book is held, so each edition-level filter (defaults, Compare, audio, narration,
+  // offline copies, content migrations) leaves it alone and position writes stay suspended (LabApp temporaryHold).
+  if (isBookRemoved(bookId)) return REMOVED_BOOK_HOLD
   if (!editionKey) return undefined
   // Retain the identity and asset for existing readers' explicit recovery.
   // A language withdrawal must never map saved coordinates onto another text.
@@ -123,5 +138,5 @@ export function editionHold(bookId: string, editionKey: string | undefined): { r
   if (editionKey.endsWith('-da') && !isOfferedDanishEdition(bookId, editionKey)) return { reason: 'Danish editions are no longer offered in Tinct. Your original text, reading place, highlights and notes remain preserved.' }
   return TEMPORARY_EDITION_HOLDS[bookId + '/' + editionKey]
 }
-export const isBookTemporarilyHeld = (bookId: string): boolean => manifest.wholeBooks.includes(bookId)
+export const isBookTemporarilyHeld = (bookId: string): boolean => manifest.wholeBooks.includes(bookId) || isBookRemoved(bookId)
 export const TEMPORARY_HOLD_NOTICE = 'This edition is not currently offered. Your saved place, highlights, notes and reading history are retained. We have not switched your edition.'
