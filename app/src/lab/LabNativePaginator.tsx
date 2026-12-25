@@ -367,6 +367,9 @@ export function loadedPageFaces(fonts: Pick<FontFaceSet, 'forEach'> | undefined)
   return JSON.stringify(loaded.sort())
 }
 
+/** How often a layout that stands still (`resting`) asks whether it may go on. */
+const PAGINATION_REST_MS = 120
+
 /** Advance a layout without changing its generator or source boundaries. */
 export function nativePaginationSlice<T>(steps: Generator<unknown, T>, now = () => performance.now()): IteratorResult<unknown, T> {
   const until = now() + 50
@@ -432,6 +435,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
   keepPages,
   keepShellHeight,
   headFirst = false,
+  resting,
   progressRef,
   onPages,
 }: {
@@ -475,6 +479,12 @@ export const LabNativePaginator = memo(function LabNativePaginator({
    * nothing: it publishes no map and does not pause the layout.
    */
   progressRef?: { current: LabNativeMapProgressReader | null }
+  /**
+   * For a chapter nobody is reading yet (the next, or the one before): true while the reader waits for something else on
+   * this page. Its layout then stands still between two slices and goes on afterwards from where it was. Never given to
+   * the chapter on screen, whose map a saved place may be waiting for.
+   */
+  resting?: () => boolean
   /** `shellHeight`: how tall the reader's shell was when these pages were laid out (0: not measured). */
   onPages: (pages: ChapterHearingPage[], paragraphs?: string[], partial?: boolean, shellHeight?: number) => void
 }) {
@@ -486,6 +496,8 @@ export const LabNativePaginator = memo(function LabNativePaginator({
   const measuredRef = useRef(new WeakMap<string[], Map<string, ChapterHearingPage[]>>())
   const headFirstRef = useRef(headFirst)
   headFirstRef.current = headFirst
+  const restingRef = useRef(resting)
+  restingRef.current = resting
   const hyphenLang = hyphenLangForEdition(editionKey, language)
   // Patterns arrive after the first layout. Re-measuring once they do is the
   // whole point: the first pass breaks between words, the second fills the
@@ -755,6 +767,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
               const finish = () => {
                 rest = null
                 if (cancelled) return
+                if (restingRef.current?.()) { rest = pending; pending.timer = window.setTimeout(finish, PAGINATION_REST_MS); return }
                 // Only the exact first page is needed for a fresh phone opening.
                 // Keep the remaining trials off the animation frames. A restored
                 // position that still needs its page map must never wait here.
@@ -836,6 +849,7 @@ export const LabNativePaginator = memo(function LabNativePaginator({
             const run = () => {
               measureTimer = 0
               if (cancelled || generation !== generationRef.current) { steps.return(); return }
+              if (restingRef.current?.()) { measureTimer = window.setTimeout(run, PAGINATION_REST_MS); return }
               const next = nativePaginationSlice(steps)
               if (!next.done) measureTimer = window.setTimeout(run, 0)
               else {

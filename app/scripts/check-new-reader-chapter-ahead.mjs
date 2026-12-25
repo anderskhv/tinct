@@ -9,7 +9,10 @@
  *   3. the saved place after the crossing is the first unread word, including a facing opening;
  *   4. a text size changed after the map was measured ahead is never served the old map: the pages match a fresh open
  *      at the new size;
- * on the spread and the phone. Built dist served on 127.0.0.1, every other host stubbed; headless.
+ * on the spread and the phone; and on the phone
+ *   5. while a selection's menu is open the hidden layout stands still, so that a first card is not kept waiting (25 Dec
+ *      2026), and once it is closed the layout goes on and finishes.
+ * Built dist served on 127.0.0.1, every other host stubbed; headless.
  *   npm run build && node scripts/check-new-reader-chapter-ahead.mjs
  */
 import { chromium } from '@playwright/test'
@@ -166,6 +169,39 @@ for (const layout of LAYOUTS) {
   await freshSized.context.close()
   ok(`${layout.name}: after a text size change the pages crossed into match a fresh open at that size`, !!prefs && sizedPages.length === freshSizedPages.length && sizedPages.every((words, i) => words === freshSizedPages[i]),
     { pages: [sizedPages.length, freshSizedPages.length, freshPages.length], first: sizedPages.findIndex((words, i) => words !== freshSizedPages[i]) })
+}
+
+// 5. On a slowed processor, as a phone's: the next chapter's layout then takes seconds, long enough to select under it.
+{
+  const { context, page, errors } = await open(LAYOUTS[1], 2, 3)
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 })
+  // The paginator of the chapter on screen comes first, the hidden one second.
+  const measuring = () => document.querySelectorAll('.lab-native-page-measure')[1]?.classList.contains('is-measuring') === true
+  await page.waitForFunction(measuring, null, { timeout: 30000, polling: 'raf' })
+  await page.evaluate(() => {
+    const words = [...document.querySelectorAll('.lab-page-wrap [data-testid="lab-word"]')].filter(word => { const r = word.getBoundingClientRect(); return r.width > 0 && r.top > 150 && r.bottom < innerHeight - 150 && r.left >= 0 && r.right <= innerWidth })
+    const range = document.createRange(); range.setStart(words[4], 0); range.setEnd(words[9], words[9].childNodes.length)
+    const chosen = getSelection(); chosen.removeAllRanges(); chosen.addRange(range)
+    words[9].dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+  })
+  await page.waitForSelector('[data-testid="nr-selection-explain"]', { timeout: 10000 })
+  const caught = await page.evaluate(measuring)
+  // Nothing is laid out: the hidden stage keeps one and the same picture.
+  await page.waitForTimeout(600)
+  const changes = await page.evaluate(() => new Promise(done => {
+    let count = 0
+    const watch = new MutationObserver(all => { count += all.length })
+    watch.observe(document.querySelectorAll('.lab-native-page-measure')[1], { subtree: true, childList: true })
+    setTimeout(() => { watch.disconnect(); done(count) }, 2500)
+  }))
+  ok('phone: the hidden layout stands still while a selection menu is open', caught && changes === 0 && await page.evaluate(measuring), { caught, changes })
+  await page.evaluate(() => getSelection().removeAllRanges())
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('[data-testid="nr-selection-explain"]', { state: 'detached', timeout: 10000 })
+  const finished = await page.waitForFunction(() => document.querySelectorAll('.lab-native-page-measure')[1]?.classList.contains('is-measuring') === false, null, { timeout: 60000 }).then(() => true, () => false)
+  ok('phone: and finishes once the menu is closed', finished, errors)
+  await context.close()
 }
 
 await browser.close()
