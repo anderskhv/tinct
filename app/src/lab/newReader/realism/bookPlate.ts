@@ -112,16 +112,16 @@ export async function loadBookPlate(needBoard: boolean, needFoot = false): Promi
 }
 
 /**
- * Three window-sized working surfaces, kept between draws (16 Dec 2026): a draw used to allocate six (20.7 MB each at
+ * Two window-sized working surfaces, kept between draws (16 Dec 2026): a draw used to allocate six (20.7 MB each at
  * 2880 × 1800) and let them go. Each use starts from a cleared surface in its default state, exactly as a new canvas
  * would, so the picture is the same. They are released a few seconds after the last draw so idle memory stays low.
  */
 const SURFACE_IDLE_MS = 8000
-let surfaces: [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement] | null = null
+let surfaces: [HTMLCanvasElement, HTMLCanvasElement] | null = null
 let surfaceTimer: ReturnType<typeof setTimeout> | null = null
 
-function workingSurfaces(W: number, H: number): [HTMLCanvasElement, HTMLCanvasElement, HTMLCanvasElement] {
-  if (!surfaces) surfaces = [document.createElement('canvas'), document.createElement('canvas'), document.createElement('canvas')]
+function workingSurfaces(W: number, H: number): [HTMLCanvasElement, HTMLCanvasElement] {
+  if (!surfaces) surfaces = [document.createElement('canvas'), document.createElement('canvas')]
   for (const c of surfaces) {
     if (c.width !== W || c.height !== H) {
       c.width = W
@@ -294,22 +294,16 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     ctx.restore()
   }
 
-  // The picture is put together on a working surface (the graphics card's), then copied once to the plate, which is kept
-  // in memory: the opening reads the plate back pixel by pixel (delight/edges.ts), and each of those reads stopped the
-  // graphics card in the middle of the book's flight, 50 ms in all (Chrome, 25 Dec 2026).
-  const target = canvas.getContext('2d', { willReadFrequently: true })
-  const [shape, work, whole] = workingSurfaces(W, H)
-  const ctx = whole.getContext('2d')
-  if (!ctx || !target) return
-  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
   ctx.clearRect(0, 0, W, H)
-  const finish = () => { target.clearRect(0, 0, W, H); target.drawImage(whole, 0, 0) }
   setHighQualitySmoothing(ctx)
 
   // `shape` holds one photograph nine-sliced (the outline for the shadow, then the mask of each layer); `work` takes the
   // shadow, then each layer in turn. The operations and their order are those of the drawer before 16 Dec 2026, which
   // made a new pair of canvases for each: the shadow's outline and the board layer's mask are the same picture, so the
   // board is sliced once for both.
+  const [shape, work] = workingSurfaces(W, H)
   let shapeOf: CanvasImageSource | null = null
   const shapeFrom = (img: CanvasImageSource) => {
     if (shapeOf === img) return
@@ -382,7 +376,7 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     )
   }
   setHighQualitySmoothing(ctx)
-  if (opts.insideCover) { finish(); return }
+  if (opts.insideCover) return
   // The paper stock: the tile multiplied over the whole paper, a page at a time, from the page's top-left corner.
   const stock = grain ? (x: CanvasRenderingContext2D) => {
     const tw = (grain.tile as HTMLImageElement).naturalWidth || (grain.tile as HTMLCanvasElement).width
@@ -398,7 +392,6 @@ export function drawBookPlate(canvas: HTMLCanvasElement, plate: LoadedPlate, opt
     }
   } : undefined
   ctx.drawImage(layer(pages, () => (grain ? grain.lift : paper), 'multiply', stock), 0, 0)
-  finish()
 }
 
 /** The paper tile's width on the page, CSS px (realism/styles.css: `512px 512px`). */
