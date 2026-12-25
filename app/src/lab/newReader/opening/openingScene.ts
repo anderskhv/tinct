@@ -168,6 +168,11 @@ export const OPENING_GIVE_UP_MS = 6000
  */
 export const OPENING_LANDED_GRACE_MS = 2000
 export const OPENING_FLIGHT_CAP_MS = 12000
+/**
+ * A reader that is up but still hides its book (the stage `pending`) has nothing to show but an empty page: the closed
+ * book waits past the give-up, this long after the page began at most (Linux WebKit in CI and Anders's iPad, 25 Dec 2026).
+ */
+export const OPENING_HIDDEN_CAP_MS = 30000
 
 export const OPENING_EASE = {
   grow: 'cubic-bezier(.2,.8,.25,1)',
