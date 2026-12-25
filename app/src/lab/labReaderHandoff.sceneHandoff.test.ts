@@ -30,7 +30,6 @@ it('reads a Danish page\'s selection in modern Danish, the edition its words cou
 // A link into the original (reader redesign F054: /reader?…&edition=original-en#scene=explain&sel=…) counts its words in
 // the original, the edition the reader shows; every other edition is read as a scene page's.
 it('reads a link\'s selection in the original when the link names the original, with the new reader on', () => {
-  window.localStorage.setItem(NEW_READER_KEY, '0')
   window.history.replaceState(null, '', '/reader?book=moby-dick&chapter=4&edition=original-en#scene=explain&sel=0.30-0.33')
   const old = consumeLabReaderHandoffForPage()
   expect(sceneHandoffForPage()).toMatchObject({ editionKey: 'modern-en' })

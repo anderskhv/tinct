@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // Compare keeps its two editions when the reader leaves a book and comes back (Anders, 26 Nov 2026: Danish beside
 // English, out to the library, back in: English beside English). On a built app (dist/), a reader with no account,
 // desktop Chromium 1440×900, The Wind in the Willows (Original English, Tinct Modern English, Moderne Dansk):

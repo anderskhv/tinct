@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // Isolated, muted visual acceptance for the wider margin reader and quiet header.
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'

@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // Listening keeps the reader's place (a reader's report, 26 Nov 2026: fifteen minutes heard on a phone, the book
 // reopened where Play was pressed). On a built app (dist/), The Master and Margarita in Danish, chapter 4, a place
 // saved on its first pages:

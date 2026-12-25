@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // Page-break line check: a page whose last paragraph continues on the next
 // page must end on a naturally filled line, set like any interior line.
 //

@@ -516,9 +516,9 @@ form?.addEventListener('submit', submitAuth)
 function previewCardHost(): string | null {
   const url = new URL(returnTo, location.origin)
   if (url.searchParams.get('sharedReader') !== '1' || !isCardName(url.searchParams.get(CARD_PARAM))) return null
-  // Unless this device went back to the old reader. Importing the reader's flag into sign-in would
+  // Explicit device opt-in only. Importing the reader's flag into sign-in would
   // split it out of the reader bundle, adding a request even with the switch off.
-  try { if (localStorage.getItem('tinct:new-reader') === '0') return null } catch { /* the default, on */ }
+  try { if (localStorage.getItem('tinct:new-reader') !== '1') return null } catch { return null }
   url.searchParams.delete(CARD_PARAM)
   return url.pathname + url.search + url.hash
 }

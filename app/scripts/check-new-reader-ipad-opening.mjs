@@ -80,6 +80,7 @@ for (const [way, width, height] of [['sideways', 1024, 650], ['sideways', 1366, 
     })
     const told = JSON.stringify(seen)
     check(`${name}: ${way === 'upright' ? 'reads Scroll' : 'reads the two-page book, its board and paper drawn'}`, way === 'upright' ? seen.layout === 'margin' : seen.layout === 'spread' && seen.plate === 'ready', told)
+    // How many frames there are is the machine's speed (14 on a busy CI runner), so eight is enough to know the watch ran.
     check(`${name}: on textured paper`, seen.grain)
     if (way === 'upright' && back) check(`${name}: opens straight onto the place, with no phone opening`, seen.trace == null, told)
     else {
@@ -87,11 +88,12 @@ for (const [way, width, height] of [['sideways', 1024, 650], ['sideways', 1366, 
         !!seen.trace && seen.trace.settled == null && (way === 'upright' ? seen.trace.view === 'sheet' && seen.trace.scroll : seen.trace.view === 'spread' && seen.trace.mode === 'fade'), told)
       check(`${name}: the library's picture stands behind the book (it fits Safari's storage on a Retina screen)`, seen.shelf)
       check(`${name}: the book leaves the shelf at once`, seen.trace?.waits != null && seen.trace.waits <= MOVES_MS, `${seen.trace?.waits} ms`)
-      check(`${name}: the library or the book is on screen in every frame`, seen.frames > 20 && seen.bare === 0, `${seen.bare} bare of ${seen.frames}`)
+      check(`${name}: the library or the book is on screen in every frame`, seen.frames >= 8 && seen.bare === 0, `${seen.bare} bare of ${seen.frames}`)
     }
     if (way === 'sideways' && !back) {
       await page.touchscreen.tap(width - 60, height / 2)
-      await page.waitForTimeout(2000)
+      // The turn itself, however long a slow machine takes to draw it.
+      await page.waitForFunction(() => document.querySelector('.lab').dataset.nrFly !== 'flyleaf', null, { timeout: 12000 }).catch(() => {})
       const fly = await page.evaluate(() => document.querySelector('.lab').dataset.nrFly ?? null)
       check(`${name}: a tap on the right-hand page turns the title page`, fly !== 'flyleaf', String(fly))
     }

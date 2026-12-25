@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // A book opened from the Danish page is read in Danish (Anders, 27 Nov 2026: "you pick a Danish book and then you
 // open it in English"). A guest gets free mode in modern Danish. A signed-in visitor gets the normal reader at the
 // same address (freeMode.ts), which opened the edition of their saved place, or English for a book they had not

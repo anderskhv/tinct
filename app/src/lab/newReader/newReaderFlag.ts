@@ -4,15 +4,15 @@
  * A per-device switch with a build default: `?newReader=1` turns it on for this
  * device, `?newReader=0` turns it off, and the parameter is removed from the
  * address at once. The choice is kept in `localStorage['tinct:new-reader']`.
- * With nothing stored the build default decides: on for every reader (rollout step R1).
- * `VITE_NEW_READER_DEFAULT=0` builds with it off.
+ * With nothing stored the build default decides; production builds leave
+ * `VITE_NEW_READER_DEFAULT` unset, so the switch is off for every reader.
  *
  * This is the only place the decision is made. `main.tsx` asks once per page
  * load and passes the answer down; nothing listens for later changes.
  */
 export const NEW_READER_PARAM = 'newReader'
 export const NEW_READER_KEY = 'tinct:new-reader'
-export const NEW_READER_DEFAULT = import.meta.env.VITE_NEW_READER_DEFAULT !== '0'
+export const NEW_READER_DEFAULT = import.meta.env.VITE_NEW_READER_DEFAULT === '1'
 
 /** The value this page's address set when storage refused it (private mode). */
 let pageValue: '1' | '0' | null = null

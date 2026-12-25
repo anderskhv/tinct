@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // The follow request on the reader's t button and at the top of the t menu (Anders, 16 Nov 2026). On a built app
 // (dist/), served here with the Worker's social markers; Supabase's auth and every /api route are answered in the
 // browser by a mocked backend holding two synthetic accounts (A = "Ada Lovelace" follows B; the reader is B).

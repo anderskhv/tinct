@@ -41,10 +41,10 @@ function fakeWindow(href: string, storage: MemoryStorage | 'throws') {
 afterEach(() => resetNewReaderPageValue())
 
 describe('the new reader switch', () => {
-  it('is on by default, for every reader (rollout step R1, FLAG.md § 9)', () => {
-    expect(NEW_READER_DEFAULT).toBe(true)
-    expect(newReaderEnabled(new MemoryStorage())).toBe(true)
-    expect(newReaderEnabled(null)).toBe(true)
+  it('is off by default when the build leaves VITE_NEW_READER_DEFAULT unset', () => {
+    expect(NEW_READER_DEFAULT).toBe(false)
+    expect(newReaderEnabled(new MemoryStorage())).toBe(false)
+    expect(newReaderEnabled(null)).toBe(false)
   })
 
   it('newReader=1 stores "1" and strips only that parameter, keeping the rest and the hash', () => {
@@ -74,7 +74,7 @@ describe('the new reader switch', () => {
     applyNewReaderFromUrl(page.win)
     expect(storage.values.size).toBe(0)
     expect(page.address()).toBe('/reader?book=bible')
-    expect(newReaderEnabled(storage, false)).toBe(false)
+    expect(newReaderEnabled(storage)).toBe(false)
   })
 
   it('an address without the parameter is left alone', () => {

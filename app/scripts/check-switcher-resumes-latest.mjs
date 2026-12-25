@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // A book opened from the book switcher opens at the account's newest place, never at this device's older copy of it
 // (17 Nov 2026: a reader in chapter 5 on the phone opened the book on a PC through the switcher of another book; the
 // PC still held the morning's place in chapter 4, opened there, and saved chapter 4 over the phone's chapter 5).

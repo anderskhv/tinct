@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 import { webkit } from '@playwright/test'
 import fs from 'node:fs/promises'
 import path from 'node:path'

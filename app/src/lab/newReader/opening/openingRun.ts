@@ -34,7 +34,7 @@ import { openingTwo } from './openingTwo'
 import { scrollFlight, type ScrollFlight, type CoverInset } from './scrollFlight'
 import { SCROLL_OPEN, SCROLL_OPEN_READY, startAfterTip, type ScrollOpen } from './scrollHandOver'
 import {
-  BOARD_SWING_MS, OPENING_LIFT, OPENING_EASE, OPENING_FADE_MS, OPENING_ROOM_MS, OPENING_FLIGHT_CAP_MS, OPENING_GIVE_UP_MS, OPENING_LANDED_GRACE_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_LATE_MS,
+  BOARD_SWING_MS, OPENING_LIFT, OPENING_EASE, OPENING_FADE_MS, OPENING_ROOM_MS, OPENING_FLIGHT_CAP_MS, OPENING_GIVE_UP_MS, OPENING_HIDDEN_CAP_MS, OPENING_LANDED_GRACE_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SETTLE_MS, OPENING_LATE_MS,
   OPENING_SPREAD, OPENING_STACK, OPENING_BOOK, OPENING_FLIGHT, flightPose, openingDesktopLayout, openingTooLate, openingFitsWindow, pageGroundStart, pageStart, roomBackground, sheetOpening,
   spreadOpening, spreadStart, spreadSwing, stackAngles, stackSwing, type OpeningRecord, type OpeningRect, type OpeningTheme, type OpeningView, type PageOpening, type SpreadOpening,
 } from './openingScene'
@@ -1135,7 +1135,13 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
   /** The give-up came while the book was in the air: what ends the wait (a key or a click ends it at once). */
   let overdue: (() => void) | null = null
   const giveUp = hold || manual ? 0 : window.setTimeout(() => {
-    const quit = () => { if (gaveUp || done) return; gaveUp = true; bridge.abort() }
+    const quit = () => {
+      if (gaveUp || done || readyHandled) return
+      // The reader's book is still hidden: leaving now would show an empty page. The closed book waits for it.
+      if (performance.now() < OPENING_HIDDEN_CAP_MS && doc.querySelector('.lab:is([data-nr-fly="pending"], [data-nr-fly-boot="pending"]:not([data-nr-fly]))')) { window.setTimeout(quit, 200); return }
+      gaveUp = true
+      bridge.abort()
+    }
     if (!flight || hurry || trace.landed != null) { quit(); return }
     // Fading now would cut a book in mid-air to a reader that is not laid out (Linux WebKit in CI, 23 Dec 2026).
     overdue = quit
