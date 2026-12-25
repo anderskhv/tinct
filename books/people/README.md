@@ -29,5 +29,9 @@ new version number there and in the file name.
   - `trips`: where they go. `kind`: `v` passing through, `r` only reported to be there, none for a stay.
 - `ties`: what two people are to each other: `[a, b, chapter, b as a sees them, a as b sees them]`.
 - `houses`: the order of the list, families together.
-- `places`: `at` [longitude, latitude], `rough` where the book leaves it vague, `in` ("In Moscow"), `what`, `notes`.
+- `places`: `at` [longitude, latitude], `rough` where the book leaves it vague, `in` ("In Moscow"), `what`, `notes`. `area` for
+  somewhere that is not one spot: `kind` `land` (hatched) or `range` (hills along the line), `at` its outline or line.
+- `others`: everyone else the text names, so that no name is a dead end: `name`, `named`, `who` (one line, true when they
+  are first named, since it is shown at once), `from` / `to` (chapters, where two people share a name), `mention` (never in
+  the story themselves). The script counts the chapters that name them: four or fewer is "In passing", more a "Small part".
 - `map`: the outline in `app/public/data/people/map-<name>.v1.json` (Natural Earth, public domain).

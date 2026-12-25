@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { crowdOf, dead, met, plain, stateOf, storyOf, tiesOf, tripOf, whoIsAt, type Here, type PeopleData } from './model'
+import { crowdOf, dead, met, plain, rankOf, stateOf, storyOf, tiesOf, tripOf, whoIsAt, type Here, type PeopleData } from './model'
 
 const data = JSON.parse(readFileSync('public/data/people/war-and-peace.v1.json', 'utf8')) as PeopleData
 const at = (chapter: number, paragraph = 0, edition = 'modern-en'): Here => ({ chapter, paragraph, edition })
-const who = (text: string, word: string) => { const start = text.indexOf(word); return whoIsAt(data, text, start, start + word.length) }
+const who = (text: string, word: string, chapter = 153) => { const start = text.indexOf(word); return whoIsAt(data, text, start, start + word.length, chapter) }
 
 describe('People and Map', () => {
   it('is built from books/people, every quote found in its chapter', () => {
@@ -45,6 +45,13 @@ describe('People and Map', () => {
     expect(who('She looked at Natásha again.', 'Natásha')).toBe('natasha')
     expect(who('They drove to Moscow.', 'Moscow')).toBe('@moscow')
     expect(who('They drove to Moscow.', 'drove')).toBeNull()
+    expect(who('They say Semënova acts marvelously.', 'Semënova')).toBe('~semenova')
+    expect(who('Old Tikhon poked his head out.', 'Tikhon', 26)).toBe('~tikhon')
+    expect(who('It was Tikhon.', 'Tikhon', 304)).toBe('~tikhon-shcherbaty')
+  })
+
+  it('says how much someone matters', () => {
+    expect(['natasha', 'dolokhov', 'shinshin', '~prince-bagration', '~semenova', '@moscow'].map(id => rankOf(data, id))).toEqual(['main', 'important', 'small', 'small', 'passing', null])
   })
 
   it('folds accents without moving a letter', () => {

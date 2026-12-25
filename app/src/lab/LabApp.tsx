@@ -5765,7 +5765,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const marked = !!existing || highlightsApi.allHighlights.some(h => h.bookId === book.bookId && h.editionKey === editionKey && h.chapterNumber === selectedChapter && (h.paragraphIndex < range.paragraphIndex || h.paragraphIndex === range.paragraphIndex && h.fromWord < range.toWord) && (h.endParagraphIndex > range.paragraphIndex || h.endParagraphIndex === range.paragraphIndex && h.toWord > range.fromWord))
     const character = offsets ? resolveCharacter(comparison ? compareCharacters : primaryCharacters, selectedChapter, range.paragraphIndex, ...offsets, paragraph, marked) : null
     // A book with People and Map (newReader/people) answers with its own card, for the places it knows too.
-    const who = nrPeople && offsets && !marked && (character || pickedOneWord && lookup) ? nrPeople.ui.whoIsAt(nrPeople.data, paragraph, ...offsets, character?.card.id) ?? undefined : undefined
+    const who = nrPeople && offsets && !marked && (character || pickedOneWord && lookup) ? nrPeople.ui.whoIsAt(nrPeople.data, paragraph, ...offsets, selectedChapter, character?.card.id) ?? undefined : undefined
     const highlight = existing
     // A click inside an existing highlight is about the thing the reader
     // marked, not the word under the cursor: Copy, Ask, Note and the note
@@ -11133,7 +11133,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         scrollTold={nrScrollTold}
         // An AI card lights the bar, except on the phone held sideways, which reads with no bar (F027: the card open
         // from its number, the bar away).
-        view={nrPeopleOpen && nrPeople ? { label: ui(nrPeopleOpen.view === 'map' ? 'people.map' : 'people.people'), closeLabel: ui(nrPeopleOpen.view === 'map' ? 'people.closeMap' : 'people.closePeople'), onClose: () => setNrPeopleOpen(null) } : null}
+        view={nrPeopleOpen && nrPeople ? { closeLabel: ui(nrPeopleOpen.view === 'map' ? 'people.closeMap' : 'people.closePeople'), onClose: () => setNrPeopleOpen(null) } : null}
         panelOpen={!!nrPeopleOpen || tocOpen || bookSwitcherOpen || superSheet != null || nrEditionOpen || !!nrChapterCard || !!nrAiSettings || !!(nrAi && nrLayout !== 'sideways' && (nrSavedCard || nrPassageKindOf(phoneCard)))}
         cardOpen={!!nrAi && nrLayout === 'sideways' && !!(nrSavedCard || nrPassageKindOf(phoneCard))}
         phoneLit={phoneReaderControlsVisible || !!nrPeopleOpen}
@@ -12629,7 +12629,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         return <nrAi.NrAiCard key={key} kind="character" bare label={name} width={440}
           placement={nrAi.nrCardPlacement(nrLayout)} anchor={nrPassageAnchor(key, passage.ranges ?? [])} onClose={() => leaveSelectionInfo()}
           field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField noTalk={nrLayout === 'phone' || nrLayout === 'sideways'} value={draft}
-            placeholder={ui('people.askAbout', { name: who[0] === '@' ? name : data.people[who].short })}
+            placeholder={ui('people.askAbout', { name: people.shortOf(data, who) })}
             onChange={text => { dictation.stop(); setDraft(text) }}
             onSend={question => {
               // As a selection's Ask: the question becomes an Ask card on the same words.

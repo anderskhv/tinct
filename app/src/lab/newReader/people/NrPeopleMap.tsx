@@ -8,7 +8,8 @@ import { useReaderText } from '../../../i18n/useReaderCopy'
 import { plateOutline, spreadClip } from '../core/leafClip'
 import { bookOf, crowdOf, isPlace, placeOf, statusOf, storyOf, toldOf, tripOf, type Here, type MapShapes, type PeopleData } from './model'
 import { Beside, type PeopleBox, type PeopleSurface } from './NrPeopleView'
-import { Initial, Linked } from './parts'
+import { Head, Linked } from './parts'
+import { areaBox, drawArea } from './area'
 
 type Point = [number, number]
 interface View { k: number; x: number; y: number }
@@ -42,6 +43,7 @@ export function NrPeopleMap({ data, here, surface, box, rootRef, style, pick, st
   const marks = useRef<HTMLDivElement>(null)
   const ground = useRef<SVGGElement>(null)
   const route = useRef<SVGGElement>(null)
+  const areas = useRef<SVGGElement>(null)
   const zoomIn = useRef<HTMLButtonElement>(null)
   const zoomOut = useRef<HTMLButtonElement>(null)
   const [drawn, setDrawn] = useState<MapShapes | null>(null)
@@ -159,13 +161,13 @@ export function NrPeopleMap({ data, here, surface, box, rootRef, style, pick, st
     const label = () => {
       const layer = marks.current, { data, here, surface, person, place, trip, at, everyone } = now.current
       if (!layer || !view.current) return
-      const { w, h, beside, shown } = room(), book = surface === 'book', fold = w / 2
-      const edge: Rect = book ? [w * .039, h * .054, beside ? w * .51 : w * .953, h * .943] : [4, surface === 'sheet' ? 8 : 4, w - 6, shown - 6]
+      const { w, h, shown } = room(), book = surface === 'book', fold = w / 2
+      const edge: Rect = book ? [w * .039, h * .054, w * .953, h * .943] : [4, surface === 'sheet' ? 8 : 4, w - 6, shown - 6]
       const used: Rect[] = []
       if (book) used.push([fold - 8, 0, fold + 8, h])
-      // The controls' own corners.
+      // The controls' own corners, and the open card.
       const root = rootRef.current?.getBoundingClientRect()
-      for (const control of rootRef.current?.querySelectorAll('.nr-pm-tools > *') ?? []) {
+      for (const control of rootRef.current?.querySelectorAll(book ? '.nr-pm-tools > *, .nr-pm-beside' : '.nr-pm-tools > *') ?? []) {
         const r = control.getBoundingClientRect()
         if (root) used.push([r.left - root.left - 4, r.top - root.top - 4, r.right - root.left + 4, r.bottom - root.top + 4])
       }
@@ -176,28 +178,44 @@ export function NrPeopleMap({ data, here, surface, box, rootRef, style, pick, st
       else { ids.sort((a, b) => crowd[b].length - crowd[a].length); if (place) ids = [place, ...ids.filter(id => id !== place)] }
       const hits = (a: Rect, b: Rect) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
       const inside = ([x, y]: Point) => x > edge[0] && y > edge[1] && x < edge[2] && y < edge[3]
+      /** An area's name: inside it where there is room, else under or over it, moved aside as far as it must. */
+      const name = (node: HTMLElement, [x0, y0, x1, y1]: Rect, range: boolean) => {
+        layer.append(node)
+        const nw = node.offsetWidth, nh = node.offsetHeight, x = (x0 + x1 - nw) / 2, tops = [y1 + 1, y0 - nh - 1]
+        if (!range && x1 - x0 > nw * 1.25 && y1 - y0 > nh * 1.6) tops.unshift((y0 + y1 - nh) / 2)
+        for (const top of tops) for (const aside of [0, .25, -.25, .5, -.5]) if (free(node, x + aside * nw, top, nw, nh)) return true
+        node.remove()
+        return false
+      }
+      const free = (node: HTMLElement, left: number, top: number, nw: number, nh: number) => {
+        const rect: Rect = [left, top, left + nw, top + nh]
+        if (!(rect[0] > edge[0] && rect[1] > edge[1] && rect[2] < edge[2] && rect[3] < edge[3]) || used.some(other => hits(other, rect))) return false
+        node.style.left = `${left}px`; node.style.top = `${top}px`
+        used.push(rect)
+        return true
+      }
       const put = (node: HTMLElement, [x, y]: Point, sides: string) => {
         layer.append(node)
         const nw = node.offsetWidth, nh = node.offsetHeight
         for (const side of sides) {
           const left = side === 'r' ? x + 11 : side === 'R' ? x + 36 : side === 'l' ? x - 11 - nw : x - nw / 2
           const top = side === 'b' ? y + 8 : side === 't' ? y - 8 - nh : side === 'c' ? y - nh / 2 : y - 12
-          const rect: Rect = [left, top, left + nw, top + nh]
-          if (rect[0] > edge[0] && rect[1] > edge[1] && rect[2] < edge[2] && rect[3] < edge[3] && !used.some(other => hits(other, rect))) {
-            node.style.left = `${left}px`; node.style.top = `${top}px`
-            node.classList.toggle('is-left', side === 'l')
-            used.push(rect)
-            return true
-          }
+          if (free(node, left, top, nw, nh)) { node.classList.toggle('is-left', side === 'l'); return true }
         }
         node.remove()
         return false
       }
       const points = Object.fromEntries(ids.map(id => [id, place2d(...data.places[id].at)]))
       const later = (id: string) => !!person && !trip.slice(0, at + 1).some(entry => entry[1] === id)
+      let land = ''
+      for (const id of ids) {
+        const area = data.places[id].area
+        if (area) land += drawArea(area, place2d, `${later(id) ? ' is-later' : ''}${(person ? trip[at]?.[1] : place) === id ? ' is-here' : ''}`)
+      }
+      if (areas.current) areas.current.innerHTML = land
       for (const id of ids) {
         const point = points[id]
-        if (!inside(point)) continue
+        if (!inside(point) || data.places[id].area) continue
         const dot = element('i', `nr-pm-dot${data.places[id].rough ? ' is-rough' : ''}${later(id) ? ' is-later' : ''}${(person ? trip[at]?.[1] : place) === id ? ' is-here' : ''}`)
         dot.style.left = `${point[0]}px`; dot.style.top = `${point[1]}px`
         layer.append(dot)
@@ -206,9 +224,9 @@ export function NrPeopleMap({ data, here, surface, box, rootRef, style, pick, st
       for (const id of ids) {
         const point = points[id]
         if (!inside(point)) continue
-        const node = element('div', `nr-pm-label${later(id) ? ' is-later' : ''}`), name = element('button', '', data.places[id].name)
-        name.dataset.go = `@${id}`
-        node.append(name)
+        const area = data.places[id].area, shape = area && areaBox(area, place2d), node = element('div', `nr-pm-label${area ? ' is-area' : ''}${later(id) ? ' is-later' : ''}`), title = element('button', '', data.places[id].name)
+        title.dataset.go = `@${id}`
+        node.append(title)
         const who = crowd[id] ?? []
         if (who.length) {
           const line = element('p', '')
@@ -223,9 +241,10 @@ export function NrPeopleMap({ data, here, surface, box, rootRef, style, pick, st
           node.append(line)
         }
         const sides = point[0] > edge[2] * .62 ? 'lrRbt' : 'rlRbt'
-        if (!put(node, point, sides) && who.length) {
+        const set = () => shape ? name(node, shape, area!.kind === 'range') : put(node, point, sides)
+        if (!set() && who.length) {
           node.querySelector('p')!.textContent = `${who.length} ${who.length > 1 ? 'people' : 'person'}`
-          put(node, point, sides)
+          set()
         }
       }
       for (const [name, ...where] of data.cities) {
@@ -263,6 +282,7 @@ export function NrPeopleMap({ data, here, surface, box, rootRef, style, pick, st
       const a = [x(from), y(from)], b = [x(to), y(to)]
       marks.current?.classList.add('is-moving')
       if (route.current) route.current.innerHTML = ''
+      if (areas.current) areas.current.innerHTML = ''
       const tick = (time: number) => {
         const e = 1 - (1 - Math.min(Math.max(0, time - start) / 480, 1)) ** 3
         if (e >= 1) { set(to); return }
@@ -366,6 +386,7 @@ export function NrPeopleMap({ data, here, surface, box, rootRef, style, pick, st
       <svg aria-hidden="true">
         <g ref={ground}>{[1, 2, 3, 4, 5, 6].map(line => <path key={line} className={`is-w${line}`} data-shape="land" />)}
           <path className="is-land" data-shape="land" /><path className="is-river" data-shape="river" /><path className="is-lake" data-shape="lake" /></g>
+        <g ref={areas} className="nr-pm-areas" />
         <g ref={route} className="nr-pm-route" />
       </svg>
       <div ref={marks} className="nr-pm-marks" />
@@ -381,11 +402,9 @@ export function NrPeopleMap({ data, here, surface, box, rootRef, style, pick, st
       </div>
       {person && <Beside surface={surface} box={box} label={data.people[person].name} onClose={() => onPick(null)} scrollKey={person}>
         <div className="nr-pm-card is-page">
-          <div className="nr-pm-head nr-panel-head">
-            {data.people[person].weight !== 0 && <Initial name={data.people[person].name} />}
-            <h2>{data.people[person].name}</h2>
-            <p className="nr-pm-who">{statusOf(data, person, here)} <button type="button" className="nr-pm-way" onClick={() => onStory(person)}>{t(data.people[person].weight && storyOf(data, person, here).length ? 'people.story' : 'people.people')}</button></p>
-          </div>
+          <Head data={data} id={person} name={data.people[person].name} className="nr-panel-head" quiet>
+            {statusOf(data, person, here)} <button type="button" className="nr-pm-way" onClick={() => onStory(person)}>{t(data.people[person].weight && storyOf(data, person, here).length ? 'people.story' : 'people.people')}</button>
+          </Head>
           <ol className="nr-pm-stops">{trip.map((entry, index) => {
             const part = bookOf(data, entry[0])
             return <li key={index}><button type="button" aria-pressed={index === at} data-stop={index} onClick={() => onPick(person, index)}>
@@ -396,8 +415,7 @@ export function NrPeopleMap({ data, here, surface, box, rootRef, style, pick, st
       </Beside>}
       {chosen && <Beside surface={surface} box={box} label={chosen.name} onClose={() => onPick(null)} scrollKey={pick!}>
         <div className="nr-pm-card is-page">
-          <div className="nr-pm-head nr-panel-head"><Initial name={chosen.name} /><h2>{chosen.name}</h2>
-            <p className="nr-pm-who"><Linked data={data} text={chosen.what} here={here} self="" onPerson={onPick} /></p></div>
+          <Head data={data} id={pick!} name={chosen.name} className="nr-panel-head"><Linked data={data} text={chosen.what} here={here} self="" onPerson={onPick} /></Head>
           {toldOf(chosen, here) && <p className="nr-pm-told"><Linked data={data} text={toldOf(chosen, here)} here={here} self="" onPerson={onPick} /></p>}
           {everyPlace.length > 0 && <p className="nr-pm-told is-now">{chosen.in.includes('. ') ? 'Here' : chosen.in} now: {listed.map((entry, index) => <span key={entry.id}>
             <button type="button" className="nr-pm-name" onClick={() => onPick(entry.id)}>{data.people[entry.id].short}</button>{entry.stale && ` (${entry.stale} ${bookOf(data, entry.since)})`}{index < listed.length - 1 || left ? ', ' : '.'}</span>)}

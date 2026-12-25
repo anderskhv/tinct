@@ -13,7 +13,7 @@ import { NR_SHEET_SWIPE_HANDLE } from '../panels/NrPanelFrame'
 import { useSheetSwipe } from '../panels/useSheetSwipe'
 import { met, stateOf, storyOf, tiesOf, tripOf, type Here, type PeopleData } from './model'
 import { NrPeopleMap } from './NrPeopleMap'
-import { Initial, Linked } from './parts'
+import { Head, Linked } from './parts'
 
 export interface NrPeopleOpen { view: 'people' | 'map'; pick: string | null; stop?: number | null }
 export type PeopleSurface = 'book' | 'scroll' | 'sheet'
@@ -165,11 +165,7 @@ function People({ data, here, surface, box, pick, everyone, onEveryone, onPick, 
     </ul>
     {pick && person && state ? <Beside surface={surface} box={box} label={person.name} onClose={() => onPick(null)} scrollKey={pick}>
       <div className={`nr-pm-card is-page${person.weight === 0 ? ' is-minor' : ''}`} aria-live="polite">
-        <div className="nr-pm-head nr-panel-head">
-          {person.weight !== 0 && <Initial name={person.name} />}
-          <h2>{person.name}</h2>
-          <p className="nr-pm-who"><Linked data={data} text={state.who} here={here} self={pick} onPerson={onPick} /></p>
-        </div>
+        <Head data={data} id={pick} name={person.name} className="nr-panel-head"><Linked data={data} text={state.who} here={here} self={pick} onPerson={onPick} /></Head>
         {story.length ? <dl className="nr-pm-story">{story.map(([book, text]) => <div key={book}><dt>{book}</dt><dd>{text}</dd></div>)}</dl>
           : state.card && <p className="nr-pm-told"><Linked data={data} text={state.card} here={here} self={pick} onPerson={onPick} /></p>}
         {tripOf(data, pick, here).length > 0 && <div className="nr-pm-links"><button type="button" onClick={() => onMap(pick)}>{t('people.map')}</button></div>}

@@ -16,29 +16,38 @@
 
 /* ── The person ─────────────────────────────────────────────────────────────────────────────────────────────────── */
 [data-new-reader="1"] .nr-pm-card { font-family: var(--nr-font-book); color: var(--nr-ink); }
-[data-new-reader="1"] .nr-pm-head { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; }
-[data-new-reader="1"] .nr-pm-head > * { grid-column: 2; }
+/* The initial is set as a chapter's is: the lines beside it are exactly as tall, and the text goes on underneath. */
 [data-new-reader="1"] .nr-pm-card h2 { margin: 0; padding-right: 1.1em; font: 400 1.75em/1.14 var(--nr-font-book); letter-spacing: -.005em; }
-[data-new-reader="1"] .nr-pm-initial { grid-column: 1 !important; grid-row: 1 / span 2; width: 3.55em; height: 3.55em; margin: .12em .8em .15em 0; }
+[data-new-reader="1"] .nr-pm-initial { float: left; width: 3.42em; height: 3.42em; margin: .12em .7em 0 0; }
 [data-new-reader="1"] .nr-pm-initial svg { display: block; width: 100%; height: 100%; }
 [data-new-reader="1"] .nr-pm-who { margin: .15em 0 0; font-size: 1.16em; line-height: 1.3; text-wrap: pretty; }
 [data-new-reader="1"] .nr-pm-told { margin: .55em 0 0; font-size: 1.06em; line-height: 1.45; color: var(--nr-ink-note); text-wrap: pretty; }
 [data-new-reader="1"] .is-minor h2 { font-size: 1.5em; }
-[data-new-reader="1"] .nr-pm-card .nr-pm-name { border-bottom: 1px solid var(--nr-note-ai-underline); }
-[data-new-reader="1"] .nr-pm-card .nr-pm-name:hover { border-color: currentColor; }
-[data-new-reader="1"] .nr-pm-links { display: flex; gap: 1.4em; margin-top: .4em; }
+[data-new-reader="1"] .nr-pm-card .nr-pm-name { font-weight: 600; }
+[data-new-reader="1"] .nr-pm-card .nr-pm-name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+[data-new-reader="1"] .nr-pm-links { clear: left; display: flex; gap: 1.4em; margin-top: .4em; }
 /* A short window: the card's text scrolls, its links stay in view over the ask field. */
 [data-new-reader="1"] .nr-card.is-page .nr-pm-links { position: sticky; bottom: 0; background: var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-slip, var(--nr-card)); background-blend-mode: multiply; }
 [data-new-reader="1"][data-eink="true"] .nr-card.is-page .nr-pm-links { background: var(--nr-paper); }
-[data-new-reader="1"] .nr-pm-links button { min-height: 40px; font-style: italic; color: var(--nr-accent); }
+[data-new-reader="1"] .nr-pm-links button { min-height: 40px; font-weight: 600; }
 [data-new-reader="1"] :is(.nr-pm-links button, .nr-pm-way, .nr-pm-toggle, .nr-pm-everyone, .nr-pm-failed button):hover { text-decoration: underline; text-underline-offset: 3px; }
 [data-new-reader="1"] .nr-pm-card.is-page h2 { font-size: 2.2em; }
-[data-new-reader="1"] .nr-pm-card.is-page .nr-pm-initial { width: 4.35em; height: 4.35em; }
+[data-new-reader="1"] .nr-pm-card.is-page .nr-pm-initial { width: 4.1em; height: 4.1em; }
+[data-new-reader="1"] .nr-pm-initial.is-light [fill="#1d1914"] { fill: none; }
+[data-new-reader="1"] .nr-pm-initial.is-light [stroke="#1d1914"] { stroke: var(--nr-card, var(--nr-paper)); }
+[data-new-reader="1"] .nr-pm-initial.is-light [fill="#efe7d2"] { fill: var(--nr-ink); }
+[data-new-reader="1"] .nr-pm-initial.is-light [stroke="#efe7d2"] { stroke: var(--nr-ink); }
+/* On dark paper the main characters' plate is the pale one, so the two still differ at a glance. */
+[data-new-reader="1"][data-theme="dark"] .nr-pm-initial:not(.is-light) [fill="#1d1914"] { fill: #cdc6b6; }
+[data-new-reader="1"][data-theme="dark"] .nr-pm-initial:not(.is-light) [stroke="#1d1914"] { stroke: #cdc6b6; }
+[data-new-reader="1"][data-theme="dark"] .nr-pm-initial:not(.is-light) [fill="#efe7d2"] { fill: #1d1914; }
+[data-new-reader="1"][data-theme="dark"] .nr-pm-initial:not(.is-light) [stroke="#efe7d2"] { stroke: #1d1914; }
+[data-new-reader="1"] .nr-pm-rank { color: var(--nr-meta); }
 [data-new-reader="1"] .nr-pm-card.is-page .nr-pm-who { font-size: 1.28em; }
 [data-new-reader="1"] .nr-pm-card.is-page.is-minor h2 { font-size: 1.7em; }
 /* The panels' head is a flex row with a line under it; here the class only marks where the phone's swipe may start. */
-[data-new-reader="1"] .nr-pm .nr-pm-head.nr-panel-head { display: grid; align-items: start; gap: 0; height: auto; min-height: 0; padding: 0; margin: 0; border: 0; }
-[data-new-reader="1"] .nr-pm-story { margin-top: .9em !important; font-size: 1.06em; line-height: 1.42; }
+[data-new-reader="1"] .nr-pm .nr-pm-head.nr-panel-head { display: block; height: auto; min-height: 0; padding: 0; margin: 0; border: 0; }
+[data-new-reader="1"] .nr-pm-story { clear: left; padding-top: .01em; margin-top: .9em !important; font-size: 1.06em; line-height: 1.42; }
 [data-new-reader="1"] .nr-pm-story > div { display: grid; grid-template-columns: 6.2em 1fr; margin-bottom: .55em; }
 [data-new-reader="1"] .nr-pm-story dt { font-style: italic; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-pm-story dd { text-wrap: pretty; }
@@ -83,9 +92,8 @@
 [data-new-reader="1"] .nr-pm-minor li button { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-new-reader="1"] .nr-pm-minor b { font-weight: 400; }
 [data-new-reader="1"] .nr-pm-minor i { color: var(--nr-chrome); }
-[data-new-reader="1"] :is(.nr-pm-toggle, .nr-pm-way) { font-style: italic !important; color: var(--nr-accent) !important; }
+[data-new-reader="1"] :is(.nr-pm-toggle, .nr-pm-way) { font-weight: 600 !important; }
 [data-new-reader="1"] .nr-pm-toggle { min-height: 1.9em; }
-[data-new-reader="1"] .nr-pm-way { padding: 0 .3em !important; }
 [data-new-reader="1"] .nr-pm-plate { position: absolute; left: 54%; width: 40%; top: 0; height: 100%; }
 [data-new-reader="1"] .nr-pm-plate .nr-frontispiece.nr-frontispiece { inset: 0 !important; margin: auto !important; transform: none; }
 
@@ -117,6 +125,14 @@
 [data-new-reader="1"] .nr-pm-print .is-land { fill: var(--pm-land); stroke: var(--pm-coast); stroke-width: 1; }
 [data-new-reader="1"] .nr-pm-print .is-lake { fill: var(--pm-lake); stroke: var(--pm-water); stroke-width: .7; }
 [data-new-reader="1"] .nr-pm-print .is-river { stroke: var(--pm-river); stroke-width: 1; }
+/* Land without borders in the book: hatched as an engraver would, its name spread across it. Ranges are drawn as hills. */
+[data-new-reader="1"] .nr-pm-areas path { stroke: var(--pm-coast); stroke-width: .8; stroke-linecap: round; opacity: .5; }
+[data-new-reader="1"] .nr-pm-areas .is-hill { fill: var(--pm-land); stroke-width: 1; opacity: .85; }
+[data-new-reader="1"] .nr-pm-areas .is-here path { stroke: var(--nr-accent); opacity: .85; }
+[data-new-reader="1"] .nr-pm-areas .is-later path { opacity: .25; }
+[data-new-reader="1"] .nr-pm-label.is-area { text-align: center; }
+[data-new-reader="1"] .nr-pm-label.is-area > button { margin: 0 auto; letter-spacing: .14em; }
+[data-new-reader="1"] .nr-pm-label.is-area p { margin: 0 auto; }
 [data-new-reader="1"] .nr-pm-route path { stroke: var(--nr-accent); stroke-width: 2; }
 [data-new-reader="1"] .nr-pm-route .is-told { stroke-dasharray: 2 6; stroke-linecap: round; }
 [data-new-reader="1"] .nr-pm-route .is-old { opacity: .36; }
@@ -147,7 +163,7 @@
 [data-new-reader="1"] .nr-pm.is-map > * { pointer-events: auto; }
 [data-new-reader="1"] .nr-pm-tools { pointer-events: none !important; }
 [data-new-reader="1"] .nr-pm-tools > * { position: absolute; pointer-events: auto; background: var(--nr-paper-lift, var(--nr-paper)) !important; box-shadow: 0 0 0 1px var(--nr-panel-line); }
-[data-new-reader="1"] .nr-pm-everyone { height: 40px; padding: 0 14px !important; font-style: italic !important; font-size: 16px !important; color: var(--nr-accent) !important; }
+[data-new-reader="1"] .nr-pm-everyone { height: 40px; padding: 0 14px !important; font-weight: 600 !important; font-size: 16px !important; }
 [data-new-reader="1"] .nr-pm-zoom { display: grid; }
 [data-new-reader="1"] .nr-pm-zoom button { width: 40px; height: 40px; font: 400 21px/40px var(--nr-font-ui); text-align: center; }
 [data-new-reader="1"] .nr-pm-zoom button + button { border-top: 1px solid var(--nr-panel-line); }
@@ -163,8 +179,8 @@
 [data-new-reader="1"] .is-sheet .nr-pm-zoom button { width: 44px; height: 44px; line-height: 44px; }
 [data-new-reader="1"] .is-sheet .nr-pm-everyone { left: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); height: 44px; }
 [data-new-reader="1"] .nr-pm-failed { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 18px; }
-[data-new-reader="1"] .nr-pm-failed button { font-style: italic; color: var(--nr-accent); }
-[data-new-reader="1"] .nr-pm-stops { margin: .5em -.6em 0 !important; }
+[data-new-reader="1"] .nr-pm-failed button { font-weight: 600; }
+[data-new-reader="1"] .nr-pm-stops { clear: left; margin: .5em -.6em 0 !important; }
 [data-new-reader="1"] .nr-pm-stops button { display: grid; grid-template-columns: 6.2em 1fr; width: 100%; padding: .38em .6em .44em; font-size: 1.04em; line-height: 1.32; }
 [data-new-reader="1"] .nr-pm-stops button:hover { background: var(--nr-bubble); }
 [data-new-reader="1"] .nr-pm-stops [aria-pressed="true"] { background: color-mix(in srgb, var(--nr-accent) 11%, transparent) !important; }

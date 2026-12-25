@@ -11,17 +11,24 @@ export interface Person {
   first: Record<string, [number, number] | null>; seen: number[]
   states: State[]; story: [number, string][]; trips: Stop[]
 }
-export interface Place { name: string; at: [number, number]; what: string; in: string; rough?: boolean; notes: [number, string][] }
+export interface Place { name: string; at: [number, number]; what: string; in: string; rough?: boolean; notes: [number, string][]; area?: Area }
+/** Somewhere without one spot: a stretch of land, or a mountain range along a line. */
+export interface Area { kind: 'land' | 'range'; at: [number, number][] }
+/** Someone the book names without following them: one line, true when they are first named. */
+export interface Other { name: string; who: string; weight: 0 | -1 }
 export interface PeopleData {
   schemaVersion: 1; bookId: string; map: string; books: [number, string][]; houses: string[][]
   people: Record<string, Person>; ties: [string, string, number, string, string][]
-  places: Record<string, Place>; cities: [string, number, number][]; seas: [string, number, number][]; names: [string, string][]
+  others: Record<string, Other>
+  places: Record<string, Place>; cities: [string, number, number][]; seas: [string, number, number][]; names: [pattern: string, id: string, from?: number, to?: number][]
 }
 export interface MapShapes { land: string; lake: string; river: string }
 /** Where the reader is. `paragraph` is the last one they have read into. */
 export interface Here { chapter: number; paragraph: number; edition: string }
 
 export const isPlace = (id: string) => id[0] === '@'
+export const isOther = (id: string) => id[0] === '~'
+export const otherOf = (data: PeopleData, id: string) => data.others[id.slice(1)]
 export const placeOf = (data: PeopleData, id: string) => data.places[id.slice(1)]
 const last = <T,>(list: T[]): T | undefined => list[list.length - 1]
 
@@ -105,34 +112,45 @@ export function toldOf(place: Place, here: Here): string {
   return last(place.notes.filter(note => note[0] < here.chapter))?.[1] ?? ''
 }
 
-const patterns = new WeakMap<PeopleData, [RegExp, string][]>()
-function namesOf(data: PeopleData): [RegExp, string][] {
+/** What to call someone in a sentence. */
+export const shortOf = (data: PeopleData, id: string) => isPlace(id) ? placeOf(data, id).name : isOther(id) ? otherOf(data, id).name : data.people[id].short
+
+export type Rank = 'main' | 'important' | 'small' | 'passing'
+/** How much someone matters to the story, by the whole book. Places have none. */
+export function rankOf(data: PeopleData, id: string): Rank | null {
+  if (isPlace(id)) return null
+  return (['passing', 'small', 'important', 'main'] as const)[(isOther(id) ? otherOf(data, id) : data.people[id]).weight + 1]
+}
+
+type Name = [pattern: RegExp, id: string, from: number, to: number]
+const patterns = new WeakMap<PeopleData, Name[]>()
+function namesOf(data: PeopleData): Name[] {
   let list = patterns.get(data)
-  if (!list) patterns.set(data, list = data.names.map(([pattern, id]) => [new RegExp(`(?<![\\p{L}])(?:${pattern})(?![\\p{L}])`, 'gu'), id]))
+  if (!list) patterns.set(data, list = data.names.map(([pattern, id, from = 1, to = Infinity]): Name => [new RegExp(`(?<![\\p{L}])(?:${pattern})(?![\\p{L}])`, 'gu'), id, from, to]))
   return list
 }
 
 /** The names in a text, in order and never overlapping: the longest wins. */
-export function findNames(data: PeopleData, text: string): { from: number; to: number; id: string }[] {
+export function findNames(data: PeopleData, text: string, chapter: number): { from: number; to: number; id: string }[] {
   const flat = plain(text), found: { from: number; to: number; id: string }[] = []
-  for (const [pattern, id] of namesOf(data)) for (const match of flat.matchAll(pattern)) found.push({ from: match.index, to: match.index + match[0].length, id })
+  for (const [pattern, id, from, to] of namesOf(data)) if (chapter >= from && chapter <= to) for (const match of flat.matchAll(pattern)) found.push({ from: match.index, to: match.index + match[0].length, id })
   found.sort((a, b) => a.from - b.from || b.to - a.to)
   return found.filter((name, index) => !found.slice(0, index).some(other => other.to > name.from))
 }
 
 /** Whose or what name the reader pressed. `known` is the person the reviewed mentions already found there. */
-export function whoIsAt(data: PeopleData, paragraph: string, start: number, end: number, known?: string): string | null {
+export function whoIsAt(data: PeopleData, paragraph: string, start: number, end: number, chapter: number, known?: string): string | null {
   if (known) return data.people[known] ? known : null
   const text = paragraph.normalize('NFC')
-  return findNames(data, text).find(name => name.from <= start && name.to >= end || (name.from < end && name.to > start && /[—–-]/.test(text.slice(start, end))))?.id ?? null
+  return findNames(data, text, chapter).find(name => name.from <= start && name.to >= end || (name.from < end && name.to > start && /[—–-]/.test(text.slice(start, end))))?.id ?? null
 }
 
 /** A card's own words, cut at the names that open another card: people the reader has met, once each, never `self`. */
 export function linkNames(data: PeopleData, text: string, here: Here, self: string): (string | { id: string; text: string })[] {
   const parts: (string | { id: string; text: string })[] = [], used = new Set([self])
   let at = 0
-  for (const name of findNames(data, text)) {
-    if (isPlace(name.id) || used.has(name.id) || !met(data, name.id, here)) continue
+  for (const name of findNames(data, text, here.chapter)) {
+    if (isPlace(name.id) || isOther(name.id) || used.has(name.id) || !met(data, name.id, here)) continue
     used.add(name.id)
     if (name.from > at) parts.push(text.slice(at, name.from))
     parts.push({ id: name.id, text: text.slice(name.from, name.to) })

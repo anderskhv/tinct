@@ -5678,7 +5678,44 @@
      "text": "He wrote to Mary from here to tell her he was engaged."
     }
    ],
-   "in": "In Switzerland"
+   "in": "In Switzerland",
+   "area": {
+    "kind": "land",
+    "at": [
+     [
+      6.1,
+      46.2
+     ],
+     [
+      6.9,
+      47.35
+     ],
+     [
+      8.5,
+      47.7
+     ],
+     [
+      9.6,
+      47.4
+     ],
+     [
+      10.3,
+      46.8
+     ],
+     [
+      9.1,
+      46.0
+     ],
+     [
+      7.9,
+      46.0
+     ],
+     [
+      7,
+      45.95
+     ]
+    ]
+   }
   },
   "rome": {
    "name": "Rome",
@@ -5698,8 +5735,8 @@
   "regiment": {
    "name": "Nicholas’s regiment",
    "at": [
-    25.3,
-    52.1
+    29.4,
+    52.0
    ],
    "what": "The book doesn’t say where the regiment is at this point.",
    "notes": [
@@ -5709,13 +5746,46 @@
     }
    ],
    "rough": true,
-   "in": "With his regiment. The book doesn’t say where"
+   "in": "With his regiment. The book doesn’t say where",
+   "area": {
+    "kind": "land",
+    "at": [
+     [
+      27.0,
+      51.2
+     ],
+     [
+      26.9,
+      52.6
+     ],
+     [
+      28.4,
+      53.5
+     ],
+     [
+      30.6,
+      53.4
+     ],
+     [
+      32.2,
+      52.3
+     ],
+     [
+      31.6,
+      51.0
+     ],
+     [
+      29.2,
+      50.6
+     ]
+    ]
+   }
   },
   "caucasus": {
    "name": "The Caucasus",
    "at": [
-    44.0,
-    42.8
+    43.6,
+    43.0
    ],
    "what": "The mountains on Russia’s southern edge.",
    "notes": [
@@ -5725,7 +5795,36 @@
     }
    ],
    "rough": true,
-   "in": "In the Caucasus"
+   "in": "In the Caucasus",
+   "area": {
+    "kind": "range",
+    "at": [
+     [
+      38.6,
+      44.35
+     ],
+     [
+      40.3,
+      43.75
+     ],
+     [
+      42.5,
+      43.3
+     ],
+     [
+      44.5,
+      42.75
+     ],
+     [
+      46.5,
+      42.0
+     ],
+     [
+      48.2,
+      41.3
+     ]
+    ]
+   }
   },
   "persia": {
    "name": "Persia",
@@ -5741,7 +5840,80 @@
     }
    ],
    "rough": true,
-   "in": "In Persia"
+   "in": "In Persia",
+   "area": {
+    "kind": "land",
+    "at": [
+     [
+      45,
+      38.6
+     ],
+     [
+      48,
+      39.2
+     ],
+     [
+      48.7,
+      37.8
+     ],
+     [
+      50.5,
+      36.6
+     ],
+     [
+      53.8,
+      36.8
+     ],
+     [
+      56,
+      37.9
+     ],
+     [
+      60.5,
+      36.4
+     ],
+     [
+      60.8,
+      32
+     ],
+     [
+      61.3,
+      28
+     ],
+     [
+      60.5,
+      25.7
+     ],
+     [
+      57.4,
+      26.4
+     ],
+     [
+      54,
+      26.9
+     ],
+     [
+      51.6,
+      28.2
+     ],
+     [
+      50.2,
+      30.2
+     ],
+     [
+      48,
+      31
+     ],
+     [
+      45.8,
+      34.5
+     ],
+     [
+      44.8,
+      37
+     ]
+    ]
+   }
   },
   "moldavia": {
    "name": "Moldavia",
@@ -5757,7 +5929,48 @@
     }
    ],
    "rough": true,
-   "in": "In Moldavia"
+   "in": "In Moldavia",
+   "area": {
+    "kind": "land",
+    "at": [
+     [
+      25.6,
+      45.6
+     ],
+     [
+      26.5,
+      46.9
+     ],
+     [
+      27.2,
+      48
+     ],
+     [
+      28.4,
+      47.2
+     ],
+     [
+      28.4,
+      45.6
+     ],
+     [
+      27.6,
+      44.3
+     ],
+     [
+      25.6,
+      43.8
+     ],
+     [
+      23.3,
+      44.1
+     ],
+     [
+      23.6,
+      45.0
+     ]
+    ]
+   }
   },
   "drissa": {
    "name": "Drissa",
@@ -6293,5 +6506,644 @@
   "modern-en",
   "original-en"
  ],
- "quotedFrom": "modern-en"
+ "quotedFrom": "modern-en",
+ "others": {
+  "the-emperor-alexander": {
+   "name": "The Emperor Alexander",
+   "named": "Emperor Alexander|Alexander Pavlovich|Tsar Alexander|Alexander(?! (?:the|of|Mac))",
+   "who": "The Emperor of Russia."
+  },
+  "the-emperor-francis": {
+   "name": "The Emperor Francis",
+   "named": "Emperor Francis",
+   "who": "The Emperor of Austria."
+  },
+  "prince-hippolyte": {
+   "name": "Prince Hippolyte",
+   "named": "(?:Prince )?Hippolyte",
+   "who": "Prince Vasili’s son. His own father calls him a fool."
+  },
+  "the-vicomte-de-mortemart": {
+   "name": "The Vicomte de Mortemart",
+   "named": "(?:Vicomte de )?Mortemart",
+   "who": "A French nobleman who left France because of the Revolution."
+  },
+  "the-abbe-morio": {
+   "name": "The Abbé Morio",
+   "named": "(?:Abb[eé] )?Morio",
+   "who": "A priest with a plan for lasting peace in Europe."
+  },
+  "mademoiselle-george": {
+   "name": "Mademoiselle George",
+   "named": "Mademoiselle George|Mlle George",
+   "who": "A famous French actress.",
+   "mention": true
+  },
+  "novosiltsev": {
+   "name": "Novosiltsev",
+   "named": "Novosiltsev",
+   "who": "One of the Emperor’s advisers and diplomats."
+  },
+  "wintzingerode": {
+   "name": "Wintzingerode",
+   "named": "Wintzingerode",
+   "who": "A German general in the Russian service."
+  },
+  "doctor-lorrain": {
+   "name": "Doctor Lorrain",
+   "named": "(?:Doctor |Dr\\. )?Lorrain",
+   "who": "A well-known Petersburg doctor."
+  },
+  "taras": {
+   "name": "Taras",
+   "named": "Taras",
+   "who": "The Rostovs’ cook."
+  },
+  "suvorov": {
+   "name": "Suvorov",
+   "named": "Suvorov",
+   "who": "Russia’s most famous general. He died before the book begins, and others are measured against him.",
+   "mention": true
+  },
+  "catiche": {
+   "name": "Catiche",
+   "named": "Catiche",
+   "who": "The eldest of the three princesses, old Count Bezukhov’s nieces, who live in his house."
+  },
+  "michael-ivanovich": {
+   "name": "Michael Ivanovich",
+   "named": "(?:Mikhail|Michael) Ivanovich",
+   "who": "The old prince’s architect, who sometimes eats at his table."
+  },
+  "tikhon": {
+   "name": "Tikhon",
+   "named": "Tikhon",
+   "who": "The old prince’s valet.",
+   "to": 300
+  },
+  "tikhon-shcherbaty": {
+   "name": "Tikhon Shcherbaty",
+   "named": "Tikhon(?: Shcherbat[yo]v?)?",
+   "who": "A peasant who fights with Denisov’s men.",
+   "from": 301
+  },
+  "general-mack": {
+   "name": "General Mack",
+   "named": "(?:General )?Mack",
+   "who": "The commander of an Austrian army."
+  },
+  "nesvitski": {
+   "name": "Nesvitski",
+   "named": "Nesvitsk[iy]",
+   "who": "A stout, good-natured staff officer and a friend of Andrew’s."
+  },
+  "timokhin": {
+   "name": "Timokhin",
+   "named": "Timokhin",
+   "who": "A red-nosed infantry captain."
+  },
+  "zherkov": {
+   "name": "Zherkov",
+   "named": "Zherkov",
+   "who": "A joking hussar officer who used to run with Dolokhov’s crowd."
+  },
+  "kozlovski": {
+   "name": "Kozlovski",
+   "named": "Kozlovsk[iy]",
+   "who": "An aide-de-camp on Kutuzov’s staff."
+  },
+  "lavrushka": {
+   "name": "Lavrushka",
+   "named": "Lavrush?ka|Lavrusha",
+   "who": "Denisov’s orderly, known as a rogue."
+  },
+  "telyanin": {
+   "name": "Telyanin",
+   "named": "Telyanin",
+   "who": "A lieutenant in Denisov’s squadron."
+  },
+  "kirsten": {
+   "name": "Kirsten",
+   "named": "Kirsten",
+   "who": "A staff captain in Nicholas’s regiment, twice reduced to the ranks over matters of honour."
+  },
+  "colonel-schubert": {
+   "name": "Colonel Schubert",
+   "named": "(?:Colonel )?Schubert|(?:Karl )?Bogdanich(?: Schubert)?",
+   "who": "The commander of Nicholas’s regiment. His men call him Bogdanich."
+  },
+  "prince-bagration": {
+   "name": "Prince Bagration",
+   "named": "(?:Prince )?Bagration",
+   "who": "A Russian general, admired for his courage."
+  },
+  "dokhturov": {
+   "name": "Dokhturov",
+   "named": "Dokhturov",
+   "who": "A Russian general."
+  },
+  "bilibin": {
+   "name": "Bilibin",
+   "named": "Bilibin",
+   "who": "A Russian diplomat, known for his witty remarks."
+  },
+  "murat": {
+   "name": "Murat",
+   "named": "Murat",
+   "who": "A French marshal, married to Napoleon’s sister."
+  },
+  "prince-auersperg": {
+   "name": "Prince Auersperg",
+   "named": "Auersperg",
+   "who": "The Austrian in charge of the bridge at Vienna."
+  },
+  "weyrother": {
+   "name": "Weyrother",
+   "named": "Weyrother",
+   "who": "An Austrian general who draws up battle plans."
+  },
+  "buxhowden": {
+   "name": "Buxhowden",
+   "named": "Buxhowden|Buxh[oö]wden",
+   "who": "A general on the Russian side."
+  },
+  "captain-tushin": {
+   "name": "Captain Tushin",
+   "named": "(?:Captain )?Tushin",
+   "who": "A small, shy artillery captain."
+  },
+  "alpatych": {
+   "name": "Alpatych",
+   "named": "(?:Yakov )?Alpatych",
+   "who": "The old prince’s steward at Bald Hills."
+  },
+  "madame-schoss": {
+   "name": "Madame Schoss",
+   "named": "(?:Madame |Mme )?Schoss|Louisa Ivanovna",
+   "who": "The Rostov girls’ governess."
+  },
+  "prince-dolgorukov": {
+   "name": "Prince Dolgorukov",
+   "named": "Dolgorukov",
+   "who": "An adjutant general close to the Emperor.",
+   "from": 58,
+   "to": 67
+  },
+  "count-langeron": {
+   "name": "Count Langeron",
+   "named": "Langeron",
+   "who": "A French nobleman who is a general in the Russian army."
+  },
+  "miloradovich": {
+   "name": "Miloradovich",
+   "named": "Miloradovich",
+   "who": "A Russian general."
+  },
+  "count-arakcheev": {
+   "name": "Count Arakcheev",
+   "named": "Arakche(?:ev|yev)",
+   "who": "A powerful and much feared minister of the Emperor’s."
+  },
+  "uvarov": {
+   "name": "Uvarov",
+   "named": "Uvarov",
+   "who": "A Russian cavalry general."
+  },
+  "toll": {
+   "name": "Toll",
+   "named": "Toll",
+   "who": "An officer on the Russian staff."
+  },
+  "duport": {
+   "name": "Duport",
+   "named": "Duport",
+   "who": "A famous dancer."
+  },
+  "count-rostopchin": {
+   "name": "Count Rostopchin",
+   "named": "(?:Count )?Rost[o]pchin",
+   "who": "A nobleman in Moscow with strong opinions about the French."
+  },
+  "iogel": {
+   "name": "Iogel",
+   "named": "Iogel",
+   "who": "The Moscow dancing master."
+  },
+  "count-willarski": {
+   "name": "Count Willarski",
+   "named": "(?:Count )?Willarski",
+   "who": "A young Polish count and a Freemason."
+  },
+  "joseph-bazdeev": {
+   "name": "Joseph Bazdeev",
+   "named": "Joseph Alexeevich(?: Bazdeev)?|Bazdeev",
+   "who": "A leading Freemason.",
+   "from": 86
+  },
+  "bennigsen": {
+   "name": "Bennigsen",
+   "named": "Bennigsen",
+   "who": "A German general in the Russian army."
+  },
+  "pelageya-danilovna": {
+   "name": "Pelageya Danilovna",
+   "named": "Pelageya Danilovna|(?:Madame )?Melyukova",
+   "who": "A widow who lives near the Rostovs’ estate."
+  },
+  "pelageya": {
+   "name": "Pelageya",
+   "named": "Pelageya",
+   "who": "A pilgrim Princess Mary has taken in.",
+   "from": 97,
+   "to": 97
+  },
+  "ivanushka": {
+   "name": "Ivanushka",
+   "named": "Ivanushka",
+   "who": "A young pilgrim at Princess Mary’s, dressed as a boy."
+  },
+  "theodosia": {
+   "name": "Theodosia",
+   "named": "Theodosia",
+   "who": "A pilgrim Princess Mary is fond of."
+  },
+  "platov": {
+   "name": "Platov",
+   "named": "Platov",
+   "who": "A Cossack general."
+  },
+  "speransky": {
+   "name": "Speransky",
+   "named": "Speransky|Speranski",
+   "who": "The Emperor’s minister, busy with great reforms."
+  },
+  "count-kochubey": {
+   "name": "Count Kochubey",
+   "named": "Kochubey",
+   "who": "A statesman close to the Emperor."
+  },
+  "magnitsky": {
+   "name": "Magnitsky",
+   "named": "Magnitsk[iy]",
+   "who": "An official who works with Speransky."
+  },
+  "caulaincourt": {
+   "name": "Caulaincourt",
+   "named": "Caulaincourt",
+   "who": "The French ambassador to Russia."
+  },
+  "mitenka": {
+   "name": "Mitenka",
+   "named": "Mitenka",
+   "who": "The man who manages Count Rostov’s money and estates."
+  },
+  "peronskaya": {
+   "name": "Peronskaya",
+   "named": "Peronskaya",
+   "who": "An old lady-in-waiting and a friend of the Rostovs."
+  },
+  "dunyasha": {
+   "name": "Dunyasha",
+   "named": "Dunyasha",
+   "who": "A maid. The Rostovs and Princess Mary each have one by this name."
+  },
+  "dron": {
+   "name": "Dron",
+   "named": "Dron(?:ushka)?",
+   "who": "The village elder at Bogucharovo."
+  },
+  "milka": {
+   "name": "Milka",
+   "named": "Milka",
+   "who": "Nicholas’s hunting dog."
+  },
+  "karay": {
+   "name": "Karay",
+   "named": "Karay",
+   "who": "Nicholas’s old wolfhound."
+  },
+  "rugay": {
+   "name": "Rugay",
+   "named": "Rugay(?:ushka)?",
+   "who": "“Uncle’s” hunting dog."
+  },
+  "erza": {
+   "name": "Erza",
+   "named": "Erza",
+   "who": "Ilagin’s hunting dog."
+  },
+  "ilagin": {
+   "name": "Ilagin",
+   "named": "Ilagin",
+   "who": "A landowner whose hunt is a rival to the Rostovs’."
+  },
+  "simon-chekmar": {
+   "name": "Simon Chekmar",
+   "named": "Chekmar",
+   "who": "Count Rostov’s attendant."
+  },
+  "nastasya-ivanovna": {
+   "name": "Nastasya Ivanovna",
+   "named": "Nastasya Ivanovna",
+   "who": "The Rostovs’ jester. He is a man who goes by a woman’s name."
+  },
+  "anisya-fedorovna": {
+   "name": "Anisya Fedorovna",
+   "named": "Anisya Fedorovna",
+   "who": "“Uncle’s” housekeeper."
+  },
+  "dimmler": {
+   "name": "Dimmler",
+   "named": "Dimmler",
+   "who": "A musician who lives with the Rostovs."
+  },
+  "belova": {
+   "name": "Belova",
+   "named": "Belova",
+   "who": "An old lady who is often with the Rostovs."
+  },
+  "metivier": {
+   "name": "Métivier",
+   "named": "M[eé]tivier",
+   "who": "A fashionable French doctor in Moscow."
+  },
+  "semenova": {
+   "name": "Semenova",
+   "named": "Semenova",
+   "who": "A celebrated performer on the Russian stage.",
+   "mention": true
+  },
+  "makarin": {
+   "name": "Makarin",
+   "named": "Makarin|Makarka",
+   "who": "A retired hussar, devoted to Anatole."
+  },
+  "balaga": {
+   "name": "Balaga",
+   "named": "Balaga",
+   "who": "A famous troika driver who works for Dolokhov and Anatole."
+  },
+  "matrena": {
+   "name": "Matrena",
+   "named": "Matrena",
+   "who": "A gypsy girl at Dolokhov’s.",
+   "from": 161,
+   "to": 163
+  },
+  "dessalles": {
+   "name": "Dessalles",
+   "named": "Dessalles",
+   "who": "The Swiss tutor of Andrew’s son."
+  },
+  "berthier": {
+   "name": "Berthier",
+   "named": "Berthier",
+   "who": "Napoleon’s chief of staff."
+  },
+  "balashev": {
+   "name": "Balashev",
+   "named": "Balashev",
+   "who": "An adjutant general who is close to the Emperor Alexander."
+  },
+  "lauriston": {
+   "name": "Lauriston",
+   "named": "Lauriston",
+   "who": "One of Napoleon’s diplomats."
+  },
+  "davout": {
+   "name": "Davout",
+   "named": "Davout",
+   "who": "One of Napoleon’s marshals."
+  },
+  "armfeldt": {
+   "name": "Armfeldt",
+   "named": "Armfeldt",
+   "who": "A Swedish general among the Emperor Alexander’s advisers."
+  },
+  "barclay-de-tolly": {
+   "name": "Barclay de Tolly",
+   "named": "Barclay(?: de Tolly)?",
+   "who": "One of the commanders of the Russian army in 1812."
+  },
+  "pfuel": {
+   "name": "Pfuel",
+   "named": "Pfuel",
+   "who": "A Prussian general who planned the Russian campaign."
+  },
+  "paulucci": {
+   "name": "Paulucci",
+   "named": "Paulucci",
+   "who": "An Italian on the Emperor Alexander’s staff."
+  },
+  "wolzogen": {
+   "name": "Wolzogen",
+   "named": "Wolzogen",
+   "who": "A German officer on the Russian staff."
+  },
+  "ermolov": {
+   "name": "Ermolov",
+   "named": "Ermolov",
+   "who": "A Russian general with a sharp tongue."
+  },
+  "colonel-michaud": {
+   "name": "Colonel Michaud",
+   "named": "Michaud",
+   "who": "An officer on the Emperor Alexander’s staff."
+  },
+  "raevsky": {
+   "name": "Raevsky",
+   "named": "Raevsk[iy]",
+   "who": "A Russian general, talked of for his bravery."
+  },
+  "ilyin": {
+   "name": "Ilyin",
+   "named": "Ilyin",
+   "who": "A young officer in Nicholas’s regiment who looks up to him.",
+   "from": 179
+  },
+  "zdrzhinski": {
+   "name": "Zdrzhinski",
+   "named": "Zdrzhinski",
+   "who": "An officer with a long mustache and a story to tell."
+  },
+  "ferapontov": {
+   "name": "Ferapontov",
+   "named": "Ferapontov",
+   "who": "The innkeeper Alpatych stays with in Smolensk."
+  },
+  "karp": {
+   "name": "Karp",
+   "named": "Karp",
+   "who": "A peasant at Bogucharovo whom the others listen to."
+  },
+  "konovnitsyn": {
+   "name": "Konovnitsyn",
+   "named": "Konovnitsyn",
+   "who": "A Russian general."
+  },
+  "kaisarov": {
+   "name": "Kaisarov",
+   "named": "Ka[iy]sarov",
+   "who": "Kutuzov’s adjutant."
+  },
+  "beausset": {
+   "name": "Beausset",
+   "named": "Beausset",
+   "who": "The head of Napoleon’s household."
+  },
+  "rapp": {
+   "name": "Rapp",
+   "named": "Rapp",
+   "who": "Napoleon’s aide."
+  },
+  "shcherbinin": {
+   "name": "Shcherbinin",
+   "named": "Shcherbinin",
+   "who": "An officer on the Russian staff."
+  },
+  "malasha": {
+   "name": "Malasha",
+   "named": "Malasha",
+   "who": "A peasant’s granddaughter, six years old."
+  },
+  "vereshchagin": {
+   "name": "Vereshchagin",
+   "named": "Vereshchagin",
+   "who": "A Moscow tradesman’s son, accused over a proclamation of Napoleon’s. His father has the same name."
+  },
+  "mavra-kuzminichna": {
+   "name": "Mavra Kuzminichna",
+   "named": "Mavra Kuzminichna",
+   "who": "The Rostovs’ old housekeeper in Moscow."
+  },
+  "gerasim": {
+   "name": "Gerasim",
+   "named": "Gerasim",
+   "who": "Bazdeev’s old servant.",
+   "from": 247
+  },
+  "makar-alexeevich": {
+   "name": "Makar Alexeevich",
+   "named": "Makar Alexeevich",
+   "who": "Bazdeev’s brother, who has lost his mind.",
+   "from": 247
+  },
+  "captain-ramballe": {
+   "name": "Captain Ramballe",
+   "named": "Ramballe",
+   "who": "A French officer."
+  },
+  "morel": {
+   "name": "Morel",
+   "named": "Morel",
+   "who": "Captain Ramballe’s orderly."
+  },
+  "malvintseva": {
+   "name": "Malvintseva",
+   "named": "Malvintseva",
+   "who": "Princess Mary’s aunt, a rich widow in Voronezh."
+  },
+  "count-orlov-denisov": {
+   "name": "Count Orlov-Denisov",
+   "named": "Orlov-Denisov",
+   "who": "A Cossack commander."
+  },
+  "bolkhovitinov": {
+   "name": "Bolkhovitinov",
+   "named": "Bolkhovitinov",
+   "who": "An officer sent to Kutuzov with news."
+  },
+  "denis-davydov": {
+   "name": "Denis Davydov",
+   "named": "(?:Denis )?Davydov",
+   "who": "An officer who led raids on the French army.",
+   "from": 300
+  },
+  "vincent-bosse": {
+   "name": "Vincent Bosse",
+   "named": "Vincent(?: Bosse)?|Bosse",
+   "who": "A French drummer boy.",
+   "from": 305
+  },
+  "chichagov": {
+   "name": "Chichagov",
+   "named": "Chichagov",
+   "who": "A Russian admiral in command of an army."
+  },
+  "daniel": {
+   "name": "Daniel",
+   "named": "Daniel",
+   "who": "The Rostovs’ head huntsman.",
+   "from": 135,
+   "to": 137
+  },
+  "vasilich": {
+   "name": "Vasilich",
+   "named": "Vasilich",
+   "who": "A servant of the Rostovs in Moscow.",
+   "from": 243,
+   "to": 246
+  },
+  "savelich": {
+   "name": "Savelich",
+   "named": "Savelich",
+   "who": "Pierre’s steward in Moscow.",
+   "from": 330
+  },
+  "zakhar": {
+   "name": "Zakhar",
+   "named": "Zakhar",
+   "who": "Count Rostov’s coachman.",
+   "from": 142,
+   "to": 143
+  },
+  "leppich": {
+   "name": "Leppich",
+   "named": "Leppich",
+   "who": "A man building a giant balloon to use against the French."
+  },
+  "rumyantsev": {
+   "name": "Count Rumyantsev",
+   "named": "(?:Count )?Rumyantsev",
+   "who": "A Russian statesman close to the Emperor."
+  },
+  "stein": {
+   "name": "Stein",
+   "named": "Stein",
+   "who": "A former Prussian minister who is against Napoleon."
+  },
+  "thiers": {
+   "name": "Thiers",
+   "named": "Thiers",
+   "who": "A French historian who wrote about Napoleon.",
+   "mention": true
+  },
+  "ney": {
+   "name": "Ney",
+   "named": "Ney",
+   "who": "One of Napoleon’s marshals."
+  },
+  "friant": {
+   "name": "Friant",
+   "named": "Friant",
+   "who": "A French general."
+  },
+  "tuchkov": {
+   "name": "Tuchkov",
+   "named": "Tuchkov",
+   "who": "A Russian general."
+  },
+  "mortier": {
+   "name": "Mortier",
+   "named": "Mortier",
+   "who": "A French marshal."
+  },
+  "lazarev": {
+   "name": "Lazarev",
+   "named": "Lazarev",
+   "who": "A Russian soldier.",
+   "from": 105,
+   "to": 105
+  }
+ }
 }
