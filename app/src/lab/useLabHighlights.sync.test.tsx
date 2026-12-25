@@ -83,3 +83,17 @@ it('signed in: a mark still waiting for its debounce reaches the account before 
   await act(async () => { await flushBeforeSignOut() })
   expect(rowIds('lab-highlights:emma')).toEqual([id])
 })
+
+it('signed in: a mark deleted while a sync is on its way to the account does not come back', async () => {
+  writeLabHighlights([mark(`hl-${T}-a`, 'emma'), mark(`hl-${T + 1}-b`, 'emma', { fromWord: 5, toWord: 7 })])
+  let removed = false
+  const { result } = renderHook(() => useLabHighlights(1, { bookId: 'emma', editionKey: 'original-en', userId: 'user-1' }))
+  // The sync has read this device's marks and is committing them when the reader deletes one.
+  table.onCommit = key => { if (!removed && key === 'lab-highlights:emma:1') { removed = true; result.current.remove(`hl-${T}-a`) } return null }
+  await waitFor(() => expect(removed).toBe(true))
+  await act(async () => { await new Promise(done => setTimeout(done, 60)) })
+  expect(result.current.highlights.map(h => h.id)).toEqual([`hl-${T + 1}-b`])
+  expect(readLabHighlights().map(h => h.id)).toEqual([`hl-${T + 1}-b`])
+  hide()
+  await waitFor(() => expect(rowIds('lab-highlights:emma')).toEqual([`hl-${T + 1}-b`]))
+})
