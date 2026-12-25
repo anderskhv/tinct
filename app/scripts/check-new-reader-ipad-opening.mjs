@@ -93,7 +93,8 @@ for (const [way, width, height] of [['sideways', 1024, 650], ['sideways', 1366, 
     }
     if (way === 'sideways' && !back) {
       await page.touchscreen.tap(width - 60, height / 2)
-      await page.waitForTimeout(2000)
+      // The turn itself, however long a slow machine takes to draw it.
+      await page.waitForFunction(() => document.querySelector('.lab').dataset.nrFly !== 'flyleaf', null, { timeout: 12000 }).catch(() => {})
       const fly = await page.evaluate(() => document.querySelector('.lab').dataset.nrFly ?? null)
       check(`${name}: a tap on the right-hand page turns the title page`, fly !== 'flyleaf', String(fly))
     }

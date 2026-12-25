@@ -697,6 +697,33 @@ for (const book of ['bible', BOOK]) {
     }
     await close()
   }
+  // The reader is up but its book is not made yet (a slow iPad): past the give-up the closed book still waits, for leaving
+  // would show an empty page (25 Dec 2026: the overlay left after 6 s, the reader's book came 11 s later).
+  {
+    const { page, desk, close } = await openTwo({})
+    try {
+      await page.route(/\/assets\/flyController-[^/]+\.js(\?|$)/, async route => { await new Promise(r => setTimeout(r, 9000)); await route.continue().catch(() => {}) })
+      await page.context().addInitScript(() => {
+        if (location.pathname !== '/reader') return
+        window.__empty = 0
+        const look = () => {
+          const lab = document.querySelector('.lab')
+          if (lab && !document.getElementById('nr-opening') && (lab.dataset.nrFly === 'pending' || (!lab.dataset.nrFly && lab.dataset.nrFlyBoot === 'pending'))) window.__empty++
+          requestAnimationFrame(look)
+        }
+        requestAnimationFrame(look)
+      })
+      await tapHero(page, desk)
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 40000 })
+      const t = await traceOf(page)
+      await page.waitForFunction(() => document.querySelector('.lab')?.dataset.nrFly === 'flyleaf', null, { timeout: 20000 })
+      const empty = await page.evaluate(() => window.__empty)
+      check('opening 2, the reader\'s book not made yet: the closed book waits for it, never an empty page', empty === 0 && t.waited === true && t.handover != null && t.end - t.t0 > 7500, JSON.stringify({ empty, end: Math.round(t.end - t.t0), handover: t.handover != null }))
+    } catch (error) {
+      check('opening 2, the reader\'s book not made yet: ran', false, String(error).slice(0, 300))
+    }
+    await close()
+  }
   // A late reader: the book keeps moving on the table, then opens. Too late: the overlay goes and the reader is shown.
   for (const [name, slow] of [['late', 'after-landing'], ['too late', 9000]]) {
     const { page, desk, close } = await openTwo({}, { slow })
