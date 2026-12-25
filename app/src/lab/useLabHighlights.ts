@@ -131,7 +131,9 @@ export function useLabHighlights(chapterNumber: number, scope?: {
     const writer = createLabHighlightCloudWriter(cloud, {
       onMerged: (bucket: string, set: LabHighlightSet) => {
         if (isUserBookId(bucket)) return
-        setHighlights(current => applyLabHighlightSet(current, bucket, set))
+        // The set was read before the commit it waited for: a mark deleted meanwhile stays deleted.
+        const deleted = [...set.deleted, ...readLabHighlightTombstones()]
+        setHighlights(current => applyLabHighlightSet(current, bucket, { highlights: set.highlights, deleted }))
       },
       // A burst of edits shares one commit of the chapter's row (Disk IO, 14 Nov 2026).
       debounceMs: LAB_HIGHLIGHT_COMMIT_DEBOUNCE_MS,
