@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 // A tint never moves a word (Anders, 4 Nov 2026: "the text moves when I do the
 // explain move", own EPUB in Margin, justified and hyphenated).
 //   cd app && npm run build && node scripts/check-tint-no-reflow.mjs

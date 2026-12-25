@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * The new reader's switch, off and on (docs/design/reader-redesign/build/FLAG.md § 6, § 8; RELEASE.md § 4 R4).
+ * The new reader's switch: on by default, and the way back to the old reader (docs/design/reader-redesign/build/FLAG.md § 6, § 8; RELEASE.md § 4 R4).
  *
  * Against the built `dist` (served here, every /api/ route and every other host stubbed), or against the origin
  * in TINCT_ORIGIN when that is set (production: marked as Tinct's own traffic, paid routes stubbed):
- *   1. /reader?layout=desktop&sharedReader=1 and /reader?layout=phone&sharedReader=1 with empty storage:
- *      no data-new-reader on <html> or on the reader root, no request for the new reader's chunk, reader ready.
+ *   1. /reader?layout=desktop&sharedReader=1 and /reader?layout=phone&sharedReader=1 with empty storage: the new
+ *      reader, nothing stored. With newReader=0: no data-new-reader on <html> or on the reader root, no request
+ *      for the new reader's chunk, reader ready.
  *   2. With &newReader=1: the attribute is "1" on both, the parameter is gone from the address, and after a
  *      reload without it the attribute is still "1".
  *   3. With &newReader=0: the attribute is absent after a reload.
@@ -107,17 +108,28 @@ for (const phone of [false, true]) {
   const name = phone ? 'phone' : 'desktop'
   const base = `${origin}/reader?layout=${name}&sharedReader=1`
 
-  // 1. Off: empty storage.
+  // 1a. On by default: empty storage.
+  {
+    const { context, page, errors } = await openContext(phone)
+    await page.goto(base, { waitUntil: 'domcontentloaded' })
+    await ready(page)
+    const got = await marks(page)
+    ok(`${name}: on by default, nothing stored`, got.html === '1' && got.root === '1' && got.stored === null, got)
+    ok(`${name}: on by default, no page error`, errors.length === 0, errors)
+    await context.close()
+  }
+
+  // 1b. Off: a device that went back to the old reader.
   {
     const { context, page, requests, errors } = await openContext(phone)
-    await page.goto(base, { waitUntil: 'domcontentloaded' })
+    await page.goto(`${base}&newReader=0`, { waitUntil: 'domcontentloaded' })
     await ready(page)
     await page.waitForTimeout(1500)
     const got = await marks(page)
     const chunk = requests.filter(url => NEW_CHUNK.test(url))
-    ok(`${name}: off by default, no data-new-reader`, got.html === null && got.root === null && got.build === null, got)
-    ok(`${name}: off by default, the new reader's chunk is not requested`, chunk.length === 0, chunk)
-    ok(`${name}: off by default, no page error`, errors.length === 0, errors)
+    ok(`${name}: newReader=0, no data-new-reader`, got.html === null && got.root === null && got.build === null, got)
+    ok(`${name}: newReader=0, the new reader's chunk is not requested`, chunk.length === 0, chunk)
+    ok(`${name}: newReader=0, no page error`, errors.length === 0, errors)
     await context.close()
   }
 

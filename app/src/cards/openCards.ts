@@ -33,15 +33,15 @@ import { CARDS_COPY } from './cardsCopy'
 
 /**
  * The new reader's per-device switch, read as lab/newReader/newReaderFlag.ts reads it (stored '1' or '0', else the build
- * default; production builds leave the default off). Read here, not imported: that module belongs to the reader's entry,
+ * default, which is on). Read here, not imported: that module belongs to the reader's entry,
  * and this file is in the library's entry too (nrAiSettingsModules.ts says why a shared module matters).
  */
 function newReaderSwitchedOn(): boolean {
   try {
     const stored = window.localStorage.getItem('tinct:new-reader')
-    return stored === '1' || (stored !== '0' && import.meta.env.VITE_NEW_READER_DEFAULT === '1')
+    return stored === '1' || (stored !== '0' && import.meta.env.VITE_NEW_READER_DEFAULT !== '0')
   } catch {
-    return false
+    return import.meta.env.VITE_NEW_READER_DEFAULT !== '0'
   }
 }
 import { sessionStorageKey, storedSession, toCardsSession, type StoredAuthSession } from './cardsBoot'

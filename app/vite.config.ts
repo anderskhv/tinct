@@ -109,7 +109,7 @@ export default defineConfig(({ mode, command }) => {
     : 'dev'
 
   let readerBootBuild: ReturnType<typeof buildReaderBootScript> | null = null
-  const readerBootDefaults = { sharedReader: env.VITE_SHARED_READER_DEFAULT === '1', newReader: env.VITE_NEW_READER_DEFAULT === '1' }
+  const readerBootDefaults = { sharedReader: env.VITE_SHARED_READER_DEFAULT === '1', newReader: env.VITE_NEW_READER_DEFAULT !== '0' }
   let readerOpeningBuild: ReturnType<typeof buildReaderOpeningScript> | null = null
   const readerOpening = () => (readerOpeningBuild ??= buildReaderOpeningScript(process.cwd()))
   const editionVersionsUrl = command === 'build' ? `/${editionVersions().fileName}` : ''
@@ -192,7 +192,7 @@ export default defineConfig(({ mode, command }) => {
       apply: 'build',
       async generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'lab/new-reader-activation.js',
-          source: await buildNewReaderActivation(env.VITE_NEW_READER_DEFAULT === '1') })
+          source: await buildNewReaderActivation(env.VITE_NEW_READER_DEFAULT !== '0') })
       },
     },
     {

@@ -14,7 +14,7 @@ export async function buildNewReaderActivation(defaultOn) {
     write: false,
     minify: true,
     legalComments: 'none',
-    define: { 'import.meta.env.VITE_NEW_READER_DEFAULT': JSON.stringify(defaultOn ? '1' : '') },
+    define: { 'import.meta.env.VITE_NEW_READER_DEFAULT': JSON.stringify(defaultOn ? '1' : '0') },
   })
   if (result.outputFiles.length !== 1) throw new Error('Expected one new-reader activation module')
   return result.outputFiles[0].text

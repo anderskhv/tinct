@@ -283,7 +283,7 @@ const d=document.documentElement;
 try {
   const args=new URLSearchParams(location.search);
   const flag=args.get('newReader') ?? localStorage.getItem('tinct:new-reader');
-  if(flag==='1' && args.get('sharedReader')!=='0' && d.dataset.eink!=='true'){
+  if(flag!=='0' && args.get('sharedReader')!=='0' && d.dataset.eink!=='true'){
     d.dataset.awaitBinding='1';
     setTimeout(()=>{delete d.dataset.awaitBinding;},4000);
   }

@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 import {chromium,webkit} from '@playwright/test'
 import fs from 'node:fs/promises'
 import assert from 'node:assert/strict'

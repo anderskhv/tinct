@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 // Routed private PDF Original reader against a local built app. Every API and
 // media response is synthetic; unexpected hosts and endpoints fail closed.
 // PDF_ORIGINAL_DIST=dist node scripts/check-shared-reader-pdf-original.mjs

@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 // A fully isolated Paste journey through the real Library and React reader.
 // Run without building: node scripts/check-shared-reader-paste.mjs
 // Browser requests are fulfilled from local files or the in-memory account fixture;
