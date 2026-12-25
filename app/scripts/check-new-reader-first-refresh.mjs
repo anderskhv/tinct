@@ -42,7 +42,7 @@ async function check(phone, turns) {
   const context = await readerContext(browser, origin, { phone })
   try {
     // serveDist normally serves just the reader. Give /library the same static entry as the Worker.
-    await context.route(origin + '/library?*&openingFrame=0', route => route.fulfill({ path: path.join(dist, 'lab/library_2/index.html') }))
+    await context.route(origin + '/library?*', route => route.fulfill({ path: path.join(dist, 'lab/library_2/index.html') }))
     const page = await context.newPage()
     await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&openingFrame=0')
     await page.waitForFunction(() => document.documentElement.classList.contains('library-ready'))
