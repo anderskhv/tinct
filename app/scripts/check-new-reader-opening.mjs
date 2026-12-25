@@ -45,6 +45,7 @@
 import { chromium } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
+import { CHARACTER_GALLERY_OFFERED } from './lib/characterGallery.mjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
@@ -435,10 +436,12 @@ for (const reduced of [false, true]) {
       && await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]'), JSON.stringify(back))
     check(`${name}: the title page's links are shown and take the pointer`, links.length > 0 && links.every(l => l.shown && l.hit), JSON.stringify(links))
     const gallery = page.locator('[data-testid="nr-front-landing"] [data-testid="nr-title-page"] [data-testid="nr-primer-line-characters"]').first()
-    if (await gallery.isVisible().catch(() => false)) await gallery.click({ timeout: 3000 }).catch(() => {})
-    const people = page.locator('[data-testid="lab-book-characters"]').first()
-    await people.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {})
-    check(`${name}: its Character gallery link opens the gallery`, await people.isVisible().catch(() => false))
+    if (CHARACTER_GALLERY_OFFERED) {
+      if (await gallery.isVisible().catch(() => false)) await gallery.click({ timeout: 3000 }).catch(() => {})
+      const people = page.locator('[data-testid="lab-book-characters"]').first()
+      await people.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {})
+      check(`${name}: its Character gallery link opens the gallery`, await people.isVisible().catch(() => false))
+    } else check(`${name}: no Character gallery link while it is hidden (Anders, 25 Dec 2026)`, await gallery.count() === 0)
     check(`${name}: still no place written`, (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
   } catch (error) {
     check(`${name}: ran`, false, String(error).slice(0, 300))

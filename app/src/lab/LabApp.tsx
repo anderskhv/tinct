@@ -154,7 +154,7 @@ import { BOOK_SUMMARY_TITLE, CATCH_UP_TITLE, LabCatchUpSheet } from './LabCatchU
 import { BOOK_CHARACTERS_TITLE, BOOK_PRIMER_TITLE, LabBookPrimerSheet, useBookPrimerAvailable } from './LabBookPrimerSheet'
 import { LabOwnCatchUpSheet } from './userBook/LabOwnCatchUpSheet'
 import { getLibraryMeta } from '../data/libraryTaxonomy'
-import { bookHasCharacters } from './labBookCharacters'
+import { bookHasCharacters, CHARACTER_GALLERY_OFFERED } from './labBookCharacters'
 import { useNrOpeningBusy } from './useNrOpeningBusy'
 import { LabFigureCard } from './LabFigure'
 import { figureReadingText, type LabFigure } from './labFigures'
@@ -10505,7 +10505,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrTitleAids = !isOnline || !(nrFrontShown || nrLandingLeaf) ? null : {
     primer: bookPrimer,
     onPrimer: () => openBookAction('primer'),
-    onCharacters: bookHasCharacters(getLibraryMeta(book.bookId || 'bible')) ? () => openBookAction('characters') : undefined,
+    onCharacters: CHARACTER_GALLERY_OFFERED && bookHasCharacters(getLibraryMeta(book.bookId || 'bible')) ? () => openBookAction('characters') : undefined,
     onSummary: () => nrOpenBookCard('summary'),
   }
   // Only this title's current visit can have an uncommitted pair. The bar's chooser is unchanged.
