@@ -1,5 +1,5 @@
 import {shelfBookCount} from './shelf-count.js';
-import {shelfPicture} from './shelf-picture.js?v=20261216phone';
+import {shelfPicture} from './shelf-picture.js?v=20261225stack';
 import { reviewedHooks, reviewedCast } from './reviewed-introductions.js?v=20261120shelf';
 import {periodGroups,inPeriod,populatedShelves,collectionReels,compositionYears,homeRows,menuShelves} from './browse-groups.js?v=20261120shelf';
 import '/lab/display-profile.js';
@@ -691,7 +691,7 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
   const stamp={bookId:book.id,at:Date.now(),vw:innerWidth,vh:innerHeight};
   let told=false;
   try{
-   const desk=picture&&card?{...stamp,picture,card,bound:canvas.dataset.leather==='1',...(scroll?{scroll:true}:{})}:stamp;
+   const desk=picture&&card?{...stamp,picture,card,bound:canvas.dataset.leather==='1',...(openingRise?{lifted:true}:{}),...(scroll?{scroll:true}:{})}:stamp;
    sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(desk));told=true;
   }catch{try{sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(stamp));told=true;}catch{}}
   if(told){
@@ -726,7 +726,10 @@ function newOpeningPhone(W){
  if(!navigator.maxTouchPoints&&newReaderDevice()==='desktop')return W<940;
  return W<900||matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches;
 }
-function openingTap(canvas){if(reduced.matches)return;try{canvas.animate([{transform:'scale(1)',easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(.97)',offset:.5,easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(1)'}],{duration:180,easing:'linear',composite:'add'});}catch{}}
+// The desktop's book rises at the tap and stays up: the reader's page takes it from there (openingRun.ts), so it only grows
+// (Anders, 25 Dec 2026: "first becomes smaller"). A phone's card gives under the finger.
+let openingRise=null;
+function openingTap(canvas,rise=false){if(reduced.matches)return;try{openingRise?.cancel();openingRise=null;if(rise){openingRise=canvas.animate([{transform:'none'},{transform:'translateY(-3px) scale(1.03)'}],{duration:180,easing:'ease-out',fill:'forwards',composite:'add'});return;}canvas.animate([{transform:'scale(1)',easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(.97)',offset:.5,easing:'cubic-bezier(.22,.8,.24,1)'},{transform:'scale(1)'}],{duration:180,easing:'linear',composite:'add'});}catch{}}
 async function openNewReaderBook(book,canvas){
  if(newOpening||leaving)return;newOpening={};leaving=true;
  // The tap has the connection: the reader's warm-up stops sending (its covers are dropped).
@@ -735,8 +738,8 @@ async function openNewReaderBook(book,canvas){
  // The flight and the trip back use its unpressed bounds. Never wait for this animation to finish.
  const press=canvas&&!reduced.matches&&document.documentElement.dataset.eink!=='true'&&openingTwo()&&new URLSearchParams(location.search).get('animClock')!=='manual';
  const tapRect=press?rectOf(canvas):null;
- if(press)openingTap(canvas);
- const done=()=>{newOpening=null;leaving=false;};
+ if(press)openingTap(canvas,leatherShelf()&&opensBookMode(book.id,innerWidth,innerHeight));
+ const done=()=>{newOpening=null;leaving=false;try{openingRise?.cancel();}catch{}openingRise=null;};
  let href;try{href=await readerDestination(book,null,{catalogue:window.__library2CatalogueShared});if(!opensReader(href))throw new Error('Reader unavailable');}catch{done();notice('This book could not open. Please try again.');return;}
  href=newReaderHref(href);
  // A book with no place on this device: readerDestination hands over the first chapter's first word.

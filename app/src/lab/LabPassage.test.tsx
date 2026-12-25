@@ -1279,6 +1279,13 @@ it('colours a page-edge word fragment using its source narration position', () =
   expect(fragment.hasAttribute('data-word-index')).toBe(false)
 })
 
+it('keeps the first half of a word split over the page in a text drawn line by line', () => {
+  // Hamlet and Moby-Dick chapter 40 lost it: the fragment stands past the last line's end (UX check, 25 Dec 2026).
+  const page = { paragraphIndex: 0, from: 0, to: 4, segments: [{paragraphIndex:0,from:0,to:4,tailFragment:2}] }
+  render(<LabPassage {...passageProps(['HAMLET. To be, or becoming the question'], page)} />)
+  expect(screen.getByTestId('lab-word-fragment').textContent).toContain('be')
+})
+
 it('uses the outside desktop edges for extending selection, not the gutter or last line', () => {
  vi.useFakeTimers()
  try {

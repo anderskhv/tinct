@@ -81,7 +81,7 @@ async function open({ view, theme = 'light', hold = null, reduced = false, switc
     try {
       if (location.pathname === '/library' && !sessionStorage.getItem('check-opening')) {
         sessionStorage.setItem('check-opening', '1')
-        if (switchOn) localStorage.setItem('tinct:new-reader', '1')
+        localStorage.setItem('tinct:new-reader', switchOn ? '1' : '0') // off is said out loud: the new reader is the default
         if (layout) localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [book]: layout }))
         if (theme !== 'light') localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme, darkMode: theme === 'dark' }))
         if (place) localStorage.setItem('tinct-lab-position', JSON.stringify(place))

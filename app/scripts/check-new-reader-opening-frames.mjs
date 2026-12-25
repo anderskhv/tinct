@@ -54,8 +54,9 @@ const distance = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) d += 
 function continuousFlight(path, transit) {
   return path.every(p => p.outside < 20) && transit.length >= 5 &&
     new Set(transit.map(p => p.centre)).size >= 4 &&
-    transit.every((p, i) => p.shelf < (p.centre >= 23 ? 12 : 22) &&
-      Math.abs(p.centre - (i ? transit[i - 1].centre : 0)) <= 20)
+    // The book grows as it crosses (25 Dec 2026): it has left the shelf's strip by half way, not at the first step.
+    transit.every((p, i) => p.shelf < (p.centre >= 32 ? 12 : 22) &&
+      Math.abs(p.centre - (i ? transit[i - 1].centre : 0)) <= (i ? 20 : 28)) // it leaves at speed: one frame of 25 fps is 60 px
 }
 
 async function run(engineName, view, theme, slowPicture = false, stalled = false) {

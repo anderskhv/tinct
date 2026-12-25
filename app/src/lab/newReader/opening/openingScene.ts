@@ -273,6 +273,35 @@ export interface SpreadOpening {
   leaf: OpeningRect
 }
 
+/** The book's flight from the shelf to the desk (Book mode). */
+export const OPENING_FLIGHT = { ms: 760, liftedScale: 1.045, liftedUp: 5 } as const
+
+/** How far along the flight is at `u` of its time: it is moving from the first frame, keeps one speed, and slows only as it lands. */
+export function flightProgress(u: number): number {
+  const a = .1, d = .42, v = 1 / (1 - a / 2 - d / 2)
+  const t = Math.max(0, Math.min(1, u))
+  if (t < a) return v * t * t / (2 * a)
+  if (t < 1 - d) return v * (t - a / 2)
+  return 1 - v * (1 - t) * (1 - t) / (2 * d)
+}
+
+/**
+ * One continuous motion from the shelf to the desk (Anders, 25 Dec 2026, on a recording: "it moves slowly actually first
+ * becomes smaller, at 10f, then grows slowly, then all the sudden speeds up at round 70f"). The book only ever grows, at
+ * one speed, along one shallow arc, and turns slightly to show its fore-edge. It lands on the desk itself: no lift above
+ * it, no drop onto it.
+ */
+export function flightPose(u: number, A: OpeningRect, B: OpeningRect): { e: number; R: OpeningRect; rot: number; arc: number; shadow: number; brightness: number } {
+  const e = flightProgress(u), arc = Math.sin(Math.PI * e), mix = (a: number, b: number) => a + (b - a) * e
+  const rot = -11 * arc
+  return {
+    e, arc, rot,
+    R: { x: mix(A.x, B.x), y: mix(A.y, B.y) - 22 * arc, w: mix(A.w, B.w), h: mix(A.h, B.h) },
+    shadow: .25 + .75 * arc,
+    brightness: 1 - .3 * Math.sin(Math.abs(rot) * Math.PI / 180),
+  }
+}
+
 /** A tablet lying flat: the book W − 40 by H − 94 (editions/edges.css "Tablet flat"), centred on the title page as the desktop's is. */
 export const OPENING_FLAT = { side: 40, foot: 94 } as const
 

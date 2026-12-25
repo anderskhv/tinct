@@ -85,11 +85,12 @@ export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg'
     const page = getComputedStyle(document.body).backgroundColor;
     x.fillStyle = clear(page) ? getComputedStyle(document.documentElement).backgroundColor || '#111' : page;
     x.fillRect(0, 0, W, H);
-    // Fixed and raised parts (the top bar, overlays) are painted over the rest, as the page stacks them.
-    const later = [];
+    // Fixed and raised parts (the top bar, overlays) are painted over the rest, as the page stacks them: by z-index, each
+    // with its own raised parts (the hero's Read button showed through the bar when all were painted in page order).
+    let later = [];
     const walk = (el, alpha, top = false) => {
       const cs = getComputedStyle(el);
-      if (!top && el !== document.body && (cs.position === 'fixed' || cs.position === 'sticky' || (cs.position !== 'static' && (parseInt(cs.zIndex) || 0) > 0))) { later.push([el, alpha]); return; }
+      if (!top && el !== document.body && (cs.position === 'fixed' || cs.position === 'sticky' || (cs.position !== 'static' && (parseInt(cs.zIndex) || 0) > 0))) { later.push([el, alpha, parseInt(cs.zIndex) || 0]); return; }
       if (cs.display === 'none' || cs.visibility === 'hidden' && !el.children.length) return;
       const a = alpha * (parseFloat(cs.opacity) || (cs.opacity === '0' ? 0 : 1));
       if (a <= .01 || el === skip) return;
@@ -119,8 +120,12 @@ export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg'
         else if (child.nodeType === 3 && shown !== false && cs.visibility !== 'hidden') drawText(x, child, cs, W, H, a);
       }
     };
-    walk(document.body, 1);
-    for (let i = 0; i < later.length; i++) walk(later[i][0], later[i][1], true);
+    const stack = (el, alpha, top) => {
+      later = [];
+      walk(el, alpha, top);
+      for (const [part, a] of later.sort((p, q) => p[2] - q[2])) stack(part, a, true);
+    };
+    stack(document.body, 1, false);
     x.globalAlpha = 1;
     if (info) try {
       const small = document.createElement('canvas'); small.width = small.height = 32;

@@ -244,7 +244,7 @@ export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpen
       // The second opening (D12): the rest of S.open in `span` ms, made while the book flies, played once it has landed.
       const rest = book.open.dur - from
       stop?.(); stop = null
-      const swing = baked(o.root, { dur: two.span, frame: (t) => book.open.frame(from + rest * t / two.span) })
+      const swing = baked(o.root, { dur: two.span, frame: (t) => book.open.frame(from + rest * (t / two.span) ** .75) }) // the board leaves at once: the flight's motion goes on in it
       // Resizing can replace the prepared board before the previous flight
       // lands. Its tracks must no longer move the shared pages underneath.
       stop = swing.stop
