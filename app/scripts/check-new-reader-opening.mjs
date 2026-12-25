@@ -147,7 +147,8 @@ async function bookMode(page, name, file) {
   await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
   const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
   check(`${name}: Book mode: the library's picture fades and the reader opens the book itself`, trace.view === 'spread' && trace.mode === 'fade' && !trace.settled, JSON.stringify(trace))
-  check(`${name}: the library hands over with a view transition`, trace.viewTransition === true)
+  // The library flies the book until this page has painted; a transition's still picture would hold it (25 Dec 2026).
+  check(`${name}: the book is handed over in the air, with no still picture of the library`, !trace.viewTransition)
   const placeDuring = await placeOf(page)
   const fly = () => page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly ?? null)
   const endpaper = () => page.evaluate(() => { const p = document.querySelector('.nr-delight-fx .pastedown'); return !!p && getComputedStyle(p).display !== 'none' })
