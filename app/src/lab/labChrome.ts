@@ -116,6 +116,17 @@ export function isIosHandheldUserAgent(userAgent: string): boolean {
 }
 
 /**
+ * An iPhone Duo opened flat and turned sideways: an iPhone by name, with a window no other iPhone has (951 × 585 with
+ * Safari's bar showing; the largest ordinary iPhone sideways is 440 high). It reads the open book, as an iPad sideways
+ * does (Anders, 25 Dec 2026). Upright, closed or beside another window it is a phone. The window alone decides, so
+ * opening or closing it moves the reader between the two at the same word, as turning an iPad does.
+ */
+export function isUnfoldedIphone(input: { userAgent?: string; width?: number; height?: number }): boolean {
+  const { width = 0, height = 0 } = input
+  return isIosHandheldUserAgent(input.userAgent ?? '') && width >= 900 && width <= 1000 && height >= 540 && height <= 700
+}
+
+/**
  * Whether opening a companion should unlock the narration element inside the
  * tap (`useLabListen.unlockPlayback`). Only iOS/iPadOS and touch-first devices
  * need it: their WebKit refuses play() outside a gesture. A desktop with a
@@ -143,11 +154,13 @@ export function isLabPhoneSurface(input: {
   matchMediaPhone?: boolean
   userAgent?: string
   innerWidth?: number
+  innerHeight?: number
   maxTouchPoints?: number
   screenWidth?: number
 }): boolean {
   if (input.override === 'phone') return true
   if (input.override === 'desktop') return false
+  if (isUnfoldedIphone({ userAgent: input.userAgent, width: input.innerWidth, height: input.innerHeight })) return false
   if (input.userAgent && isIosHandheldUserAgent(input.userAgent)) return true
   const touch = (input.maxTouchPoints ?? 0) > 0
   if (touch && typeof input.screenWidth === 'number' && input.screenWidth <= 430) return true
@@ -176,6 +189,7 @@ export function labPhoneSurfaceInput(override?: LabLayoutHint): Parameters<typeo
     matchMediaPhone,
     userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
     innerWidth: window.innerWidth,
+    innerHeight: window.innerHeight,
     maxTouchPoints: typeof navigator !== 'undefined' ? navigator.maxTouchPoints : 0,
     screenWidth: window.screen?.width,
   }
@@ -261,6 +275,7 @@ export function shouldShowLabPhoneFooter(input: {
   override?: LabLayoutHint
   userAgent?: string
   innerWidth?: number
+  innerHeight?: number
   maxTouchPoints?: number
   screenWidth?: number
 }): boolean {
@@ -270,6 +285,7 @@ export function shouldShowLabPhoneFooter(input: {
     override: input.override,
     userAgent: input.userAgent,
     innerWidth: input.innerWidth,
+    innerHeight: input.innerHeight,
     maxTouchPoints: input.maxTouchPoints,
     screenWidth: input.screenWidth,
   })

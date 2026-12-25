@@ -1,3 +1,4 @@
+import { isUnfoldedIphone } from './labChrome'
 import { readStoredCompareView } from './labPrefs'
 import { readEpubViewChoice } from './userBook/epubView'
 
@@ -28,7 +29,7 @@ export function storeDesktopReaderLayout(bookId: string, layout: DesktopReaderLa
 }
 
 /** What the browser says about the device, for the default layout (`desktopLayoutDevice` reads it now). */
-export type DesktopLayoutDevice = { userAgent?: string; platform?: string; maxTouchPoints?: number; landscape?: boolean; width?: number; screenShortSide?: number }
+export type DesktopLayoutDevice = { userAgent?: string; platform?: string; maxTouchPoints?: number; landscape?: boolean; width?: number; height?: number; screenShortSide?: number }
 
 /**
  * An iPad held sideways. iPadOS Safari reports a Mac user agent (and
@@ -50,6 +51,7 @@ export function desktopLayoutDevice(): DesktopLayoutDevice {
     maxTouchPoints: navigator.maxTouchPoints,
     landscape: window.innerWidth > window.innerHeight,
     width: window.innerWidth,
+    height: window.innerHeight,
     ...(window.screen?.width > 0 && window.screen?.height > 0 ? { screenShortSide: Math.min(window.screen.width, window.screen.height) } : {}),
   }
 }
@@ -69,6 +71,8 @@ function isPhoneDevice({ userAgent = '', maxTouchPoints = 0, screenShortSide }: 
 }
 
 export function readerDeviceClass(device: DesktopLayoutDevice): ReaderDeviceClass {
+  // Opened flat and sideways, an iPhone Duo is the open book in the hands, as an iPad is.
+  if (isUnfoldedIphone(device)) return 'ipad-landscape'
   if (isPhoneDevice(device)) return device.landscape ? 'phone-landscape' : 'phone-portrait'
   if (isIpadLandscape({ ...device, landscape: true })) return device.landscape ? 'ipad-landscape' : 'ipad-portrait'
   return 'desktop'

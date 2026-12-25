@@ -1277,6 +1277,22 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-progress { font-size: 19.5px; }
 }
 
+/* An iPhone Duo opened flat and held upright (669 px wide): the same rule at its size, 1.25×: 23.75 px on lines of about
+   62 characters. iOS alone has -webkit-touch-callout, so no other small tablet's pages move. */
+@supports (-webkit-touch-callout: none) {
+  @media (min-width: 640px) and (max-width: 743px) and (min-height: 700px) and (orientation: portrait) and (pointer: coarse) {
+    [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
+      --nr-window-scale: 1.25;
+      --nr-phone-side: 39px;
+      --nr-phone-top: 65px;
+      --nr-phone-bottom: 68.75px;
+    }
+    [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.nr-header, .nr-end-line, .nr-end-quiet) { zoom: 1.25; }
+    [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.is-phone { padding-left: calc(var(--nr-phone-side) / 1.25); }
+    [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-progress { font-size: 16.25px; }
+  }
+}
+
 /* lab.css caps tablet passages at 50rem through 1024px. Centre that same measure. */
 @media (min-width: 744px) and (max-width: 1024px) and (orientation: portrait) and (pointer: coarse) {
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {

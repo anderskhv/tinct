@@ -10064,7 +10064,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : nrLayout === 'margin' ? Math.min(744, Math.max(620, width - Math.min(112, Math.max(64, width * 104 / 1440)) - 30 - Math.min(300, Math.max(240, 300 - (1440 - width))) - 22 - 192))
       : nrLayout === 'sideways' ? width - 370
       : nrPane === 'tall' ? Math.min(532, Math.min(788, width - 48) - 96)
-      : nrPane === 'flat' ? (width - 86) / 2 - 108
+      : nrPane === 'flat' ? (window.innerHeight < 640 ? (width - 40) / 2 - 90 : (width - 86) / 2 - 108)
       : Math.min(1312, width - 128) / 2 - 124
     const scale = readingFontSize / Math.max(.1, nrDefaultFontSize)
     // Count the float's gutter too. Leave at least 12.5 em for justified
