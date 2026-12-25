@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
-import { initialSvg, initialsLoaded, loadInitials } from '../core/initials'
+import { initialSvg, initialsLoaded, loadInitials } from '../core'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { letterOf, linkNames, rankOf, type Here, type PeopleData } from './model'
 
