@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // The library's memory budget (2026-10-21). On an iPhone and an iPad, signed in, tapping The Jungle
 // Book in the library opened its cover flap and then Safari killed the tab ("A problem repeatedly
 // occurred"): the library held every shelf's covers painted and decoded, and opening a book tipped

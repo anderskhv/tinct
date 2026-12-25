@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // A place saved in one language opens on a device that had the book open in another (27 Nov 2026). The reader
 // loaded the account's place with the audio edition this device had open; the loader refuses narration in another
 // language than the text, so a Danish place on a device showing English (or the reverse) never loaded. The reader

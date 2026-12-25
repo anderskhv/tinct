@@ -18,7 +18,7 @@ export function importedReaderHref(href,preview=document.documentElement.dataset
 
 // Only an opted-in guest coming from the library carries the reader through sign-in.
 export function previewImport(){
- try{return new URLSearchParams(location.search).get('sharedReader')==='1'&&localStorage.getItem('tinct:new-reader')!=='0';}
+ try{return new URLSearchParams(location.search).get('sharedReader')==='1'&&localStorage.getItem('tinct:new-reader')==='1';}
  catch{return false;}
 }
 

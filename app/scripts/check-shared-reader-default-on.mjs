@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // Built candidate acceptance: the unflagged public reader must use the same
 // shared activation decision as the Library's emitted static module.
 import assert from 'node:assert/strict'

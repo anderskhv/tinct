@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // Isolated mobile WebKit acceptance: Chat shares Explain styling and keeps history/drafts through simulated keyboard changes.
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'

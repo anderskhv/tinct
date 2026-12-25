@@ -1,4 +1,3 @@
-require('./lib/oldReader.cjs')
 const { markInternal } = require('./lib/internalTraffic.cjs')
 const { chromium, webkit } = require('playwright')
 const fs = require('node:fs')

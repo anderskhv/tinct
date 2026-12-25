@@ -1,4 +1,3 @@
-require('./lib/oldReader.cjs')
 const { markInternal } = require('./lib/internalTraffic.cjs')
 const {chromium,webkit}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const origin='https://tinct.app',built=process.env.READER_BUILT!=='0',out='artifacts/audio-spread';

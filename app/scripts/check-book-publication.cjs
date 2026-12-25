@@ -1,4 +1,3 @@
-require('./lib/oldReader.cjs')
 const { markInternal } = require('./lib/internalTraffic.cjs')
 // Silent, isolated built/live acceptance. No synthesis, microphone or account writes.
 const {chromium,webkit}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto')

@@ -1,4 +1,3 @@
-require('./lib/oldReader.cjs')
 /**
  * The desktop reader survives a window resize: text comes back, the spread
  * fills the new window and the reader keeps their place.

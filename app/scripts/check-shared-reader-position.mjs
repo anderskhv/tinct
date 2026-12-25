@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // Private desktop reader acceptance against a local Vite server. All service/API
 // calls are isolated; the exact source coordinate is checked in local memory.
 // The one-chapter Margin reader: every page opens with ?bookScroll=0, since whole-book scroll is on for every

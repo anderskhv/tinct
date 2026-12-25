@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // Isolated, muted visual acceptance for the wider margin reader and quiet header.
 // The touch section (Surface Duo report, 6 Nov 2026) opens the Margin reader on
 // touch screens with no mouse (Surface Duo spanned, phone landscape, iPad

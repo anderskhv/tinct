@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // Built-app, local-only same-content account isolation for private EPUB marks.
 // cd app && SHARED_ISOLATION_DIST=artifacts/speed-build7 node scripts/check-shared-reader-own-isolation.mjs
 import assert from 'node:assert/strict'

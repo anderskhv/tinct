@@ -1,4 +1,3 @@
-import './lib/oldReader.cjs'
 // Shakespeare reader layout coverage. The public library is checked by check-library-public.mjs.
 import { chromium, webkit, devices } from '@playwright/test'
 import assert from 'node:assert/strict'
