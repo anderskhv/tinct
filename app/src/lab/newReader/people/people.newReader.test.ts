@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { afterClosing } from './NrPeopleView'
 import { describe, expect, it } from 'vitest'
-import { circleOf, crowdOf, dead, met, plain, rankOf, stateOf, tiesOf, tripOf, whoIsAt, type Here, type PeopleData } from './model'
+import { circleOf, crowdOf, dead, met, plain, rankOf, stateOf, storyOf, tiesOf, tripOf, whoIsAt, type Here, type PeopleData } from './model'
 
 const data = JSON.parse(readFileSync('public/data/people/war-and-peace.v1.json', 'utf8')) as PeopleData
 const at = (chapter: number, paragraph = 0, edition = 'modern-en'): Here => ({ chapter, paragraph, edition })
@@ -21,6 +21,8 @@ describe('People and Map', () => {
       for (const stop of tripOf(data, id, here)) expect(stop[0]).toBeLessThan(chapter)
       const told = tripOf(data, id, here).map(stop => stop[2]).join(' ')
       for (const stop of person.trips) for (const [when, text] of stop[5] ?? []) if (when >= chapter) expect([id, told.includes(text)]).toEqual([id, false])
+      const before = storyOf(data, id, here).map(step => step.text).join(' ')
+      for (const [when, text] of person.story) if (when >= chapter) expect([id, before.includes(text)]).toEqual([id, false])
       if (person.died !== undefined && person.died >= chapter) expect(dead(person, here)).toBe(false)
       for (const other of Object.keys(tiesOf(data, id, here))) expect(met(data, other, here)).toBe(true)
     }
@@ -72,6 +74,11 @@ describe('People and Map', () => {
     expect(afterClosing({ view: 'map', pick: 'natasha', from: 'natasha' })).toEqual({ view: 'people', pick: 'natasha' })
     expect(afterClosing({ view: 'map', pick: 'sonya', from: 'natasha' })).toEqual({ view: 'people', pick: 'sonya' })
     for (const pick of [null, '@moscow']) expect(afterClosing({ view: 'map', pick, from: 'natasha' })).toEqual({ view: 'people', pick: 'natasha' })
+    for (const page of [null, 'natasha']) {
+      expect(afterClosing({ view: 'map', pick: 'sonya', from: 'sonya', page })).toEqual({ view: 'people', pick: page })
+      expect(afterClosing({ view: 'map', pick: '@moscow', from: 'sonya', page })).toEqual({ view: 'people', pick: page })
+      expect(afterClosing({ view: 'map', pick: 'pierre', from: 'sonya', page })).toEqual({ view: 'people', pick: 'pierre' })
+    }
     expect(afterClosing({ view: 'map', pick: 'natasha' })).toBeNull()
     expect(afterClosing({ view: 'people', pick: 'natasha' })).toBeNull()
   })
@@ -79,6 +86,14 @@ describe('People and Map', () => {
   it('has something to say about everyone in the list, at every chapter they are known', () => {
     for (const chapter of [60, 153, 250, 340]) for (const id of Object.keys(data.people)) if (met(data, id, at(chapter)))
       for (const [other] of circleOf(data, id, at(chapter))) expect(stateOf(data.people[other], at(chapter)).card, `${other} ${chapter}`).not.toBe('')
+  })
+
+  it('tells how someone got there, a paragraph a book, without what the card says now', () => {
+    const story = storyOf(data, 'sonya', at(153))
+    expect(story.map(step => step.book)).toEqual(['Book One', 'Book Four'])
+    expect(story[1].text).toContain('Dolokhov proposed to her')
+    expect(storyOf(data, 'sonya', at(170)).map(step => step.text).join(' ')).toContain('by the barn')
+    expect(storyOf(data, 'natasha', at(12))).toEqual([])
   })
 
   it('folds accents without moving a letter', () => {

@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { initialSvg, initialsLoaded, loadInitials } from '../core'
 import { useReaderText } from '../../../i18n/useReaderCopy'
-import { letterOf, linkNames, rankOf, type Here, type PeopleData } from './model'
+import { letterOf, linkNames, rankOf, storyOf, type Here, type PeopleData } from './model'
 
 /** The chapters' own engraved initial, for a name. */
 export function Initial({ name, light }: { name: string; light?: boolean }) {
@@ -38,4 +38,10 @@ export function Linked({ data, text, here, self, onPerson }: { data: PeopleData;
   const tail = (index: number) => { const next = parts[index]; return typeof next === 'string' && index > 0 && typeof parts[index - 1] !== 'string' ? next.match(/^[^\s—–-]+/)?.[0] ?? '' : '' }
   return <>{parts.map((part, index) => typeof part === 'string' ? part.slice(tail(index).length)
     : <span key={index} className="nr-pm-whole"><button type="button" className="nr-pm-name" onClick={() => onPerson(part.id)}>{part.text}</button>{tail(index + 1)}</span>)}</>
+}
+
+/** What happened to them before, a paragraph for each part of the book. */
+export function Story({ data, id, here }: { data: PeopleData; id: string; here: Here }) {
+  const steps = storyOf(data, id, here)
+  return steps.length ? <dl className="nr-pm-story">{steps.map(({ book, text }) => <div key={book}><dt>{book}</dt><dd>{text}</dd></div>)}</dl> : null
 }

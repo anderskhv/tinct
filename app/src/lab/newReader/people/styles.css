@@ -59,6 +59,9 @@
 [data-new-reader="1"] .nr-pm.is-book.is-map .nr-pm-beside { left: auto; right: 6.6%; width: 28%; min-width: 19em; }
 [data-new-reader="1"] .nr-pm.is-scroll .nr-pm-beside { top: 24px; max-height: calc(100% - 48px); }
 [data-new-reader="1"] .nr-pm.is-sheet .nr-pm-beside { left: 0; right: 0; bottom: 0; max-height: 54%; padding: 0 22px calc(14px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; box-shadow: 0 0 0 1px var(--nr-panel-line), 0 -8px 30px rgba(0, 0, 0, .18); animation: nr-pm-rise 300ms cubic-bezier(.19, .86, .25, 1); }
+/* On People the sheet stays low, so that the list has room, and grows when the reader scrolls on in it. */
+[data-new-reader="1"] .nr-pm.is-sheet .nr-pm-beside.is-low { max-height: 38%; }
+[data-new-reader="1"] .nr-pm.is-sheet .nr-pm-beside.is-tall { max-height: 78%; }
 [data-new-reader="1"] .nr-pm.is-sheet .nr-sheet-grab { position: sticky; top: 0; padding-bottom: 9px; }
 [data-new-reader="1"] .nr-pm.is-sheet .nr-pm-head { touch-action: none; }
 [data-new-reader="1"] .nr-pm.is-sheet .nr-pm-links button { min-height: 44px; }
@@ -66,7 +69,7 @@
 
 /* ── People ─────────────────────────────────────────────────────────────────────────────────────────────────────── */
 [data-new-reader="1"] .nr-pm-list { position: absolute; overflow: auto; scrollbar-width: thin; }
-[data-new-reader="1"] .nr-pm.is-book .nr-pm-list { left: 5.2%; width: 41.5%; top: 6.8%; max-height: 86.5%; padding: 0 .4em; }
+[data-new-reader="1"] .nr-pm.is-book .nr-pm-list { left: 5.2%; width: 41.5%; top: 6.8%; max-height: 86.5%; padding: 0 .5em; }
 [data-new-reader="1"] .nr-pm.is-scroll .nr-pm-list { inset: 0; padding: 34px 100px; }
 [data-new-reader="1"] .nr-pm-list > li + li { margin-top: .7em; }
 [data-new-reader="1"] .nr-pm-row { display: flex !important; align-items: baseline; width: 100%; font-size: 1.12em !important; line-height: 1.36 !important; white-space: nowrap; }
@@ -78,10 +81,10 @@
 [data-new-reader="1"] .is-deep > .nr-pm-n { padding-left: 2.2em; }
 [data-new-reader="1"] .is-kid > .nr-pm-n::before { content: ''; position: absolute; left: .3em; bottom: calc(50% - 1px); width: .55em; height: var(--up, 12px); border: solid var(--nr-hint); border-width: 0 0 1px 1px; }
 [data-new-reader="1"] .nr-pm-c { overflow: hidden; text-overflow: ellipsis; font-style: italic; font-size: .93em; color: var(--nr-chrome); }
-[data-new-reader="1"] :is(.nr-pm-row, .nr-pm-minor li button):hover { background: var(--nr-bubble); }
+[data-new-reader="1"] :is(.nr-pm-row, .nr-pm-minor li > button):hover { background: var(--nr-bubble); }
 [data-new-reader="1"] .nr-pm-minor { border-top: 1px solid var(--nr-row-line); padding-top: .45em; }
 [data-new-reader="1"] .nr-pm-minor ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1em; line-height: 1.45; }
-[data-new-reader="1"] .nr-pm-minor li button { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-new-reader="1"] .nr-pm-minor li > button { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-new-reader="1"] .nr-pm-minor b { font-weight: 400; }
 [data-new-reader="1"] .nr-pm-minor i { color: var(--nr-chrome); }
 [data-new-reader="1"] :is(.nr-pm-toggle, .nr-pm-way) { font-weight: 600 !important; }
@@ -93,6 +96,24 @@
 [data-new-reader="1"] .nr-pm-tie.is-main b { font-size: 1.36em; }
 [data-new-reader="1"] .nr-pm-tie i { color: var(--nr-chrome); }
 [data-new-reader="1"] .nr-pm-tie > span { display: block; color: var(--nr-ink-note); text-wrap: pretty; }
+/* Opened where they stand: who they are, what happened to them book by book, and the way on. */
+[data-new-reader="1"] .nr-pm-story { clear: left; margin: .5em 0 0 !important; }
+[data-new-reader="1"] .nr-pm-story > div { display: grid; grid-template-columns: 6.2em 1fr; line-height: 1.4; }
+[data-new-reader="1"] .nr-pm-story > div + div { margin-top: .35em; }
+[data-new-reader="1"] .nr-pm-story dt { font-style: italic; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-pm-story dd { color: var(--nr-ink-note); text-wrap: pretty; }
+/* A faint arrow says that a line opens. */
+[data-new-reader="1"] :is(.nr-pm-row, .nr-pm-tie) { position: relative; padding-right: 1.7em !important; }
+[data-new-reader="1"] :is(.nr-pm-row, .nr-pm-tie)::after { content: ''; position: absolute; right: .55em; top: calc(.5lh - 5px); width: 6px; height: 6px; border: solid var(--nr-hint); border-width: 0 1.4px 1.4px 0; transform: rotate(45deg); }
+[data-new-reader="1"] .nr-pm-tie::after { top: calc(.38em + .8em - 5px); }
+[data-new-reader="1"] :is(.nr-pm-row, .nr-pm-tie)[aria-expanded="true"]::after { transform: translateY(3px) rotate(225deg); }
+[data-new-reader="1"] :is(.nr-pm-row, .nr-pm-tie):hover::after { border-color: currentColor; }
+[data-new-reader="1"][data-eink="true"] :is(.nr-pm-row, .nr-pm-tie)::after { border-color: #000; }
+[data-new-reader="1"] .nr-pm-more { line-height: 1.4; padding-bottom: .5em; }
+[data-new-reader="1"] .nr-pm-list:not(.is-circle) .nr-pm-more { padding-left: 1.3em; }
+[data-new-reader="1"] .nr-pm-more .nr-pm-told { margin-top: .15em; }
+[data-new-reader="1"] .nr-pm-more .nr-pm-links { margin-top: .1em; }
+[data-new-reader="1"] .nr-pm-minor li.is-open { grid-column: 1 / -1; }
 [data-new-reader="1"] .nr-pm-list.is-circle .nr-pm-toggle { margin-bottom: .3em; }
 [data-new-reader="1"] .nr-pm.is-sheet .nr-pm-list.is-circle { padding-bottom: 60vh; font-size: 16.5px; }
 [data-new-reader="1"] .nr-pm.is-sheet .nr-pm-tie { min-height: 44px; }
@@ -106,7 +127,7 @@
 [data-new-reader="1"] .nr-pm.is-sheet :is(.is-kid, .is-wed) > .nr-pm-c { padding-left: 1.3em; }
 [data-new-reader="1"] .nr-pm.is-sheet .is-deep > .nr-pm-c { padding-left: 2.5em; }
 [data-new-reader="1"] .nr-pm.is-sheet .nr-pm-minor ul { display: block; font-size: 17px; }
-[data-new-reader="1"] .nr-pm.is-sheet :is(.nr-pm-minor li button, .nr-pm-toggle) { min-height: 44px; font-size: 17px; white-space: normal; }
+[data-new-reader="1"] .nr-pm.is-sheet :is(.nr-pm-minor li > button, .nr-pm-toggle) { min-height: 44px; font-size: 17px; white-space: normal; }
 
 /* ── Map ────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 [data-new-reader="1"] :is(.nr-pm-print, .nr-pm.is-map) { --pm-sea: #eff1ee; --pm-land: #fffefb; --pm-coast: #55524b; --pm-water: #8f9a99; --pm-river: #a9b6b8; --pm-lake: #e6ebe9; --pm-w1: #dfe4e2; --pm-w3: #d3dad8; --pm-w5: #bfc9c7; --pm-clear: rgba(255, 254, 251, .8); --pm-faint: #6f6b64; --pm-ink: #14110d; }
@@ -200,7 +221,7 @@
 [data-new-reader="1"][data-eink="true"] :is(.nr-pm-label button, .nr-pm-name, .nr-pm-way, .nr-pm-toggle) { min-height: 0; }
 [data-new-reader="1"][data-eink="true"] .nr-pm.is-book .nr-pm-row { min-height: 0; line-height: 1.55 !important; }
 /* No greys and no tints there: what is past is a thin line, what is chosen a thick one, and italics are as black as the rest. */
-[data-new-reader="1"][data-eink="true"] :is(.nr-pm, .nr-pm-print, .nr-pm-card) :is(i, .nr-pm-who, .nr-pm-told, .nr-pm-tie > span, .nr-pm-rank, .nr-pm-city, .nr-pm-sea) { color: #000; }
+[data-new-reader="1"][data-eink="true"] :is(.nr-pm, .nr-pm-print, .nr-pm-card) :is(i, .nr-pm-who, .nr-pm-told, .nr-pm-tie > span, .nr-pm-story :is(dt, dd), .nr-pm-rank, .nr-pm-city, .nr-pm-sea) { color: #000; }
 [data-new-reader="1"][data-eink="true"] .nr-pm-route path { stroke: #000; stroke-width: 3; }
 [data-new-reader="1"][data-eink="true"] .nr-pm-route .is-old { opacity: 1; stroke-width: 1; }
 [data-new-reader="1"][data-eink="true"] .nr-pm-route .is-head { fill: #000; stroke: none; }

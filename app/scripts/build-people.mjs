@@ -35,12 +35,17 @@ export function buildPeople(content, chapters, editions) {
   const out = {}
   for (const [id, person] of Object.entries(people)) {
     const pattern = new RegExp(person.named)
-    for (const part of ['states', 'trips']) { rising(person[part], `${id} ${part}`); for (const entry of person[part]) known(entry.ch, `${id} ${part}`) }
+    for (const part of ['states', 'story', 'trips']) { rising(person[part], `${id} ${part}`); for (const entry of person[part]) known(entry.ch, `${id} ${part}`) }
     for (const stop of person.trips) {
       if (!places[stop.place]) problems.push(`${id} ${stop.ch}: no place ${stop.place}`)
       rising([stop, ...(stop.then ?? [])], `${id} ${stop.place}`); for (const more of stop.then ?? []) known(more.ch, `${id} ${stop.place}`)
       if (!has(text[stop.ch] ?? [], stop.quote)) problems.push(`${id} ${stop.ch}: journey not in the book: ${stop.quote}`)
     }
+    // Each step of the story is checked in the chapters it covers: after the step before, up to its own.
+    person.story.forEach((step, index) => {
+      const from = index ? person.story[index - 1].ch : 0
+      if (!chapters.some(chapter => chapter.number > from && chapter.number <= step.ch && has(chapter.paragraphs.map(bareOf), plain(step.quote)))) problems.push(`${id} ${step.ch}: story not in the book: ${step.quote}`)
+    })
     if (!person.states[0]?.who) problems.push(`${id}: no first description`)
     const seen = chapters.filter(chapter => chapter.paragraphs.some(paragraph => pattern.test(bareOf(paragraph)))).map(chapter => chapter.number)
     // The first paragraph that names them, in every edition: no one is listed before the reader has met them.
@@ -57,6 +62,7 @@ export function buildPeople(content, chapters, editions) {
       ...(person.parent && { parent: person.parent }), ...(person.spouse && { spouse: person.spouse }), ...(person.died && { died: person.died }),
       first, seen,
       states: person.states.map(state => [state.ch, state.who, state.card, state.now]),
+      story: person.story.map(step => [step.ch, step.text]),
       trips: person.trips.map(stop => [stop.ch, stop.place, stop.text, stop.kind ?? '', ...(stop.note || stop.then ? [stop.note ?? ''] : []), ...(stop.then ? [stop.then.map(more => [more.ch, more.text])] : [])]) }
   }
   // Everyone else the book names: one line, and a rank by how many chapters name them.
@@ -98,6 +104,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (check) { if (!existsSync(file) || readFileSync(file, 'utf8') !== text) { console.error(`${name}: run node scripts/build-people.mjs`); process.exitCode = 1 } else console.log(`${name}: up to date`); continue }
     mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text)
     const count = part => Object.values(data.people).reduce((sum, person) => sum + person[part].length, 0)
-    console.log(`${name}: ${Object.keys(data.people).length} people, ${count('states')} cards, ${count('trips')} journey stops, ${Object.keys(data.places).length} places, ${Object.keys(data.others).length} others, ${Math.round(text.length / 1024)} KB`)
+    console.log(`${name}: ${Object.keys(data.people).length} people, ${count('states')} cards, ${count('story')} steps, ${count('trips')} journey stops, ${Object.keys(data.places).length} places, ${Object.keys(data.others).length} others, ${Math.round(text.length / 1024)} KB`)
   }
 }

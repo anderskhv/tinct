@@ -205,6 +205,7 @@ export const READER_COPY = {
   'people.people': { en: 'People', da: 'Personer' },
   'people.map': { en: 'Map', da: 'Kort' },
   'people.everyone': { en: 'All characters', da: 'Alle personer' },
+  'people.theirs': { en: '{name}’s people', da: 'Personer omkring {name}' },
   'people.closePeople': { en: 'Close people', da: 'Luk personer' },
   'people.closeMap': { en: 'Close map', da: 'Luk kortet' },
   'people.main': { en: 'Main character', da: 'Hovedperson' },

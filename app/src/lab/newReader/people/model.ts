@@ -9,7 +9,7 @@ export type Stop = [chapter: number, place: string, text: string, kind: '' | 'v'
 export interface Person {
   name: string; short: string; weight: 0 | 1 | 2; parent?: string; spouse?: string; died?: number
   first: Record<string, [number, number] | null>; seen: number[]
-  states: State[]; trips: Stop[]
+  states: State[]; story: [chapter: number, text: string][]; trips: Stop[]
 }
 export interface Place { name: string; at: [number, number]; what: string; in: string; rough?: boolean; notes: [number, string][]; area?: Area }
 /** Somewhere without one spot: a stretch of land, or a mountain range along a line. */
@@ -47,6 +47,17 @@ export function stateOf(person: Person, here: Here): { who: string; card: string
   const past = person.states.filter(state => state[0] < here.chapter)
   const state = last(past) ?? person.states[0]
   return { who: last(past.filter(entry => entry[1]))?.[1] ?? person.states[0][1], card: state[2], now: state[3] }
+}
+
+/** How they got to where they are, by book. What the card says now is left out: a step comes when a newer card has replaced it. */
+export function storyOf(data: PeopleData, id: string, here: Here): { book: string; text: string }[] {
+  const person = data.people[id], now = last(person.states.filter(state => state[0] < here.chapter))?.[0] ?? 0
+  const steps: { book: string; text: string }[] = []
+  for (const [chapter, text] of person.story) if (chapter < now) {
+    const book = bookOf(data, chapter), before = last(steps)
+    if (before?.book === book) before.text += ` ${text}`; else steps.push({ book, text })
+  }
+  return steps
 }
 
 export const bookOf = (data: PeopleData, chapter: number) => last(data.books.filter(book => book[0] <= chapter))?.[1] ?? ''
