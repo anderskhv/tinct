@@ -1,3 +1,6 @@
+import { LabAccountSheet } from '../LabAccountPrompt.tsx'
+import { GUEST_OWNER } from './guestPdf'
+import type { GuestAccountAction } from './usePdfOriginalServices'
 import type { PdfConversionProgress } from './pdfEdition'
 /**
  * `/reader?userBook=<hex>`: a reader's own book, at its one address (Anders, 22 Oct 2026, "One Tinct").
@@ -165,8 +168,11 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   const matches = state.status !== 'opening' && state.hex === hex && state.owner === identity.owner && state.sharedReader === sharedReader
   const [pdfServiceStatus, setPdfServiceStatus] = useState('')
   const [pdfServiceRetry, setPdfServiceRetry] = useState(0)
+  // The one PDF without an account (guestPdf.ts): what needs one opens the account sheet over the page.
+  const guest = owner === GUEST_OWNER
+  const [accountFor, setAccountFor] = useState<GuestAccountAction | null>(null)
   const pdfServices = usePdfOriginalServices(hex, owner ?? null, sharedReader && matches && state.status === 'original',
-    matches && state.status === 'original' ? { title: state.title, author: state.author } : undefined, setPdfServiceStatus, pdfServiceRetry)
+    matches && state.status === 'original' ? { title: state.title, author: state.author } : undefined, setPdfServiceStatus, pdfServiceRetry, setAccountFor)
   useEffect(() => {
     let live = true
     let marks: OwnTextMarksSync | null = null
@@ -214,8 +220,8 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     // openingDetail bounds the initial render. Keep the metadata request alive
     // longer so a slow account response can still replace the temporary title.
     const metadata = sharedReader && owner ? currentOwnBookMetadata(hex, owner, 10_000).catch(() => null) : Promise.resolve(null)
-    if (pagesAsked() && owner) {
-      if (sharedReader) void toOriginal(); else toMargin()
+    if ((pagesAsked() || guest) && owner) {
+      if (sharedReader || guest) void toOriginal(); else toMargin()
       return () => { live = false }
     }
     // An EPUB read in Margin view on this device (the desktop's default) goes on to the margin reader.
@@ -409,12 +415,13 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     stage={null} error={textError}
     theme={document.documentElement.dataset.theme || 'book'}
     onOpenPages={() => setPdfSheetClosed(true)} booksHref={shelfHref} />
-  if (matches && state.status === 'original' && owner && sharedReader) return <PdfOriginalReaderShell key={`${owner}:${hex}`} bookId={`userbook-${hex}`} owner={owner} title={state.title} services={pdfServices ?? undefined} serviceStatus={pdfServiceStatus} onRetryServices={() => setPdfServiceRetry(n => n + 1)} scanOutline={state.scanOutline} newReader={newReader}
+  if (matches && state.status === 'original' && owner && sharedReader) return <><PdfOriginalReaderShell key={`${owner}:${hex}`} bookId={`userbook-${hex}`} owner={owner} title={state.title} services={pdfServices ?? undefined} serviceStatus={pdfServiceStatus} onRetryServices={() => setPdfServiceRetry(n => n + 1)} scanOutline={state.scanOutline} newReader={newReader}
     bytes={() => loadOwnedPdfBytes(hex, owner)} initialPlace={state.place} initialZoom={readPdfOriginalZoom(hex, owner)} onZoom={zoom => notePdfOriginalZoom(hex, owner, zoom)}
     onBeforeLeave={place => { notePdfOriginalPlace(hex, owner, place, pdfPages, true) }}
     onDocument={setPdfPages} onVisiblePlace={place => notePdfOriginalPlace(hex, owner, place, pdfPages)}
     autoConvert={(convertedFor.current?.hex !== hex || convertedFor.current?.owner !== owner) && new URLSearchParams(window.location.search).get('convert') === '1'} textAvailable={state.hasText} textOffer={!!state.readAsText} textProgress={textProgress} textBusy={textBusy} textError={textError} textRetry={textRetry}
     onOpenText={async place => {
+      if (guest) { setAccountFor('keep'); return }
       if (textBusy) return
       convertedFor.current = { hex, owner }
       setTextBusy(true); setTextError(undefined); setTextRetry(true); setTextProgress({ stage: 'loading' })
@@ -440,6 +447,8 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         if (stillHere()) { try { localStorage.setItem(PDF_EDITION_PREFIX+hex,JSON.stringify('pages')) } catch { /* keep the source open */ }; setTextError('The Tinct book could not be prepared. Your original pages are still open; please try again.') }
       } finally { if (stillHere()) setTextBusy(false) }
     }} />
+    {guest && <LabAccountSheet open={!!accountFor} action={accountFor ?? 'chat'} returnTo={`/reader?userBook=${hex}&sharedReader=1`} onClose={() => setAccountFor(null)} desktop={!phone} bookTitle={state.title} />}
+  </>
   if (matches && state.status === 'margin') return <Suspense fallback={null}><MarginOwnBook hex={hex} search={marginSearch} /></Suspense>
   return (
     <div className="lab is-desktop" data-testid="user-book-status" style={{ minHeight: '100vh' }}>

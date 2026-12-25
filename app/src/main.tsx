@@ -19,6 +19,7 @@ import { labLayoutOverride } from './lab/labRoute'
 import { isMarginPreviewBook } from './lab/marginPreview/marginPreviewModel'
 import { getBook } from './data/bookRegistry'
 import { readCachedSupabaseUser } from './lab/labLibraryBoot'
+import { guestPdfHex, GUEST_OWNER } from './lab/userBook/guestPdf'
 import { isNativeCapacitor } from './utils/nativePlatform'
 import { warmLibraryPreview } from './utils/libraryPreviewWarmup'
 import { warmAccountCards } from './cards/warmCards'
@@ -79,7 +80,8 @@ if (newReader) document.documentElement.setAttribute('data-new-reader', '1')
 const newReaderCoreReady = newReader ? loadNewReaderCore() : null
 // Read now, before the auth client can drop a lapsed session: Add a book tags
 // files with the account even when its sign-in has lapsed.
-const userBookOwner = userBookHex ? (readCachedSupabaseUser()?.id ?? null) : null
+// Signed out, the one PDF this browser keeps without an account (guestPdf.ts) is the guest's; any other book needs the account.
+const userBookOwner = userBookHex ? (readCachedSupabaseUser()?.id ?? (guestPdfHex() === userBookHex ? GUEST_OWNER : null)) : null
 // The margin preview (/reader?book=<id>&margin=1, or this device's opt-in): a registered
 // book in the margin reader instead of the book reader; loaded only on that page.
 const MarginPreview = React.lazy(() => import('./lab/marginPreview/MarginPreview').then(module => ({ default: module.MarginPreview })))

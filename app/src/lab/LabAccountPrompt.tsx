@@ -6,7 +6,7 @@ import { rememberSignInBook } from './signInEntry'
 interface LabAccountSheetProps {
   open: boolean
   /** Which AI action was held back; kept on the sheet for tests and analytics, not shown. */
-  action: LabAccountAction
+  action: LabAccountAction | 'keep'
   /** Where sign-in should return to (the reader's current URL). */
   returnTo: string
   onClose: () => void
@@ -90,8 +90,8 @@ export function LabAccountSheet({ open, action, returnTo, onClose, desktop = fal
         >
           ×
         </button>
-        <h2 className="lab-account-title" id="lab-account-title">{action === 'audio' ? LAB_COPY.accountTitleAudio : action === 'voice' ? LAB_COPY.accountTitleTalk : LAB_COPY.accountTitle}</h2>
-        <p className="lab-account-body">{action === 'audio' ? LAB_COPY.accountBodyAudio : LAB_COPY.accountBody}</p>
+        <h2 className="lab-account-title" id="lab-account-title">{action === 'audio' ? LAB_COPY.accountTitleAudio : action === 'voice' ? LAB_COPY.accountTitleTalk : action === 'keep' ? LAB_COPY.accountTitleKeep : LAB_COPY.accountTitle}</h2>
+        <p className="lab-account-body">{action === 'audio' ? LAB_COPY.accountBodyAudio : action === 'keep' ? LAB_COPY.accountBodyKeep : LAB_COPY.accountBody}</p>
         <a className="lab-account-primary" href={labSignInHref('create', returnTo, entry)} onClick={remember} data-testid="lab-account-create">
           {LAB_COPY.accountCreate}
         </a>

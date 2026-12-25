@@ -12,6 +12,7 @@
  */
 import { ADD_BOOK_IDB_NAME } from '../../services/storage'
 import { readCachedSupabaseUser } from '../labLibraryBoot'
+import { adoptGuestPdf, guestPdfHex, GUEST_OWNER } from './guestPdf'
 import { userBookId } from './userBookId'
 import { readUserBookPlace, storedPlaceConverter, type UserBookPlace } from './userBookPlace'
 import { CURRENT_CONVERTER, EDITION_CONVERTERS, LEGACY_EDITION_CONVERTER, USER_EDITION_FORMAT, editionSource, usableUserEdition, type UserBookEdition, type UserEditionSource } from './userEdition'
@@ -86,9 +87,9 @@ export type UserBookOpenResult =
    */
   | { ok: false; reason: 'signed_out' | 'missing' | 'unreadable' | 'storage' | 'pages_only' | 'pages' | 'margin'; message: string }
 
-/** The account the files on this device are tagged with, as Add a book reads it. */
+/** The account the files on this device are tagged with, as Add a book reads it; a signed-out reader's one PDF is the guest's (guestPdf.ts). */
 export function userBookOwner(): string | null {
-  return readCachedSupabaseUser()?.id ?? null
+  return readCachedSupabaseUser()?.id ?? (guestPdfHex() ? GUEST_OWNER : null)
 }
 
 function openDb(): Promise<IDBDatabase> {
@@ -400,6 +401,7 @@ const refusalCode = (result: Converted): string | undefined => 'error' in result
 export async function openUserBook(hex: string, options: { onProgress?: (progress: PdfConversionProgress) => void; owner?: string | null; account?: AccountCopyLoader; convert?: PdfConverter; ocr?: OcrEditionLoader; page?: number | null; epubView?: EpubView; desktop?: boolean; sharedReader?: boolean } = {}): Promise<UserBookOpenResult> {
   const owner = options.owner !== undefined ? options.owner : userBookOwner()
   if (!owner) return { ok: false, reason: 'signed_out', message: MISSING_MESSAGE }
+  await adoptGuestPdf(owner)
   if (typeof indexedDB === 'undefined') return { ok: false, reason: 'storage', message: STORAGE_MESSAGE }
   const account = options.account ?? loadAccountCopy
   const key = 'epub:' + hex

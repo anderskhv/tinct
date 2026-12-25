@@ -50,7 +50,7 @@ function serve() {
       if (account.fail > 0) { account.fail -= 1; res.writeHead(503, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: 'offline' })); return }
       const sha256 = createHash('sha256').update(bytes).digest('hex')
       const type = /^%PDF/.test(bytes.subarray(0, 5).toString('latin1')) ? 'pdf' : 'epub'
-      const book = { id: sha256.slice(0, 24), sha256, type, size: bytes.length, name: decodeURIComponent(req.headers['x-book-name'] || 'Book'), title: decodeURIComponent(req.headers['x-book-title'] || ''), author: decodeURIComponent(req.headers['x-book-author'] || ''), createdAt: new Date(0).toISOString(), rev: 0, rights: req.headers['x-rights-version'] || null }
+      const book = { id: sha256.slice(0, 32), sha256, type, size: bytes.length, name: decodeURIComponent(req.headers['x-book-name'] || 'Book'), title: decodeURIComponent(req.headers['x-book-title'] || ''), author: decodeURIComponent(req.headers['x-book-author'] || ''), createdAt: new Date(0).toISOString(), rev: 0, rights: req.headers['x-rights-version'] || null }
       if (!account.books.some(b => b.sha256 === sha256)) account.books.push(book)
       res.writeHead(201, { 'content-type': 'application/json' }); res.end(JSON.stringify({ book })); return
     }
@@ -128,10 +128,12 @@ const PAGE = '<p>Home</p><p>Archive</p><p>About</p><p>Subscribe</p>'
   + `<h1>${TITLE}</h1><p>G. B. Rango</p><p>Oct 25, 2026</p>`
   + `<p>${PROSE[0]}</p><p>${PROSE[1]}</p><p>202</p><p>Likes</p><p>31</p><p>Comments</p><p>Share</p><h2>I. The arrival</h2><p>${PROSE[2]}</p><p>${PROSE[3]}</p>`
 // A tiny real PDF with one line of text.
-function pdfBytes() {
-  const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>', null, '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>']
+function pdfBytes(pages = 1) {
   const text = 'BT /F1 24 Tf 72 700 Td (Attention to the weather) Tj ET BT /F1 12 Tf 72 670 Td (' + 'Notes on the light and the long evenings. '.repeat(2) + ') Tj ET'
-  objects[3] = `<< /Length ${text.length} >>\nstream\n${text}\nendstream`
+  const kids = Array.from({ length: pages }, (_, i) => i + 5)
+  const objects = ['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Kids [${kids.map(n => `${n} 0 R`).join(' ')}] /Count ${pages} >>`,
+    `<< /Length ${text.length} >>\nstream\n${text}\nendstream`, '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>',
+    ...kids.map(() => '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 3 0 R /Resources << /Font << /F1 4 0 R >> >> >>')]
   let out = '%PDF-1.4\n'; const offsets = []
   objects.forEach((body, i) => { offsets.push(out.length); out += `${i + 1} 0 obj\n${body}\nendobj\n` })
   const xref = out.length
@@ -178,7 +180,9 @@ async function main() {
   const supabase = await supabaseHost()
   const browser = await chromium.launch({ args: ['--mute-audio'] })
   const failures = []
-  const run = async (label, fn) => { try { await fn(); console.log(`ok   ${label}`) } catch (error) { failures.push(label); console.log(`FAIL ${label}\n     ${error.message.split('\n').slice(0, 6).join('\n     ')}`) } }
+  // BYOB_ONLY=<text>: only the steps whose name holds it (local reruns).
+  const only = process.env.BYOB_ONLY || ''
+  const run = async (label, fn) => { if (!label.includes(only)) return; try { await fn(); console.log(`ok   ${label}`) } catch (error) { failures.push(label); console.log(`FAIL ${label}\n     ${error.message.split('\n').slice(0, 6).join('\n     ')}`) } }
   try {
     for (const [name, viewport] of [['desktop', DESKTOP], ['phone', PHONE]]) {
       await run(`/byob signed out, ${name}: page, actions, no sideways scroll; a file leads to sign-in and Preparing`, async () => {
@@ -201,7 +205,7 @@ async function main() {
         assert.equal(await account.innerText(), 'Sign in or join')
         assert.equal(await page.locator('.drop-title').isVisible(), name === 'desktop', 'the drag box shows on desktop only')
         assert.equal(await page.locator('#foot-library a').getAttribute('href'), '/')
-        assert.equal(await page.locator('#rights').isVisible(), false, 'signed out, the rights line is on sign-in')
+        assert(await page.locator('#rights').isVisible(), 'the rights line: a first PDF opens without passing sign-in')
         assert.equal(await page.locator('video').count(), 0, 'no recording on the page')
         const room = await page.evaluate(() => { const r = document.querySelector('.room').getBoundingClientRect(), p = document.querySelector('.page').getBoundingClientRect(); return { roomW: r.width, pageTop: p.top, pageLeft: p.left, vw: innerWidth, vh: innerHeight } })
         if (name === 'phone') assert(room.roomW >= room.vw - 1 && room.pageTop > room.vh * 0.3, `the room fills the phone and the sheet sits below it (${JSON.stringify(room)})`)
@@ -464,12 +468,13 @@ async function main() {
       // Upload opens the picker; the file chosen there goes on as before.
       const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Upload', exact: true }).click()])
       assert.equal(chooser.isMultiple(), true, 'the picker takes several files')
-      await chooser.setFiles({ name: 'attention-to-the-weather.pdf', mimeType: 'application/pdf', buffer: pdfBytes() })
+      // An EPUB: the first PDF opens without an account (the guest journey below).
+      await chooser.setFiles({ name: 'attention-to-the-weather.epub', mimeType: 'application/epub+zip', buffer: Buffer.from('PK an epub') })
       await page.waitForURL(/\/sign-in\?/)
       assert.equal(new URL(page.url()).searchParams.get('returnTo'), '/preparing?own=file')
       await signInReady(page)
       await page.waitForFunction(() => !document.querySelector('[data-signin-file]')?.hidden, null, { timeout: 10000 })
-      assert.equal(await page.locator('[data-signin-file] b').innerText(), 'attention-to-the-weather.pdf')
+      assert.equal(await page.locator('[data-signin-file] b').innerText(), 'attention-to-the-weather.epub')
       assert(await page.locator('[data-signin-rights]').isVisible(), 'the rights line')
       await c.close()
     })
@@ -482,14 +487,81 @@ async function main() {
       await sheet.waitFor()
       assert.equal(await sheet.getByText(/drag|drop/i).count(), 0, 'no text about dropping')
       await sheet.evaluate(el => {
-        const data = new DataTransfer(); data.items.add(new File(['%PDF-1.4 a'], 'dropped-notes.pdf', { type: 'application/pdf' }))
+        const data = new DataTransfer(); data.items.add(new File(['PK an epub'], 'dropped-notes.epub', { type: 'application/epub+zip' }))
         for (const type of ['dragenter', 'dragover', 'drop']) el.querySelector('.add-choice').dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }))
       })
       await page.waitForURL(/\/sign-in\?/)
       assert.equal(new URL(page.url()).searchParams.get('returnTo'), '/preparing?own=file')
       await signInReady(page)
       await page.waitForFunction(() => !document.querySelector('[data-signin-file]')?.hidden, null, { timeout: 10000 })
-      assert.equal(await page.locator('[data-signin-file] b').innerText(), 'dropped-notes.pdf')
+      assert.equal(await page.locator('[data-signin-file] b').innerText(), 'dropped-notes.epub')
+      await c.close()
+    })
+    for (const [name, viewport] of [['desktop', DESKTOP], ['phone', PHONE]]) {
+      await run(`one PDF without an account, ${name}: opens at once, keeps its place, stays here; the next file and signing in`, async () => {
+        const c = await context(browser, origin, supabase, { signedIn: false, viewport }), page = await c.newPage()
+        const sent = [], errors = []
+        page.on('request', q => { if (q.method() !== 'GET' && /\/api\/user-books/.test(q.url())) sent.push(q.url()) })
+        page.on('pageerror', e => errors.push(String(e)))
+        const file = { name: 'attention-to-the-weather.pdf', mimeType: 'application/pdf', buffer: pdfBytes(8) }
+        if (name === 'desktop') {
+          await page.goto('/byob')
+          await page.locator('#file').setInputFiles(file)
+        } else {
+          await page.goto('/library')
+          await libraryReady(page)
+          await page.locator('#hero-own').click()
+          await page.locator('[data-testid="own-start"] input[type=file]').setInputFiles(file)
+          assert.match(await page.locator('.own-start-rights').innerText(), /confirms you may read this file/)
+          await page.getByRole('button', { name: 'Open', exact: true }).click()
+        }
+        await page.waitForURL(/\/reader\?userBook=[0-9a-f]{24}/, { timeout: 20000 })
+        const shown = () => page.waitForFunction(() => document.querySelector('[data-pdf-original="true"][data-reader-ready="true"] .pdf-original__page canvas'), null, { timeout: 20000 })
+        await shown()
+        await shot(page, `guest-pdf-${name}`)
+        const place = () => page.evaluate(() => { const k = Object.keys(localStorage).find(k => k.startsWith('tinct-addbook:pos:pdf:')); return k ? JSON.parse(localStorage.getItem(k)).page : null })
+        await page.evaluate(() => { document.querySelector('.pdf-original__slot[data-page="5"], .pdf-original__page[data-page="5"]').scrollIntoView() })
+        for (let i = 0; i < 40 && await place() !== 5; i++) await page.waitForTimeout(100)
+        assert.equal(await place(), 5, 'the place is kept as it is read')
+        await page.reload(); await shown(); await page.waitForTimeout(600)
+        assert.equal(await place(), 5, 'the same page after a reload')
+        const at = () => page.evaluate(() => { const y = innerHeight / 3; return Number([...document.querySelectorAll('.pdf-original__page[data-page]')].find(e => { const r = e.getBoundingClientRect(); return r.top <= y && r.bottom > y })?.dataset.page) })
+        assert.equal(await at(), 5, 'and on the screen')
+        // The next file asks for an account; the first is offered again.
+        await page.goto('/byob')
+        assert.match(await page.locator('[data-testid="guest-pdf"] a').innerText(), /^Continue reading /)
+        assert(await noSideScroll(page), 'no sideways scroll')
+        await shot(page, `guest-pdf-again-${name}`)
+        const book = new URL(await page.locator('[data-testid="guest-pdf"] a').getAttribute('href'), origin).href
+        await page.locator('#file').setInputFiles({ ...file, name: 'second.pdf' })
+        await page.waitForURL(/\/sign-in\?/)
+        assert.deepEqual(sent, [], 'nothing of the guest PDF was sent')
+        // Signed in: the same PDF, at the same page, now with an account copy.
+        await signInHere(page, supabase)
+        account.books.length = 0 // an account that does not have it yet
+        const uploads = account.uploads
+        await page.goto(book); await shown(); await page.waitForTimeout(800)
+        assert.equal(await at(), 5, 'the same page after signing in')
+        for (let i = 0; i < 60 && account.uploads === uploads; i++) await page.waitForTimeout(100)
+        assert.equal(account.uploads, uploads + 1, 'its account copy was sent once')
+        assert.equal(await page.evaluate(() => localStorage.getItem('tinct-addbook:guest-pdf')), null)
+        assert.deepEqual(errors, [])
+        await c.close()
+      })
+    }
+    await run('one PDF without an account: removed from this device on /byob', async () => {
+      const c = await context(browser, origin, supabase, { signedIn: false, viewport: DESKTOP }), page = await c.newPage()
+      await page.goto('/byob')
+      await page.locator('#file').setInputFiles({ name: 'a.pdf', mimeType: 'application/pdf', buffer: pdfBytes() })
+      await page.waitForURL(/\/reader\?userBook=/, { timeout: 20000 })
+      const hex = new URL(page.url()).searchParams.get('userBook')
+      await page.goto('/byob')
+      const remove = page.locator('[data-testid="guest-pdf"] button')
+      await remove.click(); await page.getByText('Remove the PDF and its notes?').click()
+      await page.locator('[data-testid="guest-pdf"]').waitFor({ state: 'detached' })
+      assert.deepEqual(await page.evaluate(h => Object.keys(localStorage).filter(k => k.includes(h)), hex), [])
+      await page.locator('#file').setInputFiles({ name: 'b.pdf', mimeType: 'application/pdf', buffer: pdfBytes() })
+      await page.waitForURL(/\/sign-in\?/)
       await c.close()
     })
     await run('library hero, signed in: no "Bring your own text"', async () => {

@@ -67,7 +67,7 @@ if (newReaderOn() && 'onpagereveal' in window && !matchMedia('(prefers-reduced-m
  document.head.append(style);
 }
 
-import {openOwnStart} from './own-start.js?v=20261109add3';
+import {openOwnStart} from './own-start.js?v=20261225guest';
 import {librarySearch} from './library-search.js?v=20261113dasearch';
 import {recordRects,playFlip,fadeOut,markGone} from './shelf-motion.js?v=20261009cover';
 import {catalogueArt,coverSources} from './cover-assets.js?v=20261009owncover';

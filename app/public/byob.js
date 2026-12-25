@@ -12,6 +12,7 @@ import {pasteBox} from '/lab/library_2/paste-box.js?v=20261109add3';
 import {pasteTooLong,previewImport} from '/lab/library_2/own-add.js?v=20261111link';
 import {linkHtml} from '/lab/library_2/paste-text.js?v=20261109add3';
 import {filesRoute,linkForm} from '/lab/library_2/add-choices.js?v=20261109add3';
+import {guestMayAdd,guestPdfLine} from '/lab/library_2/guest-pdf.js?v=20261225guest';
 const signedIn=/(?:^|;\s*)tinct_auth=1(?:;|$)/.test(document.cookie);
 const $=id=>document.getElementById(id);
 const OK=/\.(pdf|epub|txt)$/i;
@@ -24,10 +25,11 @@ if(preview){
 const go=own=>location.assign(signedIn?preparing(own):`/sign-in?returnTo=${encodeURIComponent(preparing(own))}`);
 if(signedIn){
   for(const id of ['account','account-phone']){const a=$(id);if(a){a.textContent='My shelf';a.href=preview?'/library?sharedReader=1#my-shelf':'/library#my-shelf';}}
-  // Signed out, sign-in says it ("Adding it confirms you may read this file."); signed in, it is said here.
-  $('rights').hidden=false;
   $('paste-note').hidden=true;
 }
+// Said here for everyone: a signed-out reader's first PDF opens without passing sign-in (guest-pdf.js).
+$('rights').hidden=false;
+if(!signedIn){const line=guestPdfLine();if(line)$('drop').before(line);}
 let paste=null,link=null,mode='',uid='';
 const busy=on=>{for(const id of ['choose','link','paste','continue'])$(id).disabled=on;link?.busy(on);};
 const stepError=text=>{if(mode==='paste')$('paste-error').textContent=text;else if(mode==='link')link?.show(text);};
@@ -37,6 +39,8 @@ async function take(file){
   busy(true);$('status').textContent=`Opening ${file.name}…`;
   // rights: the confirmation line was on this page (signed in) or is on sign-in (signed out).
   if(!await putHandoff(file,{rights:true})){busy(false);$('status').textContent='This browser could not keep the file. Sign in first, then choose it again.';return;}
+  // The first PDF opens without an account; anything after it asks for one.
+  if(!signedIn&&guestMayAdd(file)){location.assign(preparing('file'));return;}
   go('file');
 }
 // Several files at once (9 Nov 2026): kept together; /preparing hands them to the library's queue, which
