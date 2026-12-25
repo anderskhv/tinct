@@ -88,6 +88,28 @@
   top: calc(var(--nr-book-y) + var(--nr-book-h) + 38px);
 }
 
+/* A low tablet window (an iPhone Duo opened flat and sideways, 951 × 585): the desk and the margins give their room to
+   the text, 13 lines a page where the rule above leaves 9. Book W − 40, top 58, height H − 94; margins outer 52, inner
+   38, top and bottom 44 (LabApp's first estimate of the measure says the same). */
+@media (max-height: 639.98px) {
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="flat"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) {
+    --nr-book-w: calc(100vw - 40px);
+    --nr-book-h: calc(100dvh - 94px);
+    --nr-book-y: 58px;
+    --nr-running-head-y: 14px;
+    --nr-folio-y: 14px;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="flat"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] {
+    --desktop-pad-x: calc(52px * var(--lab-reader-margin-scale, 1));
+    --desktop-pad-top: 44px;
+    --desktop-pad-bottom: 44px;
+    --desktop-gutter: calc(2 * 38px * var(--lab-reader-margin-scale, 1));
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="flat"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-foot.is-desktop {
+    top: calc(var(--nr-book-y) + var(--nr-book-h) + 16px);
+  }
+}
+
 /* ── A page that failed to load (rule 12.2; N-64; measurements.md "Error and offline lines", F273, F274) ──────────── */
 
 /* The page stays as a page: its text, running heads, folios and the foot line give way to the failure. The text block

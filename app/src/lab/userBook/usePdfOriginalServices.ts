@@ -7,13 +7,16 @@ import type { HighlightColor } from '../../types'
 import type { OwnCard, OwnMark, OwnMarkGone } from '../../worker/routes/userBooks'
 import type { PdfOriginalReaderServices } from '../sharedReader/pdf/PdfOriginalReaderShell'
 import type { PdfOriginalFollow, PdfOriginalSelection } from '../sharedReader/pdf/PdfOriginalSurface'
-import { readAnthropicResponse } from '../labCompanion'
+import { aiRestingCause, isGuestAiCause, readAnthropicResponse } from '../labCompanion'
 import { apiUrl } from '../../utils/apiUrl'
 import { internalTrafficHeaders } from '../../utils/internalTraffic'
 import { listAccountBooks, ownBookToken, type FetchLike } from './ownAccount'
 import { loadOwnedPdfBytes, readOwnedBookFileId, savePendingOwnedPdf, userBookOwner } from './userBookStore'
 import { openPdfOriginalBytes } from '../sharedReader/pdf/PdfOriginalSurface'
 import { loadPdfEngine } from './pdfEdition'
+import { GUEST_FILE_ID, GUEST_OWNER } from './guestPdf'
+import { gateLabAiAction } from '../labAccountPrompt'
+import { LAB_COPY } from '../labCopy'
 import { pdfBodySize, pdfEdgeKeys, pdfGraphicBoxes, pdfNarrationPlan, pdfNarrationRenderedWord, pdfNarrationSpokenIndex, pdfRunningKeys,
   type PdfNarrationBox, type PdfNarrationPageInput, type PdfNarrationPlan } from '../sharedReader/pdf/pdfNarration'
 import { narrationTokens } from '../../narration/narrationCore'
@@ -135,14 +138,27 @@ const parse = <T extends Item>(name: SetName, raw: string | null): SavedSet<T> |
   } catch { return null }
 }
 
+/** What a signed-out reader of their one PDF needs an account for; the reader opens its account sheet. */
+export type GuestAccountAction = 'chat' | 'audio' | 'keep'
+/**
+ * The guest's questions go to the companion's signed-out route, with no sign-in to send. Nothing else of the guest's
+ * PDF is ever requested: its marks and cards stay on this device.
+ */
+const guestFetch = (fetchImpl: FetchLike): FetchLike => (url, init) => {
+  const { Authorization: _none, ...headers } = (init?.headers ?? {}) as Record<string, string>
+  return fetchImpl(url === apiUrl('/api/chat') ? apiUrl('/api/lab-chat') : url, { ...init, headers })
+}
+
 /** One atomic owner/file-generation journal per set, including tombstones and the server revision. */
 export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   private talkComponent: NonNullable<PdfOriginalReaderServices['TalkCard']> = props => createElement(PdfOriginalTalkCard,
     { ...props, hex: this.hex, owner: this.owner, fileId: this.fileId, chat: this.chat!,
       title: this.bookMetadata.title, author: this.bookMetadata.author })
-  get dictation(): PdfOriginalReaderServices['dictation'] { return this.trusted() ? { getAuthToken: () => this.token() } : undefined }
+  get dictation(): PdfOriginalReaderServices['dictation'] { return this.trusted() && !this.guest ? { getAuthToken: () => this.token() } : undefined }
   get TalkCard(): PdfOriginalReaderServices['TalkCard'] { return this.trusted() && this.chat ? this.talkComponent : undefined }
   readonly chat: OwnTextCardsSync | null
+  /** The one PDF without an account (guestPdf.ts): everything stays on this device; questions use the guest's free ones. */
+  private get guest() { return this.owner === GUEST_OWNER }
   private marksSet: SavedSet<OwnMark | OwnMarkGone>
   private cardsSet: SavedSet<OwnCard | OwnMarkGone>
   private live = true
@@ -170,10 +186,11 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   constructor(readonly hex: string, readonly owner: string, readonly fileId: string,
     private readonly token: () => Promise<string | null> = ownBookToken, private readonly fetchImpl: FetchLike = fetch,
     private readonly player?: Pick<MarginListenApi, 'attachOwn' | 'play' | 'snapshot'> & Partial<Pick<MarginListenApi, 'subscribe' | 'pause' | 'resume' | 'setSpeed'>>,
-    metadata?: { title: string; author: string }) {
+    metadata?: { title: string; author: string }, private readonly onAccount?: (action: GuestAccountAction) => void) {
     // Native window.fetch needs Window as its receiver. Calling this.fetchImpl()
     // otherwise throws before any marks/cards or companion request is sent.
     this.fetchImpl = fetchImpl.bind(globalThis) as FetchLike
+    if (owner === GUEST_OWNER) this.fetchImpl = guestFetch(this.fetchImpl)
     this.setBookMetadata(metadata)
     if (!HEX.test(hex) || !FILE_ID.test(fileId) || userBookOwner() !== owner) throw new Error('PDF owner unavailable')
     const marks = parse<OwnMark | OwnMarkGone>('marks', localStorage.getItem(key('marks', owner, fileId, hex)))
@@ -181,8 +198,9 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
     if (!marks || !cards) throw new Error('Private PDF journal unreadable')
     this.marksSet = marks; this.cardsSet = cards
     try {
-      this.chat = new OwnTextCardsSync(hex, owner, null, token, fetchImpl, fileId)
-      this.unsubscribeChat = this.chat.subscribe(() => this.changed())
+      // Talk needs an account; a guest has no conversations to keep.
+      this.chat = owner === GUEST_OWNER ? null : new OwnTextCardsSync(hex, owner, null, token, fetchImpl, fileId)
+      this.unsubscribeChat = this.chat?.subscribe(() => this.changed())
     } catch { this.chat = null /* A damaged Talk journal cannot hide healthy PDF geometry. */ }
     this.player?.attachOwn?.({
       chapters: () => Array.from({ length: this.pages }, (_, index) => ({ number: index + 1, title: `Original PDF page ${index + 1}` })),
@@ -286,7 +304,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   askUnit = async (source: PdfOriginalUnitSource, action: PdfOriginalUnitAction, signal?: AbortSignal, onDelta?: (text: string) => void): Promise<string | null> => {
     this.lastUnitAnswer = null
     if (!this.trusted() || !validUnitSource(source, action)) return null
-    const token = await this.token()
+    const token = await this.leave(true)
     if (!token || !await this.currentGeneration(token)) return null
     for (const page of source.pages) if (await this.getPageText(page.n) !== page.text || !this.trusted()) return null
     const context = { kind: 'pdf', ...this.angleContext(), bookTitle: this.bookMetadata.title, bookAuthor: this.bookMetadata.author, chapterLabel: source.unit.title,
@@ -330,7 +348,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   askUnitQuiz = async (source: PdfOriginalUnitSource, signal?: AbortSignal, onDelta?: (text: string) => void): Promise<string | null> => {
     this.lastUnitQuiz = null
     if (!await this.verifiedUnitPages(source)) return null
-    const token = await this.token()
+    const token = await this.leave(true)
     if (!token || !await this.currentGeneration(token) || signal?.aborted) return null
     try {
       const response = await this.fetchImpl(apiUrl('/api/chat'), { method: 'POST', signal,
@@ -519,6 +537,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
     } catch { return false }
   }
   private queue(name: SetName, delay = 1500) {
+    if (this.guest) return // kept on this device; the account takes them when there is one (adoptGuestAnnotations)
     if (this.timers[name]) clearTimeout(this.timers[name])
     this.timers[name] = setTimeout(() => { delete this.timers[name]; void this.sync(name) }, delay)
   }
@@ -595,7 +614,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   askCardFollow = async (id: string, question: string, signal?: AbortSignal, onDelta?: (text: string) => void): Promise<string | null> => {
     const card = this.cardsSet.items.find((item): item is OwnCard => !gone(item) && item.id === id)
     if (!this.trusted() || !card || !question.trim() || question.length > 4000) return null
-    const token = await this.token()
+    const token = await this.leave(card.kind === 'figure' || !!card.data && 'unit' in card.data)
     if (!token || !await this.currentGeneration(token) || signal?.aborted) return null
     const selectedPages = card.rects.map(rect => rect[0]).filter(Number.isSafeInteger)
     const source = card.pageOnly && card.data && 'source' in card.data
@@ -644,7 +663,21 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
     if (!this.putLocal('cards', { id, gone: true, u: time })) return null
     return () => this.putLocal('cards', { ...old, u: Math.max(Date.now(), time + 1) })
   }
+  /**
+   * The account a question is asked with, or a guest's leave to ask one of the free questions signed-out readers have in
+   * every book (labAccountPrompt.ts). `account`: many pages at once, or a picture, needs one. Refused, the account sheet
+   * opens and the card says why.
+   */
+  private async leave(account = false): Promise<string | null> {
+    if (!this.guest) return this.token()
+    if (account || !gateLabAiAction({ signedIn: false }).allowed) {
+      this.onAccount?.('chat')
+      throw new PdfAskError(LAB_COPY.accountTitle + '.')
+    }
+    return GUEST_OWNER
+  }
   private async currentGeneration(token: string): Promise<boolean> {
+    if (this.guest) return this.trusted()
     const books = await listAccountBooks(token, this.fetchImpl)
     if (!books || !this.trusted()) return false
     if (books.some(book => book.type === 'pdf' && book.id === this.fileId && book.sha256.slice(0, 24) === this.hex)) return true
@@ -652,7 +685,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
     this.changed()
     return false
   }
-  async open() { await Promise.all([this.sync('marks'), this.sync('cards')]) }
+  async open() { if (this.guest) return; await Promise.all([this.sync('marks'), this.sync('cards')]) }
   async sync(name: SetName): Promise<void> {
     if (this.running[name]) return this.running[name]
     const task = this.doSync(name).finally(() => {
@@ -715,7 +748,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   ask: PdfOriginalReaderServices['ask'] = async (selection, intent, question, signal, onDelta) => {
     if (!this.trusted() || !selection.text.trim()) return null
     if (selection.text.length > 9000) throw new PdfAskError('This selection is too long to explain. Select a shorter passage.')
-    const token = await this.token()
+    const token = await this.leave(!!selection.region)
     if (!token) throw new PdfAskError('Sign in again to ask about this PDF.')
     if (!await this.currentGeneration(token)) throw new PdfAskError('This PDF changed in your account. Reopen it to ask about it.')
     const action = intent === 'recap' || intent === 'catchup' ? 'ask' : intent
@@ -751,6 +784,9 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
       }
       if (!this.trusted() || signal?.aborted) return null
       if (reply.ok) { response = reply; break }
+      // The day's free questions for signed-out readers are used up: said as every AI surface says it, and never asked again.
+      const spent = this.guest && reply.status === 503 && isGuestAiCause(aiRestingCause(await reply.clone().json().catch(() => null)))
+      if (spent) { this.onAccount?.('chat'); throw new PdfAskError(LAB_COPY.guestAiUsedUp) }
       if (reply.status >= 500 && attempt === 0) continue
       const body = await reply.json().catch(() => ({})) as { error?: unknown }
       const said = typeof body.error === 'string' && body.error.length < 160 ? body.error : ''
@@ -773,7 +809,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   }
   askQuizCheck: NonNullable<PdfOriginalReaderServices['askQuizCheck']> = async (selection, quiz) => {
     if (!this.trusted() || !selection.text.trim() || selection.text.length > 9000) return null
-    const token = await this.token()
+    const token = this.guest ? GUEST_OWNER : await this.token()
     if (!token || !await this.currentGeneration(token)) return null
     try {
       const response = await this.fetchImpl(apiUrl('/api/chat'), { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...internalTrafficHeaders() },
@@ -796,9 +832,35 @@ export class PdfAskError extends Error {
   constructor(message: string) { super(message); this.name = 'PdfAskError'; this.readerMessage = message }
 }
 
+/** A guest's Listen: own books are read aloud with an account, so every way to start it asks for one. */
+const guestPlayer = (ask: () => void): ConstructorParameters<typeof PdfOriginalGeometry>[5] => {
+  const idle = { playing: false, pending: false, available: true, speed: 1, chapterNumber: null, follow: null }
+  return { play: ask, resume: () => { ask(); return false }, pause: () => {}, setSpeed: () => {}, snapshot: () => idle } as never
+}
+
+/**
+ * The guest's highlights, notes and answers, kept under no account (GUEST_FILE_ID), join this account's for the same
+ * file once its account copy exists: marked unsaved, so they are sent with the next sync. The guest's copy is dropped
+ * only when the account's holds them.
+ */
+export function adoptGuestAnnotations(hex: string, owner: string, fileId: string): void {
+  for (const name of ['marks', 'cards'] as const) {
+    try {
+      const from = key(name, GUEST_OWNER, GUEST_FILE_ID, hex), raw = localStorage.getItem(from)
+      if (!raw) continue
+      const theirs = parse<Item>(name, raw), to = key(name, owner, fileId, hex), mine = parse<Item>(name, localStorage.getItem(to))
+      if (!theirs || !mine) continue
+      const text = JSON.stringify({ items: merge(mine.items, theirs.items), rev: mine.rev, dirty: true })
+      if (!parse(name, text)) continue
+      localStorage.setItem(to, text)
+      if (localStorage.getItem(to) === text) localStorage.removeItem(from)
+    } catch { /* kept as the guest's; tried again at the next open */ }
+  }
+}
+
 /** The shell only sees a service after its local file ID or account copy proves the generation. */
 export function usePdfOriginalServices(hex: string, owner: string | null, enabled: boolean,
-  metadata?: { title: string; author: string }, onStatus?: (status: string) => void, retry = 0): PdfOriginalReaderServices | null {
+  metadata?: { title: string; author: string }, onStatus?: (status: string) => void, retry = 0, onAccount?: (action: GuestAccountAction) => void): PdfOriginalReaderServices | null {
   const [service, setService] = useState<PdfOriginalGeometry | null>(null)
   const statusRef = useRef(onStatus)
   statusRef.current = onStatus
@@ -807,16 +869,27 @@ export function usePdfOriginalServices(hex: string, owner: string | null, enable
   // Not Premium (402): the account cards, with their Premium offer, open over the PDF, as for an own EPUB in the
   // margin reader (MarginOwnBook) and an own book in the Tinct reader (LabApp's account sheet). Without this the
   // request was put away and Play did nothing at all.
-  const own = useMemo(() => enabled ? { hex, onPremiumRequired: () => {
+  const accountRef = useRef(onAccount)
+  accountRef.current = onAccount
+  // A guest's Listen opens the account sheet; the player is never asked for anything.
+  const guest = owner === GUEST_OWNER
+  const own = useMemo(() => enabled && !guest ? { hex, onPremiumRequired: () => {
     void import('../../cards/openCards').then(cards => cards.accountCardsOpen() || cards.openAccountCards({ start: 'you',
       dark: typeof document !== 'undefined' && !!document.querySelector('.pdf-original-reader.is-night'), deskTop: 76 }))
       .catch(() => { /* offline: nothing opened */ })
-  } } : null, [hex, enabled])
-  const player = useMarginListen({ bookId: userBookId(hex), editionKey: enabled ? 'own' : null, own })
+  } } : null, [hex, enabled, guest])
+  const player = useMarginListen({ bookId: userBookId(hex), editionKey: enabled && !guest ? 'own' : null, own })
   useEffect(() => { service?.setBookMetadata(metadata) }, [service, metadata?.title, metadata?.author])
   useEffect(() => {
     if (!enabled || !owner || !HEX.test(hex) || userBookOwner() !== owner) { setService(null); return }
     let live = true, active: PdfOriginalGeometry | null = null
+    if (guest) {
+      try {
+        active = new PdfOriginalGeometry(hex, owner, GUEST_FILE_ID, async () => null, fetch, guestPlayer(() => accountRef.current?.('audio')), metadataRef.current, action => accountRef.current?.(action))
+        setService(active); statusRef.current?.('')
+      } catch { setService(null); statusRef.current?.('Highlights could not be read on this device.') }
+      return () => { active?.dispose(); setService(null) }
+    }
     statusRef.current?.('Preparing highlights and AI…')
     void (async () => {
       const localId = await readOwnedBookFileId(hex, owner)
@@ -832,6 +905,7 @@ export function usePdfOriginalServices(hex: string, owner: string | null, enable
         if (!live || userBookOwner() !== owner) return
       }
       if (!fileId || !FILE_ID.test(fileId)) { statusRef.current?.('This PDF’s account copy is unavailable. Try again to enable highlights and AI.'); return }
+      adoptGuestAnnotations(hex, owner, fileId)
       active = new PdfOriginalGeometry(hex, owner, fileId, ownBookToken, fetch, player, metadataRef.current)
       setService(active)
       statusRef.current?.('')

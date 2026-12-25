@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { clearLocalUserData } from '../services/storage'
 import { defaultDesktopReaderLayout, initialDesktopReaderLayout, isIpadLandscape, marginReaderRoom, readDesktopReaderLayout, readerDeviceClass, readsMarginOnHandheld, storeDesktopReaderLayout } from './labDesktopLayout'
+import { isLabPhoneSurface } from './labChrome'
 import { storeCompareView } from './labPrefs'
 
 afterEach(() => { localStorage.clear(); vi.restoreAllMocks() })
@@ -216,4 +217,19 @@ it('starts uploaded PDFs in Scroll even on a landscape iPad and preserves an exp
   expect(initialDesktopReaderLayout({ ...pdf, device: desktopMouse })).toBe('two-page')
   expect(initialDesktopReaderLayout({ ...pdf, bookId: 'userbook-def', hex: 'def', device: devices.ipadLandscape })).toBe('margin')
   expect(defaultDesktopReaderLayout(devices.ipadLandscape, { kind: 'pdf' })).toBe('two-page')
+})
+
+it('reads an iPhone Duo opened flat and sideways as the open book, and as a phone in every other position (Anders 25 Dec 2026)', () => {
+  const userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 27_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1'
+  const at = (width: number, height: number) => ({ userAgent, maxTouchPoints: 5, landscape: width > height, width, height })
+  expect(readerDeviceClass(at(951, 585))).toBe('ipad-landscape')
+  expect(readerDeviceClass(at(951, 620))).toBe('ipad-landscape')
+  expect(defaultDesktopReaderLayout(at(951, 585), { newReader: true })).toBe('two-page')
+  expect(readsMarginOnHandheld(at(951, 585), 'margin')).toBe(false)
+  // Upright, closed either way, beside another window, and the largest ordinary iPhone sideways.
+  for (const [w, h] of [[669, 867], [382, 580], [385, 571]]) expect(readerDeviceClass(at(w, h))).toBe('phone-portrait')
+  for (const [w, h] of [[594, 368], [956, 440]]) expect(readerDeviceClass(at(w, h))).toBe('phone-landscape')
+  expect(isLabPhoneSurface({ userAgent, maxTouchPoints: 5, innerWidth: 951, innerHeight: 585, matchMediaPhone: false })).toBe(false)
+  expect(isLabPhoneSurface({ userAgent, maxTouchPoints: 5, innerWidth: 956, innerHeight: 440, matchMediaPhone: false })).toBe(true)
+  expect(isLabPhoneSurface({ userAgent, maxTouchPoints: 5, innerWidth: 669, innerHeight: 867, matchMediaPhone: true })).toBe(true)
 })

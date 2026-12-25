@@ -77,7 +77,9 @@ describe('own books and the AI features', () => {
   it('privacy: pasted drafts become owned EPUBs only on Add, with the existing export listing and deletion path', () => {
     expect(privacyText).toContain('If you choose Paste text, the text you type or paste (including supported HTML or Markdown), and any title or author you enter are converted into an EPUB in your browser; the text box shows the result before you add it, and you can edit its display title and author later.')
     expect(privacyText).toContain('Only when you choose Add (or Continue, once you are signed in) is that EPUB saved to your account with Cloudflare (R2); the editable draft is not saved separately or sent to an AI provider for rewriting.')
-    expect(privacyText).toContain('If you paste text or choose a file on the Your own books page before signing in, it is kept only in your browser (IndexedDB) for up to 30 minutes so it can be added once you sign in; nothing is sent until then, and it is removed from the browser once it is added.')
+    expect(privacyText).toContain('Apart from that one PDF, if you paste text or choose a file on the Your own books page before signing in, it is kept only in your browser (IndexedDB) for up to 30 minutes so it can be added once you sign in; nothing is sent until then, and it is removed from the browser once it is added.')
+    // One PDF without an account (Anders, 25 Dec 2026): what stays in the browser, what signing in moves, what a question sends.
+    expect(privacyText).toContain('You can add one PDF without an account: the file, your place, and your highlights, notes and saved answers in it then stay only in that browser until you remove the PDF from the Your own books page, clear the browser’s data or sign in on that browser. When you sign in, the PDF, your place and those notes are added to your account. If you ask about a passage, your question, the passage, the text of the page around it and the document’s title and author are sent to Tinct’s server and Anthropic to answer it, as in any book.')
     expect(privacyText).toContain('The resulting book follows the same private access, account export listing (its title, author, file type, size and date, not the file bytes) and deletion rules as an EPUB you chose as a file.')
     const accounts = readFileSync('src/worker/routes/adminAccounts.ts', 'utf8')
     expect(accounts).toContain('listUserBooks(env.USER_BOOKS!, account.userId)')
@@ -94,7 +96,7 @@ describe('own books and the AI features', () => {
     expect(privacyText).toContain('If you choose Listen, the text being read is sent to xAI to make the audio')
     // Continue lists a book after three page turns (10 Dec 2026): an own book joining Currently reading is synced as a shelf choice.
     expect(privacyText).toContain('Your shelf choices for uploaded books (Read later, removal from Currently reading, and joining Currently reading once you have turned a few pages) are synced privately through Supabase using an opaque book identifier, the choice and its time, without the title or text.')
-    expect(privacy).toContain('Last updated: 24 December 2026')
+    expect(privacy).toContain('Last updated: 25 December 2026')
     // Explain a figure (9 Nov 2026): a box dragged on an own PDF's page goes to Anthropic as a picture, like a passage's.
     expect(privacyText).toContain('a picture of the passage, figure or page area you select for an action in the margin of a PDF you added (including a box you drag with Explain a figure), are sent to Anthropic')
     // Crops of an own PDF's formulas, figures and tables for its Tinct text (16 Oct 2026): made and kept on the device.
@@ -125,7 +127,7 @@ describe('own books and the AI features', () => {
 
   // Findable profiles and follow requests (Anders, 19 Oct 2026; an in-app notice instead of an email).
   it('privacy: Friends profiles are findable by name and picture; reading only to accepted friends; Only me unfindable', () => {
-    expect(privacy).toContain('Last updated: 24 December 2026')
+    expect(privacy).toContain('Last updated: 25 December 2026')
     expect(privacyText).toContain('A Friends or Everyone profile can be found by other signed-in readers in Find readers, by your name or link; the results show only your name and picture.')
     expect(privacyText).toContain('With Friends, what you read, your reading time and your place on the leaderboard are shown only to accepted friends: readers you follow who follow you back.')
     expect(privacyText).toContain('When someone follows you, it is a request: until you follow them back, they see only your name and picture.')

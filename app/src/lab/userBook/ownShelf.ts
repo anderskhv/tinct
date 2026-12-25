@@ -9,6 +9,7 @@
  * Read on this device only; nothing here is sent anywhere. Sign-out deletes
  * the database and every `tinct-addbook:` key (`clearLocalUserData`).
  */
+import { adoptGuestPdf } from './guestPdf'
 import { ADD_BOOK_IDB_NAME } from '../../services/storage'
 import { chapterProgress, conciseChapterLabel, positionLine } from '../../preReader/recapPosition'
 import { ownBookHref, userBookId } from './userBookId'
@@ -282,6 +283,7 @@ function summarize(record: StoredRecord): OwnShelfBook | null {
  */
 export async function readOwnShelf(owner: string | null | undefined): Promise<OwnShelfBook[]> {
   if (!owner || typeof indexedDB === 'undefined') return []
+  await adoptGuestPdf(owner)
   try {
     const list = await (indexedDB as IDBFactory & { databases?: () => Promise<Array<{ name?: string }>> }).databases?.()
     if (list && !list.some(db => db.name === ADD_BOOK_IDB_NAME)) return []

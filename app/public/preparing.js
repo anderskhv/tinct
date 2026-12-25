@@ -8,6 +8,7 @@
 import {peekHandoffEntry,takeHandoff,peekPasteHandoff,clearPasteHandoff,putHandoff} from '/lab/addbook/js/file-handoff.js?v=20261109bulk';
 import {paperCoverUrl} from '/lab/book-cover.js?v=20261009owncover';
 import {cleanPaste,htmlText} from '/lab/library_2/paste-text.js?v=20261109add3';
+import {guestMayAdd,guestPdfHref,noteGuestPdf} from '/lab/library_2/guest-pdf.js?v=20261225guest';
 import {importedReaderHref,previewImport,addEngine,loadFileEngine,pasteBook,savePastedText,keepOwnFile,noteAdded,draftFromLink,pasteTooLong,isFileLink,importFile} from '/lab/library_2/own-add.js?v=20261111link';
 
 const $=id=>document.getElementById(id);
@@ -112,20 +113,35 @@ async function addFile(entry){
   cover(titleFromName(file.name),'',ext);
   const back={back:'/library?sharedReader=1&own=file',backLabel:'Open the library'};
   progress(.08);
-  let engineApi;
-  try{engineApi=await ready();}catch{fail('This file could not be opened. Choose another file.',back);return;}
+  let engineApi,guest=false;
+  try{
+    // A signed-out reader's first PDF opens without an account, kept in this browser only (guest-pdf.js).
+    if(!signedInCookie()&&guestMayAdd(file)){engineApi=await loadFileEngine();guest=!engineApi.accountId();}
+    if(!guest)engineApi=await ready();
+  }catch{fail('This file could not be opened. Choose another file.',back);return;}
   if(!engineApi)return;
   try{
     const read=await engineApi.readFile(file);
     if(read.error){fail(read.error,{back:'/byob',backLabel:'Choose another file'});return;}
+    // Named a PDF, but its bytes are something else: that needs the account.
+    if(guest&&read.kind!=='pdf'){signIn();return;}
     if(!engineApi.rightsConfirmed()){
       // The line "Adding it confirms you may read this file." was shown on /byob or sign-in (entry.rights):
       // recorded as the rights dialog records it, and sent with the account copy. Otherwise the library asks.
       if(entry.rights)engineApi.confirmRights();
+      else if(guest){location.replace('/byob');return;}
       else{location.replace('/library?sharedReader=1&own=file');return;}
     }
     progress(.3);
     const {kept,opened}=await keepOwnFile(engineApi,file,read,{progress});
+    if(guest){
+      if(!kept||!noteGuestPdf(read.key,(await engineApi.library.get(read.key))?.title||titleFromName(file.name))){
+        fail('This browser could not save the file. Check your available storage and try again.',{back:'/byob',backLabel:'Choose another file'});return;
+      }
+      await takeHandoff();
+      location.replace(guestPdfHref(read.key.slice(read.key.indexOf(':')+1)));
+      return;
+    }
     // Leave the original handoff in place. Retry reloads it after the reader
     // has made room, without opening the legacy viewer or choosing a file again.
     if(!kept&&preview){

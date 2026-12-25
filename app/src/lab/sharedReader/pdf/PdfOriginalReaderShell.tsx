@@ -9,6 +9,7 @@ import { ReaderNotebookIcon } from '../../ReaderNotebookIcon'
 import { PdfBookSwitcher } from './PdfBookSwitcher'
 import { useReadingScrollActivity } from '../useReadingScrollActivity'
 import { useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react'
+import { GUEST_OWNER } from '../../userBook/guestPdf'
 import { isLabPhoneSurface, labPhoneSurfaceInput } from '../../labChrome'
 import type { ChatConversation, HighlightColor } from '../../../types'
 import { SelectionDeskBar, type DeskMoreId } from '../../../components/reader/SelectionDeskBar'
@@ -208,14 +209,19 @@ export function withCardSource(marks: PdfOriginalHighlight[] | undefined, card: 
   return [...(marks ?? []), ...pages.map(page => ({ id: `card-source:${page}`, page, color: 'source', rects: rects.filter(rect => rect[0] === page).map(rect => rect.slice(1)) }))]
 }
 
+/** The words a service error carries for the reader (usePdfOriginalServices' PdfAskError), or ''. */
+const readerWords = (error: unknown): string => { const said = (error as { readerMessage?: unknown } | null)?.readerMessage; return typeof said === 'string' ? said : '' }
+
 const detectSections = pdfSectionDetector(loadPdfEngine)
 export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, onBeforeLeave, bytes, initialPlace, onVisiblePlace, onDocument, onSelection, onOpenText, textAvailable = false, textOffer = false, textBusy = false, autoConvert = false, textProgress, textError, textRetry = true, initialZoom = 1, onZoom, services, serviceStatus, onRetryServices, scanOutline, unitRules, sectionDetector, newReader = false }: PdfOriginalReaderShellProps) {
   const root = useRef<HTMLDivElement>(null)
+  // A guest's one PDF (userBook/guestPdf.ts) has no account to read or write.
+  const accountId = owner && owner !== GUEST_OWNER ? owner : null
   // The document's reading angle: the same stored value as its Tinct text's (labReadingAngle.ts).
   const [angle] = useReadingAngle(bookId)
   // AI settings: the t menu's row, and the start card's reading angle (This book, the caret in the field).
   const openAiSettings = (toAngle = false) => { void import('../../openAiSettingsLayer').then(layer => layer.openAiSettingsLayer({
-    dark: theme === 'dark', phone, userId: owner ?? null, book: { id: bookId, title }, ...(toAngle ? { tab: 'book' as const, focusAngle: true } : {}),
+    dark: theme === 'dark', phone, userId: accountId, book: { id: bookId, title }, ...(toAngle ? { tab: 'book' as const, focusAngle: true } : {}),
     ...(services?.dictation ? { dictation: { signedIn: true, getAuthToken: () => services.dictation!.getAuthToken() } } : {}) })) }
   // This book's own lengths (AI settings) ride on this document's requests (labAiPrefs.ts).
   useEffect(() => { setAiSettingsBook(bookId); return () => setAiSettingsBook(null) }, [bookId])
@@ -232,7 +238,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   // Each page reached is a page turn for reading time (Anders, 10 Nov 2026); `place` is declared below, so its page
   // comes through a ref the reader updates as it scrolls.
   const [turnPage, setTurnPage] = useState(1)
-  useLabReadingYear({ userId: owner ?? null, bookId, chapter: 1, page: 0, turn: turnPage,
+  useLabReadingYear({ userId: accountId, bookId, chapter: 1, page: 0, turn: turnPage,
     onCover: true, paused: !owner || pages === 0 || pane === 'contents', listeningRef, privateBook: true })
   // The same visible-time beats as /reader (they were missing for own PDFs).
   useLabFunnelVisibleTime()
@@ -578,7 +584,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       setCard(previous => previous?.selection === sourceSelection ? { ...previous, text: answer, busy: false, saved, id: id ?? undefined,
         turns: saved ? [{ role: 'user', content: action === 'primer' ? `Prepare me to read ${title}.` : action === 'catchup' ? `Catch me up before page ${atPage}.` : `Summarize ${title}.` }, { role: 'assistant', content: answer }] : undefined } : previous)
       setRevision(n => n + 1)
-    } catch { if (!controller.signal.aborted) setCard(previous => previous?.selection === sourceSelection ? { ...previous, text: 'This answer could not be completed.', busy: false } : previous) }
+    } catch (error) { if (!controller.signal.aborted) setCard(previous => previous?.selection === sourceSelection ? { ...previous, text: readerWords(error) || 'This answer could not be completed.', busy: false } : previous) }
     finally { if (pending.current === controller) pending.current = null }
   }
   const runUnitQuiz = async (targetUnit = unit, sourceAnchor?: PdfOriginalSelection) => {
@@ -609,7 +615,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       const source: PdfOriginalUnitSource = { unit: { key: unit.key, title, from: unit.from, to: unit.to }, pages: extracted, atPage, ...(sourceAnchor ? { anchor: { page: sourceAnchor.page, frac: sourceAnchor.rects[0]?.[2] ?? 0 } } : {}) }
       setCard(previous => previous?.selection === sourceSelection ? { ...previous, kind: 'unit-quiz', busy: false, unitSource: source,
         sourceRange: { from: extracted[0].n, to: extracted[extracted.length - 1].n } } : previous)
-    } catch { if (!controller.signal.aborted) setCard(previous => previous?.selection === sourceSelection ? { ...previous, text: 'This quiz could not be prepared.', busy: false } : previous) }
+    } catch (error) { if (!controller.signal.aborted) setCard(previous => previous?.selection === sourceSelection ? { ...previous, text: readerWords(error) || 'This quiz could not be prepared.', busy: false } : previous) }
     finally { if (pending.current === controller) pending.current = null }
   }
   const openUnitNote = (targetUnit = unit, sourceAnchor?: PdfOriginalSelection) => {
@@ -680,7 +686,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       if (!saved) setStatus('This follow-up could not be saved.')
       setRevision(n => n + 1)
     } catch (error) { if (!controller.signal.aborted) { setStatus(error && typeof error === 'object' && 'code' in error && error.code === 'pdf_original_incomplete_source'
-      ? 'The full source for this saved answer is unavailable. This follow-up was not sent.' : 'This follow-up could not be completed.'); setCard(previous => previous && previous.id === from.id ? { ...previous, busy: false } : previous) } }
+      ? 'The full source for this saved answer is unavailable. This follow-up was not sent.' : readerWords(error) || 'This follow-up could not be completed.'); setCard(previous => previous && previous.id === from.id ? { ...previous, busy: false } : previous) } }
     finally { if (pending.current === controller) pending.current = null }
   }
   const highlight = (color: HighlightColor, keepSelection = false) => {

@@ -9,6 +9,7 @@ import {putHandoff,putHandoffFiles,putPasteHandoff,peekPasteHandoff} from '../ad
 import {pasteBox} from './paste-box.js?v=20261109add3';
 import {pasteTooLong} from './own-add.js?v=20261111link';
 import {linkHtml} from './paste-text.js?v=20261109add3';
+import {guestMayAdd,guestPdfLine} from './guest-pdf.js?v=20261225guest';
 import {ADD_TITLE,LINK_COPY,choiceList,filesRoute,linkForm,backButton} from './add-choices.js?v=20261109add3';
 
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -44,13 +45,15 @@ export function openOwnStart({from=null,go=href=>location.assign(href)}={}){
  const step=(name,...children)=>{box.dataset.step=name;content.replaceChildren(...children);};
  const status=make('p','own-start-status');status.setAttribute('role','status');
 
- async function take(file){
+ async function take(file,confirmed=false){
   if(!file)return;
   if(!OK.test(file.name)){status.textContent='Choose a PDF, an EPUB or a .txt file.';return;}
+  // The first PDF opens without an account (guest-pdf.js); anything after it asks for one.
+  if(guestMayAdd(file)&&!confirmed){rightsStep(file);return;}
   box.dataset.busy='1';status.textContent=`Opening ${file.name}…`;
   // rights: sign-in carries the line "Adding it confirms you may read this file."
   if(!await putHandoff(file,{rights:true})){delete box.dataset.busy;status.textContent='This browser could not keep the file. Sign in first, then choose it again.';return;}
-  go(toSignIn('file'));
+  go(guestMayAdd(file)?'/preparing?own=file'+(document.documentElement.dataset.nrLibrary==='1'?'&sharedReader=1':''):toSignIn('file'));
  }
  // Several files at once (9 Nov 2026): all kept together; after sign-in the library's queue adds them
  // one after another (/preparing, add-to-tinct.js) and says why any could not be added. One file is `take`.
@@ -75,8 +78,18 @@ export function openOwnStart({from=null,go=href=>location.assign(href)}={}){
  // The three choices and nothing else (Anders, 9 Nov 2026).
  function chooseStep(){
   plainHead();
-  step('choose',choiceList({upload:()=>input.click(),link:()=>linkStep(),paste:()=>pasteStep()}),status);
+  const kept=guestPdfLine();
+  step('choose',...(kept?[kept]:[]),choiceList({upload:()=>input.click(),link:()=>linkStep(),paste:()=>pasteStep()}),status);
   content.querySelector('.add-choice')?.focus({preventScroll:true});
+ }
+ // Sign-in says this line for every other file; the one PDF without an account never passes it.
+ function rightsStep(file){
+  plainHead(file.name.replace(/\.pdf$/i,''));setBack(()=>{status.textContent='';chooseStep();});
+  const next=button('tui-btn tui-btn--primary tui-btn--lg own-start-open','Open');
+  next.onclick=()=>{if(busy())return;next.disabled=true;void take(file,true).finally(()=>{next.disabled=busy();});};
+  const row=make('div','tui-dialog__actions');row.append(next);
+  step('rights',make('p','own-start-rights','Opening it confirms you may read this file. It stays in this browser until you create an account.'),row,status);
+  next.focus({preventScroll:true});
  }
  // Insert link: kept as a link; /preparing imports the article once the reader is signed in.
  function linkStep(value='',uid=''){

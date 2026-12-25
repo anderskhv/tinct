@@ -10,7 +10,8 @@ import { parseChapterNotesBeats } from './chapterNotes'
 
 // The Try page (docs/try-page/BRIEF.md), the About page at /about since 19 Nov 2026 (Anders); /try redirects there.
 const page = readFileSync('public/about.html', 'utf8')
-const script = readFileSync('public/lab/try/try.js', 'utf8')
+const script = readFileSync('public/lab/about/landing.js', 'utf8')
+const css = readFileSync('public/lab/about/landing.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/\s+/g, ' ')
 
 function worker(cookie?: string) {
@@ -34,7 +35,7 @@ describe('/about is the Try page, and /try redirects to it', () => {
     expect(response.headers.get('Cache-Control')).toBe('public, max-age=300, stale-while-revalidate=86400')
     expect(response.headers.get('Content-Security-Policy')).toContain("script-src 'self'")
     const html = await response.text()
-    expect(html).toContain('<h1 class="try-headline">No text is beyond you.</h1>')
+    expect(html).toMatch(/<h1\b[^>]*>No text is<br>beyond you\.<\/h1>/)
     expect(page).toContain('<link rel="canonical" href="https://tinct.app/about">')
     expect(page).toContain('<meta property="og:url" content="https://tinct.app/about">')
     // The title by search intent since 1 Dec 2026 (SEO audit).
@@ -89,7 +90,7 @@ describe('/about content', () => {
   it('takes its prices from the code: $5 a month, $50 a year, a free first month', () => {
     const monthly = CARDS_COPY.monthlyPrice.match(/\$\d+/)![0]
     const yearly = CARDS_COPY.yearlyPrice.match(/\$\d+/)![0]
-    expect(page).toContain(`<span class="try-amount" data-price="month">${monthly}</span>`)
+    expect(page).toContain(`<span data-price="month">${monthly}</span>`)
     expect(page).toContain(`<span data-price="year">${yearly}</span> a year`)
     expect(TRIAL_DAYS).toBe(30)
     expect(page).toContain('First month free')
@@ -102,7 +103,7 @@ describe('/about content', () => {
     expect(privacy).toContain('xAI also produces the narration voices')
     const answer = text(page.slice(page.indexOf('Which AI do you use?'), page.indexOf('</details>', page.indexOf('Which AI do you use?'))))
     expect(answer).toContain('Claude by Anthropic')
-    expect(answer).toContain("xAI's Grok")
+    expect(answer.replace(/’/g, "'")).toContain("xAI's Grok")
     expect(answer).not.toMatch(/train/i)
     expect(page).toContain('<a href="/privacy">privacy statement</a>')
   })
@@ -114,8 +115,8 @@ describe('/about content', () => {
   })
 
   it('never uses mono and keeps sentence case on buttons', () => {
-    const css = readFileSync('public/lab/try/try.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-    expect(css).not.toMatch(/mono|uppercase|letter-spacing:\s*[1-9]/i)
+    const shared = readFileSync('public/lab/try/try.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '') // /shakespeare still uses it
+    for (const sheet of [css, shared]) expect(sheet).not.toMatch(/mono|uppercase|letter-spacing:\s*[1-9]/i)
   })
 })
 
@@ -177,30 +178,41 @@ describe('the reader in demo mode', () => {
 
 })
 
-describe('the interactive reader preview (2 Dec 2026 redesign)', () => {
-  it('shows four active-reading moments and three sample texts (classic, Bible, PDF)', () => {
-    const steps = [...page.matchAll(/data-try-step="(\d)"/g)].map(match => Number(match[1]))
-    expect(steps).toEqual([0, 1, 2, 3])
-    expect(page).toContain('Explain it in the margin.')
-    expect(page).toContain('Argue with it.')
-    expect(page).toContain('Switch to modern English.')
-    expect(page).toContain('Listen in sync, or Talk.')
-    const books = [...page.matchAll(/data-try-book="([a-z]+)"/g)].map(match => match[1])
-    expect(books).toEqual(['meditations', 'romans', 'turing'])
-    expect(page).not.toMatch(/data-try-item|data-try-hint|data-try-limit|<iframe/)
+describe('the redesign of 23 Dec 2026 (public/lab/about/)', () => {
+  const assets = (source: string) => [...source.matchAll(/["'`(]\/?(lab\/about\/[^"'`)?$]+\.\w+)|["'`(](\/lab\/library_2\/assets\/scenes\/[^"'`)?$]+\.\w+)/g)].map(match => (match[1] ?? match[2]).replace(/^\//, ''))
+
+  it('shows the four reading moments on the opened book, then hearing, your own books and the shelf', () => {
+    for (const line of ['Stuck on a line? Ask the page.', 'Say so.', 'Hear how it begins.', 'Bring your own.', '120+ classics']) expect(text(page)).toContain(line)
+    expect(page).not.toMatch(/<iframe/)
   })
 
-  it('links the hero and shelf to the library, Meditations, real books and /byob', () => {
-    expect([...page.matchAll(/href="(\/reader\?[^"]+)"/g)].map(match => match[1])).toEqual(['/reader?book=meditations&amp;chapter=1'])
-    expect(page).toContain('href="/" data-try-start>Start reading free</a>')
+  it('opens the library, real books and /byob, all on this site', () => {
     expect(page).toContain('href="/byob"')
-    for (const cover of ['bible', 'odyssey', 'hamlet', 'meditations']) {
-      expect(page).toContain(`/covers/v2/${cover}.webp`)
-      expect(statSync(`public/covers/v2/${cover}.webp`).size, cover).toBeGreaterThan(1000)
+    expect(page).toMatch(/href="\/"[^>]*>Start reading free</)
+    for (const id of ['bible', 'the-republic', 'moby-dick']) expect(page).toContain(`href="/read/${id}"`)
+    expect(page.replace(/<head>[\s\S]*?<\/head>/, '')).not.toContain('https://tinct.app')
+    expect(script).not.toMatch(/https?:\/\/(?!www\.w3\.org)/)
+  })
+
+  it('every file the page, its styles and its script name is there', () => {
+    const files = [...assets(page), ...assets(script), ...[...css.matchAll(/url\((assets\/[^)]+)\)/g)].map(match => `lab/about/${match[1]}`)]
+    const sitemap = readFileSync('public/sitemap-priority.xml', 'utf8') + readFileSync('public/sitemap-core.xml', 'utf8')
+    expect(files.length).toBeGreaterThan(8)
+    for (const file of files) expect(statSync(`public/${file}`).size, file).toBeGreaterThan(100)
+    for (const id of [...script.matchAll(/room: '([\w-]+)'/g)].map(match => match[1])) expect(statSync(`public/lab/about/assets/rooms/${id}-phone.webp`).size, id).toBeGreaterThan(1000)
+    for (const [, row] of script.matchAll(/\[('[a-z-]+'(?:, '[a-z-]+'){8,})\]/g)) for (const id of row.replace(/'/g, '').split(', ')) {
+      expect(statSync(`public/lab/about/assets/covers/${id}.webp`).size, id).toBeGreaterThan(1000)
+      expect(sitemap, id).toContain(`<loc>https://tinct.app/read/${id}</loc>`)
     }
   })
 
-  it('calls nothing and scrolls nothing', () => {
-    expect(script).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|postMessage|scrollTo|scrollBy|scrollIntoView|scrollTop\s*=/)
+  it('sends nothing, and scrolls only when "Scroll to open the book" is pressed', () => {
+    expect(script).not.toMatch(/XMLHttpRequest|sendBeacon|postMessage|scrollBy|scrollIntoView|scrollTop\s*=|fetch\(/)
+    expect(script.match(/scrollTo\(/g)).toHaveLength(1)
+  })
+
+  it('keeps still for a reader who asks for less motion, and never relies on backface hiding (Safari ignores it here)', () => {
+    expect(script).toContain('prefers-reduced-motion')
+    expect(css).not.toContain('backface-visibility')
   })
 })
