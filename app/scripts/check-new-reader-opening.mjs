@@ -702,7 +702,8 @@ for (const book of ['bible', BOOK]) {
       await tapHero(page, desk)
       await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 40000 })
       const t = await traceOf(page), seen = await page.evaluate(() => window.__two)
-      const waiting = seen.filter(s => s.fly && s.now > t.landed + 50 && s.now < (t.handover ?? t.end) - 250)
+      // A landed book lies still for 450 ms before it breathes (openingRun.ts LANDED_STILL_MS).
+      const waiting = seen.filter(s => s.fly && s.now > t.landed + 500 && s.now < (t.handover ?? t.end) - 250)
       // Frame to frame: the book breathes, so over a long wait it passes the same places again.
       const moved = waiting.filter((s, i) => i > 0 && s.lift !== waiting[i - 1].lift).length
       if (name === 'late') {
