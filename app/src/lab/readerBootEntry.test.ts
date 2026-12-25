@@ -49,10 +49,11 @@ describe('reader boot script', () => {
     // script into the page when the library has handed one over (+about 160; the opening itself is a separate file).
     // The new reader's first-page bundles, asked for beside the app bundle when the switch is on, and no patches for the new
     // reader only (speed pass, 10 Dec 2026: +about 460).
-    expect(script.length).toBeLessThan(10800)
+    // An iPhone Duo opened flat paints the open book's paper, not the phone's (25 Dec 2026: +about 100).
+    expect(script.length).toBeLessThan(10900)
     // Content-tagged book text (11 Dec 2026) inlines the build's edition-versions address: the built script, with real
     // file names in it, stays under the same budget (paid for by a smaller shard-registry encoding).
-    expect(buildReaderBootScript('v-test', process.cwd(), {}, '/assets/reader-opening-0123456789.js', '/assets/edition-versions-0123456789.json').source.length).toBeLessThan(10800)
+    expect(buildReaderBootScript('v-test', process.cwd(), {}, '/assets/reader-opening-0123456789.js', '/assets/edition-versions-0123456789.json').source.length).toBeLessThan(10900)
   })
 
   it('asks for the new reader\'s first-page bundles the build names only when the switch is on', () => {

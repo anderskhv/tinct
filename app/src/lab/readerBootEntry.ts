@@ -79,6 +79,7 @@ try {
       newReader && media('(hover: hover)') ? 'desktop' : readerBootProfile({
         userAgent: navigator.userAgent,
         innerWidth: window.innerWidth,
+        innerHeight: window.innerHeight,
         maxTouchPoints: navigator.maxTouchPoints,
         screenWidth: typeof screen !== 'undefined' ? screen.width : undefined,
         matchMediaPhone: media(LAB_PHONE_QUERY),

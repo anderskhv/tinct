@@ -122,9 +122,10 @@ export function isIosHandheldUserAgent(userAgent: string): boolean {
  * opening or closing it moves the reader between the two at the same word, as turning an iPad does.
  */
 export function isUnfoldedIphone(input: { userAgent?: string; width?: number; height?: number }): boolean {
-  const { width = 0, height = 0 } = input
-  return isIosHandheldUserAgent(input.userAgent ?? '') && width >= 900 && width <= 1000 && height >= 540 && height <= 700
+  return isIosHandheldUserAgent(input.userAgent ?? '') && unfoldedWindow(input.width, input.height)
 }
+/** That window alone; small, because the reader's head script carries it (readerBootEntry.test.ts). */
+const unfoldedWindow = (width?: number, height?: number): boolean => width! > 899 && width! < 1001 && height! > 539 && height! < 701
 
 /**
  * Whether opening a companion should unlock the narration element inside the
@@ -160,8 +161,7 @@ export function isLabPhoneSurface(input: {
 }): boolean {
   if (input.override === 'phone') return true
   if (input.override === 'desktop') return false
-  if (isUnfoldedIphone({ userAgent: input.userAgent, width: input.innerWidth, height: input.innerHeight })) return false
-  if (input.userAgent && isIosHandheldUserAgent(input.userAgent)) return true
+  if (input.userAgent && isIosHandheldUserAgent(input.userAgent)) return !unfoldedWindow(input.innerWidth, input.innerHeight)
   const touch = (input.maxTouchPoints ?? 0) > 0
   if (touch && typeof input.screenWidth === 'number' && input.screenWidth <= 430) return true
   if (typeof input.innerWidth === 'number' && input.innerWidth <= 430) return true

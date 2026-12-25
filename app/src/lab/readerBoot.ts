@@ -259,7 +259,7 @@ export function readerBootTheme(rawPrefs: string | null, systemDark: boolean, ei
 }
 
 /** The appearance profile the app will use, by its own surface rule (labChrome.isLabPhoneSurface); the layout override is the app's. */
-export function readerBootProfile(input: { userAgent?: string; innerWidth?: number; maxTouchPoints?: number; screenWidth?: number; matchMediaPhone?: boolean }): 'phone' | 'desktop' {
+export function readerBootProfile(input: { userAgent?: string; innerWidth?: number; innerHeight?: number; maxTouchPoints?: number; screenWidth?: number; matchMediaPhone?: boolean }): 'phone' | 'desktop' {
   return isLabPhoneSurface(input) ? 'phone' : 'desktop'
 }
 export { LAB_PHONE_QUERY }
