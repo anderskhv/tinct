@@ -1,3 +1,4 @@
+import { pageLocation } from '../readerFrame'
 import { LabAccountSheet } from '../LabAccountPrompt.tsx'
 import { GUEST_OWNER } from './guestPdf'
 import type { GuestAccountAction } from './usePdfOriginalServices'
@@ -67,7 +68,7 @@ async function openingDetail<T>(work: Promise<T>, ms = 700): Promise<{ ready: tr
  * (main.tsx). Supabase drops a lapsed session from storage as it starts, and Add
  * a book tags files with the account even when its sign-in has lapsed.
  */
-const replaceLocation = (url: string) => window.location.replace(url)
+const replaceLocation = (url: string) => pageLocation().replace(url)
 
 const reconcilePlace = (hex: string, book: LoadedUserBook, owner?: string | null) => book.kind === 'pdf'
   ? reconcilePdfPlace(hex, { ...(owner ? { owner } : {}) }).then(() => {})
@@ -399,15 +400,15 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   if (matches && state.status === 'ready') return <LabApp userBook={state.book} marginPhone={marginPhone || undefined} sharedReader={sharedReader || undefined} newReader={newReader || undefined} legacyOwnEpubItems={legacyEpubItems} ownCardController={state.cards} ownNotebookRecovery={sharedReader && owner && (recoverableCards + unclaimedEpubMarks + recoverableMarks > 0) ? <details className="lab-own-notebook-recovery"><summary>Review older saved entries</summary>
     {sharedReader && owner && recoverableCards > 0 && <div role="status" className="lab-own-cards-recovery">
       <p>{recoverableCards} older {recoverableCards === 1 ? 'conversation is' : 'conversations are'} not yet linked to an account. If {recoverableCards === 1 ? 'it is' : 'they are'} yours, attach {recoverableCards === 1 ? 'it' : 'them'} to this account.</p>
-      <button type="button" onClick={() => { if (adoptUnassignedOwnTextCards(hex, owner, state.fileId)) window.location.reload() }}>Attach older conversations</button>
+      <button type="button" onClick={() => { if (adoptUnassignedOwnTextCards(hex, owner, state.fileId)) pageLocation().reload() }}>Attach older conversations</button>
     </div>}
     {sharedReader && owner && unclaimedEpubMarks > 0 && <div role="status" className="lab-own-marks-recovery">
       <p>{unclaimedEpubMarks} older EPUB {unclaimedEpubMarks === 1 ? 'annotation needs' : 'annotations need'} review on this device. {unclaimedEpubMarks === 1 ? 'It may not be' : 'They may not be'} linked to your account, or may differ from your saved copy. If {unclaimedEpubMarks === 1 ? 'it is' : 'they are'} yours, attach {unclaimedEpubMarks === 1 ? 'it' : 'them'} to this account and review {unclaimedEpubMarks === 1 ? 'it' : 'them'} in Notebook.</p>
-      <button type="button" onClick={() => { if (claimLegacyEpubAnnotations(hex, owner)) window.location.reload() }}>Attach older EPUB annotations</button>
+      <button type="button" onClick={() => { if (claimLegacyEpubAnnotations(hex, owner)) pageLocation().reload() }}>Attach older EPUB annotations</button>
     </div>}
     {sharedReader && owner && recoverableMarks > 0 && <div role="status" className="lab-own-marks-recovery">
       <p>{recoverableMarks} older {recoverableMarks === 1 ? 'highlight is' : 'highlights are'} not yet linked to an account. If {recoverableMarks === 1 ? 'it is' : 'they are'} yours, you can attach {recoverableMarks === 1 ? 'it' : 'them'} to this account.</p>
-      <button type="button" onClick={() => { if (adoptUnassignedOwnTextMarks(hex, owner)) window.location.reload() }}>Attach older highlights</button>
+      <button type="button" onClick={() => { if (adoptUnassignedOwnTextMarks(hex, owner)) pageLocation().reload() }}>Attach older highlights</button>
     </div>}
   </details> : null} />
   if (matches && state.status === 'original' && owner && sharedReader && NrPdfStatus && !pdfSheetClosed && !textBusy && textError) return <NrPdfStatus

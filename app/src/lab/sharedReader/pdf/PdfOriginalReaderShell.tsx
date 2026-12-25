@@ -1,3 +1,4 @@
+import { pageLocation } from '../../readerFrame'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { useLabReadingYear } from '../../useLabReadingYear'
 import { useLabFunnelVisibleTime } from '../../useLabFunnel'
@@ -270,7 +271,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const dictation = useLabDictation('own-pdf', setFollowDraft, { signedIn: !!services?.dictation, getAuthToken: () => services?.dictation?.getAuthToken(), getKeyterms: () => [], language: 'en' })
   useEffect(() => { if (dictation.notice) setStatus(dictation.notice) }, [dictation.notice])
   // The place is kept before the page goes (as the book switcher keeps it), then My shelf.
-  const leaveForShelf = () => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place); window.location.assign(newReader ? OWN_SHELF_HREF.replace('sharedReader=1', 'sharedReader=1&newReader=1') : OWN_SHELF_HREF) }
+  const leaveForShelf = () => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place); pageLocation().assign(newReader ? OWN_SHELF_HREF.replace('sharedReader=1', 'sharedReader=1&newReader=1') : OWN_SHELF_HREF) }
   // Play is a toggle while a page is heard or starting (the margin reader's top Play, tinct-listen.js topPlay).
   const listening = !!(services?.audio?.playing || services?.audio?.pending)
   // Read aloud tried and then gone (its route failed): Play goes away and the reader is told once, as in the margin reader.
@@ -868,7 +869,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
         else if (id === 'summarize' && unit) { const whole = pdfDocumentUnit(title, pages); void (whole ? runUnit('recap', pdfCompleteUnitPages(whole), whole, undefined, { unit, pages: pdfCompleteUnitPages(unit, true) }) : runUnit('recap', pdfCompleteUnitPages(unit, true))) }
         else if (id === 'talk') { if (card) minimiseCard(); setCard({kind:'talk', selection:pageSelection(), text:''}); setPane(null) }
         else if (id === 'library') leaveForShelf()
-        else if (id === 'account') window.location.assign(newReader ? '/library?card=you&sharedReader=1&newReader=1' : '/library?card=you&sharedReader=1')
+        else if (id === 'account') pageLocation().assign(newReader ? '/library?card=you&sharedReader=1&newReader=1' : '/library?card=you&sharedReader=1')
         else if (id === 'chat') {
         const source: PdfOriginalSelection = { page: place.page, text: currentText, rects: [[place.page, .1, Math.min(.999, place.frac), .001, .001]] }
         const retained = card?.kind === 'ask-compose' && card.selection.page === place.page ? { card, question } : foldedDraft?.card.kind === 'ask-compose' && foldedDraft.card.selection.page === place.page ? foldedDraft : null

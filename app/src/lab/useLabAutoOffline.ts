@@ -6,6 +6,7 @@
  * it fails; tried again on the next visit, or when the connection returns,
  * fetching only what is not cached yet.
  */
+import { libraryHost } from './readerFrame'
 import { useEffect } from 'react'
 import { isNativeCapacitor } from '../utils/nativePlatform'
 import { autoSaveBookOffline, shouldAutoSaveBookOffline } from './labOfflineBook'
@@ -24,7 +25,7 @@ export function useLabAutoOffline({ bookId, editionKeys, hasVerseLines, enabled 
   useEffect(() => {
     if (!enabled || !bookId || !editionsId || isNativeCapacitor()) return
     // A page shown inside another (a preview) does not save books.
-    try { if (window.top !== window) return } catch { return }
+    try { if (window.top !== window && !libraryHost()) return } catch { return }
     const keys = editionsId.split(',')
     let timer: number | undefined
     let idle: number | undefined

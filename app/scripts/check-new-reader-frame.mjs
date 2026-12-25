@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+/**
+ * The reader opened over the library, in a frame (public/lab/library_2/reader-frame.js, src/lab/readerFrame.ts): the address,
+ * Back, Forward, a reload, the reading place, the Library button, sign-in and the window's title are what they are for a
+ * reader with a page of its own. Chromium and WebKit on a desktop, WebKit as an iPad lying flat, against a served build:
+ *   node scripts/check-new-reader-frame.mjs --base http://127.0.0.1:3210
+ */
+import { chromium, webkit } from '@playwright/test'
+import { markInternal } from './lib/internalTraffic.cjs'
+
+const at = process.argv.indexOf('--base'), BASE = at > 0 ? process.argv[at + 1] : 'http://127.0.0.1:3210'
+const ON = 'sharedReader=1&newReader=1', BOOK = 'jane-eyre'
+let failed = 0
+const CASES = [['chromium', chromium, { viewport: { width: 1440, height: 900 } }], ['webkit', webkit, { viewport: { width: 1440, height: 900 } }],
+  ['ipad', webkit, { viewport: { width: 1180, height: 757 }, screen: { width: 820, height: 1180 }, hasTouch: true }]]
+
+await Promise.all(CASES.map(async ([name, engine, options]) => {
+  const check = (what, ok, detail = '') => { if (!ok) failed += 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${what}${detail === '' ? '' : ` — ${detail}`}`) }
+  const browser = await markInternal(await engine.launch({ headless: true }))
+  const errors = []
+  const fresh = async () => {
+    const context = await browser.newContext({ ...options, serviceWorkers: 'block' })
+    if (options.hasTouch) await context.addInitScript(() => Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }))
+    await context.route('**/api/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }))
+    const page = await context.newPage()
+    page.on('pageerror', error => { if (!/access control checks|Failed to fetch|aborted/i.test(error.message)) errors.push(error.message.slice(0, 160)) })
+    return page
+  }
+  const framed = page => page.frames().find(frame => frame !== page.mainFrame() && /\/reader/.test(frame.url())) ?? null
+  const reader = page => framed(page) ?? page.mainFrame()
+  const ready = async page => { await page.waitForFunction(() => { const doc = document.querySelector('[data-tinct-reader]')?.contentDocument ?? document; return doc.querySelector('.lab[data-reader-ready="true"]') && !doc.getElementById('nr-opening') }, null, { timeout: 30000 }); await page.waitForTimeout(800) }
+  const place = page => reader(page).evaluate(() => document.querySelector('.lab')?.getAttribute('data-place') ?? document.querySelector('[data-place]')?.getAttribute('data-place'))
+  const library = async page => { await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && !document.querySelector('[data-tinct-reader]'), null, { timeout: 30000 }) }
+  const open = async page => {
+    const cover = page.locator(`#shelves canvas[data-book="${BOOK}"]`).first()
+    await cover.waitFor({ state: 'attached', timeout: 30000 })
+    await cover.evaluate(node => node.scrollIntoView({ block: 'center' })); await page.waitForTimeout(1500)
+    if (options.hasTouch) await cover.tap(); else await cover.click()
+    await page.waitForURL(/\/reader/, { timeout: 30000 }); await ready(page)
+  }
+  const turn = async (page, times) => { for (let i = 0; i < times; i += 1) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(850) } }
+  try {
+    const page = await fresh()
+    await page.goto(`${BASE}/library?${ON}`); await library(page); await page.waitForTimeout(1200)
+    const title = await page.title()
+    await open(page)
+    check('the book opens over the library, which stays', Boolean(framed(page)))
+    const scroll = await page.evaluate(() => scrollY)
+    check('the address names the book', new URL(page.url()).pathname === '/reader', page.url().replace(BASE, ''))
+    check('the window has the reader\'s title', await page.title() === await reader(page).title(), await page.title())
+    check('nothing of the library is painted under it', await page.evaluate(() => getComputedStyle(document.getElementById('library')).visibility === 'hidden'))
+    // Turned and left at once: what was read is saved before the frame goes.
+    await turn(page, 6)
+    const left = await place(page)
+    await page.goBack(); await library(page); await page.waitForTimeout(500)
+    check('Back is the library, where it was', new URL(page.url()).pathname === '/library' && Math.abs(await page.evaluate(() => scrollY) - scroll) < 2 && await page.title() === title)
+    check('its book is back on the shelf, and nothing plays or covers', await page.evaluate(book => getComputedStyle(document.querySelector(`#shelves canvas[data-book="${book}"]`)).visibility === 'visible' && !document.querySelector('.nr-opening') && !document.documentElement.classList.contains('reader-open'), BOOK))
+    await open(page)
+    check('the book opens again where it was left', await place(page) === left && left !== '0:0', `${left} and ${await place(page)}`)
+    await turn(page, 2)
+    const later = await place(page)
+    await page.reload(); await ready(page)
+    check('a reload keeps the place, in a page of its own', !framed(page) && await place(page) === later, `${later} and ${await place(page)}`)
+    await page.goBack(); await library(page)
+    check('Back after a reload is the library', new URL(page.url()).pathname === '/library' && await page.locator('#shelves').count() === 1)
+    await page.goForward(); await ready(page)
+    check('Forward is the book, at its place', new URL(page.url()).pathname === '/reader' && await place(page) === later, `${later} and ${await place(page)}`)
+    await page.context().close()
+
+    // The reader's own ways out.
+    const second = await fresh()
+    await second.goto(`${BASE}/library?${ON}`); await library(second); await second.waitForTimeout(1200)
+    await open(second); await turn(second, 3)
+    const before = await place(second)
+    await second.evaluate(() => { window.__sameLibrary = true })
+    const way = reader(second).locator('[data-testid="nr-library"], [aria-label="Library"], [aria-label="Back to library"], [aria-label="Back to the library"]').first()
+    if (await way.count()) {
+      await way.click({ force: true }); await second.waitForURL(/\/library/, { timeout: 15000 }); await library(second); await second.waitForTimeout(600)
+      check('the Library button goes back to the same library', await second.evaluate(() => window.__sameLibrary === true))
+    } else check('the Library button is found', false)
+    await open(second)
+    check('and the book opens at its place again', await place(second) === before, `${before} and ${await place(second)}`)
+    await reader(second).evaluate(() => { const link = document.createElement('a'); link.href = '/sign-in?returnTo=%2Freader'; link.id = 'check-link'; link.textContent = 'x'; document.body.append(link); link.click() })
+    await second.waitForURL(/\/sign-in/, { timeout: 15000 })
+    check('a link leaves with the whole window', second.frames().length === 1 && new URL(second.url()).pathname === '/sign-in')
+    check('no page error', errors.length === 0, errors.slice(0, 3).join(' | '))
+  } catch (error) { check('ran to the end', false, String(error).slice(0, 300)) }
+  await browser.close()
+}))
+console.log(failed ? `${failed} failed` : 'all passed')
+process.exit(failed ? 1 : 0)

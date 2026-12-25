@@ -23,6 +23,7 @@
  * when both GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET are set.
  * Until then (or if that check fails) the button keeps Supabase's own flow.
  */
+import { pageLocation } from './readerFrame'
 
 export const GOOGLE_CALLBACK_PATH = '/auth/google/callback'
 export const GOOGLE_CONFIG_PATH = '/api/auth/google/config'
@@ -143,7 +144,7 @@ export function googleReturnErrorMessage(error: string | null): string {
 }
 
 /** The one navigation to Google; an object so tests can watch it. */
-export const googleNavigation = { assign: (url: string) => location.assign(url) }
+export const googleNavigation = { assign: (url: string) => pageLocation().assign(url) }
 
 let configRequest: Promise<string | null> | null = null
 /** The Worker's definite answer, once it has given one: a client id, or null for "not set up". */

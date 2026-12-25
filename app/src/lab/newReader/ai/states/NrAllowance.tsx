@@ -8,6 +8,7 @@
  * Presentation only. The state comes from production's /api/ai-allowance (fetchAiAllowance) and a pill opens
  * production's checkout (startTopUpCheckout, the same request the account cards send): nothing about billing changes.
  */
+import { pageLocation } from '../../../readerFrame'
 import { useEffect, useRef, useState } from 'react'
 import { useReaderLanguage, useReaderText } from '../../../../i18n/useReaderCopy'
 import { fetchAiAllowance, startTopUpCheckout, type AiAllowance, type TopUpPack } from '../../../labAiAllowance'
@@ -38,7 +39,7 @@ export interface NrAllowanceBlockProps {
 }
 
 /** Nothing above the low level; the row when low; the row, the paused line and the top-ups when used up. */
-export function NrAllowanceBlock({ allowance, getToken, navigate = url => window.location.assign(url), place = 'card' }: NrAllowanceBlockProps) {
+export function NrAllowanceBlock({ allowance, getToken, navigate = url => pageLocation().assign(url), place = 'card' }: NrAllowanceBlockProps) {
   if (!nrAllowanceShown(allowance)) return null
   return <div className={`nr-allowance is-${place}`} data-state={allowance.state}>
     <NrAiUseRow allowance={allowance} />
