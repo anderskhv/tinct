@@ -432,7 +432,8 @@ export function NrHeader(props: NrHeaderProps) {
  */
 function cutTitle(title: HTMLElement, full: string) {
   const room = title.clientWidth
-  if (title.scrollWidth <= room + .5) { title.removeAttribute('data-shown'); return }
+  // Both are whole pixels, rounded apart where the bar is zoomed (a tablet upright): one pixel over is a title that fits.
+  if (title.scrollWidth <= room + 1) { title.removeAttribute('data-shown'); return }
   const context = document.createElement('canvas').getContext('2d')
   if (!context) { title.removeAttribute('data-shown'); return }
   context.font = getComputedStyle(title).font

@@ -60,3 +60,7 @@
   transform: scale(1.28);
   font-weight: 400;
 }
+
+/* A tablet lying flat (and an iPhone Duo opened) shows the title page on the left leaf beside chapter one, on the very
+   page this cut fills. The title page has its own small engraving, so the large one stands back while it is there. */
+[data-new-reader="1"] .lab[data-nr-pane="flat"]:has(.nr-front.is-facing) .nr-frontispiece { visibility: hidden; }
