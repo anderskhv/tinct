@@ -46,7 +46,13 @@ if(live){
  // Production serves the build's stamped copies and the Worker's /library page, not public/ byte for byte (scripts/lib/liveLibraryRelease.mjs).
  const release=await liveLibraryRelease({appRoot:process.cwd(),origin})
  const files=reviewedFiles
+ // A book that left the library has no text or copy on the site any more (src/worker/lib/removedBooks.ts): gone, not stale.
+ const removed=new Set(JSON.parse(fs.readFileSync('src/data/editionAvailability.json')).removedBooks)
  for(const file of files){
+  if(removed.has(file.match(/^intro-data\/(.+)\.json$/)?.[1])){
+   assert.equal((await fetch(origin+'/lab/library_2/'+file)).status,410,file+' is gone with its book')
+   continue
+  }
   const stamped=release.files['lab/library_2/'+file],expected=stamped==null?fs.readFileSync('public/lab/library_2/'+file):Buffer.from(stamped)
   const response=await fetch(origin+'/lab/library_2/'+file+'?verified='+hash(expected))
   assert.equal(response.status,200,file)
