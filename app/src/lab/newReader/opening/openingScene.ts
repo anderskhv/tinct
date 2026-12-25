@@ -275,16 +275,16 @@ export interface SpreadOpening {
 
 /** The book's flight from the shelf to the desk (Book mode). */
 /** `ms` carries the book to within `rest` of its place; it goes on growing over `tail`, so it never stands still while the reader arrives. */
-export const OPENING_FLIGHT = { ms: 600, tail: 440, rest: .015, liftedScale: 1.045, liftedUp: 5 } as const
+export const OPENING_FLIGHT = { ms: 780, tail: 440, rest: .02, rise: .3, fall: .34, liftedScale: 1.045, liftedUp: 5 } as const
 /** The tapped card goes on rising until the book takes it (library_2/app.js openingTap has the same frames, on the same clock). */
 export const OPENING_RISE_MS = 1000
 export const OPENING_RISE: Keyframe[] = [
   { transform: 'none', easing: 'ease-out' }, { offset: .18, transform: 'translateY(-3px) scale(1.03)' }, { transform: 'translateY(-7px) scale(1.06)' },
 ]
 
-/** How far along the flight is at `u` of its time: it is moving from the first frame, keeps one speed, and slows only as it lands. */
+/** How far along the flight is at `u` of its time: it gathers speed from the tap, keeps it, and slows only as it lands (the library's book-flight.js has the same figures: parity in the test). */
 export function flightProgress(u: number): number {
-  const { ms, tail, rest } = OPENING_FLIGHT, a = .1 * ms, d = .36 * ms
+  const { ms, tail, rest } = OPENING_FLIGHT, a = OPENING_FLIGHT.rise * ms, d = OPENING_FLIGHT.fall * ms
   // The speed it arrives with, which the tail takes down to nothing; and the speed between take-off and landing.
   const slow = 2 * rest / tail, v = (1 - rest - slow * d / 2) / (ms - a / 2 - d / 2)
   const t = Math.max(0, Math.min(1, u)) * (ms + tail)

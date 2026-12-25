@@ -126,7 +126,7 @@ function watchCover(c){if(!coverResize)return;coverWatch.add(c);scheduleCoverWor
 // no unbound frame between a resize, a new hero or a desk thumbnail and the moving book.
 let binding=null,bindingReady=null;
 if(newReaderOn()&&document.documentElement.dataset.eink!=='true'){
- const load=leatherBook().then(async L=>{binding={L,grain:await L.leatherGrain()};if(!bindingReady)paintCovers();}).catch(()=>{delete document.documentElement.dataset.awaitBinding;});
+ const load=leatherBook().then(async L=>{binding={L,grain:await L.leatherGrain()};void bookFlight().catch(()=>{});if(!bindingReady)paintCovers();}).catch(()=>{delete document.documentElement.dataset.awaitBinding;});
  // A stalled grain file must never leave the library without covers.
  bindingReady=Promise.race([load,new Promise(done=>setTimeout(done,500))]).then(()=>{bindingReady=null;});
 }
@@ -608,6 +608,9 @@ function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFra
 // Function declarations and var (hoisted): paintCover may run before this part of the module has been evaluated.
 var leatherModule;
 function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261223size');}
+function bookFlight(){return import('./book-flight.js?v=20261225flat');}
+// An iPad lying flat has the book W − 40 by H − 94 (editions/edges.css).
+function flatTablet(){return newReaderDevice()===null&&navigator.maxTouchPoints>0&&innerWidth>=innerHeight&&(/\biPad\b|\bMacintosh\b/.test(navigator.userAgent)||matchMedia('(hover: none) and (pointer: coarse)').matches);}
 function leatherShelf(){try{return newReaderOn()&&matchMedia('(hover: hover) and (pointer: fine), (hover: none) and (pointer: coarse) and (orientation: landscape) and (min-width: 1000px) and (min-height: 500px), (hover: none) and (pointer: coarse) and (orientation: portrait) and (min-width: 740px) and (min-height: 900px)').matches&&document.documentElement.dataset.eink!=='true';}catch{return false;}}
 // Book mode is the two-page layout (stored per book; the default) on a window that is not a phone's or an upright tablet's.
 // An iPad held upright reads Scroll unless another layout is chosen for the book (realism/leatherQuery.ts uprightTablet).
@@ -685,22 +688,33 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
  // frame-by-frame capture (?animClock=manual) still draws the flight here.
  if(openingTwo()&&new URLSearchParams(location.search).get('animClock')!=='manual'){
   // The shelf as it stands, without the tapped cover: the reader keeps it behind the book until the cover opens.
-  let card=null;try{card=openingCard(canvas);}catch{}
+  // The book leaves the shelf now, and the reader's page carries the same flight on (book-flight.js). Scroll has its own.
+  let lifted=null;
+  if(!scroll&&binding)try{const {flyFromShelf}=await bookFlight(),{L,grain}=binding;
+   openingRise?.cancel();openingRise=null;
+   lifted=await flyFromShelf({L,grain,art:openArt.get(book.id)||textures.get(book.id)||canvas,colours:L.leatherOf(book.id),card:canvas,bound:canvas.dataset.leather==='1',A:source,W:innerWidth,H:innerHeight,flatDesk:flatTablet(),apple:navigator.vendor==='Apple Computer, Inc.'});
+  }catch{lifted=null;}
+  let card=null;if(!lifted)try{card=openingCard(canvas);}catch{}
   // The picture and the no-photo fallback both belong to exactly this opening.
   const stamp={bookId:book.id,at:Date.now(),vw:innerWidth,vh:innerHeight};
   const store=desk=>{try{sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(desk));return true;}catch{return false;}};
-  let picture=null;
-  if(card)try{picture=await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1),
-   keep:url=>store({...stamp,picture:url,card,bound:canvas.dataset.leather==='1',...(openingRise?{riseAt:openingRiseAt}:{}),...(scroll?{scroll:true}:{})})});}catch{}
+  let picture=null;const deskInfo={};
+  if(card||lifted)try{picture=await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1),info:deskInfo,
+   keep:url=>store({...stamp,picture:url,...(lifted?{fly:lifted.fly,tone:deskInfo.tone||null}:{card}),bound:canvas.dataset.leather==='1',...(openingRise?{riseAt:openingRiseAt}:{}),...(scroll?{scroll:true}:{})})});}catch{}
   // Its presence tells the reader's page to fly the book (openingRun.ts); without it this function flies it, as before.
   // Scroll mode's flight (openingRun.ts `scrollFly`) needs the picture: without it the opening is the one every reader has.
   if(scroll&&!picture)throw new Error('no picture of the shelf');
+  // Without the library behind it the reader flies the book from the start, as it does without a card.
+  if(!picture&&lifted){lifted.remove();lifted=null;}
   const told=picture?true:store(stamp);
   if(told){
-  const record={v:1,...stamp,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,motion:'settle',vt,...(scroll?{}:{delight:ret?'return':1})};
+  // No view transition for a book in the air: its picture of this page holds the book still while the next page loads.
+  // Without one this page goes on flying it until the reader's has painted. Safari
+  // paints an empty page first, so there the picture stays, and the reader flies the book on from where it holds it.
+  const record={v:1,...stamp,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,motion:'settle',vt:vt&&(!lifted||navigator.vendor==='Apple Computer, Inc.'),...(scroll?{}:{delight:ret?'return':1})};
   // Keep the bound book in the outgoing shelf until its replacement is decoded in Book and Scroll.
   // WebKit can drop an old-only named canvas from the transition for the whole wait.
-  leaveLeatherFlight(href,record);return;
+  leaveLeatherFlight(href,record,lifted?()=>lifted.remove():undefined);return;
   }
  }
  if(scroll)throw new Error('no scroll flight');
