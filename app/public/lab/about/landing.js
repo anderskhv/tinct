@@ -1,8 +1,8 @@
 // Tinct landing, 23 Dec 2026. One smoothed scroll value drives every scene; nothing plays on its own except the rooms' videos.
 // The book is the product's own: photographed plate (book-plate.js) and drawn leather covers (leather-book.js).
-import { loadPlate, drawBook } from './assets/book-plate.js?v=20261225'
-import { drawCover, leatherGrain, leatherOf } from './assets/leather-book.js?v=20261225'
-import { FIRST } from './first-pages.js?v=20261225'
+import { loadPlate, drawBook } from './assets/book-plate.js?v=20261226'
+import { drawCover, leatherGrain, leatherOf } from './assets/leather-book.js?v=20261226'
+import { FIRST } from './first-pages.js?v=20261226'
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t
 const seg = (t, a, b) => clamp((t - a) / (b - a)), io = (t) => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, out = (t) => 1 - (1 - t) ** 3, sine = (t) => .5 - Math.cos(Math.PI * t) / 2
@@ -46,20 +46,23 @@ const pill = $('#pill'), dock = $('#dock'), caps = $$('[data-cap]'), root = docu
 let G = {}, plate, grain, tile, strips = [], hls = [], pillAt = { x: 0, y: 0 }, ready = false
 const art = {}
 function geometry() {
-  const st = $('.stage'), vw = st.clientWidth, vh = st.clientHeight, phone = vw < 900, tab = phone && vw >= 600, sheet = phone && !tab
+  const st = $('.stage'), vw = st.clientWidth, vh = st.clientHeight, phone = vw < 900, low = phone && vh < 480, tab = phone && !low && vw >= 600, sheet = phone && !tab && !low
   let W, H, top, DW, DH, capY
-  if (phone) { top = tab ? 168 : 142; H = vh - top - (tab ? 44 : 26); W = 2 * Math.min(vw - 16, tab ? H * .74 : 1e4); DW = tab ? 340 : vw; DH = vh * .44; capY = tab ? 92 : 72 }
+  // a phone on its side (`low`): one page across the screen, its first lines and the passage in view, the card beside the passage
+  if (low) { top = 86; H = vh - top - 10; W = 2 * Math.min(vw - 16, 660); DW = 320; DH = vh; capY = 50 }
+  else if (phone) { top = tab ? 168 : 142; H = vh - top - (tab ? 44 : 26); W = 2 * Math.min(vw - 16, tab ? H * .74 : 1e4); DW = tab ? 340 : vw; DH = Math.max(vh * .44, Math.min(300, vh * .56)); capY = tab ? 92 : 72 }
   else { H = clamp(vh - 212, 360, 900); W = Math.min(H * 1.6, vw - 96); H = Math.min(H, W / 1.32); DW = clamp(W * .285, 280, 400); DH = 0; const free = vh - 72 - H; capY = 72 + free * .13; top = 72 + free * .68 }
   const ov = { l: .0224 * H, r: .0247 * H, t: .0067 * H, b: .0135 * H }
-  const hb = phone ? Math.min(vh * .35, vh - 78 - 335) : vh * .52, foot = phone ? vh - 78 : vh * .82
-  G = { vw, vh, phone, tab, sheet, W, H, top, DW, DH, capY, ov, s0: hb / (H + ov.t + ov.b),
-    A: { x: phone ? vw * .5 : vw * .735, y: foot - hb / 2 }, B: { x: phone ? vw / 2 : vw / 2 + W / 4, y: top + H / 2 } }
-  const fs = tab ? clamp(W * .0168, 18, 27) : phone ? 17.5 : clamp(W * .0172, 13, 24), pw = W / 2
+  // the closed book stands under the words on a phone, beside them on a phone on its side
+  const copy = $('#heroCopy'), foot = low ? vh * .88 : phone ? vh - 78 : vh * .82, hb = low ? vh * .6 : phone ? clamp(foot - copy.offsetTop - copy.offsetHeight - 18, 120, vh * .35) : vh * .52
+  G = { vw, vh, phone, low, tab, sheet, W, H, top, DW, DH, capY, ov, s0: hb / (H + ov.t + ov.b),
+    A: { x: low ? vw * .8 : phone ? vw * .5 : vw * .735, y: foot - hb / 2 }, B: { x: phone ? vw / 2 : vw / 2 + W / 4, y: top + H / 2 } }
+  const fs = low ? 16.5 : tab ? clamp(W * .0168, 18, 27) : phone ? 17.5 : clamp(W * .0172, 13, 24), pw = W / 2
   for (const [k, v] of Object.entries({ W, H, DW, DH, capY, fs })) root.style.setProperty('--' + k, v)
   // whole lines only: the foot margin takes up what is left of the last line
-  const pt = sheet ? 40 : H * .1, foot0 = sheet ? 40 : H * .095, lh = Math.round(fs * 1.5), rows = Math.floor((H - pt - foot0) / lh); G.rows = rows; G.lh = lh
+  const pt = low ? 24 : sheet ? 40 : H * .1, foot0 = low ? 8 : sheet ? 40 : H * .095, lh = Math.round(fs * 1.5), rows = Math.floor((H - pt - foot0) / lh); G.rows = rows; G.lh = lh
   root.style.setProperty('--lh', lh + 'px'); root.style.setProperty('--pt', pt + 'px'); root.style.setProperty('--pb', H - pt - rows * lh - 1 + 'px')
-  root.style.setProperty('--pw', pw + 'px')
+  root.style.setProperty('--pw', pw + 'px'); root.classList.toggle('low', low); root.classList.toggle('docked', sheet)
 }
 function sliceCanvas(src, x, w, h) { const c = document.createElement('canvas'); c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); c.getContext('2d').drawImage(src, -Math.round(x * DPR), 0); return c }
 function platePair(W, H, leather, progress) {
@@ -105,7 +108,7 @@ async function build() {
   $$('.pg.l', book).forEach((p) => { const inLeaf = p.closest('.leaf,.leaf-back'); p.style.cssText = `left:${inLeaf ? LW - pw : PAD}px;width:${pw}px;height:${H}px;--pl:${phone ? edge : padL + 12}px;--pr:${padIn}px` })
   // cover
   const cw = pw + ov.r, ch = H + ov.t + ov.b, cc = $('#coverArt'); cc.width = cw * DPR; cc.height = ch * DPR; Object.assign(cc.style, { width: cw + 'px', height: ch + 'px', position: 'absolute', top: -ov.t + 'px', left: 0 })
-  const x = cc.getContext('2d'); x.scale(DPR, DPR); drawCover(x, cw, ch, { art: art.meditations, colours: lea, leather: grain }); $('.face.front').style.cssText = `width:${cw}px;height:${H}px;left:0;top:0`
+  const x = cc.getContext('2d'); x.scale(DPR, DPR); const aw = G.low ? ch * .72 : cw; G.q = aw / cw; x.scale(1 / G.q, 1); drawCover(x, aw, ch, { art: art.meditations, colours: lea, leather: grain }); $('.face.front').style.cssText = `width:${cw}px;height:${H}px;left:0;top:0`
   const T = pw * .1; Object.assign(fore.style, { width: T + 'px', height: ch + 'px', left: pw + cw + 'px', top: -ov.t + 'px', transform: 'rotateY(90deg)' })
   Object.assign(cast.style, { width: cw * 1.25 + 'px', height: ch * .2 + 'px' })
   // the right page is the same run of text, moved up by the lines already on the left one
@@ -132,17 +135,19 @@ function stage(p) {
   const copy = seg(t, .15, .75), hc = $('#heroCopy'); hc.style.opacity = 1 - copy; hc.style.transform = `translateY(${-40 * copy}px)`; hc.style.visibility = copy >= 1 ? 'hidden' : ''
   // the camera goes to the book: room and book grow together, so the book stays on its table and opens where it stands
   const f = sine(seg(t, .15, 1.95)), x = lerp(A.x, B.x, f), y = lerp(A.y, B.y, f), s = lerp(s0, 1, f), k = s / s0
+  // on a low screen the page is wider than a book's cover: the closed book has a cover's shape, and widens as it opens
+  const wide = lerp(G.q || 1, 1, f)
   $('#heroScene').style.transform = `translate(${x - A.x * k}px,${y - A.y * k}px) scale(${k})`; $('#dim').style.opacity = sine(seg(t, .7, 2.1))
   const cue = $('#cue'), cu = 1 - seg(t, .04, .35); cue.style.opacity = cu; cue.style.visibility = cu ? '' : 'hidden'
   if (!ready) return
   const op = sine(seg(t, .8, 2.4)), ry = lerp(phone ? -14 : -15, 0, sine(seg(t, .2, 1.7)))
   const dockP = io(seg(t, 3.55, 4.05)) * (1 - io(seg(t, 7.55, 8.05)))
-  book.style.transform = `translate3d(${x - W * .75}px,${y - H / 2}px,0) rotateY(${ry}deg) scale(${s})`
+  book.style.transform = `translate3d(${x - W * .75}px,${y - H / 2}px,0) rotateY(${ry}deg) scale(${s * wide},${s})`
   hinge.style.transform = `translateZ(${lerp(3, 0, seg(op, .4, 1))}px) rotateY(${-180 * op - 17 * peek * (1 - seg(t, 0, .3))}deg)`
   facing($('.face.front'), $('#left'), 180 * op + 17 * peek * (1 - seg(t, 0, .3)) > 90 + ry)
   hinge.style.filter = ''; $('#coverArt').style.filter = `brightness(${1 - .55 * Math.sin(Math.PI * Math.min(op, .5))})`
   fore.style.opacity = (1 - seg(t, 1.0, 1.4)) * (1 - seg(peek, 0, .22))
-  cast.style.opacity = 1 - seg(t, .9, 1.7); cast.style.transform = `translate(${x - cast.offsetWidth * .5}px,${y + H * s / 2 - cast.offsetHeight * .5}px) scale(${s})`
+  cast.style.opacity = 1 - seg(t, .9, 1.7); cast.style.transform = `translate(${x - cast.offsetWidth * .5}px,${y + H * s / 2 - cast.offsetHeight * .5}px) scale(${s * wide},${s})`
   // captions
   const c = [seg(t, 2.35, 2.7) * (1 - seg(t, 5.3, 5.5)), seg(t, 5.5, 5.75) * (1 - seg(t, 7.5, 7.7)), seg(t, 7.75, 8.05) * (1 - seg(t, 10.4, 10.7))]
   caps.forEach((h, i) => { h.style.opacity = c[i]; h.style.transform = `translateY(${(1 - out(c[i])) * 14}px)`; h.style.visibility = c[i] ? '' : 'hidden' })
@@ -273,7 +278,7 @@ let rt, rw = innerWidth, rh = innerHeight
 addEventListener('resize', () => { if (innerWidth === rw && Math.abs(innerHeight - rh) < 120) return; clearTimeout(rt); rt = setTimeout(async () => { rw = innerWidth; rh = innerHeight; await build(); drawAll(); kick() }, 160) })
 function drawAll() { ROOMS.forEach((r, i) => art[r.id] && paint($('.stand canvas', roomEls[i]), r.id, art[r.id])); $$('.shelf-row a').forEach((a) => art[a.dataset.id] && paint($('canvas', a), a.dataset.id, art[a.dataset.id])); ledger() }
 geometry(); kick();
-[plate, grain, tile, art.meditations] = await Promise.all([loadPlate(new URL('./assets/', import.meta.url)), leatherGrain(), img('/lab/about/assets/paper-grain-white.webp'), img('/lab/about/assets/covers/meditations.webp'), document.fonts.load('17px "EB Garamond"'), document.fonts.load('italic 17px "EB Garamond"')])
+[plate, grain, tile, art.meditations] = await Promise.all([loadPlate(new URL('/lab/about/assets/', location.href)), leatherGrain(), img('/lab/about/assets/paper-grain-white.webp'), img('/lab/about/assets/covers/meditations.webp'), document.fonts.load('17px "EB Garamond"'), document.fonts.load('italic 17px "EB Garamond"')])
 await build(); kick(); ledger()
 const load = async (id, cv) => { art[id] = await img(`/lab/about/assets/covers/${id}.webp`); paint(cv, id, art[id]) }
 const lazy = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; lazy.unobserve(e.target); e.target.id === 'rooms' ? ROOMS.forEach((r, i) => load(r.id, $('.stand canvas', roomEls[i]))) : $$('.shelf-row a').forEach((a) => load(a.dataset.id, $('canvas', a))) }), { rootMargin: '150% 0px' })
@@ -284,4 +289,4 @@ const setMenu = (on) => { menu.classList.toggle('on', on); menu.inert = !on; men
 menuBtn.onclick = () => setMenu(!menu.classList.contains('on'))
 menu.onclick = (e) => { if (e.target.closest('a')) setMenu(false) }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('on')) { setMenu(false); menuBtn.focus() } })
-matchMedia('(min-width:600px)').addEventListener('change', () => setMenu(false))
+matchMedia('(min-width:760px)').addEventListener('change', () => setMenu(false))

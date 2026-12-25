@@ -116,10 +116,8 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:24px;fl
 
 @media(max-height:560px) and (min-width:560px){.hero-copy{bottom:8%}.hero-copy p{margin:12px 0 14px}.hero-copy h1{font-size:52px}}
 @media(prefers-reduced-motion:reduce){.lamp,#heroScene,.cue i::after{animation:none}.shelf-row a,.ans span{transition:none}}
-@media(max-width:599px){
- .dock{z-index:7;width:100%;border-radius:20px 20px 0 0;padding:10px 22px 14px;box-shadow:0 -14px 40px rgba(10,6,2,.35)}.grab{display:block;width:38px;height:4px;border-radius:4px;background:rgba(26,23,18,.2);margin:0 auto 8px}.talk{font-size:16px}.dock::before,.dock .x,.dock .k::before,.dock .k::after{display:none}.dock .k{justify-content:flex-start;margin-bottom:4px;font-size:16px;color:var(--meta)}.talk .q{margin:0 0 10px auto}
- .ask{font-size:16px}
-}
+.docked .dock{z-index:7;width:100%;border-radius:20px 20px 0 0;padding:10px 22px 14px;box-shadow:0 -14px 40px rgba(10,6,2,.35)}.docked .grab{display:block;width:38px;height:4px;border-radius:4px;background:rgba(26,23,18,.2);margin:0 auto 8px}.docked .talk{font-size:16px}.docked .dock::before,.docked .dock .x,.docked .dock .k::before,.docked .dock .k::after{display:none}.docked .dock .k{justify-content:flex-start;margin-bottom:4px;font-size:16px;color:var(--meta)}.docked .talk .q{margin:0 0 10px auto}
+.docked .ask{font-size:16px}
 @media(min-width:600px) and (max-width:899px){
  .hero-copy{left:44px;top:112px}.hero-copy h1{font-size:104px}.hero-copy p{font-size:25px;margin:22px 0 26px;max-width:520px}.hero-copy .btn{font-size:17px;padding:0 24px}.hero-copy .row{gap:12px}
  .top{padding-left:44px;padding-right:44px}.caps h2{font-size:42px}
@@ -127,8 +125,8 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:24px;fl
  .own-copy{left:44px;top:112px}.own-copy h2{font-size:72px}.own-copy p{font-size:23px;max-width:560px}
 }
 .menu-btn,.menu{display:none}
-@media(min-width:600px) and (max-width:899px){.top{grid-template-columns:auto 1fr auto;gap:30px}.top nav{gap:22px;justify-self:end;white-space:nowrap}.acts{gap:18px}}
-@media(max-width:599px){
+@media(min-width:760px) and (max-width:899px){.top{grid-template-columns:auto 1fr auto;gap:30px}.top nav{gap:22px;justify-self:end;white-space:nowrap}.acts{gap:18px}}
+@media(max-width:759px){
  .top nav,.signin{display:none}.acts{gap:6px}
  .menu-btn{display:block;position:relative;width:46px;height:46px;margin-right:-12px;border:0;background:none;cursor:pointer}.menu-btn i{position:absolute;left:11px;right:11px;top:22px;height:2px;border-radius:2px;background:var(--cream);transform:translateY(-4px);transition:transform .3s}.menu-btn i+i{transform:translateY(4px)}
  .menu-on .menu-btn i{transform:rotate(45deg)}.menu-on .menu-btn i+i{transform:rotate(-45deg)}
@@ -136,3 +134,13 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:24px;fl
  .menu a{font:400 36px/1.1 var(--serif);letter-spacing:-.02em;color:var(--cream);text-decoration:none;padding:17px 0;border-bottom:1px solid rgba(238,231,208,.16)}.menu a:last-child{border:0;font:500 17px/1.2 var(--ui);letter-spacing:0;padding-top:28px}
 }
 @media(prefers-reduced-motion:reduce){.room .scene img,.menu,.menu-btn i{transition:none}}
+/* A phone on its side, and the outer screen of an iPhone Duo turned: 594 x 368. */
+@media(max-width:899px) and (max-height:479px){
+ .top{height:48px;padding-left:20px;padding-right:20px}
+ .hero-copy{left:20px;right:38%;top:62px}.hero-copy h1{font-size:clamp(40px,8vw,60px)}.hero-copy p{font-size:18px;margin:12px 0 16px}.hero-copy .btn{font-size:15px;padding:0 16px}
+ .caps h2{font-size:24px}.low .pg h3,.low .pg .ed,.low .pg .no{display:none}.cue{left:auto;right:20px;transform:none}.cue i{display:none}
+ .stand{left:auto;right:5%;transform:none;height:62vh;height:62svh;top:18%;translate:0 0}
+ .room-copy{left:20px;right:48%;bottom:9%}.room blockquote{font-size:clamp(20px,6.4vh,26px)}.room cite{margin:10px 0 14px;font-size:16px}
+ .own-copy{left:20px;right:46%;top:76px}.own-copy h2{font-size:44px}.own-copy p{font-size:18px}.bind{right:8%;margin-right:0;height:70vh;bottom:9%}
+ .shelf-sec,.pricing,.faq{scroll-margin-top:0;padding-top:76px}
+}
