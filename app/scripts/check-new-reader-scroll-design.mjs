@@ -531,6 +531,30 @@ await animation({
   },
 })
 
+// ── The light (Anders, 24 Dec 2026: "do like light on desk and curved paper") ─────────────────────────────────────
+// One still pool on the desk, the sheet darker only in its side margins: the text column is the unlit one, pixel for
+// pixel, in every theme. The design frames are judged with the light out (reader-states/harness.js), so it is held here.
+for (const theme of ['book', 'light', 'white', 'dark']) {
+  const { context, page } = await appPage('book=romeo-and-juliet&chapter=4&lit=1', theme)
+  await page.mouse.move(W / 2, H - 200); await page.mouse.wheel(0, 900); await page.waitForTimeout(1200)
+  const paper = await page.evaluate(() => { const r = document.querySelector('.continuous-reader-paper').getBoundingClientRect(); return { x: r.x, right: r.right } })
+  const shoot = async () => { const { data, info } = await sharp(await page.screenshot()).removeAlpha().raw().toBuffer({ resolveWithObject: true }); return { data, info } }
+  const lit = await shoot()
+  await page.addStyleTag({ content: '.lab { --nr-desk-light: var(--nr-room-margin) !important; --nr-lit-curve: 0 !important; --nr-lit-left: 0 !important; --nr-lit-right: 0 !important; }' })
+  await page.waitForTimeout(300)
+  const flat = await shoot()
+  const mean = ({ data, info }, x, y, w, h) => { let sum = 0; for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { const k = (j * info.width + i) * 3; sum += data[k] + data[k + 1] + data[k + 2] } return sum / (3 * w * h) }
+  const mid = Math.round((paper.x + paper.right) / 2), left = Math.round(paper.x), right = Math.round(paper.right)
+  let worst = 0
+  for (let y = 80; y < H; y++) for (let x = mid - 372; x < mid + 372; x++) { const k = (y * W + x) * 3; for (let c = 0; c < 3; c++) worst = Math.max(worst, Math.abs(lit.data[k + c] - flat.data[k + c])) }
+  check(`light, ${theme}: nothing changes under the text`, worst <= 1, `worst channel ${worst}`)
+  const desk = [mean(lit, 12, 330, 30, 60), mean(lit, W - 42, H - 80, 30, 60)]
+  check(`light, ${theme}: the desk is lighter towards the light`, desk[0] - desk[1] >= 4, desk.map(v => v.toFixed(1)).join(' / '))
+  const sides = [mean(lit, left + 3, 300, 8, 300) - mean(flat, left + 3, 300, 8, 300), mean(lit, right - 11, 300, 8, 300) - mean(flat, right - 11, 300, 8, 300)]
+  check(`light, ${theme}: the sheet darkens at both sides`, sides.every(v => v <= -1.5), sides.map(v => v.toFixed(1)).join(' / '))
+  await context.close()
+}
+
 await browser.close(); ref.close()
 const failed = results.filter(r => !r.ok)
 console.log(`\n${results.length - failed.length}/${results.length} passed; evidence in ${OUT}`)

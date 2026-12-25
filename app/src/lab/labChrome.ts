@@ -517,6 +517,32 @@ export function labShouldResetViewportPan(input: {
   return scrollY > 0 && (input.scale ?? 1) <= 1.01
 }
 
+/** Where the document rests when nothing has panned it: 0, or the paper above the window (newReader/realism/NrPaperBleed.tsx). */
+let viewportRest = 0
+
+/** Rest the document scrolled by `y`, and bring it back there whenever something other than typing has moved it. */
+export function restLabViewportAt(y: number): () => void {
+  viewportRest = y
+  let frame = 0
+  const back = () => {
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => {
+      if (labTextEntryFocused(document.activeElement) || (window.visualViewport?.scale ?? 1) > 1.01) return
+      if (Math.abs(window.scrollY - y) > .5) window.scrollTo(0, y)
+    })
+  }
+  const events = ['scroll', 'resize', 'orientationchange', 'pageshow', 'focusout'] as const
+  window.scrollTo(0, y)
+  back()
+  for (const name of events) window.addEventListener(name, back, { passive: true })
+  return () => {
+    cancelAnimationFrame(frame)
+    for (const name of events) window.removeEventListener(name, back)
+    viewportRest = 0
+    window.scrollTo(0, 0)
+  }
+}
+
 /**
  * Pin the phone shell to the visible viewport so the in-flow footer
  * sits above the iOS Safari toolbar. 100vh/100dvh are the large viewport
@@ -548,12 +574,12 @@ export function bindLabVisualViewportHeight(host: HTMLElement): () => void {
     if (px > 0) host.style.setProperty(LAB_VVH_VAR, `${px}px`)
     const panned = labShouldResetViewportPan({
       offsetTop: viewport?.offsetTop,
-      scrollY: window.scrollY,
+      scrollY: Math.max(0, window.scrollY - viewportRest),
       textEntryFocused,
       scale: viewport?.scale,
     })
     if (panned && layoutTraceOn()) layoutTrace('pan-reset', { sy: Math.round(window.scrollY) })
-    if (panned) window.scrollTo(0, 0)
+    if (panned) window.scrollTo(0, viewportRest)
   }
   apply()
   // iOS reports sizes from mid-rotation in its resize and orientationchange events and may send none once the

@@ -273,7 +273,6 @@ export const READER_COPY = {
   'start.beforeYouStart': { en: 'Before you start', da: 'Før du begynder' },
   'start.chapterActions': { en: '{chapter} actions', da: '{chapter}: handlinger' },
   'start.firstHintDesktop': { en: 'Highlight any passage to have it explained, simplified, or to ask about it.', da: 'Markér et tekststykke for at få det forklaret eller forenklet, eller for at spørge om det.' },
-  'start.firstHint': { en: 'Press and hold any passage to have it explained, simplified, or to ask about it.', da: 'Hold fingeren på et tekststykke for at få det forklaret eller forenklet, eller for at spørge om det.' },
 
   // ── A chapter's end (LabChapterEnd.tsx) ──
   'end.finished': { en: 'Chapter finished', da: 'Kapitlet er slut' },
@@ -320,6 +319,9 @@ export const READER_COPY = {
   'menu.aiUse': { en: 'AI use', da: 'AI-forbrug' },
   'menu.aiResets': { en: 'Resets {date}', da: 'Nulstilles {date}' },
   'sheet.offlineSavingCount': { en: 'Saving… {done} of {total}', da: 'Gemmer… {done} af {total}' },
+  // A saved place or link in a book removed from the library (editionAvailability.ts removedBooks): one quiet line, then the library.
+  'notice.bookLeft': { en: 'That book has left the library.', da: 'Den bog er ikke længere i biblioteket.' },
+  'notice.bookLeftLibrary': { en: 'Go to the library', da: 'Gå til biblioteket' },
   // ── The AI surfaces' production words outside this table, for the new reader (readerCopyAi.ts) ──
   ...READER_COPY_AI,
   // ── The new reader (docs/design/reader-redesign/), one file per slice: newReaderCopy/ ──

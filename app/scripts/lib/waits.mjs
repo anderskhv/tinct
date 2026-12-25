@@ -49,7 +49,8 @@ export async function frames(page, n = 2) {
 
 /**
  * No CSS transition, CSS animation or Web Animation still running on or under `selector` (the whole document by
- * default), then two frames. Animations that never end (an `infinite` spinner) are not waited for.
+ * default), then two frames. Animations that never end (an `infinite` spinner) or that a scroll drives (they stand still
+ * with the page, yet always count as running) are not waited for.
  */
 export async function atRest(page, selector = null, { timeout = 15000, what = selector ? `${selector} to come to rest` : 'the page to come to rest' } = {}) {
   const running = () => page.evaluate(sel => {
@@ -58,6 +59,7 @@ export async function atRest(page, selector = null, { timeout = 15000, what = se
       if (animation.playState !== 'running' && animation.playState !== 'pending') return false
       const timing = animation.effect?.getComputedTiming?.()
       if (timing && timing.endTime === Infinity) return false
+      if (animation.timeline && !(animation.timeline instanceof DocumentTimeline)) return false
       const target = animation.effect?.target
       return !sel || (target instanceof Element && roots.some(root => root.contains(target)))
     }).map(animation => animation.animationName || animation.transitionProperty || animation.id || 'animation')

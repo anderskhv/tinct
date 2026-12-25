@@ -4,6 +4,32 @@
    scrollMode.ts, which sets data-nr-scroll on the reader root. */
 .lab[data-nr-scroll="1"] { --nr-sheet-spine: none; }
 
+/* Light on the desk and curved paper (Anders, 24 Dec 2026: "do like light on desk and curved paper"; mock-up
+   docs/design/folio-compare-2026-12-24). The light is one still pool on the room, so scrolling paints nothing new; the
+   paper darkens only in its side margins, never under the text. The bar lies over the room and draws the same pool. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) {
+  --nr-desk-light: radial-gradient(75% 85% at 30% 38%, #efe9db 0, #e4ddcd 48%, #d6cdb8 100%);
+  --nr-lit-rgb: 60,45,20; --nr-lit-left: .10; --nr-lit-right: .22; --nr-lit-curve: .085;
+  --nr-paper-curve: linear-gradient(90deg, rgba(var(--nr-lit-rgb), var(--nr-lit-curve)), rgba(var(--nr-lit-rgb), 0) min(64px, var(--nr-sheet-side))), linear-gradient(270deg, rgba(var(--nr-lit-rgb), var(--nr-lit-curve)), rgba(var(--nr-lit-rgb), 0) min(84px, var(--nr-sheet-side)));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:is([data-theme="light"], [data-theme="white"]):not([data-eink="true"]) {
+  --nr-desk-light: radial-gradient(75% 85% at 30% 38%, #f1f1ef 0, #e8e8e6 48%, #dadad6 100%);
+  --nr-lit-rgb: 40,40,36; --nr-lit-right: .20; --nr-lit-curve: .06;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-theme="dark"]:not([data-eink="true"]) {
+  --nr-desk-light: radial-gradient(75% 85% at 30% 38%, #1d1d1d 0, #161616 48%, #0e0e0e 100%);
+  --nr-lit-rgb: 0,0,0; --nr-lit-left: .21; --nr-lit-right: .5; --nr-lit-curve: .2;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) > .nr-room { background: var(--nr-desk-light); }
+/* A long answer scrolls under its field: the field shows the desk behind it, not a flat patch. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-body .nr-ask { background: var(--nr-desk-light) fixed; box-shadow: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-body .nr-ask::after { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 10px; background: var(--nr-desk-light) fixed; pointer-events: none; }
+/* The rule beside a card and its line to the passage keep the strength they had: the desk is darker on that side. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-theme="dark"]):not([data-eink="true"]) .nr-card.is-column { --nr-field-line: rgba(var(--nr-lit-rgb), .3); }
+/* Between the title page and chapter 1 the desk shows through. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-half-title.is-top::after { background: linear-gradient(rgba(var(--nr-lit-rgb), .22), rgba(var(--nr-lit-rgb), .06) 5px, rgba(var(--nr-lit-rgb), 0) 16px), var(--nr-desk-light) fixed; }
+[data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-header.is-desktop { background: var(--nr-desk-light) 0 0 / 100vw 100vh no-repeat; }
+
 /* The introduction is a separate sheet above the reading window. Its margin-mode
    cloth sticks out 6 px to the left and 5 px above the page. A scroll has no cover.
    Extend the paper itself to the roller’s axis without moving the title or its hit areas. */
@@ -19,15 +45,14 @@
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before,
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:not(:has(.book-scroll-chapter))::before {
   content: ''; position: absolute; z-index: -1; pointer-events: none; border-radius: 0;
-  left: -46px; right: auto; width: 46px; top: var(--nr-sheet-room, 0px); bottom: var(--nr-scroll-cut, 0px);
+  left: -46px; right: -34px; width: auto; top: var(--nr-sheet-room, 0px); bottom: var(--nr-scroll-cut, 0px);
   /* The contact shadow softens at each corner rather than ending in a straight stripe across the desk. */
   mask-image: linear-gradient(transparent, black 24px, black calc(100% - 24px), transparent);
-  background: linear-gradient(270deg, rgba(60,45,20,.20), rgba(60,45,20,.10) 22%, rgba(60,45,20,.03) 62%, rgba(60,45,20,0)) !important;
+  /* The light falls from the left: a soft shade on that side, a deeper one on the right. */
+  background: linear-gradient(270deg, rgba(var(--nr-lit-rgb), var(--nr-lit-left)), rgba(var(--nr-lit-rgb), calc(var(--nr-lit-left) * .5)) 22%, rgba(var(--nr-lit-rgb), calc(var(--nr-lit-left) * .15)) 62%, rgba(var(--nr-lit-rgb), 0)) 0 0 / 46px 100% no-repeat,
+    linear-gradient(90deg, rgba(var(--nr-lit-rgb), var(--nr-lit-right)), rgba(var(--nr-lit-rgb), calc(var(--nr-lit-right) * .45)) 30%, rgba(var(--nr-lit-rgb), calc(var(--nr-lit-right) * .14)) 65%, rgba(var(--nr-lit-rgb), 0)) 100% 0 / 34px 100% no-repeat !important;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader :is(.book-scroll-chapter, .continuous-reader-window)[data-nr-scroll-start]::before { top: var(--nr-scroll-axis, 17px); }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-theme="dark"] .lab-page-wrap[data-nr-surface] .continuous-reader :is(.book-scroll-chapter, .continuous-reader-window)::before {
-  background: linear-gradient(270deg, rgba(0,0,0,.42), rgba(0,0,0,.20) 22%, rgba(0,0,0,.06) 62%, rgba(0,0,0,0)) !important;
-}
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after {
   box-shadow: 0 1px 2px rgba(60,45,20,.12), 0 5px 12px -3px rgba(60,45,20,.13);
   bottom: var(--nr-scroll-cut, 0px);
@@ -39,15 +64,17 @@
   /* Readability wins under the text column (gate 2.10, lead's ruling 17 Dec 2026): the paper lightens there to keep the
      ink's contrast within 2 % of the other modes, blended into the reference's grain and tone by a soft gradient; the
      margins and sheet edges keep the reference's paper. The text column is the sheet's middle 744 px (the measure). */
-  background: linear-gradient(90deg, transparent calc(50% - 436px), var(--nr-scroll-text-paper) calc(50% - 372px), var(--nr-scroll-text-paper) calc(50% + 372px), transparent calc(50% + 436px)),
+  background: var(--nr-paper-curve), linear-gradient(90deg, transparent calc(50% - 436px), var(--nr-scroll-text-paper) calc(50% - 372px), var(--nr-scroll-text-paper) calc(50% + 372px), transparent calc(50% + 436px)),
     var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper-lift, var(--nr-paper));
-  background-blend-mode: normal, multiply;
+  background-blend-mode: normal, normal, normal, multiply;
   /* The stock's grain shows under the text at 60 % of its depth (owner feedback 18 Dec 2026: the texture is for Scroll
      mode too; the veil was 72 % of the paper over a fainter grain). */
   --nr-scroll-text-paper: color-mix(in srgb, var(--nr-paper) 40%, transparent);
 }
 /* Dark (and e-ink) keep the plain paper: with "Continue into the next chapter" off the chapter's window is the sheet. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:not(:has(.book-scroll-chapter)) { background: var(--nr-paper); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-theme="dark"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::after,
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"][data-theme="dark"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:not(:has(.book-scroll-chapter)) { background: var(--nr-paper-curve), var(--nr-paper); }
 /* At the end of the book the text can scroll until the lower roller is about 190 px above the bottom of the screen
    (delight.js `.paperview .spacer`): room after the last sheet only, so nothing above the reader's place moves. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-scroll="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper { padding-bottom: 182px; }

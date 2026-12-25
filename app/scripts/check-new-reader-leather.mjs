@@ -784,6 +784,9 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
       }
     }
   }
+  // Held sideways the sheet leaves 250 px of margin for a card since 24 Dec 2026 (Anders; ERRATA F026, F027): the base
+  // build's sheet is set as wide, so the words are compared alike.
+  const sidewaysSheet = `html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] { --nr-sheet-width: calc(100vw - 280px) !important; }`
   for (const hand of HANDHELD) {
     // An iPad held upright reads the phone reader since 16 Dec 2026 (Anders, leather-book ruling 6), where the base build
     // reads the margin reader: there is no like-for-like picture to diff. Its layout is gated by
@@ -805,7 +808,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
           continue
         }
         // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
-        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' && !ownReference(name) ? `${noHeads}\n${noRule}\n${noAiLine}\n${await themeOf(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: flatPhone })}` : flatPhone, motion: STILL })
+        const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' && !ownReference(name) ? `${noHeads}\n${noRule}\n${noAiLine}\n${hand.layout === 'phone-sideways' ? sidewaysSheet : ''}\n${await themeOf(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: flatPhone })}` : flatPhone, motion: STILL })
         if (side === 'before' && hand.layout === 'phone-sideways') await setReferenceHeads(page)
         // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.
         if (hand.layout === 'tablet-flat') await lightBar(page)

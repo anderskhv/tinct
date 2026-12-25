@@ -15,12 +15,14 @@
  * - A book is listed only once it has been read: three page turns in it, or
  *   reading from before that rule (continueGate.ts, Anders 10 Dec 2026).
  *   Opening a book and closing it again lists nothing; its place still holds.
+ * - Never a book removed from the library (editionAvailability.ts removedBooks).
  *
  * Nothing here reads or writes storage; callers pass what they read.
  */
 import { catalogueBookIdForPlace, readingList, type ReadingList, type ReadingListInput, type ReadingListRow } from './libraryRecap'
 import { continueListed, type ContinueGate } from './continueGateRule'
 import { visibleToViewer } from '../readingMemory'
+import { isBookRemoved } from '../data/editionAvailability'
 
 /** The library's explicit shelf membership (libraryTwoSaved.ts): removals, with their times (0 = unknown). */
 export interface ShelfMembership {
@@ -89,12 +91,17 @@ export function readingNowList(input: ReadingListInput & { membership?: ShelfMem
   // The hide stamp is applied below with the other removals, so the in-progress
   // rows still carry removed books' places.
   const list = readingList({ ...rest, positions: input.positions ? { ...input.positions, hidden: {} } : null })
+  // A book removed from the library (editionAvailability.ts removedBooks) is on no list, in progress or finished: it
+  // cannot be opened. Its place stays stored; only these lists leave it out.
+  const kept = <T extends { bookId: string }>(rows: T[]): T[] => rows.filter(row => !isBookRemoved(row.bookId))
+  const readingNow = kept(list.readingNow)
+  const finished = kept(list.finished)
   const listed = continued ? readSoFar(input, continued) : () => true
   return {
-    readingNow: list.readingNow.filter(row => !takenOffReadingNow(row, membership, hidden) && listed(row.bookId)),
-    finished: list.finished.filter(row => !removedFromFinished(row, membership)),
-    inProgress: list.readingNow,
-    allFinished: list.finished,
+    readingNow: readingNow.filter(row => !takenOffReadingNow(row, membership, hidden) && listed(row.bookId)),
+    finished: finished.filter(row => !removedFromFinished(row, membership)),
+    inProgress: readingNow,
+    allFinished: finished,
   }
 }
 

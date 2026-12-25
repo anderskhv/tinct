@@ -55,22 +55,10 @@
 /* No rule above the field (owner feedback 18 Dec 2026: "lets not have the horizontal line on the cards"; it was a hairline, D1 of 16 Dec). */
 [data-new-reader="1"] .nr-card.is-page[data-side="above"] { transform-origin: var(--nr-arrow-x, 40px) 100%; }
 
-/* On the phone held sideways (F027; reference .scard, measurements.md "Card, phone sideways"): the page card, smaller.
-   300 wide (NrPassageCard), 12px corners, the answer at the notes column's size, a 36px field with 22px buttons. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page {
-  padding: 12px 15px 11px;
-  box-shadow: 0 12px 32px rgba(40,30,15,.22), 0 0 0 1px rgba(32,26,19,.08);
-}
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page[data-side="below"] > .nr-card-arrow { box-shadow: 1px -1px 0 0 rgba(32,26,19,.08); }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page button.nr-card-close { font-size: 15px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-card-answer { margin-top: 5px; font-size: 15.5px; line-height: 1.4; color: var(--nr-ink-note); }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-card-answer p { margin-bottom: 2px; }
-/* The follow-up now sits outside the scrolling answer. Its 6px gap no longer
-   collapses with the last paragraph's margin, so leave that gap to the field. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page > .nr-card-body:has(+ .nr-ask) > .nr-card-answer:last-child > p:last-child { margin-bottom: 0; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask { margin-top: 6px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page button.nr-ask-button { width: 22px; height: 22px; }
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-page .nr-ask-button svg { width: 14px; height: 14px; }
+/* On the phone held sideways the card stands in the margin beside its line (Anders, 24 Dec 2026: cards "should" be "in the
+   margin"; over the page it had room for one line). The column is 226 px on an 852 px phone: tighter sides. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-column { padding: 10px 12px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-card.is-column.is-submitted:not(.is-folded) { height: auto; }
 
 /* ── The label row: "⁂ primer", "explain", × ─────────────────────────────────────────────────────────────── */
 [data-new-reader="1"] .nr-card:not(.nr-note-card, .nr-chooser) .nr-card-head {

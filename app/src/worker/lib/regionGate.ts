@@ -86,7 +86,7 @@ export function contentBookIdForPath(pathname: string): string | null {
 }
 
 /** The registry book named by an /api/audio-file or /api/audio-manifest path (`<book>/<edition>/…`). */
-function audioPathBookId(path: string): string | null {
+export function audioPathBookId(path: string): string | null {
   const first = path.split('/')[0] || ''
   return BOOK_IDS.includes(first) ? first : null
 }
@@ -94,7 +94,7 @@ function audioPathBookId(path: string): string | null {
 /** Narration recordings are content-addressed (`narration/<provider>/blob/<hash>.mp3`); their meta names the book. */
 const NARRATION_BLOB = /^narration\/([a-z0-9-]+)\/blob\/([a-f0-9]{16,128})\.mp3$/
 
-async function narrationBlobBookId(env: RegionGateEnv, path: string): Promise<string | null> {
+export async function narrationBlobBookId(env: RegionGateEnv, path: string): Promise<string | null> {
   const match = path.match(NARRATION_BLOB)
   if (!match || !env.AUDIO_BUCKET) return null
   try {
@@ -108,10 +108,10 @@ async function narrationBlobBookId(env: RegionGateEnv, path: string): Promise<st
 }
 
 /** Pages a `?book=<id>` link opens: the reader, the library, the home page and the old app entry. */
-const BOOK_LINK_PATHS = new Set(['/reader', '/reader/', '/library', '/library/', '/', '/index.html', '/app'])
+export const BOOK_LINK_PATHS = new Set(['/reader', '/reader/', '/library', '/library/', '/', '/index.html', '/app'])
 
 /** Routes whose JSON body names the book whose text they send to an AI provider, narrate or quote. */
-const BODY_BOOK_ROUTES = new Set([
+export const BODY_BOOK_ROUTES = new Set([
   '/api/chat',
   '/api/lab-chat',
   '/api/lab-recap',
@@ -124,7 +124,7 @@ const BODY_BOOK_ROUTES = new Set([
 ])
 
 /** Routes that name the book in the query (`bookId`). */
-const QUERY_BOOK_ROUTES = new Set([
+export const QUERY_BOOK_ROUTES = new Set([
   '/api/narration/chapter',
   '/api/edition-patches',
   '/api/share/preview',
@@ -144,7 +144,7 @@ export function bookIdsInBody(value: unknown, depth = 0, found: string[] = []): 
   return found
 }
 
-async function jsonBody(request: Request): Promise<unknown> {
+export async function jsonBody(request: Request): Promise<unknown> {
   try { return JSON.parse(await request.clone().text()) } catch { return null }
 }
 
@@ -239,7 +239,7 @@ export function restrictedBooksResponse(request: Request): Response {
 }
 
 /** Narrows a recap-preparation shelf to the books served here; a presence report for a restricted book is refused. */
-async function gateRecapPreparation(request: Request, restricted: (bookId: string) => boolean): Promise<Response | Request | null> {
+export async function gateRecapPreparation(request: Request, restricted: (bookId: string) => boolean, refuse: (request: Request) => Response = regionRefusalJson): Promise<Response | Request | null> {
   const body = await jsonBody(request) as { kind?: unknown; request?: unknown; candidates?: unknown } | null
   if (!body || typeof body !== 'object') return null
   if (body.kind === 'shelf' && Array.isArray(body.candidates)) {
@@ -247,7 +247,7 @@ async function gateRecapPreparation(request: Request, restricted: (bookId: strin
     if (kept.length === body.candidates.length) return null
     return new Request(request, { body: JSON.stringify({ ...body, candidates: kept }) })
   }
-  return bookIdsInBody(body).some(restricted) ? regionRefusalJson(request) : null
+  return bookIdsInBody(body).some(restricted) ? refuse(request) : null
 }
 
 /**
