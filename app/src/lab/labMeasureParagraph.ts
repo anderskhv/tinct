@@ -236,10 +236,11 @@ export function labMeasureParagraphInto(
     return p
   }
   const base = lineation!.from
-  replaceChildrenWith(p, ranges.map(([start, end]) => {
+  replaceChildrenWith(p, ranges.map(([start, end], index) => {
     const line = document.createElement('span')
     line.className = verseLineStarts(lineation?.text) ? 'lab-verse-line' : 'lab-speech-run'
-    const items = children.filter(child => base + child.at >= start && base + child.at < end)
+    // The fragment owns no index, so the last line takes what stands past its end.
+    const items = children.filter(child => base + child.at >= start && (base + child.at < end || index === ranges.length - 1))
     const speakerEnd = verseSpeakerEnd(lineation?.text, start)
     if (start < speakerEnd) {
       const speaker = document.createElement('span')

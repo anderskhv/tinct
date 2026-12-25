@@ -475,7 +475,7 @@ html[data-new-reader="1"][data-nr-bleed] .lab[data-new-reader="1"][data-nr-layou
 [data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] {
   --nr-paper-lift: #282828;
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine), (hover: none) and (pointer: coarse) and (orientation: landscape) and (min-width: 1000px) and (min-height: 500px), (hover: none) and (pointer: coarse) and (orientation: portrait) and (min-width: 740px) and (min-height: 900px) {
   /* Once the photographic plate canvas has drawn on desktop spread/Compare (including Dark boardless),
      it replaces the CSS board, stacks, tail, page shades, and table shadow (.nr-book::after — the plate draws
      its own outline shadow) while keeping .nr-cloth's layout box and DOM text untouched.
@@ -549,7 +549,7 @@ html[data-new-reader="1"][data-nr-bleed] .lab[data-new-reader="1"][data-nr-layou
 /* Direct entries can be read before the plate arrives. Use the same board,
    stack cuts and bowed page edges as the 1338-unit photograph during that
    interval. All dimensions are painted inside the existing book box. */
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine), (hover: none) and (pointer: coarse) and (orientation: landscape) and (min-width: 1000px) and (min-height: 500px), (hover: none) and (pointer: coarse) and (orientation: portrait) and (min-width: 740px) and (min-height: 900px) {
   .lab[data-new-reader="1"]:not([data-eink="true"]):not([data-theme="dark"]):not([data-nr-ribbon]) .lab-page-wrap[data-nr-surface="spread"] .nr-book:not([data-nr-plate="ready"]) {
     --nr-cold-unit: calc(var(--nr-book-h) / 1338);
     --nr-cold-left: var(--nr-plate-left-overhang, 0px);

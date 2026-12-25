@@ -29,6 +29,7 @@ import {
 import { NR_DOCK_EASE, NR_DOCK_MS } from './nrBookDock'
 import { NrFrontispiece } from '../opening/NrFrontispiece'
 import type { NrThrough } from '../realism/showThrough'
+import { LEATHER_QUERY } from '../realism/leatherQuery'
 
 export interface NrLeaf {
   /** Nothing on the leaf: chapter 1's left page before the opening. */
@@ -37,7 +38,6 @@ export interface NrLeaf {
   folio?: string | null
 }
 
-const DESKTOP_PLATE_QUERY = '(hover: hover) and (pointer: fine)'
 const PLATE_PAD = 60
 /** How long the CSS book takes to give way to the drawn plate (realism/styles.css "painting" → "fading" → "ready"):
  *  the canvas fades in under it for 120 ms, then the CSS book fades out over 240 ms. */
@@ -96,7 +96,7 @@ function isDesktopPlateEligible(book: HTMLElement): { eligible: boolean; root: H
   const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
   if (!root) return { eligible: false, root: null, dark: false }
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return { eligible: false, root, dark: false }
-  if (!window.matchMedia(DESKTOP_PLATE_QUERY).matches) return { eligible: false, root, dark: false }
+  if (!window.matchMedia(LEATHER_QUERY).matches) return { eligible: false, root, dark: false }
   if (root.dataset.eink === 'true' || document.documentElement.dataset.eink === 'true') return { eligible: false, root, dark: false }
   // Book mode's opening (delight/readerOpening.ts) is cut from the plate: it is drawn under that overlay.
   if (document.documentElement.hasAttribute('data-nr-book-opening') && !document.documentElement.hasAttribute('data-nr-delight-opening')) return { eligible: false, root, dark: false }
@@ -163,7 +163,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion, through, front
     enterTried = true
     const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
     const html = document.documentElement
-    if (!root || book.closest('.nr-front') || typeof window.matchMedia !== 'function' || !window.matchMedia(DESKTOP_PLATE_QUERY).matches) return
+    if (!root || book.closest('.nr-front') || typeof window.matchMedia !== 'function' || !window.matchMedia(LEATHER_QUERY).matches) return
     if (root.dataset.eink === 'true' || html.dataset.eink === 'true' || root.dataset.nrSettled === 'true') return
     if (html.hasAttribute('data-nr-book-opening') || html.hasAttribute('data-nr-arrive') || root.hasAttribute('data-nr-arrive') || (window as unknown as { __tinctOpening?: unknown }).__tinctOpening) return
     // Only a reader who came here from another page of Tinct (the library, another book): a reload or a link from

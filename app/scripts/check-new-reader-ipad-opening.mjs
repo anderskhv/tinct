@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+/**
+ * Opening a book on an iPad (Anders, 25 Dec 2026, on his own: "ipad is still not great, doesnt open well"). WebKit at an
+ * iPad's sizes, by touch, sideways and upright, for a first opening and a return, with a cover whose art runs to its
+ * edges (Apology: it once opened onto a blank page) and one whose art does not:
+ *   - sideways the book flies from the shelf and opens as the leather book, on textured paper; upright it flies up and
+ *     unrolls as Scroll, on a first opening; never the phone's opening;
+ *   - it leaves the shelf within MOVES_MS of the reader's first frame and never gives up;
+ *   - no frame between the tap and the open book is blank: the library or the book is always on screen;
+ *   - sideways, a tap on the right-hand page turns the title page.
+ *
+ *   node scripts/check-new-reader-ipad-opening.mjs [--base http://127.0.0.1:3210] [--out artifacts/new-reader/ipad-opening]
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { webkit } from '@playwright/test'
+import { markInternal } from './lib/internalTraffic.cjs'
+
+const args = process.argv.slice(2)
+const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
+const BASE = option('--base', 'http://127.0.0.1:3210').replace(/\/(reader|library)$/, '')
+const OUT = option('--out', 'artifacts/new-reader/ipad-opening')
+const MOVES_MS = 1500
+fs.mkdirSync(OUT, { recursive: true })
+let failed = 0
+const check = (name, ok, detail = '') => { if (!ok) failed += 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` ${detail}` : ''}`) }
+
+const browser = await markInternal(await webkit.launch())
+for (const [way, width, height] of [['sideways', 1024, 650], ['sideways', 1366, 900], ['upright', 820, 1060]]) for (const [book, back] of [['apology', false], ['jane-eyre', false], ['apology', true]]) {
+  const name = `iPad ${way} ${width}, ${book}${back ? ', a return' : ''}`
+  const context = await browser.newContext({ viewport: { width, height }, screen: { width: 820, height: 1180 }, hasTouch: true, deviceScaleFactor: 2, serviceWorkers: 'block' })
+  try {
+    await context.addInitScript(() => {
+      Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 })
+      if (location.pathname !== '/reader') return
+      // What stands on screen, frame by frame: the opening's own layer with something in it, or the reader.
+      window.__bare = 0; window.__seen = 0
+      const look = () => {
+        const layer = document.getElementById('nr-opening'), lab = document.querySelector('.lab')
+        if (layer?.querySelector('[data-nr-opening-shelf]')) window.__shelf = true
+        if (layer || lab) {
+          window.__seen += 1
+          const drawn = layer && [...layer.querySelectorAll('canvas, img, [style*="background-image"]')].some(node => { const r = node.getBoundingClientRect(); return r.width * r.height > innerWidth * innerHeight * .3 && getComputedStyle(node).visibility !== 'hidden' })
+          if (layer && !drawn && !(lab && lab.dataset.readerReady === 'true')) window.__bare += 1
+        }
+        requestAnimationFrame(look)
+      }
+      requestAnimationFrame(look)
+    })
+    await context.route('**/api/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }))
+    const page = await context.newPage(), errors = []
+    page.on('pageerror', error => { if (!/access control checks|Failed to fetch|aborted/i.test(error.message)) errors.push(error.message) })
+    const on = 'sharedReader=1&newReader=1'
+    if (back) {
+      await page.goto(`${BASE}/reader?book=${book}&chapter=2&${on}`)
+      await page.locator('.lab[data-reader-ready="true"]').waitFor({ timeout: 60000 })
+      await page.waitForTimeout(1500)
+      await page.keyboard.press('ArrowRight')
+      await page.waitForTimeout(1500)
+    }
+    await page.goto(`${BASE}/library?${on}`)
+    await page.waitForFunction(() => document.documentElement.classList.contains('library-ready'), null, { timeout: 60000 })
+    const cover = page.locator(`#shelves canvas[data-book="${book}"]`).first()
+    await cover.waitFor({ state: 'attached', timeout: 30000 })
+    await cover.evaluate(node => node.scrollIntoView({ block: 'center' }))
+    await page.waitForTimeout(2500)
+    await cover.tap()
+    await page.waitForURL(/\/reader/, { timeout: 30000 })
+    await page.locator('.lab[data-reader-ready="true"]').waitFor({ timeout: 60000 })
+    await page.waitForFunction(() => !document.getElementById('nr-opening'), null, { timeout: 30000 })
+    await page.waitForTimeout(2500)
+    await page.screenshot({ path: path.join(OUT, `${way}-${width}-${book}${back ? '-back' : ''}.png`) })
+    const seen = await page.evaluate(() => {
+      const trace = window.__tinctOpeningLast, lab = document.querySelector('.lab')
+      return { layout: lab.dataset.nrLayout, bare: window.__bare, frames: window.__seen, place: lab.dataset.place,
+        plate: document.querySelector('[data-nr-plate]')?.dataset.nrPlate ?? null,
+        grain: performance.getEntriesByType('resource').some(entry => /paper-grain/.test(entry.name)),
+        shelf: window.__shelf ?? false,
+        trace: trace && { view: trace.view, mode: trace.mode, settled: trace.settled, waits: trace.moved == null ? null : Math.round(trace.moved - trace.t0), scroll: !!trace.scroll } }
+    })
+    const told = JSON.stringify(seen)
+    check(`${name}: ${way === 'upright' ? 'reads Scroll' : 'reads the two-page book, its board and paper drawn'}`, way === 'upright' ? seen.layout === 'margin' : seen.layout === 'spread' && seen.plate === 'ready', told)
+    // How many frames there are is the machine's speed (14 on a busy CI runner), so eight is enough to know the watch ran.
+    check(`${name}: on textured paper`, seen.grain)
+    if (way === 'upright' && back) check(`${name}: opens straight onto the place, with no phone opening`, seen.trace == null, told)
+    else {
+      check(`${name}: the opening is ${way === 'upright' ? "Scroll's: the book flies and unrolls" : "the leather book's flight"}`,
+        !!seen.trace && seen.trace.settled == null && (way === 'upright' ? seen.trace.view === 'sheet' && seen.trace.scroll : seen.trace.view === 'spread' && seen.trace.mode === 'fade'), told)
+      check(`${name}: the library's picture stands behind the book (it fits Safari's storage on a Retina screen)`, seen.shelf)
+      check(`${name}: the book leaves the shelf at once`, seen.trace?.waits != null && seen.trace.waits <= MOVES_MS, `${seen.trace?.waits} ms`)
+      check(`${name}: the library or the book is on screen in every frame`, seen.frames >= 8 && seen.bare === 0, `${seen.bare} bare of ${seen.frames}`)
+    }
+    if (way === 'sideways' && !back) {
+      await page.touchscreen.tap(width - 60, height / 2)
+      // The turn itself, however long a slow machine takes to draw it.
+      await page.waitForFunction(() => document.querySelector('.lab').dataset.nrFly !== 'flyleaf', null, { timeout: 12000 }).catch(() => {})
+      const fly = await page.evaluate(() => document.querySelector('.lab').dataset.nrFly ?? null)
+      check(`${name}: a tap on the right-hand page turns the title page`, fly !== 'flyleaf', String(fly))
+    }
+    check(`${name}: no page error`, errors.length === 0, errors.join(' / ').slice(0, 300))
+  } catch (error) {
+    check(`${name}: ran`, false, String(error).slice(0, 300))
+  }
+  await context.close()
+}
+await browser.close()
+console.log(failed ? `${failed} failed` : 'all passed')
+process.exit(failed ? 1 : 0)

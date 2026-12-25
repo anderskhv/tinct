@@ -287,7 +287,8 @@ export function renderWordGroups<T extends { text: string }>(
   if (!ranges) return rendered.map(item => item.node)
   const base = lineation!.from
   return ranges.map(([start, end], index) => {
-    const items = rendered.filter(item => base + item.at >= start && base + item.at < end)
+    // As in labMeasureParagraph: the last line takes the page-edge fragment, or the split word's first half is lost.
+    const items = rendered.filter(item => base + item.at >= start && (base + item.at < end || index === ranges.length - 1))
     const speakerEnd = verseSpeakerEnd(lineation?.text, start)
     const verse = verseLineStarts(lineation?.text)
     // The new reader names each verse line and prints every tenth line's number in the margin (STATES.md F343); the

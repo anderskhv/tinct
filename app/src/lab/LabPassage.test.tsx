@@ -1,3 +1,4 @@
+import { registerShakespeareSpeakers } from './labVerseLines'
 // @vitest-environment jsdom
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
@@ -1277,6 +1278,16 @@ it('colours a page-edge word fragment using its source narration position', () =
   const fragment = screen.getByTestId('lab-word-fragment')
   expect(fragment.classList.contains('is-upcoming')).toBe(true)
   expect(fragment.hasAttribute('data-word-index')).toBe(false)
+})
+
+it('keeps the first half of a word split over the page in a text drawn line by line', () => {
+  // Hamlet and Moby-Dick chapter 40 lost it: the fragment stands past the last line's end (UX check, 25 Dec 2026).
+  const page = { paragraphIndex: 0, from: 0, to: 4, segments: [{paragraphIndex:0,from:0,to:4,tailFragment:2}] }
+  const speech = 'HAMLET. To be, or becoming the question'
+  registerShakespeareSpeakers([speech])
+  render(<LabPassage {...passageProps([speech], page)} />)
+  expect(document.querySelector('.lab-speech-run, .lab-verse-line')).toBeTruthy()
+  expect(screen.getByTestId('lab-word-fragment').textContent).toContain('be')
 })
 
 it('uses the outside desktop edges for extending selection, not the gutter or last line', () => {

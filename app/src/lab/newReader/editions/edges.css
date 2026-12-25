@@ -67,35 +67,30 @@
   top: calc(var(--nr-book-y) + var(--nr-book-h) + var(--nr-pane-foot));
 }
 
-/* ── Tablet flat: the spread scaled to the height (rule 4.6; measurements.md "Tablet flat") ────────────────────────
-   Book W − 86 wide, centred; top 92; height H − 184; margins outer 66, inner 42, top 76, bottom 59; foot 38 under. */
+/* ── Tablet flat: the spread fills the screen (rule 4.6; Anders on his iPad, 25 Dec 2026: "horizontal the book looks too
+   small imo... too low, too much margin") ─────────────────────────────────────────────────────────────────────────
+   Book W − 40 wide, centred; top 58; height H − 94 (was W − 86, 92, H − 184); margins outer 58, inner 42, top and
+   bottom 54; foot 16 under. The opening lands on the same box (openingScene.ts OPENING_FLAT). */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="flat"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) {
-  --nr-book-w: calc(100vw - 86px);
-  --nr-book-h: calc(100dvh - 184px);
-  --nr-book-y: 92px;
-  /* Its running heads and folios stand where they stood before the spread's book margins (owner ruling 10 Dec 2026
-     applies to the desktop spread only). */
-  --nr-running-head-y: clamp(18px, calc(var(--nr-book-h) * .05), 40px);
-  --nr-folio-y: clamp(14px, calc(var(--nr-book-h) * .039), 31px);
+  --nr-book-w: calc(100vw - 40px);
+  --nr-book-h: calc(100dvh - 94px);
+  --nr-book-y: 58px;
+  --nr-running-head-y: 18px;
+  --nr-folio-y: 18px;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="flat"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap[data-nr-surface] {
-  --desktop-pad-x: calc(66px * var(--lab-reader-margin-scale, 1));
-  --desktop-pad-top: 76px;
-  --desktop-pad-bottom: 59px;
+  --desktop-pad-x: calc(58px * var(--lab-reader-margin-scale, 1));
+  --desktop-pad-top: 54px;
+  --desktop-pad-bottom: 54px;
   --desktop-gutter: calc(2 * 42px * var(--lab-reader-margin-scale, 1));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="flat"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-foot.is-desktop {
-  top: calc(var(--nr-book-y) + var(--nr-book-h) + 38px);
+  top: calc(var(--nr-book-y) + var(--nr-book-h) + 16px);
 }
 
-/* A low tablet window (an iPhone Duo opened flat and sideways, 951 × 585): the desk and the margins give their room to
-   the text, 13 lines a page where the rule above leaves 9. Book W − 40, top 58, height H − 94; margins outer 52, inner
-   38, top and bottom 44 (LabApp's first estimate of the measure says the same). */
+/* A low tablet window (an iPhone Duo opened flat and sideways, 951 × 585): narrower margins, 13 lines a page. */
 @media (max-height: 639.98px) {
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="flat"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) {
-    --nr-book-w: calc(100vw - 40px);
-    --nr-book-h: calc(100dvh - 94px);
-    --nr-book-y: 58px;
     --nr-running-head-y: 14px;
     --nr-folio-y: 14px;
   }
@@ -104,9 +99,6 @@
     --desktop-pad-top: 44px;
     --desktop-pad-bottom: 44px;
     --desktop-gutter: calc(2 * 38px * var(--lab-reader-margin-scale, 1));
-  }
-  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-pane="flat"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-foot.is-desktop {
-    top: calc(var(--nr-book-y) + var(--nr-book-h) + 16px);
   }
 }
 

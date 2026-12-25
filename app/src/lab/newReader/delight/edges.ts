@@ -68,6 +68,17 @@ export async function canvasURL(c: HTMLCanvasElement, pixels?: ImageData): Promi
 
 const canvas = (w: number, h: number): HTMLCanvasElement => Object.assign(document.createElement('canvas'), { width: w, height: h })
 
+/**
+ * The plate copied into memory once, for the opening's cuts. Each cut read the plate itself back from the graphics card,
+ * which stopped the book's flight for 50 ms in all (Chrome, 25 Dec 2026). The plate on the page stays the card's own.
+ */
+export function plateInMemory(P: PlateSource): PlateSource {
+  const c = canvas(P.canvas.width, P.canvas.height), x = c.getContext('2d', { willReadFrequently: true })
+  if (!x) return P
+  x.drawImage(P.canvas, 0, 0)
+  return { ...P, canvas: c }
+}
+
 /** Where the left page's paper begins (CSS px from the page block's left): the board comes right up to it. */
 export function edgeCut(G: BookGeom, P: PlateSource): number {
   const { dpr } = P, y = Math.round((P.oy + G.H / 2) * dpr), n = Math.round(G.mid / 3 * dpr)
@@ -79,7 +90,7 @@ export function edgeCut(G: BookGeom, P: PlateSource): number {
 /** A whole page in its true shape (the bow by the spine included, the stack at the fore-edge left out), board transparent. */
 export async function pageShape(G: BookGeom, P: PlateSource, side: 'l' | 'r', cut = edgeCut(G, P)): Promise<PageShape> {
   const { dpr } = P, w = G.mid - cut, c = canvas(Math.round(w * dpr), Math.round(G.H * dpr))
-  const x = c.getContext('2d')!, x0 = side === 'r' ? P.ox + G.mid : P.ox + cut
+  const x = c.getContext('2d', { willReadFrequently: true })!, x0 = side === 'r' ? P.ox + G.mid : P.ox + cut
   x.drawImage(P.canvas, x0 * dpr, P.oy * dpr, w * dpr, G.H * dpr, 0, 0, c.width, c.height)
   const im = x.getImageData(0, 0, c.width, c.height), d = im.data
   for (let i = 0; i < d.length; i += 4) {
@@ -146,7 +157,7 @@ export function boardPrintBox(w: number, h: number, cut: number) {
 /** One bitmap for both the moving cover and the open board. */
 export async function leftHalfURL(G: BookGeom, P: PlateSource, w: number, h: number, pastedown: { cut: number; top: string; bottom: string } | null): Promise<string> {
   const { dpr } = P, c = canvas(Math.round(w * dpr), Math.round(h * dpr))
-  const x = c.getContext('2d')!
+  const x = c.getContext('2d', { willReadFrequently: true })!
   x.drawImage(P.canvas, (P.ox + G.mid - w) * dpr, (P.oy - G.ov.t) * dpr, w * dpr, h * dpr, 0, 0, w * dpr, h * dpr)
   if (pastedown) {
     const cut = Math.floor((w - G.mid + pastedown.cut) * dpr)

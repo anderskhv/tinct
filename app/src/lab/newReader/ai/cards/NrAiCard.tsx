@@ -312,7 +312,7 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
       const room = sideways && anchor?.fromNumber ? 0 : Math.min(COLUMN_ROOM, columnBottom - columnTop)
       const left = right + gutter, top = Math.max(columnTop, Math.min((lines.first.top + lines.first.bottom) / 2 - HEAD_AT, columnBottom - Math.max(card.offsetHeight, room)))
       // Full width to 24px from the window's right edge (owner ruling, Anders, 14 Dec 2026).
-      const colWidth = sideways ? Math.round(window.innerWidth - gutter - left) : Math.max(240, Math.round(window.innerWidth - 24 - left))
+      const colWidth = sideways ? Math.round(window.innerWidth - gutter - left) : Math.round(Math.max(Math.min(240, window.innerWidth - 12 - left), window.innerWidth - 24 - left)) /* never past the window (an iPad upright) */
       // Its height is what the window had under it when it opened: past that its answer scrolls inside it, its field in
       // view at its foot (owner ruling 11 Dec 2026).
       const max = Math.max(160, columnBottom - top)

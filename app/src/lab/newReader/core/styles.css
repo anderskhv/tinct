@@ -1005,7 +1005,7 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
    grained paper, lifted by the grain's mean so ink/paper contrast is unchanged on average (rule 2.10). The spine
    shade, the gaps (6.2), the fades and the room are as they were. Dark, e-ink, the phone held sideways and a tablet
    keep today's sheet. */
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine), (hover: none) and (pointer: coarse) and (orientation: landscape) and (min-width: 1000px) and (min-height: 500px), (hover: none) and (pointer: coarse) and (orientation: portrait) and (min-width: 740px) and (min-height: 900px) {
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter::before {
     background: var(--nr-leather, none) 0 0 / 280px 280px, linear-gradient(180deg, var(--nr-cloth-top), var(--nr-cloth-bottom));
     background-blend-mode: overlay, normal;

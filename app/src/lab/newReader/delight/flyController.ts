@@ -13,6 +13,7 @@
  */
 import { readerOpening, warmEndpaper, type ReaderOpening } from './readerOpening'
 import { openingTwo } from '../opening/openingTwo'
+import { LEATHER_QUERY } from '../realism/leatherQuery'
 import { BOARD_SWING_MS } from '../opening/openingScene'
 
 /** The second opening's swing (D12): the board's 600–1800 ms of S.open played in 700 ms, from the moment the book lands. */
@@ -40,7 +41,7 @@ export interface FlyState {
 /** The reader's state, from the reader root (LabApp's data-* attributes). */
 export function readState(root: HTMLElement | null): FlyState | null {
   if (!root) return null
-  const d = root.dataset, fine = matchMedia('(hover: hover) and (pointer: fine)').matches
+  const d = root.dataset, fine = matchMedia(LEATHER_QUERY).matches
   const settled = d.nrSettled === 'true', laidOut = d.readerReady === 'true'
   const leafReady = !!root.querySelector('[data-testid="nr-front-landing"] [data-testid="nr-title-page"]')
   return {
@@ -66,7 +67,18 @@ export function flyController(hooks: FlyHooks) {
   let op: ReaderOpening | null = null
   let busy = false
   let looking = false
+  let looks = 0
   let warmed = false
+  let opening = false
+  // The title page as the turning leaf carries it: an edition picked afterwards makes the leaf stale.
+  let leafTitle: string | null = null
+  const liveTitle = () => h.root()?.querySelector('.nr-front.is-landing .nr-front-title')?.innerHTML ?? null
+  const stale = () => !!op && !opening && stage === 'flyleaf' && liveTitle() !== leafTitle
+  const swing = (o: ReaderOpening | null, ...args: Parameters<ReaderOpening['open']>) => {
+    if (!o) return
+    opening = true
+    void o.open(...args).finally(() => { opening = false; if (o === op && stale()) void rest() })
+  }
   const two = openingTwo()
   // The second opening (D12): the plate's runtime and pictures are asked for while the book still flies (the opening is
   // cut from the plate), and the opening's overlay (openingRun.ts, `window.__tinctOpening`) says when the flown book
@@ -90,12 +102,18 @@ export function flyController(hooks: FlyHooks) {
     if (!root || !s) return null
     const plate = two ? ':is([data-nr-plate="painting"], [data-nr-plate="fading"], [data-nr-plate="ready"]) > .nr-book-plate' : '[data-nr-plate="ready"] > .nr-book-plate'
     for (let i = 0; i < 240 && !root.querySelector(plate); i++) await new Promise((r) => requestAnimationFrame(r))
+    if (variant === 'after') leafTitle = liveTitle()
     return readerOpening({ root, bookId: s.bookId, reduced: s.reduced, variant, onPages: (pages) => { if (variant === 'after') show(stage === 'back' && pages === 'first' ? 'back' : pages) } }).catch(() => null)
   }
 
   const turn = async (dir: 1 | -1) => {
     busy = true
     try {
+      if (dir === 1 && stale()) {
+        // Picked an edition and turned at once: the leaf that turns is the page as it reads now.
+        const next = await mount()
+        if (next) { op?.dispose(); op = next; next.rest() }
+      }
       op ??= await mount()
       if (!op) { show(dir === 1 ? 'first' : 'flyleaf'); return }
       await op.turn(dir)
@@ -119,7 +137,7 @@ export function flyController(hooks: FlyHooks) {
           busy = false
           if (!next || stage !== 'flyleaf' || op) { next?.dispose(); return }
           op = next
-          if (flown()) void next.open(SWING_FROM, { after, span: SWING_MS })
+          if (flown()) swing(next, SWING_FROM, { after, span: SWING_MS })
           else next.rest()
         })
       } else if (stage === 'flyleaf') void rest()
@@ -127,6 +145,21 @@ export function flyController(hooks: FlyHooks) {
     }, 250)
   }
   window.addEventListener('resize', onResize)
+
+  let touch: { x: number; y: number } | null = null
+  const onTouchStart = (event: TouchEvent) => {
+    const point = event.touches[0], target = event.target as Element | null
+    touch = stage === 'flyleaf' && event.touches.length === 1 && h.root()?.contains(target)
+      && !target?.closest('button, a, input, select, textarea, [role="dialog"], .nr-header, .nr-card, .lab-chat') ? { x: point.clientX, y: point.clientY } : null
+  }
+  const onTouchEnd = (event: TouchEvent) => {
+    const from = touch, point = event.changedTouches[0]
+    touch = null
+    const book = h.root()?.querySelector('.lab-page-wrap')?.getBoundingClientRect()
+    if (from && point && book && turnsFlyleaf(from, { x: point.clientX, y: point.clientY }, book)) api.forward()
+  }
+  window.addEventListener('touchstart', onTouchStart, { passive: true })
+  window.addEventListener('touchend', onTouchEnd, { passive: true })
 
   const rest = async () => {
     const previous = op
@@ -188,14 +221,20 @@ export function flyController(hooks: FlyHooks) {
         h.ready()
         // From the library's flight the book is already on the table: S.open from t = 450 (S.fromlib hands over there).
         // The second opening (D12): the swing is made ready while the book still flies, and played when it lands.
-        if (lands) void o?.open(SWING_FROM, { after: lands, span: SWING_MS })
-        else void o?.open(flown() ? 450 : 0)
+        if (lands) swing(o, SWING_FROM, { after: lands, span: SWING_MS })
+        else swing(o, flown() ? 450 : 0)
       })
-    } else if (stage === 'flyleaf' && !op && s.leafReady && s.settled) void rest()
+    } else if (stage === 'flyleaf' && s.leafReady && s.settled && (!op || stale())) void rest()
     else if (stage === 'back' && s.leafReady) void turn(-1)
+    // Paged back to from further in, the title page is drawn after the reader's last render: look until it is there, or
+    // it stood beside a white page instead of the marbled endpaper.
+    else if (stage === 'flyleaf' && !op && !looking && looks > 0) {
+      looks--; looking = true
+      requestAnimationFrame(() => { looking = false; s = readState(h.root()); step() })
+    }
   }
 
-  return {
+  const api = {
     update() {
       const root = h.root()
       // The in-app F toggle changes the page box even when the browser
@@ -222,11 +261,23 @@ export function flyController(hooks: FlyHooks) {
     back(): boolean {
       // No turned leaf to bring back (the landing went away, e.g. for a whole-book card, and its pictures with it): the
       // title page comes back at rest, live, as after the opening (release 3: it stayed hidden in 'back', the links dead).
-      if (!op && (stage === null || !s?.landing)) { show('flyleaf'); h.land(); return true }
+      if (!op && (stage === null || !s?.landing)) { show('flyleaf'); h.land(); looks = 180; requestAnimationFrame(() => api.update()); return true }
       if (stage === 'first' || !s?.landing) { show('back'); h.land() }
       return true
     },
-    dispose() { window.clearTimeout(timer); window.removeEventListener('resize', onResize); drop(); show(null) },
+    dispose() { window.clearTimeout(timer); window.removeEventListener('resize', onResize); window.removeEventListener('touchstart', onTouchStart); window.removeEventListener('touchend', onTouchEnd); drop(); show(null) },
   }
+  return api
 }
+/**
+ * What a finger did on the title page (a tablet held sideways): its pages lie under the flyleaf, hidden, so the reader's
+ * own touches have nothing to land on there. A tap on the right-hand page or a clear swipe to the left turns the leaf.
+ */
+export function turnsFlyleaf(from: { x: number; y: number }, to: { x: number; y: number }, book: { left: number; right: number; top: number; bottom: number }): boolean {
+  const dx = to.x - from.x, dy = to.y - from.y
+  if (dx <= -24 && Math.abs(dx) > Math.abs(dy) * 1.2) return true
+  const middle = (book.left + book.right) / 2
+  return Math.hypot(dx, dy) < 10 && to.x > middle && to.y > book.top && to.y < book.bottom
+}
+
 export type FlyController = ReturnType<typeof flyController>

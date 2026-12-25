@@ -12,8 +12,9 @@
  *      on a phone, a tablet, in Dark or e-ink. Nothing shifts when they arrive (no layout-shift entry after settle).
  *   3. The turning leaf is the same paper: during a turn on the spread and in Compare the leaf's pages carry the
  *      grain. Frame times and long tasks during 600 ms turns (six a round, Book, 1440 × 900) are printed; with
- *      --before, three rounds on each build, interleaved, and the grain must add no long frames: frames over 33 ms
- *      after ≤ before + max(3, 25 %), the 95th percentile within 4 ms, long-task time ≤ before × 1.25 + 50 ms.
+ *      --before, three rounds on each build, interleaved (six more when unclear), and the grain must add no long frames
+ *      (frames over 33 ms and over 20 ms within the noise of such a count, or the 95th percentile within 4 ms), no
+ *      processor time (median of a turn ≤ before × 1.15 + 3 ms) and no long-task time (≤ before × 1.25 + 50 ms).
  *   3b. With --before: CPU time to the ready mark (TESTS.md V3), median of fifteen interleaved loads on each build, for the
  *      spread, Compare and the margin reader: after ≤ before × 1.05 + 15 ms (the textures come after settle).
  *   4. With --before <base>: nothing else moved. Every case below is shot on both builds:
@@ -478,10 +479,12 @@ if (!ONLY || ONLY === 'gates') {
       const { context, page } = await open(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true })
       const textures = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).map(entry => entry.name.replace(/^.*\//, '')))
       // The phone's page is the theme's paper stock (owner feedback 18 Dec 2026): its one tile and nothing else. The
-      // phone held sideways and the tablets keep the cloth book and the plain paper. The page turn draws the same tile
+      // phone held sideways and an Android tablet's page keep the cloth book and the plain paper; the tablet held
+      // sideways reads the desktop's leather book (Anders, 25 Dec 2026: "its pages lack transparency and texture"). The page turn draws the same tile
       // on its sheets (slidePaper.ts, 24 Dec): a second read of one file, from the cache on the live site (this server
       // sends no-store), so the files are counted, not the reads.
       if (hand.layout === 'phone') check(`textures ${hand.layout} ${theme.name}: the paper tile and nothing else (the handheld keeps the cloth book)`, new Set(textures).size === 1 && /^paper-grain/.test(textures[0]), JSON.stringify(textures))
+      else if (hand.layout === 'tablet-flat' && theme.name !== 'dark') check(`textures ${hand.layout} ${theme.name}: the leather book's paper and shade`, textures.some(name => /^paper-grain/.test(name)) && textures.some(name => /^pages-shade/.test(name)), JSON.stringify(textures))
       else check(`textures ${hand.layout} ${theme.name}: none fetched (the handheld keeps the cloth book)`, textures.length === 0, `${textures.length} texture request(s)`)
       await context.close()
     }
@@ -493,10 +496,14 @@ async function turns(base, layout, label) {
   const theme = THEMES[0]
   const { context, page } = await open(base, { state: layout.state, theme, viewport: SIZES[0] })
   await page.mouse.move(720, 470)
+  const cdp = await context.newCDPSession(page)
+  await cdp.send('Performance.enable')
+  const busy = async () => (await cdp.send('Performance.getMetrics')).metrics.find(m => m.name === 'TaskDuration').value * 1000
   const out = []
   let leafGrain = null
   for (let i = 0; i < 6; i++) {
     const key = i < 3 ? 'ArrowRight' : 'ArrowLeft'
+    const from = await busy()
     const sample = await page.evaluate(async key => {
       const longTasks = []
       const observer = new PerformanceObserver(list => { for (const entry of list.getEntries()) longTasks.push(Math.round(entry.duration)) })
@@ -522,6 +529,7 @@ async function turns(base, layout, label) {
       return { frames, longTasks, grain }
     }, key)
     if (sample.grain !== null && leafGrain === null) leafGrain = sample.grain
+    sample.busy = await busy() - from
     out.push(sample)
     await page.waitForTimeout(300)
   }
@@ -535,6 +543,7 @@ async function turns(base, layout, label) {
     longTasks: out.flatMap(s => s.longTasks), leafGrain: Boolean(leafGrain && /paper-grain/.test(leafGrain)),
   }
   Object.defineProperty(summary, 'raw', { value: frames, enumerable: false })
+  Object.defineProperty(summary, 'busy', { value: out.map(s => s.busy), enumerable: false })
   console.log(`  turns ${label} ${layout.layout}: ${JSON.stringify(summary)}`)
   return summary
 }
@@ -542,28 +551,41 @@ async function turns(base, layout, label) {
 if (!ONLY || ONLY === 'turns' || ONLY === 'gates') {
   const rows = []
   const pool = list => {
+    const busy = list.flatMap(r => r.busy).sort((x, y) => x - y)
     const frames = list.flatMap(r => r.raw).sort((x, y) => x - y)
     const q = p => frames.length ? Math.round(frames[Math.min(frames.length - 1, Math.floor(p * frames.length))] * 10) / 10 : null
-    return { turns: list.reduce((n, r) => n + r.turns, 0), frames: frames.length, medianMs: q(0.5), p95Ms: q(0.95), p99Ms: q(0.99), maxMs: q(1),
+    return { turns: list.reduce((n, r) => n + r.turns, 0), busyMs: Math.round(busy[busy.length >> 1] * 10) / 10, frames: frames.length, medianMs: q(0.5), p95Ms: q(0.95), p99Ms: q(0.99), maxMs: q(1),
       over20: frames.filter(f => f > 20).length, over33: frames.filter(f => f > 33.4).length,
       longTasks: list.flatMap(r => r.longTasks), longTaskMs: list.flatMap(r => r.longTasks).reduce((x, y) => x + y, 0) }
   }
   for (const layout of DESKTOP.slice(0, 2)) {
     // Rounds of six turns, before and after interleaved, so the machine's load falls on both alike.
     const before = [], after = []
-    for (let round = 0; round < (BEFORE ? 3 : 1); round++) {
-      if (BEFORE) before.push(await turns(BEFORE, layout, `before r${round + 1}`))
-      after.push(await turns(AFTER, layout, `after r${round + 1}`))
+    // Each build goes first in every other round. Eighteen turns hold a handful of long frames, so their count is mostly
+    // luck (25 Dec 2026: the same build against itself differed as much as before and after; CI said 1 against 5, then
+    // 13 against 8). A miss is therefore measured again, once, with six more rounds, and judged on all of them.
+    const measure = async rounds => {
+      for (let i = 0; i < rounds; i++) {
+        const round = after.length + 1
+        const pair = [[BEFORE, before, 'before'], [AFTER, after, 'after']].filter(([base]) => base)
+        for (const [base, list, label] of round % 2 ? pair : pair.reverse()) list.push(await turns(base, layout, `${label} r${round}`))
+      }
     }
+    // Two standard deviations of the difference between two such counts.
+    const within = (now, then) => now <= then + Math.max(3, Math.ceil(then * 0.25), Math.ceil(2 * Math.sqrt(2 * then)))
+    const fine = (a, b) => within(a.over33, b.over33) && (a.p95Ms <= b.p95Ms + 4 || within(a.over20, b.over20)) && a.busyMs <= b.busyMs * 1.15 + 3
+    await measure(BEFORE ? 3 : 1)
+    if (BEFORE && !fine(pool(after), pool(before))) { console.log(`  turns ${layout.layout}: unclear, six more rounds`); await measure(6) }
     const a = pool(after)
     check(`turn ${layout.layout}: the turning leaf is the grained paper`, after.every(r => r.leafGrain === true))
     if (BEFORE) {
       const b = pool(before)
       rows.push({ layout: layout.layout, before: b, after: a })
       console.log(`  turns ${layout.layout} pooled: before ${JSON.stringify(b)}\n  turns ${layout.layout} pooled: after  ${JSON.stringify(a)}`)
-      // The grain adds no long frames: frames over two refreshes and the 95th percentile within noise of the base build.
-      check(`turn ${layout.layout}: no more long frames than the base build (over 33 ms: after ≤ before + max(3, 25 %); p95 ≤ before + 4 ms)`,
-        a.over33 <= b.over33 + Math.max(3, Math.ceil(b.over33 * 0.25)) && a.p95Ms <= b.p95Ms + 4, `before ${b.over33} / p95 ${b.p95Ms} ms, after ${a.over33} / p95 ${a.p95Ms} ms`)
+      // The grain adds no long frames, and no work: the processor time of a turn hardly varies, so it is the sharper measure.
+      check(`turn ${layout.layout}: no more long frames than the base build (over 33 ms, and over 20 ms or p95: within the noise of the count)`,
+        within(a.over33, b.over33) && (a.p95Ms <= b.p95Ms + 4 || within(a.over20, b.over20)), `before ${b.over33}, ${b.over20} / p95 ${b.p95Ms} ms, after ${a.over33}, ${a.over20} / p95 ${a.p95Ms} ms`)
+      check(`turn ${layout.layout}: a turn takes no more processor time (median: after ≤ before × 1.15 + 3 ms)`, a.busyMs <= b.busyMs * 1.15 + 3, `before ${b.busyMs} ms, after ${a.busyMs} ms`)
       check(`turn ${layout.layout}: no more long-task time than the base build (after ≤ before × 1.25 + 50 ms)`, a.longTaskMs <= b.longTaskMs * 1.25 + 50,
         `before ${b.longTaskMs} ms ${JSON.stringify(b.longTasks)}, after ${a.longTaskMs} ms ${JSON.stringify(a.longTasks)}`)
     } else {
@@ -673,9 +695,11 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-
 /**
  * Cases whose reference is shot from this build (owner rulings of 18 Dec 2026, fb18-paper: White is neutral, its ground
  * and its fold's shade; Dark is fully greyscale, its tone and the bar's edition label #989898; ERRATA.md). The before
- * picture is this build's own with the same CSS as the after picture, so these five compare against this release.
+ * picture is this build's own with the same CSS as the after picture, so these compare against this release.
  */
-const OWN_REFERENCE = new Set(['margin-dark-1440x900', 'margin-dark-1280x800', 'phone-light', 'tablet-flat-light', 'tablet-flat-dark'])
+const OWN_REFERENCE = new Set(['margin-dark-1440x900', 'margin-dark-1280x800', 'phone-light', 'tablet-flat-light', 'tablet-flat-dark',
+  // The tablet held sideways has the desktop's book since 25 Dec 2026 (Anders: "the book looks too small"), e-ink at its size.
+  'tablet-flat-book', 'tablet-flat-white', 'tablet-flat-eink'])
 const ownReference = name => OWN_REFERENCE.has(name)
 if (BEFORE && (!ONLY || ONLY === 'diff')) {
   const shots = path.join(OUT, 'shots')

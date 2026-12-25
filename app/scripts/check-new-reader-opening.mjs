@@ -45,6 +45,7 @@
 import { chromium } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
+import { CHARACTER_GALLERY_OFFERED } from './lib/characterGallery.mjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
@@ -53,13 +54,8 @@ const OUT = option('--out', 'artifacts/new-reader/opening')
 fs.mkdirSync(OUT, { recursive: true })
 const BOOK = 'frankenstein'
 const results = []
-// The desktop's flights wait on the shelf for the reader, at most 2.5 s from the first frame
-// (Anders, 18 Dec 2026: the first opening choppy, the second smooth; openingRun.ts `deskHeld`, phoneHold.ts
-// PHONE_HOLD_CAP_MS). A late reader is one that is laid out after that hold has ended and the book has flown, and before
-// the give-up (6 s): with each of its bundles arriving this late it is laid out a little over 4 s after the first frame,
-// in Book mode and in Scroll mode (whose reader is laid out sooner). (The 700 and 900 ms these cases used made a reader
-// late for a flight that started at the first frame; such a reader is now simply waited for on the shelf, which
-// scripts/check-new-reader-opening-first.mjs holds.)
+// A late reader is one that is laid out after the book has flown and landed, and before the give-up (6 s): with each of
+// its bundles arriving this late it is laid out a little over 4 s after the first frame, in Book mode and in Scroll mode.
 const LATE_READER_MS = { scroll: 1800 }
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`) }
 
@@ -80,7 +76,7 @@ async function open({ view, theme = 'light', hold = null, reduced = false, switc
     try {
       if (location.pathname === '/library' && !sessionStorage.getItem('check-opening')) {
         sessionStorage.setItem('check-opening', '1')
-        if (switchOn) localStorage.setItem('tinct:new-reader', '1')
+        localStorage.setItem('tinct:new-reader', switchOn ? '1' : '0') // off is said out loud: the new reader is the default
         if (layout) localStorage.setItem('tinct:reader-desktop-layout', JSON.stringify({ [book]: layout }))
         if (theme !== 'light') localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme, darkMode: theme === 'dark' }))
         if (place) localStorage.setItem('tinct-lab-position', JSON.stringify(place))
@@ -151,7 +147,8 @@ async function bookMode(page, name, file) {
   await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 })
   const trace = await page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
   check(`${name}: Book mode: the library's picture fades and the reader opens the book itself`, trace.view === 'spread' && trace.mode === 'fade' && !trace.settled, JSON.stringify(trace))
-  check(`${name}: the library hands over with a view transition`, trace.viewTransition === true)
+  // The library stays on screen, the book lifted and at rest, until this page has painted (25 Dec 2026).
+  check(`${name}: the library hands over with no still picture of itself`, !trace.viewTransition)
   const placeDuring = await placeOf(page)
   const fly = () => page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrFly ?? null)
   const endpaper = () => page.evaluate(() => { const p = document.querySelector('.nr-delight-fx .pastedown'); return !!p && getComputedStyle(p).display !== 'none' })
@@ -435,10 +432,12 @@ for (const reduced of [false, true]) {
       && await visible(page, '[data-testid="nr-front-landing"] [data-testid="nr-title-page"]'), JSON.stringify(back))
     check(`${name}: the title page's links are shown and take the pointer`, links.length > 0 && links.every(l => l.shown && l.hit), JSON.stringify(links))
     const gallery = page.locator('[data-testid="nr-front-landing"] [data-testid="nr-title-page"] [data-testid="nr-primer-line-characters"]').first()
-    if (await gallery.isVisible().catch(() => false)) await gallery.click({ timeout: 3000 }).catch(() => {})
-    const people = page.locator('[data-testid="lab-book-characters"]').first()
-    await people.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {})
-    check(`${name}: its Character gallery link opens the gallery`, await people.isVisible().catch(() => false))
+    if (CHARACTER_GALLERY_OFFERED) {
+      if (await gallery.isVisible().catch(() => false)) await gallery.click({ timeout: 3000 }).catch(() => {})
+      const people = page.locator('[data-testid="lab-book-characters"]').first()
+      await people.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {})
+      check(`${name}: its Character gallery link opens the gallery`, await people.isVisible().catch(() => false))
+    } else check(`${name}: no Character gallery link while it is hidden (Anders, 25 Dec 2026)`, await gallery.count() === 0)
     check(`${name}: still no place written`, (await placeOf(page)) === null, JSON.stringify(await placeOf(page)))
   } catch (error) {
     check(`${name}: ran`, false, String(error).slice(0, 300))
@@ -641,7 +640,7 @@ for (const book of ['bible', BOOK]) {
       check('opening 2: no frame without the book from the tap to the landing', before.length > 10 && before.every(s => s.card || s.fly), `${before.filter(s => !s.card && !s.fly).length} of ${before.length} frames empty`)
       check('opening 2: the library\'s picture stays whole until the board opens', seen.filter(s => s.shelf === 'over').length > 10 && seen.every(s => s.shelf !== 'over' || s.opacity === 1) && seen.every(s => s.opacity == null || s.opacity === 1 || s.now >= t.handover - 20))
       const fading = seen.filter(s => s.shelf === 'under' && s.opacity > 0 && s.opacity < 1)
-      check('opening 2: it dissolves gradually once the board opens (about 1.5 s)', fading.length > 10 && fading.at(-1).now - t.handover > 1000 && fading.at(-1).now - t.handover < 2200, `${fading.length} frames, last ${fading.length ? Math.round(fading.at(-1).now - t.handover) : '-'} ms after the hand-over`)
+      check('opening 2: it dissolves gradually once the board opens (about 0.9 s: the 520 ms swing, then the room)', fading.length > 10 && fading.at(-1).now - t.handover > 750 && fading.at(-1).now - t.handover < 2200, `${fading.length} frames, last ${fading.length ? Math.round(fading.at(-1).now - t.handover) : '-'} ms after the hand-over`)
       check('opening 2: ends on the reader\'s spread, endpaper facing the title page', await onSpread(page) && await visible(page, '[data-testid="nr-front-landing"]'))
       check('opening 2: no place written', await placeOf(page) == null)
       console.log(`  opening 2 (report only): flight ${Math.round(t.landed - t.flight)} ms, rest on the closed cover ${Math.round(t.handover - t.landed)} ms, waited ${!!t.waited}`)
@@ -678,8 +677,7 @@ for (const book of ['bible', BOOK]) {
     }
     await close()
   }
-  // A machine that draws two frames a second, with a reader that is late too: the give-up comes while the book is in the
-  // air. It must land before the overlay goes (Linux WebKit in CI, 23 Dec 2026: cut in mid-flight to a white page).
+  // A machine that draws two frames a second, with a reader that is late too. The book must land before the overlay goes (Linux WebKit in CI, 23 Dec 2026: cut in mid-flight to a white page).
   {
     const { page, desk, close } = await openTwo({}, { slow: 9000 })
     try {
@@ -691,10 +689,37 @@ for (const book of ['bible', BOOK]) {
       await tapHero(page, desk)
       await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 40000 })
       const t = await traceOf(page)
-      check('opening 2, two frames a second: the book lands before the give-up ends the opening', t.landed != null && t.landed - t.t0 > 6000 && t.end >= t.landed && t.end - t.t0 < 19000,
+      check('opening 2, two frames a second: the book lands before the give-up ends the opening', t.landed != null && t.end >= t.landed && t.end - t.t0 < 19000,
         JSON.stringify({ landed: t.landed == null ? null : Math.round(t.landed - t.t0), end: Math.round(t.end - t.t0) }))
     } catch (error) {
       check('opening 2, two frames a second: ran', false, String(error).slice(0, 300))
+    }
+    await close()
+  }
+  // The reader is up but its book is not made yet (a slow iPad): past the give-up the closed book still waits, for leaving
+  // would show an empty page (25 Dec 2026: the overlay left after 6 s, the reader's book came 11 s later).
+  {
+    const { page, desk, close } = await openTwo({})
+    try {
+      await page.route(/\/assets\/flyController-[^/]+\.js(\?|$)/, async route => { await new Promise(r => setTimeout(r, 9000)); await route.continue().catch(() => {}) })
+      await page.context().addInitScript(() => {
+        if (location.pathname !== '/reader') return
+        window.__empty = 0
+        const look = () => {
+          const lab = document.querySelector('.lab')
+          if (lab && !document.getElementById('nr-opening') && (lab.dataset.nrFly === 'pending' || (!lab.dataset.nrFly && lab.dataset.nrFlyBoot === 'pending'))) window.__empty++
+          requestAnimationFrame(look)
+        }
+        requestAnimationFrame(look)
+      })
+      await tapHero(page, desk)
+      await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 40000 })
+      const t = await traceOf(page)
+      await page.waitForFunction(() => document.querySelector('.lab')?.dataset.nrFly === 'flyleaf', null, { timeout: 20000 })
+      const empty = await page.evaluate(() => window.__empty)
+      check('opening 2, the reader\'s book not made yet: the closed book waits for it, never an empty page', empty === 0 && t.waited === true && t.handover != null && t.end - t.t0 > 7500, JSON.stringify({ empty, end: Math.round(t.end - t.t0), handover: t.handover != null }))
+    } catch (error) {
+      check('opening 2, the reader\'s book not made yet: ran', false, String(error).slice(0, 300))
     }
     await close()
   }
@@ -705,8 +730,10 @@ for (const book of ['bible', BOOK]) {
       await tapHero(page, desk)
       await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 40000 })
       const t = await traceOf(page), seen = await page.evaluate(() => window.__two)
-      const waiting = seen.filter(s => s.fly && s.now > t.landed + 50 && s.now < (t.handover ?? t.end) - 250)
-      const moved = new Set(waiting.map(s => s.lift)).size
+      // A landed book lies still for 450 ms before it breathes (openingRun.ts LANDED_STILL_MS).
+      const waiting = seen.filter(s => s.fly && s.now > t.landed + 500 && s.now < (t.handover ?? t.end) - 250)
+      // Frame to frame: the book breathes, so over a long wait it passes the same places again.
+      const moved = waiting.filter((s, i) => i > 0 && s.lift !== waiting[i - 1].lift).length
       if (name === 'late') {
         check('opening 2, a late reader: the book keeps moving until the reader is ready, then opens', t.waited === true && waiting.length > 10 && moved > waiting.length * .8 && (t.handover != null || t.end - t.t0 > 5500), JSON.stringify({ waited: t.waited, frames: waiting.length, moved, rest: t.handover && Math.round(t.handover - t.landed) }))
       } else {
@@ -970,7 +997,7 @@ for (const book of ['bible', BOOK]) {
       await page.waitForTimeout(500)
       const seen = await page.evaluate(() => window.__sc), rest = await atRest(page)
       const waiting = seen.filter(s => s.fly && s.now > t.landed + 50 && s.now < (t.scroll?.tip ?? t.end) - 250)
-      const moved = new Set(waiting.map(s => s.lift)).size
+      const moved = waiting.filter((s, i) => i > 0 && s.lift !== waiting[i - 1].lift).length
       if (name === 'late') {
         const tip = t.scroll?.tip ?? NaN, fading = seen.filter(s => s.shelf === 'under' && s.shelfO > 0 && s.shelfO < 1)
         check('scroll opening, a late reader: the book keeps moving at the top of the sheet until the scroll is made, then tips', t.waited === true && t.scroll?.inTime === false && waiting.length > 10 && moved > waiting.length * .8 && tip > t.landed && t.end - tip > 300 && t.end - tip < 700, JSON.stringify({ waited: t.waited, frames: waiting.length, moved, landedToTip: Math.round(tip - t.landed) }))

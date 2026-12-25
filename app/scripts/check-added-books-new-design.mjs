@@ -23,6 +23,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { CHARACTER_GALLERY_OFFERED } from './lib/characterGallery.mjs'
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
@@ -204,13 +205,13 @@ for (const book of BOOKS) for (const surface of ['spread', 'phone']) for (const 
       await body.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {})
       await page.waitForTimeout(400)
       const gallery = page.locator('[data-testid="nr-title-page"] [data-testid="nr-primer-line-characters"]').first()
-      if (!await gallery.isVisible().catch(() => false)) {
+      if (CHARACTER_GALLERY_OFFERED && !await gallery.isVisible().catch(() => false)) {
         // Escape put the reader on the book's first page: back to its title page.
         await page.keyboard.press('ArrowLeft').catch(() => {})
         await gallery.waitFor({ state: 'visible', timeout: 8000 }).catch(() => {})
       }
       const galleryShown = await gallery.isVisible().catch(() => false)
-      check(`${tag}: the whole-book line offers the Character gallery`, galleryShown)
+      check(`${tag}: the whole-book line ${CHARACTER_GALLERY_OFFERED ? 'offers the Character gallery' : 'has no Character gallery while it is hidden'}`, galleryShown === CHARACTER_GALLERY_OFFERED)
       if (galleryShown) {
         await gallery.click()
         const people = page.locator('[data-testid="lab-book-characters"] li')

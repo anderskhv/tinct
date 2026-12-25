@@ -4,6 +4,11 @@
  * here, beside LabApp, and not in the new reader's opening chunk, because that chunk is fetched before the first page
  * (the switch-on budget, TESTS.md § 6 V2).
  */
+/**
+ * Whether the title page offers the Character gallery at all. Off (Anders, 25 Dec 2026: "Hide it for now") until his new
+ * characters work is right; the gallery itself and the rule below stay as they are. Set to true to bring the link back.
+ */
+export const CHARACTER_GALLERY_OFFERED: boolean = false
 /** Library forms (`libraryTaxonomy.ts` `form`) whose books are argument, not story: essays, treatises, manuals. */
 const FORMS_WITHOUT_CHARACTERS: ReadonlySet<string> = new Set(['philosophy', 'political', 'strategy'])
 /** Shelves of those forms whose books are conversations between named people: Plato's dialogues. */

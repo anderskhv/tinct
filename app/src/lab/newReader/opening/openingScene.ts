@@ -141,9 +141,9 @@ export const OPENING_FADE_MS = 200
  * opens with (c), not with the cover. */
 export const OPENING_SLOW_MS = 1500
 /** The board's swing on the reader's page, from the moment the flown book lies still (delight/flyController.ts). */
-export const BOARD_SWING_MS = 700
+export const BOARD_SWING_MS = 520
 /** Then the library's picture dissolves into the reader's room, and the bar comes with it. */
-export const OPENING_ROOM_MS = 800
+export const OPENING_ROOM_MS = 460
 /**
  * Once the cover motion has started, the closed book waits for the reader, and the board still swings, until this long
  * after the tap; a reader later than that settles in with (c) when it is ready. Change to DESIGN-RULES 15.1a
@@ -168,6 +168,11 @@ export const OPENING_GIVE_UP_MS = 6000
  */
 export const OPENING_LANDED_GRACE_MS = 2000
 export const OPENING_FLIGHT_CAP_MS = 12000
+/**
+ * A reader that is up but still hides its book (the stage `pending`) has nothing to show but an empty page: the closed
+ * book waits past the give-up, this long after the page began at most (Linux WebKit in CI and Anders's iPad, 25 Dec 2026).
+ */
+export const OPENING_HIDDEN_CAP_MS = 30000
 
 export const OPENING_EASE = {
   grow: 'cubic-bezier(.2,.8,.25,1)',
@@ -273,11 +278,50 @@ export interface SpreadOpening {
   leaf: OpeningRect
 }
 
-export function spreadOpening(width: number, height: number, theme: OpeningTheme, desktop = false): SpreadOpening {
+/** The book's flight from the shelf to the desk (Book mode). */
+/** `ms` carries the book to within `rest` of its place; it goes on growing over `tail`, so it never stands still while the reader arrives. */
+export const OPENING_FLIGHT = { ms: 600, tail: 440, rest: .015, liftedScale: 1.045, liftedUp: 5 } as const
+/** The tapped card, lifted by the library and at rest before the page changes (library_2/app.js OPENING_LIFT): the flight leaves from here. */
+export const OPENING_LIFT = { ms: 110, transform: 'translateY(-4px) scale(1.04)' } as const
+
+/** How far along the flight is at `u` of its time: it is moving from the first frame, keeps one speed, and slows only as it lands. */
+export function flightProgress(u: number): number {
+  const { ms, tail, rest } = OPENING_FLIGHT, a = .16 * ms, d = .36 * ms
+  // The speed it arrives with, which the tail takes down to nothing; and the speed between take-off and landing.
+  const slow = 2 * rest / tail, v = (1 - rest - slow * d / 2) / (ms - a / 2 - d / 2)
+  const t = Math.max(0, Math.min(1, u)) * (ms + tail)
+  if (t < a) return v * t * t / (2 * a)
+  if (t < ms - d) return v * (t - a / 2)
+  if (t < ms) { const left = ms - t; return 1 - rest - slow * left - (v - slow) * left * left / (2 * d) }
+  const left = ms + tail - t
+  return 1 - slow * left * left / (2 * tail)
+}
+
+/**
+ * One continuous motion from the shelf to the desk (Anders, 25 Dec 2026, on a recording: "it moves slowly actually first
+ * becomes smaller, at 10f, then grows slowly, then all the sudden speeds up at round 70f"). The book only ever grows, at
+ * one speed, along one shallow arc, and turns slightly to show its fore-edge. It lands on the desk itself: no lift above
+ * it, no drop onto it.
+ */
+export function flightPose(u: number, A: OpeningRect, B: OpeningRect): { e: number; R: OpeningRect; rot: number; arc: number; shadow: number; brightness: number } {
+  const e = flightProgress(u), arc = Math.sin(Math.PI * e), mix = (a: number, b: number) => a + (b - a) * e
+  const rot = -11 * arc
+  return {
+    e, arc, rot,
+    R: { x: mix(A.x, B.x), y: mix(A.y, B.y) - 22 * arc, w: mix(A.w, B.w), h: mix(A.h, B.h) },
+    shadow: .25 + .75 * arc,
+    brightness: 1 - .3 * Math.sin(Math.abs(rot) * Math.PI / 180),
+  }
+}
+
+/** A tablet lying flat: the book W − 40 by H − 94 (editions/edges.css "Tablet flat"), centred on the title page as the desktop's is. */
+export const OPENING_FLAT = { side: 40, foot: 94 } as const
+
+export function spreadOpening(width: number, height: number, theme: OpeningTheme, desktop = false, flat = false): SpreadOpening {
   // Match the compact desk in core/styles.css before the reader takes over.
   const recovered = desktop && width >= 940 ? Math.max(0, (1070 - width) / 2) : 0
-  const w = Math.min(1712, width - 128 + recovered)
-  const h = height - 130 // core/styles.css --nr-book-h (17 Dec 2026: was H − 114)
+  const w = flat ? width - OPENING_FLAT.side : Math.min(1712, width - 128 + recovered)
+  const h = flat ? height - OPENING_FLAT.foot : height - 130 // core/styles.css --nr-book-h (17 Dec 2026: was H − 114)
   const x = (width - w) / 2
   const y = Math.floor((height - h) / 2) // core/styles.css centres the book on a whole pixel: round(down, …, 1px)
   const board = theme !== 'dark'

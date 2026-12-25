@@ -11,6 +11,8 @@
  *     nothing on the page names one;
  *   - Moby-Dick, Hamlet, Symposium (a dialogue): the Character gallery is there, between Primer and Summary, and opens
  *     the book's people.
+ * While the link is hidden (Anders, 25 Dec 2026: "Hide it for now"; CHARACTER_GALLERY_OFFERED in labBookCharacters.ts) every
+ * book's line is "Primer · Summary", those with characters too.
  * Every /api/ is answered empty by the server and by the route; nothing else leaves the machine.
  *
  *   node scripts/check-new-reader-character-gallery.mjs [--out artifacts/new-reader/character-gallery]
@@ -22,6 +24,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { serveDist } from './lib/newReaderDist.mjs'
+import { CHARACTER_GALLERY_OFFERED } from './lib/characterGallery.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
@@ -93,7 +96,7 @@ try {
       })
       await page.screenshot({ path: path.join(OUT, `${surface.name}-${book.id}.png`) })
       check(`${tag}: its introduction has people rows (the check is about a book that could show a gallery)`, people.length > 0, JSON.stringify(people))
-      if (book.gallery) {
+      if (book.gallery && CHARACTER_GALLERY_OFFERED) {
         check(`${tag}: the whole-book line is Primer · Character gallery · Summary`, JSON.stringify(seen.links) === JSON.stringify(['Primer', 'Character gallery', 'Summary']), JSON.stringify(seen))
         await title.locator('[data-testid="nr-primer-line-characters"]').click()
         const list = page.locator('[data-testid="lab-book-characters"]').first()

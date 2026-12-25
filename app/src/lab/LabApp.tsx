@@ -154,7 +154,7 @@ import { BOOK_SUMMARY_TITLE, CATCH_UP_TITLE, LabCatchUpSheet } from './LabCatchU
 import { BOOK_CHARACTERS_TITLE, BOOK_PRIMER_TITLE, LabBookPrimerSheet, useBookPrimerAvailable } from './LabBookPrimerSheet'
 import { LabOwnCatchUpSheet } from './userBook/LabOwnCatchUpSheet'
 import { getLibraryMeta } from '../data/libraryTaxonomy'
-import { bookHasCharacters } from './labBookCharacters'
+import { bookHasCharacters, CHARACTER_GALLERY_OFFERED } from './labBookCharacters'
 import { useNrOpeningBusy } from './useNrOpeningBusy'
 import { LabFigureCard } from './LabFigure'
 import { figureReadingText, type LabFigure } from './labFigures'
@@ -776,7 +776,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // (Anders, 4 Nov 2026; labDesktopLayout.readsMarginOnHandheld). Read at
   // mount from the same inputs as the layout below, then on every resize.
   const handheldMarginFor = (device: DesktopLayoutDevice, layout: DesktopReaderLayout, phoneCompare: boolean) =>
-    sharedReader && !userBook && layoutOverride === null && readsMarginOnHandheld(device, layout, phoneCompare, newReader)
+    sharedReader && !userBook && layoutOverride === null && readsMarginOnHandheld(device, layout, phoneCompare)
   const [initialHandheldMargin] = useState(() => {
     if (typeof window === 'undefined' || !sharedReader || userBook || layoutOverride !== null) return false
     const bookId = book.bookId || 'bible'
@@ -1467,7 +1467,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const primaryEditionLabel = editionLabelFor(prefs.primaryEdition, allBookEditions)
   const compareEditionLabel = editionLabelFor(prefs.compareEdition, allBookEditions)
   // The new reader's pane (S7b): only off the phone surface; Compare keeps its two pages.
-  const nrPane = nr && !showPhoneChrome ? nrPaneNow : null
+  // An iPad upright reading Scroll has no pane: it is the margin reader (Anders, 25 Dec 2026).
+  const nrPane = nr && !showPhoneChrome && !handheldMargin ? nrPaneNow : null
   const nrSingle = !!nr && !!nrPane && nr.nrSinglePane(nrPane) && !desktopCompareActive
   const continuousReader = sharedReader && !showPhoneChrome && !desktopCompareActive && !privateDesktopClassic && !nrSingle
   // Free reading mode names what the Modern English was made from under each chapter heading, but not in Both, where
@@ -3285,7 +3286,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       else if (phoneChrome === false) phoneFromMarginRef.current()
       phoneChrome = nextPhoneChrome
       if (newReader) {
-        const pane = newReaderCore()?.nrPaneFor(device) ?? null
+        const pane = handheld ? null : newReaderCore()?.nrPaneFor(device) ?? null
         nrPaneSyncRef.current(pane, nextPhoneChrome)
         setNrPaneNow(pane)
       }
@@ -4439,6 +4440,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         landingChapterRef.current = null
         openAtEndRef.current = false
         setOpenAtEnd(false)
+        // The page turned back onto is the reader's place now: entering the chapter saved only its start, so a reload
+        // here opened the chapter's first page (UX check, 25 Dec 2026).
+        if (page) notePlaceRef.current('page-turn', { sequentialChapter: book.chapterNumber, paragraphIndex: page.paragraphIndex, wordIndex: page.from })
       }
       return
     }
@@ -6075,7 +6079,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
    * saved place, here and in the account, with a chapter the reader never saw.
    * `saved`: false for a jump from Contents, which saves its own exact place once it has landed.
    */
-  const enterChapter = useCallback((number: number, landing: 'start' | 'end', saved: boolean) => {
+  const enterChapter = useCallback((number: number, landing: 'start' | 'end', saved: boolean, paragraphs: number) => {
     pageAnchorRef.current = null
     restorePlaceRef.current = null
     restoreWatchRef.current = null
@@ -6093,7 +6097,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     if (saved) notePlaceRef.current('chapter-jump', {
       sequentialChapter: number,
-      paragraphIndex: 0,
+      // Turned back into, the chapter is read from its end: its last paragraph, until its pages are laid out and the page
+      // itself is saved. Its first word stood here, and a phone that was reloaded or closed in between (seconds, on a
+      // slow one) came back to the chapter's start (25 Dec 2026).
+      paragraphIndex: landing === 'end' ? Math.max(0, paragraphs - 1) : 0,
       wordIndex: 0,
     })
   }, [])
@@ -6137,7 +6144,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       || loaded.chapterNumber !== number
       || loaded.paragraphs.length === 0
     ) return
-    enterChapter(number, landing, !tocOpen)
+    enterChapter(number, landing, !tocOpen, loaded.paragraphs.length)
     setReaderLoadError('')
     setChapterCoverTitle(null)
     consumedOpeningRef.current = continuation
@@ -6227,7 +6234,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       }
       return
     }
-    enterChapter(number, landing, !tocOpen)
+    enterChapter(number, landing, !tocOpen, loaded.paragraphs.length)
     onEntered?.()
     setReaderLoadError('')
     setChapterCoverTitle(
@@ -9075,7 +9082,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           })
         }
       }
-      return found
+      // A passage that runs from the left page onto the right: the card hangs on the page that holds more of it. Measured
+      // as one box, from the right page's head to the left page's foot, it left the answer no room (UX check, 25 Dec 2026).
+      const pages = new Map<Element | null, Element[]>()
+      for (const word of found) { const page = word.closest('.lab-book-col'); pages.set(page, [...(pages.get(page) ?? []), word]) }
+      return [...pages.values()].reduce<Element[]>((most, page) => page.length > most.length ? page : most, [])
     }
     const rows = (list: Element[]) => {
       // A word broken over two lines ("plaster—tied") has a box on each: its client rects, not its bounding box. The
@@ -10064,7 +10075,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : nrLayout === 'margin' ? Math.min(744, Math.max(620, width - Math.min(112, Math.max(64, width * 104 / 1440)) - 30 - Math.min(300, Math.max(240, 300 - (1440 - width))) - 22 - 192))
       : nrLayout === 'sideways' ? width - 370
       : nrPane === 'tall' ? Math.min(532, Math.min(788, width - 48) - 96)
-      : nrPane === 'flat' ? (window.innerHeight < 640 ? (width - 40) / 2 - 90 : (width - 86) / 2 - 108)
+      : nrPane === 'flat' ? (width - 40) / 2 - (window.innerHeight < 640 ? 90 : 100)
       : Math.min(1312, width - 128) / 2 - 124
     const scale = readingFontSize / Math.max(.1, nrDefaultFontSize)
     // Count the float's gutter too. Leave at least 12.5 em for justified
@@ -10447,7 +10458,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // reader and Compare (and e-ink there) the reader's own layout, the title page's sheet over the next page's, scrolling
   // under the reader's bar (owner ruling 10 Dec 2026 on item 11: "the margin reader should open the margin reader not
   // the two page spread - and show it as two 'pages'", two pages one under the other).
-  const nrFrontSurface: 'spread' | 'page' | 'sheet' = showPhoneChrome || (typeof window !== 'undefined' && window.innerWidth < 900) ? 'page'
+  const nrFrontSurface: 'spread' | 'page' | 'sheet' = showPhoneChrome || (!(continuousReader && marginRoom === 'tablet-portrait') && typeof window !== 'undefined' && window.innerWidth < 900) ? 'page'
     : nrLayout === 'spread' ? 'spread' : 'sheet'
   // The title page, the landing and chapter 1's first page are full screen: no top bar, no foot (rule 15.2; N-48). The
   // margin reader's and Compare's front matter keeps the reader's bar.
@@ -10459,9 +10470,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // from the design's `S.open`): the closed book on the table, the board swings open and the book glides to the centre,
   // onto the marbled endpaper | the title page (the title page on the RIGHT); turning the page turns the flyleaf onto a
   // blank page | page 1; paging back from page 1 turns it back over the endpaper. Desktop plate only (the board, the
-  // endpaper and the flyleaf are cut from it); e-ink and the iPad keep the landing as it was.
+  // endpaper and the flyleaf are cut from it), a tablet held sideways included (25 Dec 2026); e-ink keeps the landing.
   const nrDelightBook = !!nr && desktopSpread && nrFrontSurface === 'spread' && !showPhoneChrome
-    && !!window.matchMedia?.('(hover:hover) and (pointer:fine)').matches && document.documentElement.dataset.eink !== 'true'
+    && !!window.matchMedia?.(nr.LEATHER_QUERY).matches && document.documentElement.dataset.eink !== 'true'
   const nrDelight = nrDelightBook && nrLandingLeaf
   // Book mode's opening lands with the top bar quiet (the design's S.open: the bar at QUIET from the start), the book where
   // it reads: no jump when the bar would come back on the first turn.
@@ -10505,7 +10516,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrTitleAids = !isOnline || !(nrFrontShown || nrLandingLeaf) ? null : {
     primer: bookPrimer,
     onPrimer: () => openBookAction('primer'),
-    onCharacters: bookHasCharacters(getLibraryMeta(book.bookId || 'bible')) ? () => openBookAction('characters') : undefined,
+    onCharacters: CHARACTER_GALLERY_OFFERED && bookHasCharacters(getLibraryMeta(book.bookId || 'bible')) ? () => openBookAction('characters') : undefined,
     onSummary: () => nrOpenBookCard('summary'),
   }
   // Only this title's current visit can have an uncommitted pair. The bar's chooser is unchanged.
@@ -11041,7 +11052,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       style={{
         // Scroll mode's sheet (leather book step 5; delight.js scrollGeo): x 117, min(946 px, window − 494 px) wide, from
         // the first render so the text is laid out once; the measure is unchanged, so only the side margins deepen.
-        ...(nrScrollSheet ? { ['--nr-sheet-left' as string]: '117px', ['--nr-sheet-width' as string]: 'min(946px, calc(100vw - 494px))' } : null),
+        // An iPad upright has a third of a desktop's width: the sheet takes all but a card's column (Anders, 25 Dec 2026).
+        ...(nrScrollSheet ? marginRoom === 'tablet-portrait'
+          ? { ['--nr-sheet-left' as string]: '40px', ['--nr-sheet-width' as string]: 'calc(100vw - 294px)' }
+          : { ['--nr-sheet-left' as string]: '117px', ['--nr-sheet-width' as string]: 'min(946px, calc(100vw - 494px))' } : null),
         ['--lab-font-reader' as string]: labFontFamilyCss(readingFont),
         ['--lab-font-ascent' as string]: String(labFontMetrics(readingFont).ascent),
         ['--lab-font-descent' as string]: String(labFontMetrics(readingFont).descent),

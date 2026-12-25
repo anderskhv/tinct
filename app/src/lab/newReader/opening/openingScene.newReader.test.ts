@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+  OPENING_FLIGHT, OPENING_LIFT, flightPose, flightProgress,
   OPENING_BOOK, OPENING_LATE_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SLOW_MS, OPENING_SPREAD, OPENING_STACK, openingDesktopLayout, openingTooLate, stackAngles, stackSwing, pageGroundStart, pageOpening, sheetBox, sheetOpening, pageStart, pageSwing, parseOpeningRecord,
   spreadOpening, spreadStart, spreadSwing, swingProgress, type OpeningRecord,
 } from './openingScene'
@@ -60,6 +61,8 @@ describe('one geometry for the closed book, the still frame and the landing', ()
     expect(core).toMatch(/\[data-nr-front="tail"\][^{]*,[\s\S]*?\{ --nr-book-y: round\(down, calc\(\(100dvh - var\(--nr-book-h\)\) \/ 2\), 1px\); \}/)
     expect(spreadOpening(942, 729, 'light', true).book).toEqual({ x: 32, y: 65, w: 878, h: 599 })
     expect(spreadOpening(1070, 800, 'light', true)).toEqual(spreadOpening(1070, 800, 'light'))
+    // An iPad lying flat: its own book (edges.css "Tablet flat"); sized for a desktop's, its opening never played.
+    expect(spreadOpening(1180, 746, 'light', false, true).book).toEqual({ x: 20, y: 47, w: 1140, h: 652 })
     for (const [W, H] of [[1440, 900], [1280, 720], [1000, 640], [1920, 1080], [2560, 1440]]) {
       const geo = spreadOpening(W, H, 'light')
       const w = Math.min(1712, W - 128), h = H - 130
@@ -224,5 +227,30 @@ describe('a cover\'s ground (library, coverGround)', () => {
   it('is none when the art runs to the edges', () => {
     expect(coverGround(image((x, y) => [y * 7 % 255, 120, 90]))).toBeNull()
     expect(coverGround(null)).toBeNull()
+  })
+})
+
+describe('the book flies from the shelf to the desk in one motion (Anders, 25 Dec 2026)', () => {
+  const shelf = { x: 420, y: 560, w: 200, h: 300 }, desk = { x: 720, y: 60, w: 675, h: 780 }
+  const seen = Array.from({ length: 61 }, (_, i) => { const f = flightPose(i / 60, shelf, desk); return f.R.w * Math.cos(f.rot * Math.PI / 180) })
+  it('only ever grows, and lands exactly on the desk', () => {
+    for (let i = 1; i < seen.length; i++) expect(seen[i], `frame ${i}`).toBeGreaterThan(seen[i - 1])
+    expect(flightPose(0, shelf, desk)).toMatchObject({ R: shelf, rot: -0 })
+    const end = flightPose(1, shelf, desk).R
+    for (const k of ['x', 'y', 'w', 'h'] as const) expect(end[k]).toBeCloseTo(desk[k], 6)
+  })
+  it('leaves from where the library laid the lifted card to rest', () => {
+    const library = readFileSync(path.resolve(here, '../../../../public/lab/library_2/app.js'), 'utf8')
+    expect(library).toContain(`const OPENING_LIFT={ms:${OPENING_LIFT.ms},transform:'${OPENING_LIFT.transform}'};`)
+  })
+  it('neither creeps at the start nor rushes later, and never stands still before the end', () => {
+    const steps = Array.from({ length: 62 }, (_, i) => flightProgress((i + 1) / 62) - flightProgress(i / 62)) // 60 a second
+    expect(Math.max(...steps)).toBeLessThan(.038)
+    expect(flightProgress(.12)).toBeGreaterThan(.11)
+    const { ms, tail, rest } = OPENING_FLIGHT
+    expect(flightProgress(ms / (ms + tail))).toBeCloseTo(1 - rest, 6)
+    expect(Math.min(...steps)).toBeGreaterThan(0)
+    // No step in the speed anywhere: the change from one frame to the next is small.
+    for (let i = 1; i < steps.length; i++) expect(Math.abs(steps[i] - steps[i - 1]), `frame ${i}`).toBeLessThan(.011)
   })
 })

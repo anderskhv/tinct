@@ -613,6 +613,13 @@ jobs:
       - name: The book opening hands over to the reader (owner round 1, item 11)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-new-reader-opening.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/opening
+      - name: A page turned back to in the previous chapter is still there after a reload
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: node scripts/check-new-reader-turn-back.mjs --base http://127.0.0.1:3210
+      # Anders, 25 Dec 2026, on his own iPad: "doesnt open well". Safari's engine by touch, sideways and upright.
+      - name: A book opens properly on an iPad, sideways and upright
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: node scripts/check-new-reader-ipad-opening.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/ipad-opening
       # Leather book step 6 (Anders, 16 Dec 2026; docs/design/leather-book-2026-12-11/delight PROPOSAL § 4): the phone's
       # opening, S.phonemorph, against the reference pixel for pixel (24 frames) and, in the app on an iPhone 15 profile in
       # Chromium and WebKit, frame by frame with the manual clock; it lands on the title page; reduced motion; no leather.
