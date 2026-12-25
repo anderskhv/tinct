@@ -29,9 +29,10 @@ import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 
 const DIST = path.resolve('dist')
-// The new reader is the default where the build has the shared reader on (tinct.app); its links then carry the address
-// the reader needs. A build without it (the verify workflow's) keeps the plain ones.
-const SHARED = (await import(pathToFileURL(path.join(DIST, 'lab/shared-reader-activation.js')).href)).SHARED_READER_DEFAULT ? '?sharedReader=1' : ''
+// Where the build has both the shared reader and the new reader on, a book's links carry the address the new reader
+// needs. A build without either (the verify workflow's) keeps the plain ones.
+const built = name => import(pathToFileURL(path.join(DIST, 'lab', name)).href)
+const SHARED = (await built('shared-reader-activation.js')).SHARED_READER_DEFAULT && (await built('new-reader-activation.js')).NEW_READER_DEFAULT ? '?sharedReader=1' : ''
 const ARTIFACTS = process.env.BYOB_ARTIFACTS || ''
 const USER = '00000000-0000-4000-8000-0000000b70b1'
 // The site's own Content-Security-Policy (src/worker/routes/seo.ts SECURITY_HEADERS), sent with every
