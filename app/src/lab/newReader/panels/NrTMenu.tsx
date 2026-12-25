@@ -21,6 +21,8 @@ export interface NrTMenuProps {
   privateBook?: boolean
   ownPdf?: boolean
   pdfActions?: { text: boolean; talk: boolean; audio: boolean; figure: boolean; catchup: boolean }
+  /** The book has People and Map: they share a row under Catch me up. */
+  people?: boolean
   /** "Your books" in place of Library for a reader's own book (production). */
   libraryLabel?: string
   /** Due follow requests (production's followRequests.due count): the red detail on Profile (F160). */
@@ -54,6 +56,8 @@ const ICONS = {
   book: svg(<path d="M12 6.5c-2-1.6-4.6-2-7.5-1.5v13c2.9-.5 5.5-.1 7.5 1.5 2-1.6 4.6-2 7.5-1.5V5c-2.9-.5-5.5-.1-7.5 1.5zM12 6.5V19.5" />),
   audio: svg(<><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></>),
   ai: svg(<><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></>),
+  people: svg(<><circle cx="9" cy="8.5" r="3.2" /><path d="M3 19c.8-3.4 3-5 6-5s5.2 1.6 6 5M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14.3c1.900.7 3 2.2 3.5 4.7" /></>),
+  map: svg(<path d="M4 6.5l5-2 6 2 5-2v13l-5 2-6-2-5 2zM9 4.5v13M15 6.5v13" />),
   library: svg(<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3-1 4 15-3 1z" />, 1.5),
   profile: svg(<><circle cx="12" cy="8.5" r="3.5" /><path d="M5 19.5c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5" /></>),
 }
@@ -74,7 +78,7 @@ function sameAllowance(a: AiAllowance | null, b: AiAllowance | null): boolean {
   return nrAllowanceMatters(a) === nrAllowanceMatters(b) && nrAllowancePercent(a) === nrAllowancePercent(b)
 }
 
-export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, followRequests, getToken, onSelect, onAiUse, onClose }: NrTMenuProps) {
+export function NrTMenu({ people, phone, privateBook, ownPdf, pdfActions, libraryLabel, followRequests, getToken, onSelect, onAiUse, onClose }: NrTMenuProps) {
   const t = useReaderText()
   const [allowance, setAllowance] = useState<AiAllowance | null>(() => (getToken ? lastAllowance : null))
   useEffect(() => {
@@ -94,6 +98,10 @@ export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, 
     { id: 'talk', menu: 'talk', label: t('menu.talk'), icon: ICONS.talk, chevron: false, ai: true },
   ]
   const actions: Row[] = [{ id: 'catch-me-up', menu: 'catchup', label: t('menu.catchUp'), icon: ICONS.ast, chevron: false, ai: true }]
+  const cast: Row[] = people ? [
+    { id: 'people', menu: 'people', label: t('people.people'), icon: ICONS.people, chevron: false },
+    { id: 'map', menu: 'map', label: t('people.map'), icon: ICONS.map, chevron: false },
+  ] : []
   const settings: Row[] = [
     { id: 'appearance', menu: 'text', label: t('menu.appearance'), icon: ICONS.aa, chevron: true },
     ...(!privateBook || ownPdf ? [{ id: 'book-settings', menu: 'editions' as const, label: t('menu.bookSettings'), icon: ICONS.book, chevron: true }] : []),
@@ -131,6 +139,7 @@ export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, 
       <div className="nr-tm-group">
         {pair.length === 2 ? <div className="nr-tm-split" role="group" aria-label={t('menu.chatOrTalk')}>{pair.map(row)}</div> : pair.map(row)}
         {actions.map(row)}
+        {cast.length > 0 && <div className="nr-tm-split" role="group">{cast.map(row)}</div>}
       </div>
       <div className="nr-tm-group">{settings.map(row)}</div>
       <div className="nr-tm-group">{account.map(row)}</div>

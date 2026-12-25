@@ -51,6 +51,8 @@ export interface NrHeaderProps {
   play?: { label: string; disabled?: boolean; busy?: boolean; icon: 'play' | 'pause' | 'stop' | 'wait'; onPress: () => void } | null
   onAa?: (() => void) | null
   t: { open: boolean; spin: boolean; onSpinEnd?: () => void; onToggle: () => void; dot?: boolean }
+  /** People or Map lies over the page: its name stands in the chapter's place, with × beside it. */
+  view?: { label: string; closeLabel: string; onClose: () => void } | null
   /** S7b: the desktop chapter part carries no ∨ (free mode: the switch names the edition, F327). Default true. */
   chapterChevron?: boolean
   /** Anything a later slice lays into the bar (the free-mode switch, S7). */
@@ -387,7 +389,10 @@ export function NrHeader(props: NrHeaderProps) {
         aria-label={t('top.switchBooks', { title: props.title })} aria-haspopup="dialog" aria-expanded={props.titleExpanded ?? false}
         onClick={props.onTitle}><span className="nr-header-title-text">{props.title}</span></button>
       <span className="nr-header-dot" data-testid="nr-header-sep" aria-hidden="true">·</span>
-      {phone ? (
+      {props.view ? <span className={`nr-header-view${phone ? ' nr-header-pill' : ''}`} data-testid="nr-header-view">
+        <span className={phone ? 'nr-pill-label' : 'nr-header-chapter-text'}>{props.view.label}</span>
+        <button type="button" className="nr-header-view-x" data-testid="nr-header-view-close" aria-label={props.view.closeLabel} onClick={props.view.onClose}>×</button>
+      </span> : phone ? (
         <button type="button" className="nr-header-pill" data-testid="nr-header-chapter"
           aria-label={props.chapter ? t('top.contentsAt', { chapter: props.chapter }) : t('top.contents')} aria-haspopup="dialog" aria-expanded={props.open?.chapter ?? false} onClick={props.onChapter}>
           <span className="nr-pill-label">

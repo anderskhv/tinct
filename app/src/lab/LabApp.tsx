@@ -19,6 +19,8 @@ import { usesRetainedBella } from '../narration/bellaRetention'
 import { ReadIcon, ChatIcon, TalkIcon, LoadingIcon, LibraryBackIcon } from './LabReaderIcons'
 import { useDesktopDockPlacement } from './labAudioDock'
 import { isAudioHeld } from '../data/audioAvailability'
+import { useNrPeople } from './nrPeopleSeam'
+import type { NrPeopleOpen } from './newReader/people'
 import { useCharacterCards } from '../services/characters/useCharacterCards'
 import { useLabAutoOffline } from './useLabAutoOffline'
 import { useLabLibraryWarm } from './useLabLibraryWarm'
@@ -1328,6 +1330,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useBackCloses(superMenuOpen, () => setSuperMenuOpen(false))
   useBackCloses(superSheet !== null, () => setSuperSheet(null))
   // The new reader's AI settings card: Android Back (and Escape, in its frame) closes it, as every other card.
+  // People and Map over the page (newReader/people). They hold no place: the page under them stays as it is.
+  const [nrPeopleOpen, setNrPeopleOpen] = useState<NrPeopleOpen | null>(null)
+  useBackCloses(nrPeopleOpen !== null, () => setNrPeopleOpen(null))
   useBackCloses(nrAiSettings !== null, () => setNrAiSettings(null))
   // The account cards (src/cards, CARDS-BRIEF.md) open over the reader while the
   // layer is 'account', so every overlay guard above applies to them; the
@@ -3572,6 +3577,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return () => { cancelled = true }
   }, [book.compareLater, firstPageShown])
   // The new reader checks the cards at idle or at the first selection, once per text version (useCharacterCards).
+  const nrPeople = useNrPeople(nr && firstPageShown && !privateBook && !nrOpeningBusy ? book.bookId : undefined)
   const primaryCharacters = useCharacterCards(firstPageShown && !privateBook && !nrOpeningBusy ? book.bookId : undefined, prefs.primaryEdition, newReader)
   // Verifying cards downloads their complete source edition. Do not fetch an
   // unused second book alongside the chapter when Compare is disabled.
@@ -3608,7 +3614,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   /** The chapter-end Note pill's editor: a private note on the whole chapter. */
   const [chapterNoteEditor, setChapterNoteEditor] = useState<{ bookId: string; chapterNumber: number; left: number; top: number; bottom: number } | null>(null)
   const openChapterNoteRef = useRef<(chapterNumber: number, pill: DOMRect) => void>(() => {})
-  const [selectionPopup, setSelectionPopup] = useState<(SelectionInfo & { chapterRanges?: ChapterSelectionPart[]; range?: LabHighlightRange; editionKey?: string; side?: 'compare'; defineText?: string; /** The pressed word marked in its sentence, for Define (labDefineOccurrence.ts). */ defineSentence?: string; chapterNumber?: number; chapterLabel?: string; paragraphs?: string[]; openedAt?: number; joinsHighlightId?: string }) | null>(null)
+  const [selectionPopup, setSelectionPopup] = useState<(SelectionInfo & { chapterRanges?: ChapterSelectionPart[]; range?: LabHighlightRange; editionKey?: string; side?: 'compare'; defineText?: string; /** The pressed word marked in its sentence, for Define (labDefineOccurrence.ts). */ defineSentence?: string; chapterNumber?: number; chapterLabel?: string; paragraphs?: string[]; openedAt?: number; joinsHighlightId?: string; /** People and Map: the person, or the place ('@moscow'), whose card this is. */ who?: string }) | null>(null)
   const selectionPopupRef = useRef(selectionPopup)
   selectionPopupRef.current = selectionPopup
   const [popupMode, setPopupMode] = useState<PopupMode>('colors')
@@ -5715,6 +5721,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useLayoutEffect(() => { setChapterNoteEditor(current => (current && current.bookId !== (book.bookId || 'bible') ? null : current)) }, [book.bookId])
 
 
+  // Going somewhere else in the book, or to Chat or Talk, leaves People and Map.
+  useLayoutEffect(() => { setNrPeopleOpen(null) }, [book.bookId, book.chapterNumber, prefs.primaryEdition, phoneAskOpen, callOpen, frontispieceVisible])
   // A new passage/view invalidates a frozen card, including while edition data loads.
   useLayoutEffect(() => { setSelectionPopup(null) }, [book.bookId, book.chapterNumber, book.paragraphs, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, desktopCompareActive, initialResolving, phoneAskOpen, frontispieceVisible])
   // New Compare text invalidates a selection too, except a cold open's Compare edition landing after the first page
@@ -5753,7 +5761,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : undefined
     const existing = intent === 'word' ? undefined : painted ?? highlightsApi.findRange(range, editionKey, selectedChapter)
       ?? (intent === 'lookup' ? highlightsApi.findContainingRange(range, editionKey, selectedChapter) : undefined)
-    const character = offsets ? resolveCharacter(comparison ? compareCharacters : primaryCharacters, selectedChapter, range.paragraphIndex, ...offsets, paragraph, !!existing || highlightsApi.allHighlights.some(h => h.bookId === book.bookId && h.editionKey === editionKey && h.chapterNumber === selectedChapter && (h.paragraphIndex < range.paragraphIndex || h.paragraphIndex === range.paragraphIndex && h.fromWord < range.toWord) && (h.endParagraphIndex > range.paragraphIndex || h.endParagraphIndex === range.paragraphIndex && h.toWord > range.fromWord))) : null
+    const pickedOneWord = range.paragraphIndex === range.endParagraphIndex && range.toWord - range.fromWord <= 1
+    const marked = !!existing || highlightsApi.allHighlights.some(h => h.bookId === book.bookId && h.editionKey === editionKey && h.chapterNumber === selectedChapter && (h.paragraphIndex < range.paragraphIndex || h.paragraphIndex === range.paragraphIndex && h.fromWord < range.toWord) && (h.endParagraphIndex > range.paragraphIndex || h.endParagraphIndex === range.paragraphIndex && h.toWord > range.fromWord))
+    const character = offsets ? resolveCharacter(comparison ? compareCharacters : primaryCharacters, selectedChapter, range.paragraphIndex, ...offsets, paragraph, marked) : null
+    // A book with People and Map (newReader/people) answers with its own card, for the places it knows too.
+    const who = nrPeople && offsets && !marked && (character || pickedOneWord && lookup) ? nrPeople.ui.whoIsAt(nrPeople.data, paragraph, ...offsets, character?.card.id) ?? undefined : undefined
     const highlight = existing
     // A click inside an existing highlight is about the thing the reader
     // marked, not the word under the cursor: Copy, Ask, Note and the note
@@ -5761,9 +5773,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // Define stays word-scoped — a dictionary lookup of a whole sentence is
     // meaningless. A fresh drag has just expressed a different intent, so it
     // always keeps what was dragged even where it overlaps a highlight.
-    const pickedOneWord = range.paragraphIndex === range.endParagraphIndex && range.toWord - range.fromWord <= 1
     // A shared name that no reviewed mention claims is named as shared, not guessed at.
-    const namesakes = offsets && !character && !existing && pickedOneWord ? namesakesAt(comparison ? compareCharacters : primaryCharacters, selectedChapter, range.paragraphIndex, ...offsets, paragraph) : null
+    const namesakes = offsets && !character && !who && !existing && pickedOneWord ? namesakesAt(comparison ? compareCharacters : primaryCharacters, selectedChapter, range.paragraphIndex, ...offsets, paragraph) : null
     const clickedWordText = pickedOneWord ? lookupWordAtPoint(range.text, range.paragraphIndex, range.fromWord, clientX, clientY, side === 'compare', Boolean(context)) : range.text
     const widerHighlight = highlight && (highlight.paragraphIndex !== range.paragraphIndex
       || highlight.endParagraphIndex !== range.endParagraphIndex
@@ -5791,7 +5802,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const joinedRange = joined ? buildHighlightRange(paragraphs, { paragraphIndex: joined.paragraphIndex, wordIndex: joined.fromWord },
       { paragraphIndex: range.endParagraphIndex, wordIndex: Math.max(range.fromWord, range.toWord - 1) }) : null
     const chosen = joinedRange ?? subject
-    const mode = existing ? 'main' as const : character ? 'character' as const : nr && !lookup ? 'main' as const : defaultPopupMode(subject.text)
+    const mode = existing ? 'main' as const : character || who ? 'character' as const : nr && !lookup ? 'main' as const : defaultPopupMode(subject.text)
     setPopupMode(mode)
     setNoteInput(highlight?.note || '')
     if (mode === 'define') define.begin(clickedWordText)
@@ -5826,8 +5837,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       mobilePlacement: shouldFloatAbove ? 'above-selection' : 'bottom',
       existingHighlightId: highlight?.id,
       existingNote: highlight?.note,
-      homeMode: character ? 'main' : defaultPopupMode(subject.text, existing?.id),
+      homeMode: character || who ? 'main' : defaultPopupMode(subject.text, existing?.id),
       character: character ?? undefined,
+      who,
       namesakes: namesakes ?? undefined,
       editionKey,
       side,
@@ -5842,7 +5854,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (nr && mode === 'define' && nrOpenDefineRef.current(nextSelection)) return
     selectionPopupRef.current = nextSelection
     setSelectionPopup(nextSelection)
-  }, [nr, define, highlightsApi, primaryCharacters, compareCharacters, book, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, initialResolving, frontispieceVisible, phoneAskOpen])
+  }, [nr, nrPeople, define, highlightsApi, primaryCharacters, compareCharacters, book, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, initialResolving, frontispieceVisible, phoneAskOpen])
 
   // Marks a selection; a selection that continues a highlight from the page before replaces it with the joined one.
   const markSelection = (selection: { range?: LabHighlightRange; editionKey?: string; chapterNumber?: number; joinsHighlightId?: string }, color: LabHighlightColor) => {
@@ -5854,7 +5866,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if(parts.length<2)return
     const first=parts[0]
     handleSelectRange(first.range,x,y,undefined,undefined,undefined,first)
-    setSelectionPopup(current=>current?{...current,chapterRanges:parts,text:parts.map(p=>p.range.text).join(' '),existingHighlightId:undefined,existingNote:undefined,character:undefined,namesakes:undefined,homeMode:'main'}:current)
+    setSelectionPopup(current=>current?{...current,chapterRanges:parts,text:parts.map(p=>p.range.text).join(' '),existingHighlightId:undefined,existingNote:undefined,character:undefined,who:undefined,namesakes:undefined,homeMode:'main'}:current)
     setPopupMode('main')
     setCrossSelecting(null)
   }
@@ -7746,6 +7758,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setSuperMenuOpen(false)
     // Sprog: its choices, in the settings sheet (free mode keeps it too: /nudansk opens there).
     if (id === 'language') { setSuperSheet('language'); return }
+    if (id === 'people' || id === 'map') { setSelectionPopup(null); setNrPeopleOpen({ view: id, pick: null }); return }
     if (FREE_MODE) {
       // Free reading mode's own rows (freeMode.ts freeModeMenuRows; Anders, 27 Nov 2026). Appearance, Book settings
       // and, with no page to go back to, Library are the reader's own below.
@@ -8700,7 +8713,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const traceOn = layoutTraceOn()
   const traceOpen = traceOn ? [
     selectionPopup && (marginPhone
-      ? popupMode === 'character' && selectionPopup.character ? 'card:character' : popupMode === 'define' ? 'card:define' : `selection-bar:${popupMode}`
+      ? popupMode === 'character' && (selectionPopup.character || selectionPopup.who) ? 'card:character' : popupMode === 'define' ? 'card:define' : `selection-bar:${popupMode}`
       : `popup:${popupMode}`),
     phoneCard && `card:${phoneCard.kind}`,
     phoneAskOpen && 'ask-sheet',
@@ -11120,9 +11133,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         scrollTold={nrScrollTold}
         // An AI card lights the bar, except on the phone held sideways, which reads with no bar (F027: the card open
         // from its number, the bar away).
-        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || nrEditionOpen || !!nrChapterCard || !!nrAiSettings || !!(nrAi && nrLayout !== 'sideways' && (nrSavedCard || nrPassageKindOf(phoneCard)))}
+        view={nrPeopleOpen && nrPeople ? { label: ui(nrPeopleOpen.view === 'map' ? 'people.map' : 'people.people'), closeLabel: ui(nrPeopleOpen.view === 'map' ? 'people.closeMap' : 'people.closePeople'), onClose: () => setNrPeopleOpen(null) } : null}
+        panelOpen={!!nrPeopleOpen || tocOpen || bookSwitcherOpen || superSheet != null || nrEditionOpen || !!nrChapterCard || !!nrAiSettings || !!(nrAi && nrLayout !== 'sideways' && (nrSavedCard || nrPassageKindOf(phoneCard)))}
         cardOpen={!!nrAi && nrLayout === 'sideways' && !!(nrSavedCard || nrPassageKindOf(phoneCard))}
-        phoneLit={phoneReaderControlsVisible}
+        phoneLit={phoneReaderControlsVisible || !!nrPeopleOpen}
         onPhoneReveal={() => setReaderControlsVisible(true)}
         onBack={TRY_DEMO ? undefined : () => {
           if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
@@ -11383,7 +11397,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onSelect={switchQuickBook}
         onLibrary={() => { setBookSwitcherOpen(false); handleSuperMenuSelect('library', 'elsewhere') }}
       />}
+      {!frontispieceVisible && nr && nrPeople && nrPeopleOpen && <nrPeople.ui.NrPeopleView data={nrPeople.data} open={nrPeopleOpen} layout={nrLayout}
+        here={{ chapter: book.chapterNumber, paragraph: placeRef.current.paragraphIndex, edition: readerEditionKey }}
+        onOpen={setNrPeopleOpen} onClose={() => setNrPeopleOpen(null)} />}
       {!frontispieceVisible && nrp && superMenuOpen && <nrp.NrTMenu
+        people={!!nrPeople}
         phone={showPhoneChrome}
         privateBook={privateBook}
         ownPdf={ownEditions}
@@ -12601,7 +12619,37 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
       {/* Free reading mode offers a guest's selection actions, AI included, on the device's free allowance (freeMode.ts);
           Talk and dictation are left out (PhoneFollow, LabAskPane, SelectionPopup below). */}
-      {selectionPopup && (marginPhone || nrAi) && popupMode === 'character' && selectionPopup.character && (() => {
+      {selectionPopup && nrAi && nrPeople && popupMode === 'character' && selectionPopup.who && (() => {
+        const { ui: people, data } = nrPeople
+        const who = selectionPopup.who
+        const passage = phonePassageOf(selectionPopup)
+        const key = `who:${selectionPopup.openedAt}`
+        const name = people.personCardName(data, who)
+        const go = (view: 'people' | 'map', id: string) => { leaveSelectionInfo(); setNrPeopleOpen({ view, pick: id }) }
+        return <nrAi.NrAiCard key={key} kind="character" bare label={name} width={440}
+          placement={nrAi.nrCardPlacement(nrLayout)} anchor={nrPassageAnchor(key, passage.ranges ?? [])} onClose={() => leaveSelectionInfo()}
+          field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField noTalk={nrLayout === 'phone' || nrLayout === 'sideways'} value={draft}
+            placeholder={ui('people.askAbout', { name: who[0] === '@' ? name : data.people[who].short })}
+            onChange={text => { dictation.stop(); setDraft(text) }}
+            onSend={question => {
+              // As a selection's Ask: the question becomes an Ask card on the same words.
+              const openedAt = Date.now(), about = { ...passage, text: name }
+              openPhoneCard({ kind: 'ask', passage: about, openedAt })
+              if (!nrGuestGate(`ask:${openedAt}`, question)) return
+              dictation.stop()
+              void ask.sendTyped(question, undefined, undefined, {
+                highlightedText: name, conversationId: `mc_react_${openedAt}`,
+                sourceLocation: { chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, paragraphIndex: passage.paragraphIndex },
+                onAccepted: () => setDraft(''),
+              })
+            }}
+            onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={nrTalkAbout({ ...passage, text: name })} disabled={ask.typedLoading} />}</WithDraft>}>
+          <people.NrPersonCard data={data} id={who} here={{ chapter: passage.chapterNumber, paragraph: passage.paragraphIndex, edition: passage.editionKey ?? prefs.primaryEdition }}
+            onPerson={id => setSelectionPopup(current => current && { ...current, who: id })} onStory={id => go('people', id)} onMap={id => go('map', id)}
+            more={!marginPhone && <button type="button" onClick={() => leaveSelectionInfo(true)}>{ui('bar.more')}</button>} />
+        </nrAi.NrAiCard>
+      })()}
+      {selectionPopup && (marginPhone || nrAi) && popupMode === 'character' && selectionPopup.character && !(nrAi && selectionPopup.who) && (() => {
         const character = selectionPopup.character
         const passage = phonePassageOf(selectionPopup)
         const key = `${character.card.id}:${selectionPopup.openedAt}`
@@ -12866,7 +12914,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         </LabPhoneCard>
       )}
 
-      {selectionPopup && !marginPhone && !(nrAi && popupMode === 'character' && selectionPopup.character) && (
+      {selectionPopup && !marginPhone && !(nrAi && popupMode === 'character' && (selectionPopup.character || selectionPopup.who)) && (
         <SelectionPopup
           sharedReader={sharedReader}
           saveError={cardSaveWarning}

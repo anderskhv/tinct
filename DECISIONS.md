@@ -6,6 +6,8 @@ Live log per CLAUDE.md. Format: one row per decision, logged at the moment it's 
 
 | Date | Decision | Category | Escalated? | Reasoning |
 |---|---|---|---|---|
+| 2026-12-25 | War and Peace gets People and Map in the new reader: a card for a tapped name or place, the family list with each person's story, and a map of where everyone is. They sit in the t menu under Catch me up, not in the top bar; the open view is closed by the × beside its name, ← stays the way to the library. | Reader | Anders | Approved on the clickable mock-up ("nad yes then lets build id"), with zoom buttons on the map "for those that wont get pinch". |
+| 2026-12-25 | The text for People and Map is written once per book when the book is prepared (`books/people/`), never by a call while reading. Each entry is dated to the chapter where it becomes true and shown from the next one. | Content | No | No cost per reader, the same answer for all, and it can be checked against the book: the build stops if a quoted line is not in its chapter. |
 | 2026-12-24 | Paper behind Safari's bars is on for the new reader in Safari on an iPhone, and nowhere else. | Reader | Anders | He read with it on his iPhone ("works really well") and released it. Other browsers show nothing behind their bars. |
 | 2026-12-24 | A swipe back from a chapter's first page folds to the last page of the chapter before, as every other swipe does. The page is laid out while the reader rests on the first page. | Reader | Anders | "it scrolls instead of peels". A Bible book's title page still turns as before. |
 | 2026-12-24 | Sideways on a phone, an open card's margin number hides and a saved card stands level with its line. | Reader | No | The number lay across the card's text. |
