@@ -110,7 +110,7 @@ export function buildReaderBootScript(
       // The build defaults of the two reader switches (sharedReaderFlag.ts, newReader/newReaderFlag.ts), baked in
       // as the app bundle bakes them, so the head script decides as main.tsx does.
       'import.meta.env.VITE_SHARED_READER_DEFAULT': JSON.stringify(defaults.sharedReader ? '1' : ''),
-      'import.meta.env.VITE_NEW_READER_DEFAULT': JSON.stringify(defaults.newReader ? '1' : ''),
+      'import.meta.env.VITE_NEW_READER_DEFAULT': JSON.stringify(defaults.newReader ? '1' : '0'),
     },
   })
   const source = result.outputFiles[0].text

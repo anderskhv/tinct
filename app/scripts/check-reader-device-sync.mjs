@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 // Two isolated devices share only mocked account services. No production writes or model calls.
 import {chromium,webkit} from 'playwright'
 import fs from 'node:fs'

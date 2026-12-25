@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 // Listen from here (Anders approved the mockups, 16 Nov 2026), on a built app (dist/), Frankenstein Letter 4:
 // - desktop Margin reader (Chromium 1440×900): playing, the reader scrolls well ahead; once the view rests, two pills
 //   ("Back to the voice", "Listen from here") show and the old "Back to audio" does not. Listen from here moves the

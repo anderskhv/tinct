@@ -1,3 +1,4 @@
+require('./lib/oldReader.cjs')
 const { markInternal } = require('./lib/internalTraffic.cjs')
 // Isolated real reader and source data. All chat/account APIs are intercepted.
 const {chromium,webkit}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
