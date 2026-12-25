@@ -275,14 +275,8 @@ if (!reduce) setInterval(() => {
   requestAnimationFrame(lift)
 }, 5000)
 let rt, rw = innerWidth, rh = innerHeight
-addEventListener('resize', () => { if (innerWidth === rw && Math.abs(innerHeight - rh) < 120) return; clearTimeout(rt); rt = setTimeout(async () => { rw = innerWidth; rh = innerHeight; await build(); drawAll(); kick() }, 160) })
+addEventListener('resize', () => { if (innerWidth === rw && Math.abs(innerHeight - rh) < 120) return; clearTimeout(rt); rt = setTimeout(async () => { rw = innerWidth; rh = innerHeight; if (!plate) return; await build(); drawAll(); kick() }, 160) })
 function drawAll() { ROOMS.forEach((r, i) => art[r.id] && paint($('.stand canvas', roomEls[i]), r.id, art[r.id])); $$('.shelf-row a').forEach((a) => art[a.dataset.id] && paint($('canvas', a), a.dataset.id, art[a.dataset.id])); ledger() }
-geometry(); kick();
-[plate, grain, tile, art.meditations] = await Promise.all([loadPlate(new URL('/lab/about/assets/', location.href)), leatherGrain(), img('/lab/about/assets/paper-grain-white.webp'), img('/lab/about/assets/covers/meditations.webp'), document.fonts.load('17px "EB Garamond"'), document.fonts.load('italic 17px "EB Garamond"')])
-await build(); kick(); ledger()
-const load = async (id, cv) => { art[id] = await img(`/lab/about/assets/covers/${id}.webp`); paint(cv, id, art[id]) }
-const lazy = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; lazy.unobserve(e.target); e.target.id === 'rooms' ? ROOMS.forEach((r, i) => load(r.id, $('.stand canvas', roomEls[i]))) : $$('.shelf-row a').forEach((a) => load(a.dataset.id, $('canvas', a))) }), { rootMargin: '150% 0px' })
-lazy.observe($('#rooms')); lazy.observe($('#shelf'))
 /* ---------- Menu (phones) ---------- */
 const menuBtn = $('#menuBtn'), menu = $('#menu')
 const setMenu = (on) => { menu.classList.toggle('on', on); menu.inert = !on; menuBtn.setAttribute('aria-expanded', on); menuBtn.setAttribute('aria-label', on ? 'Close menu' : 'Menu'); root.classList.toggle('menu-on', on) }
@@ -290,3 +284,12 @@ menuBtn.onclick = () => setMenu(!menu.classList.contains('on'))
 menu.onclick = (e) => { if (e.target.closest('a')) setMenu(false) }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('on')) { setMenu(false); menuBtn.focus() } })
 matchMedia('(min-width:760px)').addEventListener('change', () => setMenu(false))
+geometry(); kick();
+// A visitor who leaves mid-load, or a weak line, ends these requests: try again, then leave the words as they are.
+const loadBook = () => Promise.all([loadPlate(new URL('/lab/about/assets/', location.href)), leatherGrain(), img('/lab/about/assets/paper-grain-white.webp'), img('/lab/about/assets/covers/meditations.webp'), document.fonts.load('17px "EB Garamond"'), document.fonts.load('italic 17px "EB Garamond"')])
+let got = null
+for (let n = 0; !got && n < 3; n++) { if (n) await new Promise((ok) => setTimeout(ok, n * 1500)); got = await loadBook().catch(() => null) }
+if (got) { [plate, grain, tile, art.meditations] = got; await build(); kick(); ledger() }
+const load = async (id, cv) => { const cover = await img(`/lab/about/assets/covers/${id}.webp`).catch(() => null); if (cover) { art[id] = cover; paint(cv, id, cover) } }
+const lazy = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; lazy.unobserve(e.target); e.target.id === 'rooms' ? ROOMS.forEach((r, i) => load(r.id, $('.stand canvas', roomEls[i]))) : $$('.shelf-row a').forEach((a) => load(a.dataset.id, $('canvas', a))) }), { rootMargin: '150% 0px' })
+if (got) { lazy.observe($('#rooms')); lazy.observe($('#shelf')) }
