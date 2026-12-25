@@ -129,7 +129,7 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
     placeholder={t('quiz.yourAnswer')} label={t('quiz.yourAnswer')} disabled={marking} /> : undefined
   return <Shell kind="quiz" placement={placement as never} anchor={anchor as never} account={account as never} label={t('nr.end.quiz')} mark width={width}
     onClose={onClose} field={field} busy={status === 'loading' || marking}
-    // On the phone and on a page the card stands once its questions are all written (NrAiCard `hold`); the margin
-    // reader shows them as they come.
+    // On a page the card stands once its questions are all written; elsewhere it stands at once, its wait inside it
+    // (NrAiCard `hold`).
     hold={status === 'loading' || status === 'streaming'}>{body}</Shell>
 }

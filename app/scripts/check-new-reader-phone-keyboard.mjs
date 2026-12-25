@@ -13,6 +13,8 @@
  * and the check asserts, with the keyboard up and again after typing a line:
  *   K1  the focused field lies fully inside the visual viewport (above the keyboard) and is the topmost element at its
  *       centre (nothing covers it);
+ *   K6  under the sheet, where Safari's bar and the keyboard stand, there is only the sheet's own paper, no strip of the
+ *       book's page (Anders, 25 Dec 2026), read from the screen's pixels;
  *   K2  the sheet's top is inside the visual viewport (its content readable above the field);
  *   K3  the page behind is not laid out again: the reader's shell keeps its height and the first word on the page and
  *       the chapter's page count are those before the focus (so no single highlighted word, and the place is kept);
@@ -46,6 +48,22 @@ const ok = (label, pass, detail) => { if (pass) passed++; else failed++; console
 const KEYBOARD = 336
 const sse = text => `data: ${JSON.stringify({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } })}\n\n`
 const ANSWER = 'The phrase names the sea as an enemy that never rests, cold and patient, waiting for anyone who goes out on it. '.repeat(4)
+
+/** The colours on the screen under the sheet that stands on the keyboard, against the sheet's own. */
+async function underSheet(page) {
+  const at = await page.evaluate(() => { const box = document.querySelector('[data-nr-keyboard]').getBoundingClientRect(); return { top: box.bottom, height: innerHeight - box.bottom, width: innerWidth } })
+  // From 1 px above its foot: the first row is the sheet's own paper.
+  const png = await page.screenshot({ clip: { x: 0, y: at.top - 1, width: at.width, height: at.height + 1 } })
+  return page.evaluate(async src => {
+    const image = new Image(); image.src = src; await image.decode()
+    const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height
+    const ink = canvas.getContext('2d'); ink.drawImage(image, 0, 0)
+    const data = ink.getImageData(0, 0, canvas.width, canvas.height).data
+    let far = 0
+    for (let i = 0; i < data.length; i += 4) if (Math.max(...[0, 1, 2].map(c => Math.abs(data[i + c] - data[2 * 4 + c]))) > 3) far++
+    return { colours: far ? 2 : 1, same: far === 0, differing: far, height: canvas.height }
+  }, `data:image/png;base64,${png.toString('base64')}`)
+}
 
 async function phone(engine, handoff = handoffAt('moby-dick', 3, 20, 0)) {
   const browser = await (engine === 'webkit' ? webkit : chromium).launch({ headless: true, args: engine === 'chromium' ? ['--mute-audio'] : [] })
@@ -174,6 +192,10 @@ for (const engine of ENGINES) {
         ok(`${label}: K1 with the keyboard up the field lies above it, in the visual viewport, and nothing covers it`, up.inside && up.uncovered, up)
         ok(`${label}: K2 the sheet's top is in view above the field`, up.sheetInside, up)
         ok(`${label}: K3 the page behind is not laid out again (shell height, first word, page count kept)`, during.shell === before.shell && during.first === before.first && during.of === before.of, { before, during })
+        if (mode === 'overlay') {
+          const strip = await underSheet(page)
+          ok(`${label}: K6 only the sheet's paper under it, down to the window's foot`, strip.colours === 1 && strip.same, strip)
+        }
         if (OUT && engine === 'webkit') await page.screenshot({ path: path.join(OUT, `${spec.name.replace(/[^a-z]+/gi, '-').toLowerCase()}-keyboard.png`) })
         const question = 'What does he mean by this, and why does he say it here?'
         await page.keyboard.type(question)

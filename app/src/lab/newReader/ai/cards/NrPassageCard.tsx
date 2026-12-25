@@ -22,7 +22,7 @@ import type { ReaderCopyKey } from '../../../../i18n/readerCopy'
 import { parseContextualLookup } from '../../../../components/reader/contextualLookup'
 import type { NrCardPlacement } from '../seam'
 import { NrAiCard, type NrAiCardProps, type NrCardAnchor } from './NrAiCard'
-import { NrStreamCaret, NrWait } from '../states/NrWait'
+import { NrStars, NrStreamCaret, NrWait } from '../states/NrWait'
 import { NrCardFailure } from './NrCardFailure'
 import { nrAiNotice, nrReadOnline, type NrAiAction } from '../states/nrAiNotice'
 
@@ -89,14 +89,14 @@ function FirstReply({ text, pending }: { text: string; pending: boolean }) {
   if (!waiting) return <NrAnswer text={text} />
   return <>
     <div className="nr-ask-probe" aria-hidden="true" ref={probe}><NrAnswer text={text} /></div>
-    <div className="nr-ask-stars" role="status" aria-label={t('nr.ai.preparing')}><span aria-hidden="true">⁂</span></div>
+    <div className="nr-ask-stars" role="status" aria-label={t('nr.ai.preparing')}><NrStars /></div>
   </>
 }
 
-/** The wait inside a card that stands: the breathing ⁂ where the answer will be. */
+/** The wait inside a card that stands: the moving stars where the answer will be. */
 export function NrCardStars() {
   const t = useReaderText()
-  return <div className="nr-wait nr-ask-stars" role="status" aria-label={t('nr.ai.preparing')}><span aria-hidden="true">⁂</span></div>
+  return <div className="nr-wait nr-ask-stars" role="status" aria-label={t('nr.ai.preparing')}><NrStars /></div>
 }
 
 export type NrStreamState = 'loading' | 'streaming' | 'ready' | 'error'
@@ -144,7 +144,25 @@ export function nrDefineShown(lookup: string, dictionary: readonly string[] | un
   return here ? { here: true, sense: here } : { here: false, sense: others[0] ?? null }
 }
 
+/** A person or a place answers in its own form (contextualLookup.ts), not as a word's definition: a name, who or what it is
+ *  here, and why. The card showed the word alone for these (Anders, 25 Dec 2026: "Nicolaitans", "Pergamum"). */
+export function nrDefineNamed(lookup: string): { name: string; role: string; text: string } | null {
+  const parsed = lookup ? parseContextualLookup(lookup) : null
+  if (parsed?.kind === 'person') return { name: parsed.name, role: parsed.subtitle, text: parsed.body }
+  if (parsed?.kind === 'place') return { name: parsed.name, role: '', text: parsed.description }
+  return null
+}
+
+/** The lookup says nothing the card can show by itself: it waits for the dictionary's sense. */
+const needsDictionary = (lookup: string) => !nrDefineNamed(lookup) && !nrDefineSenses(lookup, undefined).here
+
 export function NrDefineBody({ word, lookup, dictionary }: { word: string; lookup: string; dictionary?: readonly string[] }) {
+  const named = nrDefineNamed(lookup)
+  if (named) return <div className="nr-card-answer is-define" data-testid="nr-card-answer">
+    <div className="nr-define-word">{named.name}</div>
+    {named.role && <div className="nr-define-role">{named.role}</div>}
+    <div className="nr-define-sense is-here">{named.text}</div>
+  </div>
   const { here, sense } = nrDefineShown(lookup, dictionary)
   return <div className="nr-card-answer is-define" data-testid="nr-card-answer">
     <div className="nr-define-word">{word}</div>
@@ -245,11 +263,11 @@ export function NrPassageCard({ kind, immediate = false, placement, anchor, pass
         {!pending && lastIsQuestion && turnFailure}
       </>
     }
-    if (stream.state === 'loading' || stream.state === 'streaming') return failed.current != null ? failureOf(failed.current, () => {}) : immediate ? stars : <NrWait line={waitLine} />
+    if (stream.state === 'loading' || stream.state === 'streaming') return immediate ? stars : failed.current != null ? failureOf(failed.current, () => {}) : <NrWait line={waitLine} />
     // Part c's quiet line where the answer would be (R-182–R-184, N-36, N-37); offline it offers no retry.
     if (stream.state === 'error') return failureOf(stream.error, stream.retry)
     // A definition with no sense of its own waits for the dictionary's.
-    if (immediate && kind === 'define' && dictionary === null && !nrDefineSenses(stream.answer, undefined).here) return stars
+    if (immediate && kind === 'define' && dictionary === null && needsDictionary(stream.answer)) return stars
     if (kind === 'define') return <NrDefineBody word={word ?? passage} lookup={stream.answer} dictionary={dictionary ?? undefined} />
     return <NrAnswer text={stream.answer} />
   })()
@@ -264,10 +282,13 @@ export function NrPassageCard({ kind, immediate = false, placement, anchor, pass
   // A card that failed is its notice and Try again alone: there is nothing to follow up on (owner, Anders, 18 Dec
   // 2026; it was so only offline, F268 against F252). While Try again is on its way the card stays as it stood.
   const offlineFailed = kind !== 'ask' && (stream.state === 'error' || (failed.current != null && stream.state !== 'ready'))
+  // Its own answer is on its way into a card that already stands.
+  const loading = kind === 'ask' ? pending && !shownTurns.some(turn => turn.role === 'assistant')
+    : stream.state === 'loading' || stream.state === 'streaming' || (kind === 'define' && dictionary === null && stream.state === 'ready' && needsDictionary(stream.answer))
   // On the phone and in the notes column a question on its way is the card alone, no field, until the answer comes
   // (F110, F109 against F108 on the spread).
   return <NrAiCard answerSheet={immediate && placement === 'sheet' && !offlineFailed} kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark}
-    anchor={anchor} asked={firstOnWay ? 0 : shownTurns.filter(turn => turn.role === 'user').length} askFirst={kind === 'ask' && !answered} width={nrPassageCardWidth(kind, kind === 'ask' ? answered || kept : true, pane)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} waiting={firstOnWay || ((!immediate || failed.current != null) && kind !== 'ask' && (stream.state === 'loading' || stream.state === 'streaming' || (kind === 'define' && dictionary === null && stream.state === 'ready' && !nrDefineSenses(stream.answer, undefined).here)))} account={account} onShown={onShown} onRemove={onRemove}
+    anchor={anchor} asked={firstOnWay ? 0 : shownTurns.filter(turn => turn.role === 'user').length} askFirst={kind === 'ask' && !answered} width={nrPassageCardWidth(kind, kind === 'ask' ? answered || kept : true, pane)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} waiting={firstOnWay || (!immediate && kind !== 'ask' && loading)} loading={immediate && loading} account={account} onShown={onShown} onRemove={onRemove}
     lead={kind === 'ask' && !answered && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
     field={offlineFailed ? null : field} after={after}>
     {body}

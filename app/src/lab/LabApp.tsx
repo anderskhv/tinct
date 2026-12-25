@@ -8057,13 +8057,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   /** One card at a time: anything else that pops up closes first. */
   const desktopCardId = (card: PhoneCard) => card.kind === 'note' ? `highlight:${card.highlightId}` : card.kind === 'chapter-note' ? `chapter-note:${card.chapterNumber}` : `mc_react_${card.kind === 'quiz' ? 'quiz_' : ''}${card.openedAt}`
-  // Keep the initiating control for Define and desktop waits. Other phone passage
-  // actions dismiss the selection and put the wait inside the sheet immediately.
+  // Keep the initiating control for a page's waits. The phone's actions, Define too (Anders, 25 Dec 2026), dismiss the
+  // selection and put the wait inside the sheet immediately.
   const nrWaitSelectionRef = useRef<number | null>(null)
   // The margin reader's cards stand at once too, the wait inside the card as Ask's is (Anders, 24 Dec 2026: "in scroll
   // reader the cards (e.g. explain) should pop immediatly and u should say the load in the margin card itself").
   const nrImmediateSheet = (card: PhoneCard) => !!nrPassageKindOf(card)
-    && ((nrLayout === 'margin' && card.kind !== 'ask') || ((nrLayout === 'phone' || nrLayout === 'sideways') && card.kind !== 'define'))
+    && ((nrLayout === 'margin' && card.kind !== 'ask') || nrLayout === 'phone' || nrLayout === 'sideways')
   const nrCardsWaitWhole = !!nrAi
   const openPhoneCard = (card: PhoneCard) => {
     setDesktopAskOpen(false)
@@ -9430,7 +9430,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return turns.length ? <div className="lab-pcard-thread" data-testid="lab-pill-card-thread">
       {whole ? <><PhoneThread turns={turns} pending={false} />
         {ask.typedLoading && turns[turns.length - 1]?.role === 'user' &&
-          <div className="nr-wait nr-ask-stars" role="status" aria-label={ui('nr.ai.preparing')}><span aria-hidden="true">⁂</span></div>}
+          nrAi && <nrAi.NrCardStars />}
       </> : <PhonePassageBody turns={turns} pending={ask.typedLoading} />}
     </div> : null
   }
