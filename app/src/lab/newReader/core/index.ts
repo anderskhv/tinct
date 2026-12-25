@@ -24,6 +24,9 @@ export { clothFor, DEFAULT_CLOTH } from './cloth'
 export { bookStackProgress, BOOK_STACK_STEPS } from './bookProgress'
 export { nrFolioChain, nrFolioChainFor, nrFolioBases, nrChapterPageEstimate, nrStoredFolioSpans, nrStoreFolioSpans, nrChapterStartFolio, nrNoteFolioView, nrFolioOnSide, nrSpreadLeftIndex, type NrFolioChain, type NrFolioMeasure, type NrFolioChapter } from './folios'
 export { initialLetter, initialMotif, printedChapterNumber } from './initials'
+// For People and Map (../people). Taken from here, not from their own files: that would split them into a file of its
+// own, one more request before the first page (check-new-reader-s1.mjs V9).
+export { initialSvg, initialsLoaded, loadInitials } from './initials'
 export { nrEditionName, nrEditionLabel, nrHeaderEditionName, chapterParts, localizedUnit, headerChapterLabel, runningHeadName, chapterHeadLines, phonePillLabel, footUnit, type NrFootNumbers } from './text'
 export { displayTitle, displayShortTitle } from '../displayTitles'
 export { nrDisplayPin } from '../nrDisplayPin'

@@ -10,6 +10,8 @@ import type { LanguageCode } from '../i18n/languages'
 import { readerText, type ReaderCopyKey } from '../i18n/readerCopy'
 
 export type LabSuperMenuId = 'librarian' | 'conversation' | 'chat' | 'talk' | 'summarize' | 'catchup' | 'snip' | 'notebook' | 'language' | 'text' | 'editions' | 'audio' | 'ai' | 'angle' | 'library' | 'account'
+  /** A book with People and Map (nrPeopleSeam.ts), in the new reader's menu only. */
+  | 'people' | 'map'
 /** Explain a figure (`snip`) is added by the Original PDF reader itself (PdfOriginalReaderShell), never by labSuperMenuRows. */
 
 export interface LabSuperMenuRow {

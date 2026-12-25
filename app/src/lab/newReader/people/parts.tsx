@@ -1,0 +1,38 @@
+import { useEffect, useId, useState, type ReactNode } from 'react'
+import { initialSvg, initialsLoaded, loadInitials } from '../core'
+import { useReaderText } from '../../../i18n/useReaderCopy'
+import { letterOf, linkNames, rankOf, type Here, type PeopleData } from './model'
+
+/** The chapters' own engraved initial, for a name. */
+export function Initial({ name, light }: { name: string; light?: boolean }) {
+  const uid = useId()
+  const [ready, setReady] = useState(initialsLoaded)
+  useEffect(() => {
+    if (ready) return
+    let live = true
+    void loadInitials().then(() => { if (live) setReady(true) })
+    return () => { live = false }
+  }, [ready])
+  const svg = ready ? initialSvg(letterOf(name), 'vines', uid) : null
+  // The box stands before the drawing arrives, so nothing moves.
+  return <span className={`nr-pm-initial${light ? ' is-light' : ''}`} aria-hidden="true" {...(svg ? { dangerouslySetInnerHTML: { __html: svg } } : {})} />
+}
+
+/**
+ * The top of every card. How much someone matters shows at once and is said once: a main character has the dark plate,
+ * an important one (and a place) the light one, a small part none; the words come first under the name.
+ */
+export function Head({ data, id, name, className = '', quiet, children }: { data: PeopleData; id: string; name: string; className?: string; /** The plate says it alone. */ quiet?: boolean; children: ReactNode }) {
+  const t = useReaderText()
+  const rank = rankOf(data, id)
+  return <div className={`nr-pm-head ${className}`} data-rank={rank ?? undefined}>
+    {rank !== 'small' && rank !== 'passing' && <Initial name={name} light={rank !== 'main'} />}
+    <h2>{name}</h2>
+    <p className="nr-pm-who">{rank && !quiet && <i className="nr-pm-rank">{t(`people.${rank}`)}. </i>}{children}</p>
+  </div>
+}
+
+export function Linked({ data, text, here, self, onPerson }: { data: PeopleData; text: string; here: Here; self: string; onPerson: (id: string) => void }) {
+  return <>{linkNames(data, text, here, self).map((part, index) => typeof part === 'string' ? part
+    : <button type="button" key={index} className="nr-pm-name" onClick={() => onPerson(part.id)}>{part.text}</button>)}</>
+}
