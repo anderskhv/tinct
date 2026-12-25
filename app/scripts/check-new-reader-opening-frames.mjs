@@ -23,6 +23,7 @@
  *   node scripts/check-new-reader-opening-frames.mjs [--base http://127.0.0.1:3210] [--out artifacts/new-reader/opening-frames]
  *     [--engines chromium,webkit]
  */
+// The opening that changes page (the one Scroll, a phone and ?openingFrame=0 have). The reader over the library: check-new-reader-frame.mjs.
 import { chromium, webkit } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -149,7 +150,7 @@ async function run(engineName, view, theme, slowPicture = false, stalled = false
   const page = await context.newPage()
   await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
   const opening = view === 'flight' ? `&opening=2&book=${BOOK}` : ''
-  await page.goto(`${BASE}/library?sharedReader=1&newReader=1${opening}`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${BASE}/library?sharedReader=1&newReader=1&openingFrame=0${opening}`, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {})
   await page.waitForTimeout(800)
   const shots = []

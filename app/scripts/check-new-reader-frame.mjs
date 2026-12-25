@@ -31,10 +31,28 @@ await Promise.all(CASES.map(async ([name, engine, options]) => {
   const ready = async page => { await page.waitForFunction(() => { const doc = document.querySelector('[data-tinct-reader]')?.contentDocument ?? document; return doc.querySelector('.lab[data-reader-ready="true"]') && !doc.getElementById('nr-opening') }, null, { timeout: 30000 }); await page.waitForTimeout(800) }
   const place = page => reader(page).evaluate(() => document.querySelector('.lab')?.getAttribute('data-place') ?? document.querySelector('[data-place]')?.getAttribute('data-place'))
   const library = async page => { await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && !document.querySelector('[data-tinct-reader]'), null, { timeout: 30000 }) }
+  // The flight, in every frame this window draws from the press: where the book is, in the library or in the reader's frame.
+  const watch = page => page.evaluate(() => {
+    window.__flight = []; let from = 0
+    addEventListener('pointerdown', () => { from = performance.now() }, { once: true, capture: true })
+    const step = now => {
+      if (from) {
+        const frame = document.querySelector('[data-tinct-reader]'), shown = frame && getComputedStyle(frame).opacity === '1'
+        const inside = shown ? frame.contentDocument : null, here = document.querySelector('.nr-opening')
+        const book = inside?.querySelector('.flybook') ?? here?.lastElementChild
+        const box = book?.getBoundingClientRect(), opened = Boolean(inside?.querySelector('.lab[data-reader-ready="true"]') && !inside.getElementById('nr-opening'))
+        window.__flight.push({ t: Math.round(now - from), w: box?.width ? Math.round(box.width * 10) / 10 : 0, on: inside ? 'reader' : here ? 'library' : 'shelf', opened })
+        if (opened) return
+      }
+      requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  })
   const open = async page => {
     const cover = page.locator(`#shelves canvas[data-book="${BOOK}"]`).first()
     await cover.waitFor({ state: 'attached', timeout: 30000 })
     await cover.evaluate(node => node.scrollIntoView({ block: 'center' })); await page.waitForTimeout(1500)
+    await watch(page)
     if (options.hasTouch) await cover.tap(); else await cover.click()
     await page.waitForURL(/\/reader/, { timeout: 30000 }); await ready(page)
   }
@@ -45,6 +63,13 @@ await Promise.all(CASES.map(async ([name, engine, options]) => {
     const title = await page.title()
     await open(page)
     check('the book opens over the library, which stays', Boolean(framed(page)))
+    const flight = await page.evaluate(() => window.__flight), air = flight.filter(step => step.w), landed = Math.max(...air.map(step => step.w))
+    const growing = air.slice(0, air.findIndex(step => step.w >= landed * .985) + 1), back = growing.slice(1).filter((step, i) => step.w < growing[i].w - 1)
+    const first = flight.findIndex(step => step.w), hole = flight.slice(first).filter(step => !step.w && step.on === 'library')
+    check('the book leaves the shelf within 300 ms of the press', air[0]?.t <= 300, `${air[0]?.t} ms`)
+    check('it only grows, through the change from the library to the reader', growing.length > 6 && back.length === 0 && growing.some(step => step.on === 'library') && air.some(step => step.on === 'reader'), `${growing.length} frames, back in ${back.map(step => step.t).join(', ') || 'none'}`)
+    check('it is on screen in every frame', hole.length === 0, `${hole.length} without it`)
+    console.log(`     ${name}: open ${flight.at(-1).t} ms after the press; the reader took over at ${flight.find(step => step.on === 'reader')?.t} ms; longest frame ${Math.max(...flight.slice(1).map((step, i) => step.t - flight[i].t))} ms (report only)`)
     const scroll = await page.evaluate(() => scrollY)
     check('the address names the book', new URL(page.url()).pathname === '/reader', page.url().replace(BASE, ''))
     check('the window has the reader\'s title', await page.title() === await reader(page).title(), await page.title())

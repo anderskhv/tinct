@@ -1,5 +1,4 @@
 // Free reading mode (/reader?…&mode=free): its request guard goes in before any other module runs.
-import { installReaderFrame, pageLocation } from './lab/readerFrame'
 import './lab/freeMode/installFreeMode'
 // First: applies and strips ?internal=1|0 before anything reads the address, and shows the badge.
 import './utils/internalTraffic'
@@ -34,6 +33,7 @@ import { installStaleChunkRecovery } from './utils/staleChunkRecovery'
 import { startMarginPreviewFrame } from './lab/marginPreview/marginPreviewFrame'
 import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnabled } from './lab/sharedReader/sharedReaderFlag'
 import { FREE_MODE } from './lab/freeMode/freeMode'
+import { installReaderFrame, pageLocation } from './lab/readerFrame'
 import { applyNewReaderFromUrl, newReaderEnabled } from './lab/newReader/newReaderFlag'
 import { loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
 installStaleChunkRecovery(window, readerRecoveryCount)
