@@ -390,7 +390,7 @@ export function NrHeader(props: NrHeaderProps) {
         onClick={props.onTitle}><span className="nr-header-title-text">{props.title}</span></button>
       <span className="nr-header-dot" data-testid="nr-header-sep" aria-hidden="true">·</span>
       {props.view ? <span className="nr-header-view" data-testid="nr-header-view">
-        <button type="button" className="nr-header-view-x" data-testid="nr-header-view-close" onClick={props.view.onClose}><span aria-hidden="true">×</span>{props.view.closeLabel}</button>
+        <button type="button" className="nr-header-view-x" data-testid="nr-header-view-close" onClick={props.view.onClose}><svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true"><path d="M1 1l7 7M8 1L1 8" /></svg>{props.view.closeLabel}</button>
       </span> : phone ? (
         <button type="button" className="nr-header-pill" data-testid="nr-header-chapter"
           aria-label={props.chapter ? t('top.contentsAt', { chapter: props.chapter }) : t('top.contents')} aria-haspopup="dialog" aria-expanded={props.open?.chapter ?? false} onClick={props.onChapter}>

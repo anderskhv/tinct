@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { afterClosing } from './NrPeopleView'
 import { describe, expect, it } from 'vitest'
 import { circleOf, crowdOf, dead, met, plain, rankOf, stateOf, tiesOf, tripOf, whoIsAt, type Here, type PeopleData } from './model'
 
@@ -65,6 +66,19 @@ describe('People and Map', () => {
 
   it('says how much someone matters', () => {
     expect(['natasha', 'dolokhov', 'shinshin', '~prince-bagration', '~semenova', '@moscow'].map(id => rankOf(data, id))).toEqual(['main', 'important', 'small', 'small', 'passing', null])
+  })
+
+  it('closes a map back to the person it was opened from', () => {
+    expect(afterClosing({ view: 'map', pick: 'natasha', from: 'natasha' })).toEqual({ view: 'people', pick: 'natasha' })
+    expect(afterClosing({ view: 'map', pick: 'sonya', from: 'natasha' })).toEqual({ view: 'people', pick: 'sonya' })
+    for (const pick of [null, '@moscow']) expect(afterClosing({ view: 'map', pick, from: 'natasha' })).toEqual({ view: 'people', pick: 'natasha' })
+    expect(afterClosing({ view: 'map', pick: 'natasha' })).toBeNull()
+    expect(afterClosing({ view: 'people', pick: 'natasha' })).toBeNull()
+  })
+
+  it('has something to say about everyone in the list, at every chapter they are known', () => {
+    for (const chapter of [60, 153, 250, 340]) for (const id of Object.keys(data.people)) if (met(data, id, at(chapter)))
+      for (const [other] of circleOf(data, id, at(chapter))) expect(stateOf(data.people[other], at(chapter)).card, `${other} ${chapter}`).not.toBe('')
   })
 
   it('folds accents without moving a letter', () => {

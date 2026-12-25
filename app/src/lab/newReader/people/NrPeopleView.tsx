@@ -11,11 +11,18 @@ import type { NrLayout } from '../core/seam'
 import { NrFrontispiece } from '../opening/NrFrontispiece'
 import { NR_SHEET_SWIPE_HANDLE } from '../panels/NrPanelFrame'
 import { useSheetSwipe } from '../panels/useSheetSwipe'
-import { circleOf, met, stateOf, tripOf, type Here, type PeopleData } from './model'
+import { circleOf, isPlace, met, stateOf, tripOf, type Here, type PeopleData } from './model'
 import { NrPeopleMap } from './NrPeopleMap'
 import { Head, Linked } from './parts'
 
-export interface NrPeopleOpen { view: 'people' | 'map'; pick: string | null; stop?: number | null }
+export interface NrPeopleOpen { view: 'people' | 'map'; pick: string | null; stop?: number | null
+  /** The map was opened from this person in People: closing it goes back to them. */
+  from?: string }
+
+/** Where closing leads: from a map opened in People, back to the person it shows (or was opened from); else to the page. */
+export function afterClosing(open: NrPeopleOpen): NrPeopleOpen | null {
+  return open.view === 'map' && open.from ? { view: 'people', pick: open.pick && !isPlace(open.pick) ? open.pick : open.from } : null
+}
 export type PeopleSurface = 'book' | 'scroll' | 'sheet'
 /** The paper the view lies on, in the window's px. `printed`: the photographed book is drawn there. */
 export interface PeopleBox { x: number; y: number; w: number; h: number; printed: boolean }
@@ -71,7 +78,7 @@ export function NrPeopleView({ data, open, here, layout, onOpen, onClose }: {
 
   const { view, pick } = open
   const back = useRef(() => {})
-  back.current = () => { if (view === 'map' && pick) onOpen({ view, pick: null }); else onClose() }
+  back.current = () => { if (view === 'map' && pick && !open.from) onOpen({ view, pick: null }); else onClose() }
   // The page under the view must not turn: its keys stop here. A menu or panel opened over the view keeps its own.
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
@@ -94,9 +101,9 @@ export function NrPeopleView({ data, open, here, layout, onOpen, onClose }: {
   const shared = { data, here, surface, box, everyone, onEveryone: () => setEveryone(value => !value) }
   return createPortal(view === 'map'
     ? <NrPeopleMap {...shared} rootRef={root} style={style} pick={pick} stop={open.stop ?? null}
-        onPick={(id, stop) => onOpen({ view: 'map', pick: id, stop })} onStory={id => onOpen({ view: 'people', pick: id })} />
+        onPick={(id, stop) => onOpen({ view: 'map', pick: id, stop, from: open.from })} onStory={id => onOpen({ view: 'people', pick: id })} />
     : <div ref={root} tabIndex={-1} className={`nr-pm is-${surface} is-people`} style={style} role="region" aria-label={t('people.people')} data-testid="nr-people">
-        <People {...shared} pick={pick} onPick={id => onOpen({ view: 'people', pick: id })} onMap={id => onOpen({ view: 'map', pick: id })} />
+        <People {...shared} pick={pick} onPick={id => onOpen({ view: 'people', pick: id })} onMap={id => onOpen({ view: 'map', pick: id, from: id })} />
       </div>, host)
 }
 
@@ -150,7 +157,8 @@ function People({ data, here, surface, box, pick, everyone, onEveryone, onPick, 
   return <>
     {pick ? <div ref={list} className="nr-pm-list is-circle" data-testid="nr-people-circle">
       <button type="button" className="nr-pm-toggle" onClick={() => onPick(null)} data-testid="nr-people-all">{t('people.everyone')}</button>
-      <ul>{circleOf(data, pick, here).map(([id, tie]) => <li key={id}><button {...press(id)} className={`nr-pm-tie${data.people[id].weight === 2 ? ' is-main' : ''}`}><b>{data.people[id].name}</b><i>{tie}</i></button></li>)}</ul>
+      <ul>{circleOf(data, pick, here).map(([id, tie]) => <li key={id}><button {...press(id)} className={`nr-pm-tie${data.people[id].weight === 2 ? ' is-main' : ''}`}><b>{data.people[id].name}</b> <i>{tie}</i>
+        <span>{stateOf(data.people[id], here).card}</span></button></li>)}</ul>
     </div> : <ul ref={list} className="nr-pm-list" data-testid="nr-people-list">
       {houses.map(house => <li key={house[0]}><ul>{house.map(id => {
         const { name, weight, parent, spouse } = data.people[id]

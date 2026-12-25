@@ -1332,7 +1332,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The new reader's AI settings card: Android Back (and Escape, in its frame) closes it, as every other card.
   // People and Map over the page (newReader/people). They hold no place: the page under them stays as it is.
   const [nrPeopleOpen, setNrPeopleOpen] = useState<NrPeopleOpen | null>(null)
-  useBackCloses(nrPeopleOpen !== null, () => setNrPeopleOpen(null))
+  // Closing goes back to where the reader was: the person a map was opened from, the card in the text, or the page.
+  const nrPeopleCardRef = useRef<(() => void) | null>(null)
+  const closeNrPeople = () => {
+    const back = nrPeopleOpen && nrPeople?.ui.afterClosing(nrPeopleOpen)
+    setNrPeopleOpen(back ?? null)
+    if (!back) { nrPeopleCardRef.current?.(); nrPeopleCardRef.current = null }
+  }
+  useBackCloses(nrPeopleOpen !== null, () => closeNrPeople())
+  useBackCloses(!!nrPeopleOpen?.from, () => closeNrPeople())
   useBackCloses(nrAiSettings !== null, () => setNrAiSettings(null))
   // The account cards (src/cards, CARDS-BRIEF.md) open over the reader while the
   // layer is 'account', so every overlay guard above applies to them; the
@@ -5722,7 +5730,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
 
   // Going somewhere else in the book, or to Chat or Talk, leaves People and Map.
-  useLayoutEffect(() => { setNrPeopleOpen(null) }, [book.bookId, book.chapterNumber, prefs.primaryEdition, phoneAskOpen, callOpen, frontispieceVisible])
+  useLayoutEffect(() => { nrPeopleCardRef.current = null; setNrPeopleOpen(null) }, [book.bookId, book.chapterNumber, prefs.primaryEdition, phoneAskOpen, callOpen, frontispieceVisible])
   // A new passage/view invalidates a frozen card, including while edition data loads.
   useLayoutEffect(() => { setSelectionPopup(null) }, [book.bookId, book.chapterNumber, book.paragraphs, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, desktopCompareActive, initialResolving, phoneAskOpen, frontispieceVisible])
   // New Compare text invalidates a selection too, except a cold open's Compare edition landing after the first page
@@ -7760,7 +7768,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setSuperMenuOpen(false)
     // Sprog: its choices, in the settings sheet (free mode keeps it too: /nudansk opens there).
     if (id === 'language') { setSuperSheet('language'); return }
-    if (id === 'people' || id === 'map') { setSelectionPopup(null); setNrPeopleOpen({ view: id, pick: null }); return }
+    if (id === 'people' || id === 'map') { nrPeopleCardRef.current = null; setSelectionPopup(null); setNrPeopleOpen({ view: id, pick: null }); return }
     if (FREE_MODE) {
       // Free reading mode's own rows (freeMode.ts freeModeMenuRows; Anders, 27 Nov 2026). Appearance, Book settings
       // and, with no page to go back to, Library are the reader's own below.
@@ -11140,7 +11148,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         scrollTold={nrScrollTold}
         // An AI card lights the bar, except on the phone held sideways, which reads with no bar (F027: the card open
         // from its number, the bar away).
-        view={nrPeopleOpen && nrPeople ? { closeLabel: ui(nrPeopleOpen.view === 'map' ? 'people.closeMap' : 'people.closePeople'), onClose: () => setNrPeopleOpen(null) } : null}
+        view={nrPeopleOpen && nrPeople ? { closeLabel: ui(nrPeopleOpen.view === 'map' ? 'people.closeMap' : 'people.closePeople'), onClose: closeNrPeople } : null}
         panelOpen={!!nrPeopleOpen || tocOpen || bookSwitcherOpen || superSheet != null || nrEditionOpen || !!nrChapterCard || !!nrAiSettings || !!(nrAi && nrLayout !== 'sideways' && (nrSavedCard || nrPassageKindOf(phoneCard)))}
         cardOpen={!!nrAi && nrLayout === 'sideways' && !!(nrSavedCard || nrPassageKindOf(phoneCard))}
         phoneLit={phoneReaderControlsVisible || !!nrPeopleOpen}
@@ -11406,7 +11414,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       />}
       {!frontispieceVisible && nr && nrPeople && nrPeopleOpen && <nrPeople.ui.NrPeopleView data={nrPeople.data} open={nrPeopleOpen} layout={nrLayout}
         here={{ chapter: book.chapterNumber, paragraph: placeRef.current.paragraphIndex, edition: readerEditionKey }}
-        onOpen={setNrPeopleOpen} onClose={() => setNrPeopleOpen(null)} />}
+        onOpen={setNrPeopleOpen} onClose={closeNrPeople} />}
       {!frontispieceVisible && nrp && superMenuOpen && <nrp.NrTMenu
         people={!!nrPeople}
         phone={showPhoneChrome}
@@ -12632,7 +12640,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const passage = phonePassageOf(selectionPopup)
         const key = `who:${selectionPopup.openedAt}`
         const name = people.personCardName(data, who)
-        const go = (view: 'people' | 'map', id: string) => { leaveSelectionInfo(); setNrPeopleOpen({ view, pick: id }) }
+        const go = (view: 'people' | 'map', id: string) => {
+          leaveSelectionInfo()
+          nrPeopleCardRef.current = () => { selectionPopupRef.current = selectionPopup; setSelectionPopup(selectionPopup); setPopupMode('character') }
+          setNrPeopleOpen({ view, pick: id })
+        }
         return <nrAi.NrAiCard key={key} kind="character" bare label={name} width={440}
           placement={nrAi.nrCardPlacement(nrLayout)} anchor={nrPassageAnchor(key, passage.ranges ?? [])} onClose={() => leaveSelectionInfo()}
           field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField noTalk={nrLayout === 'phone' || nrLayout === 'sideways'} value={draft}
@@ -12652,8 +12664,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             }}
             onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={nrTalkAbout({ ...passage, text: name })} disabled={ask.typedLoading} />}</WithDraft>}>
           <people.NrPersonCard data={data} id={who} here={{ chapter: passage.chapterNumber, paragraph: passage.paragraphIndex, edition: passage.editionKey ?? prefs.primaryEdition }}
-            onPerson={id => setSelectionPopup(current => current && { ...current, who: id })} onStory={id => go('people', id)} onMap={id => go('map', id)}
-            more={!marginPhone && <button type="button" onClick={() => leaveSelectionInfo(true)}>{ui('bar.more')}</button>} />
+            onPerson={id => setSelectionPopup(current => current && { ...current, who: id })} onStory={id => go('people', id)} onMap={id => go('map', id)} />
         </nrAi.NrAiCard>
       })()}
       {selectionPopup && (marginPhone || nrAi) && popupMode === 'character' && selectionPopup.character && !(nrAi && selectionPopup.who) && (() => {

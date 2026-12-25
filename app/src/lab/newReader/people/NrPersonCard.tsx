@@ -1,5 +1,4 @@
 /** The card for a name pressed in the text: who they are, and what has happened to them up to here. A place has one too. */
-import type { ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { isOther, isPlace, otherOf, placeOf, stateOf, toldOf, tripOf, type Here, type PeopleData } from './model'
 import { Head, Linked } from './parts'
@@ -8,11 +7,9 @@ export function personCardName(data: PeopleData, id: string): string {
   return isPlace(id) ? placeOf(data, id).name : isOther(id) ? otherOf(data, id).name : data.people[id].name
 }
 
-export function NrPersonCard({ data, id, here, onPerson, onStory, onMap, more }: {
+export function NrPersonCard({ data, id, here, onPerson, onStory, onMap }: {
   data: PeopleData; id: string; here: Here
   onPerson: (id: string) => void; onStory: (id: string) => void; onMap: (id: string) => void
-  /** The reader's own actions on the pressed word (desktop). */
-  more?: ReactNode
 }) {
   const t = useReaderText()
   const place = isPlace(id) ? placeOf(data, id) : null
@@ -25,7 +22,6 @@ export function NrPersonCard({ data, id, here, onPerson, onStory, onMap, more }:
     <div className="nr-pm-links">
       {person && <button type="button" onClick={() => onStory(id)}>{t('people.people')}</button>}
       {(place || person && tripOf(data, id, here).length > 0) && <button type="button" onClick={() => onMap(id)}>{t('people.map')}</button>}
-      {more}
     </div>
   </div>
 }
