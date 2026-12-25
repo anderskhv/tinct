@@ -33,6 +33,9 @@ export function Head({ data, id, name, className = '', quiet, children }: { data
 }
 
 export function Linked({ data, text, here, self, onPerson }: { data: PeopleData; text: string; here: Here; self: string; onPerson: (id: string) => void }) {
-  return <>{linkNames(data, text, here, self).map((part, index) => typeof part === 'string' ? part
-    : <button type="button" key={index} className="nr-pm-name" onClick={() => onPerson(part.id)}>{part.text}</button>)}</>
+  const parts = linkNames(data, text, here, self)
+  // What is set against a name ("Andrew's", "Pierre,") stays on its line: a button is a box a line may break after.
+  const tail = (index: number) => { const next = parts[index]; return typeof next === 'string' && index > 0 && typeof parts[index - 1] !== 'string' ? next.match(/^[^\s—–-]+/)?.[0] ?? '' : '' }
+  return <>{parts.map((part, index) => typeof part === 'string' ? part.slice(tail(index).length)
+    : <span key={index} className="nr-pm-whole"><button type="button" className="nr-pm-name" onClick={() => onPerson(part.id)}>{part.text}</button>{tail(index + 1)}</span>)}</>
 }

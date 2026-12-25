@@ -55,6 +55,41 @@ export function nrPagePlace(input: {
   return { left, top, side, arrow }
 }
 
+/**
+ * Where a card whose text is all there when it opens (a person's, a place's) shows the whole of it: under its line, or
+ * over it (as nrPagePlace); else under it past the page's foot, down to the window's; else on the facing page, level
+ * with its line and without an arrow. Only where none of those holds it does it scroll, on the side with more room.
+ * It never covers its line. `kept` is the side it stands on already: it stays there while that side holds it.
+ */
+export function nrWholePlace(input: {
+  first: NrRect; last: NrRect; height: number; width: number
+  /** The highest y a card may reach, the page's foot, and the window's. */
+  head: number; foot: number; floor: number
+  /** The open book, when it shows two pages. */
+  spread?: NrRect | null
+  kept?: 'below' | 'above'
+}): { side: 'below' | 'above'; top: number; max: number } | { side: 'beside'; top: number; left: number; max: number } {
+  const { first, last, height, width, head, foot, floor, spread, kept } = input
+  const under = last.bottom + NR_CARD_GAP, over = first.top - NR_CARD_GAP
+  const below = { side: 'below' as const, top: under, max: floor - under }
+  const above = { side: 'above' as const, top: over - Math.min(height, over - head), max: over - head }
+  const fitsAbove = height <= above.max
+  if (kept === 'above' && fitsAbove) return above
+  if (under + height <= foot || kept === 'below' && height <= below.max) return below
+  if (fitsAbove) return above
+  if (height <= below.max) return below
+  if (spread && height <= floor - head) {
+    const middle = (spread.left + spread.right) / 2, half = (spread.right - spread.left) / 2
+    const onLeft = (first.left + first.right) / 2 < middle && (last.left + last.right) / 2 < middle
+    const onRight = first.left >= middle && last.left >= middle
+    if (half >= width && (onLeft || onRight)) {
+      const left = (onLeft ? middle : spread.left) + (half - width) / 2
+      return { side: 'beside', left, top: Math.max(head, Math.min(first.top - NR_CARD_GAP, floor - height)), max: floor - head }
+    }
+  }
+  return below.max >= above.max ? below : above
+}
+
 /** Keep the first word's card placement unless that would point outside the
  * selected line beside the arrow (a passage ending with one wrapped word). */
 export function nrPassageTip(left: number, width: number, block: NrRect, edge: NrRect, linked?: number | null) {

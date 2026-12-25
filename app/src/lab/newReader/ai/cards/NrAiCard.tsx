@@ -36,7 +36,7 @@ import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
 import { nrAllowanceUsedUp } from '../states/allowanceModel'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
-import { NR_ANSWER_ROOM, NR_CARD_GAP, nrNumberPlace, nrPagePlace, nrPassageTip, type NrRect } from './placement'
+import { NR_ANSWER_ROOM, NR_CARD_GAP, nrNumberPlace, nrPagePlace, nrPassageTip, nrWholePlace, type NrRect } from './placement'
 import { nrCaretToEnd } from './NrAskField'
 import { NrCardQuiet, nrWaitBegin, nrWaitControl } from './nrWaitMark'
 import { NrStars } from '../states/NrWait'
@@ -357,6 +357,24 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     const head = Math.max(pageTop(), bookBox ? bookBox.top : 0)
     // Its height as it would stand: the room it is given is set below.
     const natural = card.classList.contains('is-submitted') && card.closest('[data-nr-layout="spread"]') ? PAGE_ROOM : naturalHeight(card)
+    if (bare) {
+      // A person's or a place's card: its text is all there, so it stands where the whole of it shows (placement.ts).
+      const whole = nrWholePlace({ first: lines.first, last: lines.last, width, height: natural, head, foot, floor: window.innerHeight - NR_CARD_GAP,
+        spread: card.closest('[data-nr-layout="spread"]') ? bookBox : null, kept: opened.current?.side })
+      const max = natural > whole.max ? Math.max(80, whole.max) : undefined
+      let next: Place
+      if (whole.side === 'beside') next = { left: whole.left, top: whole.top, max }
+      else {
+        opened.current = { side: whole.side }
+        const across = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot, width, height: natural })
+        next = { ...nrPassageTip(across.left, width, block, whole.side === 'above' ? lines.first : lines.last, linked), top: whole.top, side: whole.side, max }
+        anchor?.onPlaced?.(whole.side)
+      }
+      // Past the book's foot it lies where the page's progress line is drawn, over every card: the line steps aside (cards.lazy.css).
+      document.documentElement.toggleAttribute('data-nr-card-low', next.top + Math.min(natural, max ?? natural) > foot)
+      setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - (next.arrow ?? 0)) < .25 && current.max === next.max ? current : next)
+      return
+    }
     // The side is chosen once, for an answer's room (a card still waiting is measured as tall as a short answer), and
     // kept (owner ruling 11 Dec 2026: a follow-up sent the card over the top bar).
     const first = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot, width, height: opened.current ? natural : Math.max(natural, PAGE_ROOM), prefer: anchor?.prefer })
@@ -371,7 +389,7 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     const next: Place = { left, top, side, arrow, max: natural > max ? max : undefined }
     anchor?.onPlaced?.(side)
     setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - (next.arrow ?? 0)) < .25 && current.max === next.max ? current : next)
-  }, [anchor, placement, width, columnHost, scrollHost])
+  }, [anchor, bare, placement, width, columnHost, scrollHost])
 
   // The page under a card on it or a panel card fades (M-15): a flag on the root, not a :has() over the whole reader,
   // which the browser would re-test on every change to the book's pages (S2 review).
@@ -379,7 +397,7 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     if ((placement !== 'page' && placement !== 'panel') || held) return
     OPEN_CARDS.add(close)
     document.documentElement.setAttribute('data-nr-card-open', '')
-    return () => { OPEN_CARDS.delete(close); if (!OPEN_CARDS.size) document.documentElement.removeAttribute('data-nr-card-open') }
+    return () => { OPEN_CARDS.delete(close); document.documentElement.removeAttribute('data-nr-card-low'); if (!OPEN_CARDS.size) document.documentElement.removeAttribute('data-nr-card-open') }
   }, [placement, held])
 
   // The card is shown: placed for its whole answer before its first frame, so it appears once at its final size and

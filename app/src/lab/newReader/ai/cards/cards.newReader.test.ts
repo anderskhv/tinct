@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nrNumberPlace, nrPagePlace, nrPassageTip } from './placement'
+import { nrNumberPlace, nrPagePlace, nrPassageTip, nrWholePlace } from './placement'
 import { nrAnswerParts, nrDefineSenses, nrPassageCardWidth } from './NrPassageCard'
 import { nrCardPlacement } from '../seam'
 
@@ -41,6 +41,39 @@ describe('nrPagePlace (rule 5.6, M-14)', () => {
     const place = nrPagePlace({ first: line(372, 483, 436, 501), last: line(372, 483, 436, 501), pointAt: 404, block: line(138, 167, 670, 752), foot: 752, width: 440, height: 254.5, prefer: 'above' })
     expect(place.side).toBe('above')
     expect(place.top).toBeCloseTo(483 - 12 - 254.5)
+  })
+})
+
+describe('nrWholePlace (a person\'s card shows all its text)', () => {
+  const at = (top: number, left = 415) => ({ first: line(left, top, left + 86, top + 26), last: line(left, top, left + 86, top + 26) })
+  const spread = line(60, 76, 1043, 590)
+  const room = { head: 76, foot: 578, floor: 628, width: 440, height: 330, spread }
+  it('stands under its line, or over it, as the other cards do', () => {
+    expect(nrWholePlace({ ...room, ...at(200) })).toMatchObject({ side: 'below', top: 238 })
+    expect(nrWholePlace({ ...room, ...at(470) })).toMatchObject({ side: 'above', top: 128 })
+  })
+  it('goes past the book\'s foot before it cuts its text (Anders, 25 Dec 2026)', () => {
+    const place = nrWholePlace({ ...room, ...at(258) })
+    expect(place).toMatchObject({ side: 'below', top: 296 })
+    expect(place.top + room.height).toBeLessThanOrEqual(room.floor)
+  })
+  it('stands whole on the facing page when neither side holds it, never over its line', () => {
+    const left = nrWholePlace({ ...room, ...at(330) }), right = nrWholePlace({ ...room, ...at(330, 700) })
+    for (const place of [left, right]) {
+      expect(place.side).toBe('beside')
+      expect(place.top).toBeGreaterThanOrEqual(room.head)
+      expect(place.top + room.height).toBeLessThanOrEqual(room.floor)
+    }
+    expect((left as { left: number }).left).toBeGreaterThan(551)
+    expect((right as { left: number }).left + room.width).toBeLessThan(552)
+  })
+  it('scrolls only where nothing holds it, on the side with more room', () => {
+    expect(nrWholePlace({ ...room, ...at(200), spread: null, height: 500 })).toMatchObject({ side: 'below', max: 390 })
+    expect(nrWholePlace({ ...room, ...at(500), spread: null, height: 500 })).toMatchObject({ side: 'above', top: 76, max: 412 })
+  })
+  it('keeps the side it stands on while that side holds it', () => {
+    expect(nrWholePlace({ ...room, ...at(258), kept: 'below', height: 100 }).side).toBe('below')
+    expect(nrWholePlace({ ...room, ...at(470), kept: 'above', height: 60 }).side).toBe('above')
   })
 })
 

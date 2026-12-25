@@ -429,3 +429,6 @@
   max-height: min(51dvh, calc(100% - var(--nr-phone-top-h)));
   min-height: 0;
 }
+
+/* A person's card that needs the room under the book: the progress line there would be drawn over it (NrAiCard). */
+[data-new-reader="1"][data-nr-card-low] .nr-foot.is-desktop { visibility: hidden; }
