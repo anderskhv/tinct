@@ -1118,7 +1118,8 @@ export function LabPassage({
     // ones could. Resolve to the nearest word of the line actually touched.
     // Scoped to a line element, so taps in the page margins stay null and the
     // edge tap zones keep turning pages.
-    if (!place && !hearing) {
+    // Blank paper well clear of the words is a note's (newReader/marking/NrPaperNotes), or a turn's.
+    if (!place && !hearing && !(event.nativeEvent as { nrPaper?: boolean }).nrPaper) {
       const line = (event.target as Element)?.closest?.('.lab-hearing-line')
       if (line) place = nearestWordPlaceIn(line, event.clientX, event.clientY)
     }

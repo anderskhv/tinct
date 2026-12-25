@@ -1341,3 +1341,9 @@ html[data-nr-switch-book="waiting"]::view-transition-new(root) { animation-play-
 @media (any-pointer: coarse) {
   [data-new-reader="1"] .lab[data-new-reader="1"] .lab-fullscreen-exit-hotspot { opacity: .8; }
 }
+
+/* A sheet on the keyboard: its paper runs on under it (core/nrKeyboardSheet.ts). Shadows, since a sheet that scrolls cuts
+   anything of its own that lies outside it; each a step lower than the last, so the shortest sheet (140 px) leaves no gap. */
+[data-new-reader="1"] [data-nr-keyboard] {
+  box-shadow: 0 100px 0 0 var(--nr-kb-fill), 0 200px 0 0 var(--nr-kb-fill), 0 300px 0 0 var(--nr-kb-fill), 0 400px 0 0 var(--nr-kb-fill), 0 500px 0 0 var(--nr-kb-fill), var(--nr-sh-sheet) !important;
+}

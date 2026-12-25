@@ -29,6 +29,7 @@ import { NrPanelShell } from '../../core/NrPanelShell'
 import { useNrPanelOpen } from '../../panels/NrPanelFrame'
 import { useSheetSwipe } from '../../panels/useSheetSwipe'
 import { consumeDismissGesture } from '../../../../utils/consumeDismissGesture'
+import { NrStars } from '../states/NrWait'
 import { composerKey, cutQuote, lastQuestion } from '../../../../../public/lab/chat-thread.js'
 import { NrChatField } from './NrChatField'
 import { nrChatFailureLine, nrChatNoticeKind, nrDictationNotice } from './notices'
@@ -236,22 +237,50 @@ export function NrChatPanel(props: NrChatPanelProps) {
   const freshFromRef = useRef<number | null>(null)
   const movedRef = useRef(false)
   const freshRef = useRef<HTMLDivElement | null>(null)
+  // A question asked goes to the thread's top at once, with room kept under it, so its answer comes in under it and
+  // nothing moves (Anders, 25 Dec 2026: "the text of the answer moved a bit upwards": the thread used to follow the
+  // answer line by line until the question reached the top). The reader's own scroll lets it go.
+  const pinnedRef = useRef<string | null>(null)
+  const pinRef = useRef(() => {})
+  pinRef.current = () => {
+    const node = threadRef.current, fresh = freshRef.current
+    if (!node || !fresh) return
+    const from = freshFromRef.current
+    const asked = from === null ? undefined : turns.slice(from).filter(turn => turn.role === 'user').pop()
+    if (!asked) {
+      // Desktop opens clean: an empty stretch as tall as the window. The phone opens on the end of the thread.
+      fresh.style.height = cleanRef.current ? `${node.clientHeight}px` : '0px'
+      return
+    }
+    const row = node.querySelector<HTMLElement>(`[data-turn-id="${CSS.escape(asked.id)}"]`)
+    const question = row?.querySelector<HTMLElement>('[data-testid="nr-chat-question"]')
+    if (!row || !question) return
+    // With its quoted passage when there is room for both and the answer.
+    const top = nrChatQuestionTop(row.offsetHeight <= node.clientHeight / 3 ? row : question, node.clientHeight)
+    fresh.style.height = `${Math.max(0, node.clientHeight - (fresh.offsetTop - top))}px`
+    if (pinnedRef.current !== asked.id) { pinnedRef.current = asked.id; movedRef.current = false }
+    if (!movedRef.current) node.scrollTop = top
+  }
+  const hasThread = !empty
+  useEffect(() => {
+    const node = threadRef.current
+    if (!node || typeof ResizeObserver === 'undefined') return
+    // The keyboard going makes the thread taller: the question stays where it is.
+    const observer = new ResizeObserver(() => pinRef.current())
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [hasThread])
   useLayoutEffect(() => {
     const node = threadRef.current
     if (!node) return
     const last = turns[turns.length - 1]
     const isNew = !!last && last.id !== lastIdRef.current
-    const fresh = freshRef.current
-    if (fresh) {
-      const from = freshFromRef.current
-      const first = from !== null && turns[from] ? node.querySelector<HTMLElement>(`[data-turn-id="${CSS.escape(turns[from].id)}"]`) : null
-      const top = first ? Math.max(0, first.offsetTop - 14) : fresh.offsetTop
-      fresh.style.height = `${Math.max(0, node.clientHeight - (fresh.offsetTop - top))}px`
-    }
+    pinRef.current()
+    const pinned = !!pinnedRef.current && pinnedRef.current === [...turns].reverse().find(turn => turn.role === 'user')?.id
     if (!openedRef.current || (cleanRef.current && freshFromRef.current === null && !movedRef.current)) {
       node.scrollTop = node.scrollHeight
       openedRef.current = true
-    } else if (isNew || waiting) {
+    } else if (!pinned && (isNew || waiting)) {
       // Production pins a sent question near the top while its answer grows under it; here the question only moves
       // when it would otherwise stand below the thread's window, so a short thread never jumps.
       const question = [...node.querySelectorAll<HTMLElement>('[data-testid="nr-chat-question"]')].pop()
@@ -263,7 +292,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
     // The answer to the newest question comes into view as it arrives, as far as it can with its question still at
     // the top (read-through 10 Dec 2026, bug 13: on the phone the new answer stood cut off at the thread's foot).
     const question = [...node.querySelectorAll<HTMLElement>('[data-testid="nr-chat-question"]')].pop()
-    const answer = last?.role === 'assistant' ? [...node.querySelectorAll<HTMLElement>('[data-testid="nr-chat-answer"]')].pop() : undefined
+    const answer = !pinned && last?.role === 'assistant' ? [...node.querySelectorAll<HTMLElement>('[data-testid="nr-chat-answer"]')].pop() : undefined
     if (question && answer && answer.offsetTop > question.offsetTop) {
       const showAnswer = answer.offsetTop + answer.offsetHeight + 16 - node.clientHeight
       const want = Math.min(showAnswer, nrChatQuestionTop(question, node.clientHeight))
@@ -358,7 +387,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
       </div>
     })}
     {waiting && <div className="nr-chat-answer is-waiting">
-      <span className="nr-chat-wait-dots" data-testid="nr-wait-dots" role="status" aria-label="Answer on the way"><span className="nr-chat-wait-mark">⁂</span><i>·</i><i>·</i><i>·</i></span>
+      <span className="nr-chat-wait-dots" data-testid="nr-wait-dots" role="status" aria-label="Answer on the way"><NrStars /></span>
       {typedStatus && <p className="nr-chat-wait-line" data-testid="nr-wait-line" aria-live="polite">{typedStatus}</p>}
     </div>}
     {failedHere && <div className="nr-chat-answer is-failed">
@@ -366,7 +395,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
         <i>{say(answerNotice)}</i>{onRetry && <> · <button type="button" className="nr-chat-quiet-link" onClick={onRetry}>{t('card.tryAgain')}</button></>}
       </p>
     </div>}
-    {cleanRef.current && <div ref={freshRef} className="nr-chat-fresh" data-testid="nr-chat-fresh" aria-hidden="true" />}
+    <div ref={freshRef} className="nr-chat-fresh" data-testid="nr-chat-fresh" aria-hidden="true" />
   </div>
 
   const footNotice = dictationNotice

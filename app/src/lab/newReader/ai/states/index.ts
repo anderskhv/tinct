@@ -23,7 +23,7 @@
  *   "Ask a follow-up" fed by `onShown`).
  */
 export { NrQuietLine, NrAiFailureLine, NrGuestLimitLine, NrKeptOnDeviceLine, type NrQuietLink, type NrQuietLineProps } from './NrQuietLine'
-export { NrWait, NrWaitDots, NrStreamCaret, type NrWaitProps } from './NrWait'
+export { NrWait, NrWaitDots, NrStars, NrStreamCaret, type NrWaitProps } from './NrWait'
 export { NrAiUseRow, NrAllowanceBlock, useNrAllowance, type NrAllowanceBlockProps } from './NrAllowance'
 export { NrCatchUp, type NrCatchUpProps, type NrCatchUpPlacement } from './NrCatchUp'
 export { nrAiNotice, nrOfflineNotice, nrNoticeWords, nrReadOnline, nrAiErrorType, NR_ACTION_NAME_KEYS, type NrAiNotice, type NrNoticeKind, type NrAiSurface, type NrAiAction } from './nrAiNotice'
