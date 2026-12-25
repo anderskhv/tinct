@@ -59,8 +59,8 @@ How each frame is compared:
 
 | `compare` | Frames |
 |---|---|
-| `pixel` | 93 |
-| `structural` | 249: F002, F005–F008, F013, F014, F017, F019–F024, F028, F029, F032–F038, F042, F044, F047–F049, F051, F054–F072, F077, F078, F082–F085, F088, F090, F091, F093–F095, F097, F098, F102, F103, F106–F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F277–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307–F310, F315–F321, F323–F329, F332–F345, F347–F349 |
+| `pixel` | 91 |
+| `structural` | 251: F002, F005–F008, F013, F014, F017, F019–F024, F026–F029, F032–F038, F042, F044, F047–F049, F051, F054–F072, F077, F078, F082–F085, F088, F090, F091, F093–F095, F097, F098, F102, F103, F106–F108, F112, F115, F122, F123, F129, F130, F135, F137, F138, F142–F147, F149, F151–F154, F156–F160, F162, F164–F181, F183–F222, F224, F225, F228–F232, F235, F238–F243, F246, F248–F252, F255–F265, F267–F273, F275, F277–F282, F284–F290, F292–F296, F298–F301, F304, F305, F307–F310, F315–F321, F323–F329, F332–F345, F347–F349 |
 | `manual` | 9: F001, F003, F074–F076, F100, F346, F350, F351 |
 
 The owner's sample (`owner_sample`): twelve frames per slice that the owner looks at on the committed contact sheet ([`../build/COMPARE.md`](../build/COMPARE.md) § 7).
@@ -1718,6 +1718,7 @@ Caption on the board: First visit: the hint under the primer
 |---|---|---|
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+| “hold any passage to highlight or ask” under the first chapter's head. | “delete this … as a general rule - it destroys the design imo”. No line of instructions stands on a book's page. | Anders, 24 Dec 2026 |
 
 **Code.**
 - app/src/lab/LabApp.tsx:637-641 isPhone / showPhoneChrome, :8523 <LabNativePaginator>
@@ -1827,7 +1828,7 @@ Caption on the board: A page
 <a id="f026"></a>
 ### F026 — ph-side
 
-[picture](../frames/03-reading/F026-ph-side.png) · phone sideways 844x390 · phone sideways (margin reader layout) · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/03-reading/F026-ph-side.png) · phone sideways 844x390 · phone sideways (margin reader layout) · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Sideways
 
@@ -1839,6 +1840,7 @@ Caption on the board: Sideways
 |---|---|---|
 | A thin AI underline under the passage of every saved AI card | In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: "I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines", and of the other layouts: "this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents | rule 5.5 |
 | Only the first spread used One Ink in the leather comparison. | “Love the One ink. Lets go with that.” and “yes” to extending it to the other chapter headings. Apply the existing setting to Loomings and The Carpet-Bag in the base comparison, retaining every pixel check. | Anders, 20 Dec 2026 |
+| Sideways, the sheet left 204 px of margin and an open card lay over the page, its number ringed. | A card belongs “in the margin as it should” be. The sheet leaves 250 px, the card stands there level with its line, and its own number gives way to it. More than 15 % of the picture: compared `structural`. | Anders, 24 Dec 2026 |
 
 **Code.**
 - app/src/lab/labDesktopLayout.ts:82-99 HANDHELD_MARGIN_MIN_WIDTH / handheld margin rule (phone-landscape >= 740 px reads the margin reader)
@@ -1875,7 +1877,7 @@ Caption on the board: Sideways
 <a id="f027"></a>
 ### F027 — ph-side-note
 
-[picture](../frames/03-reading/F027-ph-side-note.png) · phone sideways 844x390 · phone sideways (margin reader layout) · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: pixel
+[picture](../frames/03-reading/F027-ph-side-note.png) · phone sideways 844x390 · phone sideways (margin reader layout) · theme Book · edition original-en · **changed** · built in S1 core reading · judged in S4 · compare: structural
 
 Caption on the board: Sideways: the card sits beside its passage
 
@@ -1888,6 +1890,7 @@ Caption on the board: Sideways: the card sits beside its passage
 | A hairline above the follow-up field; the field 36px tall; microphone, Talk and send 30px apart | No rule above the field, the field 30px tall, its icons 21px apart (the phone sheet's big field keeps its height; its icons close up). Owner feedback, Anders, 18 Dec 2026: "lets not have the horizontal line on the cards and trim the ask a follow up and bring the icons on the menu closer together - avoid the slight cut-off at the bottom of the page". This overrules D1 of 16 Dec 2026 (the hairline) and trims D4 of 17 Dec further. F027, F110 and F254 keep their pixel comparison against pictures redrawn from this build | rule 11.10 |
 | A thin AI underline under the passage of every saved AI card | In every layout an AI passage is underlined only while its line in the notes column or its margin number is pointed at or has the focus, or its card is open; your notes keep their underline. Owner feedback, Anders, 18 Dec 2026: "I'd also prefer the underlines to only be there if you highlight the card, not by default, exception is for notes, for notes for a particular passage, do have underlines", and of the other layouts: "this should also be in all other modes. So this should only be underlined if it's a note. Otherwise, it only shows up if you click that particular [one]". A saved card is still found by its margin number (spread, the phone held sideways), its line in the notes column, a tap on its passage, and the notes list in Contents | rule 5.5 |
 | Three controls in the phone follow-up | “take out talk button in mobile follow ups”. Keep dictation and Send, including during loading. | Anders, 20 Dec 2026 |
+| Sideways, the sheet left 204 px of margin and an open card lay over the page, its number ringed. | A card belongs “in the margin as it should” be. The sheet leaves 250 px, the card stands there level with its line, and its own number gives way to it. More than 15 % of the picture: compared `structural`. | Anders, 24 Dec 2026 |
 
 **Code.**
 - app/src/lab/labDesktopLayout.ts:82-99 HANDHELD_MARGIN_MIN_WIDTH / handheld margin rule (phone-landscape >= 740 px reads the margin reader)

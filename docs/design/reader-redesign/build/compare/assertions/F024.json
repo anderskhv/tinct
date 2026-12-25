@@ -74,21 +74,21 @@
    }
   },
   {
-   "name": "chapter head [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
+   "name": "chapter head [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title] [Anders 24 Dec 2026: no instructions on the page]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 26,
     "y": 102,
     "width": 338,
-    "height": 111.8
+    "height": 83.8
    }
   },
   {
-   "name": "drawn initial [owner ruling 11 Dec 2026: the initial spans its lines, rule 2.8] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
+   "name": "drawn initial [owner ruling 11 Dec 2026: the initial spans its lines, rule 2.8] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title] [Anders 24 Dec 2026: no instructions on the page]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 26,
-    "y": 245.8,
+    "y": 217.8,
     "width": 69.5,
     "height": 69.5
    }
@@ -137,13 +137,9 @@
    }
   },
   {
-   "name": "the first-visit hint [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title]",
+   "name": "no line of instructions under the head [Anders 24 Dec 2026: no instructions on the page]",
    "selector": "[data-testid=\"nr-first-hint\"]",
-   "text": "hold any passage to highlight or ask",
-   "box": {
-    "y": 194.8,
-    "height": 19
-   }
+   "count": 0
   },
   {
    "name": "the phone's bar is the page's own paper, no band and no hairline (owner ruling 10 Dec 2026, rule 9.2a as amended for the phone)",

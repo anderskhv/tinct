@@ -7,6 +7,7 @@ import { readAllLabBookChats } from './labChatHistory'
 import { isLabChapterNote, readLabHighlights } from './labHighlights'
 import { isUserBookId } from './userBook/userBookId'
 import { ALL_BOOKS, getBook } from '../data/bookRegistry'
+import { isBookRemoved } from '../data/editionAvailability'
 import { readLabPositionLocal } from './labPositionStore'
 import { loadLabBibleOutline, loadLabChapterList } from './labSource'
 import {
@@ -49,11 +50,12 @@ export async function readingCoverageEvidence(query: string, viewer: string | nu
     viewer,
     conversations: readAllLabBookChats(),
     legacyLogs: storage.getAll<BookReadingLog>('reading-log:').filter(log => log?.bookId && log.chapters),
-  }, { biblicalSlugs: slugs, isRegistryBook: id => Boolean(getBook(id)) })
-  const ids = new Set<string>(coverage.keys())
-  if (openBookId && !isUserBookId(openBookId)) ids.add(openBookId)
+  }, { biblicalSlugs: slugs, isRegistryBook: id => Boolean(getBook(id)) && !isBookRemoved(id) })
+  // A book removed from the library (editionAvailability.ts removedBooks) is never named to the AI.
+  const ids = new Set<string>([...coverage.keys()].filter(id => !isBookRemoved(id)))
+  if (openBookId && !isUserBookId(openBookId) && !isBookRemoved(openBookId)) ids.add(openBookId)
   ids.add('bible') // biblical books named in the question resolve against its outline
-  for (const book of ALL_BOOKS) if (questionNames(query, book.title)) ids.add(book.id)
+  for (const book of ALL_BOOKS) if (!isBookRemoved(book.id) && questionNames(query, book.title)) ids.add(book.id)
   const editionFor = (bookId: string): string | undefined => {
     const pin = Object.values(position?.books || {}).find(place => libraryBookForPin(place.bookId, slugs, id => Boolean(getBook(id))) === bookId && place.primaryEditionKey)
     return pin?.primaryEditionKey

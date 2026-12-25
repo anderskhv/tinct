@@ -131,11 +131,22 @@ for (const engine of ENGINES) {
         check(`${tag}: the ring goes when the voices have answered`, rested !== 'solid', rested)
 
         // 2. The tap, and the wait for the narration.
+        // Timed by the page's own clock, from the finger's touch to the ribbon in the page: the test tool looks in steps, up
+        // to half a second apart, and read 40 ms as 299, 493 and 532 (25 Dec 2026).
+        await page.evaluate(() => {
+          window.__up = null
+          let touched = null
+          addEventListener('touchstart', () => { touched ??= performance.now() }, true)
+          const seen = new MutationObserver(() => {
+            if (touched === null || !document.querySelector('[data-testid="nr-ribbon"]')) return
+            seen.disconnect(); requestAnimationFrame(() => { window.__up = Math.round(performance.now() - touched) })
+          })
+          seen.observe(document.documentElement, { subtree: true, childList: true })
+        })
         await play.tap()
-        const tapped = Date.now()
         const ribbon = page.locator('[data-testid="nr-ribbon"]')
         await ribbon.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {})
-        const up = Date.now() - tapped
+        const up = await page.waitForFunction(() => window.__up, null, { timeout: 2000 }).then(handle => handle.jsonValue(), () => null)
         const look = () => page.evaluate(() => {
           const ribbon = document.querySelector('[data-testid="nr-ribbon"]'), disc = ribbon?.querySelector('[data-testid="nr-ribbon-play"]'), spin = disc?.querySelector('.nr-ribbon-spin svg')
           const cancel = ribbon?.querySelector('[data-testid="nr-ribbon-cancel"]'), box = disc?.getBoundingClientRect(), arc = spin?.getBoundingClientRect()
@@ -148,7 +159,7 @@ for (const engine of ENGINES) {
         })
         const first = await look()
         const shot = await page.screenshot({ path: path.join(OUT, `${engine}-${theme}-2-narration-asked.png`) })
-        check(`${tag}: the ribbon is up within 300 ms of the tap`, first.ribbon && up <= 300 + 200, `${up} ms`) // 200 ms: the check's own round trips
+        check(`${tag}: the ribbon is up within 300 ms of the tap`, first.ribbon && up !== null && up <= 300, `${up} ms`)
         check(`${tag}: its disc holds the turning ring`, first.loading && first.busy === 'true' && first.spin && first.animation === 'nr-ribbon-spin' && !!first.arc && first.arc.w >= 12, JSON.stringify(first))
         const seen = first.colour && first.ground ? contrast(rgbOf(first.colour), rgbOf(first.ground)) : 0
         check(`${tag}: the ring is in the ribbon's ink (contrast ≥ 3:1 against the ribbon)`, seen >= 3, `${first.colour} on ${first.ground}: ${seen.toFixed(2)}`)

@@ -50,6 +50,7 @@ export async function readerContext(browser, origin, options = {}) {
     // `scale` (group C) and `deviceScaleFactor` (group P) name the same thing; either is taken.
     hasTouch: phone, isMobile: phone, deviceScaleFactor: scale ?? options.deviceScaleFactor ?? (phone ? 2 : 1), serviceWorkers: 'block',
     ...(reducedMotion ? { reducedMotion } : {}),
+    ...(options.userAgent ? { userAgent: options.userAgent } : {}),
   })
   await context.route('**/*', route => {
     const url = new URL(route.request().url())

@@ -772,24 +772,6 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 /* A shade darker than the bars beside it (F272). */
 [data-new-reader="1"] .nr-initial.is-placeholder { background: rgba(32,26,19,.12); }
 
-/* The first-visit hint (rules 5.3b, 6.10, 7.8; N-09): the pale AI grey. */
-[data-new-reader="1"] .nr-first-hint {
-  margin: 0;
-  font: italic 400 15px var(--nr-font-book);
-  line-height: 1.35;
-  color: var(--nr-hint);
-  letter-spacing: 0;
-  text-align: center;
-  text-indent: 0;
-}
-[data-new-reader="1"] .nr-first-hint.is-phone {
-  margin-top: 9px;
-  font-size: 14.5px;
-  line-height: normal;
-  color: var(--nr-meta);
-  opacity: .9;
-}
-
 /* ── The chapter end (measurements.md "Chapter end line") ───────────────────────────────────────────────────────── */
 
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-chapter-end.nr-end {
@@ -1049,12 +1031,13 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   text-indent: 1.2em;
 }
 /* A phone held sideways (measurements.md "Phone sideways"; F026, F027): the margin reader with no header while
-   reading and no foot; the sheet from x 30, W − 234 wide, its text 50 px in and 40 px from its right edge, at the
+   reading and no foot; the sheet from x 30, W − 280 wide, its text 50 px in and 40 px from its right edge, at the
    desktop surface's default size (17.5 px at 844 wide). The bar comes back on an upward scroll or at the top edge
    (M-09), over the sheet. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] {
   --nr-sheet-left: 30px;
-  --nr-sheet-width: calc(100vw - 234px);
+  /* 250 px of margin: a card stands in it (Anders, 24 Dec 2026). */
+  --nr-sheet-width: calc(100vw - 280px);
 }
 /* No fade at the top (there is no header to read under); the sheet fades out over its last 50px, which run 10px past
    the window's foot (F026: reference .spg, top and bottom -10px, mask #000 to calc(100% - 50px), then transparent):
@@ -1292,7 +1275,7 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
     --nr-phone-bottom: 82.5px;
   }
   /* Chrome and the page's px-set lines follow the same 1.5× (chrome only: never the paginated text). */
-  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.nr-header, .nr-first-hint, .nr-end-line, .nr-end-quiet) { zoom: 1.5; }
+  [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] :is(.nr-header, .nr-end-line, .nr-end-quiet) { zoom: 1.5; }
   /* The page inset is already scaled. The zoomed bar takes the unscaled inset. */
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.is-phone { padding-left: calc(var(--nr-tablet-inset, var(--nr-phone-side)) / 1.5); }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot .nr-progress { font-size: 19.5px; }

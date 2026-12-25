@@ -88,7 +88,7 @@ describe('the passage cards', () => {
   })
   it('places a card by layout (R-101–R-104)', () => {
     expect(nrCardPlacement('spread')).toBe('page')
-    expect(nrCardPlacement('sideways')).toBe('page')
+    expect(nrCardPlacement('sideways')).toBe('column')
     expect(nrCardPlacement('margin')).toBe('column')
     expect(nrCardPlacement('phone')).toBe('sheet')
   })

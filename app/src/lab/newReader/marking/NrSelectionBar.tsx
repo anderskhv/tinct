@@ -86,10 +86,11 @@ function Icon({ name }: { name: 'highlight' | 'note' }) {
 
 const boxOf = (rect: DOMRect | DeskBox): DeskBox => ({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom })
 
-/** The window's part below the top bar, where the desktop bar may stand (production: below `.lab-header`). */
+/** The window's part below the top bar, where the desktop bar may stand (production: below `.lab-header`). A bar that has
+ * slid out of the window (a phone held sideways) keeps no room: words at the top of the window had no menu. */
 function deskFrame(): DeskBox {
   const header = document.querySelector('[data-testid="nr-header"]')?.getBoundingClientRect()
-  return { left: 0, right: window.innerWidth, top: header && header.bottom > 0 ? header.bottom : 60, bottom: window.innerHeight }
+  return { left: 0, right: window.innerWidth, top: header ? Math.max(8, header.bottom) : 60, bottom: window.innerHeight }
 }
 
 export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(function NrSelectionBar(props, forwarded) {

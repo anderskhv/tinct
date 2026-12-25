@@ -122,7 +122,7 @@ async function openFirstPaint(browser, view) {
   await context.route(/\/assets\/.*\.js$/, async route => {
     // The marking chunk (newReader/marking): the selection bar and the mark wrapper (`nr-mark`) together.
     const body = await builtFile(route)
-    if (body.includes('nr-selection-bar') && body.includes('"nr-mark"')) { held.add(new URL(route.request().url()).pathname); await new Promise(resolve => setTimeout(resolve, 3000)) }
+    if (body.includes('nr-selection-bar is-') && body.includes('"nr-mark"')) { held.add(new URL(route.request().url()).pathname); await new Promise(resolve => setTimeout(resolve, 3000)) }
     await route.fallback().catch(() => {})
   })
   await context.addInitScript(([marks, inksSource]) => {

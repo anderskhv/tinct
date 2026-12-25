@@ -4,13 +4,13 @@
  * The page itself draws its stock in CSS (realism/paper.lazy.css: the theme's grain multiplied over the lifted paper).
  * WebKit paints a new compositing layer's large background images only once they are decoded again, a frame or two
  * later, whether or not they are already on screen elsewhere. A turn makes new layers, so its sheets flashed. A canvas
- * is painted with its pixels in the layer's first frame. Two canvases, one per sheet, are drawn once for a theme and
+ * is painted with its pixels in the layer's first frame. Three canvases, one per sheet, are drawn once for a theme and
  * window and used for every turn after.
  */
 interface Area { width: number; height: number }
 
 const tiles = new Map<string, HTMLImageElement>()
-const sheets: Array<{ canvas: HTMLCanvasElement; key: string } | null> = [null, null]
+const sheets: Array<{ canvas: HTMLCanvasElement; key: string } | null> = [null, null, null]
 
 /** The tile, once it has loaded; `then` runs when it does. */
 function tileOf(url: string, then?: () => void): HTMLImageElement | null {
@@ -60,8 +60,8 @@ function draw(canvas: HTMLCanvasElement, tile: HTMLImageElement, stock: NonNulla
   return true
 }
 
-/** The drawn paper of sheet 0 (leaving) or 1 (arriving); null until its tile has loaded, or without a texture. */
-export function paperStock(room: Element, sheet: 0 | 1): HTMLCanvasElement | null {
+/** The drawn paper of sheet 0 (leaving), 1 (arriving) or 2 (the back of a folded page); null until its tile has loaded, or without a texture. */
+export function paperStock(room: Element, sheet: 0 | 1 | 2): HTMLCanvasElement | null {
   const box = room.getBoundingClientRect(), area: Area = { width: box.width, height: box.height }
   const stock = stockOf(room)
   const tile = stock && tileOf(stock.url)
@@ -88,7 +88,7 @@ export function warmPaper(layer: HTMLElement): () => void {
     // The paper's own stylesheet comes after the first page: look until it is there.
     if (!stock) { if (tries++ < 120) timer = window.setTimeout(warm, 250); return }
     if (!tileOf(stock.url, () => { if (live) again() })) return
-    if (paperStock(room, 0)) paperStock(room, 1)
+    if (paperStock(room, 0)) { paperStock(room, 1); paperStock(room, 2) }
   }
   const again = () => { window.clearTimeout(timer); tries = 0; timer = window.setTimeout(warm, 200) }
   warm()

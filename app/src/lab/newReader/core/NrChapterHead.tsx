@@ -109,8 +109,6 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const drawing = letter ? initialSvg(letter, motif, uid) : null
   const firstChapter = seam?.chapters?.[0]?.number
   const articleAuthor = firstChapter === chapterNumber ? seam?.articleAuthor : undefined
-  const pending = layout === 'phone' && seam?.pendingPhoneHint
-  const hint = layout === 'phone' && (seam?.firstVisit || pending) && chapterNumber === seam?.liveChapter && t('nr.hintPhone')
   // S4: the card this line opened is open (its line underlined, its link expanded).
   const card = !measuring && seam?.chapterCard?.at === 'head' && !seam.chapterCard.titlePage && seam.chapterCard.chapterNumber === chapterNumber ? seam.chapterCard.kind : null
   // Every chapter shares the same type. The vignette belongs to the opening
@@ -190,7 +188,6 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
         onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
         onClick={event => { event.stopPropagation(); if (!measuring) seam?.onSummary(chapterNumber) }}>{t('card.summary')}</button></span>
     </div>}
-    {hint && layout === 'phone' && <p className="nr-first-hint is-phone" style={pending ? { visibility: 'hidden' } : undefined} aria-hidden={pending || undefined} data-testid={measuring || pending ? undefined : 'nr-first-hint'}>{hint}</p>}
     {seam?.headExtra?.(chapterNumber)}
     {layout === 'compare' && !measuring && !loading && <NrHeadTwin
       unit={lines.unit} name={lines.name} primer={!seam?.freeMode && !seam?.headSource} drawing={letter ? initialSvg(letter, motif, uid + 'twin') : null} />}
