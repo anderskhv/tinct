@@ -726,10 +726,8 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         roomLayer.append(resting)
       }
       roomLayer.append(card)
-      // It goes on with the rise the library began at the tap, on the same clock: no stop between the two pages.
-      if (flight && typeof kept.riseAt === 'number') {
-        card.animate(OPENING_RISE, { duration: OPENING_RISE_MS, delay: Math.min(0, kept.riseAt - Date.now()), fill: 'both' })
-      }
+      // As far up as the library had lifted it at the tap, until its pictures are ready and it goes on rising (`begin`).
+      if (flight && typeof kept.riseAt === 'number') card.style.transform = String(OPENING_RISE[1].transform)
       if (flight) {
         // The shelf was photographed at tap time. Keep that one picture covering
         // the live viewport, even if the window changes size before handover.
@@ -1201,6 +1199,11 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       // library on top hides the card's lift until the reader is ready.
       if (flight && shelf && card) {
         fadeLibrary(85, 'ease-out')
+        // It goes on with the rise the library began at the tap, on the same clock: no stop between the two pages. A slow
+        // page goes on from where the picture of the library stopped, not from where the clock has got to.
+        if (typeof kept?.riseAt === 'number') {
+          card.animate(OPENING_RISE, { duration: OPENING_RISE_MS, delay: -Math.max(0, Math.min(350, Date.now() - kept.riseAt)), fill: 'both' })
+        }
         // The old shelf contains the unlifted jacket. Moving the new one
         // before the handoff shows two outlines on a slow decode.
         const lift = () => {
