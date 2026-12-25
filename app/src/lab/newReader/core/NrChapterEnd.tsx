@@ -7,11 +7,15 @@
  * It stands where production's chapter end stands (LabChapterEnd), in painted pages and measuring copies alike; the
  * root keeps production's class `lab-chapter-end`, by which the paginators find it.
  */
+import type { SyntheticEvent } from 'react'
 import { useNewReaderSeam } from '../../newReaderSeam'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { labCurrentPath, labSignInHref } from '../../labAccountPrompt'
 import type { NrChapterEndProps } from './seam'
 import { useMarginPhone } from '../../marginPhone/marginPhoneContext'
+
+/** Only its links are its own: a tap or a swipe on the paper round them turns the page, as anywhere on it (25 Dec 2026). */
+const keepControls = (event: SyntheticEvent) => { if ((event.target as Element).closest?.('a, button, input, select, textarea')) event.stopPropagation() }
 
 export function NrChapterEnd({ chapterNumber, hasNext, busy = false, measuring = false, recap = true, onContinue, onDiscuss }: NrChapterEndProps) {
   const seam = useNewReaderSeam()
@@ -35,7 +39,7 @@ export function NrChapterEnd({ chapterNumber, hasNext, busy = false, measuring =
   const accountLink = cut >= 0 ? accountWords.slice(cut + 3) : ''
   return <section className="lab-chapter-end nr-end" data-testid={measuring ? undefined : 'nr-chapter-end-block'} aria-label={t('end.finished')}
     data-book-end={hasNext ? undefined : 'true'}
-    onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
+    onPointerDown={keepControls} onPointerUp={keepControls} onClick={keepControls}>
     <div className="nr-end-ast" aria-hidden="true">⁂</div>
     <div className="nr-end-line" data-testid={measuring ? undefined : 'nr-chapter-end'}>
       {quiz && <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-chapter-end-quiz'} disabled={busy}

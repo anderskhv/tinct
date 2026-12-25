@@ -60,6 +60,8 @@ describe('one geometry for the closed book, the still frame and the landing', ()
     expect(core).toMatch(/\[data-nr-front="tail"\][^{]*,[\s\S]*?\{ --nr-book-y: round\(down, calc\(\(100dvh - var\(--nr-book-h\)\) \/ 2\), 1px\); \}/)
     expect(spreadOpening(942, 729, 'light', true).book).toEqual({ x: 32, y: 65, w: 878, h: 599 })
     expect(spreadOpening(1070, 800, 'light', true)).toEqual(spreadOpening(1070, 800, 'light'))
+    // An iPad lying flat: its own book (edges.css "Tablet flat"); sized for a desktop's, its opening never played.
+    expect(spreadOpening(1180, 746, 'light', false, true).book).toEqual({ x: 20, y: 47, w: 1140, h: 652 })
     for (const [W, H] of [[1440, 900], [1280, 720], [1000, 640], [1920, 1080], [2560, 1440]]) {
       const geo = spreadOpening(W, H, 'light')
       const w = Math.min(1712, W - 128), h = H - 130

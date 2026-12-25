@@ -776,7 +776,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // (Anders, 4 Nov 2026; labDesktopLayout.readsMarginOnHandheld). Read at
   // mount from the same inputs as the layout below, then on every resize.
   const handheldMarginFor = (device: DesktopLayoutDevice, layout: DesktopReaderLayout, phoneCompare: boolean) =>
-    sharedReader && !userBook && layoutOverride === null && readsMarginOnHandheld(device, layout, phoneCompare, newReader)
+    sharedReader && !userBook && layoutOverride === null && readsMarginOnHandheld(device, layout, phoneCompare)
   const [initialHandheldMargin] = useState(() => {
     if (typeof window === 'undefined' || !sharedReader || userBook || layoutOverride !== null) return false
     const bookId = book.bookId || 'bible'
@@ -1467,7 +1467,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const primaryEditionLabel = editionLabelFor(prefs.primaryEdition, allBookEditions)
   const compareEditionLabel = editionLabelFor(prefs.compareEdition, allBookEditions)
   // The new reader's pane (S7b): only off the phone surface; Compare keeps its two pages.
-  const nrPane = nr && !showPhoneChrome ? nrPaneNow : null
+  // An iPad upright reading Scroll has no pane: it is the margin reader (Anders, 25 Dec 2026).
+  const nrPane = nr && !showPhoneChrome && !handheldMargin ? nrPaneNow : null
   const nrSingle = !!nr && !!nrPane && nr.nrSinglePane(nrPane) && !desktopCompareActive
   const continuousReader = sharedReader && !showPhoneChrome && !desktopCompareActive && !privateDesktopClassic && !nrSingle
   // Free reading mode names what the Modern English was made from under each chapter heading, but not in Both, where
@@ -3285,7 +3286,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       else if (phoneChrome === false) phoneFromMarginRef.current()
       phoneChrome = nextPhoneChrome
       if (newReader) {
-        const pane = newReaderCore()?.nrPaneFor(device) ?? null
+        const pane = handheld ? null : newReaderCore()?.nrPaneFor(device) ?? null
         nrPaneSyncRef.current(pane, nextPhoneChrome)
         setNrPaneNow(pane)
       }
@@ -4439,6 +4440,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         landingChapterRef.current = null
         openAtEndRef.current = false
         setOpenAtEnd(false)
+        // The page turned back onto is the reader's place now: entering the chapter saved only its start, so a reload
+        // here opened the chapter's first page (UX check, 25 Dec 2026).
+        if (page) notePlaceRef.current('page-turn', { sequentialChapter: book.chapterNumber, paragraphIndex: page.paragraphIndex, wordIndex: page.from })
       }
       return
     }
@@ -9075,7 +9079,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           })
         }
       }
-      return found
+      // A passage that runs from the left page onto the right: the card hangs on the page that holds more of it. Measured
+      // as one box, from the right page's head to the left page's foot, it left the answer no room (UX check, 25 Dec 2026).
+      const pages = new Map<Element | null, Element[]>()
+      for (const word of found) { const page = word.closest('.lab-book-col'); pages.set(page, [...(pages.get(page) ?? []), word]) }
+      return [...pages.values()].reduce<Element[]>((most, page) => page.length > most.length ? page : most, [])
     }
     const rows = (list: Element[]) => {
       // A word broken over two lines ("plaster—tied") has a box on each: its client rects, not its bounding box. The
@@ -10064,7 +10072,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : nrLayout === 'margin' ? Math.min(744, Math.max(620, width - Math.min(112, Math.max(64, width * 104 / 1440)) - 30 - Math.min(300, Math.max(240, 300 - (1440 - width))) - 22 - 192))
       : nrLayout === 'sideways' ? width - 370
       : nrPane === 'tall' ? Math.min(532, Math.min(788, width - 48) - 96)
-      : nrPane === 'flat' ? (window.innerHeight < 640 ? (width - 40) / 2 - 90 : (width - 86) / 2 - 108)
+      : nrPane === 'flat' ? (width - 40) / 2 - (window.innerHeight < 640 ? 90 : 100)
       : Math.min(1312, width - 128) / 2 - 124
     const scale = readingFontSize / Math.max(.1, nrDefaultFontSize)
     // Count the float's gutter too. Leave at least 12.5 em for justified
@@ -10447,7 +10455,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // reader and Compare (and e-ink there) the reader's own layout, the title page's sheet over the next page's, scrolling
   // under the reader's bar (owner ruling 10 Dec 2026 on item 11: "the margin reader should open the margin reader not
   // the two page spread - and show it as two 'pages'", two pages one under the other).
-  const nrFrontSurface: 'spread' | 'page' | 'sheet' = showPhoneChrome || (typeof window !== 'undefined' && window.innerWidth < 900) ? 'page'
+  const nrFrontSurface: 'spread' | 'page' | 'sheet' = showPhoneChrome || (continuousReader && marginRoom === 'tablet-portrait') || (typeof window !== 'undefined' && window.innerWidth < 900) ? 'page'
     : nrLayout === 'spread' ? 'spread' : 'sheet'
   // The title page, the landing and chapter 1's first page are full screen: no top bar, no foot (rule 15.2; N-48). The
   // margin reader's and Compare's front matter keeps the reader's bar.
@@ -11041,7 +11049,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       style={{
         // Scroll mode's sheet (leather book step 5; delight.js scrollGeo): x 117, min(946 px, window − 494 px) wide, from
         // the first render so the text is laid out once; the measure is unchanged, so only the side margins deepen.
-        ...(nrScrollSheet ? { ['--nr-sheet-left' as string]: '117px', ['--nr-sheet-width' as string]: 'min(946px, calc(100vw - 494px))' } : null),
+        // An iPad upright has a third of a desktop's width: the sheet takes all but a card's column (Anders, 25 Dec 2026).
+        ...(nrScrollSheet ? marginRoom === 'tablet-portrait'
+          ? { ['--nr-sheet-left' as string]: '40px', ['--nr-sheet-width' as string]: 'calc(100vw - 294px)' }
+          : { ['--nr-sheet-left' as string]: '117px', ['--nr-sheet-width' as string]: 'min(946px, calc(100vw - 494px))' } : null),
         ['--lab-font-reader' as string]: labFontFamilyCss(readingFont),
         ['--lab-font-ascent' as string]: String(labFontMetrics(readingFont).ascent),
         ['--lab-font-descent' as string]: String(labFontMetrics(readingFont).descent),

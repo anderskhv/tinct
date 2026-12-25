@@ -273,11 +273,14 @@ export interface SpreadOpening {
   leaf: OpeningRect
 }
 
-export function spreadOpening(width: number, height: number, theme: OpeningTheme, desktop = false): SpreadOpening {
+/** A tablet lying flat: the book W − 40 by H − 94 (editions/edges.css "Tablet flat"), centred on the title page as the desktop's is. */
+export const OPENING_FLAT = { side: 40, foot: 94 } as const
+
+export function spreadOpening(width: number, height: number, theme: OpeningTheme, desktop = false, flat = false): SpreadOpening {
   // Match the compact desk in core/styles.css before the reader takes over.
   const recovered = desktop && width >= 940 ? Math.max(0, (1070 - width) / 2) : 0
-  const w = Math.min(1712, width - 128 + recovered)
-  const h = height - 130 // core/styles.css --nr-book-h (17 Dec 2026: was H − 114)
+  const w = flat ? width - OPENING_FLAT.side : Math.min(1712, width - 128 + recovered)
+  const h = flat ? height - OPENING_FLAT.foot : height - 130 // core/styles.css --nr-book-h (17 Dec 2026: was H − 114)
   const x = (width - w) / 2
   const y = Math.floor((height - h) / 2) // core/styles.css centres the book on a whole pixel: round(down, …, 1px)
   const board = theme !== 'dark'

@@ -579,7 +579,8 @@ html.signed-in .hero-own{display:none}
 .row-step:hover{background:#0c1a13f2}
 @media not ((hover:hover) and (pointer:fine)){.row-step{display:none}}
 /* The scrolled header's glass dims what passes under it, so a cream button (Continue) no longer shows through as a pale blob behind the menu and the logo (QA 18 Nov 2026). */
-#header.scrolled{-webkit-backdrop-filter:blur(28px) brightness(.5);backdrop-filter:blur(28px) brightness(.5)}
+/* Solid, not glass: a book opening flies over a picture of this page, and that picture has no backdrop blur, so the words under the bar came through the logo (Anders, 25 Dec 2026). */
+#header.scrolled{background:#0b140f;-webkit-backdrop-filter:none;backdrop-filter:none}
 /* Touch: small text buttons get a 32px+ hit area, their look unchanged (QA 18 Nov 2026). */
 @media(pointer:coarse){#rt-more,.tinct-open{position:relative}#rt-more::before{content:'';position:absolute;inset:-8px -6px}.tinct-open::before{content:'';position:absolute;inset:-6px -4px}}
 /* The Conjecture Institute link (/conjecture, conjecture-hero.js; approved mockup 26 Nov 2026): their logo on the

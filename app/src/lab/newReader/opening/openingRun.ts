@@ -379,12 +379,13 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     el(`position:absolute;left:0;top:0;width:${W}px;height:${H}px;${view === 'spread' ? roomBackground(theme, W, H) : `background:${view === 'sheet' ? room.margin : room.paper};`}`, roomLayer)
     startScene = () => { if (mode === 'settle' && !scrolling) fadeLibrary(OPENING_SETTLE_MS, 'ease-out') }
   } else if (view === 'spread') {
-    const geo = spreadOpening(W, H, theme, window.matchMedia(LEATHER_QUERY).matches)
+    // The cloth book is a tablet's (`leather` is the pointer that hovers), and a tablet's spread is the flat one.
+    const geo = spreadOpening(W, H, theme, leather, !leather && W > H)
     ;({ startScene, swing } = spreadScene(geo))
   } else {
     if (view === 'sheet') ({ startScene, swing } = stackScene(sheetOpening(W, H)))
     else {
-      // The phone and an upright iPad: S.phonemorph (phoneOpening.ts).
+      // The phone and an upright iPad (its title page is one page, then Scroll): S.phonemorph (phoneOpening.ts).
       phone = phoneScene({ preview: reveal.preview, record, W, H, bookLayer, roomLayer, style, paper: spreadPaper, vt: () => vt, held: !!hold, finish: () => finish() })
       const scene = phone
       startScene = scene.startScene
