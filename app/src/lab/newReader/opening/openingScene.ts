@@ -141,9 +141,9 @@ export const OPENING_FADE_MS = 200
  * opens with (c), not with the cover. */
 export const OPENING_SLOW_MS = 1500
 /** The board's swing on the reader's page, from the moment the flown book lies still (delight/flyController.ts). */
-export const BOARD_SWING_MS = 560
+export const BOARD_SWING_MS = 520
 /** Then the library's picture dissolves into the reader's room, and the bar comes with it. */
-export const OPENING_ROOM_MS = 560
+export const OPENING_ROOM_MS = 460
 /**
  * Once the cover motion has started, the closed book waits for the reader, and the board still swings, until this long
  * after the tap; a reader later than that settles in with (c) when it is ready. Change to DESIGN-RULES 15.1a
@@ -274,15 +274,25 @@ export interface SpreadOpening {
 }
 
 /** The book's flight from the shelf to the desk (Book mode). */
-export const OPENING_FLIGHT = { ms: 620, liftedScale: 1.045, liftedUp: 5 } as const
+/** `ms` carries the book to within `rest` of its place; it goes on growing over `tail`, so it never stands still while the reader arrives. */
+export const OPENING_FLIGHT = { ms: 600, tail: 440, rest: .015, liftedScale: 1.045, liftedUp: 5 } as const
+/** The tapped card goes on rising until the book takes it (library_2/app.js openingTap has the same frames, on the same clock). */
+export const OPENING_RISE_MS = 1000
+export const OPENING_RISE: Keyframe[] = [
+  { transform: 'none', easing: 'ease-out' }, { offset: .18, transform: 'translateY(-3px) scale(1.03)' }, { transform: 'translateY(-7px) scale(1.06)' },
+]
 
 /** How far along the flight is at `u` of its time: it is moving from the first frame, keeps one speed, and slows only as it lands. */
 export function flightProgress(u: number): number {
-  const a = .1, d = .42, v = 1 / (1 - a / 2 - d / 2)
-  const t = Math.max(0, Math.min(1, u))
+  const { ms, tail, rest } = OPENING_FLIGHT, a = .1 * ms, d = .36 * ms
+  // The speed it arrives with, which the tail takes down to nothing; and the speed between take-off and landing.
+  const slow = 2 * rest / tail, v = (1 - rest - slow * d / 2) / (ms - a / 2 - d / 2)
+  const t = Math.max(0, Math.min(1, u)) * (ms + tail)
   if (t < a) return v * t * t / (2 * a)
-  if (t < 1 - d) return v * (t - a / 2)
-  return 1 - v * (1 - t) * (1 - t) / (2 * d)
+  if (t < ms - d) return v * (t - a / 2)
+  if (t < ms) { const left = ms - t; return 1 - rest - slow * left - (v - slow) * left * left / (2 * d) }
+  const left = ms + tail - t
+  return 1 - slow * left * left / (2 * tail)
 }
 
 /**

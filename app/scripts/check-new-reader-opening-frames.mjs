@@ -257,13 +257,16 @@ async function run(engineName, view, theme, slowPicture = false, stalled = false
     const arrival = deskInk.findIndex((p, i) => i >= lift && p.centre >= 50)
     const transit = deskInk.slice(lift, arrival + 1)
     const crossing = transit.slice(0, -1).some(p => p.centre >= transit[0].centre + 6)
+    // A runner whose own page stood still for longer than the flight draws no flight: headless WebKit on Linux has no
+    // compositor thread (1.7 s without a frame in CI). There the travel is reported; a machine that draws must show it.
+    const drew = raf.worst < 500
     check(`${name} F5: the jacket travels into the centre and leaves the shelf`,
       lift > rest && arrival > lift && crossing && transit.every(p => p.jacket >= 25) && deskInk[arrival].shelf < 10,
-      `moving ${lift}, arrival ${arrival}, centre/shelf ${transit.map(p => p.centre + '/' + p.shelf).join(' ')}`)
+      `moving ${lift}, arrival ${arrival}, centre/shelf ${transit.map(p => p.centre + '/' + p.shelf).join(' ')}`, drew)
     const pathFrames = deskInk.slice(rest, arrival + 1)
     const continuous = continuousFlight(pathFrames, transit)
     check(`${name} F5: one jacket crosses the desk in continuous steps`, continuous,
-      `outside ${Math.max(...pathFrames.map(p => p.outside))}, ${transit.length} transit frames`)
+      `outside ${Math.max(...pathFrames.map(p => p.outside))}, ${transit.length} transit frames`, drew)
     // A contact sheet samples only 48 poses. Keep the actual evidence for
     // short gaps, which can disappear completely between those samples.
     if (video && (missing >= 0 || !continuous || !crossing || rest < 0 || lift <= rest || deskInk[arrival]?.shelf >= 10)) {
