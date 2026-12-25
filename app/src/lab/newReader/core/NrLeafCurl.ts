@@ -149,6 +149,40 @@ function strip(leaf: HTMLElement, side: Side, s: Strip, opacity: 0 | '' = ''): B
   return { element, darkIn, darkOut, light }
 }
 
+/**
+ * The outer margin of a resting page, in its two strips, for the edge that lifts under the pointer (edgeLift.ts): the
+ * same strips, clip and joints as a turn's, with nothing but paper in them. `inner` is where the margin begins, in the
+ * layer; `pose` gives each strip's transform at the two angles asked for.
+ */
+export function edgeStrips(leaf: HTMLElement, side: Side) {
+  const width = parseFloat(leaf.style.width), d = side === 'right' ? 1 : -1
+  const cut = strips(width).filter(s => s.u0 > 0 && !s.text)
+  const parts = cut.map((s, i) => {
+    const built = strip(leaf, side, s)
+    // One soft shade across both strips: none where the margin begins, deepest at the joint, almost none at the edge.
+    built.darkOut.style.background = `linear-gradient(${d > 0 ? 90 : 270}deg, ${i ? '#000, rgba(0,0,0,.15)' : 'rgba(0,0,0,0), rgba(0,0,0,.3) 50%, #000'})`
+    built.darkIn.remove()
+    return { element: built.element, shade: built.darkOut }
+  })
+  const left = parseFloat(leaf.style.left), u0 = cut[0].u0
+  // What the edge uncovers is the page it lies on, a little darker.
+  const shadow = document.createElement('div')
+  shadow.className = `nr-edge-shadow is-${side}`
+  const span = width - u0
+  Object.assign(shadow.style, { left: `${left + (d > 0 ? u0 : 0)}px`, top: leaf.style.top, width: `${span}px`, height: leaf.style.height })
+  const clip = leafClip(side, width, parseFloat(leaf.style.height), u0, width)
+  if (clip) shadow.style.clipPath = clip
+  const pose = (angles: number[]) => {
+    let x = 0, z = 0
+    return cut.map((s, i) => {
+      const at = `translate3d(${(d * (x + u0 - s.u0)).toFixed(2)}px, 0, ${z.toFixed(2)}px) rotateY(${(-d * angles[i]).toFixed(3)}deg)`
+      x += (s.u1 - s.u0) * Math.cos(rad(angles[i])); z += (s.u1 - s.u0) * Math.sin(rad(angles[i]))
+      return at
+    })
+  }
+  return { strips: parts, shadow, inner: left + (d > 0 ? u0 : width - u0), pose }
+}
+
 export interface CurlParts { folding: HTMLElement; held: HTMLElement; unfolding: HTMLElement; forward: boolean }
 
 /** Start and finish on the actual photograph. The insert lifts away with

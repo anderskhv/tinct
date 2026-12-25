@@ -2,6 +2,7 @@ import { quietPageCopy as quiet } from './quietPageCopy'
 import { Component } from 'react'
 import { prepareLeafPrint } from '../realism/copyPrint'
 import { leafClip, mountCurl } from './NrLeafCurl'
+import { installEdgeLift } from './edgeLift'
 
 /**
  * The page turn on the spread (spec/MOTION.md M-06; DESIGN-RULES.md 5.7). One turn for every source: key, click,
@@ -73,7 +74,7 @@ function copyMarks(wrap: HTMLElement, side: Side): HTMLElement[] {
  * One page of the spread as it stands, cut to its own leaf: the book furniture and the passage copied whole and
  * clipped to the page's box, so the copy is laid out by the same rules as the page it copies.
  */
-function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement | null {
+function copyPage(wrap: HTMLElement, side: Side, arriving = false, bare = false): HTMLElement | null {
   const book = wrap.querySelector<HTMLElement>(':scope > .nr-book')
   const page = book?.querySelector<HTMLElement>(`.nr-page.is-${side}`)
   const passage = visiblePassage(wrap)
@@ -94,6 +95,13 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement 
     width: `${wrapBox.width}px`, height: `${wrapBox.height}px`,
   })
   const pageCopy = quiet(page.cloneNode(true) as HTMLElement)
+  if (bare) {
+    // The paper alone (edgeLift.ts): no words, no page number, no marks.
+    for (const folio of pageCopy.querySelectorAll('[class*="folio"]')) folio.remove()
+    inner.append(pageCopy)
+    leaf.append(inner)
+    return leaf
+  }
   if (arriving) pageCopy.classList.add('nr-arriving')
   else if (pageCopy.querySelector('.nr-ghost[data-print]')) pageCopy.classList.add('nr-departing')
   // Only this page's column is copied in full (a turn copies three pages and must stay well inside a frame, V4); the
@@ -157,6 +165,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
   /** The old spread lying over the book while a chapter turn waits for its chapter (see the head of this file). */
   private held: Snapshot | null = null
   private heldTimer: number | null = null
+  private stopEdge: (() => void) | null = null
 
   getSnapshotBeforeUpdate(previous: { turn: NrTurn | null; hold?: NrTurn | null }): Snapshot | null {
     const turn = this.props.turn
@@ -252,7 +261,12 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     })
   }
 
-  componentWillUnmount() { this.clear() }
+  componentDidMount() {
+    const layer = this.layer
+    if (layer) this.stopEdge = installEdgeLift(layer, side => layer.parentElement ? copyPage(layer.parentElement, side, false, true) : null)
+  }
+
+  componentWillUnmount() { this.stopEdge?.(); this.clear() }
 
   /** While copies of the marks turn with their pages, the marks themselves are out of sight (marking/styles.lazy.css). */
   private turning(on: boolean) {
