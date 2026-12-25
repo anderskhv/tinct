@@ -55,7 +55,9 @@ async function run(name, engine) {
     const up = await raise(at)
     ok(`${name} E1 the ${side} edge lifts, with no words, taking no clicks`, up.side === side && up.words === 0 && !up.catches, up)
     ok(`${name} E3 no word moves while the ${side} edge is up`, before.length > 2 && await words(page) === before)
-    await page.mouse.move(...AWAY); await page.waitForTimeout(400)
+    await page.mouse.move(...AWAY)
+    // As long as a slow machine needs: a WebKit runner on CI was still laying it down after 400 ms.
+    for (let i = 0; i < 20 && !flat(await state(page)); i++) await page.waitForTimeout(150)
     ok(`${name} E2 the ${side} edge lies down when the mouse leaves`, flat(await state(page)), await state(page))
   }
   // A press that is not on the button, a key that turns nothing, and the wheel.
