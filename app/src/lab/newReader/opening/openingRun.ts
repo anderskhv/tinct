@@ -29,7 +29,7 @@
 import { clothFor } from '../core/cloth'
 import { manualClock } from '../delight/clock'
 import { phoneScene, primePhoneShelf, type PhoneScene } from './phoneOpening'
-import { PHONE_HOLD_CAP_MS, whenQuiet } from './phoneHold'
+import { LEATHER_QUERY, uprightTablet } from '../realism/leatherQuery'
 import { openingTwo } from './openingTwo'
 import { scrollFlight, type ScrollFlight, type CoverInset } from './scrollFlight'
 import { SCROLL_OPEN, SCROLL_OPEN_READY, startAfterTip, type ScrollOpen } from './scrollHandOver'
@@ -138,22 +138,30 @@ function desktopLayout(bookId: string): ReturnType<typeof openingDesktopLayout> 
   const stored = (key: string, entry: string): unknown => {
     try { return (JSON.parse(localStorage.getItem(key) || '{}') as Record<string, unknown>)?.[entry] ?? null } catch { return null }
   }
-  // The stored layout (labDesktopLayout.ts), then the older Compare toggle (labPrefs.ts readStoredCompareView).
-  return openingDesktopLayout(stored('tinct:reader-desktop-layout', bookId), location.search, stored('tinct:reader-compare-view', `desktop:${bookId}`))
+  // The stored layout (labDesktopLayout.ts), then the older Compare toggle (labPrefs.ts readStoredCompareView); an iPad
+  // held upright reads Scroll where nothing is chosen.
+  const older = stored('tinct:reader-compare-view', `desktop:${bookId}`)
+  return openingDesktopLayout(stored('tinct:reader-desktop-layout', bookId) ?? (typeof older !== 'boolean' && uprightTablet() ? 'margin' : null), location.search, older)
 }
 
 /**
  * The covering of a board, as realism/styles.css draws it before the reader is ready (its photo waits for the reader).
  * On the desktop the book is bound in leather (owner, Anders, 11 Dec 2026: realism/styles.css "The leather book"):
- * the cover colour under the lamp's sheen, with no weave. A tablet keeps the cloth's weave.
+ * the cover colour under the lamp's sheen, with no weave. So is a tablet's held sideways; upright it keeps the weave.
  */
-export const LEATHER_QUERY = '(hover: hover) and (pointer: fine)'
 function clothBackground(top: string, bottom: string, leather: boolean): string {
   return `background:linear-gradient(100deg, rgba(255,240,210,.08), rgba(255,240,210,0) 45%),`
     + (leather ? '' : `repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 .5px, rgba(0,0,0,0) .5px 1.5px),`
       + `repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 .5px, rgba(0,0,0,0) .5px 1.5px),`)
     + `linear-gradient(180deg, ${top}, ${bottom});`
 }
+
+/** Safari's engine (every iPhone and iPad browser too). */
+const APPLE = typeof navigator !== 'undefined' && navigator.vendor === 'Apple Computer, Inc.'
+/** A landed book lies still this long before it starts to move for a reader that is late. */
+const LANDED_STILL_MS = 450
+/** The longest the book stands on the shelf for its own board to be drawn. */
+const DESK_BOARD_CAP_MS = 700
 
 /** The pages' edges seen from the fore-edge or the tail: leaves, lit side lighter (realism/styles.css stacks). */
 function leavesBackground(theme: OpeningTheme, vertical: boolean, leather = false): string {
@@ -222,7 +230,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
   const W = window.innerWidth
   const H = window.innerHeight
   const leather = window.matchMedia(LEATHER_QUERY).matches
-  const view: OpeningView = !options.phone() ? (desktopLayout(record.bookId) === 'two-page' ? 'spread' : 'sheet') : 'page'
+  const view: OpeningView = !options.phone() || (uprightTablet() && desktopLayout(record.bookId) === 'margin') ? (desktopLayout(record.bookId) === 'two-page' ? 'spread' : 'sheet') : 'page'
   // Too slow to start: the motion's first frame could not be drawn within 1.5 s of the tap.
   const slow = () => openingTooLate(Date.now() - record.at, false)
   // Too late to open onto: once the motion has started, the closed book waits for the reader until 4 s after the tap.
@@ -894,10 +902,9 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       // the viewport origin, bypassing even the board's static left/top.
       // Keep that pickup in layout coordinates and project the yaw into
       // its width. The paper turn and the reader's opening stay in 3D.
-      const flatPickup = navigator.vendor === 'Apple Computer, Inc.'
+      const flatPickup = APPLE
       if (flatPickup) {
         lift.style.transformStyle = bk.style.transformStyle = 'flat'
-        bk.style.willChange = 'auto'
         fore.remove()
       }
       bk.className = 'flybook'
@@ -939,13 +946,11 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         const opacity = String(Math.min(1, .3 + .7 * f.shadow))
         if (flatPickup) {
           const w = B.w * sx * Math.cos(f.rot * Math.PI / 180), h = B.h * sy
-          const x = R.x + (R.w - w) / 2, y = R.y + lower + (R.h - h) / 2
-          const box = (margin: number) => ({
-            offset, left: (x - margin) + 'px', top: (y - margin) + 'px',
-            width: (w + 2 * margin) + 'px', height: (h + 2 * margin) + 'px',
-          })
-          moves.push(box(0))
-          shadowMoves.push({ ...box(pad), opacity })
+          // A flat translate and scale, so WebKit's compositor flies it too: laid out frame by frame it waited for the
+          // reader's page, and stood on the shelf for up to 2.5 s (Anders's iPad, 25 Dec 2026).
+          const to = `translate(${R.x + R.w / 2 - B.x - B.w / 2}px, ${R.y + lower + R.h / 2 - B.y - B.h / 2}px)`
+          moves.push({ offset, transform: `${to} scale(${w / B.w}, ${h / B.h})` })
+          shadowMoves.push({ offset, transform: `${to} scale(${w / B.w}, ${h / B.h})`, opacity })
         } else {
           const translate = `translate(${R.x + R.w / 2 - B.x - B.w / 2}px, ${R.y + lower + R.h / 2 - B.y - B.h / 2}px)`
           const scale = `scale3d(${sx}, ${sy}, ${sx})`
@@ -966,16 +971,8 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       const dark = el('position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;backface-visibility:hidden;will-change:opacity;', bk)
       // Build offstage. The only board the browser can paint before
       // WAAPI takes over is the one at the measured size of the card.
-      if (flatPickup) {
-        for (const prop of ['left', 'top', 'width', 'height'] as const) {
-          bk.style[prop] = String(moves[0][prop])
-          shadowCanvas.style[prop] = String(shadowMoves[0][prop])
-        }
-        shadowCanvas.style.willChange = 'auto'
-      } else {
-        bk.style.transform = String(moves[0].transform)
-        shadowCanvas.style.transform = String(shadowMoves[0].transform)
-      }
+      bk.style.transform = String(moves[0].transform)
+      shadowCanvas.style.transform = String(shadowMoves[0].transform)
       print.style.transform = String(prints[0].transform)
       shadowCanvas.style.opacity = String(shadowMoves[0].opacity)
       if (done) return flightDone()
@@ -986,8 +983,9 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       else endTransition()
       // The first visible paint, including the texture upload, can take
       // longer than the whole flight. Keep the actual jacket on the board
-      // and advance the pickup only on frames the browser can present.
-      // No canvas redraws. Once in transit let the compositor finish.
+      // and advance the pickup only on frames the browser can present: the first
+      // two; the compositor flies the rest at its own even speed
+      // (Anders, 25 Dec 2026: "moves slowly ... then all the sudden speeds up", a busy page holding the frames back).
       const pickup = [...flown, ...(card?.getAnimations() ?? [])]
       for (const track of pickup) {
         track.playbackRate = 0
@@ -1002,7 +1000,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         last = now
         if (flown[0].playState === 'running') {
           for (const track of pickup) track.currentTime = elapsed
-          if (elapsed < (flatPickup ? 700 : 400)) { requestAnimationFrame(advance); return }
+          if (elapsed < 34) { requestAnimationFrame(advance); return }
         }
         for (const track of pickup) track.playbackRate = 1
       }
@@ -1021,9 +1019,11 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       trace.landed = performance.now()
       if (!readyHandled && !done) {
         trace.waited = true
-        const loop = lift.animate([{ transform: onto }, { transform: `${onto} translateY(-6px) scale(1.008)` }], { duration: 1200, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' })
+        const loop = lift.animate([{ transform: onto }, { transform: `${onto} translateY(-6px) scale(1.008)` }], { delay: LANDED_STILL_MS, duration: 1200, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' })
         calm = () => {
           calm = () => Promise.resolve()
+          // It has not begun to move: the cover opens at once.
+          if (Number(loop.currentTime ?? 0) <= LANDED_STILL_MS) { loop.cancel(); return Promise.resolve() }
           const at = getComputedStyle(lift).transform
           loop.cancel()
           return lift.animate([{ transform: at }, { transform: onto }], { duration: 160, easing: 'ease-out' }).finished.catch(() => undefined)
@@ -1146,29 +1146,25 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     listeners.push(() => target.removeEventListener(type, interrupt, { capture: true }))
   }
 
-  // ── The desktop's flights (Book mode's, Scroll mode's) wait on the shelf for the reader ──────────
-  // (Anders, 18 Dec 2026: the first opening choppy, the second smooth; "is there a similar trick we can pull on
-  // desktop?"). The card stands in its place, as the library drew it, until the reader is laid out and the page has
-  // gone quiet; the flight, the landing and the opening then run through with nothing loading or compiling under them,
-  // on a first opening as on a later one. A reader not there PHONE_HOLD_CAP_MS after the first frame gets the flight as
-  // before (the book breathes on the table for it).
+  // ── The desktop's flights (Book mode's, Scroll mode's) leave the shelf as soon as the board is drawn ──────────
+  // They stood there for a quiet page from 18 Dec 2026 ("the first opening choppy, the second smooth"), 1 to 2.5 s after
+  // the tap (Anders, 25 Dec 2026: "the opening is still gradual"). The flight is the compositor's own now, so a page that
+  // is loading under it does not hold its frames. A reader not there when the book lands is waited for on the table.
   const deskHeld = openingTwo() && (flight || scrolling) && !hold && !manual
   let deskMoved = false
   let deskReady = false
   let deskTimer = 0
-  let stopDeskQuiet = () => {}
   const deskMove = () => {
     if (deskMoved || done) return
     deskMoved = true
     window.clearTimeout(deskTimer)
-    stopDeskQuiet()
     trace.moved = performance.now()
     startFlight()
     startScroll()
     // The reader said it was laid out while the card stood (the page then went quiet, or the cap came first): on.
     if (deskReady) landReady()
   }
-  listeners.push(() => { window.clearTimeout(deskTimer); stopDeskQuiet() })
+  listeners.push(() => { window.clearTimeout(deskTimer) })
   // What the flight draws with (startFlight, scrollFlight.ts) is fetched and decoded while the card stands: the leather
   // book's module (the reader's address of it is not the one the library's page cached), its grain and the cover.
   if (deskHeld) {
@@ -1217,8 +1213,9 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       // Only wait on a visible first frame. With neither a usable picture
       // nor a browser snapshot, start the board immediately.
       if (deskHeld && (shelf || vt)) {
-        stopDeskQuiet = whenQuiet(deskMove, () => deskReady, flight ? 65 : undefined)
-        deskTimer = window.setTimeout(deskMove, PHONE_HOLD_CAP_MS)
+        // The compositor flies the book, whatever the page is loading: it leaves as soon as its board is drawn.
+        void boardAhead?.then(deskMove, deskMove)
+        deskTimer = window.setTimeout(deskMove, DESK_BOARD_CAP_MS)
       }
       else if (deskHeld) deskMove()
       else { startFlight(); startScroll() }

@@ -79,7 +79,7 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data
   background-blend-mode: var(--nr-stock-blend, multiply);
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine), (hover: none) and (pointer: coarse) and (orientation: landscape) and (min-width: 1000px) and (min-height: 500px), (hover: none) and (pointer: coarse) and (orientation: portrait) and (min-width: 740px) and (min-height: 900px) {
   /* Desktop spread/Compare use the photographic book-plate canvas instead of board-cloth.webp. */
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-settled="true"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-theme="dark"]):not([data-eink="true"]) {
     --nr-board-photo: none;
@@ -122,6 +122,9 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data
     background: linear-gradient(to right, rgba(0,0,0,.42) 0, rgba(0,0,0,.17) 1%, rgba(0,0,0,.084) 2.2%, rgba(0,0,0,.057) 3.3%, rgba(0,0,0,.043) 4.4%, rgba(0,0,0,.034) 6.7%, rgba(0,0,0,.025) 8.9%, rgba(0,0,0,.018) 11.1%, rgba(0,0,0,.015) 16.7%, rgba(0,0,0,.011) 33.3%, rgba(0,0,0,.003) 55.6%, rgba(0,0,0,0) 66.7%);
   }
 
+}
+
+@media (hover: hover) and (pointer: fine) {
   /* Make the first page turn discoverable on a compact desktop. */
   @media (min-width: 940px) and (max-width: 1069.98px) {
     [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"][data-nr-fly="flyleaf"]:not([data-eink="true"]) .lab-page-turn .lab-page-next {

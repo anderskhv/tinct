@@ -12,8 +12,10 @@
  * is compiled, decoded or laid out yet), the second time everything has. Three cases: the phone (390 × 844, touch), the
  * desktop's Book mode and the desktop's Scroll mode (1440 × 900). For both openings of each case, between the moment the
  * book starts to move and the end of the motion:
- *   1. the motion is the full one (never the settle or the give-up), and the book did not move before the reader was
- *      laid out;
+ *   1. the motion is the full one (never the settle or the give-up), and on the phone the book did not move before the
+ *      reader was laid out. The desktop's book is flown by the compositor and leaves the shelf at once instead (Anders,
+ *      25 Dec 2026: "the opening is still gradual"; openingRun.ts `deskHeld`): it moves within DESK_LEAVES_MS of the
+ *      first frame, and 2 and 3 are reported for it, not held;
  *   2. no request is answered by the network (what the animation needs was fetched before it; `/api/` aside, which the
  *      server here answers empty);
  *   3. no long task over 50 ms (Chromium's own measure);
@@ -47,6 +49,8 @@ const results = []
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` ${detail}` : ''}`) }
 
 /** The longest a task may run under the motion (TESTS.md § 6 V4's measure). */
+/** The book's own board is drawn first (openingRun.ts DESK_BOARD_CAP_MS, 700 ms), with room for a slow machine. */
+const DESK_LEAVES_MS = 1200
 const LONG_TASK_MS = 50
 /** After the overlay has gone the reader finishes the opening itself: Book mode's board (bookOpening.ts OPEN_REST), Scroll
  *  mode's unroll (scrollHandOver.ts SCROLL_OPEN: lift 500 to end 3600). */
@@ -185,13 +189,19 @@ for (const item of CASES) {
       await page.screenshot({ path: path.join(OUT, `${item.name}-${turn}-landed.png`) })
       const full = item.name === 'phone' ? trace.mode === 'cover' && trace.swing != null : trace.mode === 'fade' || trace.mode === 'settle'
       check(`${tag}: the motion is the full one`, within && full && !trace.settled && (item.name !== 'scroll' || !!trace.scroll), JSON.stringify({ mode: trace.mode, settled: trace.settled, moved: from, scroll: trace.scroll ?? null }))
-      check(`${tag}: the book did not move before the reader was laid out`, within && trace.ready != null && from >= trace.ready, `first frame ${Math.round(trace.t0 ?? -1)}, laid out ${Math.round(trace.ready ?? -1)}, moved ${Math.round(from ?? -1)}, over ${Math.round(to ?? -1)} ms`)
-      check(`${tag}: nothing is fetched from the network under the motion`, within && network.length === 0, JSON.stringify(network.map(request => `${request.url} ${Math.round(request.start)}-${Math.round(request.end)} ${request.bytes} B`)).slice(0, 900))
-      check(`${tag}: no long task over ${LONG_TASK_MS} ms under the motion`, within && long.length === 0, JSON.stringify(long.map(task => [Math.round(task.start), Math.round(task.duration)])))
+      if (item.desk) {
+        const waited = Math.round((from ?? Infinity) - (trace.t0 ?? 0))
+        check(`${tag}: the book leaves the shelf within ${DESK_LEAVES_MS} ms of the first frame`, within && waited <= DESK_LEAVES_MS, `${waited} ms; reader laid out ${Math.round(trace.ready ?? -1)}`)
+        console.log(`     ${tag}: under the motion, ${network.length} files from the network and ${long.length} long tasks (the compositor flies the book over them)`)
+      } else {
+        check(`${tag}: the book did not move before the reader was laid out`, within && trace.ready != null && from >= trace.ready, `first frame ${Math.round(trace.t0 ?? -1)}, laid out ${Math.round(trace.ready ?? -1)}, moved ${Math.round(from ?? -1)}, over ${Math.round(to ?? -1)} ms`)
+        check(`${tag}: nothing is fetched from the network under the motion`, within && network.length === 0, JSON.stringify(network.map(request => `${request.url} ${Math.round(request.start)}-${Math.round(request.end)} ${request.bytes} B`)).slice(0, 900))
+        check(`${tag}: no long task over ${LONG_TASK_MS} ms under the motion`, within && long.length === 0, JSON.stringify(long.map(task => [Math.round(task.start), Math.round(task.duration)])))
+      }
       console.log(`     ${tag}: held ${Math.round((from ?? 0) - (trace.t0 ?? 0))} ms on its first frame; ${before.length} files came over the network before the book moved`)
     }
     const [first, later] = runs
-    if (first && later) check(`${item.label}: the first opening's work under the motion is the later one's (none)`, first.network.length === later.network.length && first.long.length === later.long.length && first.network.length === 0 && first.long.length === 0,
+    if (first && later && !item.desk) check(`${item.label}: the first opening's work under the motion is the later one's (none)`, first.network.length === later.network.length && first.long.length === later.long.length && first.network.length === 0 && first.long.length === 0,
       JSON.stringify({ first: { network: first.network.length, long: first.long.length }, later: { network: later.network.length, long: later.long.length } }))
     if (item.name === 'book') {
       await resizeFlight(browser)

@@ -2,6 +2,7 @@
 /**
  * Turning back into the previous chapter, then reloading, opens the page turned back to (its last page), not the
  * chapter's first (found in the UX check of 25 Dec 2026: the turn landed on the page without saving it).
+ * Reloaded at once too, before the chapter's pages are laid out (a slow phone): its end, never its first paragraph.
  * Desktop in Chromium and WebKit, a phone and an upright iPad, against a served build:
  *   node scripts/check-new-reader-turn-back.mjs --base http://127.0.0.1:3210
  */
@@ -20,5 +21,11 @@ await Promise.all(cases.map(async([n,e,o,b,c])=>{const br=await markInternal(awa
  await p.waitForTimeout(4000);const a=await vis(p),pa=await place(p,b)
  await p.reload();await p.waitForSelector('[data-reader-ready="true"]',{timeout:20000});await p.waitForTimeout(3500);const z=await vis(p)
  if(a===s||a!==z)failed=true;console.log(`${a!==s&&a===z?'ok  ':'FAIL'} ${n}\n   start ${s.slice(0,60)}\n   back  ${a.slice(0,60)}\n   again ${z.slice(0,60)}\n   ${pa}`)}catch(er){failed=true;console.log('FAIL',n,String(er).slice(0,200))}
+ // Again, leaving in the moment the chapter is entered: the place it leaves is not the chapter's first paragraph.
+ try{await p.goto(`${O}/reader?book=${b}&chapter=${c}&sharedReader=1&newReader=1`);await p.waitForSelector('[data-reader-ready="true"]',{timeout:20000});await p.waitForTimeout(2500)
+ await p.evaluate(c=>{const set=Storage.prototype.setItem;window.__first=null;Storage.prototype.setItem=function(k,v){const m=k==='tinct-lab-position'&&/"sequentialChapter":(\d+)[^}]*?"paragraphIndex":(\d+)/.exec(String(v));if(m&&+m[1]===c-1&&window.__first===null)window.__first=+m[2];return set.call(this,k,v)}},c)
+ if(o.hasTouch)await p.touchscreen.tap(o.viewport.width*.06,o.viewport.height*.55);else await p.keyboard.press('ArrowLeft')
+ await p.waitForFunction(()=>window.__first!==null,null,{timeout:15000});const f=await p.evaluate(()=>window.__first)
+ if(!(f>0))failed=true;console.log(`${f>0?'ok  ':'FAIL'} ${n}, left at once: paragraph ${f}`)}catch(er){failed=true;console.log('FAIL',n,'left at once',String(er).slice(0,200))}
  await br.close()}))
 process.exit(failed?1:0)

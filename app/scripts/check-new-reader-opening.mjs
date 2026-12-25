@@ -54,13 +54,8 @@ const OUT = option('--out', 'artifacts/new-reader/opening')
 fs.mkdirSync(OUT, { recursive: true })
 const BOOK = 'frankenstein'
 const results = []
-// The desktop's flights wait on the shelf for the reader, at most 2.5 s from the first frame
-// (Anders, 18 Dec 2026: the first opening choppy, the second smooth; openingRun.ts `deskHeld`, phoneHold.ts
-// PHONE_HOLD_CAP_MS). A late reader is one that is laid out after that hold has ended and the book has flown, and before
-// the give-up (6 s): with each of its bundles arriving this late it is laid out a little over 4 s after the first frame,
-// in Book mode and in Scroll mode (whose reader is laid out sooner). (The 700 and 900 ms these cases used made a reader
-// late for a flight that started at the first frame; such a reader is now simply waited for on the shelf, which
-// scripts/check-new-reader-opening-first.mjs holds.)
+// A late reader is one that is laid out after the book has flown and landed, and before the give-up (6 s): with each of
+// its bundles arriving this late it is laid out a little over 4 s after the first frame, in Book mode and in Scroll mode.
 const LATE_READER_MS = { scroll: 1800 }
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`) }
 
@@ -681,8 +676,7 @@ for (const book of ['bible', BOOK]) {
     }
     await close()
   }
-  // A machine that draws two frames a second, with a reader that is late too: the give-up comes while the book is in the
-  // air. It must land before the overlay goes (Linux WebKit in CI, 23 Dec 2026: cut in mid-flight to a white page).
+  // A machine that draws two frames a second, with a reader that is late too. The book must land before the overlay goes (Linux WebKit in CI, 23 Dec 2026: cut in mid-flight to a white page).
   {
     const { page, desk, close } = await openTwo({}, { slow: 9000 })
     try {
@@ -694,7 +688,7 @@ for (const book of ['bible', BOOK]) {
       await tapHero(page, desk)
       await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 40000 })
       const t = await traceOf(page)
-      check('opening 2, two frames a second: the book lands before the give-up ends the opening', t.landed != null && t.landed - t.t0 > 6000 && t.end >= t.landed && t.end - t.t0 < 19000,
+      check('opening 2, two frames a second: the book lands before the give-up ends the opening', t.landed != null && t.end >= t.landed && t.end - t.t0 < 19000,
         JSON.stringify({ landed: t.landed == null ? null : Math.round(t.landed - t.t0), end: Math.round(t.end - t.t0) }))
     } catch (error) {
       check('opening 2, two frames a second: ran', false, String(error).slice(0, 300))
@@ -709,7 +703,8 @@ for (const book of ['bible', BOOK]) {
       await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 40000 })
       const t = await traceOf(page), seen = await page.evaluate(() => window.__two)
       const waiting = seen.filter(s => s.fly && s.now > t.landed + 50 && s.now < (t.handover ?? t.end) - 250)
-      const moved = new Set(waiting.map(s => s.lift)).size
+      // Frame to frame: the book breathes, so over a long wait it passes the same places again.
+      const moved = waiting.filter((s, i) => i > 0 && s.lift !== waiting[i - 1].lift).length
       if (name === 'late') {
         check('opening 2, a late reader: the book keeps moving until the reader is ready, then opens', t.waited === true && waiting.length > 10 && moved > waiting.length * .8 && (t.handover != null || t.end - t.t0 > 5500), JSON.stringify({ waited: t.waited, frames: waiting.length, moved, rest: t.handover && Math.round(t.handover - t.landed) }))
       } else {
@@ -973,7 +968,7 @@ for (const book of ['bible', BOOK]) {
       await page.waitForTimeout(500)
       const seen = await page.evaluate(() => window.__sc), rest = await atRest(page)
       const waiting = seen.filter(s => s.fly && s.now > t.landed + 50 && s.now < (t.scroll?.tip ?? t.end) - 250)
-      const moved = new Set(waiting.map(s => s.lift)).size
+      const moved = waiting.filter((s, i) => i > 0 && s.lift !== waiting[i - 1].lift).length
       if (name === 'late') {
         const tip = t.scroll?.tip ?? NaN, fading = seen.filter(s => s.shelf === 'under' && s.shelfO > 0 && s.shelfO < 1)
         check('scroll opening, a late reader: the book keeps moving at the top of the sheet until the scroll is made, then tips', t.waited === true && t.scroll?.inTime === false && waiting.length > 10 && moved > waiting.length * .8 && tip > t.landed && t.end - tip > 300 && t.end - tip < 700, JSON.stringify({ waited: t.waited, frames: waiting.length, moved, landedToTip: Math.round(tip - t.landed) }))

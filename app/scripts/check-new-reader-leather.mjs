@@ -478,10 +478,12 @@ if (!ONLY || ONLY === 'gates') {
       const { context, page } = await open(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true })
       const textures = await page.evaluate(() => performance.getEntriesByType('resource').filter(entry => /(pages-shade|board-shade|leather-grain|paper-grain)[^/]*\.webp/.test(entry.name)).map(entry => entry.name.replace(/^.*\//, '')))
       // The phone's page is the theme's paper stock (owner feedback 18 Dec 2026): its one tile and nothing else. The
-      // phone held sideways and the tablets keep the cloth book and the plain paper. The page turn draws the same tile
+      // phone held sideways and an Android tablet's page keep the cloth book and the plain paper; the tablet held
+      // sideways reads the desktop's leather book (Anders, 25 Dec 2026: "its pages lack transparency and texture"). The page turn draws the same tile
       // on its sheets (slidePaper.ts, 24 Dec): a second read of one file, from the cache on the live site (this server
       // sends no-store), so the files are counted, not the reads.
       if (hand.layout === 'phone') check(`textures ${hand.layout} ${theme.name}: the paper tile and nothing else (the handheld keeps the cloth book)`, new Set(textures).size === 1 && /^paper-grain/.test(textures[0]), JSON.stringify(textures))
+      else if (hand.layout === 'tablet-flat' && theme.name !== 'dark') check(`textures ${hand.layout} ${theme.name}: the leather book's paper and shade`, textures.some(name => /^paper-grain/.test(name)) && textures.some(name => /^pages-shade/.test(name)), JSON.stringify(textures))
       else check(`textures ${hand.layout} ${theme.name}: none fetched (the handheld keeps the cloth book)`, textures.length === 0, `${textures.length} texture request(s)`)
       await context.close()
     }

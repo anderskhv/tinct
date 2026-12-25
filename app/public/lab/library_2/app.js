@@ -608,10 +608,13 @@ function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFra
 // Function declarations and var (hoisted): paintCover may run before this part of the module has been evaluated.
 var leatherModule;
 function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261223size');}
-function leatherShelf(){try{return newReaderOn()&&matchMedia('(hover: hover) and (pointer: fine)').matches&&document.documentElement.dataset.eink!=='true';}catch{return false;}}
+function leatherShelf(){try{return newReaderOn()&&matchMedia('(hover: hover) and (pointer: fine), (hover: none) and (pointer: coarse) and (orientation: landscape) and (min-width: 1000px) and (min-height: 500px), (hover: none) and (pointer: coarse) and (orientation: portrait) and (min-width: 740px) and (min-height: 900px)').matches&&document.documentElement.dataset.eink!=='true';}catch{return false;}}
 // Book mode is the two-page layout (stored per book; the default) on a window that is not a phone's or an upright tablet's.
-function opensBookMode(id,W,H,layout='two-page'){if(newOpeningPhone(W))return false;
- let stored=null;try{stored=JSON.parse(localStorage.getItem('tinct:reader-desktop-layout')||'{}')?.[id]??null;}catch{}
+// An iPad held upright reads Scroll unless another layout is chosen for the book (realism/leatherQuery.ts uprightTablet).
+function uprightTablet(){const ua=navigator.userAgent||'';return innerHeight>=innerWidth&&innerWidth>=740&&(/\biPad\b/.test(ua)||((navigator.platform==='MacIntel'||/\bMacintosh\b/.test(ua))&&navigator.maxTouchPoints>1));}
+function storedBookLayout(id){try{return JSON.parse(localStorage.getItem('tinct:reader-desktop-layout')||'{}')?.[id]??null;}catch{return null;}}
+function opensBookMode(id,W,H,layout='two-page'){if(newOpeningPhone(W,id))return false;
+ const stored=storedBookLayout(id)??(uprightTablet()?'margin':null);
  const linked=new URLSearchParams(location.search).get('view');const known=v=>v==='two-page'||v==='margin'||v==='compare';
  return (known(linked)?linked:known(stored)?stored:'two-page')===layout;}
 // Keep the raw texture separate. Reusing an already-bound canvas would put a second frame inside the first.
@@ -722,7 +725,8 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
 // newReader/opening/phoneOpening.ts): the book always lifts from its card, whatever its cover's ground, so the card is
 // handed over on its own; the card gives under the finger (scale .97, 380-560 ms of the reference, ease out).
 // Mirror labPhoneSurfaceInput and NR_SPREAD_MIN_WIDTH, including portrait desktop windows.
-function newOpeningPhone(W){
+function newOpeningPhone(W,id){
+ if(uprightTablet()&&(storedBookLayout(id)??'margin')==='margin')return false;
  if(!navigator.maxTouchPoints&&newReaderDevice()==='desktop')return W<940;
  return W<900||matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches;
 }
@@ -759,13 +763,13 @@ async function openNewReaderBook(book,canvas){
  // the book where no view transition holds the library's own (WebKit), and behind the book on the way back (phoneReturn.ts).
  const shelfInfo={},W=innerWidth,H=innerHeight,source=tapRect||rectOf(canvas),theme=newOpeningTheme();
  // Give the tap its response before capturing the shelf. Keep the unpressed rect for the lift and return.
- if(!press&&newOpeningPhone(W))openingTap(canvas);
- const phoneShelf=newOpeningPhone(W)&&!reduced.matches?await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1),info:shelfInfo}):null;
+ if(!press&&newOpeningPhone(W,book.id))openingTap(canvas);
+ const phoneShelf=newOpeningPhone(W,book.id)&&!reduced.matches?await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1),info:shelfInfo}):null;
  if(phoneShelf){let card=null;try{card=openingCard(canvas);}catch{}try{sessionStorage.setItem('tinct:phone-shelf',JSON.stringify({v:1,bookId:book.id,rect:source,cover:coverSource(book,COVER_OPEN_PX).src,picture:phoneShelf,tone:shelfInfo.tone||null,card,vw:innerWidth,vh:innerHeight,at:Date.now()}));}catch{}}
  // The phone's opening (step 6) draws its book in a layer of its own over the library's held picture. WebKit (every iPhone
  // browser) did not draw that layer while the transition held the picture (Playwright WebKit, 16 Dec 2026): there the
  // library dims to the paper itself and the book lifts over the paper.
- const vt=typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a')&&!(newOpeningPhone(W)&&!navigator.userAgentData);
+ const vt=typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a')&&!(newOpeningPhone(W,book.id)&&!navigator.userAgentData);
  if(leatherShelf()&&!reduced.matches&&opensBookMode(book.id,W,H)){try{await leatherFlight(book,canvas,{source,theme,vt,href});return;}catch{}}
  // Scroll mode (the margin reader) with the standard opening: the reader's page flies the book to the top of the sheet, where it
  // becomes the top roller and the scroll unrolls (the design's S.fromlib 'scroll'; newReader/opening/scrollFlight.ts).
@@ -773,7 +777,7 @@ async function openNewReaderBook(book,canvas){
  // The cover's own ground (the colour its design sits on), or none when the art runs to the edges: then the reader
  // settles the open book in (c) rather than crop the art.
  const ground=coverGround(textures.get(book.id));
- const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground,theme,rect:source,at:Date.now(),vw:W,vh:H,motion:ground||newOpeningPhone(W)?'cover':'settle',vt};
+ const record={v:1,bookId:book.id,cover:coverSource(book,COVER_OPEN_PX).src,ground,theme,rect:source,at:Date.now(),vw:W,vh:H,motion:ground||newOpeningPhone(W,book.id)?'cover':'settle',vt};
  try{sessionStorage.setItem('tinct:opening',JSON.stringify(record));}catch{}
  const undo=[];
  addEventListener('pageshow',event=>{if(!event.persisted)return;for(const fn of undo)fn();canvas.style.visibility='';canvas.style.viewTransitionName='';try{sessionStorage.removeItem('tinct:opening');}catch{}holdScene(false);document.body.classList.remove('leaving');done();},{once:true});
@@ -789,7 +793,7 @@ async function openNewReaderBook(book,canvas){
  }
  // No cross-document view transition: the library dims to the reader's room (the paper on the phone) under the cover,
  // which stays where it is, then goes; the reader's first frame is that same picture.
- const spread=!newOpeningPhone(W),colours=NEW_OPENING_ROOM[theme]||NEW_OPENING_ROOM.light;
+ const spread=!newOpeningPhone(W,book.id),colours=NEW_OPENING_ROOM[theme]||NEW_OPENING_ROOM.light;
  // The margin reader and Compare open onto the margin reader's room (owner ruling 10 Dec 2026); the reader's opening reads
  // the same stored layout (newReader/opening/openingScene.ts openingDesktopLayout).
  let twoPage=false;try{twoPage=JSON.parse(localStorage.getItem('tinct:reader-desktop-layout')||'{}')?.[book.id]==='two-page';}catch{}

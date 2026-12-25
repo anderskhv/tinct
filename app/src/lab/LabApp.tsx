@@ -6079,7 +6079,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
    * saved place, here and in the account, with a chapter the reader never saw.
    * `saved`: false for a jump from Contents, which saves its own exact place once it has landed.
    */
-  const enterChapter = useCallback((number: number, landing: 'start' | 'end', saved: boolean) => {
+  const enterChapter = useCallback((number: number, landing: 'start' | 'end', saved: boolean, paragraphs: number) => {
     pageAnchorRef.current = null
     restorePlaceRef.current = null
     restoreWatchRef.current = null
@@ -6097,7 +6097,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     if (saved) notePlaceRef.current('chapter-jump', {
       sequentialChapter: number,
-      paragraphIndex: 0,
+      // Turned back into, the chapter is read from its end: its last paragraph, until its pages are laid out and the page
+      // itself is saved. Its first word stood here, and a phone that was reloaded or closed in between (seconds, on a
+      // slow one) came back to the chapter's start (25 Dec 2026).
+      paragraphIndex: landing === 'end' ? Math.max(0, paragraphs - 1) : 0,
       wordIndex: 0,
     })
   }, [])
@@ -6141,7 +6144,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       || loaded.chapterNumber !== number
       || loaded.paragraphs.length === 0
     ) return
-    enterChapter(number, landing, !tocOpen)
+    enterChapter(number, landing, !tocOpen, loaded.paragraphs.length)
     setReaderLoadError('')
     setChapterCoverTitle(null)
     consumedOpeningRef.current = continuation
@@ -6231,7 +6234,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       }
       return
     }
-    enterChapter(number, landing, !tocOpen)
+    enterChapter(number, landing, !tocOpen, loaded.paragraphs.length)
     onEntered?.()
     setReaderLoadError('')
     setChapterCoverTitle(
@@ -10455,7 +10458,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // reader and Compare (and e-ink there) the reader's own layout, the title page's sheet over the next page's, scrolling
   // under the reader's bar (owner ruling 10 Dec 2026 on item 11: "the margin reader should open the margin reader not
   // the two page spread - and show it as two 'pages'", two pages one under the other).
-  const nrFrontSurface: 'spread' | 'page' | 'sheet' = showPhoneChrome || (continuousReader && marginRoom === 'tablet-portrait') || (typeof window !== 'undefined' && window.innerWidth < 900) ? 'page'
+  const nrFrontSurface: 'spread' | 'page' | 'sheet' = showPhoneChrome || (!(continuousReader && marginRoom === 'tablet-portrait') && typeof window !== 'undefined' && window.innerWidth < 900) ? 'page'
     : nrLayout === 'spread' ? 'spread' : 'sheet'
   // The title page, the landing and chapter 1's first page are full screen: no top bar, no foot (rule 15.2; N-48). The
   // margin reader's and Compare's front matter keeps the reader's bar.
@@ -10467,9 +10470,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // from the design's `S.open`): the closed book on the table, the board swings open and the book glides to the centre,
   // onto the marbled endpaper | the title page (the title page on the RIGHT); turning the page turns the flyleaf onto a
   // blank page | page 1; paging back from page 1 turns it back over the endpaper. Desktop plate only (the board, the
-  // endpaper and the flyleaf are cut from it); e-ink and the iPad keep the landing as it was.
+  // endpaper and the flyleaf are cut from it), a tablet held sideways included (25 Dec 2026); e-ink keeps the landing.
   const nrDelightBook = !!nr && desktopSpread && nrFrontSurface === 'spread' && !showPhoneChrome
-    && !!window.matchMedia?.('(hover:hover) and (pointer:fine)').matches && document.documentElement.dataset.eink !== 'true'
+    && !!window.matchMedia?.(nr.LEATHER_QUERY).matches && document.documentElement.dataset.eink !== 'true'
   const nrDelight = nrDelightBook && nrLandingLeaf
   // Book mode's opening lands with the top bar quiet (the design's S.open: the bar at QUIET from the start), the book where
   // it reads: no jump when the bar would come back on the first turn.

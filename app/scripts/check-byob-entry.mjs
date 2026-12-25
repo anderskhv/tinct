@@ -25,9 +25,13 @@ import { createServer } from 'node:http'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
 
 const DIST = path.resolve('dist')
+// The new reader is the default where the build has the shared reader on (tinct.app); its links then carry the address
+// the reader needs. A build without it (the verify workflow's) keeps the plain ones.
+const SHARED = (await import(pathToFileURL(path.join(DIST, 'lab/shared-reader-activation.js')).href)).SHARED_READER_DEFAULT ? '?sharedReader=1' : ''
 const ARTIFACTS = process.env.BYOB_ARTIFACTS || ''
 const USER = '00000000-0000-4000-8000-0000000b70b1'
 // The site's own Content-Security-Policy (src/worker/routes/seo.ts SECURITY_HEADERS), sent with every
@@ -418,7 +422,7 @@ async function main() {
         const own = page.locator('#hero-own')
         assert(await own.isVisible(), 'the button shows to a signed-out visitor')
         assert.equal(await own.innerText(), 'Bring your own text')
-        assert.equal(await own.getAttribute('href'), '/byob?sharedReader=1', '/byob stays the no-script fallback')
+        assert.equal(await own.getAttribute('href'), `/byob${SHARED}`, '/byob stays the no-script fallback')
         const [r, o] = await Promise.all([page.locator('#read-featured').boundingBox(), own.boundingBox()])
         assert(Math.abs(r.height - o.height) < 2, `Read and the new button share a height (${r.height} / ${o.height})`)
         assert(o.x + o.width <= viewport.width - 8, 'the button sits inside the screen')
@@ -446,7 +450,7 @@ async function main() {
         account.books = []; account.uploads = 0; account.hold = 0; account.fail = 0
         await page.getByRole('button', { name: 'Continue' }).click()
         await page.waitForURL(/\/sign-in\?/)
-        assert.equal(new URL(page.url()).searchParams.get('returnTo'), '/preparing?own=paste&sharedReader=1')
+        assert.equal(new URL(page.url()).searchParams.get('returnTo'), `/preparing?own=paste${SHARED.replace('?', '&')}`)
         await signInReady(page)
         await page.waitForFunction(() => !document.querySelector('[data-signin-file]')?.hidden, null, { timeout: 10000 })
         assert.equal(await page.locator('[data-signin-file] b').innerText(), TITLE)
@@ -471,7 +475,7 @@ async function main() {
       // An EPUB: the first PDF opens without an account (the guest journey below).
       await chooser.setFiles({ name: 'attention-to-the-weather.epub', mimeType: 'application/epub+zip', buffer: Buffer.from('PK an epub') })
       await page.waitForURL(/\/sign-in\?/)
-      assert.equal(new URL(page.url()).searchParams.get('returnTo'), '/preparing?own=file&sharedReader=1')
+      assert.equal(new URL(page.url()).searchParams.get('returnTo'), `/preparing?own=file${SHARED.replace('?', '&')}`)
       await signInReady(page)
       await page.waitForFunction(() => !document.querySelector('[data-signin-file]')?.hidden, null, { timeout: 10000 })
       assert.equal(await page.locator('[data-signin-file] b').innerText(), 'attention-to-the-weather.epub')
@@ -491,7 +495,7 @@ async function main() {
         for (const type of ['dragenter', 'dragover', 'drop']) el.querySelector('.add-choice').dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }))
       })
       await page.waitForURL(/\/sign-in\?/)
-      assert.equal(new URL(page.url()).searchParams.get('returnTo'), '/preparing?own=file&sharedReader=1')
+      assert.equal(new URL(page.url()).searchParams.get('returnTo'), `/preparing?own=file${SHARED.replace('?', '&')}`)
       await signInReady(page)
       await page.waitForFunction(() => !document.querySelector('[data-signin-file]')?.hidden, null, { timeout: 10000 })
       assert.equal(await page.locator('[data-signin-file] b').innerText(), 'dropped-notes.epub')

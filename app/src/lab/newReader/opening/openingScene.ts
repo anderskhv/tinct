@@ -141,9 +141,9 @@ export const OPENING_FADE_MS = 200
  * opens with (c), not with the cover. */
 export const OPENING_SLOW_MS = 1500
 /** The board's swing on the reader's page, from the moment the flown book lies still (delight/flyController.ts). */
-export const BOARD_SWING_MS = 700
+export const BOARD_SWING_MS = 560
 /** Then the library's picture dissolves into the reader's room, and the bar comes with it. */
-export const OPENING_ROOM_MS = 800
+export const OPENING_ROOM_MS = 560
 /**
  * Once the cover motion has started, the closed book waits for the reader, and the board still swings, until this long
  * after the tap; a reader later than that settles in with (c) when it is ready. Change to DESIGN-RULES 15.1a
@@ -274,7 +274,7 @@ export interface SpreadOpening {
 }
 
 /** The book's flight from the shelf to the desk (Book mode). */
-export const OPENING_FLIGHT = { ms: 760, liftedScale: 1.045, liftedUp: 5 } as const
+export const OPENING_FLIGHT = { ms: 620, liftedScale: 1.045, liftedUp: 5 } as const
 
 /** How far along the flight is at `u` of its time: it is moving from the first frame, keeps one speed, and slows only as it lands. */
 export function flightProgress(u: number): number {
