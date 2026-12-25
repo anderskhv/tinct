@@ -94,7 +94,7 @@ describe('/about', () => {
 
   it('answers the five visible questions word for word', () => {
     const [faq] = typed(html, '/about', 'FAQPage')
-    const visible = [...doc.querySelectorAll('.try-faq details')].map(details => [
+    const visible = [...doc.querySelectorAll('#questions details')].map(details => [
       details.querySelector('summary')!.textContent!.trim(), details.querySelector('p')!.textContent!.trim(),
     ])
     expect(visible).toHaveLength(5)
