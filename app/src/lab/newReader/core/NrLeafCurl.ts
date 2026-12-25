@@ -250,16 +250,16 @@ function bindingRidge(fold: HTMLCanvasElement, margin: number) {
 
 // A page's contents never enter the motion. Reuse just the numeric geometry
 // and shading for the latest width in each direction, never DOM or page text.
-const recent = new Map<number, { width: number; inset: number; frames: ReturnType<typeof makeFrames> }>()
-function curlFrames(width: number, d: number, cut: Strip[], inset: number) {
+const recent = new Map<number, { width: number; inset: number; view: number; frames: ReturnType<typeof makeFrames> }>()
+function curlFrames(width: number, d: number, cut: Strip[], inset: number, view: number) {
   const cached = recent.get(d)
-  if (cached?.width === width && cached.inset === inset) return cached.frames
-  const frames = makeFrames(width, d, cut, inset)
-  recent.set(d, { width, inset, frames })
+  if (cached?.width === width && cached.inset === inset && cached.view === view) return cached.frames
+  const frames = makeFrames(width, d, cut, inset, view)
+  recent.set(d, { width, inset, view, frames })
   return frames
 }
 
-function makeFrames(width: number, d: number, cut: Strip[], inset: number) {
+function makeFrames(width: number, d: number, cut: Strip[], inset: number, view: number) {
   const n = cut.length
   const keys = () => cut.map(() => [] as Keyframe[])
   const frames = {
@@ -284,7 +284,9 @@ function makeFrames(width: number, d: number, cut: Strip[], inset: number) {
       pz += (s.u1 - s.u0) * sin
       // The DOM box also includes the page stack, which stays put. Attach
       // the cast shadow to the clipped fore-edge, or a white slit is exposed.
-      const edge = px - d * Math.max(0, s.u1 - (width - inset)) * cos
+      // The shadow lies flat, so it takes the place where the raised edge is seen, a little further from the spine.
+      const past = Math.max(0, s.u1 - (width - inset))
+      const edge = (px - d * past * cos) * view / (view - (pz - past * sin))
       far = Math.max(far, d * edge)
       near = Math.max(near, -d * edge)
     }
@@ -360,7 +362,8 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
   const ridge = fold && bindingRidge(fold, cut[0].u1)
   // The layer has the wrap's size: nothing put in it lays out anything outside it. Only what turns is seen in depth: the
   // held page, the shadows and the fold lie flat, and the resting pages are not in this layer at all.
-  layer.style.perspective = `${liftView(width, parseFloat(folding.style.height))}px`
+  const view = liftView(width, parseFloat(folding.style.height))
+  layer.style.perspective = `${view}px`
   layer.style.perspectiveOrigin = `50% ${parseFloat(folding.style.top) + parseFloat(folding.style.height) / 2}px`
   layer.style.contain = 'size layout style'
 
@@ -415,7 +418,7 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
 
   const n = cut.length
   return () => {
-    const frames = curlFrames(width, d, cut, inset)
+    const frames = curlFrames(width, d, cut, inset, view)
     const timing: KeyframeAnimationOptions = { duration: CURL_MS, fill: 'both', easing: 'linear' }
     const animations: Animation[] = []
     const add = (element: HTMLElement, keyframes: Keyframe[]) => { animations.push(element.animate(keyframes, timing)) }
