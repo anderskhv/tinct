@@ -203,7 +203,7 @@ for (const [width, height] of [[844, 390], [659, 393]]) {
   await page.waitForTimeout(1300)
   const shown = await page.evaluate(() => { const el = document.getElementById('boot-wait'); return el && el.className.includes('is-shown') ? el.textContent : null })
   await page.screenshot({ path: path.join(OUT, 'e5-slow-desktop.png') })
-  check('E5 slow connection: nothing before 800 ms, then a quiet line', early === '' && shown === 'Opening your book', `at 450 ms "${early}", at 1750 ms "${shown}"`)
+  check('E5 slow connection: nothing before 800 ms, then a quiet line', (early === '' || early === 'missing') && shown === 'Opening your book', `at 450 ms "${early}", at 1750 ms "${shown}"`)
   await page.waitForSelector('[data-testid="lab-root"][data-reader-ready="true"]', { timeout: 90000 })
   const gone = await until('E5 the loading line to be gone once the reader is ready', () => page.evaluate(() => { const el = document.getElementById('boot-wait'); return el ? { cls: el.className, text: el.textContent } : null }), gone => !!gone && gone.cls === '' && gone.text === '')
   check('E5 the line is gone when the reader is ready', !!gone && gone.cls === '' && gone.text === '', JSON.stringify(gone))

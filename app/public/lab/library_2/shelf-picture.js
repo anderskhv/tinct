@@ -74,7 +74,12 @@ function svgImages(W, H) {
 // `info.tone` is set to the picture's mean colour: what the reader shows in the picture's place for the frame or two
 // its decoding takes (the reader's light paper stood there, one white frame between the dark shelf and the opening:
 // WebKit on a slow machine, 17 Dec 2026).
-export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg', quality = .82, info = null } = {}) {
+// `keep(url)` stores the picture and answers whether it could: the page's drawn once and coded smaller until it is kept.
+// Safari's storage held no more than 1.1 million characters beside the library's catalogue, and the picture of a Retina
+// window with its card is 1.2 to 1.3 million: it was refused, and the library went grey under the flying book (Anders,
+// 25 Dec 2026, Safari). Null when no size could be kept.
+export const PICTURE_FITS = [[1, .7], [.75, .6], [.5, .7], [.5, .45]];
+export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg', quality = .82, info = null, keep = null } = {}) {
   try {
     const icons = await svgImages(innerWidth, innerHeight);
     const W = innerWidth, H = innerHeight;
@@ -136,7 +141,17 @@ export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg'
       for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
       info.tone = `rgb(${Math.round(r / 1024)},${Math.round(g / 1024)},${Math.round(b / 1024)})`;
     } catch { /* no tone: the reader keeps its own ground */ }
-    return c.toDataURL(type, quality);
+    if (!keep) return c.toDataURL(type, quality);
+    for (const [size, fine] of PICTURE_FITS) {
+      let from = c;
+      if (size < 1) {
+        from = document.createElement('canvas'); from.width = Math.round(c.width * size); from.height = Math.round(c.height * size);
+        const y = from.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(c, 0, 0, from.width, from.height);
+      }
+      const url = from.toDataURL(type, fine);
+      if (keep(url)) return url;
+    }
+    return null;
   } catch {
     return null;
   }

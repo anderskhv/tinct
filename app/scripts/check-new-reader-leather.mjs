@@ -675,9 +675,11 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-
 /**
  * Cases whose reference is shot from this build (owner rulings of 18 Dec 2026, fb18-paper: White is neutral, its ground
  * and its fold's shade; Dark is fully greyscale, its tone and the bar's edition label #989898; ERRATA.md). The before
- * picture is this build's own with the same CSS as the after picture, so these five compare against this release.
+ * picture is this build's own with the same CSS as the after picture, so these compare against this release.
  */
-const OWN_REFERENCE = new Set(['margin-dark-1440x900', 'margin-dark-1280x800', 'phone-light', 'tablet-flat-light', 'tablet-flat-dark'])
+const OWN_REFERENCE = new Set(['margin-dark-1440x900', 'margin-dark-1280x800', 'phone-light', 'tablet-flat-light', 'tablet-flat-dark',
+  // The tablet held sideways has the desktop's book since 25 Dec 2026 (Anders: "the book looks too small"), e-ink at its size.
+  'tablet-flat-book', 'tablet-flat-white', 'tablet-flat-eink'])
 const ownReference = name => OWN_REFERENCE.has(name)
 if (BEFORE && (!ONLY || ONLY === 'diff')) {
   const shots = path.join(OUT, 'shots')
