@@ -2,12 +2,10 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  OPENING_FLIGHT, flightPose, flightProgress,
+  OPENING_FLIGHT, OPENING_LIFT, flightPose, flightProgress,
   OPENING_BOOK, OPENING_LATE_MS, OPENING_PAGE, OPENING_ROOM, OPENING_SLOW_MS, OPENING_SPREAD, OPENING_STACK, openingDesktopLayout, openingTooLate, stackAngles, stackSwing, pageGroundStart, pageOpening, sheetBox, sheetOpening, pageStart, pageSwing, parseOpeningRecord,
   spreadOpening, spreadStart, spreadSwing, swingProgress, type OpeningRecord,
 } from './openingScene'
-// @ts-expect-error -- plain browser module of the library page
-import * as library from '../../../../public/lab/library_2/book-flight.js'
 import { GROUND_SIZE, NEW_OPENING_ROOM, coverGround } from '../../../../public/lab/library_2/motion.js'
 
 const here = path.dirname(new URL(import.meta.url).pathname)
@@ -241,17 +239,14 @@ describe('the book flies from the shelf to the desk in one motion (Anders, 25 De
     const end = flightPose(1, shelf, desk).R
     for (const k of ['x', 'y', 'w', 'h'] as const) expect(end[k]).toBeCloseTo(desk[k], 6)
   })
-  it('is one flight across the two pages: the library flies it by the same figures', () => {
-    const { ms, tail, rest, rise, fall } = OPENING_FLIGHT
-    expect(library.FLIGHT).toEqual({ ms, tail, rest, rise, fall })
-    for (let t = 0; t <= ms + tail; t += 20) expect(library.flightProgress(t)).toBeCloseTo(flightProgress(t / (ms + tail)), 9)
+  it('leaves from where the library laid the lifted card to rest', () => {
+    const library = readFileSync(path.resolve(here, '../../../../public/lab/library_2/app.js'), 'utf8')
+    expect(library).toContain(`const OPENING_LIFT={ms:${OPENING_LIFT.ms},transform:'${OPENING_LIFT.transform}'};`)
   })
   it('neither creeps at the start nor rushes later, and never stands still before the end', () => {
     const steps = Array.from({ length: 62 }, (_, i) => flightProgress((i + 1) / 62) - flightProgress(i / 62)) // 60 a second
-    expect(Math.max(...steps)).toBeLessThan(.036)
-    // Under way at once: visibly moving within 100 ms of the tap (it crept for 450 ms while the page loaded).
-    const { ms: carry, tail: after } = OPENING_FLIGHT
-    expect(flightProgress(100 / (carry + after))).toBeGreaterThan(.03)
+    expect(Math.max(...steps)).toBeLessThan(.038)
+    expect(flightProgress(.12)).toBeGreaterThan(.11)
     const { ms, tail, rest } = OPENING_FLIGHT
     expect(flightProgress(ms / (ms + tail))).toBeCloseTo(1 - rest, 6)
     expect(Math.min(...steps)).toBeGreaterThan(0)

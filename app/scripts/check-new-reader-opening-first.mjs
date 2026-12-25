@@ -99,17 +99,15 @@ function readerProbe() {
     if (!ink || !board) return
     observer.disconnect()
     // A busy compositor can present the underlying canvas before taking over
-    // its track. Both the board and its print must already be in their place.
+    // its track. Both the board and its print must already be in frame zero.
     // The print is placed in shares of the board, which a matrix cannot read: as pixels of the landed board.
     const px = value => value.replace(/translate\((-?[\d.e-]+)%, (-?[\d.e-]+)%\)/, (_, x, y) => `translate(${x / 100 * print.offsetWidth}px, ${y / 100 * print.offsetHeight}px)`)
-    // The library began the flight at the tap (25 Dec 2026), so the book is taken over in the air: its own style must be
-    // the pose its track has at this moment, not the first one.
-    const delta = node => {
+    const delta = (node, track) => {
       const initial = new DOMMatrix(px(node.style.transform || 'none')).toFloat64Array()
-      const now = new DOMMatrix(getComputedStyle(node).transform).toFloat64Array()
-      return Math.max(...now.map((v, i) => Math.abs(v - initial[i])))
+      const first = new DOMMatrix(px(track[0].transform)).toFloat64Array()
+      return Math.max(...first.map((v, i) => Math.abs(v - initial[i])))
     }
-    window.__unanimated = [delta(print.parentElement), delta(print)]
+    window.__unanimated = [delta(print.parentElement, board), delta(print, ink)]
     // Check intrinsic proportions before the intentional perspective of the turn.
     window.__printErrors = board.map((f, i) => {
       const b = new DOMMatrix(f.transform.replace(/perspective\([^)]+\)|rotateY\([^)]+\)/g, ''))
@@ -175,7 +173,7 @@ for (const item of CASES) {
       if (item.name === 'book') {
         const errors = await page.evaluate(() => window.__printErrors || [])
         const pose = await page.evaluate(() => window.__unanimated || [])
-        check(`${tag}: before the compositor starts, the board and print stand where the flight has them`,
+        check(`${tag}: before the compositor starts, the board and print match frame zero`,
           pose.length === 2 && Math.max(...pose) < .001, JSON.stringify(pose))
         check(`${tag}: print keeps its proportions from lift to landing`, errors.length >= 35 && Math.max(...errors) < .001, JSON.stringify(errors))
       }
@@ -381,7 +379,7 @@ async function photoDecode(browser, fault) {
       if (fault === 'stale') {
         const key = 'tinct:desk-shelf'
         const desk = JSON.parse(sessionStorage.getItem(key) || '{}')
-        window.__hadPair = !!(desk.picture && (desk.fly || desk.card))
+        window.__hadPair = !!(desk.picture && desk.card)
         sessionStorage.setItem(key, JSON.stringify({ ...desk, bookId: 'moby-dick' }))
         return
       }
@@ -415,14 +413,10 @@ async function photoDecode(browser, fault) {
     }
     if (fault === 'slow') {
       const photo = page.locator('[data-nr-opening-card]')
-      // The book is in the air: a resize keeps the library behind it, whole, and the flight goes on inside the window.
-      await photo.waitFor({ state: 'attached' })
+      const before = await photo.evaluate(e => e.getBoundingClientRect().width)
       await page.setViewportSize({ width: 1440, height: 600 })
-      const seen = await page.evaluate(() => new Promise(done => requestAnimationFrame(() => {
-        const book = document.querySelector('.flybook')?.getBoundingClientRect(), shelf = document.querySelector('[data-nr-opening-shelf]')?.getBoundingClientRect()
-        done({ book: book && [book.left, book.top, book.right, book.bottom].map(Math.round), shelf: shelf && [shelf.left, shelf.top, shelf.width, shelf.height].map(Math.round) })
-      })))
-      check('A resize in the air keeps the library behind the book and the book in the window', seen.shelf?.join() === '0,0,1440,600' && seen.book?.[0] >= -2 && seen.book[2] <= 1442 && seen.book[3] <= 640, JSON.stringify(seen))
+      const after = await photo.evaluate(e => e.getBoundingClientRect().width)
+      check('The cover tracks its shelf cutout during resize', Math.abs(after - before) < 2, JSON.stringify({before, after}))
     }
     await page.waitForFunction(() => window.__tinctOpeningLast?.moved != null)
     const state = await page.evaluate(() => ({
@@ -454,7 +448,7 @@ async function cancelledFlight(browser) {
         const photo = JSON.parse(sessionStorage.getItem('tinct:desk-shelf') || '{}')
         event.preventDefault()
         setTimeout(() => {
-          window.__cancelled = { landed: !document.querySelector('.nr-opening') && getComputedStyle(document.querySelector('#hero-book canvas')).visibility === 'visible', photographed: !!(photo.picture && (photo.fly || photo.card)), leaked: styles() - before,
+          window.__cancelled = { photographed: !!(photo.picture && photo.card), leaked: styles() - before,
             opening: !!sessionStorage.getItem('tinct:opening'), shelf: !!sessionStorage.getItem('tinct:desk-shelf') }
         }, 0)
       })
@@ -462,7 +456,7 @@ async function cancelledFlight(browser) {
     await card.click({ noWaitAfter: true })
     const state = await page.waitForFunction(() => window.__cancelled).then(h => h.jsonValue())
     check('Cancelled flight releases its pictures and transition style',
-      state.landed && state.photographed && !state.leaked && !state.opening && !state.shelf, JSON.stringify(state))
+      state.photographed && !state.leaked && !state.opening && !state.shelf, JSON.stringify(state))
     await card.click()
     await page.waitForURL(/\/reader/, { waitUntil: 'commit', timeout: 5000 })
     check('The same book opens on the next tap', true)

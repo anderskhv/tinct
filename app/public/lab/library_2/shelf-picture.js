@@ -79,7 +79,7 @@ function svgImages(W, H) {
 // window with its card is 1.2 to 1.3 million: it was refused, and the library went grey under the flying book (Anders,
 // 25 Dec 2026, Safari). Null when no size could be kept.
 export const PICTURE_FITS = [[1, .7], [.75, .6], [.5, .7], [.5, .45]];
-export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg', quality = .82, info = null, keep = null } = {}) {
+export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg', quality = .82, info = null, keep = null, leave = null, ahead = false } = {}) {
   try {
     const icons = await svgImages(innerWidth, innerHeight);
     const W = innerWidth, H = innerHeight;
@@ -98,7 +98,7 @@ export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg'
       if (!top && el !== document.body && (cs.position === 'fixed' || cs.position === 'sticky' || (cs.position !== 'static' && (parseInt(cs.zIndex) || 0) > 0))) { later.push([el, alpha, parseInt(cs.zIndex) || 0]); return; }
       if (cs.display === 'none' || cs.visibility === 'hidden' && !el.children.length) return;
       const a = alpha * (parseFloat(cs.opacity) || (cs.opacity === '0' ? 0 : 1));
-      if (a <= .01 || el === skip) return;
+      if (a <= .01 || el === skip || leave?.includes(el)) return;
       if (el.getAttribute('aria-hidden') === 'true' && el.classList.contains('nr-opening')) return;
       const r = el.getBoundingClientRect();
       const shown = cs.visibility !== 'hidden' && visibleBox(r, W, H);
@@ -141,18 +141,44 @@ export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg'
       for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
       info.tone = `rgb(${Math.round(r / 1024)},${Math.round(g / 1024)},${Math.round(b / 1024)})`;
     } catch { /* no tone: the reader keeps its own ground */ }
+    if (ahead) return await codeAhead(c, type);
     if (!keep) return c.toDataURL(type, quality);
-    for (const [size, fine] of PICTURE_FITS) {
-      let from = c;
-      if (size < 1) {
-        from = document.createElement('canvas'); from.width = Math.round(c.width * size); from.height = Math.round(c.height * size);
-        const y = from.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(c, 0, 0, from.width, from.height);
-      }
-      const url = from.toDataURL(type, fine);
-      if (keep(url)) return url;
-    }
-    return null;
+    return keepFrom(c, type, 0, keep);
   } catch {
     return null;
   }
+}
+
+const sized = (c, size) => {
+  if (size >= 1) return c;
+  const from = document.createElement('canvas'); from.width = Math.round(c.width * size); from.height = Math.round(c.height * size);
+  const y = from.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(c, 0, 0, from.width, from.height);
+  return from;
+};
+function keepFrom(c, type, first, keep) {
+  for (const [size, fine] of PICTURE_FITS.slice(first)) {
+    const url = sized(c, size).toDataURL(type, fine);
+    if (keep(url)) return url;
+  }
+  return null;
+}
+// Drawn while the pointer rests on a cover or presses it, and coded off the main thread, so the tap has only to store it:
+// drawing it after the tap took most of the 270 ms before the page changed (Anders, 25 Dec 2026). Nothing is stored ahead:
+// a full storage could refuse the reader's saved place.
+const APPLE_ROOM = 900000;
+async function codeAhead(c, type) {
+  const room = navigator.vendor === 'Apple Computer, Inc.' ? APPLE_ROOM : Infinity;
+  for (let i = 0; i < PICTURE_FITS.length; i++) {
+    const [size, fine] = PICTURE_FITS[i];
+    const url = await new Promise(done => sized(c, size).toBlob(blob => {
+      if (!blob) { done(null); return; }
+      const r = new FileReader(); r.onload = () => done(r.result); r.onerror = () => done(null); r.readAsDataURL(blob);
+    }, type, fine));
+    if (url && (url.length < room || i === PICTURE_FITS.length - 1)) return { c, type, i, url };
+  }
+  return null;
+}
+/** Store a picture made ahead: as it is, or coded smaller until it is kept. */
+export function keepAhead(shot, keep) {
+  return keep(shot.url) ? shot.url : keepFrom(shot.c, shot.type, shot.i + 1, keep);
 }
