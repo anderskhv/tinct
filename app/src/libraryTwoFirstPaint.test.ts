@@ -246,6 +246,15 @@ describe('library first paint: the desk model is the table the device will paint
     expect(desk.model({ ...record, art: { ...art, frankenstein: { ...art.frankenstein, b: '../x' } } }, 'reader-a', storageOf(cache), storageOf({}), now)).toBeNull()
     expect(desk.model(record, 'reader-a', storageOf({}), storageOf({}), now)).toBeNull()
   })
+  it('never paints a book removed from the library (editionAvailability.json removedBooks), from an older cached table', () => {
+    const removed = JSON.parse(readFileSync(new URL('./data/editionAvailability.json', import.meta.url), 'utf8')).removedBooks as string[]
+    expect(readFileSync(new URL('../public/lab/library_2/boot.js', import.meta.url), 'utf8')).toContain(`const REMOVED_BOOKS=${JSON.stringify(removed).replace(/"/g, "'")};`)
+    const withRemoved = { 'tinct:library-2-table:reader-a': { mode: 'returning', reading: [{ bookId: 'social-contract', title: 'The Social Contract', wordCount: 40000, percent: 10 }, ...rows], finished: [] } }
+    const recordWithRemoved = { ...record, art: { ...art, 'social-contract': { t: 'The Social Contract', b: 'green', c: '#24472a', a: 0.6667, u: '/lab/library_2/assets/frankenstein.jpg' } } }
+    expect(desk.model(recordWithRemoved, 'reader-a', storageOf(withRemoved), storageOf({}), now).books.map((b: { bookId: string }) => b.bookId)).toEqual(['frankenstein', 'pride-and-prejudice'])
+    const onlyRemoved = { 'tinct:library-2-table:reader-a': { mode: 'returning', reading: [{ bookId: 'discourse-on-inequality', title: 'Discourse on Inequality' }], finished: [] } }
+    expect(desk.model(recordWithRemoved, 'reader-a', storageOf(onlyRemoved), storageOf({}), now)).toBeNull()
+  })
   it('the page paints the desk right after the hero is parsed, the placeholder leaves only after the table has arrived, and the hero keeps the room under the scene', () => {
     // An external script (the production CSP allows no inline script) right after the book overlay, before the
     // librarian and the rest of the page: the desk is painted as soon as the hero and the overlay are parsed.

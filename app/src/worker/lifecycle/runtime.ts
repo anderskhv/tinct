@@ -21,6 +21,7 @@ import { isLifecycleTestRecipient, sendEmail, LIFECYCLE_TEST_GATE } from '../rou
 import type { Acclaim } from './nextBook'
 import { runLifecycleSweep, runWelcomeSweep, WELCOME_WINDOW_MS, type CatalogueEntry, type LifecycleDeps, type PreparedRecap, type Profile } from './engine'
 import type { LogRow } from './rules'
+import { isBookRemoved } from '../../data/editionAvailability'
 
 export interface LifecycleEnv {
   LIFECYCLE_EMAILS?: string
@@ -93,7 +94,9 @@ export function createLifecycleDeps(env: LifecycleEnv, now: () => number = Date.
     catalogue() {
       cataloguePromise ??= assetJson(env, '/lab/catalogue.json').then(raw => {
         const books = (raw as { books?: CatalogueEntry[] } | null)?.books
-        return new Map(Array.isArray(books) ? books.map(book => [book.id, book]) : [])
+        // A book removed from the library (editionAvailability.ts removedBooks) is in no email: no keep-reading, no
+        // month summary, never a next book.
+        return new Map(Array.isArray(books) ? books.filter(book => !isBookRemoved(book.id)).map(book => [book.id, book]) : [])
       })
       return cataloguePromise
     },

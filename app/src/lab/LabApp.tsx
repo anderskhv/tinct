@@ -12,8 +12,9 @@ import { lookupWordAtPoint } from './labLookupWord'
 import { markedOccurrence } from './labDefineOccurrence'
 import { registerLoadedChapter } from './labPoetry'
 import { useBackCloses } from './useBackCloses'
-import { editionHold, TEMPORARY_HOLD_NOTICE } from '../data/editionAvailability'
+import { editionHold, isBookRemoved, TEMPORARY_HOLD_NOTICE } from '../data/editionAvailability'
 import { EditionHoldPanel } from './EditionHoldPanel'
+import { BOOK_LEFT_PAUSE_MS, BookLeftNotice, goToLibraryFromRemovedBook } from './BookLeftNotice'
 import { usesRetainedBella } from '../narration/bellaRetention'
 import { ReadIcon, ChatIcon, TalkIcon, LoadingIcon, LibraryBackIcon } from './LabReaderIcons'
 import { useDesktopDockPlacement } from './labAudioDock'
@@ -874,6 +875,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const heldEditionKey = heldPrimary ? prefs.primaryEdition : prefs.compareEdition
   const holdIdentity = (book.bookId || 'bible') + '/' + heldEditionKey
   const [recoveredHold, setRecoveredHold] = useState<string | null>(null)
+  // A book removed from the library (editionAvailability.ts removedBooks), from a saved place, the library's hand-off or
+  // a link: never the hold panel. One quiet line in the reader's language, then the library. Latched for the page, so
+  // whatever the reader loads next cannot write a place or show a book here. Nothing of the reader's is changed.
+  const bookLeftRef = useRef(false)
+  if (!userBook && isBookRemoved(book.bookId)) bookLeftRef.current = true
+  const bookLeft = bookLeftRef.current
+  useEffect(() => {
+    if (!bookLeft) return
+    const timer = window.setTimeout(goToLibraryFromRemovedBook, BOOK_LEFT_PAUSE_MS)
+    return () => window.clearTimeout(timer)
+  }, [bookLeft])
   const holdRecovery = recoveredHold === holdIdentity
   const isShakespeare = getBook(book.bookId || 'bible')?.author === 'William Shakespeare'
   // Long books read by chapter; a reader's own tap is remembered per book.
@@ -2228,7 +2240,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const painted = newReader && waited && !movedBack ? nrPaintedRef.current : null
     if (painted && (painted.chapterNumber !== toChapter || painted.paragraphIndex !== placeRef.current.paragraphIndex)) setNrLate({ ...painted, toChapter })
   }
-  const placeWritesSuspended = Boolean(temporaryHold) || Boolean(chapterCoverTitle) || handoffWritesSuspended || remoteResumePending || Boolean(readerLoadError) || tocOpen || nrHoldsPlace
+  const placeWritesSuspended = Boolean(temporaryHold) || bookLeft || Boolean(chapterCoverTitle) || handoffWritesSuspended || remoteResumePending || Boolean(readerLoadError) || tocOpen || nrHoldsPlace
   const positionSync = useLabPositionSync({
     book,
     placeRef,
@@ -2759,7 +2771,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     window.addEventListener(PLAN_LIMIT_EVENT, onLimit)
     return () => { live = false; window.removeEventListener(PLAN_LIMIT_EVENT, onLimit) }
   }, [planUserId, readRequestToken])
-  const positionWritesSuspended = Boolean(temporaryHold) || Boolean(chapterCoverTitle) || handoffWritesSuspended || initialResolving || Boolean(readerLoadError)
+  const positionWritesSuspended = Boolean(temporaryHold) || bookLeft || Boolean(chapterCoverTitle) || handoffWritesSuspended || initialResolving || Boolean(readerLoadError)
   const continuousEpoch: ContinuousReaderEpoch = {
     bookId: book.bookId || 'bible', editionKey: prefs.primaryEdition,
     chapterNumber: book.chapterNumber, navigation: chapterNavigationRef.current,
@@ -10933,12 +10945,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onBackToMenu: () => { setSuperSheet(null); openSuperMenu() },
   } : {}
 
+  if (bookLeft) return <BookLeftNotice text={ui('notice.bookLeft')} link={ui('notice.bookLeftLibrary')} />
   if (temporaryHold && !holdRecovery) return (
     <EditionHoldPanel
       libraryHref={privateLibraryDestination('/library', !!nr)}
       title={book.bookTitle}
       edition={getBook(book.bookId || 'bible')?.editions.find(edition => edition.key === heldEditionKey)?.label || heldEditionKey}
-      reason={temporaryHold.reason}
       highlights={highlightsApi.allHighlights.filter(mark => mark.bookId === book.bookId)}
       onRecover={() => setRecoveredHold(holdIdentity)}
     />

@@ -45,6 +45,7 @@ const get = async (path, expectedStatus = 200) => {
    const response=await get('/read/'+bookId+'?edition='+editionKey+'&chapter=1&paragraph=2&word=1')
    const html=await response.text()
    assert.ok(html.includes('Temporarily unavailable'),identity+' direct link')
+   assert.ok(!html.includes(evidence.reason),identity+' never prints the internal reason')
    assert.ok(html.includes('heldEdition='+editionKey),identity+' exact recovery edition')
    assert.ok(html.includes('paragraph=2'),identity+' exact recovery paragraph')
    assert.equal(response.headers.get('cache-control'),'no-store')
@@ -63,6 +64,19 @@ const get = async (path, expectedStatus = 200) => {
  }
  // Their Modern English editions are offered again (not held). New readers open in the Original since 16 Dec 2026
  // (DECISIONS, "Original is the default edition", Anders; #1112), so the default is original-en and modern-en stays offered.
+ // Books removed from the library (removedBooks): every old link is one 302 to the library, their text is gone.
+ for(const id of manifest.removedBooks||[]){
+   for(const path of ['/read/'+id,'/read/'+id+'/chapter-2','/'+id,'/reader?book='+id,'/library?book='+id,'/reader?heldBook='+id+'&heldEdition=modern-en']){
+     const response=await fetch(origin+path,{redirect:'manual',headers:checkHeaders({'User-Agent':'Tinct-availability-verification'}),signal:AbortSignal.timeout(60_000)})
+     assert.equal(response.status,302,path)
+     assert.equal(response.headers.get('location'),'/library?notice=book-left',path)
+     assert.match(response.headers.get('x-robots-tag')||'',/noindex/,path)
+   }
+   const data=await fetch(origin+'/data/editions/'+id+'-modern-en.json?v='+version,{headers:checkHeaders({'User-Agent':'Tinct-availability-verification'}),signal:AbortSignal.timeout(60_000)})
+   assert.equal(data.status,410,id+' text gone')
+   assert.ok(!hub.includes('/read/'+id)&&!sitemap.includes('/read/'+id),id+' absent from discovery')
+   results.push({identity:id,removed:true,redirect:true,textGone:true})
+ }
  for(const [id,key] of [['faust-part-1','modern-en'],['jerusalem','modern-en'],['macbeth','modern-en'],['as-you-like-it','modern-en']]){
    const book=catalogue.books.find(b=>b.id===id)
    assert.equal(book.discoveryAvailable,true)

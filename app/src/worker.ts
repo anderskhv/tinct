@@ -93,6 +93,7 @@ import { handleReadingTime } from './worker/routes/readingTime'
 import { handleGoogleAuth, isGoogleAuthPath } from './worker/routes/googleAuth'
 import { BEAT_MIN_GAP_MS } from './readingTime/model'
 import { regionGate, regionResponse, shareRegion } from './worker/lib/regionGate'
+import { removedBookGate } from './worker/lib/removedBooks'
 import { withEdgeHtmlCache } from './worker/lib/edgeHtmlCache'
 import { withWorkersDevNoindex, workersDevRobotsResponse } from './worker/lib/workersDev'
 import { resetJwksCacheForTest, verifySupabaseJwtLocally } from './worker/lib/supabaseJwt'
@@ -575,10 +576,13 @@ const worker = {
 
 async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   try {
+    // Books removed from the library (lib/removedBooks.ts): old links go to the library, their text is gone.
+    const removed = await removedBookGate(request)
+    if (removed instanceof Response) return removed
     // Books not served in the request's country (lib/regionGate.ts): decided per request, never stored.
-    const gated = await regionGate(request, env)
+    const gated = await regionGate(removed ?? request, env)
     if (gated instanceof Response) return gated
-    return await regionResponse(request, await worker.fetch(gated ?? request, env, ctx))
+    return await regionResponse(request, await worker.fetch(gated ?? removed ?? request, env, ctx))
   } catch (error) {
     if (!(error instanceof AuthUnavailableError)) throw error
     console.warn(JSON.stringify({ event: 'auth_unavailable', reason: error.reason }))
