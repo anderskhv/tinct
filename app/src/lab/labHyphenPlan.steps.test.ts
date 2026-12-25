@@ -25,6 +25,20 @@ it('yields between paragraphs and produces the same plans as uninterrupted plann
   expect(paragraphs.map(text => [...hyphenPlanFor(text)!])).toEqual(expected)
   expect(stage.childElementCount).toBe(0)
 })
+// The phone plans a chapter's opening page first and the rest after it is shown (LabNativePaginator planRest).
+it('plans the opening paragraphs, then the rest, as it plans them in one go', () => {
+  const stage = host()
+  const key = planHyphenation(stage, paragraphs, 'en', paint)
+  const expected = paragraphs.map(text => [...hyphenPlanFor(text)!])
+  resetHyphenPlans()
+  const indices: number[] = []
+  const observe: typeof paint = (...args) => { indices.push(args[4]); paint(...args) }
+  expect(planHyphenation(stage, paragraphs.slice(0, 1), 'en', observe)).toBe(key)
+  expect(hyphenPlanFor(paragraphs[1])).toBeNull()
+  expect(planHyphenation(stage, paragraphs, 'en', observe)).toBe(key)
+  expect(indices).toEqual([0, 1, 2])
+  expect(paragraphs.map(text => [...hyphenPlanFor(text)!])).toEqual(expected)
+})
 it('cleans up a cancelled measurement without planning the remaining source', () => {
   const stage = host()
   const steps = planHyphenationSteps(stage, paragraphs, 'en', paint)

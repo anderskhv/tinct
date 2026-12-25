@@ -51,6 +51,7 @@ export async function readerContext(browser, origin, options = {}) {
     hasTouch: phone, isMobile: phone, deviceScaleFactor: scale ?? options.deviceScaleFactor ?? (phone ? 2 : 1), serviceWorkers: 'block',
     ...(reducedMotion ? { reducedMotion } : {}),
     ...(options.userAgent ? { userAgent: options.userAgent } : {}),
+    ...(options.ignoreHTTPSErrors ? { ignoreHTTPSErrors: true } : {}),
   })
   await context.route('**/*', route => {
     const url = new URL(route.request().url())
