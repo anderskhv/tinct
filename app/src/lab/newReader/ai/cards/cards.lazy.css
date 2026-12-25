@@ -398,12 +398,21 @@
 /* A single rise. The question, stars and completed reply share one viewport.
    Long replies scroll in the same sheet. Keyboard bounds still take priority. */
 [data-new-reader="1"] .nr-card.is-sheet[data-answer-sheet] {
-  height: clamp(300px, 41dvh, 380px);
-}
-[data-new-reader="1"] .nr-card.is-sheet[data-answer-sheet] > .nr-card-body {
+  /* The room an answer is given from the start, so most are read whole and none pushes the sheet up as it comes (Anders, 25
+     Dec 2026: "the cards should have more height ... half or slightly less reserved for define"). A longer one raises it
+     once, up to the top bar. Was clamp(300px, 41dvh, 380px). */
+  --nr-sheet-room: clamp(340px, 60dvh, 540px);
   display: flex;
   flex-direction: column;
-  min-height: calc(100% - var(--nr-sheet-grab-h) - 36px);
+  min-height: min(var(--nr-sheet-room), calc(100% - var(--nr-phone-top-h)));
+}
+[data-new-reader="1"] .nr-card.is-sheet[data-answer-sheet="short"] { --nr-sheet-room: clamp(224px, 29dvh, 262px); }
+[data-new-reader="1"] .nr-card.is-sheet[data-answer-sheet][data-nr-keyboard] { min-height: 0; height: min(var(--nr-sheet-room), calc(var(--nr-kb-room, 100%) - 112px)); }
+[data-new-reader="1"] .nr-card.is-sheet[data-answer-sheet] > * { flex: none; }
+[data-new-reader="1"] .nr-card.is-sheet[data-answer-sheet] > .nr-card-body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
 }
 [data-new-reader="1"] .nr-card.is-sheet[data-answer-sheet] > .nr-card-body > .nr-ask { margin-top: auto; }
 
@@ -418,4 +427,5 @@
 /* Keep the book's name visible above a title-page aid. A raised keyboard sets its own bounds. */
 [data-new-reader="1"] .lab:has(.nr-front .nr-welcome) .nr-card.is-sheet:not([data-nr-keyboard]):is([data-kind="primer"], [data-kind="character"], [data-kind="summary"]) {
   max-height: min(51dvh, calc(100% - var(--nr-phone-top-h)));
+  min-height: 0;
 }

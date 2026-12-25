@@ -39,6 +39,7 @@ import type { NrCardKind, NrCardPlacement } from '../seam'
 import { NR_ANSWER_ROOM, NR_CARD_GAP, nrNumberPlace, nrPagePlace, nrPassageTip, type NrRect } from './placement'
 import { nrCaretToEnd } from './NrAskField'
 import { NrCardQuiet, nrWaitBegin, nrWaitControl } from './nrWaitMark'
+import { NrStars } from '../states/NrWait'
 import { useSheetFocus } from '../../core/useSheetFocus'
 import { useNrKeyboardSheet } from '../../core/nrKeyboardSheet'
 
@@ -131,8 +132,11 @@ export interface NrAiCardProps {
    *  (Anders, 17 Dec 2026: no words appearing one by one, no jump-in). */
   waiting?: boolean
   /** The card's content is not complete but must stay mounted to load (catch me up's timeline, the quiz's questions).
-   *  On the phone and on a page the card is held back like a `waiting` one; the margin reader shows it as it fills. */
+   *  On a page the card is held back like a `waiting` one; the phone's sheet and the margin reader's card stand at once
+   *  with the stars in them, and show it all when it is whole. */
   hold?: boolean
+  /** Its own answer is on its way into a card that already stands (the caller draws the stars). */
+  loading?: boolean
   /** The card is shown (its wait is over): the selection's bar, kept through the wait, can go. */
   onShown?: () => void
   /** In the notes column: the card's bin beside its – (a kept card is removed; as the PDF reader's margin card). */
@@ -180,7 +184,7 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
 }
 
-export function NrAiCard({ answerSheet = false, kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, account = null, askFirst = false, asked = 0, waiting = false, hold = false, onShown, onRemove }: NrAiCardProps) {
+export function NrAiCard({ answerSheet = false, kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, account = null, askFirst = false, asked = 0, waiting = false, hold, loading = false, onShown, onRemove }: NrAiCardProps) {
   const allowance = useNrAllowance({ signedIn: !!account?.signedIn, getToken: account?.getToken })
   const [folded, setFolded] = useState(false)
   const t = useReaderText()
@@ -199,9 +203,16 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
   // (nrWaitMark.ts). Once shown, the card is never held back again. In the margin reader too (owner feedback 18 Dec
   // 2026: "don't like the scroll loading horizontal bar in the margin ... the same type of loading on the explain itself
   // as we decided for mobile"): its loading bar is gone, and the card arrives in the notes column once, complete.
+  // Since 25 Dec 2026 only on a page (Anders: "for mobile and scroll I don't think we should have the snakes running
+  // around (but only in book) but just instantly load the card"): the phone's sheet and the notes column's card stand at once.
+  const quick = placement === 'sheet' || placement === 'column'
   const risen = useRef(false)
-  const held = (waiting || hold) && !risen.current
+  const held = (waiting || !!hold) && !risen.current && !quick
   if (!held) risen.current = true
+  // What a standing card mounts to load, unseen under the stars until it is whole; once seen it is never hidden again.
+  const filled = useRef(false)
+  const filling = quick && !!hold && !filled.current
+  if (!filling) filled.current = true
   const shownRef = useRef(onShown)
   shownRef.current = onShown
   const waitText = useRef({ preparing: t('nr.ai.preparing'), ready: t('nr.ai.ready') })
@@ -210,7 +221,8 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
   anchorRef.current = anchor
   // The wait's marks, while the answer is on its way: before the card stands, and in a card that already stands when
   // its own answer is asked for (an Ask card's first question, Try again), which then stays as it is.
-  const marking = held || waiting
+  const marking = held || (waiting && !quick)
+  const working = marking || filling || loading || waiting
   const markingRef = useRef(marking)
   markingRef.current = marking
   useLayoutEffect(() => {
@@ -375,7 +387,7 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
   // height it had (`hold`), so the answer that comes is added inside it and its body scrolls: nothing that arrives by
   // itself moves the sheet. Only the reader's own drag does.
   const wasHeld = useRef(held)
-  const wasMarking = useRef(marking)
+  const wasWorking = useRef(working)
   /** The sheet's height before the commit being drawn (the observer reports after layout). */
   const stood = useRef(0)
   const following = useRef(false)
@@ -387,7 +399,7 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
       const question = card.querySelector('.nr-card-question:has(+ .nr-wait), .lab-pcard-you:has(+ .nr-wait)')
       if (!question) return
       following.current = true
-      if (card.hasAttribute('data-answer-sheet') || card.style.height) return
+      if (card.style.height) return
       // Keep the existing viewport. A one-line Summary needs room for at least
       // the question and one line of reply, just like a newly submitted Ask.
       card.setAttribute('data-follow-up', '')
@@ -427,8 +439,8 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
   }, [placement])
   useLayoutEffect(() => {
     if (held) return
-    const answered = wasMarking.current && !marking
-    wasMarking.current = marking
+    const answered = wasWorking.current && !working
+    wasWorking.current = working
     if (wasHeld.current) { wasHeld.current = false; measure(); shownRef.current?.(); return }
     if (answered) riseInto()
   })
@@ -620,7 +632,7 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     ref={ref}
     {...(held ? { className: 'nr-card-holder', 'data-testid': 'nr-card-holder', 'aria-hidden': true } : {
       className: `nr-card is-${placement}${kind === 'ask' && asked && (placement === 'page' || placement === 'column') ? ' is-submitted' : ''}${folded ? ' is-folded' : ''}`,
-      'data-testid': 'nr-card', 'data-kind': kind, 'data-answer-sheet': answerSheet || undefined, 'data-side': place?.side, role: 'dialog', 'aria-label': label,
+      'data-testid': 'nr-card', 'data-kind': kind, 'data-answer-sheet': answerSheet ? kind === 'define' ? 'short' : 'tall' : undefined, 'data-side': place?.side, role: 'dialog', 'aria-label': label,
       ...(anchored ? { 'data-compare': 'anchored', 'data-anchor': anchor!.id, ...(place?.side === 'below' ? { 'data-anchor-line': 'last' } : {}) } : {}),
     })}
     style={style}
@@ -651,10 +663,11 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     {!folded && <div ref={bodyRef} className="nr-card-body" tabIndex={scrolls ? -1 : undefined}
       onKeyDown={scrolls ? event => { if (event.target === event.currentTarget && SCROLL_KEYS.has(event.key)) event.stopPropagation() } : undefined}>
       {lead}
-      {children}
+      {filling && <div className="nr-wait nr-ask-stars" role="status" aria-label={t('nr.ai.preparing')}><NrStars /></div>}
+      {hold === undefined ? children : <div className={filling ? 'nr-card-filling' : 'nr-card-filled'} aria-hidden={filling || undefined}>{children}</div>}
       {!askFirst && <NrAllowanceBlock allowance={allowance} getToken={account?.getToken} />}
       {/* Used up: no field; the line and the top-ups stand in its place (F285). */}
-      {separateField || (nrAllowanceUsedUp(allowance) && !askFirst) ? null : field}
+      {separateField || filling || (nrAllowanceUsedUp(allowance) && !askFirst) ? null : field}
       {after}
     </div>}
     {!folded && separateField && (!nrAllowanceUsedUp(allowance) || askFirst) && field}

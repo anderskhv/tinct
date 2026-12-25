@@ -106,20 +106,18 @@
    "domText": "Quiz me"
   },
   {
-   "name": "no quiz card stands while its questions are on their way [Anders 18 Dec 2026, fb18-margin: wait, then rise in the margin reader too]",
+   "name": "the quiz's card stands while its questions are on their way [Anders 25 Dec 2026: no moving line in Scroll; the card stands at once with its stars]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]",
-   "count": 0
+   "count": 1
   },
   {
-   "name": "Quiz me is busy while it waits [Anders 18 Dec 2026, fb18-margin: wait, then rise in the margin reader too]",
-   "selector": "[data-testid=\"nr-chapter-end-quiz\"]",
-   "attrs": {
-    "aria-busy": "true"
-   }
+   "name": "the wait is said aloud (role status) [Anders 25 Dec 2026: no moving line in Scroll; the card stands at once with its stars]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"quiz\"] .nr-ask-stars[role=\"status\"]",
+   "count": 1
   },
   {
-   "name": "the wait's line under Quiz me [Anders 18 Dec 2026, fb18-margin: wait, then rise in the margin reader too]",
-   "selector": "[data-testid=\"nr-wait-u\"]",
+   "name": "one set of stars in the quiz's card [Anders 25 Dec 2026: no moving line in Scroll; the card stands at once with its stars]",
+   "selector": "[data-testid=\"nr-card\"][data-kind=\"quiz\"] .nr-ask-stars .nr-stars",
    "count": 1
   },
   {

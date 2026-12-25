@@ -135,12 +135,13 @@ export function NrChapterNotesCard({ request, kind, placement, anchor, onClose, 
   const failed = useRef<Extract<NrChapterNotesState, { state: 'error' }> | null>(null)
   if (result.state === 'error') failed.current = result
   else if (result.state === 'ok') failed.current = null
-  const shown: NrChapterNotesState = result.state === 'loading' && failed.current ? failed.current : result
+  // The margin reader's card and the phone's sheet stand at once, their wait inside them as Ask's is (Anders, 24 and 25
+  // Dec 2026); Try again waits there too. On a page the wait shows on what was pressed.
+  const standing = placement === 'column' || placement === 'sheet'
+  const shown: NrChapterNotesState = result.state === 'loading' && failed.current && !standing ? failed.current : result
   const noRetry = shown !== result
-  // The margin reader's card stands at once, its wait inside it as Ask's is (Anders, 24 Dec 2026).
-  const standing = placement === 'column'
-  return <NrAiCard kind={kind} placement={placement} label={`${scopeLabel ? `${scopeLabel} · ` : ''}${t(kind === 'primer' ? 'card.primer' : 'card.summary')}`} mark
-    anchor={anchor} width={PAGE_WIDTH[kind]} onClose={onClose} busy={result.state === 'loading'} waiting={result.state === 'loading' && (!standing || noRetry)} account={account}
+  return <NrAiCard answerSheet={placement === 'sheet' && shown.state !== 'error'} kind={kind} placement={placement} label={`${scopeLabel ? `${scopeLabel} · ` : ''}${t(kind === 'primer' ? 'card.primer' : 'card.summary')}`} mark
+    anchor={anchor} width={PAGE_WIDTH[kind]} onClose={onClose} busy={result.state === 'loading'} waiting={result.state === 'loading' && !standing} loading={result.state === 'loading' && standing} account={account}
     // A card that failed has nothing to follow up on: its notice and Try again alone (owner, Anders, 18 Dec 2026).
     field={shown.state === 'error' ? null : field?.(beats)}>
     {shown.state === 'ok' ? <NrChapterNotesBody kind={kind} beats={shown.beats} />

@@ -146,17 +146,13 @@
   background: var(--nr-ink);
 }
 
-/* Waiting: the ⁂ and three dots, the last wait line under them (M-28; F193, F195). */
+/* Waiting: the moving stars (states/NrWait NrStars), the last wait line under them (M-28; F193, F195). */
 [data-new-reader="1"] .nr-chat-wait-dots {
   display: flex;
-  gap: 7px;
   align-items: center;
   color: var(--nr-accent);
   font: 20px var(--nr-font-book);
 }
-[data-new-reader="1"] .nr-chat-wait-dots i { font-style: normal; color: var(--nr-meta); opacity: .7; }
-[data-new-reader="1"] .nr-chat-wait-dots i:nth-child(3) { opacity: .45; }
-[data-new-reader="1"] .nr-chat-wait-dots i:nth-child(4) { opacity: .25; }
 [data-new-reader="1"] .nr-chat-wait-line { margin: 0 0 7px; font-style: italic; color: var(--nr-meta); }
 
 /* ── Quiet lines (rule 12.1): italic serif in meta grey, a small-caps teal link ─────────────────────────────────── */

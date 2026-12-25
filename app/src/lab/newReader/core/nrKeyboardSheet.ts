@@ -12,6 +12,8 @@
  * - `--nr-kb-inset` is how far the keyboard reaches up from the window's foot (visualViewport, never 100vh): the sheet
  *   stands on it. `--nr-kb-room` is the height the reader sees. `data-nr-keyboard` is set while a field in the sheet
  *   has the focus and the keyboard takes room: the sheet is then held inside the room above the keyboard (CSS).
+ * - Under the sheet its own paper runs on, behind Safari's bar over the keyboard and the keyboard itself (`--nr-kb-fill`,
+ *   core/styles.css): the book's page showed there in a strip (Anders, 25 Dec 2026: "it looks better if there's nothing").
  * - The focused field is brought into the sheet's view when the keyboard comes and as the field grows, so the reader
  *   always sees what they type. Nothing else scrolls; the sheet's own height comes back when the keyboard goes.
  */
@@ -65,6 +67,7 @@ export function useNrKeyboardSheet(ref: RefObject<HTMLElement | null>, active: b
       const keyboard = typing && (inset > KEYBOARD_MIN_PX || rest - room > KEYBOARD_MIN_PX)
       sheet.style.setProperty('--nr-kb-inset', `${keyboard ? inset : 0}px`)
       sheet.style.setProperty('--nr-kb-room', `${room}px`)
+      if (keyboard) sheet.style.setProperty('--nr-kb-fill', getComputedStyle(sheet).backgroundColor)
       sheet.toggleAttribute(NR_KEYBOARD_ATTR, keyboard)
       if (keyboard) reveal()
       up = keyboard
@@ -93,6 +96,7 @@ export function useNrKeyboardSheet(ref: RefObject<HTMLElement | null>, active: b
       sheet.removeAttribute(NR_KEYBOARD_ATTR)
       sheet.style.removeProperty('--nr-kb-inset')
       sheet.style.removeProperty('--nr-kb-room')
+      sheet.style.removeProperty('--nr-kb-fill')
     }
   }, [active, ref])
 }

@@ -3,6 +3,7 @@ import { Component, type ReactNode } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { LAB_PAGE_LONG_PRESS_MS, labSwipePageDirection, labTapPageDirection } from '../../labChrome'
 import { buildFold, drawFold, foldTurns, foldUnder, FOLD_START, settleFold, type FoldAt, type FoldParts } from './pageFold'
+import type { NrPaperPress } from '../marking/NrPaperNotes'
 import { paperStock, warmPaper } from './slidePaper'
 
 /**
@@ -58,7 +59,7 @@ interface Paper { background: string; blend?: string; stock?: HTMLCanvasElement 
 /** The page beside this one, for a picture of it under a fold; `turn` goes there. */
 export interface NrNeighbour { page: ReactNode; /** The chapter it is in. */ chapter: number; /** Its numeral at the foot. */ foot: string | null; turn: () => void }
 
-interface SlideProps { chapter?: number; neighbour?: (direction: 1 | -1) => NrNeighbour | null; /** Turn from the page's outer margin; false: the page takes no turns now. */ onEdge?: (direction: 1 | -1 | 0) => boolean; turn: NrSlideTurn | null; holdChapter?: boolean; /** The way a held page leaves once its chapter is there; null: a jump. */ chapterTurn?: NrSlideTurn['direction'] | null }
+interface SlideProps { chapter?: number; /** What else is printed on a page (its notes' marks), for its picture. */ print?: (wrap: HTMLElement, chapter: number | undefined, top: number) => HTMLElement[]; neighbour?: (direction: 1 | -1) => NrNeighbour | null; /** Turn from the page's outer margin; false: the page takes no turns now. */ onEdge?: (direction: 1 | -1 | 0) => boolean; turn: NrSlideTurn | null; holdChapter?: boolean; /** The way a held page leaves once its chapter is there; null: a jump. */ chapterTurn?: NrSlideTurn['direction'] | null }
 interface HeldPage { hold: true; old: HTMLElement | null }
 interface Snapshot { nonce: number; direction: NrSlideTurn['direction']; old: HTMLElement | null; fade: boolean }
 
@@ -97,7 +98,7 @@ function dressSheet(sheet: HTMLElement, paper: Paper) {
  * lower than the page and the last line could be clipped off, and both showed as a jump and a missing last line at the
  * start and the end of every turn (owner, 10 Dec 2026, on a real iPhone).
  */
-function copyPage(wrap: HTMLElement, paper: Paper, sheetTop: number): HTMLElement | null {
+function copyPage(wrap: HTMLElement, paper: Paper, sheetTop: number, print: HTMLElement[] = []): HTMLElement | null {
   const passage = [...wrap.children].find(child => child.classList.contains('lab-passage')) as HTMLElement | undefined
   if (!passage) return null
   const wrapBox = wrap.getBoundingClientRect()
@@ -120,7 +121,8 @@ function copyPage(wrap: HTMLElement, paper: Paper, sheetTop: number): HTMLElemen
     width: `${passageBox.width}px`, height: `${passageBox.height}px`, margin: '0',
   })
   shell.append(copy)
-  page.append(quiet(shell))
+  // Under the words, as on the page.
+  page.append(...print.map(quiet), quiet(shell))
   return page
 }
 
@@ -240,6 +242,9 @@ export class NrPageSlide extends Component<SlideProps> {
     // Heard at the document: a greyed bar keeps its press from everything below (NrHeader).
     if (on) document.addEventListener('pointerdown', this.onDown, true)
     else document.removeEventListener('pointerdown', this.onDown, true)
+    // Held on blank paper, the press became a note (marking/NrPaperNotes).
+    if (on) document.addEventListener('nr-press-taken', this.onTaken)
+    else document.removeEventListener('nr-press-taken', this.onTaken)
     set('pointermove', this.onMove, true)
     set('pointerup', this.onUp, true); set('pointercancel', this.onUp, true)
     set('touchstart', this.onTouchStart, { passive: false }); set('touchmove', this.onTouchMove, { passive: false })
@@ -260,6 +265,8 @@ export class NrPageSlide extends Component<SlideProps> {
 
   private onTouchMove = (event: TouchEvent) => { if (this.press && this.fold && event.cancelable) event.preventDefault() }
 
+  private onTaken = () => { if (!this.fold) this.press = null }
+
   private onDown = (event: PointerEvent) => {
     if (this.press) { if (event.pointerId !== this.press.id) this.letGo(false); return }
     if (event.pointerType === 'mouse' || !event.isPrimary || !this.props.neighbour || motionMode() !== 'slide') return
@@ -272,7 +279,7 @@ export class NrPageSlide extends Component<SlideProps> {
     // Turned only now, under the finger, the text it touched is gone and the passage never hears this press: it is ours.
     const early = !!this.fold && !this.fold.turned
     if (!this.finishFold()) return
-    this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, word: !early && !!target.closest('.lab-hearing-line'), margin: margin || early, edge, target, trail: [[event.timeStamp, event.clientX]] }
+    this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, word: !early && !(event as NrPaperPress).nrPaper && !!target.closest('.lab-hearing-line'), margin: margin || early, edge, target, trail: [[event.timeStamp, event.clientX]] }
   }
 
   private onMove = (event: PointerEvent) => {
@@ -340,12 +347,12 @@ export class NrPageSlide extends Component<SlideProps> {
     let other: HTMLElement | null = null
     try {
       flushSync(() => this.setState({ beside: { page: beside.page, host } }))
-      other = copyPage(host, this.paper(1), box.top)
+      other = copyPage(host, this.paper(1), box.top, this.props.print?.(host, beside.chapter, box.top))
     } finally {
       flushSync(() => this.setState({ beside: null }))
       host.remove()
     }
-    const here = copyPage(wrap, this.paper(0), box.top)
+    const here = copyPage(wrap, this.paper(0), box.top, this.props.print?.(wrap, this.props.chapter, box.top))
     if (!other || !here) { layer.replaceChildren(); return false }
     this.printEdges(here, null, box.top)
     this.printEdges(other, beside, box.top)
@@ -441,7 +448,7 @@ export class NrPageSlide extends Component<SlideProps> {
       const wrap = this.wrap()
       if (previous.holdChapter || !wrap) return null
       this.clear()
-      return { hold: true, old: copyPage(wrap, this.paper(0), this.sheet().top) }
+      return { hold: true, old: copyPage(wrap, this.paper(0), this.sheet().top, this.props.print?.(wrap, previous.chapter, this.sheet().top)) }
     }
     // The chapter is laid out: the page held over it leaves as in any turn.
     if (previous.holdChapter && this.held) {
@@ -457,7 +464,7 @@ export class NrPageSlide extends Component<SlideProps> {
     if (mode === 'none') return null
     // A change while one runs: the first ends at once (its copies are not copied into the next).
     this.clear()
-    return { nonce: turn.nonce, direction: turn.direction, old: copyPage(wrap, this.paper(0), this.sheet().top), fade: mode === 'fade' }
+    return { nonce: turn.nonce, direction: turn.direction, old: copyPage(wrap, this.paper(0), this.sheet().top, this.props.print?.(wrap, previous.chapter, this.sheet().top)), fade: mode === 'fade' }
   }
 
   componentDidUpdate(previous: SlideProps, _state: unknown, snapshot: Snapshot | HeldPage | null) {
@@ -492,7 +499,7 @@ export class NrPageSlide extends Component<SlideProps> {
     queueMicrotask(() => {
       if (this.pending !== snapshot.nonce || !snapshot.old?.isConnected) return
       this.pending = null
-      const incoming = copyPage(wrap, this.paper(1), this.sheet().top)
+      const incoming = copyPage(wrap, this.paper(1), this.sheet().top, this.props.print?.(wrap, this.props.chapter, this.sheet().top))
       if (!incoming) { this.clear(); return }
       const forward = snapshot.direction === 'next'
       layer.append(incoming)

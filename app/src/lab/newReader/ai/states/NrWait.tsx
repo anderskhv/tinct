@@ -33,6 +33,12 @@ export function NrWaitDots() {
   return <span className="nr-wait-dots" data-testid="nr-wait-dots" aria-hidden="true"><i /><i /><i /></span>
 }
 
+/** The ⁂ of an answer on its way: its three stars go round, each to the next one's place (Anders, 25 Dec 2026: "make the
+ *  three stars dance a bit more"). Still with reduced motion and on e-ink (CSS). */
+export function NrStars() {
+  return <span className="nr-stars" data-testid="nr-stars" aria-hidden="true"><i /><i /><i /></span>
+}
+
 /** The streaming caret (M-29): a 1px × 1em ink bar after the last word, blinking; gone when the answer ends. */
 export function NrStreamCaret() {
   return <span className="nr-stream-caret" data-testid="nr-stream-caret" aria-hidden="true" />

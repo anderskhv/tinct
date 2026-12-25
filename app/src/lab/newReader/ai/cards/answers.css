@@ -198,15 +198,33 @@
 [data-new-reader="1"] .nr-card-answer.is-define { margin-top: 6px; }
 [data-new-reader="1"] .nr-define-sense { margin-top: 6px; color: inherit; }
 [data-new-reader="1"] .nr-define-sense b { margin-right: 8px; font: 600 12px var(--nr-font-ui); letter-spacing: .04em; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-define-role { margin-top: -3px; font-style: italic; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-define-sense.is-here b { color: var(--nr-accent); }
 
 [data-new-reader="1"] .nr-ask-stars { margin: 8px 0; color: var(--nr-ink); font: 20px/1.2 var(--nr-font-book); }
 /* Keep the last waiting glyph above the sticky field and its 10px paper shadow, including while the keyboard recedes. */
 [data-new-reader="1"] .nr-card.is-sheet .nr-card-question + .nr-ask-stars { margin-bottom: 20px; }
 @media (prefers-reduced-motion: no-preference) {
-  [data-new-reader="1"]:not([data-eink="true"]) .nr-ask-stars span { animation: nr-ink-pulse 900ms ease-in-out infinite alternate; }
+  [data-new-reader="1"]:not([data-eink="true"]) .nr-stars i { animation: nr-stars-round 2s ease-in-out infinite; }
 }
-@keyframes nr-ink-pulse { from { opacity: .35; } to { opacity: 1; } }
+/* The three stars of the ⁂, going round (Anders, 25 Dec 2026). One path, each star a third of it ahead of the next: a hop to
+   the next one's place, a moment's rest, and on. Transform alone. */
+[data-new-reader="1"] .nr-stars { position: relative; display: inline-block; width: 1.1em; height: 1.2em; vertical-align: top; }
+[data-new-reader="1"] .nr-stars i { position: absolute; left: 0; top: .06em; font-style: normal; line-height: 1; transform: translate(.31em, 0); }
+[data-new-reader="1"] .nr-stars i::before { content: "*"; }
+[data-new-reader="1"] .nr-stars i:nth-child(2) { transform: translate(.62em, .46em); animation-delay: -667ms !important; }
+[data-new-reader="1"] .nr-stars i:nth-child(3) { transform: translate(0, .46em); animation-delay: -1333ms !important; }
+@keyframes nr-stars-round {
+  0%, 8% { transform: translate(.31em, 0) scale(1); }
+  21% { transform: translate(.56em, .14em) scale(.78); }
+  33.33%, 41.33% { transform: translate(.62em, .46em) scale(1); }
+  54% { transform: translate(.31em, .58em) scale(.78); }
+  66.67%, 74.67% { transform: translate(0, .46em) scale(1); }
+  88% { transform: translate(.06em, .14em) scale(.78); }
+  100% { transform: translate(.31em, 0) scale(1); }
+}
+/* Mounted to load, unseen: it keeps its own size, for what asks for its entries as they come near. */
+[data-new-reader="1"] .nr-card-filling { position: absolute; left: 0; right: 0; visibility: hidden; pointer-events: none; }
 [data-new-reader="1"] .nr-card:has(.nr-ask-stars) .nr-wait-u.is-ring { display: none; }
 [data-new-reader="1"] .nr-ask-probe { visibility: hidden; overflow: hidden; height: 0; pointer-events: none; }
 [data-new-reader="1"] .nr-card.is-column.is-submitted:not(.is-folded) { height: 256px; }

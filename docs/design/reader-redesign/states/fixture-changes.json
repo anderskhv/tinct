@@ -328,6 +328,10 @@
     "reason": "Anders, 18 Dec 2026, margin reader (fb18-margin: \"don't like the scroll loading horizontal bar in the margin ... the same type of loading on the explain itself as we decided for mobile\"): in the margin reader too no card stands while its answer is on its way, so there is no waiting quiz card to wait for. The last step now waits for the line that draws under the pressed Quiz me (nr-wait-u), and the fixture no longer says a card is open. The book, the place and the quiz's data are unchanged."
   },
   {
+    "frame": "F335",
+    "reason": "Anders, 25 Dec 2026: no moving line on the phone or in Scroll, only the book; in Scroll the quiz's card stands at once in the margin with its three stars. The last step now waits for those stars (nr-stars in the card) instead of the line under Quiz me. The book, the place and the quiz's data are unchanged."
+  },
+  {
     "frame": "F106",
     "reason": "The phone now fits another line. Page index 3 starts at “absent-minded”, after the requested selection. Open paragraph 4 at “There is magic in it.” so the original character range 192–213 is visible. The selection, quote and checks are unchanged."
   },

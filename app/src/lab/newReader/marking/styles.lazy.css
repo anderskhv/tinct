@@ -343,3 +343,17 @@
     padding-inline: clamp(2px, calc((100vw - 276px) / 8), 8px);
   }
 }
+
+/* ── The phone's notes on blank paper (NrPaperNotes) ─────────────────────────────────────────────────────────────
+   Under the page's words (z-index 2) and so under a page turning over it; a page's picture carries its own print. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-paper-notes { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-paper-note {
+  position: absolute; width: 21px; height: 21px; min-height: 0; margin: -10.5px 0 0 -10.5px; padding: 0; border: 0; background: none;
+  color: var(--nr-ink); pointer-events: none;
+  & .nr-longhand { display: block; width: 21px; height: 21px; }
+  &:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-new-reader="1"]:not([data-eink="true"]) .nr-paper-note.is-new { animation: nr-paper-note-in 160ms ease-out; }
+}
+@keyframes nr-paper-note-in { from { opacity: 0; transform: scale(1.5); } }
