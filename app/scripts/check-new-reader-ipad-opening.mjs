@@ -26,9 +26,9 @@ let failed = 0
 const check = (name, ok, detail = '') => { if (!ok) failed += 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` ${detail}` : ''}`) }
 
 const browser = await markInternal(await webkit.launch())
-for (const [way, width, height] of [['sideways', 1024, 650], ['upright', 820, 1060]]) for (const [book, back] of [['apology', false], ['jane-eyre', false], ['apology', true]]) {
-  const name = `iPad ${way}, ${book}${back ? ', a return' : ''}`
-  const context = await browser.newContext({ viewport: { width, height }, screen: { width: 820, height: 1180 }, hasTouch: true, deviceScaleFactor: 1, serviceWorkers: 'block' })
+for (const [way, width, height] of [['sideways', 1024, 650], ['sideways', 1366, 900], ['upright', 820, 1060]]) for (const [book, back] of [['apology', false], ['jane-eyre', false], ['apology', true]]) {
+  const name = `iPad ${way} ${width}, ${book}${back ? ', a return' : ''}`
+  const context = await browser.newContext({ viewport: { width, height }, screen: { width: 820, height: 1180 }, hasTouch: true, deviceScaleFactor: 2, serviceWorkers: 'block' })
   try {
     await context.addInitScript(() => {
       Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 })
@@ -37,6 +37,7 @@ for (const [way, width, height] of [['sideways', 1024, 650], ['upright', 820, 10
       window.__bare = 0; window.__seen = 0
       const look = () => {
         const layer = document.getElementById('nr-opening'), lab = document.querySelector('.lab')
+        if (layer?.querySelector('[data-nr-opening-shelf]')) window.__shelf = true
         if (layer || lab) {
           window.__seen += 1
           const drawn = layer && [...layer.querySelectorAll('canvas, img, [style*="background-image"]')].some(node => { const r = node.getBoundingClientRect(); return r.width * r.height > innerWidth * innerHeight * .3 && getComputedStyle(node).visibility !== 'hidden' })
@@ -68,12 +69,13 @@ for (const [way, width, height] of [['sideways', 1024, 650], ['upright', 820, 10
     await page.locator('.lab[data-reader-ready="true"]').waitFor({ timeout: 60000 })
     await page.waitForFunction(() => !document.getElementById('nr-opening'), null, { timeout: 30000 })
     await page.waitForTimeout(2500)
-    await page.screenshot({ path: path.join(OUT, `${way}-${book}${back ? '-back' : ''}.png`) })
+    await page.screenshot({ path: path.join(OUT, `${way}-${width}-${book}${back ? '-back' : ''}.png`) })
     const seen = await page.evaluate(() => {
       const trace = window.__tinctOpeningLast, lab = document.querySelector('.lab')
       return { layout: lab.dataset.nrLayout, bare: window.__bare, frames: window.__seen, place: lab.dataset.place,
         plate: document.querySelector('[data-nr-plate]')?.dataset.nrPlate ?? null,
         grain: performance.getEntriesByType('resource').some(entry => /paper-grain/.test(entry.name)),
+        shelf: window.__shelf ?? false,
         trace: trace && { view: trace.view, mode: trace.mode, settled: trace.settled, waits: trace.moved == null ? null : Math.round(trace.moved - trace.t0), scroll: !!trace.scroll } }
     })
     const told = JSON.stringify(seen)
@@ -83,6 +85,7 @@ for (const [way, width, height] of [['sideways', 1024, 650], ['upright', 820, 10
     else {
       check(`${name}: the opening is ${way === 'upright' ? "Scroll's: the book flies and unrolls" : "the leather book's flight"}`,
         !!seen.trace && seen.trace.settled == null && (way === 'upright' ? seen.trace.view === 'sheet' && seen.trace.scroll : seen.trace.view === 'spread' && seen.trace.mode === 'fade'), told)
+      check(`${name}: the library's picture stands behind the book (it fits Safari's storage on a Retina screen)`, seen.shelf)
       check(`${name}: the book leaves the shelf at once`, seen.trace?.waits != null && seen.trace.waits <= MOVES_MS, `${seen.trace?.waits} ms`)
       check(`${name}: the library or the book is on screen in every frame`, seen.frames > 20 && seen.bare === 0, `${seen.bare} bare of ${seen.frames}`)
     }

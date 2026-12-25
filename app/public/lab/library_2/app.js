@@ -1,5 +1,5 @@
 import {shelfBookCount} from './shelf-count.js';
-import {shelfPicture} from './shelf-picture.js?v=20261225stack';
+import {shelfPicture} from './shelf-picture.js?v=20261225fit';
 import { reviewedHooks, reviewedCast } from './reviewed-introductions.js?v=20261120shelf';
 import {periodGroups,inPeriod,populatedShelves,collectionReels,compositionYears,homeRows,menuShelves} from './browse-groups.js?v=20261120shelf';
 import '/lab/display-profile.js';
@@ -685,18 +685,17 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
  // frame-by-frame capture (?animClock=manual) still draws the flight here.
  if(openingTwo()&&new URLSearchParams(location.search).get('animClock')!=='manual'){
   // The shelf as it stands, without the tapped cover: the reader keeps it behind the book until the cover opens.
-  let picture=null;try{picture=await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1)});}catch{}
   let card=null;try{card=openingCard(canvas);}catch{}
-  // Its presence tells the reader's page to fly the book (openingRun.ts); without it this function flies it, as before.
-  // Scroll mode's flight (openingRun.ts `scrollFly`) needs the picture: without it the opening is the one every reader has.
-  if(scroll&&!(picture&&card))throw new Error('no picture of the shelf');
   // The picture and the no-photo fallback both belong to exactly this opening.
   const stamp={bookId:book.id,at:Date.now(),vw:innerWidth,vh:innerHeight};
-  let told=false;
-  try{
-   const desk=picture&&card?{...stamp,picture,card,bound:canvas.dataset.leather==='1',...(openingRise?{lifted:true}:{}),...(scroll?{scroll:true}:{})}:stamp;
-   sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(desk));told=true;
-  }catch{try{sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(stamp));told=true;}catch{}}
+  const store=desk=>{try{sessionStorage.setItem('tinct:desk-shelf',JSON.stringify(desk));return true;}catch{return false;}};
+  let picture=null;
+  if(card)try{picture=await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1),
+   keep:url=>store({...stamp,picture:url,card,bound:canvas.dataset.leather==='1',...(openingRise?{lifted:true}:{}),...(scroll?{scroll:true}:{})})});}catch{}
+  // Its presence tells the reader's page to fly the book (openingRun.ts); without it this function flies it, as before.
+  // Scroll mode's flight (openingRun.ts `scrollFly`) needs the picture: without it the opening is the one every reader has.
+  if(scroll&&!picture)throw new Error('no picture of the shelf');
+  const told=picture?true:store(stamp);
   if(told){
   const record={v:1,...stamp,cover:coverSource(book,COVER_OPEN_PX).src,ground:null,theme,rect:source,motion:'settle',vt,...(scroll?{}:{delight:ret?'return':1})};
   // Keep the bound book in the outgoing shelf until its replacement is decoded in Book and Scroll.
@@ -764,8 +763,9 @@ async function openNewReaderBook(book,canvas){
  const shelfInfo={},W=innerWidth,H=innerHeight,source=tapRect||rectOf(canvas),theme=newOpeningTheme();
  // Give the tap its response before capturing the shelf. Keep the unpressed rect for the lift and return.
  if(!press&&newOpeningPhone(W,book.id))openingTap(canvas);
- const phoneShelf=newOpeningPhone(W,book.id)&&!reduced.matches?await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1),info:shelfInfo}):null;
- if(phoneShelf){let card=null;try{card=openingCard(canvas);}catch{}try{sessionStorage.setItem('tinct:phone-shelf',JSON.stringify({v:1,bookId:book.id,rect:source,cover:coverSource(book,COVER_OPEN_PX).src,picture:phoneShelf,tone:shelfInfo.tone||null,card,vw:innerWidth,vh:innerHeight,at:Date.now()}));}catch{}}
+ const phone=newOpeningPhone(W,book.id)&&!reduced.matches;let phoneCard=null;if(phone)try{phoneCard=openingCard(canvas);}catch{}
+ const phoneShelf=phone?await shelfPicture({skip:canvas,scale:Math.min(2,devicePixelRatio||1),info:shelfInfo,
+  keep:picture=>{try{sessionStorage.setItem('tinct:phone-shelf',JSON.stringify({v:1,bookId:book.id,rect:source,cover:coverSource(book,COVER_OPEN_PX).src,picture,tone:shelfInfo.tone||null,card:phoneCard,vw:innerWidth,vh:innerHeight,at:Date.now()}));return true;}catch{return false;}}}):null;
  // The phone's opening (step 6) draws its book in a layer of its own over the library's held picture. WebKit (every iPhone
  // browser) did not draw that layer while the transition held the picture (Playwright WebKit, 16 Dec 2026): there the
  // library dims to the paper itself and the book lifts over the paper.

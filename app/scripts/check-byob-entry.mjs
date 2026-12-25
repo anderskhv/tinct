@@ -545,7 +545,8 @@ async function main() {
         await signInHere(page, supabase)
         account.books.length = 0 // an account that does not have it yet
         const uploads = account.uploads
-        await page.goto(book); await shown(); await page.waitForTimeout(800)
+        // The sign-in page can still be making its own navigation on a slow machine, which cancels this one (ERR_ABORTED): once more.
+        await page.goto(book).catch(error => { if (!/ERR_ABORTED/.test(String(error))) throw error; return page.goto(book) }); await shown(); await page.waitForTimeout(800)
         assert.equal(await at(), 5, 'the same page after signing in')
         for (let i = 0; i < 60 && account.uploads === uploads; i++) await page.waitForTimeout(100)
         assert.equal(account.uploads, uploads + 1, 'its account copy was sent once')

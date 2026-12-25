@@ -14,12 +14,15 @@ let failed=false
 const cases=[['desk-c',chromium,{viewport:{width:1440,height:900}},'jane-eyre',2],['desk-w',webkit,{viewport:{width:1440,height:900}},'hamlet',3],['phone-w',webkit,{viewport:{width:390,height:844},hasTouch:true,isMobile:true},'jane-eyre',2],['ipad-w',webkit,{viewport:{width:820,height:1180},hasTouch:true},'jane-eyre',2]]
 const vis=p=>p.evaluate(()=>{const o=[];for(const e of document.querySelectorAll('.lab-hearing-word')){const r=e.getBoundingClientRect();if(r.width&&r.x>=0&&r.right<=innerWidth&&r.y>30&&r.bottom<innerHeight){const m=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);if(m&&(m===e||e.contains(m)||m.contains(e)))o.push(e.textContent)}if(o.length>14)break}return o.join(' ')})
 const place=(p,b)=>p.evaluate(b=>Object.entries(localStorage).filter(([k,v])=>/place|position/i.test(k)&&v.includes(b)).map(([k,v])=>k+'='+(v.match(/"(?:sequentialChapter|paragraphIndex|wordIndex)":\d+/g)||[]).slice(0,3).join(',')).join(' ; ').slice(0,300),b)
+// The page once it stands still: the same words and the same saved place for 2 s. A slow machine lays the chapter's end out
+// in steps, and a page read in between is not the page the reader is left with.
+const still=async(p,b)=>{let was='',since=Date.now();for(const end=Date.now()+25000;Date.now()<end;){const now=await vis(p)+'|'+await place(p,b);if(now!==was){was=now;since=Date.now()}else if(now[0]!=='|'&&Date.now()-since>=2000)break;await p.waitForTimeout(250)}return vis(p)}
 await Promise.all(cases.map(async([n,e,o,b,c])=>{const br=await markInternal(await e.launch({headless:true})),x=await br.newContext({...o,serviceWorkers:'block'}),p=await x.newPage()
  try{await p.goto(`${O}/reader?book=${b}&chapter=${c}&sharedReader=1&newReader=1`);await p.waitForSelector('[data-reader-ready="true"]',{timeout:20000});await p.waitForTimeout(3500)
  const s=await vis(p)
  if(o.hasTouch)await p.touchscreen.tap(o.viewport.width*.06,o.viewport.height*.55);else await p.keyboard.press('ArrowLeft')
- await p.waitForTimeout(4000);const a=await vis(p),pa=await place(p,b)
- await p.reload();await p.waitForSelector('[data-reader-ready="true"]',{timeout:20000});await p.waitForTimeout(3500);const z=await vis(p)
+ await p.waitForTimeout(2000);const a=await still(p,b),pa=await place(p,b)
+ await p.reload();await p.waitForSelector('[data-reader-ready="true"]',{timeout:20000});await p.waitForTimeout(2000);const z=await still(p,b)
  if(a===s||a!==z)failed=true;console.log(`${a!==s&&a===z?'ok  ':'FAIL'} ${n}\n   start ${s.slice(0,60)}\n   back  ${a.slice(0,60)}\n   again ${z.slice(0,60)}\n   ${pa}`)}catch(er){failed=true;console.log('FAIL',n,String(er).slice(0,200))}
  // Again, leaving in the moment the chapter is entered: the place it leaves is not the chapter's first paragraph.
  try{await p.goto(`${O}/reader?book=${b}&chapter=${c}&sharedReader=1&newReader=1`);await p.waitForSelector('[data-reader-ready="true"]',{timeout:20000});await p.waitForTimeout(2500)
