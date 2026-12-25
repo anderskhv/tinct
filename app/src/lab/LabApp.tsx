@@ -7387,6 +7387,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrGoPrevRef = useRef(goPrev)
   nrGoPrevRef.current = goPrev
   const nrNeighbourRef = useRef<(direction: 1 | -1) => NrNeighbour | null>(() => null)
+  const nrPaperItemsRef = useRef<(wrap: HTMLElement, chapter: number | undefined, top: number) => HTMLElement[]>(() => [])
+  const nrPrintNotes = useCallback((wrap: HTMLElement, chapter: number | undefined, top: number) => nrPaperItemsRef.current(wrap, chapter, top), [])
   const nrEdgeTurn = useCallback((direction: 1 | -1 | 0) => {
     const onPageTurn = nrPhonePagedRef.current ? nrPassageRef.current?.props.onPageTurn : undefined
     if (direction) onPageTurn?.(direction)
@@ -8457,6 +8459,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setNrChoice(null)
     setNrNoteOpen({ id: mark.id, part: 0, created: !before.has(mark.id), clickY: line.clickY, spreadPoint: mark.spreadPoint ?? line.spreadPoint })
   }
+  // The phone's notes on no words have their mark on the paper, where they were put (marking/paperNote; Anders, 25 Dec
+  // 2026). A note on a passage is still known by its underline alone (rule 7.4).
+  const nrPaperItems = (chapter: number) => !nrMarking || nrLayout !== 'phone' ? [] : (chapter === book.chapterNumber ? nrNoteMarks : highlightsApi.highlights.filter(mark => mark.chapterNumber === chapter && nrMarking.hasNote(mark)))
+    .filter(mark => nrMarking.isPaperNote(mark)).map(mark => ({ id: mark.id, kind: 'note' as const, spreadPoint: mark.spreadPoint, paragraphIndex: mark.paragraphIndex, fromWord: mark.fromWord, endParagraphIndex: mark.endParagraphIndex, toWord: mark.toWord, chapterNumber: mark.chapterNumber }))
+  nrPaperItemsRef.current = (wrap, chapter, top) => nrMarking ? nrMarking.printPaperNotes(wrap, nrPaperItems(chapter ?? book.chapterNumber), top) : []
   // A note dragged to another line of its chapter (Anders, 16 Dec 2026: "you should also be able to drag and drop
   // them"; noteDrag): the same mark re-attached there, in the edition it was written in. A note on no words stays a
   // point beside its new line; a note on a passage takes the line's words as its passage. Its card, if open, follows.
@@ -12148,7 +12155,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             onChooseEdition={privateBook ? undefined : () => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
             onRetry={() => { const failed = nrFailedChapterRef.current; setReaderLoadError(''); if (failed) void goToChapter(failed.number, failed.landing) }}
             onBack={() => { nrFailedChapterRef.current = null; setReaderLoadError('') }} />}
-          {nr && nrLayout === 'phone' && <nr.NrPageSlide key={book.bookId} turn={pageTurn} holdChapter={nrPhoneChapterWait} chapter={book.chapterNumber} neighbour={nrNeighbour} onEdge={nrEdgeTurn} chapterTurn={nrPhoneChapterTurnRef.current?.chapter === book.chapterNumber ? nrPhoneChapterTurnRef.current.direction : null} />}
+          {nr && nrLayout === 'phone' && <nr.NrPageSlide key={book.bookId} print={nrPrintNotes} turn={pageTurn} holdChapter={nrPhoneChapterWait} chapter={book.chapterNumber} neighbour={nrNeighbour} onEdge={nrEdgeTurn} chapterTurn={nrPhoneChapterTurnRef.current?.chapter === book.chapterNumber ? nrPhoneChapterTurnRef.current.direction : null} />}
         </div>
         )}
         {desktopVoiceOpen && !callMinimized && !nrChat && (
@@ -12712,6 +12719,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const NrSpreadMarginNote = nrMarking.NrSpreadMarginNote
         return <NrSpreadMarginNote chapterNumber={book.chapterNumber} onNote={nrMarginLineNote}
           enabled={!selectionPopup && !nrNoteOpen && !nrChoice && !nrSavedCard && !phoneCard && !shareTarget && !notebookCard} />
+      })()}
+      {nrMarking && nrLayout === 'phone' && nrPhonePaged && (() => {
+        const NrPaperNotes = nrMarking.NrPaperNotes
+        // A note being written has its mark too; closed empty, both go.
+        const items = nrPaperItems(book.chapterNumber)
+        const open = nrOpenNote && nrOpenNote.chapterNumber === book.chapterNumber && nrMarking.isPaperNote(nrOpenNote) && !items.some(item => item.id === nrOpenNote.id) ? [{ id: nrOpenNote.id, kind: 'note' as const, spreadPoint: nrOpenNote.spreadPoint, paragraphIndex: nrOpenNote.paragraphIndex, fromWord: nrOpenNote.fromWord, endParagraphIndex: nrOpenNote.endParagraphIndex, toWord: nrOpenNote.toWord, chapterNumber: nrOpenNote.chapterNumber }] : []
+        return <NrPaperNotes items={[...items, ...open]} layoutKey={`${readingPageIndex}:${readingFontSize}:${book.chapterNumber}`} openId={nrNoteOpen?.id ?? null}
+          enabled={!selectionPopup && !nrNoteOpen && !nrChoice && !nrSavedCard && !phoneCard && !shareTarget && !notebookCard && !chapterCoverTitle}
+          onNote={spot => nrMarginLineNoteRef.current({ paragraphIndex: spot.paragraphIndex, fromWord: spot.word, endParagraphIndex: spot.paragraphIndex, endWord: spot.lastWord, spreadPoint: spot.point })}
+          onOpen={id => nrOpenNumberRef.current(id, 0)} />
       })()}
       {nrPaged && nrMarking && (() => {
         const NrMarginNumbers = nrMarking.NrMarginNumbers
