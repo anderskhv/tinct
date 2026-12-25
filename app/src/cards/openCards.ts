@@ -15,6 +15,7 @@ import { isNativeCapacitor } from '../utils/nativePlatform'
 import { LAB_AUTH_CALLBACK_PATH } from '../lab/labSignInProviders'
 import { safeLabReturnTo } from '../lab/labSignInReturn'
 import { wipeLabDeviceUserData } from '../lab/labSignOut'
+import { sealReaderDataForSignOut } from '../services/signOutSeal'
 import { watchAiAllowance } from '../lab/labAiAllowance'
 import { fetchSubscriptionInfo, premiumOfferIntervals, type SubscriptionInfo } from '../lab/labPremiumOffer'
 import { consumePaymentReturn, type PaymentReturn } from './paymentReturn'
@@ -290,6 +291,9 @@ export async function openAccountCards(options: OpenCardsOptions): Promise<boole
     navigate: url => { location.assign(url) },
     signOut: async (landing = '/library') => {
       if (landing === '/library' && newReaderSwitchedOn() && new URLSearchParams(location.search).get('sharedReader') === '1') landing = '/library?sharedReader=1'
+      // From here this page writes no reader data: the reader's pagehide save, its timers and the library
+      // snapshot would otherwise put this reader's place back after the wipe below (services/signOutSeal.ts).
+      sealReaderDataForSignOut()
       await endSession(supabase?.auth)
       clearSignedInCookie()
       // The next person on this device must not inherit this reader's data.
