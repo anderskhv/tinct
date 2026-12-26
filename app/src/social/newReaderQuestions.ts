@@ -119,12 +119,21 @@ const PAINTINGS: Array<{ kind: PictureKind; value: string; label: string }> = [
 
 let shown = false
 
+/** Seen in this tab: a save that failed or is still on its way does not bring the screen back on the next page. */
+const SEEN_KEY = 'tinct:new-reader-asked'
+function seenHere(): boolean {
+  try { return sessionStorage.getItem(SEEN_KEY) === '1' } catch { return false }
+}
+function answeredHere(): void {
+  try { sessionStorage.setItem(SEEN_KEY, '1') } catch { /* private mode: the account's own mark holds */ }
+}
+
 /** Ask now, or when the reader is next at the library: not over an open book, a card or another dialog. */
 export function askWhenLibraryIsFree(questions: NewReaderQuestions, wait = 400): void {
   const busy = () => document.documentElement.classList.contains('reader-open') || document.hidden
     || Boolean(document.querySelector('iframe[data-tinct-reader],dialog[open],.tcards,.social-prompt,.flybook,[data-screen-back]:not([hidden])'))
   const look = () => {
-    if (shown || !questions.signedIn()) return
+    if (shown || seenHere() || !questions.signedIn()) return
     if (busy()) { setTimeout(look, 700); return }
     openNewReaderQuestions(questions)
   }
@@ -160,6 +169,7 @@ export function openNewReaderQuestions({ token, profile: first, signedIn, change
   const blobs: string[] = []
   let wanted = ''
   const close = () => {
+    answeredHere()
     if (wanted) trackFunnelNow('language_requested', { language: wanted })
     viewport?.removeEventListener('resize', fit)
     viewport?.removeEventListener('scroll', fit)
@@ -174,8 +184,10 @@ export function openNewReaderQuestions({ token, profile: first, signedIn, change
   const skip = () => {
     if (saving) return
     close()
-    if (signedIn()) void saveProfile(token(), { prompted: true }, (url, init) => fetch(url, { ...init, keepalive: true }))
-    done?.()
+    if (!signedIn()) { done?.(); return }
+    // The next page reads the profile at once, and Safari drops a save the page leaves behind: wait for it, briefly.
+    const saved = saveProfile(token(), { prompted: true }, (url, init) => fetch(url, { ...init, keepalive: true }))
+    void Promise.race([saved, new Promise(resolve => setTimeout(resolve, 2000))]).then(() => done?.())
   }
   dialog.addEventListener('cancel', event => { event.preventDefault(); skip() })
 

@@ -5,6 +5,8 @@
  * profile and Google routes are the Worker's own, over a store in memory. An address signs in to the same account until
  * the server stops; a new address is a new reader. "old@…" is a reader from before 24 November 2026.
  *
+ * Every Google sign-in is a new reader.
+ *
  *   npm run build && node scripts/new-user/serve.mjs [--dist <dir>] [--port 3280] [--host 127.0.0.1]
  */
 import { randomUUID } from 'node:crypto'
@@ -41,6 +43,7 @@ function userFor(email, google = false) {
   store.accounts.set(user.id, { email, email_opt_in: false, email_confirmed_at: created, email_consent_version: null })
   return user
 }
+let googleReaders = 0
 const part = value => Buffer.from(JSON.stringify(value)).toString('base64url')
 function session(user) {
   const exp = Math.floor(Date.now() / 1000) + 3600
@@ -85,7 +88,7 @@ async function supabase(request, url) {
   if (at === '/auth/v1/otp') return json({})
   if (at === '/auth/v1/verify') return body.token === '123456' ? json(session(userFor(String(body.email).toLowerCase()))) : json({ code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' }, 403)
   if (at === '/auth/v1/token') {
-    if (url.searchParams.get('grant_type') === 'id_token') return json(session(userFor(`google-${url.searchParams.get('as') ?? 'reader'}@example.com`, true)))
+    if (url.searchParams.get('grant_type') === 'id_token') return json(session(userFor(`google-${++googleReaders}@example.com`, true)))
     const user = users.get(body.refresh_token)
     return user ? json(session(user)) : json({ error: 'invalid_grant' }, 400)
   }

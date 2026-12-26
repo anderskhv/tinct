@@ -41,6 +41,7 @@ describe('a new reader’s name and picture (Anders, 26 Dec 2026)', () => {
     expect(dialog!.querySelector('.nq-status')!.textContent).toBeTruthy()
     expect(dialog!.querySelector('.nq-go')!.textContent).toBe(NEW_READER_COPY.toBook)
     dialog!.querySelector<HTMLElement>('[data-testid="nq-skip"]')!.click()
+    await settle(); await settle()
     expect(done).toHaveBeenCalledOnce()
   })
 })
