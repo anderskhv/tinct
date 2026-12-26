@@ -185,7 +185,7 @@ describe('every removal path uses the motion', () => {
     expect(lib('index.html')).toContain(`taxonomy.js?v=${young}`)
     expect(lib('index.html')).toContain(`browse-groups.js?v=${young}`)
     // Shelf covers as links (20261210seo) changed app.js alone.
-    expect(lib('index.html')).toContain('app.js?v=20261225rest')
+    expect(lib('index.html')).toContain('app.js?v=20261226paper')
     expect(lib('app.js')).toContain(`taxonomy.js?v=${young}`)
     expect(lib('app.js')).toContain(`browse-groups.js?v=${young}`)
     expect(lib('book-metadata.js')).toContain(`taxonomy.js?v=${young}`)
@@ -202,7 +202,7 @@ describe('every removal path uses the motion', () => {
     const bios = '20261112bios'
     expect(lib('app.js')).toContain(`bookshelf.js?v=${young}`)
     expect(lib('app.js')).toContain(`catalogue.js?v=${young}`)
-    expect(lib('app.js')).toContain(`add-to-tinct.js?v=${young}`)
+    expect(lib('app.js')).toContain('add-to-tinct.js?v=20261226paper')
     expect(lib('app.js')).toContain(`shelf-motion.js?v=${motion}`)
     expect(lib('bookshelf.js')).toContain(`reading-table.js?v=${young}`)
     expect(lib('bookshelf.js')).toContain(`bookshelf-view.js?v=${young}`)
@@ -214,7 +214,7 @@ describe('every removal path uses the motion', () => {
     expect(lib('reading-table.js')).toContain(`catalogue.js?v=${young}`)
     expect(lib('reading-table.js')).toContain(`cover-assets.js?v=${tag}`)
     expect(lib('catalogue.js')).toContain(`cover-assets.js?v=${tag}`)
-    expect(lib('catalogue.js')).toContain(`add-to-tinct.js?v=${young}`)
+    expect(lib('catalogue.js')).toContain('add-to-tinct.js?v=20261226paper')
     expect(lib('catalogue.js')).toContain(`library-2-reading.js?v=${ocr}`)
     expect(lib('boot.js')).toContain(`library-2-reading.js?v=${ocr}`)
     // A module imported under two tags would load twice: every importer names the same one.

@@ -319,8 +319,8 @@ describe('worker SEO routing', () => {
     expect(resp.status).toBe(404)
     expect(resp.headers.get('Content-Type')).toContain('text/html')
     const html = await resp.text()
-    expect(html).toContain('Tinct')
-    expect(html).toContain('href="/read/"')
+    expect(html).toContain('This page isn’t on the shelf.')
+    expect(html).toContain('<a class="site-pill" href="/">Browse the library</a>')
   })
 
   it('keeps missing files as plain 404s rather than serving an HTML page', async () => {

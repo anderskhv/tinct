@@ -8,6 +8,7 @@ import { isPublicBookId } from '../../../public/lab/public-books.js'
 import { composeBookLibraryPage, prefillLibraryHero, readGeneratedBookPage, type GeneratedBookPage } from '../lib/bookLibraryPage'
 import { dataJsonCacheControl, withStaticCache } from '../lib/staticCache'
 import { PLAY_BOOK_PAGE_PREFIX, isFirstScene, isScenePage, playBookPagePath, scenePageForChapter } from '../lib/scenePages'
+import { NOT_FOUND, deadEndDocument } from '../../seo/sitePage'
 import { DANISH_UNIT_RE, NUDANSK_LINK_PREFIX, nudanskBookForSlug } from '../../seo/nudanskLinks'
 import { DANISH_PACK_PREFIX, danishBookPagePath, danishPageEntry } from '../lib/danishPages'
 import { DANISH_AUTHOR_NAMES, danishTitlesFor } from '../../data/danishTitles'
@@ -198,16 +199,7 @@ async function serveStaticHtml(
 // visitor in the legacy reader app. Serve the committed /404.html instead,
 // with a real 404 status, and keep a minimal inline copy as the last resort
 // in case the asset is missing from a build.
-const INLINE_NOT_FOUND_HTML = `<!doctype html><html lang="en"><head><meta charset="UTF-8">`
-  + `<meta name="viewport" content="width=device-width, initial-scale=1">`
-  + `<meta name="robots" content="noindex, noarchive"><title>Page not found \u2014 Tinct</title>`
-  + `<link rel="stylesheet" href="/fonts/tinct-fonts.css">`
-  + `<style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#071723;`
-  + `color:#f4eddf;font-family:'EB Garamond',Georgia,serif;text-align:center;padding:24px}`
-  + `h1{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:clamp(30px,6vw,46px);margin:0 0 16px}`
-  + `a{color:#f4eddf}</style></head><body><main><p>Tinct.</p>`
-  + `<h1>This page isn\u2019t on the shelf.</h1>`
-  + `<p><a href="/read/">Browse the library</a></p></main></body></html>`
+const INLINE_NOT_FOUND_HTML = deadEndDocument(NOT_FOUND)
 
 /** A request for a missing file (image, script, manifest) stays a plain 404. */
 function missingFileResponse(requestMethod: string): Response {

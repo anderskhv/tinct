@@ -176,12 +176,17 @@ describe('the profile page HTML', () => {
     expect(html).not.toMatch(/Settings/)
   })
 
-  it('the page nobody may see is the same for every handle; with a link it offers Follow', () => {
-    expect(profileMissingHtml()).not.toContain('profile-follow')
-    const withFollow = profileMissingHtml(followButtonHtml({ relation: null, handle: 'bea' }))
-    expect(withFollow).toContain('No profile here')
-    expect(withFollow).toContain('/sign-in?returnTo=%2F%40bea')
+  it('the page nobody may see is the same for every handle, offers nobody to follow, and signing in leads back to it', () => {
+    const page = profileMissingHtml('bea')
+    expect(page).toContain('No profile here.')
+    expect(page).toContain('Browse the library')
+    // No Follow button since 26 Dec 2026: there may be nobody to follow.
+    expect(page).not.toMatch(/profile-follow|>Follow/)
+    expect(page).toContain('href="/sign-in?returnTo=%2F%40bea"')
+    expect(page.replace(/bea/g, 'cal')).toBe(profileMissingHtml('cal'))
+    // An address that cannot be a handle leads nowhere after sign-in.
+    expect(profileMissingHtml()).toContain('href="/sign-in"')
     // A one-way follow is a request until followed back (changed on request, 19 Oct 2026: was Following).
-    expect(profileMissingHtml(followButtonHtml({ relation: 'follower', handle: 'bea' }))).toContain('>Requested</button>')
+    expect(followButtonHtml({ relation: 'follower', handle: 'bea' })).toContain('>Requested</button>')
   })
 })

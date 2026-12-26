@@ -1,5 +1,6 @@
 import { nudanskBookPath } from './nudanskLinks'
 import { readFileSync } from 'node:fs'
+import { JSDOM } from 'jsdom'
 import { describe, expect, it } from 'vitest'
 import { BOOKS, getBook } from '../data/bookRegistry'
 import { danishTitlesFor } from '../data/danishTitles'
@@ -7,6 +8,7 @@ import { OFFERED_DANISH_EDITIONS } from '../data/editionAvailability'
 import { handleSeoAndStaticRequest } from '../worker/routes/seo'
 import type { Book } from '../types'
 import {
+  CATEGORY_PILLS,
   DANISH_SHELVES,
   danishAuthor,
   freeReaderHref,
@@ -14,12 +16,13 @@ import {
   modernEnglishBooks,
   modernEnglishShelves,
   modernEnglishSource,
+  openingPassage,
   nudanskBooks,
   renderModernEnglishPage,
 } from './modernEnglishPage'
 
 // The modern-English page (docs/modern-english/BUILD-BRIEF.md): built from the registry, listed since 23 Nov 2026, selling nothing.
-const ASSETS = { css: '/lab/modern-english/modern-english.css?v=1', js: '/lab/modern-english/modern-english.js?v=1' }
+const ASSETS = { site: '/lab/site/site.css?v=1', page: '/lab/site/site.js?v=1', css: '/lab/modern-english/modern-english.css?v=1', js: '/lab/modern-english/modern-english.js?v=1' }
 
 const book = (over: Partial<Book>): Book => ({
   id: 'test-book', title: 'Test', author: 'Someone',
@@ -61,6 +64,10 @@ describe('the book list comes from the registry', () => {
   it('shelves the books in the library house order, each by date', () => {
     const shelves = modernEnglishShelves(modernEnglishBooks())
     expect(shelves.map(shelf => shelf.house).slice(0, 4)).toEqual(['philosophy', 'politics', 'drama', 'novel'])
+    // The houses with a book or two share one shelf (26 Dec 2026), so every shelf has a pill and no row is one cover.
+    expect(shelves.map(shelf => shelf.house).sort()).toEqual(CATEGORY_PILLS.map(pill => pill.house).sort())
+    for (const shelf of shelves) expect(shelf.books.length, shelf.house).toBeGreaterThan(2)
+    expect(shelves.reduce((sum, shelf) => sum + shelf.books.length, 0)).toBe(modernEnglishBooks().length)
     for (const shelf of shelves) expect(shelf.books.map(entry => entry.ySort)).toEqual([...shelf.books.map(entry => entry.ySort)].sort((a, b) => a - b))
   })
 })
@@ -75,17 +82,18 @@ describe('the page', () => {
     for (const link of links) expect(link).toMatch(/^\/reader\?book=[a-z0-9-]+&mode=free&ref=modern-english$/)
   })
 
-  it('is indexable with its canonical, has no top bar, sells nothing and links nothing unlisted', () => {
+  it('is indexable with its canonical, sells nothing and links nothing unlisted', () => {
     // Listed on 23 Nov 2026 (Anders): no robots meta, and the canonical names the page.
     expect(html).not.toMatch(/<meta name="robots"/)
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/modern-english">')
     expect(html).toContain('<h1>100+ classics in modern translation. Free.</h1>')
     expect(html).toContain('A way in, not a scholarly translation. Free to read, in both versions.')
-    expect(html).not.toMatch(/sign-in|Sign in|Premium|Subscribe|\$\d/)
+    expect(html).not.toMatch(/Premium|Subscribe|\$\d/)
     expect(html).not.toMatch(/href="\/try\b/)
-    expect(html).not.toContain('<header')
-    // The one brand mark (Anders, 23 Nov): a wordmark to the library, and no account prompt.
-    expect(html).toContain('<a class="me-wordmark" href="/" aria-label="Tinct library">Tinct.</a>')
+    // The topic pages' shared top bar (26 Dec 2026, approved by Anders; there was none before): the wordmark and the
+    // library, and one quiet way in, which site.js takes away for a signed-in reader.
+    expect(html).toContain('<a class="site-logo" href="/" aria-label="Tinct home">tinct</a>')
+    expect(html.match(/href="\/sign-in[^"]*"[^>]*>/g)).toEqual(['href="/sign-in" data-site-signin>'])
     // Cross-links to the sibling collection pages (1 Dec 2026).
     expect(html).toContain('<a href="/shakespeare">Shakespeare in modern English</a>')
     expect(html).toContain('<a href="/nudansk" lang="da">Klassikere på nudansk</a>')
@@ -111,9 +119,40 @@ describe('the page', () => {
     expect(html).toContain(`<span class="me-card-author">${jowett[0].author}</span><span class="me-card-source">${jowett[0].source}</span>`)
   })
 
-  it('has one pill per category and period, each a toggle', () => {
-    expect(html.match(/data-kind="house"/g)).toHaveLength(5)
-    expect(html.match(/data-kind="era"/g)).toHaveLength(6)
+  it('has one row of pills, All and a shelf each, and every shelf shows all of its books on request', () => {
+    const pills = [...html.matchAll(/<button type="button" aria-pressed="(true|false)" data-house="([^"]*)">([^<]+)</g)].map(match => match.slice(1))
+    expect(pills).toEqual([['true', '', 'All'], ...CATEGORY_PILLS.map(pill => ['false', pill.house, pill.label])])
+    for (const shelf of modernEnglishShelves(modernEnglishBooks())) expect(html).toMatch(new RegExp(`class="me-all"[^>]* data-house="${shelf.house}">All ${shelf.books.length}</button>`))
+  })
+
+  it('opens on Moby Dick in both editions, in the edition files\' own words; a passage that moved fails the build', () => {
+    const file = (key: string) => JSON.parse(readFileSync(`public/data/editions/moby-dick-${key}.json`, 'utf8'))
+    for (const [key, locale, line] of [['modern-en', 'en', 'Modern English'], ['modern-da', 'da', 'Nudansk']] as const) {
+      const passage = openingPassage(file('original-en'), file(key), key)
+      expect(file('original-en').chapters[0].paragraphs[0].startsWith(passage.original)).toBe(true)
+      expect(file(key).chapters[0].paragraphs[0].startsWith(passage.modern)).toBe(true)
+      const page = new JSDOM(renderModernEnglishPage(ASSETS, undefined, locale, passage)).window.document
+      expect(page.querySelector('[data-edition="original"] p:last-child')!.textContent).toBe(passage.original)
+      expect(page.querySelector('[data-edition="modern"] p:last-child')!.textContent).toBe(passage.modern)
+      expect([...page.querySelectorAll('.site-edition')].map(node => node.textContent)).toEqual(['Original, 1851', line])
+    }
+    expect(() => openingPassage(file('original-en'), { chapters: [{ number: 1, title: 'x', paragraphs: ['Something else.'] }] }, 'modern-en')).toThrow(/no longer in the opening/)
+  })
+
+  it('a pill or a shelf\'s own button shows that shelf alone, whole; All brings the rest back', () => {
+    const dom = new JSDOM(html, { runScripts: 'outside-only' })
+    dom.window.Element.prototype.scrollIntoView = () => {}
+    dom.window.eval(readFileSync('public/lab/modern-english/modern-english.js', 'utf8'))
+    const { document } = dom.window
+    document.dispatchEvent(new dom.window.Event('DOMContentLoaded'))
+    const shown = () => [...document.querySelectorAll<HTMLElement>('.me-shelf')].filter(shelf => !shelf.hidden).map(shelf => shelf.dataset.house)
+    const pressed = () => document.querySelector('.me-pills [aria-pressed="true"]')!.textContent
+    document.querySelector<HTMLButtonElement>('.me-all[data-house="drama"]')!.click()
+    expect([shown(), pressed()]).toEqual([['drama'], 'Drama'])
+    expect(document.querySelector('.me-shelf[data-house="drama"]')!.classList.contains('is-all')).toBe(true)
+    document.querySelector<HTMLButtonElement>('.me-pills [data-house=""]')!.click()
+    expect([shown().length, pressed()]).toEqual([CATEGORY_PILLS.length, 'All'])
+    expect(document.querySelector('.is-all')).toBeNull()
   })
 
   it('is served indexable by the Worker and is in the sitemap and llms.txt', async () => {
@@ -191,23 +230,22 @@ describe('the Danish page', () => {
     expect(shelves.map(shelf => shelf.title)).toEqual(DANISH_SHELVES.map(shelf => shelf.label))
     expect(shelves.reduce((sum, shelf) => sum + shelf.books.length, 0)).toBe(list.length)
     expect(list.find(entry => entry.id === 'a-little-princess')!.house).toBe('kids')
-    expect(html.match(/data-kind="house"/g)).toHaveLength(6)
-    expect(html).toContain('>Børn og unge</button>')
-    expect(html).toContain('>1500–1600-tallet</button>')
+    expect([...html.matchAll(/<button type="button" aria-pressed="(?:true|false)"[^>]*>([^<]+)</g)].map(match => match[1])).toEqual(['Alle', ...DANISH_SHELVES.map(shelf => shelf.label)])
   })
 
   it('is in Danish, with its canonical, the hreflang pair and Danish share tags', () => {
     expect(html).toContain('<html lang="da">')
     expect(html).toContain('<title>De største klassikere på nudansk, gratis | Tinct</title>')
     expect(html).toContain('<h1>De største klassikere på nudansk. Gratis.</h1>')
-    expect(html).toContain('<p class="me-sub">Originalen er altid ét tryk væk.</p>')
+    expect(html).toContain('<p class="site-sub">Originalen er altid ét tryk væk.</p>')
     expect(html).toContain('placeholder="Søg på titel eller forfatter"')
     expect(html).toContain('data-empty="Ingen bøger fundet"')
     expect(html).toContain(`<meta name="description" content="${list.length} klassikere på nudansk, gratis at læse, med originalen ét tryk væk.">`)
     expect(html).toContain('<meta property="og:title" content="De største klassikere på nudansk, gratis">')
     expect(html).toContain('<meta property="og:locale" content="da_DK">')
     expect(html).not.toMatch(/<meta name="robots"/)
-    expect(html).not.toMatch(/sign-in|Sign in|Premium|Subscribe|\$\d/)
+    expect(html).toContain('<a class="site-wide" href="/">Bibliotek</a><a href="/sign-in" data-site-signin>Log ind</a>')
+    expect(html).not.toMatch(/Sign in|Premium|Subscribe|\$\d/)
     for (const page of [html, renderModernEnglishPage(ASSETS)]) {
       expect(page).toContain('<link rel="alternate" hreflang="en" href="https://tinct.app/modern-english">')
       expect(page).toContain('<link rel="alternate" hreflang="da" href="https://tinct.app/nudansk">')

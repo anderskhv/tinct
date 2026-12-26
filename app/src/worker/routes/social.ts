@@ -77,7 +77,7 @@ import {
   type BoardCard,
   type ReportReason,
 } from '../../social/socialRules'
-import { followButtonHtml, profileDocument, profileMissingHtml, type ProfileBook, type ProfilePageData, type ProfilePicture } from '../../social/profilePageView'
+import { profileDocument, profileMissingHtml, type ProfileBook, type ProfilePageData, type ProfilePicture } from '../../social/profilePageView'
 import { finishedBookIds, formatDuration, plausibleToday, readingTimeStats, utcDay, type LedgerRow } from '../../readingTime/model'
 import { chapterNumbersOf, yourReadingView, type CatalogueEntry } from '../../readingTime/yourReading'
 import { isShareableBookId } from '../../readingTime/privateBook'
@@ -728,8 +728,8 @@ export async function serveProfilePage(request: Request, env: SocialEnv, deps: S
   }
   const html = data
     ? profileDocument(data, { handle, loading: false, markers })
-    // The same page for every handle nobody may see: Follow (signing in) for any well-formed link.
-    : profileDocument(null, { handle, loading: false, markers }).replace('<main data-main></main>', `<main data-main>${profileMissingHtml(handleProblem(handle) === 'format' ? undefined : followButtonHtml({ relation: null, handle }))}</main>`)
+    // The same page for every handle nobody may see; signing in leads back to any well-formed link.
+    : profileDocument(null, { handle, loading: false, markers }).replace('<main data-main></main>', `<main data-main>${profileMissingHtml(handleProblem(handle) === 'format' ? undefined : handle)}</main>`)
   return new Response(request.method === 'HEAD' ? null : html, { status: data ? 200 : 404, headers: pageHeaders() })
 }
 

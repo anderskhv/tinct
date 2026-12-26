@@ -18,15 +18,16 @@ import {
   type VerseLineFile,
 } from './shakespearePage'
 
-// The Shakespeare page at /shakespeare (mockup approved by Anders, 27 Nov 2026): the About page's layout, showing
-// only Shakespeare in the original and in modern English.
-const ASSETS = { tokens: '/lab/tinct-ui.css?v=1', about: '/lab/try/try.css?v=1', css: '/lab/shakespeare/shakespeare.css?v=1', js: '/lab/shakespeare/shakespeare.js?v=1' }
+// The Shakespeare page at /shakespeare (27 Nov 2026; the open book since the design audit he approved on
+// 26 Dec 2026): only Shakespeare in the original and in modern English.
+const ASSETS = { site: '/lab/site/site.css?v=1', page: '/lab/site/site.js?v=1', css: '/lab/shakespeare/shakespeare.css?v=1' }
 const json = <T>(file: string): T => JSON.parse(readFileSync(file, 'utf8')) as T
 const original = json<EditionFile>('public/data/editions/hamlet-original-en.json')
 const modern = json<EditionFile>('public/data/editions/hamlet-modern-en.json')
 const lines = json<VerseLineFile>('public/data/editions/hamlet-lines.json')
 const css = readFileSync('public/lab/shakespeare/shakespeare.css', 'utf8')
-const script = readFileSync('public/lab/shakespeare/shakespeare.js', 'utf8')
+const site = readFileSync('public/lab/site/site.css', 'utf8')
+const script = readFileSync('public/lab/site/site.js', 'utf8')
 
 const plays = shakespearePlays()
 const demo = shakespeareDemo(original, modern, lines, getBook('hamlet')!)
@@ -115,7 +116,7 @@ describe('the passage is Hamlet, Act 3, Scene 1, from the two editions', () => {
   it('shows the edition files\' own words, row by row, with nothing added, changed or left out between them', () => {
     expect(demo.title).toBe('Hamlet')
     expect(demo.scene).toBe('Act 3, Scene 1')
-    expect(demo.rows).toHaveLength(5)
+    expect(demo.rows).toHaveLength(3)
     const shownOriginal = demo.rows.map(row => row.original.join(' ')).join(' ')
     const shownModern = demo.rows.map(row => row.modern).join(' ')
     // One unbroken stretch of each edition's paragraph, from its first word.
@@ -124,7 +125,7 @@ describe('the passage is Hamlet, Act 3, Scene 1, from the two editions', () => {
     expect(shownOriginal.endsWith(DEMO_PASSAGE.original.last)).toBe(true)
     expect(shownModern.endsWith(DEMO_PASSAGE.modern.last)).toBe(true)
     expect(demo.rows[0].original).toEqual(['HAMLET. To be, or not to be, that is the question:'])
-    expect(demo.rows[3].modern).toBe(modernSpeech.slice(modernSpeech.indexOf('To die, to sleep.'), modernSpeech.indexOf('Because in that sleep')).trim())
+    expect(demo.rows[2].modern).toBe(modernSpeech.slice(modernSpeech.indexOf('To die — to sleep'), modernSpeech.indexOf('To die, to sleep.')).trim())
     for (const row of demo.rows) {
       expect(row.modern.length).toBeGreaterThan(0)
       for (const line of row.original) expect(originalSpeech).toContain(line)
@@ -157,32 +158,32 @@ describe('the passage is Hamlet, Act 3, Scene 1, from the two editions', () => {
         : chapter),
     })
     const book = getBook('hamlet')!
-    expect(() => shakespeareDemo(changed(original, paragraph => paragraph.replace('For in that sleep', 'In that sleep')), modern, lines, book)).toThrow(/no longer in the passage/)
+    expect(() => shakespeareDemo(changed(original, paragraph => paragraph.replace('To die—to sleep', 'To die, or sleep')), modern, lines, book)).toThrow(/no longer in the passage/)
     expect(() => shakespeareDemo(original, changed(modern, paragraph => paragraph.replace('Is it nobler', 'Which is nobler')), lines, book)).toThrow(/no longer in the passage/)
     expect(() => shakespeareDemo(changed(original, () => 'KING. Something else.'), modern, lines, book)).toThrow(/is not in hamlet/)
     expect(() => shakespeareDemo({ chapters: [] }, modern, lines, book)).toThrow(/has no "Act 3, Scene 1"/)
     // A reworded modern line is shown as the edition now has it.
-    const reworded = shakespeareDemo(original, changed(modern, paragraph => paragraph.replace('Yes, there\'s the problem.', 'Yes, that is the catch.')), lines, book)
-    expect(reworded.rows[3].modern).toContain('Yes, that is the catch.')
+    const reworded = shakespeareDemo(original, changed(modern, paragraph => paragraph.replace('devoutly to be wished for.', 'an end devoutly to be wished for.')), lines, book)
+    expect(reworded.rows[2].modern).toContain('an end devoutly to be wished for.')
   })
 
-  it('sets both editions in each row, the original line by line', () => {
-    expect(html.match(/<div class="shk-row">/g)).toHaveLength(demo.rows.length)
-    expect(html).toContain('<div class="shk-heads"><span>As written</span><span>In modern English</span></div>')
-    expect(html).toContain('<p class="shk-original"><span class="shk-line">HAMLET. To be, or not to be, that is the question:</span></p><p class="shk-modern">HAMLET. To be, or not to be — that is the question.</p>')
-    expect(html).toContain('<span class="shk-book">Hamlet</span>')
-    expect(html).toContain('· Act 3, Scene 1 ')
-    for (const row of demo.rows) expect(text(html)).toContain(row.modern)
+  it('sets the original, line by line, on the left page and the modern English on the right', () => {
+    const document = new JSDOM(html).window.document
+    const [left, right] = [...document.querySelectorAll('.site-open .site-page')]
+    expect([left.getAttribute('data-edition'), right.getAttribute('data-edition')]).toEqual(['original', 'modern'])
+    const head = (page: Element) => ['.site-page-title', '.site-edition'].map(part => page.querySelector(part)!.textContent)
+    expect(head(left)).toEqual(['Hamlet', 'As he wrote it'])
+    expect(head(right)).toEqual(['Act 3, Scene 1', 'In modern English'])
+    expect([...left.querySelectorAll('.site-line')].map(line => line.textContent)).toEqual(demo.rows.flatMap(row => row.original))
+    expect([...right.querySelectorAll('p:not(.site-page-title)')].map(line => line.textContent)).toEqual(demo.rows.map(row => row.modern))
   })
 })
 
 describe('the page', () => {
-  it('says what the mockup says: the headline, the line under it and Pick a play, which leads to the plays', () => {
-    expect(html).toContain('<h1 class="shk-headline">Shakespeare as he wrote it, and in plain English.</h1>')
-    expect(html).toContain('<p class="shk-sub">Every line as he wrote it, next to the same line in plain English.</p>')
-    expect(html).toContain('<a class="shk-pick" href="#plays">Pick a play <span aria-hidden="true">↓</span></a>')
+  it('says the headline and one line, once each, and then shows the book and the plays', () => {
+    expect(html).toContain('<h1>Shakespeare as he wrote it, and in plain English.</h1>')
+    expect(html).toContain('<p class="site-sub">Line by line, free.</p>')
     expect(html).toContain('<section class="shk-plays" id="plays" aria-labelledby="plays-title">')
-    expect(html).toContain('<p>Every one in the original and in modern English, free.</p>')
     expect(html.match(/<h1\b/g)).toHaveLength(1)
     expect(SHAKESPEARE_COPY.plays(23)).toBe('All 23 plays')
   })
@@ -199,16 +200,16 @@ describe('the page', () => {
   it('has no Questions section: the plays are the last thing before the footer (Anders, 27 Nov 2026)', () => {
     expect(html).not.toMatch(/id="questions"|<details|try-below|try-section/)
     expect(text(html)).not.toMatch(/\bQuestions\b/)
-    expect(html).toMatch(/<\/ul>\s*<\/section>\s*<\/main>\s*<footer class="try-footer">/)
+    expect(html).toMatch(/<\/ul>\s*<\/section>\s*<\/main>\s*<footer class="site-foot">/)
   })
 
-  it('is indexable and self-canonical, with the About page\'s stylesheet before its own and no inline script', () => {
+  it('is indexable and self-canonical, with the shared stylesheet before its own and no inline script', () => {
     expect(html).not.toMatch(/<meta name="robots"/)
     expect(html).toContain('<link rel="canonical" href="https://tinct.app/shakespeare">')
     expect(html).toContain('<meta property="og:url" content="https://tinct.app/shakespeare">')
     expect(html).toContain('<title>Shakespeare in the original and in modern English | Tinct</title>')
-    expect(html.indexOf(ASSETS.tokens)).toBeLessThan(html.indexOf(ASSETS.about))
-    expect(html.indexOf(ASSETS.about)).toBeLessThan(html.indexOf(ASSETS.css))
+    expect(html.indexOf(ASSETS.site)).toBeGreaterThan(0)
+    expect(html.indexOf(ASSETS.site)).toBeLessThan(html.indexOf(ASSETS.css))
     // The Worker's content policy allows scripts from files only; structured data (JSON-LD) is data, never run.
     for (const tag of html.match(/<script\b[^>]*>/g)!.filter(tag => !tag.includes('type="application/ld+json"'))) expect(tag).toMatch(/\ssrc="\/lab\//)
     expect(html).not.toMatch(/\son[a-z]+="/)
@@ -216,49 +217,53 @@ describe('the page', () => {
   })
 
   it('keeps to the design rules: the three type roles, never mono, no capitals by style', () => {
-    const rules = css.replace(/\/\*[\s\S]*?\*\//g, '')
-    expect(rules).not.toMatch(/mono|Courier|Menlo|Consolas/i)
-    expect(css).not.toMatch(/text-transform|small-caps/)
-    for (const family of css.match(/var\(--tui-font-[a-z]+\)/g)!) expect(['var(--tui-font-display)', 'var(--tui-font-serif)', 'var(--tui-font-ui)']).toContain(family)
-    // Every face is one of the design system's three roles, never a family named here.
-    for (const declared of rules.matchAll(/\bfont(?:-family)?:\s*([^;]+);/g)) expect(declared[1], declared[0]).toMatch(/var\(--tui-font-(display|serif|ui)\)$/)
-    // Titles in Playfair Display, the passage and the play names in EB Garamond.
-    expect(css).toMatch(/\.shk-headline \{[^}]*var\(--tui-font-display\)/)
-    expect(css).toMatch(/\.shk-row p \{[^}]*var\(--tui-font-serif\)/)
-    expect(css).toMatch(/\.shk-covers a \{[^}]*var\(--tui-font-serif\)/)
+    for (const sheet of [css, site]) {
+      const rules = sheet.replace(/\/\*[\s\S]*?\*\//g, '')
+      expect(rules).not.toMatch(/mono|Courier|Menlo|Consolas|text-transform|small-caps/i)
+      // Every face is one of the three roles (or the surrounding one), never a family named in a rule.
+      for (const declared of rules.matchAll(/[\s{;]font(?:-family)?:\s*([^;}]+)/g)) expect(declared[1], declared[0]).toMatch(/var\(--site-(display|book|ui)\)$|^inherit$/)
+    }
+    // Titles in Playfair Display, the passage in EB Garamond.
+    expect(site).toMatch(/\.site-hero h1 \{[^}]*var\(--site-display\)/)
+    expect(site).toMatch(/\.site-page \{[^}]*var\(--site-book\)/)
   })
 })
 
 describe('desktop shows both editions with no switch; a phone shows one, behind a switch that works', () => {
   it('hides the switch on the desktop and the second edition on a phone, in the stylesheet', () => {
-    const [desktop, phone] = css.split('@media (max-width: 899px)')
-    expect(desktop).toMatch(/\.shk-switch \{ display: none; \}/)
+    const [desktop, phone] = site.split('@media (max-width: 699px)')
+    expect(desktop).toMatch(/\.site-switch \{ display: none; \}/)
     expect(desktop).not.toMatch(/data-view/)
-    expect(phone).toMatch(/\.shk-switch \{ display: inline-flex;/)
-    expect(phone).toContain('.shk-reader[data-view="original"] .shk-modern, .shk-reader[data-view="modern"] .shk-original { display: none; }')
-    expect(phone).toMatch(/\.shk-heads \{ display: none; \}/)
+    expect(phone).toMatch(/\.site-switch \{ display: inline-flex;/)
+    expect(phone).toContain('.site-open[data-view="original"] [data-edition="modern"], .site-open[data-view="modern"] [data-edition="original"] { display: none; }')
     // Only Original and Modern: the phone reader has no Both view.
-    expect(html.match(/data-shk-view="[a-z]+"/g)).toEqual(['data-shk-view="original"', 'data-shk-view="modern"'])
+    expect(html.match(/data-open-view="[a-z]+"/g)).toEqual(['data-open-view="original"', 'data-open-view="modern"'])
   })
 
-  it('switches the passage between Original and Modern, and marks the one in use', () => {
-    const dom = new JSDOM(html, { runScripts: 'outside-only' })
+  const run = (cookie = '') => {
+    const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://tinct.app/shakespeare' })
+    if (cookie) dom.window.document.cookie = cookie
     dom.window.eval(script)
-    const { document } = dom.window
-    const reader = document.querySelector('[data-shk-reader]')!
-    const [originalButton, modernButton] = [...reader.querySelectorAll<HTMLButtonElement>('[data-shk-view]')]
-    expect(reader.getAttribute('data-view')).toBe('original')
-    expect(originalButton.getAttribute('aria-pressed')).toBe('true')
-    modernButton.click()
-    expect(reader.getAttribute('data-view')).toBe('modern')
-    expect(modernButton.getAttribute('aria-pressed')).toBe('true')
-    expect(originalButton.getAttribute('aria-pressed')).toBe('false')
-    originalButton.click()
-    expect(reader.getAttribute('data-view')).toBe('original')
-    expect(originalButton.getAttribute('aria-pressed')).toBe('true')
-    expect(modernButton.getAttribute('aria-pressed')).toBe('false')
+    return dom.window.document
+  }
+  it('switches the passage between Original and Modern, and marks the one in use', () => {
+    const book = run().querySelector('[data-open-book]')!
+    const buttons = [...book.querySelectorAll<HTMLButtonElement>('[data-open-view]')]
+    const state = () => [book.getAttribute('data-view'), ...buttons.map(button => button.getAttribute('aria-pressed'))]
+    expect(state()).toEqual(['original', 'true', 'false'])
+    buttons[1].click()
+    expect(state()).toEqual(['modern', 'false', 'true'])
+    buttons[0].click()
+    expect(state()).toEqual(['original', 'true', 'false'])
     // Nothing on the page calls the server or keeps anything on the device.
-    expect(script).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|document\.cookie/)
+    expect(script).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|document\.cookie\s*=/)
+  })
+
+  it('asks a visitor to sign in, never a signed-in reader', () => {
+    expect(run().querySelectorAll('[data-site-signin]')).toHaveLength(1)
+    const signedIn = run('tinct_auth=1')
+    expect(signedIn.querySelectorAll('[data-site-signin], .site-wide')).toHaveLength(0)
+    expect(signedIn.querySelector('.site-top')!.textContent).toContain('Library')
   })
 })
 
@@ -287,7 +292,7 @@ describe('built and served like the modern-English page', () => {
     expect(page.headers.get('Cache-Control')).toBe('public, max-age=300, stale-while-revalidate=86400')
     expect(page.headers.get('Content-Security-Policy')).toContain("script-src 'self'")
     const served = await page.text()
-    expect(served).toContain('<h1 class="shk-headline">Shakespeare as he wrote it, and in plain English.</h1>')
+    expect(served).toContain('<h1>Shakespeare as he wrote it, and in plain English.</h1>')
     expect(served).toContain('<meta property="og:image" content="https://tinct.app/brand/')
     // Signed-in readers may see it: no redirect.
     const signedIn = await get('/shakespeare', 'tinct_auth=1')
@@ -313,7 +318,7 @@ describe('built and served like the modern-English page', () => {
 // The crawl graph (SEO, 1 Dec 2026): home, the library hub and the Modern English page, never the noindex /library.
 describe('links', () => {
   it('links home, the library hub and Classics in modern English, never /library', () => {
-    expect(html).toContain('<a class="try-logo" href="/" aria-label="Tinct home">Tinct.</a>')
+    expect(html).toContain('<a class="site-logo" href="/" aria-label="Tinct home">tinct</a>')
     expect(html).toContain('<a href="/read/">Library</a>')
     expect(html).toContain('<a href="/modern-english">Classics in modern English</a>')
     expect(html).not.toMatch(/href="\/library|href="\/read"/)

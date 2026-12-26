@@ -401,7 +401,7 @@ async function main() {
         await page.getByRole('button', { name: 'Add', exact: true }).click()
         // The rights step a chosen file gets, naming the file by the server's answer.
         await page.locator('.own-file-dialog[data-step="rights"]').waitFor({ timeout: 20000 })
-        assert.equal(await page.locator('.own-file-rights-intro strong').innerText(), 'variational-bayes.pdf')
+        assert.equal(await page.locator('.own-file-card strong').innerText(), 'variational-bayes.pdf')
         await shot(page, `11-pdf-link-rights-${name}`)
         await page.locator('.own-file-rights-box').check()
         await page.locator('.own-file-continue').click()

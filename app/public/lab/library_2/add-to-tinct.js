@@ -17,7 +17,7 @@ import {importedReaderHref,addEngine,loadFileEngine,pasteTooLong,pasteBook,saveP
 import {pasteBox} from './paste-box.js?v=20261109add3';
 import {htmlText} from './paste-text.js?v=20261109add3';
 import {createQueue,prepareQueuedFile,isTextFile,QUEUE_COPY} from './own-queue.js?v=20261109add3';
-import {ADD_TITLE,LINK_COPY,choiceList,filesRoute,linkForm,backButton} from './add-choices.js?v=20261109add3';
+import {ADD_TITLE,LINK_COPY,choiceList,filesRoute,linkForm,backButton,fileCard} from './add-choices.js?v=20261226paper';
 export {addEngine,loadFileEngine};
 
 /** The page's account state: boot.js sets the class from the signed-in cookie; the reading bridge keeps it in step with Supabase (library2:auth). */
@@ -166,7 +166,7 @@ const button=(cls,text)=>{const b=make('button',cls,text);b.type='button';return
 export function openFileDialog({from=null,onSearch=null,checking=false,authorize=async()=>true,assessPdf=bytes=>addEngine().then(api=>api.assessPdf?.(bytes)),engine=loadFileEngine,go=href=>location.assign(href),keep=putHandoff,fallback=ADD_FILE_HANDOFF_PAGE,showShelf=showMyShelf}={}){
  closeFileDialog();
  // Tinct UI's dialog (/lab/tinct-ui.css, docs/design-system.md) in the library's dark room.
- const layer=make('div','tui-scrim own-file-layer');layer.dataset.testid='own-file-dialog';layer.dataset.tuiTheme='dark';
+ const layer=make('div','tui-scrim own-file-layer add-paper');layer.dataset.testid='own-file-dialog';layer.dataset.tuiTheme='light';
  const box=make('div','tui-dialog own-file-dialog add-own');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','own-file-title');
  const title=make('h2','tui-dialog__title',OWN_BOOK_COPY.title);title.id='own-file-title';
  const head=make('div','tui-dialog__head');head.append(title);
@@ -222,17 +222,16 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
  };
  const note=text=>{const line=content.querySelector('.own-file-note');if(line)line.textContent=text;};
  // The rights confirmation, once per account (Add a book's wording; the engine records it).
- const confirmRights=(engineApi,name)=>new Promise(resolve=>{
+ const confirmRights=(engineApi,name,several=false)=>new Promise(resolve=>{
   delete box.dataset.busy;
-  const intro=make('p','tui-dialog__body own-file-rights-intro');
-  intro.append('Tinct opens ',make('strong','',name),' here and keeps a private copy in your account, so you can open it on your other devices. It is never shared.');
+  const intro=make('p','tui-dialog__body own-file-rights-intro',several?'Tinct opens these here and keeps private copies in your account, so you can open them on your other devices. They are never shared.':'Tinct opens this here and keeps a private copy in your account, so you can open it on your other devices. It is never shared.');
   const label=make('label','tui-check own-file-rights');const check=make('input');check.type='checkbox';check.className='own-file-rights-box';label.append(check,make('span','',engineApi.RIGHTS_COPY));
   const ok=button('tui-btn tui-btn--primary own-file-continue',OWN_BOOK_COPY.keep);ok.disabled=true;
   const no=button('tui-btn tui-btn--secondary own-file-cancel',OWN_BOOK_COPY.cancel);
   check.onchange=()=>{ok.disabled=!check.checked;};
   no.onclick=()=>{resolve(false);closeFileDialog();};
   ok.onclick=()=>{engineApi.confirmRights();resolve(true);};
-  step('rights',intro,label,actions(no,ok));
+  step('rights',fileCard(name),intro,label,actions(no,ok));
   check.focus({preventScroll:true});
  });
  // A text or an imported article as the EPUB that is added (own-add.js), then the reader. The file and any
@@ -436,7 +435,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
   try{engineApi=await api();}catch{chooseStep(OWN_BOOK_COPY.failed);return;}
   // The rights confirmation, once for the whole batch (none for text files, as for pasted text).
   if(rights&&!engineApi.rightsConfirmed())engineApi.confirmRights();
-  if(files.some(file=>!isTextFile(file))&&!engineApi.rightsConfirmed()&&!await confirmRights(engineApi,`${files.length} files`))return;
+  if(files.some(file=>!isTextFile(file))&&!engineApi.rightsConfirmed()&&!await confirmRights(engineApi,`${files.length} files`,true))return;
   if(!layer.isConnected)return;
   if(batch?.queue&&!batch.done){batch.queue.add(files);return;}
   const seen=new Set();

@@ -202,8 +202,8 @@ async function main() {
         assert.deepEqual(await page.locator('.drop .add-choice .add-choice__line').allInnerTexts(), ['PDF, EPUB, text', 'An article online', 'Any text you copied'])
         for (const id of ['#choose', '#link', '#paste']) assert(await page.locator(id).isVisible(), `${id} is shown`)
         const tiles = await page.locator('.drop .add-choice').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } }))
-        if (name === 'desktop') assert(tiles.every(t => t.y === tiles[0].y && Math.abs(t.w - tiles[0].w) <= 1), `three equal tiles in a row (${JSON.stringify(tiles)})`)
-        else assert(tiles.every((t, i) => i === 0 || (t.y > tiles[i - 1].y && t.x === tiles[0].x && t.w === tiles[0].w)), `three full-width rows (${JSON.stringify(tiles)})`)
+        // The same three rows on every size (26 Dec 2026).
+        assert(tiles.every((t, i) => i === 0 || (t.y > tiles[i - 1].y && t.x === tiles[0].x && t.w === tiles[0].w)), `three full-width rows (${JSON.stringify(tiles)})`)
         assert.equal(await page.locator('#foot-file, #choose-foot').count(), 0, 'no "Choose a file" link')
         const account = page.locator(name === 'phone' ? '#account-phone' : '#account')
         assert(await account.isVisible(), 'the sign-in link is shown')
@@ -446,6 +446,8 @@ async function main() {
         await page.locator('.own-start.paste-dialog').waitFor()
         await pasteArticle(page, '.own-start .paste-box')
         await assertCleaned(page, '.own-start')
+        // Ink on the paper sheet, not the dark page's cream (26 Dec 2026).
+        for (const part of ['.paste-title__text', '.paste-box']) assert.equal(await page.locator(`.own-start ${part}`).evaluate(el => getComputedStyle(el).color), 'rgb(20, 17, 13)', `${part} is ink on paper`)
         await page.locator('.own-start .paste-box').evaluate(el => { el.scrollTop = 0; el.blur() })
         await shot(page, `hero-sheet-paste-${name}`)
         account.books = []; account.uploads = 0; account.hold = 0; account.fail = 0

@@ -46,10 +46,18 @@ describe('/terms', () => {
 
   it('uses the privacy page design: same stylesheet, fonts, header and footer', () => {
     const block = (page: string, start: string, end: string) => page.slice(page.indexOf(start), page.indexOf(end, page.indexOf(start)) + end.length)
-    expect(block(html, '<style>', '</style>')).toBe(block(privacy, '<style>', '</style>'))
+    // The paper sheet of site.css since 26 Dec 2026; neither page carries styles of its own.
+    for (const page of [html, privacy]) {
+      expect(page).toMatch(/<link rel="stylesheet" href="\/lab\/site\/site\.css\?v=/)
+      expect(page).not.toContain('<style>')
+      // The contents list, beside the text and (on a phone) folded, names every section by its own heading.
+      const sections = [...page.matchAll(/<section id="([^"]+)">\s*<h2>(.*?)<\/h2>/g)].map(match => match[1])
+      for (const list of [block(page, '<nav class="site-toc', '</nav>'), block(page, '<details class="site-toc', '</details>')])
+        expect([...list.matchAll(/href="#([^"]+)"/g)].map(match => match[1])).toEqual(sections)
+    }
     expect(block(html, '<header', '</header>')).toBe(block(privacy, '<header', '</header>'))
     for (const tag of privacy.match(/<link rel="(?:preload|stylesheet|icon)"[^>]*>/g)!) expect(html).toContain(tag)
-    expect(html).toContain('<meta name="theme-color" content="#ece7db">')
+    expect(html).toContain('<meta name="theme-color" content="#0b0e0b">')
     const footer = block(html, '<footer', '</footer>')
     for (const href of ['/read/', '/about', '/privacy', 'mailto:contact@tinct.app']) expect(footer).toContain(`href="${href}"`)
   })
