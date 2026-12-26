@@ -18,7 +18,7 @@
  * Where there is none: White and Paper only (not Dark, not e-ink), the spread only (not Compare, the margin reader,
  * Scroll or the phone), with an impression from the book's local text when a page crosses the measured chapter.
  */
-import { copyPrint, prepareLeafPrint, type Impression } from './copyPrint'
+import { copyPrint, prepareLeafPrint, PRINT_CONTEXT, type Impression } from './copyPrint'
 import { chapterPageSegments, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage } from '../../labHearing'
 
 /** What the paginator shows on this spread: its pages, the page on the left (or, with `right`, alone on the right). */
@@ -82,7 +82,7 @@ function context(w: number, h: number): CanvasRenderingContext2D | null {
 function lay(canvas: HTMLCanvasElement, w: number, h: number): boolean {
   if (canvas.width !== w) canvas.width = w
   if (canvas.height !== h) canvas.height = h
-  const x = canvas.getContext('2d')
+  const x = canvas.getContext('2d', PRINT_CONTEXT)
   if (!x || !scratch) return false
   x.setTransform(1, 0, 0, 1, 0, 0)
   x.clearRect(0, 0, w, h)
@@ -257,13 +257,17 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
   let idle: number | undefined
   const prepare = () => {
     if (off || !jobs.length || idle !== undefined || layer?.firstElementChild ||
-        document.hidden || typeof window.requestIdleCallback !== 'function') return
-    idle = window.requestIdleCallback(deadline => {
+        document.hidden) return
+    const next = (free: boolean) => {
       idle = undefined
       if (off || layer?.firstElementChild || document.hidden) return
-      if (deadline.timeRemaining() >= 10) jobs.shift()?.()
+      if (free) jobs.shift()?.()
       prepare()
-    })
+    }
+    // Safari cannot say when it is idle: there the next pages are printed one at a time, with a rest before each.
+    idle = typeof window.requestIdleCallback === 'function'
+      ? window.requestIdleCallback(deadline => next(deadline.timeRemaining() >= 10))
+      : window.setTimeout(() => next(true), 120)
   }
   const clear = () => {
     for (const side of ['left', 'right'] as const) page(side)?.querySelector(':scope > .nr-ghost')?.remove()
@@ -428,7 +432,7 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
     }),
     off: () => {
       off = true
-      if (idle !== undefined) window.cancelIdleCallback(idle)
+      if (idle !== undefined) (window.cancelIdleCallback ?? window.clearTimeout)(idle)
       jobs.length = 0
       ready.clear()
       release()
