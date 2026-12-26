@@ -76,8 +76,8 @@ const photo = await fs.readFile(path.join(dist, 'lab/library_2/assets/frankenste
 const realFetch = globalThis.fetch
 globalThis.fetch = (input, init) => String(input?.url ?? input).includes('googleusercontent.com') ? Promise.resolve(new Response(photo, { headers: { 'content-type': 'image/jpeg' } })) : realFetch(input, init)
 
-/** In each page: Supabase's address is this server. The build itself is served unchanged. */
-const SHIM = `<script>(()=>{const f=window.fetch;const to=u=>String(u).replace(/^https:\\/\\/[a-z0-9]+\\.supabase\\.co/,location.origin+'/stand-in');window.fetch=(i,o)=>/^https:\\/\\/[a-z0-9]+\\.supabase\\.co/.test(String(i&&i.url||i))?(i instanceof Request?f(new Request(to(i.url),i),o):f(to(i),o)):f(i,o)})()</script>`
+/** In each page: Supabase's address is this server, and randomUUID exists on a plain Wi-Fi address (a phone). The build itself is served unchanged. */
+const SHIM = `<script>(()=>{crypto.randomUUID??=()=>'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));const f=window.fetch;const to=u=>String(u).replace(/^https:\\/\\/[a-z0-9]+\\.supabase\\.co/,location.origin+'/stand-in');window.fetch=(i,o)=>/^https:\\/\\/[a-z0-9]+\\.supabase\\.co/.test(String(i&&i.url||i))?(i instanceof Request?f(new Request(to(i.url),i),o):f(to(i),o)):f(i,o)})()</script>`
 const PAGES = { '/': 'lab/library_2/index.html', '/library': 'lab/library_2/index.html', '/sign-in': 'lab/sign-in/index.html', '/reader': 'app.html' }
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', woff2: 'font/woff2', woff: 'font/woff', mp3: 'audio/mpeg', wasm: 'application/wasm', txt: 'text/plain', webmanifest: 'application/manifest+json' }
 const json = (value, status = 200) => Response.json(value, { status })
