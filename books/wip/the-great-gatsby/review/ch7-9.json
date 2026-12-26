@@ -1,0 +1,772 @@
+[
+ {
+  "chapter": 7,
+  "i": 3,
+  "before": "»Jeg har ikke set ham omkring, og jeg var lidt bekymret. Sig til ham, at hr. Carraway var forbi.«",
+  "after": "»Jeg har ikke set noget til ham, og jeg var lidt bekymret. Sig til ham, at hr. Carraway var forbi.«",
+  "why": "[Danish] calque of \"seen him around\""
+ },
+ {
+  "chapter": 7,
+  "i": 8,
+  "before": "Min finske kone fortalte mig, at Gatsby en uge tidligere havde afskediget alle tjenestefolk i huset og erstattet dem med et halvt dusin andre. Disse kom aldrig ind i West Egg by, hvor købmændene kunne have bestukket dem, og de bestilte beskedne forsyninger i telefonen. Købmandsdrengen sagde, at køkkenet lignede en svinesti, og byen var enig i, at de nye folk slet ikke var tjenere.",
+  "after": "Min finske kone fortalte mig, at Gatsby en uge tidligere havde afskediget alle tjenestefolk i huset og erstattet dem med et halvt dusin andre. De kom aldrig ind i West Egg by, hvor købmændene kunne have bestukket dem, og de bestilte beskedne forsyninger pr. telefon. Købmandsdrengen sagde, at køkkenet lignede en svinesti, og byen var enig i, at de nye folk slet ikke var tjenere.",
+  "why": "[Danish] stiff \"Disse\"; \"i telefonen\" for \"pr. telefon\""
+ },
+ {
+  "chapter": 7,
+  "i": 18,
+  "before": "Den næste dag var brændende, næsten den sidste og bestemt den hedeste i sommeren. Da mit tog kom ud af tunnelen ind i sollyset, var det kun National Biscuit Companys hede fløjter, der brød den kogende middagsstilhed. Vognens stråsæder svævede på randen af at gå op i flammer. Kvinden ved siden af mig svedte delikat ind i sin hvide bluse i en tid og gav så, da hendes avis blev fugtig i hendes fingre, op i fortvivlelse over den dybe hede med et ensomt skrig. Hendes pung smækkede i gulvet.",
+  "after": "Næste dag var glohed, næsten den sidste og bestemt den hedeste i sommeren. Da mit tog kom ud af tunnelen ind i sollyset, var det kun National Biscuit Companys hede fløjter, der brød den kogende middagsstilhed. Vognens stråsæder svævede på randen af at gå op i flammer. Kvinden ved siden af mig svedte delikat ind i sin hvide bluse et stykke tid og overgav sig så, da avisen blev fugtig mellem hendes fingre, fortvivlet til den dybe hede med et trøstesløst skrig. Hendes pung ramlede ned i gulvet.",
+  "why": "[Danish] \"brændende\", \"ensomt skrig\", \"hendes avis ... hendes fingre\" read stiffly; \"desolate cry\" is trøstesløst, \"gave up to the heat\" is overgav sig"
+ },
+ {
+  "chapter": 7,
+  "i": 22,
+  "before": "Mit pendlerkort kom tilbage til mig med en mørk plet fra hans hånd. At tænke sig, at nogen i denne hede kunne bekymre sig om, hvis rødmende læber han kyssede, hvis hoved fugtede pyjamaslommen over hans hjerte!",
+  "after": "Mit pendlerkort kom tilbage til mig med en mørk plet fra hans hånd. At tænke sig, at nogen i denne hede kunne bekymre sig om, hvis ophedede læber han kyssede, hvis hoved fugtede pyjamaslommen over hans hjerte!",
+  "why": "[meaning] \"flushed\" lips in the heat are ophedede, not rødmende (blushing)"
+ },
+ {
+  "chapter": 7,
+  "i": 23,
+  "before": "… En svag brise drev gennem hallen i familien Buchanans hus og bar telefonens ringen ud til Gatsby og mig, mens vi stod og ventede ved døren.",
+  "after": "… En svag brise drev gennem hallen i familien Buchanans hus og bar telefonens ringning ud til Gatsby og mig, mens vi stod og ventede ved døren.",
+  "why": "[grammar] \"telefonens ringen\" is not a noun; ringning"
+ },
+ {
+  "chapter": 7,
+  "i": 24,
+  "before": "»Husbondens legeme?« tordnede butleren ind i røret. »Jeg er meget ked af det, frue, men det kan vi ikke levere—det er alt for varmt at røre ved ved middagstid!«",
+  "after": "»Husbondens legeme?« tordnede butleren ind i røret. »Jeg er meget ked af det, frue, men det kan vi ikke levere—det er alt for varmt at røre ved midt på dagen!«",
+  "why": "[Danish] \"ved ved middagstid\" stumbles; reworded"
+ },
+ {
+  "chapter": 7,
+  "i": 28,
+  "before": "Rummet, dybt skygget af markiser, var dunkelt og køligt. Daisy og Jordan lå på en kæmpesofa som sølvidoler og pressede deres egne hvide kjoler ned mod den syngende brise fra ventilatorerne.",
+  "after": "Rummet, der lå i dyb skygge under markiserne, var dunkelt og køligt. Daisy og Jordan lå på en kæmpesofa som sølvidoler og pressede deres egne hvide kjoler ned mod den syngende brise fra ventilatorerne.",
+  "why": "[Danish] \"dybt skygget\" is a calque"
+ },
+ {
+  "chapter": 7,
+  "i": 33,
+  "before": "Gatsby stod midt på det karmoisinrøde tæppe og så sig omkring, fascineret. Daisy så på ham og gav sin søde, betagende latter, og en lille pust pudder løftede sig fra hendes bryst ud i luften.",
+  "after": "Gatsby stod midt på det karmoisinrøde tæppe og så sig omkring, fascineret. Daisy så på ham og gav sin søde, betagende latter, og et lille pust pudder løftede sig fra hendes bryst ud i luften.",
+  "why": "[grammar] \"et pust\" is neuter"
+ },
+ {
+  "chapter": 7,
+  "i": 38,
+  "before": "Tom smækkede døren op, blokerede den et øjeblik med sin tykke krop og skyndte sig ind i rummet.",
+  "after": "Tom slog døren op, blokerede den et øjeblik med sin tykke krop og skyndte sig ind i rummet.",
+  "why": "[Danish] \"flung open\" is slog op, not smække"
+ },
+ {
+  "chapter": 7,
+  "i": 39,
+  "before": "»Hr. Gatsby!« Han rakte sin brede, flade hånd frem og skjulte godt sin modvilje. »Glad for at se Dem, hr. … Nick …«",
+  "after": "»Hr. Gatsby!« Han rakte sin brede, flade hånd frem og skjulte godt sin modvilje. »Glad for at se Dem, min herre … Nick …«",
+  "why": "[Danish] \"hr. …\" left hanging; \"sir\" = min herre"
+ },
+ {
+  "chapter": 7,
+  "i": 47,
+  "before": "»Jeg er ligeglad!« råbte Daisy og begyndte at klapdanse på murstensarnen. Så huskede hun varmen og satte sig skyldigt ned på sofaen igen, netop som en pletfri, nyvasket barnepige kom ind med en lille pige i hånden.",
+  "after": "»Jeg er ligeglad!« råbte Daisy og begyndte at stepdanse på murstensarnen. Så huskede hun varmen og satte sig skyldigt ned på sofaen igen, netop som en pletfri, nyvasket barnepige kom ind med en lille pige i hånden.",
+  "why": "[Danish] \"clogging\" is stepdans, \"klapdans\" is not a Danish dance term"
+ },
+ {
+  "chapter": 7,
+  "i": 50,
+  "before": "»Den vel-sig-ne-de skat! Fik mor pudder på dit gamle gulerodshår? Stil dig nu op og sig goddag.«",
+  "after": "»Den vel-sig-ne-de skat! Fik mor pudder på dit gamle gule hår? Stil dig nu op og sig goddag.«",
+  "why": "[meaning] \"yellowy hair\" is gult, not gulerodshår (carrot-red)"
+ },
+ {
+  "chapter": 7,
+  "i": 66,
+  "before": "»Kom udenfor,« sagde han til Gatsby. »Jeg vil gerne have, at De tager et kig på stedet.«",
+  "after": "»Kom udenfor,« sagde han til Gatsby. »Jeg vil gerne have, at De ser lidt på stedet.«",
+  "why": "[Danish] \"tager et kig på stedet\" calque"
+ },
+ {
+  "chapter": 7,
+  "i": 74,
+  "before": "»Vær ikke dyster,« sagde Jordan. »Livet begynder helt forfra, så snart efteråret bliver skarpt.«",
+  "after": "»Vær ikke dyster,« sagde Jordan. »Livet begynder helt forfra, så snart efteråret bliver friskt.«",
+  "why": "[Danish] \"crisp\" autumn is friskt, not skarpt"
+ },
+ {
+  "chapter": 7,
+  "i": 78,
+  "before": "»Hvem vil med til byen?« forlangte Daisy insisterende. Gatsbys øjne drev hen mod hende. »Åh,« udbrød hun, »du ser så kold ud.«",
+  "after": "»Hvem vil med til byen?« forlangte Daisy insisterende. Gatsbys øjne drev hen mod hende. »Åh,« udbrød hun, »du ser så sval ud.«",
+  "why": "[Danish] \"cool\" (person) is sval, \"kold\" reads as cold/hostile"
+ },
+ {
+  "chapter": 7,
+  "i": 80,
+  "before": "»Du ser altid så kold ud,« gentog hun.",
+  "after": "»Du ser altid så sval ud,« gentog hun.",
+  "why": "[Danish] same: sval"
+ },
+ {
+  "chapter": 7,
+  "i": 81,
+  "before": "Hun havde fortalt ham, at hun elskede ham, og Tom Buchanan så det. Han var lynægget. Hans mund faldt lidt åben, og han så på Gatsby og så tilbage på Daisy, som om han lige havde genkendt hende som en, han havde kendt for længe siden.",
+  "after": "Hun havde fortalt ham, at hun elskede ham, og Tom Buchanan så det. Han var lamslået. Hans mund faldt lidt åben, og han så på Gatsby og så tilbage på Daisy, som om han lige havde genkendt hende som en, han havde kendt for længe siden.",
+  "why": "[meaning] \"lynægget\" is not a word; thunderstruck = lamslået"
+ },
+ {
+  "chapter": 7,
+  "i": 85,
+  "before": "»Kom nu!« Hans humør knækkede lidt. »Hvad er der i vejen, egentlig? Hvis vi skal til byen, så lad os af sted.«",
+  "after": "»Kom nu!« Hans vrede brød en smule igennem. »Hvad er der i vejen, egentlig? Hvis vi skal til byen, så lad os af sted.«",
+  "why": "[Danish] \"temper cracked\" = his anger broke through; \"humør knækkede\" is a calque"
+ },
+ {
+  "chapter": 7,
+  "i": 86,
+  "before": "Hans hånd, dirrende af anstrengelsen ved selvbeherskelse, løftede resten af hans øl til læberne. Daisys stemme fik os på benene og ud på den blændende grusindkørsel.",
+  "after": "Hans hånd, dirrende af anstrengelsen ved at beherske sig, løftede resten af hans øl til læberne. Daisys stemme fik os på benene og ud på den blændende grusindkørsel.",
+  "why": "[Danish] \"anstrengelsen ved selvbeherskelse\" stiff"
+ },
+ {
+  "chapter": 7,
+  "i": 89,
+  "before": "»Åh, lad os have det sjovt,« tryglede hun ham. »Det er for varmt til at fnyse.«",
+  "after": "»Åh, lad os have det sjovt,« tryglede hun ham. »Det er for varmt til postyr.«",
+  "why": "[Danish] \"for varmt til at fnyse\" is wrong; \"fuss\" = postyr"
+ },
+ {
+  "chapter": 7,
+  "i": 92,
+  "before": "De gik ovenpå for at gøre sig klar, mens vi tre mænd stod og skrabede de varme småsten med fødderne. En sølvstribe af en måne hang allerede på vesthimlen. Gatsby begyndte at tale og tænkte sig om, men ikke før Tom svingede rundt og stod over for ham, ventende noget.",
+  "after": "De gik ovenpå for at gøre sig klar, mens vi tre mænd stod og skrabede de varme småsten med fødderne. En sølvstribe af en måne hang allerede på vesthimlen. Gatsby begyndte at tale og tænkte sig om, men ikke før Tom svingede rundt og stillede sig over for ham i forventning om noget.",
+  "why": "[Danish] \"ventende noget\" is English word order"
+ },
+ {
+  "chapter": 7,
+  "i": 134,
+  "before": "Vi var alle irritable nu, mens ølrusen svandt, og i bevidstheden om det kørte vi en tid i tavshed. Så, da doktor T. J. Eckleburgs falmede øjne kom til syne ned ad vejen, huskede jeg Gatsbys advarsel om benzin.",
+  "after": "Vi var alle irritable nu, mens ølrusen svandt, og da vi var klar over det, kørte vi en tid i tavshed. Så, da doktor T. J. Eckleburgs falmede øjne kom til syne ned ad vejen, huskede jeg Gatsbys advarsel om benzin.",
+  "why": "[Danish] \"i bevidstheden om det\" stiff"
+ },
+ {
+  "chapter": 7,
+  "i": 146,
+  "before": "»Det er en køn gul en,« sagde Wilson, mens han anstrengte sig ved håndtaget.",
+  "after": "»Den er køn, den gule,« sagde Wilson, mens han anstrengte sig ved håndtaget.",
+  "why": "[Danish] \"en køn gul en\" stumbles"
+ },
+ {
+  "chapter": 7,
+  "i": 148,
+  "before": "»Der er ingen chance,« smilede Wilson svagt. »Nej, men jeg kunne tjene lidt penge på den anden.«",
+  "after": "»Næppe,« smilede Wilson svagt. »Nej, men jeg kunne tjene lidt penge på den anden.«",
+  "why": "[meaning] \"Some chance\" is dismissive (næppe), not \"der er ingen chance\""
+ },
+ {
+  "chapter": 7,
+  "i": 149,
+  "before": "»Hvad skal du bruge penge til, pludselig?«",
+  "after": "»Hvad skal du pludselig bruge penge til?«",
+  "why": "[Danish] word order"
+ },
+ {
+  "chapter": 7,
+  "i": 150,
+  "before": "»Jeg har været her for længe. Jeg vil væk. Min kone og jeg vil tage mod Vesten.«",
+  "after": "»Jeg har været her for længe. Jeg vil væk. Min kone og jeg vil rejse vestpå.«",
+  "why": "[Danish] \"tage mod Vesten\" calque; vestpå"
+ },
+ {
+  "chapter": 7,
+  "i": 153,
+  "before": "Coupéen fór forbi os i en hvirvel af støv og en vinkende hånd.",
+  "after": "Coupéen fór forbi os i en hvirvel af støv og med et glimt af en vinkende hånd.",
+  "why": "[Danish] \"en vinkende hånd\" lost the flash of the wave"
+ },
+ {
+  "chapter": 7,
+  "i": 158,
+  "before": "Den ubarmhjertige, hamrende hede var begyndt at forvirre mig, og et slemt øjeblik opdagede jeg ikke, at hans mistanke endnu ikke var landet på Tom. Han havde fundet ud af, at Myrtle havde et slags liv uden for ham, i en anden verden, og chokket havde gjort ham fysisk syg. Jeg så på ham og så på Tom, der havde gjort en parallel opdagelse mindre end en time før. Det slog mig, at ingen forskel mellem mænd, i intelligens eller race, er så dyb som forskellen mellem de syge og de raske. Wilson var så syg, at han så skyldig ud, utilgiveligt skyldig, som om han lige havde gjort en stakkels pige gravid.",
+  "after": "Den ubarmhjertige, hamrende hede var begyndt at forvirre mig, og et slemt øjeblik opdagede jeg ikke, at hans mistanke endnu ikke var landet på Tom. Han havde fundet ud af, at Myrtle havde en slags liv uden for ham, i en anden verden, og chokket havde gjort ham fysisk syg. Jeg så på ham og så på Tom, der havde gjort en parallel opdagelse mindre end en time før. Det slog mig, at ingen forskel mellem mænd, i intelligens eller race, er så dyb som forskellen mellem de syge og de raske. Wilson var så syg, at han så skyldig ud, utilgiveligt skyldig, som om han lige havde gjort en stakkels pige gravid.",
+  "why": "[grammar] \"et slags liv\": slags is common gender"
+ },
+ {
+  "chapter": 7,
+  "i": 172,
+  "before": "Den lange, støjende diskussion, der endte med at drive os ind i det rum, har jeg ikke i erindring, men jeg har en skarp kropslig erindring om, at mit undertøj under den kravlede op ad mine ben som en fugtig slange, og nu og da løb svededråber køligt ned ad min ryg. Idéen begyndte med Daisys forslag om, at vi lejede fem badeværelser og tog kolde bade, og tog så form som »et sted til at drikke en mint julep«. Hver af os sagde igen og igen, at det var en »tosset idé«. Vi talte alle på én gang til en forvirret ekspedient og troede, eller lod, som om vi troede, at vi var meget morsomme …",
+  "after": "Den lange, støjende diskussion, der endte med at drive os ind i det rum, har jeg ikke i erindring, men jeg har en skarp kropslig erindring om, at mit undertøj, mens den stod på, kravlede op ad mine ben som en fugtig slange, og nu og da løb svededråber køligt ned ad min ryg. Idéen begyndte med Daisys forslag om, at vi lejede fem badeværelser og tog kolde bade, og tog så form som »et sted til at drikke en mint julep«. Hver af os sagde igen og igen, at det var en »tosset idé«. Vi talte alle på én gang til en forvirret ekspedient og troede, eller lod, som om vi troede, at vi var meget morsomme …",
+  "why": "[Danish] \"under den\" ambiguous (during the argument); reworded"
+ },
+ {
+  "chapter": 7,
+  "i": 173,
+  "before": "Rummet var stort og kvælende, og selv om klokken allerede var fire, lukkede åbning af vinduerne kun et pust af varmt buskads fra parken ind. Daisy gik hen til spejlet og stod med ryggen til os og ordnede sit hår.",
+  "after": "Rummet var stort og kvælende, og selv om klokken allerede var fire, slap der, da vi åbnede vinduerne, kun et pust af varmt buskads ind fra parken. Daisy gik hen til spejlet og stod med ryggen til os og ordnede sit hår.",
+  "why": "[Danish] \"lukkede åbning af vinduerne ... ind\" is garbled"
+ },
+ {
+  "chapter": 7,
+  "i": 181,
+  "before": "En tavshed faldt. Telefonbogen gled af sin søm og plaskede i gulvet, og Jordan hviskede »Undskyld«—men denne gang lo ingen.",
+  "after": "En tavshed faldt. Telefonbogen gled af sit søm og plaskede ned på gulvet, og Jordan hviskede »Undskyld«—men denne gang lo ingen.",
+  "why": "[grammar] \"søm\" is neuter (\"sit søm\"); \"plaskede ned på gulvet\""
+ },
+ {
+  "chapter": 7,
+  "i": 188,
+  "before": "Da Tom løftede røret, brød den flaskede hede ud i lyd, og vi hørte pludselig de uhyggelige akkorder af Mendelssohns bryllupsmarch fra balsalen nedenunder.",
+  "after": "Da Tom løftede røret, brød den indespærrede hede ud i lyd, og vi hørte pludselig de ildevarslende akkorder af Mendelssohns bryllupsmarch fra balsalen nedenunder.",
+  "why": "[meaning] \"flaskede hede\" is not Danish (bottled-up = indespærret); \"ominous\" = ildevarslende, not uhyggelige"
+ },
+ {
+  "chapter": 7,
+  "i": 193,
+  "before": "»De bar ham ind i vores hus,« føjede Jordan til, »fordi vi boede to døre fra kirken. Og han blev i tre uger, til far bad ham tage af sted. Dagen efter, han var rejst, døde far.« Efter et øjeblik tilføjede hun, som om hun måske havde lydt respektløs: »Det hang ikke sammen.«",
+  "after": "»De bar ham ind i vores hus,« føjede Jordan til, »fordi vi boede to døre fra kirken. Og han blev i tre uger, til far bad ham tage af sted. Dagen efter at han var rejst, døde far.« Efter et øjeblik tilføjede hun, som om hun måske havde lydt respektløs: »Det hang ikke sammen.«",
+  "why": "[grammar] \"Dagen efter, han var rejst\" needs \"at\""
+ },
+ {
+  "chapter": 7,
+  "i": 196,
+  "before": "Musikken var døet hen, da ceremonien begyndte, og nu drev et langt jubel ind ad vinduet, fulgt af spredte råb af »Hurra—ra—ra!« og til sidst et udbrud af jazz, da dansen begyndte.",
+  "after": "Musikken var døet hen, da ceremonien begyndte, og nu drev en lang jubel ind ad vinduet, fulgt af spredte råb af »Hurra—ra—ra!« og til sidst et udbrud af jazz, da dansen begyndte.",
+  "why": "[grammar] \"jubel\" is common gender"
+ },
+ {
+  "chapter": 7,
+  "i": 207,
+  "before": "Gatsbys fod slog en kort, rastløs tatovering, og Tom så pludselig på ham.",
+  "after": "Gatsbys fod trommede en kort, rastløs rytme, og Tom så pludselig på ham.",
+  "why": "[meaning] \"tatovering\" is a body tattoo; here a drumming rhythm"
+ },
+ {
+  "chapter": 7,
+  "i": 224,
+  "before": "»Værs'god,« sagde Gatsby høfligt.",
+  "after": "»Værsgo,« sagde Gatsby høfligt.",
+  "why": "[grammar] spelling: \"værsgo\""
+ },
+ {
+  "chapter": 7,
+  "i": 228,
+  "before": "»Selvbeherskelse!« sagde Tom vantro. »Jeg gætter på, at det nu er mode at sidde stille, mens hr. Ingen fra Ingenting gør kur til ens kone. Nå, hvis det er tankegangen, så lad mig være ude af det … I dag begynder folk med at håne familielivet og familieinstitutionerne, og næste gang smider de alt ud og tillader ægteskab mellem sorte og hvide.«",
+  "after": "»Selvbeherskelse!« sagde Tom vantro. »Jeg går ud fra, at det nu er mode at sidde stille, mens hr. Ingen fra Ingenting gør kur til ens kone. Nå, hvis det er tankegangen, så lad mig være ude af det … I dag begynder folk med at håne familielivet og familieinstitutionerne, og næste skridt er, at de smider alt ud og tillader ægteskab mellem sorte og hvide.«",
+  "why": "[Danish] \"Jeg gætter på\" and \"næste gang smider de\" are calques"
+ },
+ {
+  "chapter": 7,
+  "i": 229,
+  "before": "Rødmende af sin lidenskabelige vrøvl så han sig selv stå alene på civilisationens sidste barrikade.",
+  "after": "Rød i hovedet af sin lidenskabelige vrøvl så han sig selv stå alene på civilisationens sidste barrikade.",
+  "why": "[meaning] \"Flushed\" = red in the face, not rødmende (blushing)"
+ },
+ {
+  "chapter": 7,
+  "i": 239,
+  "before": "Gatsby sprang på benene, levende af ophidselse.",
+  "after": "Gatsby sprang på benene, glødende af ophidselse.",
+  "why": "[Danish] \"vivid with excitement\": \"levende\" does not carry it"
+ },
+ {
+  "chapter": 7,
+  "i": 250,
+  "before": "»Det gør hun alligevel. Problemet er, at hun nogle gange får tåbelige idéer og ikke ved, hvad hun gør.« Han nikkede klogt. »Og hvad mere er, jeg elsker også Daisy. Nu og da går jeg på sjov og gør mig selv til grin, men jeg kommer altid tilbage, og i mit hjerte elsker jeg hende hele tiden.«",
+  "after": "»Det gør hun alligevel. Problemet er, at hun nogle gange får tåbelige idéer og ikke ved, hvad hun gør.« Han nikkede klogt. »Og hvad mere er, jeg elsker også Daisy. Nu og da farer jeg ud i en udskejelse og gør mig selv til grin, men jeg kommer altid tilbage, og i mit hjerte elsker jeg hende hele tiden.«",
+  "why": "[meaning] \"go on a binge\" mistranslated as \"går på sjov\""
+ },
+ {
+  "chapter": 7,
+  "i": 251,
+  "before": "»Du er modbydelig,« sagde Daisy. Hun vendte sig mod mig, og hendes stemme, faldende en oktav, fyldte rummet med betagende foragt. »Ved du, hvorfor vi forlod Chicago? Jeg er forbavset over, at de ikke har trakteret dig med historien om den lille sjov.«",
+  "after": "»Du er modbydelig,« sagde Daisy. Hun vendte sig mod mig, og hendes stemme, der sænkede sig en oktav, fyldte rummet med betagende foragt. »Ved du, hvorfor vi forlod Chicago? Jeg er forbavset over, at de ikke har trakteret dig med historien om den lille udskejelse.«",
+  "why": "[meaning] \"binge\" mistranslated as \"sjov\"; \"faldende en oktav\" stiff"
+ },
+ {
+  "chapter": 7,
+  "i": 256,
+  "before": "Hun tøvede. Hendes øjne faldt på Jordan og mig med en slags bøn, som om hun endelig havde fattet, hvad hun gjorde, og som om hun slet aldrig havde mente at gøre noget. Men det var gjort nu. For sent.",
+  "after": "Hun tøvede. Hendes øjne faldt på Jordan og mig med en slags bøn, som om hun endelig havde fattet, hvad hun gjorde, og som om hun slet aldrig havde ment at gøre noget. Men det var gjort nu. For sent.",
+  "why": "[grammar] \"havde mente\" -> \"havde ment\""
+ },
+ {
+  "chapter": 7,
+  "i": 275,
+  "before": "»Gør jeg ikke?« Toms øjne udvidedes, og han lo. Han havde råd til at bevare sit humør nu. »Hvorfor ikke?«",
+  "after": "»Gør jeg ikke?« Toms øjne udvidedes, og han lo. Han havde råd til at bevare roen nu. »Hvorfor ikke?«",
+  "why": "[Danish] \"bevare sit humør\" calque of \"keep his temper\""
+ },
+ {
+  "chapter": 7,
+  "i": 279,
+  "before": "»Hun forlader mig ikke!« Toms ord faldt pludselig tungt ned over Gatsby. »Absolut ikke for en billig svindler, der ville være nødt til at stjæle den ring, han satte på hendes finger.«",
+  "after": "»Hun forlader mig ikke!« Toms ord faldt pludselig tungt ned over Gatsby. »Bestemt ikke for en billig svindler, der ville være nødt til at stjæle den ring, han satte på hendes finger.«",
+  "why": "[Danish] \"Absolut ikke\" calque"
+ },
+ {
+  "chapter": 7,
+  "i": 294,
+  "before": "Hendes skræmte øjne viste, at hvilke hensigter hun end havde haft, hvilket mod, var det for alvor væk.",
+  "after": "Hendes skræmte øjne viste, at de hensigter og det mod, hun måtte have haft, for alvor var væk.",
+  "why": "[Danish] \"hvilke hensigter ... var det\" stumbles"
+ },
+ {
+  "chapter": 7,
+  "i": 313,
+  "before": "Så Michaelis forsøgte naturligvis at finde ud af, hvad der var sket, men Wilson ville ikke sige et ord. I stedet begyndte han at kaste mærkelige, mistænksomme blikke på sin gæst og spørge, hvad han havde lavet på bestemte tidspunkter på bestemte dage. Netop som Michaelis blev urolig, gik nogle arbejdere forbi døren på vej til hans restaurant, og han benyttede chancen til at gå, med den hensigt at vende tilbage senere. Men det gjorde han ikke. Han gættede på, at han bare glemte det, det var alt. Da han gik udenfor igen, lidt over syv, blev han mindet om samtalen, fordi han hørte fru Wilsons stemme nede i garagen, højt og skældende.",
+  "after": "Så Michaelis forsøgte naturligvis at finde ud af, hvad der var sket, men Wilson ville ikke sige et ord. I stedet begyndte han at kaste mærkelige, mistænksomme blikke på sin gæst og spørge, hvad han havde lavet på bestemte tidspunkter på bestemte dage. Netop som Michaelis blev urolig, gik nogle arbejdere forbi døren på vej til hans restaurant, og han benyttede chancen til at gå, med den hensigt at vende tilbage senere. Men det gjorde han ikke. Han regnede med, at han bare havde glemt det, det var alt. Da han gik udenfor igen, lidt over syv, blev han mindet om samtalen, fordi han hørte fru Wilsons stemme nede i garagen, højt og skældende.",
+  "why": "[meaning] \"He guessed he just forgot\" is a supposition (regnede med), not \"gættede på\""
+ },
+ {
+  "chapter": 7,
+  "i": 316,
+  "before": "»Dødsbilen«, som aviserne kaldte den, standsede ikke. Den dukkede frem af det samlende mørke, vaklede tragisk et øjeblik og forsvandt rundt om det næste sving. Mavro Michaelis var ikke engang sikker på dens farve. Han fortalte den første betjent, at den var lysegrøn. Den anden bil, på vej mod New York, kom til stilstand hundrede meter længere fremme, og dens fører skyndte sig tilbage til stedet, hvor Myrtle Wilson, hvis liv var voldsomt slukket, knælede på vejen og blandede sit tykke mørke blod med støvet.",
+  "after": "»Dødsbilen«, som aviserne kaldte den, standsede ikke. Den dukkede frem af det tiltagende mørke, vaklede tragisk et øjeblik og forsvandt rundt om det næste sving. Mavro Michaelis var ikke engang sikker på dens farve. Han fortalte den første betjent, at den var lysegrøn. Den anden bil, på vej mod New York, kom til stilstand hundrede meter længere fremme, og dens fører skyndte sig tilbage til stedet, hvor Myrtle Wilson, hvis liv var voldsomt slukket, knælede på vejen og blandede sit tykke mørke blod med støvet.",
+  "why": "[meaning] \"gathering dark\" = tiltagende, not samlende"
+ },
+ {
+  "chapter": 7,
+  "i": 320,
+  "before": "»Et vrag!« sagde Tom. »Det er godt. Wilson får lidt forretning endelig.«",
+  "after": "»Et vrag!« sagde Tom. »Det er godt. Nu får Wilson endelig lidt forretning.«",
+  "why": "[Danish] word order"
+ },
+ {
+  "chapter": 7,
+  "i": 323,
+  "before": "Nu lagde jeg mærke til en hul, jamrende lyd, der kom uden pause fra garagen, en lyd, der, da vi steg ud af coupéen og gik hen mod døren, blev til ordene »Åh, min Gud!« gentaget igen og igen i en gispende klagen.",
+  "after": "Nu lagde jeg mærke til en hul, jamrende lyd, der kom uden pause fra garagen, en lyd, der, da vi steg ud af coupéen og gik hen mod døren, blev til ordene »Åh, min Gud!« gentaget igen og igen i en gispende klage.",
+  "why": "[grammar] \"en gispende klagen\": gerund used as noun"
+ },
+ {
+  "chapter": 7,
+  "i": 336,
+  "before": "»Hvad skete der? Det er, hvad jeg vil vide.«",
+  "after": "»Hvad skete der? Det er det, jeg vil vide.«",
+  "why": "[Danish] \"Det er, hvad jeg vil vide\" stiff"
+ },
+ {
+  "chapter": 7,
+  "i": 352,
+  "before": "Mens jeg så på Tom, så jeg knuden af muskler bag hans skulder spænde under frakken. Han gik hurtigt hen til Wilson og tog, stående foran ham, fast om hans overarme.",
+  "after": "Mens jeg så på Tom, så jeg knuden af muskler bag hans skulder spænde under frakken. Han gik hurtigt hen til Wilson, stillede sig foran ham og greb ham fast om overarmene.",
+  "why": "[Danish] stiff \"tog, stående foran ham, fast om\""
+ },
+ {
+  "chapter": 7,
+  "i": 356,
+  "before": "Kun negeren og jeg var nær nok til at høre ham, men betjenten fangede noget i hans tonefald og så over med et fjendtligt stirrende blik.",
+  "after": "Kun negeren og jeg var nær nok til at høre ham, men betjenten fangede noget i hans tonefald og stirrede fjendtligt over mod os.",
+  "why": "[Danish] \"et fjendtligt stirrende blik\" clumsy"
+ },
+ {
+  "chapter": 7,
+  "i": 366,
+  "before": "»Hvis nogen vil komme herind og sidde hos ham,« snerrede han i en kommanderende tone. Han så til, mens de to mænd, der stod nærmest, udvekslede et blik og gik uvilligt ind i rummet. Så lukkede Tom døren på dem og kom ned ad det enkelte trin, med øjnene undgående bordet. Idet han passerede tæt forbi mig, hviskede han: »Lad os komme væk herfra.«",
+  "after": "»Hvis nogen vil komme herind og sidde hos ham,« snerrede han i en kommanderende tone. Han så til, mens de to mænd, der stod nærmest, udvekslede et blik og gik uvilligt ind i rummet. Så lukkede Tom døren efter dem og kom ned ad det ene trin med blikket væk fra bordet. Idet han passerede tæt forbi mig, hviskede han: »Lad os komme væk herfra.«",
+  "why": "[Danish] \"med øjnene undgående bordet\" is English participle style; \"lukkede døren på dem\""
+ },
+ {
+  "chapter": 7,
+  "i": 367,
+  "before": "Selvbevidst, med sine kommanderende arme, der banede vej, skubbede vi os gennem den stadig voksende menneskemængde og passerede en hastende læge med sin taske, der for en halv time siden var blevet sendt bud efter i vildt håb.",
+  "after": "Stift, med sine kommanderende arme, der banede vej, skubbede vi os gennem den stadig voksende menneskemængde og passerede en hastende læge med sin taske, der for en halv time siden var blevet sendt bud efter i vildt håb.",
+  "why": "[meaning] \"Self-consciously\" is not selvbevidst (self-confident)"
+ },
+ {
+  "chapter": 7,
+  "i": 376,
+  "before": "»Nej tak. Men jeg ville være glad, hvis du ville bestille mig taxaen. Jeg venter udenfor.«",
+  "after": "»Nej tak. Men jeg ville være glad, hvis du ville bestille en taxa til mig. Jeg venter udenfor.«",
+  "why": "[Danish] \"bestille mig taxaen\" calque"
+ },
+ {
+  "chapter": 7,
+  "i": 380,
+  "before": "Jeg følte mig lidt dårlig, og jeg ville være alene. Men Jordan blev et øjeblik længere.",
+  "after": "Jeg følte mig lidt dårlig, og jeg ville være alene. Men Jordan blev stående et øjeblik endnu.",
+  "why": "[Danish] \"blev et øjeblik længere\" stumbles"
+ },
+ {
+  "chapter": 7,
+  "i": 382,
+  "before": "Jeg ville blive hængt, hvis jeg gik ind. Jeg havde fået nok af dem alle for en dag, og pludselig omfattede det også Jordan. Hun må have læst det i mit ansigt, for hun vendte sig og løb op ad verandatrinnene ind i huset. I nogle minutter sad jeg med hovedet i hænderne, til jeg hørte telefonen blive løftet indenfor og butleren kalde en taxa. Så gik jeg langsomt ned ad indkørslen, væk fra huset, med den hensigt at vente ved porten.",
+  "after": "Jeg ville ikke gå ind for noget i verden. Jeg havde fået nok af dem alle for en dag, og pludselig omfattede det også Jordan. Hun må have læst det i mit ansigt, for hun vendte sig og løb op ad verandatrinene ind i huset. I nogle minutter sad jeg med hovedet i hænderne, til jeg hørte telefonen blive løftet indenfor og butleren kalde en taxa. Så gik jeg langsomt ned ad indkørslen, væk fra huset, med den hensigt at vente ved porten.",
+  "why": "[Danish] \"Jeg ville blive hængt\" calque of \"I'd be damned\"; \"verandatrinnene\" -> \"verandatrinene\" (spelling)"
+ },
+ {
+  "chapter": 7,
+  "i": 383,
+  "before": "Jeg var ikke nået femten meter, da jeg hørte mit navn, og Gatsby trådte frem mellem to buske på stien. Jeg må have følt mig ret underlig på det tidspunkt, for alt, hvad jeg kunne tænke på, var glansen af hans lyserøde jakkesæt under månen.",
+  "after": "Jeg var ikke nået tyve meter, da jeg hørte mit navn, og Gatsby trådte frem mellem to buske på stien. Jeg må have følt mig ret underlig på det tidspunkt, for alt, hvad jeg kunne tænke på, var glansen af hans lyserøde jakkesæt under månen.",
+  "why": "[glossary] 20 yards -> tyve meter, as the glossary converts yards one to one"
+ },
+ {
+  "chapter": 7,
+  "i": 386,
+  "before": "På en eller anden måde forekom det mig en foragtelig ting at gøre. Så vidt jeg vidste, var han ved at røve huset. Jeg ville ikke have været overrasket over at se uhyggelige ansigter, ansigterne af »Wolfshiems folk«, bag ham i det mørke buskads.",
+  "after": "På en eller anden måde forekom det mig foragteligt at gøre. Så vidt jeg vidste, var han ved at røve huset. Jeg ville ikke have været overrasket over at se uhyggelige ansigter, ansigterne på »Wolfshiems folk«, bag ham i det mørke buskads.",
+  "why": "[Danish] \"en foragtelig ting at gøre\"; \"ansigterne af\" -> \"ansigterne på\""
+ },
+ {
+  "chapter": 7,
+  "i": 398,
+  "before": "»Nå, jeg forsøgte at dreje rattet—« Han brød af, og pludselig gættede jeg sandheden.",
+  "after": "»Nå, jeg forsøgte at dreje rattet—« Han afbrød sig selv, og pludselig gættede jeg sandheden.",
+  "why": "[Danish] \"Han brød af\" is not idiomatic"
+ },
+ {
+  "chapter": 7,
+  "i": 403,
+  "before": "Hun har det fint i morgen,« sagde han efter et stykke tid. »Jeg vil bare vente her og se, om han forsøger at genere hende med den ubehagelighed i eftermiddag. Hun har låst sig inde på sit værelse, og hvis han forsøger noget groft, vil hun slukke og tænde lyset.«",
+  "after": "»Hun har det fint i morgen,« sagde han efter et stykke tid. »Jeg vil bare vente her og se, om han forsøger at genere hende med den ubehagelighed i eftermiddag. Hun har låst sig inde på sit værelse, og hvis han forsøger noget groft, vil hun slukke og tænde lyset.«",
+  "why": "[marks] second paragraph of Gatsby's speech lacked the opening »"
+ },
+ {
+  "chapter": 7,
+  "i": 418,
+  "before": "Han stak hænderne i frakkelommerne og vendte sig ivrigt tilbage til at undersøge huset, som om min tilstedeværelse ødelagde hans vågens hellighed. Så gik jeg og efterlod ham stående der i månelyset, vogtende intet.",
+  "after": "Han stak hænderne i frakkelommerne og vendte sig ivrigt tilbage til at undersøge huset, som om min tilstedeværelse ødelagde hans nattevagts hellighed. Så gik jeg og efterlod ham stående der i månelyset og vogtede over intet.",
+  "why": "[Danish] \"hans vågens hellighed\", \"vogtende intet\" stiff"
+ },
+ {
+  "chapter": 8,
+  "i": 3,
+  "before": "Hans hus havde aldrig set så stort ud for mig, som det gjorde den nat, da vi ledte gennem de store rum efter cigaretter. Vi skubbede gardiner til side, så store som pavilloner, og famlede langs utallige meter mørk væg efter lyskontakter. En gang faldt jeg med et plask ned på tangenterne på et spøgelsesagtigt klaver. Der var en uforklarlig mængde støv overalt, og rummene lugtede fordærvet, som om de ikke havde været luftet i dagevis. Jeg fandt cigaræsken på et bord, jeg ikke genkendte, med to tørre, gamle cigaretter i. Vi slog salonens franske vinduer op og sad og røg ud i mørket.",
+  "after": "Hans hus havde aldrig set så stort ud for mig, som det gjorde den nat, da vi ledte gennem de store rum efter cigaretter. Vi skubbede gardiner til side, så store som pavilloner, og famlede langs utallige meter mørk væg efter lyskontakter. En gang faldt jeg med et plask ned på tangenterne på et spøgelsesagtigt klaver. Der var en uforklarlig mængde støv overalt, og rummene lugtede indelukket, som om de ikke havde været luftet i dagevis. Jeg fandt cigaræsken på et bord, jeg ikke genkendte, med to tørre, gamle cigaretter i. Vi slog salonens franske vinduer op og sad og røg ud i mørket.",
+  "why": "[Danish] \"lugtede fordærvet\" (spoiled); stale air is indelukket"
+ },
+ {
+  "chapter": 8,
+  "i": 15,
+  "before": "»Jeg kan ikke sige dig, hvor forbløffet jeg var over at opdage, at jeg elskede hende, gamle dreng. I en tid håbede jeg endda, at hun ville smide mig ud, men det gjorde hun ikke, for hun elskede mig også. Hun troede, jeg var vidende, fordi de ting, jeg vidste, ikke var de ting, hun vidste … Så der var jeg, langt fra mine ambitioner, og faldt dybere i kærlighed for hvert minut, og med ét holdt jeg op med at bekymre mig. Hvorfor gøre sig umage med at opnå store ting, når jeg kunne have det mere sjovt ved bare at fortælle hende, hvad jeg havde planlagt at opnå?«",
+  "after": "»Jeg kan ikke sige dig, hvor forbløffet jeg var over at opdage, at jeg elskede hende, gamle dreng. I en tid håbede jeg endda, at hun ville droppe mig, men det gjorde hun ikke, for hun elskede mig også. Hun troede, jeg var velinformeret, fordi de ting, jeg vidste, ikke var de ting, hun vidste … Så der var jeg, langt fra mine ambitioner, og faldt dybere i kærlighed for hvert minut, og med ét holdt jeg op med at bekymre mig. Hvorfor gøre sig umage med at opnå store ting, når jeg kunne have det mere sjovt ved bare at fortælle hende, hvad jeg havde planlagt at opnå?«",
+  "why": "[meaning] \"throw me over\" is droppe, not smide ud; \"well informed\" is velinformeret"
+ },
+ {
+  "chapter": 8,
+  "i": 16,
+  "before": "Den sidste eftermiddag, før han drog til udlandet, sad han og holdt Daisy i sine arme i et langt, tavst stykke tid. Det var en kold efterårsdag, med ild i rummet og hendes kinder rødmende. Nu og da bevægede hun sig, og han flyttede sin arm lidt, og en gang kyssede han hendes mørke, skinnende hår. Eftermiddagen havde gjort dem rolige for en tid, som for at give dem et dybt minde at bære gennem den lange adskillelse, den næste dag lovede. I deres måned af kærlighed havde de aldrig været tættere, og aldrig talt dybere til hinanden, end da hun børstede tavse læber mod skulderen på hans frakke, eller da han rørte spidserne af hendes fingre, blidt, som om hun sov.",
+  "after": "Den sidste eftermiddag, før han drog til udlandet, sad han og holdt Daisy i sine arme i et langt, tavst stykke tid. Det var en kold efterårsdag, med ild i rummet og hendes kinder blussende. Nu og da bevægede hun sig, og han flyttede sin arm lidt, og en gang kyssede han hendes mørke, skinnende hår. Eftermiddagen havde gjort dem rolige for en tid, som for at give dem et dybt minde at bære gennem den lange adskillelse, den næste dag lovede. I deres måned af kærlighed havde de aldrig været tættere, og aldrig talt dybere til hinanden, end da hun strejfede tavse læber mod skulderen på hans frakke, eller da han rørte spidserne af hendes fingre, blidt, som om hun sov.",
+  "why": "[Danish] \"kinder rødmende\" -> blussende; \"børstede\" lips -> strejfede"
+ },
+ {
+  "chapter": 8,
+  "i": 19,
+  "before": "Daisy var ung, og hendes kunstige verden duftede af orkideer, af behagelig, munter snobberi og af orkestre, der satte årets takt og foldede livets tristhed og antydning ind i nye melodier. Gennem natten jamrede saxofonerne den håbløse kommentar til »Beale Street Blues«, mens hundrede par guld- og sølvsko slæbte sig gennem det skinnende støv. I teens grå time var der altid rum, der pulserede uophørligt af denne lave, søde feber, og friske ansigter drev hen over gulvet som rosenblade, blæst rundt af de sørgmodige horn.",
+  "after": "Daisy var ung, og hendes kunstige verden duftede af orkideer, af behageligt, muntert snobberi og af orkestre, der satte årets takt og foldede livets tristhed og antydning ind i nye melodier. Gennem natten jamrede saxofonerne den håbløse kommentar til »Beale Street Blues«, mens hundrede par guld- og sølvsko slæbte sig gennem det skinnende støv. I teens grå time var der altid rum, der pulserede uophørligt af denne lave, søde feber, og friske ansigter drev hen over gulvet som rosenblade, blæst rundt af de sørgmodige horn.",
+  "why": "[grammar] \"snobberi\" is neuter: behageligt, muntert"
+ },
+ {
+  "chapter": 8,
+  "i": 31,
+  "before": "Han rejste med følelsen af, at han ved en grundigere søgning kunne have fundet hende, at han forlod hende. Kupévognen, da han ingen penge havde nu, var varm. Han gik ud på den åbne forhal og satte sig på en klapstol, mens stationen gled væk og ryggen af ukendte bygninger gik forbi. Så kom forårets marker, hvor en gul sporvogn kappedes med toget i et minut, bærende mennesker, der måske engang havde skimtet det blege trylleri i hendes ansigt langs en tilfældig gade.",
+  "after": "Han rejste med følelsen af, at han ved en grundigere søgning kunne have fundet hende, at han forlod hende. Da han ingen penge havde nu, var kupévognen varm. Han gik ud på den åbne platform og satte sig på en klapstol, mens stationen gled væk og bagsiderne af ukendte bygninger gik forbi. Så kom forårets marker, hvor en gul sporvogn kappedes med toget i et minut, med folk, der måske engang havde skimtet det blege trylleri i hendes ansigt langs en tilfældig gade.",
+  "why": "[Danish] \"forhal\" for the train vestibule, \"ryggen af bygninger\", \"bærende mennesker\" stiff"
+ },
+ {
+  "chapter": 8,
+  "i": 32,
+  "before": "Sporet bøjede, og nu førte det væk fra solen, der, mens den sank lavere, syntes at brede sig i velsignelse over den svindende by, hvor hun havde åndet. I desperation rakte han en hånd ud, som for at fange bare en dusk luft, for at redde ét stykke af det sted, hun havde gjort dejligt for ham. Men alt fór forbi for hurtigt for hans udviskede øjne, og han vidste, at han havde mistet den del af det, den friskeste og bedste, for altid.",
+  "after": "Sporet svingede, og nu førte det væk fra solen, der, mens den sank lavere, syntes at brede sig i velsignelse over den svindende by, hvor hun havde åndet. I desperation rakte han en hånd ud, som for at fange bare en dusk luft, for at redde ét stykke af det sted, hun havde gjort dejligt for ham. Men alt fór forbi for hurtigt for hans slørede øjne, og han vidste, at han havde mistet den del af det, den friskeste og bedste, for altid.",
+  "why": "[Danish] \"Sporet bøjede\" and \"udviskede øjne\" (blurred = slørede)"
+ },
+ {
+  "chapter": 8,
+  "i": 64,
+  "before": "Vi talte sådan et stykke tid, og så talte vi pludselig ikke længere. Jeg kunne ikke sige, hvem af os der lagde på med et skarpt klik, men jeg ved, at det var mig ligegyldigt. Den dag kunne jeg ikke have siddet over for hende ved et testel, selv om jeg aldrig talte med hende igen i denne verden.",
+  "after": "Vi talte sådan et stykke tid, og så talte vi pludselig ikke længere. Jeg kunne ikke sige, hvem af os der lagde på med et skarpt klik, men jeg ved, at det var mig ligegyldigt. Den dag kunne jeg ikke have siddet over for hende ved et tebord, selv om det betød, at jeg aldrig mere talte med hende i denne verden.",
+  "why": "[Danish] \"testel\" is not a word (tebord); the last clause of the English is a figure, now \"selv om det betød\""
+ },
+ {
+  "chapter": 8,
+  "i": 67,
+  "before": "I toget den morgen, da vi passerede askebjergene, havde jeg med vilje flyttet mig til den modsatte side af vognen. Jeg regnede med, at en nysgerrig skare ville blive hængende ved stedet hele dagen, små drenge, der ledte efter mørke pletter i støvet, en snaksalig mand, der genfortalte historien igen og igen, til den blev mindre og mindre virkelig selv for ham, og han ikke kunne fortsætte, og Myrtle Wilsons tragiske bedrift gled ud af erindringen. Nu vil jeg træde et skridt tilbage og beskrive, hvad der skete i garagen, efter vi kørte væk natten før.",
+  "after": "I toget den morgen, da vi passerede askebjergene, havde jeg med vilje flyttet mig til den modsatte side af vognen. Jeg regnede med, at en nysgerrig skare ville blive hængende ved stedet hele dagen, små drenge, der ledte efter mørke pletter i støvet, en snaksalig mand, der genfortalte historien igen og igen, til den blev mindre og mindre virkelig selv for ham, og han ikke kunne fortsætte, og Myrtle Wilsons tragiske bedrift gled ud af erindringen. Nu vil jeg træde et skridt tilbage og beskrive, hvad der skete i garagen, efter at vi var kørt væk natten før.",
+  "why": "[grammar] \"efter vi kørte\" needs \"efter at vi var kørt\""
+ },
+ {
+  "chapter": 8,
+  "i": 68,
+  "before": "Det tog nogen tid at finde hendes søster, Catherine. Hun må have brudt sin regel mod at drikke den nat, for da hun dukkede op, var hun dum af spiritus og kunne ikke fatte, at ambulancen allerede var kørt til Flushing. Da de endelig fik hende til at forstå det, besvimede hun på stedet, som om det var den del, hun ikke kunne bære. Nogen, af venlighed eller nysgerrighed, satte hende i sin bil og kørte efter hendes søsters lig.",
+  "after": "Det tog nogen tid at finde hendes søster, Catherine. Hun må have brudt sin regel mod at drikke den nat, for da hun dukkede op, var hun sløv af spiritus og kunne ikke fatte, at ambulancen allerede var kørt til Flushing. Da de endelig fik hende til at forstå det, besvimede hun på stedet, som om det var den del, hun ikke kunne bære. Nogen, af venlighed eller nysgerrighed, satte hende i sin bil og kørte efter hendes søsters lig.",
+  "why": "[Danish] \"dum af spiritus\" -> sløv"
+ },
+ {
+  "chapter": 8,
+  "i": 69,
+  "before": "Langt over midnat skyllede en skiftende skare op mod garagens front, mens George Wilson vuggede sig selv frem og tilbage på sofaen indenfor. I en tid stod kontordøren åben, og enhver, der gik ind i garagen, kastede et blik gennem den, ude af stand til at lade være. Til sidst sagde nogen, at det var synd og lukkede den. Michaelis og flere andre mænd holdt ham med selskab, først fire eller fem af dem, så to eller tre. Senere endnu måtte Michaelis bede den sidste fremmede om at blive endnu et kvarter, mens han gik til sit eget sted for at brygge en kande kaffe. Derefter blev han hos Wilson, alene, til daggry.",
+  "after": "Langt over midnat skyllede en skiftende skare op mod garagens front, mens George Wilson vuggede sig selv frem og tilbage på sofaen indenfor. I en tid stod kontordøren åben, og enhver, der gik ind i garagen, kastede et blik gennem den, ude af stand til at lade være. Til sidst sagde nogen, at det var synd og lukkede den. Michaelis og flere andre mænd holdt ham selskab, først fire eller fem af dem, så to eller tre. Senere endnu måtte Michaelis bede den sidste fremmede om at blive endnu et kvarter, mens han gik til sit eget sted for at brygge en kande kaffe. Derefter blev han hos Wilson, alene, til daggry.",
+  "why": "[Danish] \"holdt ham med selskab\" -> holdt ham selskab"
+ },
+ {
+  "chapter": 8,
+  "i": 92,
+  "before": "»Hvem gjorde?«",
+  "after": "»Hvem gjorde det?«",
+  "why": "[Danish] \"Hvem gjorde?\" lacks an object"
+ },
+ {
+  "chapter": 8,
+  "i": 101,
+  "before": "»Hun er en dyb en,« sagde Wilson, som om det besvarede spørgsmålet. »Å-å-å—«",
+  "after": "»Hun er dyb, hun er,« sagde Wilson, som om det besvarede spørgsmålet. »Å-å-å—«",
+  "why": "[Danish] \"en dyb en\" stumbles"
+ },
+ {
+  "chapter": 8,
+  "i": 107,
+  "before": "Michaelis, der stod bag ham, blev chokeret over at opdage, at Wilson så ind i doktor T. J. Eckleburgs øjne, som netop var dukket op, bleg og enorme, ud af den smeltende nat.",
+  "after": "Michaelis, der stod bag ham, blev chokeret over at opdage, at Wilson så ind i doktor T. J. Eckleburgs øjne, som netop var dukket op, blege og enorme, ud af den smeltende nat.",
+  "why": "[grammar] \"bleg og enorme\" disagrees with plural øjne"
+ },
+ {
+  "chapter": 8,
+  "i": 114,
+  "before": "Klokken to skiftede Gatsby til sin badedragt og sagde til butleren, at hvis der kom et opkald, skulle der bringes besked til ham ved bassinet. Han kiggede forbi garagen efter en oppustelig madras, der havde underholdt hans gæster hele sommeren, og chaufføren hjalp ham med at puste den op. Så beordrede han, at den åbne bil ikke måtte tages ud under nogen omstændigheder. Det var mærkeligt, da det højre forskærm trængte til reparation.",
+  "after": "Klokken to skiftede Gatsby til sin badedragt og sagde til butleren, at hvis der kom et opkald, skulle der bringes besked til ham ved bassinet. Han kiggede forbi garagen efter en oppustelig madras, der havde underholdt hans gæster hele sommeren, og chaufføren hjalp ham med at puste den op. Så beordrede han, at den åbne bil ikke måtte tages ud under nogen omstændigheder. Det var mærkeligt, da den forreste skærm til højre trængte til reparation.",
+  "why": "[Danish] \"det højre forskærm\" gender doubtful; reworded"
+ },
+ {
+  "chapter": 8,
+  "i": 117,
+  "before": "Chaufføren, en af Wolfshiems protegéer, hørte skuddene. Bagefter kunne han kun sige, at han ikke havde tænkt meget over dem. Jeg kørte fra stationen direkte til Gatsbys hus, og min spurt op ad forreste trappe i alarm var det første, der skræmte nogen. Men de vidste det allerede da, er jeg overbevist om. Næsten uden at tale skyndte vi fire os ned til bassinet, chauffør, butler, gartner og jeg.",
+  "after": "Chaufføren, en af Wolfshiems protegéer, hørte skuddene. Bagefter kunne han kun sige, at han ikke havde tænkt meget over dem. Jeg kørte fra stationen direkte til Gatsbys hus, og min spurt op ad den forreste trappe i alarm var det første, der skræmte nogen. Men de vidste det allerede da, er jeg overbevist om. Næsten uden at tale skyndte vi fire os ned til bassinet, chauffør, butler, gartner og jeg.",
+  "why": "[grammar] \"op ad forreste trappe\" needs the article"
+ },
+ {
+  "chapter": 8,
+  "i": 118,
+  "before": "Vandet bevægede sig svagt, næsten umærkeligt, mens den friske strøm fra den ene ende pressede mod afløbet i den anden. Med små krusninger, der knap nok var skyggerne af bølger, vandrede den belæssede madras uregelmæssigt ned ad bassinet. Et let pust af vind, knap nok til at rynke overfladen, var nok til at slå dens tilfældige kurs, med dens tilfældige byrde, af. En klynge blade rørte ved den og drejede den langsomt og tegnede en tynd rød cirkel i vandet, som benet på et passer.",
+  "after": "Vandet bevægede sig svagt, næsten umærkeligt, mens den friske strøm fra den ene ende pressede mod afløbet i den anden. Med små krusninger, der knap nok var skyggerne af bølger, vandrede den belæssede madras uregelmæssigt ned ad bassinet. Et let pust af vind, knap nok til at rynke overfladen, var nok til at bringe dens tilfældige kurs, med dens tilfældige byrde, ud af retning. En klynge blade rørte ved den og drejede den langsomt og tegnede en tynd rød cirkel i vandet, som benet på et passer.",
+  "why": "[Danish] \"slå ... af\" dangling; bring off course"
+ },
+ {
+  "chapter": 9,
+  "i": 0,
+  "before": "To år efter er det, jeg husker af resten af den dag, natten efter og dagen efter den, en sløret masse: politi, fotografer og journalister, der trampede ind og ud ad Gatsbys hoveddør. Et reb var spændt ud over hovedporten med en betjent posteret dér for at afvise de nysgerrige, men små drenge havde hurtigt fundet ud af, at min gård var en vej ind, og nogle få hang altid rundt ved bassinet med åben mund. Den eftermiddag bøjede en mand, der bar sig ad med autoritet, måske en detektiv, sig over Wilsons lig og kaldte ham en »sindssyg«. Den tilfældige overbevisning i hans stemme blev tonen i enhver avishistorie næste morgen.",
+  "after": "To år efter er det, jeg husker af resten af den dag, natten efter og dagen efter den, en sløret masse: politi, fotografer og journalister, der trampede ind og ud ad Gatsbys hoveddør. Et reb var spændt ud over hovedporten med en betjent posteret dér for at afvise de nysgerrige, men små drenge havde hurtigt fundet ud af, at min have var en vej ind, og nogle få hang altid rundt ved bassinet med åben mund. Den eftermiddag bøjede en mand, der optrådte med autoritet, måske en detektiv, sig over Wilsons lig og kaldte ham en »sindssyg«. Den tilfældige overbevisning i hans stemme blev tonen i enhver avishistorie næste morgen.",
+  "why": "[meaning] \"min gård\" (farm) for \"my yard\"; \"bar sig ad med autoritet\" wrong idiom"
+ },
+ {
+  "chapter": 9,
+  "i": 1,
+  "before": "Det meste af det, aviserne bragte, var et grotesk mareridt, proppet med detaljer, sultent efter skandale og forkert. Da Michaelis’s vidneforklaring ved retsmødet afslørede, hvad Wilson havde mistænkt om sin kone, var jeg sikker på, at hele sagen inden for få dage ville blive overladt til et eller andet sladderblad. Men Catherine, der kunne have fortalt dem hvad som helst, fortalte dem intet. Hun viste mere rygrad, end jeg havde ventet. Under sine nytegnede øjenbryn så hun retsmedicineren lige i ansigtet og svor, at hendes søster aldrig havde set Gatsby, at hendes søster havde været fuldkommen tilfreds med sin mand, og at hendes søster aldrig havde været indblandet i noget fortræd. Hun overbeviste sig halvt selv, og hun græd ind i sit lommetørklæde, som om selve spørgsmålet var for meget at bære. Så Wilson blev en mand »forvirret af sorg«, og sagen forblev så enkel som muligt. Dér sluttede den.",
+  "after": "Det meste af det, aviserne bragte, var et grotesk mareridt, proppet med detaljer, sultent efter skandale og forkert. Da vidneforklaringen fra Michaelis ved retsmødet afslørede, hvad Wilson havde mistænkt om sin kone, var jeg sikker på, at hele sagen inden for få dage ville blive overladt til et eller andet sladderblad. Men Catherine, der kunne have fortalt dem hvad som helst, fortalte dem intet. Hun viste mere rygrad, end jeg havde ventet. Under sine nytegnede øjenbryn så hun retsmedicineren lige i ansigtet og svor, at hendes søster aldrig havde set Gatsby, at hendes søster havde været fuldkommen tilfreds med sin mand, og at hendes søster aldrig havde været indblandet i noget fortræd. Hun overbeviste sig halvt selv, og hun græd ind i sit lommetørklæde, som om selve spørgsmålet var for meget at bære. Så Wilson blev en mand »sindsforvirret af sorg«, og sagen forblev så enkel som muligt. Dér sluttede den.",
+  "why": "[grammar] \"Michaelis’s\" wrong genitive; \"forvirret\" is weaker than \"deranged\""
+ },
+ {
+  "chapter": 9,
+  "i": 2,
+  "before": "Alt dette føltes fjernt og ved siden af for mig. Jeg opdagede, at jeg stod på Gatsbys side, uden at nogen anden var der. Fra det øjeblik, jeg ringede til West Egg by for at melde katastrofen, faldt enhver teori om ham og enhver praktisk beslutning på mig. Jeg var først forbløffet og forvirret. Så, mens han lå time efter time i sit hus, tavs, uden at trække vejret, uden at bevæge sig, indså jeg, at ansvaret var mit, fordi ingen andre ville have det. Jeg mener den slags intense, personlige omsorg, som enhver har en dunkel ret til til sidst.",
+  "after": "Alt dette føltes fjernt og ved siden af sagen for mig. Jeg opdagede, at jeg stod på Gatsbys side, uden at nogen anden var der. Fra det øjeblik, jeg ringede til West Egg by for at melde ulykken, faldt enhver teori om ham og enhver praktisk beslutning på mig. Jeg var først forbløffet og forvirret. Så, mens han lå time efter time i sit hus, tavs, uden at trække vejret, uden at bevæge sig, indså jeg, at ansvaret var mit, fordi ingen andre ville have det. Jeg mener den slags intense, personlige omsorg, som enhver har en dunkel ret til, når det hele er forbi.",
+  "why": "[Danish] \"ved siden af\" for \"beside the point\"; \"melde katastrofen\"; double \"til til\""
+ },
+ {
+  "chapter": 9,
+  "i": 10,
+  "before": "Jeg ville have fundet nogen til ham. Jeg ville gå ind i rummet, hvor han lå, og love ham: »Jeg finder nogen til dig, Gatsby. Vær ikke bange. Overlad det til mig, så finder jeg nogen—«",
+  "after": "Jeg ville have, at der blev fundet nogen til ham. Jeg ville gå ind i rummet, hvor han lå, og love ham: »Jeg finder nogen til dig, Gatsby. Bare rolig. Overlad det til mig, så finder jeg nogen—«",
+  "why": "[Danish] \"Vær ikke bange\" for \"Don't worry\"; \"Jeg ville have fundet nogen\" has the wrong meaning"
+ },
+ {
+  "chapter": 9,
+  "i": 25,
+  "before": "Den eftermiddag ringede telefonen, og telefonisten meldte et opkald fra Chicago. Jeg antog, at det endelig var Daisy, men en mands stemme kom på, tynd og fjern.",
+  "after": "Den eftermiddag ringede telefonen, og telefonisten meldte et opkald fra Chicago. Jeg antog, at det endelig var Daisy, men en mands stemme kom på linjen, tynd og fjern.",
+  "why": "[Danish] \"stemme kom på\" calque"
+ },
+ {
+  "chapter": 9,
+  "i": 35,
+  "before": "Det var Gatsbys far: en alvorlig gammel mand, hjælpeløs og forvirret, svøbt i en billig lang overfrakke trods den varme septemberdag. Ophidselse holdt hans øjne vandige, og da jeg tog hans taske og paraply, plukkede han så uophørligt i sit tynde grå skæg, at jeg næsten ikke kunne få frakken af ham. Han så ud, som om han var ved at falde, så jeg ledte ham ind i musikværelset, satte ham ned og sendte bud efter mad. Han ville dog ikke spise, og mælken skvulpede ud af glasset i hans rystende hånd.",
+  "after": "Det var Gatsbys far: en alvorlig gammel mand, hjælpeløs og forvirret, svøbt i en billig lang overfrakke trods den varme septemberdag. Ophidselsen holdt hans øjne vandige, og da jeg tog hans taske og paraply, plukkede han så uophørligt i sit tynde grå skæg, at jeg næsten ikke kunne få frakken af ham. Han så ud, som om han var ved at falde, så jeg ledte ham ind i musikværelset, satte ham ned og sendte bud efter mad. Han ville dog ikke spise, og mælken skvulpede ud af glasset i hans rystende hånd.",
+  "why": "[grammar] \"Ophidselse\" needs the definite form"
+ },
+ {
+  "chapter": 9,
+  "i": 53,
+  "before": "Han rørte imponerende ved sit hoved, og jeg nikkede.",
+  "after": "Han rørte med eftertryk ved sit hoved, og jeg nikkede.",
+  "why": "[Danish] \"rørte imponerende\" calque"
+ },
+ {
+  "chapter": 9,
+  "i": 60,
+  "before": "Jeg var også lettet, da dette syntes at love mindst én ven mere ved Gatsbys grav. Jeg havde ønsket at holde det ude af aviserne og væk fra en skare af gaber, så jeg havde selv ringet til nogle få. De var svære at opspore.",
+  "after": "Jeg var også lettet, da dette syntes at love mindst én ven mere ved Gatsbys grav. Jeg havde ønsket at holde det ude af aviserne og væk fra en flok gloende nysgerrige, så jeg havde selv ringet til nogle få. De var svære at opspore.",
+  "why": "[meaning] \"en skare af gaber\" is not Danish; gawkers = gloende nysgerrige"
+ },
+ {
+  "chapter": 9,
+  "i": 67,
+  "before": "»Ja, sagen er, at jeg bor hos nogle folk i Greenwich, og de forventer vist, at jeg er sammen med dem i morgen. Der er en picnic eller noget i den retning. Jeg skal naturligvis gøre mit allerbedste for at komme væk.«",
+  "after": "»Ja, sagen er, at jeg bor hos nogle mennesker i Greenwich, og de forventer vist, at jeg er sammen med dem i morgen. Der er en picnic eller noget i den retning. Jeg skal naturligvis gøre mit allerbedste for at komme væk.«",
+  "why": "[Danish] \"nogle folk\" -> nogle mennesker"
+ },
+ {
+  "chapter": 9,
+  "i": 72,
+  "before": "Begravelsesmorgenen tog jeg toget til New York for at lede efter Meyer Wolfshiem, da der ikke syntes at være nogen anden måde at få fat i ham på. Elevatordrengen sendte mig til en dør mærket »Svastika Holding Company«. Først så det ud, som om ingen var indenfor, men efter at jeg flere gange forgæves havde råbt »hallo«, opstod der et skænderi bag en skillevæg, og snart kom en tiltrækkende jødisk kvinde til en indre døråbning og betragtede mig med fjendtlige sorte øjne.",
+  "after": "Begravelsesmorgenen tog jeg toget til New York for at lede efter Meyer Wolfshiem, da der ikke syntes at være nogen anden måde at få fat i ham på. Elevatordrengen sendte mig til en dør mærket »Svastika Holding Company«. Først så det ud, som om ingen var indenfor, men efter at jeg flere gange forgæves havde råbt »hallo«, opstod der et skænderi bag en skillevæg, og snart kom en køn jødisk kvinde til en indre døråbning og betragtede mig med fjendtlige sorte øjne.",
+  "why": "[Danish] \"tiltrækkende\" calque of \"attractive\""
+ },
+ {
+  "chapter": 9,
+  "i": 73,
+  "before": "»Der er ingen hjemme,« sagde hun. »Hr. Wolfshiem er taget til Chicago.«",
+  "after": "»Der er ingen her,« sagde hun. »Hr. Wolfshiem er taget til Chicago.«",
+  "why": "[Danish] \"Der er ingen hjemme\" for an office"
+ },
+ {
+  "chapter": 9,
+  "i": 83,
+  "before": "»Åh!« Hun så på mig endnu en gang. »Et øjeblik—hvad var Deres navn?«",
+  "after": "»Åh!« Hun så mig endnu en gang op og ned. »Et øjeblik—hvad var Deres navn?«",
+  "why": "[Danish] \"så på mig endnu en gang\" lost the look-over"
+ },
+ {
+  "chapter": 9,
+  "i": 85,
+  "before": "»Da jeg første gang mødte ham, er det, jeg husker,« sagde han. »En ung major lige ud af hæren, behængt med medaljer fra krigen. Han var så fattig, at han måtte blive ved med at gå i uniform, da han ikke havde råd til almindeligt tøj. Jeg så ham første gang, da han kom ind i Winebrenners billardsalon på Forty-third Street for at lede efter arbejde. Han havde ikke fået en bid i to dage. ›Kom og spis med mig,‹ sagde jeg til ham. Han fik spist for over fire dollars mad på tredive minutter.«",
+  "after": "»Det, jeg husker, er, da jeg første gang mødte ham,« sagde han. »En ung major lige ud af hæren, behængt med medaljer fra krigen. Han var så fattig, at han måtte blive ved med at gå i uniform, da han ikke havde råd til almindeligt tøj. Jeg så ham første gang, da han kom ind i Winebrenners billardsalon på Forty-third Street for at lede efter arbejde. Han havde ikke fået en bid i to dage. ›Kom og spis med mig,‹ sagde jeg til ham. Han fik spist for over fire dollars mad på tredive minutter.«",
+  "why": "[Danish] \"Da jeg første gang mødte ham, er det, jeg husker\" is English word order"
+ },
+ {
+  "chapter": 9,
+  "i": 97,
+  "before": "»Hver gang en mand bliver dræbt, vil jeg helst holde mig helt ude af det. I mine yngre dage var tingene anderledes. Hvis en ven af mig døde, uanset hvordan det skete, blev jeg hos ham til det sidste. De kan kalde det sentimentalt, men jeg mener det, lige til den bitre ende.«",
+  "after": "»Hver gang en mand bliver dræbt, vil jeg helst holde mig helt ude af det. I mine yngre dage var tingene anderledes. Hvis en af mine venner døde, uanset hvordan det skete, blev jeg hos ham til det sidste. De kan kalde det sentimentalt, men jeg mener det, lige til den bitre ende.«",
+  "why": "[Danish] \"en ven af mig\" -> en af mine venner"
+ },
+ {
+  "chapter": 9,
+  "i": 102,
+  "before": "Himlen var blevet mørk, da jeg forlod hans kontor, og jeg kom tilbage til West Egg i et let regnvejr. Jeg skiftede tøj, gik ved siden af og fandt hr. Gatz gående frem og tilbage i hallen i uro. Hans stolthed over sin søn og sin søns ejendom var vokset støt, og nu havde han noget at vise mig.",
+  "after": "Himlen var blevet mørk, da jeg forlod hans kontor, og jeg kom tilbage til West Egg i let regn. Jeg skiftede tøj, gik over i huset ved siden af og fandt hr. Gatz gående frem og tilbage i hallen i uro. Hans stolthed over sin søn og sin søns ejendom var vokset støt, og nu havde han noget at vise mig.",
+  "why": "[Danish] \"regnvejr\"; \"gik ved siden af\" (walked beside) for \"went next door\""
+ },
+ {
+  "chapter": 9,
+  "i": 111,
+  "before": "Op kl. 6.00\nHanteløvelser og klatring op ad væggen, 6.15–6.30\nStudér elektricitet og lignende, 7.15–8.15\nArbejde, 8.30–16.30\nBaseball og sport, 16.30–17.00\nØv at tale, kropsholdning og hvordan man får den, 17.00–18.00\nStudér de opfindelser, der er brug for, 19.00–21.00",
+  "after": "Op kl. 6.00\nHanteløvelser og klatring op ad væggen, 6.15–6.30\nStudér elektricitet og lignende, 7.15–8.15\nArbejde, 8.30–16.30\nBaseball og sport, 16.30–17.00\nØv tale og kropsholdning og hvordan man opnår dem, 17.00–18.00\nStudér de opfindelser, der er brug for, 19.00–21.00",
+  "why": "[Danish] \"get them\" refers to speaking and posture; \"får den\" referred to one thing only"
+ },
+ {
+  "chapter": 9,
+  "i": 116,
+  "before": "Han ville ikke lukke bogen. Han læste hver linje højt og så så forventningsfuldt på mig. Jeg tror, han halvt håbede, at jeg ville skrive listen af til eget brug.",
+  "after": "Han ville ikke lukke bogen. Han læste hver linje højt og kiggede derefter forventningsfuldt på mig. Jeg tror, han halvt håbede, at jeg ville skrive listen af til eget brug.",
+  "why": "[Danish] \"så så\" stumble"
+ },
+ {
+  "chapter": 9,
+  "i": 119,
+  "before": "Omkring fem ankom vores procession af tre biler til kirkegården og standsede ved porten i et tungt støvregnvejr: en motorligvogn først, forfærdeligt sort og våd, så hr. Gatz, præsten og jeg i limousinen og, lidt bagved, fire eller fem tjenere og West Egg-postbuddet i Gatsbys stationcar, alle gennemblødte. Mens vi kørte ind ad porten, hørte jeg en bil standse og så nogen pjaske efter os over den gennemblødte jord. Jeg vendte mig. Det var manden med uglebrillerne, ham, jeg havde fundet tre måneder tidligere, mens han forundret så på Gatsbys bøger i biblioteket en nat.",
+  "after": "Omkring fem ankom vores procession af tre biler til kirkegården og standsede ved porten i en tæt støvregn: en motorligvogn først, forfærdeligt sort og våd, så hr. Gatz, præsten og jeg i limousinen og, lidt bagved, fire eller fem tjenere og West Egg-postbuddet i Gatsbys stationcar, alle gennemblødte. Mens vi kørte ind ad porten, hørte jeg en bil standse og så nogen pjaske efter os over den gennemblødte jord. Jeg vendte mig. Det var manden med uglebrillerne, ham, jeg havde fundet tre måneder tidligere, mens han forundret så på Gatsbys bøger i biblioteket en nat.",
+  "why": "[Danish] \"støvregnvejr\""
+ },
+ {
+  "chapter": 9,
+  "i": 130,
+  "before": "Da vi trak ud i vinternatten, og den virkelige sne, vores egen sne, begyndte at brede sig ved siden af toget og glitre på vinduerne, og de svage lys fra små stationer i Wisconsin gled forbi, fyldte en skarp, vild friskhed pludselig luften. Vi åndede den dybt ind, mens vi gik tilbage fra middagen gennem de kølige forhaller, overvældende bevidste om at tilhøre dette land i én mærkelig time, før vi opløstes i det igen.",
+  "after": "Da toget gled ud i vinternatten, og den virkelige sne, vores egen sne, begyndte at brede sig ved siden af toget og glitre på vinduerne, og de svage lys fra små stationer i Wisconsin gled forbi, fyldte en skarp, vild friskhed pludselig luften. Vi åndede den dybt ind, mens vi gik tilbage fra middagen gennem de kølige vognovergange, overvældende bevidste om at tilhøre dette land i én mærkelig time, før vi opløstes i det igen.",
+  "why": "[Danish] \"trak ud\" calque; \"forhaller\" for vestibules"
+ },
+ {
+  "chapter": 9,
+  "i": 132,
+  "before": "Selv når Østen betog mig mest, selv når jeg mærkede mest skarpt, hvor overlegen den var i forhold til de kedelige, udbredte, oppustede byer hinsides Ohio, hvis endeløse nysgerrighed kun skånede børn og de meget gamle, havde den stadig noget fordrejet ved sig for mig. Især West Egg dukker stadig op i mine vildere drømme. Jeg ser det som en natscene af El Greco: hundrede huse, almindelige og groteske på én gang, kroget under en tung, grublende himmel og en mat måne. I forgrunden går fire højtidelige mænd i aftentøj langs et fortov med en båre, hvorpå der ligger en beruset kvinde i en hvid aftenkjole. Den ene af hendes hænder dingler ned og glitrer koldt af juveler. Alvorligt drejer mændene ind ved et hus, det forkerte hus. Men ingen kender kvindens navn, og ingen bryder sig om det.",
+  "after": "Selv når Østen betog mig mest, selv når jeg mærkede mest skarpt, hvor overlegen den var i forhold til de kedelige, udbredte, oppustede byer hinsides Ohio, hvis endeløse nysgerrighed kun skånede børn og de meget gamle, havde den stadig noget fordrejet ved sig for mig. Især West Egg dukker stadig op i mine vildere drømme. Jeg ser det som en natscene af El Greco: hundrede huse, almindelige og groteske på én gang, sammenkrøbne under en tung, grublende himmel og en mat måne. I forgrunden går fire højtidelige mænd i aftentøj langs et fortov med en båre, hvorpå der ligger en beruset kvinde i en hvid aftenkjole. Den ene af hendes hænder dingler ned og glitrer koldt af juveler. Alvorligt drejer mændene ind ved et hus, det forkerte hus. Men ingen kender kvindens navn, og ingen bryder sig om det.",
+  "why": "[Danish] \"kroget\" (hooked) for crouched"
+ },
+ {
+  "chapter": 9,
+  "i": 135,
+  "before": "Hun var klædt til golf, og jeg syntes, hun lignede en god illustration, med hagen løftet lidt kækt, håret i farven af et efterårsblad, ansigtet i samme brune som den fingerløse handske på hendes knæ. Da jeg var færdig, meddelte hun mig fladt, at hun var forlovet med en anden. Jeg tvivlede på det, selv om flere mænd ville have giftet sig med hende, hvis hun havde nikket, men jeg lod, som om jeg var overrasket. Et minut undrede jeg mig over, om jeg begik en fejl; så tænkte jeg det igennem igen hurtigt og rejste mig for at sige farvel.",
+  "after": "Hun var klædt til golf, og jeg syntes, hun lignede en god illustration, med hagen løftet lidt kækt, håret i farven af et efterårsblad, ansigtet i samme brune farve som den fingerløse handske på hendes knæ. Da jeg var færdig, meddelte hun mig fladt, at hun var forlovet med en anden. Jeg tvivlede på det, selv om flere mænd ville have giftet sig med hende, hvis hun havde nikket, men jeg lod, som om jeg var overrasket. Et minut undrede jeg mig over, om jeg begik en fejl; så tænkte jeg det igennem igen hurtigt og rejste mig for at sige farvel.",
+  "why": "[grammar] \"i samme brune\" needs a noun"
+ },
+ {
+  "chapter": 9,
+  "i": 136,
+  "before": "»Alligevel smed du mig ud,« sagde Jordan brat. »Du smed mig ud over telefonen. Jeg er ligeglad med dig nu, men det var nyt for mig, og jeg var lidt svimmel et stykke tid.«",
+  "after": "»Alligevel droppede du mig,« sagde Jordan brat. »Du droppede mig over telefonen. Jeg er ligeglad med dig nu, men det var nyt for mig, og jeg var lidt svimmel et stykke tid.«",
+  "why": "[Danish] \"smed mig ud\" for \"threw me over\"; droppe, as in ch8"
+ },
+ {
+  "chapter": 9,
+  "i": 147,
+  "before": "»Du er ikke rigtig klog, Nick,« sagde han hurtigt. »Splittergal. Jeg ved ikke, hvad der er gået af dig.«",
+  "after": "»Du er ikke rigtig klog, Nick,« sagde han hurtigt. »Splittergal. Jeg ved ikke, hvad der er gået i dig.«",
+  "why": "[Danish] \"gået af dig\" -> gået i dig"
+ },
+ {
+  "chapter": 9,
+  "i": 150,
+  "before": "»Jeg fortalte ham sandheden,« sagde han. »Han dukkede op ved døren, mens vi gjorde os klar til at tage af sted, og da jeg sendte besked om, at vi ikke var hjemme, forsøgte han at skubbe sig vej ovenpå. Han var gal nok til at slå mig ihjel, hvis jeg ikke havde sagt ham, hvis bil det var. Hele tiden, han var i huset, havde han hånden på en pistol i lommen—« Han standsede, trodsig. »Hvad så, hvis jeg fortalte ham det? Fyren havde det godt fortjent. Han narrede dig, som han narrede Daisy, men han var en hård negl. Han kørte Myrtle ned som en hund og standsede ikke engang bilen.«",
+  "after": "»Jeg fortalte ham sandheden,« sagde han. »Han dukkede op ved døren, mens vi gjorde os klar til at tage af sted, og da jeg sendte besked om, at vi ikke var hjemme, forsøgte han at skubbe sig vej ovenpå. Han var gal nok til at slå mig ihjel, hvis jeg ikke havde sagt ham, hvis bil det var. Hele tiden, mens han var i huset, havde han hånden på en pistol i lommen—« Han standsede, trodsig. »Hvad så, hvis jeg fortalte ham det? Fyren havde det godt fortjent. Han narrede dig, som han narrede Daisy, men han var en hård negl. Han kørte Myrtle ned som en hund og standsede ikke engang bilen.«",
+  "why": "[grammar] \"Hele tiden, han var\" needs \"mens\""
+ },
+ {
+  "chapter": 9,
+  "i": 153,
+  "before": "Jeg kunne hverken tilgive ham eller kunne lide ham, men jeg så, at det, han havde gjort, i hans egne øjne var fuldt ud berettiget. Det var alt sammen skødesløst og forvirret. De var skødesløse mennesker, Tom og Daisy: de smadrede ting, mennesker og genstande lige meget, og trak sig så tilbage i deres penge eller deres enorme skødesløshed eller hvad det nu var, der holdt dem sammen, og lod andre rydde op efter dem …",
+  "after": "Jeg kunne hverken tilgive ham eller lide ham, men jeg så, at det, han havde gjort, i hans egne øjne var fuldt ud berettiget. Det var alt sammen skødesløst og forvirret. De var skødesløse mennesker, Tom og Daisy: de smadrede ting, mennesker og genstande lige meget, og trak sig så tilbage i deres penge eller deres enorme skødesløshed eller hvad det nu var, der holdt dem sammen, og lod andre rydde op efter dem …",
+  "why": "[grammar] \"hverken tilgive ham eller kunne lide ham\" unbalanced"
+ },
+ {
+  "chapter": 9,
+  "i": 154,
+  "before": "Jeg rystede hans hånd; at afslå forekom tåbeligt, for jeg følte pludselig, at jeg talte til et barn. Så gik han ind hos juveleren for at købe en perlekæde, eller måske bare et par manchetknapper, fri for altid for min provinsielle snerperi.",
+  "after": "Jeg trykkede hans hånd; at afslå forekom tåbeligt, for jeg følte pludselig, at jeg talte til et barn. Så gik han ind hos juveleren for at købe en perlekæde, eller måske bare et par manchetknapper, fri for altid for min provinsielle snerperi.",
+  "why": "[Danish] \"rystede hans hånd\" calque"
+ },
+ {
+  "chapter": 9,
+  "i": 156,
+  "before": "Gatsbys hus stod stadig tomt, da jeg rejste, og græsset på hans plæne var vokset lige så langt som mit. En af landsbyens taxachauffører kørte aldrig en kunde forbi porten uden at standse og pege ind et øjeblik. Måske var det ham, der kørte Daisy og Gatsby til East Egg natten for ulykken, og måske havde han opfundet en historie om det. Jeg ville ikke høre den, så jeg undgik ham, da jeg steg af toget.",
+  "after": "Gatsbys hus stod stadig tomt, da jeg rejste, og græsset på hans plæne var vokset lige så langt som mit. En af landsbyens taxachauffører kørte aldrig en kunde forbi porten uden at standse og pege ind et øjeblik. Måske var det ham, der kørte Daisy og Gatsby til East Egg natten før ulykken, og måske havde han opfundet en historie om det. Jeg ville ikke høre den, så jeg undgik ham, da jeg steg af toget.",
+  "why": "[grammar] \"natten for ulykken\" -> før"
+ },
+ {
+  "chapter": 9,
+  "i": 158,
+  "before": "Min sidste aften, med kufferten pakket og min bil solgt til købmanden, gik jeg over for en sidste gang at se på dette enorme, usammenhængende fiasko af et hus. Nogen, sandsynligvis en dreng med et stykke mursten, havde kradset et uanstændigt ord på de hvide trin, tydeligt i måneskinnet, og jeg slettede det ved at skrabe min sko langs stenen. Så vandrede jeg ned til stranden og strakte mig ud i sandet.",
+  "after": "Min sidste aften, med kufferten pakket og min bil solgt til købmanden, gik jeg over for en sidste gang at se på denne enorme, usammenhængende fiasko af et hus. Nogen, sandsynligvis en dreng med et stykke mursten, havde kradset et uanstændigt ord på de hvide trin, tydeligt i måneskinnet, og jeg slettede det ved at skrabe min sko langs stenen. Så vandrede jeg ned til stranden og strakte mig ud i sandet.",
+  "why": "[grammar] \"dette ... fiasko\" gender"
+ },
+ {
+  "chapter": 9,
+  "i": 159,
+  "before": "De fleste af de store strandhuse var lukkede nu, og der var næsten ingen lys, bortset fra det skyggefulde, bevægelige skær fra en færge, der krydsede Sundet. Mens månen steg, begyndte de uvæsentlige huse at opløses, indtil jeg langsomt blev opmærksom på den gamle ø, der engang blomstrede for hollandske søfarendes øjne, et friskt grønt bryst af den nye verden. Dens forsvundne træer, dem, der havde givet plads til Gatsbys hus, havde engang hvisket en velkomst til den sidste og største af alle menneskelige drømme. For ét flygtigt, fortryllet øjeblik må mennesket have holdt vejret over for dette kontinent, tvunget ind i en æstetisk kontemplation, det hverken forstod eller ønskede, ansigt til ansigt for sidste gang i historien med noget, der svarede til dets evne til undren.",
+  "after": "De fleste af de store strandhuse var lukkede nu, og der var næsten intet lys, bortset fra det skyggefulde, bevægelige skær fra en færge, der krydsede Sundet. Mens månen steg, begyndte de uvæsentlige huse at opløses, indtil jeg langsomt blev opmærksom på den gamle ø, der engang blomstrede for hollandske søfarendes øjne, et friskt grønt bryst af den nye verden. Dens forsvundne træer, dem, der havde givet plads til Gatsbys hus, havde engang hvisket en velkomst til den sidste og største af alle menneskelige drømme. For ét flygtigt, fortryllet øjeblik må mennesket have holdt vejret over for dette kontinent, tvunget ind i en æstetisk kontemplation, det hverken forstod eller ønskede, ansigt til ansigt for sidste gang i historien med noget, der svarede til dets evne til undren.",
+  "why": "[grammar] \"ingen lys\": lys is uncountable here"
+ },
+ {
+  "chapter": 9,
+  "i": 162,
+  "before": "Så vi kæmper videre, både mod strømmen, drevet uophørligt tilbage i fortiden.",
+  "after": "Så vi kæmper videre, som både mod strømmen, uafladeligt båret tilbage i fortiden.",
+  "why": "[Danish] last sentence read \"both against the current\"; now \"som både mod strømmen, uafladeligt båret tilbage i fortiden\""
+ },
+ {
+  "chapter": 7,
+  "i": 345,
+  "before": "En bleg, velklædt neger trådte nærmere.",
+  "after": "En bleg, velklædt sort mand trådte nærmere.",
+  "why": "Danish rule (Anders, 16 Dec 2026): period words for Black people rendered sort/de sorte; English editions unchanged. \"En bleg, velklædt neger\" -> \"En bleg, velklædt sort mand\""
+ },
+ {
+  "chapter": 7,
+  "i": 356,
+  "before": "Kun negeren og jeg var nær nok til at høre ham, men betjenten fangede noget i hans tonefald og stirrede fjendtligt over mod os.",
+  "after": "Kun den sorte mand og jeg var nær nok til at høre ham, men betjenten fangede noget i hans tonefald og stirrede fjendtligt over mod os.",
+  "why": "Danish rule (Anders, 16 Dec 2026): period words for Black people rendered sort/de sorte; English editions unchanged. \"Kun negeren og jeg\" -> \"Kun den sorte mand og jeg\""
+ }
+]
