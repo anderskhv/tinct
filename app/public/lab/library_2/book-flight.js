@@ -84,7 +84,12 @@ export async function flyFromShelf({ L, grain, art, colours, card, bound, A, W, 
   face.animate(bound ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'none' }, { transform: into, opacity: 1, offset: .75 }, { transform: into, opacity: 0 }], { duration: bound ? 90 : 200, easing: 'ease-out', fill: 'both' });
   card.style.visibility = 'hidden';
   await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
-  const at = Date.now() - Number(flown[0].currentTime || 0);
+  // When it began, by the clock and the same for every track. On a busy page the browser may not have started them yet, and
+  // the frame's own time is long past: the reader, told a later start, took the book up where it had been 0.1 s before
+  // (a book that shrank for a moment, CI 26 Dec 2026).
+  const began = Number(flown[0].startTime ?? document.timeline.currentTime);
+  for (const track of flown) if (track.startTime !== began) track.startTime = began;
+  const at = Date.now() - (performance.now() - began);
   // Small copies for the reader's first frames: it draws its own, sharp, while they fly.
   const small = Math.min(1, 440 / B.w), k = Math.max(.35, B.h / 808) * 8;
   const cut = { x: Math.max(0, inset.px - k), y: Math.max(0, inset.py - k), w: inset.pw + 2 * k, h: inset.ph + 2 * k };

@@ -130,6 +130,29 @@ for (const [name, engine, options] of CASES) {
     await open(full)
     check('without room for the picture the book still opens', new URL(full.url()).pathname === '/reader')
     await full.context().close()
+
+    // A page that stalls as the book leaves (0.1 s a frame): both halves of the flight are at the same place in it.
+    const stalled = await fresh()
+    await stalled.goto(`${BASE}/library?${ON}`); await library(stalled); await stalled.waitForTimeout(1200)
+    await stalled.evaluate(() => {
+      window.__apart = []
+      const at = (doc, book, origin) => { const track = book?.getAnimations()[0]; return track?.startTime == null ? null : track.startTime + origin }
+      addEventListener('pointerdown', () => {
+        const from = performance.now()
+        const step = () => {
+          const began = performance.now(); while (began - from < 900 && performance.now() - began < 110);
+          const view = document.querySelector('[data-tinct-reader]')?.contentWindow
+          const here = at(document, document.querySelector('.nr-opening')?.lastElementChild, performance.timeOrigin), there = view && at(view.document, view.document.querySelector('.flybook'), view.performance.timeOrigin)
+          if (here && there) window.__apart.push(Math.round(Math.abs(here - there)))
+          if (performance.now() - from < 8000) requestAnimationFrame(step)
+        }
+        requestAnimationFrame(step)
+      }, { once: true, capture: true })
+    })
+    await open(stalled)
+    const apart = await stalled.evaluate(() => window.__apart)
+    check('on a page that stalls, the reader takes the book up where it is', apart.length > 0 && apart.every(ms => ms <= 20), `${apart.length ? Math.max(...apart) : 'not seen'} ms apart`)
+    await stalled.context().close()
     check('no page error', errors.length === 0, errors.slice(0, 3).join(' | '))
   } catch (error) { check('ran to the end', false, String(error).slice(0, 300)) }
   await browser.close()

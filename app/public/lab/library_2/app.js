@@ -608,7 +608,7 @@ function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFra
 // Function declarations and var (hoisted): paintCover may run before this part of the module has been evaluated.
 var leatherModule;
 function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261223size');}
-function bookFlight(){return import('./book-flight.js?v=20261225frame');}
+function bookFlight(){return import('./book-flight.js?v=20261226clock');}
 function readerFrame(){return import('./reader-frame.js?v=20261225frame');}
 // ?openingFrame=0 keeps the opening that changes page (and =1 brings this one back), on this device.
 function framedOpening(){try{const asked=new URLSearchParams(location.search).get('openingFrame');if(asked==='0'||asked==='1')localStorage.setItem('tinct:opening-frame',asked);return localStorage.getItem('tinct:opening-frame')!=='0'&&openingTwo();}catch{return true;}}

@@ -23,7 +23,8 @@ const BASE = option('--base', 'http://127.0.0.1:3210').replace(/\/(reader|librar
 const OUT = option('--out', 'artifacts/new-reader/ipad-opening')
 const MOVES_MS = 1500
 fs.mkdirSync(OUT, { recursive: true })
-let failed = 0
+let failed = 0, unrolled = 0
+const late = []
 const check = (name, ok, detail = '') => { if (!ok) failed += 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` ${detail}` : ''}`) }
 
 const browser = await markInternal(await webkit.launch())
@@ -79,11 +80,13 @@ for (const [way, width, height, book, back, again] of CASES) {
         plate: document.querySelector('[data-nr-plate]')?.dataset.nrPlate ?? null,
         grain: performance.getEntriesByType('resource').some(entry => /paper-grain/.test(entry.name)),
         shelf: window.__shelf ?? false,
-        trace: trace && { view: trace.view, mode: trace.mode, settled: trace.settled, waits: trace.moved == null ? null : Math.round(trace.moved - trace.t0), scroll: !!trace.scroll } }
+        trace: trace && { view: trace.view, mode: trace.mode, settled: trace.settled, wait: trace.end == null || trace.ready == null ? 0 : Math.round(trace.end - trace.ready), waits: trace.moved == null ? null : Math.round(trace.moved - trace.t0), scroll: !!trace.scroll } }
     })
     const told = JSON.stringify(seen)
     // Scroll's unroll comes with a lazy part of the reader, and one later than 2.5 s is a cross-fade by design
-    // (openingRun.ts, scrollReady). A busy CI runner can be that late once; twice is a fault.
+    // (openingRun.ts, scrollReady). A busy CI runner can be that late, twice running too (26 Dec 2026): the fade is then
+    // what it should be, as long as another book of this run does unroll (below).
+    const faded = way === 'upright' && !back && seen.trace?.settled == null && seen.trace?.scroll === false && seen.trace?.wait >= 2400
     if (way === 'upright' && !back && !again && seen.trace?.settled == null && seen.trace?.scroll === false) {
       console.log(`     ${name}: no unroll in time, opened once more ${told}`)
       CASES.push([way, width, height, book, back, true]); await context.close(); continue
@@ -91,10 +94,12 @@ for (const [way, width, height, book, back, again] of CASES) {
     check(`${name}: ${way === 'upright' ? 'reads Scroll' : 'reads the two-page book, its board and paper drawn'}`, way === 'upright' ? seen.layout === 'margin' : seen.layout === 'spread' && seen.plate === 'ready', told)
     // How many frames there are is the machine's speed (14 on a busy CI runner), so eight is enough to know the watch ran.
     check(`${name}: on textured paper`, seen.grain)
+    if (way === 'upright' && !back && seen.trace?.scroll) unrolled += 1
+    if (faded) late.push(name)
     if (way === 'upright' && back) check(`${name}: opens straight onto the place, with no phone opening`, seen.trace == null, told)
     else {
       check(`${name}: the opening is ${way === 'upright' ? "Scroll's: the book flies and unrolls" : "the leather book's flight"}`,
-        !!seen.trace && seen.trace.settled == null && (way === 'upright' ? seen.trace.view === 'sheet' && seen.trace.scroll : seen.trace.view === 'spread' && seen.trace.mode === 'fade'), told)
+        !!seen.trace && seen.trace.settled == null && (way === 'upright' ? seen.trace.view === 'sheet' && (seen.trace.scroll || faded) : seen.trace.view === 'spread' && seen.trace.mode === 'fade'), told)
       check(`${name}: the library's picture stands behind the book (it fits Safari's storage on a Retina screen)`, seen.shelf)
       check(`${name}: the book leaves the shelf at once`, seen.trace?.waits != null && seen.trace.waits <= MOVES_MS, `${seen.trace?.waits} ms`)
       check(`${name}: the library or the book is on screen in every frame`, seen.frames >= 8 && seen.bare === 0, `${seen.bare} bare of ${seen.frames}`)
@@ -112,6 +117,7 @@ for (const [way, width, height, book, back, again] of CASES) {
   }
   await context.close()
 }
+if (late.length) check(`Scroll unrolls for another book in this run (too late for ${late.join(' and ')})`, unrolled > 0, `${unrolled} unrolled`)
 await browser.close()
 console.log(failed ? `${failed} failed` : 'all passed')
 process.exit(failed ? 1 : 0)
