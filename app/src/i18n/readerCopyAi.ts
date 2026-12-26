@@ -74,7 +74,7 @@ export const READER_COPY_AI = {
   'ai.talkMicBlocked': { en: 'Microphone access is blocked. Allow the microphone for this site in your browser settings, then tap Talk again.', da: 'Adgang til mikrofonen er blokeret. Tillad mikrofonen for dette websted i browserens indstillinger, og tryk så på Tal igen.' },
   // ── The plan notes (lab/PlanNoteView.tsx; approved by Anders, 24 Dec 2026) ──
   'ai.planWelcome': { en: 'Premium is free until {date}', da: 'Premium er gratis til {date}' },
-  'ai.planWelcomeBody': { en: 'Listen to audiobooks, ask about any page, use Talk, and add your own books.', da: 'Hør lydbøger, spørg om alle sider, brug Tal, og tilføj dine egne bøger.' },
+  'ai.planWelcomeBody': { en: 'Listen to audiobooks, ask about any page, use Talk, and add your own books. After that you carry on with Free, unless you choose Premium.', da: 'Hør lydbøger, spørg om alle sider, brug Tal, og tilføj dine egne bøger. Derefter fortsætter du gratis, medmindre du vælger Premium.' },
   'ai.planGotIt': { en: 'Got it', da: 'Forstået' },
   'ai.planEnding': { en: 'Free Premium ends on {date}', da: 'Gratis Premium slutter {date}' },
   'ai.planEndingBody': { en: 'Books and your notes stay free. Audiobooks, Ask, Talk and your own books are $5\u00a0a\u00a0month.', da: 'Bøger og dine noter er fortsat gratis. Lydbøger, Spørg, Tal og dine egne bøger koster $5\u00a0om\u00a0måneden.' },

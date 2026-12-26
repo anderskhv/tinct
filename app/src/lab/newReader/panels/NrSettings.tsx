@@ -10,6 +10,7 @@ import { readEinkProfile, setEinkProfile } from '../../../../public/lab/display-
 import { editionDifficulty } from '../../editionDifficulty'
 import { bibleEditionHasChapter, bibleVerseNumbersCorrespond } from '../../../data/bibleEditionChapters'
 import { getBook } from '../../../data/bookRegistry'
+import { editionLanguageLine, editionNameAboveLanguage } from '../../../data/originalLanguages'
 import type { Edition } from '../../../types'
 import {
   labLineHeight, labMarginScale, labParagraphGap, restoreLabAppearance, LAB_MAX_FONT_SIZE, LAB_MIN_FONT_SIZE,
@@ -134,6 +135,7 @@ export function NrSettings(props: NrSettingsProps) {
   // S7: Compare's picker is called "Compare" (the owner's ruling of 9 Dec 2026, mock D2). Owner ruling 9 Dec 2026
   // (owner round 1): the audiobook's picker is "Audiobook", as its row in Audio settings.
   const title = layer === 'compareEdition' && props.onCompareOpen ? t('nr.compare.title')
+    : layer === 'mainEdition' ? t('nr.edition.select')
     : layer === 'audioEdition' ? t('nr.audio.audiobook') : labV2SheetTitle(layer, lang)
   const plainName = (key: string) => nrEditionPlainName(editions.find(edition => edition.key === key), t) || key
 
@@ -321,11 +323,15 @@ export function NrSettings(props: NrSettingsProps) {
           : bookId !== 'bible' && (edition.aligned === false || editions.find(item => item.key === prefs.primaryEdition)?.aligned === false) ? t('sheet.paragraphsDiffer') : null
         : null
       const on = selected === edition.key
+      const language = bookId === 'bible' ? null : editionLanguageLine(bookId, edition, lang)
       return <button type="button" key={edition.key} role="radio" className="nr-s-row is-edition" data-testid="nr-option" data-option={edition.key} aria-checked={on}
         disabled={missing || !!reason} onClick={() => choose(edition.key)}>
         <span className="nr-s-lab2">
-          <span className="nr-s-edn" data-testid="nr-option-name">{editionLabel(edition, edition.key)}</span>
-          {dots && <span className="nr-s-dots" data-testid="nr-option-difficulty">{t('nr.edition.difficulty')} {dots}</span>}
+          <span className="nr-s-edn" data-testid="nr-option-name">{language ? editionNameAboveLanguage(editionLabel(edition, edition.key), lang) : editionLabel(edition, edition.key)}</span>
+          {(language || dots) && <span className="nr-s-dots">
+            {language && <span data-testid="nr-option-language">{language}</span>}{language && dots && ' · '}
+            {dots && <span data-testid="nr-option-difficulty">{t('nr.edition.difficulty')} {dots}</span>}
+          </span>}
           {(missing || reason) && <span className="nr-s-dots">{missing ? t('sheet.missingBook') : reason}</span>}
         </span>
         <span className="nr-s-tick" {...(on ? { 'data-testid': 'nr-option-tick' } : {})}>{on ? '✓' : ''}</span>

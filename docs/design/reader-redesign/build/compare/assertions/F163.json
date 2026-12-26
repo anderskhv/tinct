@@ -251,9 +251,9 @@
    }
   },
   {
-   "name": "panel title \"Main version\" [owner ruling 10 Dec 2026]",
+   "name": "panel title \"Select your version\" [owner ruling 10 Dec 2026] [Anders, 26 Dec 2026: rule 15.6c]",
    "selector": "[data-testid=\"nr-panel-title\"]",
-   "text": "Main version",
+   "text": "Select your version",
    "style": {
     "font-family~": "EB Garamond",
     "font-size": "token:nr-type-panel-title-size"
@@ -289,14 +289,14 @@
    }
   },
   {
-   "name": "edition \"original · 1851\": difficulty as dots (D-066) [owner ruling 10 Dec 2026] [round 2: merged rulings]",
+   "name": "edition \"original · 1851\": difficulty as dots (D-066) [owner ruling 10 Dec 2026] [round 2: merged rulings] [Anders, 26 Dec 2026: rule 15.6c]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"original-en\"] [data-testid=\"nr-option-difficulty\"]",
    "text": "Difficulty ●●●●○",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 1119,
+    "x": 1231.7,
     "y": 118
    }
   },
@@ -365,6 +365,11 @@
     "width": 16,
     "height": 16
    }
+  },
+  {
+   "name": "the original names its language [Anders, 26 Dec 2026: rule 15.6c]",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"original-en\"] [data-testid=\"nr-option-language\"]",
+   "text": "English, the original"
   }
  ],
  "accept": [
@@ -385,6 +390,15 @@
     130
    ],
    "reason": "erratum (ERRATA.md, margin reader, rule 2.3): the chapter head stands 84px below the sheet top as built; the picture draws it 40px below, so the head and the drawn initial stand 44px lower in the build"
+  },
+  {
+   "rect": [
+    1119,
+    116,
+    200,
+    16
+   ],
+   "reason": "rule 15.6c (Anders, 26 Dec 2026): the version's language stands before its difficulty; the picture has the difficulty alone"
   }
  ]
 }

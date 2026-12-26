@@ -1,5 +1,8 @@
 /** Explicit reading preferences; never inferred from a name or location. */
 export type ReadingLanguage = 'en' | 'da'
+/** What a new reader can ask for: languages Tinct has no versions in yet. A fixed list, so nothing personal is typed. */
+export const REQUESTABLE_LANGUAGES = ['ar', 'bn', 'zh', 'cs', 'nl', 'fi', 'fr', 'de', 'el', 'he', 'hi', 'hu', 'id', 'it', 'ja', 'ko', 'no', 'pl', 'pt', 'ro', 'ru', 'es', 'sv', 'tr', 'uk', 'vi'] as const
+
 export function validReadingLanguages(value: unknown): value is ReadingLanguage[] {
   return Array.isArray(value) && value.length > 0 && value.length <= 2
     && value.every(item => item === 'en' || item === 'da') && new Set(value).size === value.length

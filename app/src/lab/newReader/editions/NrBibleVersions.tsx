@@ -29,5 +29,6 @@ export function NrBibleVersions({ editions, selected, chapterNumber, label, onCh
         <span className="nr-s-tick" {...(on ? { 'data-testid': 'nr-option-tick' } : {})}>{on ? '✓' : ''}</span>
       </button>
     })}
+    <p className="nr-edition-note">{t('nr.edition.bibleLanguages')}</p>
   </div>
 }

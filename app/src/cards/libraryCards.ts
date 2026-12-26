@@ -13,6 +13,7 @@ import { claimWhatsNew, returningAccount, WHATS_NEW_TITLE, WHATS_NEW_BULLETS } f
 import { supabase } from '../services/supabase'
 import { fetchOwnProfile, ownPictureView, paintAvatar, privateImageUrl, currentBookHint } from '../social/socialClient'
 import { cardUrl } from './cardRoutes'
+import { forgetProfileCopy } from './openCards'
 import { consumeCardParam, openAccountCards, sessionStorageState, storedSession, type CardName } from './openCards'
 import { clearCardsCache, readCardsCache } from './cardsCache'
 import { trackFunnel } from '../utils/funnel'
@@ -20,6 +21,7 @@ import type { OwnProfile } from '../social/socialClient'
 import { avatarSignature, captureAvatar, clearAvatarCache, headerPictureView, paintCachedAvatar, readAvatarCache, writeAvatarCache } from './avatarCache'
 import { pictureView, type PictureView } from '../social/profileRules'
 import { socialEnabledFor } from '../social/socialRules'
+import { newDesignPage, ownPictureInNewDesign } from '../social/ownProfileView'
 import { fetchFollowRequests, socialFriendsOn } from '../social/friendsClient'
 import { FOLLOW_REQUESTS_SEEN_EVENT, REQUEST_DOT_CLASS, requestDotDue, type RequestRow } from '../social/followRequests'
 
@@ -28,6 +30,8 @@ import { FOLLOW_REQUESTS_SEEN_EVENT, REQUEST_DOT_CLASS, requestDotDue, type Requ
  * with no name, as the You card shows it (no profile is shown, option B; never the stand-in "R").
  */
 export function headerViewFor(profile: OwnProfile, accountName: string | null | undefined): PictureView {
+  // The new design shows every reader's own picture, and a painting before one is chosen.
+  if (newDesignPage()) return headerPictureView(ownPictureInNewDesign(profile))
   if (socialEnabledFor(profile)) return headerPictureView(ownPictureView(profile))
   return accountName?.trim() ? pictureView('initial', null, accountName) : { kind: 'initial', initial: '' }
 }
@@ -44,6 +48,8 @@ const STYLE = `
 .social-prompt .go{display:block;width:100%;margin-top:14px;padding:11px;border:0;border-radius:999px;background:#eee7d0;color:#10150f;text-align:center;font:600 15px system-ui,-apple-system,sans-serif;cursor:pointer}
 .social-prompt .later{display:block;width:100%;min-height:40px;margin-top:4px;border:0;background:transparent;color:#b1bba4;font:15px Georgia,serif;cursor:pointer}
 html[data-nr-library="1"] .social-prompt{box-sizing:border-box;max-height:calc(100dvh - 40px - env(safe-area-inset-bottom));overflow-y:auto;background:#232323;color:#eeeae2;border-radius:8px;font:17px/1.4 "EB Garamond",Georgia,serif}
+html[data-nr-library="1"] #sign-in.cards-you .tinct-avatar[data-kind="initial"]{background:linear-gradient(150deg,#345038,#18241a);color:#ecdcab;font:600 13px/1 "EB Garamond",Georgia,serif}
+html[data-nr-library="1"] #sign-in.cards-you .tinct-avatar[data-kind="initial"]:empty{background:none;box-shadow:none}
 html[data-nr-library="1"] .social-prompt b{font:600 23px/1.2 "EB Garamond",Georgia,serif}
 html[data-nr-library="1"] .social-prompt ul{font-size:17px}
 html[data-nr-library="1"] .social-prompt .go{font:600 17px/1.25 "EB Garamond",Georgia,serif;background:#eeeae2;color:#232323}
@@ -160,18 +166,32 @@ async function start(pending: CardName | null): Promise<void> {
   if (!result.ok) return
   // Then the profile: the same picture keeps the copy already shown (nothing is
   // downloaded); a different one is painted and a new copy kept for next time.
-  const view = headerViewFor(result.profile, accountName)
-  const sig = avatarSignature(view)
-  if (!kept || kept.sig !== sig) {
+  let shownSig = kept?.sig ?? null
+  const showProfile = (profile: OwnProfile) => {
+    const view = headerViewFor(profile, accountName)
+    const sig = avatarSignature(view)
+    if (shownSig && shownSig === sig) return
+    shownSig = sig
     paintAvatar(avatar, view, token)
     mount()
     if (sig && view.kind === 'image') void keepAvatar(userId, sig, view, token)
     else clearAvatarCache(userId)
   }
+  showProfile(result.profile)
   // Follow requests only for a reader with social (socialEnabledFor; Anders, 24 Nov 2026).
   if (socialFriendsOn() && socialEnabledFor(result.profile)) void showRequestDot(token, userId, mount)
   if (userId && returningAccount(result.profile.accountCreatedAt)) {
-    if (await claimWhatsNew(userId) && storedSession()?.session.userId === userId) showWhatsNew(result.profile)
+    if (await claimWhatsNew(userId) && storedSession()?.session.userId === userId) { showWhatsNew(result.profile); return }
+  }
+  // A new account not asked at sign-up (it closed that page), in the new design only. Not over a card the reader came for, nor an Add they
+  // signed in to finish: then at the next visit.
+  if (result.profile.askNewReader && newDesignPage() && !pending && !new URLSearchParams(location.search).has('add')) {
+    const { askWhenLibraryIsFree } = await import('../social/newReaderQuestions')
+    askWhenLibraryIsFree({
+      token: () => storedSession()?.session.token ?? token, profile: result.profile,
+      signedIn: () => storedSession()?.session.userId === userId,
+      changed: profile => { showProfile(profile); if (userId) forgetProfileCopy(userId) },
+    })
   }
 }
 
