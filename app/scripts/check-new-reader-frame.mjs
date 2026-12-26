@@ -51,10 +51,14 @@ for (const [name, engine, options] of CASES) {
     }
     requestAnimationFrame(step)
   })
-  const open = async page => {
+  const open = async (page, timed = false) => {
     const cover = page.locator(`#shelves canvas[data-book="${BOOK}"]`).first()
     await cover.waitFor({ state: 'attached', timeout: 30000 })
     await cover.evaluate(node => node.scrollIntoView({ block: 'center' })); await page.waitForTimeout(1500)
+    // The flight is timed from a library that is drawn, with the pointer on the cover. Without a graphics chip (CI) WebKit
+    // is still drawing the scrolled shelf's covers for seconds, and a press then waits for them, whichever way the book
+    // opens (measured 26 Dec 2026: 6 s with and without the frame; 15 ms after a rest).
+    if (timed && !options.hasTouch) { if (process.env.CI) await page.waitForTimeout(9000); await cover.hover(); await page.waitForTimeout(process.env.CI ? 3000 : 300) }
     await watch(page)
     if (options.hasTouch) await cover.tap(); else await cover.click()
     await page.waitForURL(/\/reader/, { timeout: 30000 }); await ready(page)
@@ -64,7 +68,7 @@ for (const [name, engine, options] of CASES) {
     const page = await fresh()
     await page.goto(`${BASE}/library?${ON}`); await library(page); await page.waitForTimeout(1200)
     const title = await page.title()
-    await open(page)
+    await open(page, true)
     check('the book opens over the library, which stays', Boolean(framed(page)))
     const flight = await page.evaluate(() => window.__flight), air = flight.filter(step => step.w), landed = Math.max(...air.map(step => step.w))
     const growing = air.slice(0, air.findIndex(step => step.w >= landed * .985) + 1), back = growing.slice(1).filter((step, i) => step.w < growing[i].w - 1)

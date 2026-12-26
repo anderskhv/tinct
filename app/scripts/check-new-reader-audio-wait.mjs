@@ -36,7 +36,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
 const BOOK = 'poetics'
 /** How long the voices' answer and the narration's answer take here. */
 const VOICES_MS = 2500
-const NARRATION_MS = 4000
+const NARRATION_MS = 8000
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 /** WCAG contrast of two `rgb()` colours. */
