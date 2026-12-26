@@ -18,6 +18,10 @@
  *
  * The map is one content-named file, `assets/edition-versions-<tag>.json`,
  * fetched once by the reader's head script and the app (cached for a year).
+ * It also names each character package the build itself checked against the
+ * text shipped beside it (scripts/verified-characters.ts), so the reader takes
+ * those as they are instead of checking them again on every device.
+ *
  * scripts/verify-bundle.cjs recomputes every tag from dist and fails on any
  * difference, so a tag can never name other bytes than the file served.
  */
@@ -41,8 +45,8 @@ export interface EditionVersions {
 }
 
 /** Every whole-book file in `<publicRoot>/data/editions` and every packed manifest, as dist serves them. */
-export function buildEditionVersions(publicRoot: string, packed: Map<string, PackedEdition>): EditionVersions {
-  const files: Record<string, string> = {}
+export function buildEditionVersions(publicRoot: string, packed: Map<string, PackedEdition>, characters: Record<string, string> = {}): EditionVersions {
+  const files: Record<string, string> = { ...characters }
   const editions = path.join(publicRoot, 'data', 'editions')
   if (fs.existsSync(editions)) {
     for (const name of fs.readdirSync(editions).sort()) {

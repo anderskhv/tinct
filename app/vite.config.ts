@@ -2,6 +2,7 @@ import { BOOKS } from './src/data/bookRegistry'
 import { buildNativeBooks } from './scripts/android/native-books'
 import { packAllEditions, writePackedEditions, type PackedEdition } from './scripts/chapter-packs'
 import { buildEditionVersions, editionVersionsAsset } from './scripts/edition-versions'
+import { verifiedCharacterPackages } from './scripts/verified-characters'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import type { IncomingMessage, ServerResponse } from 'http'
@@ -33,8 +34,10 @@ let packedEditionsCache: Map<string, PackedEdition> | null = null
 const packedEditions = () => (packedEditionsCache ??= packAllEditions(path.resolve(process.cwd(), 'public')))
 // Each edition file's content tag (scripts/edition-versions.ts), as one content-named asset. Builds only: the dev server
 // serves the source files under the 'dev' version.
+// The character packages the build checked against that text (scripts/verified-characters.ts); filled before a build reads the map.
+let characterPackages: Record<string, string> = {}
 let editionVersionsCache: ReturnType<typeof editionVersionsAsset> | null = null
-const editionVersions = () => (editionVersionsCache ??= editionVersionsAsset(buildEditionVersions(path.resolve(process.cwd(), 'public'), packedEditions())))
+const editionVersions = () => (editionVersionsCache ??= editionVersionsAsset(buildEditionVersions(path.resolve(process.cwd(), 'public'), packedEditions(), characterPackages)))
 
 /**
  * The new reader's state page on the dev server (docs/design/reader-redesign/build/STATE-PAGE.md § 2): the fixture
@@ -56,7 +59,7 @@ async function readerStatePage(id: string) {
   ]
 }
 
-export default defineConfig(({ mode, command }) => {
+export default defineConfig(async ({ mode, command }) => {
   // Production is serialized and accepted by GitHub Actions. Workers Builds
   // otherwise races it and replaces content-hashed assets during acceptance.
   if (command === 'build' && process.env.WORKERS_CI === '1') {
@@ -112,6 +115,11 @@ export default defineConfig(({ mode, command }) => {
   const readerBootDefaults = { sharedReader: env.VITE_SHARED_READER_DEFAULT === '1', newReader: env.VITE_NEW_READER_DEFAULT === '1' }
   let readerOpeningBuild: ReturnType<typeof buildReaderOpeningScript> | null = null
   const readerOpening = () => (readerOpeningBuild ??= buildReaderOpeningScript(process.cwd()))
+  if (command === 'build') {
+    const checked = await verifiedCharacterPackages(path.resolve(process.cwd(), 'public'))
+    characterPackages = checked.files
+    if (checked.failed.length) console.warn(`Character packages that do not match their text (the reader checks these itself and shows no cards): ${checked.failed.join(', ')}`)
+  }
   const editionVersionsUrl = command === 'build' ? `/${editionVersions().fileName}` : ''
   const readerBoot = () => (readerBootBuild ??= buildReaderBootScript(buildVersion, process.cwd(), readerBootDefaults, `/${readerOpening().fileName}`, editionVersionsUrl))
 
