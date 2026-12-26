@@ -20,6 +20,7 @@ import { ChatIcon, HighlightIcon } from './LabReaderIcons'
 import { LabWait } from './LabWait'
 import { newReaderCore, useNewReaderSeam } from './newReaderSeam'
 import { sharedNotebookFilename, sharedNotebookMarkdown } from './sharedReader/sharedReaderNotebook'
+import { downloadReadwiseCsv, readwiseCsv, readwiseRows } from './sharedReader/readwiseCsv'
 
 import { contentsTree, flattenContents, contentsPercent, type ContentsNode } from './labContentsTree'
 
@@ -49,7 +50,7 @@ export interface LegacyOwnEpubNotebookItem {
 interface Props {
   navigationFooter?: ReactNode
   onOpenHighlight?: (highlight: LabHighlight) => void
-  open: boolean; bookId: string; title: string; editionKey: string; editionLabel: string
+  open: boolean; bookId: string; title: string; author?: string; editionKey: string; editionLabel: string
   chapters: LabChapter[]; sections?: Section[]; currentChapter: number; currentPage: number; totalPages: number; currentPercent?: number
   chaptersReady: boolean
   /** The book's figures; with any, a Figures tab sits beside Chapters. */
@@ -381,6 +382,14 @@ export function LabContentsV2(props: Props) {
     window.setTimeout(() => URL.revokeObjectURL(url), 0)
     setNotebookFeedback('Notebook downloaded.')
   }
+  const downloadReadwise = () => {
+    const place = new Map(chapters.map((chapter, index) => [chapter.number, index]))
+    const marks = [...highlights, ...chapterNotes].filter(item => !hiddenNotebook.has('highlight:' + item.id))
+    const csv = readwiseCsv({ title, author: props.author }, [...readwiseRows(marks, quote, chapter => place.get(chapter) ?? 1e9),
+      ...(props.legacyOwnEpubItems ?? []).filter(item => item.kind !== 'card').map(item => ({ text: item.text, note: item.note, at: item.at }))])
+    if (csv) downloadReadwiseCsv(title, csv)
+    setNotebookFeedback(csv ? 'Downloaded. Add it at readwise.io/import_bulk.' : 'No highlights or notes to export yet.')
+  }
   const deleteNotebook = (item: { kind: 'highlight' | 'card'; id: string }) => {
     const restore = props.onDeleteNotebookItem?.(item)
     if (!restore) return
@@ -442,7 +451,7 @@ export function LabContentsV2(props: Props) {
       {view && <section className="overlay" aria-label={view === 'search' ? 'Search book and chats' : view === 'chats' ? 'Chats' : view === 'notebook' ? LAB_NOTEBOOK_LABEL : 'Highlights & notes'}>
         <div className="overlay-head">
           {view === 'search' ? <><Icon name="search" /><input type="search" aria-label={'Search ' + title} placeholder="Search book or chats…" value={query} onChange={event => setQuery(event.target.value)} /></> : <span className="overlay-title">{view === 'notebook' ? LAB_NOTEBOOK_LABEL : view === 'chats' ? 'Chats' : view === 'highlight' ? (selection && isLabChapterNote(selection) ? 'Chapter note' : 'Highlight') : 'Highlights & notes'}</span>}
-          {view === 'notebook' && props.sharedNotebook && <div className="notebook-tools"><button aria-label="Copy all Notebook entries" onClick={() => { void copyNotebook() }}>Copy all</button><button aria-label="Download Notebook" onClick={downloadNotebook}>Download</button></div>}
+          {view === 'notebook' && props.sharedNotebook && <div className="notebook-tools"><button aria-label="Copy all Notebook entries" onClick={() => { void copyNotebook() }}>Copy all</button><button aria-label="Download Notebook" onClick={downloadNotebook}>Download</button><button onClick={downloadReadwise}>Readwise CSV</button></div>}
           <button data-close aria-label="Close overlay" onClick={() => closeAction.current()}><Icon name="close" /></button>
         </div>
         {view === 'highlights' && <nav className="scopes" aria-label="Highlights shown">

@@ -308,6 +308,8 @@ export const READER_COPY = {
   'contents.notebookCopied': { en: 'Notebook copied.', da: 'Noterne er kopieret.' },
   'contents.notebookCopyFailed': { en: 'Could not copy the Notebook. Download is still available.', da: 'Noterne kunne ikke kopieres. Du kan stadig hente dem.' },
   'contents.notebookDownloaded': { en: 'Notebook downloaded.', da: 'Noterne er hentet.' },
+  'contents.readwiseDownloaded': { en: 'Downloaded. Add it at readwise.io/import_bulk.', da: 'Hentet. Tilføj filen på readwise.io/import_bulk.' },
+  'contents.readwiseEmpty': { en: 'No highlights or notes to export yet.', da: 'Ingen fremhævninger eller noter at hente endnu.' },
   'contents.emptyHintTouch': { en: 'hold a passage to highlight it or write a note', da: 'hold på et tekststykke for at fremhæve det eller skrive en note' },
   'contents.chapterNote': { en: 'Chapter note', da: 'Kapitelnote' },
   'switcher.offline': { en: 'Showing books saved on this device.', da: 'Viser bøger gemt på denne enhed.' },

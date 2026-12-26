@@ -143,3 +143,6 @@ html[data-eink="true"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-origin
   }
   .pdf-original-reader__page-jump button:disabled { opacity: .48; }
 }
+
+/* The player under the original pages (the margin reader's ribbon): the voice's two pills stand above it. */
+[data-new-reader="1"] .lab.pdf-original-reader[data-nr-ribbon] .pdf-original-reader__listen-pills { bottom: 66px; }

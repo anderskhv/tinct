@@ -8,6 +8,9 @@
 //   the reader moving away is never pulled back to the voice; after a moment off the voice the two pills show;
 //   "Back to the voice" brings the voice's word on screen; "Listen from here" moves the voice to what is on screen and
 //   leaves the reader's place where it is.
+// - desktop, today's reader and the new one: Play after Pause goes on where the voice stopped; the new reader's player;
+//   a highlight made, exported for Readwise, removed and brought back (26 Dec 2026).
+//   TINCT_PDF_LISTEN_ONLY=desktop|desktop-new|phone runs one part.
 //   cd app && npm run build && node scripts/check-pdf-listen-from-here.mjs <file.pdf> [first page] [away page]
 //   (TINCT_DIST=<dir> for another build, TINCT_PDF_LISTEN_OUTPUT=<dir> for the screenshots)
 import assert from 'node:assert/strict'
@@ -93,13 +96,13 @@ function initScript({ authKey, owner }) {
   if (window.speechSynthesis) window.speechSynthesis.speak = () => { throw Error('Browser speech must not be used') }
 }
 
-async function run(name, browserType, contextOptions, phone) {
+async function run(name, browserType, contextOptions, phone, newReader = false) {
   const bytes = await fs.readFile(filePath), sha256 = createHash('sha256').update(bytes).digest('hex'), hex = sha256.slice(0, 24)
   const book = { id: fileId, type: 'pdf', sha256, name: 'document.pdf', title: '', author: '', size: bytes.length, createdAt: '2026-11-16T00:00:00.000Z' }
   let uploaded = false
   const ensured = [], denied = [], errors = []
   const browser = await markInternal(await browserType.launch({ headless: true, ...(browserType === chromium ? { args: ['--mute-audio'] } : {}) }))
-  const context = await browser.newContext({ serviceWorkers: 'block', reducedMotion: 'reduce', ...contextOptions })
+  const context = await browser.newContext({ acceptDownloads: true, serviceWorkers: 'block', reducedMotion: 'reduce', ...contextOptions })
   const page = await context.newPage()
   page.on('pageerror', error => errors.push(error.message))
   if (process.env.PDF_LISTEN_DEBUG) page.on('console', message => console.log(`${name} console: ${message.text().slice(0, 300)}`))
@@ -150,6 +153,7 @@ async function run(name, browserType, contextOptions, phone) {
     return json(404, { error: 'fixture endpoint unavailable' })
   })
   await page.addInitScript(initScript, { authKey, owner })
+  if (newReader) await page.addInitScript(() => localStorage.setItem('tinct:new-reader', '1'))
   const shot = async label => page.screenshot({ path: path.join(output, `${name}-${label}.png`) })
   /** The reader's view of the pages, the voice's word (the follow mark) and the pills. */
   const look = () => page.evaluate(() => {
@@ -227,6 +231,65 @@ async function run(name, browserType, contextOptions, phone) {
     ok(`${name}: the selection bar goes once the voice has moved`, await page.locator('[data-testid="lab-desk-bar"], [data-testid="lab-phone-bar"]').count() === 0)
     await shot('03b-listen-from-selection')
 
+    // Pause, then Play: the voice goes on where it stopped, though the page above is the one at the top of the screen
+    // (a reader's report, 26 Dec 2026: it picked up elsewhere).
+    if (!phone) {
+      const word = () => page.evaluate(() => { const mark = document.querySelector('.pdf-original__follow'); return mark ? { page: Number(mark.closest('.pdf-original__page').dataset.page), top: Math.round(mark.offsetTop), left: Math.round(mark.offsetLeft) } : null })
+      await page.locator('.pdf-original__scroll').evaluate((host, n) => { host.scrollTop = host.querySelector(`.pdf-original__slot[data-page="${n}"]`).offsetTop - 160 }, FIRST)
+      await page.waitForTimeout(700)
+      const heard = await word(), at = (await look()).scrollTop
+      const button = name => newReader ? page.getByTestId('nr-ribbon-play') : page.getByRole('button', { name, exact: true })
+      await button('Pause').click(); await page.waitForTimeout(600)
+      if (newReader) { await shot('03c-paused'); ok(`${name}: the player stays up while paused`, await page.getByTestId('nr-ribbon').count() === 1) }
+      await button('Listen').click()
+      await page.waitForFunction(() => !!document.querySelector('.pdf-original__follow'), null, { timeout: 15000 }).catch(() => {})
+      const again = await word(), now = (await look()).scrollTop
+      ok(`${name}: Play after Pause goes on at the same sentence, not at the page on top of the screen`,
+        !!heard && again?.page === heard.page && again.top <= heard.top + 40 && again.top >= heard.top - 120, { heard, again })
+      ok(`${name}: and the reader's place does not move`, Math.abs(now - at) <= 2, { at, now })
+      if (newReader) {
+        const ribbon = await page.getByTestId('nr-ribbon').innerText()
+        ok(`${name}: the player names the page and its time`, ribbon.includes(`Page ${FIRST}`) && /\d:\d\d/.test(ribbon), ribbon)
+        const before = await page.getByTestId('nr-ribbon-time').innerText()
+        await page.getByTestId('nr-ribbon-forward').click(); await page.waitForTimeout(500)
+        const forward = await page.getByTestId('nr-ribbon-time').innerText()
+        await page.getByTestId('nr-ribbon-back').click(); await page.waitForTimeout(500)
+        const back = await page.getByTestId('nr-ribbon-time').innerText()
+        const seconds = text => { const [m, s] = text.split('/')[0].trim().split(':').map(Number); return m * 60 + s }
+        ok(`${name}: skip forward and back move the voice`, seconds(forward) > seconds(before) && seconds(back) < seconds(forward), { before, forward, back })
+        await shot('03d-player')
+      }
+
+      // A highlight: made, exported for Readwise, clicked and removed, brought back with Undo.
+      await page.locator('.pdf-original__scroll').evaluate((host, n) => { host.scrollTop = host.querySelector(`.pdf-original__slot[data-page="${n}"]`).offsetTop + 40 }, FIRST)
+      await page.waitForTimeout(500)
+      const spot = await middleSpan(FIRST), span = page.locator(`.pdf-original__page[data-page="${FIRST}"] .pdf-original__text span[data-pdf-item="${spot.item}"]`)
+      const box = await span.boundingBox(), x = box.x + box.width * (spot.index + 2) / (await span.textContent()).length, y = box.y + box.height / 2
+      const marks = () => page.locator(`.pdf-original__page[data-page="${FIRST}"] .pdf-original__highlight`).count()
+      const none = await marks()
+      await page.mouse.dblclick(x, y)
+      await page.getByTestId('lab-dbar-highlight').click()
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300)
+      ok(`${name}: a word is highlighted`, await marks() === none + 1, { none, now: await marks() })
+      if (newReader) { await page.mouse.move(700, 4); await page.waitForTimeout(700); await page.getByTestId('nr-header-chapter').click(); await page.locator('[data-testid="nr-contents-tab"][data-tab="notes"]').click() }
+      else await page.getByTestId('lab-header-notebook').click()
+      const download = page.waitForEvent('download', { timeout: 10000 })
+      await page.getByRole('button', { name: 'Readwise CSV' }).click()
+      const file = await download, csv = await fs.readFile(await file.path(), 'utf8')
+      ok(`${name}: the Readwise file has the highlight and its page`, csv.startsWith('Highlight,Title,Author,Note,Location,Date\r\n') && csv.split('\r\n')[1].includes(spot.word) && new RegExp(`,${FIRST},\\d{4}-\\d\\d-\\d\\d `).test(csv), { name: file.suggestedFilename(), csv })
+      await page.waitForTimeout(300); await shot('03e-notebook')
+      await page.keyboard.press('Escape'); await page.waitForTimeout(500)
+      await page.mouse.click(x, y)
+      const remove = page.getByTestId('lab-dbar-remove')
+      await remove.waitFor({ timeout: 8000 })
+      await shot('03f-remove-highlight')
+      await remove.click(); await page.waitForTimeout(400)
+      ok(`${name}: Remove highlight removes it`, await marks() === none, { now: await marks() })
+      await shot('03g-removed')
+      await page.getByRole('button', { name: 'Undo' }).click(); await page.waitForTimeout(400)
+      ok(`${name}: Undo brings it back`, await marks() === none + 1)
+    }
+
     // The reader moves away: never pulled back; after a moment, the pills.
     const away = async () => {
       if (phone) {
@@ -278,11 +341,15 @@ async function run(name, browserType, contextOptions, phone) {
   }
 }
 
-await run('desktop', chromium, { viewport: { width: 1280, height: 900 } }, false)
+const only = process.env.TINCT_PDF_LISTEN_ONLY
+if (!only || only === 'desktop') await run('desktop', chromium, { viewport: { width: 1280, height: 900 } }, false)
+if (!only || only === 'desktop-new') await run('desktop-new', chromium, { viewport: { width: 1440, height: 900 } }, false, true)
+if (!only || only === 'phone') {
 let phoneEngine = webkit
 try { const probe = await webkit.launch({ headless: true }); await probe.close() } catch { phoneEngine = chromium; console.log('WebKit unavailable: the phone runs in Chromium as an iPhone 13') }
 const { defaultBrowserType: _engine, ...iphone } = devices['iPhone 13']
 await run(phoneEngine === webkit ? 'phone-webkit' : 'phone-chromium', phoneEngine, iphone, true)
+}
 server.close()
 console.log(failures ? `${failures} failed` : 'all passed', '· screenshots in', output)
 process.exit(failures ? 1 : 0)

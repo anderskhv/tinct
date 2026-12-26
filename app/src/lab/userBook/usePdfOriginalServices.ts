@@ -139,6 +139,8 @@ const parse = <T extends Item>(name: SetName, raw: string | null): SavedSet<T> |
 }
 
 /** What a signed-out reader of their one PDF needs an account for; the reader opens its account sheet. */
+/** The voice's usual pace at 1x, for a skip back over a page's top. */
+const SPOKEN_WORDS_PER_SECOND = 2.6
 export type GuestAccountAction = 'chat' | 'audio' | 'keep'
 /**
  * The guest's questions go to the companion's signed-out route, with no sign-in to send. Nothing else of the guest's
@@ -185,7 +187,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   }
   constructor(readonly hex: string, readonly owner: string, readonly fileId: string,
     private readonly token: () => Promise<string | null> = ownBookToken, private readonly fetchImpl: FetchLike = fetch,
-    private readonly player?: Pick<MarginListenApi, 'attachOwn' | 'play' | 'snapshot'> & Partial<Pick<MarginListenApi, 'subscribe' | 'pause' | 'resume' | 'setSpeed'>>,
+    private readonly player?: Pick<MarginListenApi, 'attachOwn' | 'play' | 'snapshot'> & Partial<Pick<MarginListenApi, 'subscribe' | 'pause' | 'resume' | 'setSpeed' | 'skip' | 'seekChapter' | 'stop'>>,
     metadata?: { title: string; author: string }, private readonly onAccount?: (action: GuestAccountAction) => void) {
     // Native window.fetch needs Window as its receiver. Calling this.fetchImpl()
     // otherwise throws before any marks/cards or companion request is sent.
@@ -486,8 +488,32 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
       ...(snapshot.available === false ? { unavailable: true } : {}),
       setSpeed: speed => { if (this.trusted() && Number.isFinite(speed) && speed >= .5 && speed <= 2) this.player?.setSpeed?.(speed) },
       pause: () => { if (this.trusted()) this.player?.pause?.() },
-      resume: () => this.trusted() && this.player?.resume?.() === true }
+      resume: () => this.trusted() && this.player?.resume?.() === true,
+      stop: () => { if (this.trusted()) this.player?.stop?.() },
+      open: snapshot.open === true && this.pageOf(snapshot.chapterNumber) !== null,
+      page: this.pageOf(snapshot.chapterNumber),
+      paused: snapshot.status === 'paused',
+      time: snapshot.chapterTime ?? 0, duration: snapshot.chapterDuration ?? 0,
+      skip: seconds => { void this.skip(seconds) },
+      seekTo: seconds => { if (this.trusted() && Number.isFinite(seconds)) this.player?.seekChapter?.(Math.max(0, seconds)) } }
   }
+  private pageOf(chapter: number | null | undefined): number | null {
+    return Number.isInteger(chapter) && chapter! >= 1 && chapter! <= this.pages ? chapter! : null
+  }
+  /** Skip back or forward. Back over the top of a page goes on into the page before it, about as many words up. */
+  private async skip(seconds: number): Promise<void> {
+    if (!this.trusted() || !Number.isFinite(seconds) || !this.player) return
+    const { playing, chapterNumber, chapterTime } = this.player.snapshot()
+    const page = this.pageOf(chapterNumber), over = -seconds - (chapterTime ?? 0)
+    if (playing && page !== null && page > 1 && over > 1) {
+      const before = await this.planFor(page - 1), now = this.player.snapshot()
+      // The voice may have moved on, or stopped, while the page's text was read.
+      if (!this.trusted() || !now.playing || now.chapterNumber !== page) return
+      if (before?.text) { this.startAt(page - 1, Math.max(0, narrationTokens(before.text).length - Math.round(over * SPOKEN_WORDS_PER_SECOND))); return }
+    }
+    this.player.skip?.(seconds)
+  }
+  get author(): string { return this.bookMetadata.author }
   get heardPage(): number | null {
     const snapshot = this.player?.snapshot()
     return this.trusted() && snapshot?.playing && Number.isInteger(snapshot.chapterNumber)

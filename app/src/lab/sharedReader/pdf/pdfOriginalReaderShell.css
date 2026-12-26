@@ -135,3 +135,5 @@ html[data-eink=true] .pdf-original-reader__panel,html[data-eink=true] .pdf-origi
 /* Listen from here's pills (the text reader's .lab-listen-pills, LabApp): above the page's foot, or the phone's page rail. */
 .pdf-original-reader .pdf-original-reader__listen-pills { position:fixed; left:0; right:0; bottom:16px; height:0; z-index:7; pointer-events:none; }
 .pdf-original-reader.is-phone .pdf-original-reader__listen-pills { bottom:calc(42px + env(safe-area-inset-bottom,0px)); }
+
+.pdf-original-reader__skips { display:flex; gap:14px; flex-wrap:wrap; }
