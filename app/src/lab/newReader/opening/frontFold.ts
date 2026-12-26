@@ -16,26 +16,22 @@ export interface FrontFold {
   /** The touch folded a page: its end does not turn one too. */
   taken: boolean
   /** The title page as it last stood, for the fold back onto it from the chapter's first page. */
-  title: { key: string; picture: HTMLElement } | null
+  title: { picture: HTMLElement; /** Still true for this book and version, in this window. */ fits: (bookId: string, edition: string) => boolean } | null
 }
 
-export const frontFold = (): FrontFold => ({ beside: null, taken: false, title: null })
-
-/** What a kept picture of the title page is true for. */
-export const frontKey = (bookId: string, edition: string) =>
+const key = (bookId: string, edition: string) =>
   [bookId, edition, window.innerWidth, window.innerHeight, document.documentElement.lang, document.documentElement.dataset.theme].join('|')
+
+/** The title page's picture, kept with what it is true for. */
+export function keptTitle(bookId: string, edition: string, picture: HTMLElement): FrontFold['title'] {
+  const made = key(bookId, edition)
+  return { picture, fits: (id, version) => key(id, version) === made }
+}
 
 /** A picture of a title page as it stands, its place kept with it. */
 export function frontPicture(front: HTMLElement): HTMLElement {
   const box = front.getBoundingClientRect(), copy = front.cloneNode(true) as HTMLElement
   copy.removeAttribute('data-nr-folding')
   Object.assign(copy.dataset, { left: String(box.left), top: String(box.top), width: String(box.width), height: String(box.height) })
-  return copy
-}
-
-/** The picture on a sheet that starts at `top` in the window. */
-export function placeFront(picture: HTMLElement, top: number): HTMLElement {
-  const copy = picture.cloneNode(true) as HTMLElement, { left, top: y, width, height } = copy.dataset
-  Object.assign(copy.style, { position: 'absolute', left: `${left}px`, top: `${Number(y) - top}px`, right: 'auto', bottom: 'auto', width: `${width}px`, height: `${height}px` })
   return copy
 }

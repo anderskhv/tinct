@@ -179,19 +179,14 @@
    "contains": "Fyodor Pavlovitch Karamazov."
   },
   {
-   "name": "the part title faces its chapter",
-   "selector": "[data-testid=\"nr-part-title\"]",
-   "contains": "BOOK I"
+   "name": "the page facing the book's first chapter is the back of its title page, with the engraving [Anders, 26 Dec 2026]",
+   "selector": ".nr-page.is-left > .nr-frontispiece",
+   "count": 1
   },
   {
-   "name": "part name",
+   "name": "no part title on it [Anders, 26 Dec 2026]",
    "selector": "[data-testid=\"nr-part-title\"]",
-   "contains": "The History of a Family."
-  },
-  {
-   "name": "part length",
-   "selector": "[data-testid=\"nr-part-title-count\"]",
-   "text": "5 chapters · about 1 hour"
+   "count": 0
   },
   {
    "name": "book text face and size (rule 2.1, 2.9) [owner round 1, 9 Dec 2026]",

@@ -1,5 +1,4 @@
 import { quietPageCopy as quiet } from '../core/quietPageCopy'
-import { placeFront } from '../opening/frontFold'
 import { Component, type ReactNode } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { LAB_PAGE_LONG_PRESS_MS, labSwipePageDirection, labTapPageDirection } from '../../labChrome'
@@ -66,6 +65,13 @@ export interface NrNeighbour { page?: ReactNode;
 interface SlideProps { chapter?: number; /** What else is printed on a page (its notes' marks), for its picture. */ print?: (wrap: HTMLElement, chapter: number | undefined, top: number) => HTMLElement[]; neighbour?: (direction: 1 | -1) => NrNeighbour | null; /** Turn from the page's outer margin; false: the page takes no turns now. */ onEdge?: (direction: 1 | -1 | 0) => boolean; turn: NrSlideTurn | null; holdChapter?: boolean; /** The way a held page leaves once its chapter is there; null: a jump. */ chapterTurn?: NrSlideTurn['direction'] | null }
 interface HeldPage { hold: true; old: HTMLElement | null }
 interface Snapshot { nonce: number; direction: NrSlideTurn['direction']; old: HTMLElement | null; fade: boolean }
+
+/** A title page's picture (opening/frontFold.ts `frontPicture`) on a sheet that starts at `top` in the window. */
+function placeFront(picture: HTMLElement, top: number): HTMLElement {
+  const copy = picture.cloneNode(true) as HTMLElement, { left, top: y, width, height } = copy.dataset
+  Object.assign(copy.style, { position: 'absolute', left: `${left}px`, top: `${Number(y) - top}px`, right: 'auto', bottom: 'auto', width: `${width}px`, height: `${height}px` })
+  return copy
+}
 
 function motionMode(): 'slide' | 'fade' | 'none' {
   if (typeof document === 'undefined') return 'none'

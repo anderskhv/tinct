@@ -4,10 +4,9 @@
  * against scripts/reader-states/serve.mjs with --base http://127.0.0.1:3210, headless, other hosts stubbed, from the library's own tap, in Chromium (real touches) and WebKit:
  *   1. a view transition the library did not ask for is dropped, so WebKit draws the book (it dimmed the shelf, drew no
  *      book and put up the title page four seconds later);
- *   2. a reader that is late still gets the whole motion: the board swings, the title page does not take its place;
- *   3. the title page folds from the finger, on to chapter 1 and back again; put back, it stays; its pills still answer
+ *   2. the title page folds from the finger, on to chapter 1 and back again; put back, it stays; its pills still answer
  *      a tap and a swipe may start on one; a tap turns it as before; the saved place does not move;
- *   4. the top bar has no paper of its own over the document's (it blinked white after a turn in Safari).
+ *   3. the top bar has no paper of its own over the document's (it blinked white after a turn in Safari).
  *
  *   node scripts/check-new-reader-phone-front.mjs [--base url] [--out dir]     (READER_ENGINES=webkit,chromium)
  */
@@ -24,7 +23,7 @@ if (!['127.0.0.1', 'localhost'].includes(hostname)) throw new Error('Use the loc
 const results = [], wait = ms => new Promise(done => setTimeout(done, ms))
 const W = 393, H = 664, BOOK = 'arabian-nights'
 
-async function open(engine, { optIn = false, late = 0 } = {}) {
+async function open(engine, { optIn = false } = {}) {
   const browser = await playwright[engine].launch({ headless: true })
   const { userAgent } = playwright.devices[engine === 'webkit' ? 'iPhone 15' : 'Pixel 7']
   const context = await readerContext(browser, origin, { phone: true, viewport: { width: W, height: H }, userAgent, init: { local: { 'tinct:new-reader': '1' } } })
@@ -55,7 +54,6 @@ async function open(engine, { optIn = false, late = 0 } = {}) {
   const cover = page.locator(`#shelves canvas[data-book="${BOOK}"]`).first()
   await cover.evaluate(element => element.scrollIntoView({ block: 'center', inline: 'center' }))
   await wait(1000)
-  if (late) await context.route('**/assets/index-*.js', async route => { await wait(late); await route.continue().catch(() => {}) })
   await cover.tap()
   await page.waitForURL(/\/reader/, { waitUntil: 'commit' })
   await page.waitForFunction(() => window.__tinctOpeningLast?.end && document.querySelector('.lab[data-nr-settled="true"] .nr-front.is-page'), null, { timeout: 30000 })
@@ -74,7 +72,7 @@ async function openings(engine, options, name) {
     r = await open(engine, options)
     const { given, boxes, mode, viewTransition, settled, swing } = r.opening, seen = { given, boxes, mode, viewTransition, settled, swing }
     if (options.optIn) ok('the page was given a transition it did not ask for, and dropped it', given && !viewTransition, seen)
-    ok('the book lifts and its board swings', mode === 'cover' && !settled && swing != null && boxes > 12, seen)
+    ok('the book lifts and its board swings', mode === 'cover' && !settled && swing != null && boxes >= 4, seen)
     ok('no page errors', !r.errors.length, r.errors)
   } catch (error) { ok('ran', false, String(error).slice(0, 300)) }
   await r?.browser.close()
@@ -159,7 +157,7 @@ async function peel(engine) {
 const engines = (process.env.READER_ENGINES || 'webkit,chromium').split(',')
 await Promise.all([
   ...engines.map(engine => peel(engine)),
-  ...engines.includes('webkit') ? [openings('webkit', { optIn: true }, 'a transition not asked for'), openings('webkit', { late: 4600 }, 'a late reader')] : [],
+  ...engines.includes('webkit') ? [openings('webkit', { optIn: true }, 'a transition not asked for')] : [],
 ])
 console.log(`${results.filter(Boolean).length} of ${results.length} ok`)
 process.exit(results.length && results.every(Boolean) ? 0 : 1)

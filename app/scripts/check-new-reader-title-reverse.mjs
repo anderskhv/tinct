@@ -62,13 +62,13 @@ async function run(engine, book) {
     const { frames, title } = await seen(page)
     check(frames > 60 && title === 0, `${name}: no part title on it in any frame of the five turns (${title} of ${frames})`)
 
-    await page.goto(`${origin}/reader?book=${book}&chapter=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+    await page.goto(`${origin}/reader?book=${book}&chapter=1&newReader=1&sharedReader=1`, { waitUntil: 'domcontentloaded' })
     await page.waitForSelector(`.lab[data-reader-ready="true"] [data-nr-opening="right"]`, { timeout: 20_000 })
     await page.waitForTimeout(1200)
     check(await engraved(page) && !(await page.locator('.nr-part-title').count()), `${name}: opened from a link to chapter 1, the same page`)
 
     if (book === 'divine-comedy') {
-      await page.goto(`${origin}/reader?book=${book}&chapter=35&newReader=1`, { waitUntil: 'domcontentloaded' })
+      await page.goto(`${origin}/reader?book=${book}&chapter=35&newReader=1&sharedReader=1`, { waitUntil: 'domcontentloaded' })
       await page.waitForSelector(`.lab[data-reader-ready="true"] [data-nr-opening="right"]`, { timeout: 20_000 })
       await page.waitForTimeout(1200)
       const unit = await page.locator('.nr-part-title-unit').evaluateAll(all => all.filter(e => getComputedStyle(e).visibility === 'visible').map(e => e.textContent))

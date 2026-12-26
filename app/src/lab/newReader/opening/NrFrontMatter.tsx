@@ -23,7 +23,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { frontKey, frontPicture, type FrontBeside, type FrontFold } from './frontFold'
+import { frontPicture, keptTitle, type FrontBeside, type FrontFold } from './frontFold'
 import { NrTitleEngraving } from './NrTitleEngraving'
 import { NrSpreadBook } from '../core/NrSpreadBook'
 import { useReaderText } from '../../../i18n/useReaderCopy'
@@ -251,7 +251,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
       const root = pageRef.current, to = page + direction
       if (!root || !columns || to < 0) return null
       const here = frontPicture(root)
-      if (page === 0) fold.title = { key: frontKey(bookId, chosen), picture: here }
+      if (page === 0) fold.title = keptTitle(bookId, chosen, here)
       fold.taken = true
       if (to > lastPage) return { here, turn: onFinish }
       flushSync(() => setPage(to))
@@ -263,7 +263,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     return () => { if (fold.beside === beside) fold.beside = null }
   }, [fold, phonePages, landing, page, columns, lastPage, onFinish, bookId, chosen])
   // Kept as it stands before any turn off it, a tap's too.
-  const keepTitle = () => { if (fold && page === 0 && pageRef.current) fold.title = { key: frontKey(bookId, chosen), picture: frontPicture(pageRef.current) } }
+  const keepTitle = () => { if (fold && page === 0 && pageRef.current) fold.title = keptTitle(bookId, chosen, frontPicture(pageRef.current)) }
 
   // The keys turn these pages, not the chapter behind them (captured before the reader's own listeners).
   useEffect(() => {
