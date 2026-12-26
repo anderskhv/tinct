@@ -45,9 +45,10 @@ describe('public pages link the indexable library, never /library', () => {
     for (const href of hrefs(read(file))) expect(OFF_GRAPH.test(href), `${file}: ${href}`).toBe(false)
   })
 
-  it('gives the 404 page the library hub and the collection pages', () => {
+  // One button, to the library, since 26 Dec 2026 (the page is noindex: the hub's own links are elsewhere).
+  it('gives the 404 page the library and the collection pages', () => {
     const links = hrefs(read('public/404.html'))
-    for (const href of ['/', '/read/', '/modern-english', '/shakespeare', '/byob']) expect(links, href).toContain(href)
+    for (const href of ['/', '/modern-english', '/shakespeare', '/byob']) expect(links, href).toContain(href)
   })
 
   it('gives /read/ and every reading page\'s footer the collection pages (2 Dec 2026)', () => {

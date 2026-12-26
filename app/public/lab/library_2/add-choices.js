@@ -24,7 +24,7 @@ const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.classNa
 let ids=0;
 
 /**
- * The choices as buttons (a row of tiles on a desktop, full-width rows on a phone; paste-text.css).
+ * The choices as buttons: three rows, the same on every size (26 Dec 2026; paste-text.css).
  * `handlers` maps a choice id to what it does; a choice with no handler is left out (Paste text and
  * Insert link where the shared reader is off). The button's name is its label; its short line describes it.
  */
@@ -42,6 +42,13 @@ export function choiceList(handlers){
   list.append(b);
  }
  return list;
+}
+
+/** The file about to be added, by name, on a card of its own above what adding it means (26 Dec 2026). */
+export function fileCard(name){
+ const card=make('p','own-file-card');
+ card.innerHTML=svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>');
+ card.append(make('strong','',name));return card;
 }
 
 /** Where chosen or dropped files go: none, the one-file path, or the queue (own-queue.js). */

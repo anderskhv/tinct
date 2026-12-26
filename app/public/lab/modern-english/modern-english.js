@@ -4,8 +4,9 @@
  * data-empty, and a book with no source line (the Danish page) shows the author alone.
  * - Search by title or author: results drop down as you type (cover, title, author, source); the arrow keys move,
  *   Enter opens, Escape clears.
- * - Two rows of pills, category and period: at most one per row; a pill filters the shelves and scrolls to them,
- *   and pressed again it clears. The two rows work alone and together.
+ * - One row of pills, a shelf each, after All: a pill (or a shelf's own "All 22") shows that shelf alone, every book
+ *   at once; All, or the pill pressed again, brings the shelves back.
+ * The open book's switch is the topic pages' own script (/lab/site/site.js).
  * Every book opens the reader's free mode; the reader itself opens this device's saved place when there is one.
  */
 (function () {
@@ -92,41 +93,31 @@
     }
 
     // ---- Pills -----------------------------------------------------------------------------------------------
-    var pick = { house: null, era: null }
+    var picked = ''
     var pills = Array.prototype.slice.call(document.querySelectorAll('.me-pills button'))
     var shelves = Array.prototype.slice.call(document.querySelectorAll('.me-shelf'))
-    var none = document.getElementById('me-none')
     var shelfArea = document.getElementById('me-shelves')
-    function apply() {
-      var any = false
-      shelves.forEach(function (shelf) {
-        var houseOk = !pick.house || shelf.getAttribute('data-house') === pick.house
-        var shown = 0
-        Array.prototype.forEach.call(shelf.querySelectorAll('.me-card'), function (card) {
-          var on = houseOk && (!pick.era || card.getAttribute('data-era') === pick.era)
-          card.hidden = !on
-          if (on) shown++
-        })
-        shelf.hidden = shown === 0
-        var count = shelf.querySelector('h2 span')
-        if (count) count.textContent = String(shown)
-        var reel = shelf.querySelector('.me-reel')
-        if (reel) reel.scrollLeft = 0
-        if (shown) any = true
+    function choose(house) {
+      picked = picked === house ? '' : house
+      pills.forEach(function (pill) {
+        var on = pill.getAttribute('data-house') === picked
+        pill.setAttribute('aria-pressed', String(on))
+        if (on && pill.parentNode.scrollTo) pill.parentNode.scrollTo({ left: pill.offsetLeft - 60 })
       })
-      if (none) none.hidden = any
+      shelves.forEach(function (shelf) {
+        shelf.hidden = !!picked && shelf.getAttribute('data-house') !== picked
+        shelf.classList.toggle('is-all', !!picked)
+        shelf.querySelector('.me-reel').scrollLeft = 0
+      })
     }
-    pills.forEach(function (pill) {
-      pill.addEventListener('click', function () {
-        var kind = pill.getAttribute('data-kind')
-        var value = pill.getAttribute('data-value')
-        pick[kind] = pick[kind] === value ? null : value
-        pills.forEach(function (other) { other.setAttribute('aria-pressed', String(pick[other.getAttribute('data-kind')] === other.getAttribute('data-value'))) })
-        apply()
-        if (pick[kind] && shelfArea) {
-          var smooth = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-          shelfArea.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
-        }
+    pills.forEach(function (pill) { pill.addEventListener('click', function () { choose(pill.getAttribute('data-house')) }) })
+    Array.prototype.forEach.call(document.querySelectorAll('.me-all'), function (all) {
+      all.addEventListener('click', function () {
+        choose(all.getAttribute('data-house'))
+        // The other shelves are gone from above it: bring the chosen one to the top, and keep the keyboard's place.
+        if (shelfArea) shelfArea.scrollIntoView({ block: 'start' })
+        var pill = pills.filter(function (one) { return one.getAttribute('data-house') === picked })[0]
+        if (pill) pill.focus({ preventScroll: true })
       })
     })
   })

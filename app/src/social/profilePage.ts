@@ -44,9 +44,6 @@ function paintPrivate() {
   else if (banner && data) banner.style.setProperty('--scene', `url("${data.banner.src}")`)
 }
 
-/** Follow from a link before the profile shows (a Friends profile opens once you follow each other). */
-let unseenRelation: Relation = 'stranger'
-
 function wellFormed(value: string): boolean {
   return /^[a-z0-9_.]{3,20}$/.test(value) && /[a-z0-9]/.test(value)
 }
@@ -57,7 +54,7 @@ function render() {
     main.innerHTML = profileBlockedHtml()
     root.dataset.state = 'blocked'
   } else if (!data) {
-    main.innerHTML = profileMissingHtml(wellFormed(handle) ? followButtonHtml({ relation: token ? unseenRelation : null, handle }) : undefined)
+    main.innerHTML = profileMissingHtml(wellFormed(handle) ? handle : undefined)
     root.dataset.state = 'missing'
   } else {
     main.innerHTML = profileMainHtml(data)
@@ -118,19 +115,6 @@ function pending(follow: boolean, relation: Relation | null) {
   button.replaceWith(next)
 }
 
-async function actUnseen(action: 'follow' | 'unfollow') {
-  if (!token) return
-  const before = unseenRelation
-  pending(action === 'follow', before)
-  const result = await socialAction(token, action, handle)
-  if (!result.ok) { render(); status('That did not work. Please try again.'); return }
-  unseenRelation = result.relation ?? followingAfter(before, action === 'follow')
-  // Following back may open the profile: read it again.
-  const fresh = await fetchProfile(token, handle)
-  data = fresh?.profile ?? null
-  render()
-}
-
 async function unblock() {
   if (!token || !blockedId) return
   const button = main?.querySelector<HTMLButtonElement>('[data-action="unblock"]')
@@ -156,7 +140,6 @@ async function act(action: 'follow' | 'unfollow' | 'remove-follower' | 'block') 
   // Following may open a Friends profile, unfollowing or removing may close it: read it again.
   const fresh = await fetchProfile(token, handle)
   data = fresh?.profile ?? null
-  if (!data) unseenRelation = result.relation ?? 'stranger'
   render()
   if (action === 'remove-follower') status('Removed. They no longer follow you.')
 }
@@ -168,7 +151,6 @@ function wire() {
     const action = target.dataset.action
     if (!data) {
       if (action === 'unblock') void unblock()
-      else if (action === 'follow' || action === 'unfollow') void actUnseen(action)
       return
     }
     if (action === 'follow') void act('follow')

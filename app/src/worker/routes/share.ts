@@ -24,6 +24,8 @@ import type { Book } from '../../types'
 import { createBookRetrieval, type AssetsBinding } from '../lib/bookRetrieval'
 import { bookPageEntry, chapterPageEntry } from '../lib/chapterPages'
 import { isFirstScene, scenePageForChapter } from '../lib/scenePages'
+import { SHARE_NOT_FOUND, deadEndDocument } from '../../seo/sitePage'
+import { SECURITY_HEADERS } from './seo'
 import { htmlEscape } from '../lib/html'
 import { jsonResponse } from '../lib/responses'
 import { privateToCountry, regionRefusalJson, regionRefusalPage, type ShareRegion } from '../lib/regionGate'
@@ -284,7 +286,12 @@ export async function handleSharePage(request: Request, env: ShareEnv, ctx: Exec
   const match = url.pathname.match(/^\/q\/([a-z0-9]+)(?:\/(image|og)\.png)?\/?$/)
   if (!match) return null
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 })
-  const notFound = () => new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' } })
+  // A dead link opens the empty shelf (seo/sitePage.ts, 26 Dec 2026); a missing picture stays a plain 404.
+  const notFound = () => match[2]
+    ? new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' } })
+    : new Response(request.method === 'HEAD' ? null : deadEndDocument(SHARE_NOT_FOUND, 'Shared passage not found \u2014 Tinct'), {
+      status: 404, headers: { ...SECURITY_HEADERS, 'Cache-Control': 'no-store', 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, noarchive' },
+    })
   if (!SHARE_ID_PATTERN.test(match[1])) return notFound()
   const record = await storeOf(env)?.get(match[1])
   if (!record) return notFound()

@@ -172,7 +172,7 @@ async function main() {
         ])
         // The rights confirmation, once for the whole batch.
         await page.locator('.own-file-rights').waitFor({ timeout: 30000 })
-        assert.match(await page.locator('.own-file-rights-intro').innerText(), /Tinct opens 3 files here/)
+        assert.match(await page.locator('.own-file-card').innerText(), /3 files/)
         await shot(page, `01-rights-${name}`)
         await page.locator('.own-file-rights-box').check()
         await page.locator('.own-file-continue').click()

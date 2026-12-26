@@ -1,22 +1,22 @@
 /**
- * The Shakespeare page (`/shakespeare`; mockup approved by Anders, 27 Nov 2026): the About page's layout with one
- * thing on show, Shakespeare in the original and in modern English. Beside the headline a short passage of Hamlet,
- * Act 3, Scene 1 in both editions (side by side on the desktop; on a phone one at a time, behind an Original / Modern
- * switch, as the phone reader has no Both view); under it every play whose Modern English edition is live, each
- * cover opening the play in the reader's free mode. No Questions section (Anders, 27 Nov 2026).
+ * The Shakespeare page (`/shakespeare`): Shakespeare in the original and in modern English. Since 26 Dec 2026 (design
+ * audit, approved by Anders) it opens with the reader's own leather book: Hamlet, Act 3, Scene 1, as written on the left
+ * page and in modern English on the right (on a phone one page, behind an Original / Modern English switch, as the
+ * phone reader has no Both view), and the covers in view right under it: every play whose Modern English edition is
+ * live, each cover opening the play in the reader's free mode. No Questions section (Anders, 27 Nov 2026).
  *
  * Nothing on it is typed in by hand that the repository already holds: the plays and their count come from the
  * registry, and the passage is cut from the two edition files (its verse lines from the play's line file).
  *
  * Built by scripts/seo/build-shakespeare.mjs into public/shakespeare.html (generated in `prebuild`, not committed);
- * its look is the About page's stylesheet (public/lab/try/try.css) plus public/lab/shakespeare/shakespeare.css, and
- * its behaviour public/lab/shakespeare/shakespeare.js.
+ * its look and its switch are the topic pages' own (sitePage.ts, public/lab/site/) plus public/lab/shakespeare/shakespeare.css.
  */
 import { BOOKS } from '../data/bookRegistry'
 import { LIBRARY_BOOK_META } from '../data/libraryTaxonomy'
 import type { Book } from '../types'
 import { freeReaderHref, hasLiveModernEnglish } from './modernEnglishPage'
 import { collectionJsonLd } from './structuredData'
+import { openBook, siteTop } from './sitePage'
 import { coverArtSrc } from '../../public/lab/book-cover.js'
 
 export const SHAKESPEARE_PATH = '/shakespeare'
@@ -97,8 +97,8 @@ export const DEMO_PASSAGE = {
   scene: 'Act 3, Scene 1',
   /** The speech, by how it begins in the original. The modern edition's is the same paragraph (aligned editions). */
   speech: 'HAMLET. To be, or not to be',
-  original: { rows: ['HAMLET. To be', 'Whether', 'To die—to sleep', 'To die, to sleep.', 'For in that sleep'], last: 'Must give us pause.' },
-  modern: { rows: ['HAMLET. To be', 'Is it nobler', 'To die — to sleep', 'To die, to sleep.', 'Because in that sleep'], last: 'must give us pause.' },
+  original: { rows: ['HAMLET. To be', 'Whether', 'To die—to sleep'], last: 'Devoutly to be wish’d.' },
+  modern: { rows: ['HAMLET. To be', 'Is it nobler', 'To die — to sleep'], last: 'devoutly to be wished for.' },
 } as const
 
 export interface ShakespeareDemoRow {
@@ -130,7 +130,7 @@ function rowRanges(text: string, rows: readonly string[], last: string, what: st
   return starts.map((start, index) => [start, index + 1 < starts.length ? starts[index + 1] : end])
 }
 
-/** The passage shown beside the headline, row by row, from the two editions of the play. */
+/** The passage on the open book, row by row, from the two editions of the play. */
 export function shakespeareDemo(original: EditionFile, modern: EditionFile, lines: VerseLineFile | null, book: Pick<Book, 'id' | 'title'>): ShakespeareDemo {
   const { scene, speech } = DEMO_PASSAGE
   const chapterAt = original.chapters.findIndex(chapter => chapter.title === scene || chapter.title.startsWith(`${scene} `))
@@ -161,11 +161,10 @@ export function shakespeareDemo(original: EditionFile, modern: EditionFile, line
 const esc = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 export interface ShakespearePageAssets {
-  /** Versioned addresses: the design tokens, the About page's stylesheet, then the page's own stylesheet and script. */
-  tokens: string
-  about: string
+  /** Versioned addresses: the look and script the topic pages share, then the page's own stylesheet. */
+  site: string
+  page: string
   css: string
-  js: string
 }
 
 export interface ShakespearePageContent {
@@ -180,13 +179,11 @@ export const SHAKESPEARE_COPY = {
   ogTitle: 'Shakespeare in the original and in modern English, free',
   description: (count: number) => `${count} Shakespeare plays, every line as he wrote it next to the same line in modern English. Free to read.`,
   h1: 'Shakespeare as he wrote it, and in plain English.',
-  sub: 'Every line as he wrote it, next to the same line in plain English.',
-  pick: 'Pick a play',
+  sub: 'Line by line, free.',
   plays: (count: number) => `All ${count} plays`,
-  playsSub: 'Every one in the original and in modern English, free.',
   poems: 'The Sonnets',
   poemsSub: 'All 154, each beside the same poem in plain modern English.',
-  original: 'As written',
+  original: 'As he wrote it',
   modern: 'In modern English',
 } as const
 
@@ -198,9 +195,8 @@ export function renderShakespearePage(assets: ShakespearePageAssets, content: Sh
   const copy = SHAKESPEARE_COPY
   const description = copy.description(plays.length)
   const canonical = `https://tinct.app${SHAKESPEARE_PATH}`
-  const row = (entry: ShakespeareDemoRow) => '<div class="shk-row">'
-    + `<p class="shk-original">${entry.original.map(line => `<span class="shk-line">${esc(line)}</span>`).join(' ')}</p>`
-    + `<p class="shk-modern">${esc(entry.modern)}</p></div>`
+  const original = demo.rows.map(entry => `<p>${entry.original.map(line => `<span class="site-line">${esc(line)}</span>`).join(' ')}</p>`).join('')
+  const modern = demo.rows.map(entry => `<p>${esc(entry.modern)}</p>`).join('')
   // The cover opens the play in free mode, as before; the title links the play's own page, /read/{id}, which search
   // engines may crawl (/reader is disallowed). Anders, 1 Dec 2026, "C".
   const cover = (play: ShakespearePlay, index: number) => `<li><a class="shk-cover" href="${esc(play.href)}" aria-label="${esc(`Read ${play.title} free`)}">`
@@ -211,6 +207,7 @@ export function renderShakespearePage(assets: ShakespearePageAssets, content: Sh
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e0b">
 <title>${esc(copy.title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${canonical}">
@@ -221,47 +218,28 @@ export function renderShakespearePage(assets: ShakespearePageAssets, content: Sh
 <meta property="og:site_name" content="Tinct">
 <script type="application/ld+json">${collectionJsonLd({ url: canonical, name: copy.ogTitle, description, inLanguage: 'en', breadcrumb: 'Shakespeare in modern English' })}</script>
 <link rel="stylesheet" href="/fonts/tinct-fonts.css">
-<link rel="stylesheet" href="${esc(assets.tokens)}">
-<link rel="stylesheet" href="${esc(assets.about)}">
+<link rel="stylesheet" href="${esc(assets.site)}">
 <link rel="stylesheet" href="${esc(assets.css)}">
 <script type="module" src="/lab/internal-traffic.js"></script>
-<script src="${esc(assets.js)}" defer></script>
+<script src="${esc(assets.page)}" defer></script>
 </head>
-<body class="try shk">
-<div class="try-backdrop" aria-hidden="true"></div>
-<!-- The Shakespeare page (src/seo/shakespearePage.ts; Anders, 27 Nov 2026): the About page's layout, listed at ${SHAKESPEARE_PATH}. Generated by scripts/seo/build-shakespeare.mjs. -->
-<header class="try-nav">
-  <a class="try-logo" href="/" aria-label="Tinct home">Tinct.</a>
-  <a class="shk-signin" href="/sign-in">Sign in</a>
-</header>
+<body class="site shk">
+<!-- The Shakespeare page (src/seo/shakespearePage.ts), listed at ${SHAKESPEARE_PATH}. Generated by scripts/seo/build-shakespeare.mjs. -->
+${siteTop()}
 <main>
-<div class="shk-hero">
-  <div class="shk-stage">
-    <div class="shk-intro">
-      <h1 class="shk-headline">${esc(copy.h1)}</h1>
-      <p class="shk-sub">${esc(copy.sub)}</p>
-    </div>
-    <div class="shk-show">
-      <!-- ${esc(demo.title)}, ${esc(demo.scene)}, from Tinct's Original and Modern English editions (shakespeareDemo). Desktop: both, side by side. Phone: one at a time. -->
-      <section class="shk-reader" data-shk-reader data-view="original" aria-label="${esc(`${demo.title}, ${demo.scene}: ${copy.original.toLowerCase()} and ${copy.modern.toLowerCase()}`)}">
-        <div class="shk-bar">
-          <span class="shk-book">${esc(demo.title)}</span>
-          <span class="shk-scene">· ${esc(demo.scene)} <span aria-hidden="true">∨</span></span>
-          <span class="shk-switch" role="group" aria-label="Edition"><button type="button" data-shk-view="original" aria-pressed="true">Original</button><button type="button" data-shk-view="modern" aria-pressed="false">Modern</button></span>
-        </div>
-        <div class="shk-text">
-          <div class="shk-heads"><span>${esc(copy.original)}</span><span>${esc(copy.modern)}</span></div>
-          ${demo.rows.map(row).join('\n          ')}
-        </div>
-      </section>
-    </div>
-    <a class="shk-pick" href="#plays">${esc(copy.pick)} <span aria-hidden="true">↓</span></a>
-  </div>
+<div class="site-hero">
+  <h1>${esc(copy.h1)}</h1>
+  <p class="site-sub">${esc(copy.sub)}</p>
+  <!-- ${esc(demo.title)}, ${esc(demo.scene)}, from Tinct's Original and Modern English editions (shakespeareDemo). -->
+${openBook({
+    leather: 'brown', view: 'original', label: `${demo.title}, ${demo.scene}: ${copy.original.toLowerCase()} and ${copy.modern.toLowerCase()}`,
+    original: { title: demo.title, line: copy.original, button: 'Original', html: original },
+    modern: { title: demo.scene, line: copy.modern, button: 'Modern English', html: modern },
+  })}
 </div>
 
 <section class="shk-plays" id="plays" aria-labelledby="plays-title">
   <h2 id="plays-title">${esc(copy.plays(plays.length))}</h2>
-  <p>${esc(copy.playsSub)}</p>
   <ul class="shk-covers">
     ${plays.map(cover).join('\n    ')}
   </ul>
@@ -276,8 +254,7 @@ ${poems.length ? `
 </section>` : ''}
 </main>
 
-<footer class="try-footer">
-  <span class="try-footer-mark">Tinct</span>
+<footer class="site-foot">
   <nav aria-label="Footer">
     <a href="/read/">Library</a><a href="/modern-english">Classics in modern English</a><a href="/about">About</a><a href="/credits">Credits</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:contact@tinct.app">Contact</a><a href="/copyright">Copyright</a>
   </nav>
