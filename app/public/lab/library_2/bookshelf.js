@@ -91,7 +91,10 @@ export function mountBookshelf({hero,enabled,openBook,prepareCover,onSaved,notic
   if(loadingNow)return;loadingNow=true;
   try{
    const savedReady=readingApi().then(engine=>{api=engine;return engine.loadSavedBooks({onCached:value=>{saved=value.ids;onSaved(saved);}});});savedReady.catch(()=>{});
-   const catalogueReady=loadCatalogueData().then(data=>{catalogue=data.books;try{sessionStorage.setItem('tinct:library-2-catalogue',JSON.stringify(catalogue));}catch{}return catalogue;});catalogueReady.catch(()=>{});
+   const catalogueReady=loadCatalogueData().then(data=>{catalogue=data.books;
+    // The copy the next page draws the shelf from, without the two fields no shelf reads: with them it was 2.5 million
+    // characters, all but 70,000 of what Safari lets the site keep, and the opening's picture was refused (26 Dec 2026).
+    try{sessionStorage.setItem('tinct:library-2-catalogue',JSON.stringify(catalogue.map(({editions,readingStructure,...shelf})=>shelf)));}catch{}return catalogue;});catalogueReady.catch(()=>{});
    resumeReady=sample?readingApi().then(api=>({api,table:DEMO})):resolveReadingTable(refresh);
    const result=await resumeReady;
    api=result.api;await catalogueReady;
