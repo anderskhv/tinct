@@ -3,6 +3,7 @@
  * the account when the code is sent, and the reader may take minutes to type it, so a code sign-in passes the
  * code's own lifetime as the window (onboarding v3).
  */
+import { pageLocation } from './readerFrame'
 export function isInitialAccountSession(user: { created_at?: string; last_sign_in_at?: string }, windowMs = 60_000): boolean {
   const created = Date.parse(user.created_at || '')
   const signedIn = Date.parse(user.last_sign_in_at || '')
@@ -15,6 +16,6 @@ export const EMAIL_CODE_NEW_ACCOUNT_WINDOW_MS = 15 * 60_000
 
 /** Kept separate so navigation can be asserted without touching real accounts. */
 export function navigateAfterAuth(destination: string, replace = false): void {
-  if (replace) window.location.replace(destination)
-  else window.location.assign(destination)
+  if (replace) pageLocation().replace(destination)
+  else pageLocation().assign(destination)
 }

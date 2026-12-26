@@ -42,6 +42,7 @@
  *
  * Exit 1 on any failed check (the timing never fails it).
  */
+// The opening that changes page (the one Scroll, a phone and ?openingFrame=0 have). The reader over the library: check-new-reader-frame.mjs.
 import { chromium } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -95,7 +96,7 @@ async function open({ view, theme = 'light', hold = null, reduced = false, switc
   }, [book, theme, hold, switchOn, place, layout])
   const page = await context.newPage()
   await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
-  await page.goto(`${BASE}/library?sharedReader=1${switchOn ? '&newReader=1' : ''}`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${BASE}/library?sharedReader=1${switchOn ? '&newReader=1&openingFrame=0' : ''}`, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {})
   await page.waitForTimeout(800)
   return { page, desk, close: () => context.close() }
@@ -616,7 +617,7 @@ for (const book of ['bible', BOOK]) {
         await route.continue().catch(() => {})
       })
     } else if (slow) await opened.page.route(/\/assets\/(?!reader-(?:opening|boot)-)[^/]+\.js(\?|$)/, async route => { if (/\/reader/.test(route.request().frame().url())) await new Promise(r => setTimeout(r, slow)); await route.continue().catch(() => {}) })
-    { await opened.page.goto(`${BASE}/library?sharedReader=1&newReader=1${two ? '' : '&opening=1'}`, { waitUntil: 'domcontentloaded' }); await opened.page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {}); await opened.page.waitForTimeout(800) }
+    { await opened.page.goto(`${BASE}/library?sharedReader=1&newReader=1&openingFrame=0${two ? '' : '&opening=1'}`, { waitUntil: 'domcontentloaded' }); await opened.page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {}); await opened.page.waitForTimeout(800) }
     return opened
   }
   const traceOf = page => page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))
@@ -806,7 +807,7 @@ for (const book of ['bible', BOOK]) {
     if (stepped) await opened.page.context().addInitScript(stepper)
     await opened.page.route('**/api/**', route => route.fulfill({ status: 404, body: '' }))
     if (slow) await opened.page.route(/\/assets\/(?!reader-(?:opening|boot)-)[^/]+\.js(\?|$)/, async route => { if (/\/reader/.test(route.request().frame().url())) await new Promise(r => setTimeout(r, slow)); await route.continue().catch(() => {}) })
-    { await opened.page.goto(`${BASE}/library?sharedReader=1&newReader=1${two ? '' : '&opening=1'}`, { waitUntil: 'domcontentloaded' }); await opened.page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {}); await opened.page.waitForTimeout(800) }
+    { await opened.page.goto(`${BASE}/library?sharedReader=1&newReader=1&openingFrame=0${two ? '' : '&opening=1'}`, { waitUntil: 'domcontentloaded' }); await opened.page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {}); await opened.page.waitForTimeout(800) }
     return opened
   }
   const traceOf = page => page.evaluate(() => ({ ...window.__tinctOpeningLast, control: undefined }))

@@ -10,6 +10,7 @@
  * A reader's own book (22 Oct 2026, "One Tinct": MarginPreview.tsx MarginOwnBook) gets the same two: its chapters
  * come with the request (the frame's contents), its row and cover from My shelf, and no Introduction.
  */
+import { pageLocation } from '../readerFrame'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BOOKS, getBook } from '../../data/bookRegistry'
 import { useAuth } from '../../hooks/useAuth'
@@ -183,7 +184,7 @@ export function MarginPreviewNav({ model, request, onDone }: { model: MarginNavB
 
   // As LabApp switchQuickBook: the outgoing place first, then the chosen book with its own place.
   const switchTo = useCallback((row: QuickBookRow) => {
-    if (row.href) { request.leave(); onDone(); window.location.assign(row.href); return }
+    if (row.href) { request.leave(); onDone(); pageLocation().assign(row.href); return }
     const intent = continueHandoff(row.target)
     if (!intent) { setError('That saved place is temporarily unavailable.'); return }
     request.leave()
@@ -192,7 +193,7 @@ export function MarginPreviewNav({ model, request, onDone }: { model: MarginNavB
       return
     }
     onDone()
-    window.location.assign(`/reader${readerPreviewSearch(window.location.search)}`)
+    pageLocation().assign(`/reader${readerPreviewSearch(window.location.search)}`)
   }, [onDone, request])
 
   const contents = useMemo(() => {
@@ -260,7 +261,7 @@ export function MarginPreviewNav({ model, request, onDone }: { model: MarginNavB
       onSelectChapter={number => go({ chapterNumber: number, paragraphIndex: 0, wordIndex: 0 })}
       onOpenPassage={place => go(place)}
       onContinueConversation={conversation => go({ chapterNumber: conversation.chapterNumber, paragraphIndex: conversation.paragraphIndex || 0, wordIndex: 0 })}
-      onOpenIntroduction={own ? undefined : () => { request.leave(); onDone(); window.location.assign(labLibraryIntroductionUrl(bookId, model.editionKey, readerPreviewSearch(window.location.search))) }}
+      onOpenIntroduction={own ? undefined : () => { request.leave(); onDone(); pageLocation().assign(labLibraryIntroductionUrl(bookId, model.editionKey, readerPreviewSearch(window.location.search))) }}
       onWarmChapter={() => {}}
       onClose={close}
     />}

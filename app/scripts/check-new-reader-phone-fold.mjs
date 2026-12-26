@@ -154,6 +154,27 @@ async function cold(engine) {
   await r.browser.close()
 }
 
+/** The Bible, Revelation 6 into 7 (Anders, 26 Dec 2026: "you can't peel the page at chapter end"), from a link at the end too. */
+async function bible(engine) {
+  const ok = (label, pass, detail) => { results.push(!!pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${engine}, Bible: ${label} ${JSON.stringify(detail).slice(0, 300)}`) }
+  const r = await open(engine, 'light', {}, ['bible', 1173, 0, 0, 'bsb-en'])
+  try {
+    const link = () => r.page.evaluate(() => { const b = [...document.querySelectorAll('[data-testid="nr-chapter-end-next"]')].map(b => b.getBoundingClientRect()).find(b => b.width && b.left >= 0 && b.left < innerWidth && b.top < innerHeight); return b ? [b.left + b.width / 2, b.top + b.height / 2] : null })
+    let at = null
+    for (let i = 0; i < 12 && !(at = await link()); i++) { await r.tap(388); await r.quiet() }
+    await wait(2500)
+    const chapter = () => r.page.evaluate(() => document.querySelector('.nr-header .nr-header-pill')?.textContent), from = await chapter()
+    for (const [name, x, y] of [['from the text', 340, 200], ['from "Next chapter"', ...at]]) {
+      const lift = await r.drag(x, y, [[x - 90, y], [x, y]], { hold: true }); await wait(80)
+      const fold = (await r.state()).fold; await lift(); await r.quiet()
+      ok(`the chapter's last page folds, taken ${name}, and can be put back`, fold === 1 && await chapter() === from, { fold, from, now: await chapter() })
+    }
+    await r.drag(340, 200, [[60, 200]]); await r.quiet()
+    ok('it folds on into the next chapter', await chapter() !== from && !r.errors.length, { from, to: await chapter(), errors: r.errors })
+  } catch (error) { ok('ran', false, String(error).slice(0, 300)) }
+  await r.browser.close()
+}
+
 async function chapters(engine) {
   const name = `${engine}, chapter turn`
   const ok = (label, pass, detail) => { results.push(!!pass); console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}: ${label}${detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 300) : ''}`) }
@@ -195,7 +216,7 @@ async function chapters(engine) {
 }
 
 const engines = (process.env.READER_ENGINES || 'chromium,webkit').split(',')
-await Promise.all(engines.flatMap(engine => [run(engine, 'book'), run(engine, 'dark'), chapters(engine), heads(engine), cold(engine)]))
+await Promise.all(engines.flatMap(engine => [run(engine, 'book'), run(engine, 'dark'), chapters(engine), heads(engine), cold(engine), bible(engine)]))
 close()
 console.log(`${results.filter(Boolean).length} of ${results.length}`)
 process.exit(results.every(Boolean) ? 0 : 1)

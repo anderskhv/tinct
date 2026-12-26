@@ -29,6 +29,7 @@
  *   node scripts/check-new-reader-opening-first.mjs [--out artifacts/new-reader/opening-first] [--only phone,book,scroll]
  *   (NEW_READER_DIST=<dir> for another build)
  */
+// The opening that changes page (the one Scroll, a phone and ?openingFrame=0 have). The reader over the library: check-new-reader-frame.mjs.
 import { chromium, webkit } from '@playwright/test'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -139,7 +140,7 @@ for (const item of CASES) {
       // A slow opening used to credit the chapter hidden behind the title
       // as read. Stay on the title past the reading-memory dwell time.
       if (turn === 'later' && !item.desk) await page.waitForTimeout(6000)
-      await page.goto(`${origin}/library?sharedReader=1&newReader=1&opening=2`, { waitUntil: 'domcontentloaded' })
+      await page.goto(`${origin}/library?sharedReader=1&newReader=1&opening=2&openingFrame=0`, { waitUntil: 'domcontentloaded' })
       await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 60000 })
       // The library's warm-up is done: every file of its list for this device has been fetched (idle, on this device).
       const warmed = await page.waitForFunction(async desk => {
@@ -245,7 +246,7 @@ if (ONLY.includes('book')) {
   })
   const page = await context.newPage()
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort())
-  await page.goto(`${origin}/library?sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${origin}/library?sharedReader=1&newReader=1&openingFrame=0`, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => document.documentElement.classList.contains('library-ready'), null, { timeout: 60000 })
   await page.waitForTimeout(1500)
   const cover = page.locator('canvas[data-book="phaedrus"]').first()
@@ -273,7 +274,7 @@ async function resizeFlight(browser) {
   try {
     await view.addInitScript(readerProbe)
     const page = await view.newPage()
-    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein')
+    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein&openingFrame=0')
     await page.waitForSelector('#hero-book canvas[data-painted]')
     await page.evaluate(() => {
       localStorage.setItem('tinct:reader-desktop-layout', '{"frankenstein":"two-page"}')
@@ -339,7 +340,7 @@ async function withoutPhoto(browser, noTransition = false) {
       }
     })
     const page = await view.newPage()
-    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein')
+    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein&openingFrame=0')
     await page.waitForSelector('#hero-book canvas[data-painted]')
     await page.evaluate(() => localStorage.setItem('tinct:reader-desktop-layout', '{"frankenstein":"two-page"}'))
     await page.locator('#hero-book canvas').first().click()
@@ -398,7 +399,7 @@ async function photoDecode(browser, fault) {
       }
     }, fault)
     const page = await view.newPage()
-    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein')
+    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein&openingFrame=0')
     await page.waitForSelector('#hero-book canvas[data-painted]')
     await page.evaluate(() => localStorage.setItem('tinct:reader-desktop-layout', '{"frankenstein":"two-page"}'))
     await page.locator('#hero-book canvas').first().click()
@@ -435,7 +436,7 @@ async function cancelledFlight(browser) {
   try {
     await view.addInitScript(readerProbe)
     const page = await view.newPage()
-    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein')
+    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&book=frankenstein&openingFrame=0')
     const card = page.locator('#hero-book canvas[data-painted]').first()
     await card.waitFor()
     await page.evaluate(() => {

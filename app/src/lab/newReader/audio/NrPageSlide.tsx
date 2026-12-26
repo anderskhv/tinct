@@ -226,7 +226,7 @@ export class NrPageSlide extends Component<SlideProps> {
 
   // ── Swipe to fold ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-  private press: { id: number; x: number; y: number; at: number; word: boolean; margin: boolean; /** On the bar or the page number: a swipe there folds, a tap is theirs. */ edge: boolean; target: EventTarget | null; trail: Array<[number, number]> } | null = null
+  private press: { id: number; x: number; y: number; at: number; word: boolean; margin: boolean; /** On the bar or the page number: a swipe there folds, a tap is theirs. */ edge: boolean; link: boolean; target: EventTarget | null; trail: Array<[number, number]> } | null = null
   private fold: { parts: FoldParts; direction: 1 | -1; at: FoldAt; from: number; chapter: number; turn: () => void; landing?: 'moving' | 'waiting'; turned?: boolean; home: number | undefined } | null = null
   private landTimer = 0
   private calmTimer = 0
@@ -273,13 +273,15 @@ export class NrPageSlide extends Component<SlideProps> {
     const target = event.target instanceof Element ? event.target : null
     if (!target || !this.surface?.contains(target)) return
     const edge = !!target.closest('.nr-header.is-phone, .nr-foot.is-phone') && !document.documentElement.hasAttribute('data-nr-open')
+    // The chapter end's links are the page's own words: a tap is theirs, a swipe that starts on one folds.
+    const link = !edge && !!target.closest('.lab-passage .nr-end button')
     const margin = edge || target === this.surface || target.matches('.lab-body, .lab-page-wrap, .nr-room')
-    if (!margin && !target.closest('.lab-passage') || !edge && target.closest('button, a, input, textarea, select') || margin && !this.props.onEdge?.(0)) return
+    if (!margin && !target.closest('.lab-passage') || !edge && !link && target.closest('button, a, input, textarea, select') || margin && !this.props.onEdge?.(0)) return
     // A page still coming down is put down at once: the next one can be taken straight away.
     // Turned only now, under the finger, the text it touched is gone and the passage never hears this press: it is ours.
     const early = !!this.fold && !this.fold.turned
     if (!this.finishFold()) return
-    this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, word: !early && !(event as NrPaperPress).nrPaper && !!target.closest('.lab-hearing-line'), margin: margin || early, edge, target, trail: [[event.timeStamp, event.clientX]] }
+    this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, word: !early && !(event as NrPaperPress).nrPaper && !!target.closest('.lab-hearing-line'), margin: margin || early, edge, link, target, trail: [[event.timeStamp, event.clientX]] }
   }
 
   private onMove = (event: PointerEvent) => {
@@ -316,8 +318,8 @@ export class NrPageSlide extends Component<SlideProps> {
       if (direction) this.props.onEdge?.(direction)
       return
     }
-    // A swipe that began on a button of the bar is not a press of it.
-    if (press.edge && this.fold && event.type === 'pointerup') {
+    // A swipe that began on a button of the bar, or on a chapter end's link, is not a press of it.
+    if ((press.edge || press.link) && this.fold && event.type === 'pointerup') {
       const swallow = (click: Event) => { click.preventDefault(); click.stopPropagation() }
       document.addEventListener('click', swallow, { capture: true, once: true })
       window.setTimeout(() => document.removeEventListener('click', swallow, true), 350)

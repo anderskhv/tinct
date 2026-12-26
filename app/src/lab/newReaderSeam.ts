@@ -7,6 +7,7 @@
  * and they draw exactly what they drew before. Only types are imported from `newReader/` here: this file adds
  * nothing of the new reader to the first page (readerInitialGraph.test.ts).
  */
+import { pageLocation } from './readerFrame'
 import { createContext, createElement, useContext, useEffect, useRef, useState } from 'react'
 import type { NrCoreModule, NrSeam } from './newReader/core/seam'
 import type { NrAiModule } from './newReader/ai/seam'
@@ -68,7 +69,7 @@ export function ReaderLoadRecovery({ core, onContinue, beforeReload }: {
   createElement('p', { id: 'nr-load-reason' }, core ? 'The new reader couldn’t load.' : 'The reader’s menus couldn’t load.'),
   createElement('button', { type: 'button', className: 'lab-reader-load-action', onClick: () => {
     beforeReload?.()
-    window.location.reload()
+    pageLocation().reload()
   } }, 'Reload and try again'),
   createElement('button', { type: 'button', className: 'lab-reader-load-action', onClick: onContinue },
     core ? 'Use the standard reader this time' : 'Keep reading'))
