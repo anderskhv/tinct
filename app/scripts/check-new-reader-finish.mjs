@@ -29,7 +29,9 @@ try {
     try {
       const page = await context.newPage()
       const errors = []
-      page.on('pageerror', err => errors.push(err.message))
+      // Leaving a page cuts off what it still loads, and WebKit reports each as "… due to access control checks." (the
+      // library's pictures the reader fetches ahead; as check-new-reader-desktop-book.mjs has it). Not an error on the page.
+      page.on('pageerror', err => { if (!/^\S*127\.0\.0\.1:\d+\/\S* due to access control checks\.$/.test(err.message)) errors.push(err.message) })
       await page.goto(origin + '/reader?newReader=1&sharedReader=1&view=two-page&layout=' + (phone ? 'phone' : 'desktop'))
       await readerReady(page)
       const closeBook = page.locator('.nr-end-close')

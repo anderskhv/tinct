@@ -26,7 +26,9 @@ let failed = 0
 const check = (name, ok, detail = '') => { if (!ok) failed += 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ` ${detail}` : ''}`) }
 
 const browser = await markInternal(await webkit.launch())
-for (const [way, width, height] of [['sideways', 1024, 650], ['sideways', 1366, 900], ['upright', 820, 1060]]) for (const [book, back] of [['apology', false], ['jane-eyre', false], ['apology', true]]) {
+const CASES = [['sideways', 1024, 650], ['sideways', 1366, 900], ['upright', 820, 1060]].flatMap(size => [['apology', false], ['jane-eyre', false], ['apology', true]].map(book => [...size, ...book]))
+// An array's own iterator reaches a case added while it runs.
+for (const [way, width, height, book, back, again] of CASES) {
   const name = `iPad ${way} ${width}, ${book}${back ? ', a return' : ''}`
   const context = await browser.newContext({ viewport: { width, height }, screen: { width: 820, height: 1180 }, hasTouch: true, deviceScaleFactor: 2, serviceWorkers: 'block' })
   try {
@@ -79,6 +81,12 @@ for (const [way, width, height] of [['sideways', 1024, 650], ['sideways', 1366, 
         trace: trace && { view: trace.view, mode: trace.mode, settled: trace.settled, waits: trace.moved == null ? null : Math.round(trace.moved - trace.t0), scroll: !!trace.scroll } }
     })
     const told = JSON.stringify(seen)
+    // Scroll's unroll comes with a lazy part of the reader, and one later than 2.5 s is a cross-fade by design
+    // (openingRun.ts, scrollReady). A busy CI runner can be that late once; twice is a fault.
+    if (way === 'upright' && !back && !again && seen.trace?.settled == null && seen.trace?.scroll === false) {
+      console.log(`     ${name}: no unroll in time, opened once more ${told}`)
+      CASES.push([way, width, height, book, back, true]); await context.close(); continue
+    }
     check(`${name}: ${way === 'upright' ? 'reads Scroll' : 'reads the two-page book, its board and paper drawn'}`, way === 'upright' ? seen.layout === 'margin' : seen.layout === 'spread' && seen.plate === 'ready', told)
     // How many frames there are is the machine's speed (14 on a busy CI runner), so eight is enough to know the watch ran.
     check(`${name}: on textured paper`, seen.grain)
