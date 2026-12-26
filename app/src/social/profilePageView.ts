@@ -12,6 +12,7 @@
  */
 import type { Relation } from './profileRules'
 import { PRIVATE_BOOK_ID } from '../readingTime/model'
+import { PROFILE_NOT_FOUND, SITE_CSS_HREF, deadEndBody } from '../seo/sitePage'
 
 export interface ProfileBook {
   bookId: string
@@ -190,6 +191,7 @@ main{position:relative}
 .sheet .item+.item::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep)}
 .sheet .cancel{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:12px;background:var(--cell);color:var(--ink);font:500 17px var(--sans)}
 @media(min-width:700px){.profile{margin-top:40px;border-radius:18px;background:var(--ground);box-shadow:0 20px 50px rgba(0,0,0,.18)}}
+.profile[data-state=missing]{max-width:none;margin:0;padding:0;border-radius:0;box-shadow:none}.profile[data-state=missing]>:is(.top,.banner){display:none}
 `
 
 const BACK_ICON = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2.5 4.5 7 9 11.5"/></svg>'
@@ -212,6 +214,7 @@ export function profileDocument(data: ProfilePageData | null, options: { handle:
 <title>${esc(title)}</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/fonts/tinct-fonts.css">
+<link rel="stylesheet" href="${SITE_CSS_HREF}">
 <style>${PROFILE_PAGE_CSS}</style>
 ${options.markers ?? ''}
 <script type="module" src="/lab/display-profile.js"></script>
@@ -227,19 +230,17 @@ ${body}
 </html>`
 }
 
-/**
- * The page for a handle nobody may see (missing, Only me, a Friends profile to
- * a non-friend, hidden or blocked): the same in every case. With `follow` (the
- * Follow button for a well-formed link) a reader can follow from a link they
- * were given; the button is the same whoever, if anyone, has the link, and a
- * Friends profile opens once they follow each other.
- */
 /** A reader the visitor blocked: what that means, and Unblock (so a block is never permanent by accident). */
 export function profileBlockedHtml(): string {
   return '<section class="missing" data-testid="profile-blocked"><h1>Blocked</h1><p>You and this reader no longer see each other on Tinct.</p><div class="actions" data-actions><button type="button" class="secondary" data-action="unblock" data-testid="profile-unblock">Unblock</button></div><p class="foot status" role="status" data-status></p></section>'
 }
 
-export function profileMissingHtml(follow?: string): string {
-  const actions = follow ? `<div class="actions" data-actions>${follow}</div>` : ''
-  return `<section class="missing" data-testid="profile-missing"><h1>No profile here</h1><p>This link does not lead to a profile you can see.</p>${actions}<a class="secondary" href="/library">Open the library</a><p class="foot status" role="status" data-status></p></section>`
+/**
+ * The page for a handle nobody may see (missing, Only me, a Friends profile to a signed-out visitor, hidden or
+ * blocked): the empty lit shelf, the same in every case. It offers no Follow (26 Dec 2026): there may be nobody to
+ * follow. Its sign-in link leads back to this address for every well-formed handle alike, so a reader given a link to
+ * a Friends profile signs in and finds the profile, with its Follow, there; nothing here says whether it exists.
+ */
+export function profileMissingHtml(handle?: string): string {
+  return `<section data-testid="profile-missing">${deadEndBody({ ...PROFILE_NOT_FOUND, returnTo: handle ? `/@${handle}` : undefined, inMain: true })}</section>`
 }

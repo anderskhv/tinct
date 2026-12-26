@@ -21,10 +21,11 @@ const page = await import(pathToFileURL(rendererFile).href)
 rmSync(rendererFile, { force: true })
 
 const versioned = (path) => `${path}?v=${createHash('sha256').update(readFileSync(join(root, 'public', path))).digest('hex').slice(0, 10)}`
-const assets = { css: versioned('/lab/modern-english/modern-english.css'), js: versioned('/lab/modern-english/modern-english.js') }
+const assets = { site: versioned('/lab/site/site.css'), page: versioned('/lab/site/site.js'), css: versioned('/lab/modern-english/modern-english.css'), js: versioned('/lab/modern-english/modern-english.js') }
+const edition = (key) => JSON.parse(readFileSync(join(root, `public/data/editions/${page.OPENING_BOOK}-${key}.json`), 'utf8'))
 // The English page and its Danish sibling (/nudansk, Anders 26 Nov 2026), from the same renderer.
-for (const [locale, file, list] of [['en', 'modern-english.html', page.modernEnglishBooks()], ['da', 'nudansk.html', page.nudanskBooks()]]) {
-  writeFileSync(join(root, 'public', file), page.renderModernEnglishPage(assets, list, locale))
+for (const [locale, file, list, modernKey] of [['en', 'modern-english.html', page.modernEnglishBooks(), 'modern-en'], ['da', 'nudansk.html', page.nudanskBooks(), 'modern-da']]) {
+  writeFileSync(join(root, 'public', file), page.renderModernEnglishPage(assets, list, locale, page.openingPassage(edition('original-en'), edition(modernKey), modernKey)))
   const unshelved = list.filter(book => !book.house).map(book => book.id)
   console.log(`[modern-english] ${file}: ${list.length} books${unshelved.length ? `; not on a shelf: ${unshelved.join(', ')}` : ''}`)
 }

@@ -776,8 +776,10 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     print.append(printImage); bk.append(front, print)
     const dark = el('position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;backface-visibility:hidden;will-change:opacity;', bk)
     const flown = [bk.animate(from.moves, flightTiming), print.animate(from.prints, flightTiming), shadow.animate(from.shadow, flightTiming), dark.animate(from.shade, flightTiming)]
-    const at = Math.min(Math.max(0, Date.now() - from.at), from.ms + from.tail - 1)
-    for (const track of flown) track.currentTime = at
+    // Its start, not its present: a track given its present stands still until it is first painted, and the library's
+    // book flies on meanwhile (a slow page took the book up behind where it was: a frame that shrank, 26 Dec 2026).
+    const at = Math.min(Math.max(0, Date.now() - from.at), from.ms + from.tail - 1), began = performance.now() - at
+    for (const track of flown) track.startTime = began
     return { wrap, lift, bk, dark, front, print, printImage, flown }
   }
   // The card at rest, under the lifted one, which covers it. The card's lift gives it a layer of its own, and a slow
@@ -1074,7 +1076,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         if (done) return flightDone()
         flown = mine.flown
         const follow = print.animate(fly!.prints, timing)
-        follow.currentTime = flown[1].currentTime
+        follow.startTime = flown[1].startTime
         flown.push(follow)
         poseAsFlown(bk, print)
         // Painted unseen first: shown at once, WebKit drew the painting twice for two frames.

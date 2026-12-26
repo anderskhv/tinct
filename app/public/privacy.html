@@ -2,130 +2,29 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Privacy Policy — Tinct</title>
   <meta name="description" content="How Tinct collects, uses, stores and deletes your data: accounts, reading data, billing, AI chat, cookies and your rights.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://tinct.app/privacy">
-  <meta name="theme-color" content="#ece7db">
+  <meta name="theme-color" content="#0b0e0b">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preload" href="/fonts/f6667783-zYXzKVElMYYaJe8bpLHnCwDKr932-G7dytD-Dmu1syxeKYbSB4Zh.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/9947e6f6-SlGUmQSNjdsmc35JDF1K5GR1SDk_YAPI.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/fdd6c391-nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgEM86xQ.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/tinct-fonts.css">
-  <style>
-    /* Tinct marketing-site design system (landing.html / about.html): paper, ink, deep-teal accent;
-       Playfair Display for headlines, EB Garamond for body, IBM Plex Mono for chrome. One look, light. */
-    :root {
-      --paper: #ece7db;
-      --paper-alt: #dfd8c4;
-      --ink: #0b0b0b;
-      --accent: #1f4a5c;
-      --dim: #6a6555;
-      --rule: rgba(11, 11, 11, 0.14);
-      color-scheme: light;
-    }
-    * { box-sizing: border-box; }
-    html { background: var(--paper); }
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
-      font-size: 19px;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      padding-inline: clamp(16px, 5vw, 48px);
-    }
-    a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(31, 74, 92, 0.35); transition: border-color 0.15s; }
-    a:hover { border-bottom-color: var(--accent); }
-
-    /* Header: the landing page's wordmark and mono nav. */
-    .site-header {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding-block: 26px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-    .wordmark { font-family: 'Playfair Display', Georgia, serif; font-size: 32px; font-weight: 700; line-height: 1; color: var(--ink); border: 0; }
-    .wordmark .dot { color: var(--accent); }
-    .site-nav { display: flex; gap: 24px; flex-wrap: wrap; justify-content: flex-end; }
-    .site-nav a { color: var(--ink); border: 0; font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; transition: color 0.15s; }
-    .site-nav a:hover { color: var(--accent); }
-
-    /* Document */
-    .policy { max-width: 680px; margin: 0 auto; padding-block: 56px 72px; }
-    .eyebrow { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); margin: 0 0 14px; }
-    h1 { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1; letter-spacing: -0.025em; margin: 0 0 18px; }
-    .lede { font-size: 1.15em; line-height: 1.45; margin: 0 0 12px; }
-    .updated { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); margin: 0; padding-bottom: 28px; border-bottom: 1px solid var(--rule); }
-    .toc { margin: 24px 0 8px; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; }
-    .toc a { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); border: 0; }
-    .toc a:hover { color: var(--accent); }
-    section { padding-top: 34px; }
-    h2 { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.55rem; line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 12px; scroll-margin-top: 24px; }
-    h3 { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: 500; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); margin: 24px 0 6px; }
-    p { margin: 0 0 14px; }
-    ul { margin: 0 0 14px; padding-left: 1.2em; }
-    li { margin-bottom: 6px; }
-    li::marker { color: var(--accent); }
-    strong { font-weight: 600; }
-    code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.8em; background: var(--paper-alt); padding: 1px 6px; border-radius: 3px; }
-    .contact-card { margin-top: 8px; padding: 22px 24px; border: 1px solid var(--rule); border-radius: 4px; background: rgba(255, 253, 245, 0.55); }
-    .contact-card p { margin: 0; }
-    .contact-card a { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.85em; letter-spacing: 0.04em; }
-
-    /* Footer: the About page's mark-and-links footer, in the paper palette. */
-    .site-footer {
-      max-width: 1120px;
-      margin: 0 auto;
-      border-top: 1px solid var(--rule);
-      padding-block: 30px 40px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 18px 32px;
-      font-size: 15px;
-      color: var(--dim);
-    }
-    .site-footer-mark { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 24px; line-height: 1; color: var(--ink); letter-spacing: -0.02em; }
-    .site-footer nav { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-left: auto; }
-    .site-footer a { color: var(--ink); border-bottom: 1px solid var(--rule); padding-bottom: 2px; }
-    .site-footer a:hover { color: var(--accent); border-bottom-color: var(--accent); }
-
-    @media (max-width: 600px) {
-      body { font-size: 18px; }
-      .site-header { padding-block: 20px 6px; }
-      .wordmark { font-size: 28px; }
-      .site-nav { gap: 14px; }
-      .site-nav a { font-size: 10px; }
-      .site-nav a.nav-secondary { display: none; }
-      .policy { padding-block: 40px 56px; }
-      section { padding-top: 28px; }
-      .site-footer nav { margin-left: 0; }
-    }
-  </style>
+  <link rel="stylesheet" href="/lab/site/site.css?v=20261226">
 </head>
-<body>
-  <header class="site-header">
-    <a href="/" class="wordmark">Tinct<span class="dot">.</span></a>
-    <nav class="site-nav" aria-label="Site">
-      <a href="/about" class="nav-secondary">About</a>
-      <a href="/read/" class="nav-secondary">Library</a>
-      <a href="/read/">Start reading</a>
-    </nav>
-  </header>
+<body class="site">
+  <header class="site-top"><a class="site-logo" href="/" aria-label="Tinct home">tinct</a><a class="site-wide" href="/">Library</a><a href="/sign-in" data-site-signin>Sign in or join</a></header>
 
-  <main class="policy">
-    <p class="eyebrow">Tinct · tinct.app</p>
+  <main class="site-desk"><article class="site-doc">
     <h1>Privacy Policy</h1>
     <p class="lede">This policy explains what data Tinct collects, why it is collected, how it is stored, and the rights you have over it.</p>
-    <p class="updated">Last updated: 25 December 2026</p>
+    <p class="updated">Last updated: 26 December 2026</p>
 
-    <ul class="toc" aria-label="Sections">
+    <!-- Contents: beside the text on a wide screen, folded under the title on a phone. -->
+    <nav class="site-toc site-toc-side" aria-label="Contents"><ul>
       <li><a href="#overview">Overview</a></li>
       <li><a href="#collect">What we collect</a></li>
       <li><a href="#use">How we use it</a></li>
@@ -134,7 +33,17 @@
       <li><a href="#retention">Retention and deletion</a></li>
       <li><a href="#rights">Your rights</a></li>
       <li><a href="#contact">Contact</a></li>
-    </ul>
+    </ul></nav>
+    <details class="site-toc site-toc-fold"><summary>Contents</summary><ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#collect">What we collect</a></li>
+      <li><a href="#use">How we use it</a></li>
+      <li><a href="#cookies">Cookies and local storage</a></li>
+      <li><a href="#third-parties">Third-party services</a></li>
+      <li><a href="#retention">Retention and deletion</a></li>
+      <li><a href="#rights">Your rights</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul></details>
 
     <section id="overview">
       <h2>Overview</h2>
@@ -152,7 +61,7 @@
       <p>If you are signed in, we also keep a log of your last 200 reading-place saves (when each was made, random identifiers for the device and browser tab, the app version, the book, edition and place, and whether it was kept) so we can find out why a place was lost; entries older than 30 days are removed the next time your place is saved, only the site administrator can see the log, and it is included in account export and deleted with your account.</p>
       <p>If you write your own instructions for Tinct’s AI or set a reading angle for a book, we store them with your account so they apply on every device, and send them with your AI requests as context. You can change or delete them at any time in AI settings.</p>
       <h3>Your profile</h3>
-      <p>Every account has a profile, made when you first sign in: a name, a link (tinct.app/@name) and a picture. A new account’s profile is set to Only me and is not on the leaderboard, and there is no profile step when you sign up. Profile pages, followers, Find readers and the leaderboard are available only to readers who set up a profile before 24 November 2026. Without one, nobody can find, follow or see your profile, and you do not see anyone else’s. If you set up a profile before then, your picture is a library painting, your initial, your Google photo or a photo you upload, and you can also upload a background. Before you confirm your email, Everyone works as Friends; after confirmation it works as Everyone. You can change each setting at any time in Settings. A Friends or Everyone profile can be found by other signed-in readers in Find readers, by your name or link; the results show only your name and picture. With Friends, what you read, your reading time and your place on the leaderboard are shown only to accepted friends: readers you follow who follow you back. When someone follows you, it is a request: until you follow them back, they see only your name and picture. With Everyone, anyone with your link can see your profile as your settings allow. Only me keeps you unfindable: nobody can find your profile or see your reading, and a reader you follow sees only your name and link. On the leaderboard other readers see only your name, picture and reading time over the last 7 days, and tapping your name opens your profile as they can already see it; switching it off removes you at once. Books you added from your own files always appear as a private book. Your email address, highlights, notes and chats are never shown to other readers.</p>
+      <p>Every account has a profile, made when you first sign in: a name, a link (tinct.app/@name) and a picture. A new account’s profile is set to Only me and is not on the leaderboard. When you sign up, or later on your profile, you can add your name, a picture and the languages you read; you can skip all of it. Your picture is a library painting, your initial, your Google photo or a photo you upload. Only you see your name and picture, unless you set up a profile before 24 November 2026. Profile pages, followers, Find readers and the leaderboard are available only to readers who set up a profile before 24 November 2026. Without one, nobody can find, follow or see your profile, and you do not see anyone else’s. If you set up a profile before then, you can also upload a background. Before you confirm your email, Everyone works as Friends; after confirmation it works as Everyone. You can change each setting at any time in Settings. A Friends or Everyone profile can be found by other signed-in readers in Find readers, by your name or link; the results show only your name and picture. With Friends, what you read, your reading time and your place on the leaderboard are shown only to accepted friends: readers you follow who follow you back. When someone follows you, it is a request: until you follow them back, they see only your name and picture. With Everyone, anyone with your link can see your profile as your settings allow. Only me keeps you unfindable: nobody can find your profile or see your reading, and a reader you follow sees only your name and link. On the leaderboard other readers see only your name, picture and reading time over the last 7 days, and tapping your name opens your profile as they can already see it; switching it off removes you at once. Books you added from your own files always appear as a private book. Your email address, highlights, notes and chats are never shown to other readers.</p>
       <p>We store who you follow, who follows you and who you have blocked; only you see your block list. You can remove a follower or block a reader at any time. If you report a profile, we keep the report for up to 12 months so a person at Tinct can review it. If you choose your Google photo, we store a copy with Cloudflare. If you upload a picture or a background, we store it with Cloudflare, with its location and camera details removed. Uploaded photos are not reviewed before other readers see them: they show at once wherever your picture or background is shown, and Tinct can remove a photo that breaks our Terms. Replacing or removing a photo deletes the old one. Your profile is deleted with your account.</p>
 
       <h3>Your own books and pictures</h3>
@@ -167,7 +76,7 @@
       <p>We record the start of any free Premium period on your account, and its end if it has one (free Premium given for life has none), so we can show your plan and apply its allowance.</p>
       <p>Payments are processed by Stripe. Tinct does not store card numbers. We give Stripe your email address, your account identifier, if known the link or campaign that brought you to Tinct, and the address of the Tinct page you were on (which can name the book) so you return to it after paying, and Stripe provides us with a customer identifier and transaction records for your subscription and any one-time purchases. To charge the right VAT or sales tax, Stripe asks for your billing address at checkout; Tinct does not store it.</p>
       <h3>Product analytics</h3>
-      <p>Tinct records first-party usage events to understand whether the product is useful and where readers get stuck. These events include the page viewed, book and chapter identifiers, time spent reading, your browser's user agent (browser, operating system and device type), the referring page, the link or campaign that brought you (including campaign and ad-click parameters, if present in the link), feature use such as chat, audio and checkout, and timestamps. Events carry a random identifier for your device. It stays the same until you sign out, which gives a fresh one; if you create an account, events from that device before sign-up become linked to your account.</p>
+      <p>Tinct records first-party usage events to understand whether the product is useful and where readers get stuck. These events include the page viewed, book and chapter identifiers, time spent reading, your browser's user agent (browser, operating system and device type), the referring page, the link or campaign that brought you (including campaign and ad-click parameters, if present in the link), feature use such as chat, audio and checkout, a language you ask us to add, and timestamps. Events carry a random identifier for your device. It stays the same until you sign out, which gives a fresh one; if you create an account, events from that device before sign-up become linked to your account.</p>
       <p>When you are signed in, events are associated with your user ID and account email, so that we can see how individual readers use Tinct and help them during the beta period. We also record, per reader, how much each AI and audio feature is used and what it costs us (for example tokens, seconds of audio, model and provider), without the content of your messages; for readers who are not signed in, this is recorded under a code derived from your IP address rather than the address itself.</p>
       <h3>What we do not collect</h3>
       <p>Tinct does not collect your precise location, contacts, photos, or camera, apart from a profile picture or background you choose to upload. We use your microphone only during an open Talk conversation or while you dictate in the chat.</p>
@@ -235,15 +144,14 @@
 
     <section id="contact">
       <h2>Contact</h2>
-      <div class="contact-card">
+      <div>
         <p>Questions about this policy or about your data: <a href="mailto:contact@tinct.app">contact@tinct.app</a></p>
         <p>Tinct ApS, CVR 46867645, Luftmarinegade 130, 1432 København K, Denmark</p>
       </div>
     </section>
-  </main>
+  </article></main>
 
-  <footer class="site-footer">
-    <span class="site-footer-mark">Tinct</span>
+  <footer class="site-foot">
     <nav aria-label="Footer">
       <a href="/read/">Start reading</a>
       <a href="/about">About</a>

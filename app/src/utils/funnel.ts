@@ -33,6 +33,8 @@ export type FunnelEventName =
   | 'cards_open_failed' | 'cards_open_stuck'
   // The save-your-place box for signed-out readers (lab/labSavePlace.ts): seen, and its link followed.
   | 'save_place_prompt_shown' | 'save_place_prompt_clicked'
+  // A language asked for on the new reader's screen (social/newReaderQuestions.ts): its code, from a fixed list.
+  | 'language_requested'
 
 type Wire = FunnelEventName | 'pageview' | 'page_duration'
 type Props = Record<string, string | number | boolean | null | undefined>

@@ -28,7 +28,7 @@ import { rankOf } from './cardsFormat'
 import type { CardName } from './cardRoutes'
 import { CardStack } from './cardStack'
 import { cardSpec, forgetProfiles, type CardsData, type CardsEnv, type CardsSession } from './cardViews'
-import { readCardsCache, writeCardsCache } from './cardsCache'
+import { clearCardsCache, readCardsCache, writeCardsCache } from './cardsCache'
 import { CARDS_COPY } from './cardsCopy'
 
 /**
@@ -69,6 +69,12 @@ export interface OpenCardsOptions {
 let current: { stack: CardStack; env: CardsEnv } | null = null
 /** The last data read in this page, so a second open paints at once (then refreshes). */
 let cached: { userId: string | null; data: CardsData } | null = null
+
+/** The name or picture changed outside the cards: the next open does not paint the old one first. */
+export function forgetProfileCopy(userId: string): void {
+  if (cached?.userId === userId) cached = null
+  clearCardsCache(userId)
+}
 
 export function accountCardsOpen(): boolean {
   return Boolean(current && !current.stack.isClosed)

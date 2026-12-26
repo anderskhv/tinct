@@ -11,7 +11,7 @@ import {putHandoff,putHandoffFiles,putPasteHandoff,peekPasteHandoff} from '/lab/
 import {pasteBox} from '/lab/library_2/paste-box.js?v=20261109add3';
 import {pasteTooLong,previewImport} from '/lab/library_2/own-add.js?v=20261111link';
 import {linkHtml} from '/lab/library_2/paste-text.js?v=20261109add3';
-import {filesRoute,linkForm} from '/lab/library_2/add-choices.js?v=20261109add3';
+import {filesRoute,linkForm} from '/lab/library_2/add-choices.js?v=20261226paper';
 import {guestMayAdd,guestPdfLine} from '/lab/library_2/guest-pdf.js?v=20261225guest';
 const signedIn=/(?:^|;\s*)tinct_auth=1(?:;|$)/.test(document.cookie);
 const $=id=>document.getElementById(id);

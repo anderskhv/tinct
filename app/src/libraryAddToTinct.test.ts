@@ -1073,7 +1073,8 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     choose(new File(['PK'], 'sovereign.epub', { type: 'application/epub+zip' }))
     await vi.waitFor(() => expect(dialog()!.querySelector('.own-file-rights')).not.toBeNull())
     const box = dialog()!
-    expect(box.textContent).toContain('Tinct opens sovereign.epub here and keeps a private copy in your account')
+    expect(box.querySelector('.own-file-card')!.textContent).toBe('sovereign.epub')
+    expect(box.textContent).toContain('Tinct opens this here and keeps a private copy in your account')
     expect(box.textContent).toContain("I have the right to add this file and to read and listen to it in Tinct, including with its AI features. I'm responsible for what I upload and share (Terms §4).")
     const ok = box.querySelector('.own-file-continue') as HTMLButtonElement
     expect(ok.disabled).toBe(true)

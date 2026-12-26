@@ -11232,7 +11232,7 @@ Caption on the board: AI use
 **Fixture.**
 
 ```json
-{"id": "F158", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "allowance": {"usedFraction": 0.55, "state": "ok", "hasTopUp": false, "resetsAt": "2027-01-01T00:00:00Z"}, "steps": [{"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"panel": "t"}}}
+{"id": "F158", "book": "moby-dick", "chapter": 1, "edition": "original-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"place": {"page": 1}, "allowance": {"usedFraction": 0.55, "state": "ok", "hasTopUp": false, "resetsAt": "2027-01-01T00:00:00Z"}, "steps": [{"do": "wait", "ms": 3000}, {"do": "click", "target": "[data-testid=\"nr-header-t\"]"}, {"do": "wait", "for": "[data-testid=\"nr-panel\"][data-panel=\"t\"]"}], "pagination": {"folio": 2, "chapterPercent": 14}, "open": {"panel": "t"}}}
 ```
 
 <a id="f159"></a>

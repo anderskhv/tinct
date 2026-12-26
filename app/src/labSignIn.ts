@@ -24,7 +24,8 @@ import { setSignedInCookie } from './utils/authCookie'
 import { CARD_PARAM, cardUrl, isCardName } from './cards/cardRoutes'
 import { enhanceSignInPage } from './social/signUpSteps'
 import { SIGN_IN_PLANS, currentSignInEntry, signInBookTitle, signInSheetCopy } from './lab/signInEntry'
-import { fetchOwnProfile } from './social/socialClient'
+import { currentBookHint, fetchOwnProfile } from './social/socialClient'
+import { newDesignChosen } from './social/ownProfileView'
 import { GOOGLE_FAILED_MESSAGE, GOOGLE_RETURN_CALLBACK, finishGoogleReturn, googleClientId, googleClientIdKnown, parseGoogleReturn, peekGoogleReturnTo, startGoogleSignIn, takeGoogleFlow } from './lab/googleSignIn'
 import { recordSignupConsent, rememberSignupConsent, signupConsentMetadata, takeSignupConsent } from './lab/signUpConsent'
 import { EMAIL_CODE_LENGTH, EMAIL_CODE_RESEND_SECONDS, codeFromText, emailCodeErrorMessage, isGmailAddress, looksLikeEmail } from './lab/labEmailCode'
@@ -179,11 +180,34 @@ async function completeSignIn(session: Session, newAccount = false, method: stri
     // A ticked box at sign-up: saved on the new account before leaving (bounded; lab/signUpConsent.ts).
     // A returning reader's choice stays theirs: ticking at sign-in changes nothing, as before.
     if (social) await recordSignupConsent(session.access_token, consent)
+    // One screen, then on (Anders, 26 Dec 2026): name, picture, languages. The way back below is the same either way.
+    if (social && newDesignChosen()) await askNewReader(session)
   }
-  // One step (Anders, 24 Nov 2026): a new account goes straight back to where the reader was, the same
-  // book, place and edition, as a returning one does; no profile step and no welcome card. The profile is
-  // made silently, Only me, on its first read (worker/routes/profiles.ts).
+  // A new account goes back to where the reader was, the same book, place and edition, as a returning one does. The
+  // profile is made silently, Only me, on its first read (worker/routes/profiles.ts).
   returnToLibrary()
+}
+
+/** The new reader's screen, until answered or skipped. Whatever goes wrong or is slow, the reader is let through. */
+async function askNewReader(session: Session): Promise<void> {
+  try {
+    const slow = new Promise<null>(resolve => setTimeout(resolve, 6000, null))
+    const loaded = await Promise.race([fetchOwnProfile(session.access_token, currentBookHint()), slow])
+    if (!loaded?.ok || !loaded.profile.askNewReader) return
+    const { openNewReaderQuestions } = await import('./social/newReaderQuestions')
+    await new Promise<void>(done => {
+      const token = async () => (await supabase?.auth.getSession())?.data.session?.access_token
+      let current = session.access_token
+      // A reader who takes an hour over a picture still saves with a live token.
+      const fresh = setInterval(() => { void token().then(next => { if (next) current = next }) }, 60_000)
+      const opened = openNewReaderQuestions({
+        token: () => current, profile: loaded.profile, signedIn: () => true, toBook: /^\/(?:reader|read\/|phone|desktop)/.test(returnTo),
+        done: () => { clearInterval(fresh); done() },
+      })
+      if (!opened) { clearInterval(fresh); done() }
+      else root?.querySelector<HTMLElement>('.auth-card')?.style.setProperty('visibility', 'hidden')
+    })
+  } catch { /* on to the book; the library asks */ }
 }
 
 function credentials() {

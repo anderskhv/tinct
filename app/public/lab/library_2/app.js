@@ -6,7 +6,7 @@ import '/lab/display-profile.js';
 import {registerCommands,openCommands,commandsEnabled} from '/omarchy/experience.js?v=20261005h1';
 import {readVisit,rememberVisit} from './visit.js?v=20261001visit';
 import {mountHeroNavigation} from './hero-navigation.js?v=20260928covers';
-import {mountBookshelf} from './bookshelf.js?v=20261120shelf';
+import {mountBookshelf} from './bookshelf.js?v=20261226room';
 import {authorPortrait,loadAuthorFlap,renderAuthorFlap,renderImageCredits,authorImageFor} from './authors.js?v=20261009rel10';
 import {readingRoom,sceneAsset,tableCrop} from './reading-room.js?v=20260928covers';
 import {books} from './books.js?v=20260928covers';
@@ -17,7 +17,7 @@ import {mountSceneVideo} from './scene-video.js?v=20261001v4';
 import {categories,eras,metadata} from './taxonomy.js?v=20261120shelf';
 import {clamp,ease,mix,destination,bookPages,orbFrame,sceneCrop,panelBounds,TUCK,tuckAt,tuckStep,tuckRelease,tuckSettled,tuckShape,tuckRestY,tuckCovers,NEW_OPENING_ROOM,coverGround} from './motion.js?v=20261209open';
 import {renderBookMetadata,readingTime,bookCategory} from './book-metadata.js?v=20261120shelf';
-import {enabled as addEnabled,warmFreeSearch,borrowFromCatalogue,renderSearchGroups,tinctRow,addEngine,paperCover,appendOwnShelf,setAddBusy,syncSearchAddFile,syncLibraryAdd,syncShelfAdd,confirmDeleteUpload,deleteUpload,editOwnBookDetails,ownTableId,ownBookCard,shelfMenu,shelfMenuOpenIn,afterShelfMenu,closeShelfMenus,shelfAction,READ_LATER,OFF_READING,ADD_PARAM,PREMIUM_PAGE,resetAddAccess,canAdd,finishAdd,openFileEntry} from './add-to-tinct.js?v=20261120shelf';
+import {enabled as addEnabled,warmFreeSearch,borrowFromCatalogue,renderSearchGroups,tinctRow,addEngine,paperCover,appendOwnShelf,setAddBusy,syncSearchAddFile,syncLibraryAdd,syncShelfAdd,confirmDeleteUpload,deleteUpload,editOwnBookDetails,ownTableId,ownBookCard,shelfMenu,shelfMenuOpenIn,afterShelfMenu,closeShelfMenus,shelfAction,READ_LATER,OFF_READING,ADD_PARAM,PREMIUM_PAGE,resetAddAccess,canAdd,finishAdd,openFileEntry} from './add-to-tinct.js?v=20261226paper';
 import {takeHandoffFiles,peekPasteHandoff} from '../addbook/js/file-handoff.js?v=20261109bulk';
 // The new reader's switch (docs/design/reader-redesign/build/FLAG.md § 3): read and stripped from the address here, so
 // a book opened from the library carries it into the reader. It decides the opening motion only (DESIGN-RULES 1.2a).
@@ -67,7 +67,7 @@ if (newReaderOn() && 'onpagereveal' in window && !matchMedia('(prefers-reduced-m
  document.head.append(style);
 }
 
-import {openOwnStart} from './own-start.js?v=20261225guest';
+import {openOwnStart} from './own-start.js?v=20261226paper';
 import {librarySearch} from './library-search.js?v=20261113dasearch';
 import {recordRects,playFlip,fadeOut,markGone} from './shelf-motion.js?v=20261009cover';
 import {catalogueArt,coverSources} from './cover-assets.js?v=20261009owncover';
@@ -608,7 +608,7 @@ function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFra
 // Function declarations and var (hoisted): paintCover may run before this part of the module has been evaluated.
 var leatherModule;
 function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261223size');}
-function bookFlight(){return import('./book-flight.js?v=20261225frame');}
+function bookFlight(){return import('./book-flight.js?v=20261226clock');}
 function readerFrame(){return import('./reader-frame.js?v=20261225frame');}
 // ?openingFrame=0 keeps the opening that changes page (and =1 brings this one back), on this device.
 function framedOpening(){try{const asked=new URLSearchParams(location.search).get('openingFrame');if(asked==='0'||asked==='1')localStorage.setItem('tinct:opening-frame',asked);return localStorage.getItem('tinct:opening-frame')!=='0'&&openingTwo();}catch{return true;}}
@@ -723,7 +723,8 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
   // Scroll mode's flight (openingRun.ts `scrollFly`) needs the picture: without it the opening is the one every reader has.
   if(scroll&&!picture)throw new Error('no picture of the shelf');
   // Without the library behind it the reader flies the book from the start, as it does without a card.
-  if(!picture&&lifted){lifted.remove();lifted=null;}
+  // The card's own lift goes on: leaveLeatherFlight waits for its end, and a paused one never ends (the click died).
+  if(!picture&&lifted){lifted.remove();lifted=null;openingRise?.play();}
   const told=picture?true:store(stamp);
   if(told){
   // Chrome keeps this page on screen until the reader's has painted, so with the shelf's picture stored nothing need hold one. Safari paints an

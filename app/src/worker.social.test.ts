@@ -459,8 +459,9 @@ describe('private readers never appear', () => {
     const html = await page.text()
     expect(html).not.toContain('Bea')
     expect(html).toBe(await (await serveProfilePage(new Request('https://tinct.app/@bea'), on as never, deps(onlyMe), 'bea')).text())
-    // The page nobody may see still offers Follow (sign in first), for every well-formed link alike.
+    // The page nobody may see offers no Follow (26 Dec 2026); signing in leads back to every well-formed link alike.
     expect(html).toContain('/sign-in?returnTo=%2F%40bea')
+    expect(html).not.toContain('profile-follow')
     const profiles = await handleProfiles(new Request('https://tinct.app/api/profiles/bea'), on as never, { store: world, verifyUser: async () => null })
     expect(profiles.status).toBe(404)
     // In Find, by name and picture only.

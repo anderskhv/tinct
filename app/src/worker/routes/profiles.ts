@@ -10,6 +10,7 @@ import { validReadingLanguages } from '../../social/readingLanguages'
  *   POST /api/profile/image?slot=     upload a picture or background (JPEG, resized in the browser);
  *                                     only while SOCIAL_PHOTO_UPLOADS is "1" (off at launch: a 404)
  *   GET  /api/profile/image?user=&slot=   a stored picture: the owner always, others when the profile allows (shown at once, 19 Oct 2026)
+ *   GET  /api/profile/google-photo    the reader's Google photo, shown to them before they choose it (nothing is kept)
  *   POST /api/profile/google-photo    copy the reader's Google photo into their profile
  *   POST /api/profile/confirm-link    "Send confirmation link": one service email with the signed
  *                                     /confirm link (routes/confirmLink.ts); 1 per 5 minutes, 5 a day
@@ -129,9 +130,11 @@ function notFound(request: Request): Response {
  * What only a set-up profile may change (socialRules.socialEnabledFor; Anders,
  * 24 Nov 2026, option B). An account without one keeps its reading defaults
  * and reading emails (Settings), and never becomes visible to anyone: it
- * cannot choose who sees it, join the leaderboard, or set itself up.
+ * cannot choose who sees it, join the leaderboard, or set itself up. Its name
+ * and picture are the reader's own again since 26 Dec 2026 (Anders): private,
+ * shown to them alone, and changing them never sets the profile up.
  */
-export const SOCIAL_PROFILE_FIELDS = ['name', 'handle', 'picture', 'background', 'visibility', 'showReading', 'showTime', 'onLeaderboard', 'skip', 'setUp'] as const
+export const SOCIAL_PROFILE_FIELDS = ['handle', 'background', 'visibility', 'showReading', 'showTime', 'onLeaderboard', 'skip', 'setUp'] as const
 
 export const SOCIAL_OFF_ERROR = 'Profiles are not available on this account.'
 
@@ -176,6 +179,19 @@ export function imageUrl(userId: string, slot: 'picture' | 'background', token: 
  */
 export const FINDABLE_PROFILES_AT = Date.parse('2026-10-19T20:11:56Z')
 
+/**
+ * Sign-up has asked nothing since this day (one step, 24 Nov 2026). An account made since is asked its name, picture
+ * and languages once, after sign-up (Anders, 26 Dec 2026: social/newReaderQuestions.ts); `prompted_at` says it was.
+ */
+export const ONE_STEP_SIGN_UP_AT = Date.parse('2026-11-24T00:00:00Z')
+/** Names have not come from the email since this day; only profiles from before it are ever repaired. */
+const NAMES_NOT_FROM_EMAIL_AT = Date.parse('2026-10-09T00:00:00Z')
+
+function madeSince(user: ProfileAuthUser, at: number): boolean {
+  const created = Date.parse(String(user.created_at ?? ''))
+  return Number.isFinite(created) && created >= at
+}
+
 /** The reader's own profile as the client sees it. */
 function selfView(row: ReaderProfileRow, account: { emailConfirmed: boolean; emailOptIn: boolean }, user: ProfileAuthUser, uploads: boolean) {
   const stored = row.picture_kind === 'upload' || row.picture_kind === 'google'
@@ -204,6 +220,8 @@ function selfView(row: ReaderProfileRow, account: { emailConfirmed: boolean; ema
     needsSetup: row.auto_created && !row.set_up_at,
     /** The one gentle prompt: offered once, outside a book. No page offers it since 24 Nov 2026 (option B). */
     shouldPrompt: row.auto_created && !row.set_up_at && !row.prompted_at,
+    /** Made since sign-up became one step and not asked yet: the one screen after sign-up asks name, picture and languages, once. */
+    askNewReader: row.auto_created && !row.set_up_at && !row.prompted_at && madeSince(user, ONE_STEP_SIGN_UP_AT),
     /**
      * Set up before findable profiles (set_up_at, stamped once at set-up: the
      * sign-up profile step, or the first choice of who can see you, picture
@@ -303,7 +321,8 @@ function hasAutoHandle(row: ReaderProfileRow): boolean {
  * never touched: its link may be shared.
  */
 async function repairEmailDerived(store: ProfileStore, row: ReaderProfileRow, user: ProfileAuthUser, random: () => number): Promise<ReaderProfileRow> {
-  if (row.set_up_at || !row.auto_created) return row
+  // A name typed since (prompted_at, below) or an account made since is the reader's own, even when it is like the email.
+  if (row.set_up_at || !row.auto_created || row.prompted_at || madeSince(user, NAMES_NOT_FROM_EMAIL_AT)) return row
   const legacy = legacyEmailDerived(user.email)
   const fromAccount = accountName(user)
   const nameFromEmail = legacy.name !== null && row.display_name === legacy.name && row.display_name !== fromAccount
@@ -566,6 +585,8 @@ export async function handleProfiles(
       const built = await buildPatch(store, row, body, now, random)
       if ('error' in built) return reply({ error: built.error, field: built.field }, built.status, request)
       const { patch } = built
+      // An older account's own name is never taken for one made from its email again (repairEmailDerived).
+      if (patch.display_name && !row.set_up_at && !row.prompted_at && !madeSince(user, NAMES_NOT_FROM_EMAIL_AT)) patch.prompted_at = now.toISOString()
       // Leaving a stored photo removes it (nothing is kept that is not shown).
       const leavingPicture = patch.picture_kind && patch.picture_kind !== row.picture_kind && (row.picture_kind === 'upload' || row.picture_kind === 'google')
       const leavingBackground = patch.background_kind && patch.background_kind !== row.background_kind && row.background_kind === 'upload'
@@ -621,17 +642,19 @@ export async function handleProfiles(
       const jpeg = stripJpegMetadata(bytes)
       if (!jpeg || jpeg.width > MAX_IMAGE_SIDE || jpeg.height > MAX_IMAGE_SIDE) return reply({ error: PHOTO_COPY.unprocessed }, 415, request)
       const row = await ownProfile(store, user, null, random)
-      if (!socialEnabledFor(row)) return socialOff(request)
+      // The picture is any reader's own; a background belongs to a set-up profile's page.
+      if (slot === 'background' && !socialEnabledFor(row)) return socialOff(request)
       await storeImage(env, store, row, slot, jpeg.bytes, 'image/jpeg', 'upload', random)
       const next = await store.getOwn(user.id) ?? row
       return reply({ enabled: true, available: true, profile: selfView(next, await accountState(store, user, now, request), user, photoUploadsOn(env)) }, 200, request)
     }
 
-    if (url.pathname === '/api/profile/google-photo' && request.method === 'POST') {
-      if (!socialEnabledFor(await store.getOwn(user.id))) return socialOff(request)
+    // GET shows the reader their Google photo before they choose it (the page may load no picture from Google
+    // itself) and keeps nothing; POST copies it into the profile.
+    if (url.pathname === '/api/profile/google-photo' && (request.method === 'POST' || request.method === 'GET')) {
       const source = googlePhotoUrl(user)
       if (!source) return reply({ error: 'No Google photo on this account.' }, 404, request)
-      if (!env.USER_BOOKS) return reply({ error: 'Uploads are unavailable' }, 503, request)
+      if (request.method === 'POST' && !env.USER_BOOKS) return reply({ error: 'Uploads are unavailable' }, 503, request)
       const res = await fetch(source)
       if (!res.ok) return reply({ error: 'Google photo could not be read.' }, 502, request)
       const raw = new Uint8Array(await res.arrayBuffer())
@@ -640,6 +663,7 @@ export async function handleProfiles(
       if (!type) return reply({ error: 'Google photo could not be read.' }, 502, request)
       const bytes = type === 'image/jpeg' ? stripJpegMetadata(raw)?.bytes ?? null : raw
       if (!bytes) return reply({ error: 'Google photo could not be read.' }, 502, request)
+      if (request.method === 'GET') return new Response(bytes as BodyInit, { headers: { ...corsHeaders(request), 'Content-Type': type, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } })
       const row = await ownProfile(store, user, null, random)
       await storeImage(env, store, row, 'picture', bytes, type, 'google', random)
       const next = await store.getOwn(user.id) ?? row
@@ -793,7 +817,9 @@ async function serveImage(request: Request, url: URL, env: ProfilesEnv, store: P
   const token = url.searchParams.get('v') || ''
   if (!isValidUUID(owner) || (slot !== 'picture' && slot !== 'background') || !/^[a-f0-9]{8,64}$/.test(token) || !env.USER_BOOKS) return notFound(request)
   const viewer = await optionalViewer(request, deps)
-  const view = await viewFor(store, owner, viewer)
+  // The owner always sees their own picture, also without a profile page (Anders, 26 Dec 2026); nobody else does then.
+  const own = viewer === owner ? await store.getOwn(owner) : null
+  const view = own ? publicProfileView(cardFromOwn(own, false), 'self') : await viewFor(store, owner, viewer)
   if (!view) return notFound(request)
   // Only the photo currently shown to this viewer: for others that means approved.
   const shown = slot === 'picture'

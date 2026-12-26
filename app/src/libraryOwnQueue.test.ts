@@ -196,7 +196,8 @@ describe('the "Your own book" pop-up with several files', () => {
     await addToTinct.openFileEntry(null, { access: async () => true, go, showShelf, engine: fake.engine })
     choose(file('first.epub'), file('broken.pdf'), file('third.pdf'))
     await vi.waitFor(() => expect(dialog()!.querySelector('.own-file-rights')).not.toBeNull())
-    expect(dialog()!.textContent).toContain('Tinct opens 3 files here')
+    expect(dialog()!.querySelector('.own-file-card')!.textContent).toBe('3 files')
+    expect(dialog()!.textContent).toContain('Tinct opens these here and keeps private copies in your account')
     const check = dialog()!.querySelector('.own-file-rights-box') as HTMLInputElement
     check.checked = true; check.dispatchEvent(new Event('change'))
     ;(dialog()!.querySelector('.own-file-continue') as HTMLButtonElement).click()

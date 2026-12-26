@@ -201,7 +201,7 @@ describe('the library pop-up, signed in', () => {
     submit(dialog())
     // The same rights confirmation as a chosen file.
     await vi.waitFor(() => expect(box().dataset.step).toBe('rights'))
-    expect(dialog().querySelector('.own-file-rights-intro strong')?.textContent).toBe('Variational Bayes.pdf')
+    expect(dialog().querySelector('.own-file-card strong')?.textContent).toBe('Variational Bayes.pdf')
     const check = dialog().querySelector('.own-file-rights-box') as HTMLInputElement
     check.checked = true; check.dispatchEvent(new Event('change'))
     ;(dialog().querySelector('.own-file-continue') as HTMLButtonElement).click()

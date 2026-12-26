@@ -10,7 +10,7 @@ import {pasteBox} from './paste-box.js?v=20261109add3';
 import {pasteTooLong} from './own-add.js?v=20261111link';
 import {linkHtml} from './paste-text.js?v=20261109add3';
 import {guestMayAdd,guestPdfLine} from './guest-pdf.js?v=20261225guest';
-import {ADD_TITLE,LINK_COPY,choiceList,filesRoute,linkForm,backButton} from './add-choices.js?v=20261109add3';
+import {ADD_TITLE,LINK_COPY,choiceList,fileCard,filesRoute,linkForm,backButton} from './add-choices.js?v=20261226paper';
 
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(cls,text)=>{const b=make('button',cls,text);b.type='button';return b;};
@@ -27,7 +27,7 @@ export function closeOwnStart(){
 /** Open the sheet. `go` navigates (tests pass their own). */
 export function openOwnStart({from=null,go=href=>location.assign(href)}={}){
  closeOwnStart();
- const layer=make('div','tui-scrim own-file-layer own-start-layer');layer.dataset.testid='own-start';layer.dataset.tuiTheme='dark';
+ const layer=make('div','tui-scrim own-file-layer own-start-layer add-paper');layer.dataset.testid='own-start';layer.dataset.tuiTheme='light';
  const box=make('div','tui-dialog own-file-dialog own-start add-own');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','own-start-title');
  const title=make('h2','tui-dialog__title',ADD_TITLE);title.id='own-start-title';
  const close=button('tui-close own-file-close','');close.setAttribute('aria-label','Close');
@@ -84,11 +84,11 @@ export function openOwnStart({from=null,go=href=>location.assign(href)}={}){
  }
  // Sign-in says this line for every other file; the one PDF without an account never passes it.
  function rightsStep(file){
-  plainHead(file.name.replace(/\.pdf$/i,''));setBack(()=>{status.textContent='';chooseStep();});
+  plainHead();setBack(()=>{status.textContent='';chooseStep();});
   const next=button('tui-btn tui-btn--primary tui-btn--lg own-start-open','Open');
   next.onclick=()=>{if(busy())return;next.disabled=true;void take(file,true).finally(()=>{next.disabled=busy();});};
   const row=make('div','tui-dialog__actions');row.append(next);
-  step('rights',make('p','own-start-rights','Opening it confirms you may read this file. It stays in this browser until you create an account.'),row,status);
+  step('rights',fileCard(file.name),make('p','own-start-rights','Opening it confirms you may read this file. It stays in this browser until you create an account.'),row,status);
   next.focus({preventScroll:true});
  }
  // Insert link: kept as a link; /preparing imports the article once the reader is signed in.

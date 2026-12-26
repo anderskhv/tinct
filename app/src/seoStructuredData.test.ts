@@ -111,14 +111,14 @@ describe('/about', () => {
 
 describe('the collection pages', () => {
   const shakespeare = renderShakespearePage(
-    { tokens: '/t.css', about: '/a.css', css: '/s.css', js: '/s.js' },
+    { site: '/t.css', page: '/t.js', css: '/s.css' },
     {
       plays: shakespearePlays(),
       demo: shakespeareDemo(json<EditionFile>('public/data/editions/hamlet-original-en.json'), json<EditionFile>('public/data/editions/hamlet-modern-en.json'), json<VerseLineFile>('public/data/editions/hamlet-lines.json'), getBook('hamlet')!),
       poems: shakespearePoems(),
     },
   )
-  const assets = { css: '/m.css', js: '/m.js' }
+  const assets = { site: '/t.css', page: '/t.js', css: '/m.css', js: '/m.js' }
   it.each([
     ['/modern-english', renderModernEnglishPage(assets)],
     ['/nudansk', renderModernEnglishPage(assets, undefined, 'da')],

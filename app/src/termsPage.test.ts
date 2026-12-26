@@ -46,10 +46,18 @@ describe('/terms', () => {
 
   it('uses the privacy page design: same stylesheet, fonts, header and footer', () => {
     const block = (page: string, start: string, end: string) => page.slice(page.indexOf(start), page.indexOf(end, page.indexOf(start)) + end.length)
-    expect(block(html, '<style>', '</style>')).toBe(block(privacy, '<style>', '</style>'))
+    // The paper sheet of site.css since 26 Dec 2026; neither page carries styles of its own.
+    for (const page of [html, privacy]) {
+      expect(page).toMatch(/<link rel="stylesheet" href="\/lab\/site\/site\.css\?v=/)
+      expect(page).not.toContain('<style>')
+      // The contents list, beside the text and (on a phone) folded, names every section by its own heading.
+      const sections = [...page.matchAll(/<section id="([^"]+)">\s*<h2>(.*?)<\/h2>/g)].map(match => match[1])
+      for (const list of [block(page, '<nav class="site-toc', '</nav>'), block(page, '<details class="site-toc', '</details>')])
+        expect([...list.matchAll(/href="#([^"]+)"/g)].map(match => match[1])).toEqual(sections)
+    }
     expect(block(html, '<header', '</header>')).toBe(block(privacy, '<header', '</header>'))
     for (const tag of privacy.match(/<link rel="(?:preload|stylesheet|icon)"[^>]*>/g)!) expect(html).toContain(tag)
-    expect(html).toContain('<meta name="theme-color" content="#ece7db">')
+    expect(html).toContain('<meta name="theme-color" content="#0b0e0b">')
     const footer = block(html, '<footer', '</footer>')
     for (const href of ['/read/', '/about', '/privacy', 'mailto:contact@tinct.app']) expect(footer).toContain(`href="${href}"`)
   })
@@ -96,7 +104,7 @@ describe('own books and the AI features', () => {
     expect(privacyText).toContain('If you choose Listen, the text being read is sent to xAI to make the audio')
     // Continue lists a book after three page turns (10 Dec 2026): an own book joining Currently reading is synced as a shelf choice.
     expect(privacyText).toContain('Your shelf choices for uploaded books (Read later, removal from Currently reading, and joining Currently reading once you have turned a few pages) are synced privately through Supabase using an opaque book identifier, the choice and its time, without the title or text.')
-    expect(privacy).toContain('Last updated: 25 December 2026')
+    expect(privacy).toContain('Last updated: 26 December 2026')
     // Explain a figure (9 Nov 2026): a box dragged on an own PDF's page goes to Anthropic as a picture, like a passage's.
     expect(privacyText).toContain('a picture of the passage, figure or page area you select for an action in the margin of a PDF you added (including a box you drag with Explain a figure), are sent to Anthropic')
     // Crops of an own PDF's formulas, figures and tables for its Tinct text (16 Oct 2026): made and kept on the device.
@@ -127,7 +135,7 @@ describe('own books and the AI features', () => {
 
   // Findable profiles and follow requests (Anders, 19 Oct 2026; an in-app notice instead of an email).
   it('privacy: Friends profiles are findable by name and picture; reading only to accepted friends; Only me unfindable', () => {
-    expect(privacy).toContain('Last updated: 25 December 2026')
+    expect(privacy).toContain('Last updated: 26 December 2026')
     expect(privacyText).toContain('A Friends or Everyone profile can be found by other signed-in readers in Find readers, by your name or link; the results show only your name and picture.')
     expect(privacyText).toContain('With Friends, what you read, your reading time and your place on the leaderboard are shown only to accepted friends: readers you follow who follow you back.')
     expect(privacyText).toContain('When someone follows you, it is a request: until you follow them back, they see only your name and picture.')
@@ -136,10 +144,11 @@ describe('own books and the AI features', () => {
     expect(privacyText).toContain('and which follow requests this browser has already shown you.')
   })
 
-  // One-step sign-up and option B (Anders, 24 Nov 2026): no profile step, new accounts Only me, social only for
-  // profiles set up before 24 Nov 2026.
-  it('privacy: new accounts start Only me with no profile step; social only for profiles set up before 24 November 2026', () => {
-    expect(privacyText).toContain('A new account’s profile is set to Only me and is not on the leaderboard, and there is no profile step when you sign up.')
+  // Option B (Anders, 24 Nov 2026): new accounts Only me, social only for profiles set up before 24 Nov 2026. Since
+  // 26 Dec 2026 (Anders) a new account is asked its name, picture and languages, private and skippable.
+  it('privacy: new accounts start Only me, their name and picture private; social only for profiles set up before 24 November 2026', () => {
+    expect(privacyText).toContain('A new account’s profile is set to Only me and is not on the leaderboard. When you sign up, or later on your profile, you can add your name, a picture and the languages you read; you can skip all of it.')
+    expect(privacyText).toContain('Only you see your name and picture, unless you set up a profile before 24 November 2026.')
     expect(privacyText).toContain('Profile pages, followers, Find readers and the leaderboard are available only to readers who set up a profile before 24 November 2026.')
     expect(privacyText).toContain('Without one, nobody can find, follow or see your profile, and you do not see anyone else’s.')
     expect(privacyText).not.toMatch(/preselected|Pressing Continue with Public|Skip saves none/)

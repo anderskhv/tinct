@@ -244,7 +244,15 @@ describe('/q/{id}', () => {
 
   it('answers 404 for unknown links and ignores other paths', async () => {
     const { env, ctx } = setup()
-    expect((await handleSharePage(new Request('https://tinct.app/q/abcdefg'), env, ctx))?.status).toBe(404)
+    const gone = (await handleSharePage(new Request('https://tinct.app/q/abcdefg'), env, ctx))!
+    expect(gone.status).toBe(404)
+    // The empty shelf, not a bare line of text (26 Dec 2026); a missing picture stays plain.
+    expect(gone.headers.get('Content-Type')).toContain('text/html')
+    expect(gone.headers.get('X-Robots-Tag')).toContain('noindex')
+    expect(gone.headers.get('Content-Security-Policy')).toBeTruthy()
+    expect(await gone.text()).toContain('<h1>This passage isn’t shared any more.</h1>')
+    const picture = (await handleSharePage(new Request('https://tinct.app/q/abcdefg/image.png'), env, ctx))!
+    expect([picture.status, picture.headers.get('Content-Type')]).toEqual([404, 'text/plain; charset=utf-8'])
     expect((await handleSharePage(new Request('https://tinct.app/q/../etc'), env, ctx))).toBeNull()
     expect(await handleSharePage(new Request('https://tinct.app/read/odyssey'), env, ctx)).toBeNull()
   })

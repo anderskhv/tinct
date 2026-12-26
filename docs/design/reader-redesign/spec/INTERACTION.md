@@ -418,3 +418,7 @@ The words these rulings put on the phone (DESIGN-RULES.md 10.1, 10.5, 10.6a and 
 | A contents row's and a notes chapter's marks, in words | "1 highlight", "{n} highlights", "1 note", "{n} notes", "1 AI card", "{n} AI cards" |
 | The Bible's contents: a group's or a book's progress, counted in chapters at every level | "{n} of {total} chapters read" |
 | The phone's welcome page, under the book's primer and summary | "swipe to turn" |
+
+## The version list's words (Anders, 26 Dec 2026; DESIGN-RULES.md 15.6c)
+
+Its title is "Select your version". Under the Bible's translations: "All in English, from Hebrew, Aramaic and Greek."

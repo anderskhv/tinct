@@ -7,6 +7,11 @@
  * same page in Danish: only the books Tinct offers in modern Danish (OFFERED_DANISH_EDITIONS), under their Danish
  * titles where one is on file (danishTitles.ts, never invented), each opening free mode in Danish (`ref=nudansk`).
  *
+ * Since 26 Dec 2026 (design audit, approved by Anders) the page opens with a book: the first lines of Moby Dick in the
+ * original and in the edition the page is about, on the reader's own leather book, with the first shelf in view below
+ * it. One row of pills (the shelves; the periods are gone) and one paper-and-room look shared with /shakespeare
+ * (sitePage.ts, public/lab/site/site.css).
+ *
  * Both are built from the registry by scripts/seo/build-modern-english.mjs into public/modern-english.html and
  * public/nudansk.html (generated, not committed); the pages' behaviour is public/lab/modern-english/modern-english.js
  * and their look modern-english.css.
@@ -19,6 +24,7 @@ import { LIBRARY_BOOK_META, LIBRARY_HOUSES } from '../data/libraryTaxonomy'
 import type { Book } from '../types'
 import { coverArtSrc } from '../../public/lab/book-cover.js'
 import { collectionJsonLd } from './structuredData'
+import { openBook, siteTop } from './sitePage'
 import danishPages from '../data/danishPages.generated.json'
 
 export const MODERN_ENGLISH_PATH = '/modern-english'
@@ -36,31 +42,22 @@ export interface ModernEnglishBook {
   source: string
   /** The shelf it is on (the library house: philosophy, drama, novel, …; on the Danish page also kids), or null. */
   house: string | null
-  /** The period pill it answers to. */
-  era: ModernEnglishEra
   ySort: number
   href: string
 }
 
-export type ModernEnglishEra = 'ancient' | 'medieval' | 'early' | '1700s' | '1800s' | '1900s'
-
-/** The category pills: the library's houses that hold most of these books, under the pill names Anders approved. */
+/** The pills of /modern-english, after All: its shelves, under short names. */
 export const CATEGORY_PILLS: ReadonlyArray<{ house: string; label: string }> = [
   { house: 'philosophy', label: 'Philosophy' },
+  { house: 'politics', label: 'Politics' },
   { house: 'drama', label: 'Drama' },
   { house: 'novel', label: 'Fiction' },
   { house: 'epic', label: 'Poetry' },
-  { house: 'politics', label: 'Politics' },
+  { house: 'history', label: 'History' },
 ]
 
-export const PERIOD_PILLS: ReadonlyArray<{ era: ModernEnglishEra; label: string }> = [
-  { era: 'ancient', label: 'Ancient, before 500' },
-  { era: 'medieval', label: 'Medieval, 500\u20131500' },
-  { era: 'early', label: '1500s\u20131600s' },
-  { era: '1700s', label: '1700s' },
-  { era: '1800s', label: '1800s' },
-  { era: '1900s', label: '1900s' },
-]
+/** The library's houses that hold only a book or two here share the history shelf. */
+const ENGLISH_HOUSE_OF: Readonly<Record<string, string>> = { strategy: 'history' }
 
 /** The Danish page's shelves, in its order: each is a pill and a shelf (the approved mockup, 26 Nov 2026). */
 export const DANISH_SHELVES: ReadonlyArray<{ house: string; label: string }> = [
@@ -70,15 +67,6 @@ export const DANISH_SHELVES: ReadonlyArray<{ house: string; label: string }> = [
   { house: 'kids', label: 'Børn og unge' },
   { house: 'epic', label: 'Epos og historie' },
   { house: 'politics', label: 'Politik og samfund' },
-]
-
-export const DANISH_PERIOD_PILLS: ReadonlyArray<{ era: ModernEnglishEra; label: string }> = [
-  { era: 'ancient', label: 'Oldtiden' },
-  { era: 'medieval', label: 'Middelalderen' },
-  { era: 'early', label: '1500\u20131600-tallet' },
-  { era: '1700s', label: '1700-tallet' },
-  { era: '1800s', label: '1800-tallet' },
-  { era: '1900s', label: '1900-tallet' },
 ]
 
 /** The children's books and retellings, on the Danish page's own shelf. */
@@ -124,10 +112,6 @@ export function danishAuthor(author: string): string {
   return DANISH_AUTHOR_NAMES[author.trim()]?.[0] ?? author.replace(/ and /g, ' og ')
 }
 
-export function modernEnglishEra(ySort: number): ModernEnglishEra {
-  return ySort < 500 ? 'ancient' : ySort < 1500 ? 'medieval' : ySort < 1700 ? 'early' : ySort < 1800 ? '1700s' : ySort < 1900 ? '1800s' : '1900s'
-}
-
 /** The free reading mode at the book; the reader opens this device's saved place in it when there is one. */
 export function freeReaderHref(bookId: string, ref: string = MODERN_ENGLISH_REF): string {
   return `/reader?book=${encodeURIComponent(bookId)}&mode=free&ref=${ref}`
@@ -141,7 +125,7 @@ function shelving() {
     const entry = meta.get(book.id)
     const ySort = entry?.ySort ?? book.year ?? 0
     const house = entry?.shelves.map(shelf => houseOfShelf.get(shelf)).find(Boolean) ?? null
-    return { ySort, house, era: modernEnglishEra(ySort) }
+    return { ySort, house }
   }
 }
 
@@ -149,8 +133,8 @@ function shelving() {
 export function modernEnglishBooks(books: Book[] = BOOKS): ModernEnglishBook[] {
   const place = shelving()
   return books.filter(hasLiveModernEnglish).map(book => {
-    const { ySort, house, era } = place(book)
-    return { id: book.id, title: book.title, author: book.author, source: modernEnglishSource(book), house, era, ySort, href: freeReaderHref(book.id) }
+    const { ySort, house } = place(book)
+    return { id: book.id, title: book.title, author: book.author, source: modernEnglishSource(book), house: house ? ENGLISH_HOUSE_OF[house] ?? house : null, ySort, href: freeReaderHref(book.id) }
   })
 }
 
@@ -158,18 +142,20 @@ export function modernEnglishBooks(books: Book[] = BOOKS): ModernEnglishBook[] {
 export function nudanskBooks(books: Book[] = BOOKS): ModernEnglishBook[] {
   const place = shelving()
   return books.filter(hasLiveModernDanish).map(book => {
-    const { ySort, house, era } = place(book)
+    const { ySort, house } = place(book)
     const shelf = DANISH_KIDS_BOOKS.has(book.id) ? 'kids' : DANISH_SHELF_OF_BOOK[book.id] ?? (house ? DANISH_HOUSE_OF[house] ?? house : null)
     return {
       id: book.id, title: danishTitlesFor(book.id)[0] ?? book.title, author: danishAuthor(book.author), source: '',
-      house: shelf, era, ySort, href: freeReaderHref(book.id, NUDANSK_REF),
+      house: shelf, ySort, href: freeReaderHref(book.id, NUDANSK_REF),
     }
   })
 }
 
+const HISTORY_SHELF = 'History and war'
+
 /** The shelves: the library's houses in its own order and names, each book by date. Empty houses are left out. */
 export function modernEnglishShelves(list: ModernEnglishBook[], locale: ModernEnglishLocale = 'en'): Array<{ house: string; title: string; books: ModernEnglishBook[] }> {
-  const houses = locale === 'da' ? DANISH_SHELVES.map(shelf => ({ id: shelf.house, title: shelf.label })) : LIBRARY_HOUSES
+  const houses = locale === 'da' ? DANISH_SHELVES.map(shelf => ({ id: shelf.house, title: shelf.label })) : LIBRARY_HOUSES.map(house => house.id === 'history' ? { id: house.id, title: HISTORY_SHELF } : house)
   return houses.map(house => ({
     house: house.id,
     title: house.title,
@@ -177,11 +163,43 @@ export function modernEnglishShelves(list: ModernEnglishBook[], locale: ModernEn
   })).filter(shelf => shelf.books.length > 0)
 }
 
+// ---- The open book: the first lines of Moby Dick, cut from the edition files ----
+
+interface EditionFile { chapters: Array<{ number: number; title: string; paragraphs: string[] }> }
+export interface OpeningPassage {
+  title: string
+  chapter: string
+  year: number | undefined
+  original: string
+  modern: string
+}
+export const OPENING_BOOK = 'moby-dick'
+/** Where the passage ends in each edition; it begins with the chapter. Every word shown is sliced from the files. */
+const OPENING_LAST: Record<string, string> = {
+  'original-en': 'regulating the circulation.', 'modern-en': 'keeping my circulation in order.', 'modern-da': 'holde blodomløbet i gang.',
+}
+
+/** The passage from the original and `editionKey`; a place that can no longer be found fails the build. */
+export function openingPassage(original: EditionFile, modern: EditionFile, editionKey: 'modern-en' | 'modern-da'): OpeningPassage {
+  const cut = (file: EditionFile, key: string) => {
+    const text = file.chapters[0]?.paragraphs[0] ?? ''
+    const at = text.indexOf(OPENING_LAST[key])
+    if (at < 0) throw new Error(`[modern-english] ${OPENING_BOOK}/${key}: "${OPENING_LAST[key]}" is no longer in the opening`)
+    return text.slice(0, at + OPENING_LAST[key].length)
+  }
+  const book = BOOKS.find(entry => entry.id === OPENING_BOOK)
+  if (!book) throw new Error(`[modern-english] ${OPENING_BOOK} is not in the registry`)
+  const title = editionKey === 'modern-da' ? danishTitlesFor(book.id)[0] ?? book.title : book.title
+  return { title, chapter: modern.chapters[0].title.replace(/^.*? — /, ''), year: book.year, original: cut(original, 'original-en'), modern: cut(modern, editionKey) }
+}
+
 const esc = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const cover = (id: string) => coverArtSrc(id)
 
 export interface ModernEnglishPageAssets {
-  /** Versioned addresses of the page's stylesheet and script. */
+  /** Versioned addresses: the look and script the topic pages share, then the page's own stylesheet and script. */
+  site: string
+  page: string
   css: string
   js: string
 }
@@ -199,12 +217,14 @@ interface PageCopy {
   search: string
   results: string
   empty: string
-  library: string
   categoryLabel: string
-  periodLabel: string
+  /** The pill that clears the choice, and a shelf's own link to all of its books. */
+  all: string
+  allOf: (count: number) => string
+  original: string
+  edition: string
+  nav: { home: string; library: string; signIn: string }
   categories: ReadonlyArray<{ house: string; label: string }>
-  periods: ReadonlyArray<{ era: ModernEnglishEra; label: string }>
-  none: string
   note: string
   footer: string
   footerLinks: [string, string, string, string]
@@ -221,9 +241,9 @@ const COPY: Record<ModernEnglishLocale, PageCopy> = {
     description: count => `${count} classics in modern English, free to read, with the original or its classic translation one tap away.`,
     h1: '100+ classics in modern translation. Free.',
     sub: 'The original, or its classic human translation, is always one tap away.',
-    search: 'Search by title or author', results: 'Books', empty: 'No book by that name. Try the author.', library: 'Tinct library',
-    categoryLabel: 'Category', periodLabel: 'Period', categories: CATEGORY_PILLS, periods: PERIOD_PILLS,
-    none: 'No book on these shelves matches both. Clear one of the two.',
+    search: 'Search by title or author', results: 'Books', empty: 'No book by that name. Try the author.',
+    categoryLabel: 'Category', all: 'All', allOf: count => `All ${count}`, categories: CATEGORY_PILLS,
+    original: 'Original', edition: 'Modern English', nav: { home: 'Tinct home', library: 'Library', signIn: 'Sign in or join' },
     note: 'Made with AI from the original, or from the older translation named under each book. A way in, not a scholarly translation. Free to read, in both versions.',
     footer: 'About', footerLinks: ['Privacy', 'Terms', 'Credits', 'About Tinct'],
     crossLinks: '<a href="/shakespeare">Shakespeare in modern English</a><a href="/nudansk" lang="da">Klassikere på nudansk</a>',
@@ -235,9 +255,9 @@ const COPY: Record<ModernEnglishLocale, PageCopy> = {
     description: count => `${count} klassikere på nudansk, gratis at læse, med originalen ét tryk væk.`,
     h1: 'De største klassikere på nudansk. Gratis.',
     sub: 'Originalen er altid ét tryk væk.',
-    search: 'Søg på titel eller forfatter', results: 'Bøger', empty: 'Ingen bøger fundet', library: 'Tincts bibliotek',
-    categoryLabel: 'Kategori', periodLabel: 'Periode', categories: DANISH_SHELVES, periods: DANISH_PERIOD_PILLS,
-    none: 'Ingen bog på hylderne passer til begge. Fjern den ene af de to.',
+    search: 'Søg på titel eller forfatter', results: 'Bøger', empty: 'Ingen bøger fundet',
+    categoryLabel: 'Kategori', all: 'Alle', allOf: count => `Alle ${count}`, categories: DANISH_SHELVES,
+    original: 'Original', edition: 'Nudansk', nav: { home: 'Tincts forside', library: 'Bibliotek', signIn: 'Log ind' },
     note: 'Lavet med AI ud fra Tincts moderne engelske udgave. En vej ind, ikke en videnskabelig oversættelse. Gratis at læse, i begge udgaver.',
     footer: 'Om', footerLinks: ['Privatliv', 'Vilkår', 'Kilder', 'Om Tinct'],
     crossLinks: '',
@@ -246,7 +266,7 @@ const COPY: Record<ModernEnglishLocale, PageCopy> = {
 }
 
 /** The whole page. Book data for the search rides in the page as JSON; the shelves are plain HTML. */
-export function renderModernEnglishPage(assets: ModernEnglishPageAssets, list?: ModernEnglishBook[], locale: ModernEnglishLocale = 'en'): string {
+export function renderModernEnglishPage(assets: ModernEnglishPageAssets, list?: ModernEnglishBook[], locale: ModernEnglishLocale = 'en', passage?: OpeningPassage): string {
   const copy = COPY[locale]
   const books = list ?? (locale === 'da' ? nudanskBooks() : modernEnglishBooks())
   const shelves = modernEnglishShelves(books, locale)
@@ -260,7 +280,7 @@ export function renderModernEnglishPage(assets: ModernEnglishPageAssets, list?: 
   const details = (book: ModernEnglishBook) => `<span class="me-card-author">${esc(book.author)}</span>`
     + (book.source ? `<span class="me-card-source">${esc(book.source)}</span>` : '')
   const image = (book: ModernEnglishBook) => `<img src="${cover(book.id)}" alt="" width="300" height="450" loading="lazy" decoding="async">`
-  const card = (book: ModernEnglishBook) => `<li class="me-card is-split" data-era="${book.era}"><a class="me-card-open" href="${esc(book.href)}" aria-label="${esc(copy.readFree(book.title))}">${image(book)}</a>`
+  const card = (book: ModernEnglishBook) => `<li class="me-card is-split"><a class="me-card-open" href="${esc(book.href)}" aria-label="${esc(copy.readFree(book.title))}">${image(book)}</a>`
       + `<a class="me-card-title" href="${esc(crawlableHref(book))}">${esc(book.title)}</a>`
       + `<a class="me-card-details" href="${esc(book.href)}" tabindex="-1" aria-hidden="true">${details(book)}</a></li>`
   const search = books.map(book => ({ id: book.id, t: book.title, a: book.author, s: book.source, h: book.href }))
@@ -272,6 +292,7 @@ export function renderModernEnglishPage(assets: ModernEnglishPageAssets, list?: 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e0b">
 <link rel="canonical" href="${canonical}">
 <link rel="alternate" hreflang="en" href="https://tinct.app${MODERN_ENGLISH_PATH}">
 <link rel="alternate" hreflang="da" href="https://tinct.app${NUDANSK_PATH}">
@@ -286,38 +307,42 @@ export function renderModernEnglishPage(assets: ModernEnglishPageAssets, list?: 
 <meta property="og:locale" content="${copy.ogLocale}">
 <script type="application/ld+json">${collectionJsonLd({ url: canonical, name: copy.ogTitle, description, inLanguage: copy.lang, breadcrumb: copy.ogTitle })}</script>
 <link rel="stylesheet" href="/fonts/tinct-fonts.css">
+<link rel="stylesheet" href="${esc(assets.site)}">
 <link rel="stylesheet" href="${esc(assets.css)}">
 <script type="module" src="/lab/internal-traffic.js"></script>
+<script src="${esc(assets.page)}" defer></script>
 <script src="${esc(assets.js)}" defer></script>
 </head>
-<body class="me">
+<body class="site me">
 <!-- ${locale === 'da' ? `The Danish sibling of /modern-english: listed at ${NUDANSK_PATH} since 26 Nov 2026` : `The modern-English page (docs/modern-english/BUILD-BRIEF.md): listed at ${MODERN_ENGLISH_PATH} since 23 Nov 2026`} (indexable, in the sitemap). Generated by scripts/seo/build-modern-english.mjs. -->
-<div class="me-opening">
-  <div class="me-scene" aria-hidden="true"></div>
-  <div class="me-top">
-    <div class="me-claim">
-      <a class="me-wordmark" href="/" aria-label="${esc(copy.library)}">Tinct.</a>
-      <h1>${esc(copy.h1)}</h1>
-      <p class="me-sub">${esc(copy.sub)}</p>
-      <div class="me-search" role="search">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <label for="me-q" class="me-sr">${esc(copy.search)}</label>
-        <input id="me-q" type="search" placeholder="${esc(copy.search)}" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="me-results" aria-expanded="false">
-        <ul id="me-results" class="me-results" role="listbox" aria-label="${esc(copy.results)}" data-empty="${esc(copy.empty)}" hidden></ul>
-      </div>
-      <div class="me-pills" role="group" aria-label="${esc(copy.categoryLabel)}">${copy.categories.map(pill => `<button type="button" aria-pressed="false" data-kind="house" data-value="${pill.house}">${esc(pill.label)}</button>`).join('')}</div>
-      <div class="me-pills" role="group" aria-label="${esc(copy.periodLabel)}">${copy.periods.map(pill => `<button type="button" aria-pressed="false" data-kind="era" data-value="${pill.era}">${esc(pill.label)}</button>`).join('')}</div>
-    </div>
-  </div>
+${siteTop(copy.nav)}
+<main>
+<div class="site-hero">
+  <h1>${esc(copy.h1)}</h1>
+  <p class="site-sub">${esc(copy.sub)}</p>
+${passage ? openBook({
+    leather: 'green', view: 'modern', label: `${passage.title}: ${copy.original} / ${copy.edition}`,
+    original: { title: passage.title, line: passage.year ? `${copy.original}, ${passage.year}` : copy.original, button: copy.original, html: `<p>${esc(passage.original)}</p>` },
+    modern: { title: passage.chapter, line: copy.edition, button: copy.edition, html: `<p>${esc(passage.modern)}</p>` },
+  }) : ''}
 </div>
-<main class="me-main">
+<div class="me-main">
+  <div class="me-find">
+    <div class="me-search" role="search">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <label for="me-q" class="me-sr">${esc(copy.search)}</label>
+      <input id="me-q" type="search" placeholder="${esc(copy.search)}" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="me-results" aria-expanded="false">
+      <ul id="me-results" class="me-results" role="listbox" aria-label="${esc(copy.results)}" data-empty="${esc(copy.empty)}" hidden></ul>
+    </div>
+    <div class="me-pills" role="group" aria-label="${esc(copy.categoryLabel)}"><button type="button" aria-pressed="true" data-house="">${esc(copy.all)}</button>${copy.categories.map(pill => `<button type="button" aria-pressed="false" data-house="${pill.house}">${esc(pill.label)}</button>`).join('')}</div>
+  </div>
   <div class="me-shelves" id="me-shelves">
-${shelves.map(shelf => `    <section class="me-shelf" data-house="${shelf.house}" aria-labelledby="me-shelf-${shelf.house}"><h2 id="me-shelf-${shelf.house}">${esc(shelf.title)} <span>${shelf.books.length}</span></h2><ul class="me-reel">${shelf.books.map(card).join('')}</ul></section>`).join('\n')}
-    <p class="me-none" id="me-none" hidden>${esc(copy.none)}</p>
+${shelves.map(shelf => `    <section class="me-shelf" data-house="${shelf.house}" aria-labelledby="me-shelf-${shelf.house}"><header><h2 id="me-shelf-${shelf.house}">${esc(shelf.title)}</h2><button type="button" class="me-all" aria-describedby="me-shelf-${shelf.house}" data-house="${shelf.house}">${esc(copy.allOf(shelf.books.length))}</button></header><ul class="me-reel">${shelf.books.map(card).join('')}</ul></section>`).join('\n')}
   </div>
   <p class="me-note">${esc(copy.note)}</p>
+</div>
 </main>
-<footer class="me-footer"><nav aria-label="${esc(copy.footer)}">${copy.crossLinks}<a href="/privacy">${esc(privacy)}</a><a href="/terms">${esc(terms)}</a><a href="/credits">${esc(credits)}</a><a href="/about">${esc(about)}</a></nav></footer>
+<footer class="site-foot"><nav aria-label="${esc(copy.footer)}">${copy.crossLinks}<a href="/privacy">${esc(privacy)}</a><a href="/terms">${esc(terms)}</a><a href="/credits">${esc(credits)}</a><a href="/about">${esc(about)}</a></nav></footer>
 <script type="application/json" id="me-books">${JSON.stringify(search).replace(/</g, '\\u003c')}</script>
 </body>
 </html>

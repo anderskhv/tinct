@@ -31356,6 +31356,10 @@
      },
      "steps": [
       {
+       "do": "wait",
+       "ms": 3000
+      },
+      {
        "do": "click",
        "target": "[data-testid=\"nr-header-t\"]"
       },

@@ -68,6 +68,10 @@
     "reason": "The frame is the Font panel with its ← back. The steps clicked a Font row in Appearance, which has none: production and the design keep Font under Advanced settings (F146, F148: Advanced holds Font ›; F150's ← leads back to Advanced, rule 9.5). The steps now open Advanced settings first, then Font. QUESTIONS.md Q-S2-02."
   },
   {
+    "frame": "F158",
+    "reason": "The frame is the t menu with its AI use row. Whether the row shows is settled as the menu opens, so the menu never changes height while it is read (Anders, 26 Dec 2026: the t menu jumps). The reader asks for the allowance 1.5 seconds after it is ready (LabApp.tsx warmNrMenuAllowance); the steps opened the menu before that. A first step now waits 3 seconds for it, then opens the menu."
+  },
+  {
     "frame": "F159",
     "reason": "The frame is the t with its follow-request dot, nothing open. Production asks for follow requests 4 seconds after the reader opens (useFollowRequestDot.ts REQUEST_DOT_DELAY_MS), so the dot comes after the page is ready. A step now waits 6 seconds (two steps of 3) for it (the dot has no test id in STATE-PAGE.md § 6). QUESTIONS.md progress/S2-questions.md Q-S2-15."
   },

@@ -23,8 +23,7 @@ rmSync(rendererFile, { force: true })
 const versioned = (path) => `${path}?v=${createHash('sha256').update(readFileSync(join(root, 'public', path))).digest('hex').slice(0, 10)}`
 const edition = (name) => JSON.parse(readFileSync(join(root, 'public/data/editions', name), 'utf8'))
 const assets = {
-  tokens: versioned('/lab/tinct-ui.css'), about: versioned('/lab/try/try.css'),
-  css: versioned('/lab/shakespeare/shakespeare.css'), js: versioned('/lab/shakespeare/shakespeare.js'),
+  site: versioned('/lab/site/site.css'), page: versioned('/lab/site/site.js'), css: versioned('/lab/shakespeare/shakespeare.css'),
 }
 const { bookId } = page.DEMO_PASSAGE
 const plays = page.shakespearePlays()

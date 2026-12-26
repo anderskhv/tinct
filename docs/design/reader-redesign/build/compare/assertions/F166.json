@@ -179,9 +179,9 @@
    }
   },
   {
-   "name": "panel title \"Main version\" [owner ruling 10 Dec 2026]",
+   "name": "panel title \"Select your version\" [owner ruling 10 Dec 2026] [Anders, 26 Dec 2026: rule 15.6c]",
    "selector": "[data-testid=\"nr-panel-title\"]",
-   "text": "Main version",
+   "text": "Select your version",
    "style": {
     "font-family~": "EB Garamond",
     "font-size": "token:nr-type-panel-title-size"
@@ -217,14 +217,14 @@
    }
   },
   {
-   "name": "edition \"original · 1851\": difficulty as dots (D-066) [owner ruling 10 Dec 2026] [round 2: merged rulings]",
+   "name": "edition \"original · 1851\": difficulty as dots (D-066) [owner ruling 10 Dec 2026] [round 2: merged rulings] [Anders, 26 Dec 2026: rule 15.6c]",
    "selector": "[data-testid=\"nr-option\"][data-option=\"original-en\"] [data-testid=\"nr-option-difficulty\"]",
    "text": "Difficulty ●●●●○",
    "style": {
     "color": "token:nr-meta"
    },
    "box": {
-    "x": 14,
+    "x": 126.7,
     "y": 742.5
    }
   },
@@ -277,6 +277,11 @@
    "style": {
     "box-shadow": "none"
    }
+  },
+  {
+   "name": "the original names its language [Anders, 26 Dec 2026: rule 15.6c]",
+   "selector": "[data-testid=\"nr-option\"][data-option=\"original-en\"] [data-testid=\"nr-option-language\"]",
+   "text": "English, the original"
   }
  ],
  "accept": []

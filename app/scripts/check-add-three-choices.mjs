@@ -4,8 +4,9 @@
 // Loads the built site (dist/) in headless Chromium at desktop 1440 and phone 390 and asserts:
 // 1. The library's pop-up, signed in, and the hero's add sheet, signed out: the title "Add your own" in Playfair
 //    Display, exactly three choices (Upload, Insert link, Paste text, each with its short line) in the system UI
-//    face and nothing else. Desktop: a centred dialog about 600px wide with three equal tiles in a row. Phone: a
-//    bottom sheet, full width, with three full-width rows and the short line at the right.
+//    face and nothing else, on paper: three full-width rows, the short line at the right, on every size
+//    (26 Dec 2026). Desktop: a centred dialog about 560px wide. Phone: a
+//    bottom sheet, full width.
 // 2. Insert link: the title "Insert link", a back chevron, one field "Link to an article", Add; the chevron goes back.
 // 3. Paste text: the paste box with a back chevron and no "Choose a file instead".
 // 4. /byob: the same three choices in its approved page, and its Insert link step.
@@ -98,16 +99,15 @@ async function assertChoices(page, dialog, viewport, label) {
   // a phone's overlay scrollbar takes none).
   const view = await dialog.evaluate(el => { const r = el.closest('.tui-scrim').getBoundingClientRect(); return { width: r.width, height: r.height } })
   if (viewport.width >= 700) {
-    assert(box.w >= 580 && box.w <= 620, `${label}: a ~600px dialog (${box.w})`)
+    assert(box.w >= 540 && box.w <= 580, `${label}: a ~560px dialog (${box.w})`)
     assert(Math.abs(box.x + box.w / 2 - view.width / 2) <= 2 && Math.abs(box.y + box.h / 2 - view.height / 2) <= 2, `${label}: centred (${JSON.stringify(box)})`)
-    assert(tiles.every(t => Math.abs(t.y - tiles[0].y) <= 1 && Math.abs(t.w - tiles[0].w) <= 1 && Math.abs(t.h - tiles[0].h) <= 1), `${label}: three equal tiles in a row (${JSON.stringify(tiles)})`)
   } else {
     assert(box.x <= 0 && box.w >= view.width - 1 && box.b >= view.height - 1, `${label}: a full-width bottom sheet (${JSON.stringify(box)})`)
-    assert(tiles.every((t, i) => t.x === tiles[0].x && t.w === tiles[0].w && (i === 0 || t.y >= tiles[i - 1].y + tiles[i - 1].h - 1)), `${label}: three full-width rows (${JSON.stringify(tiles)})`)
-    assert(tiles[0].w >= view.width - 48, `${label}: rows span the sheet (${tiles[0].w})`)
-    const line = await rect(dialog.locator('.add-choice__line').first()), row = tiles[0]
-    assert(Math.abs(line.x + line.w - (row.x + row.w)) <= 4, `${label}: the short line sits at the right (${JSON.stringify(line)})`)
   }
+  assert(tiles.every((t, i) => t.x === tiles[0].x && t.w === tiles[0].w && (i === 0 || t.y >= tiles[i - 1].y + tiles[i - 1].h - 1)), `${label}: three full-width rows (${JSON.stringify(tiles)})`)
+  assert(tiles[0].w >= box.w - 72, `${label}: rows span the sheet (${tiles[0].w})`)
+  const line = await rect(dialog.locator('.add-choice__line').first()), row = tiles[0]
+  assert(Math.abs(line.x + line.w - (row.x + row.w)) <= 4, `${label}: the short line sits at the right (${JSON.stringify(line)})`)
   assert(await noSideScroll(page), `${label}: no sideways scroll`)
 }
 async function assertLinkStep(page, dialog, label) {
@@ -181,11 +181,9 @@ async function main() {
         assert.deepEqual(await page.locator('.add-choice__label').allInnerTexts(), LABELS)
         assert.deepEqual(await page.locator('.add-choice__line').allInnerTexts(), LINES)
         const tiles = await rects(page.locator('.add-choice'))
-        if (name === 'desktop') assert(tiles.every(t => Math.abs(t.y - tiles[0].y) <= 1 && Math.abs(t.w - tiles[0].w) <= 1), `three tiles in a row (${JSON.stringify(tiles)})`)
-        else assert(tiles.every((t, i) => t.x === tiles[0].x && t.w === tiles[0].w && (i === 0 || t.y > tiles[i - 1].y)), `three full-width rows (${JSON.stringify(tiles)})`)
+        assert(tiles.every((t, i) => t.x === tiles[0].x && t.w === tiles[0].w && (i === 0 || t.y > tiles[i - 1].y)), `three full-width rows (${JSON.stringify(tiles)})`)
         const labels = await rects(page.locator('.add-choice__label'))
-        if (name === 'desktop') assert(labels.every(l => Math.abs(l.y - labels[0].y) <= 1), `the labels line up (${JSON.stringify(labels)})`)
-        else assert(labels.every(l => l.x === labels[0].x), `the labels line up (${JSON.stringify(labels)})`)
+        assert(labels.every(l => l.x === labels[0].x), `the labels line up (${JSON.stringify(labels)})`)
         assert(await noSideScroll(page))
         await page.mouse.move(0, 0)
         await shot(page, `byob-choose-${name}`)
