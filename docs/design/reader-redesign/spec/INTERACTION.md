@@ -422,3 +422,5 @@ The words these rulings put on the phone (DESIGN-RULES.md 10.1, 10.5, 10.6a and 
 ## The version list's words (Anders, 26 Dec 2026; DESIGN-RULES.md 15.6c)
 
 Its title is "Select your version". Under the Bible's translations: "All in English, from Hebrew, Aramaic and Greek."
+
+- Notes & highlights tools (Anders, 26 Dec 2026): "Copy all · Download · Readwise CSV". Readwise CSV saves the highlights and the reader's own notes as the file Readwise imports.
