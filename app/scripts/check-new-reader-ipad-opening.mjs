@@ -11,6 +11,7 @@
  *
  *   node scripts/check-new-reader-ipad-opening.mjs [--base http://127.0.0.1:3210] [--out artifacts/new-reader/ipad-opening]
  */
+// The opening that changes page (the one Scroll, a phone and ?openingFrame=0 have). The reader over the library: check-new-reader-frame.mjs.
 import fs from 'node:fs'
 import path from 'node:path'
 import { webkit } from '@playwright/test'
@@ -60,7 +61,7 @@ for (const [way, width, height, book, back, again] of CASES) {
       await page.keyboard.press('ArrowRight')
       await page.waitForTimeout(1500)
     }
-    await page.goto(`${BASE}/library?${on}`)
+    await page.goto(`${BASE}/library?${on}&openingFrame=0`)
     await page.waitForFunction(() => document.documentElement.classList.contains('library-ready'), null, { timeout: 60000 })
     const cover = page.locator(`#shelves canvas[data-book="${book}"]`).first()
     await cover.waitFor({ state: 'attached', timeout: 30000 })

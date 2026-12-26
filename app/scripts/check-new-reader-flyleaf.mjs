@@ -4,6 +4,7 @@
  * pending landing where its text inherits visibility:hidden. Hold the clock on the two sides of the
  * hand-off to page one. Run against scripts/reader-states/serve.mjs with --base http://127.0.0.1:3210.
  */
+// The opening that changes page (the one Scroll, a phone and ?openingFrame=0 have). The reader over the library: check-new-reader-frame.mjs.
 import assert from 'node:assert/strict'
 import { chromium, webkit } from '@playwright/test'
 import { readerContext } from './lib/newReaderDist.mjs'
@@ -28,7 +29,7 @@ async function check(browser, theme) {
       window.setTime = t => (held = t)
     })
     const page = await context.newPage()
-    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2', { waitUntil: 'domcontentloaded' })
+    await page.goto(origin + '/library?newReader=1&sharedReader=1&opening=2&openingFrame=0', { waitUntil: 'domcontentloaded' })
     await page.waitForSelector('#hero-book canvas[data-painted]')
     await page.getByRole('button', { name: 'Read', exact: true }).first().click()
     await page.waitForURL(/\/reader/, { waitUntil: 'domcontentloaded' })

@@ -1,10 +1,11 @@
 /** Where the reader goes from a book removed from the library, and how long its one line shows first. */
+import { pageLocation } from './readerFrame'
 export const BOOK_LEFT_DESTINATION = '/library'
 export const BOOK_LEFT_PAUSE_MS = 2500
 
 /** Leaves the reader for the library; replace, so Back does not return to the book. */
 export function goToLibraryFromRemovedBook(): void {
-  window.location.replace(BOOK_LEFT_DESTINATION)
+  pageLocation().replace(BOOK_LEFT_DESTINATION)
 }
 
 /**

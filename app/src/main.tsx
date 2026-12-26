@@ -33,9 +33,12 @@ import { installStaleChunkRecovery } from './utils/staleChunkRecovery'
 import { startMarginPreviewFrame } from './lab/marginPreview/marginPreviewFrame'
 import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnabled } from './lab/sharedReader/sharedReaderFlag'
 import { FREE_MODE } from './lab/freeMode/freeMode'
+import { installReaderFrame, pageLocation } from './lab/readerFrame'
 import { applyNewReaderFromUrl, newReaderEnabled } from './lab/newReader/newReaderFlag'
 import { loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
 installStaleChunkRecovery(window, readerRecoveryCount)
+// Before anything reads or writes the address (lab/readerFrame.ts).
+installReaderFrame()
 loadDesktopExperience()
 
 // Detect Capacitor (Android/iOS native app) and E-ink devices.
@@ -138,7 +141,7 @@ async function render(marginPhone = false) {
 // release has since replaced move before the reader first reads them. Only a
 // reader holding such data waits, and never for more than a few seconds.
 async function begin() {
-  if (nativeDestination) { window.location.replace(nativeDestination); return }
+  if (nativeDestination) { pageLocation().replace(nativeDestination); return }
   if (pathname === '/reader' && framedByMarginHost()) { window.top!.location.replace(window.location.href); return }
   if (isCapacitor) await initializeNativeBooks()
   // The waits below are independent, so they start together, each with its own bound, and are read in the order
@@ -160,7 +163,7 @@ async function begin() {
   const migrationsWait = sharedMigrations ? Promise.race([sharedMigrations, new Promise(resolve => setTimeout(resolve, 4000))]) : null
   if (latestWait) {
     const latest = await latestWait
-    if (latest) { window.location.replace(sharedReader ? sharedReaderDestination(latest) : latest); return }
+    if (latest) { pageLocation().replace(sharedReader ? sharedReaderDestination(latest) : latest); return }
   }
   if (publicBooksWait) {
     const missing = await publicBooksWait
@@ -168,7 +171,7 @@ async function begin() {
     // (its ?book= link) rather than the reader silently opening another one.
     if (missing) {
       try { sessionStorage.removeItem(READER_HANDOFF_KEY) } catch { /* the library still opens */ }
-      window.location.replace(`/library?book=${encodeURIComponent(missing)}${newReader ? '&sharedReader=1' : ''}`)
+      pageLocation().replace(`/library?book=${encodeURIComponent(missing)}${newReader ? '&sharedReader=1' : ''}`)
       return
     }
   }

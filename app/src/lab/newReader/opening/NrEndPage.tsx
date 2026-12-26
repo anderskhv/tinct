@@ -6,6 +6,7 @@
  * Every figure is computed here from records the app already keeps and is never stored (DATA.md § 5, privacy check).
  * The page is not a place: LabApp keeps the saved place on the last paragraph and writes nothing while it is in front.
  */
+import { pageLocation } from '../../readerFrame'
 import { useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { loadFinishedView } from '../../newReaderSeam'
 import type { FinishActions } from './NrFinished'
@@ -111,7 +112,7 @@ export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibr
     <h2 className="nr-end-heading" data-testid="nr-end-heading">{t('nr.end.theEnd')}</h2>
     <div className="nr-end-hair" aria-hidden="true" />
     <button className="nr-end-close" type="button" aria-busy={!!active && !Finished && !active.failed}
-      onClick={active?.failed ? () => window.location.reload() : close}>
+      onClick={active?.failed ? () => pageLocation().reload() : close}>
       {active?.failed ? t('nr.end.reload') : closeLabel} <span aria-hidden="true">→</span>
     </button>
     {active?.failed && <span role="alert">{t('nr.end.closeFailed')}</span>}

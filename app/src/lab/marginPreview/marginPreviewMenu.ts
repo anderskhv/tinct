@@ -5,6 +5,7 @@
  * reader opens them), and Reading settings reads and sets the book reader's edition choices. Voice and speed
  * are the player's (useMarginListen.ts). Library is a plain top-window visit to /library, made by the frame.
  */
+import { pageLocation } from '../readerFrame'
 import { getBook } from '../../data/bookRegistry'
 import { editionHold } from '../../data/editionAvailability'
 import { labCurrentPath } from '../labAccountPrompt'
@@ -66,7 +67,7 @@ export function marginPreviewMenu(bookId: string, pending: Promise<MarginPreview
         return cards.openAccountCards({ start: 'you', dark, deskTop: 76 })
       }).then(opened => {
         // Signed out: the account lives behind sign-in.
-        if (!opened) { rememberSignInBook(book?.title); window.location.assign(labSignInUrl(labCurrentPath(), 'save_place')) }
+        if (!opened) { rememberSignInBook(book?.title); pageLocation().assign(labSignInUrl(labCurrentPath(), 'save_place')) }
       }, () => { /* the cards' code could not load (offline before first use): nothing opened */ })
     },
     openAiSettings: ({ dark }) => {
@@ -108,7 +109,7 @@ export function marginPreviewMenu(bookId: string, pending: Promise<MarginPreview
             })
           }
         } else rememberEditionSwitch(null)
-        window.location.assign(marginPreviewReturnHref(bookId, { editionKey, chapterNumber: chapter.number, ...place }))
+        pageLocation().assign(marginPreviewReturnHref(bookId, { editionKey, chapterNumber: chapter.number, ...place }))
       }, () => {})
     },
     setCompareEdition: editionKey => {

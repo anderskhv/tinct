@@ -630,7 +630,7 @@ for (const [name, engine] of [['Chromium', null], ['WebKit', webkit]]) {
     page.on('pageerror', error => { if (!/^\S*127\.0\.0\.1:\d+\/\S* due to access control checks\.$/.test(error.message)) errors.push(error.message) })
     await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, route => route.abort())
     await page.route('**/api/**', route => route.fulfill({ status: 404, contentType: 'application/json', body: '{"error":"stubbed"}' }))
-    await page.goto(`${STATE_ORIGIN}/library?sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+    await page.goto(`${STATE_ORIGIN}/library?sharedReader=1&newReader=1&openingFrame=0`, { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && document.querySelector('#hero-book canvas[data-painted]'), null, { timeout: 30000 }).catch(() => {})
     await page.waitForTimeout(800)
     const at = await page.evaluate(book => {

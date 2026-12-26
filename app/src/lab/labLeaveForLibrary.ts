@@ -4,6 +4,7 @@
  * reader page flashed between the two. The reader first fades to the
  * library's colour, as the library does to the reader's paper on the way in.
  */
+import { backToHostedLibrary, libraryHost, pageLocation } from './readerFrame'
 import { LIBRARY_ROOM_COLOURS, libraryOpensReturning, libraryRoomForHour } from './libraryRoom'
 
 export const LIBRARY_BACKGROUND = '#141c15'
@@ -24,6 +25,8 @@ export function libraryArrivalColour(url: string, win: Window, now: Date = new D
 }
 
 export function leaveForLibrary(url: string, win: Window = window): void {
+  // Opened over the library: it is still there, as it was left.
+  if (win === window && libraryHost()) { if (!backToHostedLibrary(url)) pageLocation().assign(url); return }
   const doc = win.document
   const reduce = typeof win.matchMedia === 'function' && win.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Where both pages share their painted frames, a solid veil would replace the book in the outgoing frame.
@@ -61,7 +64,7 @@ export function warmLibrary(url: string, win: Window = window, delayMs = LIBRARY
     const container = nav?.serviceWorker
     if (!container || nav.connection?.saveData || nav.onLine === false) return () => {}
     // A page shown inside another (a preview) warms nothing.
-    if (win.top !== win) return () => {}
+    if (win.top !== win && !libraryHost(win)) return () => {}
     const href = new URL(url, win.location.href).href
     const send = () => {
       if (cancelled) return

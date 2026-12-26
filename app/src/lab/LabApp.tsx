@@ -1,3 +1,4 @@
+import { pageLocation } from './readerFrame'
 import { readingChatTurns, readingChatFocusTurn, freshAskConversation, freshAskTurns, type FreshAsk } from './readingChatTurns'
 import { useReadingScrollActivity } from './sharedReader/useReadingScrollActivity'
 import { ReaderNotebookIcon } from './ReaderNotebookIcon'
@@ -1373,7 +1374,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // Signed out: the account lives behind sign-in, which says "Keep your place" and names the book.
       setSuperSheet(null)
       rememberSignInBook(book.bookTitle)
-      window.location.assign(labSignInUrl(labCurrentPath(), 'save_place'))
+      pageLocation().assign(labSignInUrl(labCurrentPath(), 'save_place'))
     }, () => {
       // The cards' code could not load (offline before first use): nothing opened.
       if (live) setSuperSheet(layer => (layer === 'account' ? null : layer))
@@ -1601,7 +1602,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     try {
       const url = await startModernCheckout(modernBookId, book.chapterNumber, token)
       markPendingPurchase(modernBookId)
-      window.location.assign(url)
+      pageLocation().assign(url)
     } catch (error) {
       setModernCheckoutBusy(false)
       // Premium only (trial included): the account sheet, with its Premium offer, says the rest.
@@ -2933,7 +2934,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       notePlace('hide')
       rememberLibraryPlace()
       setBookSwitcherOpen(false)
-      window.location.assign(sharedReader ? sharedReaderDestination(row.href) : row.href)
+      pageLocation().assign(sharedReader ? sharedReaderDestination(row.href) : row.href)
       return
     }
     const intent = continueHandoff(row.target)
@@ -2952,7 +2953,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setBookSwitcherOpen(false)
     // Free reading mode stays free in the next book (freeMode.ts): Original or Modern, place on this device only.
     const destination = FREE_MODE ? withFreeMode(`/reader?book=${encodeURIComponent(intent.bookId)}`) : `/reader${readerPreviewSearch(window.location.search)}`
-    window.location.assign(sharedReader ? sharedReaderDestination(destination) : destination)
+    pageLocation().assign(sharedReader ? sharedReaderDestination(destination) : destination)
   }, [notePlace, rememberLibraryPlace, sharedReader])
 
   useEffect(() => {
@@ -7429,8 +7430,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           chapterNumber: number, highlights: highlightsApi.highlights.filter(mark => mark.chapterNumber === number), markedIndexes: new Set<number>(), footnotes: undefined, focusParagraph: null, discussedParagraph: null,
           chapterEnd: passageChapterEnd(number, ending.title) })}</NewReaderSeamContext.Provider> }
     }
+    // On into the next chapter, unless a biblical book's title page stands between them (Anders, 26 Dec 2026: the half-title's
+    // own flag is up on every Bible chapter on the phone, so no Bible chapter folded into the next).
     const first = nrAheadFirst.current
-    if (!aheadText || aheadChapterNumber == null || first?.paragraphs !== aheadText.paragraphs || !nrAheadSeam || nrHalfTitleRef.current.spread) return null
+    if (!aheadText || aheadChapterNumber == null || first?.paragraphs !== aheadText.paragraphs || !nrAheadSeam || nextOpensBibleBook) return null
     return { chapter: aheadChapterNumber, foot: null, turn,
       page: <NewReaderSeamContext.Provider value={nrAheadSeam}>{cloneElement(passage, { ...deaf, readingPage: first.page, chapterPages: [first.page], paragraphs: aheadText.paragraphs, chapterTitle: aheadText.title,
         chapterNumber: aheadChapterNumber, highlights: highlightsApi.highlights.filter(mark => mark.chapterNumber === aheadChapterNumber), markedIndexes: new Set<number>(), footnotes: undefined, focusParagraph: null, discussedParagraph: null })}</NewReaderSeamContext.Provider> }
@@ -7454,6 +7457,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const frame = requestAnimationFrame(requestNewReaderPanels)
     return () => cancelAnimationFrame(frame)
   }, [nrPanelsPending, tocOpen, bookSwitcherOpen, superMenuOpen, superSheet, nrEditionOpen, readerReady, nrFindingReady, nrLandingLaidOut])
+  // The t menu's AI use figure, asked for once the page has settled, so the menu's first opening is whole (NrTMenu).
+  const nrWarmMenu = !!nrp && !!signedIn && readerReady && !nrOpeningBusy
+  useEffect(() => {
+    if (!nrWarmMenu || !nrp) return
+    const id = window.setTimeout(() => nrp.warmNrMenuAllowance(async () => authToken ?? await readSupabaseAccessToken()), 1500)
+    return () => window.clearTimeout(id)
+  // Once a page load: the token may be renewed meanwhile.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nrWarmMenu])
   // S7's panel-only parts (editions/later.ts) are asked for once the first page is up and has settled (a second on,
   // when the browser is idle); a panel that needs them sooner asks for them itself.
   useEffect(() => {
@@ -7774,14 +7786,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       }
       // The way back to the page the reader came from, as the back arrow goes (the book picker's Library and the
       // L key are still the full library).
-      if (id === 'library' && FREE_MODE_REF && from === 'menu' && typeof window !== 'undefined') { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
+      if (id === 'library' && FREE_MODE_REF && from === 'menu' && typeof window !== 'undefined') { notePlace('hide'); pageLocation().assign(FREE_MODE_HOME); return }
       // Create profile: the sign-up sheet, as the account sheet's own button opens it. It returns to this address,
       // where a signed-in visitor gets the normal reader at the place this device kept (freeMode.ts).
       if (id === 'account') {
         if (typeof window === 'undefined') return
         rememberSignInBook(book.bookTitle)
         notePlace('hide')
-        window.location.assign(labSignInHref('create', labCurrentPath(), 'save_place'))
+        pageLocation().assign(labSignInHref('create', labCurrentPath(), 'save_place'))
         return
       }
     }
@@ -7827,7 +7839,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       nrPhoneReturningRef.current = true
       import('./newReader/delight')
         .then(module => nr ? module.playPhoneReturn(returnBook, nr.clothFor(returnBook)) : false)
-        .then(played => { if (played) window.location.assign(libraryUrl); else { nrPhoneReturningRef.current = false; leaveForLibrary(libraryUrl) } },
+        .then(played => { if (played) pageLocation().assign(libraryUrl); else { nrPhoneReturningRef.current = false; leaveForLibrary(libraryUrl) } },
           () => { nrPhoneReturningRef.current = false; leaveForLibrary(libraryUrl) })
       return
     }
@@ -7849,7 +7861,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : choosePdfPageAt(userBook.hex, userBook.edition.chapters, place, userBook.pdfPages)
     if (!at) { notePdfPlace(userBook.hex, { now: true }); flushOwnPlaces() }
     setSuperSheet(null)
-    window.location.assign(sharedReader ? pdfReaderViewUrl(userBook.hex,'pages',{page,frac},window.location.search,!!newReader) : `${ownBookOpenUrl(userBook.hex)}&page=${page}${at ? `&frac=${frac}&pages` : ''}`)
+    pageLocation().assign(sharedReader ? pdfReaderViewUrl(userBook.hex,'pages',{page,frac},window.location.search,!!newReader) : `${ownBookOpenUrl(userBook.hex)}&page=${page}${at ? `&frac=${frac}&pages` : ''}`)
   }, [userBook,sharedReader])
   // An EPUB's Margin view, picked in Book editions: this device reads it in Add a book's margin reader from now
   // on, at the same words (epubView.ts chooseEpubMargin; the place is also sent as the reader's own first).
@@ -7858,7 +7870,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     chooseEpubMargin(userBook.hex, userBook.edition, { chapterNumber: userPlaceBookRef.current.chapterNumber, paragraphIndex: placeRef.current.paragraphIndex, wordIndex: placeRef.current.wordIndex })
     flushOwnPlaces()
     setSuperSheet(null)
-    window.location.assign(ownBookOpenUrl(userBook.hex))
+    pageLocation().assign(ownBookOpenUrl(userBook.hex))
   }, [userBook])
   const sheetPrefs = useCallback((next: LabPrefs) => {
     if (ownPdf && next.primaryEdition === PDF_PAGES_EDITION_KEY) { openPdfPages(); return }
@@ -10544,7 +10556,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   } : null
   nrPhoneReturnRef.current = nr && showPhoneChrome && !privateBook && !FREE_MODE ? (book.bookId || null) : null
   const nrLeave = () => {
-    if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
+    if (FREE_MODE) { notePlace('hide'); pageLocation().assign(FREE_MODE_HOME); return }
     handleSuperMenuSelect('library')
   }
   // Back from chapter 1's first page (the landing): the front matter from its start, the introduction's first spread (on
@@ -10622,7 +10634,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const from = new URL(window.location.href)
         from.searchParams.set('book', book.bookId || 'bible')
         window.history.replaceState(window.history.state, '', from.href)
-        window.location.assign(sharedReader ? sharedReaderDestination(destination) : destination)
+        pageLocation().assign(sharedReader ? sharedReaderDestination(destination) : destination)
         return true
       } catch {
         return false
@@ -10815,7 +10827,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // edition, the edition has none, and the original is one link away.
       if (reason === 'unavailable') return /^original/.test(prefs.primaryEdition) ? { kind: 'unavailable', text: ui('nr.ribbon.noChapterAudio') } : nrEditionWithoutAudio()
       if (reason === 'budget_exhausted') return { kind: 'error', text: ui('nr.ribbon.dailyLimit'), name: ui('nr.ribbon.dailyLimitName') }
-      if (reason === 'text_mismatch') return { kind: 'error', text: ui('nr.ribbon.passageChanged'), actions: [{ kind: 'reload', label: ui('nr.ribbon.reloadToPlay'), onPress: () => { notePlace('hide'); window.location.reload() } }] }
+      if (reason === 'text_mismatch') return { kind: 'error', text: ui('nr.ribbon.passageChanged'), actions: [{ kind: 'reload', label: ui('nr.ribbon.reloadToPlay'), onPress: () => { notePlace('hide'); pageLocation().reload() } }] }
       if (reason === 'stalled') return { kind: 'error', text: ui('nr.ribbon.stoppedLoading'), actions: [{ kind: 'retry', label: ui('card.retry'), onPress: listen.retryNarration }] }
       if (reason === 'own_book_limit' || reason === 'own_book_unavailable') return { kind: 'error', text: listen.narration.status === 'error' ? listen.narration.message : '' }
       return { kind: 'error', text: ui('nr.ribbon.couldNotStart'), actions: [{ kind: 'retry', label: ui('card.retry'), onPress: listen.retryNarration }] }
@@ -11146,7 +11158,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         phoneLit={phoneReaderControlsVisible}
         onPhoneReveal={() => setReaderControlsVisible(true)}
         onBack={TRY_DEMO ? undefined : () => {
-          if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
+          if (FREE_MODE) { notePlace('hide'); pageLocation().assign(FREE_MODE_HOME); return }
           handleSuperMenuSelect('library')
         }}
         onTitle={TRY_DEMO ? undefined : () => { if (bookSwitcherOpen) setBookSwitcherOpen(false); else openBookSwitcher() }}
@@ -11267,7 +11279,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             onClick={() => {
               // Free reading mode goes back to the page it came from (/modern-english, /nudansk, /shakespeare), its
               // place kept on this device; the t menu's back row goes to the same page.
-              if (FREE_MODE) { notePlace('hide'); window.location.assign(FREE_MODE_HOME); return }
+              if (FREE_MODE) { notePlace('hide'); pageLocation().assign(FREE_MODE_HOME); return }
               handleSuperMenuSelect('library')
             }}
           >
@@ -11287,7 +11299,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               data-testid="lab-free-back"
               aria-label={ui('top.backTo', { place: FREE_MODE_HOME_NAME })}
               title={FREE_MODE_HOME_NAME}
-              onClick={() => { notePlace('hide'); window.location.assign(FREE_MODE_HOME) }}
+              onClick={() => { notePlace('hide'); pageLocation().assign(FREE_MODE_HOME) }}
             >
               <LibraryBackIcon size={22} />
             </button>
@@ -11508,7 +11520,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             ? { onOpen: () => {
                 const bookId = book.bookId!
                 notePlace('hide')
-                window.location.assign(marginPreviewReturnHref(bookId, { editionKey: prefs.primaryEdition, chapterNumber: book.chapterNumber, paragraphIndex: placeRef.current.paragraphIndex, wordIndex: placeRef.current.wordIndex }))
+                pageLocation().assign(marginPreviewReturnHref(bookId, { editionKey: prefs.primaryEdition, chapterNumber: book.chapterNumber, paragraphIndex: placeRef.current.paragraphIndex, wordIndex: placeRef.current.wordIndex }))
               } }
             : null}
           pdfSource={sharedReader && ownPdf ? {onOriginalPages:()=>openPdfPages()} : undefined}
@@ -11529,7 +11541,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
                 try { window.localStorage.setItem(BOOK_SCROLL_DEVICE_KEY, bookScrollOn ? 'off' : 'on'); window.sessionStorage.removeItem('tinct-book-scroll-off') } catch { /* storage blocked */ }
                 notePlace('hide')
                 const url = new URL(window.location.href); url.searchParams.delete('bookScroll')
-                window.location.replace(url.toString())
+                pageLocation().replace(url.toString())
               } }
             : null}
           compareFromLayout={compareFromLayout}

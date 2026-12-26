@@ -1,3 +1,4 @@
+import { pageLocation } from '../../readerFrame'
 import { useEffect, useState } from 'react'
 import type { NrPanelsModule } from '../../newReader/panels'
 import { LabBookSwitcher } from '../../LabBookSwitcher'
@@ -52,14 +53,14 @@ export function PdfBookSwitcher({ panels, phone, owner: providedOwner, bookId, t
     return url.pathname + url.search + url.hash
   }
   const select = (row: QuickBookRow) => {
-    if (row.href) { beforeLeave(); window.location.assign(destination(row.href)); return }
+    if (row.href) { beforeLeave(); pageLocation().assign(destination(row.href)); return }
     const intent = continueHandoff(row.target)
     if (!intent) { setError('That saved place is temporarily unavailable.'); return }
     try { sessionStorage.setItem(LAB_READER_HANDOFF_KEY, JSON.stringify(intent)) } catch { setError('That saved place is temporarily unavailable.'); return }
-    beforeLeave(); window.location.assign(destination('/reader'))
+    beforeLeave(); pageLocation().assign(destination('/reader'))
   }
   if (panels) return <panels.NrReadingNow phone={!!phone} current={{ bookId, title, chapterLabel, coverSrc: '' }}
     rows={rows} loading={loading} error={error} offline={!navigator.onLine} onClose={onClose} onSelect={select}
-    onLibrary={() => { beforeLeave(); window.location.assign('/library?sharedReader=1&newReader=1') }} />
-  return <LabBookSwitcher current={{ bookId, title, chapterLabel, coverSrc: '' }} rows={rows} loading={loading} error={error} onClose={onClose} onSelect={select} onLibrary={() => { beforeLeave(); window.location.assign('/library?sharedReader=1') }} />
+    onLibrary={() => { beforeLeave(); pageLocation().assign('/library?sharedReader=1&newReader=1') }} />
+  return <LabBookSwitcher current={{ bookId, title, chapterLabel, coverSrc: '' }} rows={rows} loading={loading} error={error} onClose={onClose} onSelect={select} onLibrary={() => { beforeLeave(); pageLocation().assign('/library?sharedReader=1') }} />
 }

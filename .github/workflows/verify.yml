@@ -620,6 +620,11 @@ jobs:
       - name: A book opens properly on an iPad, sideways and upright
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-new-reader-ipad-opening.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/ipad-opening
+      # The reader over the library (Anders, 25 Dec 2026): the flight in every frame, and Back, Forward, a reload, the place,
+      # the Library button and links are what they are for a reader with a page of its own.
+      - name: The reader opens over the library, and leaves it as a page would
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: node scripts/check-new-reader-frame.mjs --base http://127.0.0.1:3210
       # Leather book step 6 (Anders, 16 Dec 2026; docs/design/leather-book-2026-12-11/delight PROPOSAL § 4): the phone's
       # opening, S.phonemorph, against the reference pixel for pixel (24 frames) and, in the app on an iPhone 15 profile in
       # Chromium and WebKit, frame by frame with the manual clock; it lands on the title page; reduced motion; no leather.
