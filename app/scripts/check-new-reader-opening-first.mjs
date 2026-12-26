@@ -388,7 +388,8 @@ async function photoDecode(browser, fault) {
       HTMLImageElement.prototype.decode = async function () {
         if (this.hasAttribute('data-nr-opening-card')) {
           if (fault === 'slow') {
-            await new Promise(resolve => setTimeout(resolve, 550))
+            // Until the window has changed size (below), however slow the machine; a fixed wait ran out on CI, 26 Dec 2026.
+            await new Promise(resolve => { window.__decoded = resolve; setTimeout(resolve, 20000) })
             window.__earlyLift = this.getAnimations().length
           } else {
             this.src = 'data:image/png;base64,AAAA'
@@ -418,6 +419,8 @@ async function photoDecode(browser, fault) {
       await page.setViewportSize({ width: 1440, height: 600 })
       const after = await photo.evaluate(e => e.getBoundingClientRect().width)
       check('The cover tracks its shelf cutout during resize', Math.abs(after - before) < 2, JSON.stringify({before, after}))
+      await page.waitForFunction(() => window.__decoded)
+      await page.evaluate(() => window.__decoded())
     }
     await page.waitForFunction(() => window.__tinctOpeningLast?.moved != null)
     const state = await page.evaluate(() => ({
