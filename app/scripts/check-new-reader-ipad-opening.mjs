@@ -80,13 +80,13 @@ for (const [way, width, height, book, back, again] of CASES) {
         plate: document.querySelector('[data-nr-plate]')?.dataset.nrPlate ?? null,
         grain: performance.getEntriesByType('resource').some(entry => /paper-grain/.test(entry.name)),
         shelf: window.__shelf ?? false,
-        trace: trace && { view: trace.view, mode: trace.mode, settled: trace.settled, wait: trace.end == null || trace.ready == null ? 0 : Math.round(trace.end - trace.ready), waits: trace.moved == null ? null : Math.round(trace.moved - trace.t0), scroll: !!trace.scroll } }
+        trace: trace && { view: trace.view, mode: trace.mode, settled: trace.settled, late: trace.end == null ? null : trace.ready == null ? trace.end - trace.t0 >= 6000 : trace.end - trace.ready >= 2400, waits: trace.moved == null ? null : Math.round(trace.moved - trace.t0), scroll: !!trace.scroll } }
     })
     const told = JSON.stringify(seen)
     // Scroll's unroll comes with a lazy part of the reader, and one later than 2.5 s is a cross-fade by design
-    // (openingRun.ts, scrollReady). A busy CI runner can be that late, twice running too (26 Dec 2026): the fade is then
+    // (openingRun.ts, scrollReady), as is a reader not ready 6 s after the tap (OPENING_GIVE_UP_MS). A busy CI runner can be that late, twice running too (26 Dec 2026): the fade is then
     // what it should be, as long as another book of this run does unroll (below).
-    const faded = way === 'upright' && !back && seen.trace?.settled == null && seen.trace?.scroll === false && seen.trace?.wait >= 2400
+    const faded = way === 'upright' && !back && seen.trace?.settled == null && seen.trace?.scroll === false && seen.trace?.late === true
     if (way === 'upright' && !back && !again && seen.trace?.settled == null && seen.trace?.scroll === false) {
       console.log(`     ${name}: no unroll in time, opened once more ${told}`)
       CASES.push([way, width, height, book, back, true]); await context.close(); continue
