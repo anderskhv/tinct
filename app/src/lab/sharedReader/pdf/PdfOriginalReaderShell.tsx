@@ -47,6 +47,7 @@ import { PdfContinuousSurface } from './PdfContinuousSurface'
 import { PdfNoteField } from './PdfNoteField'
 import { PdfRotateHint } from './PdfRotateHint'
 import { newReaderCore, newReaderPanels, newReaderPanelsSettled, onNewReaderPanels, ReaderLoadRecovery, requestNewReaderPanels } from '../../newReaderSeam'
+import { loadNewReaderMarking, newReaderMarking, newReaderMarkingSettled } from '../../newReaderMarkingSeam'
 import { PdfSnipLayer } from './PdfSnipLayer'
 import { snipSource } from './pdfOriginalSnip'
 import { pdfRenderedWordsIn } from './pdfOriginalSelection'
@@ -327,6 +328,11 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   // draws no pages, only the line that asks for the phone on its side. Its bar names the unit, so the page counts as
   // ready once the file's pages and their units are known (`data-reader-ready`). Null with the switch off: nothing changes.
   const nr = newReader ? newReaderCore() : null
+  // The library's own selection bar and Notes list (Anders, 26 Dec 2026: "shouldn't it use the same highlight bar as
+  // scroll reader?"). Today's bar stands in only when that module could not load.
+  const marking = nr ? newReaderMarking() : null
+  const olderBar = !nr || newReaderMarkingSettled()
+  useEffect(() => { if (newReader) void loadNewReaderMarking().then(() => setRevision(n => n + 1)) }, [newReader])
   const [, panelsReady] = useState(0)
   const panels = nr ? newReaderPanels() : null
   useEffect(() => {
@@ -359,7 +365,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     if (!selection) return
     const dismiss = (event: PointerEvent) => {
       const target = event.target
-      if (!(target instanceof Element) || target.closest('[role=toolbar], [role=menu], .lab-pcard, .lab-dbar, .lab-phone-bar')) return
+      if (!(target instanceof Element) || target.closest('[role=toolbar], [role=menu], .lab-pcard, .lab-dbar, .lab-phone-bar, .nr-more, .nr-scrim')) return
       setSelection(null); setBarState('menu')
     }
     document.addEventListener('pointerdown', dismiss, true)
@@ -518,7 +524,10 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   useLayoutEffect(() => {
     if (!ribbonUp) return
     const measure = () => {
-      const host = scrollHost?.getBoundingClientRect(), sheet = scrollHost?.querySelector('.pdf-original__page')?.getBoundingClientRect()
+      const host = scrollHost?.getBoundingClientRect()
+      // A phone held sideways: the whole width.
+      if (host?.width && marginLayout) { setRibbonBox(before => before && before.left === host.left && before.width === host.width ? before : { left: host.left, width: host.width }); return }
+      const sheet = scrollHost?.querySelector('.pdf-original__page')?.getBoundingClientRect()
       if (!host || !sheet || !host.width) { setRibbonBox(null); return }
       // Under the sheet, as wide as it: never past the window, and never too narrow for its controls.
       const width = Math.min(host.width, Math.max(Math.min(sheet.width, host.width), 600))
@@ -781,6 +790,11 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     const frame = viewport.getBoundingClientRect()
     return pdfSelectionAnchor(source, page.getBoundingClientRect(), inRail ? { left: frame.left, right: frame.right, top: -Number.MAX_VALUE, bottom: Number.MAX_VALUE } : frame, wholePage)
   }
+  /** The passage's lines in the window, for the new reader's bar. */
+  const selectionLines = (): CardBox[] => (selection?.rects ?? []).flatMap(([page, x, y, w, h]) => {
+    const sheet = root.current?.querySelector(`.pdf-original__page[data-page="${page}"]`)?.getBoundingClientRect()
+    return sheet ? [{ left: sheet.left + x * sheet.width, right: sheet.left + (x + w) * sheet.width, top: sheet.top + y * sheet.height, bottom: sheet.top + (y + h) * sheet.height }] : []
+  })
   // The quotation already identifies this source; keep real questions and later turns. A card's own opening
   // request ("Prepare me to read …", "Explain this figure.") is not shown: only an Ask card's question is the
   // reader's own (Anders, 30 Oct 2026).
@@ -979,6 +993,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       conversations={contentsConversations} historyStatus="ready" highlights={pdfHighlights}
       onOpenHighlight={highlight => { const mark = services?.marks.find(item => item.id === highlight.id); if (mark) jump(mark.page, mark.rects[0]?.[1] ?? 0) }}
       readwise={readwiseFile}
+      onRemoveHighlight={highlight => { const restore = services?.removeMark(highlight.id); if (!restore) return null; setRevision(n => n + 1); return () => { restore(); setRevision(n => n + 1) } }}
       onClose={() => setPane(null)} onSelectChapter={selectChapter} onWarmChapter={() => {}}
       onOpenPassage={source => { const entry = units[source.chapterNumber - 1]; if (entry) jump(entry.from + source.paragraphIndex) }}
       onContinueConversation={conversation => contentsSources.find(item => item.id === conversation.id)?.open()}
@@ -1100,13 +1115,20 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       <button type="button" className="lab-listen-pill" data-testid="lab-back-to-voice" onClick={backToVoice}><span aria-hidden="true">↑</span> Back to the voice</button>
       <button type="button" className="lab-listen-pill is-primary" data-testid="lab-listen-from-here" onClick={listenFromHere}><span aria-hidden="true">▶</span> Listen from here</button>
     </div></div>}
-    {selection && !handheld && !card && <SelectionDeskBar sharedReader onListen={listenSelection} onAskOpenChange={setAskingSelection} getAnchor={() => sourceAnchor(selection)} state={barState} color={highlightColor} marked={highlightedSelection === selection} noted={false} moreRows={[[ 'define', 'factcheck', 'counterpoint', ...(services?.askQuizCheck ? ['quiz' as const] : []) ], ['copy']]} fallback={selectionPoint} onAsk={() => { setQuestion(''); setCard({ kind: 'ask-compose', selection, text: '' }) }} onAskQuestion={question => void run('ask', selection, question)} onExplain={() => void run('explain', selection)} onSimplify={() => void run('simplify', selection)} onMore={more} onHighlight={() => { if (highlightedSelection === selection) setBarState('colors'); else highlight(highlightColor, true) }} onSwatch={highlight} onNote={() => { setNote(''); setCard({ kind: 'note', selection, text: '' }) }} onRemove={removeHighlight} />}
+    {selection && !card && marking && <marking.NrSelectionBar variant={handheld ? 'phone' : 'desk'} saved={barState === 'existing' && highlightedSelection === selection}
+      color={highlightColor} marked={highlightedSelection === selection} noted={false} text={selection.text} fallback={selectionPoint} lines={selectionLines} typeToAsk
+      onAsk={seed => { setQuestion(seed ?? ''); setCard({ kind: 'ask-compose', selection, text: '' }) }}
+      onExplain={() => void run('explain', selection)} onSimplify={() => void run('simplify', selection)}
+      onEvaluate={() => more('factcheck')} onCounterpoint={() => more('counterpoint')} onCopy={() => more('copy')} onDefine={() => more('define')} onListen={listenSelection}
+      onHighlight={() => highlight(highlightColor, true)} onSwatch={color => highlight(color, highlightedSelection !== selection)}
+      onNote={() => { setNote(''); setCard({ kind: 'note', selection, text: '' }) }} onRemove={removeHighlight} onDismiss={() => setSelection(null)} />}
+    {selection && !handheld && !card && !marking && olderBar && <SelectionDeskBar sharedReader onListen={listenSelection} onAskOpenChange={setAskingSelection} getAnchor={() => sourceAnchor(selection)} state={barState} color={highlightColor} marked={highlightedSelection === selection} noted={false} moreRows={[[ 'define', 'factcheck', 'counterpoint', ...(services?.askQuizCheck ? ['quiz' as const] : []) ], ['copy']]} fallback={selectionPoint} onAsk={() => { setQuestion(''); setCard({ kind: 'ask-compose', selection, text: '' }) }} onAskQuestion={question => void run('ask', selection, question)} onExplain={() => void run('explain', selection)} onSimplify={() => void run('simplify', selection)} onMore={more} onHighlight={() => { if (highlightedSelection === selection) setBarState('colors'); else highlight(highlightColor, true) }} onSwatch={highlight} onNote={() => { setNote(''); setCard({ kind: 'note', selection, text: '' }) }} onRemove={removeHighlight} />}
     {snipping && !pane && <PdfSnipLayer host={scrollHost} onCancel={() => setSnipping(false)} onPick={pick => {
       setSnipping(false)
       if (services?.captureRegion) void run('explain', snipSource(pick.page, pick.region, pick.caption, services.captureRegion))
     }} />}
     {!nr && !selection && !card && !pane && !snipping && !conversionBar && !voicePills && <PdfRotateHint bookId={bookId} handheld={device.handheld} landscape={device.landscape} ready={pages > 0} />}
-    {selection && handheld && !card && <LabPhoneBar withDefine onListen={listenSelection} existingColor={highlightedSelection === selection ? highlightColor : undefined} text={selection.text} fallbackX={selectionPoint.x} fallbackY={selectionPoint.y}
+    {selection && handheld && !card && !marking && olderBar && <LabPhoneBar withDefine onListen={listenSelection} existingColor={highlightedSelection === selection ? highlightColor : undefined} text={selection.text} fallbackX={selectionPoint.x} fallbackY={selectionPoint.y}
       onAsk={() => { setQuestion(''); setCard({ kind: 'ask-compose', selection, text: '' }) }}
       onExplain={() => void run('explain', selection)} onSimplify={() => void run('simplify', selection)}
       onMore={more} onHighlight={color => highlight(color, highlightedSelection !== selection)}

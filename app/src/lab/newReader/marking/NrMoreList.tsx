@@ -14,7 +14,7 @@ import { useReaderText } from '../../../i18n/useReaderCopy'
 import { selectionAnchor } from './nrSelection'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 
-export type NrMoreRowId = 'evaluate' | 'counterpoint' | 'copy' | 'share-image' | 'define' | 'show-page'
+export type NrMoreRowId = 'evaluate' | 'counterpoint' | 'copy' | 'share-image' | 'define' | 'show-page' | 'listen'
 
 interface Row { id: NrMoreRowId; label: ReaderCopyKey; hint: ReaderCopyKey; ai?: boolean }
 const AI_ROWS: Row[] = [
@@ -22,6 +22,7 @@ const AI_ROWS: Row[] = [
   { id: 'counterpoint', label: 'more.counterpoint', hint: 'more.counterpointHint', ai: true },
 ]
 const PASSAGE_ROWS: Row[] = [
+  { id: 'listen', label: 'bar.listen', hint: 'nr.more.listenHint' as ReaderCopyKey },
   { id: 'copy', label: 'more.copy', hint: 'more.copyHint' },
   { id: 'share-image', label: 'more.share', hint: 'nr.more.shareHint' as ReaderCopyKey },
   { id: 'define', label: 'more.define', hint: 'more.defineHint' },
@@ -38,6 +39,8 @@ export interface NrMoreListProps {
   showPage: boolean
   /** The book is the reader's own PDF: only then is Show page in the list (owner ruling 10 Dec 2026; DESIGN-RULES 11.2). */
   pageRow: boolean
+  /** The passage can be read aloud from here (an own PDF's original pages): only then is the row in the list. */
+  listen?: boolean
   onRow: (row: NrMoreRowId) => void
   onClose: () => void
   place: (bar: DeskBox & { below: boolean }, dots: DeskBox, frame: DeskBox, width: number, height: number) => { left: number; top: number }
@@ -91,7 +94,7 @@ export function NrMoreList(props: NrMoreListProps) {
     <div className="nr-more-group" role="group">{AI_ROWS.map(rowButton)}</div>
     {/* Define is in the list only for one word (owner ruling 11 Dec 2026: "hide Define when unavailable"), Show page only
         for an own PDF (10 Dec 2026, F064). Any other row that does not apply is greyed. */}
-    <div className="nr-more-group" role="group">{PASSAGE_ROWS.filter(row => (row.id !== 'show-page' || props.pageRow) && (row.id !== 'define' || props.oneWord)).map(rowButton)}</div>
+    <div className="nr-more-group" role="group">{PASSAGE_ROWS.filter(row => (row.id !== 'show-page' || props.pageRow) && (row.id !== 'define' || props.oneWord) && (row.id !== 'listen' || props.listen)).map(rowButton)}</div>
   </>
   if (!sheet) {
     return (

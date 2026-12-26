@@ -20,6 +20,7 @@ export const NR_COPY_S3 = {
   // Owner ruling 11 Dec 2026: the new reader's "Evaluate" reads "Fact check" (the selection's More, the card, the notes).
   'nr.more.factcheck': { en: 'Fact check', da: 'Faktatjek' },
   'nr.more.defineOneWord': { en: 'One word at a time', da: 'Ét ord ad gangen' },
+  'nr.more.listenHint': { en: 'Read aloud from this passage', da: 'Læs højt fra dette sted' },
   'nr.more.pageHint': { en: 'Where this sits in the printed book', da: 'Hvor det står i den trykte bog' },
   // The note card (DESIGN-RULES.md 11.6; F077, F084).
   'nr.note.label': { en: 'Note', da: 'Note' },

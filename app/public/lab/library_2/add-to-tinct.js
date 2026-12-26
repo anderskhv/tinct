@@ -367,7 +367,9 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
    // The original library can still open an unkept file in its viewer.
    if(!kept){note(OWN_BOOK_COPY.unkept);go(await keep(file)?fallback:MY_SHELF_URL);return;}
    noteAdded(read.key);
-   if(read.kind==='pdf'){
+   // A PDF opens on its own pages (Anders, 26 Dec 2026). Only a phone, where a dense or scanned page is hard to
+   // read, is offered Tinct text first (700px: the reader's own phone width, epubView.ts).
+   if(read.kind==='pdf'&&window.innerWidth<700){
     delete box.dataset.busy;
     const original=button('tui-btn tui-btn--secondary','Open original PDF');
     let left=false;original.onclick=()=>{left=true;go(importedReaderHref(opened.href));};

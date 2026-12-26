@@ -10,7 +10,7 @@
 //   leaves the reader's place where it is.
 // - desktop, today's reader and the new one: Play after Pause goes on where the voice stopped; the new reader's player;
 //   a highlight made, exported for Readwise, removed and brought back (26 Dec 2026).
-//   TINCT_PDF_LISTEN_ONLY=desktop|desktop-new|phone runs one part.
+//   TINCT_PDF_LISTEN_ONLY=desktop|desktop-new|phone|phone-new runs one part.
 //   cd app && npm run build && node scripts/check-pdf-listen-from-here.mjs <file.pdf> [first page] [away page]
 //   (TINCT_DIST=<dir> for another build, TINCT_PDF_LISTEN_OUTPUT=<dir> for the screenshots)
 import assert from 'node:assert/strict'
@@ -103,7 +103,7 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
   const ensured = [], denied = [], errors = []
   const browser = await markInternal(await browserType.launch({ headless: true, ...(browserType === chromium ? { args: ['--mute-audio'] } : {}) }))
   const context = await browser.newContext({ acceptDownloads: true, serviceWorkers: 'block', reducedMotion: 'reduce', ...contextOptions })
-  const page = await context.newPage()
+  const page = await context.newPage(); page.setDefaultTimeout(12000)
   page.on('pageerror', error => errors.push(error.message))
   if (process.env.PDF_LISTEN_DEBUG) page.on('console', message => console.log(`${name} console: ${message.text().slice(0, 300)}`))
   await context.route(url => url.hostname.endsWith('.supabase.co') || url.origin !== origin || url.pathname.startsWith('/api/'), async route => {
@@ -169,7 +169,7 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
   const middleSpan = n => page.evaluate(n => {
     const spans = [...document.querySelectorAll(`.pdf-original__page[data-page="${n}"] .pdf-original__text span[data-pdf-item]:not([data-pdf-furniture])`)]
       .filter(span => /\p{L}{4,}/u.test(span.textContent || '') && span.getBoundingClientRect().height > 0)
-      .map(span => ({ span, box: span.getBoundingClientRect() })).filter(({ box }) => box.top > 160 && box.bottom < innerHeight - 160)
+      .map(span => ({ span, box: span.getBoundingClientRect() })).filter(({ box }) => box.top > Math.min(160, innerHeight / 4) && box.bottom < innerHeight - Math.min(160, innerHeight / 4))
     const chosen = spans[Math.floor(spans.length / 2)]
     if (!chosen) return null
     const word = /\p{L}{4,}/u.exec(chosen.span.textContent), index = word.index
@@ -193,6 +193,12 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
     await goToPage(FIRST)
     await page.locator(`.pdf-original__page[data-page="${FIRST}"][data-ready="true"]`).waitFor({ timeout: 45000 })
     await page.waitForTimeout(800)
+    // Held sideways the new design's top bar tucks away as the page scrolls: a tap at the top edge brings it.
+    if (phone && newReader) {
+      await page.touchscreen.tap(330, 6); await page.waitForTimeout(900)
+      const bar = await page.getByTestId('nr-header').boundingBox()
+      ok(`${name}: a tap at the top edge brings the bar, and opens nothing`, bar.y >= 0 && await page.getByTestId('nr-contents-tab').count() === 0, bar)
+    }
     await page.getByRole('button', { name: 'Listen', exact: true }).click()
     await page.waitForFunction(() => !!document.querySelector('.pdf-original__follow'), null, { timeout: 30000 })
     const playing = await look()
@@ -210,25 +216,44 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
         // The finger lifts (a touch screen reads the selection once it rests; this also ends it at once).
         span.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))
       }, { ...target, n: FIRST })
-      await page.getByTestId('lab-pbar-listen').waitFor({ timeout: 10000 })
-      await shot('03-selection-bar')
-      await page.getByTestId('lab-pbar-listen').click()
+      if (newReader) {
+        await page.getByTestId('nr-selection-bar').waitFor({ timeout: 10000 }); await page.waitForTimeout(300)
+        const bar = await page.getByTestId('nr-selection-bar').boundingBox(), size = page.viewportSize()
+        ok(`${name}: the library's phone bar is on the screen`, bar.x >= 0 && bar.y >= 0 && bar.x + bar.width <= size.width && bar.y + bar.height <= size.height && await page.locator('.lab-phone-bar').count() === 0, bar)
+        await shot('03-selection-bar')
+        await page.getByTestId('nr-selection-more').click(); await page.waitForTimeout(400); await shot('03a-more')
+        await page.locator('[data-testid="nr-more-row"][data-row="listen"]').click()
+      } else {
+        await page.getByTestId('lab-pbar-listen').waitFor({ timeout: 10000 })
+        await shot('03-selection-bar')
+        await page.getByTestId('lab-pbar-listen').click()
+      }
     } else {
       const span = page.locator(`.pdf-original__page[data-page="${FIRST}"] .pdf-original__text span[data-pdf-item="${target.item}"]`)
       const box = await span.boundingBox()
       const chars = (await span.textContent()).length, x = box.x + box.width * (target.index + 2) / chars
       await page.mouse.dblclick(x, box.y + box.height / 2)
-      await page.getByTestId('lab-dbar-listen').waitFor({ timeout: 10000 })
-      await page.getByTestId('lab-dbar-listen').hover()
-      await shot('03-selection-bar')
-      await page.getByTestId('lab-dbar-listen').click()
+      if (newReader) {
+        await page.getByTestId('nr-selection-bar').waitFor({ timeout: 10000 }); await page.waitForTimeout(300)
+        const bar = await page.getByTestId('nr-selection-bar').boundingBox()
+        const gap = Math.max(bar.y - (box.y + box.height), box.y - (bar.y + bar.height))
+        ok(`${name}: the library's bar stands beside the selection, not over it`, gap >= 0 && gap < 40 && await page.locator('.lab-dbar').count() === 0, { gap })
+        await shot('03-selection-bar')
+        await page.getByTestId('nr-selection-more').click(); await page.waitForTimeout(200); await shot('03a-more')
+        await page.locator('[data-testid="nr-more-row"][data-row="listen"]').click()
+      } else {
+        await page.getByTestId('lab-dbar-listen').waitFor({ timeout: 10000 })
+        await page.getByTestId('lab-dbar-listen').hover()
+        await shot('03-selection-bar')
+        await page.getByTestId('lab-dbar-listen').click()
+      }
     }
     // Where the voice lands: its word painted on the selected word's line.
     let moved = await look()
     for (let t = 0; t < 40 && !(moved.follow?.page === FIRST && Math.abs(moved.follow.top - target.top) <= target.height); t++) { await page.waitForTimeout(50); moved = await look() }
     ok(`${name}: Listen from here on a selection starts the voice at the selected word ("${target.word}")`,
       moved.follow?.page === FIRST && Math.abs(moved.follow.top - target.top) <= target.height, { follow: moved.follow, word: target })
-    ok(`${name}: the selection bar goes once the voice has moved`, await page.locator('[data-testid="lab-desk-bar"], [data-testid="lab-phone-bar"]').count() === 0)
+    ok(`${name}: the selection bar goes once the voice has moved`, await page.locator('[data-testid="lab-desk-bar"], [data-testid="lab-phone-bar"], [data-testid="nr-selection-bar"]').count() === 0)
     await shot('03b-listen-from-selection')
 
     // Pause, then Play: the voice goes on where it stopped, though the page above is the one at the top of the screen
@@ -268,7 +293,7 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
       const marks = () => page.locator(`.pdf-original__page[data-page="${FIRST}"] .pdf-original__highlight`).count()
       const none = await marks()
       await page.mouse.dblclick(x, y)
-      await page.getByTestId('lab-dbar-highlight').click()
+      await page.getByTestId(newReader ? 'nr-selection-highlight' : 'lab-dbar-highlight').click()
       await page.keyboard.press('Escape'); await page.waitForTimeout(300)
       ok(`${name}: a word is highlighted`, await marks() === none + 1, { none, now: await marks() })
       if (newReader) { await page.mouse.move(700, 4); await page.waitForTimeout(700); await page.getByTestId('nr-header-chapter').click(); await page.locator('[data-testid="nr-contents-tab"][data-tab="notes"]').click() }
@@ -280,7 +305,7 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
       await page.waitForTimeout(300); await shot('03e-notebook')
       await page.keyboard.press('Escape'); await page.waitForTimeout(500)
       await page.mouse.click(x, y)
-      const remove = page.getByTestId('lab-dbar-remove')
+      const remove = page.getByTestId(newReader ? 'nr-selection-remove' : 'lab-dbar-remove')
       await remove.waitFor({ timeout: 8000 })
       await shot('03f-remove-highlight')
       await remove.click(); await page.waitForTimeout(400)
@@ -288,6 +313,13 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
       await shot('03g-removed')
       await page.getByRole('button', { name: 'Undo' }).click(); await page.waitForTimeout(400)
       ok(`${name}: Undo brings it back`, await marks() === none + 1)
+    }
+
+    if (phone && newReader) {
+      const row = await page.getByTestId('nr-ribbon').boundingBox()
+      ok(`${name}: the player spans the screen`, row.x <= 1 && row.width >= page.viewportSize().width - 2, row)
+      ok(`${name}: no page errors`, errors.length === 0, errors)
+      return
     }
 
     // The reader moves away: never pulled back; after a moment, the pills.
@@ -344,11 +376,14 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
 const only = process.env.TINCT_PDF_LISTEN_ONLY
 if (!only || only === 'desktop') await run('desktop', chromium, { viewport: { width: 1280, height: 900 } }, false)
 if (!only || only === 'desktop-new') await run('desktop-new', chromium, { viewport: { width: 1440, height: 900 } }, false, true)
-if (!only || only === 'phone') {
+if (!only || only === 'phone' || only === 'phone-new') {
 let phoneEngine = webkit
 try { const probe = await webkit.launch({ headless: true }); await probe.close() } catch { phoneEngine = chromium; console.log('WebKit unavailable: the phone runs in Chromium as an iPhone 13') }
 const { defaultBrowserType: _engine, ...iphone } = devices['iPhone 13']
-await run(phoneEngine === webkit ? 'phone-webkit' : 'phone-chromium', phoneEngine, iphone, true)
+const engineName = phoneEngine === webkit ? 'webkit' : 'chromium'
+if (only !== 'phone-new') await run(`phone-${engineName}`, phoneEngine, iphone, true)
+// The new design reads a PDF with the phone held sideways.
+if (only !== 'phone') await run(`phone-new-${engineName}`, phoneEngine, { ...iphone, viewport: { width: 750, height: 342 } }, true, true)
 }
 server.close()
 console.log(failures ? `${failures} failed` : 'all passed', '· screenshots in', output)
