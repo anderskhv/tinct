@@ -224,8 +224,8 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     const parts = { folding, held, unfolding, forward }
     const kind = lab?.labWanted(layer)
     const start = lab && kind ? lab.mountLab(kind, layer, parts, { bindingAtRest }) : mountCurl(layer, parts)
-    // A bent leaf is several cuts of the page: each has its own copy of a marked line.
-    if (kind && marked.length) marked = layer.querySelectorAll<HTMLElement>('.is-arriving .lab-hearing-line:has(> .lab-highlight-stroke)')
+    // A bent leaf is several cuts of the page, and lays its own strokes afresh (keepUp).
+    if (kind) marked = []
     this.turning(true)
     requestAnimationFrame(() => {
       if (!layer.contains(held)) return
@@ -235,7 +235,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       under.append(...copyMarks(wrap, foldSide))
       if (under.childElementCount) layer.prepend(under)
       const marks = copyMarks(wrap, heldSide)
-      if (marks.length) for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) inner.append(...marks.map(mark => mark.cloneNode(true)))
+      if (marks.length) for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) inner.append(...marks.filter(mark => lab?.shows(inner, mark) ?? true).map(mark => mark.cloneNode(true)))
     })
     if (kind) this.keepUp(layer, wrap, foldSide, heldSide)
     // The snapshots are already in place. Start every track on the same
@@ -306,7 +306,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       }
       for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) {
         inner.querySelectorAll(':scope > .nr-margin-number').forEach(mark => mark.remove())
-        inner.append(...back.map(mark => mark.cloneNode(true)))
+        inner.append(...back.filter(mark => lab?.shows(inner, mark) ?? true).map(mark => mark.cloneNode(true)))
       }
     }
     requestAnimationFrame(look)

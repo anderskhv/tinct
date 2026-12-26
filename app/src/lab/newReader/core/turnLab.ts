@@ -54,6 +54,10 @@ export function labWanted(layer: HTMLElement): Exclude<TurnKind, 'today'> | null
  * each on a much marked page took Safari half a second. A paragraph with anything else in it (an initial, small capitals)
  * is copied whole.
  */
+type Spot = Pick<Word, 'left' | 'right' | 'top' | 'foot'>
+/** Which of the page's note and AI marks a cut of the leaf shows: each is a drawing, and a cut carries only its own. */
+const wears = new WeakMap<Element, (mark: HTMLElement) => boolean>()
+export const shows = (inner: Element, mark: HTMLElement) => wears.get(inner)?.(mark) ?? true
 interface Word { text: string; /** The word as marked, or a stroke, where it is more than its text. */ el: HTMLElement | null; stroke: boolean; w: number; x: number; y: number; h: number; /** Its box on the page. */ left: number; top: number; right: number; foot: number }
 /** The reader's own quietPageCopy, handed in (NrLeafTurn): imported here it would split the reader's first bundle. */
 let quiet = (copy: HTMLElement) => copy
@@ -111,7 +115,7 @@ function empty(leaf: HTMLElement) {
 }
 function lay(word: Word): HTMLElement {
   const el = (word.el?.cloneNode(true) as HTMLElement | undefined) ?? document.createElement('span')
-  if (word.stroke) return el
+  if (word.stroke) { if (asked('nostroke', 0)) el.replaceChildren(); if (asked('noblend', 0)) el.style.mixBlendMode = 'normal'; return el }
   if (!word.el) el.textContent = word.text
   // A marked space is as wide as the justified line made it.
   el.style.cssText = `position:absolute;left:${word.x}px;top:${word.y}px;line-height:${word.h}px;white-space:pre;text-indent:0${word.el ? `;width:${word.w}px;height:${word.h}px` : ''}`
@@ -186,9 +190,14 @@ const asked = (name: string, fallback: number) => { try { return Number(new URLS
 const even = (count: number) => Array.from({ length: count }, (_, k) => k / count)
 // Wider flats by the spine, finer where it curls.
 const BENT = [0, .2, .38, .55, .7, .85]
+/** How far past the book's foot the creases meet, in page heights: the nearer, the more the lower corner leads and the
+ *  higher the lifted head stands over the book. */
+/** How far the cuts of the leaf reach past their creases, px. */
+const LAP = asked('lap', 3)
+const REACH = asked('reach', 1.35)
 const ROLLED: Shape = { at: even(asked('strips', 10)), upright: true, lag: .254, dark: [.24, .16], eye: 0 }
 const SHAPES: Record<'soft' | 'upright' | 'about' | 'deep', Shape> = {
-  soft: { at: BENT, upright: false, lag: .23, dark: [.2, .1], eye: 0 },
+  soft: { at: asked('cuts', 6) === 8 ? [0, .17, .32, .45, .57, .68, .78, .89] : [0, .18, .35, .52, .69, .85], upright: false, lag: asked('lag', .23), dark: [.26, .2], eye: 0 },
   upright: { at: BENT, upright: true, lag: .23, dark: [.2, .1], eye: 0 },
   about: ROLLED,
   deep: { ...ROLLED, eye: asked('eye', 9000) },
@@ -198,7 +207,7 @@ const SHAPES: Record<'soft' | 'upright' | 'about' | 'deep', Shape> = {
 function creasesOf(width: number, height: number, { at, upright, lag }: Shape, head: boolean): Crease[] {
   const end = at[at.length - 1], behind = (share: number) => lag * (1 - share / end)
   if (upright) return at.map(u => ({ x: u * width, y: 0, dx: 0, dy: -1, lag: behind(u) }))
-  const reach = height * .95, apex = head ? -reach : height + reach
+  const reach = height * REACH, apex = head ? -reach : height + reach
   const most = Math.atan(width / reach)
   return at.map(share => {
     const angle = share * most
@@ -321,7 +330,7 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
     const now = document.createElement('div')
     survey(now, column, page)
     const all = surveys.get(now) ?? [], print = strokesOf(all)
-    if (print === laid) return
+    if (print === laid || asked('norestroke', 0)) return
     laid = print
     for (const redo of restroke) redo(all)
   }
@@ -329,9 +338,9 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
     // Out from the spine is d on the leaf's front and −d on its back, as each page lies when flat.
     const way = back ? -d : d, last = i === creases.length - 1
     let cutout = paperOf(way > 0 ? 'right' : 'left', width, height)
-    if (i) cutout = cut(cutout, creases[i], 1, 0)
-    // Under its outer neighbour by a little, so no light comes through the crease.
-    if (!last) cutout = cut(cutout, creases[i + 1], -1, 1.5)
+    // Neighbours overlap: seen nearly edge-on the overlap closes up too, and the shadow beneath drew a line along the crease.
+    if (i) cutout = cut(cutout, creases[i], 1, LAP)
+    if (!last) cutout = cut(cutout, creases[i + 1], -1, LAP)
     if (cutout.length < 3) return null
     const leafLeft = parseFloat(leaf.style.left)
     const xs = cutout.map(p => spine + way * p[0]), ys = cutout.map(p => top + p[1])
@@ -348,12 +357,14 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
     if (page && copy) copyPrint(page, copy)
     copy?.classList.remove('nr-arriving', 'nr-departing')
     // A word is on this cut unless all of it lies past one of its creases.
-    const past = (word: Word, crease: Crease, side: 1 | -1) => [word.left, word.right].every(x => [word.top, word.foot].every(y => {
+    const past = (word: Spot, crease: Crease, side: 1 | -1) => [word.left, word.right].every(x => [word.top, word.foot].every(y => {
       const out = way > 0 ? x : width - x
       return side * ((out - crease.x) * -crease.dy + (y - crease.y) * crease.dx) < -6
     }))
-    const shown = (word: Word) => !(i && past(word, creases[i], 1)) && !(!last && past(word, creases[i + 1], -1))
+    const shown = (word: Spot) => !(i && past(word, creases[i], 1)) && !(!last && past(word, creases[i + 1], -1))
     fill(inner, leaf, shown)
+    wears.set(inner, mark => { const x = parseFloat(mark.style.left) - leafLeft, y = parseFloat(mark.style.top) - top; return shown({ left: x - 4, right: x + 44, top: y - 4, foot: y + 44 }) })
+    inner.querySelectorAll<HTMLElement>(':scope > .nr-margin-number').forEach(mark => { if (!shows(inner, mark)) mark.remove() })
     if (back) restroke.push(all => {
       for (const line of inner.querySelectorAll<HTMLElement>('[data-lab-line]')) {
         const now = all[Number(line.dataset.labLine)]
@@ -367,7 +378,7 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
     // The shade between two creases, exact at both: it is a function of the direction from the point they meet in.
     const ax = spine - left + way * creases[i].x, ay = creases[i].y + top - up
     const angle = (k: number) => Math.atan2(creases[Math.min(k, creases.length - 1)].dx, Math.abs(creases[Math.min(k, creases.length - 1)].dy))
-    const reach = upright ? 0 : last ? Math.atan(width / (height * .95)) : angle(i + 1)
+    const reach = upright ? 0 : last ? Math.atan(width / (height * REACH)) : angle(i + 1)
     const shade = (outer: boolean) => {
       let background: string
       if (upright) {
@@ -379,30 +390,47 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
         // Clockwise from up at the foot's point; from down at the head's.
         const head = grip.head, sign = head ? -way : way, a0 = angle(i), a1 = reach
         const [lo, hi] = sign > 0 ? [a0, a1] : [-a1, -a0], dark = sign > 0 !== outer
-        background = `conic-gradient(from ${n((head ? Math.PI : 0) + lo, 5)}rad at ${n(ax)}px ${n(ay)}px, rgba(0,0,0,${dark ? 1 : 0}) 0, rgba(0,0,0,${dark ? 0 : 1}) ${n(hi - lo, 5)}rad)`
+        // The first tone is held before the crease too: a cone's end and start meet there, and the jump drew a line along it.
+        const hold = .3, first = `rgba(0,0,0,${dark ? 1 : 0})`
+        background = `conic-gradient(from ${n((head ? Math.PI : 0) + lo - hold, 5)}rad at ${n(ax)}px ${n(ay)}px, ${first} 0, ${first} ${hold}rad, rgba(0,0,0,${dark ? 0 : 1}) ${n(hi - lo + hold, 5)}rad)`
       }
       return box('nr-strip-light', { inset: '0', background })
     }
     const near = shade(false), far = shade(true)
     // Type seen almost edge-on closes up to a dark stroke: there the paper catches the light instead.
     const pale = box('nr-strip-light', { inset: '0', background: 'var(--nr-paper)' })
-    facet.append(pale, near, far)
+    if (!asked('nolight', 0)) facet.append(pale, near, far)
     return { i, back, facet, near, far, pale }
   }
   empty(folding); empty(unfolding)
   // From the spine out, so a facet lies over the one inside it.
   const facets = creases.flatMap((_, i) => [facetOf(folding, i, false), facetOf(unfolding, i, true)]).filter(f => !!f)
-  // The shadow on the page under the leaf: beside its free edge, at its slant.
-  const shadow = (leaf: HTMLElement, way: number) => {
-    const band = box('nr-lab-shade', {
-      left: way > 0 ? '0' : 'auto', right: way > 0 ? 'auto' : '0', top: '-30%', width: `${Math.round(width * .42)}px`, height: '160%', opacity: '0',
-      transformOrigin: way > 0 ? '0 50%' : '100% 50%',
-      background: `linear-gradient(${way > 0 ? 'to right' : 'to left'}, rgba(0,0,0,.9), rgba(0,0,0,.44) 20%, rgba(0,0,0,.14) 52%, transparent)`,
-    })
-    return { band, clip: box('nr-curl-shadow-clip', { left: leaf.style.left, top: leaf.style.top, width: leaf.style.width, height: leaf.style.height, clipPath: leaf.style.clipPath }, band) }
+  // The leaf's own shadow: its outline as the light throws it on the pages beneath, one soft shape however the leaf bends.
+  // It lies under the whole leaf, so no bare paper shows below a lifted corner like a second sheet.
+  const cast = creases.map((_, i) => {
+    let cutout = paperOf(d > 0 ? 'right' : 'left', width, height)
+    if (i) cutout = cut(cutout, creases[i], 1, 0)
+    if (i < creases.length - 1) cutout = cut(cutout, creases[i + 1], -1, 1.5)
+    return box('nr-lab-cast', { left: `${spine}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, marginLeft: d > 0 ? '0' : `${-width}px`, transformOrigin: d > 0 ? '0 0' : '100% 0',
+      background: '#000', clipPath: `polygon(${cutout.map(([x, y]) => `${n(d > 0 ? x : width - x)}px ${n(y)}px`).join(',')})` })
+  })
+  const shadow = box('nr-lab-shadow', { inset: '0', opacity: '0', filter: `blur(${Math.round(width * asked('blur', .034))}px)` }, ...cast)
+  // The pages and what falls on them keep to the book; the leaf itself is a sheet in the air and is cut by nothing.
+  const lifted = kind === 'soft' || eye > 0
+  const ground = box('nr-lab', { inset: '0', clipPath: spreadClip(width, height) }, held, shadow)
+  const air = box('nr-lab', { inset: '0', ...(lifted ? {} : { clipPath: spreadClip(width, height) }) }, ...facets.map(f => f.facet), ...(fold ? [fold] : []))
+  // The backs are out of sight until the leaf stands up: drawn after it has started, the outermost first.
+  const late = asked('late', 2)
+  if (late) {
+    const backs = facets.filter(f => f.back).map(f => f.facet)
+    for (const el of backs) el.style.visibility = 'hidden'
+    let frame = 0
+    const next = () => { if (++frame > late) { const el = backs.pop(); if (el) el.style.visibility = ''; if (asked('all', 0)) while (backs.length) backs.pop()!.style.visibility = '' } if (backs.length) requestAnimationFrame(next) }
+    requestAnimationFrame(next)
   }
-  const leaving = shadow(folding, d), landing = shadow(held, -d)
-  layer.append(box('nr-lab', { inset: '0', clipPath: eye ? 'none' : spreadClip(width, height) }, held, leaving.clip, landing.clip, ...facets.map(f => f.facet), ...(fold ? [fold] : [])))
+  if (asked('noshadow', 0)) shadow.remove()
+  if (asked('noblur', 0)) shadow.style.filter = 'none'
+  layer.append(ground, air)
 
   const last = creases.length - 1, drawn = keyframesFor([width, height, kind, grip.head, d].join())
   // How dark a facet's paper is: its front greys as it stands up, its back stays bright.
@@ -426,7 +454,7 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
       }
       frames.push({ offset: s.offset, transform: show(s), opacity: turned === back ? 1 : 0 })
       const c = (k: number) => s.facets[clamp(k, 0, last)].c
-      light.push({ offset: s.offset, opacity: .85 * Math.exp(-((c(i) / .2) ** 2)) })
+      light.push({ offset: s.offset, opacity: .85 * Math.exp(-((c(i) / asked('pale', .09)) ** 2)) })
       inner.push({ offset: s.offset, opacity: dark((c(i - 1) + c(i)) / 2, back) })
       outer.push({ offset: s.offset, opacity: dark((c(i) + c(i + 1)) / 2, back) })
     }
@@ -435,20 +463,24 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
   }
   return () => {
     const tracks: Track[] = facets.flatMap(tracksOf)
-    const lean: { leave: Keyframe[]; land: Keyframe[] } = { leave: [], land: [] }
     const facetAt = (y: number) => { let k = 0; creases.forEach((crease, i) => { if ((width - crease.x) * -crease.dy + (y - crease.y) * crease.dx >= 0) k = i }); return k }
-    const headFacet = facetAt(0), footFacet = facetAt(height), edge = width * .975
+    const headFacet = facetAt(0), footFacet = facetAt(height), edge = width * .975, depth: Keyframe[] = [], falls: Keyframe[][] = cast.map(() => [])
     hand.path = []
     for (const s of moves.list) {
       const a = s.at(headFacet, edge, 0), b = s.at(footFacet, edge, height)
       hand.path.push(grip.head ? a[0] : b[0])
-      const middle = (a[0] + b[0]) / 2, slant = Math.atan2(a[0] - b[0], height), rise = clamp(-(a[2] + b[2]) / 2 / width, 0, 1)
-      const turn = `translateX(${n(d * middle)}px) rotate(${n(d * slant, 4)}rad) scaleX(${n(.25 + .9 * rise, 3)})`
-      lean.leave.push({ offset: s.offset, transform: turn, opacity: .36 * rise ** .6 * clamp(1.4 * middle / width + .35, 0, 1) })
-      lean.land.push({ offset: s.offset, transform: turn, opacity: .34 * rise ** .6 * clamp(.3 - 1.6 * middle / width, 0, 1) })
+      const rise = clamp(-(a[2] + b[2]) / 2 / width, 0, 1)
+      depth.push({ offset: s.offset, opacity: asked('shade', .34) * Math.min(1, rise * 2.2) ** .7 })
+      // The lamp stands at the upper left: what is higher throws its shadow further down and to the right.
+      // It folds by the leaf's own steps (show): a bare matrix through edge-on is spun round by the browser between two
+      // samples, and a stray band of shadow shot over the page.
+      cast.forEach((_, i) => {
+        const f = s.facets[i], up = -s.at(i, (creases[i].x + (creases[i + 1]?.x ?? width)) / 2, height / 2)[2]
+        falls[i].push({ offset: s.offset, transform: `translate(${n(d * f.x + .05 * up)}px, ${n(f.y + .09 * up)}px) rotate(${n(d * f.r1, 5)}rad) scaleX(${n(f.c, 5)}) rotate(${n(d * f.r2, 5)}rad)` })
+      })
     }
     if (fold) tracks.push([fold, [{ opacity: 1, offset: 0 }, { opacity: 0, offset: .3 }, { opacity: 0, offset: .86 }, { opacity: 1, offset: .99 }, { opacity: 1, offset: 1 }]])
-    tracks.push([leaving.band, lean.leave], [landing.band, lean.land])
+    tracks.push([shadow, depth], ...cast.map((el, i): Track => [el, falls[i]]))
     return tracks
   }
 }

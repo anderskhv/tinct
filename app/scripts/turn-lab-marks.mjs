@@ -37,8 +37,9 @@ const seen = page => page.evaluate(() => {
   const live = { left: {}, right: {} }
   for (const [k, q] of Object.entries(kinds)) for (const side of ['left', 'right']) live[side][k] = [...document.querySelectorAll(q)].filter(e => !e.closest('.nr-leaf-layer, .lab-page-measure') && e.getBoundingClientRect().width && (mid(e.getBoundingClientRect()) < spine) === (side === 'left')).length
   const of = root => Object.fromEntries(Object.entries(kinds).map(([k, q]) => [k, root.querySelectorAll(q).length]))
-  // A cut of the leaf carries the strokes it shows: together the cuts must carry every one, wherever it stands.
-  const share = faces => { const all = new Set(faces.flatMap(e => [...e.querySelectorAll(kinds.strokes)].map(x => x.dataset.highlightId + x.getAttribute('style')))).size; return faces.map(e => ({ ...of(e), strokes: all })) }
+  // A cut of the leaf carries the strokes and the note marks it shows: together the cuts must carry every one, wherever it stands.
+  const all = (faces, q, name) => new Set(faces.flatMap(e => [...e.querySelectorAll(q)].map(name))).size
+  const share = faces => { const strokes = all(faces, kinds.strokes, x => x.dataset.highlightId + x.getAttribute('style')), numbers = all(faces, kinds.numbers, x => x.outerHTML); return faces.map(e => ({ ...of(e), strokes, numbers })) }
   // The leaf's whole faces: today's text panel, a peel's leaf, every facet.
   const faces = back => [...layer.querySelectorAll('.nr-strip, .nr-lab-half > .nr-leaf')].filter(e => e.classList.contains('is-arriving') === back && e.querySelector('[data-testid="nr-text"]'))
   return { live, front: share(faces(false)), back: share(faces(true)), held: [...layer.querySelectorAll('.is-held')].map(of) } })

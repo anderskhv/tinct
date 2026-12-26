@@ -35,10 +35,12 @@ await Promise.all(option('--turn', 'soft').split(',').map(async turn => {
     const file = path.join(out, `${engine}-${turn}-${key}-${String(k).padStart(3, '0')}.png`)
     await page.screenshot({ path: file }); names.push(file)
   }
-  const sheet = await browser.newPage({ viewport: { width: 1840, height: 100 } })
-  await sheet.setContent(`<body style="margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#111">${names.map(f => `<img style="width:100%" src="data:image/png;base64,${fs.readFileSync(f, 'base64')}">`).join('')}`)
-  await sheet.screenshot({ path: path.join(out, `${engine}-${turn}-${key}-sheet.png`), fullPage: true })
-  if (!args.includes('--frames')) for (const f of names) fs.unlinkSync(f)
+  if (!args.includes('--frames')) {
+    const sheet = await browser.newPage({ viewport: { width: 1840, height: 100 } })
+    await sheet.setContent(`<body style="margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#111">${names.map(f => `<img style="width:100%" src="data:image/png;base64,${fs.readFileSync(f, 'base64')}">`).join('')}`)
+    await sheet.screenshot({ path: path.join(out, `${engine}-${turn}-${key}-sheet.png`), fullPage: true })
+    for (const f of names) fs.unlinkSync(f)
+  }
   console.log(turn, 'done')
 }))
 await browser.close()
