@@ -13,7 +13,8 @@
     style.textContent = '@view-transition{navigation:auto}'
     // During a book opening this would override the phone's WebKit opt-out. Install it for the trip back only.
     if (root.hasAttribute('data-nr-book-opening')) {
-      addEventListener('pageshow', function () { document.head.append(style) }, { once:true })
+      // Only once this page is revealed: `pageshow` can come before the first paint.
+      addEventListener('pagereveal', function () { requestAnimationFrame(function () { document.head.append(style) }) }, { once:true })
     } else addEventListener('pagereveal', function (event) {
       var transition = event.viewTransition
       if (!transition) return

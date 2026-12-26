@@ -240,11 +240,16 @@ export function startOpening(record: OpeningRecord, options: { reduced: boolean;
   // WebKit can paint the new document before pagereveal builds the stage.
   // Until then use the same shelf tone as the waiting phone picture. The
   // selector expires as soon as the stage is built or the opening aborts.
-  const preview = !record.vt && !record.delight && !options.reduced && record.motion === 'cover' ? primePhoneShelf(record) : null
+  const preview = !record.vt && !record.delight && !options.reduced ? primePhoneShelf(record) : null
   if (preview?.tone) style.textContent += `html[data-nr-book-opening=""],html[data-nr-book-opening=""] body { background-color:${preview.tone} !important; }\n`
   ;(doc.head || html).append(style)
   const primed = record.delight && !options.reduced ? primeFlight(record) : null
-  const go = (vt: ViewTransition | null) => {
+  const go = (given: ViewTransition | null) => {
+    // Only a transition the library asked for. WebKit keeps the library's picture in front and never draws the book over
+    // it (Anders's iPhone, 26 Dec 2026: the shelf dimmed, no book, then the title page), and both pages opt in for
+    // Continue's sake: a page whose `pageshow` came before its first paint got one here.
+    if (given && !record.vt) { try { given.ready.catch(() => {}); given.skipTransition() } catch { /* already over */ } }
+    const vt = record.vt ? given : null
     preview?.root.remove()
     if (!openingFitsWindow(record, window.innerWidth, window.innerHeight)) {
       try { window.sessionStorage.removeItem('tinct:desk-shelf') } catch { /* unavailable */ }
@@ -1159,7 +1164,8 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     window.clearTimeout(giveUp)
     trace.ready = performance.now()
     if (readyInfo.surface !== view && mode === 'cover') { mode = 'settle'; trace.settled = `the reader landed on a ${readyInfo.surface}` }
-    if (mode === 'cover' && late()) { mode = 'settle'; trace.settled = `the reader was not ready ${OPENING_LATE_MS / 1000} s after the tap` }
+    // The phone's book rests in the middle for a late reader and then opens: a title page in its place is a jump.
+    if (mode === 'cover' && !phone && late()) { mode = 'settle'; trace.settled = `the reader was not ready ${OPENING_LATE_MS / 1000} s after the tap` }
     // The desktop's flights stood on the shelf for the reader: the page quiet, the book flies.
     if (deskHeld && !deskMoved) { deskReady = true; return }
     landReady()

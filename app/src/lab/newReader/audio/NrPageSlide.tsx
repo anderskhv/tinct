@@ -57,11 +57,21 @@ const LANDING_MS = 4000
 interface Paper { background: string; blend?: string; stock?: HTMLCanvasElement | null; shade: string }
 
 /** The page beside this one, for a picture of it under a fold; `turn` goes there. */
-export interface NrNeighbour { page: ReactNode; /** The chapter it is in. */ chapter: number; /** Its numeral at the foot. */ foot: string | null; turn: () => void }
+export interface NrNeighbour { page?: ReactNode;
+  /** The book's title pages lie over the reader, outside its page: pictures of the page folded (`here`) and of the one beside it, ready made. */
+  here?: HTMLElement; picture?: HTMLElement;
+  /** The chapter it is in. */ chapter: number; /** Its numeral at the foot. */ foot: string | null; turn: () => void }
 
 interface SlideProps { chapter?: number; /** What else is printed on a page (its notes' marks), for its picture. */ print?: (wrap: HTMLElement, chapter: number | undefined, top: number) => HTMLElement[]; neighbour?: (direction: 1 | -1) => NrNeighbour | null; /** Turn from the page's outer margin; false: the page takes no turns now. */ onEdge?: (direction: 1 | -1 | 0) => boolean; turn: NrSlideTurn | null; holdChapter?: boolean; /** The way a held page leaves once its chapter is there; null: a jump. */ chapterTurn?: NrSlideTurn['direction'] | null }
 interface HeldPage { hold: true; old: HTMLElement | null }
 interface Snapshot { nonce: number; direction: NrSlideTurn['direction']; old: HTMLElement | null; fade: boolean }
+
+/** A title page's picture (opening/frontFold.ts `frontPicture`) on a sheet that starts at `top` in the window. */
+function placeFront(picture: HTMLElement, top: number): HTMLElement {
+  const copy = picture.cloneNode(true) as HTMLElement, { left, top: y, width, height } = copy.dataset
+  Object.assign(copy.style, { position: 'absolute', left: `${left}px`, top: `${Number(y) - top}px`, right: 'auto', bottom: 'auto', width: `${width}px`, height: `${height}px` })
+  return copy
+}
 
 function motionMode(): 'slide' | 'fade' | 'none' {
   if (typeof document === 'undefined') return 'none'
@@ -226,7 +236,7 @@ export class NrPageSlide extends Component<SlideProps> {
 
   // ── Swipe to fold ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-  private press: { id: number; x: number; y: number; at: number; word: boolean; margin: boolean; /** On the bar or the page number: a swipe there folds, a tap is theirs. */ edge: boolean; link: boolean; target: EventTarget | null; trail: Array<[number, number]> } | null = null
+  private press: { id: number; x: number; y: number; at: number; word: boolean; margin: boolean; /** On the bar or the page number: a swipe there folds, a tap is theirs. */ edge: boolean; link: boolean; /** On the book's title pages: a tap is theirs. */ front: boolean; claimed?: boolean; target: EventTarget | null; trail: Array<[number, number]> } | null = null
   private fold: { parts: FoldParts; direction: 1 | -1; at: FoldAt; from: number; chapter: number; turn: () => void; landing?: 'moving' | 'waiting'; turned?: boolean; home: number | undefined } | null = null
   private landTimer = 0
   private calmTimer = 0
@@ -260,7 +270,10 @@ export class NrPageSlide extends Component<SlideProps> {
     const touch = event.touches[0], target = event.target instanceof Element ? event.target : null
     if (event.touches.length !== 1 || !event.cancelable || !target || touch.clientX > SAFARI_EDGE && touch.clientX < window.innerWidth - SAFARI_EDGE) return
     if (target.closest('button, a, input, textarea, select, [contenteditable="true"]') || document.documentElement.hasAttribute('data-nr-open') || !this.props.onEdge?.(0)) return
-    if (target === this.surface || target.matches('.lab-body, .nr-room') || target.closest('.lab-page-wrap, .nr-header.is-phone, .nr-foot.is-phone')) event.preventDefault()
+    if (target === this.surface || target.matches('.lab-body, .nr-room') || target.closest('.lab-page-wrap, .nr-header.is-phone, .nr-foot.is-phone, .nr-front.is-page')) {
+      event.preventDefault()
+      if (this.press) this.press.claimed = true
+    }
   }
 
   private onTouchMove = (event: TouchEvent) => { if (this.press && this.fold && event.cancelable) event.preventDefault() }
@@ -275,13 +288,15 @@ export class NrPageSlide extends Component<SlideProps> {
     const edge = !!target.closest('.nr-header.is-phone, .nr-foot.is-phone') && !document.documentElement.hasAttribute('data-nr-open')
     // The chapter end's links are the page's own words: a tap is theirs, a swipe that starts on one folds.
     const link = !edge && !!target.closest('.lab-passage .nr-end button')
+    // So are the pills and links of the title pages; a list that opens of its own keeps its press.
+    const front = !!target.closest('.nr-front.is-page') && !target.closest('select, input, textarea')
     const margin = edge || target === this.surface || target.matches('.lab-body, .lab-page-wrap, .nr-room')
-    if (!margin && !target.closest('.lab-passage') || !edge && !link && target.closest('button, a, input, textarea, select') || margin && !this.props.onEdge?.(0)) return
+    if (!front && (!margin && !target.closest('.lab-passage') || !edge && !link && target.closest('button, a, input, textarea, select') || margin && !this.props.onEdge?.(0))) return
     // A page still coming down is put down at once: the next one can be taken straight away.
     // Turned only now, under the finger, the text it touched is gone and the passage never hears this press: it is ours.
     const early = !!this.fold && !this.fold.turned
     if (!this.finishFold()) return
-    this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, word: !early && !(event as NrPaperPress).nrPaper && !!target.closest('.lab-hearing-line'), margin: margin || early, edge, link, target, trail: [[event.timeStamp, event.clientX]] }
+    this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, word: !early && !(event as NrPaperPress).nrPaper && !!target.closest('.lab-hearing-line'), margin: margin || early, edge, link: link || front && !!target.closest('button, a'), front, target, trail: [[event.timeStamp, event.clientX]] }
   }
 
   private onMove = (event: PointerEvent) => {
@@ -318,6 +333,11 @@ export class NrPageSlide extends Component<SlideProps> {
       if (direction) this.props.onEdge?.(direction)
       return
     }
+    // A touch claimed from Safari at the screen's edge has no click of its own.
+    if (press.front && press.claimed && !this.fold && event.type === 'pointerup' && event.timeStamp - press.at <= 500
+      && Math.max(Math.abs(event.clientX - press.x), Math.abs(event.clientY - press.y)) <= 10) {
+      press.target?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: event.clientX, clientY: event.clientY }))
+    }
     // A swipe that began on a button of the bar, or on a chapter end's link, is not a press of it.
     if ((press.edge || press.link) && this.fold && event.type === 'pointerup') {
       const swallow = (click: Event) => { click.preventDefault(); click.stopPropagation() }
@@ -347,37 +367,54 @@ export class NrPageSlide extends Component<SlideProps> {
     this.spread(box)
     layer.append(host)
     let other: HTMLElement | null = null
-    try {
+    if (beside.picture || !beside.page) {
+      host.remove()
+      other = beside.picture ? this.frontSheet(beside.picture, this.paper(1), box.top) : copyPage(wrap, this.paper(1), box.top, this.props.print?.(wrap, beside.chapter, box.top))
+    } else try {
       flushSync(() => this.setState({ beside: { page: beside.page, host } }))
       other = copyPage(host, this.paper(1), box.top, this.props.print?.(host, beside.chapter, box.top))
     } finally {
       flushSync(() => this.setState({ beside: null }))
       host.remove()
     }
-    const here = copyPage(wrap, this.paper(0), box.top, this.props.print?.(wrap, this.props.chapter, box.top))
+    const here = beside.here ? this.frontSheet(beside.here, this.paper(0), box.top) : copyPage(wrap, this.paper(0), box.top, this.props.print?.(wrap, this.props.chapter, box.top))
     if (!other || !here) { layer.replaceChildren(); return false }
-    this.printEdges(here, null, box.top)
-    this.printEdges(other, beside, box.top)
+    if (!beside.here) this.printEdges(here, null, box.top)
+    if (!beside.picture) this.printEdges(other, beside, box.top)
+    // The way back to the library stands in the corner of both.
+    const leave = !beside.picture && beside.here?.querySelector('.nr-title-back')
+    if (leave) other.append(quiet(leave.cloneNode(true) as HTMLElement))
     const front = direction > 0 ? here : other, under = direction > 0 ? other : here
     // The other side of the paper, with the print faintly through it.
     const back = document.createElement('div')
     back.className = 'nr-slide-page is-back'
     dressSheet(back, this.paper(2))
-    const through = front.querySelector(':scope > .lab-page-wrap')?.cloneNode(true)
+    const through = front.querySelector(':scope > :is(.lab-page-wrap, .nr-front)')?.cloneNode(true)
     if (through) back.append(through)
     const parts = buildFold(under, front, back, width, box.height)
     this.fold = { parts, direction, at: { edge: direction > 0 ? width : -width, y: 0, tilt: 0 }, from: Math.sign(dx) * FOLD_START, chapter: beside.chapter, home: this.props.chapter, turn: beside.turn }
     layer.append(parts.root)
     this.calm()
     for (const shade of layer.querySelectorAll('.nr-slide-fold')) shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SHADE_OUT_MS, fill: 'both' })
-    for (const edge of this.edges()) edge.setAttribute('data-nr-folding', '')
+    for (const edge of this.edges(true)) edge.setAttribute('data-nr-folding', '')
+    // Under the pictures the chapter behind the title pages may show (opening/styles.css).
+    layer.closest('.lab')?.toggleAttribute('data-nr-front-fold', !!beside.here)
     return true
   }
 
   /** The bar's words and the page number: printed on the sheet, they fold with it. */
-  private edges(): HTMLElement[] {
+  private edges(front = false): HTMLElement[] {
     const root = this.layer?.closest('.lab')
-    return root ? [...root.querySelectorAll<HTMLElement>('.nr-header.is-phone, .nr-foot.is-phone')] : []
+    return root ? [...root.querySelectorAll<HTMLElement>(`.nr-header.is-phone, .nr-foot.is-phone, .nr-title-back${front ? ', .nr-front.is-page' : ''}`)].filter(edge => !edge.closest('.nr-slide-layer')) : []
+  }
+
+  /** A picture of one of the title pages on its sheet of paper. */
+  private frontSheet(picture: HTMLElement, paper: Paper, top: number): HTMLElement {
+    const sheet = document.createElement('div')
+    sheet.className = 'nr-slide-page'
+    dressSheet(sheet, paper)
+    sheet.append(quiet(placeFront(picture, top)))
+    return sheet
   }
 
   private printEdges(sheet: HTMLElement, beside: NrNeighbour | null, top: number) {
@@ -530,7 +567,10 @@ export class NrPageSlide extends Component<SlideProps> {
     this.held = null
     for (const animation of running) animation.cancel()
     window.clearTimeout(this.landTimer)
-    if (this.fold) for (const edge of this.edges()) edge.removeAttribute('data-nr-folding')
+    if (this.fold) {
+      for (const edge of this.edges(true)) edge.removeAttribute('data-nr-folding')
+      this.layer?.closest('.lab')?.removeAttribute('data-nr-front-fold')
+    }
     this.fold = null
     this.layer?.replaceChildren()
     this.settleCalm()
