@@ -10,6 +10,9 @@ import '../core/leafClip'
 // The pictures of the library's first frame, fetched while the reader sits idle (core/libraryWarm.ts): for the way back.
 import '../core/libraryWarm'
 
+// The desktop's turning leaf (core/softLeaf.ts): a phone or a touch tablet never fetches it.
+if (typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches) void import('../core/softLeaf').catch(() => {})
+
 export { NrEditionPanel } from './NrEditionPanel'
 export { NrBibleContents } from './NrBibleContents'
 export { NrBibleSearch, parseBibleReference } from './NrBibleSearch'

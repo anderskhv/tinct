@@ -1,48 +1,31 @@
 /**
- * Prototype, never in a normal build (VITE_TURN_LAB=1): softer page turns for the desktop spread, beside today's
- * (NrLeafCurl). `?turn=today|peel|soft|upright|about|deep` or the switch at the foot chooses.
+ * The desktop's page turn (Anders, 26 Dec 2026: "I like the new page turns"): the whole leaf turns about the spine,
+ * bent, its lower outer corner ahead. The paper is a cone: flat facets between creases that fan out from one point on
+ * the spine's line below the book. Creases never move in the paper, so each facet is a fixed cut of the page and only
+ * its transform changes.
  *
- *   peel     the phone's fold (audio/pageFold.ts): a slanted crease runs from the lower outer corner to the spine and
- *            the paper lies face down past it. Two moving copies of the page.
- *   soft     the whole leaf turns about the spine, bent, its lower outer corner ahead. The paper is a cone: flat facets
- *            between creases that fan out from one point on the spine's line below the book. Creases never move in the
- *            paper, so each facet is a fixed cut of the page and only its transform changes.
- *   upright  the same bend with upright creases: soft, but square to the book.
- *   about    the turn on our own /about page (public/lab/about/landing.js, "the page turns"): many narrow upright strips,
- *            each hinged on the last and a little behind it, so the sheet rolls over as one curve, with that page's shade.
- *            There the pages are pictures; here every strip holds the live text, as pictures of it do not match the page.
- *   deep     the same with a little perspective: the one turn here that rises past the head and foot of the book.
+ * It is drawn straight from above, without perspective, as NrLeafCurl is (the page keeps its size, 16 Dec 2026). A
+ * tilted flat facet seen from above is translate · rotate · scaleX · rotate, which browsers move between two samples
+ * part by part, without 3D. Everything animated is a transform or an opacity.
  *
- * All but the last are drawn straight from above (no perspective) and cut to the two resting papers, so nothing stands taller than
- * the page. A tilted flat facet seen from above is translate · rotate · scaleX · rotate, which browsers move between two
- * samples part by part, without 3D. Everything animated is a transform or an opacity.
+ * Only a mouse's two-page spread turns this way, and only there is this file fetched, after the first page
+ * (editions/later.ts). A touch tablet keeps NrLeafCurl, and so does a turn made before this file is in.
+ * NrLeafTurn makes the page copies and reaches this file through the window, as it does the leaf's clip.
  */
 import type { CurlParts } from './NrLeafCurl'
 import { plateOutline, spreadClip } from './leafClip'
-import { copyPrint } from '../realism/copyPrint'
 
-export type TurnKind = 'today' | 'peel' | 'soft' | 'upright' | 'about' | 'deep'
-export const TURN_KINDS: TurnKind[] = ['today', 'peel', 'soft', 'upright', 'about', 'deep']
-const KEY = 'tinct:turn-lab'
-export const LAB_MS: Record<Exclude<TurnKind, 'today'>, number> = { peel: 520, soft: 560, upright: 560, about: 600, deep: 600 }
+const TURN_MS = 560
 const SAMPLES = 40
 
-try {
-  const asked = new URLSearchParams(location.search).get('turn')
-  if (TURN_KINDS.includes(asked as TurnKind)) localStorage.setItem(KEY, asked!)
-} catch { /* today's turn */ }
+/** What the reader's own files lend: imported here they would be split out of its first bundle. */
+export interface SoftLeafTools { quiet: (copy: HTMLElement) => HTMLElement; copyPrint: (from: HTMLElement, to: HTMLElement) => void; bindingAtRest: (layer: HTMLElement, margin: number) => HTMLCanvasElement | null }
 
-export function turnKind(): TurnKind {
-  try { const kept = localStorage.getItem(KEY) as TurnKind; return TURN_KINDS.includes(kept) ? kept : 'soft' } catch { return 'soft' }
-}
-export function setTurnKind(kind: TurnKind) { try { localStorage.setItem(KEY, kind) } catch { /* this page keeps its turn */ } }
-
-export function labWanted(layer: HTMLElement): Exclude<TurnKind, 'today'> | null {
-  const kind = turnKind()
-  return kind !== 'today'
-    && matchMedia('(hover: hover) and (pointer: fine)').matches
+/** A mouse, the two-page spread, and the photographed book under it. */
+export function wanted(layer: HTMLElement): boolean {
+  return matchMedia('(hover: hover) and (pointer: fine)').matches
     && layer.closest('.lab')?.getAttribute('data-nr-layout') === 'spread'
-    && !!layer.parentElement?.querySelector('.nr-book[data-nr-plate="ready"]') ? kind : null
+    && !!layer.parentElement?.querySelector('.nr-book[data-nr-plate="ready"]')
 }
 
 /**
@@ -59,13 +42,11 @@ type Spot = Pick<Word, 'left' | 'right' | 'top' | 'foot'>
 const wears = new WeakMap<Element, (mark: HTMLElement) => boolean>()
 export const shows = (inner: Element, mark: HTMLElement) => wears.get(inner)?.(mark) ?? true
 interface Word { text: string; /** The word as marked, or a stroke, where it is more than its text. */ el: HTMLElement | null; stroke: boolean; w: number; x: number; y: number; h: number; /** Its box on the page. */ left: number; top: number; right: number; foot: number }
-/** The reader's own quietPageCopy, handed in (NrLeafTurn): imported here it would split the reader's first bundle. */
-let quiet = (copy: HTMLElement) => copy
-export function useQuiet(own: typeof quiet) { quiet = own }
-const surveys = new WeakMap<HTMLElement, ({ height: number; words: Word[] } | null)[]>()
-export function survey(leaf: HTMLElement, column: HTMLElement, page: DOMRect) {
-  if (asked('thin', 1) === 2 || turnKind() === 'peel') return
-  const range = document.createRange()
+/** A page's paragraphs, and the ink of its plain words (Dark gives each word its own, not its paragraph's). */
+const surveys = new WeakMap<HTMLElement, ({ height: number; words: Word[] } | null)[]>(), inks = new WeakMap<HTMLElement, string>()
+export function survey(leaf: HTMLElement, column: HTMLElement, page: DOMRect, quiet: SoftLeafTools['quiet']) {
+  const range = document.createRange(), plainWord = column.querySelector('.lab-hearing-line > [class="lab-hearing-word"]')
+  if (plainWord) inks.set(leaf, getComputedStyle(plainWord).color)
   surveys.set(leaf, [...column.querySelectorAll<HTMLElement>('.lab-hearing-line')].map((line, index) => {
     const inside = [...line.children] as HTMLElement[], box = line.getBoundingClientRect()
     if (!box.width || Math.abs(box.width - line.offsetWidth) > .6) return null
@@ -108,21 +89,22 @@ function empty(leaf: HTMLElement) {
   leaf.querySelectorAll<HTMLElement>('.lab-hearing-line').forEach((line, i) => {
     const known = all?.[i]
     if (!known) return
-    Object.assign(line.style, { position: 'relative', boxSizing: 'border-box', height: `${known.height}px` })
+    Object.assign(line.style, { position: 'relative', boxSizing: 'border-box', height: `${known.height}px`, color: inks.get(leaf) ?? '' })
     line.dataset.labLine = String(i)
     line.replaceChildren()
   })
 }
 function lay(word: Word): HTMLElement {
   const el = (word.el?.cloneNode(true) as HTMLElement | undefined) ?? document.createElement('span')
-  if (word.stroke) { if (asked('nostroke', 0)) el.replaceChildren(); if (asked('noblend', 0)) el.style.mixBlendMode = 'normal'; return el }
+  if (word.stroke) return el
   if (!word.el) el.textContent = word.text
   // A marked space is as wide as the justified line made it.
-  el.style.cssText = `position:absolute;left:${word.x}px;top:${word.y}px;line-height:${word.h}px;white-space:pre;text-indent:0${word.el ? `;width:${word.w}px;height:${word.h}px` : ''}`
+  el.style.cssText = `position:absolute;left:${word.x}px;top:${word.y}px;line-height:${word.h}px;white-space:pre;text-indent:0${word.el ? '' : ';color:inherit'}${word.el ? `;width:${word.w}px;height:${word.h}px` : ''}`
   return el
 }
 /** The strokes of the arriving page, measured again a frame after the copy: laid afresh on the cuts that show them. */
-export const strokes = { again: null as ((column: HTMLElement, page: DOMRect) => void) | null }
+let restrokes: ((column: HTMLElement, page: DOMRect) => void) | null = null
+export const restroke = (column: HTMLElement, page: DOMRect) => restrokes?.(column, page)
 function fill(inner: HTMLElement, leaf: HTMLElement, shown: (word: Word) => boolean) {
   const all = surveys.get(leaf)
   if (all) for (const line of inner.querySelectorAll<HTMLElement>('[data-lab-line]')) {
@@ -131,12 +113,6 @@ function fill(inner: HTMLElement, leaf: HTMLElement, shown: (word: Word) => bool
   }
 }
 
-/** Where the hand took the page: which corner leads. A key or a click leads with the lower one. */
-export const grip = { head: false }
-/** The page in the hand (turnLabHand.ts): `path` is where the free edge stands at each sample, px out from the spine. */
-export const hand = { holding: false, still: false, x: 0, path: [0, 0] as number[], duration: 1, running: [] as Animation[], began: null as ((animations: Animation[]) => void) | null }
-
-type Shared = { bindingAtRest: (layer: HTMLElement, margin: number) => HTMLCanvasElement | null }
 type Track = [HTMLElement, Keyframe[]]
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -151,24 +127,8 @@ function box(className: string, style: Partial<CSSStyleDeclaration>, ...children
 }
 
 /** The share of the way at a moment: `calm` 1 starts and ends at rest. A leaf seen from above is eased by its own turning
- *  (it barely moves sideways while nearly flat), so it needs little; the peel slides, and needs more. */
+ *  (it barely moves sideways while nearly flat), so it needs little. */
 const glide = (t: number, calm: number, lead: number) => { const u = clamp(t, 0, 1) ** lead; return u - calm * Math.sin(2 * Math.PI * u) / (2 * Math.PI) }
-
-export function mountLab(kind: Exclude<TurnKind, 'today'>, layer: HTMLElement, parts: CurlParts, shared: Shared): () => Animation[] {
-  layer.style.contain = 'size layout style'
-  parts.held.classList.add('is-held')
-  const motion = kind === 'peel' ? mountPeel(layer, parts, shared) : mountSoft(layer, parts, shared, kind)
-  return () => {
-    // All of it starts in one frame. Safari hands each animation to the compositor with a start of its own: a part set
-    // moving later came to stand beside its neighbours, and the screen stood still for 80 ms while it was added.
-    const animations = motion().map(([element, frames]) => element.animate(frames, { duration: LAB_MS[kind], fill: 'both', easing: 'linear' }))
-    hand.duration = LAB_MS[kind]
-    hand.began?.(animations)
-    return animations
-  }
-}
-
-// ── The bent leaf ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 type V3 = [number, number, number]
 type M3 = [V3, V3, V3]
@@ -181,46 +141,29 @@ function about(x: number, y: number, angle: number): M3 {
 }
 
 interface Crease { /** A point on it and its direction up the page, px from the spine and the page's head. */ x: number; y: number; dx: number; dy: number; lag: number }
-interface Posed { x: number; y: number; z: number; r1: number; c: number; r2: number; angle: number; /** Above 0 while the front is seen. */ front: number }
+interface Posed { x: number; y: number; r1: number; /** Above 0 while the front is seen. */ c: number; r2: number }
 
-/** How a leaf bends: the shares of its width (or of the fan) where it creases, how far behind its free edge the spine's
- *  strip runs, how dark its front and back go as they stand up, and how far off the eye is (px; 0: straight above). */
-interface Shape { at: number[]; upright: boolean; lag: number; dark: [number, number]; eye: number }
-const asked = (name: string, fallback: number) => { try { return Number(new URLSearchParams(location.search).get(name)) || fallback } catch { return fallback } }
-const even = (count: number) => Array.from({ length: count }, (_, k) => k / count)
-// Wider flats by the spine, finer where it curls.
-const BENT = [0, .2, .38, .55, .7, .85]
+/** The shares of the fan where the leaf creases, from the spine out; how far behind its free edge the spine's facet runs;
+ *  how dark its front and its back go as they stand up. */
+const AT = [0, .18, .35, .52, .69, .85], LAG = .23, DARK = [.26, .2]
 /** How far past the book's foot the creases meet, in page heights: the nearer, the more the lower corner leads and the
  *  higher the lifted head stands over the book. */
+const REACH = 1.35
 /** How far the cuts of the leaf reach past their creases, px. */
-const LAP = asked('lap', 3)
-const REACH = asked('reach', 1.35)
-const ROLLED: Shape = { at: even(asked('strips', 10)), upright: true, lag: .254, dark: [.24, .16], eye: 0 }
-const SHAPES: Record<'soft' | 'upright' | 'about' | 'deep', Shape> = {
-  soft: { at: asked('cuts', 6) === 8 ? [0, .17, .32, .45, .57, .68, .78, .89] : [0, .18, .35, .52, .69, .85], upright: false, lag: asked('lag', .23), dark: [.26, .2], eye: 0 },
-  upright: { at: BENT, upright: true, lag: .23, dark: [.2, .1], eye: 0 },
-  about: ROLLED,
-  deep: { ...ROLLED, eye: asked('eye', 9000) },
-}
+const LAP = 3
 
 /** The creases, from the spine out. The part of the leaf before a crease follows the part past it by `lag`. */
-function creasesOf(width: number, height: number, { at, upright, lag }: Shape, head: boolean): Crease[] {
-  const end = at[at.length - 1], behind = (share: number) => lag * (1 - share / end)
-  if (upright) return at.map(u => ({ x: u * width, y: 0, dx: 0, dy: -1, lag: behind(u) }))
-  const reach = height * REACH, apex = head ? -reach : height + reach
-  const most = Math.atan(width / reach)
-  return at.map(share => {
-    const angle = share * most
-    return { x: 0, y: apex, dx: Math.sin(angle), dy: head ? Math.cos(angle) : -Math.cos(angle), lag: behind(share) }
-  })
+function creasesOf(width: number, height: number): Crease[] {
+  const reach = height * REACH, most = Math.atan(width / reach)
+  return AT.map(share => ({ x: 0, y: height + reach, dx: Math.sin(share * most), dy: -Math.cos(share * most), lag: LAG * (1 - share / AT[AT.length - 1]) }))
 }
 
 /** Every facet as it lies at a moment, seen from above: translate(x, y) rotate(r1) scaleX(c) rotate(r2) about the spine's head. */
-function pose(creases: Crease[], shape: Shape, width: number, t: number): { facets: Posed[]; at: (facet: number, x: number, y: number) => V3 } {
+function pose(creases: Crease[], t: number): { facets: Posed[]; at: (facet: number, x: number, y: number) => V3 } {
   let turn: M3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], shift: V3 = [0, 0, 0], before = 0
   const all: { turn: M3; shift: V3 }[] = []
   const facets = creases.map((crease, i) => {
-    const angle = Math.PI * glide((t - crease.lag) / (1 - shape.lag), .46, .9)
+    const angle = Math.PI * glide((t - crease.lag) / (1 - LAG), .46, .9)
     // Up the page is −y; lifting the outer side towards the reader turns about the downward direction.
     const next = mul(turn, about(-crease.dx, -crease.dy, angle - before))
     const hinge = apply(turn, [crease.x, crease.y, 0]).map((v, i) => v + shift[i]) as V3
@@ -231,13 +174,7 @@ function pose(creases: Crease[], shape: Shape, width: number, t: number): { face
     const tilt = Math.hypot(turn[0][2], turn[1][2])
     let r1 = tilt < 1e-4 ? NaN : Math.atan(turn[1][2] / turn[0][2])
     if (tilt >= 1e-4 && Math.abs(turn[0][2]) < 1e-9) r1 = Math.PI / 2
-    // From a near eye a strip shows its back when its outer edge is seen inside its inner one, not when it stands upright.
-    let front = turn[2][2]
-    if (shape.eye) {
-      const seen = (u: number) => { const p = apply(turn, [u, 0, 0]); return (p[0] + shift[0]) / (shape.eye + p[2] + shift[2]) }
-      front = seen(creases[i + 1]?.x ?? width) - seen(crease.x)
-    }
-    return { x: shift[0], y: shift[1], z: -shift[2], r1, c: turn[2][2], r2: 0, angle, front }
+    return { x: shift[0], y: shift[1], r1, c: turn[2][2], r2: 0 }
   })
   return {
     facets,
@@ -249,10 +186,10 @@ function pose(creases: Crease[], shape: Shape, width: number, t: number): { face
 
 interface Sample { offset: number; facets: Posed[]; at: ReturnType<typeof pose>['at'] }
 
-function samples(creases: Crease[], shape: Shape, width: number): { list: Sample[]; flips: { facet: number; sample: Sample }[] } {
+function samples(creases: Crease[]): { list: Sample[]; flips: { facet: number; sample: Sample }[] } {
   const finish = (offset: number, near?: Posed[]): Sample => {
     // The last sample repeats the landed leaf, so WebKit paints it once before the copies go.
-    const p = pose(creases, shape, width, Math.min(1, offset * SAMPLES / (SAMPLES - 1))) as ReturnType<typeof pose> & { all: { turn: M3 }[] }
+    const p = pose(creases, Math.min(1, offset * SAMPLES / (SAMPLES - 1))) as ReturnType<typeof pose> & { all: { turn: M3 }[] }
     p.facets.forEach((f, i) => {
       if (Number.isNaN(f.r1)) f.r1 = near?.[i].r1 ?? 0
       const m = p.all[i].turn, c = Math.cos(f.r1), s = Math.sin(f.r1)
@@ -270,9 +207,9 @@ function samples(creases: Crease[], shape: Shape, width: number): { list: Sample
   for (let k = middle - 1; k >= 0; k--) list[k] = finish(k / SAMPLES, list[k + 1].facets)
   const flips = creases.map((_, facet) => {
     let k = 0
-    while (k < SAMPLES && list[k + 1].facets[facet].front >= 0) k++
+    while (k < SAMPLES && list[k + 1].facets[facet].c >= 0) k++
     let lo = k / SAMPLES, hi = Math.min(1, (k + 1) / SAMPLES)
-    for (let step = 0; step < 20; step++) { const mid = (lo + hi) / 2; if (pose(creases, shape, width, mid * SAMPLES / (SAMPLES - 1)).facets[facet].front >= 0) lo = mid; else hi = mid }
+    for (let step = 0; step < 20; step++) { const mid = (lo + hi) / 2; if (pose(creases, mid * SAMPLES / (SAMPLES - 1)).facets[facet].c >= 0) lo = mid; else hi = mid }
     return { facet, sample: finish(hi, list[k].facets) }
   })
   return { list, flips }
@@ -298,9 +235,9 @@ function paperOf(side: 'left' | 'right', width: number, height: number): Point[]
 }
 
 let kept: { key: string; creases: Crease[]; moves: ReturnType<typeof samples> } | null = null
-function motion(width: number, height: number, kind: keyof typeof SHAPES, head: boolean) {
-  const key = [width, height, kind, head].join()
-  if (kept?.key !== key) { const creases = creasesOf(width, height, SHAPES[kind], head); kept = { key, creases, moves: samples(creases, SHAPES[kind], width) } }
+function motion(width: number, height: number) {
+  const key = `${width}x${height}`
+  if (kept?.key !== key) { const creases = creasesOf(width, height); kept = { key, creases, moves: samples(creases) } }
   return kept
 }
 
@@ -315,24 +252,26 @@ function keyframesFor(key: string) {
   return fresh
 }
 
-function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: CurlParts, shared: Shared, kind: keyof typeof SHAPES): () => Track[] {
-  const shape = SHAPES[kind], { upright, eye } = shape
+/** Mounts the still first frame; the motion is returned, to start in a later one (as mountCurl). */
+export function mount(layer: HTMLElement, { folding, held, unfolding, forward }: CurlParts, { quiet, copyPrint, bindingAtRest }: SoftLeafTools): () => Animation[] {
+  layer.style.contain = 'size layout style'
+  held.classList.add('is-held')
   const d = forward ? 1 : -1
   const width = parseFloat(folding.style.width), height = parseFloat(folding.style.height), top = parseFloat(folding.style.top)
   const spine = forward ? parseFloat(folding.style.left) : parseFloat(folding.style.left) + width
-  const { creases, moves } = motion(width, height, kind, grip.head)
-  const fold = shared.bindingAtRest(layer, Math.round(width * .074))
+  const { creases, moves } = motion(width, height)
+  const fold = bindingAtRest(layer, Math.round(width * .074))
 
-  const restroke: ((all: ({ words: Word[] } | null)[]) => void)[] = []
+  const redraws: ((all: ({ words: Word[] } | null)[]) => void)[] = []
   const strokesOf = (all: ({ words: Word[] } | null)[]) => all.map(line => line?.words.filter(word => word.stroke).map(word => [word.x, word.y, word.w].map(v => n(v)).join()).join(' ')).join('|')
   let laid = strokesOf(surveys.get(unfolding) ?? [])
-  strokes.again = (column, page) => {
+  restrokes = (column, page) => {
     const now = document.createElement('div')
-    survey(now, column, page)
+    survey(now, column, page, quiet)
     const all = surveys.get(now) ?? [], print = strokesOf(all)
-    if (print === laid || asked('norestroke', 0)) return
+    if (print === laid) return
     laid = print
-    for (const redo of restroke) redo(all)
+    for (const redo of redraws) redo(all)
   }
   const facetOf = (leaf: HTMLElement, i: number, back: boolean) => {
     // Out from the spine is d on the leaf's front and −d on its back, as each page lies when flat.
@@ -348,7 +287,7 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
     const left = Math.floor(Math.min(...xs)), up = Math.floor(Math.min(...ys))
     const facet = box(`nr-leaf nr-strip nr-facet${back ? ' is-arriving' : ''}`, {
       left: `${left}px`, top: `${up}px`, width: `${Math.ceil(Math.max(...xs)) - left}px`, height: `${Math.ceil(Math.max(...ys)) - up}px`,
-      transformOrigin: `${spine - left}px ${top - up + (eye ? height / 2 : 0)}px`, opacity: back ? '0' : '1', backfaceVisibility: 'visible',
+      transformOrigin: `${spine - left}px ${top - up}px`, opacity: back ? '0' : '1', backfaceVisibility: 'visible',
       clipPath: `polygon(${cutout.map((_, k) => `${n(xs[k] - left)}px ${n(ys[k] - up)}px`).join(',')})`,
     })
     const source = leaf.querySelector<HTMLElement>(':scope > .nr-leaf-inner')!
@@ -365,7 +304,7 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
     fill(inner, leaf, shown)
     wears.set(inner, mark => { const x = parseFloat(mark.style.left) - leafLeft, y = parseFloat(mark.style.top) - top; return shown({ left: x - 4, right: x + 44, top: y - 4, foot: y + 44 }) })
     inner.querySelectorAll<HTMLElement>(':scope > .nr-margin-number').forEach(mark => { if (!shows(inner, mark)) mark.remove() })
-    if (back) restroke.push(all => {
+    if (back) redraws.push(all => {
       for (const line of inner.querySelectorAll<HTMLElement>('[data-lab-line]')) {
         const now = all[Number(line.dataset.labLine)]
         if (!now) continue
@@ -378,28 +317,19 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
     // The shade between two creases, exact at both: it is a function of the direction from the point they meet in.
     const ax = spine - left + way * creases[i].x, ay = creases[i].y + top - up
     const angle = (k: number) => Math.atan2(creases[Math.min(k, creases.length - 1)].dx, Math.abs(creases[Math.min(k, creases.length - 1)].dy))
-    const reach = upright ? 0 : last ? Math.atan(width / (height * REACH)) : angle(i + 1)
+    const reach = last ? Math.atan(width / (height * REACH)) : angle(i + 1)
     const shade = (outer: boolean) => {
-      let background: string
-      if (upright) {
-        const from = way > 0 ? creases[i].x : 0, to = last ? width : creases[i + 1].x
-        const a = spine - left + way * creases[i].x, b = spine - left + way * to; void from
-        const [lo, hi] = way > 0 ? [a, b] : [b, a], dark = way > 0 !== outer
-        background = `linear-gradient(to right, rgba(0,0,0,${dark ? 1 : 0}) ${n(lo)}px, rgba(0,0,0,${dark ? 0 : 1}) ${n(hi)}px)`
-      } else {
-        // Clockwise from up at the foot's point; from down at the head's.
-        const head = grip.head, sign = head ? -way : way, a0 = angle(i), a1 = reach
-        const [lo, hi] = sign > 0 ? [a0, a1] : [-a1, -a0], dark = sign > 0 !== outer
-        // The first tone is held before the crease too: a cone's end and start meet there, and the jump drew a line along it.
-        const hold = .3, first = `rgba(0,0,0,${dark ? 1 : 0})`
-        background = `conic-gradient(from ${n((head ? Math.PI : 0) + lo - hold, 5)}rad at ${n(ax)}px ${n(ay)}px, ${first} 0, ${first} ${hold}rad, rgba(0,0,0,${dark ? 0 : 1}) ${n(hi - lo + hold, 5)}rad)`
-      }
+      // Clockwise from up at the point the creases meet in. The first tone is held before the crease too: a cone's end
+      // and start meet there, and the jump drew a line along it.
+      const a0 = angle(i), [lo, hi] = way > 0 ? [a0, reach] : [-reach, -a0], dark = way > 0 !== outer
+      const hold = .3, first = `rgba(0,0,0,${dark ? 1 : 0})`
+      const background = `conic-gradient(from ${n(lo - hold, 5)}rad at ${n(ax)}px ${n(ay)}px, ${first} 0, ${first} ${hold}rad, rgba(0,0,0,${dark ? 0 : 1}) ${n(hi - lo + hold, 5)}rad)`
       return box('nr-strip-light', { inset: '0', background })
     }
     const near = shade(false), far = shade(true)
     // Type seen almost edge-on closes up to a dark stroke: there the paper catches the light instead.
     const pale = box('nr-strip-light', { inset: '0', background: 'var(--nr-paper)' })
-    if (!asked('nolight', 0)) facet.append(pale, near, far)
+    facet.append(pale, near, far)
     return { i, back, facet, near, far, pale }
   }
   empty(folding); empty(unfolding)
@@ -411,38 +341,29 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
     let cutout = paperOf(d > 0 ? 'right' : 'left', width, height)
     if (i) cutout = cut(cutout, creases[i], 1, 0)
     if (i < creases.length - 1) cutout = cut(cutout, creases[i + 1], -1, 1.5)
-    return box('nr-lab-cast', { left: `${spine}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, marginLeft: d > 0 ? '0' : `${-width}px`, transformOrigin: d > 0 ? '0 0' : '100% 0',
+    return box('nr-cast', { left: `${spine}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, marginLeft: d > 0 ? '0' : `${-width}px`, transformOrigin: d > 0 ? '0 0' : '100% 0',
       background: '#000', clipPath: `polygon(${cutout.map(([x, y]) => `${n(d > 0 ? x : width - x)}px ${n(y)}px`).join(',')})` })
   })
-  const shadow = box('nr-lab-shadow', { inset: '0', opacity: '0', filter: `blur(${Math.round(width * asked('blur', .034))}px)` }, ...cast)
+  const shadow = box('nr-cast-shadow', { inset: '0', opacity: '0', filter: `blur(${Math.round(width * .034)}px)` }, ...cast)
   // The pages and what falls on them keep to the book; the leaf itself is a sheet in the air and is cut by nothing.
-  const lifted = kind === 'soft' || eye > 0
-  const ground = box('nr-lab', { inset: '0', clipPath: spreadClip(width, height) }, held, shadow)
-  const air = box('nr-lab', { inset: '0', ...(lifted ? {} : { clipPath: spreadClip(width, height) }) }, ...facets.map(f => f.facet), ...(fold ? [fold] : []))
-  // The backs are out of sight until the leaf stands up: drawn after it has started, the outermost first.
-  const late = asked('late', 2)
-  if (late) {
-    const backs = facets.filter(f => f.back).map(f => f.facet)
-    for (const el of backs) el.style.visibility = 'hidden'
-    let frame = 0
-    const next = () => { if (++frame > late) { const el = backs.pop(); if (el) el.style.visibility = ''; if (asked('all', 0)) while (backs.length) backs.pop()!.style.visibility = '' } if (backs.length) requestAnimationFrame(next) }
-    requestAnimationFrame(next)
-  }
-  if (asked('noshadow', 0)) shadow.remove()
-  if (asked('noblur', 0)) shadow.style.filter = 'none'
+  const ground = box('nr-soft-leaf', { inset: '0', clipPath: spreadClip(width, height) }, held, shadow)
+  const air = box('nr-soft-leaf', { inset: '0' }, ...facets.map(f => f.facet), ...(fold ? [fold] : []))
+  // Everything is there from the first frame. Drawing the backs a few frames later started a marked page sooner, but
+  // Safari could still be drawing them when they came into view: the leaf turned with holes in it.
   layer.append(ground, air)
 
-  const last = creases.length - 1, drawn = keyframesFor([width, height, kind, grip.head, d].join())
+  const last = creases.length - 1, drawn = keyframesFor([width, height, d].join())
   // How dark a facet's paper is: its front greys as it stands up, its back stays bright.
-  const dark = (c: number, back: boolean) => shape.dark[back ? 1 : 0] * (upright && kind !== 'upright' ? Math.sqrt(Math.max(0, 1 - c * c)) : (1 - Math.abs(c)) ** .9)
+  const dark = (c: number, back: boolean) => DARK[back ? 1 : 0] * (1 - Math.abs(c)) ** .9
   const tracksOf = ({ i, back, facet, near, far, pale }: NonNullable<ReturnType<typeof facetOf>>): Track[] => {
     const known = drawn.get(`${i}${back}`)
     if (known) return [[facet, known[0]], [pale, known[1]], [near, known[2]], [far, known[3]]]
     const { list, flips } = moves
     const show = (s: Sample): string => {
       const f = s.facets[i]
-      if (eye) return `perspective(${eye}px) translate3d(${n(d * f.x)}px, 0px, ${n(f.z)}px) rotateY(${n(d * (back ? Math.PI - f.angle : -f.angle), 5)}rad)`
       const [c, r2] = back ? [-f.c, -f.r2] : [f.c, f.r2]
+      // Lying flat it is not turned at all: Safari draws the letters of a turned layer a hair off, even turned by nothing.
+      if (c > 1 - 1e-9) return `translate(${n(d * f.x)}px, ${n(f.y)}px) rotate(0rad) scaleX(1) rotate(0rad)`
       return `translate(${n(d * f.x)}px, ${n(f.y)}px) rotate(${n(d * f.r1, 5)}rad) scaleX(${n(c, 5)}) rotate(${n(d * r2, 5)}rad)`
     }
     const flip = flips[i].sample, frames: Keyframe[] = [], inner: Keyframe[] = [], outer: Keyframe[] = [], light: Keyframe[] = []
@@ -454,7 +375,7 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
       }
       frames.push({ offset: s.offset, transform: show(s), opacity: turned === back ? 1 : 0 })
       const c = (k: number) => s.facets[clamp(k, 0, last)].c
-      light.push({ offset: s.offset, opacity: .85 * Math.exp(-((c(i) / asked('pale', .09)) ** 2)) })
+      light.push({ offset: s.offset, opacity: .85 * Math.exp(-((c(i) / .09) ** 2)) })
       inner.push({ offset: s.offset, opacity: dark((c(i - 1) + c(i)) / 2, back) })
       outer.push({ offset: s.offset, opacity: dark((c(i) + c(i + 1)) / 2, back) })
     }
@@ -465,12 +386,10 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
     const tracks: Track[] = facets.flatMap(tracksOf)
     const facetAt = (y: number) => { let k = 0; creases.forEach((crease, i) => { if ((width - crease.x) * -crease.dy + (y - crease.y) * crease.dx >= 0) k = i }); return k }
     const headFacet = facetAt(0), footFacet = facetAt(height), edge = width * .975, depth: Keyframe[] = [], falls: Keyframe[][] = cast.map(() => [])
-    hand.path = []
     for (const s of moves.list) {
       const a = s.at(headFacet, edge, 0), b = s.at(footFacet, edge, height)
-      hand.path.push(grip.head ? a[0] : b[0])
       const rise = clamp(-(a[2] + b[2]) / 2 / width, 0, 1)
-      depth.push({ offset: s.offset, opacity: asked('shade', .34) * Math.min(1, rise * 2.2) ** .7 })
+      depth.push({ offset: s.offset, opacity: .34 * Math.min(1, rise * 2.2) ** .7 })
       // The lamp stands at the upper left: what is higher throws its shadow further down and to the right.
       // It folds by the leaf's own steps (show): a bare matrix through edge-on is spun round by the browser between two
       // samples, and a stray band of shadow shot over the page.
@@ -481,76 +400,11 @@ function mountSoft(layer: HTMLElement, { folding, held, unfolding, forward }: Cu
     }
     if (fold) tracks.push([fold, [{ opacity: 1, offset: 0 }, { opacity: 0, offset: .3 }, { opacity: 0, offset: .86 }, { opacity: 1, offset: .99 }, { opacity: 1, offset: 1 }]])
     tracks.push([shadow, depth], ...cast.map((el, i): Track => [el, falls[i]]))
-    return tracks
+    // All of it starts in one frame. Safari hands each animation to the compositor with a start of its own: a part set
+    // moving later came to stand beside its neighbours, and the screen stood still for 80 ms while it was added.
+    return tracks.map(([element, frames]) => element.animate(frames, { duration: TURN_MS, fill: 'both', easing: 'linear' }))
   }
 }
 
-// ── The phone's peel, bound at the spine ───────────────────────────────────────────────────────────────────────────
-
-function mountPeel(layer: HTMLElement, { folding, held, unfolding, forward }: CurlParts, shared: Shared): () => Track[] {
-  const d = forward ? 1 : -1
-  const width = parseFloat(folding.style.width), height = parseFloat(folding.style.height), top = parseFloat(folding.style.top)
-  const spine = forward ? parseFloat(folding.style.left) : parseFloat(folding.style.left) + width
-  const paper = plateOutline(forward ? 'right' : 'left', width, height).f * width
-  // The windows' reach from the crease, and along it either way from the hand: enough at the steepest slant, no more.
-  const size = Math.ceil(width + height * .45), along = Math.ceil(height * 1.12 + width * .45), head = grip.head
-  const still = shared.bindingAtRest(layer, Math.round(width * .074))
-  const landed = still?.cloneNode(false) as HTMLCanvasElement | undefined
-  if (still && landed) {
-    landed.getContext('2d')?.drawImage(still, 0, 0)
-    still.style.zIndex = landed.style.zIndex = 'auto'
-    landed.style.opacity = '0'
-  }
-  // Each leaf turns about the spine at the page's head, its own box holding all it draws.
-  const seat = (leaf: HTMLElement, x: number) => {
-    Object.assign(leaf.style, { left: `${x}px`, top: '0px', transformOrigin: `${-x}px 0px`, contain: 'strict' })
-    return leaf
-  }
-  const half = (...children: HTMLElement[]) => box('nr-lab-half', { left: `${spine}px`, top: `${top}px`, width: `${size}px`, height: `${2 * along}px`, overflow: 'hidden', transformOrigin: '0 0' }, ...children)
-  const inward = forward ? 'to left' : 'to right', outward = forward ? 'to right' : 'to left'
-  // The paper rolls over at the crease: a dark edge, a bright crest, a soft shade behind it.
-  const crease = (px: number, away: string, side: number, stops: string) => box('nr-lab-shade', {
-    left: `${side > 0 ? 0 : -px}px`, top: `${-along}px`, width: `${px}px`, height: `${2 * along}px`, opacity: '0', transformOrigin: `${side > 0 ? 0 : px}px ${along}px`, background: `linear-gradient(${away}, ${stops})`,
-  })
-  const roll = crease(Math.round(width * .26), inward, -d, 'rgba(0,0,0,.17), rgba(0,0,0,.05) 7%, rgba(0,0,0,0) 17%, rgba(0,0,0,.045) 42%, rgba(0,0,0,.07) 58%, transparent')
-  const fall = crease(Math.round(width * .15), outward, d, 'rgba(0,0,0,.3), rgba(0,0,0,.11) 26%, rgba(0,0,0,.03) 62%, transparent')
-  fall.style.left = `${spine + parseFloat(fall.style.left)}px`
-  fall.style.top = `${top - along}px`
-  // The reader lays the arriving page's marks on whatever carries these names, once they are measured (NrLeafTurn).
-  unfolding.classList.add('nr-strip', 'is-arriving')
-  const front = seat(folding, parseFloat(folding.style.left) - spine), back = seat(unfolding, parseFloat(unfolding.style.left) - spine)
-  // The free edge's own shadow, beside the paper.
-  const reach = Math.round(width * .07)
-  const edge = seat(box('nr-lab-edge', { width: `${reach}px`, height: `${height}px`,
-    background: `linear-gradient(${inward}, rgba(0,0,0,.26), rgba(0,0,0,.09) 32%, rgba(0,0,0,.02) 68%, transparent)` }), forward ? -Math.round(paper) - reach + 3 : Math.round(paper) - 3)
-  const flat = half(front), flap = half(edge, back, roll)
-  layer.append(box('nr-lab', { inset: '0', clipPath: spreadClip(width, height) }, held, flat, ...(still ? [still] : []), fall, flap, ...(landed ? [landed] : [])))
-
-  return () => {
-    const keys = { half: [] as Keyframe[], front: [] as Keyframe[], back: [] as Keyframe[], roll: [] as Keyframe[], fall: [] as Keyframe[], landed: [] as Keyframe[] }, path: number[] = []
-    const y = head ? height * .06 : height * .94
-    for (let k = 0; k <= SAMPLES; k++) {
-      const offset = k / SAMPLES, t = Math.min(1, k / (SAMPLES - 1)), gone = glide(t, .8, .84)
-      const x = paper * (1 - gone)
-      const want = .4 * Math.sin(Math.PI * Math.min(1, gone * .94 + .06) ** .62) * (head ? -1 : 1) * Math.min(1, gone * 14)
-      // The crease never crosses the spine: paper is bound there.
-      const most = Math.atan(x / Math.max(1, want > 0 ? height - y : y)) * .95
-      const tilt = clamp(want, -most, most), angle = d * tilt
-      const place = `translate(${n(d * x)}px, ${n(y)}px) rotate(${n(angle, 5)}rad)`
-      const undo = `rotate(${n(-angle, 5)}rad) translate(${n(-d * x)}px, ${n(-y)}px)`
-      const shade = Math.min(1, (paper - x) / 50, x / 50)
-      path.push(2 * x - paper)
-      // The window's inner edge is the crease; it lies towards the spine of it.
-      const inset = forward ? size : 0
-      keys.half.push({ offset, transform: `${place} translate(${-inset}px, ${-along}px)` })
-      keys.front.push({ offset, transform: `translate(${inset}px, ${along}px) ${undo}` })
-      keys.back.push({ offset, transform: `translate(${inset}px, ${along}px) scaleX(-1) ${undo} scaleX(-1)` })
-      keys.roll.push({ offset, opacity: shade })
-      keys.fall.push({ offset, transform: place, opacity: shade })
-      keys.landed.push({ offset, opacity: clamp(1 - x / 6, 0, 1) })
-    }
-    hand.path = path
-    roll.style.transform = `translate(${forward ? size : 0}px, ${along}px)`
-    return [[flat, keys.half], [flap, keys.half], [front, keys.front], [back, keys.back], [edge, keys.back], [roll, keys.roll], ...(landed ? [[landed, keys.landed] as Track] : []), [fall, keys.fall]]
-  }
-}
+export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount }
+Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount } satisfies SoftLeaf })

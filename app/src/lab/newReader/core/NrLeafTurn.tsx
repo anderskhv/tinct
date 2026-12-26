@@ -1,7 +1,8 @@
 import { quietPageCopy as quiet } from './quietPageCopy'
 import { Component } from 'react'
-import { prepareLeafPrint } from '../realism/copyPrint'
+import { copyPrint, prepareLeafPrint } from '../realism/copyPrint'
 import { bindingAtRest, leafClip, mountCurl } from './NrLeafCurl'
+import type { SoftLeaf } from './softLeaf'
 
 /**
  * The page turn on the spread (spec/MOTION.md M-06; DESIGN-RULES.md 5.7). One turn for every source: key, click,
@@ -12,7 +13,8 @@ import { bindingAtRest, leafClip, mountCurl } from './NrLeafCurl'
  * React changes it, componentDidUpdate copies the new page that comes down. Copies are inert and carry no test ids
  * except `nr-text` on their book text (build/COMPARE.md § 5: a copy of book text is book text).
  *
- * Forward, 620 ms: one leaf, the old right page on its front and the new left page on its back, turns over the spine
+ * On a desktop the leaf is the soft one (softLeaf.ts, 560 ms, 26 Dec 2026). On a touch tablet, and until that file is
+ * in, it is NrLeafCurl's. Forward, 620 ms: one leaf, the old right page on its front and the new left page on its back, turns over the spine
  * with a gentle curl in its paper margins, lifting slowly and settling (NrLeafCurl; owner ruling 10 Dec 2026). The old
  * left page is held under it until the end. Backward is the mirror image. Reduced motion: the old spread fades out
  * over 200 ms. E-ink: no motion. Every part is a Web Animation of the same length, so a still can be taken at any
@@ -28,9 +30,8 @@ import { bindingAtRest, leafClip, mountCurl } from './NrLeafCurl'
 export interface NrTurn { direction: 'next' | 'previous'; nonce: number }
 
 const FADE_MS = 200
-/** The prototype turns (turnLab.ts), only in a build made with VITE_TURN_LAB=1; no other build carries any of them. */
-let lab: typeof import('./turnLab') | null = null
-if (import.meta.env.VITE_TURN_LAB === '1') void Promise.all([import('./turnLab'), import('./turnLabHand')]).then(([module]) => { module.useQuiet(quiet); lab = module })
+/** The desktop's own leaf (softLeaf.ts), once it is in and where it turns; else NrLeafCurl's. */
+const softLeaf = (layer: HTMLElement | null) => { const soft = (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf; return soft && layer && soft.wanted(layer) ? soft : null }
 /** The longest a held spread waits for its chapter (the reader gives up waiting for the chapter to settle after 1200 ms). */
 const HOLD_MS = 2000
 
@@ -107,6 +108,8 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement 
     position: 'absolute', left: `${passageBox.left - wrapBox.left}px`, top: `${passageBox.top - wrapBox.top}px`,
     width: `${passageBox.width}px`, height: `${passageBox.height}px`, padding: computed.padding, boxSizing: computed.boxSizing,
     margin: '0', zIndex: '1',
+    // A chapter being laid out is hidden for a moment (LabPassage, pendingLayout): a key pressed then turned empty pages.
+    visibility: 'visible',
   })
   const columnsBox = [...passage.children].find(child => child.classList.contains('lab-book-columns')) as HTMLElement | undefined
   if (columnsBox) {
@@ -124,7 +127,7 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement 
       if (onThisPage && column.matches('[data-testid="nr-text"]')) {
         copy.setAttribute('data-testid', 'nr-text')
         copy.setAttribute('data-compare', 'flow')
-        if (lab?.labWanted(wrap.querySelector<HTMLElement>(':scope > .nr-leaf-layer') ?? wrap)) lab.survey(leaf, column, pageBox)
+        softLeaf(wrap.querySelector<HTMLElement>(':scope > .nr-leaf-layer'))?.survey(leaf, column, pageBox, quiet)
       }
       columnsCopy.append(copy)
     }
@@ -169,7 +172,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     if (turn && turn.nonce !== previous.turn?.nonce) {
       const held = this.held
       if (!wrap) { this.clear(); return null }
-      const mode = lab?.hand.still ? 'none' : motionMode()
+      const mode = motionMode()
       if (mode === 'none') { this.clear(); return null }
       // The chapter turn's second step: the copies made at the key press are the old spread.
       this.clear()
@@ -222,10 +225,10 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       ? unfolding.querySelectorAll<HTMLElement>('.lab-hearing-line:has(> .lab-highlight-stroke)') : []
     prepareLeafPrint.get(layer)?.(folding, held, unfolding)
     const parts = { folding, held, unfolding, forward }
-    const kind = lab?.labWanted(layer)
-    const start = lab && kind ? lab.mountLab(kind, layer, parts, { bindingAtRest }) : mountCurl(layer, parts)
+    const soft = softLeaf(layer)
+    const start = soft ? soft.mount(layer, parts, { quiet, copyPrint, bindingAtRest }) : mountCurl(layer, parts)
     // A bent leaf is several cuts of the page, and lays its own strokes afresh (keepUp).
-    if (kind) marked = []
+    if (soft) marked = []
     this.turning(true)
     requestAnimationFrame(() => {
       if (!layer.contains(held)) return
@@ -235,9 +238,9 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       under.append(...copyMarks(wrap, foldSide))
       if (under.childElementCount) layer.prepend(under)
       const marks = copyMarks(wrap, heldSide)
-      if (marks.length) for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) inner.append(...marks.filter(mark => lab?.shows(inner, mark) ?? true).map(mark => mark.cloneNode(true)))
+      if (marks.length) for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) inner.append(...marks.filter(mark => soft?.shows(inner, mark) ?? true).map(mark => mark.cloneNode(true)))
     })
-    if (kind) this.keepUp(layer, wrap, foldSide, heldSide)
+    this.keepUp(layer, wrap, foldSide, heldSide, soft)
     // The snapshots are already in place. Start every track on the same
     // paint tick, unless a newer turn or unmount has taken their place.
     requestAnimationFrame(() => { if (layer.contains(held)) this.run(start()) })
@@ -262,11 +265,11 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
   }
 
   /**
-   * Prototype turns only. After a chapter turn the arriving page is not finished when it is copied: its title takes its
+   * After a chapter turn the arriving page is not finished when it is copied: its title takes its
    * size, its end loses "Next chapter" and its marks are placed over the next frames. The copies follow while the back
    * of the leaf is still out of sight, so nothing changes as it lands.
    */
-  private keepUp(layer: HTMLElement, wrap: HTMLElement, foldSide: Side, heldSide: Side) {
+  private keepUp(layer: HTMLElement, wrap: HTMLElement, foldSide: Side, heldSide: Side, soft: SoftLeaf | null) {
     const parts = '.lab-passage-header, .lab-chapter-end', on = layer.lastElementChild
     let printed = '', marked = '', frame = 0
     const look = () => {
@@ -284,7 +287,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
         return box.width > 0 && (box.left + box.width / 2 < middle) === (heldSide === 'left')
       })
       const page = wrap.querySelector(`:scope > .nr-book .nr-page.is-${heldSide}`)?.getBoundingClientRect()
-      if (column && page && column.querySelector('.lab-highlight-stroke')) lab?.strokes.again?.(column, page)
+      if (column && page && column.querySelector('.lab-highlight-stroke')) soft?.restroke(column, page)
       const now = live.map(el => el.outerHTML).join()
       if (now !== printed) {
         printed = now
@@ -306,7 +309,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       }
       for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) {
         inner.querySelectorAll(':scope > .nr-margin-number').forEach(mark => mark.remove())
-        inner.append(...back.filter(mark => lab?.shows(inner, mark) ?? true).map(mark => mark.cloneNode(true)))
+        inner.append(...back.filter(mark => soft?.shows(inner, mark) ?? true).map(mark => mark.cloneNode(true)))
       }
     }
     requestAnimationFrame(look)
