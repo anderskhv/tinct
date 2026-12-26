@@ -314,14 +314,9 @@
 [data-new-reader="1"] .nr-tm-label { white-space: nowrap; }
 [data-new-reader="1"] .nr-tm-chevron { margin-left: auto; color: var(--nr-meta); font-size: 14px; }
 [data-new-reader="1"] .nr-tm-request { margin-left: 8px; font: 11px var(--nr-font-ui); color: var(--nr-end-call); }
-/* AI use: one tappable row, "AI use ▬▬▬ 62% ›", that opens Profile › AI credits (item 9 option B, owner ruling 9 Dec 2026 (owner round 1)). */
-[data-new-reader="1"] .nr-tm-group.is-use { padding: 4px 0; }
-[data-new-reader="1"] .nr-ai-use { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 35px; padding: 0 14px; font: 11px var(--nr-font-ui); color: var(--nr-meta); text-align: left; }
-[data-new-reader="1"] .nr-tm.is-phone .nr-ai-use { min-height: 44px; }
-[data-new-reader="1"] .nr-ai-use-bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(106,98,86,.18); overflow: hidden; }
-[data-new-reader="1"] .nr-ai-use-bar > i { display: block; height: 100%; background: #8a8070; }
-[data-new-reader="1"] .nr-ai-use-value { font-variant-numeric: tabular-nums; color: var(--nr-meta); }
-[data-new-reader="1"] .nr-ai-use .nr-tm-chevron { margin-left: 0; }
+/* AI use: a row like every other, its figure at the right; opens Profile › AI credits (Anders, 26 Dec 2026: "should be aligned"). */
+[data-new-reader="1"] .nr-tm-value { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--nr-meta); }
+[data-new-reader="1"] .nr-tm-value + .nr-tm-chevron { margin-left: 0; }
 [data-new-reader="1"] .nr-tm.is-phone { font-size: 13.5px; padding: 4px 4px 8px; }
 [data-new-reader="1"] .nr-header-t-dot { background-color: var(--nr-end-call); }
 

@@ -7430,8 +7430,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           chapterNumber: number, highlights: highlightsApi.highlights.filter(mark => mark.chapterNumber === number), markedIndexes: new Set<number>(), footnotes: undefined, focusParagraph: null, discussedParagraph: null,
           chapterEnd: passageChapterEnd(number, ending.title) })}</NewReaderSeamContext.Provider> }
     }
+    // On into the next chapter, unless a biblical book's title page stands between them (Anders, 26 Dec 2026: the half-title's
+    // own flag is up on every Bible chapter on the phone, so no Bible chapter folded into the next).
     const first = nrAheadFirst.current
-    if (!aheadText || aheadChapterNumber == null || first?.paragraphs !== aheadText.paragraphs || !nrAheadSeam || nrHalfTitleRef.current.spread) return null
+    if (!aheadText || aheadChapterNumber == null || first?.paragraphs !== aheadText.paragraphs || !nrAheadSeam || nextOpensBibleBook) return null
     return { chapter: aheadChapterNumber, foot: null, turn,
       page: <NewReaderSeamContext.Provider value={nrAheadSeam}>{cloneElement(passage, { ...deaf, readingPage: first.page, chapterPages: [first.page], paragraphs: aheadText.paragraphs, chapterTitle: aheadText.title,
         chapterNumber: aheadChapterNumber, highlights: highlightsApi.highlights.filter(mark => mark.chapterNumber === aheadChapterNumber), markedIndexes: new Set<number>(), footnotes: undefined, focusParagraph: null, discussedParagraph: null })}</NewReaderSeamContext.Provider> }
@@ -7455,6 +7457,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const frame = requestAnimationFrame(requestNewReaderPanels)
     return () => cancelAnimationFrame(frame)
   }, [nrPanelsPending, tocOpen, bookSwitcherOpen, superMenuOpen, superSheet, nrEditionOpen, readerReady, nrFindingReady, nrLandingLaidOut])
+  // The t menu's AI use figure, asked for once the page has settled, so the menu's first opening is whole (NrTMenu).
+  const nrWarmMenu = !!nrp && !!signedIn && readerReady && !nrOpeningBusy
+  useEffect(() => {
+    if (!nrWarmMenu || !nrp) return
+    const id = window.setTimeout(() => nrp.warmNrMenuAllowance(async () => authToken ?? await readSupabaseAccessToken()), 1500)
+    return () => window.clearTimeout(id)
+  // Once a page load: the token may be renewed meanwhile.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nrWarmMenu])
   // S7's panel-only parts (editions/later.ts) are asked for once the first page is up and has settled (a second on,
   // when the browser is idle); a panel that needs them sooner asks for them itself.
   useEffect(() => {

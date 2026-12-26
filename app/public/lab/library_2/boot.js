@@ -351,3 +351,33 @@ window.__library2Layout=(()=>{let width=0;return()=>{if(innerWidth!==width){widt
 // A tap on Read or the hero cover before app.js has wired them is kept, not lost: app.js opens the book
 // as soon as it is ready (2 Nov 2026: on a slow phone the button showed about two seconds before it answered).
 document.addEventListener?.('click',e=>{if(window.__library2HeroWired)return;const b=e.target instanceof Element?e.target.closest('#read-featured,#hero-book'):null;if(!b||/\breturning(-pending)?\b/.test(document.documentElement.className))return;window.__library2EarlyOpen=true;b.setAttribute('aria-busy','true');},true);
+
+// The room runs on behind Safari's bars on an iPhone, as the reader's paper does (src/lab/newReader/realism/NrPaperBleed.tsx;
+// Anders, 26 Dec 2026: "library doesn't go to the very top in safari"). Safari shows the document, not the window, through
+// its bars, so the page has a strip above the hero and rests scrolled past it. Pulled down, it settles back like the page's
+// own top. Only with the new reader on; ?paper=0 and ?paper=1 as in the reader.
+window.__library2Bleed=(()=>{
+ const REST=120;
+ try{
+  const root=document.documentElement,args=new URLSearchParams(location.search),agent=navigator.userAgent;
+  const flag=args.get('newReader')??localStorage.getItem('tinct:new-reader');
+  if(flag!=='1'||root.dataset.eink==='true')return null;
+  const asked=args.get('paper');if(asked==='1'||asked==='0')localStorage.setItem('tinct:paper-bleed',asked);
+  const set=localStorage.getItem('tinct:paper-bleed');
+  const safari=navigator.standalone!==true&&/iPhone/.test(agent)&&/Version\/[\d.]+ .*Safari\//.test(agent)&&!/CriOS|FxiOS|EdgiOS|OPT\/|GSA\//.test(agent);
+  if(set!=='1'&&(set==='0'||!safari))return null;
+  root.dataset.libraryBleed='1';
+  let touching=false,timer=0;
+  const free=()=>document.body.style.position!=='fixed'&&(window.visualViewport?.scale??1)<1.01;
+  const settle=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!touching&&free()&&scrollY<REST-.5)scrollTo({top:REST,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});},90);};
+  addEventListener('touchstart',()=>{touching=true;},{passive:true});
+  for(const type of ['touchend','touchcancel'])addEventListener(type,event=>{touching=event.touches.length>0;settle();},{passive:true});
+  addEventListener('scroll',settle,{passive:true});addEventListener('pageshow',settle);
+  return {rest:REST,
+   start(){if(scrollY<REST)scrollTo({top:REST,behavior:'instant'});},
+   // The strip is the room's own top, turned over, so the two meet without a seam.
+   paint(){const room=document.getElementById('scene'),above=document.getElementById('scene-above');if(!room?.width||!above)return;
+    const dpr=room.width/room.clientWidth,h=Math.round(REST*dpr);if(above.width!==room.width||above.height!==h){above.width=room.width;above.height=h;}
+    const c=above.getContext('2d');c.setTransform(1,0,0,-1,0,h);c.drawImage(room,0,0,room.width,h,0,0,room.width,h);above.dataset.painted='1';}};
+ }catch{return null;}
+})();
