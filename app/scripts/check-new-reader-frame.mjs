@@ -136,14 +136,16 @@ for (const [name, engine, options] of CASES) {
     await stalled.goto(`${BASE}/library?${ON}`); await library(stalled); await stalled.waitForTimeout(1200)
     await stalled.evaluate(() => {
       window.__apart = []
-      const at = (doc, book, origin) => { const track = book?.getAnimations()[0]; return track?.startTime == null ? null : track.startTime + origin }
+      // Its place in the flight (book-flight.js FLIGHT), by the clock both pages share: over, it lies still at the end,
+      // which is where a reader that comes late takes it up.
+      const at = (book, origin) => { const track = book?.getAnimations()[0]; return track?.startTime == null ? null : Math.min(1219, performance.timeOrigin + performance.now() - track.startTime - origin) }
       addEventListener('pointerdown', () => {
         const from = performance.now()
         const step = () => {
           const began = performance.now(); while (began - from < 900 && performance.now() - began < 110);
           const view = document.querySelector('[data-tinct-reader]')?.contentWindow
-          const here = at(document, document.querySelector('.nr-opening')?.lastElementChild, performance.timeOrigin), there = view && at(view.document, view.document.querySelector('.flybook'), view.performance.timeOrigin)
-          if (here && there) window.__apart.push(Math.round(Math.abs(here - there)))
+          const here = at(document.querySelector('.nr-opening')?.lastElementChild, performance.timeOrigin), there = view && at(view.document.querySelector('.flybook'), view.performance.timeOrigin)
+          if (here != null && there != null) window.__apart.push(Math.round(Math.abs(here - there)))
           if (performance.now() - from < 8000) requestAnimationFrame(step)
         }
         requestAnimationFrame(step)
