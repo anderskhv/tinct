@@ -19,6 +19,7 @@
  * `x-tinct-check: 1` (automated checks) gets `internal: true` on every row, so
  * metrics can leave it out while checks can still see their events land.
  */
+import { REQUESTABLE_LANGUAGES } from '../../social/readingLanguages'
 import { corsHeaders, jsonResponse } from '../lib/responses'
 import { isValidUUID } from '../lib/security'
 import { supabaseInsertMinimal, type SupabaseEnv } from '../lib/supabase'
@@ -60,6 +61,8 @@ export const FUNNEL_EVENT_NAMES = new Set<string>([
   // The save-your-place box for signed-out readers (lab/labSavePlace.ts): where it was (`moment`: chapter_end or
   // return) and the chapters of the book finished on the device, nothing else.
   'save_place_prompt_shown', 'save_place_prompt_clicked',
+  // A new reader's own language is not in Tinct yet: which one, from a fixed list (social/newReaderQuestions.ts).
+  'language_requested',
 ])
 const SOCIAL_EVENTS = new Set<string>(SOCIAL_EVENT_NAMES)
 
@@ -68,6 +71,9 @@ const SOCIAL_EVENTS = new Set<string>(SOCIAL_EVENT_NAMES)
  * One of these three words or nothing: never free text, never anything about the reader.
  */
 export const SIGNUP_ENTRIES = new Set<string>(['save_place', 'listen', 'general'])
+
+/** language_requested's `language`: one of the sheet's choices or nothing, never free text. */
+const WANTED_LANGUAGES = new Set<string>([...REQUESTABLE_LANGUAGES, 'other'])
 
 export const EVENTS_MAX_BODY_BYTES = 16_384
 export const EVENTS_MAX_BATCH = 20
@@ -151,6 +157,7 @@ export function buildAnalyticsRows(body: unknown, userAgent: string, userId: str
   for (const item of (batch.events as IncomingEvent[]).slice(0, EVENTS_MAX_BATCH)) {
     if (!item || typeof item.name !== 'string' || !(FUNNEL_EVENT_NAMES.has(item.name) || (options.social === true && SOCIAL_EVENTS.has(item.name)))) continue
     const props = cleanProps(item.props)
+    if (item.name === 'language_requested' && !WANTED_LANGUAGES.has(String(props.language))) delete props.language
     // `internal` is only ever true: a stray false or string never marks or unmarks a row.
     delete props.internal
     if (item.name === 'signup_completed' && 'entry' in props && !SIGNUP_ENTRIES.has(String(props.entry))) delete props.entry

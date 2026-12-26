@@ -79,5 +79,7 @@ export const NR_COPY_S2 = {
   'nr.sheet.theme': { en: 'Theme', da: 'Tema' },
   'nr.sheet.remove': { en: 'Remove', da: 'Fjern' },
   'nr.edition.difficulty': { en: 'Difficulty', da: 'Sværhedsgrad' },
+  'nr.edition.select': { en: 'Select your version', da: 'Vælg din udgave' },
+  'nr.edition.bibleLanguages': { en: 'All in English, from Hebrew, Aramaic and Greek.', da: 'Alle på engelsk, fra hebraisk, aramæisk og græsk.' },
   'nr.panel.back': { en: 'Back', da: 'Tilbage' },
 } as const satisfies Record<string, ReaderCopyRow>

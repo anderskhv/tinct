@@ -285,15 +285,17 @@ describe('names and links never come from the email (Anders, 9 Oct 2026)', () =>
     expect(await get(store, G)).toMatchObject({ name: 'Anders Hvelplund', handle: 'anders.hvelplund' })
   })
 
-  // Changed with option B (Anders, 24 Nov 2026): a profile that was never set up can no longer be named,
-  // linked or set up (sign-up has no profile step). Before, the step's name re-derived the automatic link.
-  it('a profile never set up keeps the name and link Tinct made: name, link and set-up are refused', async () => {
+  // Option B (Anders, 24 Nov 2026): a profile never set up cannot be linked or set up. Changed 26 Dec 2026 (Anders):
+  // its name is the reader's own again, private; the link nobody can open follows it, as it does before set-up.
+  it('a profile never set up can be named, privately: its link, visibility and set-up are refused', async () => {
     const store = seeded()
     const made = await get(store, E)
     expect((await save(store, E, { name: 'Quinn Adler', visibility: 'friends', setUp: true })).status).toBe(403)
-    expect((await save(store, E, { name: 'Quinn Adler' })).status).toBe(403)
-    expect((await save(store, E, { handle: 'q.reads' })).status).toBe(403)
-    expect(store.profiles.get(E)).toMatchObject({ display_name: made.name, handle: made.handle, set_up_at: null, visibility: 'only_me' })
+    expect((await save(store, E, { name: 'Quinn Adler', handle: 'q.reads' })).status).toBe(403)
+    expect(store.profiles.get(E)).toMatchObject({ display_name: made.name })
+    expect((await save(store, E, { name: 'Quinn Adler' })).status).toBe(200)
+    expect(await get(store, E)).toMatchObject({ name: 'Quinn Adler', socialEnabled: false })
+    expect(store.profiles.get(E)).toMatchObject({ display_name: 'Quinn Adler', handle: 'quinn.adler', set_up_at: null, visibility: 'only_me' })
   })
 
   it('a set-up profile: once set up, the link may be shared, so a later name change leaves it alone', async () => {
@@ -975,15 +977,15 @@ describe('social only for profiles set up before 24 Nov 2026 (Anders: option B)'
     expect((await post(store, A, { visibility: 'friends', onLeaderboard: true })).status).toBe(200)
   })
 
-  it('without social, every profile choice is refused and nothing is written; set-up and Skip cannot switch it on', async () => {
+  it('without social, every choice about other readers is refused and nothing is written; set-up and Skip cannot switch it on', async () => {
     const store = new MemoryStore(); seed(store)
     await call(store, '/api/profile', { as: C })
     const before = { ...store.profiles.get(C)! }
     for (const body of [
-      { name: 'Cee' }, { handle: 'cee.reads' }, { picture: { kind: 'set', value: 'florence' } }, { background: { kind: 'library' } },
+      { handle: 'cee.reads' }, { background: { kind: 'library' } },
       { visibility: 'everyone' }, { showReading: false }, { showTime: false }, { onLeaderboard: true }, { setUp: true }, { skip: true },
       // A social field beside an allowed one refuses the whole save.
-      { readingLanguages: ['da'], visibility: 'friends' },
+      { readingLanguages: ['da'], visibility: 'friends' }, { name: 'Cee', setUp: true },
     ]) {
       const res = await post(store, C, body)
       expect(res.status).toBe(403)
@@ -1002,7 +1004,8 @@ describe('social only for profiles set up before 24 Nov 2026 (Anders: option B)'
     expect(store.accounts.get(C)!.email_opt_in).toBe(true)
   })
 
-  it('without social: no link check, no upload, no Google photo', async () => {
+  // Changed 26 Dec 2026 (Anders): the picture is the reader's own, private; before, uploads were refused too.
+  it('without social: no link check and no background; a picture is stored, and only its owner gets it', async () => {
     const store = new MemoryStore(); seed(store)
     const r2 = bucket()
     const env = { ...on, SOCIAL_PHOTO_UPLOADS: '1', USER_BOOKS: r2 }
@@ -1011,10 +1014,29 @@ describe('social only for profiles set up before 24 Nov 2026 (Anders: option B)'
     vi.stubGlobal('fetch', fetcher)
     expect((await call(store, '/api/profile/handle?h=bea.reads', { as: B }, env)).status).toBe(403)
     const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x02, 0x00, 0x02, 0x00, 0x03, 0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01, 0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, 0x12, 0x34, 0xff, 0xd9])
-    expect((await call(store, '/api/profile/image?slot=picture', { method: 'POST', as: B, body: jpeg as BodyInit }, env)).status).toBe(403)
-    expect((await call(store, '/api/profile/google-photo', { method: 'POST', as: B }, env)).status).toBe(403)
-    expect(fetcher).not.toHaveBeenCalled()
+    expect((await call(store, '/api/profile/image?slot=background', { method: 'POST', as: B, body: jpeg as BodyInit }, env)).status).toBe(403)
     expect(r2.objects.size).toBe(0)
+    expect((await call(store, '/api/profile/image?slot=picture', { method: 'POST', as: B, body: jpeg as BodyInit }, env)).status).toBe(200)
+    expect(store.profiles.get(B)).toMatchObject({ picture_kind: 'upload', set_up_at: null, visibility: 'only_me' })
+    const kept = { ...env, USER_BOOKS: { ...r2, get: async (key: string) => r2.objects.has(key) ? { body: r2.objects.get(key), httpMetadata: { contentType: 'image/jpeg' } } : null } }
+    const image = `/api/profile/image?user=${B}&slot=picture&v=${store.profiles.get(B)!.picture_value}`
+    expect((await call(store, image, { as: B }, kept)).status).toBe(200)
+    // A reader B follows, and no one signed in: neither gets the picture nor the page.
+    await setUpEarlier(store, A)
+    store.follows.push([B, A])
+    expect((await call(store, image, { as: A }, kept)).status).toBe(404)
+    expect((await call(store, image, {}, kept)).status).toBe(404)
+    expect((await call(store, `/api/profiles/${store.profiles.get(B)!.handle}`, { as: A })).status).toBe(404)
+  })
+
+  it('a new account is asked once, until answered or skipped; an older one never (Anders, 26 Dec 2026)', async () => {
+    const store = new MemoryStore(); seed(store)
+    const asks = async (created_at: string) => (await (await handleProfiles(new Request('https://tinct.app/api/profile', { headers: { authorization: `Bearer ${C}` } }), on as never, { store, verifyUser: async () => ({ ...users[C], created_at }) })).json() as { profile: { askNewReader: boolean } }).profile.askNewReader
+    expect(await asks('2026-11-01T00:00:00Z')).toBe(false)
+    expect(await asks('2026-12-26T00:00:00Z')).toBe(true)
+    expect((await post(store, C, { readingLanguages: ['en', 'da'], prompted: true })).status).toBe(200)
+    expect(await asks('2026-12-26T00:00:00Z')).toBe(false)
+    expect(store.profiles.get(C)).toMatchObject({ reading_languages: ['en', 'da'], set_up_at: null })
   })
 
   it('without social, no profile page shows: not one\'s own, not anyone else\'s; and the account appears on no one\'s page', async () => {

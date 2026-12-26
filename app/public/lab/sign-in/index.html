@@ -65,6 +65,9 @@ html[data-sign-in-busy] .auth-card>:not([data-mode-copy=busy]){display:none!impo
 /* What each plan holds, one line each (Anders, 24 Dec 2026; before: one line of small print). */
 .auth-plans{display:grid;gap:10px;margin:0 0 20px}.auth-free{margin:0;color:#574f42;font-size:15px;line-height:1.45;text-wrap:pretty}.auth-free b{color:#14110d;font-weight:600}
 html[data-sign-in-busy] .auth-card>[data-mode-copy=busy]{display:block}
+/* The wait after Google is one short column, not half of the two-column sheet (Anders, 26 Dec 2026). */
+html[data-sign-in-busy] .auth-page .auth-card{display:block;width:min(100%,440px);padding:36px}html[data-sign-in-busy] .auth-page .auth-card::before{display:none}html[data-sign-in-busy] .auth-page .auth-card>[data-mode-copy=busy]{margin:0}
+@media(max-width:520px){html[data-sign-in-busy]:not([data-eink="true"]) .auth-page .auth-card{width:100%;padding:26px 20px calc(24px + env(safe-area-inset-bottom,0px))}}
 /* Reading-email consent (Anders, 2 Dec 2026; since 24 Dec just above Continue with email): one unticked line, for both ways in. */
 .auth-consent{display:flex;gap:10px;align-items:center;min-height:44px;margin:6px 0 -6px;color:#6b6357;font-size:14px;line-height:1.45;cursor:pointer;-webkit-tap-highlight-color:transparent}.auth-consent input{flex:none;width:16px;height:16px;margin:0;color-scheme:light;accent-color:#1f4a5c;cursor:pointer}.auth-consent input:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .auth-page:not([data-mode=signin]) [data-email-optin-field]{display:none}

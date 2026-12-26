@@ -43,6 +43,7 @@ import { knownBoard, knownBoardAge, knownDefaultBoard, loadBoard, loadDefaultBoa
 import { startTopUpCheckout, type AiAllowance, type TopUpPack } from '../lab/labAiAllowance'
 import { startPremiumCheckout, type PremiumInterval } from '../lab/labPremiumOffer'
 import { socialEnabledFor } from '../social/socialRules'
+import { newDesignPage, ownName as nameToShow, ownPicture } from '../social/ownProfileView'
 
 // ===== Shared state =====
 
@@ -210,6 +211,11 @@ function socialProfile(env: CardsEnv): OwnProfile | null {
   return profile && socialEnabledFor(profile) ? profile : null
 }
 
+/** The profile whose name and picture You shows: in the new design every reader's own (Anders, 26 Dec 2026). */
+function shownProfile(env: CardsEnv): OwnProfile | null {
+  return newDesignPage() ? env.data.profile : socialProfile(env)
+}
+
 /**
  * Leaderboard, Find readers and follow requests for this reader: the page's switch and the
  * account's own rule. While the profile is on its way its rows keep their place (skeletons).
@@ -221,7 +227,8 @@ export function socialOn(env: CardsEnv): boolean {
 
 /** The reader's own name: the profile's, else the account's; '' rather than a stand-in. */
 function ownName(env: CardsEnv): string {
-  return socialProfile(env)?.name || env.session.accountName || ''
+  const shown = shownProfile(env)
+  return (shown && (newDesignPage() ? nameToShow(shown) : shown.name)) || env.session.accountName || ''
 }
 
 /** Premium that comes only from the free month: the plans are on sale beside it. */
@@ -246,6 +253,12 @@ function planWord(env: CardsEnv): string {
   if (env.data.lifetime && env.data.plan === 'premium') return CARDS_COPY.premiumForLife
   if (inFreeMonth(env)) return 'Premium · first month free'
   return env.data.plan === 'premium' ? CARDS_COPY.premium : env.data.plan === 'free' ? CARDS_COPY.free : ''
+}
+
+/** Under the name on You: in the new design the free month names its last day. */
+function planLine(env: CardsEnv): string {
+  const until = newDesignPage() && !env.data.lifetime && inFreeMonth(env) ? dayMonthYear(env.data.firstMonthFreeUntil).replace(/ \d{4}$/, '') : ''
+  return until ? CARDS_COPY.premiumFreeUntil(until) : planWord(env)
 }
 
 // ===== Small parts =====
@@ -369,6 +382,11 @@ export function cardSpec(id: CardId, env: CardsEnv): CardSpec {
   }
 }
 
+/** An account from today has no reading time to wait for. */
+function madeToday(profile: OwnProfile | null): boolean {
+  return Date.now() - Date.parse(profile?.accountCreatedAt ?? '') < 86_400_000
+}
+
 /** 1 · You */
 export function youCard(env: CardsEnv): CardSpec {
   let status = ''
@@ -412,15 +430,17 @@ export function youCard(env: CardsEnv): CardSpec {
     render: card => {
       const { data, session } = env
       // Name, picture and background only for a set-up profile; the rest of You is everyone's.
-      const profile = socialProfile(env)
+      const fresh = newDesignPage()
+      const profile = shownProfile(env)
+      const social = socialProfile(env) !== null
       const waitingProfile = !data.profile && data.loading?.profile === true
       const name = waitingProfile ? '' : ownName(env)
       const bg = el('div', { className: 'tc-hero-bg' })
       // While the profile is on its way: no painting yet rather than the wrong one.
       if (!waitingProfile) paintBanner(bg, profile ? backgroundView(profile.background.kind, profile.background.value, profile.background.url) : { src: LIBRARY_BACKGROUND }, session.token)
       const pic = el('button', { type: 'button', className: `tc-av${waitingProfile ? ' is-skel' : ''}`, 'aria-label': CARDS_COPY.choosePicture, dataset: { testid: 'you-picture' } }) as HTMLButtonElement
-      if (!waitingProfile) paintPicture(pic, profile?.picture ?? null, name, session.token)
-      const body = el('div', { className: 'tc-body is-under-hero' })
+      if (!waitingProfile) paintPicture(pic, profile ? (fresh ? ownPicture(profile) : profile.picture) : null, name, session.token)
+      const body = el('div', { className: `tc-body is-under-hero${fresh ? ' is-one-list' : ''}` })
       let bgButton: HTMLElement | null = null
       if (profile) {
         // Uploads only while the Worker accepts them (SOCIAL_PHOTO_UPLOADS); otherwise straight to the choices.
@@ -447,7 +467,8 @@ export function youCard(env: CardsEnv): CardSpec {
             { label: CARDS_COPY.uploadBackground, run: () => files.background.click(), testid: 'menu-upload-background' },
           ], body, 'end')
         })
-        bgButton = button
+        // A background is part of a profile page others can open.
+        if (social) bgButton = button
         if (busy) {
           for (const node of [pic, button] as HTMLButtonElement[]) node.disabled = true
           ;(busy === 'picture' ? pic : button).setAttribute('aria-busy', 'true')
@@ -459,11 +480,13 @@ export function youCard(env: CardsEnv): CardSpec {
       }
       const nameNode = waitingProfile
         ? el('span', { className: 'tc-nm', dataset: { testid: 'you-name-skeleton' } }, el('i', { className: 'tc-skel is-name', 'aria-hidden': 'true' }))
-        : el('span', { className: 'tc-nm' }, profile ? nameField(env, card, naming, name, text => { status = text }) : el('b', { text: name }), el('span', { text: planWord(env) }))
+        : el('span', { className: 'tc-nm' }, profile ? nameField(env, card, naming, name, text => { status = text }) : el('b', { text: name }), el('span', { text: planLine(env) }))
       const hero = el('div', { className: 'tc-hero' }, bg, bgButton, heroClose(card), el('div', { className: 'tc-who' }, pic, nameNode))
 
       const stats = data.reading?.stats
-      const readingRow = stats
+      // The new design leaves the row out until there is a minute to show.
+      const nothingRead = fresh && (stats ? stats.totalSeconds < 60 : madeToday(data.profile))
+      const readingRow = nothingRead ? null : stats
         ? row({ label: CARDS_COPY.yourReading, value: readingFigures(stats).youRow, chevron: true, onClick: () => card.stack.push(readingCard(env)), testid: 'you-reading' })
         : data.loading?.reading ? row({ label: CARDS_COPY.yourReading, value: el('i', { className: 'tc-skel', 'aria-hidden': 'true' }), testid: 'you-reading-skeleton' }) : null
       const readingGroup = group(
@@ -524,7 +547,7 @@ function nameField(env: CardsEnv, card: CardHandle, naming: { open: boolean; dra
         field?.focus()
         field?.select()
       },
-    }, el('b', { text: name }), el('span', { className: 'tc-name-pencil', html: ICONS.pencil, 'aria-hidden': 'true' }))
+    }, el('b', { text: name || CARDS_COPY.addName }), el('span', { className: 'tc-name-pencil', html: ICONS.pencil, 'aria-hidden': 'true' }))
   }
   const input = el('input', {
     type: 'text', className: 'tc-nm-in', name: 'profileName', value: naming.draft, maxLength: '40', autocomplete: 'name', enterkeyhint: 'done',
@@ -1501,7 +1524,7 @@ export function pictureCard(env: CardsEnv): CardSpec {
         if (!chosen) return
         const [kind, value] = chosen.split(':') as [PictureKind, string]
         use.disabled = true
-        const saved = await saveProfile(env.session.token, { picture: { kind, value }, setUp: true })
+        const saved = await saveProfile(env.session.token, { picture: { kind, value }, ...(socialProfile(env) ? { setUp: true } : {}) })
         if (saved.ok) {
           env.data.profile = saved.profile
           env.changed()

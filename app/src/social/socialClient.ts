@@ -47,6 +47,8 @@ export interface OwnProfile {
    * Worker, a copy cached before): setUp decides, which is the same column.
    */
   socialEnabled?: boolean
+  /** A new account not yet asked its name, picture and languages (newReaderQuestions.ts). */
+  askNewReader?: boolean
   needsSetup: boolean
   shouldPrompt: boolean
   /** First set up before findable profiles (19 Oct 2026): the findable notice is for these only. Absent: false. */

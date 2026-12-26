@@ -20,6 +20,7 @@ export const CARDS_COPY = {
   premium: 'Premium',
   // Premium for life by grant: the launch readers (Anders, 26 Nov 2026).
   premiumForLife: 'Free Premium',
+  premiumFreeUntil: (date: string) => `Premium, free until ${date}`,
   free: 'Free',
   uploadPicture: 'Upload a picture',
   choosePicture: 'Choose a picture',
@@ -85,6 +86,7 @@ export const CARDS_COPY = {
   noCredits: 'None',
   // The You card's name, changed in place (15 Oct 2026); "Name" is the sign-up profile step's label.
   changeName: 'Change name',
+  addName: 'Add your name',
   nameLabel: 'Name',
   // labAiAllowance.ts AI_USAGE_COPY
   buyTopUp: 'Buy a $5 top-up',

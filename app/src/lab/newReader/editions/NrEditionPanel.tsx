@@ -11,10 +11,11 @@
  * edition"): the left page's edition and the right page's, each a chooser; the edition of the other page swaps them. The phone has no edition part (t › Book settings).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useReaderText } from '../../../i18n/useReaderCopy'
+import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
 import { NrPanelShell } from '../core/NrPanelShell'
 import type { NrEditionLike } from '../core/text'
 import { nrEditionTitle } from './comparePartners'
+import { editionLanguageLine, editionNameAboveLanguage } from '../../../data/originalLanguages'
 
 export type NrDifficulty = 'Easy' | 'Medium' | 'Hard' | undefined
 
@@ -57,6 +58,7 @@ export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySi
   onClose: () => void
 }) {
   const t = useReaderText()
+  const lang = useReaderLanguage()
   const offered = editions
   const shown = [...offered.filter(edition => edition.key === current), ...offered.filter(edition => edition.key !== current)]
   const panelWidth = pair ? PAIR_WIDTH : PANEL_WIDTH
@@ -123,13 +125,18 @@ export function NrEditionPanel({ bookId, editions, current, onChoose, onSideBySi
           </label>
         }) : shown.map(edition => {
           const chosen = edition.key === current
+          const language = bookId === 'bible' ? null : editionLanguageLine(bookId, edition, lang)
           return <button type="button" key={edition.key} className="nr-edition-row" data-testid="nr-edition-row" data-edition={edition.key}
             aria-current={chosen ? 'true' : undefined}
             onClick={() => { if (!chosen) onChoose(edition.key); onClose() }}>
-            <span className="nr-edition-label" data-testid="nr-edition-label">{name(edition)}</span>
+            <span className="nr-edition-names">
+              <span className="nr-edition-label" data-testid="nr-edition-label">{language ? editionNameAboveLanguage(name(edition), lang) : name(edition)}</span>
+              {language && <small data-testid="nr-edition-language">{language}</small>}
+            </span>
             <span className="nr-edition-tick" aria-hidden="true">{chosen ? '✓' : ''}</span>
           </button>
         })}
+        {!pair && bookId === 'bible' && <p className="nr-edition-note">{t('nr.edition.bibleLanguages')}</p>}
         {pair ? <button type="button" className="nr-edition-row is-both" data-testid="nr-edition-one" onClick={() => { onClose(); onChoose(current) }}>
           <span className="nr-edition-label">{t('nr.edition.readOne')}</span>
         </button> : onSideBySide && <button type="button" className="nr-edition-row is-both" data-testid="nr-edition-both" onClick={() => { onClose(); onSideBySide() }}>

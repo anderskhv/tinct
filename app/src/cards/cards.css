@@ -275,6 +275,12 @@ html:is([data-new-reader="1"], [data-nr-library="1"]) .tcards {
   & .tc-r { font-size: 18px; letter-spacing: normal; }
   & .tc-r + .tc-r::before { right: 16px; }
   & .tc-nav .tc-disc { background: transparent; color: var(--tc-sec); }
+  /* You is one list: a line between rows and none around a gap (Anders, 26 Dec 2026: the gaps read as empty sections). */
+  & .tc-body.is-one-list { gap: 0; }
+  & .is-one-list .tc-g + .tc-g { border-top: 0; }
+  & .is-one-list .tc-status { margin: 12px 16px 0; }
+  & .tc-av.is-init { background: linear-gradient(150deg, #345038, #18241a); color: #ecdcab; font-weight: 600; font-size: 38px; }
+  & .tc-av.is-init.is-s { font-size: 18px; }
 }
 @media (max-width: 360px) {
   html:is([data-new-reader="1"], [data-nr-library="1"]) .tcards .tc-r.is-seg:has(.tc-seg) {
