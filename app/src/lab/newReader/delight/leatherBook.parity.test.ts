@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest'
 import * as L from '../../../../public/lab/library_2/leather-book.js'
 import { bookGeom, closedBookRect, flightBox, flightFrame } from './motion'
 import { drawCover } from './cover'
+import { clothFor, DEFAULT_CLOTH } from '../core/cloth'
+import { leatherCoverForBook, NO_CLOTH } from '../realism/covers'
 import coversData from '../realism/covers.json'
 import coverMap from '../realism/cover-map.json'
 
@@ -36,6 +38,13 @@ describe('library leather book = reader engine', () => {
     const covers = (coversData as { covers: Array<{ id: string; top: string; bottom: string }> }).covers
     for (const c of covers) expect(L.LEATHERS[c.id]).toEqual({ top: c.top, bottom: c.bottom })
     expect(L.LEATHER_OF).toEqual((coverMap as { books: Record<string, string> }).books)
+  })
+  it('binds a book with no leather of its own the same on the shelf and in the reader', () => {
+    expect(NO_CLOTH).toEqual(DEFAULT_CLOTH)
+    for (const id of ['pd-pg-2197', 'no-such-book', ...Object.keys(L.LEATHER_OF)]) {
+      const cloth = clothFor(id), bound = leatherCoverForBook(id, cloth.top, cloth.bottom)
+      expect(L.leatherOf(id), id).toEqual({ top: bound.top, bottom: bound.bottom })
+    }
   })
   it('draws the cover with the same canvas calls', () => {
     const record = () => {

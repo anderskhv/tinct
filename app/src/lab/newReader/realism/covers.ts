@@ -16,6 +16,9 @@ export interface LeatherCover {
   bottom: string
 }
 
+/** core/cloth.ts `DEFAULT_CLOTH`, not imported: the cloth table is in the reader's first bundle and must not become a file of its own (V9). leatherBook.parity.test.ts holds the two together. */
+export const NO_CLOTH = { top: '#3b3329', bottom: '#2d271f' } as const
+
 const COVERS: readonly LeatherCover[] = (coversData as { covers: LeatherCover[] }).covers
 const COVERS_BY_ID: Record<string, LeatherCover> = Object.fromEntries(COVERS.map(c => [c.id, c]))
 const COVER_MAP: Record<string, string> = (coverMapData as { books: Record<string, string> }).books
@@ -95,7 +98,9 @@ export function nearestLeatherCover(top: string, bottom: string): LeatherCover {
 
 /**
  * Returns the calibrated leather cover for `bookId` from `cover-map.json`, or computes the nearest leather
- * from the book's cloth colours (`fallbackTop` / `fallbackBottom`) when `bookId` is absent from the map.
+ * from the book's cloth colours (`fallbackTop` / `fallbackBottom`) when `bookId` is absent from the map. A book with no
+ * cloth of its own either is bound as the library's shelf binds it (library_2/leather-book.js `leatherOf`): its cover
+ * changed from green to near black as it left the shelf (Anders, 26 Dec 2026, The Gambler).
  */
 export function leatherCoverForBook(
   bookId: string | null | undefined,
@@ -107,5 +112,6 @@ export function leatherCoverForBook(
     const mapped = COVER_MAP[id]
     if (mapped && COVERS_BY_ID[mapped]) return COVERS_BY_ID[mapped]
   }
+  if (fallbackTop === NO_CLOTH.top && fallbackBottom === NO_CLOTH.bottom) return COVERS_BY_ID.forest
   return nearestLeatherCover(fallbackTop, fallbackBottom)
 }

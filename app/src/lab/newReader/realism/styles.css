@@ -405,14 +405,16 @@
 /* The sheet behind Safari's bars (NrPaperBleed.tsx): the room is the document's own paper here, 120 px of it above the
    window and 120 below the largest one, so a page turn, which takes the room's size, covers the screen from end to end.
    Room and bar lie in the document, not fixed to the window: Safari paints the space behind its address bar in the flat
-   colour of whatever is fixed at the window's top edge (Anders's iPhone, 24 Dec 2026). The bar shows the room's paper. */
+   colour of whatever is fixed at the window's top edge (Anders's iPhone, 24 Dec 2026). The bar shows the room's paper,
+   always: with paper.lazy.css's own (one attribute less than this rule) it was painted anew half a second after every turn,
+   and Safari showed it flat and white for a frame (Anders, 26 Dec 2026: "the book name blinks white"). */
 html[data-nr-bleed] { overflow: hidden auto; overscroll-behavior: none; scrollbar-width: none; }
 html[data-nr-bleed] body { box-sizing: border-box; height: calc(100lvh + 240px); padding-top: 120px; overflow: visible; touch-action: none; }
 html[data-nr-bleed] #root { overflow: visible; }
 html[data-new-reader="1"][data-nr-bleed] .lab[data-new-reader="1"][data-nr-layout="phone"] { overflow: clip visible; }
 html[data-new-reader="1"][data-nr-bleed] .lab[data-new-reader="1"][data-nr-layout="phone"] > .nr-room { position: absolute; inset: -120px 0 auto; height: calc(100lvh + 240px); }
 html[data-new-reader="1"][data-nr-bleed] .lab[data-new-reader="1"][data-nr-layout="phone"] > .nr-header.is-phone { position: absolute; }
-html[data-new-reader="1"][data-nr-bleed]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-layout][data-nr-layout] > .nr-header.is-phone { background: none; }
+html[data-new-reader="1"][data-nr-bleed]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-layout][data-nr-layout][data-nr-layout] > .nr-header.is-phone { background: none; }
 /* So do the layers that dim the page behind a card or a menu: fixed, they coloured Safari's bar, which then kept a flat
    grey after they had gone (Anders's recording, 24 Dec 2026). In the document they also dim the paper behind the bars. */
 html[data-new-reader="1"][data-nr-bleed] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-layout] :is(.nr-card-scrim, .nr-scrim:is(.is-sheet, .is-more, .is-audio, .is-edition), .nr-catcher.is-sheet) { position: absolute; inset: -120px 0 auto; height: calc(100lvh + 240px); }
