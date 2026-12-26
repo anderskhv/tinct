@@ -508,24 +508,22 @@
    "count": 0
   },
   {
-   "name": "\"AI use\" at the foot (production AI_USAGE_COPY.label) [owner round 1, 9 Dec 2026]",
+   "name": "\"AI use\" at the foot, a row like the menu's others (Anders, 26 Dec 2026)",
    "selector": "[data-testid=\"nr-ai-use\"] [data-testid=\"nr-ai-use-label\"]",
    "text": "AI use",
    "style": {
-    "color": "token:nr-meta"
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
    },
    "box": {
-    "x": 1223,
-    "y": 341.5
+    "x": 1249.5,
+    "y": 340.1
    }
   },
   {
-   "name": "the use bar, 4px high, radius 2px (F158)",
+   "name": "no bar in the row (Anders, 26 Dec 2026)",
    "selector": "[data-testid=\"nr-ai-use\"] [data-testid=\"nr-ai-use-bar\"]",
-   "style": {
-    "height": "4px",
-    "border-top-left-radius": "2px"
-   }
+   "count": 0
   },
   {
    "name": "the share used, \"55%\", then › (owner ruling 9 Dec 2026, owner round 1, item 9)",
