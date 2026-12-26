@@ -42,10 +42,10 @@
   background: var(--nr-lamp);
   pointer-events: none;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page { background: var(--nr-paper); --nr-front-gap: 52px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page { background: var(--nr-paper); --nr-front-gap: 52px; touch-action: pinch-zoom; }
 /* While the title pages are in front, the chapter behind them is laid out but not shown, and its page buttons rest. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"] :is(.lab-page-wrap, .lab-page-turn, .lab-bottom-chrome),
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"] .lab-page-wrap * { visibility: hidden !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"]:not([data-nr-front-fold]) :is(.lab-page-wrap, .lab-page-turn, .lab-bottom-chrome),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"]:not([data-nr-front-fold]) .lab-page-wrap * { visibility: hidden !important; }
 /* The landing (owner ruling 9 Dec 2026, item 11): the title page on chapter 1's blank left page, with no cover. Only that
    leaf stands over the reader; the page turns and clicks are the reader's own, the pills and links answer. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-facing { background: none; pointer-events: none; z-index: 3; }

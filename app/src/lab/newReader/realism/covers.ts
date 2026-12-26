@@ -8,6 +8,7 @@
  */
 import coversData from './covers.json'
 import coverMapData from './cover-map.json'
+import { DEFAULT_CLOTH } from '../core/cloth'
 
 export interface LeatherCover {
   id: string
@@ -95,7 +96,9 @@ export function nearestLeatherCover(top: string, bottom: string): LeatherCover {
 
 /**
  * Returns the calibrated leather cover for `bookId` from `cover-map.json`, or computes the nearest leather
- * from the book's cloth colours (`fallbackTop` / `fallbackBottom`) when `bookId` is absent from the map.
+ * from the book's cloth colours (`fallbackTop` / `fallbackBottom`) when `bookId` is absent from the map. A book with no
+ * cloth of its own either is bound as the library's shelf binds it (library_2/leather-book.js `leatherOf`): its cover
+ * changed from green to near black as it left the shelf (Anders, 26 Dec 2026, The Gambler).
  */
 export function leatherCoverForBook(
   bookId: string | null | undefined,
@@ -107,5 +110,6 @@ export function leatherCoverForBook(
     const mapped = COVER_MAP[id]
     if (mapped && COVERS_BY_ID[mapped]) return COVERS_BY_ID[mapped]
   }
+  if (fallbackTop === DEFAULT_CLOTH.top && fallbackBottom === DEFAULT_CLOTH.bottom) return COVERS_BY_ID.forest
   return nearestLeatherCover(fallbackTop, fallbackBottom)
 }

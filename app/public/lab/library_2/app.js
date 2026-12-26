@@ -866,6 +866,8 @@ async function openNewReaderBook(book,canvas){
   if(record.motion==='cover'&&!reduced.matches)addEventListener('pageswap',event=>{if(event.viewTransition)canvas.style.viewTransitionName='nr-opening-cover';},{once:true});
   requestAnimationFrame(()=>requestAnimationFrame(()=>location.assign(href)));return;
  }
+ // This page opts in for Continue (above); an opening without a transition must not get one (WebKit draws no book over it).
+ addEventListener('pageswap',event=>{const vt=event.viewTransition;if(vt){vt.ready?.catch(()=>{});vt.skipTransition();}},{once:true});
  // No cross-document view transition: the library dims to the reader's room (the paper on the phone) under the cover,
  // which stays where it is, then goes; the reader's first frame is that same picture.
  const spread=!newOpeningPhone(W,book.id),colours=NEW_OPENING_ROOM[theme]||NEW_OPENING_ROOM.light;

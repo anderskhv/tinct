@@ -46,7 +46,7 @@ export interface PhoneViewOptions {
   /** Draws the front board into its canvas at w × h CSS px; `unit` as the reference passes it to drawCover. */
   paintCover: (x: CanvasRenderingContext2D, w: number, h: number, unit: number) => void
   /** The shelf behind: the filter and opacity the reference writes on its library layer. */
-  shelf?: (filter: string, opacity: number) => void
+  shelf?: (filter: string, opacity: number, at: { brightness: number; blur: number }) => void
   /** The shelf's card: pressed (scale) and hidden from 520 ms, as the reference writes them. */
   card?: HTMLElement | null
   /** The folio patch: shown (the folio covered) until 3550 ms. */
@@ -113,7 +113,7 @@ export class PhoneView {
     const { R } = this, { W } = this.o
     const f = phoneFrame(t, this.A, this.o.W, this.o.H)
     if (this.o.card) { this.o.card.style.transform = `scale(${1 - .03 * f.tap})`; this.o.card.style.visibility = f.cardHidden ? 'hidden' : '' }
-    this.o.shelf?.(`brightness(${f.shelf.brightness.toFixed(3)}) blur(${f.shelf.blur.toFixed(2)}px)`, f.shelf.opacity)
+    this.o.shelf?.(`brightness(${f.shelf.brightness.toFixed(3)}) blur(${f.shelf.blur.toFixed(2)}px)`, f.shelf.opacity, f.shelf)
     this.root.style.display = f.shown ? '' : 'none'
     if (!f.shown) return
     const { o, box } = f

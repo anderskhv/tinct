@@ -32,6 +32,11 @@ export { PHONE_LEATHER_SRC, PHONE_SHELF_KEY, readPhoneShelf, type PhoneShelf } f
 export const PHONE_START = 520
 /** The page shows from here (the board starts to swing): the reader must be laid out by then. */
 export const PHONE_PAGE = 1450
+/** The reference's time for a moment of the motion, its two rests left out. */
+export function phoneClock(t: number): number {
+  const lifted = t > 1350 ? t + 100 : t
+  return lifted > 2450 ? lifted + 200 : lifted
+}
 // Capture the same two image nodes before WebKit reveals the document,
 // then move them onto the stage. A second decode can leave an empty desk.
 export function primePhoneShelf(record: OpeningRecord) {
@@ -118,7 +123,37 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
   let backdrop: HTMLElement | null = null
   let shelfAnim: Animation | null = null
 
-  const shelf = (filter: string, opacity: number) => {
+  // The shelf behind the book, out of focus: a small copy drawn large, and black over both. A blur set anew every frame
+  // was redrawn by Safari over the whole screen each time, under the moving book.
+  let soft: HTMLCanvasElement | null = null
+  const dim = document.createElement('div')
+  dim.style.cssText = 'position:absolute;inset:0;background:#000;opacity:0;will-change:opacity;'
+  const soften = async () => {
+    const from = backdrop
+    if (!(from instanceof HTMLImageElement)) return
+    try {
+      await from.decode()
+      const w = Math.round(W / 5), h = Math.max(1, Math.round(w * from.naturalHeight / from.naturalWidth))
+      const canvas = document.createElement('canvas'), x = canvas.getContext('2d')
+      if (!x) return
+      canvas.width = w; canvas.height = h
+      x.imageSmoothingQuality = 'high'
+      // By halves, so every point of the shelf counts in the small copy.
+      let source: CanvasImageSource = from, sw = from.naturalWidth, sh = from.naturalHeight
+      while (sw > w * 2) {
+        const half = document.createElement('canvas')
+        half.width = Math.max(w, Math.round(sw / 2)); half.height = Math.max(h, Math.round(sh / 2))
+        half.getContext('2d')?.drawImage(source, 0, 0, half.width, half.height)
+        source = half; sw = half.width; sh = half.height
+      }
+      x.drawImage(source, 0, 0, w, h)
+      canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:0;will-change:opacity;'
+      from.after(canvas)
+      soft = canvas
+    } catch { /* it stays in focus, and dims */ }
+  }
+
+  const shelf = (filter: string, opacity: number, at: { brightness: number; blur: number }) => {
     const vt = host.vt()
     if (vt) {
       // The library's own picture (the view transition's old image) dims and blurs, then goes under the full page.
@@ -130,7 +165,8 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
         } else (shelfAnim.effect as KeyframeEffect).setKeyframes(frames)
       } catch { /* no pseudo-element animations: the picture stays as it is */ }
     } else if (backdrop) {
-      backdrop.style.filter = filter
+      dim.style.opacity = String(opacity ? 1 - at.brightness : 0)
+      if (soft) soft.style.opacity = String(opacity ? Math.min(1, at.blur / 4) : 0)
       backdrop.style.opacity = String(opacity)
     }
   }
@@ -150,17 +186,17 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
     backdrop = preview.image
     backdrop.dataset.nrShelf = 'picture'
     backdrop.style.backgroundColor = preview.tone || host.paper
-    host.roomLayer.append(backdrop, preview.card)
+    host.roomLayer.append(backdrop, dim, preview.card)
   } else if (!host.vt()) {
     backdrop = document.createElement(picture ? 'img' : 'div')
     if (picture) { (backdrop as HTMLImageElement).decoding = 'sync'; (backdrop as HTMLImageElement).src = picture }
     backdrop.dataset.nrShelf = picture ? 'picture' : 'paper'
     backdrop.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;display:block;object-fit:cover;object-position:50% 0;background:${(picture && phoneShelfTone(kept)) || host.paper};`
-    host.roomLayer.append(backdrop)
+    host.roomLayer.append(backdrop, dim)
   }
 
   const prepared = (async () => {
-    const [art, leather] = await Promise.all([image(record.cover), image(PHONE_LEATHER_SRC)])
+    const [art, leather] = await Promise.all([image(record.cover), image(PHONE_LEATHER_SRC), soften()])
     const cloth = clothFor(record.bookId)
     const colours = leatherCoverForBook(record.bookId, cloth.top, cloth.bottom)
     const A = record.rect, R = phoneBookRect(A, W, H)
@@ -181,13 +217,15 @@ export function phoneScene(host: PhoneSceneHost): PhoneScene {
   const render = (t: number) => { view?.frame(t) }
   const landsAt = PHONE_DUR - PHONE_START
 
-  // Real time: the reference's clock from 520, resting at 1450 until the reader is laid out.
+  // Real time: the reference's clock from 520, resting at 1450 until the reader is laid out. The two moments the reference
+  // stands still (1350–1450, before the board swings; 2450–2650, before the page comes up) are left out: the opening is
+  // one motion (Anders, 26 Dec 2026).
   let t0 = -1
   let rested = 0
   let raf = 0
   const tick = (now: number) => {
     if (t0 < 0) t0 = now
-    let t = PHONE_START + (now - t0) - rested
+    let t = phoneClock(PHONE_START + (now - t0) - rested)
     if (!copied && t > PHONE_PAGE) { rested += t - PHONE_PAGE; t = PHONE_PAGE }
     render(Math.min(t, PHONE_DUR))
     if (t >= PHONE_DUR) { requestAnimationFrame(() => host.finish()); return }

@@ -386,7 +386,7 @@
 [data-new-reader="1"] .nr-fold-window { overflow: hidden; }
 [data-new-reader="1"] .nr-fold-sheet { will-change: transform; }
 [data-new-reader="1"] .nr-fold-sheet.is-back { box-shadow: 0 0 20px rgba(60,45,20,.24); overflow: hidden; }
-[data-new-reader="1"] .nr-slide-page.is-back > .lab-page-wrap { opacity: .05 !important; }
+[data-new-reader="1"] .nr-slide-page.is-back > :is(.lab-page-wrap, .nr-front) { opacity: .05 !important; }
 [data-new-reader="1"] .nr-fold-roll { width: 120px; height: 3000px; will-change: transform; background: linear-gradient(90deg, rgba(60,45,20,.10), rgba(60,45,20,.035) 9%, rgba(255,252,240,.40) 26%, rgba(255,252,240,.12) 55%, transparent); }
 [data-new-reader="1"] .nr-fold-fall { width: 60px; height: 3000px; will-change: transform, opacity; background: linear-gradient(90deg, rgba(60,45,20,.15), rgba(60,45,20,.07) 30%, rgba(60,45,20,.02) 65%, transparent); }
 [data-new-reader="1"][data-theme="dark"] .nr-fold-roll { background: linear-gradient(90deg, rgba(0,0,0,.30), rgba(0,0,0,.10) 9%, rgba(255,255,255,.05) 26%, rgba(255,255,255,.015) 55%, transparent); }

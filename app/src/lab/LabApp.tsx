@@ -334,6 +334,7 @@ import { loadNewReaderMarking, newReaderMarking, newReaderMarkingSettled, onNewR
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 import type { NrPassageKind } from './newReader/ai/cards/NrPassageCard'
 import type { NrNeighbour } from './newReader/audio/NrPageSlide'
+import { frontFold, frontKey } from './newReader/opening/frontFold'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
 
@@ -7397,6 +7398,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrNeighbourRef = useRef<(direction: 1 | -1) => NrNeighbour | null>(() => null)
   const nrPaperItemsRef = useRef<(wrap: HTMLElement, chapter: number | undefined, top: number) => HTMLElement[]>(() => [])
   const nrPrintNotes = useCallback((wrap: HTMLElement, chapter: number | undefined, top: number) => nrPaperItemsRef.current(wrap, chapter, top), [])
+  const nrFrontFold = useRef(frontFold()).current
   const nrEdgeTurn = useCallback((direction: 1 | -1 | 0) => {
     const onPageTurn = nrPhonePagedRef.current ? nrPassageRef.current?.props.onPageTurn : undefined
     if (direction) onPageTurn?.(direction)
@@ -7406,6 +7408,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   nrPhonePagedRef.current = nrPhonePaged
   const nrNeighbour = useCallback((direction: 1 | -1) => nrNeighbourRef.current(direction), [])
   nrNeighbourRef.current = direction => {
+    // The title pages over the reader fold as its own pages do, the last of them onto the page behind it.
+    if (nrFrontFold.beside) {
+      const front = nrPhonePaged && nrPageLaidOut ? nrFrontFold.beside(direction) : null
+      return front && { chapter: book.chapterNumber, foot: null, ...front }
+    }
     const passage = nrPassageRef.current
     if (!passage?.props.onPageTurn || !nrPhonePaged || !nrPageLaidOut || nativeHeadOnlyRef.current > 0 || nrReadTitlePair.current
       || (direction > 0 && modernBlocksNextRef.current)) return null
@@ -7418,6 +7425,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const figure = labBookPageEstimate({ currentPage: index + 1, totalPages: pages.length, chapterNumber: book.chapterNumber, chapterWeights: book.chapters, wordsPerPage: measuredWordsPerPage, bookWordCount }).page
       return { chapter: book.chapterNumber, foot: footProgressLabel ? readerNumber(uiLang, readerProgressMode === 'book' ? figure : index + 1) : null, turn,
         page: cloneElement(passage, { ...deaf, readingPage: pages[index], chapterEnd: index === pages.length - 1 && !book.chaptersProvisional ? passageChapterEnd() : undefined }) }
+    }
+    // Back from the book's first page: its title page, as it last stood.
+    if (direction < 0 && nrTurnBackRef.current) {
+      const title = nrFrontFold.title
+      return title?.key === frontKey(book.bookId || 'bible', prefs.primaryEdition) ? { chapter: book.chapterNumber, foot: null, picture: title.picture, turn } : null
     }
     if (direction < 0) {
       // Back from a chapter's first page: the last page of the chapter before, unless a title page stands between them.
@@ -11108,6 +11120,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           page facing it (owner ruling 9 Dec 2026, item 11). */}
       {nrFrontShown && nrOpening && <nrOpening.NrFrontMatter
         surface={nrFrontSurface}
+        fold={nrFrontFold}
         bookId={book.bookId || 'bible'}
         title={nrBookTitle}
         subtitle={nrSubtitle}
