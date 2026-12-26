@@ -4976,6 +4976,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // One hidden layout at a time: the chapter before first, as only this page can fold back into it.
   const aheadCurrent = aheadResting && !behindCurrent ? aheadText : null
   const ignoreAheadPages = useCallback(() => {}, [])
+  // A chapter laid out unseen waits while a selection's menu, a card or the companion is open: about a second of it on
+  // a phone stood between the press and the first card after a book was opened (25 Dec 2026).
+  const neighbourLayoutRests = useCallback(() => !!selectionPopupRef.current || !!phoneCardRef.current || phoneAskOpenRef.current, [])
   // The next chapter's first page, for a picture of it under a fold (NrPageSlide `neighbour`).
   const nrAheadFirst = useRef<{ paragraphs: string[]; page: ChapterHearingPage } | null>(null)
   const keepAheadPages = useCallback((pages: ChapterHearingPage[], content?: string[], partial?: boolean) => {
@@ -12109,6 +12112,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             paragraphs={aheadCurrent.paragraphs}
             editionKey={readerEditionKey}
             layoutKey={layoutKeyFor(readerEditionKey, aheadChapterNumber!)}
+            resting={neighbourLayoutRests}
             onPages={showPhoneChrome ? keepAheadPages : ignoreAheadPages}
           />}
           {!chapterCoverTitle && aheadCurrent && desktopPaging && !desktopCompareActive && <LabDesktopPaginator
@@ -12128,6 +12132,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               paragraphs={behindCurrent.paragraphs}
               editionKey={readerEditionKey}
               layoutKey={layoutKeyFor(readerEditionKey, behindCurrent.number)}
+              resting={neighbourLayoutRests}
               onPages={keepBehindPages}
             />
           </NewReaderSeamContext.Provider>}
