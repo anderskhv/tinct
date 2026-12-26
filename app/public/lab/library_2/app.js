@@ -6,7 +6,7 @@ import '/lab/display-profile.js';
 import {registerCommands,openCommands,commandsEnabled} from '/omarchy/experience.js?v=20261005h1';
 import {readVisit,rememberVisit} from './visit.js?v=20261001visit';
 import {mountHeroNavigation} from './hero-navigation.js?v=20260928covers';
-import {mountBookshelf} from './bookshelf.js?v=20261120shelf';
+import {mountBookshelf} from './bookshelf.js?v=20261226room';
 import {authorPortrait,loadAuthorFlap,renderAuthorFlap,renderImageCredits,authorImageFor} from './authors.js?v=20261009rel10';
 import {readingRoom,sceneAsset,tableCrop} from './reading-room.js?v=20260928covers';
 import {books} from './books.js?v=20260928covers';
@@ -723,7 +723,8 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
   // Scroll mode's flight (openingRun.ts `scrollFly`) needs the picture: without it the opening is the one every reader has.
   if(scroll&&!picture)throw new Error('no picture of the shelf');
   // Without the library behind it the reader flies the book from the start, as it does without a card.
-  if(!picture&&lifted){lifted.remove();lifted=null;}
+  // The card's own lift goes on: leaveLeatherFlight waits for its end, and a paused one never ends (the click died).
+  if(!picture&&lifted){lifted.remove();lifted=null;openingRise?.play();}
   const told=picture?true:store(stamp);
   if(told){
   // Chrome keeps this page on screen until the reader's has painted, so with the shelf's picture stored nothing need hold one. Safari paints an

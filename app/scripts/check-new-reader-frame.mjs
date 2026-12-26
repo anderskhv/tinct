@@ -115,6 +115,21 @@ for (const [name, engine, options] of CASES) {
     await reader(second).evaluate(() => { const link = document.createElement('a'); link.href = '/sign-in?returnTo=%2Freader'; link.id = 'check-link'; link.textContent = 'x'; document.body.append(link); link.click() })
     await second.waitForURL(/\/sign-in/, { timeout: 15000 })
     check('a link leaves with the whole window', second.frames().length === 1 && new URL(second.url()).pathname === '/sign-in')
+    await second.context().close()
+
+    // Safari keeps about 2.6 million characters for a site. On 26 Dec 2026 the saved catalogue took all but 70,000 of them
+    // on tinct.app: the shelf's picture was refused, and the fallback waited for the card's paused lift for good.
+    const full = await fresh()
+    await full.addInitScript(() => {
+      const keep = Storage.prototype.setItem
+      Storage.prototype.setItem = function (key, value) { if (key === 'tinct:desk-shelf') throw new DOMException('full', 'QuotaExceededError'); keep.call(this, key, value) }
+    })
+    await full.goto(`${BASE}/library?${ON}`); await library(full); await full.waitForTimeout(1200)
+    const saved = await full.waitForFunction(() => sessionStorage.getItem('tinct:library-2-catalogue')?.length, null, { timeout: 15000 }).then(value => value.jsonValue())
+    check('the saved catalogue leaves room for the opening', saved < 600_000, `${saved} characters`)
+    await open(full)
+    check('without room for the picture the book still opens', new URL(full.url()).pathname === '/reader')
+    await full.context().close()
     check('no page error', errors.length === 0, errors.slice(0, 3).join(' | '))
   } catch (error) { check('ran to the end', false, String(error).slice(0, 300)) }
   await browser.close()
