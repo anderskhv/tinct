@@ -294,7 +294,8 @@ export function mount(layer: HTMLElement, { folding, held, unfolding, forward }:
     const inner = source.cloneNode(true) as HTMLElement
     const page = source.querySelector<HTMLElement>(':scope > .nr-page'), copy = inner.querySelector<HTMLElement>(':scope > .nr-page')
     if (page && copy) copyPrint(page, copy)
-    copy?.classList.remove('nr-arriving', 'nr-departing')
+    // The backs keep `nr-arriving`: without it the print from behind was drawn once more as the turn began (showThrough.ts).
+    copy?.classList.remove('nr-departing')
     // A word is on this cut unless all of it lies past one of its creases.
     const past = (word: Spot, crease: Crease, side: 1 | -1) => [word.left, word.right].every(x => [word.top, word.foot].every(y => {
       const out = way > 0 ? x : width - x

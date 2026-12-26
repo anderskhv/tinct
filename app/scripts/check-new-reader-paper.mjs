@@ -52,8 +52,11 @@ const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v 
 const contrast = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05) }
 const rgb = text => (text.match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number)
 
-async function open(query, { theme = 'light', at = ['moby-dick', 1, 6], phone = false, eink = false, colorScheme, more, scale = 1, viewport, highlights } = {}) {
+async function open(query, { theme = 'light', at = ['moby-dick', 1, 6], phone = false, eink = false, colorScheme, more, scale = 1, viewport, highlights, curl = false } = {}) {
   const context = await readerContext(browser, origin, { phone, viewport, deviceScaleFactor: phone ? 2 : scale, init: { handoff: handoffAt(...at), local: { 'tinct-lab-prefs': prefs(theme, more), ...(highlights ? { 'tinct-lab-highlights': JSON.stringify(highlights) } : {}), ...(eink ? { 'tinct:display-profile': 'eink' } : {}) } } })
+  // The curl is a tablet's turn, and a desktop's until softLeaf.ts is in (26 Dec 2026): what is measured of its strips and
+  // its shadow is measured on it. The soft leaf has check-new-reader-soft-leaf.mjs.
+  if (curl) await context.addInitScript(() => Object.defineProperty(window, 'nrSoftLeaf', { get: () => undefined, set: () => {} }))
   const page = await context.newPage()
   if (colorScheme) await page.emulateMedia({ colorScheme })
   const tiles = []
@@ -221,7 +224,7 @@ async function bindingProfile(page, png) {
 // half-pixel centres). In flight the leaf crosses that same binding, with
 // a moving shadow instead of the former frozen strip (Anders, 22 Dec).
 for (const [width, key] of [[1445, 'ArrowLeft'], [1444, 'ArrowRight']]) {
-  const { context, page, errors } = await open(SPREAD, { theme: 'book', at: ['bible', 1115, 0, 0, 'web-en'], scale: 2, viewport: { width, height: 797 } })
+  const { context, page, errors } = await open(SPREAD, { theme: 'book', at: ['bible', 1115, 0, 0, 'web-en'], scale: 2, viewport: { width, height: 797 }, curl: true })
   await plateReady(page)
   await page.waitForFunction(() => document.querySelector('.nr-book[data-nr-plate="ready"]'))
   const gutter = () => page.screenshot({ clip: { x: Math.floor(width / 2) - 36, y: 240, width: 72, height: 280 } })
@@ -295,7 +298,7 @@ for (const [theme, width] of [['white', 1440], ['book', 1440], ['white', 1445]])
     id: 'm' + i, bookId: 'moby-dick', editionKey: 'original-en', chapterNumber: 1,
     paragraphIndex: 6 + i, fromWord: 2, endParagraphIndex: 6 + i, toWord: 8, color: 'gold', updatedAt: 1,
   }))
-  const { context, page, errors } = await open(SPREAD, { theme, highlights, viewport: { width, height: 900 } })
+  const { context, page, errors } = await open(SPREAD, { theme, highlights, viewport: { width, height: 900 }, curl: true })
   await plateReady(page)
   await page.waitForFunction(() => document.querySelectorAll('.nr-book > .nr-page > .nr-ghost[data-print]').length === 2, null, { timeout: 15000 }).catch(() => {})
   await page.waitForTimeout(400)
