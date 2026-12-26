@@ -18,8 +18,8 @@ export function newDesignPage(root: HTMLElement | null = typeof document === 'un
 export function newDesignChosen(): boolean {
   try {
     const stored = localStorage.getItem('tinct:new-reader')
-    return stored === '1' || (stored !== '0' && import.meta.env.VITE_NEW_READER_DEFAULT === '1')
-  } catch { return false }
+    return stored === '1' || (stored !== '0' && import.meta.env.VITE_NEW_READER_DEFAULT !== '0')
+  } catch { return import.meta.env.VITE_NEW_READER_DEFAULT !== '0' }
 }
 
 /** The painting for a reader who has chosen nothing: the window from Frankenstein, which the first library opens on. */

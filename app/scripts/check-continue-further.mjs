@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 // "Continue from chapter 7": when another device has put this device back a chapter or more in a book, the reader
 // offers the place this device had read to, once, on the page it lands on (labFurtherPlace.ts). 17 Nov 2026: a
 // reader in chapter 5 on the phone opened chapter 4 on a PC to ask about it; the phone came back in chapter 4 and

@@ -82,7 +82,7 @@ async function readerOn(layout, { newReader = true, fail = 0, delay = 0 } = {}) 
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.goto(`${origin}/reader?sharedReader=1&layout=${layout.query}${newReader ? '&newReader=1' : ''}`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${origin}/reader?sharedReader=1&layout=${layout.query}&newReader=${newReader ? 1 : 0}`, { waitUntil: 'domcontentloaded' })
   return { context, page, state, errors }
 }
 const titleSummary = page => page.locator('[data-testid="nr-title-page"]:visible [data-testid="nr-primer-line-summary"]').first()

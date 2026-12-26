@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 // Highlights and chat in one user_data row per chapter (Disk IO, 14 Nov 2026; src/lab/userDataShards.ts).
 // Two isolated devices (a desktop and a phone) and an old reader tab that still writes the whole-book rows share
 // one mocked account (lib/fakeUserData.mjs: user_data reads and commit_user_data with the server's rules). The

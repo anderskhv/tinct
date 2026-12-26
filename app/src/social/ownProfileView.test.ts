@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { headerViewFor } from '../cards/libraryCards'
-import { ownName, ownPicture } from './ownProfileView'
+import { newDesignChosen, ownName, ownPicture } from './ownProfileView'
 import { openNewReaderQuestions, NEW_READER_COPY } from './newReaderQuestions'
 import type { OwnProfile } from './socialClient'
 
@@ -10,6 +10,12 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 afterEach(() => { delete document.documentElement.dataset.nrLibrary; vi.unstubAllGlobals(); document.body.innerHTML = '' })
 
 describe('a new reader’s name and picture (Anders, 26 Dec 2026)', () => {
+  it('is asked on a device with nothing stored: the new design is the default, unless this device went back', () => {
+    localStorage.removeItem('tinct:new-reader'); expect(newDesignChosen()).toBe(true)
+    localStorage.setItem('tinct:new-reader', '0'); expect(newDesignChosen()).toBe(false)
+    localStorage.removeItem('tinct:new-reader')
+  })
+
   it('without a name there is no letter "R": a painting, in the new design only', () => {
     expect(ownName(fresh)).toBe('')
     expect(ownPicture(fresh)).toMatchObject({ kind: 'cover', value: 'frankenstein' })

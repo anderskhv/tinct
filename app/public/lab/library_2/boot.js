@@ -283,7 +283,7 @@ const d=document.documentElement;
 try {
   const args=new URLSearchParams(location.search);
   const flag=args.get('newReader') ?? localStorage.getItem('tinct:new-reader');
-  if(flag==='1' && args.get('sharedReader')!=='0' && d.dataset.eink!=='true'){
+  if(flag!=='0' && args.get('sharedReader')!=='0' && d.dataset.eink!=='true'){
     d.dataset.awaitBinding='1';
     setTimeout(()=>{delete d.dataset.awaitBinding;},4000);
   }
@@ -361,7 +361,7 @@ window.__library2Bleed=(()=>{
  try{
   const root=document.documentElement,args=new URLSearchParams(location.search),agent=navigator.userAgent;
   const flag=args.get('newReader')??localStorage.getItem('tinct:new-reader');
-  if(flag!=='1'||root.dataset.eink==='true')return null;
+  if(flag==='0'||root.dataset.eink==='true')return null;
   const asked=args.get('paper');if(asked==='1'||asked==='0')localStorage.setItem('tinct:paper-bleed',asked);
   const set=localStorage.getItem('tinct:paper-bleed');
   const safari=navigator.standalone!==true&&/iPhone/.test(agent)&&/Version\/[\d.]+ .*Safari\//.test(agent)&&!/CriOS|FxiOS|EdgiOS|OPT\/|GSA\//.test(agent);

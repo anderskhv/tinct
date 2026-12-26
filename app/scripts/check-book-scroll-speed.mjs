@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 // Book scroll: crossing a chapter line stays snappy (Anders, 13 Nov 2026: "super snappy, not laggy").
 // On a built app (dist/), as an admin with book scroll on, the Nicomachean Ethics (ten chapters of 6,000 to 10,700
 // words) is scrolled across three chapter lines. At each one the chapter at the reading line becomes the reader's own:
