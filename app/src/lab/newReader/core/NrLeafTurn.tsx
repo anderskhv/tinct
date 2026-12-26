@@ -1,7 +1,7 @@
 import { quietPageCopy as quiet } from './quietPageCopy'
 import { Component } from 'react'
 import { prepareLeafPrint } from '../realism/copyPrint'
-import { leafClip, mountCurl } from './NrLeafCurl'
+import { bindingAtRest, leafClip, mountCurl } from './NrLeafCurl'
 
 /**
  * The page turn on the spread (spec/MOTION.md M-06; DESIGN-RULES.md 5.7). One turn for every source: key, click,
@@ -28,6 +28,9 @@ import { leafClip, mountCurl } from './NrLeafCurl'
 export interface NrTurn { direction: 'next' | 'previous'; nonce: number }
 
 const FADE_MS = 200
+/** The prototype turns (turnLab.ts), only in a build made with VITE_TURN_LAB=1; no other build carries any of them. */
+let lab: typeof import('./turnLab') | null = null
+if (import.meta.env.VITE_TURN_LAB === '1') void Promise.all([import('./turnLab'), import('./turnLabHand')]).then(([module]) => { lab = module })
 /** The longest a held spread waits for its chapter (the reader gives up waiting for the chapter to settle after 1200 ms). */
 const HOLD_MS = 2000
 
@@ -165,7 +168,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     if (turn && turn.nonce !== previous.turn?.nonce) {
       const held = this.held
       if (!wrap) { this.clear(); return null }
-      const mode = motionMode()
+      const mode = lab?.hand.still ? 'none' : motionMode()
       if (mode === 'none') { this.clear(); return null }
       // The chapter turn's second step: the copies made at the key press are the old spread.
       this.clear()
@@ -214,10 +217,14 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     const held = snapshot.old[heldSide]
     const unfolding = copyPage(wrap, heldSide, true)
     if (!folding || !held || !unfolding) return
-    const marked = unfolding.querySelector('.lab-highlight-stroke')
+    let marked: ArrayLike<HTMLElement> & Iterable<HTMLElement> = unfolding.querySelector('.lab-highlight-stroke')
       ? unfolding.querySelectorAll<HTMLElement>('.lab-hearing-line:has(> .lab-highlight-stroke)') : []
     prepareLeafPrint.get(layer)?.(folding, held, unfolding)
-    const start = mountCurl(layer, { folding, held, unfolding, forward })
+    const parts = { folding, held, unfolding, forward }
+    const kind = lab?.labWanted(layer)
+    const start = lab && kind ? lab.mountLab(kind, layer, parts, { bindingAtRest }) : mountCurl(layer, parts)
+    // A bent leaf is several cuts of the page: each has its own copy of a marked line.
+    if (kind && marked.length) marked = layer.querySelectorAll<HTMLElement>('.is-arriving .lab-hearing-line:has(> .lab-highlight-stroke)')
     this.turning(true)
     requestAnimationFrame(() => {
       if (!layer.contains(held)) return

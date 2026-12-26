@@ -148,7 +148,7 @@ export interface CurlParts { folding: HTMLElement; held: HTMLElement; unfolding:
 
 /** Start and finish on the actual photograph. The insert lifts away with
  * the paper so the moving sheet can cross the centre of the binding. */
-function bindingAtRest(layer: HTMLElement, margin: number): HTMLCanvasElement | null {
+export function bindingAtRest(layer: HTMLElement, margin: number): HTMLCanvasElement | null {
   const wrap = layer.parentElement
   if (!wrap?.querySelector('.nr-book[data-nr-plate="ready"]')) return null
   const plate = wrap.closest('.lab')?.querySelector<HTMLCanvasElement>('canvas.nr-book-plate')
