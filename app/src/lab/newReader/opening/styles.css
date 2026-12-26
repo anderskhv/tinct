@@ -42,10 +42,10 @@
   background: var(--nr-lamp);
   pointer-events: none;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page { background: var(--nr-paper); --nr-front-gap: 52px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page { background: var(--nr-paper); --nr-front-gap: 52px; touch-action: pinch-zoom; }
 /* While the title pages are in front, the chapter behind them is laid out but not shown, and its page buttons rest. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"] :is(.lab-page-wrap, .lab-page-turn, .lab-bottom-chrome),
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"] .lab-page-wrap * { visibility: hidden !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"]:not([data-nr-front-fold]) :is(.lab-page-wrap, .lab-page-turn, .lab-bottom-chrome),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"]:not([data-nr-front-fold]) .lab-page-wrap * { visibility: hidden !important; }
 /* The landing (owner ruling 9 Dec 2026, item 11): the title page on chapter 1's blank left page, with no cover. Only that
    leaf stands over the reader; the page turns and clicks are the reader's own, the pills and links answer. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-facing { background: none; pointer-events: none; z-index: 3; }
@@ -690,8 +690,6 @@
 /* The book stays where it reads (the bar is there, quiet): the landing is not centred in the window as without a bar. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-fly-boot] .nr-front.is-landing { --nr-book-y: inherit; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-fly="pending"], [data-nr-fly="flyleaf"], [data-nr-fly-boot]:not([data-nr-fly])) :is(.lab-page-wrap .lab-book, .nr-folio, .nr-foot) { visibility: hidden; }
-/* The flyleaf's back is a clean page (Anders, 16 Dec): no part title on the left page of the opening. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-fly-boot]:not([data-nr-fly="pending"]) .nr-part-title { visibility: hidden; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-fly="first"], [data-nr-fly="back"]) .nr-front.is-landing:not(.nr-delight-fx *) { visibility: hidden; }
 /* While the opening is made (its pictures cut from the plate) the table is bare: the closed book is its first frame. */
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-fly="pending"], [data-nr-fly-boot="pending"]:not([data-nr-fly])) :is(.lab-page-wrap, .nr-book-plate-host, .nr-front.is-landing):not(.nr-delight-fx *) { visibility: hidden; }

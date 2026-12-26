@@ -22,6 +22,8 @@
  * place writes while these pages are in front (R-048).
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { frontPicture, keptTitle, type FrontBeside, type FrontFold } from './frontFold'
 import { NrTitleEngraving } from './NrTitleEngraving'
 import { NrSpreadBook } from '../core/NrSpreadBook'
 import { useReaderText } from '../../../i18n/useReaderCopy'
@@ -152,6 +154,8 @@ export interface NrFrontMatterProps {
    * and the introduction only, before the landing. The phone's always start with it.
    */
   onSideBySide?: () => void
+  /** The phone: these pages fold from the finger (audio/NrPageSlide.tsx). */
+  fold?: FrontFold
   withTitle?: boolean
   /** The landing's title page is drawn (its data in): the book opening may swing onto it (openingBridge.ts). */
   onReady?: () => void
@@ -238,6 +242,28 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     else onFinish()
   }, [columns, lastPage, onFinish, page])
   const prev = useCallback(() => { setPage(current => Math.max(0, current - 1)) }, [])
+  // Folded from the finger (frontFold.ts): the pages hand over pictures of themselves; a tap still turns at once.
+  const pageRef = useRef<HTMLDivElement | null>(null)
+  const { fold } = props
+  useEffect(() => {
+    if (!fold || !phonePages || landing) return
+    const beside = (direction: 1 | -1): FrontBeside | null => {
+      const root = pageRef.current, to = page + direction
+      if (!root || !columns || to < 0) return null
+      const here = frontPicture(root)
+      if (page === 0) fold.title = keptTitle(bookId, chosen, here)
+      fold.taken = true
+      if (to > lastPage) return { here, turn: onFinish }
+      flushSync(() => setPage(to))
+      const picture = frontPicture(root)
+      flushSync(() => setPage(page))
+      return { here, picture, turn: () => setPage(to) }
+    }
+    fold.beside = beside
+    return () => { if (fold.beside === beside) fold.beside = null }
+  }, [fold, phonePages, landing, page, columns, lastPage, onFinish, bookId, chosen])
+  // Kept as it stands before any turn off it, a tap's too.
+  const keepTitle = () => { if (fold && page === 0 && pageRef.current) fold.title = keptTitle(bookId, chosen, frontPicture(pageRef.current)) }
 
   // The keys turn these pages, not the chapter behind them (captured before the reader's own listeners).
   useEffect(() => {
@@ -279,16 +305,18 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
   const touch = useRef<{ x: number; y: number } | null>(null)
   const onClick = (event: React.MouseEvent) => {
     if ((event.target as HTMLElement).closest('button, a, select')) return
+    keepTitle()
     if (event.clientX >= window.innerWidth / 2) next(); else prev()
   }
-  const onTouchStart = (event: React.TouchEvent) => { const point = event.touches[0]; touch.current = point && !(event.target as HTMLElement).closest('select') ? { x: point.clientX, y: point.clientY } : null }
+  const onTouchStart = (event: React.TouchEvent) => { if (fold) fold.taken = false; const point = event.touches[0]; touch.current = point && !(event.target as HTMLElement).closest('select') ? { x: point.clientX, y: point.clientY } : null }
   const onTouchEnd = (event: React.TouchEvent) => {
     const start = touch.current
     const point = event.changedTouches[0]
     touch.current = null
-    if (!start || !point) return
+    if (!start || !point || fold?.taken) return
     const dx = point.clientX - start.x
     if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(point.clientY - start.y)) return
+    keepTitle()
     if (dx < 0) next(); else prev()
   }
 
@@ -467,7 +495,7 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
     {band(true)}
     <button type="button" className="nr-welcome-next" onClick={next}>Next page</button>
   </div>
-  return <div className="nr-front is-page" data-testid="nr-front" data-front-page={page} onClick={onClick} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+  return <div ref={pageRef} className="nr-front is-page" data-testid="nr-front" data-front-page={page} onClick={onClick} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
     {welcome && welcomePage}
     <div className="nr-front-win is-page" data-testid={welcome ? undefined : 'nr-text'} style={welcome ? { visibility: 'hidden' } : undefined} aria-hidden={welcome || undefined}>
       {/* A window on paginated columns: the pages to either side are clipped by design (COMPARE.md § 9, data-audit). */}

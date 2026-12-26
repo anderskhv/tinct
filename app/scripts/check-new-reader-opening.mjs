@@ -359,15 +359,15 @@ for (const [view, theme] of [['margin', 'light'], ['margin', 'dark'], ['compare'
 // 1d. A late reader (proposed change to rule 15.1a, 10 Dec 2026, pending the owner): once the cover motion has started,
 //     the closed book waits for the reader and the board still swings, until 4 s after the tap; a reader later still
 //     settles in (c). The reader is made late by holding back its chapter's text.
-for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'book'], ['phone', 4100, 'settle']]) {
-  const name = expect === 'settle' ? `late reader, ${view}, its text held until ${delay} ms after the tap` : `late reader, ${view}, its text ${delay} ms late`
+for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'book'], ['phone', 4100, 'late']]) {
+  const name = expect === 'late' ? `late reader, ${view}, its text held until ${delay} ms after the tap` : `late reader, ${view}, its text ${delay} ms late`
   const { page, desk, close } = await open({ view })
   try {
     // The chapter's text is held back: by `delay` ms from its request for the cover cases; for the ceiling case until
     // `delay` ms after the tap, so the reader is ready past 4 s but before the opening gives up (6 s).
     let tapAt = Infinity
     await page.context().route(/\/data\/editions-chapters\//, async route => {
-      const wait = expect === 'settle' ? Math.max(0, tapAt + delay - Date.now()) : delay
+      const wait = expect === 'late' ? Math.max(0, tapAt + delay - Date.now()) : delay
       await new Promise(resolve => setTimeout(resolve, wait))
       await route.continue()
     })
@@ -384,7 +384,7 @@ for (const [view, delay, expect] of [['phone', 1300, 'cover'], ['desk', 1300, 'b
       check(`${name}: ready ${readyAfter} ms after the tap, over 1.5 s, and the cover still opens`, readyAfter > 1500 && trace.mode === 'cover' && !trace.settled && trace.swing != null,
         JSON.stringify({ mode: trace.mode, settled: trace.settled, readyAfter }))
     } else {
-      check(`${name}: ready ${readyAfter} ms after the tap, past the 4 s ceiling, and the book settles in (c)`, readyAfter > 4000 && trace.mode === 'settle' && /4 s/.test(trace.settled || '') && trace.swing == null,
+      check(`${name}: ready ${readyAfter} ms after the tap, past 4 s, and the phone's book, at rest in the middle, still opens (Anders, 26 Dec 2026)`, readyAfter > 4000 && trace.mode === 'cover' && !trace.settled && trace.swing != null,
         JSON.stringify({ mode: trace.mode, settled: trace.settled, readyAfter }))
     }
     check(`${name}: the overlay has gone`, !(await page.evaluate(() => !!document.getElementById('nr-opening') || document.documentElement.hasAttribute('data-nr-book-opening'))))

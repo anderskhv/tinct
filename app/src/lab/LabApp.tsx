@@ -334,6 +334,7 @@ import { loadNewReaderMarking, newReaderMarking, newReaderMarkingSettled, onNewR
 import type { NrLayout, NrSeam } from './newReader/core/seam'
 import type { NrPassageKind } from './newReader/ai/cards/NrPassageCard'
 import type { NrNeighbour } from './newReader/audio/NrPageSlide'
+import type { FrontFold } from './newReader/opening/frontFold'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
 
@@ -7397,6 +7398,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrNeighbourRef = useRef<(direction: 1 | -1) => NrNeighbour | null>(() => null)
   const nrPaperItemsRef = useRef<(wrap: HTMLElement, chapter: number | undefined, top: number) => HTMLElement[]>(() => [])
   const nrPrintNotes = useCallback((wrap: HTMLElement, chapter: number | undefined, top: number) => nrPaperItemsRef.current(wrap, chapter, top), [])
+  const nrFrontFold = useRef<FrontFold>({ beside: null, taken: false, title: null }).current
   const nrEdgeTurn = useCallback((direction: 1 | -1 | 0) => {
     const onPageTurn = nrPhonePagedRef.current ? nrPassageRef.current?.props.onPageTurn : undefined
     if (direction) onPageTurn?.(direction)
@@ -7406,6 +7408,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   nrPhonePagedRef.current = nrPhonePaged
   const nrNeighbour = useCallback((direction: 1 | -1) => nrNeighbourRef.current(direction), [])
   nrNeighbourRef.current = direction => {
+    // The title pages over the reader fold as its own pages do, the last of them onto the page behind it.
+    if (nrFrontFold.beside) {
+      const front = nrPhonePaged && nrPageLaidOut ? nrFrontFold.beside(direction) : null
+      return front && { chapter: book.chapterNumber, foot: null, ...front }
+    }
     const passage = nrPassageRef.current
     if (!passage?.props.onPageTurn || !nrPhonePaged || !nrPageLaidOut || nativeHeadOnlyRef.current > 0 || nrReadTitlePair.current
       || (direction > 0 && modernBlocksNextRef.current)) return null
@@ -7418,6 +7425,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const figure = labBookPageEstimate({ currentPage: index + 1, totalPages: pages.length, chapterNumber: book.chapterNumber, chapterWeights: book.chapters, wordsPerPage: measuredWordsPerPage, bookWordCount }).page
       return { chapter: book.chapterNumber, foot: footProgressLabel ? readerNumber(uiLang, readerProgressMode === 'book' ? figure : index + 1) : null, turn,
         page: cloneElement(passage, { ...deaf, readingPage: pages[index], chapterEnd: index === pages.length - 1 && !book.chaptersProvisional ? passageChapterEnd() : undefined }) }
+    }
+    // Back from the book's first page: its title page, as it last stood.
+    if (direction < 0 && nrTurnBackRef.current) {
+      const title = nrFrontFold.title
+      return title?.fits(book.bookId || 'bible', prefs.primaryEdition) ? { chapter: book.chapterNumber, foot: null, picture: title.picture, turn } : null
     }
     if (direction < 0) {
       // Back from a chapter's first page: the last page of the chapter before, unless a title page stands between them.
@@ -10486,6 +10498,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrDelightBook = !!nr && desktopSpread && nrFrontSurface === 'spread' && !showPhoneChrome
     && !!window.matchMedia?.(nr.LEATHER_QUERY).matches && document.documentElement.dataset.eink !== 'true'
   const nrDelight = nrDelightBook && nrLandingLeaf
+  // The page facing the book's first chapter is the back of the title leaf there: the same page however it is reached,
+  // the engraving in every book. A later part still opens facing its title.
+  const nrFacesPartTitle = nrOpensPart && !(nrDelightBook && book.chapterNumber === book.chapters[0]?.number)
   // Book mode's opening lands with the top bar quiet (the design's S.open: the bar at QUIET from the start), the book where
   // it reads: no jump when the bar would come back on the first turn.
   const nrBarHidden = (nrFrontShown && nrFrontSurface !== 'sheet') || (nrFrontLand && !nrDelight)
@@ -11105,6 +11120,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           page facing it (owner ruling 9 Dec 2026, item 11). */}
       {nrFrontShown && nrOpening && <nrOpening.NrFrontMatter
         surface={nrFrontSurface}
+        fold={nrFrontFold}
         bookId={book.bookId || 'bible'}
         title={nrBookTitle}
         subtitle={nrSubtitle}
@@ -11765,7 +11781,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             ? <nr.NrPaneBook motion={nrBookMotion} progress={nr.bookStackProgress(bookPageEstimate.page, bookPageEstimate.totalPages)}
               leaf={{ runningHead: nrSpreadLeaves.left.runningHead == null ? null : nrChapterName(nrLoadingChapter?.title || book.chapterTitle), folio: nrSpreadLeaves.left.folio }} />
             : <nr.NrSpreadBook motion={nrBookMotion} left={nrSpreadLeaves.left} right={nrSpreadLeaves.right}
-              frontispiece={(nrClosingSpread || (nrChapterOneOnRight && !nrOpensPart && !nrOpensBibleBook)) && !privateBook && book.bookId !== 'bible' ? book.bookId || undefined : undefined}
+              frontispiece={(nrClosingSpread || (nrChapterOneOnRight && !nrFacesPartTitle && !nrOpensBibleBook)) && !privateBook && book.bookId !== 'bible' ? book.bookId || undefined : undefined}
               // Show-through (newReader/realism/showThrough.ts): the spread's pages as the paginator holds them. Read only.
               through={nrLayout === 'spread' ? { pages: readingPages, index: readingPageIndex, paragraphs: readerParagraphs, right: openingOnRight, first: nrChapterOneOnRight, blankReverse: nrChapterOneOnRight && privateBook,
                 bibleTitle: nrOpensBibleBook, next: nextChapterOpening?.paragraphs ?? aheadText?.paragraphs,
@@ -12174,7 +12190,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             onPrimer={(number, name) => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true, name)} onSummary={(number, name) => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name)} />}
           {nrSpreadLeaves && nr && nrHalfTitleNext && !nrSingle && <nr.NrHalfTitle book={nrHalfTitleNext} side="right"
             onPrimer={(number, name) => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true, name)} onSummary={(number, name) => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name)} />}
-          {nrSpreadLeaves && nr && nrPartHere && nrOpensPart && nrChapterOneOnRight && !nrSingle && <nr.NrPartTitle part={nrPartHere} bookId={book.bookId || 'bible'} editionKey={readerEditionKey} />}
+          {nrSpreadLeaves && nr && nrPartHere && nrFacesPartTitle && nrChapterOneOnRight && !nrSingle && <nr.NrPartTitle part={nrPartHere} bookId={book.bookId || 'bible'} editionKey={readerEditionKey} />}
           {nrSpreadLeaves && nr && <nr.NrLeafTurn turn={pageTurn} hold={nrTurnHold} />}
           {nr && nrFailKind && <nr.NrLoadError kind={nrFailKind} backChapter={book.chapterNumber} ownBook={privateBook}
             libraryHref={privateLibraryDestination(privateBook ? USER_BOOKS_SHELF_URL : '/library', sharedReader)}
