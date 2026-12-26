@@ -17,11 +17,11 @@ if (option('--read')) for (const file of option('--read').split(',')) report(fil
 else {
   const base = option('--base', 'http://127.0.0.1:3313'), keys = option('--keys', 'RRRRLLLR'), said = {}
   const clock = fs.readFileSync(new URL('./safari-turn.swift', import.meta.url), 'utf8').match(/let clock = """\n([\s\S]*?)\n"""/)[1]
-  const browser = await chromium.launch({ args: ['--mute-audio'] })
+  const browser = await chromium.launch({ args: ['--mute-audio', ...(args.includes('--gpu') ? ['--use-angle=metal', '--enable-gpu', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'] : [])], ...(args.includes('--gpu') ? { channel: 'chromium' } : {}) })
   for (const turn of option('--turn', 'today,soft,peel,upright').split(',')) {
     const page = await browser.newPage({ viewport: { width: 1470, height: 830 }, deviceScaleFactor: 2 })
     page.on('pageerror', error => console.log(turn, 'page error', error.message))
-    await page.goto(`${base}/reader?book=the-prince&chapter=3&newReader=1&sharedReader=1&noswitch=1&turn=${turn}`)
+    await page.goto(`${base}/reader?book=the-prince&chapter=3&newReader=1&sharedReader=1&noswitch=1&turn=${turn}${option("--more", "")}`)
     await page.waitForSelector('.lab[data-reader-ready="true"][data-nr-settled="true"]', { timeout: 60000 })
     await page.waitForSelector('[data-nr-plate="ready"]', { timeout: 30000 })
     await page.waitForTimeout(2000)

@@ -30,7 +30,7 @@ export interface NrTurn { direction: 'next' | 'previous'; nonce: number }
 const FADE_MS = 200
 /** The prototype turns (turnLab.ts), only in a build made with VITE_TURN_LAB=1; no other build carries any of them. */
 let lab: typeof import('./turnLab') | null = null
-if (import.meta.env.VITE_TURN_LAB === '1') void Promise.all([import('./turnLab'), import('./turnLabHand')]).then(([module]) => { lab = module })
+if (import.meta.env.VITE_TURN_LAB === '1') void Promise.all([import('./turnLab'), import('./turnLabHand')]).then(([module]) => { module.useQuiet(quiet); lab = module })
 /** The longest a held spread waits for its chapter (the reader gives up waiting for the chapter to settle after 1200 ms). */
 const HOLD_MS = 2000
 
@@ -124,6 +124,7 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement 
       if (onThisPage && column.matches('[data-testid="nr-text"]')) {
         copy.setAttribute('data-testid', 'nr-text')
         copy.setAttribute('data-compare', 'flow')
+        if (lab?.labWanted(wrap.querySelector<HTMLElement>(':scope > .nr-leaf-layer') ?? wrap)) lab.survey(leaf, column, pageBox)
       }
       columnsCopy.append(copy)
     }
@@ -236,6 +237,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       const marks = copyMarks(wrap, heldSide)
       if (marks.length) for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) inner.append(...marks.map(mark => mark.cloneNode(true)))
     })
+    if (kind) this.keepUp(layer, wrap, foldSide, heldSide)
     // The snapshots are already in place. Start every track on the same
     // paint tick, unless a newer turn or unmount has taken their place.
     requestAnimationFrame(() => { if (layer.contains(held)) this.run(start()) })
@@ -257,6 +259,57 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
         for (const stroke of strokes) line.append(quiet(stroke.cloneNode(true) as HTMLElement))
       }
     })
+  }
+
+  /**
+   * Prototype turns only. After a chapter turn the arriving page is not finished when it is copied: its title takes its
+   * size, its end loses "Next chapter" and its marks are placed over the next frames. The copies follow while the back
+   * of the leaf is still out of sight, so nothing changes as it lands.
+   */
+  private keepUp(layer: HTMLElement, wrap: HTMLElement, foldSide: Side, heldSide: Side) {
+    const parts = '.lab-passage-header, .lab-chapter-end', on = layer.lastElementChild
+    let printed = '', marked = '', frame = 0
+    const look = () => {
+      if (!on || layer.lastElementChild !== on) return
+      if (++frame > 11) return
+      requestAnimationFrame(look)
+      if (![1, 3, 8].includes(frame)) return
+      const spine = wrap.getBoundingClientRect(), middle = spine.left + spine.width / 2
+      const live = [...visiblePassage(wrap)?.querySelectorAll<HTMLElement>(parts) ?? []].filter(el => {
+        const box = el.getBoundingClientRect()
+        return box.width > 0 && (box.left + box.width / 2 < middle) === (heldSide === 'left')
+      })
+      const column = [...visiblePassage(wrap)?.querySelectorAll<HTMLElement>('[data-testid="nr-text"]') ?? []].find(el => {
+        const box = el.getBoundingClientRect()
+        return box.width > 0 && (box.left + box.width / 2 < middle) === (heldSide === 'left')
+      })
+      const page = wrap.querySelector(`:scope > .nr-book .nr-page.is-${heldSide}`)?.getBoundingClientRect()
+      if (column && page && column.querySelector('.lab-highlight-stroke')) lab?.strokes.again?.(column, page)
+      const now = live.map(el => el.outerHTML).join()
+      if (now !== printed) {
+        printed = now
+        for (const face of layer.querySelectorAll('.is-arriving')) {
+          const old = face.querySelectorAll<HTMLElement>(parts)
+          if (old.length === live.length) old.forEach((el, i) => el.replaceWith(quiet(live[i].cloneNode(true) as HTMLElement)))
+        }
+      }
+      const under = copyMarks(wrap, foldSide), back = copyMarks(wrap, heldSide)
+      const placed = [...under, ...back].map(mark => mark.outerHTML).join()
+      if (placed === marked) return
+      marked = placed
+      layer.querySelector(':scope > .nr-leaf-under')?.remove()
+      if (under.length) {
+        const box = document.createElement('div')
+        box.className = 'nr-leaf-under'
+        box.append(...under)
+        layer.prepend(box)
+      }
+      for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) {
+        inner.querySelectorAll(':scope > .nr-margin-number').forEach(mark => mark.remove())
+        inner.append(...back.map(mark => mark.cloneNode(true)))
+      }
+    }
+    requestAnimationFrame(look)
   }
 
   componentWillUnmount() { this.clear() }

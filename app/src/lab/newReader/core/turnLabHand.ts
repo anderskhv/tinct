@@ -9,7 +9,7 @@
  */
 import { grip, hand, setTurnKind, TURN_KINDS, turnKind, type TurnKind } from './turnLab'
 
-const NAMES: Record<TurnKind, string> = { today: 'Today', peel: 'Peel', soft: 'Soft leaf', upright: 'Upright bend' }
+const NAMES: Record<TurnKind, string> = { today: 'Today', peel: 'Peel', soft: 'Soft leaf', upright: 'Upright bend', about: 'About page', deep: 'About page, with depth' }
 const START = 6, RETURN_MS = 190
 
 const lab = () => document.querySelector<HTMLElement>('.lab[data-nr-layout="spread"]')
@@ -106,7 +106,8 @@ function switcher() {
   bar.setAttribute('aria-label', 'Page turn')
   bar.style.cssText = 'position:fixed;left:14px;bottom:8px;z-index:9999;display:flex;gap:2px;padding:3px;border-radius:9px;background:rgba(28,26,24,.88);font:13px/1 system-ui;color:#fff'
   const paint = () => { for (const button of bar.querySelectorAll('button')) { const on = button.dataset.kind === turnKind(); button.setAttribute('aria-pressed', String(on)); button.style.background = on ? '#fff' : 'transparent'; button.style.color = on ? '#1c1a18' : '#fff' } }
-  for (const kind of TURN_KINDS) {
+  // The /about page's curve is the upright bend done better; that one stays reachable by ?turn=upright.
+  for (const kind of TURN_KINDS.filter(kind => kind !== 'upright')) {
     const button = document.createElement('button')
     button.type = 'button'
     button.dataset.kind = kind

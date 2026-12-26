@@ -58,18 +58,17 @@ if (part === 'frame') await Promise.all(option('--turn', 'soft,peel').split(',')
   const at = share => page.evaluate(share => new Promise(done => { for (const a of window.__turn) a.currentTime = share * a.effect.getTiming().duration; let k = 0; const f = () => ++k > 14 ? done() : requestAnimationFrame(f); f() }), share)
   await at(0); const first = await page.screenshot({ clip }), lifted = await apart(rest, first)
   if (out) { fs.writeFileSync(path.join(out, `${turn}-rest.png`), rest); fs.writeFileSync(path.join(out, `${turn}-first.png`), first) }
-  // The light copies set a few letters a fraction of a pixel aside (turnLab.ts `thin`): under half a per cent, never a moved line.
-  check(lifted.percent < .5 && lifted.most < 130, `${turn}: the first frame is the resting page`, lifted)
+  check(lifted.percent < .05, `${turn}: the first frame is the resting page`, lifted)
   // Nothing stands above or below the book: the room over and under it is untouched all the way.
   const strips = async () => Buffer.concat([await page.screenshot({ clip: { x: 0, y: 40, width: 1470, height: 36 } })]), head = await strips()
   let worst = { percent: 0, most: 0 }
   for (let k = 1; k < 20; k++) { await at(k / 20); const now = await apart(head, await strips()); if (now.most > worst.most) worst = now }
-  check(worst.percent < .05, `${turn}: nothing rises above the page's head`, worst)
+  check(turn === 'deep' ? worst.percent > .05 : worst.percent < .05, turn === 'deep' ? 'deep: rises above the head, as it is meant to' : `${turn}: nothing rises above the page's head`, worst)
   await at(.9999); const last = await page.screenshot({ clip })
   await page.evaluate(() => { for (const a of window.__turn) a.finish() }); await page.waitForTimeout(900)
   const landed = await apart(last, await page.screenshot({ clip })); if (out) fs.writeFileSync(path.join(out, `${turn}-last.png`), last)
   if (out) fs.writeFileSync(path.join(out, `${turn}-after.png`), await page.screenshot({ clip }))
-  check(landed.percent < .5 && landed.most < 130, `${turn}: the last frame is the page that stays`, landed)
+  check(landed.percent < .05, `${turn}: the last frame is the page that stays`, landed)
 }))
 if (part === 'modes') await Promise.all(option('--turn', 'soft,peel').split(',').map(async turn => {
   const theme = theme => ({ 'tinct-lab-prefs': JSON.stringify({ theme, darkMode: theme === 'dark' }) })
