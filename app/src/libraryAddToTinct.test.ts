@@ -1001,7 +1001,17 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     expect(dialog()).toBeNull()
     expect(go).toHaveBeenCalled()
   })
-  it('offers scanned PDF conversion without navigating until the reader chooses', async () => {
+  it('opens a PDF on its own pages at once on a computer, a scan too', async () => {
+    document.documentElement.classList.add('signed-in')
+    const go=vi.fn(), assessPdf=vi.fn(async()=>({recommend:true,reason:'scan'}))
+    await addToTinct.openFileEntry(entry(),{access:async()=>true,go,engine:fakeEngine({kind:'pdf'}).engine,assessPdf})
+    choose(new File(['%PDF'], 'scan.pdf'))
+    await vi.waitFor(()=>expect(go).toHaveBeenCalledTimes(1))
+    expect(go.mock.calls[0][0]).not.toContain('convert')
+    expect(assessPdf).not.toHaveBeenCalled()
+  })
+  it('offers scanned PDF conversion on a phone without navigating until the reader chooses', async () => {
+    vi.stubGlobal('innerWidth', 390)
     document.documentElement.classList.add('signed-in')
     const go=vi.fn()
     await addToTinct.openFileEntry(entry(),{access:async()=>true,go,engine:fakeEngine({kind:'pdf'}).engine,assessPdf:async()=>({recommend:true,reason:'scan'})})
@@ -1011,6 +1021,7 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     const convert=Array.from(dialog()!.querySelectorAll('button')).find(b=>b.textContent==='Convert to Tinct')!
     convert.click()
     expect(go).toHaveBeenCalledWith('/reader?userBook=abc&sharedReader=1&convert=1')
+    vi.unstubAllGlobals()
   })
 
   it('shows "Add your own" with its three choices, Upload opening the file picker, without leaving the page', async () => {

@@ -699,3 +699,27 @@ it('says why a question failed instead of returning nothing, and retries a dropp
   expect(await reason(service.ask({ ...selection, text: 'x'.repeat(9001) }, 'explain'))).toBe('This selection is too long to explain. Select a shorter passage.')
   service.dispose()
 })
+
+it('skips inside a page, and back over its top into the page before', async () => {
+  const play = vi.fn(), skip = vi.fn(), pause = vi.fn()
+  let snap: Record<string, unknown> = { available: true, playing: true, open: true, status: 'playing', chapterNumber: 2, chapterTime: 50, chapterDuration: 90 }
+  const player = { attachOwn: vi.fn(), play, skip, pause, snapshot: vi.fn(() => snap) }
+  const service = new PdfOriginalGeometry(HEX, OWNER, FILE, async () => null, vi.fn() as typeof fetch, player as never)
+  service.readNarrationPages = async () => new Map()
+  service.setPdfPageText(1, Array.from({ length: 200 }, (_, i) => 'word' + i).join(' '), 3)
+  service.setPdfPageText(2, 'The second page.', 3)
+  expect(service.audio).toMatchObject({ open: true, page: 2, paused: false, time: 50, duration: 90 })
+  service.audio!.skip!(-30)
+  await vi.waitFor(() => expect(skip).toHaveBeenLastCalledWith(-30))
+  snap = { ...snap, chapterTime: 10 }
+  service.audio!.skip!(-30)
+  // 20 s are left over: 52 words up from page 1's end.
+  await vi.waitFor(() => expect(play).toHaveBeenLastCalledWith({ chapterNumber: 1, paragraphIndex: 0, wordIndex: 148 }))
+  // Paused, a skip never starts the voice.
+  snap = { ...snap, playing: false, status: 'paused' }
+  service.audio!.skip!(-30)
+  await vi.waitFor(() => expect(skip).toHaveBeenCalledTimes(2))
+  expect(play).toHaveBeenCalledOnce()
+  expect(service.audio!.paused).toBe(true)
+  service.dispose()
+})
