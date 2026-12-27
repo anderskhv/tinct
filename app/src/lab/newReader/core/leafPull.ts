@@ -39,10 +39,10 @@ export interface PullPort {
 
 export interface TrailPoint { at: number; x: number }
 
-/** The hand's speed as it lets go, px/ms. `drawn`: when the leaf was first on screen, whose drawing is no rest of the hand; not for a leaf the hand had to wait for. */
-export function releaseSpeed(trail: readonly TrailPoint[], up: TrailPoint, drawn = 0): number {
+/** The hand's speed as it lets go, px/ms. By the events' own times: drawing the leaf delays them, and is no rest of the hand. */
+export function releaseSpeed(trail: readonly TrailPoint[], up: TrailPoint): number {
   const first = trail[0], last = trail[trail.length - 1]
-  if (!first || up.at - Math.max(last.at, drawn) > STILL_MS) return 0
+  if (!first || up.at - last.at > STILL_MS) return 0
   if (trail.length === 2 && Math.abs(up.x - last.x) < 3) return (last.x - first.x) / Math.max(1, last.at - first.at)
   return (up.x - first.x) / Math.max(1, up.at - first.at)
 }
@@ -163,7 +163,7 @@ export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
     rest()
     if (was.at === 'pressed') return
     const distance = (press.x - event.clientX) * press.direction, up = { at: event.timeStamp, x: event.clientX }
-    const turns = turnsOver({ width: press.width, distance, speed: -press.direction * releaseSpeed(press.trail, up, was.at === 'lifted' && !was.late ? was.drawn : 0), back: press.furthest - distance })
+    const turns = turnsOver({ width: press.width, distance, speed: -press.direction * releaseSpeed(press.trail, up), back: press.furthest - distance })
     if (was.at === 'lifted') was.leaf.letGo(turns)
     else if (turns && port.moves() === press.moves && port.free()) port.turn(press.direction)
     // The click a browser makes of this press is nobody's.

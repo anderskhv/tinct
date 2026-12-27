@@ -30,9 +30,8 @@ describe('the speed of the hand', () => {
     expect(releaseSpeed(trail, { at: 90, x: 410 })).toBeCloseTo(-1)
     expect(releaseSpeed(trail, { at: 181, x: 420 })).toBe(0)
   })
-  it('does not take the drawing of the first frame for a rest', () => {
-    expect(releaseSpeed(trail, { at: 240, x: 420 }, 200)).not.toBe(0)
-    expect(releaseSpeed(trail, { at: 320, x: 420 }, 200)).toBe(0)
+  it('is not lost to a page busy drawing, which hears of the moves late but with their own times', () => {
+    expect(releaseSpeed([{ at: 0, x: 500 }, { at: 30, x: 470 }, { at: 60, x: 440 }], { at: 70, x: 430 })).toBeCloseTo(-1)
   })
 })
 

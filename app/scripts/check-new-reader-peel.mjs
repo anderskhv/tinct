@@ -225,8 +225,11 @@ const hands = async () => {
   held = await lifted(page, 'left'); await held.to(.7); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page); check(await where(page) === here, 'and back')
   held = await lifted(page, 'right'); await page.waitForTimeout(300)
   // As a hand does it: the events come on their own time, not each when the page has drawn the last.
-  const going = []; for (let k = 1; k <= 6; k++) { going.push(page.mouse.move(held.x - held.width * (.06 + k * .03), held.y)); await new Promise(done => setTimeout(done, 12)) }
-  going.push(page.mouse.up()); await Promise.all(going); await page.waitForTimeout(900); await landed(page)
+  // Sent to Chromium directly: Playwright's own moves can be overtaken by the release.
+  const wire = engine === 'chromium' ? await page.context().newCDPSession(page) : null
+  const sent = (type, x) => wire ? wire.send('Input.dispatchMouseEvent', { type, x, y: held.y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 }) : type === 'mouseReleased' ? page.mouse.up() : page.mouse.move(x, held.y)
+  const going = [], flicked = k => held.x - held.width * (.06 + k * .03); for (let k = 1; k <= 6; k++) { going.push(sent('mouseMoved', flicked(k))); await new Promise(done => setTimeout(done, 12)) }
+  going.push(sent('mouseReleased', flicked(6))); await Promise.all(going); if (wire) await page.mouse.up(); await page.waitForTimeout(900); await landed(page)
   if (engine === 'chromium') check(await where(page) === one, 'a flick turns it')
   else if (await where(page) !== one) { console.log('note a flick drawn by this machine was too slow to be one'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(900); await landed(page) }
   for (const side of ['left', 'right', 'right', 'left', 'left']) { const next = await hand(page, side); await next.to(.8, { steps: 6, pause: 8 }); await page.waitForTimeout(110); await next.up(); await page.waitForTimeout(60) }
