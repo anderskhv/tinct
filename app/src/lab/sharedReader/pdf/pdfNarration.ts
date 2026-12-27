@@ -37,6 +37,7 @@
  * in item order) so the follow highlight lands only on words that are read. An inserted word
  * ("Figure:", "Table:") maps to -1: nothing is highlighted while it is heard.
  */
+import { URL_WORD } from '../../userBook/noteMarks'
 
 export type PdfNarrationItem = { str: string; transform: number[]; width: number; height?: number }
 export type PdfNarrationView = { width: number; height: number; transform: number[] }
@@ -655,8 +656,6 @@ function chartValues(segs: Seg[], boxes: PdfNarrationBox[], width: number, heigh
   return found
 }
 
-/** A web address, a DOI, or a domain with a path ("weforum.org/stories/…"). */
-const URL_WORD = /^[(<[“"‘]?(?:https?:\/\/|www\.|doi:|10\.\d{4,}\/|[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|edu|gov|int|io|co|uk|eu|de|dk|fr|info)\/)/iu
 /**
  * Rule 10: web addresses are not read. An address broken over lines goes on into the first word of the next line
  * when the address ends in a break ("/", "-", ".") or that word is clearly part of one ("org/stories/2025/").
