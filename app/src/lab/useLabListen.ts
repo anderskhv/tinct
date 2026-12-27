@@ -1169,6 +1169,8 @@ export function useLabListen(options: UseLabListenOptions) {
         let reach = 0
         for (let position = clipIndexRef.current; position < clipsRef.current.length && buffered < targetSeconds && reach < targetSeconds; position += 1) {
           const clip = clipsRef.current[position]
+          // The voice stops there: nothing after it is made before the reader asks again.
+          if (passOverFrom(position) === null) break
           if (clip.kind !== 'paragraph' || givenUp(clip)) continue
           const offset = position === clipIndexRef.current ? positionRef.current.time : 0
           if (clip.url && typeof clip.duration === 'number' && indexes.length === 0) {

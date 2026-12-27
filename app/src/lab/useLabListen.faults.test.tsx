@@ -172,6 +172,15 @@ describe('a sentence group no voice can record', () => {
     await waitFor(() => expect(p.h.result.current.narration).toMatchObject({ status: 'error', reason: 'provider_rejected' }), { timeout: 4000 })
     expect(p.h.result.current.playing).toBe(false)
   })
+  it('and nothing past the place it will stop at is paid for ahead of time', async () => {
+    const voice: Voice = { asked: [], fails: i => i >= 1 ? 'validation_failed' : null }
+    const p = player(['One is read.', 'Two.', 'Three.', 'Four.', 'Five.', 'Six.', 'Seven.', 'Eight.'], voice)
+    await p.at({ paragraphIndex: 0 })
+    await p.hears('p0-c0')
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 9000)) })
+    // One look-ahead round names three groups, so one more can go out before the third is known to have failed.
+    expect(voice.asked.filter(item => Number(item.split(':')[0]) > 3).length).toBeLessThanOrEqual(1)
+  }, 15000)
   it('a reader who must act is told as before', async () => {
     for (const reason of ['budget_exhausted', 'provider_auth', 'provider_payment', 'own_book_cap']) {
       const p = player(['One.', 'Two.'], { asked: [], fails: i => i === 0 ? reason : null })
