@@ -36,6 +36,8 @@ export interface VerseLineSidecar {
 /** Paragraph text -> word indexes at which a new verse line begins. */
 const lineated = new Map<string, ReadonlySet<number>>()
 const speakers = new Map<string, Array<[number, number]>>()
+/** Speeches of one verse line: a speaker, then the line. They have no line start of their own. */
+const oneLiners = new Set<string>()
 
 const WORD = /\S+/g
 
@@ -120,6 +122,7 @@ export function registerNewlineVerseLines(paragraphs: string[]): void {
       count += 1
     }
     if (starts.size) lineated.set(text, starts)
+    else if (label && count > label) oneLiners.add(text)
   }
 }
 
@@ -181,6 +184,9 @@ function sameStarts(a: ReadonlySet<number>, b: ReadonlySet<number>): boolean {
   return a.size === b.size && [...a].every(value => b.has(value))
 }
 
+/** Whether a paragraph is set as verse: it has line starts, or it is a speech of one verse line. */
+export const isVerseSet = (text: string | undefined): boolean => !!text && (!!verseLineStarts(text) || oneLiners.has(text))
+
 /** Word indexes at which a new verse line begins, or undefined for prose. */
 export function verseLineStarts(text: string | undefined): ReadonlySet<number> | undefined {
   if (!text) return undefined
@@ -211,10 +217,23 @@ export function verseLineRanges(text: string | undefined, from: number, to: numb
   return ranges
 }
 
+/** A longer piece may be wider than a narrow page in large text, so it keeps the browser's break. */
+const MAX_DASH_TAIL = 14
+
+/**
+ * Where the last piece of a verse line's word begins when the word closes on a dash ("tale—"): a browser may end a
+ * row before that dash and leave it alone on the next one, so the piece is drawn unbroken. Undefined for prose.
+ */
+export function verseDashTail(word: string, paragraph: string | undefined): number | undefined {
+  const tail = /[^-\u2010\u2013\u2014]+[\u2013\u2014]+[^\p{L}\p{N}]*$/u.exec(word)
+  return tail && tail[0].length <= MAX_DASH_TAIL && isVerseSet(paragraph) ? tail.index : undefined
+}
+
 /** Test seam: forget every registered lineation. */
 export function resetVerseLines(): void {
   lineated.clear()
   speakers.clear()
+  oneLiners.clear()
 }
 
 export async function loadVerseLines(bookId: string, version: string): Promise<VerseLineSidecar | null> {
@@ -306,7 +325,7 @@ function speakerRanges(text: string | undefined): Array<[number, number]> {
   if (!text) return []
   const registered = speakers.get(text)
   if (registered) return registered
-  const count = verseLineStarts(text) ? shakespeareSpeakerWords(text) : 0
+  const count = isVerseSet(text) ? shakespeareSpeakerWords(text) : 0
   return count ? [[0, count]] : []
 }
 
