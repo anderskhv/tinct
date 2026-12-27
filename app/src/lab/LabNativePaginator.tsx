@@ -31,7 +31,8 @@ import { paragraphKindClass, paragraphSetRagged, wordLink } from './labParagraph
 import { planHyphenationSteps } from './labHyphenPlan'
 import { figureFor, setFigureLayout } from './labFigures'
 import { LabFigureView } from './LabFigure'
-import { presentationLineRanges, verseLineStarts, verseSpeakerEnd, isInternalVerseBreak } from './labVerseLines'
+import { presentationLineRanges, isVerseSet, verseSpeakerEnd, isInternalVerseBreak } from './labVerseLines'
+import { verseWordText } from './labVerseWord'
 
 /**
  * Diagnostic timing for the long layout passes, read by
@@ -260,7 +261,7 @@ function NativeWord({
       >
         {bare ? null : figure ? <LabFigureView figure={figure} /> : link ? <>{link.lead}<a className={`lab-link${link.end ? ' is-link-end' : ''}`}>{link.label}</a>{link.trail}</> : isLabVerseMarker(text) ? (
           <span className="lab-verse-mark">{labVerseMarkerDisplay(text)}</span>
-        ) : text}
+        ) : verseWordText(text, paragraph)}
       </span>
     </>
   )
@@ -345,7 +346,7 @@ function nativeVerseLines(text: string, rendered: Array<{ at: number; node: Reac
   if (!ranges) return rendered.map(item => item.node)
   return ranges.map(([start, end], index) => {
     const speakerEnd = verseSpeakerEnd(text, start)
-    return <span className={verseLineStarts(text) ? "lab-verse-line" : "lab-speech-run"} key={`verse-line-${index}`}>
+    return <span className={isVerseSet(text) ? "lab-verse-line" : "lab-speech-run"} key={`verse-line-${index}`}>
     {start < speakerEnd && <span className="lab-verse-speaker">{rendered.filter(item => item.at >= start && item.at < Math.min(end, speakerEnd)).map(item => item.node)}</span>}
     <span className="lab-verse-dialogue">{rendered.filter(item => item.at >= Math.max(start, speakerEnd) && item.at < end).map(item => item.node)}</span>
     {isInternalVerseBreak(text, end) && <span className="lab-verse-break" aria-hidden="true" />}

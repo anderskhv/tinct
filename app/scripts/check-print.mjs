@@ -6,6 +6,7 @@
  *   P3  printing for real (Chromium's own PDF) and closing leaves the reader's place exactly where it was
  *   P4  the browser's own print command prints the chapter, never a picture of the screen
  *   P5  the choices stand whole on the screen
+ *   P6  verse on paper: no word stands under the drawn letter, and a speaker's name starts where the lines under it do
  *
  *   node scripts/check-print.mjs [--webkit] [--out <dir>]
  */
@@ -133,11 +134,54 @@ async function sideways() {
   } catch (error) { ok('sideways', false, String(error).slice(0, 500)) }
   await context.close()
 }
+async function verse(name, book, chapter) {
+  const context = await readerContext(browser, origin, { viewport: { width: 1470, height: 816 }, init: { handoff: handoffAt(book, chapter), local: { 'tinct:new-reader': '1' } } })
+  const page = await context.newPage()
+  page.setDefaultTimeout(30000)
+  try {
+    await page.goto(`${origin}/reader?layout=desktop&view=margin&sharedReader=1&newReader=1`)
+    await readerReady(page)
+    await page.evaluate(() => { window.print = () => { window.printed = true } })
+    await page.keyboard.press(safari ? 'Meta+p' : 'Control+p')
+    await page.getByTestId('print-go').click()
+    await page.waitForFunction(() => window.printed)
+    await page.emulateMedia({ media: 'print' })
+    const found = await page.evaluate(() => {
+      const root = document.querySelector('.tinct-print')
+      root.style.cssText = 'display:block;position:fixed;left:0;top:0;width:175mm;z-index:9;background:#fff'
+      const letter = root.querySelector('.pr-initial')?.getBoundingClientRect(), covered = [], names = [], range = document.createRange()
+      const start = node => { range.selectNodeContents(node); return [...range.getClientRects()].find(box => box.width)?.left }
+      const paragraphs = [...root.querySelectorAll('.pr-p')]
+      for (const paragraph of paragraphs.slice(0, 4)) {
+        const walk = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT)
+        for (let node = walk.nextNode(); letter && node; node = walk.nextNode()) {
+          if (node.parentElement.closest('.pr-initial')) continue
+          for (const word of node.nodeValue.matchAll(/\S+/g)) {
+            range.setStart(node, word.index); range.setEnd(node, word.index + word[0].length)
+            const box = range.getBoundingClientRect(), middle = (box.top + box.bottom) / 2
+            if (box.left < letter.right && box.right > letter.left && middle > letter.top && middle < letter.bottom) covered.push(word[0])
+          }
+        }
+      }
+      for (const speaker of [...root.querySelectorAll('.lab-verse-speaker')].slice(0, 40)) {
+        const under = speaker.nextElementSibling
+        if (under?.textContent.trim()) names.push(Math.round(start(speaker) - start(under)))
+      }
+      return { letter: !!letter, lines: root.querySelectorAll('.lab-verse-line').length, covered, names }
+    })
+    if (OUT) await page.screenshot({ path: path.join(OUT, `${name}${safari ? '-webkit' : ''}.png`) })
+    ok(`P6 ${name}: printed in its lines`, found.lines > 20, found)
+    if (book === 'divine-comedy') ok(`P6 ${name}: no word under the drawn letter`, found.letter && !found.covered.length, found)
+    else ok(`P6 ${name}: each speaker's name stands over the start of the lines`, found.names.length > 0 && found.names.every(gap => Math.abs(gap) <= 2), found)
+  } catch (error) { ok(`P6 ${name}`, false, String(error).slice(0, 500)) }
+  await context.close()
+}
 const all = { scroll: { nr: true, view: 'margin', dark: true }, book: { nr: true, view: 'two-page' }, phone: { nr: true, view: 'two-page', phone: true }, 'old-scroll': { nr: false, view: 'margin' }, 'old-book': { nr: false, view: 'two-page' } }
 const names = Object.keys(all)
 // Two at a time: more starve each other of the machine.
 await Promise.all([0, 1].map(async lane => { for (const name of names.filter((_, i) => i % 2 === lane)) await run(name, all[name]) }))
 await sideways()
+for (const [name, book, chapter] of [['poem', 'divine-comedy', 1], ['tragedy', 'oresteia', 2], ['play', 'hamlet', 1]]) await verse(name, book, chapter)
 await browser.close(); await close?.()
 console.log(failed ? `${failed} failed` : 'All passed')
 process.exit(failed ? 1 : 0)

@@ -20,6 +20,7 @@
  */
 import { copyPrint, prepareLeafPrint, PRINT_CONTEXT, type Impression } from './copyPrint'
 import { chapterPageSegments, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage } from '../../labHearing'
+import { verseLineRanges } from '../../labVerseLines'
 
 /** What the paginator shows on this spread: its pages, the page on the left (or, with `right`, alone on the right). */
 export interface NrThrough {
@@ -42,11 +43,21 @@ export const SHOW_THROUGH_ALPHA = 0.045
 type Line = { text: string; x: number; y: number; font: string; spacing: string }
 const titles = new Map<string, { w: number; h: number; lines: Line[] }>()
 
-/** The paragraphs of one page, each its words. */
-export function pageWords(page: ChapterHearingPage | undefined, paragraphs: string[]): string[][] {
+/** Words set as one block of the print: a paragraph, or one line of verse. */
+type PrintRun = string[] & { verse?: true }
+/** A paragraph's words from `from` on: whole, or line by line when it is verse (labVerseLines). */
+function printRuns(text: string, from: number, words: string[]): PrintRun[] {
+  const lines = verseLineRanges(text, from, from + words.length)
+  return (lines ? lines.map(([start, end]) => Object.assign(words.slice(start - from, end - from), { verse: true as const })) : [words])
+}
+
+/** The paragraphs of one page, each its words; a verse paragraph's lines each on their own. */
+export function pageWords(page: ChapterHearingPage | undefined, paragraphs: string[]): PrintRun[] {
   if (!page) return []
-  return chapterPageSegments(page).map(segment => segmentWordTexts(tokenizeHearingWords(paragraphs[segment.paragraphIndex] ?? ''), segment).map(word => word.text).filter(Boolean))
-    .filter(words => words.length > 0)
+  return chapterPageSegments(page).flatMap(segment => {
+    const text = paragraphs[segment.paragraphIndex] ?? ''
+    return printRuns(text, segment.from, segmentWordTexts(tokenizeHearingWords(text), segment).map(word => word.text).filter(Boolean))
+  }).filter(words => words.length > 0)
 }
 
 /** Which page lies behind each page of the spread (an index into `pages`, 'title', or null: not known, or blank). */
@@ -97,7 +108,7 @@ function lay(canvas: HTMLCanvasElement, w: number, h: number): boolean {
  * the page's own type. `top`: how far down the block the text begins (a chapter's first page begins under its head).
  */
 export function drawTextPrint(canvas: HTMLCanvasElement, size: { w: number; h: number }, box: { x: number; y: number; w: number; h: number },
-  paragraphs: string[][] | (() => Generator<string[]>), type: { font: string; lineHeight: number; indent: number; ink: string }, top = 0): boolean {
+  paragraphs: PrintRun[] | (() => Generator<PrintRun>), type: { font: string; lineHeight: number; indent: number; ink: string }, top = 0): boolean {
   const w = Math.round(size.w), h = Math.round(size.h)
   const x = context(w, h)
   if (!x || (Array.isArray(paragraphs) && !paragraphs.length)) return false
@@ -110,11 +121,12 @@ export function drawTextPrint(canvas: HTMLCanvasElement, size: { w: number; h: n
   let p = -1
   for (const words of typeof paragraphs === 'function' ? paragraphs() : paragraphs) {
     p++
+    const verse = !!words.verse
     let line: Array<{ word: string; w: number }> = [], used = 0, first = true
     const flush = (last: boolean) => {
       if (!line.length || y > foot) return
-      const indent = first && p > 0 ? type.indent : 0
-      const gap = last || line.length < 2 ? space : Math.min(space * 2.2, (box.w - indent - line.reduce((sum, item) => sum + item.w, 0)) / (line.length - 1))
+      const indent = first && p > 0 && !verse ? type.indent : 0
+      const gap = last || verse || line.length < 2 ? space : Math.min(space * 2.2, (box.w - indent - line.reduce((sum, item) => sum + item.w, 0)) / (line.length - 1))
       let at = box.x + indent
       for (const item of line) { x.fillText(item.word, at, y); at += item.w + gap }
       y += type.lineHeight
@@ -122,7 +134,7 @@ export function drawTextPrint(canvas: HTMLCanvasElement, size: { w: number; h: n
     }
     for (const word of words) {
       const w = x.measureText(word).width
-      const indent = first && p > 0 ? type.indent : 0
+      const indent = first && p > 0 && !verse ? type.indent : 0
       if (line.length && used + space + w > box.w - indent) flush(false)
       line.push({ word, w }); used += (line.length > 1 ? space : 0) + w
       if (y > foot) break
@@ -344,7 +356,8 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
         const text = (next ?? t.paragraphs).slice(start, start + 32).map(p => p.slice(0, 4000))
         const words = function* () {
           for (const [j, p] of text.entries()) {
-            yield tokenizeHearingWords(p).slice(j === 0 ? anchor?.wordIndex ?? 0 : 0).map(w => w.text)
+            const from = j === 0 ? anchor?.wordIndex ?? 0 : 0
+            yield* printRuns(p, from, tokenizeHearingWords(p).slice(from).map(w => w.text))
           }
         }
         return { id: JSON.stringify([bookId, size, box, type, anchor, text]), words, top: 0 }

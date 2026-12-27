@@ -67,12 +67,15 @@ for (const phone of [false, true]) {
       // Each line of verse begins a line of its own: below the line before it (a shared half-line may be indented).
       const own = list => list.every((line, i) => i === 0 || line.getClientRects()[0].top >= [...list[i - 1].getClientRects()].pop().top + 4)
       const ownLine = own(lines.filter(line => line.classList.contains('lab-verse-line'))) && own(lines.filter(line => line.classList.contains('lab-verse-speaker')))
-      const flush = lines.filter(line => line.matches('.lab-verse-line')).every(line =>
-        parseFloat(getComputedStyle(line).paddingLeft) === 0 && parseFloat(getComputedStyle(line).textIndent) === 0)
-      return { flush, lines: lines.length, offsets: offsets.slice(0, 12), ownLine }
+      // The words that do not fit a line hang 1em under it (Anders, 27 Dec 2026), and the line itself starts at the margin.
+      const hangs = lines.filter(line => line.matches('.lab-verse-line')).every(line => {
+        const style = getComputedStyle(line), em = parseFloat(style.fontSize), pad = parseFloat(style.paddingLeft), indent = parseFloat(style.textIndent)
+        return Math.abs(pad - em) < 0.5 && Math.abs(pad + indent) < 0.5
+      })
+      return { hangs, lines: lines.length, offsets: offsets.slice(0, 12), ownLine }
     })
     ok(`${where}: verse keeps its lines: every line begins a line of its own`, verse.lines > 0 && verse.ownLine, verse)
-    if (phone) ok('phone verse wraps to the text margin', verse.flush, verse)
+    if (phone) ok('phone verse: words that do not fit a line hang 1em under it', verse.hangs, verse)
     ok(`${where} (play): no page error`, errors.length === 0, errors)
     await context.close()
   }

@@ -4,7 +4,7 @@ import { isLabVerseMarker, labBareVerseMarkers, LAB_VERSE_SEPARATOR, labVerseMar
 import { paragraphKindClass, wordLink } from './labParagraphStyle'
 import { hyphenPlanFor, plannedBreak, type HyphenPlan } from './labHyphenPlan'
 import { figureElement, figureFor } from './labFigures'
-import { presentationLineRanges, verseLineStarts, verseSpeakerEnd, isInternalVerseBreak } from './labVerseLines'
+import { presentationLineRanges, isVerseSet, verseDashTail, verseSpeakerEnd, isInternalVerseBreak } from './labVerseLines'
 
 /**
  * The class of a page-edge fragment. One that ends on the book's own dash
@@ -183,8 +183,16 @@ export function labMeasureParagraphInto(
           // A plain text node unless the word has a planned break: every page
           // trial builds every word on the page.
           const at = breakAt(index, word.text)
-          if (at == null) return document.createTextNode(word.text)
+          const tail = at == null ? verseDashTail(word.text, lineation?.text) : undefined
+          if (at == null && tail == null) return document.createTextNode(word.text)
           const group = document.createDocumentFragment()
+          if (tail != null) {
+            const piece = document.createElement('span')
+            piece.className = 'lab-dash-tail'
+            piece.textContent = word.text.slice(tail)
+            group.append(word.text.slice(0, tail), piece)
+            return group
+          }
           appendPlannedWord(group, word.text, at)
           return group
         })()
@@ -238,7 +246,7 @@ export function labMeasureParagraphInto(
   const base = lineation!.from
   replaceChildrenWith(p, ranges.map(([start, end], index) => {
     const line = document.createElement('span')
-    line.className = verseLineStarts(lineation?.text) ? 'lab-verse-line' : 'lab-speech-run'
+    line.className = isVerseSet(lineation?.text) ? 'lab-verse-line' : 'lab-speech-run'
     // The fragment owns no index, so the last line takes what stands past its end.
     const items = children.filter(child => base + child.at >= start && (base + child.at < end || index === ranges.length - 1))
     const speakerEnd = verseSpeakerEnd(lineation?.text, start)

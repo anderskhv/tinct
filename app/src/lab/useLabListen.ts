@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { trackFunnel } from '../utils/funnel'
 import { hasRecordedAudio } from '../data/audioAvailability'
 import {
@@ -22,7 +23,7 @@ import { acquireBrowserAudioSession } from '../utils/browserAudioSession'
 import { LAB_COPY } from './labCopy'
 import { CLIP_BUFFER_DRY_SECONDS, CLIP_BUFFER_WEAK_FACTOR, NarrationClipBuffer, repeatWhilePlaying, clipBufferSeconds, clipsToBuffer, connectionSavesData, sourcePlaysClip, type BufferCandidate } from './narrationClipBuffer'
 import { NarrationEnsureError, narrationFailureMessage, type NarrationEnsureRequest, type NarrationParagraphNotReady, type NarrationParagraphResult } from './labNarration'
-import { chunkNarrationTokens, narrationTextForParagraph, narrationTokens, sha256Hex, type NarrationLanguage } from '../narration/narrationCore'
+import { chunkNarrationText, chunkNarrationTokens, narrationTextForParagraph, narrationTokens, sha256Hex, type NarrationLanguage } from '../narration/narrationCore'
 import {
   alignTimedWordsToText,
   followParagraphFromManifest,
@@ -74,6 +75,22 @@ const NARRATION_FINAL_REASONS = new Set([
   'text_mismatch', 'modern_pending', 'own_book_limit', 'own_book_cap', 'own_book_pool',
   'own_book_unavailable', 'own_book_premium', 'cancelled',
 ])
+/**
+ * Failures of the words themselves, not of the service: a voice that returned something else than the text (a table of
+ * figures, a formula) or refused it. Asking for ever cannot help, and one such sentence group must not end a chapter
+ * (Anders, 27 Dec 2026).
+ */
+const NARRATION_TEXT_REASONS = new Set(['validation_failed', 'provider_rejected', 'provider_empty', 'empty_paragraph'])
+/** Tries of one such group in all (each is paid for), then the voice goes on after it. */
+export const NARRATION_GROUP_TRIES = 2
+/** The most that is passed over in a row (a group is at most about 20 seconds), and in one chapter. More stops the voice and says so. */
+export const NARRATION_PASS_OVER_RUN = 2
+export const NARRATION_PASS_OVER_CHAPTER = 6
+/** An own book's signed link that has run out (ownBookNarration.ts `e`), or does within the minute. */
+function linkRunOut(url: string | undefined): boolean {
+  const until = Number(/\/own\/audio\?(?:.*&)?e=(\d+)/.exec(url ?? '')?.[1] ?? Infinity)
+  return until - 60_000 <= waitClockMs()
+}
 /**
  * Ready clips after the playing one whose audio is always downloaded ahead of
  * its turn; the clip buffer reaches further, by listening time
@@ -203,6 +220,8 @@ export interface NextChapterAudio {
 
 export interface UseLabListenOptions {
   playbackUnavailable?: boolean
+  /** Where the page shown begins: Play on the lock screen starts there when no chapter is loaded (the reader turned to another one while paused). */
+  shownPlace?: () => { paragraphIndex: number; wordIndex: number } | null
   /** V2: cancelled or superseded play requests cannot skip or repaint clips. */
   guardPlaybackRequests?: boolean
   bookId?: string
@@ -534,6 +553,11 @@ export function useLabListen(options: UseLabListenOptions) {
   const narrationPreparedRef = useRef<Map<number, ParagraphNarration>>(new Map())
   /** Paragraph index → hash of its narration text, for the current tuple. */
   const narrationHashesRef = useRef<Map<number, string>>(new Map())
+  /** Sentence groups whose words could not be recorded: tries and why, by `paragraph:group`, for the current tuple. */
+  const groupFailuresRef = useRef<Map<string, { tries: number; reason: string }>>(new Map())
+  /** Links asked for again once (run out, or refused by the server): never a second time. */
+  const renewedLinksRef = useRef<Set<string>>(new Set())
+  const completeChapterRef = useRef<() => void>(() => {})
   const narrationRoundRef = useRef<Promise<NarrationParagraphResult[]> | null>(null)
   /** Resolves (and is replaced) each time one answer of a parallel round has been adopted. */
   const roundProgressRef = useRef(deferredSignal())
@@ -657,6 +681,24 @@ export function useLabListen(options: UseLabListenOptions) {
     return Boolean(entry && entry.chunkCount > 0 && entry.chunks.length === entry.chunkCount && entry.chunks.every(chunk => chunk.ready))
   }
 
+  const groupKey = (target: ChunkTarget) => `${target.paragraphIndex}:${target.chunkIndex}`
+  /** This clip's words could not be recorded in NARRATION_GROUP_TRIES tries. */
+  const givenUp = (clip: LabAudioClip | undefined): boolean => clip?.kind === 'paragraph' && !!clip.narration && !clip.url
+    && (groupFailuresRef.current.get(groupKey({ paragraphIndex: clip.index, chunkIndex: clip.chunk?.index ?? 0 }))?.tries ?? 0) >= NARRATION_GROUP_TRIES
+  /**
+   * The clip to play for `index`: itself, or the next one when its words cannot be recorded (the clip count when none
+   * follows). Null: too much would be left out, so the voice stops there and says so.
+   */
+  const passOverFrom = (index: number): number | null => {
+    const clips = clipsRef.current
+    let next = index
+    while (givenUp(clips[next])) next += 1
+    let first = index
+    while (first > 0 && givenUp(clips[first - 1])) first -= 1
+    if (next > index && (next - first > NARRATION_PASS_OVER_RUN || clips.filter(givenUp).length > NARRATION_PASS_OVER_CHAPTER)) return null
+    return next
+  }
+
   // Keep the virtual tail out of source paragraphs, followParagraphs and reader persistence.
   const narrationParagraphs = () => {
     const ending = optionsRef.current.narration?.endingCue
@@ -725,7 +767,14 @@ export function useLabListen(options: UseLabListenOptions) {
         const words = chunk.ready && chunk.words
           ? alignTimedWordsToText(chunkText, wordsFromManifestParagraph({ words: chunk.words }))
           : undefined
-        return { index: chunk.index, wordFrom: chunk.wordFrom, wordTo: chunk.wordTo, ready: Boolean(chunk.ready && chunk.url), url: chunk.url, duration: chunk.duration, words }
+        // The same recording under a new link (own books' links change every six hours): the one in use stays, or the
+        // playing clip would no longer be the one on the element, and its end would lead nowhere.
+        const held = known?.textHash === result.textHash ? known.chunks[chunk.index] : undefined
+        const inUse = held?.ready && held.wordFrom === chunk.wordFrom && held.wordTo === chunk.wordTo
+          && (!linkRunOut(held.url) || (playingRef.current && sourcePlaysClip(audioRef.current?.src, held.url)))
+        const url = chunk.ready && inUse ? held.url : chunk.url
+        if (chunk.ready) groupFailuresRef.current.delete(groupKey({ paragraphIndex: result.paragraph, chunkIndex: chunk.index }))
+        return { index: chunk.index, wordFrom: chunk.wordFrom, wordTo: chunk.wordTo, ready: Boolean(chunk.ready && url), url, duration: chunk.duration, words }
       })
       const complete = result.status === 'ready'
       const words = complete && result.words
@@ -744,6 +793,36 @@ export function useLabListen(options: UseLabListenOptions) {
     }
     if (changed) rebuildNarrationClips()
   }, [rebuildNarrationClips])
+
+  /** Count what an answer says could not be recorded: the first group at or after the one asked for that is still missing. */
+  const noteGroupFailures = (results: NarrationParagraphResult[], fromChunks?: Record<number, number>) => {
+    for (const result of results) {
+      const reason = isNotReady(result) ? (result.status === 'failed' ? result.reason : undefined) : result.failure?.reason
+      if (!reason || !NARRATION_TEXT_REASONS.has(reason)) continue
+      const known = narrationPreparedRef.current.get(result.paragraph)
+      let chunkIndex = fromChunks?.[result.paragraph] ?? 0
+      while (known?.chunks[chunkIndex]?.ready) chunkIndex += 1
+      const key = groupKey({ paragraphIndex: result.paragraph, chunkIndex })
+      groupFailuresRef.current.set(key, { tries: (groupFailuresRef.current.get(key)?.tries ?? 0) + 1, reason })
+    }
+  }
+
+  /** Recordings whose links have run out (all of them), or this one the server refused, are asked for again: false when there is none. */
+  const renewLinks = (refused?: string): boolean => {
+    let found = false
+    for (const entry of narrationPreparedRef.current.values()) {
+      entry.chunks.forEach((chunk, index) => {
+        if (!chunk.ready || !chunk.url || renewedLinksRef.current.has(chunk.url) || !(chunk.url === refused || linkRunOut(chunk.url))) return
+        // A copy in memory plays whatever became of its link.
+        if (chunk.url !== refused && clipBufferRef.current?.sourceFor(chunk.url)) return
+        renewedLinksRef.current.add(chunk.url)
+        entry.chunks[index] = { index: chunk.index, wordFrom: chunk.wordFrom, wordTo: chunk.wordTo, ready: false }
+        found = true
+      })
+    }
+    if (found) rebuildNarrationClips()
+    return found
+  }
 
   /**
    * One ensure round: the Worker generates at most one missing sentence
@@ -796,6 +875,7 @@ export function useLabListen(options: UseLabListenOptions) {
           // Adopted on the same terms as the round's own end: unless a tuple change or stop aborted it.
           if (!signal.aborted) {
             applyPreparedNarration(results)
+            noteGroupFailures(results, request.fromChunks)
             const progress = roundProgressRef.current
             roundProgressRef.current = deferredSignal()
             progress.resolve()
@@ -809,6 +889,7 @@ export function useLabListen(options: UseLabListenOptions) {
       const results = await round
       if (signal.aborted) return { ok: false, reason: 'cancelled' }
       applyPreparedNarration(results)
+      if (requests.length <= 1) noteGroupFailures(results, fromChunks)
       const first = results.find(item => item.paragraph === indexes[0])
       if (!first) return { ok: false, reason: 'unavailable' }
       // An answer about different words than the page shows is never used.
@@ -870,7 +951,7 @@ export function useLabListen(options: UseLabListenOptions) {
     const found: Array<{ index: number; chunk: number }> = []
     for (let position = from + 1; from >= 0 && position < clips.length && found.length < count; position += 1) {
       const clip = clips[position]
-      if (clip.kind === 'paragraph' && !clip.url) found.push({ index: clip.index, chunk: clip.chunk?.index ?? 0 })
+      if (clip.kind === 'paragraph' && !clip.url && !givenUp(clip)) found.push({ index: clip.index, chunk: clip.chunk?.index ?? 0 })
     }
     return found
   }, [])
@@ -900,6 +981,9 @@ export function useLabListen(options: UseLabListenOptions) {
     // needs as many rounds as it is deep, plus a few spare. Waiting on a
     // group still being made does not use up rounds: it is bounded by time.
     for (let round = 0; round - polls < target.chunkIndex + 6 && !chunkReady(target); round += 1) {
+      // The look-ahead has already tried these words as often as they are tried.
+      const failed = groupFailuresRef.current.get(groupKey(target))
+      if (failed && failed.tries >= NARRATION_GROUP_TRIES) { outcome = { ok: false, reason: failed.reason }; break }
       // Starting at speed, the groups after this one are asked for alongside
       // it: the first handoff would otherwise wait on a synthesis that takes
       // longer than this group plays.
@@ -915,6 +999,7 @@ export function useLabListen(options: UseLabListenOptions) {
       if (!outcome.ok) {
         const ceiling = holding() ? NARRATION_HOLD_MAX_MS : NARRATION_PREPARE_CEILING_MS
         if (outcome.reason !== 'pending') {
+          if (NARRATION_TEXT_REASONS.has(outcome.reason)) continue
           if (!holding() || NARRATION_FINAL_REASONS.has(outcome.reason)) break
           const delay = narrationReloadDelayMs(failures)
           if (waitClockMs() - startedAt + delay > ceiling) break
@@ -941,8 +1026,20 @@ export function useLabListen(options: UseLabListenOptions) {
     if (!outcome.ok) {
       if (outcome.reason === 'cancelled') { reportWait('cancelled'); return }
       reportWait('failed')
+      // Words no voice can record do not end the chapter: on to the next group (never past a long stretch).
+      const at = NARRATION_TEXT_REASONS.has(outcome.reason) ? findClipIndex(target) : -1
+      const next = at >= 0 ? passOverFrom(at) : null
+      if (next !== null && next > at) {
+        setNarrationState({ status: 'idle' })
+        if (next < clipsRef.current.length) { playClipRef.current(next, 0); return }
+        const over = () => { completeChapterRef.current() }
+        // Silence holds a locked phone's element: go on from its next event, as a clip does.
+        if (holding()) holdRef.current = { run: over, request: playRequest, notBefore: 0 }
+        else over()
+        return
+      }
       setPending(false)
-      narrationRetryRef.current = () => { void prepareThenRun(target, resume) }
+      narrationRetryRef.current = () => { groupFailuresRef.current.clear(); void prepareThenRun(target, resume) }
       setNarrationState({ status: 'error', paragraphIndex: target.paragraphIndex, message: narrationFailureMessage(outcome.reason), reason: outcome.reason })
       try { audioRef.current?.pause() } catch { /* ignore */ }
       holdRef.current = null
@@ -980,10 +1077,11 @@ export function useLabListen(options: UseLabListenOptions) {
     if (typeof fetch !== 'function') return
     clipBufferAtRef.current = waitClockMs()
     const buffer = clipBufferRef.current ?? (clipBufferRef.current = new NarrationClipBuffer())
-    const clips = clipsRef.current
-    const index = clipIndexRef.current
-    const current = clips[index]
+    const current = clipsRef.current[clipIndexRef.current]
     if (!current) return
+    // What is passed over is no gap: the clips after it are what plays next.
+    const clips = clipsRef.current.filter(clip => clip === current || !givenUp(clip))
+    const index = clips.indexOf(current)
     const candidates: BufferCandidate[] = clips.map(clip => ({ url: clipSourceUrl(clip) ?? undefined, duration: clip.duration }))
     const audio = audioRef.current
     const live = audio && clipSourceUrl(current) && sourcePlaysClip(audio.src, clipSourceUrl(current)) && Number.isFinite(audio.currentTime) ? audio.currentTime : positionRef.current.time
@@ -1071,7 +1169,9 @@ export function useLabListen(options: UseLabListenOptions) {
         let reach = 0
         for (let position = clipIndexRef.current; position < clipsRef.current.length && buffered < targetSeconds && reach < targetSeconds; position += 1) {
           const clip = clipsRef.current[position]
-          if (clip.kind !== 'paragraph') continue
+          // The voice stops there: nothing after it is made before the reader asks again.
+          if (passOverFrom(position) === null) break
+          if (clip.kind !== 'paragraph' || givenUp(clip)) continue
           const offset = position === clipIndexRef.current ? positionRef.current.time : 0
           if (clip.url && typeof clip.duration === 'number' && indexes.length === 0) {
             buffered += Math.max(0, clip.duration - offset)
@@ -1147,6 +1247,8 @@ export function useLabListen(options: UseLabListenOptions) {
     }
     narrationPreparedRef.current = new Map()
     narrationHashesRef.current = new Map()
+    groupFailuresRef.current = new Map()
+    renewedLinksRef.current = new Set()
     narrationRoundRef.current = null
     narrationRetryRef.current = null
     setNarrationState({ status: 'idle' })
@@ -1222,6 +1324,42 @@ export function useLabListen(options: UseLabListenOptions) {
       setSrc(null)
       endNativeNarration()
     }
+    completeChapterRef.current = () => {
+      if (chapterCompletedRef.current) return
+      chapterCompletedRef.current = true
+      const handOff = () => {
+        // Read before the reader moves on: it names the chapter being left.
+        const bridge = optionsRef.current.nextChapterAudio?.() ?? null
+        if (optionsRef.current.onChapterComplete?.()) {
+          // iOS lets a page keep playing without a gesture only on the same
+          // element, started from this event; the chapter text, its clips and
+          // React all arrive later. Start its opening now and adopt it then.
+          if (bridge && bridge.urls.length > 0 && playingRef.current) startBridgeRef.current(audio, bridge)
+          // No opening ready: hold the element with silence while the page
+          // loads the chapter, so its first play() is not refused.
+          else if (playingRef.current && pageHidden()) startHoldRef.current(audio)
+          return
+        }
+        finishPlayback()
+      }
+      if (optionsRef.current.restBeforeNextChapter?.()) {
+        // The new reader (N-45): the voice rests two seconds, still playing, the whole chapter in the trail; then the
+        // hand-off above. A hidden page holds the element with silence meanwhile, as it does while a chapter loads.
+        restPendingRef.current = handOff
+        setResting(true)
+        setFollow({ kind: 'word', paragraphIndex: paragraphsRef.current.length, wordIndex: 0 })
+        if (pageHidden()) startHoldRef.current(audio)
+        restTimerRef.current = window.setTimeout(() => {
+          restTimerRef.current = null
+          const run = restPendingRef.current
+          restPendingRef.current = null
+          setResting(false)
+          if (run && playingRef.current) run()
+        }, NARRATION_CHAPTER_REST_MS)
+        return
+      }
+      handOff()
+    }
     const handleTimeUpdate = () => {
       if (primingRef.current || isUnlockSource(audio)) return
       noteProgressRef.current(audio)
@@ -1269,45 +1407,9 @@ export function useLabListen(options: UseLabListenOptions) {
       }
       // This recording played to its end: a later load failure starts a fresh reload budget.
       reloadRef.current = null
-      const next = clipIndexRef.current + 1
-      const clip = clipsRef.current[next]
-      if (!clip) {
-        if (chapterCompletedRef.current) return
-        chapterCompletedRef.current = true
-        const handOff = () => {
-          // Read before the reader moves on: it names the chapter being left.
-          const bridge = optionsRef.current.nextChapterAudio?.() ?? null
-          if (optionsRef.current.onChapterComplete?.()) {
-            // iOS lets a page keep playing without a gesture only on the same
-            // element, started from this event; the chapter text, its clips and
-            // React all arrive later. Start its opening now and adopt it then.
-            if (bridge && bridge.urls.length > 0 && playingRef.current) startBridgeRef.current(audio, bridge)
-            // No opening ready: hold the element with silence while the page
-            // loads the chapter, so its first play() is not refused.
-            else if (playingRef.current && pageHidden()) startHoldRef.current(audio)
-            return
-          }
-          finishPlayback()
-        }
-        if (optionsRef.current.restBeforeNextChapter?.()) {
-          // The new reader (N-45): the voice rests two seconds, still playing, the whole chapter in the trail; then the
-          // hand-off above. A hidden page holds the element with silence meanwhile, as it does while a chapter loads.
-          restPendingRef.current = handOff
-          setResting(true)
-          setFollow({ kind: 'word', paragraphIndex: paragraphsRef.current.length, wordIndex: 0 })
-          if (pageHidden()) startHoldRef.current(audio)
-          restTimerRef.current = window.setTimeout(() => {
-            restTimerRef.current = null
-            const run = restPendingRef.current
-            restPendingRef.current = null
-            setResting(false)
-            if (run && playingRef.current) run()
-          }, NARRATION_CHAPTER_REST_MS)
-          return
-        }
-        handOff()
-        return
-      }
+      const following = clipIndexRef.current + 1
+      const next = passOverFrom(following) ?? following
+      if (!clipsRef.current[next]) { completeChapterRef.current(); return }
       playClipRef.current(next, 0)
     }
     const handleError = () => {
@@ -1348,6 +1450,14 @@ export function useLabListen(options: UseLabListenOptions) {
         }
         playClipRef.current(index, time)
         return
+      }
+      // An own book's link the server no longer takes: a new one, and on from the same second.
+      if (ownError && playingRef.current && !userPausedRef.current && failingUrl?.includes('/own/audio')
+        && (audio.error?.code === 4 || linkRunOut(failingUrl)) && !renewedLinksRef.current.has(failingUrl)) {
+        const index = clipIndexRef.current
+        const live = Number.isFinite(audio.currentTime) ? audio.currentTime : 0
+        const time = live > 0 ? live : positionRef.current.clipIndex === index ? positionRef.current.time : 0
+        if (renewLinks(failingUrl)) { playClipRef.current(clipIndexRef.current, time); return }
       }
       if (ownError && reloadClipRef.current(audio)) return
       // A next-chapter opening that fails is dropped; the chapter starts it normally once loaded.
@@ -1582,6 +1692,30 @@ export function useLabListen(options: UseLabListenOptions) {
     }
   }, [ensureAudio])
 
+  /** Silence from inside a tap or an event, for a start still to come: the player counts as playing, or the silence would be stopped as a late start. */
+  const holdStart = (audio: HTMLAudioElement) => {
+    playingRef.current = true
+    setPlaying(true)
+    startHoldRef.current(audio)
+  }
+
+  /**
+   * Nothing (more) to say in this chapter, asked for from here: it is over, as when its last word is heard. The reader
+   * hands over to the next chapter only a voice that plays, so it is told that first.
+   */
+  const chapterOver = () => {
+    const audio = ensureAudio()
+    playingRef.current = true
+    chapterCompletedRef.current = false
+    flushSync(() => { setPending(false); setPlaying(true) })
+    if (pageHidden()) startHoldRef.current(audio)
+    completeChapterRef.current()
+  }
+
+  /** Every paragraph is silent (ornaments). Asked of the words: no clips can also mean the chapter changed while they were looked up. */
+  const nothingToSay = () => Boolean(optionsRef.current.narration) && optionsRef.current.paragraphs.length > 0
+    && [...optionsRef.current.paragraphs, optionsRef.current.narration?.endingCue?.text ?? ''].every(text => chunkNarrationText(text).length === 0)
+
   const playClip = useCallback((index: number, offsetSeconds: number, andPlay = true, reload = false) => {
     pendingPlaceRef.current = null
     if (optionsRef.current.playbackUnavailable) return false
@@ -1591,6 +1725,7 @@ export function useLabListen(options: UseLabListenOptions) {
     if (andPlay) userPausedRef.current = false
     systemPausedRef.current = false
     const audio = ensureAudio()
+    if (linkRunOut((clipsRef.current[index] as { url?: string } | undefined)?.url)) renewLinks()
     const clip = clipsRef.current[index]
     if (!clip) { setPending(false); return false }
     if (andPlay) acquirePlaybackSession()
@@ -1742,13 +1877,20 @@ export function useLabListen(options: UseLabListenOptions) {
     andPlay: boolean,
     includeTitleAtChapterStart = false,
   ) => {
-    const paragraphIndex = place?.paragraphIndex ?? 0
-    const wordIndex = place?.wordIndex ?? 0
+    let paragraphIndex = place?.paragraphIndex ?? 0
+    let wordIndex = place?.wordIndex ?? 0
     const titleIndex = clips.findIndex(clip => clip.kind === 'title')
     let index = includeTitleAtChapterStart && paragraphIndex === 0 && wordIndex === 0 && titleIndex >= 0
       ? titleIndex
       : clips.findIndex(clip => clip.kind === 'paragraph' && clip.index === paragraphIndex)
-    if (index < 0) index = 0
+    // A paragraph with nothing to say (a line of stars) has no clip: go on from the next one that has, or the last.
+    if (index < 0) {
+      index = clips.findIndex(clip => clip.kind === 'paragraph' && clip.index > paragraphIndex)
+      if (index < 0 && andPlay && clips[0]?.kind === 'paragraph' && clips[0].narration) { chapterOver(); return true }
+      if (index < 0) index = Math.max(0, clips.length - 1)
+      const next = clips[index]
+      if (next?.kind === 'paragraph') { paragraphIndex = next.index; wordIndex = 0 }
+    }
     let clip = clips[index]
     if (clip?.kind === 'paragraph' && clip.chunk) {
       // Sentence-group clips: the one whose token range holds the word.
@@ -1758,8 +1900,11 @@ export function useLabListen(options: UseLabListenOptions) {
     }
     if (clip?.kind === 'paragraph' && clip.narration && !clip.url) {
       const target: ChunkTarget = { paragraphIndex: clip.index, chunkIndex: clip.chunk?.index ?? 0 }
-      ensureAudio()
-      enterPreparing(index, 0)
+      const audio = ensureAudio()
+      // As in playClip: on a locked phone the tap only counts now, so silence starts inside it and holds the element.
+      const hold = andPlay && pageHidden() && !isNativeCapacitor() && !holdBrokenRef.current
+      enterPreparing(index, 0, hold)
+      if (hold) startHoldRef.current(audio)
       pendingPlaceRef.current = { paragraphIndex, wordIndex }
       if (!andPlay) { playingRef.current = false; setPlaying(false); return true }
       void prepareThenRun(target, () => { playPlaceRef.current(clipsRef.current, place, andPlay, includeTitleAtChapterStart) })
@@ -2264,12 +2409,16 @@ export function useLabListen(options: UseLabListenOptions) {
     systemPausedRef.current = false
     lastAutoResumeRef.current = null
     setPending(true)
+    // Play on a locked phone: the tap counts only now, before the clips are known.
+    const element = pageHidden() && !isNativeCapacitor() && !holdBrokenRef.current && !bridgeRef.current ? ensureAudio() : null
+    if (element?.paused) holdStart(element)
     narrationRetryRef.current = null
     setNarrationState({ status: 'idle' })
     retryPlaybackRef.current = () => { void start(place) }
     try {
       const clips = await resolveClips()
       if (request !== playRequestRef.current) return false
+      if (clips.length === 0 && nothingToSay()) { chapterOver(); return true }
       if (clips.length === 0) throw new Error('No audio available')
       if (adoptBridgeRef.current(clips)) return true
       return playPlace(clips, place, true, true)
@@ -2299,6 +2448,7 @@ export function useLabListen(options: UseLabListenOptions) {
     try {
       const clips = await resolveClips()
       if (request !== playRequestRef.current) return false
+      if (clips.length === 0 && nothingToSay()) { chapterOver(); return true }
       if (clips.length === 0) throw new Error('No audio available')
       if (adoptBridgeRef.current(clips)) return true
       return playPlace(clips, place, true, false)
@@ -2412,12 +2562,18 @@ export function useLabListen(options: UseLabListenOptions) {
       playClip(clipIndexRef.current, positionRef.current.time)
       return
     }
+    // Another chapter is open than the one paused in: nothing of it is loaded, and the element's own is the old one.
+    if (!current) { void start(optionsRef.current.shownPlace?.() ?? undefined); return }
+    // Dropped with an error, or its link has run out: the same recording afresh, inside this tap.
+    if (audio?.src && (audio.error || (!audio.src.startsWith('blob:') && current.kind === 'paragraph' && linkRunOut(current.url)))) {
+      playClip(clipIndexRef.current, positionRef.current.time, true, true)
+      return
+    }
     if (!audio?.src || isUnlockSource(audio)) {
       // The element lost its media while paused (WebKit can drop it while
       // suspended): load the same clip at the same time, synchronously, so a
       // lock-screen Play still counts as the gesture that starts it.
-      if (current) { playClip(clipIndexRef.current, positionRef.current.time); return }
-      void start()
+      playClip(clipIndexRef.current, positionRef.current.time)
       return
     }
     if (fromSentenceStart) {
@@ -2473,8 +2629,17 @@ export function useLabListen(options: UseLabListenOptions) {
     if (pendingRef.current && audio?.src && audio.paused && !audio.ended && !isUnlockSource(audio) && (isHoldSource(audio) || !waitingForNarration(current, audio))) {
       setPending(false)
     }
+    // A start is on its way and the element is still empty: this tap is what a locked phone will let it play by.
+    if (pendingRef.current && pageHidden() && !isNativeCapacitor() && !holdBrokenRef.current && !bridgeRef.current && !userPausedRef.current
+      && (!audio?.src || isUnlockSource(audio))) {
+      primingRef.current = false
+      const element = ensureAudio()
+      try { element.muted = primingMutedRef.current } catch { /* jsdom */ }
+      holdStart(element)
+      return
+    }
     resume()
-  }, [resume, setPending])
+  }, [ensureAudio, resume, setPending])
 
   const stop = useCallback(() => {
     userPausedRef.current = true
@@ -2553,12 +2718,11 @@ export function useLabListen(options: UseLabListenOptions) {
     // playback by itself once the recording arrives.
     const target = clipsRef.current[point.clipIndex]
     const deferred = target?.kind === 'paragraph' && !!target.narration && !target.url
-    playClip(point.clipIndex, point.offsetSeconds, deferred ? playing : true)
-    if (!playing) {
-      audio.pause()
-      setPlaying(false)
-    }
-  }, [currentTime, ensureAudio, playClip, playing, syncFollow])
+    // Paused, it stays paused: started and stopped at once, the pause was taken for iOS's own and undone.
+    const listening = playingRef.current
+    playClip(point.clipIndex, point.offsetSeconds, listening)
+    if (!listening && !deferred) syncFollow(point.clipIndex, point.offsetSeconds)
+  }, [currentTime, ensureAudio, playClip, syncFollow])
 
   /**
    * A clip's length: its real one when known (manifest, or the recorded sentence group), else its characters at the

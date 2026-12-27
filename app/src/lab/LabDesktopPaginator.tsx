@@ -1,4 +1,4 @@
-import { speakerAtBreak } from './labVerseLines'
+import { speakerAtBreak, verseLineStarts } from './labVerseLines'
 import { transcriptTurns } from './labTranscript'
 import { poetryLineKind, proseRuns, sliceJoinsPrevious } from './labPoetry'
 import { measureRowsState, paintRows, type MeasureRow } from './labMeasureRows'
@@ -232,8 +232,11 @@ export function* measuredDesktopPageSteps(
       // fragment is display only: `to` does not move, so this page still owns
       // exactly the words it owned and the next page owns the broken word.
       // Longest break first: the most of the word that still fits.
+      // A page that ends with a verse line ends on a whole line, however short: nothing of the next line is drawn
+      // into it, and it is never stretched, so it is not too loose either (tailGap below).
+      const verseEnd = !!verseLineStarts(paragraphs?.[paragraphIndex])?.has(to)
       let tailFragment: number | undefined
-      if (to === low && to < length && breaks) {
+      if (to === low && to < length && breaks && !verseEnd) {
         const points = breaks(paragraphIndex, to)
         for (let index = points.length - 1; index >= 0; index -= 1) {
           if (fits([...segments, segment(to, points[index])], isFirst())) {
@@ -242,7 +245,7 @@ export function* measuredDesktopPageSteps(
           }
         }
       }
-      if (tailGap && to < length) {
+      if (tailGap && to < length && !verseEnd) {
         const gap = tailGap([...segments, segment(to, tailFragment)], isFirst())
         if (gap != null && gap > LAB_CONTINUED_TAIL_MAX_GAP_EM) {
           // The line starts of the page as it ends now (the rules above may have moved `to`).

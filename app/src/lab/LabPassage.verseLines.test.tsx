@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { LabPassage } from './LabPassage'
 import { labMeasureParagraphInto } from './labMeasureParagraph'
 import { tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
-import { registerVerseLines, resetVerseLines } from './labVerseLines'
+import { registerNewlineVerseLines, registerVerseLines, resetVerseLines, verseDashTail, verseLineStarts } from './labVerseLines'
 
 /** Macbeth I.i as served, and as `macbeth-lines.json` lineates it. */
 const WITCHES = 'FIRST WITCH. When shall we three meet again? In thunder, lightning, or in rain?'
@@ -126,4 +126,48 @@ it('uses identical decorative boundaries for measurement and painting without ch
   const next = labMeasureParagraphInto(document.createElement('p'), words.slice(8), { text: WITCHES, from: 8 })
   expect(tail.querySelectorAll('.lab-verse-break')).toHaveLength(1)
   expect(next.querySelectorAll('.lab-verse-break, .lab-verse-speaker')).toHaveLength(0)
+})
+
+describe('a verse word that closes on a dash', () => {
+  const SHOWS = 'The lords of light, whose kingly aspect shows—\nWhat time they set or climb the sky in turn—\nThe year’s divisions, bringing frost or fire.'
+  const page = { ...wholeChapter, to: tokenizeHearingWords(SHOWS).length, segments: [{ paragraphIndex: 0, from: 0, to: tokenizeHearingWords(SHOWS).length }] }
+  const tails = (root: ParentNode) => [...root.querySelectorAll('.lab-dash-tail')].map(piece => piece.textContent)
+
+  it('keeps the dash with its word on the page and in the measured copy, the text and word indexes unchanged', () => {
+    registerNewlineVerseLines([SHOWS])
+    render(<LabPassage {...passageProps(page)} paragraphs={[SHOWS]} />)
+    const stage = screen.getByTestId('lab-reading-stage')
+    expect(tails(stage)).toEqual(['shows—', 'turn—'])
+    const words = [...stage.querySelectorAll('[data-testid="lab-word"]')]
+    expect(words.map(word => word.textContent?.trim())).toEqual(tokenizeHearingWords(SHOWS).map(word => word.text))
+    expect(words.map(word => Number(word.getAttribute('data-word-index')))).toEqual(words.map((_, index) => index))
+    const measured = labMeasureParagraphInto(document.createElement('p'), tokenizeHearingWords(SHOWS), { text: SHOWS, from: 0 })
+    expect(tails(measured)).toEqual(['shows—', 'turn—'])
+  })
+
+  it('sets a speech of one verse line as verse, and the same words in a prose chapter as they were', () => {
+    const speech = 'AGAMEMNON.\nKnow, I have said, and will not mar my word—'
+    const one = { ...wholeChapter, to: tokenizeHearingWords(speech).length, segments: [{ paragraphIndex: 0, from: 0, to: tokenizeHearingWords(speech).length }] }
+    const lines = () => {
+      const view = render(<LabPassage {...passageProps(one)} paragraphs={[speech]} />)
+      const painted = [...screen.getByTestId('lab-reading-stage').querySelectorAll('.lab-verse-line')].map(line => line.textContent?.trim())
+      const measured = labMeasureParagraphInto(document.createElement('p'), tokenizeHearingWords(speech), { text: speech, from: 0 })
+      view.unmount()
+      return [painted.length, measured.querySelectorAll('.lab-verse-line').length, tails(measured)]
+    }
+    expect(lines()).toEqual([0, 0, []])
+    registerNewlineVerseLines([speech])
+    expect(lines()).toEqual([1, 1, ['word—']])
+    expect(verseLineStarts(speech)).toBeUndefined()
+  })
+
+  it('leaves prose, a dash inside a word and a very long piece to the browser', () => {
+    expect(verseDashTail('shows—', SHOWS)).toBeUndefined()
+    registerNewlineVerseLines([SHOWS])
+    expect(verseDashTail('shows—', SHOWS)).toBe(0)
+    expect(verseDashTail('flame—”', SHOWS)).toBe(0)
+    expect(verseDashTail('signal-flame—', SHOWS)).toBe(7)
+    expect(verseDashTail('him—and', SHOWS)).toBeUndefined()
+    expect(verseDashTail('Superillustrans—', SHOWS)).toBeUndefined()
+  })
 })

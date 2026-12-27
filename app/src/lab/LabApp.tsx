@@ -135,6 +135,7 @@ import {
   labAppearanceDeviceInput,
 } from './labChrome'
 import { LabContentsV2, type LegacyOwnEpubNotebookItem } from './LabContentsV2'
+import { withoutNoteMarks } from './userBook/noteMarks'
 import type { OwnTextCardsSync } from './userBook/ownTextCardsSync'
 import { userBookEditionKey as ownSourceEditionKey } from './userBook/userBookSource'
 import type { ContentsPlace } from './labContents'
@@ -1942,6 +1943,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     audioTitle: book.audioTitle,
       chapters: book.chapters,
   }))
+  // An own book is read without its footnote numbers: the same words in the same places (userBook/noteMarks.ts).
+  const listenText = useMemo(() => {
+    const paragraphs = privateBook ? withoutNoteMarks(listenSource.paragraphs) : listenSource.paragraphs
+    if (paragraphs === listenSource.paragraphs) return { paragraphs, followParagraphs: listenSource.followParagraphs }
+    return { paragraphs, followParagraphs: listenSource.followParagraphs.map(item => ({ ...item, text: paragraphs[item.index] ?? item.text })) }
+  }, [privateBook, listenSource.paragraphs, listenSource.followParagraphs])
   const [browseWhileListening, setBrowseWhileListening] = useState(false)
   const [audioChapterTransitioning, setAudioChapterTransitioning] = useState(false)
   const audioChapterCompleteRef = useRef<() => boolean>(() => false)
@@ -2017,8 +2024,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   })
 
   const narrationCacheIdentity = narrationInfo?.voices.find(voice => voice.key === narrationVoice)?.cacheIdentity ?? null
-  const narrationContextRef = useRef({ bookId: listenSource.bookId, editionKey: prefs.primaryEdition, chapter: listenSource.chapterNumber, paragraphs: listenSource.paragraphs, voice: narrationVoice, identity: narrationCacheIdentity })
-  narrationContextRef.current = { bookId: listenSource.bookId, editionKey: prefs.primaryEdition, chapter: listenSource.chapterNumber, paragraphs: listenSource.paragraphs, voice: narrationVoice, identity: narrationCacheIdentity }
+  const narrationContextRef = useRef({ bookId: listenSource.bookId, editionKey: prefs.primaryEdition, chapter: listenSource.chapterNumber, paragraphs: listenText.paragraphs, voice: narrationVoice, identity: narrationCacheIdentity })
+  narrationContextRef.current = { bookId: listenSource.bookId, editionKey: prefs.primaryEdition, chapter: listenSource.chapterNumber, paragraphs: listenText.paragraphs, voice: narrationVoice, identity: narrationCacheIdentity }
   // Keep only a few warmed chapter openings in this reader session. The
   // player still validates each paragraph against the exact current text.
   const warmedNarrationRef = useRef(new Map<string, NarrationParagraphResult[]>())
@@ -2096,8 +2103,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     chapterTitle: book.chapterLabel,
     // An own book has no cover on the server; asking for one would name it.
     coverSrc: privateBook ? undefined : coverArtSrc(book.bookId || 'bible'),
-    paragraphs: listenSource.paragraphs,
-    followParagraphs: listenSource.followParagraphs,
+    paragraphs: listenText.paragraphs,
+    followParagraphs: listenText.followParagraphs,
     chapterNumber: listenSource.chapterNumber,
     audioEdition: narrationOption || retainedBella ? prefs.primaryEdition : audioEditionKey,
     narration: narrationOption,
@@ -2105,6 +2112,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onPlaybackSpeedChange: (audioSpeed) => updatePrefs({ ...prefs, audioSpeed }),
     titleClip: listenSource.audioTitle,
     onChapterComplete: () => audioChapterCompleteRef.current(),
+    shownPlace: () => listenSource.bookId === (book.bookId || 'bible') && listenSource.chapterNumber === book.chapterNumber ? placeRef.current : null,
     nextChapterAudio: () => nextChapterAudioRef.current(),
     // The new reader rests two seconds between a chapter's last word and the next chapter (N-45, M-25). Off with the switch off.
     restBeforeNextChapter: nr ? () => nextLabChapter(book.chapters, book.chapterNumber) != null : undefined,

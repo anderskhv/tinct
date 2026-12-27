@@ -2307,6 +2307,8 @@
   padding-left: 1.5em;
   text-indent: -1.5em;
 }
+/* A word that closes on a dash ("tale—"), and its dash: one row. */
+.lab-dash-tail { white-space: nowrap; }
 
 /* The opening of the NEXT page's word, shown so a page's last line fills
    instead of stopping short. It is decoration, and deliberately invisible to
@@ -4789,7 +4791,6 @@ html[data-eink="true"] .lab-modern-ready { box-shadow: none; }
 /* Shared by visible paragraphs and their pagination measurement copies. */
 .lab-verse-speaker, .lab-verse-dialogue, .lab-speech-run { display: contents; }
 .lab-verse-break { display: none; }
-.lab[data-shakespeare] .lab-verse-line { text-align: var(--lab-text-align, left); }
 .lab[data-shakespeare-layout="flowing"] .lab-verse-line {
   display: inline; padding-left: 0; text-indent: 0; text-align: inherit;
 }

@@ -15,7 +15,7 @@ import { labAudioManifestUrl, type LabAudioTitleClip } from './labListen'
 import { hasRecordedAudio } from '../data/audioAvailability'
 import { bookHasThreads } from '../data/threadsAvailability'
 import { LAB_COPY } from './labCopy'
-import { loadVerseLines, registerVerseLines, registerNewlineVerseLines, registerShakespeareSpeakers, isPlayText, isPlayBook, notePlayBook } from './labVerseLines'
+import { loadVerseLines, registerVerseLines, registerNewlineVerseLines, isNewlineVerse, registerShakespeareSpeakers, isPlayText, isPlayBook, notePlayBook } from './labVerseLines'
 import { registerChapterStructure, sectionHeadings, registerArgument } from './labParagraphStyle'
 import { bookFigures, type LabFigure } from './labFigures'
 import { isUserBookId } from './userBook/userBookId'
@@ -575,6 +575,11 @@ async function applyVerseLines(
   }
 }
 
+/** Verse stored with its line breaks keeps them: an edition marked as verse, or a chapter whose text is verse (isNewlineVerse). */
+function registerStoredVerse(edition: Edition | undefined, paragraphs: string[]): void {
+  if (setsNewlineVerse(edition) || isNewlineVerse(paragraphs)) registerNewlineVerseLines(paragraphs)
+}
+
 export async function loadLabBookSource(input: LabBookSourceSelection): Promise<LabSource> {
   // A reader's own book is read from this device only (userBook/userBookSource.ts).
   // Chapter titles are shown in house style whatever the text writes (labChapterTitles.ts).
@@ -658,7 +663,7 @@ export async function loadLabBookSource(input: LabBookSourceSelection): Promise<
       const chapter = later?.chapters.find(item => item.number === entry.number)
       const paragraphs = chapter?.paragraphs ?? []
       registerChapterStructure(structured(chapter))
-      if (setsNewlineVerse(compareEdition)) registerNewlineVerseLines(paragraphs)
+      registerStoredVerse(compareEdition, paragraphs)
       if (primaryData.speakers || later?.speakers || isPlayBook(registryBook.id) || isPlayText(entry.paragraphs)) {
         registerShakespeareSpeakers(entry.paragraphs)
         registerShakespeareSpeakers(paragraphs)
@@ -683,9 +688,9 @@ export async function loadLabBookSource(input: LabBookSourceSelection): Promise<
     [primaryEdition.key, entry.paragraphs],
     ...(compareEdition ? [[compareEdition.key, compareParagraphs] as const] : []),
   ])
-  // A verse edition ends each verse line with a newline in its own text.
-  if (setsNewlineVerse(primaryEdition)) registerNewlineVerseLines(entry.paragraphs)
-  if (setsNewlineVerse(compareEdition)) registerNewlineVerseLines(compareParagraphs)
+  // Verse ends each of its lines with a newline in its own text.
+  registerStoredVerse(primaryEdition, entry.paragraphs)
+  registerStoredVerse(compareEdition, compareParagraphs)
   // ... and opens each book with a prose argument, set apart from the verse (labParagraphStyle registerArgument).
   if (primaryEdition.style === 'verse' && leadingPreface(entry.paragraphs)) registerArgument(entry.paragraphs[0])
   const supplement = onceCalled(() => Promise.all([
