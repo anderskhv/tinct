@@ -10,7 +10,7 @@
  * mounted again (going back from a sub-panel) draws its AI use row at once; the reader asks for it ahead (warmNrMenuAllowance).
  */
 import { useEffect, useState, type ReactNode } from 'react'
-import type { LabSuperMenuId } from '../../labSuperMenu'
+import { LAB_LANGUAGE_LABEL, type LabSuperMenuId } from '../../labSuperMenu'
 import { fetchAiAllowance, type AiAllowance } from '../../labAiAllowance'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { NrPanelFrame } from './NrPanelFrame'
@@ -25,6 +25,8 @@ export interface NrTMenuProps {
   libraryLabel?: string
   /** Due follow requests (production's followRequests.due count): the red detail on Profile (F160). */
   followRequests: number
+  /** The answers' language as chosen (production's Sprog row), for a reader who reads a language besides English. */
+  language?: string | null
   /** The account's token, for the allowance (production's fetchAiAllowance); null for a guest. */
   getToken: (() => Promise<string | null>) | null
   onSelect: (id: LabSuperMenuId) => void
@@ -48,7 +50,7 @@ export function warmNrMenuAllowance(getToken: () => Promise<string | null>): voi
 /** For tests: forget the kept answer. */
 export function forgetNrMenuAllowance() { lastAllowance = null }
 
-type Row = { id: string; menu: LabSuperMenuId; label: string; icon: ReactNode; chevron: boolean; ai?: boolean }
+type Row = { id: string; menu: LabSuperMenuId; label: string; icon: ReactNode; chevron: boolean; ai?: boolean; value?: string }
 
 const svg = (children: ReactNode, width = 1.6) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{children}</svg>
 const ICONS = {
@@ -58,6 +60,7 @@ const ICONS = {
   book: svg(<path d="M12 6.5c-2-1.6-4.6-2-7.5-1.5v13c2.9-.5 5.5-.1 7.5 1.5 2-1.6 4.6-2 7.5-1.5V5c-2.9-.5-5.5-.1-7.5 1.5zM12 6.5V19.5" />),
   audio: svg(<><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></>),
   ai: svg(<><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></>),
+  language: svg(<><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.6 2.6 3.6 5.4 3.6 8.5s-1 5.9-3.6 8.5c-2.6-2.6-3.6-5.4-3.6-8.5s1-5.9 3.6-8.5z" /></>),
   print: svg(<><path d="M7 8.5V4h10v4.5M7 17H4.5V8.5h15V17H17" /><path d="M7 14h10v6H7z" /></>),
   use: svg(<><path d="M5.2 17.5a8.5 8.5 0 1 1 13.6 0" /><path d="M12 13.5l3.6-4.2" /></>),
   library: svg(<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3-1 4 15-3 1z" />, 1.5),
@@ -80,7 +83,7 @@ function sameAllowance(a: AiAllowance | null, b: AiAllowance | null): boolean {
   return nrAllowanceMatters(a) === nrAllowanceMatters(b) && nrAllowancePercent(a) === nrAllowancePercent(b)
 }
 
-export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, followRequests, getToken, onSelect, onAiUse, onClose }: NrTMenuProps) {
+export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, followRequests, language, getToken, onSelect, onAiUse, onClose }: NrTMenuProps) {
   const t = useReaderText()
   const [allowance, setAllowance] = useState<AiAllowance | null>(() => (getToken ? lastAllowance : null))
   // An open menu never changes its height (Anders, 26 Dec 2026: "the t menu sometimes jump a bit when opened"): whether the
@@ -104,6 +107,7 @@ export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, 
   ]
   const actions: Row[] = [{ id: 'catch-me-up', menu: 'catchup', label: t('menu.catchUp'), icon: ICONS.ast, chevron: false, ai: true }]
   const settings: Row[] = [
+    ...(language ? [{ id: 'language', menu: 'language' as const, label: LAB_LANGUAGE_LABEL, icon: ICONS.language, chevron: true, value: language }] : []),
     { id: 'appearance', menu: 'text', label: t('menu.appearance'), icon: ICONS.aa, chevron: true },
     ...(!privateBook || ownPdf ? [{ id: 'book-settings', menu: 'editions' as const, label: t('menu.bookSettings'), icon: ICONS.book, chevron: true }] : []),
     { id: 'audio-settings', menu: 'audio', label: t('menu.audioSettings'), icon: ICONS.audio, chevron: true },
@@ -131,6 +135,7 @@ export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, 
     <span className={`nr-tm-icon${item.ai ? ' is-ai' : ''}`} data-testid="nr-row-icon" aria-hidden="true">{item.icon}</span>
     <span className="nr-tm-label" data-testid="nr-row-label">{item.label}</span>
     {item.id === 'profile' && request && <span className="nr-tm-request" data-testid="nr-menu-request">{request}</span>}
+    {item.value && <span className="nr-tm-value" data-testid="nr-row-value">{item.value}</span>}
     {item.chevron && <span className="nr-tm-chevron" aria-hidden="true">›</span>}
   </button>
   const percent = shown && allowance ? nrAllowancePercent(allowance) : 0

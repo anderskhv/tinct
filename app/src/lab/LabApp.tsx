@@ -11478,6 +11478,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         ownPdf={ownEditions}
         libraryLabel={privateBook ? ui('menu.yourBooks') : undefined}
         followRequests={menuRequestShown ? menuRequestShown.request.others + 1 : 0}
+        language={languageMenu?.detail}
         getToken={signedIn ? async () => authToken ?? await readSupabaseAccessToken() : null}
         onSelect={id => { setNrSheetOrigin('menu'); handleSuperMenuSelect(id) }}
         // The AI use row opens Profile, whose first card holds AI credits and its Top up (owner ruling 9 Dec 2026).
