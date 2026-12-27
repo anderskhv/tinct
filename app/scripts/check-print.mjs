@@ -43,7 +43,7 @@ async function run(name, { nr, view, phone = false, dark = false }) {
   page.setDefaultTimeout(30000)
   page.on('pageerror', error => errors.push(error.message))
   try {
-    await page.goto(`${origin}/reader?layout=${phone ? 'phone' : 'desktop'}&view=${view}&sharedReader=1${nr ? '&newReader=1' : ''}`)
+    await page.goto(`${origin}/reader?layout=${phone ? 'phone' : 'desktop'}&view=${view}&sharedReader=1${nr ? '&newReader=1' : '&newReader=0'}`)
     if (nr) await readerReady(page); else await page.locator('.lab-hearing-line').first().waitFor()
     await page.waitForTimeout(2500)
     if (view === 'margin') { await page.mouse.move(500, 500); await page.mouse.wheel(0, 640); await page.waitForTimeout(1200) }
