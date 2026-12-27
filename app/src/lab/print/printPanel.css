@@ -43,9 +43,9 @@ html[data-eink="true"] .print-panel .print-pick.is-on { background: #000; color:
 /* A phone held sideways: labels beside their choices, so all of it stands above the player. */
 @media (max-height: 480px) {
   .print-panel:is([data-seat="card"], [data-seat="margin"]) { max-height: calc(100dvh - var(--print-top, 0px) - 52px); padding-block: 12px; }
-  .print-panel[data-seat="card"] { width: 384px; }
+  .print-panel[data-seat="card"] { width: min(432px, calc(100vw - 32px)); }
   .print-panel:not([data-seat="sheet"]) h2 { font-size: 22px; line-height: 28px; }
-  .print-panel:not([data-seat="sheet"]) fieldset { position: relative; margin-top: 4px; padding-left: 64px; }
-  .print-panel:not([data-seat="sheet"]) legend { position: absolute; left: 0; top: 8px; margin: 0; }
+  .print-panel:not([data-seat="sheet"]) fieldset { position: relative; margin-top: 4px; padding-left: 108px; }
+  .print-panel:not([data-seat="sheet"]) legend { position: absolute; left: 0; top: 10px; width: 100px; margin: 0; line-height: 16px; }
   .print-panel:not([data-seat="sheet"]) .print-actions { margin-top: 8px; }
 }

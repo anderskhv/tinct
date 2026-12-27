@@ -107,10 +107,37 @@ async function run(name, { nr, view, phone = false, dark = false }) {
   } catch (error) { ok(name, false, String(error).slice(0, 500)); if (OUT) await page.screenshot({ path: path.join(OUT, `${name}-failed.png`) }).catch(() => {}) }
   await context.close()
 }
+/** P5 for a phone on its side, no layout forced: it gets the wide reader, and Print its card, with the labels beside their choices. */
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'
+async function sideways() {
+  const context = await readerContext(browser, origin, { phone: true, viewport: { width: 844, height: 390 }, userAgent: IPHONE, init: { handoff: handoffAt(BOOK, CHAPTER, 0, 0, EDITION), local: { 'tinct:new-reader': '1' } } })
+  const page = await context.newPage()
+  page.setDefaultTimeout(30000)
+  try {
+    await page.goto(`${origin}/reader?sharedReader=1&newReader=1`)
+    await readerReady(page); await page.waitForTimeout(1500)
+    await page.keyboard.press(safari ? 'Meta+p' : 'Control+p')
+    await page.getByTestId('print-panel').waitFor(); await page.waitForTimeout(400)
+    if (OUT) await page.screenshot({ path: path.join(OUT, `sideways-choices${safari ? '-webkit' : ''}.png`) })
+    // English, then the longest label there is (Danish).
+    for (const beside of [null, 'Ved siden af teksten']) {
+      const over = await page.evaluate(label => {
+        const root = document.querySelector('.print-panel'), box = root.getBoundingClientRect()
+        if (label) [...root.querySelectorAll('legend')].at(-1).textContent = label
+        const texts = [...root.querySelectorAll('h2, legend, .print-pick span, button')].map(node => { const range = document.createRange(); range.selectNodeContents(node); return { text: node.textContent, box: range.getBoundingClientRect() } })
+        const hit = texts.flatMap((a, i) => texts.slice(i + 1).filter(b => a.box.left < b.box.right - 1 && b.box.left < a.box.right - 1 && a.box.top < b.box.bottom - 3 && b.box.top < a.box.bottom - 3).map(b => `${a.text} on ${b.text}`))
+        return { hit, seat: root.dataset.seat, inside: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight && root.scrollHeight <= root.clientHeight + 1 }
+      }, beside)
+      ok(`P5 sideways${beside ? ', in Danish' : ''}: the choices stand whole, no words on other words`, !over.hit.length && over.inside && over.seat === 'card', over)
+    }
+  } catch (error) { ok('sideways', false, String(error).slice(0, 500)) }
+  await context.close()
+}
 const all = { scroll: { nr: true, view: 'margin', dark: true }, book: { nr: true, view: 'two-page' }, phone: { nr: true, view: 'two-page', phone: true }, 'old-scroll': { nr: false, view: 'margin' }, 'old-book': { nr: false, view: 'two-page' } }
 const names = Object.keys(all)
 // Two at a time: more starve each other of the machine.
 await Promise.all([0, 1].map(async lane => { for (const name of names.filter((_, i) => i % 2 === lane)) await run(name, all[name]) }))
+await sideways()
 await browser.close(); await close?.()
 console.log(failed ? `${failed} failed` : 'All passed')
 process.exit(failed ? 1 : 0)
