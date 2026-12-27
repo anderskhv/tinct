@@ -423,6 +423,6 @@ The words these rulings put on the phone (DESIGN-RULES.md 10.1, 10.5, 10.6a and 
 
 Its title is "Select your version". Under the Bible's translations: "All in English, from Hebrew, Aramaic and Greek."
 
-- Notes & highlights tools (Anders, 26 Dec 2026): "Copy all · Download · Readwise CSV". Readwise CSV saves the highlights and the reader's own notes as the file Readwise imports.
+- Notes & highlights tools (Anders, 26 Dec 2026): "Copy all · Download · Readwise"; where the filters leave no room (a narrow phone) the three stand on their own line. Readwise saves the highlights and the reader's own notes as the file Readwise imports.
 
 - An own PDF's original pages use this selection bar (Anders, 26 Dec 2026). There, where the PDF can be read aloud, More has one row more: "Listen from here", "Read aloud from this passage".

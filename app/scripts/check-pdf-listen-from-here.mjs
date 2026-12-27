@@ -299,7 +299,7 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
       if (newReader) { await page.mouse.move(700, 4); await page.waitForTimeout(700); await page.getByTestId('nr-header-chapter').click(); await page.locator('[data-testid="nr-contents-tab"][data-tab="notes"]').click() }
       else await page.getByTestId('lab-header-notebook').click()
       const download = page.waitForEvent('download', { timeout: 10000 })
-      await page.getByRole('button', { name: 'Readwise CSV' }).click()
+      await page.getByRole('button', { name: /^Readwise/ }).click()
       const file = await download, csv = await fs.readFile(await file.path(), 'utf8')
       ok(`${name}: the Readwise file has the highlight and its page`, csv.startsWith('Highlight,Title,Author,Note,Location,Date\r\n') && csv.split('\r\n')[1].includes(spot.word) && new RegExp(`,${FIRST},\\d{4}-\\d\\d-\\d\\d `).test(csv), { name: file.suggestedFilename(), csv })
       await page.waitForTimeout(300); await shot('03e-notebook')

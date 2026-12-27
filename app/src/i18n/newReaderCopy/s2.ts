@@ -36,7 +36,7 @@ export const NR_COPY_S2 = {
   'nr.notes.filterAll': { en: 'All', da: 'Alle' },
   'nr.notes.copyAll': { en: 'Copy all', da: 'Kopiér alt' },
   'nr.notes.download': { en: 'Download', da: 'Hent' },
-  'nr.notes.readwise': { en: 'Readwise CSV', da: 'Fil til Readwise' },
+  'nr.notes.readwise': { en: 'Readwise', da: 'Readwise' },
   'nr.notes.emptyAll': { en: 'Nothing saved in this book yet.', da: 'Intet gemt i denne bog endnu.' },
   'nr.notes.emptyHighlights': { en: 'No highlights saved for this edition.', da: 'Ingen fremhævninger gemt i denne udgave.' },
   'nr.notes.emptyNotes': { en: 'No notes saved for this edition.', da: 'Ingen noter gemt i denne udgave.' },
