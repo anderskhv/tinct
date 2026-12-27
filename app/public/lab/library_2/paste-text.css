@@ -108,7 +108,7 @@
    One spacing scale (8 16 24 32 48) and one type scale (13 15 17 40), everything from one left edge, targets 44px. */
 .add-front{--tui-ink:#f0e8d2;--tui-ink-muted:#d3ccb6;--tui-ink-faint:#bdb7a1;--tui-line:#f0e8d233;--tui-line-strong:#f0e8d25c;--tui-primary:#f0e8d2;--tui-on-primary:#17231c;--tui-focus:#f0e8d2;--tui-hover:#f0e8d214;--front-field:#0d1511e0;--front-x:max(32px,2.5vw)}
 .tui-scrim.add-front{align-items:center;justify-content:flex-start;padding:80px var(--front-x) calc(var(--front-floor,0px) + 16px);background:none;overflow:auto;color-scheme:dark}
-.tui-scrim.add-front[data-front=false]{background:#0a0f0cf0}
+.tui-scrim.add-front[data-front=false]{background:#0e1410}
 .add-front .tui-dialog.add-own{width:min(560px,100%);max-height:100%;padding:4px;margin:0 -4px;overflow:auto;border:0;border-radius:0;background:none;box-shadow:none;color:var(--tui-ink)}
 .add-front[data-front=true] .tui-dialog.add-own{margin-top:clamp(0px,14vh,140px)}
 .add-front .add-own>.tui-dialog__head{align-items:center;gap:8px;margin:0 0 24px}
