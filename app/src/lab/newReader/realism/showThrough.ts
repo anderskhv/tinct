@@ -209,7 +209,8 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
     const t = through(), leaf = page('left'), check = eligible()
     if (!t || !leaf || !check.eligible || check.dark || book.dataset.nrPlate !== 'ready') return ''
     const column = book.closest('.lab-page-wrap')?.querySelector(':scope > .lab-passage [data-testid="nr-text"]'), type = column && getComputedStyle(column)
-    return JSON.stringify([t.index, t.right, t.pages.length, t.paragraphs[0], leaf.offsetWidth, leaf.offsetHeight, type?.fontFamily, type?.fontSize])
+    const about = [t.index - 1, t.index, t.index + 1, t.index + 2].map(i => [t.pages[i], pageWords(t.pages[i], t.paragraphs)])
+    return JSON.stringify([check.root?.dataset.chapter, t.index, t.right, t.pages.length, about, leaf.offsetWidth, leaf.offsetHeight, type?.fontFamily, type?.fontSize, type?.lineHeight])
   }
   const layer = book.closest('.lab-page-wrap')?.querySelector('.nr-leaf-layer')
   // One spread either way, two on smaller pages for fast consecutive
@@ -449,9 +450,9 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       landed: () => {
         jobs.length = 0
         clear()
-        for (const [side, print] of shown) if (print) page(side)?.querySelector(':scope > .nr-page-shade')?.after(print)
-        if (!shown.size) draw(0)
-        else landedOn = standing()
+        landedOn = [...shown.values()].some(Boolean) ? standing() : ''
+        if (landedOn) { for (const [side, print] of shown) if (print) page(side)?.querySelector(':scope > .nr-page-shade')?.after(print) }
+        else draw(0)
         shown.clear()
         for (const canvas of book.querySelectorAll<HTMLCanvasElement>('canvas.nr-ghost[data-print]')) flatten(canvas)
       },
