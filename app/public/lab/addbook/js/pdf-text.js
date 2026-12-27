@@ -63,7 +63,9 @@
   // caption; old-style figures are read; a note's own number stays on it; a scan's misread note numbers are set from their
   // order (misreadNotes, countNotes).
   // 12 (28 Dec 2026): a source edition's page numbers down the margin leave the text (sidePages); a word broken at a line end
-  // keeps its hyphen only as the book's other words have it (hyphenatedWords).
+  // keeps its hyphen only as the book's other words have it (hyphenatedWords), and a dash its closeness; a drop cap opens its own
+  // line, "10th" and a Symbol font are read (textRows' whole); a running foot leaves no empty crop; a paragraph may be set in
+  // by less than an em.
   const PDF_TEXT_CONVERTER = 12;
   const CHAPTER_PAGES = 20;
   const S = () => global.TinctPdfScan;
@@ -192,7 +194,7 @@
       const inNotes = r => endnotes && (!noteHead || r.y <= noteHead.y);
       // Formulas, figures and tables kept as crops of the page (converter 3): their own text leaves the
       // running text, and each stands where it sits, as a line of its own.
-      const { rows, pictures } = picturesOf(p, body, keep, rules >= 9 && scanned, r => inNotes(r) && numbered(r), pages[pageIndex].rows);
+      const { rows, pictures } = picturesOf(p, body, keep, rules >= 9 && scanned, r => inNotes(r) && numbered(r), pages[pageIndex].rows, rules);
       // A scan's page set small throughout (an index, a bibliographical note; Problems of Philosophy, 30 Oct 2026 corpus) is
       // text, not the lettering inside a figure: its own body size tells small from smaller.
       const local = scanned || rules >= 11 ? api.bodyOf(rows) : null, small = (local && local.chars >= 300 && local.size < body.size ? local.size : body.size) * 0.8;
@@ -455,6 +457,8 @@
     return { l: (r.x - x0) / w, r: (r.x2 - x0) / w, cy: (top - r.y - r.size * 0.3) / (p.h || 792) };
   };
   const within = (q, b, grow = 0) => q.cy >= b.y - grow && q.cy <= b.y + b.h + grow && (Math.min(q.r, b.x + b.w) - Math.max(q.l, b.x)) >= Math.max(0.0001, (q.r - q.l) * 0.5);
+  // A crop of part of a line (a running foot's page number alone).
+  const holds = (q, b) => q.cy >= b.y && q.cy <= b.y + b.h && Math.min(q.r, b.x + b.w) - Math.max(q.l, b.x) >= b.w * 0.5;
   // Running text: a body-size line of eight words or more, mostly letters.
   const prose = (r, body) => r.words >= 8 && Math.abs(r.size - body.size) <= body.size * 0.12 && (r.text.match(/\p{L}/gu) || []).length >= r.text.replace(/\s/g, '').length * 0.7;
   // A page's regions (p.regions: pdf-regions.js pageRegions, with each crop's `id` and drawn size),
@@ -463,7 +467,7 @@
   // rows each one holds become its `alt` (what the companion and a search read where it stands), those
   // in its caption's box its caption, and both leave the running text.
   // -> { rows: the page's rows left, pictures: one line for each region, where its top sits }
-  function picturesOf(p, body, keep = () => false, scanText = false, citation = () => false, originalRows = []) {
+  function picturesOf(p, body, keep = () => false, scanText = false, citation = () => false, originalRows = [], rules = PDF_TEXT_CONVERTER) {
     const regions = (p.regions || []).filter(g => g && g.id && g.w > 0 && g.h > 0);
     if (!regions.length) return { rows: p.rows, pictures: [] };
     const boxes = p.rows.map(r => rowBox(p, r));
@@ -477,8 +481,8 @@
         else if (within(boxes[i], g)) inside.push(i);
       });
       // A running head removed above must not reappear as an empty equation crop.
-      if (scanText && g.kind === 'equation' && !inside.length &&
-        originalRows.some(r => !p.rows.includes(r) && edge(p, r) && within(rowBox(p, r), g))) continue;
+      if ((scanText || rules >= 12) && g.kind === 'equation' && !inside.length &&
+        originalRows.some(r => !p.rows.includes(r) && (rules >= 12 ? within(rowBox(p, r), g) || holds(rowBox(p, r), g) : edge(p, r) && within(rowBox(p, r), g)))) continue;
       if (inside.filter(i => citation(p.rows[i])).length >= 2) continue;
       if (scanText && g.kind === 'equation' && inside.length === 1 &&
         /^(?:\*[kKoOxXF* ]{0,8}|\p{Ll}{3,}[.!?][>®*]?)$/u.test(p.rows[inside[0]].text)) continue;
@@ -560,6 +564,8 @@
       if (hyphenated.counts && /(?:https?:|www\.|\.\p{L}{2,}\/)\S*$/u.test(text)) return text + next;
       return keepsHyphen(broken[1].toLowerCase(), rest.toLowerCase(), hyphenated) ? text + next : text.slice(0, -1) + next;
     }
+    // A dash printed close to its words stays so over a line's end ("humanity—" | "interfere").
+    if (hyphenated.counts && ((/[\p{L}\p{N},”’)][—–]$/u.test(text) && /^[\p{L}\p{N}“‘"'(]/u.test(next)) || (/[\p{L}\p{N}”’]$/u.test(text) && /^—[\p{L}\p{N}“‘]/u.test(next)))) return text + next;
     return text + ' ' + next;
   }
   // First parts that carry their hyphen before any word ("self-", "non-", "one-billionth").
@@ -679,7 +685,8 @@
         continue;
       }
       const g = geo.get(l.n + '|' + l.col) || { left: l.x, right: l.x2, pitch: l.size * 1.3 };
-      const indented = l.x - g.left > l.size * 1.0;
+      // Set in by an em or, on a printed page after a sentence's end, a little less.
+      const inset = rules >= 12 && !scanned && prev && ending.test(prev.text) ? 0.8 : 1, indented = l.x - g.left > l.size * inset;
       let fresh = !cur || cur.kind === 'heading';
       if (!fresh) {
         if (prev.n === l.n && prev.col === l.col) {
@@ -691,7 +698,7 @@
           // Set in further than the line before: a first line, a display, a quotation.
           // On a scan the lines beside a drop cap step in by its width, the first by a little less ("IR HENRY BASKERVILLE and" |
           // "Dr. Mortimer were ready"; Hound): a line stepping in from one already set in runs on.
-          const stepIn = l.x - prev.x > l.size * 1.0 && !(scanned && prev.x - g.left > prev.size);
+          const stepIn = l.x - prev.x > l.size * inset && !(scanned && prev.x - g.left > prev.size);
           if (g.hang?.lines.has(l)) fresh = gap || atMargin(l, g.left) || l.x - (g.left + g.hang.d) > l.size;
           else if (edge != null) fresh = gap || stepIn || ends;
           // On a scan a line set in after one set in that runs on (the lines beside a drop cap) is the same paragraph.
@@ -1186,6 +1193,9 @@
     const lines = documented.lines.filter(l => !lists.has(l.n) && !junk.has(l) && !noise(l)).map(l => scanned && /\^| [1lV] /.test(l.text) ? { ...l, text: bang(l.text, true) } : l).filter(l => l.text);
     if (!lines.some(l => l.kind === 'body')) return null;
     const hyphenated = hyphenatedWords(lines, rules);
+    // A drop cap that is a word of its own ("I" | "stuffed a shirt"): apart from the next, where the two make no word of the book's.
+    for (const l of lines) if (l.cap) l.text = l.text.replace(/^([“"‘']?)([AIO])(\p{L}+)/u, (m, quote, cap, rest) =>
+      (hyphenated.counts?.get((cap + rest).toLowerCase()) || 0) <= 1 && hyphenated.counts?.has(rest.toLowerCase()) ? `${quote}${cap} ${rest}` : m);
     const geo = geometry(lines, rules);
     const bodyLines = lines.filter(l => l.kind === 'body');
     const indents = bodyLines.filter(l => { const g = geo.get(l.n + '|' + l.col); return g && l.x - g.left > l.size }).length >= bodyLines.length * 0.03;
@@ -1253,7 +1263,7 @@
     const count = pdf.numPages, pages = new Array(count), started = now();
     let next = 1, stop = false, completed = 0;
     onProgress?.(0, count);
-    const rowsOf = list => api.textRows(list, { raise: rules >= 10, marks: rules >= 11 });
+    const rowsOf = list => api.textRows(list, { raise: rules >= 10, marks: rules >= 11, whole: rules >= 12 });
     const read = async n => {
       const page = await pdf.getPage(n);
       const [x0, y0, x1, y1] = page.view;

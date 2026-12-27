@@ -67,3 +67,33 @@ describe('a word broken at a line\'s end', () => {
       .toContain('https://harbour.example/2012/oil-prices')
   })
 })
+
+describe('small faults of print', () => {
+  const page = (lines: Item[][]) => text([lines.flat(), prose(2), prose(3)])
+  const rest = prose(1).slice(3)
+  it('a dash printed close to its words stays close over a line\'s end; one with room keeps its room', async () => {
+    const out = await page([[at('ember and the storm that put out the lamps along the wall of the harbour town, all of humanity—', 72, 720)], [at('interfere as it may with the ships that lay beyond the bar until the morning, which was —', 72, 706)], [at('so they said — the longest that any of them could remember since the wall was built there.', 72, 692)], rest])
+    expect(out).toContain('all of humanity—interfere')
+    expect(out).toContain('which was — so they said')
+  })
+  it('a drop cap opens its own line, apart where it is a word of its own', async () => {
+    const opened = (cap: string, first: string) => page([[at(cap, 72, 706, 28), at(first, 90, 720)], [at('the lamps burned on above the harbour and the men went down to their boats in the', 90, 706)], [at('dark, as they had done on every morning of that long and very bitter winter there', 72, 692)], rest])
+    expect(await opened('C', 'all the keepers, said the clerk, and let them stand here by the door until')).toMatch(/^(?:The Harbour )?Call the keepers, said the clerk/)
+    expect(await opened('I', 'burned the letters, said the clerk, and let them stand here by the door until')).toMatch(/^(?:The Harbour )?I burned the letters/)
+  })
+  it('raised letters after a figure stay on it', async () => {
+    const line = at('ember the lamps were lit on the 10', 72, 720)
+    expect(await page([[line, at('th', 72 + line.width, 724, 6), at('of the month, as the council had agreed.', 72 + line.width + 12, 720)], rest])).toContain('on the 10th of the month')
+  })
+  it('a Symbol font\'s letters are read, and a character no font names is left out', async () => {
+    expect(await page([[at('ember the share \uF073 of oil that burns in a night is less than the clerk had thought\x18 it was', 72, 720)], rest]))
+      .toContain('the share σ of oil that burns in a night is less than the clerk had thought it was')
+  })
+  it('a paragraph set in by less than an em is one', async () => {
+    const out = await page([[at('ember the council sat until the evening bell had rung and then went down the stair and', 72, 720)], [at('home by the harbour wall, and that was the end of the matter for the year, they said.', 72, 706)], [at('In the spring the clerk took up the book again and read the whole account aloud to', 81, 692)], rest])
+    expect(out).toMatch(/they said\. In the spring/)
+    const pdf = { numPages: 1, getPage: async () => ({ view: [0, 0, 612, 792], getTextContent: async () => ({ items: [at('ember the council sat until the evening bell had rung and then went down the stair and', 72, 720), at('home by the harbour wall, and that was the end of the matter for the year, they said.', 72, 706), at('In the spring the clerk took up the book again and read the whole account aloud to', 81, 692), ...rest] }) }) }
+    const edition = await convertPdf(pdf, { scan: { title: '', author: '', textPages: 1, entries: [], language: 'en' } })
+    expect(edition!.chapters[0].paragraphs.some(paragraph => paragraph.startsWith('In the spring the clerk'))).toBe(true)
+  })
+})
