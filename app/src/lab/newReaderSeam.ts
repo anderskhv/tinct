@@ -9,6 +9,7 @@
  */
 import { pageLocation } from './readerFrame'
 import { createContext, createElement, useContext, useEffect, useRef, useState } from 'react'
+import { loadInitials } from './newReader/core/initials'
 import type { NrCoreModule, NrSeam } from './newReader/core/seam'
 import type { NrAiModule } from './newReader/ai/seam'
 import type { NrPanelsModule } from './newReader/panels'
@@ -97,7 +98,7 @@ function firstOpeningWaiting(): boolean {
 export function loadNewReaderCore(): Promise<NrCoreModule | null> {
   if (!loading) {
     // The initial is part of the text. Panels can wait until there is a page to read.
-    const initials = import('./newReader/initials/initials.json').catch(() => null)
+    const initials = loadInitials()
     // The marking (slice S3, newReaderMarkingSeam.ts) is asked for by LabApp once the first page is ready (V3).
     // Slice S6's module (title page, quiet lines, The End) is asked for beside them and waits the first page only for a
     // first opening from the library, whose first paint is the title page (V3: the switch-on start stays within 10 %).
