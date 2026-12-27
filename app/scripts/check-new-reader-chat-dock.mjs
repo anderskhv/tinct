@@ -164,7 +164,7 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
   /** One turn, held: per frame the strips' boxes and the book's. */
   async function turn(page, key, name) {
     await page.evaluate(() => { window.__turn = [] })
-    const book = await page.evaluate(() => { const b = document.querySelector('[data-testid="nr-book"]').getBoundingClientRect(); const p = document.querySelector('.nr-page.is-right').getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, spine: p.left, page: p.width } })
+    const book = await page.evaluate(() => { const b = document.querySelector('[data-testid="nr-book"]').getBoundingClientRect(); const p = document.querySelector('.nr-page.is-right').getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, spine: p.left, page: p.width, paper: (() => { const x = window.nrLeafClip('right', p.width, p.height, 0, p.width).match(/polygon\((.*)\)/)[1].split(',').map(point => parseFloat(point)); return Math.max(...x) - Math.min(...x) })() } })
     // By its tab, as a reader with the field in focus turns (an arrow key there moves the caret).
     const tab = await page.evaluate(id => { const b = document.querySelector(`[data-testid="${id}"]`).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 } }, key === 'ArrowRight' ? 'lab-page-next' : 'lab-page-prev')
     await page.mouse.move(tab.x, tab.y, { steps: 2 })
@@ -177,11 +177,13 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
       await page.evaluate(t => { for (const a of window.__turn) a.currentTime = t }, Math.min(length - 0.01, length * k / STEPS))
       await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
       frames.push(await page.evaluate(() => {
-        const strips = [...document.querySelectorAll('.nr-leaf-layer .nr-strip')].map(s => ({ b: s.getBoundingClientRect(), laid: s.offsetWidth })).filter(s => s.b.width > 0.3)
+        // What is drawn of a strip lying flat is its clip: a strip's box may reach past the paper (the curl's) or not (the soft leaf's).
+        const xs = clip => [...(clip?.match(/^polygon\((.*)\)$/)?.[1] ?? '').split(',')].map(point => parseFloat(point)).filter(Number.isFinite)
+        const strips = [...document.querySelectorAll('.nr-leaf-layer .nr-strip')].map(s => ({ b: s.getBoundingClientRect(), laid: s.offsetWidth, cut: xs(getComputedStyle(s).clipPath) })).filter(s => s.b.width > 0.3)
         const layer = document.querySelector('.nr-leaf-layer')
         let scaled = false
         for (let e = layer; e && !e.matches('body'); e = e.parentElement) { const cs = getComputedStyle(e); if (cs.transform !== 'none' || (cs.scale && cs.scale !== 'none')) scaled = true }
-        return { n: strips.length, left: Math.min(...strips.map(s => s.b.left)), right: Math.max(...strips.map(s => s.b.right)), top: Math.min(...strips.map(s => s.b.top)), bottom: Math.max(...strips.map(s => s.b.bottom)), laid: strips.reduce((sum, s) => sum + s.laid, 0), scaled }
+        return { n: strips.length, left: Math.min(...strips.map(s => s.b.left)), right: Math.max(...strips.map(s => s.b.right)), top: Math.min(...strips.map(s => s.b.top)), bottom: Math.max(...strips.map(s => s.b.bottom)), laid: strips.reduce((sum, s) => sum + s.laid, 0), scaled, drawn: strips.every(s => s.cut.length) ? Math.max(...strips.map(s => s.b.left + Math.max(...s.cut))) - Math.min(...strips.map(s => s.b.left + Math.min(...s.cut))) : null }
       }))
       if (name) await shot(page, `${name}-${String(k).padStart(2, '0')}.png`)
     }
@@ -205,7 +207,7 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
     const outside = t.frames.filter(f => f.n === 0 || f.left < t.book.left - 2 || f.right > t.book.right + 2 || f.top < t.book.top - 2 || f.bottom > t.book.bottom + 2)
     ok(`T1 ${way}: beside the column the leaf stands in every frame, inside the book's box, with no sideways scale above it`, t.length > 0 && t.frames.length === STEPS + 1 && outside.length === 0 && t.frames.every(f => !f.scaled), { book: t.book, bad: outside.length, first: outside[0] ?? null })
     const first = way === 'forward' ? t.frames[0] : t.frames[STEPS]
-    ok(`T1 ${way}: lying flat the leaf covers its page edge to edge (the docked page's own width)`, Math.abs((first.right - first.left) - t.book.page) < 4, { leaf: Math.round(first.right - first.left), page: Math.round(t.book.page) })
+    ok(`T1 ${way}: lying flat the leaf covers the paper of its page edge to edge (the docked page's own width)`, first.drawn !== null && Math.abs(first.drawn - t.book.paper) < 1.5 && t.book.paper / t.book.page > 0.95, { leaf: first.drawn, paper: t.book.paper, page: t.book.page })
     const a = share(t), b = share(c)
     ok(`T1 ${way}: the leaf is the same share of its page in every frame as with chat closed (±0.03)`, a.every((v, i) => Math.abs(v - b[i]) <= 0.03), { docked: a, closed: b })
   }

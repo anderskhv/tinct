@@ -4,7 +4,8 @@
  * highlights, notes on the pages as they turn"). On pages marked for the test, forward, back and across a chapter's end:
  *   - the first frame is the resting page and the last is the page that stays (the drop capital, chapter head, page number);
  *   - both faces of the leaf and the page beneath carry every highlight, note and AI mark and the print from behind;
- *   - the whole leaf is drawn from its first frame, its back too, and its shadow is folded by the leaf's own steps;
+ *   - the whole leaf is drawn from its first frame, its back too, and its shadow was drawn before the turn (softened live it
+ *     cost a machine without a graphics card a third of the turn's frames);
  *   - a drag in the page's margin moves neither the page nor the saved place;
  *   - reduced motion fades, e-ink does not move, Dark turns; a touch screen never fetches the file.
  * Playwright's pictures repaint the page: scripts/safari-turn.swift films Safari's engine itself on a Mac.
@@ -83,8 +84,8 @@ const marked = async ([name, chapter, key, before]) => {
   await page.waitForTimeout(500)
   const rest = await page.screenshot({ clip }), old = (await seen(page)).live
   await press(page, key)
-  const drawn = await page.evaluate(() => { const all = [...document.querySelectorAll('.nr-soft-leaf .nr-strip')]; return { facets: all.length, hidden: all.filter(e => getComputedStyle(e).visibility !== 'visible').length, matrix: window.__turn.some(a => a.effect.getKeyframes().some(f => /matrix/.test(f.transform ?? ''))) } })
-  check(drawn.facets > 0 && drawn.hidden === 0 && !drawn.matrix, `${name}: the whole leaf is drawn from the first frame, and folds with its shadow`, drawn)
+  const drawn = await page.evaluate(() => { const all = [...document.querySelectorAll('.nr-soft-leaf .nr-strip')]; return { facets: all.length, hidden: all.filter(e => getComputedStyle(e).visibility !== 'visible').length, shadow: !!document.querySelector('.nr-cast-shadow > img')?.naturalWidth, blurred: [...document.querySelectorAll('.nr-leaf-layer .nr-soft-leaf, .nr-leaf-layer .nr-cast-shadow')].some(e => getComputedStyle(e).filter !== 'none') } })
+  check(drawn.facets > 0 && drawn.hidden === 0 && drawn.shadow && !drawn.blurred, `${name}: the whole leaf is drawn from the first frame, over a shadow drawn before the turn`, drawn)
   await page.waitForTimeout(400); await moment(page, 0)
   const first = await page.screenshot({ clip }), there = await seen(page)
   await moment(page, .9999); const last = await page.screenshot({ clip }); await land(page)

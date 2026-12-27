@@ -114,6 +114,24 @@ function fill(inner: HTMLElement, leaf: HTMLElement, shown: (word: Word) => bool
 }
 
 type Track = [HTMLElement, Keyframe[]]
+type Light = { offset: number; opacity: number }
+
+/** The moments of an opacity that a straight line between its neighbours does not give already. A leaf has some forty
+ *  such tracks, and a slow machine took as long to read their keyframes as to draw the page. */
+function thin(track: Light[]): Keyframe[] {
+  const out = [track[0]]
+  for (let from = 0; from < track.length - 1;) {
+    let to = from + 1
+    const straight = (end: number) => {
+      const a = track[from], b = track[end]
+      for (let k = from + 1; k < end; k++) if (Math.abs(a.opacity + (b.opacity - a.opacity) * (track[k].offset - a.offset) / (b.offset - a.offset) - track[k].opacity) > .004) return false
+      return true
+    }
+    while (to + 1 < track.length && straight(to + 1)) to++
+    out.push(track[to]); from = to
+  }
+  return out.map(({ offset, opacity }) => ({ offset, opacity: +opacity.toFixed(4) }))
+}
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const n = (v: number, digits = 2) => v.toFixed(digits)
@@ -252,6 +270,106 @@ function keyframesFor(key: string) {
   return fresh
 }
 
+/**
+ * The leaf's shadow: its outline as the light throws it on the pages beneath, one soft shape however the leaf bends.
+ * Softened live (a CSS blur over the whole spread, afresh in every frame) it cost a machine without a graphics card
+ * a third of the turn's frames. The shape goes by the page's size alone, so the whole fall is drawn once, small,
+ * while the reader reads: a sheet of pictures, moved past a window the size of the spread.
+ * The sheet is laid out small and enlarged by its transform: Safari cuts a layer longer than some 2000 px into tiles, and
+ * a strip as long as all the pictures at full size crossed the page with half its shadow missing (filmed, 27 Dec 2026).
+ */
+interface Shadow { /** From the spine to either side of a picture, and its height, px. */ across: number; down: number; sheet: HTMLImageElement | null; depth: Keyframe[]; steps: Keyframe[] }
+const shadows = new Map<string, Shadow>()
+/** Where a picture stands on the sheet, with a cell more on every side: the edge of the window falls between two cells. */
+const ACROSS = 6
+const spot = (k: number, cols: number, rows: number): Point => [(k % ACROSS) * (2 * cols + 2), Math.floor(k / ACROSS) * (rows + 2)]
+function shadowOf(width: number, height: number, d: 1 | -1): Shadow {
+  const key = [width, height, d].join(), known = shadows.get(key)
+  if (known) return known
+  if (shadows.size > 5) shadows.clear()
+  const { creases, moves } = motion(width, height)
+  // One pixel of a picture is `cell` px of the page: the shadow is far softer than that. The sheet stays under 2000 px.
+  const cell = Math.max(8, height / 96, width / 80), cols = Math.ceil(width / cell), rows = Math.ceil(height / cell)
+  const shadow: Shadow = { across: cols * cell, down: rows * cell, sheet: null, depth: [], steps: [] }
+  shadows.set(key, shadow)
+  const facetAt = (y: number) => { let k = 0; creases.forEach((crease, i) => { if ((width - crease.x) * -crease.dy + (y - crease.y) * crease.dx >= 0) k = i }); return k }
+  const headFacet = facetAt(0), footFacet = facetAt(height), edge = width * .975, depth: Light[] = []
+  moves.list.forEach((s, k) => {
+    const rise = clamp(-(s.at(headFacet, edge, 0)[2] + s.at(footFacet, edge, height)[2]) / 2 / width, 0, 1)
+    depth.push({ offset: s.offset, opacity: .34 * Math.min(1, rise * 2.2) ** .7 })
+    // Each picture stands from halfway before its moment to halfway after: a move between two of them would show both.
+    const [x, y] = spot(k, cols, rows), at = `translate(${n(-(x + 1) * cell)}px, ${n(-(y + 1) * cell)}px) scale(${n(cell, 4)})`
+    shadow.steps.push({ offset: Math.max(0, (k - .5) / SAMPLES), transform: at }, { offset: Math.min(1, (k + .5) / SAMPLES), transform: at })
+  })
+  shadow.depth = thin(depth)
+  void drawShadow(shadow, { width, height, d, cell, cols, rows, creases, list: moves.list }).catch(() => {})
+  return shadow
+}
+
+/** Wait for a moment in which nothing else is asked of the page, and no page turns. */
+async function idle() {
+  do await new Promise<void>(done => { if (typeof requestIdleCallback === 'function') requestIdleCallback(() => done(), { timeout: 400 }); else setTimeout(done, 16) })
+  while (document.querySelector('.nr-leaf-layer > *') && await new Promise(done => setTimeout(done, 150, true)))
+}
+
+async function drawShadow(shadow: Shadow, { width, height, d, cell, cols, rows, creases, list }: { width: number; height: number; d: 1 | -1; cell: number; cols: number; rows: number; creases: Crease[]; list: Sample[] }) {
+  const paper = paperOf(d > 0 ? 'right' : 'left', width, height)
+  const cuts = creases.map((crease, i) => {
+    const outer = i ? cut(paper, crease, 1, 0) : paper
+    return i < creases.length - 1 ? cut(outer, creases[i + 1], -1, 1.5) : outer
+  })
+  // As a CSS blur of .034 of the page's width, `far` cells of the surroundings counted in.
+  const soft = width * .034 / cell, far = Math.ceil(soft * 3), w = 2 * cols + 2 * far, h = rows + 2 * far
+  const weights = Array.from({ length: 2 * far + 1 }, (_, i) => Math.exp(-((i - far) ** 2) / (2 * soft * soft))), sum = weights.reduce((a, b) => a + b)
+  const strip = document.createElement('canvas')
+  Object.assign(strip, { width: ACROSS * (2 * cols + 2), height: Math.ceil(list.length / ACROSS) * (rows + 2) })
+  const out = strip.getContext('2d')
+  if (!out) return
+  for (let k = 0; k < list.length; k++) {
+    await idle()
+    const s = list[k]
+    const shapes = cuts.map((points, i) => {
+      // The lamp stands at the upper left: what is higher throws its shadow further down and to the right.
+      const up = -s.at(i, (creases[i].x + (creases[i + 1]?.x ?? width)) / 2, height / 2)[2]
+      return points.map(([x, y]): Point => { const at = s.at(i, x, y); return [(d * at[0] + .05 * up) / cell + cols + far, (at[1] + .09 * up) / cell + far] })
+    })
+    // How much of each cell the leaf covers, by four lines through it. Computed, not drawn and read back from a canvas.
+    const drawn = new Float32Array(w * h), across = new Float32Array(w * h), line = new Float32Array(w), picture = out.createImageData(2 * cols + 2, rows + 2)
+    for (let row = 0; row < 4 * h; row++) {
+      const y = (row + .5) / 4
+      line.fill(0)
+      for (const points of shapes) {
+        const xs: number[] = []
+        points.forEach(([x0, y0], i) => { const [x1, y1] = points[(i + 1) % points.length]; if ((y0 <= y) !== (y1 <= y)) xs.push(x0 + (y - y0) / (y1 - y0) * (x1 - x0)) })
+        xs.sort((a, b) => a - b)
+        for (let j = 0; j + 1 < xs.length; j += 2) for (let x = Math.max(0, Math.floor(xs[j])); x < Math.min(w, xs[j + 1]); x++) line[x] += Math.min(x + 1, xs[j + 1]) - Math.max(x, xs[j])
+      }
+      for (let x = 0, at = (row >> 2) * w; x < w; x++) drawn[at + x] += Math.min(1, line[x]) / 4
+    }
+    for (let y = 0; y < h; y++) for (let x = far - 1; x <= w - far; x++) { let v = 0; for (let j = -far; j <= far; j++) v += drawn[y * w + x + j] * weights[j + far]; across[y * w + x] = v / sum }
+    for (let y = -1; y <= rows; y++) for (let x = -1; x <= 2 * cols; x++) {
+      let v = 0
+      for (let j = -far; j <= far; j++) v += (across[(y + far + j) * w + x + far] ?? 0) * weights[j + far]
+      picture.data[((y + 1) * (2 * cols + 2) + x + 1) * 4 + 3] = Math.round(255 * v / sum)
+    }
+    out.putImageData(picture, ...spot(k, cols, rows))
+  }
+  const blob = await new Promise<Blob | null>(done => strip.toBlob(done))
+  if (!blob) return
+  const sheet = new Image()
+  sheet.src = URL.createObjectURL(blob)
+  try { await sheet.decode() } finally { URL.revokeObjectURL(sheet.src) }
+  sheet.alt = ''
+  Object.assign(sheet.style, { position: 'absolute', left: '0', top: '0', width: `${strip.width}px`, height: `${strip.height}px`, maxWidth: 'none', transformOrigin: '0 0', opacity: '0', willChange: 'transform' })
+  shadow.sheet = sheet
+}
+
+/** What a turn needs that goes by the page's size alone, made ready while the reader reads: both ways, before the first. */
+function ready(width: number, height: number) {
+  if (width < 100 || height < 100) return
+  for (const d of [1, -1] as const) shadowOf(width, height, d)
+}
+
 /** Mounts the still first frame; the motion is returned, to start in a later one (as mountCurl). */
 export function mount(layer: HTMLElement, { folding, held, unfolding, forward }: CurlParts, { quiet, copyPrint, bindingAtRest }: SoftLeafTools): () => Animation[] {
   layer.style.contain = 'size layout style'
@@ -336,22 +454,17 @@ export function mount(layer: HTMLElement, { folding, held, unfolding, forward }:
   empty(folding); empty(unfolding)
   // From the spine out, so a facet lies over the one inside it.
   const facets = creases.flatMap((_, i) => [facetOf(folding, i, false), facetOf(unfolding, i, true)]).filter(f => !!f)
-  // The leaf's own shadow: its outline as the light throws it on the pages beneath, one soft shape however the leaf bends.
-  // It lies under the whole leaf, so no bare paper shows below a lifted corner like a second sheet.
-  const cast = creases.map((_, i) => {
-    let cutout = paperOf(d > 0 ? 'right' : 'left', width, height)
-    if (i) cutout = cut(cutout, creases[i], 1, 0)
-    if (i < creases.length - 1) cutout = cut(cutout, creases[i + 1], -1, 1.5)
-    return box('nr-cast', { left: `${spine}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, marginLeft: d > 0 ? '0' : `${-width}px`, transformOrigin: d > 0 ? '0 0' : '100% 0',
-      background: '#000', clipPath: `polygon(${cutout.map(([x, y]) => `${n(d > 0 ? x : width - x)}px ${n(y)}px`).join(',')})` })
-  })
-  const shadow = box('nr-cast-shadow', { inset: '0', opacity: '0', filter: `blur(${Math.round(width * .034)}px)` }, ...cast)
+  // The leaf's own shadow, under the whole leaf, so no bare paper shows below a lifted corner like a second sheet.
+  // Drawn a moment later, it waits for the next turn.
+  const { across, down, sheet, depth, steps } = shadowOf(width, height, d)
+  const shadow = box('nr-cast-shadow', { left: `${spine - across}px`, top: `${top}px`, width: `${2 * across}px`, height: `${down}px`, overflow: 'hidden' }, ...(sheet ? [sheet] : []))
   // The pages and what falls on them keep to the book; the leaf itself is a sheet in the air and is cut by nothing.
   const ground = box('nr-soft-leaf', { inset: '0', clipPath: spreadClip(width, height) }, held, shadow)
   const air = box('nr-soft-leaf', { inset: '0' }, ...facets.map(f => f.facet), ...(fold ? [fold] : []))
   // Everything is there from the first frame. Drawing the backs a few frames later started a marked page sooner, but
   // Safari could still be drawing them when they came into view: the leaf turned with holes in it.
   layer.append(ground, air)
+  folding.remove()
 
   const last = creases.length - 1, drawn = keyframesFor([width, height, d].join())
   // How dark a facet's paper is: its front greys as it stands up, its back stays bright.
@@ -367,7 +480,7 @@ export function mount(layer: HTMLElement, { folding, held, unfolding, forward }:
       if (c > 1 - 1e-9) return `translate(${n(d * f.x)}px, ${n(f.y)}px) rotate(0rad) scaleX(1) rotate(0rad)`
       return `translate(${n(d * f.x)}px, ${n(f.y)}px) rotate(${n(d * f.r1, 5)}rad) scaleX(${n(c, 5)}) rotate(${n(d * r2, 5)}rad)`
     }
-    const flip = flips[i].sample, frames: Keyframe[] = [], inner: Keyframe[] = [], outer: Keyframe[] = [], light: Keyframe[] = []
+    const flip = flips[i].sample, frames: Keyframe[] = [], inner: Light[] = [], outer: Light[] = [], light: Light[] = []
     let turned = false
     for (const s of list) {
       if (!turned && s.offset >= flip.offset) {
@@ -380,32 +493,35 @@ export function mount(layer: HTMLElement, { folding, held, unfolding, forward }:
       inner.push({ offset: s.offset, opacity: dark((c(i - 1) + c(i)) / 2, back) })
       outer.push({ offset: s.offset, opacity: dark((c(i) + c(i + 1)) / 2, back) })
     }
-    drawn.set(`${i}${back}`, [frames, light, inner, outer])
-    return [[facet, frames], [pale, light], [near, inner], [far, outer]]
+    const all = [frames, thin(light), thin(inner), thin(outer)]
+    drawn.set(`${i}${back}`, all)
+    return [[facet, all[0]], [pale, all[1]], [near, all[2]], [far, all[3]]]
   }
   return () => {
     const tracks: Track[] = facets.flatMap(tracksOf)
-    const facetAt = (y: number) => { let k = 0; creases.forEach((crease, i) => { if ((width - crease.x) * -crease.dy + (y - crease.y) * crease.dx >= 0) k = i }); return k }
-    const headFacet = facetAt(0), footFacet = facetAt(height), edge = width * .975, depth: Keyframe[] = [], falls: Keyframe[][] = cast.map(() => [])
-    for (const s of moves.list) {
-      const a = s.at(headFacet, edge, 0), b = s.at(footFacet, edge, height)
-      const rise = clamp(-(a[2] + b[2]) / 2 / width, 0, 1)
-      depth.push({ offset: s.offset, opacity: .34 * Math.min(1, rise * 2.2) ** .7 })
-      // The lamp stands at the upper left: what is higher throws its shadow further down and to the right.
-      // It folds by the leaf's own steps (show): a bare matrix through edge-on is spun round by the browser between two
-      // samples, and a stray band of shadow shot over the page.
-      cast.forEach((_, i) => {
-        const f = s.facets[i], up = -s.at(i, (creases[i].x + (creases[i + 1]?.x ?? width)) / 2, height / 2)[2]
-        falls[i].push({ offset: s.offset, transform: `translate(${n(d * f.x + .05 * up)}px, ${n(f.y + .09 * up)}px) rotate(${n(d * f.r1, 5)}rad) scaleX(${n(f.c, 5)}) rotate(${n(d * f.r2, 5)}rad)` })
-      })
-    }
     if (fold) tracks.push([fold, [{ opacity: 1, offset: 0 }, { opacity: 0, offset: .3 }, { opacity: 0, offset: .86 }, { opacity: 1, offset: .99 }, { opacity: 1, offset: 1 }]])
-    tracks.push([shadow, depth], ...cast.map((el, i): Track => [el, falls[i]]))
+    if (sheet) tracks.push([sheet, depth], [sheet, steps])
     // All of it starts in one frame. Safari hands each animation to the compositor with a start of its own: a part set
     // moving later came to stand beside its neighbours, and the screen stood still for 80 ms while it was added.
     return tracks.map(([element, frames]) => element.animate(frames, { duration: TURN_MS, fill: 'both', easing: 'linear' }))
   }
 }
+
+// The page's size is known once the book stands (its photograph may come after this file), and changes with the window
+// and with a docked chat.
+let resized = 0
+const measure = (tries = 0) => {
+  window.clearTimeout(resized)
+  resized = window.setTimeout(() => {
+    const layer = document.querySelector<HTMLElement>('.nr-leaf-layer'), page = layer?.parentElement?.querySelector<HTMLElement>(':scope > .nr-book .nr-page.is-right')
+    if (!layer || !page || !wanted(layer)) { if (tries < 20) measure(tries + 1); return }
+    const { width, height } = page.getBoundingClientRect()
+    void idle().then(() => ready(width, height))
+  }, 200)
+}
+measure()
+const book = document.querySelector('.nr-book')
+if (book && typeof ResizeObserver === 'function') new ResizeObserver(() => measure()).observe(book)
 
 export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount }
 Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount } satisfies SoftLeaf })

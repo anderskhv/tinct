@@ -35,6 +35,9 @@ const softLeaf = (layer: HTMLElement | null) => { const soft = (window as { nrSo
 /** The longest a held spread waits for its chapter (the reader gives up waiting for the chapter to settle after 1200 ms). */
 const HOLD_MS = 2000
 
+/** Safari draws the old pages once more before it draws the leaf cut from them, and the turn began later: there it is one task. */
+const WHOLE = typeof navigator !== 'undefined' && !!navigator.vendor?.startsWith('Apple')
+
 type Side = 'left' | 'right'
 interface Snapshot { nonce: number; direction: NrTurn['direction']; old: Record<Side, HTMLElement | null>; spread: HTMLElement | null; hold?: boolean }
 
@@ -164,6 +167,8 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
   /** The old spread lying over the book while a chapter turn waits for its chapter (see the head of this file). */
   private held: Snapshot | null = null
   private heldTimer: number | null = null
+  /** The turn whose leaf is still to be cut. */
+  private cutting: Snapshot | null = null
 
   getSnapshotBeforeUpdate(previous: { turn: NrTurn | null; hold?: NrTurn | null }): Snapshot | null {
     const turn = this.props.turn
@@ -226,24 +231,37 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     prepareLeafPrint.get(layer)?.(folding, held, unfolding)
     const parts = { folding, held, unfolding, forward }
     const soft = softLeaf(layer)
-    const start = soft ? soft.mount(layer, parts, { quiet, copyPrint, bindingAtRest }) : mountCurl(layer, parts)
-    // A bent leaf is several cuts of the page, and lays its own strokes afresh (keepUp).
-    if (soft) marked = []
     this.turning(true)
-    requestAnimationFrame(() => {
-      if (!layer.contains(held)) return
-      // The page coming into view under the leaf wears its own, below everything that moves.
-      const under = document.createElement('div')
-      under.className = 'nr-leaf-under'
-      under.append(...copyMarks(wrap, foldSide))
-      if (under.childElementCount) layer.prepend(under)
-      const marks = copyMarks(wrap, heldSide)
-      if (marks.length) for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) inner.append(...marks.filter(mark => soft?.shows(inner, mark) ?? true).map(mark => mark.cloneNode(true)))
-    })
-    this.keepUp(layer, wrap, foldSide, heldSide, soft)
-    // The snapshots are already in place. Start every track on the same
-    // paint tick, unless a newer turn or unmount has taken their place.
-    requestAnimationFrame(() => { if (layer.contains(held)) this.run(start()) })
+    const lift = (start: () => Animation[]) => {
+      requestAnimationFrame(() => {
+        if (!layer.contains(held)) return
+        // The page coming into view under the leaf wears its own, below everything that moves.
+        const under = document.createElement('div')
+        under.className = 'nr-leaf-under'
+        under.append(...copyMarks(wrap, foldSide))
+        if (under.childElementCount) layer.prepend(under)
+        const marks = copyMarks(wrap, heldSide)
+        if (marks.length) for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) inner.append(...marks.filter(mark => soft?.shows(inner, mark) ?? true).map(mark => mark.cloneNode(true)))
+      })
+      this.keepUp(layer, wrap, foldSide, heldSide, soft)
+      // The snapshots are already in place. Start every track on the same
+      // paint tick, unless a newer turn or unmount has taken their place.
+      requestAnimationFrame(() => { if (layer.contains(held)) this.run(start()) })
+    }
+    if (soft) {
+      // The old pages lie over the new, still, while the leaf is cut from them in a task of its own: with the page's
+      // own change in one task, a slow machine stood still for longer than a frame may take (V4). It lays its own strokes (keepUp).
+      marked = []
+      const cut = () => { if (snapshot === this.cutting) lift(soft.mount(layer, parts, { quiet, copyPrint, bindingAtRest })) }
+      this.cutting = snapshot
+      if (WHOLE) cut()
+      else {
+        layer.append(held, folding)
+        const { port1, port2 } = new MessageChannel()
+        port1.onmessage = () => { port1.close(); cut() }
+        port2.postMessage(null)
+      }
+    } else lift(mountCurl(layer, parts))
     // The first synchronous paint precedes final justification. The reader
     // measures the strokes again in its next frame. Carry those exact SVGs
     // onto the still-hidden back of the sheet, without recopying its text.
@@ -335,6 +353,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     if (this.heldTimer !== null) window.clearTimeout(this.heldTimer)
     this.heldTimer = null
     this.held = null
+    this.cutting = null
     this.layer?.replaceChildren()
     this.turning(false)
     if (this.layer) this.layer.style.contain = ''
