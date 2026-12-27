@@ -404,6 +404,8 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-article] {
   &[data-nr-article="link"] .nr-chapter-head[data-chapter="1"],
   .nr-chapter-head[data-chapter="1"]:has(.nr-pdf-source):not(:has(.nr-head-name)) {
     &.lab-passage-header { margin-bottom: calc(12px * var(--nr-scale)); }
+    /* The initial hangs from the head, so it follows the head's shorter space to the first line. */
+    > .nr-initial { margin-top: calc(12px * var(--nr-scale) + var(--dt) * var(--nr-scale)); }
     .nr-head-chapter {
       font-size: calc(1.6 * var(--nr-dc-t) * var(--nr-scale));
       font-weight: 500;

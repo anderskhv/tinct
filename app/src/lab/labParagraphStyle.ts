@@ -110,6 +110,11 @@ export function isSeparatedList(text: string | undefined): boolean {
 
 const SMALL_WORDS = new Set(['a', 'an', 'the', 'and', 'or', 'nor', 'but', 'of', 'for', 'in', 'on', 'to', 'at', 'by', 'with', 'from', 'into', 'as', 'vs', 'is', 'its', 'de', 'la', 'le', 'du', 'des', 'et'])
 
+/** A line of ornaments that parts two scenes or sections: "* * *", "***", "•", "⁂". */
+export function isStarBreak(text: string | undefined): boolean {
+  return !!text && text.length <= 40 && /^\s*(?:[*∗⁎]\s*){1,20}$|^[\s·•⁂❧☙✦✧❦~]{1,12}$/u.test(text) && /\S/.test(text)
+}
+
 /**
  * A paragraph set as a heading in a book that records no kinds (every
  * built-in edition): a short line with no closing punctuation whose words are
@@ -166,6 +171,8 @@ export function isStageDirection(text: string | undefined): boolean {
 export function paragraphKindClass(text: string | undefined, from = 0): string {
   // A figure (labFigures.ts) is a block of its own: never justified, never hyphenated.
   if (isFigureToken(text)) return ' is-figure'
+  // A break between scenes or sections ("* * *"), whatever a converter called it: centred, with room around it.
+  if (isStarBreak(text)) return ' is-star-break'
   const kind = paragraphKind(text)
   if (!kind) {
     // A play's whole-paragraph stage direction ("[Enter Francisco…]"): italic, no first-line indent.

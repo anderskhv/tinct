@@ -1,3 +1,4 @@
+import { withRaisedNoteNumbers } from './noteNumbers'
 import type { UserBookEdition } from './userEdition'
 
 /**
@@ -6,6 +7,23 @@ import type { UserBookEdition } from './userEdition'
  * paragraph, page and word indexes stay untouched.
  */
 export function pdfReadingEdition(edition: UserBookEdition): UserBookEdition {
+  return withNoteNumbers(withOpeningVerse(edition))
+}
+
+/** Footnote numbers raised, in every conversion so far: the chapter's own notes, where they are listed, keep theirs. */
+function withNoteNumbers(edition: UserBookEdition): UserBookEdition {
+  if (edition.source !== 'pdf') return edition
+  let changed = false
+  const chapters = edition.chapters.map(chapter => {
+    const paragraphs = withRaisedNoteNumbers(chapter.paragraphs)
+    if (paragraphs === chapter.paragraphs) return chapter
+    changed = true
+    return { ...chapter, paragraphs }
+  })
+  return changed ? { ...edition, chapters } : edition
+}
+
+function withOpeningVerse(edition: UserBookEdition): UserBookEdition {
   const opening = edition.chapters[0]
   if (edition.source !== 'pdf' || !opening) return edition
   const { paragraphs, kinds } = opening
