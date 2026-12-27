@@ -77,3 +77,11 @@ test('the proof against the unsplit job sees a dropped, changed or added step', 
   assert(differences(unsplit, changed).length > 0)
   assert(differences(unsplit, withStep("      - name: A new check\n        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}\n        run: node scripts/check-new.mjs\n")).length > 0)
 })
+
+test('the proof works against a job split another way, and still sees a dropped or changed step', () => {
+  const other = text.replace(/ && matrix\.shard == \d+ \}\}$/gm, ' && matrix.shard == 1 }}').replace(/of\d+$/gm, 'of1')
+  assert.notEqual(other, text)
+  assert.deepEqual(differences(other, text), [])
+  assert(differences(other, text.replace(/      - name: Every fixture boots\n.*\n.*\n/, '')).length > 0)
+  assert(differences(other, text.replace('node scripts/check-new-reader-s1.mjs', 'true')).length > 0)
+})
