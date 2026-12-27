@@ -181,7 +181,9 @@ export function SourceMarginRail({ host, entries: given, onBlankNote, ownsSource
       })
       const left = columns.length ? Math.max(...columns.map(box => box.right - frame.left + host.scrollLeft)) + 18 : located.length ? Math.max(...located.map(item => item.sourceX ?? 0)) + 18 : Math.max(0, host.clientWidth - 400)
       // A PDF page zoomed past its column takes the margin's room: the cards keep a readable width beyond its edge.
-      const room = host.clientWidth - left - 18, zoomedOver = host.classList.contains('pdf-original__scroll') && room < 240
+      // At Fit the page stays inside its column, however narrow the screen, and so do the cards.
+      const column = host.querySelector('.pdf-original__pages')?.getBoundingClientRect()
+      const room = host.clientWidth - left - 18, zoomedOver = !!column && room < 240 && columns.some(box => box.right > column.right + 1)
       const width = zoomedOver ? Math.min(340, host.clientWidth - 36) : Math.max(1, Math.min(380, room))
       const ordered = sourceMarginLayout(located)
       // The blank hit surface covers the source document, not just the first
