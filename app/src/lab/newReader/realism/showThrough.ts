@@ -203,6 +203,14 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
   let off = false, holding = false
   /** The prints of the spread last pictured under a page in the hand. */
   let shown = new Map<'left' | 'right', Element | null>()
+  /** The spread a pulled page came down on: the prints seen under the leaf are that spread's for as long as it stands. */
+  let landedOn = ''
+  const standing = () => {
+    const t = through(), leaf = page('left'), check = eligible()
+    if (!t || !leaf || !check.eligible || check.dark || book.dataset.nrPlate !== 'ready') return ''
+    const column = book.closest('.lab-page-wrap')?.querySelector(':scope > .lab-passage [data-testid="nr-text"]'), type = column && getComputedStyle(column)
+    return JSON.stringify([t.index, t.right, t.pages.length, t.paragraphs[0], leaf.offsetWidth, leaf.offsetHeight, type?.fontFamily, type?.fontSize])
+  }
   const layer = book.closest('.lab-page-wrap')?.querySelector('.nr-leaf-layer')
   // One spread either way, two on smaller pages for fast consecutive
   // turns. Retain at most six million pixels. Make one impression per idle
@@ -406,6 +414,8 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
     // turn (or a cancelled hold) before drawing the live spread.
     holding = !arriving && !!layer?.querySelector(':scope > .nr-leaf.is-left')
     if (holding) return
+    if (landedOn && !arriving && landedOn === standing()) { prepare(); if (!layer?.firstElementChild) release(); return }
+    landedOn = ''
     clear()
     draw(arriving ? (arriving.classList.contains('is-left') ? 1 : -1) : 0)
     prepare()
@@ -441,6 +451,7 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
         clear()
         for (const [side, print] of shown) if (print) page(side)?.querySelector(':scope > .nr-page-shade')?.after(print)
         if (!shown.size) draw(0)
+        else landedOn = standing()
         shown.clear()
         for (const canvas of book.querySelectorAll<HTMLCanvasElement>('canvas.nr-ghost[data-print]')) flatten(canvas)
       },
