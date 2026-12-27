@@ -377,3 +377,25 @@ it('paints one section per card id, the first entry kept (a book-scroll chapter 
   expect(screen.getAllByTestId('source-margin-item')).toHaveLength(1)
   expect(screen.queryByText('Folded copy')).toBeNull()
 })
+
+it('keeps the cards on the screen beside a page at Fit, and gives them a readable width beyond a zoomed one', async () => {
+  const cardAt = async (pageRight: number) => {
+    const host = document.createElement('div'); host.className = 'pdf-original__scroll'; document.body.append(host)
+    // A phone held sideways: 844 px, the page's column ends at 639 px.
+    Object.defineProperty(host, 'clientWidth', { value: 844 }); Object.defineProperty(host, 'clientHeight', { value: 390 })
+    const box = (right: number) => ({ left: 0, right, top: 0, bottom: 390, width: right, height: 390 }) as DOMRect
+    vi.spyOn(host, 'getBoundingClientRect').mockReturnValue(box(844))
+    const column = document.createElement('div'); column.className = 'pdf-original__pages'; host.append(column)
+    vi.spyOn(column, 'getBoundingClientRect').mockReturnValue(box(639))
+    const page = document.createElement('div'); page.className = 'pdf-original__page'; column.append(page)
+    vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(box(pageRight))
+    render(<SourceMarginRail host={host} entries={[{ id: 'note', label: 'Note', source: () => ({ left: 40, right: 300, top: 60, bottom: 80 }), order: 1, open: true, content: <p>Words</p>, onToggle: vi.fn() }]} />)
+    await act(async () => { await new Promise(resolve => requestAnimationFrame(resolve)) })
+    const card = screen.getByTestId('source-margin-item'), at = { left: parseFloat(card.style.left), width: parseFloat(card.style.width) }
+    cleanup(); host.remove()
+    return at
+  }
+  const fit = await cardAt(623)
+  expect(fit.left + fit.width).toBeLessThanOrEqual(844 - 18)
+  expect((await cardAt(1300)).width).toBe(340)
+})
