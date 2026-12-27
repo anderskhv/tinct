@@ -1727,6 +1727,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // A later page or chapter action owns the reader. This prevents an older
   // async chapter response from replacing the tuple after the user turned back.
   const chapterNavigationRef = useRef(0)
+  /** The chapter last asked for, for a page pulled by hand (NrLeafTurn): until it has come, no page of the old one turns. */
+  const nrAwaitedRef = useRef<{ navigation: number; number: number } | null>(null)
 
 
   useEffect(() => {
@@ -6176,6 +6178,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setRecentChapterReturn(null)
     setNotebookReturn(null)
     const navigation = ++chapterNavigationRef.current
+    nrAwaitedRef.current = { navigation, number }
     if (listen.playing) {
       browseWhileListeningRef.current = true
       setBrowseWhileListening(true)
@@ -6200,6 +6203,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       if (navigation === chapterNavigationRef.current) {
         setContentsTarget(null)
         nrFailedChapterRef.current = { number, landing }
+        nrAwaitedRef.current = null
         setReaderLoadError('That chapter is temporarily unavailable. Your current reading place has been preserved.')
       }
       return
@@ -6236,6 +6240,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // the scroll that reached it already dismissed the offer (onUserBrowse).
     if (!scrolledInto) setNotebookReturn(null)
     const navigation = ++chapterNavigationRef.current
+    nrAwaitedRef.current = { navigation, number }
     browseWhileListeningRef.current = false
     setBrowseWhileListening(false)
     if ((book.bookId || 'bible') === 'bible') {
@@ -6283,6 +6288,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         setAudioChapterTransitioning(false)
         setContentsTarget(null)
         nrFailedChapterRef.current = { number, landing }
+        nrAwaitedRef.current = null
         setReaderLoadError('That chapter is temporarily unavailable. Your current reading place has been preserved.')
       }
       return
@@ -10442,7 +10448,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       marks: host => {
         const Printed = nrMarking?.NrPrintedNumbers
         const notes = noted.flatMap(nrMarksIn).filter(mark => nrMarking!.hasNote(mark))
-        return Printed ? <Printed host={host} items={nrNumberedOf(notes, chapter)} chapters={noted} /> : null
+        const items = nrNumberedOf(notes, chapter)
+        return Printed && items.length ? <Printed host={host} items={items} chapters={noted} /> : null
       },
       turn: () => nrTurnPulled(direction),
       page: <NewReaderSeamContext.Provider value={{ ...nrSeam, liveChapter: chapter, nextFacing: !!facing }}>{cloneElement(passage, {
@@ -10460,14 +10467,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (direction > 0) goNextRef.current(); else nrGoPrevRef.current()
     nrPulledOver.current = !!nrChapterTurnRef.current
   }
+  const nrChapterAwaited = () => nrAwaitedRef.current?.navigation === chapterNavigationRef.current && nrAwaitedRef.current.number !== book.chapterNumber
   const nrPullNow = useRef<NrPull>(null!)
   nrPullNow.current = {
     free: () => !!nrSpreadLeaves && nrLayout === 'spread' && !nrSingle && !nrLoadingChapter && !initialResolving && !nrOpeningBusy && !nrFrontShown && !nrFront && !nrEndOpen && !chapterCoverTitle && !readerLoadError && !modern.wait
       && !nrReadTitlePair.current && !keyboardPageTurnsBlocked && !desktopAskOpen && !callOpen && !bookSwitcherOpen && !superMenuOpen && superSheet === null && accountPrompt === null,
-    beside: direction => direction > 0 && modernBlocksNextRef.current ? null : nrBesideNow(direction),
-    turn: direction => { if (direction > 0) goNextRef.current(); else nrGoPrevRef.current() },
+    asked: () => chapterNavigationRef.current,
+    beside: direction => nrChapterAwaited() ? 'wait' : direction > 0 && modernBlocksNextRef.current ? null : nrBesideNow(direction),
+    turn: direction => { if (nrChapterAwaited()) return; if (direction > 0) goNextRef.current(); else nrGoPrevRef.current() },
   }
-  const nrPull = useRef<NrPull>({ free: () => nrPullNow.current.free(), beside: direction => nrPullNow.current.beside(direction), turn: direction => nrPullNow.current.turn(direction) }).current
+  const nrPull = useRef<NrPull>({ free: () => nrPullNow.current.free(), beside: direction => nrPullNow.current.beside(direction), turn: direction => nrPullNow.current.turn(direction), asked: () => nrPullNow.current.asked() }).current
   // The chapter's text is late (its loading leaf shows, N-11) or failed (N-64): lift the held spread, no turn.
   useEffect(() => {
     if (nrLoadingChapter || readerLoadError) cancelNrChapterTurn()

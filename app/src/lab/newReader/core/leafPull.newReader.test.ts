@@ -44,10 +44,10 @@ describe('a pull waiting for its page', () => {
     const place = (selector: string, left: number) => { document.querySelector(selector)!.getBoundingClientRect = () => ({ left, right: left + 600, top: 0, bottom: 800, width: 600, height: 800, x: left, y: 0, toJSON: () => '' }) }
     place('.is-left', 0)
     place('.is-right', 600)
-    const now = { moves: 0 }, turn = vi.fn()
-    off = pullEdge(document.querySelector('.nr-leaf-layer')!, { free: () => true, moves: () => now.moves, lift: () => 'wait', turn, settle: () => {}, cancel: () => false })
+    const now = { moves: 0, ready: false }, turn = vi.fn(), draw = vi.fn(), letGo = vi.fn(), settle = vi.fn(), lift = vi.fn(() => now.ready ? { draw, letGo } : 'wait' as const)
+    off = pullEdge(document.querySelector('.nr-leaf-layer')!, { free: () => true, moves: () => now.moves, lift, turn, settle, cancel: () => false })
     const hand = (type: string, clientX: number, buttons = 1) => document.querySelector('.nr-book')!.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'mouse', button: 0, buttons, clientX, clientY: 400 }))
-    return { now, turn, hand }
+    return { now, turn, hand, draw, letGo, lift, settle }
   }
 
   it('turns once when it is let go past the turn', () => {
@@ -69,5 +69,59 @@ describe('a pull waiting for its page', () => {
     const { turn, hand } = book()
     hand('pointerdown', 1180); hand('pointermove', 1000, 0); hand('pointermove', 700, 0); hand('pointerup', 700, 0)
     expect(turn).not.toHaveBeenCalled()
+  })
+  const frames = () => new Promise(done => setTimeout(done, 60))
+  it('lifts under a hand held still, once its page has come', async () => {
+    const { now, turn, hand, draw, letGo } = book()
+    hand('pointerdown', 1180); hand('pointermove', 1000)
+    await frames()
+    expect(draw).not.toHaveBeenCalled()
+    now.ready = true
+    await frames()
+    expect(draw).toHaveBeenCalled()
+    hand('pointerup', 1000, 0)
+    expect(letGo.mock.calls).toEqual([[false]])
+    expect(turn).not.toHaveBeenCalled()
+  })
+  it.each([
+    ['let go', (hand: (type: string, x: number, buttons?: number) => void) => hand('pointerup', 1000, 0)],
+    ['called off', () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))],
+    ['left behind by the reader', (_: unknown, now: { moves: number }) => { now.moves++ }],
+  ])('never lifts once it is %s', async (_, end) => {
+    const { now, turn, hand, draw } = book()
+    hand('pointerdown', 1180); hand('pointermove', 1000)
+    // Long enough to be no flick.
+    await frames(); await frames()
+    end(hand, now)
+    now.ready = true
+    await frames()
+    expect(draw).not.toHaveBeenCalled()
+    expect(turn).not.toHaveBeenCalled()
+  })
+  it('never lifts a page of a chapter that came between the press and the pull', () => {
+    const { now, hand, lift } = book()
+    hand('pointerdown', 1180)
+    now.moves++
+    hand('pointermove', 1000)
+    expect(lift).not.toHaveBeenCalled()
+  })
+  it('lands a falling leaf for a page-turning key alone', () => {
+    const { settle } = book()
+    for (const key of ['Shift', 'Meta', 'Tab', 't']) window.dispatchEvent(new KeyboardEvent('keydown', { key }))
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', metaKey: true }))
+    expect(settle).not.toHaveBeenCalled()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
+    expect(settle).toHaveBeenCalledOnce()
+  })
+  it('counts a hand taken back within one move of a busy page', async () => {
+    const { now, hand, letGo } = book()
+    now.ready = true
+    hand('pointerdown', 1180); hand('pointermove', 1100)
+    const move = new PointerEvent('pointermove', { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'mouse', buttons: 1, clientX: 795, clientY: 400 })
+    move.getCoalescedEvents = () => [700, 795].map(clientX => new PointerEvent('pointermove', { clientX }))
+    document.querySelector('.nr-book')!.dispatchEvent(move)
+    await frames(); await frames()
+    hand('pointerup', 795, 0)
+    expect(letGo.mock.calls).toEqual([[false]])
   })
 })

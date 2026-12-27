@@ -1,5 +1,5 @@
 import { quietPageCopy as quiet } from './quietPageCopy'
-import { Component, type ReactNode } from 'react'
+import { Component, startTransition, type ReactNode } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { copyPrint, prepareLeafPrint, pulledPrint } from '../realism/copyPrint'
 import type { NrThrough } from '../realism/showThrough'
@@ -68,7 +68,9 @@ export interface NrBeside {
   marks: (host: HTMLElement) => ReactNode
   turn: () => void
 }
-export interface NrPull { free: () => boolean; beside: (direction: Direction) => NrBeside | 'wait' | null; turn: (direction: Direction) => void }
+export interface NrPull { free: () => boolean; beside: (direction: Direction) => NrBeside | 'wait' | null; turn: (direction: Direction) => void
+  /** Counts every move the reader asks for, also one whose chapter has not come yet. */
+  asked: () => number }
 
 /**
  * A page pulled by hand, from the press that lifts it to the page it leaves standing.
@@ -78,7 +80,9 @@ export interface NrPull { free: () => boolean; beside: (direction: Direction) =>
  *   landing    down, and the turn asked for: it covers the reader until the new spread has come
  *   landed     the new spread stands under it, and takes its last measure
  */
-type Pulled = { at: 'held' | 'returning' | 'falling'; turn: () => void } | { at: 'landing' | 'landed' }
+type Pulled = { at: 'held' | 'returning' | 'falling'; turn: () => void; moves: number } | { at: 'landing'; asked: number | null } | { at: 'landed' }
+
+type Aloft = Extract<Pulled, { turn: () => void }>
 
 /** Let go, the leaf plays on a little faster than a turn; back, at least at this speed and never longer than BACK_MS. */
 const ON_SPEED = 1.08, BACK_SPEED = .84, BACK_MS = 260
@@ -256,8 +260,12 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
   private held: Snapshot | null = null
   private heldTimer: number | null = null
   private landedTimer: number | null = null
-  /** Counts the reader's moves that no pulled page made. */
-  private moves = 0
+  /** Moves that came without a pulled page, and those asked for by one. */
+  private moved = 0
+  private own = 0
+  /** Counts the reader's moves, asked for or made, that no pulled page made. */
+  private moves() { return this.moved + this.asked() - this.own }
+  private asked() { return this.props.pull?.asked() ?? 0 }
   /** The turn whose leaf is still to be cut. */
   private cutting: Snapshot | null = null
 
@@ -265,18 +273,21 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     const turn = this.props.turn
     const hold = this.props.hold ?? null
     const wrap = this.layer?.parentElement
-    if (this.props.place !== previous.place && this.pulled?.at !== 'landing') this.moves++
+    if (this.props.place !== previous.place && this.pulled?.at !== 'landing') this.moved++
     if (this.pulled) {
       const turned = turn && turn.nonce !== previous.turn?.nonce, held = hold && hold.nonce !== previous.hold?.nonce
       if (this.pulled.at === 'landing') {
         // The turn the leaf asked for has come: at once, or, into another chapter, held until that chapter stands.
-        if (turned) this.pulled = { at: 'landed' }
+        // Any other turn that comes first is the reader's own, over a page the leaf does not lead to.
+        const foreign = turned && this.pulled.asked !== null && this.pulled.asked !== this.asked()
+        if (foreign) this.clear()
+        else if (turned) this.pulled = { at: 'landed' }
         else if (held) this.heldTimer = window.setTimeout(() => { if (this.pulled?.at === 'landing') this.clear() }, HOLD_MS)
         else if (!hold && previous.hold) this.clear()
-        return null
+        if (!foreign) return null
       }
       // Something else has turned the page, or moved the reader.
-      if (turned || held || (this.pulled.at !== 'landed' && this.props.place !== previous.place)) this.clear()
+      if (turned || held || (this.pulled && this.pulled.at !== 'landed' && this.props.place !== previous.place)) this.clear()
     }
     if (turn && turn.nonce !== previous.turn?.nonce) {
       const held = this.held
@@ -322,8 +333,8 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     },
     lift: (direction, y) => this.lift(direction, y),
     turn: direction => this.props.pull?.turn(direction),
-    moves: () => this.moves,
-    settle: () => { if (this.pulled?.at === 'falling') this.land(this.pulled.turn); else this.cancel() },
+    moves: () => this.moves(),
+    settle: () => { if (this.pulled?.at === 'falling') this.land(this.pulled); else this.cancel() },
     cancel: () => this.cancel(),
   }
 
@@ -338,12 +349,12 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     const layer = this.layer, wrap = layer?.parentElement
     if (!layer || !wrap) return null
     // The next page is taken before the last is quite down: that one lands now.
-    if (this.pulled?.at === 'falling') this.land(this.pulled.turn)
+    if (this.pulled?.at === 'falling') this.land(this.pulled)
     if (this.pulled?.at === 'landing' || this.held) return 'wait'
-    const beside = this.props.pull?.beside(direction)
-    if (!beside || beside === 'wait') return beside ?? null
     const soft = (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf
     if (!soft) return 'wait'
+    const beside = this.props.pull?.beside(direction)
+    if (!beside || beside === 'wait') return beside ?? null
     this.clear()
     const forward = direction > 0, foldSide: Side = forward ? 'right' : 'left', heldSide: Side = forward ? 'left' : 'right'
     const folding = copyPage(wrap, foldSide, false, { soft, marks: document }), held = copyPage(wrap, heldSide, false, { soft, marks: document })
@@ -363,7 +374,7 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     const show = () => { for (const track of tracks) track.currentTime = duration * Math.max(.0001, Math.min(.9999, share)) }
     for (const track of tracks) track.pause()
     show()
-    const pulled: Pulled = this.pulled = { at: 'held', turn: beside.turn }
+    const pulled: Aloft = this.pulled = { at: 'held', turn: beside.turn, moves: this.moves() }
     return {
       draw: distance => {
         if (this.pulled !== pulled) return
@@ -377,7 +388,7 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
         for (const track of tracks) { track.playbackRate = speed; track.play() }
         tracks[0].finished.then(() => {
           if (this.pulled !== pulled) return
-          if (turns) this.land(pulled.turn)
+          if (turns) this.land(pulled)
           else this.clear()
         }, () => {})
       },
@@ -408,20 +419,26 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     try {
       flushSync(() => this.setState({ picture }))
       if (this.layer) pulledPrint.get(this.layer)?.beside(host, beside.through)
-      flushSync(() => this.setState({ picture: { ...picture, numbers: beside.marks(host) } }))
+      const numbers = beside.marks(host)
+      if (numbers) flushSync(() => this.setState({ picture: { ...picture, numbers } }))
       return copy(picture)
     } finally {
-      flushSync(() => this.setState({ picture: null }))
       host.remove()
       aside.remove()
+      // React takes its own time over it, once the leaf is up: the picture is out of the page already.
+      startTransition(() => this.setState(({ picture: now }) => now?.host === host ? { picture: null } : null))
     }
   }
 
   /** The leaf is down: the reader turns, once, under it. */
-  private land(turn: () => void) {
+  private land({ turn, moves }: Aloft) {
+    // The reader has asked to be somewhere else since it was lifted.
+    if (moves !== this.moves()) { this.clear(); return }
     for (const track of this.running) if (track.playState !== 'finished') track.finish()
-    this.pulled = { at: 'landing' }
+    const landing: Pulled = this.pulled = { at: 'landing', asked: null }, before = this.asked()
     flushSync(turn)
+    landing.asked = this.asked()
+    this.own += landing.asked - before
     const after = this.pulled as Pulled | null
     // Neither turned nor on its way to another chapter: the reader stayed, and so does its page.
     if (after?.at === 'landing' && !this.props.hold) this.clear()
@@ -621,6 +638,9 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
       sized.disconnect()
       // Out of sight in this frame, gone in the next: taking the leaf away here made WebKit report a loop.
       if (this.layer) this.layer.style.opacity = '0'
+      // A turn already made still waits for its page, out of sight; any other is off from here.
+      if (this.pulled?.at === 'landing') return
+      this.pulled = null
       requestAnimationFrame(() => { if (this.sized !== sized) return; this.clear() })
     })
     this.sized.observe(book)

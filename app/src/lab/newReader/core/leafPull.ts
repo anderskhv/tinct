@@ -19,13 +19,16 @@ const TRAIL_MS = 95, STILL_MS = 100
 /** A leaf that had to wait for its page comes up to the hand in this time, ms. */
 const CATCH_UP_MS = 140
 
+const TURNS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '])
+const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Fn'])
+
 export type Direction = 1 | -1
 /** A leaf in the hand. Distances in px from the press, inward. */
 export interface LiftedLeaf { draw(distance: number): void; letGo(turns: boolean): void }
 export interface PullPort {
   /** The page can be turned now, as far as anything open over it goes. */
   free(): boolean
-  /** Changes when the reader goes anywhere but where a pulled page took it: a pull still waiting for its page is over. */
+  /** Changes when the reader goes, or asks to go, anywhere but where a pulled page takes it: a pull not lifted yet is over. */
   moves(): number
   /** Lifts the leaf at this height of the page. 'wait': its page is not ready yet. null: no page of text lies there. */
   lift(direction: Direction, y: number): LiftedLeaf | 'wait' | null
@@ -58,7 +61,7 @@ interface Press { id: number; x: number; y: number; target: Element; direction: 
 type Pull =
   | { at: 'rest' }
   | { at: 'pressed'; press: Press }
-  /** Drawn inward, its page not ready: asked for again with every move. */
+  /** Drawn inward, its page not ready: asked for again every frame, for the hand may be still. */
   | { at: 'waiting'; press: Press }
   | { at: 'lifted'; press: Press; leaf: LiftedLeaf; drawn: number; late: boolean }
 
@@ -101,6 +104,18 @@ export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
     pull.leaf.draw(distance * share * (2 - share))
     if (share < 1) { cancelAnimationFrame(catching); catching = requestAnimationFrame(draw) }
   }
+  const wait = () => {
+    catching = requestAnimationFrame(() => {
+      if (pull.at !== 'waiting') return
+      const { press } = pull
+      if (port.moves() !== press.moves) { cancel(); return }
+      const leaf = port.free() ? port.lift(press.direction, press.y - press.top) : 'wait'
+      if (leaf === 'wait') { wait(); return }
+      if (!leaf) { rest(); return }
+      pull = { at: 'lifted', press, leaf, drawn: performance.now(), late: true }
+      draw()
+    })
+  }
   /** The press is the page's from here: nothing under it turns, selects or writes a note with it. */
   const claim = ({ target, id }: Press, event: PointerEvent) => {
     target.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: id, pointerType: event.pointerType }))
@@ -120,7 +135,7 @@ export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
     const { press } = pull
     if (event.pointerId !== press.id) return
     // Let go where the browser could not tell us, or the reader has gone elsewhere.
-    if ((event.pointerType === 'mouse' && !event.buttons) || (pull.at === 'waiting' && port.moves() !== press.moves)) { cancel(); return }
+    if ((event.pointerType === 'mouse' && !event.buttons) || (pull.at !== 'lifted' && port.moves() !== press.moves)) { cancel(); return }
     const inward = (press.x - event.clientX) * press.direction, along = event.clientY - press.y
     if (pull.at === 'pressed') {
       if (Math.max(Math.abs(inward), Math.abs(along)) < START) return
@@ -128,14 +143,18 @@ export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
     }
     // A busy page hears one move for many: a flick's speed is in each of them.
     const heard = event.getCoalescedEvents?.() ?? []
-    for (const move of heard.length ? heard : [event]) press.trail.push({ at: move.timeStamp, x: move.clientX })
+    for (const move of heard.length ? heard : [event]) {
+      press.trail.push({ at: move.timeStamp, x: move.clientX })
+      press.furthest = Math.max(press.furthest, (press.x - move.clientX) * press.direction)
+    }
     while (press.trail.length > 2 && event.timeStamp - press.trail[0].at > TRAIL_MS) press.trail.shift()
-    press.furthest = Math.max(press.furthest, inward)
-    if (pull.at !== 'lifted') {
+    if (pull.at === 'pressed') {
       const leaf = port.lift(press.direction, press.y - press.top)
       if (!leaf) { rest(); return }
-      if (pull.at === 'pressed') { point(null); claim(press, event) }
-      pull = leaf === 'wait' ? { at: 'waiting', press } : { at: 'lifted', press, leaf, drawn: performance.now(), late: pull.at === 'waiting' }
+      point(null)
+      claim(press, event)
+      if (leaf === 'wait') { pull = { at: 'waiting', press }; wait() }
+      else pull = { at: 'lifted', press, leaf, drawn: performance.now(), late: false }
     }
     draw()
     event.preventDefault()
@@ -149,20 +168,26 @@ export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
     const distance = (press.x - event.clientX) * press.direction, up = { at: event.timeStamp, x: event.clientX }
     const turns = turnsOver({ width: press.width, distance, speed: -press.direction * releaseSpeed(press.trail, up, was.at === 'lifted' ? was.drawn : 0), back: press.furthest - distance })
     if (was.at === 'lifted') was.leaf.letGo(turns)
-    else if (turns && port.moves() === press.moves) port.turn(press.direction)
+    else if (turns && port.moves() === press.moves && port.free()) port.turn(press.direction)
     // The click a browser makes of this press is nobody's.
     swallowed = performance.now() + 400
     event.preventDefault()
     event.stopPropagation()
   }, capture)
   window.addEventListener('pointercancel', event => { if (event.isTrusted && pull.at !== 'rest' && event.pointerId === pull.press.id) drop() }, capture)
+  wrap.addEventListener('lostpointercapture', event => { if (event.isTrusted && event.target === wrap && pull.at !== 'rest' && event.pointerId === pull.press.id) drop() }, { signal: ended.signal })
   window.addEventListener('click', event => {
     if (!event.detail || performance.now() > swallowed) return
     event.preventDefault()
     event.stopImmediatePropagation()
   }, capture)
   window.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') { point(null); rest(); port.settle(); return }
+    // A page-turning key ends the leaf's own turn first. Any other lays a page in the hand back, and a falling one falls on.
+    if (event.key !== 'Escape') {
+      if (TURNS.has(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey) { point(null); rest(); port.settle() }
+      else if (!MODIFIERS.has(event.key)) drop()
+      return
+    }
     const pulling = pull.at === 'lifted' || pull.at === 'waiting'
     if (pull.at === 'lifted') drop()
     else if (!cancel() && !pulling) return

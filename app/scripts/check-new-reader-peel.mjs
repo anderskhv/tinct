@@ -106,12 +106,21 @@ const landed = async (page, rest = 300) => { await page.waitForFunction(() => !d
 const settled = async page => { for (let last = '', same = 0; same < (engine === 'webkit' ? 8 : 3); await page.waitForTimeout(500)) { const now = await page.evaluate(() => [...document.querySelectorAll('.lab-page-wrap > .lab-passage [data-testid="nr-text"]')].map(e => [e.getBoundingClientRect().width, e.textContent.length, e.lastElementChild?.getBoundingClientRect().bottom]).join()); same = now === last ? same + 1 : 0; last = now } }
 const edge = (page, side) => page.evaluate(side => { const r = document.querySelector(`.lab-page-wrap > .nr-book > .nr-page.is-${side}`).getBoundingClientRect(); return { x: Math.round(side === 'right' ? r.right - 21 : r.left + 21), y: Math.round(r.top + r.height * .67), width: r.width, inward: side === 'right' ? -1 : 1 } }, side)
 
-/** A hand on the page: the mouse, or in Chromium a finger. */
+/** A hand on the page: the mouse, or a finger. Chromium takes real touches; WebKit has none to give a check, and is sent a finger's events. */
 async function hand(page, side, { finger = false, y } = {}) {
-  const from = await edge(page, side), cdp = finger ? await page.context().newCDPSession(page) : null
+  const from = await edge(page, side), cdp = finger && engine === 'chromium' ? await page.context().newCDPSession(page) : null
   if (y) from.y = y
   let x = from.x, row = from.y
-  const touch = type => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: row }] })
+  const touch = type => cdp ? cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: row }] }) : page.evaluate(({ type, x, y }) => {
+    const target = type === 'touchStart' ? window.fingerOn = document.elementFromPoint(x, y) : window.fingerOn
+    const name = { touchStart: 'pointerdown', touchMove: 'pointermove', touchEnd: 'pointerup' }[type], up = type === 'touchEnd'
+    target.dispatchEvent(new PointerEvent(name, { bubbles: true, cancelable: true, composed: true, pointerId: 7, pointerType: 'touch', isPrimary: true, button: type === 'touchMove' ? -1 : 0, buttons: up ? 0 : 1, clientX: x, clientY: y }))
+    try {
+      const point = new Touch({ identifier: 7, target, clientX: x, clientY: y, pageX: x, pageY: y })
+      target.dispatchEvent(new TouchEvent(type.toLowerCase(), { bubbles: true, cancelable: true, composed: true, touches: up ? [] : [point], targetTouches: up ? [] : [point], changedTouches: [point] }))
+      window.fingerTouches = true
+    } catch { /* no touch events to be made here */ }
+  }, { type, x, y: row })
   if (finger) await touch('touchStart'); else { await page.mouse.move(x, row); await page.mouse.down() }
   return {
     ...from,
@@ -249,13 +258,38 @@ const kept = async () => {
   await page.context().close()
 }
 
+/** Until it is up, under a hand that does not move. */
+const comes = page => page.waitForFunction(() => document.querySelector('.lab-page-wrap > .nr-leaf-layer')?.childElementCount, null, { timeout: 30000 }).then(() => true, () => false)
 const slowly = async () => {
-  // The chapter before is held back nine seconds: until it is in, a pull lifts nothing, and only one that is a turn turns.
-  const page = await open({ book: 'pride-and-prejudice', chapter: 20, slow: name => /chapter|pack|editions/.test(name) && /(^|\D)0*(19|18)\D/.test(name.split('/').pop()) }); await plate(page)
-  const here = await where(page), place = await saved(page)
-  let held = await hand(page, 'left'); await held.to(.4); await page.waitForTimeout(150); const early = await leaf(page); await held.up(); await page.waitForTimeout(600); await landed(page)
-  check(await where(page) === here && await saved(page) === place, `let go early while its chapter ${early ? 'was in' : 'loads'}: nothing turns`)
+  // Psalm 79 opens a file of its own: the psalm before it, and the whole Bible, are held back nine seconds.
+  const late = { book: 'bible', chapter: 557, slow: name => /editions-chapters\/.*p0(?!557)\d+\.json$|editions\/bible-/.test(name) }
+  let page = await open(late); await plate(page)
+  let here = await where(page), place = await saved(page), held = await hand(page, 'left'); await held.to(.4); await page.waitForTimeout(150)
+  check(await leaf(page) === 0, 'the chapter before is not in: no page lifts')
+  await held.up(); await page.waitForTimeout(600)
+  check(await where(page) === here && await saved(page) === place, 'and let go early, nothing turns')
+  held = await hand(page, 'left'); await held.to(.4); const early = await leaf(page)
+  check(await comes(page) && !early, 'held still until it is in, the page lifts under the hand', { early })
+  await page.waitForTimeout(400); await held.up(); await page.waitForTimeout(600); await landed(page)
+  check(await where(page) === here && await saved(page) === place, 'and lies back down, the place unmoved')
   await page.context().close()
+
+  // Another chapter chosen in Contents, still on its way, and a page of this one pulled right over.
+  for (const when of ['before the pull', 'and come during it']) {
+    page = await open(late); await plate(page); here = await where(page)
+    const choose = async () => { await page.click('[data-testid="nr-header-chapter"]'); await page.waitForTimeout(900); const row = page.locator('[data-testid="nr-contents-row"][data-chapter]:not([data-chapter="557"])').first(); const number = await row.getAttribute('data-chapter'); await row.click(); return number }
+    const wanted = await choose()
+    // At once: after 400 ms its loading page stands there, and nothing can be pulled.
+    held = await hand(page, 'left'); await held.to(.8, { steps: 4, pause: 0 })
+    const at = await page.evaluate(() => document.querySelector('.lab').dataset.chapter)
+    check(wanted && at === '557', `a chapter chosen ${when}: it is still on its way`, { wanted, at })
+    check(await page.evaluate(() => document.documentElement.hasAttribute('data-nr-pulling')), `a chapter chosen ${when}: the page is in the hand`)
+    if (when === 'and come during it') await page.waitForFunction(() => document.querySelector('.lab').dataset.chapter !== '557', null, { timeout: 30000 })
+    await held.up()
+    await page.waitForFunction(() => document.querySelector('.lab').dataset.chapter !== '557', null, { timeout: 30000 }).catch(() => {}); await page.waitForTimeout(1500); await landed(page)
+    check(await page.evaluate(() => document.querySelector('.lab').dataset.chapter) === wanted, `a chapter chosen ${when}: the reader is in it`, { wanted, now: await where(page) })
+    await page.context().close()
+  }
 }
 
 const not = async () => {
@@ -280,14 +314,21 @@ const tablet = { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobil
 const touch = async () => {
   const page = await open({ context: tablet, wait: 2500 })
   check(await page.evaluate(() => !window.nrSoftLeaf), 'a tablet has not fetched the soft leaf before it is touched')
-  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1500)
+  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1500); await landed(page, 1500); await settled(page)
   const here = await where(page), place = await saved(page)
   let held = await lifted(page, 'right', { finger: true }); await held.to(.45); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(500); await landed(page)
-  check(await where(page) === here && await saved(page) === place, 'a finger lets go before the middle: the page and the saved place stay')
+  check(await where(page) === here && await saved(page) === place, 'a finger lets go before the middle: the page and the saved place stay', { here, now: await where(page), place, saved: await saved(page) })
   held = await lifted(page, 'right', { finger: true }); await held.to(.7); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page)
   const one = await where(page); check(one !== here, 'past it, the page turns')
   held = await lifted(page, 'left', { finger: true }); await held.to(.7); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page); check(await where(page) === here, 'and back, once')
   await page.context().close()
+  // TIN-17's finding: a finger that rests while the leaf's own file is on its way.
+  const cold = await open({ context: tablet, wait: 2500, slow: name => /softLeaf/i.test(name) }); await cold.keyboard.press('ArrowRight'); await cold.waitForTimeout(1500); await landed(cold, 1500); await settled(cold)
+  const before = await where(cold), kept = await saved(cold), finger = await hand(cold, 'right', { finger: true }); await finger.to(.3)
+  const at = await leaf(cold); check(!at && await comes(cold), 'a finger held still while the leaf loads: the page lifts under it', { at })
+  await cold.waitForTimeout(400); await finger.up(); await cold.waitForTimeout(600); await landed(cold)
+  check(await where(cold) === before && await saved(cold) === kept, 'and lies back down, the place unmoved')
+  await cold.context().close()
 }
 
 const jobs = {
@@ -305,7 +346,7 @@ const jobs = {
   tabletOn: same('under a finger', 'right', { stored: MARKED, context: tablet, hand: { finger: true } }),
   flat, hands, kept, slowly, not, touch,
 }
-if (engine !== 'chromium') { delete jobs.touch; delete jobs.tabletOn }
+if (engine === 'firefox') { delete jobs.touch; delete jobs.tabletOn }
 if (engine === 'firefox') for (const name of Object.keys(jobs)) if (!['on', 'back', 'over', 'hands', 'kept'].includes(name)) delete jobs[name]
 const only = value('--only'), list = Object.entries(jobs).filter(([name]) => !only || only.split(',').includes(name))
 await Promise.all((engine === 'chromium' ? [0, 1] : [0]).map(async () => { for (let job = list.shift(); job; job = list.shift()) await job[1]().catch(error => check(false, job[0], error.message)) }))
