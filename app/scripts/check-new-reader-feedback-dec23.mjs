@@ -85,7 +85,7 @@ await Promise.all([
           // A mark on the uncovered page must never be painted over the leaf passing it.
           const under = layer?.querySelector('.nr-leaf-under'), strip = layer?.querySelector('.nr-strip')
           const below = !under || !strip || (Number(getComputedStyle(under).zIndex) || 0) <= (Number(getComputedStyle(strip).zIndex) || 0) && getComputedStyle(under).isolation === 'isolate' && !!(under.compareDocumentPosition(strip) & 4)
-          window.__f.push({ below, length: layer?.querySelector('.nr-strip')?.getAnimations()[0]?.effect.getTiming().duration ?? 0, moving: !!layer?.querySelector('.nr-strip'), live: live ? getComputedStyle(live).visibility : null, copies: copies.length, arrived })
+          window.__f.push({ below, moving: !!layer?.querySelector('.nr-strip'), live: live ? getComputedStyle(live).visibility : null, copies: copies.length, arrived })
           // Until the leaf has moved and landed (a slow machine takes longer than the turn's own time), 10 s at most.
           const moving = window.__f.at(-1).moving
           moved ||= moving
@@ -103,9 +103,7 @@ await Promise.all([
     }
     for (const [key, name] of [['ArrowRight', 'turn-forward'], ['ArrowLeft', 'turn-back']]) {
       const frames = await turn(key, name), moving = frames.filter(f => f.moving)
-      // More than 5 frames was set for a turn of 620 ms; the soft leaf's is 560, and at the same pace shows a tenth fewer.
-      const length = Math.max(...moving.map(f => f.length), 0)
-      ok(`N1 ${name}: the leaf moved`, moving.length > 5 * (length || 620) / 620, { moving: moving.length, frames: frames.length, length })
+      ok(`N1 ${name}: the leaf moved (in ${moving.length} frames)`, moving.length > 5, { frames: frames.length })
       ok(`N1 ${name}: no mark hangs still over the moving page`, moving.every(f => f.live !== 'visible'), moving.filter(f => f.live === 'visible').length + ' of ' + moving.length)
       const forward = key === 'ArrowRight'
       ok(`N1 ${name}: the pages with notes carry them through the turn`, moving.filter(f => (forward ? f.copies : f.arrived) > 0).length >= moving.length - 2, moving.slice(0, 6))

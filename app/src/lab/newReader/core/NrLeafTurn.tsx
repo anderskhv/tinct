@@ -30,6 +30,11 @@ import type { SoftLeaf } from './softLeaf'
 export interface NrTurn { direction: 'next' | 'previous'; nonce: number }
 
 const FADE_MS = 200
+/** Longer than this to draw the soft leaf where it lies, ms, and the simpler leaf turns instead: the next few frames cost as
+ *  much again. A Mac takes 50 to 140; GitHub's machines without a graphics card 97 to 378 (27 Dec 2026). */
+const SLOW = 160
+/** While the frames come slower than this, ms, the turn moves only so far in each, for its first 8 at most. */
+const STEP = 40
 /** The desktop's own leaf (softLeaf.ts), once it is in and where it turns; else NrLeafCurl's. */
 const softLeaf = (layer: HTMLElement | null) => { const soft = (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf; return soft && layer && soft.wanted(layer) ? soft : null }
 /** The longest a held spread waits for its chapter (the reader gives up waiting for the chapter to settle after 1200 ms). */
@@ -56,6 +61,16 @@ function motionMode(): 'turn' | 'fade' | 'none' {
 function onPixels(wrap: HTMLElement) {
   const box = wrap.getBoundingClientRect()
   return { left: Math.floor(box.left), top: Math.floor(box.top), x: box.left - Math.floor(box.left), y: box.top - Math.floor(box.top) }
+}
+
+/** One page of the live spread: its text and its box. */
+function arrived(wrap: HTMLElement, side: Side) {
+  const spine = wrap.getBoundingClientRect(), middle = spine.left + spine.width / 2
+  const column = [...visiblePassage(wrap)?.querySelectorAll<HTMLElement>('[data-testid="nr-text"]') ?? []].find(el => {
+    const box = el.getBoundingClientRect()
+    return box.width > 0 && (box.left + box.width / 2 < middle) === (side === 'left')
+  })
+  return { column, page: wrap.querySelector(`:scope > .nr-book .nr-page.is-${side}`)?.getBoundingClientRect() }
 }
 
 /** The painted passage of the page wrap (not a measuring copy). */
@@ -245,8 +260,8 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     const parts = { folding, held, unfolding, forward }
     const soft = softLeaf(layer)
     this.turning(true)
-    const lift = (start: () => Animation[]) => {
-      requestAnimationFrame(() => {
+    const lift = (start: () => Animation[], soft: SoftLeaf | null, now = false) => {
+      const mark = () => {
         if (!layer.contains(held)) return
         // The page coming into view under the leaf wears its own, below everything that moves.
         const under = document.createElement('div')
@@ -256,17 +271,54 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
         if (under.childElementCount) layer.prepend(under)
         const marks = copyMarks(wrap, heldSide)
         if (marks.length) for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) inner.append(...marks.filter(mark => soft?.shows(inner, mark) ?? true).map(mark => mark.cloneNode(true)))
-      })
+      }
+      if (now) mark(); else requestAnimationFrame(mark)
       this.keepUp(layer, wrap, foldSide, heldSide, soft)
       // The snapshots are already in place. Start every track on the same
       // paint tick, unless a newer turn or unmount has taken their place.
-      requestAnimationFrame(() => { if (layer.contains(held)) this.run(start()) })
+      requestAnimationFrame(() => {
+        if (!layer.contains(held)) return
+        this.run(start())
+        begin(soft, this.running)
+      })
+    }
+    // The turn's time runs once its frames come in time. Its first, lying flat, takes a Mac 50 to 140 ms to draw, and a
+    // machine without a graphics card as long again for the next few: with the time running, that one showed 3 frames of
+    // a turn (GitHub, 27 Dec 2026). Where the first comes in time, everything is as if it had run from the start.
+    const begin = (soft: SoftLeaf | null, turning: Animation[]) => {
+      // One already stopped is held by something else (a check looking at one moment): left alone.
+      const waiting = turning.filter(animation => animation.playState !== 'paused')
+      for (const animation of waiting) animation.pause()
+      let last = performance.now(), frame = 0, at = 0
+      const next = () => {
+        if (this.running !== turning) return
+        const took = performance.now() - last
+        last += took
+        // Where drawing the soft leaf took too long, the simpler leaf takes its place: nothing has moved.
+        // Out of sight a page draws no frames: that says nothing about the machine.
+        if (soft && !frame && took >= SLOW && took <= 2000 && !document.hidden && soft.tooSlow()) {
+          this.running = []
+          for (const animation of turning) animation.cancel()
+          const { column, page } = arrived(wrap, heldSide)
+          soft.whole(folding, quiet)
+          soft.whole(unfolding, quiet, column, page)
+          layer.replaceChildren()
+          lift(mountCurl(layer, parts), null, true)
+          return
+        }
+        at += Math.min(took, STEP)
+        if (took > STEP && ++frame < 8) {
+          for (const animation of waiting) animation.currentTime = at
+          requestAnimationFrame(next)
+        } else for (const animation of waiting) animation.startTime = Number(document.timeline.currentTime) - at
+      }
+      requestAnimationFrame(next)
     }
     if (soft) {
       // The old pages lie over the new, still, while the leaf is cut from them in a task of its own: with the page's
       // own change in one task, a slow machine stood still for longer than a frame may take (V4). It lays its own strokes (keepUp).
       marked = []
-      const cut = () => { if (snapshot === this.cutting) lift(soft.mount(layer, parts, { quiet, copyPrint, bindingAtRest })) }
+      const cut = () => { if (snapshot === this.cutting) lift(soft.mount(layer, parts, { quiet, copyPrint, bindingAtRest }), soft) }
       this.cutting = snapshot
       if (WHOLE) cut()
       else {
@@ -275,7 +327,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
         port1.onmessage = () => { port1.close(); cut() }
         port2.postMessage(null)
       }
-    } else lift(mountCurl(layer, parts))
+    } else lift(mountCurl(layer, parts), null)
     // The first synchronous paint precedes final justification. The reader
     // measures the strokes again in its next frame. Carry those exact SVGs
     // onto the still-hidden back of the sheet, without recopying its text.
@@ -314,11 +366,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
         const box = el.getBoundingClientRect()
         return box.width > 0 && (box.left + box.width / 2 < middle) === (heldSide === 'left')
       })
-      const column = [...visiblePassage(wrap)?.querySelectorAll<HTMLElement>('[data-testid="nr-text"]') ?? []].find(el => {
-        const box = el.getBoundingClientRect()
-        return box.width > 0 && (box.left + box.width / 2 < middle) === (heldSide === 'left')
-      })
-      const page = wrap.querySelector(`:scope > .nr-book .nr-page.is-${heldSide}`)?.getBoundingClientRect()
+      const { column, page } = arrived(wrap, heldSide)
       if (column && page && column.querySelector('.lab-highlight-stroke')) soft?.restroke(column, page)
       const now = live.map(el => el.outerHTML).join()
       if (now !== printed) {
