@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
-// "Add your own": one page since 27 Dec 2026 (Anders: "I think the default is paste link, so make text field one line
-// that expands if you insert text"; public/lab/library_2/add-entry.js) in the library's pop-up (add-to-tinct.js) and
-// the signed-out add sheet (own-start.js), and the small parts it shares with /byob (add-choices.js), whose three
-// choices of 9 Nov 2026 stay.
+// "Add your own" (approved mockup, Anders 9 Nov 2026: "3 options, upload, insert link, paste text… no extra
+// links, keep it clean"): the three choices (public/lab/library_2/add-choices.js) and where each one goes in
+// the library's pop-up (add-to-tinct.js) and the signed-out add sheet (own-start.js).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import '../public/lab/wait-ring.js'
 // @ts-expect-error -- plain browser module of the library page
@@ -36,16 +35,13 @@ function memoryIndexedDb() {
 
 const dialog = () => document.querySelector('[data-testid="own-file-dialog"]') as HTMLElement
 const box = () => dialog().querySelector('.own-file-dialog') as HTMLElement
-const source = (root: Element) => root.querySelector('.paste-box') as HTMLElement
-const lines = (root: Element) => (root.querySelector('.paste-wrap') as HTMLElement).dataset.lines
-const addButton = (root: Element) => root.querySelector('.own-paste-save') as HTMLButtonElement
-const chooseFile = (root: Element) => (root.querySelector('.add-entry__file') as HTMLButtonElement).click()
-const typeLink = (root: Element, value: string) => { source(root).textContent = value; source(root).dispatchEvent(new Event('input')) }
-const submit = (root: Element) => addButton(root).click()
-const formLink = (root: Element, value: string) => {
+const tap = (root: Element, choice: string) => (root.querySelector(`.add-choice[data-choice="${choice}"]`) as HTMLButtonElement).click()
+const typeLink = (root: Element, value: string) => {
   const input = root.querySelector('.add-link__input') as HTMLInputElement
   input.value = value; input.dispatchEvent(new Event('input'))
+  return input
 }
+const submit = (root: Element) => (root.querySelector('.add-link__add') as HTMLButtonElement).click()
 const pasteInto = (target: Element, plain: string, html = '') => {
   const event = new Event('paste', { bubbles: true, cancelable: true }) as Event & { clipboardData?: { getData(type: string): string } }
   Object.defineProperty(event, 'clipboardData', { value: { getData: (kind: string) => (kind === 'text/html' ? html : kind === 'text/plain' ? plain : '') } })
@@ -53,14 +49,33 @@ const pasteInto = (target: Element, plain: string, html = '') => {
   return event
 }
 
-describe('the shared parts', () => {
-  it('/byob’s three choices are Upload, Insert link and Paste text, each with its one short line, in that order', () => {
+describe('the three choices', () => {
+  it('are Upload, Insert link and Paste text, each with its one short line, in that order', () => {
     expect(choices.ADD_TITLE).toBe('Add your own')
     expect(choices.CHOICES).toEqual([
       { id: 'upload', label: 'Upload', line: 'PDF, EPUB, text' },
       { id: 'link', label: 'Insert link', line: 'An article online' },
       { id: 'paste', label: 'Paste text', line: 'Any text you copied' },
     ])
+  })
+
+  it('draws one button per handled choice, named by its label and described by its line; a tap runs only its own handler', () => {
+    const upload = vi.fn(), link = vi.fn(), paste = vi.fn()
+    const list = choices.choiceList({ upload, link, paste })
+    document.body.append(list)
+    const buttons = [...list.querySelectorAll('button')] as HTMLButtonElement[]
+    expect(buttons.map(b => b.dataset.choice)).toEqual(['upload', 'link', 'paste'])
+    for (const b of buttons) {
+      expect(b.type).toBe('button')
+      expect(document.getElementById(b.getAttribute('aria-labelledby')!)?.className).toBe('add-choice__label')
+      expect(document.getElementById(b.getAttribute('aria-describedby')!)?.className).toBe('add-choice__line')
+      expect(b.querySelector('svg[aria-hidden="true"] path')).not.toBeNull()
+    }
+    buttons[1].click()
+    expect([upload.mock.calls.length, link.mock.calls.length, paste.mock.calls.length]).toEqual([0, 1, 0])
+    // A choice with no handler (Insert link and Paste text where the shared reader is off) is left out.
+    expect([...choices.choiceList({ upload }).querySelectorAll('button')].map(b => (b as HTMLElement).dataset.choice)).toEqual(['upload'])
+    list.remove()
   })
 
   it('routes files: none, one (the one-file path) or several (the queue)', () => {
@@ -93,13 +108,13 @@ describe('the shared parts', () => {
     expect(form.input.type).toBe('url')
     expect(form.add.textContent).toBe('Add')
     expect(form.add.disabled).toBe(true)
-    formLink(form.el, 'otters')
-    form.add.click()
+    typeLink(form.el, 'otters')
+    submit(form.el)
     expect(form.alert.textContent).toBe(choices.LINK_COPY.invalid)
     expect(onSubmit).not.toHaveBeenCalled()
-    formLink(form.el, 'news.example.org/otters')
+    typeLink(form.el, 'news.example.org/otters')
     expect(form.alert.textContent).toBe('')
-    form.add.click()
+    submit(form.el)
     expect(onSubmit).toHaveBeenCalledWith('https://news.example.org/otters')
     form.busy(true)
     expect(form.add.disabled).toBe(true)
@@ -124,40 +139,39 @@ describe('the library pop-up, signed in', () => {
   }
   afterEach(() => { add.closeFileDialog(); vi.unstubAllGlobals(); document.body.replaceChildren(); document.documentElement.classList.remove('signed-in'); window.history.replaceState(null, '', '/') })
 
-  it('opens on one line for a link or text and a file link, under "Add your own", and nothing else', () => {
+  it('opens on the three choices under "Add your own" and nothing else', () => {
     openDialog()
     expect(box().dataset.step).toBe('choose')
     expect(box().classList.contains('add-own')).toBe(true)
-    expect(box().getAttribute('aria-label')).toBe('Add your own')
-    const title = dialog().querySelector('.paste-title__text') as HTMLElement
-    expect(title.dataset.placeholder).toBe('Add your own')
-    expect(title.contentEditable).toBe('false')
-    expect(source(dialog()).dataset.placeholder).toBe('Paste a link or text')
-    expect(lines(dialog())).toBe('one')
-    expect(dialog().querySelector('.own-file-content')?.textContent).toBe('or choose a file · PDF, EPUB or textAdd')
-    expect(addButton(dialog()).hidden).toBe(true)
-    expect(dialog().querySelector('.add-choice, .add-own-back, .add-link')).toBeNull()
+    expect(dialog().querySelector('h2')?.textContent).toBe('Add your own')
+    expect([...dialog().querySelectorAll('.own-file-content > *')].map(e => e.className)).toEqual(['add-choices'])
+    expect(document.activeElement).toBe(dialog().querySelector('.add-choice[data-choice="upload"]'))
   })
 
-  it('"choose a file" opens the file picker, which takes several files', () => {
+  it('Upload opens the file picker, which takes several files', () => {
     openDialog()
     const input = dialog().querySelector('input[type=file]') as HTMLInputElement
     const picker = vi.spyOn(input, 'click').mockImplementation(() => {})
-    chooseFile(dialog())
+    tap(dialog(), 'upload')
     expect(picker).toHaveBeenCalledTimes(1)
     expect(input.multiple).toBe(true)
     expect(box().dataset.step).toBe('choose')
   })
 
-  it('a link stays on its one line under the same title, then the article is imported and opened in the reader', async () => {
+  it('Insert link: its own step with a back chevron, then the article imported and opened in the reader', async () => {
     const { go, upload } = openDialog()
-    const event = pasteInto(source(dialog()), 'https://news.example.org/otters')
-    expect(event.defaultPrevented).toBe(true)
-    expect(lines(dialog())).toBe('one')
-    expect((dialog().querySelector('h2') as HTMLElement).dataset.named).toBe('false')
-    expect((dialog().querySelector('.add-entry__files') as HTMLElement).hidden).toBe(true)
-    expect(addButton(dialog()).hidden).toBe(false)
-    expect(fetchImpl).not.toHaveBeenCalled()
+    tap(dialog(), 'link')
+    expect(box().dataset.step).toBe('link')
+    expect(dialog().querySelector('h2')?.textContent).toBe('Insert link')
+    const back = dialog().querySelector('.tui-dialog__head .add-own-back') as HTMLButtonElement
+    expect(back.getAttribute('aria-label')).toBe('Back')
+    expect(back.nextElementSibling?.tagName).toBe('H2')
+    expect(document.activeElement).toBe(dialog().querySelector('.add-link__input'))
+    back.click()
+    expect(box().dataset.step).toBe('choose')
+    expect(dialog().querySelector('.add-own-back')).toBeNull()
+    tap(dialog(), 'link')
+    typeLink(dialog(), 'https://news.example.org/otters')
     submit(dialog())
     await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/reader?userBook=' + key + '&sharedReader=1'))
     expect(fetchImpl).toHaveBeenCalledTimes(1)
@@ -167,24 +181,7 @@ describe('the library pop-up, signed in', () => {
     expect(upload.mock.calls[0][1]).toMatchObject({ kind: 'epub', title: 'The quiet return of the river otter', author: 'Maren Holt' })
   })
 
-  it('a link typed by hand never opens the page, and Return adds it, https:// or not', async () => {
-    const { go } = openDialog()
-    for (const value of ['h', 'https://', 'news.example', 'news.example.org/otters']) { typeLink(dialog(), value); expect(lines(dialog())).toBe('one') }
-    source(dialog()).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }))
-    await vi.waitFor(() => expect(go).toHaveBeenCalled())
-    expect(JSON.parse(fetchImpl.mock.calls[0][1].body)).toEqual({ url: 'https://news.example.org/otters' })
-  })
-
-  it('an unfinished address says so and is not added as text', () => {
-    const { upload } = openDialog()
-    typeLink(dialog(), 'https://otters')
-    submit(dialog())
-    expect(dialog().querySelector('.own-paste-error')?.textContent).toBe(choices.LINK_COPY.invalid)
-    expect(upload).not.toHaveBeenCalled()
-    expect(fetchImpl).not.toHaveBeenCalled()
-  })
-
-  it('a link to a PDF is downloaded by Tinct and opened as a chosen file, through the rights step (11 Nov 2026)', async () => {
+  it('Insert link: a link to a PDF is downloaded by Tinct and opened as a chosen file, through the rights step (11 Nov 2026)', async () => {
     window.history.replaceState(null, '', '/library?sharedReader=1')
     document.documentElement.classList.add('signed-in')
     const pdf = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31])
@@ -199,6 +196,7 @@ describe('the library pop-up, signed in', () => {
     const engine = { RIGHTS_COPY: 'I may read this file.', rightsConfirmed: () => rights, confirmRights: () => { rights = true }, readFile: read, keepFile: async () => true, preparePdf, prepareEpub: async () => ({}), library: { touch: vi.fn() }, cloud: { mine: () => new Map() }, store: { get: () => null }, accountId: () => 'owner' }
     const go = vi.fn()
     add.openFileDialog({ engine: async () => engine, go, assessPdf: async () => null })
+    tap(dialog(), 'link')
     typeLink(dialog(), 'https://papers.example.org/vb.pdf')
     submit(dialog())
     // The same rights confirmation as a chosen file.
@@ -215,7 +213,7 @@ describe('the library pop-up, signed in', () => {
     expect(preparePdf).toHaveBeenCalledTimes(1)
   })
 
-  it('a linked file that cannot be fetched comes back with its own reason and the link kept', async () => {
+  it('Insert link: a linked file that cannot be fetched comes back with its own reason and the link kept', async () => {
     window.history.replaceState(null, '', '/library?sharedReader=1')
     document.documentElement.classList.add('signed-in')
     fetchImpl = vi.fn(async (path: string) => path === '/api/import-article'
@@ -225,43 +223,53 @@ describe('the library pop-up, signed in', () => {
     vi.stubGlobal('TinctAI', { books: { upload: vi.fn() }, session: () => ({ token: 'token' }) })
     const go = vi.fn()
     add.openFileDialog({ engine: async () => ({ readFile: vi.fn() }), go })
+    tap(dialog(), 'link')
     typeLink(dialog(), 'https://example.org/huge.pdf')
     submit(dialog())
-    await vi.waitFor(() => expect(dialog().querySelector('.own-paste-error')?.textContent).toBe('This file is larger than 50 MB, the limit for your own books.'))
-    expect(source(dialog()).textContent).toBe('https://example.org/huge.pdf')
+    await vi.waitFor(() => expect(dialog().querySelector('.own-link-error')?.textContent).toBe('This file is larger than 50 MB, the limit for your own books.'))
+    expect((dialog().querySelector('.add-link__input') as HTMLInputElement).value).toBe('https://example.org/huge.pdf')
     expect(go).not.toHaveBeenCalled()
   })
 
-  it('a page with no text comes back with the reason and the link still on its line; nothing is uploaded', async () => {
+  it('Insert link: a page with no text comes back with the reason and the link still in the field; nothing is uploaded', async () => {
     const reason = 'This page didn’t share its text. Paste the article text instead.'
     const { go, upload } = openDialog({ importReply: { error: reason, code: 'no_text' }, importStatus: 422 })
+    tap(dialog(), 'link')
     typeLink(dialog(), 'https://app.example.org/read/1')
     submit(dialog())
-    await vi.waitFor(() => expect(dialog().querySelector('.own-paste-error')?.textContent).toBe(reason))
-    expect(lines(dialog())).toBe('one')
-    expect(source(dialog()).textContent).toBe('https://app.example.org/read/1')
-    expect(addButton(dialog()).disabled).toBe(false)
+    await vi.waitFor(() => expect(dialog().querySelector('.own-link-error')?.textContent).toBe(reason))
+    expect(box().dataset.step).toBe('link')
+    expect((dialog().querySelector('.add-link__input') as HTMLInputElement).value).toBe('https://app.example.org/read/1')
+    expect((dialog().querySelector('.add-link__add') as HTMLButtonElement).disabled).toBe(false)
     expect(upload).not.toHaveBeenCalled()
     expect(go).not.toHaveBeenCalled()
   })
 
-  it('text opens the line into a page, its title in the heading to edit; a link in it stays text', () => {
+  it('Paste text: the paste box with a back chevron and no "Choose a file instead"; a link pasted into it goes to Insert link', () => {
     openDialog()
-    pasteInto(source(dialog()), 'Harbour notes\n\nThe harbour wall was rebuilt; see https://example.org/more for photographs.')
+    tap(dialog(), 'paste')
     expect(box().dataset.step).toBe('paste')
-    expect(lines(dialog())).toBe('page')
-    const title = dialog().querySelector('.paste-title__text') as HTMLElement
-    expect(title.textContent).toBe('Harbour notes')
-    expect(title.contentEditable).toBe('true')
-    expect(source(dialog()).textContent).toContain('see https://example.org/more')
-    // Emptied, it is the line it opened as.
-    typeLink(dialog(), '')
-    expect(box().dataset.step).toBe('choose')
-    expect(lines(dialog())).toBe('one')
-    expect(title.contentEditable).toBe('false')
+    expect(dialog().querySelector('.paste-title__text')?.getAttribute('data-placeholder')).toBe('Paste text')
+    expect(dialog().querySelector('.paste-quiet-link, .own-paste-file')).toBeNull()
+    expect(dialog().textContent).not.toContain('Tinct imports the article')
+    expect(dialog().querySelector('.tui-dialog__head .add-own-back')).not.toBeNull()
+    const event = pasteInto(dialog().querySelector('.paste-box')!, 'https://news.example.org/otters')
+    expect(event.defaultPrevented).toBe(true)
+    expect(box().dataset.step).toBe('link')
+    expect(box().classList.contains('paste-dialog')).toBe(false)
+    expect((dialog().querySelector('.add-link__input') as HTMLInputElement).value).toBe('https://news.example.org/otters')
+    expect(fetchImpl).not.toHaveBeenCalled()
   })
 
-  it('files dropped on the page go the same way as chosen ones, with no line saying so', async () => {
+  it('Paste text: text with a link in it stays text', () => {
+    openDialog()
+    tap(dialog(), 'paste')
+    pasteInto(dialog().querySelector('.paste-box')!, 'Harbour notes\n\nThe harbour wall was rebuilt; see https://example.org/more for photographs.')
+    expect(box().dataset.step).toBe('paste')
+    expect(dialog().querySelector('.paste-box')?.textContent).toContain('see https://example.org/more')
+  })
+
+  it('files dropped on the choices go the same way as chosen ones, with no line saying so', async () => {
     openDialog()
     expect(dialog().textContent).not.toMatch(/drag|drop/i)
     const drop = new Event('drop', { bubbles: true, cancelable: true }) as Event & { dataTransfer?: unknown }
@@ -270,11 +278,11 @@ describe('the library pop-up, signed in', () => {
     expect(drop.defaultPrevented).toBe(true)
   })
 
-  it('a kept link (from /byob or the signed-out sheet, via sign-in) opens on its line', () => {
+  it('a kept link (from /byob or the signed-out sheet, via sign-in) opens in Insert link', () => {
     const { layer } = openDialog()
     layer.showPaste({ html: '<p>https://news.example.org/otters</p>', title: '', uid: 'u', url: 'https://news.example.org/otters' })
-    expect(lines(dialog())).toBe('one')
-    expect(source(dialog()).textContent).toBe('https://news.example.org/otters')
+    expect(box().dataset.step).toBe('link')
+    expect((dialog().querySelector('.add-link__input') as HTMLInputElement).value).toBe('https://news.example.org/otters')
   })
 })
 
@@ -284,17 +292,18 @@ describe('the signed-out add sheet', () => {
   afterEach(() => { closeOwnStart(); vi.unstubAllGlobals(); document.body.replaceChildren() })
   const sheet = () => document.querySelector('[data-testid="own-start"] .own-start') as HTMLElement
 
-  it('is the same page under "Add your own"', () => {
+  it('offers the same three choices under "Add your own"', () => {
     openOwnStart({ go: vi.fn() })
-    expect(sheet().getAttribute('aria-label')).toBe('Add your own')
-    expect(lines(sheet())).toBe('one')
-    expect(sheet().querySelector('.add-entry__files')?.textContent).toBe('or choose a file · PDF, EPUB or text')
-    expect(sheet().querySelectorAll('.add-choice, .own-start-lede, .own-start-drop, .own-start-choose, .paste-quiet-link')).toHaveLength(0)
+    expect(sheet().querySelector('h2')?.textContent).toBe('Add your own')
+    expect([...sheet().querySelectorAll('.add-choice')].map(b => (b as HTMLElement).dataset.choice)).toEqual(['upload', 'link', 'paste'])
+    expect(sheet().querySelectorAll('.own-start-lede, .own-start-drop, .own-start-choose, .paste-quiet-link')).toHaveLength(0)
   })
 
-  it('keeps the link on this device and goes to sign-in, which returns to Preparing', async () => {
+  it('Insert link keeps the link on this device and goes to sign-in, which returns to Preparing', async () => {
     const go = vi.fn()
     openOwnStart({ go })
+    tap(sheet(), 'link')
+    expect(sheet().querySelector('h2')?.textContent).toBe('Insert link')
     typeLink(sheet(), 'fieldnotes.example.net/commonplace')
     submit(sheet())
     await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/sign-in?returnTo=' + encodeURIComponent('/preparing?own=paste')))
@@ -306,24 +315,24 @@ describe('the signed-out add sheet', () => {
     document.documentElement.dataset.nrLibrary = '1'
     try {
       openOwnStart({ go })
-        typeLink(sheet(), 'fieldnotes.example.net/commonplace')
+      tap(sheet(), 'link')
+      typeLink(sheet(), 'fieldnotes.example.net/commonplace')
       submit(sheet())
       await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/sign-in?returnTo=' + encodeURIComponent('/preparing?own=paste&sharedReader=1')))
     } finally { delete document.documentElement.dataset.nrLibrary }
   })
 
-  it('keeps a text on this device, says so, and goes to sign-in; "choose a file" opens the picker', async () => {
-    const go = vi.fn()
-    openOwnStart({ go })
+  it('Paste text hands a pasted link to Insert link; Upload opens the picker', () => {
+    openOwnStart({ go: vi.fn() })
     const picker = vi.spyOn(sheet().querySelector('input[type=file]') as HTMLInputElement, 'click').mockImplementation(() => {})
-    chooseFile(sheet())
+    tap(sheet(), 'upload')
     expect(picker).toHaveBeenCalledTimes(1)
-    const note = sheet().querySelector('.add-entry__note') as HTMLElement
-    expect(note.hidden).toBe(true)
-    pasteInto(source(sheet()), 'Harbour notes\n\nThe harbour wall was rebuilt after the storm.')
-    expect([note.hidden, note.textContent]).toEqual([false, 'Kept on this device until you sign in.'])
-    submit(sheet())
-    await vi.waitFor(() => expect(go).toHaveBeenCalledTimes(1))
-    expect(db.rows.get('paste')).toMatchObject({ title: 'Harbour notes' })
+    tap(sheet(), 'paste')
+    expect(sheet().querySelector('.paste-quiet-link, .own-paste-file')).toBeNull()
+    pasteInto(sheet().querySelector('.paste-box')!, 'https://news.example.org/otters')
+    expect(sheet().dataset.step).toBe('link')
+    expect((sheet().querySelector('.add-link__input') as HTMLInputElement).value).toBe('https://news.example.org/otters')
+    ;(sheet().querySelector('.add-own-back') as HTMLButtonElement).click()
+    expect(sheet().dataset.step).toBe('choose')
   })
 })

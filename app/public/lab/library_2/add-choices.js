@@ -1,11 +1,19 @@
-// Small parts of "Add your own": the title, how files are routed, how a link is read, the file named on the rights
-// step. The library's pop-up and signed-out sheet are one page since 27 Dec 2026 (add-entry.js); /byob still shows the
-// three choices of 9 Nov 2026 (its own markup, named here) and the "Insert link" form.
+// "Add your own" (approved mockup, Anders 9 Nov 2026: "3 options, upload, insert link, paste text… no extra
+// links, keep it clean"): the three equal choices every add flow starts with (the library's pop-up,
+// add-to-tinct.js; the signed-out add sheet, own-start.js; /byob, byob.js), and the "Insert link" step.
+// Upload opens the file picker (several files go to the queue, one keeps the one-file path); Insert link
+// imports an article (own-add.js draftFromLink); Paste text is the paste box (paste-box.js). Only drawing and
+// routing here: each caller adds, keeps or hands off what was chosen in its own way.
 import {articleUrl} from './paste-text.js?v=20261109add3';
 
 export const ADD_TITLE='Add your own';
 export const LINK_COPY={title:'Insert link',label:'Link to an article',add:'Add',back:'Back',invalid:'Enter the address of a web page, such as https://example.com/article.'};
-/** /byob's three choices, in their order. */
+const ICONS={
+ upload:'<path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 14.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5"/>',
+ link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>',
+ paste:'<path d="M9 4.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="3.5" rx="1"/>',
+};
+/** The three choices, in their order. */
 export const CHOICES=[
  {id:'upload',label:'Upload',line:'PDF, EPUB, text'},
  {id:'link',label:'Insert link',line:'An article online'},
@@ -15,9 +23,31 @@ const svg=(paths,cls='')=>`<svg${cls?` class="${cls}"`:''} viewBox="0 0 24 24" a
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 let ids=0;
 
+/**
+ * The choices as buttons: three rows, the same on every size (26 Dec 2026; paste-text.css).
+ * `handlers` maps a choice id to what it does; a choice with no handler is left out (Paste text and
+ * Insert link where the shared reader is off). The button's name is its label; its short line describes it.
+ */
+export function choiceList(handlers){
+ const list=make('div','add-choices');list.setAttribute('role','group');list.setAttribute('aria-label',ADD_TITLE);
+ for(const choice of CHOICES){
+  const run=handlers?.[choice.id];if(typeof run!=='function')continue;
+  const b=make('button','add-choice');b.type='button';b.dataset.choice=choice.id;
+  const n=++ids,label=make('span','add-choice__label',choice.label),line=make('span','add-choice__line',choice.line);
+  label.id=`add-choice-${n}`;line.id=`add-choice-${n}-line`;
+  b.setAttribute('aria-labelledby',label.id);b.setAttribute('aria-describedby',line.id);
+  const icon=make('span','add-choice__icon');icon.innerHTML=svg(ICONS[choice.id]);
+  b.append(icon,label,line);
+  b.addEventListener('click',()=>run());
+  list.append(b);
+ }
+ return list;
+}
+
 /** The file about to be added, by name, on a card of its own above what adding it means (26 Dec 2026). */
 export function fileCard(name){
  const card=make('p','own-file-card');
+ card.innerHTML=svg('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>');
  card.append(make('strong','',name));return card;
 }
 
