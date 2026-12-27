@@ -8,6 +8,8 @@ export interface EmphasisWord {
   emphasis: boolean
 }
 
+/** A typewriter's "--" as the dash a book prints. A row of three or more is a rule or a blank ("---"), and stays; so does an address. */
+const printedDash = (word: string) => word.includes('--') && !word.includes('/') ? word.replace(/(?<!-)--(?!-)/g, '—') : word
 
 /**
  * Whitespace-tokenize `text` (`\S+` runs — the same split every lab
@@ -16,7 +18,7 @@ export interface EmphasisWord {
  * split of the untouched `text`.
  */
 export function tokenizeWithEmphasis(text: string): EmphasisWord[] {
-  const { text: cleaned, ranges } = stripUnderscoreEmphasis(text)
+  const { text: cleaned, ranges } = stripUnderscoreEmphasis(text, { acrossLines: true })
   const tokens: EmphasisWord[] = []
   const re = /\S+/g
   let match: RegExpExecArray | null
@@ -24,7 +26,7 @@ export function tokenizeWithEmphasis(text: string): EmphasisWord[] {
     const start = match.index
     const end = start + match[0].length
     const emphasis = ranges.some(([rangeStart, rangeEnd]) => start < rangeEnd && end > rangeStart)
-    tokens.push({ text: match[0], emphasis })
+    tokens.push({ text: printedDash(match[0]), emphasis })
   }
   return tokens
 }
