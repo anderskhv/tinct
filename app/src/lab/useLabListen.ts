@@ -1746,7 +1746,7 @@ export function useLabListen(options: UseLabListenOptions) {
       const hold = andPlay && pageHidden() && !isNativeCapacitor() && !holdBrokenRef.current
       enterPreparing(index, offsetSeconds, hold)
       if (!andPlay) return true
-      if (hold) holdStart(audio)
+      if (hold) startHoldRef.current(audio)
       void prepareThenRun(target, () => {
         const ready = findClipIndex(target)
         if (ready >= 0) playClipRef.current(ready, offsetSeconds, andPlay)
@@ -1904,7 +1904,7 @@ export function useLabListen(options: UseLabListenOptions) {
       // As in playClip: on a locked phone the tap only counts now, so silence starts inside it and holds the element.
       const hold = andPlay && pageHidden() && !isNativeCapacitor() && !holdBrokenRef.current
       enterPreparing(index, 0, hold)
-      if (hold) holdStart(audio)
+      if (hold) startHoldRef.current(audio)
       pendingPlaceRef.current = { paragraphIndex, wordIndex }
       if (!andPlay) { playingRef.current = false; setPlaying(false); return true }
       void prepareThenRun(target, () => { playPlaceRef.current(clipsRef.current, place, andPlay, includeTitleAtChapterStart) })
