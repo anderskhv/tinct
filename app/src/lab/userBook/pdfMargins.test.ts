@@ -97,3 +97,23 @@ describe('small faults of print', () => {
     expect(edition!.chapters[0].paragraphs.some(paragraph => paragraph.startsWith('In the spring the clerk'))).toBe(true)
   })
 })
+
+describe('verse', () => {
+  const POEM = ['The harbour lamps were lit at five', 'And burned above the sleeping town;', 'The keepers kept the flames alive', 'Till every sail had been let down,', 'And no one asked what oil had cost', 'Or which of all the ships was lost.']
+  const paragraphs = async (pages: Item[][], rules?: number) => {
+    const pdf = { numPages: pages.length, getPage: async (n: number) => ({ view: [0, 0, 612, 792], getTextContent: async () => ({ items: pages[n - 1] }) }) }
+    return (await convertPdf(pdf, { scan: { title: '', author: '', textPages: pages.length, entries: [], language: 'en' }, ...(rules ? { rules } : {}) }))!.chapters.flatMap(chapter => chapter.paragraphs)
+  }
+  const poem = (y: number) => POEM.map((line, i) => at(line, 90, y - i * 14))
+  it('keeps its lines, one stanza a paragraph, inside a page of prose', async () => {
+    const items = [...prose(1).slice(0, 6), ...poem(610), ...poem(500), ...prose(1).slice(23)]
+    const out = await paragraphs([items, prose(2)])
+    expect(out.filter(paragraph => paragraph === POEM.join('\n'))).toHaveLength(2)
+    expect((await paragraphs([items, prose(2)], 11)).join('')).not.toContain('\n')
+  })
+  it('is not made of prose whose lines happen to open on capitals', async () => {
+    const lines = ['The council of the harbour, which had met above the chandlery since the first lamps of the town', 'Harbour were lit, was asked by the keepers of the lamps to say what oil might be bought for', 'Ember and Fjord, and the clerk of the council, whose name was Osprey, wrote to the merchants of', 'Larch and Juniper, who sold the best oil that was to be had along that coast in those years, and']
+    expect((await paragraphs([[...lines.map((line, i) => at(line, 72, 720 - i * 14)), ...prose(1).slice(4)], prose(2)])).join('')).not.toContain('\n')
+  })
+})
+

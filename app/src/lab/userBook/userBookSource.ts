@@ -14,7 +14,7 @@ import { isUserBookId } from './userBookId'
 import { userBookLanguage } from './userBookLanguage'
 import { registerBookOpening, registerChapterDividers, registerChapterStructure } from '../labParagraphStyle'
 import { bookFigures } from '../labFigures'
-import { registerShakespeareSpeakers } from '../labVerseLines'
+import { registerNewlineVerseLines, registerShakespeareSpeakers } from '../labVerseLines'
 
 const editions = new Map<string, UserBookEdition>()
 const editionLists = new Map<string, Edition[]>()
@@ -102,6 +102,8 @@ export function registerUserBook(bookId: string, given: UserBookEdition): void {
   for (const chapter of edition.chapters) registerChapterStructure(chapter)
   // Rules 13: a part's title page stands above the heading of the chapter it opens.
   for (const chapter of edition.chapters) registerChapterDividers(chapter.title, chapter.dividers)
+  // A PDF's verse (rules 12) keeps its lines, as Tinct's own poems do.
+  if (editionSource(edition) === 'pdf') for (const chapter of edition.chapters) registerNewlineVerseLines(chapter.paragraphs)
   // A play's speakers ("NORA. …") are set as labels, as in Tinct's own plays.
   if (edition.speakers) for (const chapter of edition.chapters) registerShakespeareSpeakers(chapter.paragraphs)
   const first = edition.chapters[0]

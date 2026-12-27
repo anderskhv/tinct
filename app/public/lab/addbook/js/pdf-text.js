@@ -270,7 +270,30 @@
       }
     }
     if (rules >= 11 && scanned) countNotes(out);
+    if (rules >= 12 && !scanned) markVerse(out);
     return { lines: out, body, scanned };
+  }
+  // Verse: four lines or more in a row that each open on a capital, all stop well short of the column's edge and mostly run on
+  // without a sentence's end (a paragraph whose lines happen to open on names reaches the edge). In a book that is mostly
+  // verse the column is as wide as its lines, so few may reach it, and shorter runs at a page's head or foot are verse too.
+  const OPENS_LINE = /^[“"‘'(\[—]*\p{Lu}/u;
+  function markVerse(lines) {
+    const body = lines.filter(l => l.kind === 'body' && l.words >= 3), widths = body.map(l => l.x2 - l.x).sort((a, b) => a - b);
+    if (body.length < 4) return;
+    const full = widths[Math.floor(widths.length * 0.95)] * 0.97;
+    const runs = [];
+    lines.forEach((l, i) => {
+      if (l.kind !== 'body' || l.citation || !OPENS_LINE.test(l.text) || l.words > 16 || /[.…]{4,}|(?:\. ){3,}/.test(l.text)) return;
+      const prev = lines[i - 1], run = runs.at(-1);
+      if (run && run.at(-1) === prev && prev.n === l.n && prev.col === l.col && Math.abs(prev.size - l.size) < 0.6) run.push(l); else runs.push([l]);
+    });
+    const runsOn = run => run.slice(0, -1).filter(l => !/[.!?:”"’)\]\d]$/.test(l.text)).length;
+    const verse = run => run.filter(l => l.x2 - l.x >= full).length <= run.length * 0.3 && runsOn(run) >= (run.length - 1) / 3
+      && run.reduce((sum, l) => sum + l.words, 0) >= run.length * 3;
+    let set = runs.filter(run => run.length >= 4 && verse(run));
+    if (set.reduce((sum, run) => sum + run.length, 0) >= body.length * 0.5) set.push(...runs.filter(run => run.length < 4));
+    else set = set.filter(run => run.every(l => l.x2 - l.x < full * 0.9));
+    for (const run of set) for (const l of run) l.verse = true;
   }
   // A scan's list of notes at the end: OCR drops numbers ("Manent, The City, 27." for 3.) and misreads them ("50." for 56.,
   // "V7." for 77.). The list counts one by one, so a note's number is set where the numbers read on both sides of it, or the
@@ -577,7 +600,8 @@
     const joined = counts.get(first + rest) || 0;
     return whole ? counts.get(word) >= joined : prefix && !joined && (counts.has(rest) || OWN_HYPHEN.test(first));
   }
-  const clean = text => text.replace(/­/g, '').replace(/\s+/g, ' ').trim();
+  // A verse line's end is kept (paragraphsOf); everything else is one space.
+  const clean = text => text.replace(/­/g, '').replace(/[^\S\n]+/g, ' ').trim();
 
   // Column geometry per page and column: where its lines start and end, its line pitch, a hanging
   // indent (`hang`: a reference list's entries), and its justified blocks set in from the margin.
@@ -685,6 +709,14 @@
         continue;
       }
       const g = geo.get(l.n + '|' + l.col) || { left: l.x, right: l.x2, pitch: l.size * 1.3 };
+      if (l.verse || cur?.verse) {
+        // One stanza a paragraph, its lines kept as Tinct's own poems keep them; where the poem has no stanzas, at a sentence's
+        // end after a dozen lines.
+        const over = !cur || !l.verse || !cur.verse || (prev.n === l.n && prev.y - l.y > g.pitch * 1.5) || (cur.verse >= 12 && /[.!?][”"’']*$/.test(prev.text));
+        if (over) { flush(); cur = { text: l.text, kind: null, page: l.n, breaks: [], ...(l.verse ? { verse: 1 } : {}) } }
+        else { if (l.n !== prev.n) cur.breaks.push([wordCount(clean(cur.text)), l.n]); cur.text += '\n' + l.text; cur.verse++ }
+        prev = l; continue;
+      }
       // Set in by an em or, on a printed page after a sentence's end, a little less.
       const inset = rules >= 12 && !scanned && prev && ending.test(prev.text) ? 0.8 : 1, indented = l.x - g.left > l.size * inset;
       let fresh = !cur || cur.kind === 'heading';
