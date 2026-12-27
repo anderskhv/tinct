@@ -182,6 +182,8 @@ Owner ruling 26 Dec 2026 (he chose "Soft leaf" of three prototypes, branch `clau
 
 In any window (27 Dec 2026): the copies stand on whole pixels, the photographed spine laid over the turn stays between the columns, and a book that changes size during a turn (window resized, chat docked) ends it.
 
+On a machine that cannot keep up (27 Dec 2026): where the soft leaf takes over 160 ms to be drawn lying flat, the earlier leaf (above, `620 ms`) takes its place before anything has moved, with the same words, highlights and notes; after two such turns it is the leaf for the rest of the session.
+
 Backward turn: the mirror image. Hold the old right page; the leaf is the old left page with the new right page on its back, turning over the spine to the right. The light still comes from the upper left, so the leaf darkens as it lifts and brightens as it falls.
 
 Into another chapter (owner ruling 10 Dec 2026; DESIGN-RULES 5.7): the same turn. The next chapter's text arrives a moment after the press and settles over a few renders, so at the press the old spread is copied and held, still, over the book; once the chapter has arrived and its pages and place have settled (at most 1200 ms), the turn above runs from those copies. Nothing of the arriving chapter shows before the turn. When the chapter is slow enough for its loading leaf (N-11) or fails (N-64), the held copies are lifted without a turn. A biblical book's half-title and a part title turn with their page.

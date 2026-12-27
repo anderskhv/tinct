@@ -85,7 +85,7 @@ await Promise.all([
           // A mark on the uncovered page must never be painted over the leaf passing it.
           const under = layer?.querySelector('.nr-leaf-under'), strip = layer?.querySelector('.nr-strip')
           const below = !under || !strip || (Number(getComputedStyle(under).zIndex) || 0) <= (Number(getComputedStyle(strip).zIndex) || 0) && getComputedStyle(under).isolation === 'isolate' && !!(under.compareDocumentPosition(strip) & 4)
-          window.__f.push({ below, length: layer?.querySelector('.nr-strip')?.getAnimations()[0]?.effect.getTiming().duration ?? 0, moving: !!layer?.querySelector('.nr-strip'), live: live ? getComputedStyle(live).visibility : null, copies: copies.length, arrived })
+          window.__f.push({ below, moving: !!layer?.querySelector('.nr-strip'), live: live ? getComputedStyle(live).visibility : null, copies: copies.length, arrived })
           // Until the leaf has moved and landed (a slow machine takes longer than the turn's own time), 10 s at most.
           const moving = window.__f.at(-1).moving
           moved ||= moving
@@ -103,35 +103,13 @@ await Promise.all([
     }
     for (const [key, name] of [['ArrowRight', 'turn-forward'], ['ArrowLeft', 'turn-back']]) {
       const frames = await turn(key, name), moving = frames.filter(f => f.moving)
-      const length = Math.max(...moving.map(f => f.length), 0)
-      ok(`N1 ${name}: the leaf moved`, moving.length > 5, { moving: moving.length, frames: frames.length, length })
+      ok(`N1 ${name}: the leaf moved (in ${moving.length} frames)`, moving.length > 5, { frames: frames.length })
       ok(`N1 ${name}: no mark hangs still over the moving page`, moving.every(f => f.live !== 'visible'), moving.filter(f => f.live === 'visible').length + ' of ' + moving.length)
       const forward = key === 'ArrowRight'
       ok(`N1 ${name}: the pages with notes carry them through the turn`, moving.filter(f => (forward ? f.copies : f.arrived) > 0).length >= moving.length - 2, moving.slice(0, 6))
       ok(`N1 ${name}: a mark on the uncovered page lies under the leaf`, moving.every(f => f.below))
       ok(`N1 ${name}: the pages without notes show none`, moving.every(f => (forward ? f.arrived : f.copies) === 0), moving.find(f => (forward ? f.arrived : f.copies)))
       ok(`N1 ${name}: the layer is empty afterwards and the marks are shown`, !frames.at(-1).moving && frames.at(-1).live !== 'hidden', frames.at(-1))
-    }
-    // MEASURE ONLY, to be taken out again: what makes the soft leaf slow in WebKit without a graphics card.
-    if (safari) {
-      const L = '.nr-soft-leaf .nr-strip'
-      const without = { soft: '', curl: '', lights: `${L} > .nr-strip-light{display:none!important}`, pale: `${L} > .nr-leaf-inner + .nr-strip-light{display:none!important}`, gradients: `${L} > .nr-strip-light{background:#000!important}`, facetclip: `${L}{clip-path:none!important}`, groundclip: '.nr-soft-leaf{clip-path:none!important}', shadow: '.nr-cast-shadow{display:none!important}', held: '.nr-soft-leaf .is-held{display:none!important}', words: `${L} [data-testid="nr-text"]{display:none!important}`, copies: `${L} > .nr-leaf-inner{display:none!important}`, backs: `${L}.is-arriving{display:none!important}`, fold: '.nr-still-fold{display:none!important}', 'lights and clips': `${L} > .nr-strip-light{display:none!important} .nr-soft-leaf,${L}{clip-path:none!important}`, again: '' }
-      await page.evaluate(() => { const soft = window.nrSoftLeaf; Object.defineProperty(window, 'nrSoftLeaf', { configurable: true, get: () => window.__curl ? undefined : soft }) })
-      console.log('MEASURE shadow drawn', await page.waitForFunction(() => window.nrSoftLeaf?.shaded(), null, { timeout: 60000 }).then(() => true, () => false))
-      for (const [name, css] of Object.entries(without)) {
-        await page.evaluate(([css, curl]) => { window.__curl = curl; let e = document.getElementById('measure'); if (!e) { e = document.createElement('style'); e.id = 'measure'; document.head.append(e) } e.textContent = css }, [css, name === 'curl'])
-        const out = []
-        for (const key of ['ArrowRight', 'ArrowLeft']) {
-          const seen = await page.evaluate(key => new Promise(done => {
-            const at = []; let moved = false, still = 0; const from = performance.now()
-            const tick = () => { const on = !!document.querySelector('.nr-leaf-layer .nr-strip'); if (on) at.push(Math.round(performance.now() - from)); moved ||= on; still = moved && !on ? still + 1 : 0; if (still < 6 && performance.now() - from < 8000) requestAnimationFrame(tick); else done(at) }
-            requestAnimationFrame(tick); window.dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true }))
-          }), key)
-          out.push(`${seen.length} [${seen.slice(0, 14).join(' ')}]`); await page.waitForTimeout(500)
-        }
-        console.log('MEASURE without', name, '|', out.join(' | '))
-      }
-      await page.evaluate(() => document.getElementById('measure')?.remove())
     }
     const after = await marks(page)
     ok('N1: after turning back both marks are where they were', JSON.stringify(after.map(m => [Math.round(m.l), Math.round(m.t)])) === JSON.stringify(before.map(m => [Math.round(m.l), Math.round(m.t)])), { before, after })
