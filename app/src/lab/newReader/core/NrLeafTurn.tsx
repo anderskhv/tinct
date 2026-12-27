@@ -30,6 +30,9 @@ import type { SoftLeaf } from './softLeaf'
 export interface NrTurn { direction: 'next' | 'previous'; nonce: number }
 
 const FADE_MS = 200
+/** Longer than this to draw the soft leaf where it lies, ms, and the turn would be over in a few frames. A Mac takes 50 to
+ *  140; GitHub's machine without a graphics card took 217 to 370 and showed 3 frames of the turn (27 Dec 2026). */
+const SLOW = 160
 /** The desktop's own leaf (softLeaf.ts), once it is in and where it turns; else NrLeafCurl's. */
 const softLeaf = (layer: HTMLElement | null) => { const soft = (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf; return soft && layer && soft.wanted(layer) ? soft : null }
 /** The longest a held spread waits for its chapter (the reader gives up waiting for the chapter to settle after 1200 ms). */
@@ -56,6 +59,16 @@ function motionMode(): 'turn' | 'fade' | 'none' {
 function onPixels(wrap: HTMLElement) {
   const box = wrap.getBoundingClientRect()
   return { left: Math.floor(box.left), top: Math.floor(box.top), x: box.left - Math.floor(box.left), y: box.top - Math.floor(box.top) }
+}
+
+/** One page of the live spread: its text and its box. */
+function arrived(wrap: HTMLElement, side: Side) {
+  const spine = wrap.getBoundingClientRect(), middle = spine.left + spine.width / 2
+  const column = [...visiblePassage(wrap)?.querySelectorAll<HTMLElement>('[data-testid="nr-text"]') ?? []].find(el => {
+    const box = el.getBoundingClientRect()
+    return box.width > 0 && (box.left + box.width / 2 < middle) === (side === 'left')
+  })
+  return { column, page: wrap.querySelector(`:scope > .nr-book .nr-page.is-${side}`)?.getBoundingClientRect() }
 }
 
 /** The painted passage of the page wrap (not a measuring copy). */
@@ -245,8 +258,8 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     const parts = { folding, held, unfolding, forward }
     const soft = softLeaf(layer)
     this.turning(true)
-    const lift = (start: () => Animation[]) => {
-      requestAnimationFrame(() => {
+    const lift = (start: () => Animation[], soft: SoftLeaf | null, now = false) => {
+      const mark = () => {
         if (!layer.contains(held)) return
         // The page coming into view under the leaf wears its own, below everything that moves.
         const under = document.createElement('div')
@@ -256,17 +269,39 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
         if (under.childElementCount) layer.prepend(under)
         const marks = copyMarks(wrap, heldSide)
         if (marks.length) for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) inner.append(...marks.filter(mark => soft?.shows(inner, mark) ?? true).map(mark => mark.cloneNode(true)))
-      })
+      }
+      if (now) mark(); else requestAnimationFrame(mark)
       this.keepUp(layer, wrap, foldSide, heldSide, soft)
       // The snapshots are already in place. Start every track on the same
       // paint tick, unless a newer turn or unmount has taken their place.
-      requestAnimationFrame(() => { if (layer.contains(held)) this.run(start()) })
+      requestAnimationFrame(() => {
+        if (!layer.contains(held)) return
+        this.run(start())
+        if (soft) judge(soft, this.running)
+      })
+    }
+    // The soft leaf's first frame shows it lying flat. Where drawing that took too long, the simpler leaf takes its place
+    // before a second is drawn, so nothing has moved. A machine that keeps up only reads the clock.
+    const judge = (soft: SoftLeaf, turning: Animation[]) => {
+      const from = performance.now()
+      requestAnimationFrame(() => {
+        const took = performance.now() - from
+        // Out of sight a page draws no frames: that says nothing about the machine.
+        if (took < SLOW || took > 2000 || document.hidden || this.running !== turning || !soft.tooSlow()) return
+        this.running = []
+        for (const animation of turning) animation.cancel()
+        const { column, page } = arrived(wrap, heldSide)
+        soft.whole(folding, quiet)
+        soft.whole(unfolding, quiet, column, page)
+        layer.replaceChildren()
+        lift(mountCurl(layer, parts), null, true)
+      })
     }
     if (soft) {
       // The old pages lie over the new, still, while the leaf is cut from them in a task of its own: with the page's
       // own change in one task, a slow machine stood still for longer than a frame may take (V4). It lays its own strokes (keepUp).
       marked = []
-      const cut = () => { if (snapshot === this.cutting) lift(soft.mount(layer, parts, { quiet, copyPrint, bindingAtRest })) }
+      const cut = () => { if (snapshot === this.cutting) lift(soft.mount(layer, parts, { quiet, copyPrint, bindingAtRest }), soft) }
       this.cutting = snapshot
       if (WHOLE) cut()
       else {
@@ -275,7 +310,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
         port1.onmessage = () => { port1.close(); cut() }
         port2.postMessage(null)
       }
-    } else lift(mountCurl(layer, parts))
+    } else lift(mountCurl(layer, parts), null)
     // The first synchronous paint precedes final justification. The reader
     // measures the strokes again in its next frame. Carry those exact SVGs
     // onto the still-hidden back of the sheet, without recopying its text.
@@ -314,11 +349,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
         const box = el.getBoundingClientRect()
         return box.width > 0 && (box.left + box.width / 2 < middle) === (heldSide === 'left')
       })
-      const column = [...visiblePassage(wrap)?.querySelectorAll<HTMLElement>('[data-testid="nr-text"]') ?? []].find(el => {
-        const box = el.getBoundingClientRect()
-        return box.width > 0 && (box.left + box.width / 2 < middle) === (heldSide === 'left')
-      })
-      const page = wrap.querySelector(`:scope > .nr-book .nr-page.is-${heldSide}`)?.getBoundingClientRect()
+      const { column, page } = arrived(wrap, heldSide)
       if (column && page && column.querySelector('.lab-highlight-stroke')) soft?.restroke(column, page)
       const now = live.map(el => el.outerHTML).join()
       if (now !== printed) {
