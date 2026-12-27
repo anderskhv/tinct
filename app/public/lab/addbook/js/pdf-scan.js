@@ -58,9 +58,35 @@
     perItem.sort((p, q) => p - q);
     return varied >= lines.length * 0.6 && perItem[Math.floor(perItem.length / 2)] <= 1;
   }
+  const itemSize = it => Math.hypot(it.transform[2], it.transform[3]) || it.height || 0;
+  function openingMarks(items) {
+    const out = [...items];
+    let opens = true;
+    items.forEach((it, i) => {
+      if (!it || typeof it.str !== 'string' || !it.transform) return;
+      const text = it.str.trim();
+      if (!text) { if (it.hasEOL) opens = true; return }
+      const first = opens;
+      opens = !!it.hasEOL;
+      if (!first || it.hasEOL || !/^(?:\d{1,3}|[*†‡§¶]{1,3})$/.test(text)) return;
+      const next = items.slice(i + 1, i + 4).find(q => q && typeof q.str === 'string' && q.transform && q.str.trim());
+      if (!next) return;
+      const size = itemSize(it), em = itemSize(next), rise = it.transform[5] - next.transform[5], gap = next.transform[4] - it.transform[4] - (it.width || 0);
+      if (size <= em * 0.87 && rise > em * 0.08 && rise < em * 0.75 && gap > -1 && gap < em * 2.5 && /^[\p{L}“"‘'(\[]/u.test(next.str.trim())) {
+        out[i] = { ...it, str: text + ' ', transform: [...next.transform.slice(0, 4), it.transform[4], next.transform[5]] };
+      }
+    });
+    return out;
+  }
   // `raise` (pdf-text.js converter 10): a raised number after a word stays on it as raised digits ("freedom,¹²", "m²").
   const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-  function textRows(items, { raise = false } = {}) {
+  // Old-style figures and small capitals in an older font's private codes (Adobe's "oneoldstyle" U+F731, "Asmall" U+F761).
+  const PRIVATE = /[\uF730-\uF739\uF761-\uF77A]/g;
+  const printed = s => s.replace(PRIVATE, c => String.fromCharCode(c.charCodeAt(0) - 0xF700));
+  // `marks` (converter 11): old-style figures are read, and a raised number opening a line ("¹ It follows that …", a footnote)
+  // stands on the line it opens instead of a row of its own, where it was taken for a page number.
+  function textRows(items, { raise = false, marks = false } = {}) {
+    if (marks) items = openingMarks((items || []).map(it => it && typeof it.str === 'string' && it.str.search(PRIVATE) >= 0 ? { ...it, str: printed(it.str) } : it));
     const rows = [];
     // On a word-box OCR page a word joins the line of the word before it when it follows it in the text
     // stream, with no line end (hasEOL) between, to its right and roughly level: grouping by y alone split

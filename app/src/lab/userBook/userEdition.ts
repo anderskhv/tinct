@@ -73,7 +73,9 @@ export type UserEditionSource = 'epub' | 'pdf' | 'ocr'
 // 9: opening verse, ornaments and scanned initials. Existing v8 books retain their text anchors.
 // 10 (27 Dec 2026): footnote numbers stay on their words as raised digits (they were lost, or glued on as plain figures);
 // a line that stops on "and", "of" or a comma runs on before a capital. Books converted earlier keep their paragraphs.
-export const PDF_TEXT_CONVERTER = 10
+// 11 (28 Dec 2026): footnotes found wherever they stand at a page's foot and run on over the page, small type kept,
+// old-style figures read, a scan's note numbers set from their order (pdf-text.js).
+export const PDF_TEXT_CONVERTER = 11
 /**
  * The format of a recognised (OCR) edition assembled in the account (§3 of the PDF editions plan).
  * 2 (15 Oct 2026): captions and algorithm boxes kept, a paper's numbered sections as chapters.
@@ -83,7 +85,7 @@ export const OCR_EDITION_FORMAT = 2
 /** The rule sets each source's stored editions may have been made with. */
 export const EDITION_CONVERTERS: Readonly<Record<UserEditionSource, readonly number[]>> = {
   epub: USER_EDITION_CONVERTERS,
-  pdf: [8, 9, PDF_TEXT_CONVERTER],
+  pdf: [8, 9, 10, PDF_TEXT_CONVERTER],
   ocr: [1, OCR_EDITION_FORMAT],
 }
 /** The rules a new conversion from each source uses. */

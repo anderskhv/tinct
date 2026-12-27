@@ -1,0 +1,93 @@
+/** Footnotes, small type and misread note numbers in a PDF's Tinct text (converter 11, 28 Dec 2026). Made-up pages. */
+import { createRequire } from 'node:module'
+import { fileURLToPath } from 'node:url'
+import { beforeAll, describe, expect, it } from 'vitest'
+import type { UserBookEdition } from './userEdition'
+
+const require = createRequire(import.meta.url)
+const JS = fileURLToPath(new URL('../../../public/lab/addbook/js/', import.meta.url))
+type Item = { str: string; transform: number[]; width: number; fontName: string; hasEOL?: boolean }
+type Page = { n: number; x0: number; y0: number; w: number; h: number; rows: unknown[] }
+let textRows: (items: Item[], options?: { raise?: boolean; marks?: boolean }) => Array<{ text: string }>
+let fromPages: (pages: unknown[], scan: unknown, letters?: null, asks?: null, rules?: number) => UserBookEdition | null
+beforeAll(() => {
+  require(JS + 'pdf-scan.js'); require(JS + 'pdf-text.js')
+  const g = globalThis as unknown as { TinctPdfScan: { textRows: typeof textRows }; TinctPdfText: { fromPages: typeof fromPages } }
+  textRows = g.TinctPdfScan.textRows; fromPages = g.TinctPdfText.fromPages
+})
+
+const at = (str: string, x: number, y: number, size = 10, fontName = 'f'): Item => ({ str, transform: [size, 0, 0, size, x, y], width: str.length * size * 0.48, fontName })
+const PROSE = [
+  'the harbour kept its lamps alight through every month of the long winter, and the men who', 'tended them were paid by the town, whose council met above the chandlery on the first day of',
+  'each quarter to hear what oil had cost and which of the lamps had failed in the storms, for', 'no ship would put in where the lights could not be trusted, and no merchant would insure one',
+  'that did; so the accounts were read aloud, and disputed, and at last agreed by a show of hands', 'before the members went down to supper in the room below them and spoke of something else',
+]
+const WORDS = 'amber basalt cedar dune ember fjord gorse heron inlet juniper kelp larch marram nettle osprey plover quartz reed sedge tern umber vetch willow yarrow zephyr'.split(' ')
+/** `lines` lines of running text from the top of the page, ending a sentence on the last. */
+const prose = (lines: number, start = 0) => Array.from({ length: lines }, (_, i) => `${WORDS[(start * 7 + i) % WORDS.length]} ${WORDS[(start + i * 3) % WORDS.length]} ${PROSE[(start + i) % PROSE.length]}` + (i === lines - 1 ? '.' : ''))
+const column = (texts: string[], top: number, size = 10, pitch = size * 1.3) => texts.map((t, i) => at(t, 72, top - i * pitch, size))
+const page = (n: number, items: Item[]): Page => ({ n, x0: 0, y0: 0, w: 612, h: 792, rows: textRows(items, { raise: true, marks: true }) })
+const scan = (textPages: number, entries: unknown[] = []) => ({ title: 'The Harbour', author: '', textPages, entries, language: 'en' })
+const convert = (pages: Page[], rules = 11, entries: unknown[] = []) => fromPages(pages, scan(pages.length, entries), null, null, rules)!
+const bodyOf = (e: UserBookEdition) => e.chapters.flatMap(c => c.paragraphs.slice(0, (c as { notes?: number }).notes ?? Infinity))
+const notesOf = (e: UserBookEdition) => e.chapters.flatMap(c => { const n = (c as { notes?: number }).notes; return n === undefined ? [] : c.paragraphs.slice(n + 1) })
+/** A line of text with a raised number after it. */
+const marked = (text: string, number: string, y: number) => { const line = at(text, 72, y); return [line, at(number, 72 + line.width, y + 3.5, 6)] }
+
+describe('footnotes at the foot of a page', () => {
+  const note = (number: string, text: string, y: number) => [at(number, 72, y, 8), at(text, 84, y, 8)]
+  const first = [
+    ...column(prose(20), 720), ...marked('and the lamps were lit.', '1', 460),
+    ...note('1', 'Minutes of the council, the second book, where the cost of oil is entered for each quarter', 400),
+    ...Array.from({ length: 24 }, (_, i) => at(`of the year and the names of the keepers are given in full, page ${i + 3},`, 84, 390 - i * 10, 8)),
+  ]
+  const second = [
+    ...column(prose(20, 2), 720), ...marked('and nobody asked again.', '2', 460),
+    at('which the clerk copied out fair in the spring.', 84, 130, 8), ...note('2', 'The same, page 40.', 120),
+  ]
+  it('are found however high they reach, and a note running over the page is one note', () => {
+    const edition = convert([page(1, first), page(2, second)])
+    expect(notesOf(edition)).toHaveLength(2)
+    expect(notesOf(edition)[0]).toMatch(/^1 Minutes of the council.*copied out fair in the spring\.$/)
+    expect(notesOf(edition)[1]).toBe('2 The same, page 40.')
+    expect(bodyOf(edition).join(' ')).not.toMatch(/Minutes|copied out fair|The same, page/)
+    expect(bodyOf(edition).join(' ')).toMatch(/lamps were lit\.¹.*nobody asked again\.²/)
+  })
+  it('keep a line that opens with a year or a sum inside its note', () => {
+    const items = [...column(prose(20), 720), ...marked('and the lamps were lit.', '1', 460),
+      ...note('1', 'The council sat twice in the spring, and the clerk noted that of the lamps then burning', 140), at('24 were new and the rest had been mended in the autumn before.', 84, 130, 8)]
+    expect(notesOf(convert([page(1, items)]))).toEqual(['1 The council sat twice in the spring, and the clerk noted that of the lamps then burning 24 were new and the rest had been mended in the autumn before.'])
+  })
+})
+
+describe('text of its own size', () => {
+  it('stays on a page set small throughout', () => {
+    const pages = [page(1, column(prose(40), 720)), page(2, column(prose(40, 1), 720)), page(3, column(prose(60, 2), 720, 7))]
+    const words = (rules: number) => bodyOf(convert(pages, rules)).join(' ').split(/\s+/).length
+    expect(words(10)).toBeLessThan(words(11) * 0.8)
+  })
+  it('is no caption when its sentence opens with a figure\'s name', () => {
+    const items = [...column(prose(12), 720), at('Figure 1 shows how the price of oil rose in the years when the harbour was rebuilt, and', 72, 540), ...column(prose(12), 527)]
+    expect(bodyOf(convert([page(1, items)], 10)).join(' ')).not.toContain('Figure 1 shows')
+    expect(bodyOf(convert([page(1, items)])).join(' ')).toContain('Figure 1 shows how the price of oil rose')
+  })
+})
+
+describe('note numbers a scan misreads', () => {
+  const ocr = (marks: string[]) => marks.map((mark, k) => {
+    const rows = [...prose(5, k), `${PROSE[k % PROSE.length].slice(0, 60)} and so to the end${mark}`]
+    return page(k + 1, column(rows, 720))
+  })
+  const last = (marks: string[]) => bodyOf(convert(ocr(marks))).join(' ').match(/to the end\S*/g)
+  it('are set from the marks and their order', () => {
+    expect(last(['.1', '.2', '.3', '.4', '.5', '.6', '.7', '.8', '.9', '.!°', '.!!', '.!?', '.”!3', '.14'])).toEqual(
+      ['to the end.¹', 'to the end.²', 'to the end.³', 'to the end.⁴', 'to the end.⁵', 'to the end.⁶', 'to the end.⁷', 'to the end.⁸', 'to the end.⁹', 'to the end.¹⁰', 'to the end.¹¹', 'to the end.¹²', 'to the end.”¹³', 'to the end.¹⁴'])
+  })
+  it('stay as they were read where two numbers fit', () => {
+    const out = last(['.1', '.?', '.4', '.5', '.6', '.7', '.8', '.9', '.10', '.11', '.12'])!
+    expect(out.slice(0, 3)).toEqual(['to the end.¹', 'to the end.?', 'to the end.⁴'])
+  })
+  it('are left alone in a text with few of them, and an exclamation is no note', () => {
+    expect(last(['!', '.®', '!”', '?', '.', '!'])!.join('')).not.toMatch(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/)
+  })
+})

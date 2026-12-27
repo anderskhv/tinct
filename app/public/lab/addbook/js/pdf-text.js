@@ -58,13 +58,19 @@
   // 9: keep attributed opening verse, distinguish a missing initial from a missing word.
   // 10 (27 Dec 2026): footnote numbers stay on their words as raised digits; a line that stops on "and", "of" or a comma runs
   // on before a capital ("Adam Smith and" | "Karl Marx").
-  const PDF_TEXT_CONVERTER = 10;
+  // 11 (28 Dec 2026): a page's footnotes are the small lines at its foot from a numbered one on, however high they reach, and
+  // run on over the page (footNotes); a page of small type keeps its text; "Figure 1 shows …" is a sentence, no
+  // caption; old-style figures are read; a note's own number stays on it; a scan's misread note numbers are set from their
+  // order (misreadNotes, countNotes).
+  const PDF_TEXT_CONVERTER = 11;
   const CHAPTER_PAGES = 20;
   const S = () => global.TinctPdfScan;
 
   const median = list => { if (!list.length) return 0; const s = [...list].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] };
   const norm = s => String(s || '').toLowerCase().replace(/­/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
   const TERMINAL = /[.?!:"”’)\]]$/;
+  // From converter 11 on a sentence ends before its note's raised number too ("economic value.¹⁷").
+  const TERMINAL_NOTED = /[.?!:"”’)\]][⁰¹²³⁴⁵⁶⁷⁸⁹]*$/, terminal = rules => rules >= 11 ? TERMINAL_NOTED : TERMINAL;
   const FOOTNOTE_MARK = /^(?:\d{1,3}|[*†‡§¶])(?:[.)]?\s|\s*\p{Lu})/u;
   const CAPTION = /^(?:fig(?:ure)?|table|tab|plate|chart|diagram)\.?\s*\d+/i;
   // A numbered section heading: "2.", "1.1", "3.15" and its title.
@@ -117,12 +123,26 @@
     const slots = new Set();
     for (const p of pages) for (const r of p.rows) if (!api.isPageNumber(r.text) && isFurniture(p, r) && edge(p, r)) slots.add(Math.round(r.y - p.y0) + '|' + r.size);
     const inSlot = (p, r) => edge(p, r) && r.words <= 12 && slots.has(Math.round(r.y - p.y0) + '|' + r.size);
-    const kept = pages.map(p => ({ ...p, rows: p.rows.filter(r => keep(p, r) || (!isFurniture(p, r) && !inSlot(p, r) && r.text.trim())) }));
+    // A page's last line that closes the block above it (a note's "13 WtF, ‘Key Recommendations’, p. 37.") is no running foot,
+    // which stands apart or repeats word for word.
+    const unnumbered = r => r.text.replace(/\d+/g, '0'), often = Math.max(3, pages.length * 0.1);
+    const printed = new Map();
+    if (rules >= 11) for (const p of pages) for (const t of new Set(p.rows.map(unnumbered))) printed.set(t, (printed.get(t) || 0) + 1);
+    const closes = (p, r) => {
+      if (rules < 11 || r.ocr || r.y - p.y0 > p.h * 0.12 || !/\p{L}{3}/u.test(r.text) || printed.get(unnumbered(r)) >= often) return false;
+      if (p.rows.some(q => q !== r && Math.abs(q.size - r.size) < 0.3 && q.y > r.y && q.y - r.y < r.size * 1.5 && q.x < r.x2 && q.x2 > r.x && /\p{L}{3}/u.test(q.text))) return true;
+      const note = /^(\d{1,3})\s/.exec(r.text), number = note && note[1].replace(/\d/g, d => RAISED[d]);
+      return !!note && p.rows.some(q => q.size > r.size && new RegExp('(?<![' + RAISED + '])' + number + '(?![' + RAISED + '])').test(q.text));
+    };
+    const kept = pages.map(p => ({ ...p, rows: p.rows.filter(r => keep(p, r) || (((!isFurniture(p, r) && !inSlot(p, r)) || closes(p, r)) && r.text.trim())) }));
     const body = api.bodyOf(kept.flatMap(p => p.rows));
     if (!body) return { lines: [], body: null, scanned: false };
     const scanned = isScan(kept.flatMap(p => p.rows), body);
     const out = [];
     let endnotes = false;
+    // A text layer that is OCR, or gives no number raised, has its notes' numbers misread or not at all.
+    const loose = scanned || !kept.some(p => p.rows.some(r => /[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(r.text)));
+    const open = { last: null, size: 0, unfinished: false };
     for (const [pageIndex, p] of kept.entries()) {
       // A printed Notes section is part of the text. A run of numbered
       // citations is neither a diagram nor a set of footnotes to move.
@@ -136,7 +156,7 @@
       const { rows, pictures } = picturesOf(p, body, keep, rules >= 9 && scanned, r => inNotes(r) && numbered(r), pages[pageIndex].rows);
       // A scan's page set small throughout (an index, a bibliographical note; Problems of Philosophy, 30 Oct 2026 corpus) is
       // text, not the lettering inside a figure: its own body size tells small from smaller.
-      const local = scanned ? api.bodyOf(rows) : null, small = (local && local.chars >= 300 && local.size < body.size ? local.size : body.size) * 0.8;
+      const local = scanned || rules >= 11 ? api.bodyOf(rows) : null, small = (local && local.chars >= 300 && local.size < body.size ? local.size : body.size) * 0.8;
       const ordered = sameBaseline(readingOrder([...rows.map(r => ({ ...r, text: r.text.replace(BRACKET_PIECES, ' ').replace(/\s+/g, ' ').trim() })).filter(r => r.text), ...pictures].sort((a, b) => b.y - a.y || a.x - b.x), p.x0 || 0, p.w || 612), body);
       // Separately set verse above a signed attribution. Require a consistent
       // left edge, a gap above the verse and multiple mid-sentence capitals.
@@ -155,11 +175,13 @@
       });
       const left = columnLeft(ordered, body);
       const labels = stackedLabels(ordered, body, left);
+      const foot = rules >= 11 ? footNotes(ordered, ordered.some(r => fullSize(r, body)) || !local ? body : local, open, loose) : null;
       let inFoot = false, caption = null, bodySeen = false;
       const start = out.length;
       for (let [i, r] of ordered.entries()) {
         if (inNotes(r) && !r.figure) {
-          out.push({ ...r, n: p.n, kind: noteHead && r.y === noteHead.y ? 'heading' : 'body', citation: numbered(r) });
+          out.push({ ...r, n: p.n, kind: noteHead && r.y === noteHead.y ? 'heading' : 'body', citation: numbered(r),
+            ...(rules >= 11 && scanned && !(noteHead && r.y === noteHead.y) ? { listed: numbered(r) || /^\S{1,3}[.,]\s+\p{Lu}/u.test(r.text) || (!!ordered[i - 1] && ordered[i - 1].y - r.y > r.size * 1.8) ? 'opens' : 'runs' } : {}) });
           continue;
         }
         if (verse.has(i)) { out.push({ ...r, n: p.n, kind: 'line' }); continue }
@@ -169,12 +191,13 @@
           ordered[i - 1]?.y - r.y > body.size * 1.65 && (!ordered[i + 1] || r.y - ordered[i + 1].y > body.size * 1.65)) {
           out.push({ ...r, n: p.n, text: '* * *', kind: 'line' }); continue;
         }
+        if (foot?.has(i)) { out.push({ ...r, n: p.n, kind: 'foot', mark: foot.get(i) }); caption = null; continue }
         if (labels.has(i)) continue;
         if (r.figure) { out.push({ ...r, n: p.n, kind: 'figure' }); caption = null; inFoot = false; continue }
         const low = r.y - p.y0 < p.h * 0.25;
         if (caption && isCell(r, caption, left, body) && caption.y - r.y < body.size * 6) continue;
         // A caption and the lines that continue it, close below, in its own size.
-        if (CAPTION.test(r.text) && r.size <= body.size * 1.05) {
+        if (CAPTION.test(r.text) && r.size <= body.size * 1.05 && (rules < 11 || captionLine(r, ordered[i - 1], body))) {
           // A table's or a diagram's cells set just above its caption (not at the column's margin,
           // a few words each) are part of it.
           while (out.length > start && isCell(out.at(-1), r, left, body)) { const cell = out.pop(); r = { ...r, y: Math.max(r.y, cell.y) } }
@@ -182,13 +205,13 @@
         }
         if (caption && r.size === caption.size && caption.y - r.y < r.size * 1.8 && r.col === caption.col) { caption = r; continue }
         caption = null;
-        if (r.size < body.size * 0.92 && low && (FOOTNOTE_MARK.test(r.text) || inFoot)) { inFoot = true; out.push({ ...r, n: p.n, kind: 'foot' }); continue }
+        if (!foot && r.size < body.size * 0.92 && low && (FOOTNOTE_MARK.test(r.text) || inFoot)) { inFoot = true; out.push({ ...r, n: p.n, kind: 'foot' }); continue }
         inFoot = false;
         // The lettering inside a figure or a chart: small text that is not a note. On a scan a chapter's title set smaller than
         // its text ("THE EXISTENCE OF MATTER" under "CHAPTER II" at 8 against 11; Problems of Philosophy, In the Land of the Blue
         // Gown) stands in capitals above the page's first line of text: it stays, as a heading.
         const smallTitle = scanned && !bodySeen && r.size >= small * 0.7 && r.words <= 12 && !/\p{Ll}{2}/u.test(r.text) && api.headingLike(r);
-        if (r.size < small && !smallTitle) continue;
+        if (r.size < small && !smallTitle && !(rules >= 11 && smallProse(r))) continue;
         if (r.words >= 6 && Math.abs(r.size - body.size) <= body.size * 0.25) bodySeen = true;
         let heading = smallTitle || (r.size >= body.size * 1.15 && r.words <= 16 && api.headingLike(r)) || subheading(r, body, p);
         // On a scan a chapter's first line beside its drop cap gets a tall box ("R. SHERLOCK HOLMES, who"; The Hound of the
@@ -205,7 +228,100 @@
         out.push({ ...r, n: p.n, kind: heading ? 'heading' : 'body' });
       }
     }
+    if (rules >= 11 && scanned) countNotes(out);
     return { lines: out, body, scanned };
+  }
+  // A scan's list of notes at the end: OCR drops numbers ("Manent, The City, 27." for 3.) and misreads them ("50." for 56.,
+  // "V7." for 77.). The list counts one by one, so a note's number is set where the numbers read on both sides of it, or the
+  // two after a list's first notes, agree on it.
+  function countNotes(lines) {
+    const notes = lines.filter(l => l.listed === 'opens');
+    for (const l of lines) if (l.listed) { l.citation = l.listed === 'opens'; l.runs = l.listed === 'runs' }
+    const read = notes.map((l, i) => { const m = /^(\d{1,3})[.,)]/.exec(l.text); return m ? Number(m[1]) - i : null });
+    // How far the numbers read run ahead of the count, on a note with a neighbour within three that agrees.
+    const firm = read.map((d, i) => d !== null && read.some((e, j) => j !== i && Math.abs(j - i) <= 3 && e === d) ? d : null);
+    notes.forEach((l, i) => {
+      const before = firm.slice(0, i).filter(d => d !== null).at(-1), after = firm.slice(i + 1).find(d => d !== null);
+      const ahead = firm[i] ?? (before === after ? before : before === undefined && after === 1 ? after : null);
+      if (ahead == null) return;
+      l.text = `${i + ahead}. ` + l.text.replace(/^\S{0,2}\d\S{0,2}\s+(?=[\p{Lu}“"])/u, '');
+    });
+  }
+  // A line of small type that is text and no lettering inside a figure: eight words or more, mostly letters.
+  const smallProse = r => r.words >= 8 && (r.text.match(/\p{L}/gu) || []).length >= r.text.replace(/\s/g, '').length * 0.6;
+  // A caption names its figure and stops, or goes on with a title ("Table 2. …", "Figure 3: …", "Table 1 Research Findings").
+  // "Figure 1 shows …" and a line whose sentence began on the line above are text.
+  function captionLine(r, above, body) {
+    const rest = r.text.replace(CAPTION, '').replace(/^(?:[.-]\d+)*[a-z]?(?=\W|$)/i, '');
+    if (/^\s+\p{Ll}/u.test(rest) || /^[,;)]/.test(rest)) return false;
+    return !(above && !above.figure && above.col === r.col && above.size === r.size && Math.abs(r.size - body.size) < body.size * 0.05
+      && above.y - r.y < r.size * 1.6 && above.words >= 5 && !TERMINAL.test(above.text));
+  }
+  // A page's footnotes: in each column the lines smaller than the text at its foot, from the first that opens with a note's
+  // number on; and the lines above that one, or alone at the foot, that carry on a note of the page before. The number is a
+  // note's when the page's text carries it raised, or when it follows the last note's (numbers may begin again at 1), so
+  // "1990 and GNP" or "24 percent of …" opening a line of a note is no new note.
+  // `open`: the last note so far. -> index in `ordered` -> the note's number or sign, or null for a line running on.
+  const fullSize = (r, body) => !r.figure && r.size > body.size * 0.93 && r.words >= 4;
+  const NOTE_OPENS = /^(\d{1,3}|[*†‡§¶]{1,3})[.)]?\s*(?=["“‘'(\[]*\p{L}|\d)/u;
+  const SCAN_NOTE = /^(?:[*†‡§¶^•»«]{1,2}|\d{1,3}[*'’"]?|\d?[*?])\s*(?=["“‘'(\[]*\p{Lu}|\d?[IVX]+,)/u;
+  const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  function footNotes(ordered, body, open, loose) {
+    const out = new Map(), columns = new Map();
+    ordered.forEach((r, i) => { const k = String(r.col); if (!columns.has(k)) columns.set(k, []); columns.get(k).push(i) });
+    if (!ordered.some(r => fullSize(r, body))) { open.unfinished = false; return out }
+    const raised = new Set();
+    for (const r of ordered) if (r.size > body.size * 0.93) {
+      for (const m of r.text.matchAll(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g)) raised.add(Number(m[0].replace(/./g, c => RAISED.indexOf(c))));
+      for (const m of r.text.matchAll(/\S([*†‡§¶]{1,3})(?=\W|$)/g)) raised.add(m[1]);
+    }
+    let any = false;
+    for (const list of columns.values()) {
+      let from = list.length;
+      while (from > 0 && !ordered[list[from - 1]].figure && ordered[list[from - 1]].size <= body.size * 0.93) from--;
+      const tail = list.slice(from);
+      if (!tail.length) continue;
+      if (loose) {
+        // Its sizes wander and its numbers are misread ("*", "^", "8*"): any mark that opens a line opens a note, a quotation
+        // mark ("'I have consulted …") only on a line set in from the others.
+        const at = tail.map(i => ordered[i]), edge = Math.min(...at.filter(r => r.words >= 4).map(r => r.x));
+        const opens = r => FOOTNOTE_MARK.test(r.text) || SCAN_NOTE.test(r.text) || (/^["'’]{1,2}\s?\p{Lu}/u.test(r.text) && r.x > edge + r.size * 0.5);
+        let first = at.findIndex(opens);
+        if (first < 0) continue;
+        any = true;
+        const before = at.slice(0, first);
+        if (open.unfinished && before.length && at.slice(1, first + 1).every((r, k) => at[k].y - r.y < r.size * 1.7)) first = 0;
+        tail.slice(first).forEach((i, k) => out.set(i, opens(ordered[i]) || (!k && !before.length) ? '*' : null));
+        continue;
+      }
+      const marks = new Map();
+      let last = null;
+      tail.forEach((i, k) => {
+        const m = NOTE_OPENS.exec(ordered[i].text);
+        if (!m) return;
+        const sign = !/\d/.test(m[1]), value = sign ? m[1] : Number(m[1]);
+        const next = last === null ? (raised.has(value) || (!sign && (value === 1 || (open.last !== null && value > open.last && value <= open.last + 3))))
+          : sign ? raised.has(value) : typeof last !== 'number' || (value > last && (value <= last + 2 || raised.has(value)));
+        if (next && value !== 0) { marks.set(k, value); last = value }
+      });
+      const size = marks.size ? ordered[tail[[...marks.keys()][0]]].size : open.size;
+      const same = i => Math.abs(ordered[i].size - size) <= Math.max(0.6, size * 0.06);
+      const gap = k => k > 0 ? ordered[tail[k - 1]].y - ordered[tail[k]].y : Infinity;
+      let start = marks.size ? [...marks.keys()][0] : tail.length;
+      if (open.unfinished) {
+        let k = start;
+        while (k > 0 && same(tail[k - 1]) && (k === tail.length || gap(k) < size * 1.7)) k--;
+        const opener = ordered[tail[k]], above = from + k > 0 ? ordered[list[from + k - 1]] : null;
+        if (k < start && (/^[\p{Ll}\d(]/u.test(opener.text) || open.broken || !above || above.y - opener.y > size * 1.7)) start = k;
+      }
+      if (start >= tail.length) continue;
+      any = true;
+      tail.slice(start).forEach((i, k) => out.set(i, marks.get(start + k) ?? null));
+      const end = ordered[tail.at(-1)];
+      Object.assign(open, { last: typeof last === 'number' ? last : open.last, size, broken: !TERMINAL.test(end.text) });
+    }
+    open.unfinished = any;
+    return out;
   }
   // A scan's text layer: words in their own boxes (textRows' ocr), or one font throughout a long book, its line sizes
   // wandering (an OCR layer set line by line: In the Land of the Blue Gown) or not (Problems of Philosophy's, set by mupdf;
@@ -386,8 +502,8 @@
 
   // Column geometry per page and column: where its lines start and end, its line pitch, a hanging
   // indent (`hang`: a reference list's entries), and its justified blocks set in from the margin.
-  function geometry(lines) {
-    const by = new Map();
+  function geometry(lines, rules) {
+    const by = new Map(), ending = terminal(rules);
     for (const l of lines) {
       if (l.kind !== 'body') continue;
       const k = l.n + '|' + l.col;
@@ -400,9 +516,12 @@
       const gaps = [];
       for (let i = 1; i < list.length; i++) { const g = list[i - 1].y - list[i].y; if (g > 0 && g < list[i].size * 3) gaps.push(g) }
       const left = Math.min(...list.map(l => l.x)), right = Math.max(...list.map(l => l.x2));
-      let hang = hangOf(list, left, right);
+      let hang = hangOf(list, left, right, ending);
       // A list running on from the page or column before: its entries at the top belong to it.
-      if (carry && (!hang || Math.abs(hang.d - carry) <= 1)) {
+      // Not a page of prose after it, whose lines at the margin run on from the line above (converter 11).
+      const margin = rules >= 11 && carry ? list.filter((l, i) => i > 0 && atMargin(l, left)) : [];
+      const prose = margin.length >= 3 && margin.filter(l => ending.test(list[list.indexOf(l) - 1].text)).length < margin.length * 0.5;
+      if (carry && !prose && (!hang || Math.abs(hang.d - carry) <= 1)) {
         hang ??= { d: carry, lines: new Set() };
         for (const l of list) { if (!(atMargin(l, left) || Math.abs(l.x - left - hang.d) <= 1)) break; if (hang.lines.has(l)) break; hang.lines.add(l) }
       }
@@ -415,14 +534,14 @@
   // A hanging indent: lines at the margin followed by lines set in by the same amount, at least
   // three times, where the line at the margin runs on (not the short last line of a paragraph, as
   // before a book's indented first lines). The lines it holds, from its first entry on: { d, lines }, or null.
-  function hangOf(list, left, right) {
+  function hangOf(list, left, right, ending) {
     const by = new Map();
     for (let i = 1; i < list.length; i++) {
       const m = list[i - 1], l = list[i];
       if (!atMargin(m, left) || l.x - left <= l.size || l.x - left > l.size * 4) continue;
-      const d = Math.round(l.x - left), ends = m.x2 - m.x < (right - left) * 0.8 && TERMINAL.test(m.text);
+      const d = Math.round(l.x - left), ends = m.x2 - m.x < (right - left) * 0.8 && ending.test(m.text);
       const n = by.get(d) || { runs: 0, all: 0, sentences: 0, from: i - 1 };
-      n.all++; if (!ends) n.runs++; if (TERMINAL.test(m.text)) n.sentences++;
+      n.all++; if (!ends) n.runs++; if (ending.test(m.text)) n.sentences++;
       by.set(d, n);
     }
     // Paragraphs indented on their first line follow a line ending a sentence, even one set full to a justified
@@ -463,7 +582,7 @@
   // (Strauss, Ten Essays: "…something that is," closes a paragraph).
   const UNFINISHED = /(?:^|\s)(?:and|or|of|the|a|an|to|in|with|by|for|from|as|at|on|but|that|which|than|is|was|were|are|his|her|its|their)$/u;
   function paragraphsOf(lines, geo, hyphenated, indents, scanned = lines.some(l => l.ocr), rules = PDF_TEXT_CONVERTER) {
-    const paras = [], notes = [];
+    const paras = [], notes = [], ending = terminal(rules);
     let cur = null, prev = null, note = null;
     const waiting = [];
     const flush = () => { if (cur) paras.push(cur); paras.push(...waiting.splice(0)); cur = null; prev = null };
@@ -473,7 +592,10 @@
       if (l.kind === 'figure') { const fig = { text: l.text, kind: null, page: l.n, breaks: [], figure: l.figure }; if (cur && cur.kind !== 'heading' && l.figure?.kind !== 'equation') waiting.push(fig); else { flush(); paras.push(fig) } continue }
       if (l.kind === 'line' || l.kind === 'byline') { flush(); paras.push({ text: l.text, kind: l.kind, page: l.n, breaks: [] }); continue }
       if (l.kind === 'foot') {
-        if (!note || FOOTNOTE_MARK.test(l.text) || l.n !== note.last.n) { if (note) notes.push(note); note = { text: l.text, page: l.n, breaks: [], last: l } }
+        if (rules >= 11 && note && l.mark == null) {
+          if (l.n !== note.last.n) note.breaks.push([wordCount(clean(note.text)), l.n]);
+          note.text = joinLine(note.text, l.text, hyphenated); note.last = l;
+        } else if (!note || rules >= 11 || FOOTNOTE_MARK.test(l.text) || l.n !== note.last.n) { if (note) notes.push(note); note = { text: l.text, page: l.n, breaks: [], last: l } }
         else { note.text = joinLine(note.text, l.text, hyphenated); note.last = l }
         continue;
       }
@@ -492,7 +614,7 @@
           // In a justified block set in from the margin (an abstract), a line is short against the block.
           const edge = g.blocks.get(l) !== undefined && g.blocks.get(l) === g.blocks.get(prev) ? g.blocks.get(l) : null;
           const short = edge != null ? prev.x2 < edge - (edge - prev.x) * 0.2 : prev.x2 - prev.x < (pg.right - pg.left) * 0.8;
-          const gap = prev.y - l.y > g.pitch * 1.5, ends = short && TERMINAL.test(prev.text);
+          const gap = prev.y - l.y > g.pitch * 1.5, ends = short && ending.test(prev.text);
           // Set in further than the line before: a first line, a display, a quotation.
           // On a scan the lines beside a drop cap step in by its width, the first by a little less ("IR HENRY BASKERVILLE and" |
           // "Dr. Mortimer were ready"; Hound): a line stepping in from one already set in runs on.
@@ -500,10 +622,10 @@
           if (g.hang?.lines.has(l)) fresh = gap || atMargin(l, g.left) || l.x - (g.left + g.hang.d) > l.size;
           else if (edge != null) fresh = gap || stepIn || ends;
           // On a scan a line set in after one set in that runs on (the lines beside a drop cap) is the same paragraph.
-          else fresh = gap || (indented && !(scanned && prev.x - g.left > prev.size && l.x >= prev.x - l.size * 0.5 && !TERMINAL.test(prev.text) && prev.x2 - prev.x >= (pg.right - pg.left) * 0.5)) || stepIn || ends;
+          else fresh = gap || (indented && !(scanned && prev.x - g.left > prev.size && l.x >= prev.x - l.size * 0.5 && !ending.test(prev.text) && prev.x2 - prev.x >= (pg.right - pg.left) * 0.5)) || stepIn || ends;
         } else {
           // Onto the next column or page.
-          const runsOn = /^\p{Ll}/u.test(l.text) || !TERMINAL.test(prev.text);
+          const runsOn = /^\p{Ll}/u.test(l.text) || !ending.test(prev.text);
           const pg = geo.get(prev.n + '|' + prev.col) || g;
           const full = prev.x2 - prev.x >= (pg.right - pg.left) * 0.8;
           // In a reference list, an entry starts at the margin; its indented lines run on.
@@ -516,7 +638,7 @@
       // after a dot leader, which ends a form field or a contents entry ("box 1 ..... 1a" | "b Household").
       const unfinished = rules >= 10 && prev && (UNFINISHED.test(prev.text) || (!scanned && /\p{L},$/u.test(prev.text)));
       if (fresh && cur && cur.kind !== 'heading' && prev && (/^\p{Ll}/u.test(l.text) || (unfinished && /^[“‘"']?\p{Lu}\p{L}/u.test(l.text) && Math.abs(l.size - prev.size) < 0.6)) && !/\.{4,}/.test(prev.text)
-        && (!TERMINAL.test(prev.text) || /\p{L}-$/u.test(prev.text))) {
+        && (!ending.test(prev.text) || /\p{L}-$/u.test(prev.text))) {
         const pg = geo.get(prev.n + '|' + prev.col) || g;
         const fullPrev = prev.x2 - prev.x >= (pg.right - pg.left) * 0.8 && prev.words >= 5;
         const tooFar = prev.n === l.n && prev.col === l.col && prev.y - l.y > g.pitch * 2.2;
@@ -525,6 +647,7 @@
       // A line opening with a bullet is a list item of its own ("• Pentium® processors" | "• P6 family processors").
       if (!fresh && cur && cur.kind !== 'heading' && /^[•▪◦‣●■□–]\s/u.test(l.text) && /^[•▪◦‣●■□–]\s/u.test(cur.text)) fresh = true;
       if (l.citation) fresh = true;
+      else if (l.runs && cur && cur.kind !== 'heading') fresh = false;
       if (fresh) {
         flush();
         cur = { text: l.text, kind: null, page: l.n, breaks: [], inset: scanned && l.x - g.left > l.size * 1.5 };
@@ -865,6 +988,112 @@
     }
     return out;
   }
+  // A scan's note numbers as OCR misreads them, small and raised: 16 as "!®", 25 as "?°", 71 as "”!". One mark says little; the
+  // book's marks in order say much, since its notes count upwards. Each word that ends in such a mark is weighed against every
+  // number it could be (what the characters are misread for), and the whole run is read at once. A number is set only where
+  // every other reading of the run is clearly worse (MARGIN); any other mark stays as OCR left it.
+  const MISREAD = {
+    '!': { 1: 2 }, '’': { 1: 1, 7: 1 }, "'": { 1: 1, 7: 1 }, '”': { 7: 1.5, 1: 0.3 }, '"': { 7: 1.2, 1: 0.5 }, '?': { 2: 1, 3: 1, 7: 0.8, 8: 0.8, 9: 0.8 },
+    '*': { 4: 1, 3: 0.9, 5: 0.8, 2: 0.6, 6: 0.5, 8: 0.5, 9: 0.5 }, '®': { 6: 1.1, 8: 1.1, 9: 1, 5: 0.6, 0: 0.3 }, '©': { 5: 0.9, 6: 1, 8: 0.9, 9: 0.9 },
+    '°': { 0: 1, 9: 1, 8: 0.9, 6: 1, 5: 0.8, 3: 0.6 }, '>': { 5: 1.4, 3: 0.8 }, '§': { 5: 1, 8: 0.9, 6: 0.8 },
+  };
+  // What it costs to leave out a word whose ending can hardly be anything but a mark ("power.!®").
+  const LEFT_OUT = -1.5;
+  const MARGIN = 1.5, MOST_NOTES = 999, FEWEST = 8;
+  function likely(mark, value) {
+    const want = String(value), one = (c, d) => /\d/.test(c) ? (c === d ? 2.5 : -1.5) : MISREAD[c]?.[d] ?? -1;
+    const at = (a, b) => { let t = 0; for (let i = 0; i < a.length; i++) t += one(a[i], b[i]); return t };
+    if (mark.length === want.length) return at(mark, want);
+    const [long, short] = mark.length > want.length ? [mark, want] : [want, mark];
+    if (long.length - short.length > 1) return -9;
+    let best = -9;
+    for (let i = 0; i < long.length; i++) { const cut = long.slice(0, i) + long.slice(i + 1); best = Math.max(best, long === mark ? at(cut, short) : at(short, cut)) }
+    return best - 1.2;
+  }
+  // The readings of a word that ends in a mark: [{ base, mark }], its closing quotation mark counted with the word or not.
+  function noteReadings(word) {
+    const out = [];
+    for (let cut = word.length - 1; cut > 0 && word.length - cut <= 3; cut--) {
+      const base = word.slice(0, cut), mark = word.slice(cut);
+      if (!/^[!?*®°©§>”’"'\d]+$/.test(mark) || !/\p{L}{2}\S*$|\p{Lu}[.,;:!?”’"')\]]+$/u.test(base) || !/[\p{L})\].,;:!?”’"']$/u.test(base) || /[*®°©§>][.,;:!?”’"')\]]*$/.test(base)) continue;
+      const closed = /[.,;:!?)\]”’"']$/.test(base);
+      if (/^[!?]$/.test(mark) ? !/[.,;:]”?$|[!?]”$/.test(base) : /^[”’"']+$/.test(mark) ? !(mark.length === 2 && /[.,!?]["”’']$/.test(base)) : !closed && /^[”’"'!?]/.test(mark)) continue;
+      if (/\d$/.test(mark) && REFERENCE_WORD.test(base)) continue;
+      out.push({ base, mark });
+    }
+    return out;
+  }
+  const REFERENCE_WORD = /(?:^|\W)(?:pp?|vv?|ll?|nn?|nos?|vols?|chs?|chap|figs?|secs?|sect|arts?|bks?|cap|c|lib|tom)\.$/iu;
+  function misreadNotes(chapters) {
+    const found = [];
+    chapters.forEach((chapter, c) => chapter.paragraphs.forEach((text, i) => {
+      if (i >= (chapter.notes ?? Infinity) || chapter.kinds?.[i] === 'heading') return;
+      for (const m of text.matchAll(/\S+/g)) {
+        if (!/[!?*®°©§>”’"'\d]$/.test(m[0])) continue;
+        const readings = noteReadings(m[0]);
+        if (readings.length) found.push({ chapter: c, paragraph: i, at: m.index, word: m[0], readings, sign: /[*®°©§>]/.test(m[0].slice(-3)) || /[.,;:][”"]?[!?]+$/.test(m[0]) });
+      }
+    }));
+    if (found.length < FEWEST) return;
+    const top = Math.min(MOST_NOTES, found.length * 2 + 20), size = top + 1, GAPS = 5, gap = 0.9, again = -3, midway = -4;
+    const emit = found.map(f => { const e = new Float64Array(size).fill(-9); for (const r of f.readings) for (let v = 1; v <= top; v++) e[v] = Math.max(e[v], likely(r.mark, v)); return e });
+    const opens = found.map((f, i) => i > 0 && f.chapter !== found[i - 1].chapter);
+    const best = a => a.reduce((x, y) => Math.max(x, y), -Infinity);
+    // before[i][v]: the best reading of the marks before i whose last number is v; after[i][v]: of those from i on, after a v.
+    const before = [new Float64Array(size).fill(-Infinity)], came = [];
+    before[0][0] = 0;
+    found.forEach((f, i) => {
+      let a = before[i];
+      const left = f.sign ? LEFT_OUT : 0;
+      if (opens[i]) { a = Float64Array.from(a); a[0] = Math.max(a[0], best(a) + again); before[i] = a }
+      const b = a.map(x => x + left), into = new Float64Array(size).fill(i ? -Infinity : midway);
+      for (let v = 1; v <= top; v++) { for (let g = 0; g <= GAPS && v - 1 - g >= 0; g++) into[v] = Math.max(into[v], a[v - 1 - g] - g * gap); b[v] = Math.max(b[v], into[v] + emit[i][v]) }
+      came.push(into); before.push(b);
+    });
+    const after = Array(found.length + 1);
+    after[found.length] = new Float64Array(size);
+    for (let i = found.length - 1; i >= 0; i--) {
+      const n = after[i + 1], a = n.map(x => x + (found[i].sign ? LEFT_OUT : 0));
+      for (let v = 0; v <= top; v++) for (let g = 0; g <= GAPS && v + 1 + g <= top; g++) a[v] = Math.max(a[v], emit[i][v + 1 + g] + n[v + 1 + g] - g * gap);
+      if (opens[i]) for (let v = 1; v <= top; v++) a[v] = Math.max(a[v], a[0] + again);
+      after[i] = a;
+    }
+    const sure = [];
+    found.forEach((f, i) => {
+      let value = 0, first = -Infinity, second = -Infinity;
+      for (let v = 1; v <= top; v++) { const t = came[i][v] + emit[i][v] + after[i + 1][v]; if (t > first) { second = first; first = t; value = v } else if (t > second) second = t }
+      for (let v = 0; v <= top; v++) second = Math.max(second, before[i][v] + after[i + 1][v] + (f.sign ? LEFT_OUT : 0));
+      if (first - second >= MARGIN && emit[i][value] > 0) sure.push({ ...f, value });
+    });
+    if (sure.length < FEWEST) return;
+    // Figures after a stop are a note's number too, raised as they were read.
+    for (const f of found) {
+      const plain = !sure.some(q => q.paragraph === f.paragraph && q.chapter === f.chapter && q.at === f.at) && f.readings.find(r => /^[1-9]\d*$/.test(r.mark) && /\p{L}[.,;!?”’"')\]]+$/u.test(r.base));
+      if (plain) sure.push({ ...f, readings: [plain], value: Number(plain.mark) });
+    }
+    sure.sort((a, b) => a.chapter - b.chapter || a.paragraph - b.paragraph || a.at - b.at);
+    for (const f of sure.reverse()) {
+      const { base } = f.readings.reduce((a, b) => likely(b.mark, f.value) > likely(a.mark, f.value) ? b : a), list = chapters[f.chapter].paragraphs, text = list[f.paragraph];
+      list[f.paragraph] = text.slice(0, f.at) + base + String(f.value).replace(/\d/g, d => RAISED[d]) + text.slice(f.at + f.word.length);
+    }
+  }
+  // A page where one chapter ends and the next begins has both chapters' notes at its foot, under the second: each goes with
+  // the text that carries its number, and a line running on with the note it carries on.
+  function notesToTheirChapter(parts) {
+    const carries = new Map();
+    for (const part of parts) for (const l of part.lines) if (l.kind !== 'foot') for (const m of l.text.matchAll(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g)) {
+      const k = l.n + '|' + Number(m[0].replace(/./g, c => RAISED.indexOf(c)));
+      if (!carries.has(k)) carries.set(k, part);
+    }
+    let owner = null;
+    const moved = new Map(parts.map(part => [part, []]));
+    for (const part of parts) for (const l of part.lines) {
+      if (l.kind !== 'foot') { moved.get(part).push(l); continue }
+      if (l.mark != null || !owner) owner = (l.mark != null && carries.get(l.n + '|' + l.mark)) || part;
+      moved.get(owner).push(l);
+    }
+    for (const part of parts) part.lines = moved.get(part);
+  }
   function fromPages(pages, scan, letters = null, asks = null, rules = PDF_TEXT_CONVERTER) {
     if (!scan || !(scan.textPages > 0)) return null;
     // Each chapter's title on its page stays a line of text, inside a figure's crop or not.
@@ -882,7 +1111,7 @@
     const lines = documented.lines.filter(l => !lists.has(l.n) && !junk.has(l) && !noise(l)).map(l => scanned && /\^| [1lV] /.test(l.text) ? { ...l, text: bang(l.text, true) } : l).filter(l => l.text);
     if (!lines.some(l => l.kind === 'body')) return null;
     const hyphenated = hyphenatedWords(lines);
-    const geo = geometry(lines);
+    const geo = geometry(lines, rules);
     const bodyLines = lines.filter(l => l.kind === 'body');
     const indents = bodyLines.filter(l => { const g = geo.get(l.n + '|' + l.col); return g && l.x - g.left > l.size }).length >= bodyLines.length * 0.03;
     const titleKey = norm(scan.title), authorKey = norm(scan.author);
@@ -895,7 +1124,9 @@
     }
     const chapters = [];
     let figureCount = 0;
-    for (const part of splitChapters(lines, scan, pages.length, scanned)) {
+    const parts = splitChapters(lines, scan, pages.length, scanned);
+    if (rules >= 11) notesToTheirChapter(parts);
+    for (const part of parts) {
       let chapterLines = part.lines;
       // Before the document's first running text: its own title and byline are the book's, shown above it.
       if (!chapters.length) {
@@ -925,6 +1156,7 @@
       chapters.push(chapter);
     }
     if (!chapters.length) return null;
+    if (rules >= 11 && (scanned || !chapters.some(c => c.paragraphs.some(t => /[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(t))))) misreadNotes(chapters);
     return { format: 'tinct-user-edition-v1', converter: rules, source: 'pdf', title: scan.title || '', author: scan.author || '', language: scan.language || '', chapters, droppedImages: 0 };
   }
 
@@ -951,7 +1183,7 @@
       const [x0, y0, x1, y1] = page.view;
       const list = items ? await items(n) : (await page.getTextContent()).items;
       const found = regions ? await regions(n, page, list).catch(() => []) : [];
-      pages[n - 1] = { n, x0, y0, w: x1 - x0, h: y1 - y0, rows: api.textRows(list, { raise: rules >= 10 }), ...(found?.length ? { regions: found } : {}) };
+      pages[n - 1] = { n, x0, y0, w: x1 - x0, h: y1 - y0, rows: api.textRows(list, { raise: rules >= 10, marks: rules >= 11 }), ...(found?.length ? { regions: found } : {}) };
     };
     const lane = async () => {
       while (!stop && next <= count) {
@@ -1052,7 +1284,7 @@
     return null;
   }
   // A stored Tinct text this code can read as it is (its rules, not another version's).
-  const usable = e => !!e && e.format === 'tinct-user-edition-v1' && (e.source === 'pdf' ? [8, 9, PDF_TEXT_CONVERTER].includes(e.converter) : e.source === 'ocr') && Array.isArray(e.chapters) && e.chapters.length > 0;
+  const usable = e => !!e && e.format === 'tinct-user-edition-v1' && (e.source === 'pdf' ? [8, 9, 10, PDF_TEXT_CONVERTER].includes(e.converter) : e.source === 'ocr') && Array.isArray(e.chapters) && e.chapters.length > 0;
 
   // convert's options.pixels as a browser draws them: the page by pdf.js at 200 dpi (the scale the letters were measured at),
   // on white, in grey. Null without a document; a turned page, or one that cannot be drawn, gives none.
