@@ -182,6 +182,8 @@ Owner ruling 26 Dec 2026 (he chose "Soft leaf" of three prototypes, branch `clau
 
 In any window (27 Dec 2026): the copies stand on whole pixels, the photographed spine laid over the turn stays between the columns, and a book that changes size during a turn (window resized, chat docked) ends it.
 
+The time runs once the frames come in time (27 Dec 2026): while they take over 40 ms, the turn moves no further than 40 ms in each, for its first 8 frames at most. Drawing the leaf for the first time is slow in Safari and slower without a graphics card, and no longer uses up the turn.
+
 On a machine that cannot keep up (27 Dec 2026): where the soft leaf takes over 160 ms to be drawn lying flat, the earlier leaf (above, `620 ms`) takes its place before anything has moved, with the same words, highlights and notes; after two such turns it is the leaf for the rest of the session.
 
 Backward turn: the mirror image. Hold the old right page; the leaf is the old left page with the new right page on its back, turning over the spine to the right. The light still comes from the upper left, so the leaf darkens as it lifts and brightens as it falls.

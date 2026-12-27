@@ -11,6 +11,7 @@
  *     as a turn starts and ends and the leaf stays inside the book; a window resized during a turn ends it, the place kept;
  *   - on a machine too slow for it the simpler leaf takes its place before anything moves, with every word and mark, and from
  *     the second such turn on is the session's; the place is kept;
+ *   - where only its first frames are slow to draw, the turn moves a short step in each and then runs to its end;
  *   - reduced motion fades, e-ink does not move, Dark turns; a touch screen never fetches the file.
  * Playwright's pictures repaint the page: scripts/safari-turn.swift films Safari's engine itself on a Mac.
  *
@@ -220,6 +221,25 @@ const slowed = async () => {
   const fast = await open(3, { judged: true }); await fast.keyboard.press('ArrowRight'); await fast.waitForTimeout(1300)
   if (await fast.evaluate(() => sessionStorage.getItem('tinct:nr-simple-leaf')) !== null) check(false, 'one turn never decides for the session'); await fast.context().close()
 }
+// Slow to draw only its first frames, as GitHub's WebKit is (100 ms each): the turn waits for them, and is seen to move.
+const slowStart = async () => {
+  const page = await open(3, { stored: local }), start = await words(page)
+  for (const [key, name] of [['ArrowRight', 'on'], ['ArrowLeft', 'back']]) {
+    const seen = await page.evaluate(key => new Promise(done => {
+      const at = []; let still = 0, ends = 0; const from = performance.now()
+      const tick = () => {
+        const turn = document.querySelector('.nr-leaf-layer .nr-soft-leaf .nr-strip')?.getAnimations()[0]
+        if (turn) { at.push(Math.round(Number(turn.currentTime))); ends = turn.effect.getComputedTiming().endTime; if (at.length <= 5) for (const now = performance.now(); performance.now() - now < 100;); } else if (at.length) still++
+        if (still < 4 && performance.now() - from < 8000) requestAnimationFrame(tick); else done({ at, ends, landed: !document.querySelector('.nr-leaf-layer > *') })
+      }
+      requestAnimationFrame(tick); window.dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true }))
+    }), key)
+    const steps = seen.at.slice(1, 6).map((t, i) => t - seen.at[i])
+    check(seen.at.length > 10 && steps.every(step => step >= 0 && step <= 60) && seen.at.at(-1) > seen.ends * .8 && seen.landed, `slow to start, ${name}: the turn moves a short step in each slow frame, then runs to its end`, seen)
+  }
+  check(await words(page) === start, 'slow to start, on and back: the page it began on')
+  await page.context().close()
+}
 const quick = async () => {
   const page = await open(3); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1300); const start = await words(page)
   for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft']) { await page.keyboard.press(key); await page.waitForTimeout(130) }
@@ -244,7 +264,7 @@ const pressedWhileLaid = async () => {
 }
 // Two at a time: pictures of a busy machine are late.
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : ''
-const jobs = only ? only === 'windows' ? windows.map(size => () => sized(size)) : [{ pressedWhileLaid, quick, modes, themes, dragged, resized, slowed }[only]] : [...turns.map(turn => () => marked(turn)), dragged, modes, themes, touch, quick, pressedWhileLaid, resized, slowed, ...windows.map(size => () => sized(size))]
+const jobs = only ? only === 'windows' ? windows.map(size => () => sized(size)) : [{ pressedWhileLaid, quick, modes, themes, dragged, resized, slowed, slowStart }[only]] : [...turns.map(turn => () => marked(turn)), dragged, modes, themes, touch, quick, pressedWhileLaid, resized, slowed, slowStart, ...windows.map(size => () => sized(size))]
 await Promise.all([0, 1].map(async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await job() }))
 await browser.close(); close()
 console.log(failed ? `${failed} failed` : 'all good')

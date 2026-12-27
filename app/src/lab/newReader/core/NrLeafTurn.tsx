@@ -30,9 +30,11 @@ import type { SoftLeaf } from './softLeaf'
 export interface NrTurn { direction: 'next' | 'previous'; nonce: number }
 
 const FADE_MS = 200
-/** Longer than this to draw the soft leaf where it lies, ms, and the turn would be over in a few frames. A Mac takes 50 to
- *  140; GitHub's machine without a graphics card took 217 to 370 and showed 3 frames of the turn (27 Dec 2026). */
+/** Longer than this to draw the soft leaf where it lies, ms, and the simpler leaf turns instead: the next few frames cost as
+ *  much again. A Mac takes 50 to 140; GitHub's machines without a graphics card 97 to 378 (27 Dec 2026). */
 const SLOW = 160
+/** While the frames come slower than this, ms, the turn moves only so far in each, for its first 8 at most. */
+const STEP = 40
 /** The desktop's own leaf (softLeaf.ts), once it is in and where it turns; else NrLeafCurl's. */
 const softLeaf = (layer: HTMLElement | null) => { const soft = (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf; return soft && layer && soft.wanted(layer) ? soft : null }
 /** The longest a held spread waits for its chapter (the reader gives up waiting for the chapter to settle after 1200 ms). */
@@ -277,25 +279,40 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       requestAnimationFrame(() => {
         if (!layer.contains(held)) return
         this.run(start())
-        if (soft) judge(soft, this.running)
+        begin(soft, this.running)
       })
     }
-    // The soft leaf's first frame shows it lying flat. Where drawing that took too long, the simpler leaf takes its place
-    // before a second is drawn, so nothing has moved. A machine that keeps up only reads the clock.
-    const judge = (soft: SoftLeaf, turning: Animation[]) => {
-      const from = performance.now()
-      requestAnimationFrame(() => {
-        const took = performance.now() - from
+    // The turn's time runs once its frames come in time. Its first, lying flat, takes a Mac 50 to 140 ms to draw, and a
+    // machine without a graphics card as long again for the next few: with the time running, that one showed 3 frames of
+    // a turn (GitHub, 27 Dec 2026). Where the first comes in time, everything is as if it had run from the start.
+    const begin = (soft: SoftLeaf | null, turning: Animation[]) => {
+      // One already stopped is held by something else (a check looking at one moment): left alone.
+      const waiting = turning.filter(animation => animation.playState !== 'paused')
+      for (const animation of waiting) animation.pause()
+      let last = performance.now(), frame = 0, at = 0
+      const next = () => {
+        if (this.running !== turning) return
+        const took = performance.now() - last
+        last += took
+        // Where drawing the soft leaf took too long, the simpler leaf takes its place: nothing has moved.
         // Out of sight a page draws no frames: that says nothing about the machine.
-        if (took < SLOW || took > 2000 || document.hidden || this.running !== turning || !soft.tooSlow()) return
-        this.running = []
-        for (const animation of turning) animation.cancel()
-        const { column, page } = arrived(wrap, heldSide)
-        soft.whole(folding, quiet)
-        soft.whole(unfolding, quiet, column, page)
-        layer.replaceChildren()
-        lift(mountCurl(layer, parts), null, true)
-      })
+        if (soft && !frame && took >= SLOW && took <= 2000 && !document.hidden && soft.tooSlow()) {
+          this.running = []
+          for (const animation of turning) animation.cancel()
+          const { column, page } = arrived(wrap, heldSide)
+          soft.whole(folding, quiet)
+          soft.whole(unfolding, quiet, column, page)
+          layer.replaceChildren()
+          lift(mountCurl(layer, parts), null, true)
+          return
+        }
+        at += Math.min(took, STEP)
+        if (took > STEP && ++frame < 8) {
+          for (const animation of waiting) animation.currentTime = at
+          requestAnimationFrame(next)
+        } else for (const animation of waiting) animation.startTime = Number(document.timeline.currentTime) - at
+      }
+      requestAnimationFrame(next)
     }
     if (soft) {
       // The old pages lie over the new, still, while the leaf is cut from them in a task of its own: with the page's
