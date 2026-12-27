@@ -20,8 +20,9 @@ export function hostReader(href, { shown, closed }) {
   frame.dataset.tinctReader = '';
   frame.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100%;border:0;z-index:2147483600;opacity:.001;pointer-events:none;';
   const style = document.createElement('style');
-  // Nothing of the library is painted under the open book; it keeps its layout, so Back finds it as it was.
-  style.textContent = 'html.reader-open{overflow:hidden}html.reader-open body>*:not([data-tinct-reader]){visibility:hidden!important}';
+  // Nothing of the library is painted under the open book; it keeps its layout, so Back finds it as it was. The room it
+  // keeps for its scrollbar is given up meanwhile: the book was cut off there, a dark strip at the window's right.
+  style.textContent = 'html.reader-open{overflow:hidden;scrollbar-gutter:auto}html.reader-open body>*:not([data-tinct-reader]){visibility:hidden!important}';
   document.head.append(style);
   let state = 'loading', gone = false;
   const playing = [];
