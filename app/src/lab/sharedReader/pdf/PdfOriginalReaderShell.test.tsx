@@ -17,26 +17,26 @@ require('../../../../public/lab/addbook/js/margin.js')
 const margin = (globalThis as typeof globalThis & { TinctMargin: PdfOriginalUnitRules }).TinctMargin
 
 vi.mock('./PdfContinuousSurface', () => ({
-  PdfContinuousSurface: ({ onDocument, onOutline, onPageText, onVisiblePlace, onPageEnd, onSelection, requestedPlace, onScrollHost, headingActions }: {
+  PdfContinuousSurface: ({ onSourceActivate, onDocument, onOutline, onPageText, onVisiblePlace, onPageEnd, onSelection, requestedPlace, onScrollHost, headingActions }: {
     onDocument: (count: number) => void; onPageText: (page: number, text: string) => void
     onOutline?: (outline: Array<{ title: string; page: number; items: [] }>) => void
     onVisiblePlace: (place: { page: number; frac: number }) => void
     onPageEnd?: (page: number, atEnd: boolean) => void
     onSelection: (selection: { page: number; text: string; rects: [number, number, number, number, number][] }) => void
-    onScrollHost?: (host: HTMLElement | null) => void; headingActions?: Array<{ key: string; title: string; page: number; actions: Array<{ id: 'primer' | 'catchup' | 'recap' | 'quiz' | 'note'; label: string }>; onAction: (id: 'primer' | 'catchup' | 'recap' | 'quiz' | 'note', source: { page: number; text: string; rects: [number, number, number, number, number][] }) => void }>
+    onSourceActivate?: (source: { kind: 'mark' | 'card'; id: string }) => void; onScrollHost?: (host: HTMLElement | null) => void; headingActions?: Array<{ key: string; title: string; page: number; actions: Array<{ id: 'primer' | 'catchup' | 'recap' | 'quiz' | 'note'; label: string }>; onAction: (id: 'primer' | 'catchup' | 'recap' | 'quiz' | 'note', source: { page: number; text: string; rects: [number, number, number, number, number][] }) => void }>
     requestedPlace?: { page: number; frac: number }
   }) => {
     useEffect(() => { onScrollHost?.(document.querySelector('.pdf-original__scroll')); onDocument(3); onPageText(1, 'A page with usable text.'); onVisiblePlace({ page: 1, frac: .3 }) }, [])
     useEffect(() => { if (requestedPlace) requestedPages.push(requestedPlace.page) }, [requestedPlace])
     const openFinal = () => { onDocument(60); onOutline?.([{ title: 'Introduction', page: 1, items: [] }, { title: 'Chapter One', page: 11, items: [] }, { title: 'Chapter Two', page: 31, items: [] }]); onPageText(30, 'Last text on unit page 30.'); onVisiblePlace({ page: 30, frac: 0 }); onPageEnd?.(30, false) }
     const pageBounds = (node: HTMLElement | null) => { if (node) node.getBoundingClientRect = () => ({ left: 50, right: 950, top: 100, bottom: 1300, width: 900, height: 1200 } as DOMRect) }
-    return <div className="pdf-original__scroll" ref={node => { if (node) node.getBoundingClientRect = () => ({ left: 40, right: 970, top: 90, bottom: 800, width: 930, height: 710 } as DOMRect) }}>{[1, 2, 14, 30].map(page => <div key={page} className="pdf-original__page" data-page={page} ref={pageBounds} />)}<button onClick={() => onSelection({ page: 1, text: 'Selected PDF sentence.', rects: [[1, .1, .2, .3, .04]] })}>Select PDF text</button><button onClick={() => onVisiblePlace({ page: 2, frac: 0 })}>Move to PDF page 2</button><button onClick={() => { onDocument(60); onOutline?.([{ title: 'Introduction', page: 1, items: [] }, { title: 'Chapter One', page: 11, items: [] }, { title: 'Chapter Two', page: 31, items: [] }]); onPageText(14, 'Real extracted text on page 14.'); onVisiblePlace({ page: 14, frac: 0 }); onPageEnd?.(14, false) }}>Open outlined page 14</button><button onClick={() => { onDocument(12); onOutline?.([{ title: '1 Introduction', page: 2, items: [] }, { title: '2 Method', page: 4, items: [] }]); onPageText(1, 'Title and abstract of the paper.'); onVisiblePlace({ page: 1, frac: 0 }) }}>Open research paper</button><button onClick={openFinal}>Open final page top</button><button onClick={() => { openFinal(); onPageEnd?.(30, true) }}>Finish outlined unit</button>{headingActions?.map(heading => <div key={heading.key} data-testid="mock-heading-actions" aria-label={`${heading.title} actions`}>{heading.actions.map(action => <button key={action.id} onClick={() => heading.onAction(action.id, { page: heading.page, text: heading.title, rects: [[heading.page, .1, .1, .3, .03]] })}>{action.label} for {heading.title}</button>)}</div>)}<output data-testid="requested-pdf-place">{requestedPlace?.page || 0}</output><output data-testid="requested-pdf-frac">{requestedPlace?.frac ?? 0}</output></div>
+    return <div className="pdf-original__scroll" ref={node => { if (node) node.getBoundingClientRect = () => ({ left: 40, right: 970, top: 90, bottom: 800, width: 930, height: 710 } as DOMRect) }}>{[1, 2, 14, 30].map(page => <div key={page} className="pdf-original__page" data-page={page} ref={pageBounds} />)}<button onClick={() => onSourceActivate?.({ kind: 'mark', id: 'm1' })}>Click PDF mark</button><button onClick={() => onSelection({ page: 1, text: 'Selected PDF sentence.', rects: [[1, .1, .2, .3, .04]] })}>Select PDF text</button><button onClick={() => onVisiblePlace({ page: 2, frac: 0 })}>Move to PDF page 2</button><button onClick={() => { onDocument(60); onOutline?.([{ title: 'Introduction', page: 1, items: [] }, { title: 'Chapter One', page: 11, items: [] }, { title: 'Chapter Two', page: 31, items: [] }]); onPageText(14, 'Real extracted text on page 14.'); onVisiblePlace({ page: 14, frac: 0 }); onPageEnd?.(14, false) }}>Open outlined page 14</button><button onClick={() => { onDocument(12); onOutline?.([{ title: '1 Introduction', page: 2, items: [] }, { title: '2 Method', page: 4, items: [] }]); onPageText(1, 'Title and abstract of the paper.'); onVisiblePlace({ page: 1, frac: 0 }) }}>Open research paper</button><button onClick={openFinal}>Open final page top</button><button onClick={() => { openFinal(); onPageEnd?.(30, true) }}>Finish outlined unit</button>{headingActions?.map(heading => <div key={heading.key} data-testid="mock-heading-actions" aria-label={`${heading.title} actions`}>{heading.actions.map(action => <button key={action.id} onClick={() => heading.onAction(action.id, { page: heading.page, text: heading.title, rects: [[heading.page, .1, .1, .3, .03]] })}>{action.label} for {heading.title}</button>)}</div>)}<output data-testid="requested-pdf-place">{requestedPlace?.page || 0}</output><output data-testid="requested-pdf-frac">{requestedPlace?.frac ?? 0}</output></div>
   },
 }))
 vi.mock('../../../components/reader/SelectionDeskBar', () => ({
-  SelectionDeskBar: ({ onAsk, onAskQuestion, onExplain, onSwatch, onNote, onMore, onHighlight, onListen, state, color }: { onHighlight: () => void; state: string; color: string; onAsk: () => void; onAskQuestion: (s: string) => void; onExplain: () => void; onSwatch: (c: 'sage') => void; onNote: () => void; onMore: (id: 'quiz' | 'define') => void; onListen?: () => void }) => <div role="toolbar">
+  SelectionDeskBar: ({ onAsk, onAskQuestion, onExplain, onSwatch, onNote, onMore, onHighlight, onListen, onRemove, state, color }: { onRemove?: () => void; onHighlight: () => void; state: string; color: string; onAsk: () => void; onAskQuestion: (s: string) => void; onExplain: () => void; onSwatch: (c: 'sage') => void; onNote: () => void; onMore: (id: 'quiz' | 'define') => void; onListen?: () => void }) => <div role="toolbar">
     {onListen && <button onClick={onListen}>Listen from the selection</button>}
-    <button onClick={onHighlight}>Apply PDF {color}</button>{state === 'colors' && <span>PDF palette</span>}<button onClick={onAsk}>Compose PDF question</button><button onClick={() => onAskQuestion('Why?')}>Ask this PDF</button><button onClick={onExplain}>Explain this PDF</button>
+    <button onClick={onHighlight}>Apply PDF {color}</button>{state === 'colors' && <span>PDF palette</span>}{state === 'existing' && <button onClick={onRemove}>Remove PDF highlight</button>}<button onClick={onAsk}>Compose PDF question</button><button onClick={() => onAskQuestion('Why?')}>Ask this PDF</button><button onClick={onExplain}>Explain this PDF</button>
     <button onClick={() => onSwatch('sage')}>Highlight sage</button><button onClick={onNote}>Note PDF</button><button onClick={() => onMore('quiz')}>Quiz this PDF</button><button onClick={() => onMore('define')}>Define this PDF</button>
   </div>,
 }))
@@ -1198,4 +1198,34 @@ it('offers Listen from here on a selection while the PDF can be read aloud, star
   rerender(<PdfOriginalReaderShell title="Own PDF" owner="o" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={() => {}} services={{ ...listenServices(idleAudio({ available: false, unavailable: true })), listenAt }} />)
   fireEvent.click(screen.getByRole('button', { name: 'Select PDF text' }))
   expect(screen.queryByRole('button', { name: 'Listen from the selection' })).toBeNull()
+})
+
+it('removes the highlight clicked on the page, over both its pages, and puts it back with Undo', () => {
+  const mark = (id: string, page: number, text = 'Marked words.', at = 5) => ({ id, page, text, rects: [[.1, .2, .3, .04]], color: 'gold', at })
+  const restore = vi.fn(() => true), removeMark = vi.fn((_id: string) => restore)
+  const services: PdfOriginalReaderServices = { marks: [mark('m1', 1), mark('m2', 2), mark('other', 1, 'Other words.', 9)], cards: [], saveHighlight: vi.fn(() => true), saveNote: vi.fn(() => true),
+    removeMark, removeCard: vi.fn(() => null), ask: vi.fn(async () => null), saveCard: vi.fn(() => false) }
+  render(<PdfOriginalReaderShell title="Own PDF" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={() => {}} services={services} />)
+  fireEvent.click(screen.getByText('Click PDF mark'))
+  fireEvent.click(screen.getByText('Remove PDF highlight'))
+  expect(removeMark.mock.calls.map(call => call[0])).toEqual(['m1', 'm2'])
+  expect(screen.getByText(/Highlight removed\./)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(restore).toHaveBeenCalledTimes(2)
+})
+
+it('goes on where the voice paused while its page is in view, and reads from the screen once the reader has moved on', () => {
+  const resume = vi.fn(() => true), listenFromScreen = vi.fn(async () => true), listen = vi.fn()
+  const services = (page: number): PdfOriginalReaderServices => ({ marks: [], cards: [], saveHighlight: vi.fn(() => true), saveNote: vi.fn(() => true), removeMark: vi.fn(() => null), removeCard: vi.fn(() => null),
+    ask: vi.fn(async () => null), saveCard: vi.fn(() => false), listen, listenFromScreen,
+    audio: { speed: 1, setSpeed: vi.fn(), playing: false, pause: vi.fn(), available: true, resume, paused: true, page } })
+  // Page 2 was read; page 1 is the one at the top of the screen, page 2 is in view under it.
+  const view = render(<PdfOriginalReaderShell title="Own PDF" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={() => {}} services={services(2)} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Listen' }))
+  expect(resume).toHaveBeenCalledOnce()
+  expect(listen).not.toHaveBeenCalled(); expect(listenFromScreen).not.toHaveBeenCalled()
+  view.rerender(<PdfOriginalReaderShell title="Own PDF" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={() => {}} services={services(50)} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Listen' }))
+  expect(resume).toHaveBeenCalledOnce()
+  expect(listenFromScreen).toHaveBeenCalledOnce(); expect(listen).not.toHaveBeenCalled()
 })

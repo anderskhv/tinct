@@ -37,6 +37,10 @@ export interface NrSelectionBarProps {
   text: string
   /** Where the press ended, used only when no selected word is painted. */
   fallback: { x: number; y: number }
+  /** An own PDF's original pages have no painted words: the passage's line boxes in the window, read as it scrolls. */
+  lines?: () => DeskBox[]
+  /** An own PDF: read aloud from the passage (a row in More). */
+  onListen?: () => void
   /** Desktop: where the pointer let go (production's deskBarPlace takes the bar to that side). */
   cursor?: { x: number; y: number }
   /** Ask; `seed` is the first character typed over the selection (type-to-ask), which goes into the Ask field. */
@@ -134,6 +138,8 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
   }, [props.text, fallback.x, fallback.y])
 
   // ── Where the bar stands: production's rules (R-088) ──────────────────────────────────────────────────────────
+  const linesRef = useRef(props.lines)
+  linesRef.current = props.lines
   const cursorSide = useRef<{ key: string; end: boolean; dx: number } | null>(null)
   useLayoutEffect(() => {
     const at = () => {
@@ -153,7 +159,8 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       if (phone) {
         // LabPhoneBar: 12px below the selection's last line, above its first line when there is no room; across the
         // screen 12px from each edge (rule 7.10).
-        const boxes = words.flatMap(node => Array.from(node.getClientRects())).filter(box => box.width && box.height && box.bottom > 0 && box.top < window.innerHeight)
+        const boxes = (words.length ? words.flatMap(node => Array.from(node.getClientRects(), boxOf)) : linesRef.current?.() ?? [])
+          .filter(box => box.right > box.left && box.bottom > box.top && box.bottom > 0 && box.top < window.innerHeight)
         const header = document.querySelector('[data-testid="nr-header"]')?.getBoundingClientRect().bottom ?? 60
         const height = el.offsetHeight || 100
         const top = boxes.length ? Math.min(...boxes.map(box => box.top)) : fallback.y
@@ -171,10 +178,9 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       const nodes = leaf ? words.filter(node => leafOf(node) === leaf) : words
       const host = nodes[0]?.closest('.continuous-reader')?.getBoundingClientRect()
       if (host) { bounds.top = Math.max(bounds.top, host.top); bounds.bottom = Math.min(bounds.bottom, host.bottom) }
-      const boxes = nodes.flatMap(node => Array.from(node.getClientRects()))
+      const boxes = (nodes.length ? nodes.flatMap(node => Array.from(node.getClientRects(), boxOf)) : linesRef.current?.() ?? [])
         .filter(box => box.right > box.left && box.bottom > box.top && box.bottom > bounds.top && box.top < bounds.bottom)
-        .map(boxOf)
-      if (words.length && !boxes.length) { setPlace(null); return }
+      if ((words.length || linesRef.current) && !boxes.length) { setPlace(null); return }
       const point = { left: fallback.x, right: fallback.x, top: fallback.y, bottom: fallback.y }
       const lines = firstAndLastLine(boxes) ?? { first: point, last: point }
       const mid = (box: DeskBox) => (box.top + box.bottom) / 2
@@ -422,10 +428,12 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
         else if (row === 'share-image') props.onShare?.()
         else if (row === 'define') props.onDefine()
         else if (row === 'show-page') props.onShowPage?.()
+        else if (row === 'listen') props.onListen?.()
       }}
       shareable={!!props.onShare}
       showPage={!!props.onShowPage}
       pageRow={!!props.ownPdf}
+      listen={!!props.onListen}
       place={deskMorePlace}
       frame={deskFrame}
     />

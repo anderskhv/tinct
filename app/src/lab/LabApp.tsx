@@ -12554,6 +12554,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         open={tocOpen}
         bookId={book.bookId || 'bible'}
         title={nrBookTitle}
+        author={book.bookAuthor || undefined}
         editionKey={prefs.primaryEdition}
         chapters={book.chapters}
         chaptersReady={!book.chaptersProvisional}
@@ -12595,6 +12596,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         open={tocOpen}
         bookId={book.bookId || 'bible'}
         title={book.bookTitle}
+        author={book.bookAuthor || undefined}
         editionKey={prefs.primaryEdition}
         editionLabel={primaryEditionLabel}
         chapters={book.chapters}
