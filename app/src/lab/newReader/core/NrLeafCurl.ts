@@ -148,11 +148,16 @@ export interface CurlParts { folding: HTMLElement; held: HTMLElement; unfolding:
 
 /** Start and finish on the actual photograph. The insert lifts away with
  * the paper so the moving sheet can cross the centre of the binding. */
-function bindingAtRest(layer: HTMLElement, margin: number): HTMLCanvasElement | null {
+export function bindingAtRest(layer: HTMLElement, share: number): HTMLCanvasElement | null {
   const wrap = layer.parentElement
   if (!wrap?.querySelector('.nr-book[data-nr-plate="ready"]')) return null
   const plate = wrap.closest('.lab')?.querySelector<HTMLCanvasElement>('canvas.nr-book-plate')
   if (!plate?.width) return null
+  // Never over the words: the inner margin stays 50 px (or as the reader sets it) however wide the page, and a share of
+  // the page alone took the letters beside the spine off any page wider than 676 px as a turn began and ended.
+  const columns = wrap.querySelector(':scope > .lab-passage .lab-book-columns')
+  const gap = columns ? parseFloat(getComputedStyle(columns).columnGap) : NaN
+  const margin = gap > 8 ? Math.min(share, Math.floor(gap / 2) - 1) : share
   const box = wrap.getBoundingClientRect()
   const src = plate.getBoundingClientRect()
   if (!src.width || !src.height || !box.width || !box.height) return null
@@ -162,7 +167,7 @@ function bindingAtRest(layer: HTMLElement, margin: number): HTMLCanvasElement | 
   // Chromium snaps the canvas origin to CSS pixels before compositing.
   // Choose that same origin for the crop, including half-pixel centres.
   const scale = box.width / wrap.offsetWidth
-  const left = Math.round((box.width / scale) / 2 - margin)
+  const left = Math.round(box.left + (box.width / scale) / 2 - margin) - box.left
   const width = 2 * margin * scale
   fold.width = Math.round(width * sx)
   fold.height = Math.round(box.height * sy)
@@ -182,11 +187,13 @@ function bindingAtRest(layer: HTMLElement, margin: number): HTMLCanvasElement | 
   ctx.fillRect(0, 0, fold.width, fold.height)
   fold.className = 'nr-still-fold'
   fold.style.width = `${2 * margin}px`
-  fold.style.left = `${left}px`
+  // The layer itself stands on a whole pixel (NrLeafTurn, onPixels).
+  fold.style.left = `${left + box.left - Math.floor(box.left)}px`
   return fold
 }
 
-function bindingRidge(fold: HTMLCanvasElement, margin: number) {
+function bindingRidge(fold: HTMLCanvasElement) {
+  const margin = parseFloat(fold.style.width) / 2
   const ridge = document.createElement('canvas')
   ridge.width = Math.max(4, Math.round(4 * fold.width / margin))
   ridge.height = fold.height
@@ -318,7 +325,7 @@ export function mountCurl(layer: HTMLElement, parts: CurlParts): () => Animation
   // As the inner margin crosses edge-on the photograph's one-pixel seam
   // is revealed in a single frame. Keep just its feathered centre in the
   // moving light, leaving the rest of the sheet free to pass over it.
-  const ridge = fold && bindingRidge(fold, cut[0].u1)
+  const ridge = fold && bindingRidge(fold)
   // The layer has the wrap's size: nothing put in it lays out anything outside it. No perspective: the leaf keeps the
   // page's height throughout (16 Dec 2026, see the head of this file).
   layer.style.contain = 'size layout style'
