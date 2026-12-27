@@ -61,6 +61,10 @@ async function chapterParagraphs(n) {
       const raw = readChapter(dist, `${BOOK}-${EDITION}`, n) || {}
       paragraphs = (raw.paragraphs || []).map(p => typeof p === 'string' ? p : p?.text ?? '')
     } catch { /* none */ }
+    if (!paragraphs.length) {
+      const whole = await fs.readFile(path.join(dist, 'data/editions', `${BOOK}-${EDITION}.json`), 'utf8').then(JSON.parse).catch(() => null)
+      paragraphs = (whole?.chapters?.find(chapter => chapter.number === n)?.paragraphs || []).map(p => typeof p === 'string' ? p : p?.text ?? '')
+    }
     chapters.set(n, paragraphs)
   }
   return chapters.get(n)
