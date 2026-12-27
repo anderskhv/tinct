@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { comparisonSegment, measuredDesktopPages, measuredDesktopPageSteps } from './LabDesktopPaginator'
-import { registerShakespeareSpeakers, resetVerseLines } from './labVerseLines'
+import { registerNewlineVerseLines, registerShakespeareSpeakers, resetVerseLines } from './labVerseLines'
 import { chapterPageSegments } from './labHearing'
 
 describe('measured desktop leaves', () => {
@@ -92,5 +92,23 @@ describe('speaker labels on measured leaves', () => {
   })
   it('advances even if the leaf has only enough room for the label itself', () => {
     expect(paginate(['BRUTUS. Go now.'], 1)).toEqual(['BRUTUS.', 'Go', 'now.'])
+  })
+})
+
+describe('the last line of a page of verse', () => {
+  afterEach(resetVerseLines)
+  const text = 'One two three four\nfive six seven eight\nnine ten eleven twelve'
+  // Room for `capacity` words, and for the opening of the next one.
+  const tails = (capacity: number) => measuredDesktopPages([12],
+    segments => segments.reduce((n, s) => n + s.to - s.from, 0) <= capacity,
+    () => [2], Infinity, [text]).map(page => { const [segment] = chapterPageSegments(page); return [segment.to, segment.tailFragment] })
+  it('is never filled with the opening of the next verse line', () => {
+    expect(tails(4)[0]).toEqual([4, 2])
+    registerNewlineVerseLines([text])
+    expect(tails(4)).toEqual([[4, undefined], [8, undefined], [12, undefined]])
+  })
+  it('still takes the opening of a word of its own line', () => {
+    registerNewlineVerseLines([text])
+    expect(tails(6)[0]).toEqual([6, 2])
   })
 })

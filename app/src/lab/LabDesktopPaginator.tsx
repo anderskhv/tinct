@@ -1,4 +1,4 @@
-import { speakerAtBreak } from './labVerseLines'
+import { speakerAtBreak, verseLineStarts } from './labVerseLines'
 import { transcriptTurns } from './labTranscript'
 import { poetryLineKind, proseRuns, sliceJoinsPrevious } from './labPoetry'
 import { measureRowsState, paintRows, type MeasureRow } from './labMeasureRows'
@@ -232,8 +232,9 @@ export function* measuredDesktopPageSteps(
       // fragment is display only: `to` does not move, so this page still owns
       // exactly the words it owned and the next page owns the broken word.
       // Longest break first: the most of the word that still fits.
+      // A word that opens a verse line never does: its line starts overleaf.
       let tailFragment: number | undefined
-      if (to === low && to < length && breaks) {
+      if (to === low && to < length && breaks && !verseLineStarts(paragraphs?.[paragraphIndex])?.has(to)) {
         const points = breaks(paragraphIndex, to)
         for (let index = points.length - 1; index >= 0; index -= 1) {
           if (fits([...segments, segment(to, points[index])], isFirst())) {
