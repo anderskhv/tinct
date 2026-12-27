@@ -90,6 +90,11 @@
   // made; compare.cjs then sets it to its share of the length, so the picture is the same on any machine.
   // QUESTIONS.md Q-S1-14.
   if (state.motion && state.motion.id && typeof Element !== 'undefined' && Element.prototype.animate) {
+    // Two leaves can turn a page: the soft one, once the photographed book is on screen, and the simpler one before that
+    // and on a slow machine (softLeaf.ts, `wanted`). F023 is measured on the simpler one, and which of them turned was
+    // left to how soon the book was drawn: the same build passed and failed on GitHub (28 Dec 2026). The still asks for
+    // the leaf it measures; the checks that set it to 0 have the soft one.
+    if (state.motion.id === 'M-06') { try { sessionStorage.setItem('tinct:nr-simple-leaf', '1') } catch (e) { /* as the machine turns it */ } }
     var motionSelector = '[data-motion="' + String(state.motion.id).replace(/"/g, '') + '"]'
     var animate = Element.prototype.animate
     Element.prototype.animate = function () {
