@@ -16,7 +16,7 @@ import { hasRecordedAudio } from '../data/audioAvailability'
 import { bookHasThreads } from '../data/threadsAvailability'
 import { LAB_COPY } from './labCopy'
 import { loadVerseLines, registerVerseLines, registerNewlineVerseLines, isNewlineVerse, registerShakespeareSpeakers, isPlayText, isPlayBook, notePlayBook } from './labVerseLines'
-import { registerChapterStructure, registerArgument } from './labParagraphStyle'
+import { registerChapterStructure, sectionHeadings, registerArgument } from './labParagraphStyle'
 import { bookFigures, type LabFigure } from './labFigures'
 import { isUserBookId } from './userBook/userBookId'
 import { loadUserBookSource } from './userBook/userBookSource'
@@ -662,7 +662,7 @@ export async function loadLabBookSource(input: LabBookSourceSelection): Promise<
     ? (selection.compareWhen ?? Promise.resolve()).then(() => loadText(compareEdition.key)).catch(() => null).then((later) => {
       const chapter = later?.chapters.find(item => item.number === entry.number)
       const paragraphs = chapter?.paragraphs ?? []
-      registerChapterStructure(chapter)
+      registerChapterStructure(structured(chapter))
       registerStoredVerse(compareEdition, paragraphs)
       if (primaryData.speakers || later?.speakers || isPlayBook(registryBook.id) || isPlayText(entry.paragraphs)) {
         registerShakespeareSpeakers(entry.paragraphs)
@@ -672,8 +672,10 @@ export async function loadLabBookSource(input: LabBookSourceSelection): Promise<
     })
     : undefined
   // Subheadings, list items and links travel beside the text, as in a reader's own book.
-  registerChapterStructure(entry)
-  registerChapterStructure(compareChapter)
+  const structured = (chapter: typeof entry | undefined) => !chapter || chapter.kinds || isPlayBook(registryBook.id) || isPlayText(chapter.paragraphs) ? chapter
+    : { ...chapter, kinds: sectionHeadings(chapter.paragraphs) }
+  registerChapterStructure(structured(entry))
+  registerChapterStructure(structured(compareChapter))
   // A play set with its speakers in its speeches (Shakespeare, or a play a reader added: EditionData.speakers).
   // Any chapter that reads as a play (isPlayText: Faust, The Importance of Being Earnest, ...) gets the same speaker
   // typography: the speaker's label on its own line, the speech under it (owner ruling, Anders, 16 Dec 2026).

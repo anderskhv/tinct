@@ -49,17 +49,29 @@ export function markPdfTextFurniture(layer: HTMLElement, items: readonly TextIte
   }
 }
 
+/** A page's text pieces in reading order. A scan's recognised text can break one word into pieces: a "space" too narrow
+ *  to be one on the page is left out, so the pieces on both sides still meet. */
+function wordNodes(layer: Element): Text[] {
+  const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT), nodes: Text[] = []
+  for (let text = walker.nextNode() as Text | null; text; text = walker.nextNode() as Text | null) {
+    const span = element(text)
+    if (span?.closest('[data-pdf-furniture]')) continue
+    if (!text.data.trim()) { const box = span?.getBoundingClientRect(); if (box && box.height > 0 && box.width < box.height * .1) continue }
+    nodes.push(text)
+  }
+  return nodes
+}
+
 function edge(node: Node, offset: number, direction: -1 | 1): { node: Text; offset: number } | null {
   if (node.nodeType !== Node.TEXT_NODE) return null
   const layer = element(node)?.closest('.pdf-original__text')
   if (!layer) return null
-  const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT), nodes: Text[] = []
-  for (let text = walker.nextNode(); text; text = walker.nextNode()) if (!element(text)?.closest('[data-pdf-furniture]')) nodes.push(text as Text)
+  const nodes = wordNodes(layer)
   let current = node as Text, index = nodes.indexOf(current)
   if (index < 0) return null
   const touches = (a: Text, b: Text) => {
     const aa = a.parentElement?.getBoundingClientRect(), bb = b.parentElement?.getBoundingClientRect()
-    return !!aa && !!bb && Math.abs(aa.top - bb.top) < Math.max(aa.height, bb.height) * .6 && Math.abs(bb.left - aa.right) <= Math.max(2, aa.height * .15)
+    return !!aa && !!bb && Math.abs(aa.top - bb.top) < Math.max(aa.height, bb.height) * .6 && bb.left - aa.right <= Math.max(2, aa.height * .15) && aa.right - bb.left <= Math.max(2, aa.height * .5) && bb.right > aa.right
   }
   const before = offset ? current.data[offset - 1] : index && touches(nodes[index - 1], current) ? nodes[index - 1].data.at(-1) || '' : ''
   const after = offset < current.length ? current.data[offset] : index + 1 < nodes.length && touches(current, nodes[index + 1]) ? nodes[index + 1].data[0] : ''
@@ -152,6 +164,34 @@ export function readPdfOriginalSelection(root: HTMLElement, selection: Selection
   }
   const text = parts.join('').replace(/\s+/g, ' ').trim()
   return rects.length && text.length >= (expandWords ? 2 : 1) ? { page: rects[0][0], text, rects: pdfSelectionLineRects(rects, aspects), ...(word !== null ? { word } : {}), ...(pages.size > 1 ? { pages: [...pages].map(([n, parts]) => ({ n, text: parts.join('').replace(/\s+/g, ' ').trim() })) } : {}) } : null
+}
+
+const LINE_HYPHEN = /[-\u00ad\u2010]\s*$/
+/** The word a double-click is on, whole: its pieces joined, and both halves when the line breaks it with a hyphen. */
+export function readPdfOriginalWord(root: HTMLElement, selection: Selection | null): PdfOriginalSelection | null {
+  const picked = readPdfOriginalSelection(root, selection)
+  if (!picked || !selection?.rangeCount || /\s/.test(picked.text)) return picked
+  const range = selection.getRangeAt(0).cloneRange(), layer = element(range.startContainer)?.closest('.pdf-original__text')
+  if (!layer || range.startContainer.nodeType !== Node.TEXT_NODE || range.endContainer.nodeType !== Node.TEXT_NODE) return picked
+  const nodes = wordNodes(layer).filter(node => node.data.trim())
+  const lower = (a: Text, b: Text) => { const aa = element(a)?.getBoundingClientRect(), bb = element(b)?.getBoundingClientRect(); return !!aa && !!bb && (bb.top > aa.top + aa.height * .6 || bb.left > aa.right + aa.height * 2) }
+  const end = range.endContainer as Text, start = range.startContainer as Text, next = nodes[nodes.indexOf(end) + 1], before = nodes[nodes.indexOf(start) - 1]
+  let joined = false
+  const rest = end.data.slice(range.endOffset)
+  const tail = LINE_HYPHEN.test(end.data) && rest.trim().length <= 1 ? end : next && !rest.trim() && /^\s*[-\u00ad\u2010]\s*$/.test(next.data) ? next : null
+  const after = tail && nodes[nodes.indexOf(tail) + 1]
+  if (tail && after && lower(end, after)) {
+    const head = /^\s*(\p{Ll}[\p{L}\p{M}'’]*)/u.exec(after.data)
+    if (head) { const stop = edge(after, head[0].length, 1) ?? { node: after, offset: head[0].length }; range.setEnd(stop.node, stop.offset); joined = true }
+  }
+  if (!start.data.slice(0, range.startOffset).trim() && before && LINE_HYPHEN.test(before.data) && lower(before, start) && /^\p{Ll}/u.test(picked.text)) {
+    const hyphen = before.data.replace(LINE_HYPHEN, '').length
+    if (hyphen) { const from = edge(before, hyphen, -1) ?? { node: before, offset: /[\p{L}\p{M}'’]*$/u.exec(before.data.slice(0, hyphen))!.index }; range.setStart(from.node, from.offset); joined = true }
+  }
+  if (!joined) return picked
+  selection.removeAllRanges(); selection.addRange(range)
+  const whole = readPdfOriginalSelection(root, selection, false)
+  return whole ? { ...whole, text: whole.text.replace(/[-\u00ad\u2010]\s*(?=\p{Ll})/gu, '') } : picked
 }
 
 /** Join word-sized PDF items on their own line, never across a column or page.

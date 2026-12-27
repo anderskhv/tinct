@@ -919,8 +919,9 @@ function packTokens(tokens: string[], max: number): string[][] {
  * ranges tile the paragraph.
  */
 export function chunkNarrationTokens(tokens: string[], max = NARRATION_CHUNK_MAX_CHARS, language: NarrationLanguage = 'en'): NarrationChunk[] {
-  // Nothing to say: only verse markers, or only dashes (a `———————` rule).
-  const silent = (group: string[]) => spokenText(group).length === 0
+  // Nothing to say: only verse markers, dashes (a `———————` rule) or ornaments (`* * *`, `•`, `...`).
+  // A voice returns no words for those, so the recording could never pass and the chapter stopped there.
+  const silent = (group: string[]) => !/[\p{L}\p{N}]/u.test(spokenText(group))
   if (tokens.length === 0 || silent(tokens)) return []
   const sentenceEnd = language === 'da' ? endsDanishSentence : endsSentence
   const clauseEnd = language === 'da' ? endsDanishClause : endsClause

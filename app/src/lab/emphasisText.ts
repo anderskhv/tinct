@@ -9,6 +9,8 @@
  * later, unrelated pair.
  */
 const UNDERSCORE_EMPHASIS_RE = /\b_([^_\n]+)_\b/g
+/** The same over the line ends inside a paragraph (Ulysses keeps its source's lines); only where every mark has its partner. */
+const ACROSS_LINES_RE = /\b_(?=\S)([^_]*[^_\s])_\b/g
 
 /**
  * Strip matched underscore-emphasis delimiters from `text`, returning the
@@ -22,14 +24,16 @@ const UNDERSCORE_EMPHASIS_RE = /\b_([^_\n]+)_\b/g
  * is what keeps audio word-highlight sidecars (which index words by
  * position) valid after the fix.
  */
-export function stripUnderscoreEmphasis(text: string): { text: string; ranges: Array<[number, number]> } {
+export function stripUnderscoreEmphasis(text: string, { acrossLines = false } = {}): { text: string; ranges: Array<[number, number]> } {
   if (!text.includes('_')) return { text, ranges: [] }
+  // Only for the page: recordings are found by the words sent to be spoken, which stay as they were.
+  const marks = acrossLines && text.includes('\n') && (text.match(/_/g)!.length % 2 === 0) ? ACROSS_LINES_RE : UNDERSCORE_EMPHASIS_RE
   const ranges: Array<[number, number]> = []
   let result = ''
   let lastIndex = 0
-  UNDERSCORE_EMPHASIS_RE.lastIndex = 0
+  marks.lastIndex = 0
   let match: RegExpExecArray | null
-  while ((match = UNDERSCORE_EMPHASIS_RE.exec(text))) {
+  while ((match = marks.exec(text))) {
     const content = match[1]
     result += text.slice(lastIndex, match.index)
     const start = result.length

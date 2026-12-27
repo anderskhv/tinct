@@ -21,9 +21,22 @@ const SAMPLES = 40
 /** What the reader's own files lend: imported here they would be split out of its first bundle. */
 export interface SoftLeafTools { quiet: (copy: HTMLElement) => HTMLElement; copyPrint: (from: HTMLElement, to: HTMLElement) => void; bindingAtRest: (layer: HTMLElement, margin: number) => HTMLCanvasElement | null }
 
+/**
+ * A machine that cannot keep up with this leaf turns the simpler one (NrLeafCurl; NrLeafTurn, `judge`): once a turn has
+ * been too slow, that turn; from the second, the rest of the session. '1' in the session's storage: simple; '0': never
+ * judged (the checks, which must see the leaf they ask for on any machine).
+ */
+const SIMPLE = 'tinct:nr-simple-leaf'
+const chosen = () => { try { return window.sessionStorage.getItem(SIMPLE) } catch { return null } }
+let simple = chosen() === '1', slow = 0
+export function tooSlow(): boolean {
+  if (chosen() === '0') return false
+  if (++slow > 1) { simple = true; try { window.sessionStorage.setItem(SIMPLE, '1') } catch { /* for this page, then */ } }
+  return true
+}
 /** A mouse, the two-page spread, and the photographed book under it. */
 export function wanted(layer: HTMLElement): boolean {
-  return matchMedia('(hover: hover) and (pointer: fine)').matches
+  return !simple && matchMedia('(hover: hover) and (pointer: fine)').matches
     && layer.closest('.lab')?.getAttribute('data-nr-layout') === 'spread'
     && !!layer.parentElement?.querySelector('.nr-book[data-nr-plate="ready"]')
 }
@@ -35,7 +48,8 @@ export function wanted(layer: HTMLElement): boolean {
  * surveyed where they stand on the live page, as it is copied, and every cut of the leaf is given only the words it
  * shows, each at its very place, and only the highlight strokes it shows: a stroke is a drawing of its own, and ten copies of
  * each on a much marked page took Safari half a second. A paragraph with anything else in it (an initial, small capitals)
- * is copied whole.
+ * is copied whole, and there a cut hides the words it does not show: painted on all six, a chapter's first paragraph alone
+ * was more print than the page (27 Dec 2026).
  */
 type Spot = Pick<Word, 'left' | 'right' | 'top' | 'foot'>
 /** Which of the page's note and AI marks a cut of the leaf shows: each is a drawing, and a cut carries only its own. */
@@ -44,10 +58,14 @@ export const shows = (inner: Element, mark: HTMLElement) => wears.get(inner)?.(m
 interface Word { text: string; /** The word as marked, or a stroke, where it is more than its text. */ el: HTMLElement | null; stroke: boolean; w: number; x: number; y: number; h: number; /** Its box on the page. */ left: number; top: number; right: number; foot: number }
 /** A page's paragraphs, and the ink of its plain words (Dark gives each word its own, not its paragraph's). */
 const surveys = new WeakMap<HTMLElement, ({ height: number; words: Word[] } | null)[]>(), inks = new WeakMap<HTMLElement, string>()
+/** Of the paragraphs copied whole: where each thing in them stands on the page. */
+const wholes = new WeakMap<HTMLElement, Map<number, Spot[][]>>()
 export function survey(leaf: HTMLElement, column: HTMLElement, page: DOMRect, quiet: SoftLeafTools['quiet']) {
   const range = document.createRange(), plainWord = column.querySelector('.lab-hearing-line > [class="lab-hearing-word"]')
   if (plainWord) inks.set(leaf, getComputedStyle(plainWord).color)
-  surveys.set(leaf, [...column.querySelectorAll<HTMLElement>('.lab-hearing-line')].map((line, index) => {
+  const whole = new Map<number, Spot[][]>()
+  wholes.set(leaf, whole)
+  const plain = (line: HTMLElement, index: number) => {
     const inside = [...line.children] as HTMLElement[], box = line.getBoundingClientRect()
     if (!box.width || Math.abs(box.width - line.offsetWidth) > .6) return null
     // Beside a chapter's initial the first word stands without its letter, by a rule for the paragraph as a whole.
@@ -81,6 +99,11 @@ export function survey(leaf: HTMLElement, column: HTMLElement, page: DOMRect, qu
       put(rest, parts[1], marked(rest))
     }
     return { height: box.height, words }
+  }
+  surveys.set(leaf, [...column.querySelectorAll<HTMLElement>('.lab-hearing-line')].map((line, index) => {
+    const known = plain(line, index)
+    if (!known) whole.set(index, [...line.children].map(el => [...el.getClientRects()].map(r => ({ left: r.left - page.left, right: r.right - page.left, top: r.top - page.top, foot: r.bottom - page.top }))))
+    return known
   }))
 }
 /** The surveyed paragraphs of a copy, emptied and kept at their height, for the cuts to be made from. */
@@ -88,7 +111,7 @@ function empty(leaf: HTMLElement) {
   const all = surveys.get(leaf)
   leaf.querySelectorAll<HTMLElement>('.lab-hearing-line').forEach((line, i) => {
     const known = all?.[i]
-    if (!known) return
+    if (!known) { line.dataset.labWhole = String(i); return }
     Object.assign(line.style, { position: 'relative', boxSizing: 'border-box', height: `${known.height}px`, color: inks.get(leaf) ?? '' })
     line.dataset.labLine = String(i)
     line.replaceChildren()
@@ -105,12 +128,31 @@ function lay(word: Word): HTMLElement {
 /** The strokes of the arriving page, measured again a frame after the copy: laid afresh on the cuts that show them. */
 let restrokes: ((column: HTMLElement, page: DOMRect) => void) | null = null
 export const restroke = (column: HTMLElement, page: DOMRect) => restrokes?.(column, page)
-function fill(inner: HTMLElement, leaf: HTMLElement, shown: (word: Word) => boolean) {
-  const all = surveys.get(leaf)
+function fill(inner: HTMLElement, leaf: HTMLElement, shown: (word: Spot) => boolean) {
+  const all = surveys.get(leaf), whole = wholes.get(leaf)
+  for (const line of inner.querySelectorAll<HTMLElement>('[data-lab-whole]')) {
+    const spots = whole?.get(Number(line.dataset.labWhole))
+    if (spots?.length === line.childElementCount) for (const [i, el] of ([...line.children] as HTMLElement[]).entries()) {
+      if (!spots[i].length || spots[i].some(shown)) continue
+      if (el.classList.contains('lab-highlight-stroke')) el.remove(); else el.style.visibility = 'hidden'
+    }
+  }
   if (all) for (const line of inner.querySelectorAll<HTMLElement>('[data-lab-line]')) {
-    const words = all[Number(line.dataset.labLine)]!.words.filter(shown)
+    const words = (all[Number(line.dataset.labLine)]?.words ?? []).filter(shown)
     line.append(...words.map(lay))
   }
+}
+/** A sheet the leaf was cut from, with all its words again, for the simpler leaf: `column`, where the page now stands final. */
+export function whole(leaf: HTMLElement, quiet: SoftLeafTools['quiet'], column?: HTMLElement, page?: DOMRect) {
+  const all = surveys.get(leaf)
+  if (!all) return
+  if (column && page) {
+    const now = document.createElement('div')
+    survey(now, column, page, quiet)
+    const fresh = surveys.get(now)
+    surveys.set(leaf, all.map((line, i) => line && (fresh?.[i] ?? line)))
+  }
+  fill(leaf, leaf, () => true)
 }
 
 type Track = [HTMLElement, Keyframe[]]
@@ -525,5 +567,5 @@ measure()
 const book = document.querySelector('.nr-book')
 if (book && typeof ResizeObserver === 'function') new ResizeObserver(() => measure()).observe(book)
 
-export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount; /** The shadows of both turns are drawn (scripts/check-new-reader-soft-leaf.mjs waits for it). */ shaded: () => boolean }
-Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount, shaded: () => shadows.size > 1 && [...shadows.values()].every(shadow => shadow.sheet) } satisfies SoftLeaf })
+export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount; whole: typeof whole; tooSlow: typeof tooSlow; /** The shadows of both turns are drawn (scripts/check-new-reader-soft-leaf.mjs waits for it). */ shaded: () => boolean }
+Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount, whole, tooSlow, shaded: () => shadows.size > 1 && [...shadows.values()].every(shadow => shadow.sheet) } satisfies SoftLeaf })
