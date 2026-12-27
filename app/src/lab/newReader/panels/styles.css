@@ -22,7 +22,7 @@
    reader's bottom chrome (z 180, the foot), as the frames draw them (F113, F165): the drop's scrim 181, the drop 182,
    the bar over the drop while one is open (183: the drop's shadow never falls on the bar, rule 9.2c), a card's scrim
    184 over the bar, the card 185. */
-[data-new-reader="1"] :is(.nr-scrim, .nr-catcher).is-drop { top: calc(var(--nr-safe-top) + 42px); z-index: 181; }
+[data-new-reader="1"] :is(.nr-scrim, .nr-catcher).is-drop { top: calc((var(--nr-safe-top) + 42px) * var(--nr-phone-bar-scale, 1)); z-index: 181; }
 [data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { z-index: 183; }
 /* Phone: a bottom card dims page and bar under one scrim (rule 7.7; R-081). */
 [data-new-reader="1"] :is(.nr-scrim, .nr-catcher).is-sheet { top: 0; z-index: 184; }
@@ -84,7 +84,7 @@
 [data-new-reader="1"] .nr-panel.is-phone { position: fixed; left: 0; right: 0; color: var(--nr-ink); font: 15px/1.4 var(--nr-font-ui); }
 [data-new-reader="1"] { --nr-tm-phone-w: 232px; }
 /* Every drop from the phone's bar is the bar's own surface, --nr-bar (rule 9.2c; owner ruling 9 Dec 2026, scenario 5). */
-[data-new-reader="1"] .nr-panel.is-drop { --nr-panel: var(--nr-bar); top: calc(var(--nr-safe-top) + 41px); z-index: 182; background: var(--nr-bar); }
+[data-new-reader="1"] .nr-panel.is-drop { --nr-panel: var(--nr-bar); top: calc((var(--nr-safe-top) + 42px) * var(--nr-phone-bar-scale, 1) - 1px); z-index: 182; background: var(--nr-bar); }
 [data-new-reader="1"] .nr-panel.is-drop.is-full { bottom: 0; border-radius: 0; box-shadow: none; }
 /* The full page's hairline under the bar (F113, F312), drawn in the bar's last row, which stands over the drop. */
 [data-new-reader="1"][data-nr-open~="full"] .lab.lab[data-new-reader="1"] .nr-header.is-phone { box-shadow: inset 0 -1px 0 var(--nr-bar-line); }

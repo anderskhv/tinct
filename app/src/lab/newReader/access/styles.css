@@ -66,8 +66,8 @@
    About 395 px of rows hang from a bar in a window 390 px high: Profile and Library stood below the screen's edge with
    no way to reach them. The drop is never taller than the room under the bar, and its rows scroll inside it. */
 [data-new-reader="1"] .nr-panel.is-drop:not(.is-full) {
-  max-height: calc(100vh - var(--nr-safe-top, 0px) - 41px);
-  max-height: calc(100dvh - var(--nr-safe-top, 0px) - 41px);
+  max-height: calc(100vh - (var(--nr-safe-top, 0px) + 42px) * var(--nr-phone-bar-scale, 1) + 1px);
+  max-height: calc(100dvh - (var(--nr-safe-top, 0px) + 42px) * var(--nr-phone-bar-scale, 1) + 1px);
 }
 [data-new-reader="1"] .nr-panel.is-drop:not(.is-full) > .nr-panel-inner {
   max-height: inherit;

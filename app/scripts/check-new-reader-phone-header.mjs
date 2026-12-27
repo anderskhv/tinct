@@ -14,7 +14,10 @@
  *      right margin (quiet), and the page does not scroll sideways;
  *   3. the bar does not jump: the title and the chapter's words start where they stood, lit and quiet;
  * and at 390, lit and quiet, 1 Corinthians 13 reads whole, and Candide 29's long name keeps its number ("29 · …") and
- * reads at least as far quiet as lit, without moving.
+ * reads at least as far quiet as lit, without moving;
+ *   4. what drops from the bar stands clear of it, on a phone and on an upright tablet, whose bar is drawn 1.5×: every
+ *      button of Contents and the t menu that is on screen takes its own tap (on a tablet Search and Close lay under
+ *      the bar, 27 Dec 2026).
  *
  *   node scripts/check-new-reader-phone-header.mjs [--base http://127.0.0.1:3210] [--out artifacts/new-reader/phone-header]
  *
@@ -158,6 +161,33 @@ try {
     check(`390px quiet: ${book}'s title and chapter stand where they stood lit`, Math.abs(q.title.left - s.title.left) < .5 && Math.abs(q.words.left - s.words.left) < 1.5)
     check(`390px quiet: ${book}'s chapter words end inside the bar, no sideways scroll`, q.words.right <= q.window - 22 + .5 && q.scroll <= q.window, `${q.words.right.toFixed(1)}, scroll ${q.scroll}`)
     await page.screenshot({ path: path.join(OUT, `${book}-390-quiet.png`) })
+    await context.close()
+  }
+  for (const [width, height] of [[390, 844], [768, 1024], [820, 1180]]) {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' })
+    await context.route('**/api/**', route => route.fulfill({ status: 404, body: '' }))
+    const page = await context.newPage()
+    for (const [what, control] of [['Contents', '.nr-header-pill'], ['the t menu', '[data-testid="nr-header-t"]']]) {
+      await page.goto(link('moby-dick', 4, 'original-en'))
+      await page.waitForSelector('.lab[data-reader-ready="true"][data-nr-layout="phone"] [data-testid="nr-header"]', { timeout: 90000 })
+      await page.waitForTimeout(1200)
+      await page.locator(`[data-testid="nr-header"] ${control}`).first().tap()
+      await page.waitForSelector('.nr-panel.is-drop', { timeout: 15000 })
+      await page.waitForTimeout(900)
+      const drop = await page.evaluate(() => {
+        const panel = document.querySelector('.nr-panel.is-drop'), bar = document.querySelector('[data-testid="nr-header"]')
+        const shown = [...panel.querySelectorAll('button, a, input')].map(node => ({ node, box: node.getBoundingClientRect() }))
+          .filter(({ box }) => box.width && box.height && box.top + box.height / 2 >= 0 && box.top + box.height / 2 < innerHeight)
+        const covered = shown.filter(({ node, box }) => {
+          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+          return !(hit && (node.contains(hit) || hit.contains(node) && panel.contains(hit)))
+        }).map(({ node }) => (node.getAttribute('aria-label') || node.textContent || '').trim().slice(0, 30))
+        return { count: shown.length, covered, top: panel.getBoundingClientRect().top, bar: bar.getBoundingClientRect().bottom }
+      })
+      check(`${width}×${height}: ${what} starts under the bar`, Math.abs(drop.top - drop.bar) <= 2, `${drop.top.toFixed(1)}, bar to ${drop.bar.toFixed(1)}`)
+      check(`${width}×${height}: every button of ${what} takes its own tap`, drop.count > 3 && !drop.covered.length, `${drop.count} buttons${drop.covered.length ? `, covered: ${drop.covered.join(' | ')}` : ''}`)
+      await page.screenshot({ path: path.join(OUT, `drop-${what.replace(/\W+/g, '-')}-${width}.png`) })
+    }
     await context.close()
   }
 } finally {

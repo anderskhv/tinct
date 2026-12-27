@@ -1283,6 +1283,8 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
    547 px and scaled 1.5×), so the text is 28.5 px on 42.75 px lines and the measure about 65 characters, centred. Only
    a touch screen at least 744 px wide (the smallest iPad's short side) held upright reads the phone layout that wide. */
 @media (min-width: 744px) and (orientation: portrait) and (pointer: coarse) {
+  /* What drops from the bar starts under the bar as it is drawn: the tabs of Contents lay under it (27 Dec 2026). */
+  [data-new-reader="1"] { --nr-phone-bar-scale: 1.5; }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
     --nr-window-scale: 1.5;
     --nr-phone-side: 39px;
@@ -1300,6 +1302,7 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
    62 characters. iOS alone has -webkit-touch-callout, so no other small tablet's pages move. */
 @supports (-webkit-touch-callout: none) {
   @media (min-width: 640px) and (max-width: 743px) and (min-height: 700px) and (orientation: portrait) and (pointer: coarse) {
+    [data-new-reader="1"] { --nr-phone-bar-scale: 1.25; }
     [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] {
       --nr-window-scale: 1.25;
       --nr-phone-side: 39px;
