@@ -83,6 +83,8 @@ html[data-eink="true"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-origin
 }
 /* Production's page overview strip stands where the room's link stands; the new reader leaves it out (Q-S7-24). */
 [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-original__minimap { display: none; }
+/* Its 40 px gutter stays as room, inside the scroller: a page zoomed past the window runs to the window's edge. */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"][data-nr-layout="margin"] .pdf-original__scroll { margin-left: 0; padding-left: 40px; }
 /* Keep F333's 766px sheet at x=210 on a 1440px desk. Narrow the notes column too on smaller
    desks, so a tablet does not give most of the window to empty margin. */
 [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"][data-nr-layout="margin"] .pdf-original__pages {
@@ -104,6 +106,38 @@ html[data-eink="true"] .lab.pdf-original-reader[data-new-reader="1"] .pdf-origin
 /* The original-pages header has no edition picker to reserve space for. */
 [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-header.is-desktop .nr-header-line {
   --nr-header-reserve: 148px;
+}
+/* While the bar is away the pages take its strip (NrHeader's thin line). */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"][data-nr-layout="margin"][data-nr-thin="1"] > .lab-body { padding-top: 0; }
+/* The pages lie as Scroll's sheet does (delight/scrollMode.css; Anders, 27 Dec 2026): the pool of light on the desk, the
+   book's paper with its grain, the side margins a shade deeper, and the desk's shade along the sheet. The page's own
+   print is multiplied over the paper (pdfOriginal.css), so the text is untouched. */
+html:not([data-eink="true"]) [data-new-reader="1"].pdf-original-reader[data-nr-pdf-pages="pages"] {
+  --nr-desk-light: radial-gradient(75% 85% at 30% 38%, #efe9db 0, #e4ddcd 48%, #d6cdb8 100%);
+  --nr-lit-rgb: 60,45,20; --nr-lit-left: .10; --nr-lit-right: .22; --nr-lit-curve: .085;
+}
+html:not([data-eink="true"]) [data-new-reader="1"].pdf-original-reader[data-nr-pdf-pages="pages"]:is([data-theme="light"], [data-theme="white"]) {
+  --nr-desk-light: radial-gradient(75% 85% at 30% 38%, #f1f1ef 0, #e8e8e6 48%, #dadad6 100%);
+  --nr-lit-rgb: 40,40,36; --nr-lit-right: .20; --nr-lit-curve: .06;
+}
+html:not([data-eink="true"]) [data-new-reader="1"].pdf-original-reader[data-nr-pdf-pages="pages"][data-theme="dark"] {
+  --nr-desk-light: radial-gradient(75% 85% at 30% 38%, #1d1d1d 0, #161616 48%, #0e0e0e 100%);
+  --nr-lit-rgb: 0,0,0; --nr-lit-left: .21; --nr-lit-right: .5; --nr-lit-curve: .2;
+}
+html[data-new-reader="1"]:not([data-eink="true"]) .lab.pdf-original-reader[data-new-reader="1"][data-nr-pdf-pages="pages"]:not([data-nr-layout="phone"]) { background: var(--nr-desk-light); }
+html[data-new-reader="1"]:not([data-eink="true"]) .lab.pdf-original-reader[data-new-reader="1"][data-nr-layout="margin"] .nr-header.is-desktop { background: var(--nr-desk-light) 0 0 / 100vw 100vh no-repeat; }
+html[data-new-reader="1"]:not([data-eink="true"]) .lab.pdf-original-reader[data-new-reader="1"][data-nr-pdf-pages="pages"] .pdf-original__page {
+  background: linear-gradient(90deg, rgba(var(--nr-lit-rgb), var(--nr-lit-curve)), rgba(var(--nr-lit-rgb), 0) 8%, rgba(var(--nr-lit-rgb), 0) 89%, rgba(var(--nr-lit-rgb), var(--nr-lit-curve))),
+    var(--nr-paper-grain, none) 0 0 / 512px 512px, var(--nr-paper-lift, var(--nr-paper));
+  background-blend-mode: normal, multiply;
+  isolation: isolate;
+}
+html[data-new-reader="1"]:not([data-eink="true"]) .lab.pdf-original-reader[data-new-reader="1"][data-nr-pdf-pages="pages"] .pdf-original__slot::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -46px; right: -34px; pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, black 24px, black calc(100% - 24px), transparent);
+  mask-image: linear-gradient(transparent, black 24px, black calc(100% - 24px), transparent);
+  background: linear-gradient(270deg, rgba(var(--nr-lit-rgb), var(--nr-lit-left)), rgba(var(--nr-lit-rgb), calc(var(--nr-lit-left) * .5)) 22%, rgba(var(--nr-lit-rgb), calc(var(--nr-lit-left) * .15)) 62%, rgba(var(--nr-lit-rgb), 0)) 0 0 / 46px 100% no-repeat,
+    linear-gradient(90deg, rgba(var(--nr-lit-rgb), var(--nr-lit-right)), rgba(var(--nr-lit-rgb), calc(var(--nr-lit-right) * .45)) 30%, rgba(var(--nr-lit-rgb), calc(var(--nr-lit-right) * .14)) 65%, rgba(var(--nr-lit-rgb), 0)) 100% 0 / 34px 100% no-repeat;
 }
 /* A phone held upright: no pages, a phone on its side (96 × 54) and one italic grey line (F334). */
 [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-rotate-room {

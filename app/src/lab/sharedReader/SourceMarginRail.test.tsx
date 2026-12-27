@@ -226,6 +226,19 @@ it('focuses an editor synchronously once its measured card is visible, without s
   expect(document.activeElement).toBe(other)
 })
 
+it('keeps the field being written in when a first save gives its card another id (Anders, 27 Dec 2026)', () => {
+  const host = document.createElement('div'); host.dataset.fixtureHost = 'true'; document.body.append(host)
+  const entry = (id: string, order: number, heldKey?: string): SourceMarginEntry => ({ id, heldKey, label: 'Note', source: () => ({ left: 0, right: 100, top: 100, bottom: 120 }),
+    order, open: !!heldKey, content: heldKey ? <textarea aria-label="New note" /> : null, onToggle: vi.fn() })
+  const { rerender } = render(<SourceMarginRail host={host} entries={[entry('older', 1), entry('later', 3), entry('draft', 2, 'draft:1')]} />)
+  const field = screen.getByRole('textbox', { name: 'New note' }); field.focus()
+  rerender(<SourceMarginRail host={host} entries={[entry('older', 1), entry('card:saved', 2, 'draft:1'), entry('later', 3)]} />)
+  expect(screen.getByRole('textbox', { name: 'New note' })).toBe(field)
+  expect(document.activeElement).toBe(field)
+  expect(field.closest('section')?.dataset.cardId).toBe('card:saved')
+  expect(field.closest('section')?.style.visibility).not.toBe('hidden')
+})
+
 it('places an entry once its page is marked ready, even when that mark is the last change (CI rollback, 3 Nov 2026)', async () => {
   const host = document.createElement('div'); host.dataset.fixtureHost = 'true'; document.body.append(host)
   Object.defineProperty(host, 'clientWidth', { value: 1400 }); Object.defineProperty(host, 'clientHeight', { value: 800 })

@@ -33,6 +33,9 @@ export interface SourceMarginEntry {
   free?: boolean
   /** Focus the new editor only after its measured card is visible. */
   focusEditor?: boolean
+  /** The identity a new note was opened under, kept while it is written: its first save gives it another `id`, and the
+   *  field being typed in must be the same one after it. */
+  heldKey?: string
   /**
    * A chapter's actions beside its heading (Primer, Recap, …; Anders, 3 Nov 2026): always shown, labelled with
    * the chapter, never folded or deleted. Its leader starts at the page border, like every card's.
@@ -177,7 +180,9 @@ export function SourceMarginRail({ host, entries: given, onBlankNote, ownsSource
         return [{ id: entry.id, y: placed == null ? sourceY : placed - frame.top + host.scrollTop, sourceY, sourceX: border === null ? null : border - frame.left + host.scrollLeft, height: el?.offsetHeight || (entry.open ? 100 : 46), order: entry.order }]
       })
       const left = columns.length ? Math.max(...columns.map(box => box.right - frame.left + host.scrollLeft)) + 18 : located.length ? Math.max(...located.map(item => item.sourceX ?? 0)) + 18 : Math.max(0, host.clientWidth - 400)
-      const width = Math.max(1, Math.min(380, host.clientWidth - left - 18))
+      // A PDF page zoomed past its column takes the margin's room: the cards keep a readable width beyond its edge.
+      const room = host.clientWidth - left - 18, zoomedOver = host.classList.contains('pdf-original__scroll') && room < 240
+      const width = zoomedOver ? Math.min(340, host.clientWidth - 36) : Math.max(1, Math.min(380, room))
       const ordered = sourceMarginLayout(located)
       // The blank hit surface covers the source document, not just the first
       // viewport or the last existing card. Never use host.scrollHeight here:
@@ -273,11 +278,11 @@ export function SourceMarginRail({ host, entries: given, onBlankNote, ownsSource
         return <g key={at.id} data-card-id={at.id} className={entry.open ? 'is-open' : 'is-folded'}><path d={sourceMarginLeaderPath(at.sourceX, at.sourceY, layout.left, endY)} /></g>
       })}
     </svg>
-    {entries.map(entry => { const at = layout.items.find(item => item.id === entry.id)
+    {entries.map(entry => { const at = layout.items.find(item => item.id === entry.id) ?? (entry.heldKey ? layout.items.find(item => item.id === 'draft') : undefined)
       // A chapter's actions appear only once its heading is on a drawn page; a card is measured hidden first.
       if (entry.actions && !at) return null
       const lifted = drag?.id === entry.id && drag.moved
-      return <section key={entry.id} data-testid="source-margin-item" data-card-id={entry.id} data-source-order={entry.order} data-open={entry.actions ? undefined : entry.open} data-placed={entry.placeKey ? 'true' : undefined} className={`source-margin-item ${entry.open ? 'is-open' : 'is-folded'}${entry.actions ? ' is-actions' : ''}${entry.collapsible ? ' is-collapsible' : ''}${entry.variant ? ` is-${entry.variant}` : ''}${entry.onMove ? ' is-movable' : ''}${lifted ? ' is-lifted' : ''}`} aria-describedby={entry.sourceText ? `source-about-${entry.id}` : undefined} style={{ left: layout.left, width: layout.width, top: at?.top ?? 0, visibility: at ? undefined : 'hidden', ...(lifted ? { transform: `translateY(${drag!.dy}px)` } : {}) }}
+      return <section key={entry.heldKey ?? entry.id} data-testid="source-margin-item" data-card-id={entry.id} data-source-order={entry.order} data-open={entry.actions ? undefined : entry.open} data-placed={entry.placeKey ? 'true' : undefined} className={`source-margin-item ${entry.open ? 'is-open' : 'is-folded'}${entry.actions ? ' is-actions' : ''}${entry.collapsible ? ' is-collapsible' : ''}${entry.variant ? ` is-${entry.variant}` : ''}${entry.onMove ? ' is-movable' : ''}${lifted ? ' is-lifted' : ''}`} aria-describedby={entry.sourceText ? `source-about-${entry.id}` : undefined} style={{ left: layout.left, width: layout.width, top: at?.top ?? 0, visibility: at ? undefined : 'hidden', ...(lifted ? { transform: `translateY(${drag!.dy}px)` } : {}) }}
         onKeyDown={entry.onMove ? event => {
           // ⌥↑ / ⌥↓ on a focused card nudge it (never inside a field, where they move the caret).
           if (!event.altKey || event.metaKey || event.ctrlKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return

@@ -259,13 +259,16 @@ export function NrHeader(props: NrHeaderProps) {
     const isThin = lab.getAttribute('data-nr-thin') === '1'
     if (thin === isThin) return
     const surface = lab.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface]')
-    const scroller = surface?.querySelector<HTMLElement>('[data-testid="continuous-reader"]') ?? null
-    if (!surface || !scroller || layout !== 'margin') { lab.removeAttribute('data-nr-thin'); return }
-    const before = surface.getBoundingClientRect().top
-    if (thin && scroller.scrollTop < before - THIN_TOP_PX) return
+    // A PDF's original pages scroll in their own window (27 Dec 2026: the bar went, but its strip stayed over the pages).
+    const pages = lab.querySelector<HTMLElement>('.pdf-original__scroll')
+    const scroller = pages ?? surface?.querySelector<HTMLElement>('[data-testid="continuous-reader"]') ?? null
+    const moved = pages ?? surface
+    if (!moved || !scroller || layout !== 'margin') { lab.removeAttribute('data-nr-thin'); return }
+    const before = moved.getBoundingClientRect().top
+    if (thin && scroller.scrollTop < (pages ? before : before - THIN_TOP_PX)) return
     if (thin) lab.setAttribute('data-nr-thin', '1')
     else lab.removeAttribute('data-nr-thin')
-    const move = surface.getBoundingClientRect().top - before
+    const move = moved.getBoundingClientRect().top - before
     if (!move) return
     scroller.scrollTop += move
     scrollSeen.current.set(scroller, scroller.scrollTop)

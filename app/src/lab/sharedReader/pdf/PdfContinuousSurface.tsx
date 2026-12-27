@@ -5,10 +5,11 @@ import {
   type PdfOriginalDocument, type PdfOriginalFollow, type PdfOriginalPage,
   type PdfOriginalPlace, type PdfOriginalSelection, type PdfOriginalSurfaceProps,
 } from './PdfOriginalSurface'
-import { readPdfOriginalSelection, markPdfTextFurniture, paintPdfOriginalSelection } from './pdfOriginalSelection'
+import { readPdfOriginalSelection, readPdfOriginalWord, markPdfTextFurniture, paintPdfOriginalSelection } from './pdfOriginalSelection'
 import { findPdfHeading, placePdfHeadingActions, type PdfHeadingActions } from './pdfHeadingGeometry'
 import { PdfFigureTools, type PdfFigureAction } from './PdfFigureTools'
 import { capturePdfRegion, type PdfRegionCapture } from './pdfOriginalFigures'
+import { PDF_ZOOM_LIMIT } from './pdfOriginalSourceLimits'
 import './pdfOriginal.css'
 
 const GAP = 18
@@ -17,8 +18,9 @@ const PDF_TOUCH_SELECTION_SETTLE_MS = 450
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
 /** The original reader's 1500px reading sheet is the default, even on a very wide desk. */
 export const pdfBaseSheetWidth = (available: number) => Math.max(1, Math.min(1500, Math.floor(available - 32)))
-export const pdfZoomLimit = (available: number, phone: boolean) => phone ? 3
-  : Math.max(1, Math.min(3, Math.floor((available - 32) / pdfBaseSheetWidth(available) * 100) / 100))
+/** A drawn page holds at most this many pixels: a page at full zoom on a sharp screen would take over 100 MB. */
+const PDF_CANVAS_PIXELS = 14_000_000
+export const pdfCanvasDensity = (width: number, height: number, ratio: number) => Math.min(2, ratio, Math.max(1, Math.sqrt(PDF_CANVAS_PIXELS / Math.max(1, width * height))))
 /** Map a position on the document strip to its original source page and fraction. */
 export function pdfSourcePlaceAt(offset: number, heights: readonly number[]): PdfOriginalPlace {
   if (!heights.length) return { page: 1, frac: 0 }
@@ -46,13 +48,15 @@ export function pdfSourceLines(items: Awaited<ReturnType<PdfOriginalPage['getTex
   }
   return lines.sort((a, b) => a.y - b.y).map(({ y, left, right }) => ({ y, left, right }))
 }
-export type PdfContinuousProps = PdfOriginalSurfaceProps & { initialZoom?: number; requestedZoom?: number; onZoom?: (zoom: number) => void; onZoomLimit?: (limit: number) => void; phone?: boolean;
+export type PdfContinuousProps = PdfOriginalSurfaceProps & { initialZoom?: number; requestedZoom?: number; onZoom?: (zoom: number) => void; phone?: boolean;
   /**
    * A phone held sideways (PdfOriginalReaderShell): every pinch or ctrl-wheel step's wanted size, 0.5–3, before this
    * surface's own limit, from `zoomBase` instead of the drawn size. Zooming past Fit there narrows the margin, then
    * turns the margin into cards; the drawn sheet stays at Fit meanwhile.
    */
   onZoomRequest?: (zoom: number) => void; zoomBase?: number; cards?: Array<{ id: string; page: number; rects?: number[][]; kind?: string; text?: string }>; activeCardId?: string; headingActions?: PdfHeadingActions[]; /** The margin draws the chapter actions; the page keeps its headings clear. */ headingActionsInMargin?: boolean; onScrollHost?: (host: HTMLElement | null) => void; onRegionCapture?: (capture: PdfRegionCapture | null) => void; onFigureAction?: (action: PdfFigureAction, source: PdfOriginalSelection) => void; onSourceActivate?: (source: { kind: 'card' | 'mark'; id: string }) => void
+  /** A double-clicked word, whole (the books' click on a word). */
+  onWord?: (word: PdfOriginalSelection) => void
   /** Detected sections, marked on the overview strip where their headings stand. */
   sections?: Array<{ key: string; title: string; page: number; frac: number }> }
 
@@ -83,7 +87,7 @@ function PdfSheet({ pdf, number, width, height, highlights, follow, onText, onSe
       if (base.width <= 0 || base.height <= 0) throw new Error('Invalid PDF page size')
       onSize(number, base.height / base.width)
       const viewport = page.getViewport({ scale: width / base.width })
-      const dpr = Math.min(2, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1)
+      const dpr = pdfCanvasDensity(viewport.width, viewport.height, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1)
       surface.width = Math.ceil(viewport.width * dpr)
       surface.height = Math.ceil(viewport.height * dpr)
       surface.style.width = `${viewport.width}px`
@@ -169,7 +173,7 @@ function PdfSheet({ pdf, number, width, height, highlights, follow, onText, onSe
 
 /** Continuous source pages, with three nearby source pages, retaining native selection pages until the range clears. */
 export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVisiblePlace, onDocument, onOutline, onPageText, onPageEnd,
-  onSelection, highlights = [], follow = null, openDocument = openExistingPdf, initialZoom = 1, requestedZoom, onZoom, onZoomLimit, onZoomRequest, zoomBase, phone = false, cards = [], activeCardId, headingActions = [], headingActionsInMargin = false, onScrollHost, onSourceActivate, onRegionCapture, onFigureAction, sections = [] }: PdfContinuousProps) {
+  onSelection, highlights = [], follow = null, openDocument = openExistingPdf, initialZoom = 1, requestedZoom, onZoom, onZoomRequest, zoomBase, phone = false, cards = [], activeCardId, headingActions = [], headingActionsInMargin = false, onScrollHost, onSourceActivate, onRegionCapture, onFigureAction, onWord, sections = [] }: PdfContinuousProps) {
   const [pdf, setPdf] = useState<PdfOriginalDocument | null>(null)
   const [overview, setOverview] = useState<{ document: PdfOriginalDocument; pages: PdfSourceLine[][]; ratios: number[] } | null>(null)
   // Read the lightweight text overview independently of virtualised canvases.
@@ -243,15 +247,14 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
   const place = useRef<PdfOriginalPlace>({ page: current, frac: clamp(initialPlace?.frac || 0, 0, 1) })
   const first = useRef(false), lastRequest = useRef<PdfOriginalPlace | null>(null)
   const pinch = useRef<{ distance: number; zoom: number; last: number } | null>(null)
-  const zoomRef = useRef(zoom)
+  const zoomRef = useRef(zoom), drawnWidth = useRef(0)
   zoomRef.current = zoom
   const zoomBaseRef = useRef(zoomBase)
   zoomBaseRef.current = zoomBase
   const callbacks = useRef({ onVisiblePlace, onPageText, onPageEnd, onSelection, onZoom, onZoomRequest })
   callbacks.current = { onVisiblePlace, onPageText, onPageEnd, onSelection, onZoom, onZoomRequest }
   const baseWidth = pdfBaseSheetWidth(available)
-  const limit = pdfZoomLimit(available, phone)
-  useEffect(() => onZoomLimit?.(limit), [limit, onZoomLimit])
+  const limit = PDF_ZOOM_LIMIT
   useEffect(() => {
     if (requestedZoom !== undefined && Number.isFinite(requestedZoom)) setZoom(clamp(requestedZoom, .5, 3))
   }, [requestedZoom])
@@ -333,8 +336,12 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
   }, [pdf, topOf, heightOf, report])
   useLayoutEffect(() => {
     if (!first.current || !scroller.current) return
-    const kept = place.current
-    scroller.current.scrollTop = topOf(kept.page) + kept.frac * heightOf(kept.page)
+    const kept = place.current, root = scroller.current
+    root.scrollTop = topOf(kept.page) + kept.frac * heightOf(kept.page)
+    // The middle of what was on screen stays in the middle as the page grows sideways.
+    const from = drawnWidth.current
+    drawnWidth.current = sheetWidth
+    if (from !== sheetWidth && from) root.scrollLeft = Math.max(0, (root.scrollLeft + root.clientWidth / 2) * sheetWidth / from - root.clientWidth / 2)
   }, [sheetWidth, ratios, ratio, topOf, heightOf])
   useEffect(() => {
     if (!requestedPlace || !Number.isInteger(requestedPlace.page)
@@ -484,7 +491,11 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
 
       <text x={17} y={620} className="pdf-original__map-progress" data-testid="pdf-source-progress" aria-label={`Page ${visible.page} of ${pdf.numPages}`}>{visible.page}/{pdf.numPages}</text>
     </svg>}
-    <div className="pdf-original__scroll" ref={scroller} tabIndex={0} onPointerDown={event => { const page = (event.target as Element).closest<HTMLElement>('.pdf-original__page'); if (page && !(event.target as Element).closest('button,input,textarea')) setDragPage(Number(page.dataset.page)) }} onMouseUp={event => { if (!(event.target as Element).closest('button,input,textarea,.source-margin-rail')) select() }} onKeyUp={event => { if (event.key === 'Shift' || event.shiftKey || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a')) select() }} onClick={event => {
+    <div className="pdf-original__scroll" ref={scroller} tabIndex={0} onPointerDown={event => { const page = (event.target as Element).closest<HTMLElement>('.pdf-original__page'); if (page && !(event.target as Element).closest('button,input,textarea')) setDragPage(Number(page.dataset.page)) }} onMouseUp={event => { if ((event.target as Element).closest('button,input,textarea,.source-margin-rail')) return
+      const word = event.detail === 2 && onWord && scroller.current ? readPdfOriginalWord(scroller.current, window.getSelection()) : null
+      if (word) onWord!(word)
+      else select()
+    }} onKeyUp={event => { if (event.key === 'Shift' || event.shiftKey || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a')) select() }} onClick={event => {
       if (!onSourceActivate || !(window.getSelection()?.isCollapsed ?? true) || (event.target as Element).closest('button,input,textarea,.source-margin-rail')) return
       for (const card of [...cards].reverse()) for (const rect of card.rects ?? []) {
         const sheet = scroller.current?.querySelector<HTMLElement>(`.pdf-original__page[data-page="${rect[0]}"]`), box = sheet?.getBoundingClientRect()
