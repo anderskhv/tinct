@@ -68,6 +68,17 @@ async function run(name, { nr, view, phone = false, dark = false }) {
     const seat = await page.evaluate(() => { const el = document.querySelector('.print-panel'), box = el.getBoundingClientRect(); return { seat: el.dataset.seat, on: [...el.querySelectorAll('.is-on')].map(item => item.textContent), l: box.left, r: box.right, t: box.top, b: box.bottom, w: innerWidth, h: innerHeight, notes: [...document.querySelectorAll('.source-margin-item, .nr-margin-notes *, .nr-margin-number')].filter(node => getComputedStyle(node).visibility !== 'hidden').length } })
     ok(`P5 ${name}: the choices stand whole on the screen`, seat.l >= 0 && seat.r <= seat.w + 1 && seat.t >= 0 && seat.b <= seat.h + 1 && seat.seat === (phone ? 'sheet' : view === 'margin' ? 'margin' : 'card') && (seat.seat !== 'margin' || !seat.notes), seat)
     ok(`P5 ${name}: this chapter and my notes, unless told otherwise`, seat.on.join() === 'This chapter,My notes', seat.on)
+    if (phone) {
+      // The audio bar stays at the foot of today's phone reader while a chapter is read aloud: Print stands over it.
+      const over = await page.evaluate(() => {
+        const bar = document.createElement('div'), go = document.querySelector('[data-testid="print-go"]'), box = go.getBoundingClientRect()
+        bar.className = 'lab-phone-bar'; (document.querySelector('.lab-bottom-chrome') || document.querySelector('.lab')).append(bar)
+        Object.assign(bar.style, { position: 'fixed', inset: 'auto 0 0', height: '120px' })
+        const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2); bar.remove()
+        return { print: top === go, top: top?.className }
+      })
+      ok(`P5 ${name}: the audio bar does not cover Print`, over.print, over)
+    }
     await page.getByTestId('print-go').click()
     await page.waitForFunction(() => window.printed.length === 1)
     const paper = await page.evaluate(() => ({ named: window.printed[0], chapters: document.querySelectorAll('.tinct-print .pr-chapter').length, words: document.querySelector('.tinct-print .pr-p').textContent.length, notes: document.querySelectorAll('.tinct-print .pr-note').length, washes: document.querySelectorAll('.tinct-print mark').length, bullets: document.querySelectorAll('.tinct-print .pr-note li').length, letter: !!document.querySelector('.tinct-print .pr-initial svg') }))
@@ -176,7 +187,7 @@ async function verse(name, book, chapter) {
   } catch (error) { ok(`P6 ${name}`, false, String(error).slice(0, 500)) }
   await context.close()
 }
-const all = { scroll: { nr: true, view: 'margin', dark: true }, book: { nr: true, view: 'two-page' }, phone: { nr: true, view: 'two-page', phone: true }, 'old-scroll': { nr: false, view: 'margin' }, 'old-book': { nr: false, view: 'two-page' } }
+const all = { scroll: { nr: true, view: 'margin', dark: true }, book: { nr: true, view: 'two-page' }, phone: { nr: true, view: 'two-page', phone: true }, 'old-phone': { nr: false, view: 'two-page', phone: true }, 'old-scroll': { nr: false, view: 'margin' }, 'old-book': { nr: false, view: 'two-page' } }
 const names = Object.keys(all)
 // Two at a time: more starve each other of the machine.
 await Promise.all([0, 1].map(async lane => { for (const name of names.filter((_, i) => i % 2 === lane)) await run(name, all[name]) }))

@@ -22,9 +22,10 @@
 /* The margin holds one thing at a time: its notes and answers step aside, and come back. */
 html[data-print-seat="margin"] :is(.source-margin-rail, .nr-margin-notes, .nr-margin-numbers), html[data-print-seat="margin"] :is(.source-margin-rail, .nr-margin-notes, .nr-margin-numbers) * { visibility: hidden !important; }
 .print-panel[data-seat="card"] { right: 16px; width: 336px; padding: 24px; border-radius: 0 0 14px 14px; background: var(--lab-surface, var(--lab-paper)); box-shadow: 0 12px 40px rgba(0,0,0,.22); }
-.print-panel[data-seat="sheet"] { inset: auto 0 0; width: 100%; padding: 28px 24px max(24px, env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; background: var(--lab-surface, var(--lab-paper)); box-shadow: 0 -8px 32px rgba(0,0,0,.12); }
+/* Over the phone's audio bar (lab.css .lab-phone-bar, 200), which stays while a chapter is read aloud. */
+.print-panel[data-seat="sheet"] { z-index: 205; inset: auto 0 0; width: 100%; padding: 28px 24px max(24px, env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; background: var(--lab-surface, var(--lab-paper)); box-shadow: 0 -8px 32px rgba(0,0,0,.12); }
 .print-panel[data-seat="sheet"] .print-pick { padding: 8px 0; font-size: 18px; }
-.print-dim { position: fixed; z-index: 119; inset: 0; background: rgba(20,17,13,.2); }
+.print-dim { position: fixed; z-index: 204; inset: 0; background: rgba(20,17,13,.2); }
 /* E-ink: thin lines and grey do not show, so a choice is a filled shape. */
 html[data-eink="true"] .print-dim { background: none; }
 html[data-eink="true"] .print-panel:is([data-seat="sheet"], [data-seat="card"]) { border: 0 solid #000; border-width: 2px 0 0; border-radius: 0; background: #fff; box-shadow: none; }

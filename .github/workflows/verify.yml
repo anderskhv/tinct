@@ -398,7 +398,7 @@ jobs:
           status=${PIPESTATUS[0]}
           grep -E '^FAIL|[1-9][0-9]* problem\(s\)|Error' margin-check.log | head -20 | cut -c1-1600 | sed 's/^/::error title=margin-layout::/'
           exit $status
-      # A reader's own EPUB and PDF, read aloud and reloaded: the place is kept (28 Dec 2026: a reload lost an EPUB's).
+      # A reader's own EPUB and PDF, read aloud and reloaded: the place is kept (28 Dec 2026: a reload lost an EPUB's in the margin reader).
       # Its account is a stand-in, which the build must name; the clips are made with ffmpeg.
       - name: Read aloud and the place kept in a reader's own books (account and narration mocked)
         if: ${{ !cancelled() && matrix.shard == 1 }}
