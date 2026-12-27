@@ -22,4 +22,11 @@ describe("the margin reader's EPUB place on the account's other devices", () => 
     expect(sync).toContain("if (!String(key).startsWith('epub:') || state.preview) return;")
     expect(ENGINE).toMatch(/__tinctLibraryAdd = \{[^}]*\bepubPlaces\b/)
   })
+
+  it('keeps nothing until the book is back at its saved place (a layout while the fonts load once saved the top)', () => {
+    const save = fn('savePlaceNow')
+    const guard = save.indexOf('if (isEpub() && epubHold.opened !== state.token) return;')
+    expect(guard).toBeGreaterThan(0)
+    expect(guard).toBeLessThan(save.indexOf("store.set('pos:'"))
+  })
 })

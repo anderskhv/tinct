@@ -1421,6 +1421,8 @@ const sameSpot = (a, b) => !!a && !!b && Math.abs((a.page - 1 + (a.frac || 0)) -
 function savePlaceNow() {
   clearTimeout(saveTimer);
   if (!state.pages.length || !state.key) return;
+  // An EPUB still on its way to its saved place shows the top of the book: a layout meanwhile (the margin's column) keeps nothing.
+  if (isEpub() && epubHold.opened !== state.token) return;
   const place = currentPlace(), prev = store.get('pos:' + state.key) || {};
   // A place kept without its paragraph (the view's top was in the space at a chapter's end) takes the paragraph
   // as soon as there is one, though the view has hardly moved: else a reload opens in that space, a chapter early.
