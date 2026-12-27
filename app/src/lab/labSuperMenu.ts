@@ -10,7 +10,7 @@ import type { LanguageCode } from '../i18n/languages'
 import { readerText, type ReaderCopyKey } from '../i18n/readerCopy'
 
 export type LabSuperMenuId = 'librarian' | 'conversation' | 'chat' | 'talk' | 'summarize' | 'catchup' | 'snip' | 'print' | 'notebook' | 'language' | 'text' | 'editions' | 'audio' | 'ai' | 'angle' | 'library' | 'account'
-/** Explain a figure (`snip`) and Print with notes (`print`) are added by the Original PDF reader itself (PdfOriginalReaderShell), never by labSuperMenuRows. */
+/** Explain a figure (`snip`) is added by the Original PDF reader itself (PdfOriginalReaderShell), never by labSuperMenuRows. */
 
 export interface LabSuperMenuRow {
   id: LabSuperMenuId
@@ -81,7 +81,7 @@ export function languageRow(detail: string): LabSuperMenuRow {
 const ROW_COPY: Partial<Record<LabSuperMenuId, ReaderCopyKey>> = {
   chat: 'menu.chat', talk: 'menu.talk', summarize: 'menu.summarize', catchup: 'menu.catchUp', notebook: 'menu.notebook',
   text: 'menu.appearance', editions: 'menu.bookSettings', audio: 'menu.audioSettings', ai: 'menu.aiSettings',
-  angle: 'menu.readingAngle', library: 'menu.library', account: 'menu.profile', snip: 'menu.explainFigure',
+  angle: 'menu.readingAngle', library: 'menu.library', account: 'menu.profile', snip: 'menu.explainFigure', print: 'menu.print',
 }
 /** A menu row's name in the reader's interface language. */
 export function labSuperMenuLabel(id: LabSuperMenuId, lang: LanguageCode = 'en'): string {
@@ -93,6 +93,7 @@ function settingsRows(lang: LanguageCode): LabSuperMenuRow[] {
   return [
     ...LAB_SETTINGS_GROUPS.map((group, index) => ({ id: group.id, label: labSuperMenuLabel(group.id, lang), chevron: true, ...(index === 0 ? { ruleBefore: true } : {}) })),
     { id: 'ai', label: labSuperMenuLabel('ai', lang), chevron: true },
+    { id: 'print', label: labSuperMenuLabel('print', lang) },
   ]
 }
 

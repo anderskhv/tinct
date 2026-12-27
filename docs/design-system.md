@@ -52,7 +52,7 @@ dialogs or colours.
    the small question card 14px.
 9. **Do you need a window?** (Style D, Anders, 27 Dec 2026.) First try to put the
    controls where the thing they act on already is: on the library's front (Add your
-   own, `add-front.js`), in the page's margin (Print with notes, `PdfPrintDialog.tsx`).
+   own, `add-front.js`), in the page's margin (Print, `src/lab/print/PrintPanel.tsx`).
    Only a quick question that must be answered gets the small white card
    (`.add-card`, `.rt-remove-dialog`); on a phone, choices get the reader's sheet.
    Never decorate a stock window with paper, marbling or grain to make it "Tinct".

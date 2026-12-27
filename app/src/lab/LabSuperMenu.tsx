@@ -95,6 +95,7 @@ export function RowIcon({ id }: { id: LabSuperMenuId }) {
   }
   // AI settings: the ✧ the reader's AI pills carry (Primer, Summary), as a monoline four-point star.
   if (id === 'ai') return <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" data-icon="ai-settings"><path d="M12 3.5c.6 5.1 3.4 7.9 8.5 8.5-5.1.6-7.9 3.4-8.5 8.5-.6-5.1-3.4-7.9-8.5-8.5 5.1-.6 7.9-3.4 8.5-8.5z" /></svg>
+  if (id === 'print') return <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" data-icon="print"><path d="M7 8.5V4h10v4.5M7 17H4.5V8.5h15V17H17" /><path d="M7 14h10v6H7z" /></svg>
   // Sprog: a globe, the language of Tinct's answers.
   if (id === 'language') return <svg {...common} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" data-icon="language"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5s1.1-6.1 3.4-8.5z" /></svg>
   // Reading angle: a target, as the start actions drew it (what the reader wants to notice).

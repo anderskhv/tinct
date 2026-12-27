@@ -1,6 +1,6 @@
 /**
  * The t menu (slice S2; DESIGN-RULES.md 10.4, 8.6; INTERACTION.md R-075, R-076; NEW-BEHAVIOUR.md N-20; F155–F160):
- * ⁂ Chat · Talk, ⁂ Catch me up, Appearance, Book settings, Audio settings, AI settings, [phone: Library], Profile; a due
+ * ⁂ Chat · Talk, ⁂ Catch me up, Appearance, Book settings, Audio settings, AI settings, Print, [phone: Library], Profile; a due
  * follow request as a red detail on Profile; "AI use 62% ›" at the foot, a row like the others, when the allowance matters, a button to
  * Profile › AI credits. Production's row model (labSuperMenuRows) is filtered and reordered, never forked: every row
  * calls production's handler with its id.
@@ -20,7 +20,7 @@ export interface NrTMenuProps {
   /** A reader's own book: no Book settings unless it is a PDF (production's USER_BOOK_HIDDEN_ROWS). */
   privateBook?: boolean
   ownPdf?: boolean
-  pdfActions?: { text: boolean; talk: boolean; audio: boolean; figure: boolean; catchup: boolean; print?: boolean }
+  pdfActions?: { text: boolean; talk: boolean; audio: boolean; figure: boolean; catchup: boolean }
   /** "Your books" in place of Library for a reader's own book (production). */
   libraryLabel?: string
   /** Due follow requests (production's followRequests.due count): the red detail on Profile (F160). */
@@ -108,6 +108,7 @@ export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, 
     ...(!privateBook || ownPdf ? [{ id: 'book-settings', menu: 'editions' as const, label: t('menu.bookSettings'), icon: ICONS.book, chevron: true }] : []),
     { id: 'audio-settings', menu: 'audio', label: t('menu.audioSettings'), icon: ICONS.audio, chevron: true },
     { id: 'ai-settings', menu: 'ai', label: t('menu.aiSettings'), icon: ICONS.ai, chevron: true },
+    { id: 'print', menu: 'print', label: t('menu.print'), icon: ICONS.print, chevron: false },
   ]
   if (pdfActions) {
     if (!pdfActions.text) pair.length = 0
@@ -115,7 +116,6 @@ export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, 
     if (!pdfActions.catchup) actions.length = 0
     if (pdfActions.text) actions.unshift({ id: 'summarize', menu: 'summarize', label: 'Summarize', icon: ICONS.ast, chevron: false, ai: true })
     if (pdfActions.figure) actions.push({ id: 'snip', menu: 'snip', label: 'Explain a figure', icon: ICONS.ast, chevron: false, ai: true })
-    if (pdfActions.print) settings.push({ id: 'print', menu: 'print', label: 'Print with notes', icon: ICONS.print, chevron: false })
     if (!pdfActions.audio) settings.splice(settings.findIndex(item => item.menu === 'audio'), 1)
   }
   const account: Row[] = [

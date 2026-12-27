@@ -47,6 +47,22 @@ export const READER_COPY = {
   'menu.profile': { en: 'Profile', da: 'Profil' },
   'menu.createProfile': { en: 'Create profile', da: 'Opret profil' },
   'menu.explainFigure': { en: 'Explain a figure', da: 'Forklar en figur' },
+  'menu.print': { en: 'Print', da: 'Udskriv' },
+
+  // ── Print (print/PrintPanel.tsx) ──
+  'print.pages': { en: 'Pages', da: 'Sider' },
+  'print.chapter': { en: 'This chapter', da: 'Dette kapitel' },
+  'print.marked': { en: 'Pages with notes', da: 'Sider med noter' },
+  'print.wholeBook': { en: 'The whole book', da: 'Hele bogen' },
+  'print.allPages': { en: 'All pages', da: 'Alle sider' },
+  'print.beside': { en: 'Beside the text', da: 'Ved siden af teksten' },
+  'print.notes': { en: 'My notes', da: 'Mine noter' },
+  'print.answers': { en: 'AI answers', da: 'AI-svar' },
+  'print.preparing': { en: 'Preparing…', da: 'Gør klar…' },
+  'print.progress': { en: 'Preparing {n} of {total}', da: 'Gør {n} af {total} klar' },
+  'print.stop': { en: 'Stop', da: 'Stop' },
+  'print.cancel': { en: 'Cancel', da: 'Annuller' },
+  'print.failed': { en: 'This could not be prepared. Try again.', da: 'Det kunne ikke gøres klar. Prøv igen.' },
 
   // ── The sheets: Appearance, Book settings, Audio settings (labV2Sheet.ts, LabV2Sheet.tsx) ──
   'sheet.close': { en: 'Close', da: 'Luk' },
