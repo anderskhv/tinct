@@ -169,5 +169,5 @@ it('reconstructs existing PDF places with the rules that made them', () => {
   expect(conversionRules(undefined, 9, 'pdf')).toBe(9)
   expect(conversionRules({ format: USER_EDITION_FORMAT, source: 'pdf', converter: 9 }, undefined, 'pdf')).toBe(9)
   // Never opened before: the newest rules.
-  expect(conversionRules(undefined, undefined, 'pdf')).toBe(11)
+  expect(conversionRules(undefined, undefined, 'pdf')).toBe(12)
 })

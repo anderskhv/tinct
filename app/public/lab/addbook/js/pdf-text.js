@@ -62,7 +62,9 @@
   // run on over the page (footNotes); a page of small type keeps its text; "Figure 1 shows …" is a sentence, no
   // caption; old-style figures are read; a note's own number stays on it; a scan's misread note numbers are set from their
   // order (misreadNotes, countNotes).
-  const PDF_TEXT_CONVERTER = 11;
+  // 12 (28 Dec 2026): a source edition's page numbers down the margin leave the text (sidePages); a word broken at a line end
+  // keeps its hyphen only as the book's other words have it (hyphenatedWords).
+  const PDF_TEXT_CONVERTER = 12;
   const CHAPTER_PAGES = 20;
   const S = () => global.TinctPdfScan;
 
@@ -105,6 +107,39 @@
       else band[side[i]].push({ ...r, col: side[i] });
     });
     flush();
+    return out;
+  }
+
+  /* ---------- Page numbers down the margin ---------- */
+  // A new edition of an old book prints the old one's page numbers in its margin, level with the line each page began on, and
+  // often a stroke in that line where it began ("the starting-point of | mathematical", Russell's Introduction). Read across,
+  // both stood inside the sentence. They are the figures alone outside the text's column, one or two to a page, that count up
+  // by one through the book. pages: [{ n, items }] -> the items to leave out.
+  const oldFigures = s => s.replace(/[\uF730-\uF739]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xF700)).trim();
+  function sidePages(pages) {
+    const found = [];
+    for (const p of pages) {
+      const set = p.items.filter(it => typeof it?.str === 'string' && it.transform && it.str.trim());
+      const prose = set.filter(it => /\p{L}{3}/u.test(it.str) && it.width > 20);
+      if (prose.length < 5) continue;
+      const lefts = prose.map(it => it.transform[4]).sort((a, b) => a - b), rights = prose.map(it => it.transform[4] + it.width).sort((a, b) => a - b);
+      const x0 = lefts[Math.floor(lefts.length * 0.05)], x1 = rights[Math.floor(rights.length * 0.95)];
+      const outside = set.filter(it => /^\d{1,4}$/.test(oldFigures(it.str)) && (it.transform[4] > x1 + 3 || it.transform[4] + it.width < x0 - 3))
+        .sort((a, b) => b.transform[5] - a.transform[5]);
+      if (outside.length > 2) continue;
+      for (const it of outside) found.push({ it, value: Number(oldFigures(it.str)), set });
+    }
+    const counts = found.filter((f, i) => found[i - 1]?.value === f.value - 1 || found[i + 1]?.value === f.value + 1);
+    const out = new Set();
+    if (counts.length < 10 || counts.length < found.length * 0.8) return out;
+    for (const { it, set } of counts) {
+      out.add(it);
+      // The stroke stands in the number's own line, or, where the page began at a line's end, in the one above.
+      const strokes = set.filter(q => /^[|∣]$/.test(q.str.trim())), size = Math.abs(it.transform[3]);
+      const level = strokes.filter(q => Math.abs(q.transform[5] - it.transform[5]) < size * 0.4);
+      const above = level.length ? [] : strokes.filter(q => q.transform[5] > it.transform[5] && q.transform[5] - it.transform[5] < size * 1.6);
+      if (level.length + above.length === 1) out.add([...level, ...above][0]);
+    }
     return out;
   }
 
@@ -481,16 +516,27 @@
   // line end in the same place keeps its hyphen.
   // A short first part the document sets with a hyphen in two words or more ("non-zero",
   // "non-residual") is a prefix it hyphenates: "non-" + "existence" keeps its hyphen too.
-  function hyphenatedWords(lines) {
-    const out = new Set(), firsts = new Map();
+  // From converter 12 on: only before a word the document has by itself, and never where it prints the two as one word more
+  // often ("re-examine" and "re-state" say nothing of "re-" + "lation", nor "pro-Soviet" of "pro-" + "vide").
+  function hyphenatedWords(lines, rules) {
+    const out = new Set(), firsts = new Map(), counts = new Map();
     for (const l of lines) for (const m of l.text.matchAll(/\p{L}+-\p{L}+/gu)) {
       const word = m[0].toLowerCase();
+      counts.set(word, (counts.get(word) || 0) + 1);
       if (out.has(word)) continue;
       out.add(word);
       const first = word.slice(0, word.indexOf('-'));
       if (first.length <= 5) firsts.set(first, (firsts.get(first) || 0) + 1);
     }
     out.prefixes = new Set([...firsts].filter(([, n]) => n >= 2).map(([first]) => first));
+    if (rules >= 12) {
+      // The pieces of a word broken at a line end are no words of the document.
+      lines.forEach((l, i) => {
+        const text = /\p{L}[-­]$/u.test(lines[i - 1]?.text || '') ? l.text.replace(/^\p{L}+/u, '') : l.text;
+        for (const m of text.matchAll(/(?<![\p{L}\p{M}-])\p{L}+(?![\p{L}\p{M}]|-(?:\p{L}|$))/gu)) { const word = m[0].toLowerCase(); counts.set(word, (counts.get(word) || 0) + 1) }
+      });
+      out.counts = counts;
+    }
     return out;
   }
   // Join a line onto the text before it: a word broken at the line end is joined (keeping its
@@ -510,10 +556,20 @@
     const broken = text.match(/(\p{L}+)-$/u);
     if (broken && /^\p{Ll}/u.test(next)) {
       const rest = next.match(/^\p{L}+/u)[0];
-      const keep = hyphenated.has((broken[1] + '-' + rest).toLowerCase()) || !!hyphenated.prefixes?.has(broken[1].toLowerCase());
-      return keep ? text + next : text.slice(0, -1) + next;
+      // A web address keeps what it prints ("…/2012/10/book-" + "news").
+      if (hyphenated.counts && /(?:https?:|www\.|\.\p{L}{2,}\/)\S*$/u.test(text)) return text + next;
+      return keepsHyphen(broken[1].toLowerCase(), rest.toLowerCase(), hyphenated) ? text + next : text.slice(0, -1) + next;
     }
     return text + ' ' + next;
+  }
+  // First parts that carry their hyphen before any word ("self-", "non-", "one-billionth").
+  const OWN_HYPHEN = /^(?:self|non|well|half|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)$/;
+  // A word broken at a line end, `first` and `rest`: is its hyphen the word's own?
+  function keepsHyphen(first, rest, hyphenated) {
+    const word = first + '-' + rest, whole = hyphenated.has(word), prefix = !!hyphenated.prefixes?.has(first), counts = hyphenated.counts;
+    if (!counts) return whole || prefix;
+    const joined = counts.get(first + rest) || 0;
+    return whole ? counts.get(word) >= joined : prefix && !joined && (counts.has(rest) || OWN_HYPHEN.test(first));
   }
   const clean = text => text.replace(/­/g, '').replace(/\s+/g, ' ').trim();
 
@@ -533,7 +589,7 @@
       const gaps = [];
       for (let i = 1; i < list.length; i++) { const g = list[i - 1].y - list[i].y; if (g > 0 && g < list[i].size * 3) gaps.push(g) }
       const left = Math.min(...list.map(l => l.x)), right = Math.max(...list.map(l => l.x2));
-      let hang = hangOf(list, left, right, ending);
+      let hang = hangOf(list, left, right, ending, rules);
       // A list running on from the page or column before: its entries at the top belong to it.
       // Not a page of prose after it, whose lines at the margin run on from the line above (converter 11).
       const margin = rules >= 11 && carry ? list.filter((l, i) => i > 0 && atMargin(l, left)) : [];
@@ -551,7 +607,7 @@
   // A hanging indent: lines at the margin followed by lines set in by the same amount, at least
   // three times, where the line at the margin runs on (not the short last line of a paragraph, as
   // before a book's indented first lines). The lines it holds, from its first entry on: { d, lines }, or null.
-  function hangOf(list, left, right, ending) {
+  function hangOf(list, left, right, ending, rules) {
     const by = new Map();
     for (let i = 1; i < list.length; i++) {
       const m = list[i - 1], l = list[i];
@@ -566,7 +622,7 @@
     // paragraphs read as a hanging indent, a paragraph a line).
     // The list ends with its last line set in: prose below a bulleted list is no list (Intel SDM, 30 Oct 2026).
     for (const [d, n] of by) {
-      if (!(n.runs >= 3 && n.runs >= n.all * 0.67 && n.sentences < n.all * 0.9)) continue;
+      if (!(n.runs >= 3 && n.runs >= n.all * 0.67 && (rules >= 12 ? n.sentences <= n.all * 0.5 : n.sentences < n.all * 0.9))) continue;
       let to = list.length - 1;
       while (to > n.from && Math.round(list[to].x - left) !== d) to--;
       return { d, lines: new Set(list.slice(n.from, to + 1)) };
@@ -1129,7 +1185,7 @@
     const noise = l => scanned && l.kind !== 'line' && l.kind !== 'figure' && l.words <= 4 && l.text.split(/\s+/).filter(Boolean).every(w => /\p{L}/u.test(w) ? /[\d^>|<{}\\]|\p{L}[)(\]]/u.test(unmarked(w)) && used.get(w) === 1 : !/^\d{1,4}$/.test(w));
     const lines = documented.lines.filter(l => !lists.has(l.n) && !junk.has(l) && !noise(l)).map(l => scanned && /\^| [1lV] /.test(l.text) ? { ...l, text: bang(l.text, true) } : l).filter(l => l.text);
     if (!lines.some(l => l.kind === 'body')) return null;
-    const hyphenated = hyphenatedWords(lines);
+    const hyphenated = hyphenatedWords(lines, rules);
     const geo = geometry(lines, rules);
     const bodyLines = lines.filter(l => l.kind === 'body');
     const indents = bodyLines.filter(l => { const g = geo.get(l.n + '|' + l.col); return g && l.x - g.left > l.size }).length >= bodyLines.length * 0.03;
@@ -1197,12 +1253,13 @@
     const count = pdf.numPages, pages = new Array(count), started = now();
     let next = 1, stop = false, completed = 0;
     onProgress?.(0, count);
+    const rowsOf = list => api.textRows(list, { raise: rules >= 10, marks: rules >= 11 });
     const read = async n => {
       const page = await pdf.getPage(n);
       const [x0, y0, x1, y1] = page.view;
       const list = items ? await items(n) : (await page.getTextContent()).items;
       const found = regions ? await regions(n, page, list).catch(() => []) : [];
-      pages[n - 1] = { n, x0, y0, w: x1 - x0, h: y1 - y0, rows: api.textRows(list, { raise: rules >= 10, marks: rules >= 11 }), ...(found?.length ? { regions: found } : {}) };
+      pages[n - 1] = { n, x0, y0, w: x1 - x0, h: y1 - y0, ...(rules >= 12 ? { items: list } : {}), rows: rules >= 12 ? [] : rowsOf(list), ...(found?.length ? { regions: found } : {}) };
     };
     const lane = async () => {
       while (!stop && next <= count) {
@@ -1214,6 +1271,10 @@
     };
     await Promise.all(Array.from({ length: Math.max(1, Math.min(count, Math.floor(concurrency) || 1)) }, lane));
     if (stop) return null;
+    if (rules >= 12) {
+      const side = sidePages(pages);
+      for (const p of pages) { p.rows = rowsOf(side.size ? p.items.filter(it => !side.has(it)) : p.items); delete p.items }
+    }
     measure('tinct:pdf-text:pages', started);
     const built = now(), asks = pixels ? [] : null;
     let edition = fromPages(pages, scan, null, asks, rules);
@@ -1303,7 +1364,7 @@
     return null;
   }
   // A stored Tinct text this code can read as it is (its rules, not another version's).
-  const usable = e => !!e && e.format === 'tinct-user-edition-v1' && (e.source === 'pdf' ? [8, 9, 10, PDF_TEXT_CONVERTER].includes(e.converter) : e.source === 'ocr') && Array.isArray(e.chapters) && e.chapters.length > 0;
+  const usable = e => !!e && e.format === 'tinct-user-edition-v1' && (e.source === 'pdf' ? [8, 9, 10, 11, PDF_TEXT_CONVERTER].includes(e.converter) : e.source === 'ocr') && Array.isArray(e.chapters) && e.chapters.length > 0;
 
   // convert's options.pixels as a browser draws them: the page by pdf.js at 200 dpi (the scale the letters were measured at),
   // on white, in grey. Null without a document; a turned page, or one that cannot be drawn, gives none.
