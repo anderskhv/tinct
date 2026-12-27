@@ -81,6 +81,30 @@ export function placeNumbers(host: ParentNode, items: Array<NrNumbered & { numbe
   return placed
 }
 
+/** Notes that start on one line share one place: the stack (F082, R-113). Grouped by side and line. */
+function stacks(placed: readonly Placed[]): Placed[][] {
+  const groups = new Map<string, Placed[]>()
+  for (const item of placed) {
+    const at = `${item.side}:${Math.round(item.left)}:${Math.round(item.top)}`
+    groups.set(at, [...(groups.get(at) ?? []), item])
+  }
+  return [...groups.values()]
+}
+const faceClass = (item: Placed, stacked: boolean, open = false) => `nr-margin-number is-${item.kind === 'note' ? 'mine' : 'ai'} is-${item.side}${stacked ? ' is-stacked' : ''}${open ? ' is-open' : ''}`
+const faceStyle = (item: Placed, index: number) => ({ left: item.left, top: item.top, ...(item.point ? { transform: 'translate(-50%, -50%)', textAlign: 'center' as const } : {}), zIndex: index + 1 })
+const Longhand = () => <svg className="nr-longhand" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+  <path d="M1 22Q14 19 22 8C27 1 16 5 11 16C6 27 17 21 20 17C17 22 21 22 30 18" strokeWidth="1.45" />
+  <path d="M17 9Q8 17 12 22M20 17Q18 21 22 21" strokeWidth="2.55" />
+</svg>
+
+/** The numbers of a spread that is only pictured (`host`, under a page being pulled: core/NrLeafTurn), as they will stand on it. */
+export function NrPrintedNumbers({ host, items, chapters }: { host: ParentNode; items: readonly NrNumbered[]; chapters: readonly number[] }) {
+  return <>{chapters.flatMap(chapter => stacks(placeNumbers(host, numberMarks(items.filter(item => item.chapterNumber === chapter)), chapter))
+    .flatMap(group => group.map((item, index) => <span key={`${item.id}:${item.part}`} className={faceClass(item, group.length > 1)} style={faceStyle(item, index)}>
+      {item.kind === 'note' && group.length === 1 ? <Longhand /> : item.number}
+    </span>)))}</>
+}
+
 export interface NrMarginNumbersProps {
   items: readonly NrNumbered[]
   chapterNumber: number
@@ -127,31 +151,22 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
     })
     return () => cancelAnimationFrame(frame)
   })
-  // Notes that start on one line share one place: the stack (F082, R-113). Grouped by side and line.
-  const groups = new Map<string, Placed[]>()
-  for (const item of placed) {
-    const at = `${item.side}:${Math.round(item.left)}:${Math.round(item.top)}`
-    groups.set(at, [...(groups.get(at) ?? []), item])
-  }
   return (
     <div ref={setHost} className="nr-margin-numbers">
-      {[...groups.values()].flatMap(group => group.map((item, index) => (
+      {stacks(placed).flatMap(group => group.map((item, index) => (
         <button key={`${item.id}:${item.part}`} type="button"
-          className={`nr-margin-number is-${item.kind === 'note' ? 'mine' : 'ai'} is-${item.side}${group.length > 1 ? ' is-stacked' : ''}${openId === item.id ? ' is-open' : ''}`}
+          className={faceClass(item, group.length > 1, openId === item.id)}
           data-testid="nr-margin-number" data-paper-point={item.point || undefined} data-kind={item.kind} data-number={item.number}
           data-compare="anchored" data-anchor={item.id} data-part={item.part}
           // A stack lies on its first number by design (F082): only the first is the text box (COMPARE.md § 9, data-audit).
           data-audit={index > 0 ? 'over-ok' : undefined}
           aria-label={`${t(item.kind === 'note' ? 'nr.note.label' as ReaderCopyKey : 'card.note')} ${item.number}`}
-          style={{ left: item.left, top: item.top, ...(item.point ? { transform: 'translate(-50%, -50%)', textAlign: 'center' as const } : {}), zIndex: index + 1, pointerEvents: index > 0 ? 'none' : undefined }}
+          style={{ ...faceStyle(item, index), pointerEvents: index > 0 ? 'none' : undefined }}
           onPointerDown={onMove && item.kind === 'note' && group.length === 1 ? event => startNoteDrag(event.nativeEvent, { chapterNumber, onDrop: line => onMove(item.id, line), carry: event.currentTarget }) : undefined}
           // An AI passage is underlined only while its number is pointed at or has the focus, or its card is open (owner, 18 Dec 2026).
           {...(item.kind === 'ai' ? (() => { const of = items.find(entry => entry.id === item.id); const lit = (on: boolean) => () => nrLightPassage(of ? { ...of, chapterNumber: of.chapterNumber ?? chapterNumber } : undefined, on); return { onPointerEnter: lit(true), onPointerLeave: lit(false), onFocus: lit(true), onBlur: lit(false) } })() : null)}
           onClick={() => { if (group.length > 1 && onChoose) onChoose([...group].sort((x, y) => x.number - y.number).map(entry => entry.id)); else onOpen(item.id, item.part) }}>
-          {item.kind === 'note' && group.length === 1 ? <svg className="nr-longhand" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M1 22Q14 19 22 8C27 1 16 5 11 16C6 27 17 21 20 17C17 22 21 22 30 18" strokeWidth="1.45" />
-            <path d="M17 9Q8 17 12 22M20 17Q18 21 22 21" strokeWidth="2.55" />
-          </svg> : item.number}
+          {item.kind === 'note' && group.length === 1 ? <Longhand /> : item.number}
         </button>
       )))}
     </div>

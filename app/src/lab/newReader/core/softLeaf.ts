@@ -8,8 +8,9 @@
  * tilted flat facet seen from above is translate · rotate · scaleX · rotate, which browsers move between two samples
  * part by part, without 3D. Everything animated is a transform or an opacity.
  *
- * Only a mouse's two-page spread turns this way, and only there is this file fetched, after the first page
- * (editions/later.ts). A touch tablet keeps NrLeafCurl, and so does a turn made before this file is in.
+ * Only a mouse's two-page spread turns this way, and only there is this file fetched with the reader, after the first page
+ * (editions/later.ts). A touch tablet's own turns keep NrLeafCurl, and so does a turn made before this file is in; a page
+ * pulled by hand (leafPull.ts) is this leaf on both, and a touch tablet fetches it at the first touch.
  * NrLeafTurn makes the page copies and reaches this file through the window, as it does the leaf's clip.
  */
 import type { CurlParts } from './NrLeafCurl'
@@ -303,6 +304,24 @@ function motion(width: number, height: number) {
   return kept
 }
 
+/**
+ * Where in the turn the leaf's outer edge, at the height it is held, has come this far in from where it lay: a share of
+ * the turn for a distance in px. The edge does not cross the book evenly, and a leaf in the hand must stay under it.
+ */
+export function followEdge(width: number, height: number, y: number): (distance: number) => number {
+  const { creases, moves } = motion(width, height)
+  let facet = 0
+  creases.forEach((crease, i) => { if ((width - crease.x) * -crease.dy + (y - crease.y) * crease.dx >= 0) facet = i })
+  const way = moves.list.map(sample => ({ at: sample.offset, distance: width - sample.at(facet, width, y)[0] }))
+  return distance => {
+    const i = way.findIndex(point => point.distance >= distance)
+    if (i < 0) return 1
+    if (i === 0) return 0
+    const from = way[i - 1], to = way[i]
+    return from.at + (to.at - from.at) * (distance - from.distance) / (to.distance - from.distance)
+  }
+}
+
 /** The keyframes of a leaf depend on the page's size alone: made once for each way it turns, never holding anything of a page. */
 const made = new Map<string, Map<string, Keyframe[][]>>()
 function keyframesFor(key: string) {
@@ -567,5 +586,5 @@ measure()
 const book = document.querySelector('.nr-book')
 if (book && typeof ResizeObserver === 'function') new ResizeObserver(() => measure()).observe(book)
 
-export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount; whole: typeof whole; tooSlow: typeof tooSlow; /** The shadows of both turns are drawn (scripts/check-new-reader-soft-leaf.mjs waits for it). */ shaded: () => boolean }
-Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount, whole, tooSlow, shaded: () => shadows.size > 1 && [...shadows.values()].every(shadow => shadow.sheet) } satisfies SoftLeaf })
+export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount; whole: typeof whole; tooSlow: typeof tooSlow; followEdge: typeof followEdge; ready: typeof ready; /** The shadows of both turns are drawn (scripts/check-new-reader-soft-leaf.mjs waits for it). */ shaded: () => boolean }
+Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount, whole, tooSlow, followEdge, ready, shaded: () => shadows.size > 1 && [...shadows.values()].every(shadow => shadow.sheet) } satisfies SoftLeaf })

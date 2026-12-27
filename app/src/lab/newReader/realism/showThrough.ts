@@ -18,7 +18,7 @@
  * Where there is none: White and Paper only (not Dark, not e-ink), the spread only (not Compare, the margin reader,
  * Scroll or the phone), with an impression from the book's local text when a page crosses the measured chapter.
  */
-import { copyPrint, prepareLeafPrint, PRINT_CONTEXT, type Impression } from './copyPrint'
+import { copyPrint, prepareLeafPrint, pulledPrint, PRINT_CONTEXT, type Impression } from './copyPrint'
 import { chapterPageSegments, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage } from '../../labHearing'
 
 /** What the paginator shows on this spread: its pages, the page on the left (or, with `right`, alone on the right). */
@@ -184,9 +184,9 @@ export function drawTitlePrint(canvas: HTMLCanvasElement, size: { w: number; h: 
 /** Refresh when a new page is exposed. Never put the previous spread's print on a turning copy. */
 export function attachShowThrough(book: HTMLElement, through: () => NrThrough | null,
   eligible: () => { eligible: boolean; root: HTMLElement | null; dark: boolean }): { spread: () => void; off: () => void } {
-  const page = (side: 'left' | 'right') => book.querySelector<HTMLElement>(`:scope > .nr-page.is-${side}`)
-  const canvasOf = (side: 'left' | 'right'): HTMLCanvasElement | null => {
-    const host = page(side)
+  const page = (side: 'left' | 'right', of = book) => of.querySelector<HTMLElement>(`:scope > .nr-page.is-${side}`)
+  const canvasOf = (side: 'left' | 'right', of = book): HTMLCanvasElement | null => {
+    const host = page(side, of)
     if (!host) return null
     let canvas = host.querySelector<HTMLCanvasElement>(':scope > .nr-ghost')
     if (!canvas) {
@@ -201,6 +201,8 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
     return canvas
   }
   let off = false, holding = false
+  /** The prints of the spread last pictured under a page in the hand. */
+  let shown = new Map<'left' | 'right', Element | null>()
   const layer = book.closest('.lab-page-wrap')?.querySelector('.nr-leaf-layer')
   // One spread either way, two on smaller pages for fast consecutive
   // turns. Retain at most six million pixels. Make one impression per idle
@@ -272,13 +274,14 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
   const clear = () => {
     for (const side of ['left', 'right'] as const) page(side)?.querySelector(':scope > .nr-ghost')?.remove()
   }
-  const draw = (direction: number) => {
+  /** `beside`: a spread only pictured, in a book of its own; its prints are its own copies. */
+  const draw = (direction: number, beside?: { book: HTMLElement; wrap: HTMLElement; through: NrThrough }) => {
     const check = eligible(), root = check.root
     if (off || !check.eligible || !root || check.dark || book.dataset.nrPlate !== 'ready') return
     const front = book.closest<HTMLElement>('.nr-front.is-spread')
     if (!front && root.dataset.nrLayout !== 'spread') return
     const bookId = root.dataset.bookId || ''
-    const pages = { left: page('left'), right: page('right') }
+    const pages = { left: page('left', beside?.book), right: page('right', beside?.book) }
     // The title page stands on this spread (the front matter's own book, or the landing over the reader's): nothing
     // shows through it (its other side is blank); it is remembered for the blank page behind it. Book mode's opening
     // keeps the landing's mark while the flyleaf lies turned: data-nr-fly "first" is chapter 1.
@@ -287,8 +290,8 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       if (title && pages.right && title.getBoundingClientRect().width > 0 && (root.dataset.nrLanding === 'title' || front?.classList.contains('is-landing')) && (!root.dataset.nrFly || root.dataset.nrFly === 'flyleaf')) rememberTitlePage(bookId, pages.right, title)
       return
     }
-    const t = through()
-    const wrap = book.closest<HTMLElement>('.lab-page-wrap')
+    const t = beside ? beside.through : through()
+    const wrap = beside ? beside.wrap : book.closest<HTMLElement>('.lab-page-wrap')
     if (!t || !wrap || !pages.left || !pages.right) return
     const ink = getComputedStyle(root).getPropertyValue('--nr-ink').trim() || '#14110d'
     const reverse = reversePages(t)
@@ -314,7 +317,7 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
         pages.left.querySelector(':scope > .nr-ghost')?.remove()
         continue
       }
-      const at = reverse[side], canvas = canvasOf(side)
+      const at = reverse[side], canvas = canvasOf(side, beside?.book)
       if (!canvas) continue
       const size = { w: pages[side]!.offsetWidth, h: pages[side]!.offsetHeight }
       if (at === 'title') {
@@ -349,7 +352,7 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
         }
         return { id: JSON.stringify([bookId, size, box, type, anchor, text]), words, top: 0 }
       }
-      if (!t.right && size.w * size.h <= 1_500_000) {
+      if (!beside && !t.right && size.w * size.h <= 1_500_000) {
         const reach = size.w * size.h <= 750_000 ? 4 : 2
         for (let delta = 2; delta <= reach; delta += 2) {
           for (const step of direction ? [direction] : [1, -1]) {
@@ -369,7 +372,15 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       }
       const { id, words, top } = material(typeof at === 'number' ? at : null)
       const prepared = ready.get(id)
-      if (prepared instanceof HTMLImageElement) {
+      if (beside) {
+        if (!prepared) drawTextPrint(canvas, size, box, words, type, top)
+        else if (prepared instanceof HTMLImageElement) canvas.replaceWith(prepared.cloneNode(false))
+        else {
+          const twin = prepared.cloneNode(false) as HTMLCanvasElement
+          twin.getContext('2d', PRINT_CONTEXT)?.drawImage(prepared, 0, 0)
+          canvas.replaceWith(twin)
+        }
+      } else if (prepared instanceof HTMLImageElement) {
         remember(id, prepared)
         canvas.replaceWith(prepared.cloneNode(false))
       } else if (prepared) {
@@ -409,12 +420,31 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
   // already measured the live text. Holds and fades still use the observer.
   const turn = new MutationObserver(() => {
     if (!layer?.firstElementChild) {
+      shown.clear()
       if (holding) refresh()
       else { release(); prepare() }
     } else if (!layer.querySelector('.nr-arriving')) refresh([...layer.children])
   })
   if (layer) {
     prepareLeafPrint.set(layer, (folding, held, unfolding) => refresh([folding, held, unfolding]))
+    pulledPrint.set(layer, {
+      beside: (wrap, through) => {
+        const its = wrap.querySelector<HTMLElement>(':scope > .nr-book')
+        if (!its) return
+        draw(0, { book: its, wrap, through })
+        shown = new Map((['left', 'right'] as const).map(side => [side, page(side, its)?.querySelector(':scope > .nr-ghost') ?? null]))
+      },
+      // The prints that lay under the leaf stay: the reader has seen them, and knows less for a moment (the chapter
+      // facing an end is laid out again after the turn).
+      landed: () => {
+        jobs.length = 0
+        clear()
+        for (const [side, print] of shown) if (print) page(side)?.querySelector(':scope > .nr-page-shade')?.after(print)
+        if (!shown.size) draw(0)
+        shown.clear()
+        for (const canvas of book.querySelectorAll<HTMLCanvasElement>('canvas.nr-ghost[data-print]')) flatten(canvas)
+      },
+    })
     turn.observe(layer, { childList: true })
   }
   const plate = new MutationObserver(() => { if (book.dataset.nrPlate === 'ready') refresh() })
@@ -436,7 +466,7 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       jobs.length = 0
       ready.clear()
       release()
-      if (layer) prepareLeafPrint.delete(layer)
+      if (layer) { prepareLeafPrint.delete(layer); pulledPrint.delete(layer) }
       turn.disconnect()
       plate.disconnect()
       state.disconnect()

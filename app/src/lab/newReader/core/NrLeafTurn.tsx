@@ -1,7 +1,11 @@
 import { quietPageCopy as quiet } from './quietPageCopy'
-import { Component } from 'react'
-import { copyPrint, prepareLeafPrint } from '../realism/copyPrint'
+import { Component, type ReactNode } from 'react'
+import { createPortal, flushSync } from 'react-dom'
+import { copyPrint, prepareLeafPrint, pulledPrint } from '../realism/copyPrint'
+import type { NrThrough } from '../realism/showThrough'
 import { bindingAtRest, leafClip, mountCurl } from './NrLeafCurl'
+import { NrBookPages, type NrLeaf } from './NrSpreadBook'
+import type { Direction, LiftedLeaf, PullPort } from './leafPull'
 import type { SoftLeaf } from './softLeaf'
 
 /**
@@ -26,6 +30,11 @@ import type { SoftLeaf } from './softLeaf'
  * still, while the chapter loads and settles underneath; the `turn` that follows once it has settled turns those
  * copies rather than copying the page again. A hold no turn follows (the chapter failed, or its loading leaf is to
  * show) is lifted when `hold` goes back to null, and after HOLD_MS at the latest.
+ *
+ * A page can also be pulled over by hand (leafPull.ts; Anders, 27 Dec 2026). The spread beside this one is then rendered
+ * for a picture only, from the pages the reader has already laid out (`beside`, spreadBeside.ts), and the soft leaf is
+ * mounted between copies and held at the hand's place. Nothing of the reader moves until the leaf has come down: then
+ * `turn` is called once, and the leaf lies over the reader until the page it turned to stands under it (`Pulled`).
  */
 export interface NrTurn { direction: 'next' | 'previous'; nonce: number }
 
@@ -41,7 +50,40 @@ const softLeaf = (layer: HTMLElement | null) => { const soft = (window as { nrSo
 const HOLD_MS = 2000
 
 /** Safari draws the old pages once more before it draws the leaf cut from them, and the turn began later: there it is one task. */
-const WHOLE = typeof navigator !== 'undefined' && !!navigator.vendor?.startsWith('Apple')
+const WHOLE_AT_ONCE = typeof navigator !== 'undefined' && !!navigator.vendor?.startsWith('Apple')
+
+/** The spread beside this one, for a picture of it under a page being pulled. */
+export interface NrBeside {
+  /** Its text, as the reader would paint it, but deaf. */
+  page: ReactNode
+  /** A title standing on one of its pages, outside the text. */
+  title: ReactNode
+  left: NrLeaf
+  right: NrLeaf
+  frontispiece?: string
+  /** Its first page stands alone on the right. */
+  alone: boolean
+  through: NrThrough
+  /** Its note and AI marks, for the page as it stands in `host`. */
+  marks: (host: HTMLElement) => ReactNode
+  turn: () => void
+}
+export interface NrPull { free: () => boolean; beside: (direction: Direction) => NrBeside | 'wait' | null; turn: (direction: Direction) => void }
+
+/**
+ * A page pulled by hand, from the press that lifts it to the page it leaves standing.
+ *   held       it follows the hand, every track paused
+ *   returning  let go too soon: it plays back to where it lay
+ *   falling    let go past the turn: it plays on
+ *   landing    down, and the turn asked for: it covers the reader until the new spread has come
+ *   landed     the new spread stands under it, and takes its last measure
+ */
+type Pulled = { at: 'held' | 'returning' | 'falling'; turn: () => void } | { at: 'landing' | 'landed' }
+
+/** Let go, the leaf plays on a little faster than a turn; back, at least at this speed and never longer than BACK_MS. */
+const ON_SPEED = 1.08, BACK_SPEED = .84, BACK_MS = 260
+/** How long the leaf lies over the page it turned to: the page's strokes and note marks are placed over its first frames. */
+const LANDED_MS = 150
 
 type Side = 'left' | 'right'
 interface Snapshot { nonce: number; direction: NrTurn['direction']; old: Record<Side, HTMLElement | null>; spread: HTMLElement | null; hold?: boolean }
@@ -52,6 +94,9 @@ function motionMode(): 'turn' | 'fade' | 'none' {
   if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'fade'
   return typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function' ? 'turn' : 'none'
 }
+
+/** Whether a page can be pulled over by hand here: not with reduced motion, nor on e-ink. */
+export const pullsPages = () => motionMode() === 'turn'
 
 /**
  * Where the copies are laid out from: the page wrap's corner, on whole pixels of the window. In a window some 940 to 1070
@@ -84,12 +129,12 @@ function visiblePassage(wrap: HTMLElement): HTMLElement | null {
  * book, outside its pages (marking/NrMarginNumbers), so without copies they hung still while their page turned under
  * them (Anders, 23 Dec 2026: "the notes doesnt stay on the page when it flips").
  */
-function copyMarks(wrap: HTMLElement, side: Side): HTMLElement[] {
+function copyMarks(wrap: HTMLElement, side: Side, among: ParentNode = document): HTMLElement[] {
   const wrapBox = wrap.getBoundingClientRect()
   const page = wrap.querySelector<HTMLElement>(`:scope > .nr-book .nr-page.is-${side}`)?.getBoundingClientRect()
   if (!page) return []
   const marks: HTMLElement[] = []
-  for (const mark of document.querySelectorAll<HTMLElement>('.nr-margin-numbers > .nr-margin-number')) {
+  for (const mark of among.querySelectorAll<HTMLElement>('.nr-margin-numbers > .nr-margin-number')) {
     const box = mark.getBoundingClientRect(), middle = box.left + box.width / 2
     if (!box.width || middle < page.left || middle > page.right) continue
     const copy = quiet(mark.cloneNode(true) as HTMLElement)
@@ -105,7 +150,7 @@ function copyMarks(wrap: HTMLElement, side: Side): HTMLElement[] {
  * One page of the spread as it stands, cut to its own leaf: the book furniture and the passage copied whole and
  * clipped to the page's box, so the copy is laid out by the same rules as the page it copies.
  */
-function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement | null {
+function copyPage(wrap: HTMLElement, side: Side, arriving = false, pulled?: { soft: SoftLeaf; marks: ParentNode }): HTMLElement | null {
   const book = wrap.querySelector<HTMLElement>(':scope > .nr-book')
   const page = book?.querySelector<HTMLElement>(`.nr-page.is-${side}`)
   const passage = visiblePassage(wrap)
@@ -126,8 +171,10 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement 
     width: `${wrapBox.width}px`, height: `${wrapBox.height}px`,
   })
   const pageCopy = quiet(page.cloneNode(true) as HTMLElement)
+  // The live page keeps its print while a copy of it is in the hand: it may lie back down.
+  if (pulled) copyPrint(page, pageCopy)
   if (arriving) pageCopy.classList.add('nr-arriving')
-  else if (pageCopy.querySelector('.nr-ghost[data-print]')) pageCopy.classList.add('nr-departing')
+  else if (!pulled && pageCopy.querySelector('.nr-ghost[data-print]')) pageCopy.classList.add('nr-departing')
   // Only this page's column is copied in full (a turn copies three pages and must stay well inside a frame, V4); the
   // passage, its columns box and the other column are copied empty, so the grid lays the column where it stands.
   const passageCopy = quiet(passage.cloneNode(false) as HTMLElement)
@@ -155,7 +202,8 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement 
       if (onThisPage && column.matches('[data-testid="nr-text"]')) {
         copy.setAttribute('data-testid', 'nr-text')
         copy.setAttribute('data-compare', 'flow')
-        softLeaf(wrap.querySelector<HTMLElement>(':scope > .nr-leaf-layer'))?.survey(leaf, column, pageBox, quiet)
+        const soft = pulled ? pulled.soft : softLeaf(wrap.querySelector<HTMLElement>(':scope > .nr-leaf-layer'))
+        soft?.survey(leaf, column, pageBox, quiet)
       }
       columnsCopy.append(copy)
     }
@@ -170,7 +218,8 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement 
     if (box.width > 0 && middle >= pageBox.left && middle <= pageBox.right) inner.append(quiet(title.cloneNode(true) as HTMLElement))
   }
   // The arriving page's marks are measured after this commit (componentDidUpdate adds them).
-  if (!arriving) inner.append(...copyMarks(wrap, side))
+  if (pulled) inner.append(...copyMarks(wrap, side, pulled.marks))
+  else if (!arriving) inner.append(...copyMarks(wrap, side))
   leaf.append(inner)
   return leaf
 }
@@ -186,19 +235,49 @@ function copySpread(wrap: HTMLElement): HTMLElement | null {
   return spread
 }
 
-export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn | null }> {
+interface LeafTurnProps {
+  turn: NrTurn | null
+  hold?: NrTurn | null
+  /** The two-page spread, whose pages can be pulled; it must stay the same object. */
+  pull?: NrPull
+  /** The page the reader is on: when it changes under a page in the hand, that page is let go. */
+  place?: string
+}
+interface Picture { beside: NrBeside; host: HTMLElement; marks: HTMLElement; numbers?: ReactNode }
+
+export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | null }> {
+  state: { picture: Picture | null } = { picture: null }
+  private pulled: Pulled | null = null
+  private unhear: (() => void) | null = null
+  private gone = false
   private layer: HTMLDivElement | null = null
   private running: Animation[] = []
   /** The old spread lying over the book while a chapter turn waits for its chapter (see the head of this file). */
   private held: Snapshot | null = null
   private heldTimer: number | null = null
+  private landedTimer: number | null = null
+  /** Counts the reader's moves that no pulled page made. */
+  private moves = 0
   /** The turn whose leaf is still to be cut. */
   private cutting: Snapshot | null = null
 
-  getSnapshotBeforeUpdate(previous: { turn: NrTurn | null; hold?: NrTurn | null }): Snapshot | null {
+  getSnapshotBeforeUpdate(previous: LeafTurnProps): Snapshot | null {
     const turn = this.props.turn
     const hold = this.props.hold ?? null
     const wrap = this.layer?.parentElement
+    if (this.props.place !== previous.place && this.pulled?.at !== 'landing') this.moves++
+    if (this.pulled) {
+      const turned = turn && turn.nonce !== previous.turn?.nonce, held = hold && hold.nonce !== previous.hold?.nonce
+      if (this.pulled.at === 'landing') {
+        // The turn the leaf asked for has come: at once, or, into another chapter, held until that chapter stands.
+        if (turned) this.pulled = { at: 'landed' }
+        else if (held) this.heldTimer = window.setTimeout(() => { if (this.pulled?.at === 'landing') this.clear() }, HOLD_MS)
+        else if (!hold && previous.hold) this.clear()
+        return null
+      }
+      // Something else has turned the page, or moved the reader.
+      if (turned || held || (this.pulled.at !== 'landed' && this.props.place !== previous.place)) this.clear()
+    }
     if (turn && turn.nonce !== previous.turn?.nonce) {
       const held = this.held
       if (!wrap) { this.clear(); return null }
@@ -224,9 +303,137 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     return null
   }
 
+  componentDidMount() {
+    if (!this.layer) return
+    // Once the first page has settled: the reader's first bundle carries none of it.
+    const load = () => { if (!this.gone) void import('./leafPull').then(({ pullEdge }) => { if (!this.gone && this.layer) this.unhear = pullEdge(this.layer, this.port) }).catch(() => {}) }
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(load, { timeout: 3000 }); else window.setTimeout(load, 1200)
+  }
+
+  /** What the hand may do with the book's pages (leafPull.ts). */
+  private readonly port: PullPort = {
+    free: () => {
+      const free = pullsPages() && !!this.props.pull?.free()
+      if (free && !(window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf) void import('./softLeaf').then(() => {
+        const page = this.layer?.parentElement?.querySelector(':scope > .nr-book > .nr-page.is-right')?.getBoundingClientRect()
+        if (page) (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf?.ready(page.width, page.height)
+      }).catch(() => {})
+      return free
+    },
+    lift: (direction, y) => this.lift(direction, y),
+    turn: direction => this.props.pull?.turn(direction),
+    moves: () => this.moves,
+    settle: () => { if (this.pulled?.at === 'falling') this.land(this.pulled.turn); else this.cancel() },
+    cancel: () => this.cancel(),
+  }
+
+  /** The leaf goes, and nothing has turned; one whose turn is made already stays until its page stands. */
+  private cancel(): boolean {
+    if (!this.pulled || this.pulled.at === 'landing' || this.pulled.at === 'landed') return false
+    this.clear()
+    return true
+  }
+
+  private lift(direction: Direction, y: number): LiftedLeaf | 'wait' | null {
+    const layer = this.layer, wrap = layer?.parentElement
+    if (!layer || !wrap) return null
+    // The next page is taken before the last is quite down: that one lands now.
+    if (this.pulled?.at === 'falling') this.land(this.pulled.turn)
+    if (this.pulled?.at === 'landing' || this.held) return 'wait'
+    const beside = this.props.pull?.beside(direction)
+    if (!beside || beside === 'wait') return beside ?? null
+    const soft = (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf
+    if (!soft) return 'wait'
+    this.clear()
+    const forward = direction > 0, foldSide: Side = forward ? 'right' : 'left', heldSide: Side = forward ? 'left' : 'right'
+    const folding = copyPage(wrap, foldSide, false, { soft, marks: document }), held = copyPage(wrap, heldSide, false, { soft, marks: document })
+    if (!folding || !held) return null
+    const [under, unfolding] = this.picture(wrap, beside, picture => [foldSide, heldSide].map(side => copyPage(picture.host, side, true, { soft, marks: picture.marks.parentElement! })))
+    if (!under || !unfolding) return null
+    this.watchSize(wrap)
+    const { x, y: down } = onPixels(wrap)
+    Object.assign(layer.style, { left: x ? `${-x}px` : '', top: down ? `${-down}px` : '' })
+    this.turning(true)
+    under.classList.add('is-under')
+    layer.append(under)
+    const tracks = this.running = soft.mount(layer, { folding, held, unfolding, forward }, { quiet, copyPrint, bindingAtRest })()
+    const duration = Number(tracks[0].effect!.getTiming().duration), at = soft.followEdge(parseFloat(folding.style.width), parseFloat(folding.style.height), y)
+    let share = 0
+    // Never its very ends: there a track is over, and the browser may drop what it holds.
+    const show = () => { for (const track of tracks) track.currentTime = duration * Math.max(.0001, Math.min(.9999, share)) }
+    for (const track of tracks) track.pause()
+    show()
+    const pulled: Pulled = this.pulled = { at: 'held', turn: beside.turn }
+    return {
+      draw: distance => {
+        if (this.pulled !== pulled) return
+        share = at(distance)
+        show()
+      },
+      letGo: turns => {
+        if (this.pulled !== pulled) return
+        pulled.at = turns ? 'falling' : 'returning'
+        const speed = turns ? ON_SPEED : -Math.max(BACK_SPEED, duration * share / BACK_MS)
+        for (const track of tracks) { track.playbackRate = speed; track.play() }
+        tracks[0].finished.then(() => {
+          if (this.pulled !== pulled) return
+          if (turns) this.land(pulled.turn)
+          else this.clear()
+        }, () => {})
+      },
+    }
+  }
+
+  /** Renders the spread beside this one where the live one stands, unseen, for as long as `copy` takes to copy it. */
+  private picture<T>(wrap: HTMLElement, beside: NrBeside, copy: (picture: Picture) => T): T {
+    const box = wrap.getBoundingClientRect(), scale = box.width / (wrap.offsetWidth || 1) || 1
+    const host = wrap.cloneNode(false) as HTMLElement
+    for (const name of ['data-testid', 'id', 'role', 'data-nr-opening', 'data-nr-edge']) host.removeAttribute(name)
+    host.classList.remove('is-first-reveal', 'is-resolving')
+    if (beside.alone) host.dataset.nrOpening = 'right'
+    Object.assign(host.style, { position: 'absolute', inset: '0 auto auto 0', margin: '0', width: `${box.width / scale}px`, height: `${box.height / scale}px`, visibility: 'hidden', animation: 'none', transform: 'none', transition: 'none' })
+    const book = wrap.querySelector<HTMLElement>(':scope > .nr-book')!.cloneNode(false) as HTMLElement
+    book.removeAttribute('data-testid')
+    host.append(book)
+    const marks = document.createElement('div'), aside = document.createElement('div')
+    marks.className = 'nr-margin-numbers'
+    aside.style.visibility = 'hidden'
+    aside.append(marks)
+    // Beside the wrap, not in it: the wrap's own rules for the spread that stands there (its page alone on the right) are not for this one.
+    wrap.after(host)
+    wrap.closest('.lab')?.append(aside)
+    const stands = host.getBoundingClientRect()
+    Object.assign(host.style, { left: `${(box.left - stands.left) / scale}px`, top: `${(box.top - stands.top) / scale}px` })
+    const picture: Picture = { beside, host, marks }
+    try {
+      flushSync(() => this.setState({ picture }))
+      if (this.layer) pulledPrint.get(this.layer)?.beside(host, beside.through)
+      flushSync(() => this.setState({ picture: { ...picture, numbers: beside.marks(host) } }))
+      return copy(picture)
+    } finally {
+      flushSync(() => this.setState({ picture: null }))
+      host.remove()
+      aside.remove()
+    }
+  }
+
+  /** The leaf is down: the reader turns, once, under it. */
+  private land(turn: () => void) {
+    for (const track of this.running) if (track.playState !== 'finished') track.finish()
+    this.pulled = { at: 'landing' }
+    flushSync(turn)
+    const after = this.pulled as Pulled | null
+    // Neither turned nor on its way to another chapter: the reader stayed, and so does its page.
+    if (after?.at === 'landing' && !this.props.hold) this.clear()
+  }
+
   componentDidUpdate(_previous: unknown, _state: unknown, snapshot: Snapshot | null) {
     const layer = this.layer
     const wrap = layer?.parentElement
+    if (layer && this.pulled?.at === 'landed' && this.landedTimer === null) {
+      pulledPrint.get(layer)?.landed()
+      this.landedTimer = window.setTimeout(() => { if (this.pulled?.at === 'landed') this.clear() }, LANDED_MS)
+    }
     if (!snapshot || !layer || !wrap) return
     this.watchSize(wrap)
     const { x, y } = onPixels(wrap)
@@ -320,7 +527,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       marked = []
       const cut = () => { if (snapshot === this.cutting) lift(soft.mount(layer, parts, { quiet, copyPrint, bindingAtRest }), soft) }
       this.cutting = snapshot
-      if (WHOLE) cut()
+      if (WHOLE_AT_ONCE) cut()
       else {
         layer.append(held, folding)
         const { port1, port2 } = new MessageChannel()
@@ -414,12 +621,12 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       sized.disconnect()
       // Out of sight in this frame, gone in the next: taking the leaf away here made WebKit report a loop.
       if (this.layer) this.layer.style.opacity = '0'
-      requestAnimationFrame(() => { if (this.sized === sized) this.clear() })
+      requestAnimationFrame(() => { if (this.sized !== sized) return; this.clear() })
     })
     this.sized.observe(book)
   }
 
-  componentWillUnmount() { this.clear() }
+  componentWillUnmount() { this.gone = true; this.unhear?.(); this.clear() }
 
   /** While copies of the marks turn with their pages, the marks themselves are out of sight (marking/styles.lazy.css). */
   private turning(on: boolean) {
@@ -433,6 +640,9 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
   }
 
   private clear() {
+    this.pulled = null
+    if (this.landedTimer !== null) window.clearTimeout(this.landedTimer)
+    this.landedTimer = null
     const running = this.running
     this.running = []
     for (const animation of running) animation.cancel()
@@ -448,6 +658,14 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
   }
 
   render() {
-    return <div className="nr-leaf-layer" ref={element => { this.layer = element }} data-motion="M-06" aria-hidden="true" />
+    const { picture } = this.state
+    return <>
+      <div className="nr-leaf-layer" ref={element => { this.layer = element }} data-motion="M-06" aria-hidden="true" />
+      {picture && <>
+        {createPortal(<NrBookPages left={picture.beside.left} right={picture.beside.right} frontispiece={picture.beside.frontispiece} />, picture.host.firstElementChild!)}
+        {createPortal(<>{picture.beside.page}{picture.beside.title}</>, picture.host)}
+        {createPortal(picture.numbers, picture.marks)}
+      </>}
+    </>
   }
 }

@@ -178,7 +178,7 @@ function publish(registry: Registry, names: readonly string[] = NAMES): void {
  * per word and held the main thread for ~300 ms on a long chapter: the follow
  * wash then lit only every third word (2026-09-25).
  */
-export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layoutKey = '', inputs?: readonly unknown[], appliedSelection = false) {
+export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layoutKey = '', inputs?: readonly unknown[], appliedSelection = false): () => void {
   const prefix = 'tinct' + useId().replace(/[^a-zA-Z0-9]/g, '')
   const mountedRef = useRef<Mounted | null>(null)
   useLayoutEffect(() => () => { unmount(mountedRef.current, prefix); mountedRef.current = null }, [prefix])
@@ -251,6 +251,8 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
     paintRanges(mounted)
     schedulePaint(mounted)
   })
+  /** Paints again now, for lines a later layout effect of the same render has moved. */
+  return () => { if (mountedRef.current) paintRanges(mountedRef.current) }
 }
 
 /** Every run of marked or selected words in `root`'s lines, the ranges by highlight name, and their signature. */
