@@ -20,7 +20,7 @@ export interface NrTMenuProps {
   /** A reader's own book: no Book settings unless it is a PDF (production's USER_BOOK_HIDDEN_ROWS). */
   privateBook?: boolean
   ownPdf?: boolean
-  pdfActions?: { text: boolean; talk: boolean; audio: boolean; figure: boolean; catchup: boolean }
+  pdfActions?: { text: boolean; talk: boolean; audio: boolean; figure: boolean; catchup: boolean; print?: boolean }
   /** "Your books" in place of Library for a reader's own book (production). */
   libraryLabel?: string
   /** Due follow requests (production's followRequests.due count): the red detail on Profile (F160). */
@@ -58,6 +58,7 @@ const ICONS = {
   book: svg(<path d="M12 6.5c-2-1.6-4.6-2-7.5-1.5v13c2.9-.5 5.5-.1 7.5 1.5 2-1.6 4.6-2 7.5-1.5V5c-2.9-.5-5.5-.1-7.5 1.5zM12 6.5V19.5" />),
   audio: svg(<><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></>),
   ai: svg(<><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></>),
+  print: svg(<><path d="M7 8.5V4h10v4.5M7 17H4.5V8.5h15V17H17" /><path d="M7 14h10v6H7z" /></>),
   use: svg(<><path d="M5.2 17.5a8.5 8.5 0 1 1 13.6 0" /><path d="M12 13.5l3.6-4.2" /></>),
   library: svg(<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3-1 4 15-3 1z" />, 1.5),
   profile: svg(<><circle cx="12" cy="8.5" r="3.5" /><path d="M5 19.5c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5" /></>),
@@ -114,6 +115,7 @@ export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, 
     if (!pdfActions.catchup) actions.length = 0
     if (pdfActions.text) actions.unshift({ id: 'summarize', menu: 'summarize', label: 'Summarize', icon: ICONS.ast, chevron: false, ai: true })
     if (pdfActions.figure) actions.push({ id: 'snip', menu: 'snip', label: 'Explain a figure', icon: ICONS.ast, chevron: false, ai: true })
+    if (pdfActions.print) settings.push({ id: 'print', menu: 'print', label: 'Print with notes', icon: ICONS.print, chevron: false })
     if (!pdfActions.audio) settings.splice(settings.findIndex(item => item.menu === 'audio'), 1)
   }
   const account: Row[] = [

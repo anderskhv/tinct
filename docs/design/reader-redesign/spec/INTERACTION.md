@@ -426,3 +426,5 @@ Its title is "Select your version". Under the Bible's translations: "All in Engl
 - Notes & highlights tools (Anders, 26 Dec 2026): "Copy all · Download · Readwise"; where the filters leave no room (a narrow phone) the three stand on their own line. Readwise saves the highlights and the reader's own notes as the file Readwise imports.
 
 - An own PDF's original pages use this selection bar (Anders, 26 Dec 2026). There, where the PDF can be read aloud, More has one row more: "Listen from here", "Read aloud from this passage".
+
+- **Print with notes** (own PDF, t menu; Anders, 26 and 27 Dec 2026): a leaf of the book's paper hung from the bar at the right (a phone: a bottom sheet), with the page as it will print, then "Notes" ("Beside the page", "After each page"), "Include" ("Highlights", "My notes", "AI answers"), "Pages" ("Marked", "All n"), the edition choices' round buttons, and at its foot "Print n pages →". While the pages are drawn it says "Preparing page n of n" beside "Stop".

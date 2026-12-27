@@ -313,6 +313,30 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
       await shot('03g-removed')
       await page.getByRole('button', { name: 'Undo' }).click(); await page.waitForTimeout(400)
       ok(`${name}: Undo brings it back`, await marks() === none + 1)
+
+      // A note on another word, then Print with notes: the document the browser prints.
+      await page.mouse.dblclick(x, box.y + box.height / 2 + 60)
+      await page.getByTestId(newReader ? 'nr-selection-note' : 'lab-dbar-note').click()
+      const field = page.locator('textarea:visible').first()
+      await field.fill('Compare with chapter 4.'); await field.press('Meta+Enter'); await page.waitForTimeout(500)
+      await page.evaluate(() => { window.printed = 0; window.print = () => { window.printed++; window.printTitle = document.title } })
+      if (newReader) { await page.mouse.move(700, 4); await page.waitForTimeout(700) }
+      await page.locator(newReader ? '[data-testid="nr-header-t"]' : '[data-testid="lab-super"]').first().click()
+      await page.getByRole('button', { name: 'Print with notes' }).click()
+      await page.getByTestId('pdf-print-dialog').waitFor(); await page.locator('.pdf-print-sheet img').waitFor({ timeout: 20000 }); await page.waitForTimeout(500); await shot('03h-print')
+      ok(`${name}: it shows the page as it will print, its note beside it`, (await page.locator('.pdf-print-sheet article').textContent()) === 'Compare with chapter 4.')
+      ok(`${name}: its button counts the pages`, (await page.getByTestId('pdf-print-go').textContent()) === 'Print 1 page →')
+      await page.getByTestId('pdf-print-go').click()
+      await page.waitForFunction(() => window.printed === 1, null, { timeout: 60000 })
+      const paper = await page.evaluate(() => ({ title: window.printTitle, pages: document.querySelectorAll('body > .pdf-print section').length, drawn: [...document.querySelectorAll('body > .pdf-print img')].every(image => image.naturalWidth > 1000), washes: document.querySelectorAll('body > .pdf-print figure i').length, note: document.querySelector('body > .pdf-print article')?.textContent ?? '' }))
+      ok(`${name}: Print with notes prints the marked page, its highlight and its note`, paper.title === 'A Treatise of Small Things' && paper.pages === 1 && paper.drawn && paper.washes >= 1 && paper.note.includes('Compare with chapter 4.'), paper)
+      await page.pdf({ path: path.join(output, `${name}-print-beside.pdf`), preferCSSPageSize: true, format: 'A4' })
+      await page.getByRole('radio', { name: 'After each page' }).check(); await page.waitForTimeout(500); await shot('03i-print-after')
+      await page.getByTestId('pdf-print-go').click()
+      await page.waitForFunction(() => window.printed === 2, null, { timeout: 60000 })
+      await page.pdf({ path: path.join(output, `${name}-print-after.pdf`), format: 'A4' })
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300)
+      ok(`${name}: closing it leaves nothing behind`, await page.locator('.pdf-print, .pdf-print-dialog').count() === 0)
     }
 
     if (phone && newReader) {

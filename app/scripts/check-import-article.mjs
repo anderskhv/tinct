@@ -3,10 +3,10 @@
 // link, paste text… no extra links, keep it clean"). A link pasted alone into Paste text goes to Insert link.
 //
 // Loads the built site (dist/) in headless Chromium, desktop and phone, and asserts:
-// 1. Signed in, the library pop-up: Insert link (a back chevron, one field "Link to an article", Add) takes a
+// 1. Signed in, the library pop-up: the one line for a link or text, then Add, takes a
 //    link; nothing is fetched until Add; Add imports it ("Importing the article from …") and the reader opens
 //    the article: its title, its "From <site>" line and its paragraphs, without the site's menu, ads or
-//    comments. A link pasted into Paste text lands in Insert link, as pasted, and imports the same way.
+//    comments. A pasted link stays on its one line, as pasted, and imports the same way.
 // 2. Signed out, /byob: Insert link (and a link pasted into Paste text) keeps the link on the device; sign-in
 //    names the article by its site; after a faked sign-in /preparing imports it and the reader opens it.
 // 3. A page that shares no text (a JavaScript-only page, a paywall): the honest message, the link kept, no
@@ -210,23 +210,17 @@ async function openAddPopUp(page, flags = '') {
   await libraryReady(page)
   await page.locator('#library-add:visible').click()
   await page.locator('.own-file-dialog[data-step="choose"]').waitFor()
-  assert.equal(await page.locator('.own-file-dialog h2').innerText(), 'Add your own')
-  assert.deepEqual(await page.locator('.own-file-dialog .add-choice .add-choice__label').allInnerTexts(), ['Upload', 'Insert link', 'Paste text'])
+  assert.equal(await page.locator('.own-file-dialog').getAttribute('aria-label'), 'Add your own')
+  assert.equal((await page.locator('.own-file-dialog .add-entry__files').innerText()).replace(/\s+/g, ' ').trim(), 'or choose a file · PDF, EPUB or text')
 }
 async function openPastePopUp(page) {
   await openAddPopUp(page)
-  await page.getByRole('button', { name: 'Paste text', exact: true }).click()
-  await page.locator('.own-file-dialog.paste-dialog[data-step="paste"]').waitFor()
 }
 async function openLinkPopUp(page, flags = '') {
   await openAddPopUp(page, flags)
-  await page.getByRole('button', { name: 'Insert link', exact: true }).click()
-  await page.locator('.own-file-dialog[data-step="link"]').waitFor()
-  assert.equal(await page.locator('.own-file-dialog h2').innerText(), 'Insert link')
-  assert(await page.locator('.own-file-dialog .tui-dialog__head .add-own-back').isVisible(), 'a back chevron to the three choices')
-  assert.equal(await page.locator('.own-file-dialog .add-link__label').innerText(), 'Link to an article')
 }
-const LINK_FIELD = '.own-file-dialog .add-link__input'
+const LINK_FIELD = '.own-file-dialog .paste-box'
+const oneLine = page => page.locator('.own-file-dialog .paste-wrap').getAttribute('data-lines')
 const NEWS_CHROME = ['Accept all', 'Advertisement', 'Share on', 'Herons nest', 'morning briefing', 'Wonderful news', 'Council approves', 'All rights reserved']
 
 async function main() {
@@ -263,23 +257,22 @@ async function main() {
           await shot(page, `article-opening-${name}`)
         } finally { await c.close() }
       })
-      for (const via of ['Insert link', 'a link pasted into Paste text']) await run(`library pop-up, ${name}, ${via}: the link -> importing -> the reader shows the article`, async () => {
+      for (const via of ['a typed link', 'a pasted link']) await run(`library pop-up, ${name}, ${via}: the link -> importing -> the reader shows the article`, async () => {
         reset(); account.importHold = 1500
         const c = await context(browser, origin, supabase, { signedIn: true, viewport }), page = await c.newPage()
         const errors = []; page.on('pageerror', e => errors.push(e.message))
-        const tag = via === 'Insert link' ? 'link' : 'pasted'
-        if (via === 'Insert link') {
+        const tag = via === 'a typed link' ? 'link' : 'pasted'
+        if (via === 'a typed link') {
           await openLinkPopUp(page)
           await page.locator(LINK_FIELD).fill(NEWS)
         } else {
           await openPastePopUp(page)
-          assert.equal(await page.locator('.paste-dialog .paste-box').getAttribute('data-placeholder'), 'Paste your text here')
+          assert.equal(await page.locator('.paste-dialog .paste-box').getAttribute('data-placeholder'), 'Paste a link or text')
           assert.equal(await page.locator('.paste-dialog').getByText('Tinct imports the article', { exact: false }).count(), 0, 'no link line in the paste box')
           await pasteInto(page, '.paste-dialog .paste-box', NEWS, `<a href="${NEWS}">${NEWS}</a>`)
-          await page.locator('.own-file-dialog[data-step="link"]').waitFor()
-          assert.equal(await page.locator('.own-file-dialog h2').innerText(), 'Insert link', 'a pasted link goes to Insert link')
         }
-        assert.equal(await page.locator(LINK_FIELD).inputValue(), NEWS, 'the field holds the link as it was given')
+        assert.equal(await page.locator(LINK_FIELD).innerText(), NEWS, 'the line holds the link as it was given')
+        assert.equal(await oneLine(page), 'one', 'a link keeps to one line')
         assert.equal(account.imports.length, 0, 'nothing is fetched until Add')
         assert(await noSideScroll(page))
         await page.locator(LINK_FIELD).evaluate(el => el.blur())
@@ -290,7 +283,7 @@ async function main() {
         const href = await showsArticle(page, { title: 'The quiet return of the river otter', site: 'The Northern Ledger', first: 'For most of the last century', chrome: NEWS_CHROME })
         assert.equal(href, NEWS, 'the "From" line links the article\'s own page')
         await page.getByText('Many of them, Brand suspects', { exact: false }).first().waitFor({ state: 'attached' })
-        if (via === 'Insert link') await shot(page, `03-reader-article-${name}`)
+        if (via === 'a typed link') await shot(page, `03-reader-article-${name}`)
         assert.deepEqual(account.imports, [NEWS], 'one import request, carrying the link')
         assert.deepEqual(account.siteFetches, [NEWS], 'the server fetched the page once')
         assert.equal(account.uploads, 1)
@@ -360,9 +353,9 @@ async function main() {
         await openLinkPopUp(page)
         await page.locator(LINK_FIELD).fill('https://app.example.org/read/1')
         await page.getByRole('button', { name: 'Add', exact: true }).click()
-        await page.locator('.own-link-error', { hasText: NO_TEXT }).waitFor({ timeout: 20000 })
-        assert.equal(await page.locator('.own-file-dialog').getAttribute('data-step'), 'link', 'back on Insert link')
-        assert.equal(await page.locator(LINK_FIELD).inputValue(), 'https://app.example.org/read/1', 'the link is still in the field')
+        await page.locator('.own-file-dialog .own-paste-error', { hasText: NO_TEXT }).waitFor({ timeout: 20000 })
+        assert.equal(await oneLine(page), 'one', 'back on the line')
+        assert.equal(await page.locator(LINK_FIELD).innerText(), 'https://app.example.org/read/1', 'the link is still in the field')
         assert.equal(account.uploads, 0, 'no book is made')
         assert(await page.getByRole('button', { name: 'Add', exact: true }).isEnabled(), 'the reader can try again or paste the text')
         assert(await noSideScroll(page))
@@ -451,8 +444,8 @@ async function main() {
         await openLinkPopUp(page)
         await page.locator(LINK_FIELD).fill(url)
         await page.getByRole('button', { name: 'Add', exact: true }).click()
-        await page.locator('.own-link-error', { hasText: reason }).waitFor({ timeout: 20000 })
-        assert.equal(await page.locator(LINK_FIELD).inputValue(), url)
+        await page.locator('.own-file-dialog .own-paste-error', { hasText: reason }).waitFor({ timeout: 20000 })
+        assert.equal(await page.locator(LINK_FIELD).innerText(), url)
         assert.equal(account.uploads, 0)
         await shot(page, url === HUGE ? '15-pdf-link-too-large' : '16-link-not-a-pdf')
         await c.close()
