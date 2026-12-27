@@ -22,6 +22,10 @@ describe('a chapter on paper', () => {
     const marks = [mark({ note: 'n' }), mark({ id: 'hl-2-b', color: 'sage', paragraphIndex: 0, fromWord: 2, endParagraphIndex: 2, toWord: 2, note: 'over three' })]
     expect(words(chapterPaper(chapter(marks), both))).toEqual(plain)
   })
+  it('sets a line of stars as a break of its own', () => {
+    const page = chapterPaper(chapter([], { paragraphs: ['One part ends here.', '* * *', 'The next begins.'] }), both)
+    expect([...page.querySelectorAll('.is-star-break')].map(p => p.textContent)).toEqual(['* * *'])
+  })
   it('washes the marked words in one piece and sets the note just before them', () => {
     const page = chapterPaper(chapter([mark({ note: '- **mind**\n- the gap' })]), both), washed = page.querySelector('mark')!
     expect(washed.textContent).toContain('second paragraph')

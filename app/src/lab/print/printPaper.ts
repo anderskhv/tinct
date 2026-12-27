@@ -83,6 +83,7 @@ const CSS = `
 .tinct-print .is-kind-heading.is-kind-subheading { font-weight: 400; font-style: italic; font-size: 12pt; letter-spacing: 0; text-transform: none }
 .tinct-print :is(.is-kind-label, .is-kind-byline) { margin: 3mm 0 1mm; color: #6b6253; font-size: 10pt; text-align: left; text-indent: 0; break-after: avoid }
 .tinct-print .is-kind-subtitle { margin-bottom: 3mm; font-style: italic; text-align: center; text-indent: 0; break-after: avoid }
+.tinct-print .is-star-break { margin: 3mm 0; text-align: center; text-indent: 0; hyphens: manual; -webkit-hyphens: manual }
 .tinct-print .is-kind-item { position: relative; padding-left: 5mm; text-indent: 0 }
 .tinct-print .is-kind-item::before { content: '•'; position: absolute; left: 1mm }
 .tinct-print .is-kind-argument { margin-bottom: 4mm; font-style: italic; text-indent: 0 }
