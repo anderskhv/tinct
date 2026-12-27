@@ -2112,6 +2112,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     onPlaybackSpeedChange: (audioSpeed) => updatePrefs({ ...prefs, audioSpeed }),
     titleClip: listenSource.audioTitle,
     onChapterComplete: () => audioChapterCompleteRef.current(),
+    shownPlace: () => listenSource.bookId === (book.bookId || 'bible') && listenSource.chapterNumber === book.chapterNumber ? placeRef.current : null,
     nextChapterAudio: () => nextChapterAudioRef.current(),
     // The new reader rests two seconds between a chapter's last word and the next chapter (N-45, M-25). Off with the switch off.
     restBeforeNextChapter: nr ? () => nextLabChapter(book.chapters, book.chapterNumber) != null : undefined,

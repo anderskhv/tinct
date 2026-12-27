@@ -208,6 +208,15 @@ describe('nothing to say', () => {
     expect(p.audio.playLog.filter(source => source.includes('clip='))).toEqual([])
     expect(p.onChapterComplete).toHaveBeenCalledTimes(1)
   })
+  it('a chapter with words, opened while Play is still looking up the one before, is not taken for one', async () => {
+    const p = player(['One is read here.'], { asked: [] })
+    await act(async () => {
+      const started = p.h.result.current.start()
+      p.h.rerender({ paragraphs: ['Another chapter, with words.'], chapterNumber: 2 })
+      await started
+    })
+    expect(p.onChapterComplete).not.toHaveBeenCalled()
+  })
 })
 
 describe('a recording\'s link', () => {
