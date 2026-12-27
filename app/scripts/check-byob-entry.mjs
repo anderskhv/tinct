@@ -375,12 +375,12 @@ async function main() {
         await page.locator('#library-add:visible').click()
         await page.locator('.own-file-dialog[data-step="choose"]').waitFor()
         assert.equal(await page.locator('.own-file-dialog').getAttribute('aria-label'), 'Add your own')
-        assert.equal((await page.locator('.own-file-dialog .add-entry__files').innerText()).replace(/\s+/g, ' ').trim(), 'or choose a file · PDF, EPUB or text')
+        assert.equal((await page.locator('.own-file-dialog .add-entry__file').innerText()).replace(/\s+/g, ' ').trim(), 'Choose a file')
         for (const gone of ['Review details', 'Preview', 'Rich formatting was found', 'Trim']) assert.equal(await page.locator('.paste-dialog').getByText(gone, { exact: false }).count(), 0, `no "${gone}"`)
         await pasteArticle(page, '.paste-dialog .paste-box')
         await assertCleaned(page, '.paste-dialog')
         assert.equal(await page.locator('.paste-wrap').getAttribute('data-lines'), 'page', 'text opens the line into a page')
-        assert.equal(await page.locator('.add-entry__files').isVisible(), false, 'the file link gives way to Add')
+        assert.equal(await page.locator('.add-entry__file').isVisible(), false, 'the file button gives way to Add')
         await page.locator('.paste-dialog .paste-box').evaluate(el => { el.scrollTop = 0; el.blur() })
         const dialog = await page.locator('.paste-dialog').boundingBox()
         assert(dialog.x >= -1 && dialog.x + dialog.width <= viewport.width + 1 && dialog.y + dialog.height <= viewport.height + 1, `the window fits the screen (${JSON.stringify(dialog)})`)
@@ -433,7 +433,7 @@ async function main() {
         await sheet.waitFor()
         assert.equal(new URL(page.url()).pathname, '/library', 'the click stays on tinct.app\'s library')
         assert.equal(await sheet.getAttribute('aria-label'), 'Add your own')
-        assert.equal((await sheet.innerText()).replace(/\s+/g, ' ').trim(), 'or choose a file · PDF, EPUB or text', 'nothing but the title, the line and the file link')
+        assert.equal((await sheet.innerText()).replace(/\s+/g, ' ').trim(), 'Choose a file Cancel', 'nothing but the title, the line, the file button and Cancel')
         const box = await sheet.boundingBox()
         assert(box.x >= -1 && box.x + box.width <= viewport.width + 1, `the sheet fits the screen (${JSON.stringify(box)})`)
         await shot(page, `hero-sheet-${name.replace(' ', '-')}`)
@@ -442,7 +442,7 @@ async function main() {
         await pasteArticle(page, '.own-start .paste-box')
         await assertCleaned(page, '.own-start')
         // Ink on the paper sheet, not the dark page's cream (26 Dec 2026).
-        for (const part of ['.paste-title__text', '.paste-box']) assert.equal(await page.locator(`.own-start ${part}`).evaluate(el => getComputedStyle(el).color), 'rgb(20, 17, 13)', `${part} is ink on paper`)
+        for (const part of ['.paste-title__text', '.paste-box']) assert.equal(await page.locator(`.own-start ${part}`).evaluate(el => getComputedStyle(el).color), 'rgb(240, 232, 210)', `${part} is cream on the front`)
         await page.locator('.own-start .paste-box').evaluate(el => { el.scrollTop = 0; el.blur() })
         await shot(page, `hero-sheet-paste-${name}`)
         account.books = []; account.uploads = 0; account.hold = 0; account.fail = 0
@@ -468,7 +468,7 @@ async function main() {
       await libraryReady(page)
       await page.locator('#hero-own').click()
       // Upload opens the picker; the file chosen there goes on as before.
-      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'choose a file', exact: true }).click()])
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Choose a file', exact: true }).click()])
       assert.equal(chooser.isMultiple(), true, 'the picker takes several files')
       // An EPUB: the first PDF opens without an account (the guest journey below).
       await chooser.setFiles({ name: 'attention-to-the-weather.epub', mimeType: 'application/epub+zip', buffer: Buffer.from('PK an epub') })

@@ -88,7 +88,7 @@ const SHEET_CSS = `
   .pdf-print .is-notes article { margin-bottom: 5mm }`
 
 const CSS = `
-@media screen { .pdf-print:not(.is-preview) { display: none } }
+@media screen { .pdf-print { display: none } }
 @media print {
   @page { margin: 12mm }
   html, body { position: static !important; width: auto !important; height: auto !important; min-height: 0 !important; overflow: visible !important; background: #fff !important }
@@ -167,24 +167,6 @@ async function drawPage(pdf: OpenPdf, number: number, width: number): Promise<{ 
   canvas.width = canvas.height = 0
   if (!blob) throw new Error('Page not drawn')
   return { url: URL.createObjectURL(blob), ratio: base.height / base.width }
-}
-
-export interface PrintPreview { sheets: (entry: PdfPrintPage, layout: PdfPrintLayout) => Promise<HTMLElement>; dispose: () => void }
-
-/** The sheets one page prints on, drawn small in the window: the same elements and rules as the paper's own. */
-export async function openPrintPreview(bytes: ArrayBuffer): Promise<PrintPreview> {
-  const pdf = await openPdf(bytes), drawn = new Map<number, Promise<{ url: string; ratio: number }>>()
-  return {
-    sheets: async (entry, layout) => {
-      let page = drawn.get(entry.page)
-      if (!page) drawn.set(entry.page, page = drawPage(pdf, entry.page, 700))
-      const { url, ratio } = await page
-      const root = element('div', 'pdf-print is-preview')
-      root.append(element('style', '', SHEET_CSS), ...printSections(entry, url, ratio, layout).map(section => { const sheet = element('div', 'pdf-print-sheet'); sheet.append(section); return sheet }))
-      return root
-    },
-    dispose: () => { for (const page of drawn.values()) void page.then(({ url }) => URL.revokeObjectURL(url), () => {}); void pdf.destroy?.().catch(() => {}) },
-  }
 }
 
 export interface PreparedPrint { print: () => void; dispose: () => void }

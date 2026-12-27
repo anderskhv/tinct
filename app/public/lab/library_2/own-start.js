@@ -8,8 +8,9 @@ import {putHandoff,putHandoffFiles,putPasteHandoff,peekPasteHandoff} from '../ad
 import {pasteTooLong} from './own-add.js?v=20261111link';
 import {linkHtml} from './paste-text.js?v=20261109add3';
 import {guestMayAdd,guestPdfLine} from './guest-pdf.js?v=20261225guest';
-import {ADD_TITLE,fileCard,filesRoute,backButton} from './add-choices.js?v=20261227window';
-import {addEntry} from './add-entry.js?v=20261227window';
+import {ADD_TITLE,fileCard,filesRoute,backButton} from './add-choices.js?v=20261227front';
+import {seatOnFront} from './add-front.js?v=20261227front';
+import {addEntry} from './add-entry.js?v=20261227front';
 
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(cls,text)=>{const b=make('button',cls,text);b.type='button';return b;};
@@ -19,28 +20,28 @@ let open=null;
 
 export function closeOwnStart(){
  if(!open)return;
- const {layer,from,onKey}=open;open=null;
- removeEventListener('keydown',onKey,true);layer.remove();from?.focus?.({preventScroll:true});
+ const {layer,from,onKey,unseat}=open;open=null;
+ removeEventListener('keydown',onKey,true);layer.remove();unseat();from?.focus?.({preventScroll:true});
 }
 
 /** Open the sheet. `go` navigates (tests pass their own). */
 export function openOwnStart({from=null,go=href=>location.assign(href)}={}){
  closeOwnStart();
- const layer=make('div','tui-scrim own-file-layer own-start-layer add-paper');layer.dataset.testid='own-start';layer.dataset.tuiTheme='light';
+ const layer=make('div','tui-scrim own-file-layer own-start-layer');layer.dataset.testid='own-start';
  const box=make('div','tui-dialog own-file-dialog own-start add-own');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','own-start-title');
  const title=make('h2','tui-dialog__title',ADD_TITLE);title.id='own-start-title';
- const close=button('tui-close own-file-close','');close.setAttribute('aria-label','Close');
- close.innerHTML='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="m3 3 8 8M11 3l-8 8"/></svg>';
- const head=make('div','tui-dialog__head');head.append(title,close);
+ const close=button('own-file-close','Cancel');
+ const head=make('div','tui-dialog__head');head.append(title);
  const input=make('input');input.type='file';input.hidden=true;input.accept='application/pdf,.pdf,application/epub+zip,.epub,text/plain,.txt';
  const content=make('div','own-file-content');
- box.append(head,content,input);layer.append(box);document.body.append(layer);
+ box.append(head,content,input,close);layer.append(box);document.body.append(layer);
+ const unseat=seatOnFront(layer);
  const busy=()=>box.dataset.busy==='1';
  close.onclick=()=>{if(!busy())closeOwnStart();};
  const onKey=event=>{if(event.key==='Escape'&&!busy()){event.preventDefault();event.stopPropagation();closeOwnStart();}};
  addEventListener('keydown',onKey,true);
  layer.addEventListener('click',event=>{if(event.target===layer&&!busy())closeOwnStart();});
- open={layer,from,onKey};
+ open={layer,from,onKey,unseat};
  const step=(name,...children)=>{box.dataset.step=name;content.replaceChildren(...children);};
  const status=make('p','own-start-status');status.setAttribute('role','status');
 
@@ -90,8 +91,8 @@ export function openOwnStart({from=null,go=href=>location.assign(href)}={}){
     go(toSignIn('paste'));
    }});
   box.classList.add('paste-dialog');box.removeAttribute('aria-labelledby');box.setAttribute('aria-label',ADD_TITLE);
-  const kept=guestPdfLine(),[meta,wrap,alert,foot]=entry.parts;
-  step(entry.empty()?'choose':'paste',...(kept?[kept]:[]),meta,wrap,alert,status,foot);
+  const kept=guestPdfLine();
+  step(entry.empty()?'choose':'paste',...(kept?[kept]:[]),...entry.parts,status);
   entry.focus();
  }
  // Sign-in says this line for every other file; the one PDF without an account never passes it.

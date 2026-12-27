@@ -1,12 +1,24 @@
-/** "Print with notes" (26 Dec 2026; as a leaf of the book under the reader's bar, Anders, 27 Dec 2026): loaded only when it is opened. */
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { openPrintPreview, pdfPrintPages, preparePdfPrint, type PdfPrintCard, type PdfPrintMark, type PdfPrintOptions, type PreparedPrint, type PrintPreview } from './pdfPrint'
+/** "Print with notes" (26 Dec 2026), loaded only when it is opened. No window (style D, Anders, 27 Dec 2026): the choices stand
+    in the page's own margin, where notes and answers sit; a phone gets the reader's sheet, and a page too wide to leave a
+    margin the small card under the bar. */
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { pdfPrintPages, preparePdfPrint, type PdfPrintCard, type PdfPrintMark, type PdfPrintOptions, type PreparedPrint } from './pdfPrint'
 import './pdfPrint.css'
 
 export interface PdfPrintDialogProps { title: string; pages: number; marks: PdfPrintMark[]; cards: PdfPrintCard[]; bytes: () => Promise<ArrayBuffer | null>; onClose: () => void }
 
+type Seat = { kind: 'margin' | 'card' | 'sheet'; top: number; left?: number; width?: number }
+/** Where there is room: beside the page when its margin holds the choices (GAP from the paper's edge). */
+const PANEL = 304, GAP = 40
+function seatFor(panel: HTMLElement | null): Seat {
+  const lab = panel?.closest('.lab'), top = Math.max(0, Math.round(document.querySelector('[data-testid="nr-header"], .lab-header')?.getBoundingClientRect().bottom ?? 0))
+  if (lab?.classList.contains('is-phone')) return { kind: 'sheet', top }
+  const edge = Math.max(0, ...[...document.querySelectorAll('.pdf-original-reader .pdf-original__page')].map(page => page.getBoundingClientRect().right))
+  return edge && window.innerWidth - edge >= PANEL + GAP + 16 ? { kind: 'margin', top, left: Math.round(edge + GAP), width: PANEL } : { kind: 'card', top }
+}
+
 export default function PdfPrintDialog({ title, pages, marks, cards, bytes, onClose }: PdfPrintDialogProps) {
-  const ref = useRef<HTMLDialogElement>(null)
+  const ref = useRef<HTMLElement>(null)
   const [options, setOptions] = useState<Omit<PdfPrintOptions, 'pages'>>({ layout: 'beside', highlights: true, notes: true, answers: false })
   const [wanted, setWanted] = useState<PdfPrintOptions['pages']>('marked')
   const [done, setDone] = useState<number | null>(null)
@@ -15,24 +27,24 @@ export default function PdfPrintDialog({ title, pages, marks, cards, bytes, onCl
   const marked = useMemo(() => pdfPrintPages(pages, marks, cards, { ...options, pages: 'marked' }), [pages, marks, cards, options])
   const choice = marked.length ? wanted : 'all'
   const plan = useMemo(() => choice === 'marked' ? marked : pdfPrintPages(pages, marks, cards, { ...options, pages: 'all' }), [choice, marked, pages, marks, cards, options])
-  // The first page that carries something, as it will print.
-  const shown = plan.find(entry => entry.notes.length) ?? plan.find(entry => entry.washes.length) ?? plan[0]
-  const preview = useRef<Promise<PrintPreview> | null>(null), stage = useRef<HTMLDivElement>(null)
+  const [seat, setSeat] = useState<Seat | null>(null)
+  useLayoutEffect(() => {
+    const place = () => setSeat(seatFor(ref.current))
+    place(); window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [])
+  const close = useRef(onClose)
+  close.current = onClose
   useEffect(() => {
-    if (!shown) return
-    let live = true
-    preview.current ??= bytes().then(file => { if (!file) throw new Error('No file'); return openPrintPreview(file) })
-    void preview.current.then(made => made.sheets(shown, options.layout)).then(sheets => { if (live) stage.current?.replaceChildren(sheets) }).catch(() => { /* Printing itself says when the file cannot be drawn. */ })
-    return () => { live = false }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `bytes` is made afresh on every render of the reader; the file is the same.
-  }, [shown, options.layout])
-  useEffect(() => () => { void preview.current?.then(made => made.dispose(), () => {}) }, [])
-  // It hangs from the reader's bar, wherever that ends.
-  const [top] = useState(() => Math.max(0, Math.round(document.querySelector('[data-testid="nr-header"], .lab-header')?.getBoundingClientRect().bottom ?? 0)))
-  useEffect(() => {
-    const dialog = ref.current
-    if (dialog && !dialog.open) { if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '') }
-    return () => { work.current?.abort(); prepared.current?.dispose() }
+    const before = document.activeElement
+    ref.current?.focus({ preventScroll: true })
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close.current() } }
+    window.addEventListener('keydown', onKey, true)
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      work.current?.abort(); prepared.current?.dispose()
+      if (before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true })
+    }
   }, [])
   const print = async () => {
     const run = work.current = new AbortController()
@@ -53,25 +65,27 @@ export default function PdfPrintDialog({ title, pages, marks, cards, bytes, onCl
     <input type="radio" name={name} checked={on} disabled={disabled || busy} onChange={set} /><span>{label}</span></label>
   const check = (key: 'highlights' | 'notes' | 'answers', label: string) => <label className={`pdf-print-pick${options[key] ? ' is-on' : ''}`}>
     <input type="checkbox" checked={options[key]} disabled={busy} onChange={event => setOptions({ ...options, [key]: event.target.checked })} /><span>{label}</span></label>
-  return <dialog ref={ref} className="pdf-print-dialog" data-testid="pdf-print-dialog" aria-labelledby="pdf-print-title" style={{ '--print-top': `${top}px` } as CSSProperties}
-    onCancel={event => { event.preventDefault(); onClose() }} onKeyDown={event => event.stopPropagation()}
-    onClick={event => { if (event.target === ref.current) onClose() }}>
-    <form onSubmit={event => { event.preventDefault(); if (!busy) void print() }}>
-      <header><h2 id="pdf-print-title">Print with notes</h2><button type="button" className="pdf-print-close" aria-label="Close" onClick={onClose}>×</button></header>
-      <div className={`pdf-print-stage${options.layout === 'after' && shown?.notes.length ? ' is-two' : ''}`} ref={stage} aria-hidden="true" />
-      <fieldset><legend>Notes</legend>
-        {pick('pdf-print-layout', options.layout === 'beside', 'Beside the page', () => setOptions({ ...options, layout: 'beside' }))}
-        {pick('pdf-print-layout', options.layout === 'after', 'After each page', () => setOptions({ ...options, layout: 'after' }))}
-      </fieldset>
-      <fieldset><legend>Include</legend>{check('highlights', 'Highlights')}{check('notes', 'My notes')}{check('answers', 'AI answers')}</fieldset>
-      <fieldset><legend>Pages</legend>
-        {pick('pdf-print-pages', choice === 'marked', 'Marked', () => setWanted('marked'), !marked.length)}
-        {pick('pdf-print-pages', choice === 'all', `All ${pages}`, () => setWanted('all'))}
-      </fieldset>
-      <footer>
-        {busy ? <><p role="status">Preparing page {Math.min(done + 1, total)} of {total}</p><button type="button" className="pdf-print-stop" onClick={() => work.current?.abort()}>Stop</button></>
-          : <>{failed && <p role="alert">The pages could not be prepared. Try again.</p>}<button type="submit" className="pdf-print-go" data-testid="pdf-print-go">Print {total} {total === 1 ? 'page' : 'pages'} →</button></>}
-      </footer>
-    </form>
-  </dialog>
+  return <>
+    {seat?.kind === 'sheet' && <div className="pdf-print-dim" onClick={onClose} />}
+    <section ref={ref} className="pdf-print-dialog" data-testid="pdf-print-dialog" role="dialog" aria-modal={seat?.kind === 'sheet' || undefined} aria-labelledby="pdf-print-title" tabIndex={-1} data-seat={seat?.kind}
+      style={{ '--print-top': `${seat?.top ?? 0}px`, left: seat?.left, width: seat?.width } as CSSProperties} onKeyDown={event => event.stopPropagation()}>
+      <form onSubmit={event => { event.preventDefault(); if (!busy) void print() }}>
+        <h2 id="pdf-print-title">Print with notes</h2>
+        <fieldset><legend>Notes</legend>
+          {pick('pdf-print-layout', options.layout === 'beside', 'Beside the page', () => setOptions({ ...options, layout: 'beside' }))}
+          {pick('pdf-print-layout', options.layout === 'after', 'After each page', () => setOptions({ ...options, layout: 'after' }))}
+        </fieldset>
+        <fieldset><legend>Include</legend>{check('highlights', 'Highlights')}{check('notes', 'My notes')}{check('answers', 'AI answers')}</fieldset>
+        <fieldset><legend>Pages</legend>
+          {pick('pdf-print-pages', choice === 'marked', 'Marked', () => setWanted('marked'), !marked.length)}
+          {pick('pdf-print-pages', choice === 'all', `All ${pages}`, () => setWanted('all'))}
+        </fieldset>
+        {failed && <p role="alert">The pages could not be prepared. Try again.</p>}
+        <div className="pdf-print-actions">
+          {busy ? <><p role="status">Preparing page {Math.min(done + 1, total)} of {total}</p><button type="button" className="pdf-print-stop" onClick={() => work.current?.abort()}>Stop</button></>
+            : <><button type="submit" className="pdf-print-go" data-testid="pdf-print-go">Print {total} {total === 1 ? 'page' : 'pages'}</button><button type="button" className="pdf-print-cancel" onClick={onClose}>Cancel</button></>}
+        </div>
+      </form>
+    </section>
+  </>
 }

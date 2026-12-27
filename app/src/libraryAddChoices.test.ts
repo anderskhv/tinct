@@ -124,7 +124,7 @@ describe('the library pop-up, signed in', () => {
   }
   afterEach(() => { add.closeFileDialog(); vi.unstubAllGlobals(); document.body.replaceChildren(); document.documentElement.classList.remove('signed-in'); window.history.replaceState(null, '', '/') })
 
-  it('opens on one line for a link or text and a file link, under "Add your own", and nothing else', () => {
+  it('opens on one line for a link or text and "Choose a file" beside it, under "Add your own", and nothing else', () => {
     openDialog()
     expect(box().dataset.step).toBe('choose')
     expect(box().classList.contains('add-own')).toBe(true)
@@ -134,12 +134,13 @@ describe('the library pop-up, signed in', () => {
     expect(title.contentEditable).toBe('false')
     expect(source(dialog()).dataset.placeholder).toBe('Paste a link or text')
     expect(lines(dialog())).toBe('one')
-    expect(dialog().querySelector('.own-file-content')?.textContent).toBe('or choose a file · PDF, EPUB or textAdd')
+    expect(dialog().querySelector('.own-file-content')?.textContent).toBe('Choose a fileAdd')
+    expect(dialog().querySelector('.own-file-close')?.textContent).toBe('Cancel')
     expect(addButton(dialog()).hidden).toBe(true)
     expect(dialog().querySelector('.add-choice, .add-own-back, .add-link')).toBeNull()
   })
 
-  it('"choose a file" opens the file picker, which takes several files', () => {
+  it('"Choose a file" opens the file picker, which takes several files', () => {
     openDialog()
     const input = dialog().querySelector('input[type=file]') as HTMLInputElement
     const picker = vi.spyOn(input, 'click').mockImplementation(() => {})
@@ -155,7 +156,7 @@ describe('the library pop-up, signed in', () => {
     expect(event.defaultPrevented).toBe(true)
     expect(lines(dialog())).toBe('one')
     expect((dialog().querySelector('h2') as HTMLElement).dataset.named).toBe('false')
-    expect((dialog().querySelector('.add-entry__files') as HTMLElement).hidden).toBe(true)
+    expect((dialog().querySelector('.add-entry__file') as HTMLElement).hidden).toBe(true)
     expect(addButton(dialog()).hidden).toBe(false)
     expect(fetchImpl).not.toHaveBeenCalled()
     submit(dialog())
@@ -288,7 +289,7 @@ describe('the signed-out add sheet', () => {
     openOwnStart({ go: vi.fn() })
     expect(sheet().getAttribute('aria-label')).toBe('Add your own')
     expect(lines(sheet())).toBe('one')
-    expect(sheet().querySelector('.add-entry__files')?.textContent).toBe('or choose a file · PDF, EPUB or text')
+    expect(sheet().querySelector('.add-entry__file')?.textContent).toBe('Choose a file')
     expect(sheet().querySelectorAll('.add-choice, .own-start-lede, .own-start-drop, .own-start-choose, .paste-quiet-link')).toHaveLength(0)
   })
 

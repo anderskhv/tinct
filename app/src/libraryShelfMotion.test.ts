@@ -195,7 +195,7 @@ describe('every removal path uses the motion', () => {
     expect(lib('index.html')).toContain('quiet-loads.js?v=20261015quietopen')
     // The home page's crawlable footer (20261201foot), the year and reading time under the author (20261201meta), and
     // the home h1, cover links and footer book list (20261210seo) changed styles.css.
-    expect(lib('index.html')).toContain('styles.css?v=20261225bar')
+    expect(lib('index.html')).toContain('styles.css?v=20261227front')
     expect(lib('index.html')).toContain('boot.js?v=20261223binding')
     // The one-sentence author bios (20261112bios) changed the intro-data tag in reviewed-introductions.js, so every
     // module importing it, and their importers in turn: catalogue.js, reading-table.js, bookshelf-view.js, bookshelf.js.
@@ -203,7 +203,7 @@ describe('every removal path uses the motion', () => {
     // The saved catalogue without its editions, so Safari has room for the opening (20261226room): bookshelf.js, app.js.
     expect(lib('app.js')).toContain('bookshelf.js?v=20261226room')
     expect(lib('app.js')).toContain(`catalogue.js?v=${young}`)
-    expect(lib('app.js')).toContain('add-to-tinct.js?v=20261227window')
+    expect(lib('app.js')).toContain('add-to-tinct.js?v=20261227front')
     expect(lib('app.js')).toContain(`shelf-motion.js?v=${motion}`)
     expect(lib('bookshelf.js')).toContain(`reading-table.js?v=${young}`)
     expect(lib('bookshelf.js')).toContain(`bookshelf-view.js?v=${young}`)
@@ -215,7 +215,7 @@ describe('every removal path uses the motion', () => {
     expect(lib('reading-table.js')).toContain(`catalogue.js?v=${young}`)
     expect(lib('reading-table.js')).toContain(`cover-assets.js?v=${tag}`)
     expect(lib('catalogue.js')).toContain(`cover-assets.js?v=${tag}`)
-    expect(lib('catalogue.js')).toContain('add-to-tinct.js?v=20261227window')
+    expect(lib('catalogue.js')).toContain('add-to-tinct.js?v=20261227front')
     expect(lib('catalogue.js')).toContain(`library-2-reading.js?v=${ocr}`)
     expect(lib('boot.js')).toContain(`library-2-reading.js?v=${ocr}`)
     // A module imported under two tags would load twice: every importer names the same one.

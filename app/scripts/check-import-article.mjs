@@ -211,7 +211,7 @@ async function openAddPopUp(page, flags = '') {
   await page.locator('#library-add:visible').click()
   await page.locator('.own-file-dialog[data-step="choose"]').waitFor()
   assert.equal(await page.locator('.own-file-dialog').getAttribute('aria-label'), 'Add your own')
-  assert.equal((await page.locator('.own-file-dialog .add-entry__files').innerText()).replace(/\s+/g, ' ').trim(), 'or choose a file · PDF, EPUB or text')
+  assert.equal((await page.locator('.own-file-dialog .add-entry__file').innerText()).replace(/\s+/g, ' ').trim(), 'Choose a file')
 }
 async function openPastePopUp(page) {
   await openAddPopUp(page)

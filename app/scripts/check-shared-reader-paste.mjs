@@ -154,10 +154,10 @@ async function run(engine, type, phone) {
     await seed(page, true)
     await library(page, false)
     assert.equal(await page.locator('.own-file-dialog .paste-box').count(), defaultOn ? 1 : 0, 'unflagged Library follows build default')
-    await page.getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('button', { name: 'Cancel' }).click()
     await library(page, '0')
     assert.equal(await page.locator('.own-file-dialog .paste-box').count(), 0, 'explicit sharedReader=0 keeps Paste hidden')
-    await page.getByRole('button', { name: 'Close' }).click()
+    await page.getByRole('button', { name: 'Cancel' }).click()
     await library(page, defaultOn ? false : true)
     await page.getByRole('textbox', { name: 'Paste a link or text' }).evaluate((el, text) => {
       const clipboard = new DataTransfer(); clipboard.setData('text/plain', text)

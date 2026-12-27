@@ -126,9 +126,9 @@ async function openAdd(page) {
   await add.click()
   await page.locator('.own-file-dialog[data-step="choose"]').waitFor({ timeout: 30000 })
   assert.equal(await page.locator('.own-file-dialog').getAttribute('aria-label'), 'Add your own')
-  assert.equal((await page.locator('.own-file-dialog .add-entry__files').innerText()).replace(/\s+/g, ' ').trim(), 'or choose a file · PDF, EPUB or text')
+  assert.equal((await page.locator('.own-file-dialog .add-entry__file').innerText()).replace(/\s+/g, ' ').trim(), 'Choose a file')
 }
-/** The picker opens from "choose a file"; the files are chosen there. */
+/** The picker opens from "Choose a file"; the files are chosen there. */
 async function upload(page, files) {
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.own-file-dialog .add-entry__file').click()])
   assert.equal(chooser.isMultiple(), true, 'the picker takes several files')

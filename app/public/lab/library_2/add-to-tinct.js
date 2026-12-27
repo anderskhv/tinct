@@ -16,8 +16,9 @@ import {sharedReaderEnabled} from '../shared-reader-activation.js?v=20261023acti
 import {importedReaderHref,addEngine,loadFileEngine,pasteTooLong,pasteBook,savePastedText,keepOwnFile,noteAdded,draftFromLink,isFileLink,importFile} from './own-add.js?v=20261111link';
 import {htmlText} from './paste-text.js?v=20261109add3';
 import {createQueue,prepareQueuedFile,isTextFile,QUEUE_COPY} from './own-queue.js?v=20261109add3';
-import {ADD_TITLE,filesRoute,fileCard} from './add-choices.js?v=20261227window';
-import {addEntry} from './add-entry.js?v=20261227window';
+import {ADD_TITLE,filesRoute,fileCard} from './add-choices.js?v=20261227front';
+import {seatOnFront} from './add-front.js?v=20261227front';
+import {addEntry} from './add-entry.js?v=20261227front';
 export {addEngine,loadFileEngine};
 
 /** The page's account state: boot.js sets the class from the signed-in cookie; the reading bridge keeps it in step with Supabase (library2:auth). */
@@ -150,43 +151,43 @@ let batch=null;
 /** Close the pop-up (if open), focus back on what opened it. A queue still running carries on. */
 export function closeFileDialog(){
  if(!openDialog)return;
- const {layer,from,onKey}=openDialog;openDialog=null;
+ const {layer,from,onKey,unseat}=openDialog;openDialog=null;
  if(batch){batch.draw=null;if(batch.done)batch=null;}
- removeEventListener('keydown',onKey,true);layer.remove();from?.focus?.({preventScroll:true});
+ removeEventListener('keydown',onKey,true);layer.remove();unseat();from?.focus?.({preventScroll:true});
 }
 /** The queue, for tests and the page: its items ({name, status, reason, note, key}) or null. */
 export const ownQueue=()=>batch?.queue?.items||null;
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(cls,text)=>{const b=make('button',cls,text);b.type='button';return b;};
 /**
- * The "Add your own" pop-up: Upload, Insert link and Paste text, and a × to close (Anders, 9 Nov 2026);
+ * "Add your own" on the library's front (add-front.js; style D, Anders, 27 Dec 2026): one line, and Cancel;
  * `onSearch` is still accepted from the + buttons but no longer shown. A chosen file, link or text
  * is added in the pop-up, with its progress there; `go` then opens the book.
  */
 export function openFileDialog({from=null,onSearch=null,checking=false,authorize=async()=>true,assessPdf=bytes=>addEngine().then(api=>api.assessPdf?.(bytes)),engine=loadFileEngine,go=href=>location.assign(href),keep=putHandoff,fallback=ADD_FILE_HANDOFF_PAGE,showShelf=showMyShelf}={}){
  closeFileDialog();
  // Tinct UI's dialog (/lab/tinct-ui.css, docs/design-system.md) in the library's dark room.
- const layer=make('div','tui-scrim own-file-layer add-paper');layer.dataset.testid='own-file-dialog';layer.dataset.tuiTheme='light';
+ const layer=make('div','tui-scrim own-file-layer');layer.dataset.testid='own-file-dialog';
  const box=make('div','tui-dialog own-file-dialog add-own');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','own-file-title');
  const title=make('h2','tui-dialog__title',OWN_BOOK_COPY.title);title.id='own-file-title';
  const head=make('div','tui-dialog__head');head.append(title);
- // Closed with the × (Tinct UI's .tui-close), not a Cancel button (Anders, 15 Oct 2026).
- const close=button('tui-close own-file-close','');close.setAttribute('aria-label',OWN_BOOK_COPY.close);
- close.innerHTML='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="m3 3 8 8M11 3l-8 8"/></svg>';
- close.onclick=()=>{if(!box.dataset.busy)closeFileDialog();};head.append(close);
+ const close=button('own-file-close',OWN_BOOK_COPY.cancel);
+ close.onclick=()=>{if(!box.dataset.busy)closeFileDialog();};
  // Several at once (9 Nov 2026): one file keeps the one-file path below exactly; more go to the queue.
  const input=make('input');input.type='file';input.accept=fileAccept();input.multiple=true;input.hidden=true;input.className='own-file-input';
  const content=make('div','own-file-content');
- box.append(head,content,input);layer.append(box);document.body.append(layer);
+ box.append(head,content,input,close);layer.append(box);document.body.append(layer);
+ const unseat=seatOnFront(layer);
  // While a file is being added, the pop-up stays until the book opens.
  const onKey=event=>{if(event.key==='Escape'&&!box.dataset.busy){event.preventDefault();event.stopPropagation();closeFileDialog();}};
  addEventListener('keydown',onKey,true);
- openDialog={layer,from,onKey};
+ openDialog={layer,from,onKey,unseat};
  layer.addEventListener('click',event=>{if(event.target===layer&&!box.dataset.busy)closeFileDialog();});
  let ready=null;const api=()=>{if(!ready){ready=engine();ready.catch(()=>{ready=null;});}return ready;};
  // Warm the engine while the reader picks a file.
  api().catch(()=>{});
- const step=(name,...children)=>{box.dataset.step=name;content.replaceChildren(...children);};
+ // The queue goes on without its list: closing that is not a cancel.
+ const step=(name,...children)=>{box.dataset.step=name;close.textContent=name==='queue'?OWN_BOOK_COPY.close:OWN_BOOK_COPY.cancel;content.replaceChildren(...children);};
  const actions=(...list)=>{const row=make('div','tui-dialog__actions own-file-actions');row.append(...list);return row;};
  let pastePending=null,pasteDraft=null;
  // The plain heading ("Add your own"), as before a pasted text's title took its place.
@@ -1157,8 +1158,8 @@ export function shelfMenu(title,{own=false,onChoose,items=null}){
 export function confirmDeleteUpload(book,{from=null,own=true}={}){
  const action=shelfAction(own);
  return new Promise(resolve=>{
-  const layer=make('div','tui-scrim own-delete-layer add-paper');layer.dataset.testid='own-delete-dialog';layer.dataset.tuiTheme='light';
-  const box=make('div','tui-dialog own-delete-dialog add-own');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','own-delete-title');
+  const layer=make('div','tui-scrim own-delete-layer add-card');layer.dataset.testid='own-delete-dialog';layer.dataset.tuiTheme='light';
+  const box=make('div','tui-dialog own-delete-dialog');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','own-delete-title');
   const title=make('h2','tui-dialog__title',action.title(book.title));title.id='own-delete-title';
   const head=make('div','tui-dialog__head');head.append(title);
   const keepIt=button('tui-btn tui-btn--secondary own-delete-cancel','Cancel');
@@ -1225,8 +1226,8 @@ export async function deleteUpload(book,{engine=loadFileEngine,storages=null}={}
 export async function editOwnBookDetails(book,{from=null,engine=loadFileEngine,onSaved=()=>{}}={}){
  const hex=String(book.key||'').replace(/^(epub|pdf):/,'');
  if(!/^[0-9a-f]{24}$/.test(hex))return null;
- const layer=make('div','tui-scrim own-file-layer add-paper');layer.dataset.tuiTheme='light';layer.dataset.testid='own-metadata-dialog';
- const box=make('div','tui-dialog own-file-dialog add-own');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','own-metadata-title');
+ const layer=make('div','tui-scrim own-file-layer add-card');layer.dataset.tuiTheme='light';layer.dataset.testid='own-metadata-dialog';
+ const box=make('div','tui-dialog own-metadata-dialog');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','own-metadata-title');
  const heading=make('h2','tui-dialog__title','Edit book details');heading.id='own-metadata-title';
  const status=make('p','tui-dialog__body own-file-message','Loading…');status.setAttribute('role','status');
  const title=make('input','own-paste-title');title.type='text';title.maxLength=200;title.setAttribute('aria-label','Title');

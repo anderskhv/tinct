@@ -1,10 +1,10 @@
-// "Add your own" (Anders, 27 Dec 2026: "less generic, more like Tinct … make text field one line that expands if you
-// insert text"): its one page in the library, and /byob's three choices.
+// "Add your own" (style D, Anders, 27 Dec 2026: "lets do that style"): the library's front turned into one line that
+// expands if you insert text, and /byob's three choices.
 //
 // Loads the built site (dist/) in headless Chromium at desktop 1440 and phone 390 and asserts:
-// 1. The library's pop-up, signed in, and the hero's add sheet, signed out: the title in EB Garamond, one line to paste
-//    on, "or choose a file", and nothing else, on the book's grained paper. Desktop: a centred leaf about 520px wide,
-//    ready to type. Phone: a bottom sheet, full width, the keyboard down.
+// 1. The library, signed in, and its hero's button, signed out: the hero's words give way to the title, one line to paste
+//    on with "Choose a file" in it, and Cancel; no window. It stands at the hero's left edge, above the shelf. A pointer:
+//    ready to type. Phone: the keyboard down. Opened further down, it goes up to the front; Cancel brings the place back.
 // 2. A link keeps to the line, and the title does not move; Add shows once there is something to add.
 // 3. Text opens the line into a page inside the screen, its title in the heading.
 // 4. /byob: the same three choices in its approved page, and its Insert link step.
@@ -86,24 +86,19 @@ const family = loc => loc.evaluate(el => getComputedStyle(el).fontFamily)
 async function assertEntry(page, dialog, viewport, label) {
   assert.equal(await dialog.getAttribute('aria-label'), 'Add your own', `${label}: its name`)
   assert.equal(await dialog.locator('.paste-title__text').getAttribute('data-placeholder'), 'Add your own', `${label}: the title`)
-  assert.match(await family(dialog.locator('.paste-title__text')), /Garamond/, `${label}: the title in the book's face`)
-  assert.equal((await dialog.innerText()).replace(/\s+/g, ' ').trim(), 'or choose a file · PDF, EPUB or text', `${label}: nothing else`)
+  assert.match(await family(dialog.locator('.paste-title__text')), /Georgia/, `${label}: the title in the front's own face`)
+  assert.equal((await dialog.innerText()).replace(/\s+/g, ' ').trim(), 'Choose a file Cancel', `${label}: nothing else`)
   assert.equal(await dialog.locator('a, .paste-quiet-link, .add-choice').count(), 0, `${label}: no links or tiles`)
-  assert.match(await dialog.evaluate(el => getComputedStyle(el).backgroundImage), /paper-grain-warm/, `${label}: the book's paper`)
+  assert.deepEqual(await dialog.evaluate(el => { const box = getComputedStyle(el), layer = getComputedStyle(el.closest('.tui-scrim')); return [box.backgroundColor, box.boxShadow, layer.backgroundColor] }), ['rgba(0, 0, 0, 0)', 'none', 'rgba(0, 0, 0, 0)'], `${label}: no window`)
+  assert.equal(await page.locator('.hero-copy').first().evaluate(el => getComputedStyle(el).visibility), 'hidden', `${label}: the hero's words stand aside`)
   assert.equal(await dialog.locator('.own-paste-save').isVisible(), false, `${label}: no Add with nothing to add`)
-  const box = await rect(dialog), field = await rect(dialog.locator('.paste-box'))
+  const box = await rect(dialog.locator('.add-entry__bar')), cancel = await rect(dialog.locator('.own-file-close')), field = await rect(dialog.locator('.paste-box'))
   assert(field.h <= 44, `${label}: one line (${field.h})`)
-  // The screen the dialog sits on: its scrim (the library keeps a classic scrollbar's gutter in headless Chromium;
-  // a phone's overlay scrollbar takes none).
-  const view = await dialog.evaluate(el => { const r = el.closest('.tui-scrim').getBoundingClientRect(); return { width: r.width, height: r.height } })
-  if (viewport.width >= 700) {
-    assert(box.w >= 500 && box.w <= 540, `${label}: a ~520px leaf (${box.w})`)
-    assert(Math.abs(box.x + box.w / 2 - view.width / 2) <= 2 && Math.abs(box.y + box.h / 2 - view.height / 2) <= 2, `${label}: centred (${JSON.stringify(box)})`)
-    assert(await dialog.locator('.paste-box').evaluate(el => el === document.activeElement), `${label}: ready to paste`)
-  } else {
-    assert(box.x <= 0 && box.w >= view.width - 1 && box.b >= view.height - 1, `${label}: a full-width bottom sheet (${JSON.stringify(box)})`)
-    assert(await dialog.locator('.paste-box').evaluate(el => el !== document.activeElement), `${label}: the keyboard stays down`)
-  }
+  const shelf = await page.locator('#shelves h2').first().evaluate(el => el.getBoundingClientRect().top)
+  assert(cancel.h >= 44 && cancel.b <= shelf, `${label}: above the shelf (${cancel.b} / ${shelf})`)
+  assert.equal(cancel.x, box.x, `${label}: one left edge`)
+  assert(viewport.width >= 700 ? box.x >= 32 && box.w <= 560 : box.x === 20 && box.x + box.w <= viewport.width - 12, `${label}: at the hero's edge (${JSON.stringify(box)})`)
+  assert.equal(await dialog.locator('.paste-box').evaluate(el => el === document.activeElement), viewport.width >= 700, `${label}: ready to type with a pointer, the keyboard down on a phone`)
   assert(await noSideScroll(page), `${label}: no sideways scroll`)
 }
 const paste = (dialog, text) => dialog.locator('.paste-box').evaluate((el, text) => {
@@ -114,7 +109,7 @@ async function assertLinkThenText(page, dialog, viewport, label, action, picture
   const before = await rect(dialog)
   await paste(dialog, 'https://news.example.org/otters')
   assert.equal(await dialog.locator('.paste-wrap').getAttribute('data-lines'), 'one')
-  assert.deepEqual(await dialog.locator('button:visible').allInnerTexts().then(t => t.filter(Boolean)), [action], `${label}: one button, ${action}`)
+  assert.deepEqual(await dialog.locator('button:visible').allInnerTexts().then(t => t.filter(Boolean)), [action, 'Cancel'], `${label}: one button, ${action}`)
   const after = await rect(dialog)
   assert(Math.abs(after.h - before.h) <= 6, `${label}: the page keeps its place for a link (${before.h} -> ${after.h})`)
   await shot(page, `${picture}-link`)
@@ -164,6 +159,16 @@ async function main() {
         await assertEntry(page, sheet, viewport, 'signed-out sheet')
         await shot(page, `hero-choose-${name}`)
         await assertLinkThenText(page, sheet, viewport, 'signed-out sheet', 'Continue', `hero-${name}`)
+        // From further down: up to the front, and back to the reader's place on Cancel.
+        await sheet.locator('.own-file-close').click()
+        await page.evaluate(() => scrollTo(0, 700))
+        const down = await page.evaluate(() => scrollY)
+        await page.evaluate(() => document.querySelector('#hero-own').click())
+        await sheet.waitFor()
+        assert.equal(await page.evaluate(() => scrollY), 0, 'up to the front')
+        await sheet.locator('.own-file-close').click()
+        assert.equal(await page.evaluate(() => scrollY), down, 'Cancel brings the place back')
+        assert.equal(await page.locator('.hero-copy').first().evaluate(el => getComputedStyle(el).visibility), 'visible', "the hero's words are back")
         await c.close()
       })
       await run(`/byob, signed out, ${name}: the three choices in the page; Insert link in place`, async () => {

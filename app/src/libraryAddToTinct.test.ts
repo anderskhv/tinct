@@ -1034,7 +1034,7 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     expect(box.querySelector('[role="dialog"]')?.getAttribute('aria-modal')).toBe('true')
     // One page (Anders, 27 Dec 2026): a line for a link or text, and the file link; no other links or helper lines.
     expect(box.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Add your own')
-    expect(box.querySelector('.own-file-content')?.textContent).toBe('or choose a file · PDF, EPUB or textAdd')
+    expect(box.querySelector('.own-file-content')?.textContent).toBe('Choose a fileAdd')
     expect(box.querySelectorAll('.own-file-content a, .own-file-content .add-choice, .paste-quiet-link')).toHaveLength(0)
     const input = box.querySelector('input[type="file"]') as HTMLInputElement
     expect(input.accept).toBe('application/pdf,.pdf,application/epub+zip,.epub,text/plain,.txt')
@@ -1185,17 +1185,20 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     expect(dialog()).toBeNull()
   })
 
-  it.each(['0', '1'])('closes on its × and Escape, with no Cancel, and the line for a link or text only for sharedReader=%s', async shared => {
+  it.each(['0', '1'])('closes on Cancel and Escape (style D, Anders, 27 Dec 2026), and the line for a link or text only for sharedReader=%s', async shared => {
     window.history.replaceState(null, '', `/library?sharedReader=${shared}`)
     document.documentElement.classList.add('signed-in')
     await addToTinct.openFileEntry(entry(), { access: async () => true, go: vi.fn(), engine: fakeEngine().engine })
     expect(dialog()!.querySelector('.own-file-cancel')).toBeNull()
     expect(dialog()!.querySelectorAll('.own-file-content .add-entry__file')).toHaveLength(1)
     expect(dialog()!.querySelectorAll('.own-file-content .paste-box')).toHaveLength(shared === '1' ? 1 : 0)
-    const close = dialog()!.querySelector('.tui-dialog__head .own-file-close') as HTMLButtonElement
-    expect(close.getAttribute('aria-label')).toBe('Close')
+    const close = dialog()!.querySelector('.own-file-close') as HTMLButtonElement
+    expect(close.textContent).toBe('Cancel')
     close.click()
     expect(dialog()).toBeNull()
+    // The library behind it is as it was: its own words back, and free to scroll.
+    expect(document.documentElement.classList.contains('adding-own')).toBe(false)
+    expect(document.documentElement.style.overflow).toBe('')
     await addToTinct.openFileEntry(entry(), { access: async () => true, go: vi.fn(), engine: fakeEngine().engine })
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     expect(dialog()).toBeNull()
