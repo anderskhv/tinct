@@ -38,6 +38,7 @@ import { PhoneFollowField, PhoneQuizBody } from '../../marginPhone/LabPhoneCards
 import { createDraftStore } from '../../labDraftStore'
 import { isApparatus } from '../../marginPhone/marginPhoneContext'
 import { readLabPrefs, writeLabPrefs, type LabTheme } from '../../labPrefs'
+import { desktopLayoutDevice, readerDeviceClass } from '../../labDesktopLayout'
 import { useReaderWindow } from '../../useReaderWindow'
 import { LAB_V2_THEMES } from '../../labV2Sheet'
 import { loadPdfEngine } from '../../userBook/pdfEdition'
@@ -204,8 +205,10 @@ export const PDF_CARDS_ZOOM = 1.5
 const PDF_SIDEWAYS_MARGIN_PX = 260
 const PDF_SIDEWAYS_MARGIN_MIN_PX = 150
 /** A phone in either orientation: the reader's own phone test, or a touch screen whose short side is a phone's. */
-export function pdfHandheldNow(): { handheld: boolean; landscape: boolean } {
+export function pdfHandheldNow(newReader = false): { handheld: boolean; landscape: boolean } {
   if (typeof window === 'undefined') return { handheld: false, landscape: false }
+  // The new reader on an iPad held upright: the pages with their margin, as its books have, never the phone's "turn it sideways".
+  if (newReader && window.innerWidth > 700 && readerDeviceClass(desktopLayoutDevice()) === 'ipad-portrait') return { handheld: false, landscape: false }
   const input = labPhoneSurfaceInput()
   const short = Math.min(window.screen?.width || Infinity, window.screen?.height || Infinity)
   const handheld = !!input.userAgent && /iPhone|iPod/i.test(input.userAgent) || (input.maxTouchPoints ?? 0) > 0 && short <= 500
@@ -324,7 +327,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const [narrow, setNarrow] = useState(() => typeof matchMedia === 'function' && matchMedia('(max-width: 700px)').matches)
   // A phone stays a phone held sideways (Anders, 2 Nov 2026): its own appearance (dark stayed dark) and its own
   // touch selection bar. Only the page's layout changes: the page with its margin, then cards once zoomed right in.
-  const [device, setDevice] = useState(pdfHandheldNow)
+  const [device, setDevice] = useState(() => pdfHandheldNow(newReader))
   const handheld = device.handheld || narrow
   const marginLayout = device.handheld && device.landscape && pageZoom < PDF_CARDS_ZOOM
   const phone = handheld && !marginLayout
@@ -355,7 +358,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const chooseZoom = (value: number) => { const next = Math.max(.5, Math.min(3, Math.round(value * 100) / 100)); setPageZoom(next); onZoom?.(next) }
   const marginWidth = pageZoom <= 1 ? PDF_SIDEWAYS_MARGIN_PX : Math.round(PDF_SIDEWAYS_MARGIN_PX - (pageZoom - 1) / (PDF_CARDS_ZOOM - 1) * (PDF_SIDEWAYS_MARGIN_PX - PDF_SIDEWAYS_MARGIN_MIN_PX))
   useEffect(() => {
-    const update = () => setDevice(previous => { const next = pdfHandheldNow(); return next.handheld === previous.handheld && next.landscape === previous.landscape ? previous : next })
+    const update = () => setDevice(previous => { const next = pdfHandheldNow(newReader); return next.handheld === previous.handheld && next.landscape === previous.landscape ? previous : next })
     window.addEventListener('resize', update); window.addEventListener('orientationchange', update)
     return () => { window.removeEventListener('resize', update); window.removeEventListener('orientationchange', update) }
   }, [])
