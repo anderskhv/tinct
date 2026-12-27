@@ -18,7 +18,14 @@ const check = (ok, name, detail) => { if (!ok) failed++; console.log(`${ok ? 'ok
 const browser = await webkit.launch()
 try {
   const page = await browser.newPage({ viewport: { width: 1470, height: 830 } })
-  await page.addInitScript(() => localStorage.setItem('tinct:new-reader', '1'))
+  await page.addInitScript(() => {
+    localStorage.setItem('tinct:new-reader', '1')
+    // The reader's prints on their way to being pictures: a canvas being written out, then an image being decoded.
+    window.__making = 0; window.__made = 0
+    const toBlob = HTMLCanvasElement.prototype.toBlob, decode = HTMLImageElement.prototype.decode
+    HTMLCanvasElement.prototype.toBlob = function (done, ...rest) { window.__making++; return toBlob.call(this, blob => { try { done(blob) } finally { window.__making--; window.__made++ } }, ...rest) }
+    HTMLImageElement.prototype.decode = function () { window.__making++; const end = () => { window.__making-- }; const wait = decode.call(this); wait.then(end, end); return wait }
+  })
   await page.goto(`${base}/reader?book=the-prince&chapter=3&newReader=1&sharedReader=1`)
   await page.waitForSelector('.lab[data-reader-ready="true"][data-nr-settled="true"]', { timeout: 60_000 })
   await page.waitForSelector('.nr-book > .nr-page > .nr-ghost[data-print]', { state: 'attached', timeout: 30_000 })
@@ -37,11 +44,23 @@ try {
     }
     look()
   }), key)
+  // Rested: the leaf has landed and no print has been in the making for 1.5 s of the page's own time (they are made one
+  // at a time, 120 ms apart). A fixed 3 s was too short on GitHub's machines, twice (27 Dec 2026). 20 s at most, and
+  // then the turn is judged as it is.
+  const rested = () => page.evaluate(() => new Promise(done => {
+    const from = performance.now(); let quiet = 0, made = window.__made
+    const look = () => {
+      quiet = window.__making || window.__made !== made || document.querySelector('.nr-leaf-layer > *') ? 0 : quiet + 1
+      made = window.__made
+      if (quiet >= 15 || performance.now() - from > 20000) done(); else setTimeout(look, 100)
+    }
+    look()
+  }))
   const drawn = seen => !!seen && seen.words > 200 && (seen.print !== 'CANVAS' || seen.memory === true)
-  await page.waitForTimeout(3000)
+  await rested()
   await turn()
   for (const n of [1, 2]) {
-    await page.waitForTimeout(3000)
+    await rested()
     const seen = await turn()
     check(drawn(seen) && seen.print === 'IMG', `after a rest, turn ${n}: the back has its words over a prepared print`, seen)
   }
