@@ -104,6 +104,15 @@ const marks = page => page.evaluate(() => ({
   stored: (() => { try { return localStorage.getItem('tinct:new-reader') } catch { return 'unreadable' } })(),
 }))
 
+// The build decides the default (verify-bundle holds it to release/new-reader-rollout.json). On an origin the served
+// build is asked, so that a production rolled back to a build from before the rollout passes too.
+let defaultOn = true
+if (remote) {
+  const source = await (await fetch(`${origin}/lab/new-reader-activation.js`, { headers: { 'x-tinct-check': '1' } })).text()
+  defaultOn = (await import(`data:text/javascript,${encodeURIComponent(source)}`)).NEW_READER_DEFAULT
+  if (typeof defaultOn !== 'boolean') throw new Error('the served build does not say which reader is the default')
+}
+
 for (const phone of [false, true]) {
   const name = phone ? 'phone' : 'desktop'
   const base = `${origin}/reader?layout=${name}&sharedReader=1`
@@ -113,9 +122,9 @@ for (const phone of [false, true]) {
     const { context, page, errors } = await openContext(phone)
     await page.goto(base, { waitUntil: 'domcontentloaded' })
     await ready(page)
-    const got = await marks(page)
-    ok(`${name}: on by default, nothing stored`, got.html === '1' && got.root === '1' && got.stored === null, got)
-    ok(`${name}: on by default, no page error`, errors.length === 0, errors)
+    const got = await marks(page), mark = defaultOn ? '1' : null, word = defaultOn ? 'on' : 'off (this build)'
+    ok(`${name}: ${word} by default, nothing stored`, got.html === mark && got.root === mark && got.stored === null, got)
+    ok(`${name}: ${word} by default, no page error`, errors.length === 0, errors)
     await context.close()
   }
 
