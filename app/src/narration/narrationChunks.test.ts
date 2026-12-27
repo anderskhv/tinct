@@ -117,3 +117,8 @@ describe('silent verse markers', () => {
     expect(chunks[0]).toMatchObject({ wordFrom: 0, wordTo: 3, text: 'Word.' })
   })
 })
+
+it('says nothing for a line of ornaments, whatever they are (a chapter stopped at `* * *`, 27 Dec 2026)', () => {
+  for (const line of ['* * *', '***', '•', '...', '~ ~ ~', '———', '⁂']) expect(chunkNarrationText(line)).toEqual([])
+  expect(chunkNarrationText('* * * Then he spoke.')).toHaveLength(1)
+})

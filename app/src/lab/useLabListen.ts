@@ -1742,13 +1742,19 @@ export function useLabListen(options: UseLabListenOptions) {
     andPlay: boolean,
     includeTitleAtChapterStart = false,
   ) => {
-    const paragraphIndex = place?.paragraphIndex ?? 0
-    const wordIndex = place?.wordIndex ?? 0
+    let paragraphIndex = place?.paragraphIndex ?? 0
+    let wordIndex = place?.wordIndex ?? 0
     const titleIndex = clips.findIndex(clip => clip.kind === 'title')
     let index = includeTitleAtChapterStart && paragraphIndex === 0 && wordIndex === 0 && titleIndex >= 0
       ? titleIndex
       : clips.findIndex(clip => clip.kind === 'paragraph' && clip.index === paragraphIndex)
-    if (index < 0) index = 0
+    // A paragraph with nothing to say (a line of stars) has no clip: go on from the next one that has, or the last.
+    if (index < 0) {
+      index = clips.findIndex(clip => clip.kind === 'paragraph' && clip.index > paragraphIndex)
+      if (index < 0) index = Math.max(0, clips.length - 1)
+      const next = clips[index]
+      if (next?.kind === 'paragraph') { paragraphIndex = next.index; wordIndex = 0 }
+    }
     let clip = clips[index]
     if (clip?.kind === 'paragraph' && clip.chunk) {
       // Sentence-group clips: the one whose token range holds the word.
@@ -1758,8 +1764,11 @@ export function useLabListen(options: UseLabListenOptions) {
     }
     if (clip?.kind === 'paragraph' && clip.narration && !clip.url) {
       const target: ChunkTarget = { paragraphIndex: clip.index, chunkIndex: clip.chunk?.index ?? 0 }
-      ensureAudio()
-      enterPreparing(index, 0)
+      const audio = ensureAudio()
+      // As in playClip: on a locked phone the tap only counts now, so silence starts inside it and holds the element.
+      const hold = andPlay && pageHidden() && !isNativeCapacitor() && !holdBrokenRef.current
+      enterPreparing(index, 0, hold)
+      if (hold) startHoldRef.current(audio)
       pendingPlaceRef.current = { paragraphIndex, wordIndex }
       if (!andPlay) { playingRef.current = false; setPlaying(false); return true }
       void prepareThenRun(target, () => { playPlaceRef.current(clipsRef.current, place, andPlay, includeTitleAtChapterStart) })
