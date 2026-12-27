@@ -56,3 +56,16 @@ it('nor where the reader last jumped to', async () => {
   expect(surface.opened.at(-1)).toEqual({ page: 5, frac: .6 })
   expect(surface.requested).toBeNull()
 })
+
+it.each([[744, 1133], [834, 1194], [1032, 1376]])('an iPad held upright (%i × %i) shows the pages, and keeps the place when it is turned', async (width, height) => {
+  vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15')
+  vi.stubGlobal('navigator', new Proxy(navigator, { get: (target, key) => key === 'maxTouchPoints' ? 5 : Reflect.get(target, key, target) }))
+  await turn(width, height)
+  render(<PdfOriginalReaderShell newReader title="Paper" bytes={async () => new ArrayBuffer(4)} initialPlace={{ page: 3, frac: .2 }} onVisiblePlace={vi.fn()} />)
+  expect(screen.queryByText('Turn your phone')).toBeNull()
+  expect(screen.getByTestId('original-page')).toBeTruthy()
+  await turn(height, width)
+  await turn(width, height)
+  expect(screen.getByTestId('original-page')).toBeTruthy()
+  expect(surface.opened).toEqual([{ page: 3, frac: .2 }])
+})
