@@ -56,8 +56,8 @@ describe('the reading angle at the end of the first chapter (16 Nov 2026)', () =
 
 describe('the t menu’s Reading angle (16 Nov 2026)', () => {
   it('follows AI settings on the phone and the desktop, saying whether this book has one', () => {
-    expect(labSuperMenuRows({ phone: true, readingAngle: '' }).map(row => row.id)).toEqual(['conversation', 'catchup', 'notebook', 'text', 'editions', 'audio', 'ai', 'angle', 'library', 'account'])
-    expect(labSuperMenuRows({ readingAngle: '' }).map(row => row.id)).toEqual(['conversation', 'catchup', 'text', 'editions', 'audio', 'ai', 'angle', 'account'])
+    expect(labSuperMenuRows({ phone: true, readingAngle: '' }).map(row => row.id)).toEqual(['conversation', 'catchup', 'notebook', 'text', 'editions', 'audio', 'ai', 'angle', 'print', 'library', 'account'])
+    expect(labSuperMenuRows({ readingAngle: '' }).map(row => row.id)).toEqual(['conversation', 'catchup', 'text', 'editions', 'audio', 'ai', 'angle', 'print', 'account'])
     expect(labSuperMenuRows({ readingAngle: '' }).find(row => row.id === 'angle')).toMatchObject({ label: 'Reading angle', detail: 'Not set', chevron: true })
     expect(labSuperMenuRows({ readingAngle: ' Homecoming ' }).find(row => row.id === 'angle')?.detail).toBe('Homecoming')
     expect(labSuperMenuRows({}).some(row => row.id === 'angle')).toBe(false)

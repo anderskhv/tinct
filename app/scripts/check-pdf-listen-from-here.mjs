@@ -166,15 +166,23 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
   })
   const goToPage = n => page.locator('.pdf-original__scroll').evaluate((host, n) => { const slot = host.querySelector(`.pdf-original__slot[data-page="${n}"]`); host.scrollTop = slot.offsetTop + 40 }, n)
   /** A span in the middle of a page's text, well inside the view: the word the reader selects. */
-  const middleSpan = n => page.evaluate(n => {
+  const middleSpan = (n, part = 0.5) => page.evaluate(({ n, part }) => {
     const spans = [...document.querySelectorAll(`.pdf-original__page[data-page="${n}"] .pdf-original__text span[data-pdf-item]:not([data-pdf-furniture])`)]
       .filter(span => /\p{L}{4,}/u.test(span.textContent || '') && span.getBoundingClientRect().height > 0)
       .map(span => ({ span, box: span.getBoundingClientRect() })).filter(({ box }) => box.top > Math.min(160, innerHeight / 4) && box.bottom < innerHeight - Math.min(160, innerHeight / 4))
-    const chosen = spans[Math.floor(spans.length / 2)]
+    const chosen = spans[Math.floor(spans.length * part)]
     if (!chosen) return null
     const word = /\p{L}{4,}/u.exec(chosen.span.textContent), index = word.index
     return { item: chosen.span.dataset.pdfItem, word: word[0], index, top: Math.round(chosen.box.top), bottom: Math.round(chosen.box.bottom), left: chosen.box.left, height: chosen.box.height }
-  }, n)
+  }, { n, part })
+  // One word taken with the mouse: dragged over, since a double-click defines it.
+  const selectWord = async (n, { item, index, word }) => {
+    const at = await page.locator(`.pdf-original__page[data-page="${n}"] .pdf-original__text span[data-pdf-item="${item}"]`).evaluate((node, { index, end }) => {
+      const range = document.createRange(); range.setStart(node.firstChild, index); range.setEnd(node.firstChild, end)
+      const { left, right, top, height } = range.getBoundingClientRect(); return { left, right, y: top + height / 2 }
+    }, { index, end: index + word.length })
+    await page.mouse.move(at.left + 1, at.y); await page.mouse.down(); await page.mouse.move(at.right - 1, at.y, { steps: 6 }); await page.mouse.up()
+  }
   try {
     await page.goto(`${origin}/qa-seed`)
     await page.addScriptTag({ url: origin + '/lab/wait-ring.js' })
@@ -231,8 +239,7 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
     } else {
       const span = page.locator(`.pdf-original__page[data-page="${FIRST}"] .pdf-original__text span[data-pdf-item="${target.item}"]`)
       const box = await span.boundingBox()
-      const chars = (await span.textContent()).length, x = box.x + box.width * (target.index + 2) / chars
-      await page.mouse.dblclick(x, box.y + box.height / 2)
+      await selectWord(FIRST, target)
       if (newReader) {
         await page.getByTestId('nr-selection-bar').waitFor({ timeout: 10000 }); await page.waitForTimeout(300)
         const bar = await page.getByTestId('nr-selection-bar').boundingBox()
@@ -292,7 +299,7 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
       const box = await span.boundingBox(), x = box.x + box.width * (spot.index + 2) / (await span.textContent()).length, y = box.y + box.height / 2
       const marks = () => page.locator(`.pdf-original__page[data-page="${FIRST}"] .pdf-original__highlight`).count()
       const none = await marks()
-      await page.mouse.dblclick(x, y)
+      await selectWord(FIRST, spot)
       await page.getByTestId(newReader ? 'nr-selection-highlight' : 'lab-dbar-highlight').click()
       await page.keyboard.press('Escape'); await page.waitForTimeout(300)
       ok(`${name}: a word is highlighted`, await marks() === none + 1, { none, now: await marks() })
@@ -314,47 +321,46 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
       await page.getByRole('button', { name: 'Undo' }).click(); await page.waitForTimeout(400)
       ok(`${name}: Undo brings it back`, await marks() === none + 1)
 
-      // A note on another word, then Print with notes: the document the browser prints.
-      await page.mouse.dblclick(x, box.y + box.height / 2 + 60)
+      // A note on another word, then Print: the document the browser prints.
+      await selectWord(FIRST, await middleSpan(FIRST, 0.2))
       await page.getByTestId(newReader ? 'nr-selection-note' : 'lab-dbar-note').click()
-      const field = page.locator('textarea:visible').first()
-      await field.fill('Compare with chapter 4.'); await field.press('Meta+Enter'); await page.waitForTimeout(500)
+      const field = page.locator('[contenteditable="true"]:visible, textarea:visible').first()
+      await field.click(); await page.keyboard.type('Compare with chapter 4.'); await page.keyboard.press('Meta+Enter'); await page.waitForTimeout(500)
       await page.evaluate(() => { window.printed = 0; window.print = () => { window.printed++; window.printTitle = document.title } })
       const reading = () => page.locator('.pdf-original__scroll').evaluate(node => Math.round(node.scrollTop)), readingAt = await reading()
       if (newReader) { await page.mouse.move(700, 4); await page.waitForTimeout(700) }
       await page.locator(newReader ? '[data-testid="nr-header-t"]' : '[data-testid="lab-super"]').first().click()
-      await page.getByRole('button', { name: 'Print with notes' }).click()
-      await page.getByTestId('pdf-print-dialog').waitFor(); await page.waitForTimeout(500); await shot('03h-print')
+      await page.getByRole('button', { name: 'Print', exact: true }).click()
+      await page.getByTestId('print-panel').waitFor(); await page.waitForTimeout(500); await shot('03h-print')
       // No window (style D, 27 Dec 2026): in the page's margin, clear of the paper, with the notes stepped aside.
-      const seat = await page.evaluate(() => { const panel = document.querySelector('.pdf-print-dialog'), box = panel.getBoundingClientRect(); return { seat: panel.dataset.seat, left: box.left, right: box.right, paper: Math.max(...[...document.querySelectorAll('.pdf-original__page')].map(node => node.getBoundingClientRect().right)), wide: innerWidth, notes: [...document.querySelectorAll('.source-margin-item')].filter(node => getComputedStyle(node).visibility !== 'hidden').length } })
+      const seat = await page.evaluate(() => { const panel = document.querySelector('.print-panel'), box = panel.getBoundingClientRect(); return { seat: panel.dataset.seat, left: box.left, right: box.right, paper: Math.max(...[...document.querySelectorAll('.pdf-original__page')].map(node => node.getBoundingClientRect().right)), wide: innerWidth, notes: [...document.querySelectorAll('.source-margin-item')].filter(node => getComputedStyle(node).visibility !== 'hidden').length } })
       ok(`${name}: it stands in the margin, off the page and clear of the notes`, seat.seat === 'margin' ? seat.left > seat.paper && seat.right <= seat.wide && !seat.notes : seat.seat === 'card' && seat.wide - seat.paper < 360, seat)
-      ok(`${name}: its button counts the pages`, (await page.getByTestId('pdf-print-go').textContent()) === 'Print 1 page')
-      await page.getByTestId('pdf-print-go').click()
+      await page.getByRole('radio', { name: 'Pages with notes' }).check()
+      await page.getByTestId('print-go').click()
       await page.waitForFunction(() => window.printed === 1, null, { timeout: 60000 })
-      const paper = await page.evaluate(() => ({ title: window.printTitle, pages: document.querySelectorAll('body > .pdf-print section').length, drawn: [...document.querySelectorAll('body > .pdf-print img')].every(image => image.naturalWidth > 1000), washes: document.querySelectorAll('body > .pdf-print figure i').length, note: document.querySelector('body > .pdf-print article')?.textContent ?? '' }))
-      ok(`${name}: Print with notes prints the marked page, its highlight and its note`, paper.title === 'A Treatise of Small Things' && paper.pages === 1 && paper.drawn && paper.washes >= 1 && paper.note.includes('Compare with chapter 4.'), paper)
-      await page.pdf({ path: path.join(output, `${name}-print-beside.pdf`), preferCSSPageSize: true, format: 'A4' })
-      await page.getByRole('radio', { name: 'After each page' }).check(); await page.waitForTimeout(500); await shot('03i-print-after')
-      await page.getByTestId('pdf-print-go').click()
-      await page.waitForFunction(() => window.printed === 2, null, { timeout: 60000 })
-      await page.pdf({ path: path.join(output, `${name}-print-after.pdf`), format: 'A4' })
+      const paper = await page.evaluate(() => ({ title: window.printTitle, pages: document.querySelectorAll('body > .tinct-print .pr-sheet').length, drawn: [...document.querySelectorAll('body > .tinct-print img')].every(image => image.naturalWidth > 1000), washes: document.querySelectorAll('body > .tinct-print .pr-sheet mark').length, note: document.querySelector('body > .tinct-print .pr-note')?.textContent ?? '' }))
+      ok(`${name}: Print prints the marked page, its highlight and its note`, paper.title && paper.title !== 'Tinct' && paper.pages === 1 && paper.drawn && paper.washes >= 1 && paper.note === 'Compare with chapter 4.', paper)
+      await page.pdf({ path: path.join(output, `${name}-print.pdf`), preferCSSPageSize: true, format: 'A4' })
+      // The browser's print window closed: the choices go with it. Here nothing real was opened, so they are asked for again.
+      await page.waitForTimeout(300)
+      if (!await page.locator('.print-panel').count()) { await page.keyboard.press('Control+p'); await page.getByTestId('print-panel').waitFor() }
       await page.keyboard.press('Escape'); await page.waitForTimeout(300)
-      ok(`${name}: closing it leaves nothing behind`, await page.locator('.pdf-print, .pdf-print-dialog').count() === 0)
+      ok(`${name}: closing it leaves nothing behind`, await page.locator('.print-panel').count() === 0)
       ok(`${name}: the reader's place did not move`, await reading() === readingAt, { before: readingAt, now: await reading() })
     }
 
-    // Print with notes on a phone: opens whole on the screen, closes, and the place stays.
+    // Print on a phone: opens whole on the screen, closes, and the place stays.
     if (phone) {
       const reading = () => page.locator('.pdf-original__scroll').evaluate(node => Math.round(node.scrollTop))
       if (newReader) { await page.touchscreen.tap(330, 6); await page.waitForTimeout(900) }
       const readingAt = await reading()
       await page.locator(newReader ? '[data-testid="nr-header-t"]' : '[data-testid="lab-super"]').first().click()
-      await page.getByRole('button', { name: 'Print with notes' }).click()
-      await page.getByTestId('pdf-print-dialog').waitFor(); await page.waitForTimeout(400); await shot('03h-print')
-      const seat = await page.evaluate(() => { const panel = document.querySelector('.pdf-print-dialog'), box = panel.getBoundingClientRect(), go = panel.querySelector('.pdf-print-go').getBoundingClientRect(); return { seat: panel.dataset.seat, left: box.left, right: box.right, top: box.top, bottom: box.bottom, go: go.bottom, scrolls: panel.scrollHeight > panel.clientHeight + 1, wide: innerWidth, high: innerHeight } })
-      ok(`${name}: Print with notes stands whole on the screen`, seat.left >= 0 && seat.right <= seat.wide + 1 && seat.top >= 0 && seat.bottom <= seat.high + 1 && (seat.go <= seat.high || seat.scrolls), seat)
-      await page.locator('.pdf-print-cancel').click(); await page.waitForTimeout(300)
-      ok(`${name}: Cancel closes it and the reader's place did not move`, await page.locator('.pdf-print-dialog').count() === 0 && await reading() === readingAt, { before: readingAt, now: await reading() })
+      await page.getByRole('button', { name: 'Print', exact: true }).click()
+      await page.getByTestId('print-panel').waitFor(); await page.waitForTimeout(400); await shot('03h-print')
+      const seat = await page.evaluate(() => { const panel = document.querySelector('.print-panel'), box = panel.getBoundingClientRect(), go = panel.querySelector('.print-go').getBoundingClientRect(); return { seat: panel.dataset.seat, left: box.left, right: box.right, top: box.top, bottom: box.bottom, go: go.bottom, scrolls: panel.scrollHeight > panel.clientHeight + 1, wide: innerWidth, high: innerHeight } })
+      ok(`${name}: Print stands whole on the screen`, seat.left >= 0 && seat.right <= seat.wide + 1 && seat.top >= 0 && seat.bottom <= seat.high + 1 && (seat.go <= seat.high || seat.scrolls), seat)
+      await page.locator('.print-cancel').click(); await page.waitForTimeout(300)
+      ok(`${name}: Cancel closes it and the reader's place did not move`, await page.locator('.print-panel').count() === 0 && await reading() === readingAt, { before: readingAt, now: await reading() })
     }
 
     if (phone && newReader) {

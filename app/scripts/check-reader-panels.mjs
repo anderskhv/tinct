@@ -979,7 +979,7 @@ async function menuRedesign(engine,name,phone,explicitShared=false) {
     // chapter (this is chapter 1); then Notebook and the settings groups: Appearance, Book settings, Audio settings.
     // No Reading angle row: the angle is set in AI settings, This book (Anders, 18 Nov 2026; it was here from 16 Nov).
     const angleRow=[]
-    assert.deepEqual(await page.locator('.lab-super-row-label').allTextContents(),phone?['Chat','Talk','Catch me up','Notebook','Appearance','Book settings','Audio settings','AI settings',...angleRow,'Library',accountRow]:['Chat','Talk','Catch me up','Appearance','Book settings','Audio settings','AI settings',...angleRow,accountRow])
+    assert.deepEqual(await page.locator('.lab-super-row-label').allTextContents(),phone?['Chat','Talk','Catch me up','Notebook','Appearance','Book settings','Audio settings','AI settings',...angleRow,'Print','Library',accountRow]:['Chat','Talk','Catch me up','Appearance','Book settings','Audio settings','AI settings',...angleRow,'Print',accountRow])
     // Desktop and phone share two explicitly labelled Chat and Talk actions.
     assert.equal(await page.getByTestId('lab-super-row-librarian').count(),0)
     assert.equal(await page.getByTestId('lab-super-row-notebook').count(),phone?1:0,'Notebook remains accessible on phone without duplicating the desktop toolbar')

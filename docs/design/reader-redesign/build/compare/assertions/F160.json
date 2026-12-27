@@ -163,13 +163,13 @@
    }
   },
   {
-   "name": "panel [owner round 1, 9 Dec 2026]",
+   "name": "panel [owner round 1, 9 Dec 2026] [Print row, Anders 27 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 1208,
     "y": 56,
     "width": 232,
-    "height": 272
+    "height": 307
    },
    "attrs": {
     "data-panel": "t",
@@ -320,9 +320,9 @@
    }
   },
   {
-   "name": "8 rows (R-075)",
+   "name": "9 rows (R-075) [Print row, Anders 27 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"]",
-   "count": 8
+   "count": 9
   },
   {
    "name": "row 1: \"Chat\" [owner round 1, 9 Dec 2026]",
@@ -477,7 +477,28 @@
    }
   },
   {
-   "name": "row 8: \"Profile\" [owner round 1, 9 Dec 2026]",
+   "name": "row 8: \"Print\" [Print row, Anders 27 Dec 2026]",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"print\"] [data-testid=\"nr-row-label\"]",
+   "text": "Print",
+   "style": {
+    "font-family~": "system-ui",
+    "color": "token:nr-ink"
+   },
+   "box": {
+    "x": 1249.5,
+    "y": 287.1
+   }
+  },
+  {
+   "name": "row \"Print\" in its place in the order (R-075) [Print row, Anders 27 Dec 2026]",
+   "selector": "[data-testid=\"nr-menu-row\"]",
+   "index": 7,
+   "attrs": {
+    "data-row": "print"
+   }
+  },
+  {
+   "name": "row 9: \"Profile\" [owner round 1, 9 Dec 2026] [Print row, Anders 27 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"][data-row=\"profile\"] [data-testid=\"nr-row-label\"]",
    "text": "Profile",
    "style": {
@@ -486,13 +507,13 @@
    },
    "box": {
     "x": 1249.5,
-    "y": 296.1
+    "y": 331.1
    }
   },
   {
-   "name": "row \"Profile\" in its place in the order (R-075)",
+   "name": "row \"Profile\" in its place in the order (R-075) [Print row, Anders 27 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"]",
-   "index": 7,
+   "index": 8,
    "attrs": {
     "data-row": "profile"
    }
@@ -513,7 +534,7 @@
    "count": 0
   },
   {
-   "name": "the request as a red detail on the Profile row (F160) [owner round 1, 9 Dec 2026]",
+   "name": "the request as a red detail on the Profile row (F160) [owner round 1, 9 Dec 2026] [Print row, Anders 27 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"][data-row=\"profile\"] [data-testid=\"nr-menu-request\"]",
    "text": "1 follow request",
    "style": {
@@ -521,7 +542,7 @@
    },
    "box": {
     "x": 1303.9,
-    "y": 297.5
+    "y": 332.5
    }
   },
   {

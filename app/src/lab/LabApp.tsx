@@ -244,6 +244,7 @@ import { LabInTheBook } from './LabInTheBook'
 import { editionDifficulty, readerEditionLabel } from './editionDifficulty'
 import { bibleEditionHasChapter, bibleVerseNumbersCorrespond } from '../data/bibleEditionChapters'
 import { withTextRetries } from './labTextRetry'
+import { usePrintCommand } from './print/printShortcut'
 import { bibleBookOpeningTitle, bibleFallbackSource, loadLabBookSource, nextLabChapter, prevLabChapter, prefetchLabChapterTexts, type LabMark, type LabSource } from './labSource'
 import { bootLabReading, remoteResumeAudioEditionKey, remoteResumeSelection, useLabPositionSync } from './useLabPositionSync'
 import { readCachedSupabaseUser, readLabLibraryBootSnapshot, snapshotWithReaderPlace, writeLabLibraryBootSnapshot } from './labLibraryBoot'
@@ -375,6 +376,7 @@ const CHECKOUT_CANCELLED_MS = 6000
 
 /** The account cards' code (views, styles), fetched the first time a card opens. */
 const PlanNoteView = lazy(() => import('./PlanNoteView'))
+const BookPrint = lazy(() => import('./print/BookPrint'))
 /** A refusal at zero, as useLabAsk words it. */
 const isAllowanceNotice = (notice: string | null | undefined) => !!notice && (/AI credits/i.test(notice) || notice === LAB_COPY.balanceEmpty)
 let accountCardsModule: Promise<typeof import('../cards/openCards')> | null = null
@@ -712,6 +714,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrAiRef = useRef(nrAi)
   nrAiRef.current = nrAi
   // `from`: the t menu (the panel's ← leads back to it) or anywhere else (Profile's AI settings row, a reading angle entry): × only.
+  const [printing, setPrinting] = useState(false)
   const [nrAiSettings, setNrAiSettings] = useState<{ tab: 'general' | 'this-book'; focusAngle: boolean; from: 'menu' | 'direct' } | null>(null)
   const nrOnRef = useRef(!!nr)
   // The new reader's panels (newReader/panels, slice S2), and which control opened the settings panel: the t menu (its
@@ -1331,6 +1334,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useBackCloses(superSheet !== null, () => setSuperSheet(null))
   // The new reader's AI settings card: Android Back (and Escape, in its frame) closes it, as every other card.
   useBackCloses(nrAiSettings !== null, () => setNrAiSettings(null))
+  useBackCloses(printing, () => setPrinting(false))
   // The account cards (src/cards, CARDS-BRIEF.md) open over the reader while the
   // layer is 'account', so every overlay guard above applies to them; the
   // reader never unloads. An old account link arrives as ?card=<name>.
@@ -4887,6 +4891,33 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (chapter?.paragraphs.length) registerLoadedChapter(readerEditionKey, chapter.paragraphs)
     return chapter
   }
+  // Print (Anders, 27 Dec 2026): the t menu's row, Cmd+P / Ctrl+P, and the browser's own command. Always Scroll's layout,
+  // whatever layout is on screen; loaded when asked for, or once the page has long settled (File, Print cannot wait).
+  const printRunRef = useRef<typeof import('./print/printBookRun') | null>(null)
+  const printSource = (run: typeof import('./print/printBookRun')) => {
+    const bookId = book.bookId || 'bible', at = Math.max(0, book.chapters.findIndex(chapter => chapter.number === book.chapterNumber))
+    // The Bible is a shelf of books: the whole book is the one that is open.
+    const opens = (index: number) => bookId === 'bible' && bibleBookOpeningTitle(book.chapters, book.chapters[index].number) != null
+    let first = bookId === 'bible' ? at : 0, last = bookId === 'bible' ? at + 1 : book.chapters.length
+    if (bookId === 'bible' && book.chapters.length) { while (first > 0 && !opens(first)) first -= 1; while (last < book.chapters.length && !opens(last)) last += 1 }
+    return run.bookPrintSource({
+      bookId, title: nr ? nr.displayTitle(privateBook ? null : bookId, book.bookTitle) : book.bookTitle, editionKey: readerEditionKey, language: readerLanguage, plain: ownPdf, editions: allBookEditions,
+      chapters: book.chapters.slice(first, last), open: { number: book.chapterNumber, title: book.chapterTitle, paragraphs: readerParagraphs },
+      highlights: highlightsApi.allHighlights, conversations: ask.conversations,
+      refine: nr && bookId !== 'bible' ? nr.refineCrossEditionRange : undefined,
+      answerName: kind => kind in PHONE_CARD_NAMES ? phoneCardName(kind as PhoneCard['kind'], uiLang) : kind.charAt(0).toUpperCase() + kind.slice(1),
+      load: nextLayoutText,
+    })
+  }
+  const printReady = !initialResolving && !book.chaptersProvisional && readerParagraphs.length > 0
+  usePrintCommand(() => { if (printReady) { setSuperMenuOpen(false); setSuperSheet(null); setPrinting(true) } }, () => { const run = printRunRef.current; if (run && printReady) run.layOpenChapter(printSource(run)) })
+  useEffect(() => {
+    if (!printReady || printRunRef.current) return
+    const later = window.setTimeout(() => { void import('./print/printBookRun').then(run => { printRunRef.current = run }, () => {}) }, 8000)
+    return () => window.clearTimeout(later)
+  }, [printReady])
+  const [printRun, setPrintRun] = useState<typeof import('./print/printBookRun') | null>(null)
+  useEffect(() => { if (printing) void import('./print/printBookRun').then(run => { printRunRef.current = run; setPrintRun(run) }, () => setPrinting(false)) }, [printing])
   const [nextOpening, setNextOpening] = useState<{ key: string; title: string; paragraphs: string[] } | null>(null)
   const [nextOpeningPage, setNextOpeningPage] = useState<{ key: string; paragraphs: string[]; page: ChapterHearingPage; continuation: { paragraphIndex: number; wordIndex: number } | null } | null>(null)
   useEffect(() => {
@@ -7779,6 +7810,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setSuperMenuOpen(false)
     // Sprog: its choices, in the settings sheet (free mode keeps it too: /nudansk opens there).
     if (id === 'language') { setSuperSheet('language'); return }
+    if (id === 'print') { setPrinting(true); return }
     if (FREE_MODE) {
       // Free reading mode's own rows (freeMode.ts freeModeMenuRows; Anders, 27 Nov 2026). Appearance, Book settings
       // and, with no page to go back to, Library are the reader's own below.
@@ -11444,6 +11476,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onAiUse={() => { setNrSheetOrigin('menu'); handleSuperMenuSelect('account') }}
         onClose={() => setSuperMenuOpen(false)}
       />}
+      {printing && printRun && <Suspense fallback={null}><BookPrint source={printSource(printRun)} onClose={() => setPrinting(false)} /></Suspense>}
       {!frontispieceVisible && nrp && nrAi && nrAiSettings && <nrp.NrPanelFrame panel="ai-settings"
         place={showPhoneChrome ? { kind: 'sheet' } : { kind: 'desktop', x: window.innerWidth - 540, width: 540 }}
         scrim={showPhoneChrome ? 'sheet' : 'menu'} from="icons" label={ui('menu.aiSettings')} onClose={() => setNrAiSettings(null)}

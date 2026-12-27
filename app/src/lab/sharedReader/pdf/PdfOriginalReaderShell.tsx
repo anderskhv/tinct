@@ -58,6 +58,8 @@ import { pdfCatchUpPages, pdfCompleteUnitPages, pdfDocumentUnit, pdfOriginalUnit
 import { pdfUnitFrac } from './pdfOriginalUnits'
 import { downloadReadwiseCsv, readwiseCsv } from '../readwiseCsv'
 import { pdfSectionDetector, usePdfDetectedSections, type PdfSectionDetector } from './usePdfDetectedSections'
+import { cardShownMessages } from '../../marginPreview/marginPreviewCards'
+import { usePrintCommand } from '../../print/printShortcut'
 import '../../lab.css'
 import './pdfOriginalReaderShell.css'
 
@@ -729,6 +731,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   }, [phone, note, card?.kind, card?.id, card?.markId, card?.selection, card?.text])
   // The selection menu's own Ask field is open (SelectionDeskBar onAskOpenChange): its passage is painted (withCardSource).
   const [printing, setPrinting] = useState(false)
+  usePrintCommand(() => { if (pages) { setPane(null); setPrinting(true) } })
   const [askingSelection, setAskingSelection] = useState(false)
   const minimiseCard = () => {
     dictation.stop()
@@ -1017,9 +1020,11 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     {nr && pane && !panels && newReaderPanelsSettled() && <ReaderLoadRecovery onContinue={() => setPane(null)}
       beforeReload={() => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place) }} />}
     {printing && <Suspense fallback={null}><PdfPrintDialog title={title} pages={pages} bytes={async () => typeof bytes === 'function' ? await bytes() : bytes ?? null} onClose={() => setPrinting(false)}
+      chapter={unit && !unit.pages && units.length > 1 ? { from: unit.from, to: unit.to, title: chapterTitle } : null}
       marks={(services?.marks ?? []).filter(mark => !hidden.has('highlight:' + mark.id))}
-      cards={allSaved.filter(item => item.kind === 'card').map(item => ({ page: item.page, text: item.label === 'Note' ? '' : item.text, rects: item.rects, own: item.label === 'Note', at: item.at,
-        label: item.label === 'Note' ? 'Note' : marginActionLabel(item.label), body: item.label === 'Note' ? item.note : item.turns.map(turn => turn.role === 'user' ? `Q. ${turn.content}` : turn.content).join('\n\n') }))} /></Suspense>}
+      cards={allSaved.filter(item => item.kind === 'card').map(item => ({ page: item.page, rects: item.rects, own: item.label === 'Note', at: item.at, label: marginActionLabel(item.label),
+        // The request an answer was made with ("Explain this passage.") is not the reader's; a question they typed is.
+        body: item.label === 'Note' ? item.note : cardShownMessages(item.label, item.turns).map(turn => turn.role === 'user' ? `*${turn.content.trim().replace(/\s*\n\s*/g, ' ').replace(/\*/g, '')}*` : turn.content).join('\n') }))} /></Suspense>}
     {pane === 'switcher' && (!nr || panels) && <PdfBookSwitcher panels={panels} phone={phone} owner={owner} bookId={bookId} title={title} chapterLabel={chapterTitle} onClose={() => setPane(null)} beforeLeave={() => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place) }} />}
     {!nr && pane === 'contents' && <LabContentsV2 open bookId={bookId} title={title} editionKey="pdf-original" editionLabel="Original PDF pages" chapters={pdfChapters} chaptersReady={pages > 0} currentChapter={unitIndex + 1} currentPage={place.page - (unit?.from ?? 1) + 1} totalPages={unit ? unit.to - unit.from + 1 : pages} statuses={new Map()} conversations={contentsConversations} historyStatus="ready" highlights={pdfHighlights} unassignedHighlights={[]} onOpenHighlight={highlight => { const mark = services?.marks.find(mark => mark.id === highlight.id); if (mark) jump(mark.page, mark.rects[0]?.[1] ?? 0) }} onClose={() => setPane(null)} onSwitchBook={() => setPane('switcher')} onSelectChapter={number => { const entry = units[number - 1]; if (entry) jump(entry.start, pdfUnitFrac(entry)) }} onWarmChapter={() => {}} onOpenPassage={source => { const entry = units[source.chapterNumber - 1]; if (entry) jump(entry.start, pdfUnitFrac(entry)) }} onContinueConversation={conversation => contentsSources.find(item => item.id === conversation.id)?.open()} navigationFooter={pageJump} />}
     {panels && pane === 'contents' && <panels.NrContents phone={phone} open bookId={bookId} title={title} editionKey="pdf-original"
@@ -1049,13 +1054,13 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
         return { chapters }
       } }} />}
     {panels ? pane === 'menu' && <panels.NrTMenu phone={phone} privateBook ownPdf followRequests={0} getToken={null}
-      pdfActions={{ text: !!currentText, talk: !!services?.TalkCard, audio: !!services?.audio, figure: !!services?.captureRegion, print: true,
+      pdfActions={{ text: !!currentText, talk: !!services?.TalkCard, audio: !!services?.audio, figure: !!services?.captureRegion,
         catchup: !!(catchupPages.length && currentText && services?.askUnit && services.getPageText && services.saveUnitCard) }}
       onSelect={selectMenu} onClose={() => setPane(null)} /> :
     !nr && <LabSuperMenu open={pane === 'menu'} phone={phone} privateBook ownPdf sharedReader onClose={() => setPane(null)}
       rows={labSuperMenuRows({phone, privateBook:true, ownPdf:true, sharedReader:true, summarize:true}).flatMap(row => {
         if (row.id === 'conversation') return currentText ? [{...row, modes: services?.TalkCard ? row.modes : ['chat' as const]}] : []
-        if (row.id === 'catchup' && services?.captureRegion) return [...(catchupPages.length && currentText && services.askUnit && services.getPageText && services.saveUnitCard ? [row] : []), { id: 'snip' as const, label: 'Explain a figure' }, { id: 'print' as const, label: 'Print with notes' }]
+        if (row.id === 'catchup' && services?.captureRegion) return [...(catchupPages.length && currentText && services.askUnit && services.getPageText && services.saveUnitCard ? [row] : []), { id: 'snip' as const, label: 'Explain a figure' }]
         if (row.id === 'summarize' && !currentText || row.id === 'catchup' && !(catchupPages.length && currentText && services?.askUnit && services.getPageText && services.saveUnitCard) || row.id === 'audio' && !services?.audio) return []
         return [row]
       })}
