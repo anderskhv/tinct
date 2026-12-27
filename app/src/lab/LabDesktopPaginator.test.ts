@@ -107,6 +107,13 @@ describe('the last line of a page of verse', () => {
     registerNewlineVerseLines([text])
     expect(tails(4)).toEqual([[4, undefined], [8, undefined], [12, undefined]])
   })
+  it('is kept however short it is: a whole verse line is never too loose', () => {
+    const ends = () => measuredDesktopPages([12], segments => segments.reduce((n, s) => n + s.to - s.from, 0) <= 8,
+      undefined, Infinity, [text], undefined, () => [4], () => 9).map(page => page.to)
+    expect(ends()[0]).toBe(4)
+    registerNewlineVerseLines([text])
+    expect(ends()).toEqual([8, 12])
+  })
   it('still takes the opening of a word of its own line', () => {
     registerNewlineVerseLines([text])
     expect(tails(6)[0]).toEqual([6, 2])

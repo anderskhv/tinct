@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { NR_THEMES, nrThemeOf } from '../panels/themes'
+import { registerNewlineVerseLines, resetVerseLines } from '../../labVerseLines'
 import { pageWords, reversePages, SHOW_THROUGH_ALPHA, type NrThrough } from './showThrough'
 
 // Owner feedback 18 Dec 2026: three themes, the paper stock, show-through on the two-page spread.
@@ -76,5 +77,14 @@ describe('show-through', () => {
     expect(pageWords(page(0, 3, 6), through({}).paragraphs)).toEqual([['four', 'five', 'six']])
     expect(pageWords({ paragraphIndex: 0, from: 3, to: 6, segments: [page(0, 3, 6), page(1, 0, 2)] }, through({}).paragraphs)).toEqual([['four', 'five', 'six'], ['seven', 'eight']])
     expect(pageWords(undefined, [])).toEqual([])
+  })
+
+  it('prints verse line by line', () => {
+    const verse = 'One two three\nfour five\nsix seven eight'
+    registerNewlineVerseLines([verse])
+    const lines = pageWords({ paragraphIndex: 0, from: 1, to: 6 } as Parameters<typeof pageWords>[0], [verse])
+    expect(lines.map(line => line.join(' '))).toEqual(['two three', 'four five', 'six'])
+    expect(lines.every(line => line.verse)).toBe(true)
+    resetVerseLines()
   })
 })
