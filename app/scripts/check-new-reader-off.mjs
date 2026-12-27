@@ -99,6 +99,8 @@ const ready = page => page.waitForFunction(() => document.querySelector('[data-t
 const marks = page => page.evaluate(() => ({
   html: document.documentElement.getAttribute('data-new-reader'),
   root: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-new-reader') ?? null,
+  // The new reader's own bar, drawn by its lazy code: the attribute alone is there even when that code did not load.
+  bar: Boolean(document.querySelector('[data-testid="nr-header"]')),
   build: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-build') ?? null,
   search: location.search,
   stored: (() => { try { return localStorage.getItem('tinct:new-reader') } catch { return 'unreadable' } })(),
@@ -123,7 +125,7 @@ for (const phone of [false, true]) {
     await page.goto(base, { waitUntil: 'domcontentloaded' })
     await ready(page)
     const got = await marks(page), mark = defaultOn ? '1' : null, word = defaultOn ? 'on' : 'off (this build)'
-    ok(`${name}: ${word} by default, nothing stored`, got.html === mark && got.root === mark && got.stored === null, got)
+    ok(`${name}: ${word} by default, nothing stored`, got.html === mark && got.root === mark && got.bar === defaultOn && got.stored === null, got)
     ok(`${name}: ${word} by default, no page error`, errors.length === 0, errors)
     await context.close()
   }

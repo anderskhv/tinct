@@ -53,7 +53,8 @@ afterEach(() => {
 async function enter(search: string) {
   window.history.replaceState(null, '', `/reader${search}`)
   await import('./main')
-  await vi.waitFor(() => expect(mocks.render).toHaveBeenCalledTimes(1))
+  // The new reader is the default: its core is loaded before the first render, which a busy machine takes seconds over.
+  await vi.waitFor(() => expect(mocks.render).toHaveBeenCalledTimes(1), { timeout: 15000 })
   const strict = mocks.render.mock.lastCall?.[0]
   return strict.props.children
 }
