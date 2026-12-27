@@ -1,14 +1,12 @@
-// "Add your own" (approved mockup, Anders 9 Nov 2026: "3 options, upload, insert link, paste text… no extra
-// links, keep it clean"): the layout of the three choices wherever the add flow starts.
+// "Add your own" (Anders, 27 Dec 2026: "less generic, more like Tinct … make text field one line that expands if you
+// insert text"): its one page in the library, and /byob's three choices.
 //
 // Loads the built site (dist/) in headless Chromium at desktop 1440 and phone 390 and asserts:
-// 1. The library's pop-up, signed in, and the hero's add sheet, signed out: the title "Add your own" in Playfair
-//    Display, exactly three choices (Upload, Insert link, Paste text, each with its short line) in the system UI
-//    face and nothing else, on paper: three full-width rows, the short line at the right, on every size
-//    (26 Dec 2026). Desktop: a centred dialog about 560px wide. Phone: a
-//    bottom sheet, full width.
-// 2. Insert link: the title "Insert link", a back chevron, one field "Link to an article", Add; the chevron goes back.
-// 3. Paste text: the paste box with a back chevron and no "Choose a file instead".
+// 1. The library's pop-up, signed in, and the hero's add sheet, signed out: the title in EB Garamond, one line to paste
+//    on, "or choose a file", and nothing else, on the book's grained paper. Desktop: a centred leaf about 520px wide,
+//    ready to type. Phone: a bottom sheet, full width, the keyboard down.
+// 2. A link keeps to the line, and the title does not move; Add shows once there is something to add.
+// 3. Text opens the line into a page inside the screen, its title in the heading.
 // 4. /byob: the same three choices in its approved page, and its Insert link step.
 // Every /api call is answered here and nothing leaves the machine. Run after `npm run build`, from app/ or
 // app/scripts: node scripts/check-add-three-choices.mjs   (ADD3_ARTIFACTS=<dir> writes screenshots)
@@ -59,7 +57,7 @@ function session() {
   return { access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USER, exp, role: 'authenticated' })}.fixture`, refresh_token: 'fixture', token_type: 'bearer', expires_in: 3600, expires_at: exp, user: userRecord }
 }
 async function context(browser, origin, supabase, { signedIn, viewport }) {
-  const c = await browser.newContext({ viewport, baseURL: origin, serviceWorkers: 'block', reducedMotion: 'reduce' })
+  const c = await browser.newContext({ viewport, baseURL: origin, serviceWorkers: 'block', reducedMotion: 'reduce', isMobile: viewport.width < 700, hasTouch: viewport.width < 700 })
   await c.route(url => /^https?:$/.test(url.protocol) && url.origin !== origin && url.hostname !== supabase.host, route => route.abort())
   await c.route('**/*.mp4', route => route.abort())
   await c.route(`${origin}/api/**`, route => {
@@ -84,40 +82,49 @@ const rect = loc => loc.evaluate(el => { const r = el.getBoundingClientRect(); r
 const rects = loc => loc.evaluateAll(els => els.map(el => { const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) } }))
 const family = loc => loc.evaluate(el => getComputedStyle(el).fontFamily)
 
-/** The three choices in `dialog` (a .tui-dialog), laid out as the mockup has them for this viewport. */
-async function assertChoices(page, dialog, viewport, label) {
-  assert.equal(await dialog.locator('h2').innerText(), 'Add your own', `${label}: the title`)
-  assert.match(await family(dialog.locator('h2')), /Playfair Display/, `${label}: the title in Playfair Display`)
-  assert.deepEqual(await dialog.locator('.add-choice__label').allInnerTexts(), LABELS, `${label}: the three choices`)
-  assert.deepEqual(await dialog.locator('.add-choice__line').allInnerTexts(), LINES, `${label}: their short lines`)
-  for (const part of ['.add-choice__label', '.add-choice__line']) assert.match(await family(dialog.locator(part).first()), /system-ui|-apple-system/, `${label}: ${part} in the system UI face`)
-  assert.equal((await dialog.innerText()).replace(/\s+/g, ' ').trim(), ['Add your own', ...LABELS.flatMap((l, i) => [l, LINES[i]])].join(' '), `${label}: nothing else (no links, no helper lines)`)
-  assert.equal(await dialog.locator('a, .paste-quiet-link').count(), 0, `${label}: no links`)
-  assert.equal(await dialog.locator('.add-choice svg').count(), 3, `${label}: an icon on each choice`)
-  const box = await rect(dialog), tiles = await rects(dialog.locator('.add-choice'))
+/** The page as it opens in `dialog` (a .tui-dialog), for this viewport. */
+async function assertEntry(page, dialog, viewport, label) {
+  assert.equal(await dialog.getAttribute('aria-label'), 'Add your own', `${label}: its name`)
+  assert.equal(await dialog.locator('.paste-title__text').getAttribute('data-placeholder'), 'Add your own', `${label}: the title`)
+  assert.match(await family(dialog.locator('.paste-title__text')), /Garamond/, `${label}: the title in the book's face`)
+  assert.equal((await dialog.innerText()).replace(/\s+/g, ' ').trim(), 'or choose a file · PDF, EPUB or text', `${label}: nothing else`)
+  assert.equal(await dialog.locator('a, .paste-quiet-link, .add-choice').count(), 0, `${label}: no links or tiles`)
+  assert.match(await dialog.evaluate(el => getComputedStyle(el).backgroundImage), /paper-grain-warm/, `${label}: the book's paper`)
+  assert.equal(await dialog.locator('.own-paste-save').isVisible(), false, `${label}: no Add with nothing to add`)
+  const box = await rect(dialog), field = await rect(dialog.locator('.paste-box'))
+  assert(field.h <= 44, `${label}: one line (${field.h})`)
   // The screen the dialog sits on: its scrim (the library keeps a classic scrollbar's gutter in headless Chromium;
   // a phone's overlay scrollbar takes none).
   const view = await dialog.evaluate(el => { const r = el.closest('.tui-scrim').getBoundingClientRect(); return { width: r.width, height: r.height } })
   if (viewport.width >= 700) {
-    assert(box.w >= 540 && box.w <= 580, `${label}: a ~560px dialog (${box.w})`)
+    assert(box.w >= 500 && box.w <= 540, `${label}: a ~520px leaf (${box.w})`)
     assert(Math.abs(box.x + box.w / 2 - view.width / 2) <= 2 && Math.abs(box.y + box.h / 2 - view.height / 2) <= 2, `${label}: centred (${JSON.stringify(box)})`)
+    assert(await dialog.locator('.paste-box').evaluate(el => el === document.activeElement), `${label}: ready to paste`)
   } else {
     assert(box.x <= 0 && box.w >= view.width - 1 && box.b >= view.height - 1, `${label}: a full-width bottom sheet (${JSON.stringify(box)})`)
+    assert(await dialog.locator('.paste-box').evaluate(el => el !== document.activeElement), `${label}: the keyboard stays down`)
   }
-  assert(tiles.every((t, i) => t.x === tiles[0].x && t.w === tiles[0].w && (i === 0 || t.y >= tiles[i - 1].y + tiles[i - 1].h - 1)), `${label}: three full-width rows (${JSON.stringify(tiles)})`)
-  assert(tiles[0].w >= box.w - 72, `${label}: rows span the sheet (${tiles[0].w})`)
-  const line = await rect(dialog.locator('.add-choice__line').first()), row = tiles[0]
-  assert(Math.abs(line.x + line.w - (row.x + row.w)) <= 4, `${label}: the short line sits at the right (${JSON.stringify(line)})`)
   assert(await noSideScroll(page), `${label}: no sideways scroll`)
 }
-async function assertLinkStep(page, dialog, label) {
-  assert.equal(await dialog.getAttribute('data-step'), 'link')
-  assert.equal(await dialog.locator('h2').innerText(), 'Insert link', `${label}: the title`)
-  assert(await dialog.locator('.tui-dialog__head .add-own-back').isVisible(), `${label}: a back chevron`)
-  assert.equal(await dialog.locator('.add-link__label').innerText(), 'Link to an article')
-  assert.equal(await dialog.locator('input:not([type=file])').count(), 1, `${label}: one field`)
-  assert.deepEqual(await dialog.locator('button:visible').allInnerTexts().then(t => t.filter(Boolean)), ['Add'], `${label}: one button, Add`)
-  assert(await dialog.locator('.add-link__add').isDisabled(), `${label}: Add waits for a link`)
+const paste = (dialog, text) => dialog.locator('.paste-box').evaluate((el, text) => {
+  const clipboard = new DataTransfer(); clipboard.setData('text/plain', text)
+  el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: clipboard }))
+}, text)
+async function assertLinkThenText(page, dialog, viewport, label, action, picture) {
+  const before = await rect(dialog)
+  await paste(dialog, 'https://news.example.org/otters')
+  assert.equal(await dialog.locator('.paste-wrap').getAttribute('data-lines'), 'one')
+  assert.deepEqual(await dialog.locator('button:visible').allInnerTexts().then(t => t.filter(Boolean)), [action], `${label}: one button, ${action}`)
+  const after = await rect(dialog)
+  assert(Math.abs(after.h - before.h) <= 6, `${label}: the page keeps its place for a link (${before.h} -> ${after.h})`)
+  await shot(page, `${picture}-link`)
+  await dialog.locator('.paste-box').evaluate(el => { el.replaceChildren(); el.dispatchEvent(new Event('input', { bubbles: true })) })
+  await paste(dialog, 'Harbour notes\n\n' + 'The harbour wall was rebuilt after the storm of 1901, and the boats came back in the spring.\n\n'.repeat(40))
+  assert.equal(await dialog.locator('.paste-title__text').innerText(), 'Harbour notes', `${label}: its title in the heading`)
+  const page_ = await rect(dialog), button = await rect(dialog.locator('.own-paste-save'))
+  assert(page_.h > before.h + 100 && page_.y >= 0 && page_.b <= viewport.height + 1 && button.b <= page_.b, `${label}: a page inside the screen, its button on it (${JSON.stringify(page_)})`)
+  assert(await noSideScroll(page))
+  await shot(page, `${picture}-text`)
 }
 
 async function main() {
@@ -129,7 +136,7 @@ async function main() {
   const run = async (label, fn) => { try { await fn(); console.log(`ok   ${label}`) } catch (error) { failures.push(label); console.log(`FAIL ${label}\n     ${String(error.message).split('\n').slice(0, 8).join('\n     ')}`) } }
   try {
     for (const [name, viewport] of [['desktop', DESKTOP], ['phone', PHONE]]) {
-      await run(`library pop-up, signed in, ${name}: three choices, Insert link, Paste text`, async () => {
+      await run(`library pop-up, signed in, ${name}: one line, a link, a text`, async () => {
         const c = await context(browser, origin, supabase, { signedIn: true, viewport }), page = await c.newPage()
         const errors = []; page.on('pageerror', e => errors.push(e.message))
         await page.goto('/library?sharedReader=1')
@@ -139,26 +146,13 @@ async function main() {
         await page.locator('.own-file-dialog[data-step="choose"]').waitFor()
         await page.waitForTimeout(400)
         await page.mouse.move(0, 0)
-        await assertChoices(page, dialog, viewport, 'library pop-up')
+        await assertEntry(page, dialog, viewport, 'library pop-up')
         await shot(page, `library-choose-${name}`)
-        await page.getByRole('button', { name: 'Insert link', exact: true }).click()
-        await assertLinkStep(page, dialog, 'library pop-up')
-        await page.locator('.add-link__input').fill('news.example.org/otters')
-        assert(await dialog.locator('.add-link__add').isEnabled())
-        await page.locator('.add-link__input').evaluate(el => el.blur())
-        await shot(page, `library-link-${name}`)
-        await dialog.locator('.add-own-back').click()
-        await page.locator('.own-file-dialog[data-step="choose"]').waitFor()
-        await page.getByRole('button', { name: 'Paste text', exact: true }).click()
-        await page.locator('.own-file-dialog.paste-dialog[data-step="paste"]').waitFor()
-        assert(await dialog.locator('.tui-dialog__head .add-own-back').isVisible(), 'Paste text: a back chevron')
-        assert.equal(await dialog.getByText('Choose a file', { exact: false }).count(), 0, 'Paste text: no "Choose a file instead"')
-        assert.equal(await dialog.locator('.paste-title__text').getAttribute('data-placeholder'), 'Paste text')
-        await shot(page, `library-paste-${name}`)
+        await assertLinkThenText(page, dialog, viewport, 'library pop-up', 'Add', `library-${name}`)
         assert.deepEqual(errors, [])
         await c.close()
       })
-      await run(`library hero, signed out, ${name}: the same three choices`, async () => {
+      await run(`library hero, signed out, ${name}: the same page`, async () => {
         const c = await context(browser, origin, supabase, { signedIn: false, viewport }), page = await c.newPage()
         await page.goto('/library')
         await libraryReady(page)
@@ -167,11 +161,9 @@ async function main() {
         await sheet.waitFor()
         await page.waitForTimeout(400)
         await page.mouse.move(0, 0)
-        await assertChoices(page, sheet, viewport, 'signed-out sheet')
+        await assertEntry(page, sheet, viewport, 'signed-out sheet')
         await shot(page, `hero-choose-${name}`)
-        await page.getByRole('button', { name: 'Insert link', exact: true }).click()
-        await assertLinkStep(page, sheet, 'signed-out sheet')
-        await shot(page, `hero-link-${name}`)
+        await assertLinkThenText(page, sheet, viewport, 'signed-out sheet', 'Continue', `hero-${name}`)
         await c.close()
       })
       await run(`/byob, signed out, ${name}: the three choices in the page; Insert link in place`, async () => {

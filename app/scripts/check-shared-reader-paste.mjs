@@ -153,22 +153,21 @@ async function run(engine, type, phone) {
   try {
     await seed(page, true)
     await library(page, false)
-    assert.equal(await page.getByRole('button', { name: 'Paste text' }).count(), defaultOn ? 1 : 0, 'unflagged Library follows build default')
+    assert.equal(await page.locator('.own-file-dialog .paste-box').count(), defaultOn ? 1 : 0, 'unflagged Library follows build default')
     await page.getByRole('button', { name: 'Close' }).click()
     await library(page, '0')
-    assert.equal(await page.getByRole('button', { name: 'Paste text' }).count(), 0, 'explicit sharedReader=0 keeps Paste hidden')
+    assert.equal(await page.locator('.own-file-dialog .paste-box').count(), 0, 'explicit sharedReader=0 keeps Paste hidden')
     await page.getByRole('button', { name: 'Close' }).click()
     await library(page, defaultOn ? false : true)
-    await page.getByRole('button', { name: 'Paste text' }).click()
-    await page.getByRole('textbox', { name: 'Text to add' }).evaluate((el, text) => {
+    await page.getByRole('textbox', { name: 'Paste a link or text' }).evaluate((el, text) => {
       const clipboard = new DataTransfer(); clipboard.setData('text/plain', text)
       el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: clipboard }))
     }, source)
     if (!phone) {
       // Archive Full Text clipboard: a whole book in one PRE used to become
       // one huge paragraph. Exercise the real paste handler and reader.
-      await page.getByRole('textbox', { name: 'Text to add' }).evaluate(el => { el.replaceChildren(); el.dispatchEvent(new Event('input', { bubbles: true })) })
-      await page.getByRole('textbox', { name: 'Text to add' }).evaluate((el, original) => {
+      await page.getByRole('textbox', { name: 'Paste a link or text' }).evaluate(el => { el.replaceChildren(); el.dispatchEvent(new Event('input', { bubbles: true })) })
+      await page.getByRole('textbox', { name: 'Paste a link or text' }).evaluate((el, original) => {
         const body = original + '\n\n' + Array.from({length: 400}, (_, i) => `Archive passage ${i}. ` + 'The reader follows the source words across this page. '.repeat(6)).join('\n\n')
         const clipboard = new DataTransfer()
         clipboard.setData('text/plain', original)
@@ -178,7 +177,7 @@ async function run(engine, type, phone) {
     }
     // The slim Paste window (5 Nov 2026): the box shows the cleaned text; its byline and word count under the title.
     await page.locator('.paste-dialog .paste-meta').waitFor({ state: 'visible' })
-    const shown = await page.getByRole('textbox', { name: 'Text to add' }).innerText()
+    const shown = await page.getByRole('textbox', { name: 'Paste a link or text' }).innerText()
     if (process.env.PASTE_SCREENSHOT_DIR) {
       await fs.mkdir(process.env.PASTE_SCREENSHOT_DIR, { recursive:true })
       await page.screenshot({ path:path.join(process.env.PASTE_SCREENSHOT_DIR, `paste-${engine}-${phone ? 'phone-390x844' : 'desktop-1440x900'}.png`) })
@@ -188,7 +187,7 @@ async function run(engine, type, phone) {
     assert.equal(await page.locator('.own-file-rights-box').count(), 0, 'pasted text asks no rights confirmation')
     await page.locator('.own-paste-error').getByText(/offline|try again/i).waitFor({ timeout: 45000 })
     assert.equal(state.book, null, 'failed account upload has no saved book')
-    assert.equal(await page.getByRole('textbox', { name: 'Text to add' }).innerText(), shown, 'retry retains the exact text')
+    assert.equal(await page.getByRole('textbox', { name: 'Paste a link or text' }).innerText(), shown, 'retry retains the exact text')
     await page.getByRole('button', { name: 'Add', exact: true }).click()
     await page.waitForURL(/\/reader\?userBook=[0-9a-f]{24}&sharedReader=1/, { timeout: 60000 })
     assert.equal(state.uploads.length, 2)
@@ -301,8 +300,7 @@ async function runCorpus(engine, type, entry, rich) {
   try {
     await seed(page, true)
     await library(page, true)
-    await page.getByRole('button', { name: 'Paste text', exact: true }).click()
-    const field = page.getByRole('textbox', { name: 'Text to add' })
+    const field = page.getByRole('textbox', { name: 'Paste a link or text' })
     if (rich) await field.evaluate((el, text) => {
       const clipboard = new DataTransfer()
       clipboard.setData('text/plain', text)

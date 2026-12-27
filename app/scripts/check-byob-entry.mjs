@@ -374,14 +374,13 @@ async function main() {
         await libraryReady(page)
         await page.locator('#library-add:visible').click()
         await page.locator('.own-file-dialog[data-step="choose"]').waitFor()
-        assert.equal(await page.locator('.own-file-dialog h2').innerText(), 'Add your own')
-        assert.deepEqual(await page.locator('.own-file-dialog .add-choice .add-choice__label').allInnerTexts(), ['Upload', 'Insert link', 'Paste text'])
-        await page.getByRole('button', { name: 'Paste text' }).click()
-        await page.locator('.own-file-dialog.paste-dialog[data-step="paste"]').waitFor()
-        for (const gone of ['Review details', 'Preview', 'Rich formatting was found', 'Trim', 'Choose a file']) assert.equal(await page.locator('.paste-dialog').getByText(gone, { exact: false }).count(), 0, `no "${gone}"`)
-        assert(await page.locator('.paste-dialog .tui-dialog__head .add-own-back').isVisible(), 'a back chevron to the three choices')
+        assert.equal(await page.locator('.own-file-dialog').getAttribute('aria-label'), 'Add your own')
+        assert.equal((await page.locator('.own-file-dialog .add-entry__files').innerText()).replace(/\s+/g, ' ').trim(), 'or choose a file · PDF, EPUB or text')
+        for (const gone of ['Review details', 'Preview', 'Rich formatting was found', 'Trim']) assert.equal(await page.locator('.paste-dialog').getByText(gone, { exact: false }).count(), 0, `no "${gone}"`)
         await pasteArticle(page, '.paste-dialog .paste-box')
         await assertCleaned(page, '.paste-dialog')
+        assert.equal(await page.locator('.paste-wrap').getAttribute('data-lines'), 'page', 'text opens the line into a page')
+        assert.equal(await page.locator('.add-entry__files').isVisible(), false, 'the file link gives way to Add')
         await page.locator('.paste-dialog .paste-box').evaluate(el => { el.scrollTop = 0; el.blur() })
         const dialog = await page.locator('.paste-dialog').boundingBox()
         assert(dialog.x >= -1 && dialog.x + dialog.width <= viewport.width + 1 && dialog.y + dialog.height <= viewport.height + 1, `the window fits the screen (${JSON.stringify(dialog)})`)
@@ -433,17 +432,13 @@ async function main() {
         const sheet = page.locator('[data-testid="own-start"] .own-start')
         await sheet.waitFor()
         assert.equal(new URL(page.url()).pathname, '/library', 'the click stays on tinct.app\'s library')
-        assert.equal(await sheet.locator('h2').innerText(), 'Add your own')
-        assert.deepEqual(await sheet.locator('.add-choice .add-choice__label').allInnerTexts(), ['Upload', 'Insert link', 'Paste text'], 'the three choices')
-        for (const label of ['Upload', 'Insert link', 'Paste text']) assert(await page.getByRole('button', { name: label, exact: true }).isVisible(), label)
-        assert.equal((await sheet.innerText()).replace(/\s+/g, ' ').trim(), 'Add your own Upload PDF, EPUB, text Insert link An article online Paste text Any text you copied', 'nothing but the title and the three choices')
+        assert.equal(await sheet.getAttribute('aria-label'), 'Add your own')
+        assert.equal((await sheet.innerText()).replace(/\s+/g, ' ').trim(), 'or choose a file · PDF, EPUB or text', 'nothing but the title, the line and the file link')
         const box = await sheet.boundingBox()
         assert(box.x >= -1 && box.x + box.width <= viewport.width + 1, `the sheet fits the screen (${JSON.stringify(box)})`)
         await shot(page, `hero-sheet-${name.replace(' ', '-')}`)
         if (name === 'narrow phone') { assert.deepEqual(errors, []); await c.close(); return }
-        // Paste text: the same slim window, then sign-in naming the text, then Preparing and the reader.
-        await page.getByRole('button', { name: 'Paste text' }).click()
-        await page.locator('.own-start.paste-dialog').waitFor()
+        // Text pasted: the line opens into a page, then sign-in naming the text, then Preparing and the reader.
         await pasteArticle(page, '.own-start .paste-box')
         await assertCleaned(page, '.own-start')
         // Ink on the paper sheet, not the dark page's cream (26 Dec 2026).
@@ -473,7 +468,7 @@ async function main() {
       await libraryReady(page)
       await page.locator('#hero-own').click()
       // Upload opens the picker; the file chosen there goes on as before.
-      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Upload', exact: true }).click()])
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'choose a file', exact: true }).click()])
       assert.equal(chooser.isMultiple(), true, 'the picker takes several files')
       // An EPUB: the first PDF opens without an account (the guest journey below).
       await chooser.setFiles({ name: 'attention-to-the-weather.epub', mimeType: 'application/epub+zip', buffer: Buffer.from('PK an epub') })
@@ -495,7 +490,7 @@ async function main() {
       assert.equal(await sheet.getByText(/drag|drop/i).count(), 0, 'no text about dropping')
       await sheet.evaluate(el => {
         const data = new DataTransfer(); data.items.add(new File(['PK an epub'], 'dropped-notes.epub', { type: 'application/epub+zip' }))
-        for (const type of ['dragenter', 'dragover', 'drop']) el.querySelector('.add-choice').dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }))
+        for (const type of ['dragenter', 'dragover', 'drop']) el.querySelector('.add-entry__file').dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data }))
       })
       await page.waitForURL(/\/sign-in\?/)
       assert.equal(new URL(page.url()).searchParams.get('returnTo'), `/preparing?own=file${SHARED.replace('?', '&')}`)

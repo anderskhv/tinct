@@ -27002,6 +27002,11 @@
      "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
      "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "\"Copy all · Download\"",
+     "build": "\"Copy all · Download · Readwise\": the highlights and the reader's own notes as the file Readwise imports. The two before it stand further left",
+     "rule": "rule 10.7 (Anders, 26 Dec 2026)"
     }
    ]
   },
@@ -27384,6 +27389,11 @@
      "shows": "On the phone, a highlight in notes & highlights as a colour mark with its passage set in the colour",
      "build": "Owner ruling 11 Dec 2026 (on #1058): each highlight shows the first line of its passage, cut with \"…\" on one line, in the book's font, beside its colour mark. The picture is redrawn under the bar from the build (`../UPDATES.md` update 13)",
      "rule": "rule 10.7"
+    },
+    {
+     "shows": "\"Copy all · Download\"",
+     "build": "\"Copy all · Download · Readwise\": the highlights and the reader's own notes as the file Readwise imports. The two before it stand further left",
+     "rule": "rule 10.7 (Anders, 26 Dec 2026)"
     }
    ]
   },
@@ -28055,6 +28065,11 @@
      "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
      "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "\"Copy all · Download\"",
+     "build": "\"Copy all · Download · Readwise\": the highlights and the reader's own notes as the file Readwise imports. The two before it stand further left",
+     "rule": "rule 10.7 (Anders, 26 Dec 2026)"
     }
    ]
   },
@@ -28221,6 +28236,13 @@
    "fixture_notes": [
     "Canned marks file `moby-original-only-5`: three highlights and two notes, all with `edition: \"original-en\"`, none in modern-en.",
     "The last step chooses the filter \"Highlights\"."
+   ],
+   "errata": [
+    {
+     "shows": "\"Copy all · Download\"",
+     "build": "\"Copy all · Download · Readwise\": the highlights and the reader's own notes as the file Readwise imports. The two before it stand further left",
+     "rule": "rule 10.7 (Anders, 26 Dec 2026)"
+    }
    ]
   },
   {
@@ -56105,6 +56127,11 @@
      "shows": "Scroll reserved a band above the paper and cast heavy chapter shadows.",
      "build": "“When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "\"Copy all · Download\"",
+     "build": "\"Copy all · Download · Readwise\": the highlights and the reader's own notes as the file Readwise imports. The two before it stand further left",
+     "rule": "rule 10.7 (Anders, 26 Dec 2026)"
     }
    ]
   },
@@ -56254,7 +56281,14 @@
     "notebookFilter": "all",
     "marks": []
    },
-   "fixture_notes": []
+   "fixture_notes": [],
+   "errata": [
+    {
+     "shows": "\"Copy all · Download\"",
+     "build": "\"Copy all · Download · Readwise\": the highlights and the reader's own notes as the file Readwise imports. The two before it stand further left",
+     "rule": "rule 10.7 (Anders, 26 Dec 2026)"
+    }
+   ]
   },
   {
    "id": "F313",

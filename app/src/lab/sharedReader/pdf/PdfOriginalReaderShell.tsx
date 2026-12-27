@@ -9,7 +9,7 @@ import { LabContentsV2 } from '../../LabContentsV2'
 import { ReaderNotebookIcon } from '../../ReaderNotebookIcon'
 import { PdfBookSwitcher } from './PdfBookSwitcher'
 import { useReadingScrollActivity } from '../useReadingScrollActivity'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react'
 import { GUEST_OWNER } from '../../userBook/guestPdf'
 import { isLabPhoneSurface, labPhoneSurfaceInput } from '../../labChrome'
 import type { ChatConversation, HighlightColor } from '../../../types'
@@ -58,6 +58,8 @@ import { downloadReadwiseCsv, readwiseCsv } from '../readwiseCsv'
 import { pdfSectionDetector, usePdfDetectedSections, type PdfSectionDetector } from './usePdfDetectedSections'
 import '../../lab.css'
 import './pdfOriginalReaderShell.css'
+
+const PdfPrintDialog = lazy(() => import('./PdfPrintDialog'))
 
 export type PdfOriginalMark = { id: string; page: number; text: string; rects: number[][]; color: string; note?: string; at: number; box?: boolean; kind?: string }
 export type PdfOriginalCard = { id: string; page: number; text: string; kind: string; rects?: number[][]; turns: Array<{ role: 'user' | 'assistant'; content: string }>; at: number; data?: Record<string, unknown> }
@@ -702,6 +704,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     return () => clearTimeout(timer)
   }, [phone, note, card?.kind, card?.id, card?.markId, card?.selection, card?.text])
   // The selection menu's own Ask field is open (SelectionDeskBar onAskOpenChange): its passage is painted (withCardSource).
+  const [printing, setPrinting] = useState(false)
   const [askingSelection, setAskingSelection] = useState(false)
   const minimiseCard = () => {
     dictation.stop()
@@ -943,6 +946,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
         // reader is in when the file is over the send bound. A heading's Recap stays that unit's.
         else if (id === 'summarize' && unit) { const whole = pdfDocumentUnit(title, pages); void (whole ? runUnit('recap', pdfCompleteUnitPages(whole), whole, undefined, { unit, pages: pdfCompleteUnitPages(unit, true) }) : runUnit('recap', pdfCompleteUnitPages(unit, true))) }
         else if (id === 'talk') { if (card) minimiseCard(); setCard({kind:'talk', selection:pageSelection(), text:''}); setPane(null) }
+        else if (id === 'print') { setPane(null); setPrinting(true) }
         else if (id === 'library') leaveForShelf()
         else if (id === 'account') pageLocation().assign(newReader ? '/library?card=you&sharedReader=1&newReader=1' : '/library?card=you&sharedReader=1')
         else if (id === 'chat') {
@@ -984,6 +988,10 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     {nr && textBusy && <span role="status" className="lab-visually-hidden" data-testid="nr-pdf-stage" data-stage={textProgress?.stage ?? 'loading'} data-state="now">{conversionStage}</span>}
     {nr && pane && !panels && newReaderPanelsSettled() && <ReaderLoadRecovery onContinue={() => setPane(null)}
       beforeReload={() => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place) }} />}
+    {printing && <Suspense fallback={null}><PdfPrintDialog title={title} pages={pages} bytes={async () => typeof bytes === 'function' ? await bytes() : bytes ?? null} onClose={() => setPrinting(false)}
+      marks={(services?.marks ?? []).filter(mark => !hidden.has('highlight:' + mark.id))}
+      cards={allSaved.filter(item => item.kind === 'card').map(item => ({ page: item.page, text: item.label === 'Note' ? '' : item.text, rects: item.rects, own: item.label === 'Note', at: item.at,
+        label: item.label === 'Note' ? 'Note' : marginActionLabel(item.label), body: item.label === 'Note' ? item.note : item.turns.map(turn => turn.role === 'user' ? `Q. ${turn.content}` : turn.content).join('\n\n') }))} /></Suspense>}
     {pane === 'switcher' && (!nr || panels) && <PdfBookSwitcher panels={panels} phone={phone} owner={owner} bookId={bookId} title={title} chapterLabel={chapterTitle} onClose={() => setPane(null)} beforeLeave={() => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place) }} />}
     {!nr && pane === 'contents' && <LabContentsV2 open bookId={bookId} title={title} editionKey="pdf-original" editionLabel="Original PDF pages" chapters={pdfChapters} chaptersReady={pages > 0} currentChapter={unitIndex + 1} currentPage={place.page - (unit?.from ?? 1) + 1} totalPages={unit ? unit.to - unit.from + 1 : pages} statuses={new Map()} conversations={contentsConversations} historyStatus="ready" highlights={pdfHighlights} unassignedHighlights={[]} onOpenHighlight={highlight => { const mark = services?.marks.find(mark => mark.id === highlight.id); if (mark) jump(mark.page, mark.rects[0]?.[1] ?? 0) }} onClose={() => setPane(null)} onSwitchBook={() => setPane('switcher')} onSelectChapter={number => { const entry = units[number - 1]; if (entry) jump(entry.start, pdfUnitFrac(entry)) }} onWarmChapter={() => {}} onOpenPassage={source => { const entry = units[source.chapterNumber - 1]; if (entry) jump(entry.start, pdfUnitFrac(entry)) }} onContinueConversation={conversation => contentsSources.find(item => item.id === conversation.id)?.open()} navigationFooter={pageJump} />}
     {panels && pane === 'contents' && <panels.NrContents phone={phone} open bookId={bookId} title={title} editionKey="pdf-original"
@@ -1013,13 +1021,13 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
         return { chapters }
       } }} />}
     {panels ? pane === 'menu' && <panels.NrTMenu phone={phone} privateBook ownPdf followRequests={0} getToken={null}
-      pdfActions={{ text: !!currentText, talk: !!services?.TalkCard, audio: !!services?.audio, figure: !!services?.captureRegion,
+      pdfActions={{ text: !!currentText, talk: !!services?.TalkCard, audio: !!services?.audio, figure: !!services?.captureRegion, print: true,
         catchup: !!(catchupPages.length && currentText && services?.askUnit && services.getPageText && services.saveUnitCard) }}
       onSelect={selectMenu} onClose={() => setPane(null)} /> :
     !nr && <LabSuperMenu open={pane === 'menu'} phone={phone} privateBook ownPdf sharedReader onClose={() => setPane(null)}
       rows={labSuperMenuRows({phone, privateBook:true, ownPdf:true, sharedReader:true, summarize:true}).flatMap(row => {
         if (row.id === 'conversation') return currentText ? [{...row, modes: services?.TalkCard ? row.modes : ['chat' as const]}] : []
-        if (row.id === 'catchup' && services?.captureRegion) return [...(catchupPages.length && currentText && services.askUnit && services.getPageText && services.saveUnitCard ? [row] : []), { id: 'snip' as const, label: 'Explain a figure' }]
+        if (row.id === 'catchup' && services?.captureRegion) return [...(catchupPages.length && currentText && services.askUnit && services.getPageText && services.saveUnitCard ? [row] : []), { id: 'snip' as const, label: 'Explain a figure' }, { id: 'print' as const, label: 'Print with notes' }]
         if (row.id === 'summarize' && !currentText || row.id === 'catchup' && !(catchupPages.length && currentText && services?.askUnit && services.getPageText && services.saveUnitCard) || row.id === 'audio' && !services?.audio) return []
         return [row]
       })}

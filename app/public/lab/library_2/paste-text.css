@@ -55,8 +55,7 @@
 }
 
 :root{--paste-serif:'Tinct Paste Garamond','EB Garamond',Georgia,'Times New Roman',serif}
-/* "Add your own" (add-choices.js): three equal choices, Upload, Insert link and Paste text, in the library's pop-up
-   (signed in and out) and on /byob. The same three rows on every size since 26 Dec 2026 (design audit, approved by
+/* The three choices of 9 Nov 2026, Upload, Insert link and Paste text, on /byob (the library's windows are one page). The same three rows on every size since 26 Dec 2026 (design audit, approved by
    Anders): icon, label, one short muted line at the right. System UI for all of it; the title stays in Playfair. */
 .add-choices{margin:6px 0 0;border-top:1px solid var(--tui-line,rgba(238,231,208,.18))}
 .add-choice{box-sizing:border-box;display:flex;align-items:center;gap:16px;width:100%;min-width:0;min-height:66px;padding:0 2px;border:0;border-bottom:1px solid var(--tui-line,rgba(238,231,208,.18));background:none;color:var(--tui-ink,#eee7d0);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .16s ease}
@@ -105,42 +104,83 @@
 .guest-pdf button:hover{color:#eee7d0}
 .own-start-rights{margin:0 0 20px;font:15px/1.5 var(--tui-font-ui,system-ui,sans-serif);color:#a9ad9a}
 
-/* Playfair Display for its titles: the library does not load /fonts/tinct-fonts.css (as the Garamond above). */
-@font-face { font-family: 'Tinct Add Playfair'; font-style: normal; font-weight:400 900; font-display: swap; src: url(/fonts/74f68921-nuFiD-vYSZviVYUb_rj3ij__anPXDTLYgEM86xRbPQ.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Tinct Add Playfair'; font-style: normal; font-weight:400 900; font-display: swap; src: url(/fonts/fdd6c391-nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgEM86xQ.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-/* The add pop-up on paper (26 Dec 2026, design audit, approved by Anders; both the signed-in pop-up and the signed-out
-   sheet): the sign-in sheet's cream paper and ink over the dimmed library, a bottom sheet on a phone. Only the pop-ups:
-   /byob keeps the room's colours, given as fallbacks above. On e-ink the tui tokens win (tinct-ui.css). */
-.add-paper.add-paper{--tui-font-display:'Tinct Add Playfair','Playfair Display',Georgia,'Times New Roman',serif}
-.add-paper[data-tui-theme=light]{--tui-ink:#14110d;--tui-ink-muted:#6a6256;--tui-ink-faint:#756c5e;--tui-line:#d9d2c2;--tui-line-strong:#c8c0ae;--tui-paper:#fffdf8;--tui-primary:#14110d;--tui-on-primary:#f7f3ea;--tui-scrim:rgba(8,12,9,.66);--tui-shadow-dialog:0 30px 80px rgba(0,0,0,.7)}
-.add-paper .tui-dialog.add-own{width:min(560px,100%);padding:30px 34px 32px;border:0;color:var(--tui-ink)}
-.add-paper .tui-dialog__head{align-items:center;margin-bottom:16px}
-.add-paper .tui-dialog.add-own .tui-dialog__title{font:600 30px/1.15 var(--tui-font-display);letter-spacing:-.01em;overflow-wrap:anywhere}
-.add-paper .tui-close{margin:0 -7px 0 0;background:none;color:var(--tui-ink)}
-.add-paper .add-own-back{margin:0 0 0 -8px;color:var(--tui-ink)}
-.add-paper :is(.tui-dialog__body,.tui-dialog__fine,.own-start-rights,.tui-check){font:400 15px/1.5 var(--tui-font-ui);color:var(--tui-ink-muted)}
+/* The library's windows (Anders, 27 Dec 2026: "more like Tinct … use the beginning of a book"; "a little more
+   warmness"): one leaf of the book's own paper, set like a book's first page: a centred Garamond title, italic asides
+   and links, round Garamond buttons. Add your own (both), its rights step and queue, Edit book details, Delete. No
+   marbling ("too much"). /byob keeps the room's colours, given as fallbacks above. */
+.add-paper[data-tui-theme=light]{--tui-font-display:var(--paste-serif);--tui-font-serif:var(--paste-serif);--tui-ink:#14110d;--tui-ink-muted:#6a6252;--tui-ink-faint:#756c5e;--tui-line:rgba(32,26,19,.14);--tui-line-strong:rgba(32,26,19,.28);--tui-paper:transparent;--tui-primary:#14110d;--tui-on-primary:#f5f0e3;--tui-focus:#1d4a63;--tui-scrim:rgba(8,8,6,.5);--win-link:#1d4a63;--win-x:48px}
+.add-paper .tui-dialog.add-own{position:relative;width:min(520px,100%);max-height:calc(100dvh - 32px);padding:0;overflow:auto;border:0;border-radius:5px;background:url(./assets/paper-grain-warm.webp) 0 0/512px 512px,#f5f0e3;background-blend-mode:multiply;color:var(--tui-ink);box-shadow:0 18px 46px rgba(0,0,0,.5);text-align:center}
+.add-paper .own-delete-dialog.add-own{width:min(440px,100%)}
+.add-paper .add-own>.tui-dialog__head{display:block;margin:0;padding:34px 60px 0;border:0}
+.add-paper .add-own:is([data-step=choose],:has([data-lines=one]))>.tui-dialog__head::before{content:'';display:block;height:58px;margin-bottom:6px;background:url(./assets/quill.svg) center/contain no-repeat}
+.add-paper .add-own>.tui-dialog__head>.tui-dialog__title{margin:0;font:500 34px/1.15 var(--paste-serif);letter-spacing:0;color:var(--tui-ink);text-align:center;overflow-wrap:anywhere;text-wrap:balance}
+.add-paper .own-delete-dialog.add-own>.tui-dialog__head>.tui-dialog__title{font-size:26px}
+.add-paper .tui-close{position:absolute;top:6px;right:6px;margin:0;background:none;color:var(--tui-ink-muted)}
+.add-paper .tui-close:hover{color:var(--tui-ink)}
+.add-paper .add-own-back{position:absolute;top:6px;left:6px;margin:0;color:var(--tui-ink-muted)}
+.add-paper .add-own :is(.tui-dialog__body,.tui-dialog__fine,.own-start-rights,.own-file-rights,.own-start-status,.own-paste-error:not(:empty),.guest-pdf,.own-paste-field,.own-file-card,.own-queue,.paste-meta){margin:0;padding:14px var(--win-x) 0}
+.add-paper :is(.tui-dialog__body,.tui-dialog__fine,.own-start-rights,.own-start-status,.guest-pdf){font:400 17px/1.45 var(--paste-serif);color:var(--tui-ink-muted)}
+.add-paper .tui-check{font:400 16px/1.45 var(--paste-serif);color:var(--tui-ink-muted);text-align:left}
 .add-paper :is(.own-file-message,.own-file-status){color:var(--tui-ink)}
+.add-paper .own-file-message:empty{display:none}
+.add-paper .own-file-progress{width:auto;margin:16px var(--win-x) 0}
 .add-paper .tui-check{gap:12px}
-.add-paper .tui-check input{width:20px;height:20px;margin-top:1px}
-.add-paper .tui-btn{min-height:48px;padding:0 24px;font-size:15px}
-.own-file-card{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:14px 16px;border:1px solid var(--tui-line-strong,#c8c0ae);border-radius:12px;background:var(--tui-paper,#fffdf8);color:var(--tui-ink,#14110d);font:600 16px/1.35 var(--tui-font-ui,system-ui,sans-serif)}
-.own-file-card svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.own-file-card strong{min-width:0;font-weight:600;overflow-wrap:anywhere}
-.add-paper :is(.own-paste-error,.own-link-error){color:#9a2f16}
-.add-paper :is(.own-start-status,.own-start-note,.paste-meta,.guest-pdf button){color:var(--tui-ink-muted)}
-.add-paper .guest-pdf,.add-paper .guest-pdf button:hover{color:var(--tui-ink)}
-.add-paper .tui-dialog__title.paste-title{color:var(--tui-ink)}
-.add-paper .paste-title__text{text-decoration-color:rgba(20,17,13,.35)}
-.add-paper .paste-title__text:focus-visible{text-decoration-color:rgba(20,17,13,.75)}
-.add-paper :is(.paste-title__text,.paste-box):empty::before{color:var(--tui-ink-faint)}
-.add-paper .paste-title__pencil svg{stroke:var(--tui-ink-faint)}
-.add-paper .paste-wrap{border-color:var(--tui-line-strong);background:var(--tui-paper)}
-.add-paper .paste-wrap:focus-within{border-color:var(--tui-focus)}
-.add-paper .paste-box{color:var(--tui-ink);color-scheme:light}
+.add-paper .tui-check input{width:18px;height:18px;margin-top:3px;accent-color:var(--tui-ink)}
+.add-paper .add-own .own-queue{text-align:left}
+.add-paper .add-own .tui-dialog__actions{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;margin:24px 0 0;padding:0 var(--win-x) 32px;border:0}
+.add-paper .add-own .tui-btn{width:auto;min-width:0;min-height:40px;padding:0 22px;border-radius:99px;font:400 17px/1 var(--paste-serif)}
+.add-paper .add-own .tui-btn[hidden]{display:none}
+.add-paper .add-own .tui-btn--secondary{border:1px solid var(--tui-line-strong);background:none;color:var(--tui-ink-muted)}
+.add-paper .add-own .tui-btn--secondary:hover{border-color:var(--tui-ink);color:var(--tui-ink)}
+/* The file about to be added, by its name alone. */
+.add-paper .own-file-card{display:block;border:0;background:none;color:var(--tui-ink);font:italic 400 20px/1.35 var(--paste-serif)}
+.add-paper .own-file-card strong{font-weight:400;overflow-wrap:anywhere}
+/* One line for a link; pasted text opens it into a page, its words where they will be read. */
+.add-paper .add-own .paste-wrap,.add-paper .add-own .paste-wrap:focus-within{margin:26px var(--win-x) 0;border:0;border-bottom:1px solid rgba(32,26,19,.45);border-radius:0;background:none}
+.add-paper .add-own .paste-wrap:focus-within{border-bottom-color:var(--tui-ink)}
+.add-paper .paste-box{height:auto;min-height:0;max-height:92px;padding:0 0 8px;color:var(--tui-ink);font-size:21px;line-height:1.3;text-align:left;color-scheme:light}
+.add-paper .paste-box p{margin:0}
+.add-paper .paste-box:empty::before{color:var(--tui-ink-faint);font-style:italic}
+.add-paper .add-own .paste-wrap[data-lines=page]{margin-top:20px;border-bottom-color:var(--tui-line)}
+.add-paper [data-lines=page] .paste-box{height:min(320px,calc(100dvh - 330px));max-height:none;font-size:17px;line-height:1.5}
+.add-paper [data-lines=page] .paste-box p+p{text-indent:1.2em}
 .add-paper .paste-box blockquote{border-left-color:var(--tui-line-strong)}
-.add-paper .own-start.is-over{outline-color:var(--tui-ink)}
+/* The foot keeps its height as the file link gives way to the button, so the page does not move. */
+.add-paper .add-own .add-entry__foot{box-sizing:border-box;min-height:72px;align-content:flex-start}
+.add-paper .add-own .add-entry__foot:has(.add-entry__note){min-height:100px}
+.add-entry__files,.add-entry__note{font:italic 400 17px/1.3 var(--paste-serif);color:var(--tui-ink-muted)}
+.add-entry__files[hidden],.add-entry__note[hidden]{display:none}
+.add-entry__note{flex-basis:100%;font-size:15px}
+.add-entry__file{position:relative;padding:0;border:0;background:none;color:var(--win-link,inherit);font:inherit;cursor:pointer}
+.add-entry__file::after{content:'';position:absolute;inset:-12px -8px}
+.add-entry__file:hover{text-decoration:underline;text-underline-offset:4px}
+.add-entry__file:focus-visible{outline:2px solid var(--tui-focus);outline-offset:4px;border-radius:2px}
+/* A pasted text's title, edited in the heading; until there is one the heading is the window's own name. */
+.add-paper .paste-title{justify-content:center}
+.add-paper .paste-title__text{text-decoration-color:rgba(20,17,13,.35);text-underline-offset:5px}
+.add-paper .paste-title__text:focus-visible{text-decoration-color:rgba(20,17,13,.75)}
+.add-paper .paste-title__text:empty::before{color:var(--tui-ink-faint)}
+.add-paper .paste-title[data-named=false] .paste-title__text{text-decoration:none;cursor:default}
+.add-paper .paste-title[data-named=false] .paste-title__text::before{color:var(--tui-ink)}
+.add-paper .paste-title[data-named=false] .paste-title__pencil{display:none}
+.add-paper .paste-title__pencil svg{stroke:var(--tui-ink-faint)}
+.add-paper .paste-meta{color:var(--tui-ink-muted);font:italic 400 15.5px/1.35 var(--paste-serif);justify-content:center}
+.add-paper .add-own .paste-meta{padding-top:7px}
+.add-paper .add-own .paste-meta:has(+[data-lines=one]){display:none}
+/* Edit book details: a line to write on, not a box. */
+.add-paper .own-paste-field{gap:0;font:italic 400 15px/1.4 var(--paste-serif);color:var(--tui-ink-muted);text-align:left}
+.add-paper .own-paste-field input{padding:2px 0 7px;border:0;border-bottom:1px solid var(--tui-line-strong);border-radius:0;background:none;color:var(--tui-ink);font:400 21px/1.3 var(--paste-serif);outline:none;box-shadow:none}
+.add-paper .own-paste-field input:focus{border-bottom-color:var(--tui-ink)}
+.add-paper :is(.own-paste-error,.own-link-error){color:#9a2f16;font:italic 400 16px/1.4 var(--paste-serif)}
+.add-paper .guest-pdf button{color:var(--win-link)}
+.add-paper :is(.own-start,.own-file-dialog).is-over{outline:1px dashed var(--tui-ink);outline-offset:-10px}
+html[data-eink] .add-paper .tui-dialog.add-own{background:#fff;border:1px solid #000;box-shadow:none}
 @media (max-width:699px){
+ .add-paper[data-tui-theme=light]{--win-x:28px}
  .tui-scrim.add-paper{padding:0}
- .add-paper .tui-dialog.add-own{width:100%;max-height:calc(100dvh - 24px);border-radius:20px 20px 0 0;padding:26px 20px max(30px,env(safe-area-inset-bottom))}
- .add-paper .tui-dialog.add-own .tui-dialog__title{font-size:27px}
+ .add-paper .tui-dialog.add-own,.add-paper .own-delete-dialog.add-own{width:100%;max-height:calc(100dvh - 24px);border-radius:16px 16px 0 0}
+ .add-paper .add-own>.tui-dialog__head{padding-top:28px}
+ .add-paper .add-own .tui-dialog__actions{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+ .add-paper .add-own .add-entry__foot:has(.add-entry__note){min-height:104px}
+ .add-paper .add-own .tui-btn,.add-paper .add-own .paste-actions .tui-btn{width:auto;min-height:44px}
 }
