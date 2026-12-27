@@ -48,6 +48,16 @@ function motionMode(): 'turn' | 'fade' | 'none' {
   return typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function' ? 'turn' : 'none'
 }
 
+/**
+ * Where the copies are laid out from: the page wrap's corner, on whole pixels of the window. In a window some 940 to 1070
+ * px wide the wrap itself stands on half a pixel. A copy that moves is a picture of its own, set on the screen by its
+ * corner: from there its words were drawn half a pixel aside, and jumped as each turn began and ended.
+ */
+function onPixels(wrap: HTMLElement) {
+  const box = wrap.getBoundingClientRect()
+  return { left: Math.floor(box.left), top: Math.floor(box.top), x: box.left - Math.floor(box.left), y: box.top - Math.floor(box.top) }
+}
+
 /** The painted passage of the page wrap (not a measuring copy). */
 function visiblePassage(wrap: HTMLElement): HTMLElement | null {
   return [...wrap.children].find(child => child.classList.contains('lab-passage')) as HTMLElement | undefined ?? null
@@ -85,13 +95,13 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement 
   const page = book?.querySelector<HTMLElement>(`.nr-page.is-${side}`)
   const passage = visiblePassage(wrap)
   if (!book || !page || !passage) return null
-  const wrapBox = wrap.getBoundingClientRect()
+  const wrapBox = wrap.getBoundingClientRect(), from = onPixels(wrap)
   const pageBox = page.getBoundingClientRect()
   const passageBox = passage.getBoundingClientRect()
   const leaf = document.createElement('div')
   leaf.className = `nr-leaf is-${side}`
   Object.assign(leaf.style, {
-    left: `${pageBox.left - wrapBox.left}px`, top: `${pageBox.top - wrapBox.top}px`,
+    left: `${pageBox.left - from.left}px`, top: `${pageBox.top - from.top}px`,
     width: `${pageBox.width}px`, height: `${pageBox.height}px`, clipPath: leafClip(side, pageBox.width, pageBox.height, 0, pageBox.width),
   })
   const inner = document.createElement('div')
@@ -203,6 +213,9 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     const layer = this.layer
     const wrap = layer?.parentElement
     if (!snapshot || !layer || !wrap) return
+    this.watchSize(wrap)
+    const { x, y } = onPixels(wrap)
+    Object.assign(layer.style, { left: x ? `${-x}px` : '', top: y ? `${-y}px` : '' })
     if (snapshot.hold) {
       // The old spread lies over the book, still, until its turn comes.
       const parts = snapshot.spread ? [snapshot.spread] : [snapshot.old.left, snapshot.old.right].filter((part): part is HTMLElement => !!part)
@@ -238,6 +251,7 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
         // The page coming into view under the leaf wears its own, below everything that moves.
         const under = document.createElement('div')
         under.className = 'nr-leaf-under'
+        Object.assign(under.style, { left: `${x}px`, top: `${y}px` })
         under.append(...copyMarks(wrap, foldSide))
         if (under.childElementCount) layer.prepend(under)
         const marks = copyMarks(wrap, heldSide)
@@ -322,6 +336,8 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       if (under.length) {
         const box = document.createElement('div')
         box.className = 'nr-leaf-under'
+        const { x, y } = onPixels(wrap)
+        Object.assign(box.style, { left: `${x}px`, top: `${y}px` })
         box.append(...under)
         layer.prepend(box)
       }
@@ -331,6 +347,28 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
       }
     }
     requestAnimationFrame(look)
+  }
+
+  /**
+   * The book changes size under a turn (the window is resized, the chat is docked): the copies are of the book as it was,
+   * and turned on up to 200 px beside it. The turn ends there; the page it turned to stands.
+   * Watched only while something turns, and on the book, which the reader
+   * sizes last.
+   */
+  private sized: ResizeObserver | null = null
+  private watchSize(wrap: HTMLElement) {
+    this.sized?.disconnect()
+    const book = wrap.querySelector<HTMLElement>('.nr-book')
+    if (!book || typeof ResizeObserver !== 'function') return
+    const width = book.offsetWidth, height = book.offsetHeight
+    const sized = this.sized = new ResizeObserver(() => {
+      if (book.offsetWidth === width && book.offsetHeight === height) return
+      sized.disconnect()
+      // Out of sight in this frame, gone in the next: taking the leaf away here made WebKit report a loop.
+      if (this.layer) this.layer.style.opacity = '0'
+      requestAnimationFrame(() => { if (this.sized === sized) this.clear() })
+    })
+    this.sized.observe(book)
   }
 
   componentWillUnmount() { this.clear() }
@@ -354,9 +392,11 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     this.heldTimer = null
     this.held = null
     this.cutting = null
+    this.sized?.disconnect()
+    this.sized = null
     this.layer?.replaceChildren()
     this.turning(false)
-    if (this.layer) this.layer.style.contain = ''
+    if (this.layer) Object.assign(this.layer.style, { contain: '', left: '', top: '', opacity: '' })
   }
 
   render() {

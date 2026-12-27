@@ -165,14 +165,16 @@ interface Posed { x: number; y: number; r1: number; /** Above 0 while the front 
  *  how dark its front and its back go as they stand up. */
 const AT = [0, .18, .35, .52, .69, .85], LAG = .23, DARK = [.26, .2]
 /** How far past the book's foot the creases meet, in page heights: the nearer, the more the lower corner leads and the
- *  higher the lifted head stands over the book. */
+ *  higher the lifted head stands over the book. Where a page is wider than it is high (a low window) they
+ *  meet much further down: at the nearer point the lifted head rose up to 24 px over the book. */
 const REACH = 1.35
+const reachOf = (width: number, height: number) => REACH * height * Math.max(1, width / height) ** 3.8
 /** How far the cuts of the leaf reach past their creases, px. */
 const LAP = 3
 
 /** The creases, from the spine out. The part of the leaf before a crease follows the part past it by `lag`. */
 function creasesOf(width: number, height: number): Crease[] {
-  const reach = height * REACH, most = Math.atan(width / reach)
+  const reach = reachOf(width, height), most = Math.atan(width / reach)
   return AT.map(share => ({ x: 0, y: height + reach, dx: Math.sin(share * most), dy: -Math.cos(share * most), lag: LAG * (1 - share / AT[AT.length - 1]) }))
 }
 
@@ -436,7 +438,7 @@ export function mount(layer: HTMLElement, { folding, held, unfolding, forward }:
     // The shade between two creases, exact at both: it is a function of the direction from the point they meet in.
     const ax = spine - left + way * creases[i].x, ay = creases[i].y + top - up
     const angle = (k: number) => Math.atan2(creases[Math.min(k, creases.length - 1)].dx, Math.abs(creases[Math.min(k, creases.length - 1)].dy))
-    const reach = last ? Math.atan(width / (height * REACH)) : angle(i + 1)
+    const reach = last ? Math.atan(width / reachOf(width, height)) : angle(i + 1)
     const shade = (outer: boolean) => {
       // Clockwise from up at the point the creases meet in. The first tone is held before the crease too: a cone's end
       // and start meet there, and the jump drew a line along it.
@@ -459,7 +461,7 @@ export function mount(layer: HTMLElement, { folding, held, unfolding, forward }:
   const { across, down, sheet, depth, steps } = shadowOf(width, height, d)
   const shadow = box('nr-cast-shadow', { left: `${spine - across}px`, top: `${top}px`, width: `${2 * across}px`, height: `${down}px`, overflow: 'hidden' }, ...(sheet ? [sheet] : []))
   // The pages and what falls on them keep to the book; the leaf itself is a sheet in the air and is cut by nothing.
-  const ground = box('nr-soft-leaf', { inset: '0', clipPath: spreadClip(width, height) }, held, shadow)
+  const ground = box('nr-soft-leaf', { inset: '0', clipPath: spreadClip(width, height, spine - width, top) }, held, shadow)
   const air = box('nr-soft-leaf', { inset: '0' }, ...facets.map(f => f.facet), ...(fold ? [fold] : []))
   // Everything is there from the first frame. Drawing the backs a few frames later started a marked page sooner, but
   // Safari could still be drawing them when they came into view: the leaf turned with holes in it.
@@ -523,5 +525,5 @@ measure()
 const book = document.querySelector('.nr-book')
 if (book && typeof ResizeObserver === 'function') new ResizeObserver(() => measure()).observe(book)
 
-export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount }
-Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount } satisfies SoftLeaf })
+export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount; /** The shadows of both turns are drawn (scripts/check-new-reader-soft-leaf.mjs waits for it). */ shaded: () => boolean }
+Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount, shaded: () => shadows.size > 1 && [...shadows.values()].every(shadow => shadow.sheet) } satisfies SoftLeaf })

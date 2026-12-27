@@ -178,8 +178,9 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
       await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
       frames.push(await page.evaluate(() => {
         // What is drawn of a strip lying flat is its clip: a strip's box may reach past the paper (the curl's) or not (the soft leaf's).
+        // Turned over, a strip is drawn mirrored in its box. Either leaf may be the one that turns here (the soft one loads after opening).
         const xs = clip => [...(clip?.match(/^polygon\((.*)\)$/)?.[1] ?? '').split(',')].map(point => parseFloat(point)).filter(Number.isFinite)
-        const strips = [...document.querySelectorAll('.nr-leaf-layer .nr-strip')].map(s => ({ b: s.getBoundingClientRect(), laid: s.offsetWidth, cut: xs(getComputedStyle(s).clipPath) })).filter(s => s.b.width > 0.3)
+        const strips = [...document.querySelectorAll('.nr-leaf-layer .nr-strip')].map(s => ({ b: s.getBoundingClientRect(), laid: s.offsetWidth, cut: xs(getComputedStyle(s).clipPath).map(x => new DOMMatrix(getComputedStyle(s).transform).a < 0 ? s.offsetWidth - x : x) })).filter(s => s.b.width > 0.3)
         const layer = document.querySelector('.nr-leaf-layer')
         let scaled = false
         for (let e = layer; e && !e.matches('body'); e = e.parentElement) { const cs = getComputedStyle(e); if (cs.transform !== 'none' || (cs.scale && cs.scale !== 'none')) scaled = true }

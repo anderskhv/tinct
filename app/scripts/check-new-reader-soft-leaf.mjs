@@ -7,6 +7,8 @@
  *   - the whole leaf is drawn from its first frame, its back too, and its shadow was drawn before the turn (softened live it
  *     cost a machine without a graphics card a third of the turn's frames);
  *   - a drag in the page's margin moves neither the page nor the saved place;
+ *   - in windows from the narrowest that shows two pages to low and tall ones, the chat docked or not, the words stand still
+ *     as a turn starts and ends and the leaf stays inside the book; a window resized during a turn ends it, the place kept;
  *   - reduced motion fades, e-ink does not move, Dark turns; a touch screen never fetches the file.
  * Playwright's pictures repaint the page: scripts/safari-turn.swift films Safari's engine itself on a Mac.
  *
@@ -59,7 +61,7 @@ const seen = page => page.evaluate(() => {
   return { live, front: share(faces(false)), back: share(faces(true)), held: [...layer.querySelectorAll('.is-held')].map(of) } })
 const words = page => page.evaluate(() => [...document.querySelectorAll('.lab-page-wrap [data-testid="lab-word"]')].filter(w => !w.closest('.nr-leaf-layer, .lab-page-measure') && w.getBoundingClientRect().width).slice(0, 12).map(w => w.textContent).join(' '))
 const settled = '.lab[data-reader-ready="true"][data-nr-settled="true"]'
-async function open(chapter, { stored = {}, context = {}, soft = true } = {}) {
+async function open(chapter, { stored = {}, context = {}, soft = true, view = '' } = {}) {
   const made = await browser.newContext({ viewport: { width: 1470, height: 830 }, serviceWorkers: 'block', ...context })
   await made.route('**/*', route => { const url = new URL(route.request().url()); return url.origin === origin ? route.continue() : route.fulfill(url.hostname.endsWith('.supabase.co') ? { json: url.pathname.startsWith('/rest/v1/') ? [] : {} } : { status: 404, body: '' }) })
   const page = await made.newPage()
@@ -67,9 +69,9 @@ async function open(chapter, { stored = {}, context = {}, soft = true } = {}) {
   await page.addInitScript(stored => { for (const [k, v] of Object.entries(stored)) localStorage.setItem(k, v)
     window.__turn = []; const animate = Element.prototype.animate
     Element.prototype.animate = function (...a) { const made = animate.apply(this, a); if (window.__hold && this.closest?.('.nr-leaf-layer')) { made.pause(); window.__turn.push(made) } return made } }, stored)
-  await page.goto(`${origin}/reader?book=the-prince&chapter=${chapter}&newReader=1&sharedReader=1`)
+  await page.goto(`${origin}/reader?book=the-prince&chapter=${chapter}&newReader=1&sharedReader=1${view}`)
   await page.waitForSelector(settled, { timeout: 60000 })
-  if (soft) { await page.waitForSelector('.nr-book[data-nr-plate="ready"]', { timeout: 30000 }); await page.waitForFunction(() => window.nrSoftLeaf, null, { timeout: 15000 }) }
+  if (soft) { await page.waitForSelector('.nr-book[data-nr-plate="ready"]', { timeout: 30000 }); await page.waitForFunction(() => window.nrSoftLeaf?.shaded(), null, { timeout: 60000 }) }
   await page.waitForTimeout(1500)
   return page
 }
@@ -134,6 +136,53 @@ const touch = async () => {
   if (!args.includes('--webkit')) check(!fetched, 'a touch screen never fetches the soft leaf')
   await page.context().close()
 }
+/** How far the drawn leaf stands past the book at its left, head, right and foot: every corner of every cut, by its own transform. */
+const past = page => page.evaluate(() => {
+  const box = e => e.getBoundingClientRect(), book = box(document.querySelector('.nr-book')); let l = 1e9, t = 1e9, r = -1e9, b = -1e9
+  for (const cut of document.querySelectorAll('.nr-soft-leaf .nr-strip')) {
+    const css = getComputedStyle(cut); if (css.opacity === '0') continue
+    const m = new DOMMatrix(css.transform), [ox, oy] = css.transformOrigin.split(' ').map(parseFloat), from = box(cut.offsetParent), x0 = from.left + cut.offsetLeft + ox, y0 = from.top + cut.offsetTop + oy
+    for (const corner of css.clipPath.match(/polygon\((.*)\)/)[1].split(',')) {
+      const [x, y] = corner.trim().split(' ').map(parseFloat), at = m.transformPoint(new DOMPoint(x - ox, y - oy))
+      l = Math.min(l, x0 + at.x); r = Math.max(r, x0 + at.x); t = Math.min(t, y0 + at.y); b = Math.max(b, y0 + at.y)
+    }
+  }
+  return [book.left - l, book.top - t, r - book.right, b - book.bottom].map(v => +v.toFixed(1)) })
+// Half a pixel's shift of the words (a book on half a pixel, 940 to 1070 px wide) and a head raised 24 px over a low book,
+// letters beside the spine gone from a page over 676 px wide: 27 Dec 2026.
+const windows = [[940, 700], [1000, 700, true], [1100, 700], [1280, 720, true], [1440, 600], [1440, 400], [1920, 600, true], [1920, 1080], [1024, 1300]]
+const sized = async ([width, height, chat]) => {
+  const page = await open(3, { stored: local, context: { viewport: { width, height } }, view: '&view=two-page' }), name = `${width} x ${height}${chat ? ', chat docked' : ''}`
+  if (chat) { await page.keyboard.press('c'); await page.waitForTimeout(2000) }
+  const paper = await page.evaluate(() => { const r = document.querySelector('.nr-book').getBoundingClientRect(); return { x: Math.ceil(r.left) + 30, y: Math.ceil(r.top) + 30, width: Math.floor(r.width) - 70, height: Math.floor(r.height) - 60 } })
+  const shot = () => page.screenshot({ clip: paper }), place = () => page.evaluate(() => document.querySelector('.lab').dataset.place), start = await place()
+  // By the pages' own edges: with the chat docked the arrow keys may be its own.
+  const press = async side => { await page.evaluate(() => { window.__hold = true; window.__turn = [] }); await page.evaluate(id => document.querySelector(`[data-testid="${id}"]`).click(), side); await page.waitForFunction(() => window.__turn.length > 0, null, { timeout: 8000 }); await page.waitForTimeout(400) }
+  for (const side of ['lab-page-next', 'lab-page-prev']) {
+    const rest = await shot(); await press(side); await moment(page, 0)
+    const first = await shot(); let over = [-1e9, -1e9, -1e9, -1e9]
+    for (let k = 1; k < 20; k++) { await page.evaluate(k => { for (const a of window.__turn) a.currentTime = k / 20 * a.effect.getTiming().duration }, k); const now = await past(page); over = over.map((v, i) => Math.max(v, now[i])) }
+    await moment(page, .9999); const last = await shot(); await land(page)
+    const at = await apart(page, rest, first), end = await apart(page, last, await shot()), turn = `${name}, ${side === 'lab-page-next' ? 'on' : 'back'}`
+    // On the lowest page those hairlines weigh more; a shift of the words measures 1.5 to 9.
+    const most = args.includes('--webkit') ? .15 : limit
+    check(at.clear < most && end.clear < most, `${turn}: the words stand still as the turn starts and ends`, { at, end })
+    check(over.every(v => v < 1), `${turn}: the leaf stays inside the book`, over)
+  }
+  check(await place() === start, `${name}: on and back keeps the place`, [start, await place()])
+  await page.context().close()
+}
+const resized = async () => {
+  const page = await open(3), place = () => page.evaluate(() => document.querySelector('.lab').dataset.place)
+  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1300); const start = await words(page)
+  for (const [width, height] of [[1100, 700], [1440, 600], [940, 700], [1470, 830]]) { await page.setViewportSize({ width, height }); await page.waitForTimeout(1200) }
+  check(await words(page) === start, 'a window resized between turns: the same words lead the page')
+  await press(page, 'ArrowRight'); await page.waitForTimeout(400); await moment(page, .4)
+  const turned = await place(); await page.setViewportSize({ width: 1100, height: 700 }); await page.waitForTimeout(150)
+  check(await page.evaluate(() => { const layer = document.querySelector('.nr-leaf-layer'); return !layer.childElementCount || layer.style.opacity === '0' }), 'a window resized during a turn: the turn ends, nothing lies beside the book')
+  await page.evaluate(() => { window.__hold = false }); await page.waitForTimeout(1200)
+  check(await place() === turned, 'and the page it turned to stands', [turned, await place()]); await page.context().close()
+}
 const quick = async () => {
   const page = await open(3); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1300); const start = await words(page)
   for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft']) { await page.keyboard.press(key); await page.waitForTimeout(130) }
@@ -158,7 +207,7 @@ const pressedWhileLaid = async () => {
 }
 // Two at a time: pictures of a busy machine are late.
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : ''
-const jobs = only ? [{ pressedWhileLaid, quick, modes, themes, dragged }[only]] : [...turns.map(turn => () => marked(turn)), dragged, modes, themes, touch, quick, pressedWhileLaid]
+const jobs = only ? only === 'windows' ? windows.map(size => () => sized(size)) : [{ pressedWhileLaid, quick, modes, themes, dragged, resized }[only]] : [...turns.map(turn => () => marked(turn)), dragged, modes, themes, touch, quick, pressedWhileLaid, resized, ...windows.map(size => () => sized(size))]
 await Promise.all([0, 1].map(async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await job() }))
 await browser.close(); close()
 console.log(failed ? `${failed} failed` : 'all good')
