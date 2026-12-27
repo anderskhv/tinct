@@ -15,6 +15,7 @@ import { stripUnderscoreEmphasis } from '../emphasisText'
 import { editionHold } from '../../data/editionAvailability'
 import { defaultCompareEditionKey, defaultPrimaryEditionKey } from '../../data/editionDefaults'
 import type { LabBookPlace } from '../labPosition'
+import { isNewlineVerse } from '../labVerseLines'
 import { labDesktopDefaultFontSize, labFontFamilyCss, labLineHeight, labMarginScale, labParagraphGap, labReadingFont, labReadingFontSize, type LabPrefs } from '../labPrefs'
 import type { Book, Chapter, EditionData, ParagraphKind } from '../../types'
 
@@ -152,7 +153,7 @@ const MAX_VERSE_LINE = 100
 /**
  * Line breaks inside a paragraph's text. The frame keeps them (tinct-book.js `white-space: pre-line`), which is right
  * only for verse: a `style: 'verse'` edition's lines (Pope's Odyssey), as the book reader sets them
- * (labVerseLines registerNewlineVerseLines). Prose that carries its source's hard wraps (Butler's Odyssey: 1,023 of
+ * (labVerseLines registerNewlineVerseLines), and a chapter whose text is verse (isNewlineVerse). Prose that carries its source's hard wraps (Butler's Odyssey: 1,023 of
  * 1,027 paragraphs) flows: each break becomes a space, one character for one, so emphasis ranges and word counts hold.
  * A `line` paragraph keeps its breaks, as the frame's own style for it expects.
  */
@@ -168,6 +169,7 @@ export function marginPreviewChapters(data: EditionData, opts: { verse?: boolean
   return data.chapters
     .filter(chapter => Array.isArray(chapter.paragraphs))
     .map((chapter, i) => {
+      const verse = opts.verse === true || isNewlineVerse(chapter.paragraphs.filter(raw => typeof raw === 'string'))
       const number = Number(chapter.number) || i + 1
       const section = (chapter as { section?: string }).section || sectionOf.get(number)
       return {
@@ -179,7 +181,7 @@ export function marginPreviewChapters(data: EditionData, opts: { verse?: boolean
           if (figure) return figure
           const parsed = marginPreviewParagraph(raw)
           const kind = chapter.kinds?.[p]
-          const paragraph = kind === 'line' ? parsed : { ...parsed, text: marginPreviewLineBreaks(parsed.text, opts.verse === true) }
+          const paragraph = kind === 'line' ? parsed : { ...parsed, text: marginPreviewLineBreaks(parsed.text, verse) }
           return kind && PARAGRAPH_KINDS.has(kind) ? { ...paragraph, kind } : paragraph
         }),
       }

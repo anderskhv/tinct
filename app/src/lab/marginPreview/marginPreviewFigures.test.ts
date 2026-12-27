@@ -101,7 +101,7 @@ describe('plays and verse-sidecar books open in the classic reader (launch, 22 O
   })
 
   it('an epic whose lines are in its own text (no sidecar) reads in margin view, as prose books do', () => {
-    // Their verse paragraphs carry line breaks but the editions are not `style: 'verse'`: they flow here as in the book reader.
+    // Their verse paragraphs carry line breaks, kept here as in the book reader (labVerseLines isNewlineVerse).
     for (const id of ['paradise-lost', 'divine-comedy', 'frankenstein']) {
       expect(getBook(id), id).toBeTruthy()
       expect(isMarginPreviewBook(getBook(id)), id).toBe(true)

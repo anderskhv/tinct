@@ -91,7 +91,11 @@ const CSS = `
 .tinct-print [data-nr-poetry="line"] { padding-left: 3em }
 .tinct-print .lab-verse-line { text-align: left }
 .tinct-print .lab-verse-line + .lab-verse-line { text-indent: -1.5em }
-.tinct-print .lab-verse-speaker { display: block; color: #6b6253; font-size: 9.5pt; text-indent: -1.5em; break-after: avoid }
+/* Beside the drawn letter a verse line starts at the letter's edge: a hanging indent would run under it. */
+.tinct-print .pr-initial ~ .lab-verse-line:nth-child(-n+4) { text-indent: 0 }
+.tinct-print .lab-verse-speaker { display: block; color: #6b6253; font-size: 9.5pt; text-indent: inherit; break-after: avoid }
+.tinct-print .lab-speech-run > .lab-verse-speaker { text-indent: 0 }
+.tinct-print .lab-verse-line > .lab-verse-speaker + .lab-verse-dialogue { display: block }
 .tinct-print .lab-verse-unit { white-space: nowrap }
 .tinct-print .pr-figure { display: block; margin: 4mm 0; text-align: center; text-indent: 0; break-inside: avoid }
 .tinct-print .pr-figure img { max-width: 100%; max-height: 150mm }

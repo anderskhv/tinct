@@ -1,12 +1,14 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
+  isNewlineVerse,
   registerNewlineVerseLines,
   registerVerseLines,
   resetVerseLines,
   verseLineRanges,
   verseLineStarts,
+  verseSpeakerWords,
   wordIndexAtOffset,
   type VerseLineSidecar,
 } from './labVerseLines'
@@ -177,5 +179,66 @@ describe('verse editions lineated by their own newlines', () => {
       const lines = text.split('\n').filter(line => line.trim()).length
       expect(verseLineStarts(text)!.size + 1).toBe(lines)
     }
+  })
+})
+
+describe('verse told from a chapter\'s own line breaks', () => {
+  // Every edition file in the library: what the rule makes of each, so a new verse book needs no flag and a wrapped
+  // prose source is never cut into lines.
+  const editions = readdirSync(EDITIONS)
+    .filter(name => /-(?:original|modern|verse|[a-z]+)-[a-z]{2}\.json$/.test(name))
+    .map(name => ({ name: name.replace('.json', ''), chapters: readJson<Partial<Edition>>(name).chapters ?? [] }))
+  const verseChapters = new Map(editions.map(({ name, chapters }) =>
+    [name, chapters.filter(chapter => isNewlineVerse(chapter.paragraphs)).map(chapter => chapter.number)] as const))
+
+  it('finds the verse editions, whole, and one poem that is a chapter of a prose book', () => {
+    const count = (name: string) => editions.find(edition => edition.name === name)!.chapters.length
+    const found = [...verseChapters].filter(([, numbers]) => numbers.length)
+    const whole = found.filter(([name, numbers]) => numbers.length === count(name)).map(([name]) => name)
+    expect(whole).toEqual(expect.arrayContaining(['beowulf-modern-da', 'beowulf-modern-en', 'beowulf-original-en',
+      'divine-comedy-original-en', 'gilgamesh-original-en', 'odyssey-verse-en', 'oresteia-original-en',
+      'paradise-lost-original-en', 'sonnets-original-en', 'the-aeneid-original-en']))
+    // Faust's one prose scene ("Trüber Tag. Feld") stays prose.
+    expect(count('faust-part-1-original-de') - verseChapters.get('faust-part-1-original-de')!.length).toBe(1)
+    expect(verseChapters.get('faust-part-1-original-de')).not.toContain(27)
+    // Nietzsche's closing poem, "From the Heights".
+    expect(verseChapters.get('beyond-good-and-evil-original-en')).toEqual([11])
+  })
+
+  it('leaves prose with its source\'s hard wraps, and novels with songs in them, flowing', () => {
+    for (const name of ['odyssey-original-en', 'ulysses-original-en', 'alice-in-wonderland-original-en',
+      'alice-in-wonderland-modern-en', 'grimms-fairy-tales-original-en', 'middlemarch-original-en',
+      'jungle-book-original-en', 'divine-comedy-modern-en', 'antigone-modern-en']) {
+      expect(verseChapters.get(name), name).toEqual([])
+    }
+  })
+
+  it('sets every line of every verse chapter apart, and only at the text\'s own breaks', () => {
+    for (const { name, chapters } of editions) {
+      for (const number of verseChapters.get(name)!) {
+        const { paragraphs } = chapters.find(chapter => chapter.number === number)!
+        resetVerseLines()
+        registerNewlineVerseLines(paragraphs)
+        for (const text of paragraphs) {
+          const starts = verseLineStarts(text)
+          if (!starts) continue
+          let words = 0
+          const own = new Set(text.split('\n').map(line => (words += line.split(/\s+/).filter(Boolean).length)))
+          for (const start of starts) expect(own.has(start), `${name} ${number}`).toBe(true)
+        }
+      }
+    }
+  })
+
+  it('keeps a speaker on a line of their own as the label of the first line', () => {
+    const text = 'CHORUS.\nTen livelong years have rolled away,\nSince the twin lords of sceptred sway,'
+    registerNewlineVerseLines([text])
+    expect([...verseLineStarts(text)!]).toEqual([7])
+    expect(verseSpeakerWords(text)).toBe(1)
+  })
+
+  it('needs more than a stray break', () => {
+    expect(isNewlineVerse(['Most respectfully,\nJohannes de silentio.'])).toBe(false)
+    expect(isNewlineVerse([])).toBe(false)
   })
 })

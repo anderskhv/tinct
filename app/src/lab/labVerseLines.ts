@@ -36,6 +36,8 @@ export interface VerseLineSidecar {
 /** Paragraph text -> word indexes at which a new verse line begins. */
 const lineated = new Map<string, ReadonlySet<number>>()
 const speakers = new Map<string, Array<[number, number]>>()
+/** Speeches of one verse line: a speaker, then the line. They have no line start of their own. */
+const oneLiners = new Set<string>()
 
 const WORD = /\S+/g
 
@@ -95,9 +97,11 @@ const MAX_VERSE_LINE = 100
  * paragraph with each verse line ended by a newline, so the line starts are
  * read straight from the served bytes: the word after each newline begins a
  * new line. Nothing is altered, so offsets, word indexes and positions stay
- * exactly as for any other paragraph. Only editions registered with
- * `style: 'verse'` come here; prose that happens to hold a newline (a letter,
- * a song inside a novel) keeps today's flowing paragraph.
+ * exactly as for any other paragraph. Only an edition the registry marks as
+ * verse and a chapter that reads as verse (`isNewlineVerse`) come here; prose
+ * that happens to hold a newline (a letter, a song inside a novel) keeps
+ * today's flowing paragraph. A speaker on a line of their own ("CHORUS.")
+ * stays a label, as in Shakespeare: the speech's first line is line one.
  */
 export function registerNewlineVerseLines(paragraphs: string[]): void {
   for (const text of paragraphs) {
@@ -107,17 +111,63 @@ export function registerNewlineVerseLines(paragraphs: string[]): void {
     // where a verse line never passes a hundred, so it keeps flowing as prose.
     if (text.split('\n').some(line => line.length > MAX_VERSE_LINE)) continue
     const starts = new Set<number>()
+    const label = shakespeareSpeakerWords(text)
     WORD.lastIndex = 0
     let count = 0
     let match: RegExpExecArray | null
     let previousEnd = 0
     while ((match = WORD.exec(text))) {
-      if (count > 0 && text.slice(previousEnd, match.index).includes('\n')) starts.add(count)
+      if (count > 0 && count !== label && text.slice(previousEnd, match.index).includes('\n')) starts.add(count)
       previousEnd = match.index + match[0].length
       count += 1
     }
     if (starts.size) lineated.set(text, starts)
+    else if (label && count > label) oneLiners.add(text)
   }
+}
+
+/** Fewer breaks than this say nothing about how a chapter is set. */
+const MIN_VERSE_BREAKS = 4
+
+/**
+ * Whether a chapter's own newlines are verse lines, told from its text alone.
+ *
+ * A newline in a stored paragraph is one of two things: the end of a verse
+ * line, or the place where the source file wrapped its prose (Butler's
+ * Odyssey, Ulysses, Alice). A wrap falls only where the next word no longer
+ * fitted the file's width, so the test is whether that word would have
+ * fitted. Over every chapter of the library it would have at most 36 % of the
+ * breaks in wrapped prose and at least 64 % of those in verse.
+ *
+ * The chapter must also be mostly verse: more words set in lines than in
+ * prose paragraphs (a line over a hundred characters). A song or an epigraph
+ * inside a novel leaves the chapter prose. Short unbroken paragraphs (a
+ * play's one-line speeches and directions) count for neither side.
+ */
+export function isNewlineVerse(paragraphs: readonly string[]): boolean {
+  const verse: string[][] = []
+  let verseWords = 0
+  let proseWords = 0
+  let allWords = 0
+  for (const text of paragraphs) {
+    if (!text) continue
+    const words = text.match(WORD)?.length ?? 0
+    const lines = text.split('\n').map(line => line.trim()).filter(Boolean)
+    allWords += words
+    if (lines.some(line => line.length > MAX_VERSE_LINE)) proseWords += words
+    else if (lines.length > 1) { verse.push(lines); verseWords += words }
+  }
+  if (verseWords <= proseWords || verseWords < allWords * 0.3) return false
+  const width = verse.reduce((widest, lines) => lines.reduce((most, line) => Math.max(most, line.length), widest), 0)
+  let breaks = 0
+  let chosen = 0
+  for (const lines of verse) {
+    for (let index = 1; index < lines.length; index += 1) {
+      breaks += 1
+      if (lines[index - 1].length + 1 + lines[index].split(/\s/, 1)[0].length <= width) chosen += 1
+    }
+  }
+  return breaks >= MIN_VERSE_BREAKS && chosen >= breaks / 2
 }
 
 function offsetsFit(text: string, offsets: number[]): boolean {
@@ -133,6 +183,9 @@ function offsetsFit(text: string, offsets: number[]): boolean {
 function sameStarts(a: ReadonlySet<number>, b: ReadonlySet<number>): boolean {
   return a.size === b.size && [...a].every(value => b.has(value))
 }
+
+/** Whether a paragraph is set as verse: it has line starts, or it is a speech of one verse line. */
+export const isVerseSet = (text: string | undefined): boolean => !!text && (!!verseLineStarts(text) || oneLiners.has(text))
 
 /** Word indexes at which a new verse line begins, or undefined for prose. */
 export function verseLineStarts(text: string | undefined): ReadonlySet<number> | undefined {
@@ -164,10 +217,23 @@ export function verseLineRanges(text: string | undefined, from: number, to: numb
   return ranges
 }
 
+/** A longer piece may be wider than a narrow page in large text, so it keeps the browser's break. */
+const MAX_DASH_TAIL = 14
+
+/**
+ * Where the last piece of a verse line's word begins when the word closes on a dash ("tale—"): a browser may end a
+ * row before that dash and leave it alone on the next one, so the piece is drawn unbroken. Undefined for prose.
+ */
+export function verseDashTail(word: string, paragraph: string | undefined): number | undefined {
+  const tail = /[^-\u2010\u2013\u2014]+[\u2013\u2014]+[^\p{L}\p{N}]*$/u.exec(word)
+  return tail && tail[0].length <= MAX_DASH_TAIL && isVerseSet(paragraph) ? tail.index : undefined
+}
+
 /** Test seam: forget every registered lineation. */
 export function resetVerseLines(): void {
   lineated.clear()
   speakers.clear()
+  oneLiners.clear()
 }
 
 export async function loadVerseLines(bookId: string, version: string): Promise<VerseLineSidecar | null> {
@@ -259,7 +325,7 @@ function speakerRanges(text: string | undefined): Array<[number, number]> {
   if (!text) return []
   const registered = speakers.get(text)
   if (registered) return registered
-  const count = verseLineStarts(text) ? shakespeareSpeakerWords(text) : 0
+  const count = isVerseSet(text) ? shakespeareSpeakerWords(text) : 0
   return count ? [[0, count]] : []
 }
 

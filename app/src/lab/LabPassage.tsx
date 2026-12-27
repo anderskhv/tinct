@@ -30,7 +30,8 @@ import {
 import { hearingFollowPaintActive, hearingReadingPageLines, hearingStageLines, isChapterFirstHearingPage, isChapterFirstReadingPage, isBareVerseMarker, isLabVerseMarker, labBareVerseMarkers, labVerseMarkerDisplay, readingPageLines, tokenizeHearingWords } from './labHearing'
 import type { ChapterHearingPage } from './labHearing'
 import { followGranularity, followWordRole, type FollowParagraph, type FollowTarget } from './labFollow'
-import { presentationLineRanges, verseLineStarts, verseSpeakerEnd, isInternalVerseBreak } from './labVerseLines'
+import { presentationLineRanges, isVerseSet, verseLineStarts, verseSpeakerEnd, isInternalVerseBreak } from './labVerseLines'
+import { verseWordText } from './labVerseWord'
 import { labLongPressCancelledByMove, labLongPressMs, labNativeSelectionBlocksTurn, labPassageBlocksNativeTouch, labSelectionEdgeArmedAt, labSelectionEdgeDirection, labSwipeTurnDirection, labTapPageDirection, labTapTurnAllowed, labTextEntryFocused, type LabPageTurnDirection, type LabTapTurnZones } from './labChrome'
 
 /** Drag-to-select page turns: the strip at the top and bottom of the page
@@ -226,7 +227,7 @@ function renderWordText(text: string, emphasis = false, paragraph?: string, word
   ) : hyphenAt != null && hyphenAt > 0 && hyphenAt < text.length ? (
     // A planned hyphen (labHyphenPlan): drawn by CSS after the head, never in the text.
     <><span className="lab-syl">{text.slice(0, hyphenAt)}</span>{text.slice(hyphenAt)}</>
-  ) : text
+  ) : verseWordText(text, paragraph)
   return emphasis ? <em>{content}</em> : content
 }
 
@@ -294,7 +295,7 @@ export function renderWordGroups<T extends { text: string }>(
     // The new reader names each verse line and prints every tenth line's number in the margin (STATES.md F343); the
     // number stands outside the text's flow, so lines and pages are laid out as without it.
     const number = verse && verseLineNumber ? verseLineNumber(start) : null
-    return <span className={verse ? "lab-verse-line" : "lab-speech-run"} key={`verse-line-${index}`}
+    return <span className={isVerseSet(lineation?.text) ? "lab-verse-line" : "lab-speech-run"} key={`verse-line-${index}`}
       {...(number != null ? { 'data-testid': 'nr-verse-line', 'data-line': number } : {})}>
       {number != null && number % 10 === 0 && <span className="nr-line-number" data-testid="nr-line-number" aria-hidden="true">{number}</span>}
       {start < speakerEnd && <span className="lab-verse-speaker">{items.filter(item => base + item.at < speakerEnd).map(item => item.node)}</span>}
@@ -317,7 +318,7 @@ function asVerseLines(text: string | undefined, from: number, nodes: ReactNode[]
   if (!ranges) return nodes
   return ranges.map(([start, end], index) => {
     const speakerEnd = verseSpeakerEnd(text, start)
-    return <span className={verseLineStarts(text) ? "lab-verse-line" : "lab-speech-run"} key={`verse-line-${index}`}>
+    return <span className={isVerseSet(text) ? "lab-verse-line" : "lab-speech-run"} key={`verse-line-${index}`}>
     {start < speakerEnd && <span className="lab-verse-speaker">{nodes.slice(start - from, Math.min(end, speakerEnd) - from)}</span>}
     <span className="lab-verse-dialogue">{nodes.slice(Math.max(start, speakerEnd) - from, end - from)}</span>
     {isInternalVerseBreak(text, end) && <span className="lab-verse-break" aria-hidden="true" />}
@@ -1741,7 +1742,7 @@ export function LabPassage({
                 const nrText = newReader ? nrPlainWord(word.text) : word.text
                 const nrHidden = !!newReader && paragraphIndex === 0 && absoluteWord === 0 && isLabVerseMarker(word.text) && labVerseMarkerDisplay(word.text) === '1'
                 const nrLead = newReader && nrVerseOneInitialWord(source[paragraphIndex], paragraphIndex, absoluteWord) ? /^[“‘"'([]*[A-Za-z]/.exec(nrText)?.[0] : undefined
-                const nrShown = nrLead ? <><span className="nr-first-letter">{nrLead}</span>{nrText.slice(nrLead.length)}</> : nrText
+                const nrShown = nrLead ? <><span className="nr-first-letter">{nrLead}</span>{nrText.slice(nrLead.length)}</> : verseWordText(nrText, source[paragraphIndex])
                 const shown = unprinted || nrHidden ? null : isFigureToken(word.text) ? <span className="lab-figure-ref">{figureLabel(figureFor(word.text) ?? { number: 0 })}</span> : word.emphasis ? <em>{nrShown}</em> : nrShown
                 return <Fragment key={index}>{index > 0 && !unprinted && !(newReader && (nrVerseOneInitialWord(source[paragraphIndex], paragraphIndex, absoluteWord)
                   // A first word that is the initial's letter alone ("A Psalm by David"): the space after it goes with it.
