@@ -44,10 +44,10 @@ describe('a pull waiting for its page', () => {
     const place = (selector: string, left: number) => { document.querySelector(selector)!.getBoundingClientRect = () => ({ left, right: left + 600, top: 0, bottom: 800, width: 600, height: 800, x: left, y: 0, toJSON: () => '' }) }
     place('.is-left', 0)
     place('.is-right', 600)
-    const now = { moves: 0, ready: false }, turn = vi.fn(), draw = vi.fn(), letGo = vi.fn(), settle = vi.fn(), lift = vi.fn(() => now.ready ? { draw, letGo } : 'wait' as const)
-    off = pullEdge(document.querySelector('.nr-leaf-layer')!, { free: () => true, moves: () => now.moves, lift, turn, settle, cancel: () => false })
+    const now = { moves: 0, ready: false }, turn = vi.fn(), draw = vi.fn(), letGo = vi.fn(), lift = vi.fn(() => now.ready ? { draw, letGo } : 'wait' as const)
+    off = pullEdge(document.querySelector('.nr-leaf-layer')!, { free: () => true, moves: () => now.moves, lift, turn, cancel: () => false })
     const hand = (type: string, clientX: number, buttons = 1) => document.querySelector('.nr-book')!.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, pointerType: 'mouse', button: 0, buttons, clientX, clientY: 400 }))
-    return { now, turn, hand, draw, letGo, lift, settle }
+    return { now, turn, hand, draw, letGo, lift }
   }
 
   it('turns once when it is let go past the turn', () => {
@@ -105,13 +105,14 @@ describe('a pull waiting for its page', () => {
     hand('pointermove', 1000)
     expect(lift).not.toHaveBeenCalled()
   })
-  it('lands a falling leaf for a page-turning key alone', () => {
-    const { settle } = book()
-    for (const key of ['Shift', 'Meta', 'Tab', 't']) window.dispatchEvent(new KeyboardEvent('keydown', { key }))
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', metaKey: true }))
-    expect(settle).not.toHaveBeenCalled()
+  it('lays the page back for a key, but not for Shift', async () => {
+    const { now, hand, letGo } = book()
+    now.ready = true
+    hand('pointerdown', 1180); hand('pointermove', 1000)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift' }))
+    expect(letGo).not.toHaveBeenCalled()
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
-    expect(settle).toHaveBeenCalledOnce()
+    expect(letGo.mock.calls).toEqual([[false]])
   })
   it('counts a hand taken back within one move of a busy page', async () => {
     const { now, hand, letGo } = book()
@@ -122,6 +123,18 @@ describe('a pull waiting for its page', () => {
     document.querySelector('.nr-book')!.dispatchEvent(move)
     await frames(); await frames()
     hand('pointerup', 795, 0)
+    expect(letGo.mock.calls).toEqual([[false]])
+  })
+  it('lies back down when it is let go as it comes up under a still hand', async () => {
+    const { now, hand, draw, letGo } = book()
+    hand('pointerdown', 1180); hand('pointermove', 1000)
+    await frames(); await frames()
+    now.ready = true
+    // One clock for both, as in a browser.
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => new Event('tick').timeStamp)
+    draw.mockImplementationOnce(() => hand('pointerup', 1000, 0))
+    await frames()
+    clock.mockRestore()
     expect(letGo.mock.calls).toEqual([[false]])
   })
 })

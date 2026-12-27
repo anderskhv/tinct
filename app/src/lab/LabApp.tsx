@@ -1729,6 +1729,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const chapterNavigationRef = useRef(0)
   /** The chapter last asked for, for a page pulled by hand (NrLeafTurn): until it has come, no page of the old one turns. */
   const nrAwaitedRef = useRef<{ navigation: number; number: number } | null>(null)
+  /** Places chosen in Contents and search: one on the page in view asks for no chapter and no other page. */
+  const nrChosenRef = useRef(0)
+  /** Lands a page falling into its turn (NrLeafTurn), before a key turns the next. */
+  const nrLandLeaf = useRef(() => {})
 
 
   useEffect(() => {
@@ -6212,7 +6216,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       navigation !== chapterNavigationRef.current
       || loaded.chapterNumber !== number
       || loaded.paragraphs.length === 0
-    ) return
+    ) {
+      if (navigation === chapterNavigationRef.current) nrAwaitedRef.current = null
+      return
+    }
     enterChapter(number, landing, !tocOpen, loaded.paragraphs.length)
     setReaderLoadError('')
     setChapterCoverTitle(null)
@@ -6299,6 +6306,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       || loaded.paragraphs.length === 0
     ) {
       if (navigation === chapterNavigationRef.current) {
+        nrAwaitedRef.current = null
         if (preserveAudioSession) listen.stop()
         keepPlayingChapterRef.current = null
         setAudioChapterTransitioning(false)
@@ -6652,8 +6660,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // reader after a transport button was clicked, matching existing use.
       if (event.key === ' ' && target instanceof HTMLElement && target.closest('button,a,summary,[role=button]')) return
       event.preventDefault()
-      if (direction > 0) goNext()
-      else goPrev()
+      nrLandLeaf.current()
+      if (direction > 0) goNextRef.current()
+      else nrGoPrevRef.current()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -7253,6 +7262,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!book.chapters.some(ch => ch.number === place.chapterNumber) || (chat && chat.bookId !== bookId)) return
     const chapter = book.chapters.find(ch => ch.number === place.chapterNumber)!
     const remembered = chapterOnly ? recentChapterPlace(readPositionState(), bookId, chapter, prefs.primaryEdition) : null
+    nrChosenRef.current += 1
     setNotebookReturn(null)
     if (place.chapterNumber !== book.chapterNumber && readToEndRef.current === book.chapterNumber && !temporaryHold) markChapterFinished(book.chapterNumber)
     setTocOpen(false)
@@ -10468,15 +10478,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     nrPulledOver.current = !!nrChapterTurnRef.current
   }
   const nrChapterAwaited = () => nrAwaitedRef.current?.navigation === chapterNavigationRef.current && nrAwaitedRef.current.number !== book.chapterNumber
-  const nrPullNow = useRef<NrPull>(null!)
+  const nrPullNow = useRef<Omit<NrPull, 'land'>>(null!)
   nrPullNow.current = {
     free: () => !!nrSpreadLeaves && nrLayout === 'spread' && !nrSingle && !nrLoadingChapter && !initialResolving && !nrOpeningBusy && !nrFrontShown && !nrFront && !nrEndOpen && !chapterCoverTitle && !readerLoadError && !modern.wait
       && !nrReadTitlePair.current && !keyboardPageTurnsBlocked && !desktopAskOpen && !callOpen && !bookSwitcherOpen && !superMenuOpen && superSheet === null && accountPrompt === null,
-    asked: () => chapterNavigationRef.current,
+    asked: () => chapterNavigationRef.current + nrChosenRef.current,
     beside: direction => nrChapterAwaited() ? 'wait' : direction > 0 && modernBlocksNextRef.current ? null : nrBesideNow(direction),
     turn: direction => { if (nrChapterAwaited()) return; if (direction > 0) goNextRef.current(); else nrGoPrevRef.current() },
   }
-  const nrPull = useRef<NrPull>({ free: () => nrPullNow.current.free(), beside: direction => nrPullNow.current.beside(direction), turn: direction => nrPullNow.current.turn(direction), asked: () => nrPullNow.current.asked() }).current
+  const nrPull = useRef<NrPull>({ free: () => nrPullNow.current.free(), beside: direction => nrPullNow.current.beside(direction), turn: direction => nrPullNow.current.turn(direction), asked: () => nrPullNow.current.asked(), land: nrLandLeaf }).current
   // The chapter's text is late (its loading leaf shows, N-11) or failed (N-64): lift the held spread, no turn.
   useEffect(() => {
     if (nrLoadingChapter || readerLoadError) cancelNrChapterTurn()

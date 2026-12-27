@@ -70,7 +70,9 @@ export interface NrBeside {
 }
 export interface NrPull { free: () => boolean; beside: (direction: Direction) => NrBeside | 'wait' | null; turn: (direction: Direction) => void
   /** Counts every move the reader asks for, also one whose chapter has not come yet. */
-  asked: () => number }
+  asked: () => number
+  /** Set here, called by the reader before a key turns the page: a page falling into its turn lands first. */
+  land: { current: () => void } }
 
 /**
  * A page pulled by hand, from the press that lifts it to the page it leaves standing.
@@ -316,6 +318,7 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
 
   componentDidMount() {
     if (!this.layer) return
+    if (this.props.pull) this.props.pull.land.current = () => { if (this.pulled?.at === 'falling') this.land(this.pulled) }
     // Once the first page has settled: the reader's first bundle carries none of it.
     const load = () => { if (!this.gone) void import('./leafPull').then(({ pullEdge }) => { if (!this.gone && this.layer) this.unhear = pullEdge(this.layer, this.port) }).catch(() => {}) }
     if (typeof requestIdleCallback === 'function') requestIdleCallback(load, { timeout: 3000 }); else window.setTimeout(load, 1200)
@@ -334,7 +337,6 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     lift: (direction, y) => this.lift(direction, y),
     turn: direction => this.props.pull?.turn(direction),
     moves: () => this.moves(),
-    settle: () => { if (this.pulled?.at === 'falling') this.land(this.pulled); else this.cancel() },
     cancel: () => this.cancel(),
   }
 
@@ -646,7 +648,7 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     this.sized.observe(book)
   }
 
-  componentWillUnmount() { this.gone = true; this.unhear?.(); this.clear() }
+  componentWillUnmount() { this.gone = true; if (this.props.pull) this.props.pull.land.current = () => {}; this.unhear?.(); this.clear() }
 
   /** While copies of the marks turn with their pages, the marks themselves are out of sight (marking/styles.lazy.css). */
   private turning(on: boolean) {

@@ -210,6 +210,9 @@ const hands = async () => {
   // Let go past the turn, and called off as it falls.
   await page.evaluate(() => window.addEventListener('pointerup', () => queueMicrotask(() => { window.fell = document.querySelector('.nr-soft-leaf .nr-strip')?.getAnimations()[0]?.playState === 'running'; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) }), { once: true, capture: true }))
   await held.up(); await stays('Escape as it falls'); check(await page.evaluate(() => window.fell), 'Escape as it falls: it was falling')
+  held = await lifted(page, 'right'); await held.to(.6); await page.waitForTimeout(150)
+  await page.evaluate(() => window.addEventListener('pointerup', () => queueMicrotask(() => { for (const key of ['Shift', 'Home', 'ArrowDown']) window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); window.dispatchEvent(new Event('blur')) }), { once: true, capture: true }))
+  await held.up(); await stays('keys that turn nothing, then the window left as it falls')
   held = await lifted(page, 'right'); await held.to(.9); await page.evaluate(() => window.dispatchEvent(new Event('blur'))); await held.up(); await stays('the window left')
   held = await lifted(page, 'right'); await held.to(.9); await page.waitForTimeout(100)
   const frames = await page.evaluate(() => new Promise(done => { const at = []; const tick = () => { at.push(document.querySelector('.nr-soft-leaf .nr-strip').getAnimations().map(a => [a.playState, a.currentTime]).join()); if (at.length < 20) requestAnimationFrame(tick); else done(new Set(at).size) }; tick() }))
@@ -326,7 +329,7 @@ const touch = async () => {
   const cold = await open({ context: tablet, wait: 2500, slow: name => /softLeaf/i.test(name) }); await cold.keyboard.press('ArrowRight'); await cold.waitForTimeout(1500); await landed(cold, 1500); await settled(cold)
   const before = await where(cold), kept = await saved(cold), finger = await hand(cold, 'right', { finger: true }); await finger.to(.3)
   const at = await leaf(cold); check(!at && await comes(cold), 'a finger held still while the leaf loads: the page lifts under it', { at })
-  await cold.waitForTimeout(400); await finger.up(); await cold.waitForTimeout(600); await landed(cold)
+  await finger.up(); await cold.waitForTimeout(600); await landed(cold)
   check(await where(cold) === before && await saved(cold) === kept, 'and lies back down, the place unmoved')
   await cold.context().close()
 }
