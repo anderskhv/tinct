@@ -55,8 +55,7 @@
 }
 
 :root{--paste-serif:'Tinct Paste Garamond','EB Garamond',Georgia,'Times New Roman',serif}
-/* "Add your own" (add-choices.js): three equal choices, Upload, Insert link and Paste text, in the library's pop-up
-   (signed in and out) and on /byob. The same three rows on every size since 26 Dec 2026 (design audit, approved by
+/* The three choices of 9 Nov 2026, Upload, Insert link and Paste text, on /byob (the library's windows are one page). The same three rows on every size since 26 Dec 2026 (design audit, approved by
    Anders): icon, label, one short muted line at the right. System UI for all of it; the title stays in Playfair. */
 .add-choices{margin:6px 0 0;border-top:1px solid var(--tui-line,rgba(238,231,208,.18))}
 .add-choice{box-sizing:border-box;display:flex;align-items:center;gap:16px;width:100%;min-width:0;min-height:66px;padding:0 2px;border:0;border-bottom:1px solid var(--tui-line,rgba(238,231,208,.18));background:none;color:var(--tui-ink,#eee7d0);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .16s ease}
@@ -105,42 +104,92 @@
 .guest-pdf button:hover{color:#eee7d0}
 .own-start-rights{margin:0 0 20px;font:15px/1.5 var(--tui-font-ui,system-ui,sans-serif);color:#a9ad9a}
 
-/* Playfair Display for its titles: the library does not load /fonts/tinct-fonts.css (as the Garamond above). */
-@font-face { font-family: 'Tinct Add Playfair'; font-style: normal; font-weight:400 900; font-display: swap; src: url(/fonts/74f68921-nuFiD-vYSZviVYUb_rj3ij__anPXDTLYgEM86xRbPQ.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: 'Tinct Add Playfair'; font-style: normal; font-weight:400 900; font-display: swap; src: url(/fonts/fdd6c391-nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgEM86xQ.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-/* The add pop-up on paper (26 Dec 2026, design audit, approved by Anders; both the signed-in pop-up and the signed-out
-   sheet): the sign-in sheet's cream paper and ink over the dimmed library, a bottom sheet on a phone. Only the pop-ups:
-   /byob keeps the room's colours, given as fallbacks above. On e-ink the tui tokens win (tinct-ui.css). */
-.add-paper.add-paper{--tui-font-display:'Tinct Add Playfair','Playfair Display',Georgia,'Times New Roman',serif}
-.add-paper[data-tui-theme=light]{--tui-ink:#14110d;--tui-ink-muted:#6a6256;--tui-ink-faint:#756c5e;--tui-line:#d9d2c2;--tui-line-strong:#c8c0ae;--tui-paper:#fffdf8;--tui-primary:#14110d;--tui-on-primary:#f7f3ea;--tui-scrim:rgba(8,12,9,.66);--tui-shadow-dialog:0 30px 80px rgba(0,0,0,.7)}
-.add-paper .tui-dialog.add-own{width:min(560px,100%);padding:30px 34px 32px;border:0;color:var(--tui-ink)}
-.add-paper .tui-dialog__head{align-items:center;margin-bottom:16px}
-.add-paper .tui-dialog.add-own .tui-dialog__title{font:600 30px/1.15 var(--tui-font-display);letter-spacing:-.01em;overflow-wrap:anywhere}
-.add-paper .tui-close{margin:0 -7px 0 0;background:none;color:var(--tui-ink)}
-.add-paper .add-own-back{margin:0 0 0 -8px;color:var(--tui-ink)}
-.add-paper :is(.tui-dialog__body,.tui-dialog__fine,.own-start-rights,.tui-check){font:400 15px/1.5 var(--tui-font-ui);color:var(--tui-ink-muted)}
-.add-paper :is(.own-file-message,.own-file-status){color:var(--tui-ink)}
-.add-paper .tui-check{gap:12px}
-.add-paper .tui-check input{width:20px;height:20px;margin-top:1px}
-.add-paper .tui-btn{min-height:48px;padding:0 24px;font-size:15px}
-.own-file-card{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:14px 16px;border:1px solid var(--tui-line-strong,#c8c0ae);border-radius:12px;background:var(--tui-paper,#fffdf8);color:var(--tui-ink,#14110d);font:600 16px/1.35 var(--tui-font-ui,system-ui,sans-serif)}
-.own-file-card svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.own-file-card strong{min-width:0;font-weight:600;overflow-wrap:anywhere}
-.add-paper :is(.own-paste-error,.own-link-error){color:#9a2f16}
-.add-paper :is(.own-start-status,.own-start-note,.paste-meta,.guest-pdf button){color:var(--tui-ink-muted)}
-.add-paper .guest-pdf,.add-paper .guest-pdf button:hover{color:var(--tui-ink)}
-.add-paper .tui-dialog__title.paste-title{color:var(--tui-ink)}
-.add-paper .paste-title__text{text-decoration-color:rgba(20,17,13,.35)}
-.add-paper .paste-title__text:focus-visible{text-decoration-color:rgba(20,17,13,.75)}
-.add-paper :is(.paste-title__text,.paste-box):empty::before{color:var(--tui-ink-faint)}
-.add-paper .paste-title__pencil svg{stroke:var(--tui-ink-faint)}
-.add-paper .paste-wrap{border-color:var(--tui-line-strong);background:var(--tui-paper)}
-.add-paper .paste-wrap:focus-within{border-color:var(--tui-focus)}
-.add-paper .paste-box{color:var(--tui-ink);color-scheme:light}
-.add-paper .paste-box blockquote{border-left-color:var(--tui-line-strong)}
-.add-paper .own-start.is-over{outline-color:var(--tui-ink)}
+/* Add your own on the library's front (add-front.js; style D, Anders, 27 Dec 2026: "lets do that style"): no window.
+   One spacing scale (8 16 24 32 48) and one type scale (13 15 17 40), everything from one left edge, targets 44px. */
+.add-front{--tui-ink:#f0e8d2;--tui-ink-muted:#d3ccb6;--tui-ink-faint:#bdb7a1;--tui-line:#f0e8d233;--tui-line-strong:#f0e8d25c;--tui-primary:#f0e8d2;--tui-on-primary:#17231c;--tui-focus:#f0e8d2;--tui-hover:#f0e8d214;--front-field:#0d1511e0;--front-x:max(32px,2.5vw)}
+.tui-scrim.add-front{align-items:center;justify-content:flex-start;padding:80px var(--front-x) calc(var(--front-floor,0px) + 16px);background:none;overflow:auto;color-scheme:dark}
+.tui-scrim.add-front[data-front=false]{background:#0e1410}
+.add-front .tui-dialog.add-own{width:min(560px,100%);max-height:100%;padding:4px;margin:0 -4px;overflow:auto;border:0;border-radius:0;background:none;box-shadow:none;color:var(--tui-ink)}
+.add-front[data-front=true] .tui-dialog.add-own{margin-top:clamp(0px,14vh,140px)}
+.add-front .add-own>.tui-dialog__head{align-items:center;gap:8px;margin:0 0 24px}
+.add-front .add-own>.tui-dialog__head>.tui-dialog__title,.add-front .add-own>.tui-dialog__head>.tui-dialog__title.paste-title{font:400 40px/48px Georgia,'Times New Roman',serif;letter-spacing:-.01em;color:var(--tui-ink);overflow-wrap:anywhere}
+.paste-title[data-named=false] .paste-title__text{text-decoration:none;cursor:default}
+.paste-title[data-named=false] .paste-title__text::before{color:inherit}
+.paste-title[data-named=false] .paste-title__pencil{display:none}
+.add-front .paste-title[data-named=true]{font-size:32px;line-height:40px}
+.add-front .add-own-back{width:44px;height:44px;margin:0 0 0 -12px}
+/* The line. A text opens it into a page, its words where they will be read. */
+.add-entry__bar{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:56px;padding:5px;border:1px solid var(--tui-line-strong);border-radius:28px;background:var(--front-field)}
+.add-entry__bar:focus-within{border-color:var(--tui-ink)}
+.add-entry__bar.is-file{display:block;min-height:0;padding:0;border:0;background:none}
+.add-entry__bar .paste-wrap,.add-entry__bar .paste-wrap:focus-within{grid-column:1;border:0;border-radius:0;background:none}
+.add-entry__bar .paste-box{height:auto;min-height:44px;max-height:92px;padding:10px 16px 10px 20px;font:400 17px/24px var(--tui-font-ui,system-ui,sans-serif);color:var(--tui-ink)}
+.add-entry__bar .paste-box p{margin:0}
+/* A link stays on its one line, however long. */
+.add-entry__bar[data-lines=one] .paste-box:not(:empty){white-space:nowrap;overflow:auto hidden;scrollbar-width:none}
+.add-entry__bar .paste-box:empty::before{color:var(--tui-ink-faint);white-space:nowrap}
+.add-entry__bar .paste-meta{margin:0;padding-left:20px;font-size:13px;color:var(--tui-ink-muted);font-variant-numeric:tabular-nums}
+.add-entry__bar[data-lines=one] .paste-meta{display:none}
+.add-entry__bar[data-lines=page] .paste-wrap{grid-column:1/-1;margin-bottom:8px}
+.add-entry__bar[data-lines=page] .paste-box{height:clamp(96px,calc(100dvh - var(--front-floor,0px) - 380px),240px);max-height:none;padding-top:16px;font:400 17px/1.5 var(--paste-serif)}
+.add-entry__bar[data-lines=page] .paste-box p+p{text-indent:1.2em}
+.add-front .tui-btn{min-height:44px;padding:0 20px;border-radius:999px;font:600 15px/20px var(--tui-font-ui,system-ui,sans-serif);white-space:nowrap}
+.add-front .tui-btn[hidden]{display:none}
+.add-front .tui-btn--secondary{border-color:var(--tui-line-strong);color:var(--tui-ink);font-weight:500}
+.add-front .own-file-close{min-width:44px;min-height:44px;margin-top:8px;padding:0;border:0;background:none;color:var(--tui-ink-muted);font:400 15px/20px var(--tui-font-ui,system-ui,sans-serif);text-align:left;cursor:pointer}
+.add-front .own-file-close:hover{color:var(--tui-ink)}
+.add-front .own-file-close:focus-visible{outline:2px solid var(--tui-focus);outline-offset:4px;border-radius:4px}
+.add-front :is([data-busy],[data-step=rights]:has(.own-file-cancel))>.own-file-close{visibility:hidden}
+/* What is said on the way: the same edge, one size. */
+.add-front :is(.tui-dialog__body,.tui-dialog__fine,.own-start-rights,.own-start-status,.add-entry__note,.own-paste-error,.guest-pdf,.tui-check){margin:0 0 16px;font:400 15px/22px var(--tui-font-ui,system-ui,sans-serif);color:var(--tui-ink-muted)}
+.add-front :is(.own-start-status,.own-paste-error,.tui-dialog__fine):empty{display:none}
+.add-front .add-entry__bar~:is(.own-paste-error,.own-start-status,.add-entry__note){margin:12px 0 0;padding-left:20px}
+.add-front .add-entry__bar~.add-entry__note{position:absolute;left:4px;bottom:4px;display:flex;align-items:center;min-height:44px;margin:0;padding-left:64px;font-size:13px;line-height:18px;pointer-events:none}.add-front .add-entry__note[hidden]{display:none}
+.add-front :is(.own-file-status,.own-queue__name){color:var(--tui-ink)}
+.add-front .own-paste-error{color:#ffc2b0}
+.add-front .tui-dialog__actions{flex-direction:row;justify-content:flex-start;gap:8px;margin:24px 0 0}
+.add-front .tui-dialog__actions .tui-btn{width:auto}
+.add-front .own-file-actions .own-file-cancel{order:2}
+.add-front .own-file-card{display:block;margin:0 0 16px;padding:0;border:0;background:none;color:var(--tui-ink);font:400 17px/24px var(--tui-font-ui,system-ui,sans-serif)}
+.add-front .own-file-card strong{font-weight:600;overflow-wrap:anywhere}
+.add-front .own-queue{max-height:min(38vh,300px)}
+.add-front .is-over{outline:1px dashed var(--tui-ink);outline-offset:4px}
+/* The front's own words step aside for the line; its book and its scene stay. */
+html.adding-own :is(.hero-copy,.rt-info){visibility:hidden}
+html[data-eink] .add-front{--tui-ink:#000;--tui-ink-muted:#000;--tui-ink-faint:#333;--tui-line:#000;--tui-line-strong:#000;--tui-primary:#000;--tui-on-primary:#fff;--tui-focus:#000;--front-field:#fff;color-scheme:light}
+html[data-eink] .tui-scrim.add-front[data-front=false]{background:#fff}
+html[data-eink] .add-front .add-entry__bar{border-width:2px}
+html[data-eink] .add-front .add-entry__bar.is-file{border:0}
+html[data-eink] .add-front .own-paste-error{color:#000}
+/* A half-width window: clear of the book beside it. */
+@media (min-width:700px) and (max-width:1000px){.add-front[data-front=true] .tui-dialog.add-own{width:min(560px,60vw)}}
 @media (max-width:699px){
- .tui-scrim.add-paper{padding:0}
- .add-paper .tui-dialog.add-own{width:100%;max-height:calc(100dvh - 24px);border-radius:20px 20px 0 0;padding:26px 20px max(30px,env(safe-area-inset-bottom))}
- .add-paper .tui-dialog.add-own .tui-dialog__title{font-size:27px}
+ .add-front{--front-x:20px}
+ .tui-scrim.add-front{align-items:flex-end;padding-top:64px}
+ .tui-scrim.add-front[data-front=false]{align-items:center}
+ .add-front[data-front=true] .tui-dialog.add-own{margin-top:0}
+ .add-front .add-own>.tui-dialog__head{margin-bottom:8px}
+ .add-front .own-file-close{margin-top:0}
+ .add-front .add-own>.tui-dialog__head>.tui-dialog__title,.add-front .add-own>.tui-dialog__head>.tui-dialog__title.paste-title{font-size:34px;line-height:40px}
+ .add-front .paste-title[data-named=true]{font-size:26px;line-height:32px}
+ .add-front .tui-btn{padding:0 16px}
+ .add-entry__bar .paste-box{padding-inline:16px 8px}
+ .add-entry__bar .paste-meta{padding-left:16px}
+ /* A text needs the room the book stands in. */
+ html.adding-own:has(.add-front [data-lines=page]) :is(#hero-book,.rt-stage){visibility:hidden}
 }
+@media (max-width:359px){.add-front .add-entry__bar .paste-box:empty{font-size:15px}.add-front .add-entry__file.tui-btn{padding:0 12px;font-size:14px}}
+/* A quick question (Delete, Edit book details, Remove): the reader's own small white card (style A). */
+.add-card[data-tui-theme=light]{--tui-surface:#fdfdfb;--tui-ink:#1a1814;--tui-ink-muted:#6a675f;--tui-line:#0000;--tui-line-strong:#1a18143d;--tui-primary:#1a1814;--tui-on-primary:#fdfdfb;--tui-focus:#1f5a70;--tui-scrim:#0007}
+.add-card .tui-dialog{width:min(400px,100%);padding:24px;border-radius:14px;color-scheme:light}
+.add-card .tui-dialog__head{margin:0 0 8px}
+.add-card .tui-dialog__title{font:600 17px/24px var(--tui-font-ui,system-ui,sans-serif);letter-spacing:0;overflow-wrap:anywhere}
+.add-card .tui-dialog__body{margin:0;font:400 15px/22px var(--tui-font-ui,system-ui,sans-serif);color:var(--tui-ink-muted)}
+.add-card .tui-dialog__body:empty{display:none}
+.add-card .tui-dialog__actions{flex-direction:row;justify-content:flex-end;gap:8px;margin-top:24px}
+.add-card .tui-dialog__actions .tui-btn{width:auto;min-height:44px;padding:0 20px;font:600 15px/20px var(--tui-font-ui,system-ui,sans-serif)}
+.add-card .tui-dialog__actions .tui-btn--secondary{border-color:#0000;background:none;font-weight:400}
+.add-card .own-paste-field{gap:4px;margin:16px 0 0;font:400 13px/20px var(--tui-font-ui,system-ui,sans-serif);color:var(--tui-ink-muted)}
+.add-card .own-paste-field input{height:44px;padding:0 12px;border:1px solid #0000;border-radius:10px;background:#f0efea;color:var(--tui-ink);font:400 16px/24px var(--tui-font-ui,system-ui,sans-serif)}
+.add-card .own-paste-field input:focus{border-color:var(--tui-ink);outline:none}
+html[data-eink] .add-card .tui-dialog{border:2px solid #000}

@@ -982,7 +982,7 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     let resolve!: (yes:boolean)=>void
     const go=vi.fn(), opening=addToTinct.openFileEntry(entry(),{access:()=>new Promise<boolean>(r=>{resolve=r}),go,engine:fakeEngine().engine})
     expect(dialog()?.textContent).not.toContain('Checking your account')
-    expect(dialog()?.querySelector('.add-choice[data-choice="upload"]')).not.toBeNull()
+    expect(dialog()?.querySelector('.add-entry__file')).not.toBeNull()
     await Promise.resolve()
     ;(dialog()!.querySelector('.own-file-close') as HTMLButtonElement).click()
     resolve(true);await opening
@@ -1024,7 +1024,7 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     vi.unstubAllGlobals()
   })
 
-  it('shows "Add your own" with its three choices, Upload opening the file picker, without leaving the page', async () => {
+  it('shows "Add your own" with one line to paste on and a link to the file picker, without leaving the page', async () => {
     window.history.replaceState(null, '', '/library?sharedReader=1')
     document.documentElement.classList.add('signed-in')
     const go = vi.fn()
@@ -1032,20 +1032,15 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     expect(go).not.toHaveBeenCalled()
     const box = dialog()!
     expect(box.querySelector('[role="dialog"]')?.getAttribute('aria-modal')).toBe('true')
-    // "Add your own" (Anders, 9 Nov 2026): the title and exactly three equal choices, no other links or helper lines.
-    expect(box.querySelector('h2')?.textContent).toBe('Add your own')
-    const choices = [...box.querySelectorAll('.own-file-content .add-choice')] as HTMLButtonElement[]
-    expect(choices.map(b => [b.dataset.choice, b.querySelector('.add-choice__label')?.textContent, b.querySelector('.add-choice__line')?.textContent])).toEqual([
-      ['upload', 'Upload', 'PDF, EPUB, text'], ['link', 'Insert link', 'An article online'], ['paste', 'Paste text', 'Any text you copied'],
-    ])
-    expect(box.querySelector('.own-file-content')?.textContent).toBe('UploadPDF, EPUB, textInsert linkAn article onlinePaste textAny text you copied')
-    expect(box.querySelectorAll('.own-file-content a, .own-file-content p, .paste-quiet-link')).toHaveLength(0)
-    expect(choices[0].getAttribute('aria-labelledby') && document.getElementById(choices[0].getAttribute('aria-labelledby')!)?.textContent).toBe('Upload')
+    // One page (Anders, 27 Dec 2026): a line for a link or text, and the file link; no other links or helper lines.
+    expect(box.querySelector('[role="dialog"]')?.getAttribute('aria-label')).toBe('Add your own')
+    expect(box.querySelector('.own-file-content')?.textContent).toBe('Choose a fileAdd')
+    expect(box.querySelectorAll('.own-file-content a, .own-file-content .add-choice, .paste-quiet-link')).toHaveLength(0)
     const input = box.querySelector('input[type="file"]') as HTMLInputElement
     expect(input.accept).toBe('application/pdf,.pdf,application/epub+zip,.epub,text/plain,.txt')
     expect(input.multiple).toBe(true)
     const picker = vi.spyOn(input, 'click').mockImplementation(() => {})
-    ;(box.querySelector('.add-choice[data-choice="upload"]') as HTMLButtonElement).click()
+    ;(box.querySelector('.add-entry__file') as HTMLButtonElement).click()
     expect(picker).toHaveBeenCalledTimes(1)
     // From the search field there is no second search to offer.
     expect(box.querySelector('.own-file-search')).toBeNull()
@@ -1073,7 +1068,7 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     await addToTinct.openFileEntry(entry(), { access: async () => true, go: vi.fn(), engine })
     choose(new File(['x'], 'book', { type: 'application/octet-stream' }))
     await vi.waitFor(() => expect(dialog()!.querySelector('[role="alert"]')?.textContent).toBe('This file could not be read from this device. If it is stored in the cloud, download it first, then choose it again.'))
-    await vi.waitFor(() => expect(dialog()!.querySelector('.add-choice[data-choice="upload"]')).not.toBeNull())
+    await vi.waitFor(() => expect(dialog()!.querySelector('.add-entry__file')).not.toBeNull())
   })
 
   it('adds an EPUB in place: rights once (the engine records it), kept, saved, then opens in the Tinct reader, never via Add a book’s page', async () => {
@@ -1122,7 +1117,7 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     await addToTinct.openFileEntry(entry(), { access: async () => true, go, engine: fakeEngine({ readError: 'Choose a PDF or EPUB file.' }).engine })
     choose(new File(['x'], 'notes.xyz'))
     await vi.waitFor(() => expect(dialog()!.querySelector('[role="alert"]')?.textContent).toBe('Choose a PDF or EPUB file.'))
-    await vi.waitFor(() => expect(dialog()!.querySelector('.add-choice[data-choice="upload"]')).not.toBeNull())
+    await vi.waitFor(() => expect(dialog()!.querySelector('.add-entry__file')).not.toBeNull())
     await addToTinct.openFileEntry(entry(), { access: async () => true, go, engine: fakeEngine({ epubError: 'This book is protected by DRM.' }).engine })
     choose(new File(['PK'], 'locked.epub'))
     await vi.waitFor(() => expect(dialog()!.querySelector('[role="alert"]')?.textContent).toBe('This book is protected by DRM.'))
@@ -1190,18 +1185,20 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     expect(dialog()).toBeNull()
   })
 
-  it.each(['0', '1'])('closes on its × and Escape, with no Cancel, and Insert link and Paste text only for sharedReader=%s', async shared => {
+  it.each(['0', '1'])('closes on Cancel and Escape (style D, Anders, 27 Dec 2026), and the line for a link or text only for sharedReader=%s', async shared => {
     window.history.replaceState(null, '', `/library?sharedReader=${shared}`)
     document.documentElement.classList.add('signed-in')
     await addToTinct.openFileEntry(entry(), { access: async () => true, go: vi.fn(), engine: fakeEngine().engine })
     expect(dialog()!.querySelector('.own-file-cancel')).toBeNull()
-    expect([...dialog()!.querySelectorAll('.own-file-content button')].map(b => (b as HTMLElement).dataset.choice)).toEqual(shared === '1'
-      ? ['upload', 'link', 'paste']
-      : ['upload'])
-    const close = dialog()!.querySelector('.tui-dialog__head .own-file-close') as HTMLButtonElement
-    expect(close.getAttribute('aria-label')).toBe('Close')
+    expect(dialog()!.querySelectorAll('.own-file-content .add-entry__file')).toHaveLength(1)
+    expect(dialog()!.querySelectorAll('.own-file-content .paste-box')).toHaveLength(shared === '1' ? 1 : 0)
+    const close = dialog()!.querySelector('.own-file-close') as HTMLButtonElement
+    expect(close.textContent).toBe('Cancel')
     close.click()
     expect(dialog()).toBeNull()
+    // The library behind it is as it was: its own words back, and free to scroll.
+    expect(document.documentElement.classList.contains('adding-own')).toBe(false)
+    expect(document.documentElement.style.overflow).toBe('')
     await addToTinct.openFileEntry(entry(), { access: async () => true, go: vi.fn(), engine: fakeEngine().engine })
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     expect(dialog()).toBeNull()
@@ -1220,7 +1217,7 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     button.click()
     await vi.waitFor(() => expect(dialog()).not.toBeNull())
     expect(search).not.toHaveBeenCalled()
-    await vi.waitFor(() => expect(dialog()!.querySelector('.add-choice[data-choice="upload"]')).not.toBeNull())
+    await vi.waitFor(() => expect(dialog()!.querySelector('.add-entry__file')).not.toBeNull())
     expect(dialog()!.querySelector('.own-file-search')).toBeNull()
     ;(dialog()!.querySelector('.own-file-close') as HTMLButtonElement).click()
     expect(search).not.toHaveBeenCalled()

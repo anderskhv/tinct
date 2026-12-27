@@ -14,10 +14,11 @@ import {shortTitle} from '../book-title.js?v=20261009owncover';
 import {addToTinctEnabled,isPublicBookId,modernEditionsEnabled,groupSearchResults,freeRow,importSource,personName,inTinct,mergePublicBooks,PUBLIC_BOOKS_INDEX_URL,PUBLIC_BOOKS_INDEX_FETCH,IMPORT_LANGUAGES,REGISTRY_GUTENBERG_IDS} from '../public-books.js?v=20261009rel10';
 import {sharedReaderEnabled} from '../shared-reader-activation.js?v=20261023activate';
 import {importedReaderHref,addEngine,loadFileEngine,pasteTooLong,pasteBook,savePastedText,keepOwnFile,noteAdded,draftFromLink,isFileLink,importFile} from './own-add.js?v=20261111link';
-import {pasteBox} from './paste-box.js?v=20261109add3';
 import {htmlText} from './paste-text.js?v=20261109add3';
 import {createQueue,prepareQueuedFile,isTextFile,QUEUE_COPY} from './own-queue.js?v=20261109add3';
-import {ADD_TITLE,LINK_COPY,choiceList,filesRoute,linkForm,backButton,fileCard} from './add-choices.js?v=20261226paper';
+import {ADD_TITLE,filesRoute,fileCard} from './add-choices.js?v=20261227front';
+import {seatOnFront} from './add-front.js?v=20261227front';
+import {addEntry} from './add-entry.js?v=20261227front';
 export {addEngine,loadFileEngine};
 
 /** The page's account state: boot.js sets the class from the signed-in cookie; the reading bridge keeps it in step with Supabase (library2:auth). */
@@ -150,66 +151,66 @@ let batch=null;
 /** Close the pop-up (if open), focus back on what opened it. A queue still running carries on. */
 export function closeFileDialog(){
  if(!openDialog)return;
- const {layer,from,onKey}=openDialog;openDialog=null;
+ const {layer,from,onKey,unseat}=openDialog;openDialog=null;
  if(batch){batch.draw=null;if(batch.done)batch=null;}
- removeEventListener('keydown',onKey,true);layer.remove();from?.focus?.({preventScroll:true});
+ removeEventListener('keydown',onKey,true);layer.remove();unseat();from?.focus?.({preventScroll:true});
 }
 /** The queue, for tests and the page: its items ({name, status, reason, note, key}) or null. */
 export const ownQueue=()=>batch?.queue?.items||null;
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
 const button=(cls,text)=>{const b=make('button',cls,text);b.type='button';return b;};
 /**
- * The "Add your own" pop-up: Upload, Insert link and Paste text, and a × to close (Anders, 9 Nov 2026);
+ * "Add your own" on the library's front (add-front.js; style D, Anders, 27 Dec 2026): one line, and Cancel;
  * `onSearch` is still accepted from the + buttons but no longer shown. A chosen file, link or text
  * is added in the pop-up, with its progress there; `go` then opens the book.
  */
 export function openFileDialog({from=null,onSearch=null,checking=false,authorize=async()=>true,assessPdf=bytes=>addEngine().then(api=>api.assessPdf?.(bytes)),engine=loadFileEngine,go=href=>location.assign(href),keep=putHandoff,fallback=ADD_FILE_HANDOFF_PAGE,showShelf=showMyShelf}={}){
  closeFileDialog();
  // Tinct UI's dialog (/lab/tinct-ui.css, docs/design-system.md) in the library's dark room.
- const layer=make('div','tui-scrim own-file-layer add-paper');layer.dataset.testid='own-file-dialog';layer.dataset.tuiTheme='light';
+ const layer=make('div','tui-scrim own-file-layer');layer.dataset.testid='own-file-dialog';
  const box=make('div','tui-dialog own-file-dialog add-own');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','own-file-title');
  const title=make('h2','tui-dialog__title',OWN_BOOK_COPY.title);title.id='own-file-title';
  const head=make('div','tui-dialog__head');head.append(title);
- // Closed with the × (Tinct UI's .tui-close), not a Cancel button (Anders, 15 Oct 2026).
- const close=button('tui-close own-file-close','');close.setAttribute('aria-label',OWN_BOOK_COPY.close);
- close.innerHTML='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="m3 3 8 8M11 3l-8 8"/></svg>';
- close.onclick=()=>{if(!box.dataset.busy)closeFileDialog();};head.append(close);
+ const close=button('own-file-close',OWN_BOOK_COPY.cancel);
+ close.onclick=()=>{if(!box.dataset.busy)closeFileDialog();};
  // Several at once (9 Nov 2026): one file keeps the one-file path below exactly; more go to the queue.
  const input=make('input');input.type='file';input.accept=fileAccept();input.multiple=true;input.hidden=true;input.className='own-file-input';
  const content=make('div','own-file-content');
- box.append(head,content,input);layer.append(box);document.body.append(layer);
+ box.append(head,content,input,close);layer.append(box);document.body.append(layer);
+ const unseat=seatOnFront(layer);
  // While a file is being added, the pop-up stays until the book opens.
  const onKey=event=>{if(event.key==='Escape'&&!box.dataset.busy){event.preventDefault();event.stopPropagation();closeFileDialog();}};
  addEventListener('keydown',onKey,true);
- openDialog={layer,from,onKey};
+ openDialog={layer,from,onKey,unseat};
  layer.addEventListener('click',event=>{if(event.target===layer&&!box.dataset.busy)closeFileDialog();});
  let ready=null;const api=()=>{if(!ready){ready=engine();ready.catch(()=>{ready=null;});}return ready;};
  // Warm the engine while the reader picks a file.
  api().catch(()=>{});
- const step=(name,...children)=>{box.dataset.step=name;content.replaceChildren(...children);};
+ // The queue goes on without its list: closing that is not a cancel.
+ const step=(name,...children)=>{box.dataset.step=name;close.textContent=name==='queue'?OWN_BOOK_COPY.close:OWN_BOOK_COPY.cancel;content.replaceChildren(...children);};
  const actions=(...list)=>{const row=make('div','tui-dialog__actions own-file-actions');row.append(...list);return row;};
  let pastePending=null,pasteDraft=null;
- // The back chevron before the title (Insert link, Paste text), or none.
- let back=null;
- const setBack=onBack=>{back?.remove();back=onBack?backButton(onBack):null;if(back)head.prepend(back);};
- // The plain heading ("Add your own"), as before the Paste window made the title the heading.
- const plainHead=(text=OWN_BOOK_COPY.title)=>{setBack(null);box.classList.remove('paste-dialog');title.className='tui-dialog__title';delete title.dataset.empty;title.textContent=text;};
- // The three choices and nothing else (Anders, 9 Nov 2026); the × in the head closes. Insert link and Paste
- // text go through the shared reader's pasted-text path, so they are offered where it is on.
- const chooseStep=(message='')=>{
+ // The plain heading ("Add your own"), as before a pasted text's title took its place.
+ const plainHead=(text=OWN_BOOK_COPY.title)=>{box.classList.remove('paste-dialog');title.className='tui-dialog__title';delete title.dataset.empty;delete title.dataset.named;title.textContent=text;box.setAttribute('aria-labelledby','own-file-title');box.removeAttribute('aria-label');};
+ // One page for a link, a text or a file (approved drawing, Anders, 27 Dec 2026); the × in the head closes.
+ // A link and a text go through the shared reader's pasted-text path, so they are offered where it is on.
+ function entryStep({message='',link='',draft=null}={}){
   delete box.dataset.busy;
   plainHead();
-  const parts=[];
-  if(message){const alert=make('p','tui-dialog__body own-file-message',message);alert.setAttribute('role','alert');parts.push(alert);}
-  parts.push(choiceList({
+  const entry=addEntry({heading:title,canPaste:pasteEnabled(),message,link,draft,
    // The picker opens on this tap (browsers allow a file picker only from a user's own click).
-   upload:()=>input.click(),
-   link:pasteEnabled()?()=>{linkDraft=null;linkStep();}:null,
-   paste:pasteEnabled()?()=>{pasteDraft=null;pasteStep();}:null,
-  }));
-  step('choose',...parts);
-  content.querySelector('.add-choice')?.focus({preventScroll:true});
- };
+   onFile:()=>input.click(),
+   onState:state=>{box.dataset.step=state;},
+   onAdd:({url,draft:read})=>url?void addLink(url,entry):void addText(read,entry)});
+  if(entry.paste){box.classList.add('paste-dialog');box.removeAttribute('aria-labelledby');box.setAttribute('aria-label',OWN_BOOK_COPY.title);}
+  step(entry.empty()?'choose':'paste',...entry.parts);
+  // A text file read here is a draft like any other from now on.
+  if(draft?.plain!==undefined)pasteDraft={uid:draft.uid,...entry.paste.read()};
+  entry.focus();
+ }
+ const chooseStep=(message='')=>{linkDraft=null;pasteDraft=null;entryStep({message:typeof message==='string'?message:''});};
+ const linkStep=(message='',link=linkDraft?.url||'')=>entryStep({message,link});
+ const pasteStep=(message='')=>entryStep({message,draft:pasteDraft});
  const progress=value=>{
   box.dataset.busy='1';
   if(box.dataset.step!=='progress'){
@@ -249,26 +250,19 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
    noteAdded(added.key);go(importedReaderHref(added.href));
   }catch(error){retry(error?.message||'This text could not be added. Try again.');}
  }
- // Insert link (approved mockup, 9 Nov 2026): a back chevron, one field "Link to an article" and Add. The
- // article is fetched once by Tinct's server (own-add.js draftFromLink) and added as pasted text is. On a
- // failure the step comes back with the reason and the link still in the field.
+ // A link: the article is fetched once by Tinct's server (own-add.js draftFromLink) and added as pasted text is.
+ // On a failure the page comes back with the reason and the link still on it.
  let linkDraft=null;
- function linkStep(message='',value=linkDraft?.url||''){
-  delete box.dataset.busy;
-  plainHead(LINK_COPY.title);setBack(()=>{linkDraft=null;chooseStep();});
-  const form=linkForm({value,message,onSubmit:url=>void addLink(url),buttonClass:'tui-btn tui-btn--primary',inputClass:'tui-input',actionsClass:'tui-dialog__actions'});
-  step('link',form.el);
-  form.focus();
- }
  let linking=false;
- async function addLink(url){
+ async function addLink(url,entry=null){
   if(linking)return;
   linking=true;
   const again=message=>{linking=false;linkStep(message,url);};
-  content.querySelector('.add-link__add')?.setAttribute('disabled','');
+  if(!linkDraft&&pasteDraft?.fromHandoff)linkDraft={uid:pasteDraft.uid||'',fromHandoff:true};
+  entry?.busy(true);
   if(!await authorize()||!layer.isConnected){linking=false;if(layer.isConnected)linkStep('',url);return;}
   linkDraft={...linkDraft,url};
-  plainHead(LINK_COPY.title);
+  plainHead();
   progress(.05);
   let host='';try{host=new URL(url).hostname.replace(/^www\./,'');}catch{/* checked by the server */}
   note(`Importing the article from ${host}…`);
@@ -291,44 +285,15 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
   if(tooLong){again(tooLong);return;}
   await addPasted({html:article.html,title:article.title||'Pasted text',author:article.author,uid:linkDraft?.uid||'',source:article.source},{fromHandoff:!!linkDraft?.fromHandoff,retry:again});
  }
- // The slim Paste window (approved mockup 01, 5 Nov 2026): the title is the heading, edited in place;
- // the byline and word count under it; the cleaned text in the box (paste-box.js); one Add button and,
- // since 9 Nov 2026, a back chevron to the three choices instead of "Choose a file instead". A link pasted
- // alone goes to Insert link. No rights step for pasted text. The draft lives only in the dialog
+ // A pasted text, its title edited in the heading. No rights step for it. The draft lives only in the dialog
  // (and, from /byob, in this browser's handoff until it is added).
- function pasteStep(message=''){
-  delete box.dataset.busy;
-  setBack(null);
-  box.classList.add('paste-dialog');
-  const paste=pasteBox({heading:title,placeholder:'Paste text',onLink:url=>{linkDraft={uid:pasteDraft?.uid||'',fromHandoff:!!pasteDraft?.fromHandoff};linkStep('',url);}});
-  setBack(()=>{pasteDraft=null;chooseStep();});
-  const alert=make('p','own-paste-error',message);alert.setAttribute('role','alert');
-  const save=button('tui-btn tui-btn--primary tui-btn--lg own-paste-save','Add');
-  const sync=()=>{save.disabled=paste.empty()||save.dataset.busy==='1';};
-  paste.onChange(()=>{alert.textContent='';sync();});
-  save.onclick=async()=>{
-   if(save.disabled)return;
-   let draft=paste.read();
-   // A link typed into the box: imported as Insert link imports it.
-   if(draft.url){linkDraft={uid:pasteDraft?.uid||'',title:draft.title,fromHandoff:!!pasteDraft?.fromHandoff};void addLink(draft.url);return;}
-   save.dataset.busy='1';sync();
-   const release=()=>{delete save.dataset.busy;sync();};
-   if(!await authorize()||!layer.isConnected){release();return;}
-   pasteDraft={...pasteDraft,...draft};
-   const tooLong=pasteTooLong(draft.text);if(tooLong){alert.textContent=tooLong;release();return;}
-   const details={html:draft.html,title:draft.title||'Pasted text',author:draft.author,uid:pasteDraft?.uid||'',source:''};
-   paste.title.contentEditable='false';
-   await addPasted(details,{fromHandoff:!!pasteDraft?.fromHandoff,retry:text=>{box.classList.remove('paste-dialog');pasteStep(text);}});
-  };
-  const row=actions(save);row.classList.add('paste-actions');
-  step('paste',paste.wrap,alert,row);
-  content.prepend(paste.meta);
-  if(pasteDraft?.plain!==undefined)paste.showPasted(pasteDraft.plain,pasteDraft.title);
-  else if(pasteDraft)paste.restore(pasteDraft);
-  if(pasteDraft?.plain!==undefined)pasteDraft={uid:pasteDraft.uid,...paste.read()};
-  sync();
-  if(message)alert.textContent=message;
-  paste.focus();
+ async function addText(draft,entry){
+  entry.busy(true);
+  if(!await authorize()||!layer.isConnected){entry.busy(false);return;}
+  pasteDraft={...pasteDraft,...draft};
+  const tooLong=pasteTooLong(draft.text);if(tooLong){entry.busy(false);entry.show(tooLong);return;}
+  entry.paste.title.contentEditable='false';
+  await addPasted({html:draft.html,title:draft.title||'Pasted text',author:draft.author,uid:pasteDraft?.uid||'',source:''},{fromHandoff:!!pasteDraft?.fromHandoff,retry:text=>pasteStep(text)});
  }
  async function addFile(file,{authorized=false}={}){
   if(!authorized&&!await authorize()||!layer.isConnected)return;
@@ -397,7 +362,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
  input.onchange=()=>{const files=[...(input.files||[])];input.value='';takeFiles(files);};
  // Files dropped anywhere on the pop-up (a desktop), as on the signed-out sheet (own-start.js); no line says so.
  const dragging=event=>[...(event.dataTransfer?.types||[])].includes('Files');
- const dropReady=()=>box.dataset.step==='choose'||box.dataset.step==='link'||box.dataset.step==='queue'&&!batch?.done;
+ const dropReady=()=>box.dataset.step==='choose'||box.dataset.step==='queue'&&!batch?.done;
  for(const type of ['dragenter','dragover'])box.addEventListener(type,event=>{if(!dragging(event)||!dropReady())return;event.preventDefault();box.classList.add('is-over');});
  for(const type of ['dragleave','drop'])box.addEventListener(type,()=>box.classList.remove('is-over'));
  box.addEventListener('drop',event=>{if(!event.dataTransfer?.files?.length||!dropReady())return;event.preventDefault();takeFiles(event.dataTransfer.files);});
@@ -1193,7 +1158,7 @@ export function shelfMenu(title,{own=false,onChoose,items=null}){
 export function confirmDeleteUpload(book,{from=null,own=true}={}){
  const action=shelfAction(own);
  return new Promise(resolve=>{
-  const layer=make('div','tui-scrim own-delete-layer');layer.dataset.testid='own-delete-dialog';layer.dataset.tuiTheme='dark';
+  const layer=make('div','tui-scrim own-delete-layer add-card');layer.dataset.testid='own-delete-dialog';layer.dataset.tuiTheme='light';
   const box=make('div','tui-dialog own-delete-dialog');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','own-delete-title');
   const title=make('h2','tui-dialog__title',action.title(book.title));title.id='own-delete-title';
   const head=make('div','tui-dialog__head');head.append(title);
@@ -1261,8 +1226,8 @@ export async function deleteUpload(book,{engine=loadFileEngine,storages=null}={}
 export async function editOwnBookDetails(book,{from=null,engine=loadFileEngine,onSaved=()=>{}}={}){
  const hex=String(book.key||'').replace(/^(epub|pdf):/,'');
  if(!/^[0-9a-f]{24}$/.test(hex))return null;
- const layer=make('div','tui-scrim own-file-layer');layer.dataset.tuiTheme='dark';layer.dataset.testid='own-metadata-dialog';
- const box=make('div','tui-dialog own-file-dialog');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','own-metadata-title');
+ const layer=make('div','tui-scrim own-file-layer add-card');layer.dataset.tuiTheme='light';layer.dataset.testid='own-metadata-dialog';
+ const box=make('div','tui-dialog own-metadata-dialog');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','own-metadata-title');
  const heading=make('h2','tui-dialog__title','Edit book details');heading.id='own-metadata-title';
  const status=make('p','tui-dialog__body own-file-message','Loading…');status.setAttribute('role','status');
  const title=make('input','own-paste-title');title.type='text';title.maxLength=200;title.setAttribute('aria-label','Title');
@@ -1270,7 +1235,8 @@ export async function editOwnBookDetails(book,{from=null,engine=loadFileEngine,o
  const field=(label,input)=>{const wrap=make('label','own-paste-field');wrap.append(make('span','',label),input);return wrap;};
  const cancel=button('tui-btn tui-btn--secondary','Cancel'),save=button('tui-btn tui-btn--primary','Save details');save.disabled=true;
  const actions=make('div','tui-dialog__actions own-file-actions');actions.append(cancel,save);
- box.append(heading,status,field('Title',title),field('Author',author),actions);layer.append(box);document.body.append(layer);
+ const head=make('div','tui-dialog__head');head.append(heading);
+ box.append(head,status,field('Title',title),field('Author',author),actions);layer.append(box);document.body.append(layer);
  let busy=false,closed=false,current=null;
  const close=()=>{if(busy||closed)return;closed=true;removeEventListener('keydown',onKey,true);layer.remove();from?.focus?.({preventScroll:true});};
  const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}};
