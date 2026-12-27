@@ -69,11 +69,11 @@ export function outlineClip({ f, p }: Outline, side: Side, width: number, height
 // The stationary leather is still visible above and below the fold on a full-screen book.
 // As the leaf turns edge-on its own curved cut compresses. Trim the complete turn against
 // the two resting paper outlines as well, so it cannot wash across the exposed binding.
-export function spreadClip(width: number, height: number): string {
+export function spreadClip(width: number, height: number, x0 = 0, y0 = 0): string {
   const edge = (side: Side) => plateOutline(side, width, height).p.map(([u, head, foot]) =>
     [(1 + (side === 'left' ? -u : u)) * width, head + 1, height - foot - 1])
   const line = [...edge('left').reverse(), ...edge('right')]
-  const point = ([x, y]: number[]) => `${x.toFixed(2)}px ${y.toFixed(2)}px`
+  const point = ([x, y]: number[]) => `${(x0 + x).toFixed(2)}px ${(y0 + y).toFixed(2)}px`
   return `polygon(${[...line.map(point), ...line.reverse().map(([x, , foot]) => point([x, foot]))].join(', ')})`
 }
 

@@ -1,6 +1,6 @@
 /**
  * The t menu (slice S2; DESIGN-RULES.md 10.4, 8.6; INTERACTION.md R-075, R-076; NEW-BEHAVIOUR.md N-20; F155–F160):
- * ⁂ Chat · Talk, ⁂ Catch me up, Appearance, Book settings, Audio settings, AI settings, [phone: Library], Profile; a due
+ * ⁂ Chat · Talk, ⁂ Catch me up, Appearance, Book settings, Audio settings, AI settings, Print, [phone: Library], Profile; a due
  * follow request as a red detail on Profile; "AI use 62% ›" at the foot, a row like the others, when the allowance matters, a button to
  * Profile › AI credits. Production's row model (labSuperMenuRows) is filtered and reordered, never forked: every row
  * calls production's handler with its id.
@@ -58,6 +58,7 @@ const ICONS = {
   book: svg(<path d="M12 6.5c-2-1.6-4.6-2-7.5-1.5v13c2.9-.5 5.5-.1 7.5 1.5 2-1.6 4.6-2 7.5-1.5V5c-2.9-.5-5.5-.1-7.5 1.5zM12 6.5V19.5" />),
   audio: svg(<><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z" /><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" /></>),
   ai: svg(<><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></>),
+  print: svg(<><path d="M7 8.5V4h10v4.5M7 17H4.5V8.5h15V17H17" /><path d="M7 14h10v6H7z" /></>),
   use: svg(<><path d="M5.2 17.5a8.5 8.5 0 1 1 13.6 0" /><path d="M12 13.5l3.6-4.2" /></>),
   library: svg(<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3-1 4 15-3 1z" />, 1.5),
   profile: svg(<><circle cx="12" cy="8.5" r="3.5" /><path d="M5 19.5c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5" /></>),
@@ -107,6 +108,7 @@ export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, 
     ...(!privateBook || ownPdf ? [{ id: 'book-settings', menu: 'editions' as const, label: t('menu.bookSettings'), icon: ICONS.book, chevron: true }] : []),
     { id: 'audio-settings', menu: 'audio', label: t('menu.audioSettings'), icon: ICONS.audio, chevron: true },
     { id: 'ai-settings', menu: 'ai', label: t('menu.aiSettings'), icon: ICONS.ai, chevron: true },
+    { id: 'print', menu: 'print', label: t('menu.print'), icon: ICONS.print, chevron: false },
   ]
   if (pdfActions) {
     if (!pdfActions.text) pair.length = 0

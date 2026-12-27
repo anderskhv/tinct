@@ -9,7 +9,7 @@ import { LabContentsV2 } from '../../LabContentsV2'
 import { ReaderNotebookIcon } from '../../ReaderNotebookIcon'
 import { PdfBookSwitcher } from './PdfBookSwitcher'
 import { useReadingScrollActivity } from '../useReadingScrollActivity'
-import { useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react'
 import { GUEST_OWNER } from '../../userBook/guestPdf'
 import { isLabPhoneSurface, labPhoneSurfaceInput } from '../../labChrome'
 import type { ChatConversation, HighlightColor } from '../../../types'
@@ -44,18 +44,26 @@ import { loadPdfEngine } from '../../userBook/pdfEdition'
 import { USER_BOOKS_SHELF_URL } from '../../userBook/userBookId'
 import { type PdfOriginalHighlight, type PdfOriginalOutlineEntry, type PdfOriginalPlace, type PdfOriginalSelection, type PdfOriginalSurfaceProps } from './PdfOriginalSurface'
 import { PdfContinuousSurface } from './PdfContinuousSurface'
+import { PDF_ZOOM_LIMIT } from './pdfOriginalSourceLimits'
 import { PdfNoteField } from './PdfNoteField'
+import { NoteView } from '../../notes/NoteView'
 import { PdfRotateHint } from './PdfRotateHint'
 import { newReaderCore, newReaderPanels, newReaderPanelsSettled, onNewReaderPanels, ReaderLoadRecovery, requestNewReaderPanels } from '../../newReaderSeam'
+import { loadNewReaderMarking, newReaderMarking, newReaderMarkingSettled } from '../../newReaderMarkingSeam'
 import { PdfSnipLayer } from './PdfSnipLayer'
 import { snipSource } from './pdfOriginalSnip'
 import { pdfRenderedWordsIn } from './pdfOriginalSelection'
 import { boxOnScreen, LISTEN_PILLS_SETTLE_MS } from '../../labListenFromHere'
 import { pdfCatchUpPages, pdfCompleteUnitPages, pdfDocumentUnit, pdfOriginalUnits, pdfPrimerPages, pdfUnitAt, type PdfOriginalScanOutline, type PdfOriginalUnit, type PdfOriginalUnitRules } from './pdfOriginalUnits'
 import { pdfUnitFrac } from './pdfOriginalUnits'
+import { downloadReadwiseCsv, readwiseCsv } from '../readwiseCsv'
 import { pdfSectionDetector, usePdfDetectedSections, type PdfSectionDetector } from './usePdfDetectedSections'
+import { cardShownMessages } from '../../marginPreview/marginPreviewCards'
+import { usePrintCommand } from '../../print/printShortcut'
 import '../../lab.css'
 import './pdfOriginalReaderShell.css'
+
+const PdfPrintDialog = lazy(() => import('./PdfPrintDialog'))
 
 export type PdfOriginalMark = { id: string; page: number; text: string; rects: number[][]; color: string; note?: string; at: number; box?: boolean; kind?: string }
 export type PdfOriginalCard = { id: string; page: number; text: string; kind: string; rects?: number[][]; turns: Array<{ role: 'user' | 'assistant'; content: string }>; at: number; data?: Record<string, unknown> }
@@ -74,7 +82,13 @@ export interface PdfOriginalReaderServices {
   recoverableTalkCount?: number; adoptRecoverableTalk?: () => boolean
   /** `unavailable`: this PDF cannot be read aloud here (narration off, or it failed once: Anders, 22 Oct 2026, no retry
    *  and never the browser's voice), so Play is not shown; `available` false alone is still being decided. */
-  audio?: { speed: number; setSpeed: (speed: number) => void; playing: boolean; pending?: boolean; pause: () => void; available: boolean; unavailable?: boolean; resume?: () => boolean }
+  audio?: { speed: number; setSpeed: (speed: number) => void; playing: boolean; pending?: boolean; pause: () => void; available: boolean; unavailable?: boolean; resume?: () => boolean
+    /** The player is up (playing, starting or paused), and the page its voice is on. */
+    open?: boolean; page?: number | null; paused?: boolean
+    /** Seconds into that page and its length, at 1x. */
+    time?: number; duration?: number
+    skip?: (seconds: number) => void; seekTo?: (seconds: number) => void; stop?: () => void }
+  author?: string
   heardPage?: number | null
   follow?: PdfOriginalSurfaceProps['follow']
   subscribe?: (notify: () => void) => () => void
@@ -143,7 +157,7 @@ const PDF_NOTEBOOK_FILTERS: Array<[PdfNotebookFilter, string]> = [['ai', 'AI'], 
 const OWN_SHELF_HREF = USER_BOOKS_SHELF_URL.replace('#', '?sharedReader=1#')
 const LISTEN_GONE = 'Read aloud is not available for this book right now.'
 type Pane = 'menu' | 'contents' | 'reading' | 'book' | 'audio' | 'notebook' | 'switcher' | null
-type Card = { question?: string; pendingFollow?: { question: string; answer: string }; talkReference?: string; kind: string; selection: PdfOriginalSelection; text: string; busy?: boolean; saved?: boolean; id?: string; turns?: PdfOriginalCard['turns']; sourceRange?: { from: number; to: number }; sourceUnverified?: boolean; quizToken?: number; unitSource?: PdfOriginalUnitSource; noteUnit?: { key: string; title: string; from: number; to: number }; freeY?: number; markId?: string; /** The text is a failure reason, shown as a plain status line, not as an answer. */ failed?: boolean }
+type Card = {  begun?: boolean; question?: string; pendingFollow?: { question: string; answer: string }; talkReference?: string; kind: string; selection: PdfOriginalSelection; text: string; busy?: boolean; saved?: boolean; id?: string; turns?: PdfOriginalCard['turns']; sourceRange?: { from: number; to: number }; sourceUnverified?: boolean; quizToken?: number; unitSource?: PdfOriginalUnitSource; noteUnit?: { key: string; title: string; from: number; to: number }; freeY?: number; markId?: string; /** The text is a failure reason, shown as a plain status line, not as an answer. */ failed?: boolean }
 const filename = (title: string) => `${title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Notebook'} notebook.md`
 const cardSourceRange = (data?: Record<string, unknown>): { from: number; to: number } | null => {
   const source = data?.source as { from?: unknown; to?: unknown } | undefined
@@ -255,7 +269,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const [selectionPoint, setSelectionPoint] = useState({ x: 160, y: 240 })
   const [highlightColor, setHighlightColor] = useState<HighlightColor>(lastHighlightColor)
   const [highlightedSelection, setHighlightedSelection] = useState<PdfOriginalSelection | null>(null)
-  const [barState, setBarState] = useState<'menu' | 'colors'>('menu')
+  const [barState, setBarState] = useState<'menu' | 'colors' | 'existing'>('menu')
   const [card, setCard] = useState<Card | null>(null)
   // Explain a figure: the crosshair layer is up (PdfSnipLayer); a dragged box is explained as a figure.
   const [snipping, setSnipping] = useState(false)
@@ -307,7 +321,6 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const [filter, setFilter] = useState<PdfNotebookFilter>('all')
   const [pageInput, setPageInput] = useState('')
   const [pageZoom, setPageZoom] = useState(initialZoom)
-  const [pageZoomLimit, setPageZoomLimit] = useState(3)
   const [narrow, setNarrow] = useState(() => typeof matchMedia === 'function' && matchMedia('(max-width: 700px)').matches)
   // A phone stays a phone held sideways (Anders, 2 Nov 2026): its own appearance (dark stayed dark) and its own
   // touch selection bar. Only the page's layout changes: the page with its margin, then cards once zoomed right in.
@@ -320,6 +333,11 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   // draws no pages, only the line that asks for the phone on its side. Its bar names the unit, so the page counts as
   // ready once the file's pages and their units are known (`data-reader-ready`). Null with the switch off: nothing changes.
   const nr = newReader ? newReaderCore() : null
+  // The library's own selection bar and Notes list (Anders, 26 Dec 2026: "shouldn't it use the same highlight bar as
+  // scroll reader?"). Today's bar stands in only when that module could not load.
+  const marking = nr ? newReaderMarking() : null
+  const olderBar = !nr || newReaderMarkingSettled()
+  useEffect(() => { if (newReader) void loadNewReaderMarking().then(() => setRevision(n => n + 1)) }, [newReader])
   const [, panelsReady] = useState(0)
   const panels = nr ? newReaderPanels() : null
   useEffect(() => {
@@ -328,6 +346,9 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     return onNewReaderPanels(() => panelsReady(n => n + 1))
   }, [nr, panels])
   const nrUpright = !!nr && device.handheld && !device.landscape
+  // Held upright the pages are put away. Turned back they open where the reader was, not at the place the book was opened
+  // at or last jumped to.
+  useEffect(() => { if (nrUpright) setRequestedPlace(null) }, [nrUpright])
   const nrLayout = phone ? 'phone' as const : marginLayout ? 'sideways' as const : 'margin' as const
   /** What the page is drawn at: the slider's size, or (sideways) Fit in the margin layout and a share of it in cards. */
   const surfaceZoom = !sideways ? pageZoom : marginLayout ? Math.min(pageZoom, 1) : pageZoom / PDF_CARDS_ZOOM
@@ -352,7 +373,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     if (!selection) return
     const dismiss = (event: PointerEvent) => {
       const target = event.target
-      if (!(target instanceof Element) || target.closest('[role=toolbar], [role=menu], .lab-pcard, .lab-dbar, .lab-phone-bar')) return
+      if (!(target instanceof Element) || target.closest('[role=toolbar], [role=menu], .lab-pcard, .lab-dbar, .lab-phone-bar, .nr-more, .nr-scrim')) return
       setSelection(null); setBarState('menu')
     }
     document.addEventListener('pointerdown', dismiss, true)
@@ -413,7 +434,8 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const followedRef = useRef<number | null>(null)
   useEffect(() => {
     const heard = services?.audio?.playing ? services.heardPage ?? null : null
-    if (!heard) { followedRef.current = null; return }
+    // Kept over a pause: going on from there is not a page turned by the voice, so the view stays where it is.
+    if (!heard) return
     if (heard === followedRef.current || heard > pages) return
     followedRef.current = heard
     if (!browsingRef.current && heard !== visiblePage.current) goTo(heard)
@@ -488,6 +510,43 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     listenTried.current = true
     void services.listenFromScreen(onScreen)
   }
+  /**
+   * Play. After a pause the voice goes on where it stopped, as in a library book, while that page is still in view; read
+   * on past it and Play reads what is on screen. It used to start the page at the top of the screen again, so a pause
+   * near a page's edge went on somewhere else (a reader's report, 26 Dec 2026).
+   */
+  const playAudio = () => {
+    listenTried.current = true
+    const paused = services?.audio?.paused ? services.audio.page : null
+    if (paused) {
+      const sheet = scrollHost?.querySelector(`.pdf-original__page[data-page="${paused}"]`)
+      if (sheet && boxOnScreen(sheet.getBoundingClientRect(), readerView()) && services?.audio?.resume?.()) { setRevision(n => n + 1); return }
+      if (scrollHost && services?.listenFromScreen) { listenFromHere(); return }
+    }
+    services?.listen?.(place.page, currentText)
+  }
+  // The new reader's player, as library books have it (skips, pause, the page's time, speed). An upright phone shows no pages.
+  const ribbonUp = !!nr && !nrUpright && !!services?.audio?.open && !services.audio.unavailable && !!services.audio.skip
+  const [speedTray, setSpeedTray] = useState(false)
+  const [ribbonBox, setRibbonBox] = useState<{ left: number; width: number } | null>(null)
+  useLayoutEffect(() => {
+    if (!ribbonUp) return
+    const measure = () => {
+      const host = scrollHost?.getBoundingClientRect()
+      // A phone held sideways: the whole width.
+      if (host?.width && marginLayout) { setRibbonBox(before => before && before.left === host.left && before.width === host.width ? before : { left: host.left, width: host.width }); return }
+      const sheet = scrollHost?.querySelector('.pdf-original__page')?.getBoundingClientRect()
+      if (!host || !sheet || !host.width) { setRibbonBox(null); return }
+      // Under the sheet, as wide as it: never past the window, and never too narrow for its controls.
+      const width = Math.min(host.width, Math.max(Math.min(sheet.width, host.width), 600))
+      const left = Math.min(Math.max(host.left, sheet.left + (sheet.width - width) / 2), host.right - width)
+      setRibbonBox(before => before && before.left === left && before.width === width ? before : { left, width })
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  })
+  const pauseAudio = () => { services?.audio?.pause(); setRevision(n => n + 1) }
   /** Listen from here on a selection: the voice starts at the selected word, playing or not. */
   const listenSelection = services?.listenAt && services.audio?.available && !services.audio.unavailable ? () => {
     const chosen = selection
@@ -496,6 +555,26 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     listenTried.current = true
     void services.listenAt?.(chosen.page, chosen.word ?? null)
   } : undefined
+  // The book's paper (its grain is fetched once the pages stand), as the text reader's settle does.
+  useEffect(() => {
+    if (!nr || !pages || !root.current) return
+    root.current.dataset.nrSettled = 'true'
+    void import('../../newReader/realism/paperStock').catch(() => {})
+  }, [nr, pages])
+  // Zoomed past its column, a page covers the margin: an opened card is brought into view, and closing it goes back.
+  const openCard = card ? card.id ?? card.markId ?? card.kind : null
+  useEffect(() => {
+    if (!scrollHost || phone || !openCard) return
+    const from = scrollHost.scrollLeft
+    let to = from
+    const frame = requestAnimationFrame(() => {
+      const box = scrollHost.querySelector('.source-margin-item[data-open="true"]')?.getBoundingClientRect(), view = scrollHost.getBoundingClientRect()
+      if (!box || box.right <= view.right - 8) return
+      scrollHost.scrollLeft = from + box.right - view.right + 18
+      to = scrollHost.scrollLeft
+    })
+    return () => { cancelAnimationFrame(frame); if (to !== from && Math.abs(scrollHost.scrollLeft - to) < 2) scrollHost.scrollLeft = from }
+  }, [scrollHost, phone, openCard])
   const run = async (kind: string, source: PdfOriginalSelection, question?: string) => {
     if (!services || !source.text.trim()) { setStatus(source.text.trim() ? serviceStatus || 'This action is unavailable.' : 'There is no usable text on this page.'); return }
     if (kind === 'quiz') {
@@ -638,9 +717,9 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       if (!saved) return null
       const mark = sourceCard.markId ? services.marks.find(mark => mark.id === sourceCard.markId) : services.marks.find(mark => mark.page === sourceCard.selection.page && mark.text === sourceCard.selection.text && mark.note === value.trim())
       id = mark?.id ?? null
-      setCard(previous => previous?.selection === sourceCard.selection ? { ...previous, markId: id ?? undefined, saved: !!id, text: value } : previous)
+      setCard(previous => previous?.selection === sourceCard.selection ? { ...previous, markId: id ?? undefined, saved: !!id, text: value, begun: previous.begun ?? !previous.markId } : previous)
     }
-    if (sourceCard.kind !== 'note') setCard(previous => previous?.selection === sourceCard.selection ? { ...previous, id: id ?? undefined, saved: !!id, text: value } : previous)
+    if (sourceCard.kind !== 'note') setCard(previous => previous?.selection === sourceCard.selection ? { ...previous, id: id ?? undefined, saved: !!id, text: value, begun: previous.begun ?? !previous.id } : previous)
     setRevision(n => n + 1)
     return id
   }
@@ -651,6 +730,8 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     return () => clearTimeout(timer)
   }, [phone, note, card?.kind, card?.id, card?.markId, card?.selection, card?.text])
   // The selection menu's own Ask field is open (SelectionDeskBar onAskOpenChange): its passage is painted (withCardSource).
+  const [printing, setPrinting] = useState(false)
+  usePrintCommand(() => { if (pages) { setPane(null); setPrinting(true) } })
   const [askingSelection, setAskingSelection] = useState(false)
   const minimiseCard = () => {
     dictation.stop()
@@ -720,10 +801,16 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   // AI · Highlights · Notes · All (Anders, 6 Nov 2026: "so notes are notes"): a highlight with note text and a
   // note card are Notes; a plain highlight is a Highlight; answers and Talk are AI.
   const entryFilter = (item: typeof allSaved[number]): PdfNotebookFilter => item.kind === 'highlight' ? (item.note.trim() ? 'notes' : 'highlights') : item.kind === 'card' && item.label === 'Note' ? 'notes' : 'ai'
+  const top = (item: typeof allSaved[number]) => item.rects[0]?.[item.kind === 'highlight' ? 1 : 2] ?? 0
   const saved = allSaved.filter(item => filter === 'all' || entryFilter(item) === filter)
   const exportMarkdown = () => ['# ' + title.replace(/[\r\n]/g, ' ') + ': notebook', '', `${allSaved.length} ${allSaved.length === 1 ? 'entry' : 'entries'}`,
     ...allSaved.flatMap(item => ['', `## ${item.label}${item.page === null ? '' : ` · Original PDF page ${item.page}`}`, ...(item.sourceRange ? [`Source · Original PDF pages ${item.sourceRange.from}–${item.sourceRange.to}`] : []), ...(item.text ? ['', ...item.text.split('\n').map(line => '> ' + line)] : []),
       ...(item.note ? ['', item.note] : []), ...item.turns.flatMap(turn => ['', `**${turn.role === 'assistant' ? 'A' : 'Q'}.** ${turn.content}`])])].join('\n') + '\n'
+  const readwiseFile = () => readwiseCsv({ title, author: services?.author },
+    allSaved.filter(item => item.kind === 'highlight' || item.kind === 'card' && item.label === 'Note')
+      .sort((a, b) => (a.page ?? 0) - (b.page ?? 0) || top(a) - top(b) || a.at - b.at)
+      // A note card's `text` is its section's name, not the reader's words.
+      .map(item => ({ text: item.kind === 'card' ? '' : item.text, note: item.note, page: item.page, at: item.at })))
   const deleteEntry = (item: typeof saved[number]) => { if (item.kind === 'talk') return; const restore = item.kind === 'card' ? services?.removeCard(item.id) : services?.removeMark(item.id); if (!restore) { setStatus('This entry could not be deleted.'); return }; const id = item.kind + ':' + item.id; setHidden(current => new Set(current).add(id)); setUndo({ id, restore }); setStatus('Entry deleted.'); setRevision(n => n + 1) }
   const sourceAnchor = (source: PdfOriginalSelection | null, wholePage = false, inRail = false): CardBox | null => {
     if (!source) return null
@@ -731,8 +818,15 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     const viewport = root.current?.querySelector<HTMLElement>('.pdf-original__scroll')
     if (!page || !viewport) return null
     const frame = viewport.getBoundingClientRect()
-    return pdfSelectionAnchor(source, page.getBoundingClientRect(), inRail ? { left: frame.left, right: frame.right, top: -Number.MAX_VALUE, bottom: Number.MAX_VALUE } : frame, wholePage)
+    // A zoomed page can lie past the window's sides: its passage still has its height in the margin.
+    const sheet = page.getBoundingClientRect()
+    return pdfSelectionAnchor(source, sheet, inRail ? { left: Math.min(frame.left, sheet.left), right: Math.max(frame.right, sheet.right), top: -Number.MAX_VALUE, bottom: Number.MAX_VALUE } : frame, wholePage)
   }
+  /** The passage's lines in the window, for the new reader's bar. */
+  const selectionLines = (): CardBox[] => (selection?.rects ?? []).flatMap(([page, x, y, w, h]) => {
+    const sheet = root.current?.querySelector(`.pdf-original__page[data-page="${page}"]`)?.getBoundingClientRect()
+    return sheet ? [{ left: sheet.left + x * sheet.width, right: sheet.left + (x + w) * sheet.width, top: sheet.top + y * sheet.height, bottom: sheet.top + (y + h) * sheet.height }] : []
+  })
   // The quotation already identifies this source; keep real questions and later turns. A card's own opening
   // request ("Prepare me to read …", "Explain this figure.") is not shown: only an Ask card's question is the
   // reader's own (Anders, 30 Oct 2026).
@@ -758,7 +852,20 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const openSavedMark = (item: PdfOriginalMark) => {
     const source: PdfOriginalSelection = { page: item.page, text: item.text, rects: item.rects.map(rect => [item.page, ...rect] as [number, number, number, number, number]) }
     if (item.note) { setNote(noteDrafts.current.get(item.id) ?? item.note); setCard({ kind: 'note', selection: source, text: item.note, markId: item.id, saved: true }) }
-    else { setCard(null); setSelection(source); setHighlightedSelection(source); setHighlightColor(item.color as HighlightColor); setBarState('colors') }
+    else { setCard(null); setSelection(source); setHighlightedSelection(source); setHighlightColor(item.color as HighlightColor); setBarState('existing') }
+  }
+  /** Remove highlight on the bar: the mark under this selection, on every page it runs over, with Undo. */
+  const removeHighlight = () => {
+    const near = (a: number, b: number) => Math.abs(a - b) < .0002
+    const under = selection && services?.marks.find(mark => mark.text === selection.text && mark.rects.length > 0
+      && mark.rects.every(rect => selection.rects.some(([page, ...box]) => page === mark.page && box.every((n, i) => near(n, rect[i])))))
+    setSelection(null); setHighlightedSelection(null); setBarState('menu')
+    if (!under || !services) { setStatus('This highlight could not be removed.'); return }
+    const restores = services.marks.filter(mark => mark.id === under.id || mark.text === under.text && mark.at === under.at)
+      .flatMap(mark => services.removeMark(mark.id) ?? [])
+    if (!restores.length) { setStatus('This highlight could not be removed.'); return }
+    setUndo({ id: 'highlight:' + under.id, restore: () => restores.map(restore => restore()).every(done => done !== false) })
+    setStatus('Highlight removed.'); setRevision(n => n + 1)
   }
   const headingActions: PdfHeadingActions[] = units.filter(unit => !unit.matter && unit.title.trim()).map(target => ({ key: target.key, title: target.title, page: target.start,
     // Acknowledgments, contents, an index: nothing to prepare for or recap, only a Note.
@@ -776,7 +883,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const followField = card && <PhoneFollowField draft={followStore} onChange={setFollowDraft} onSend={text => void follow(card, text)} disabled={!!card.busy} onMic={services?.dictation ? () => { services.audio?.pause(); dictation.toggle(followStore.get()) } : undefined} micOn={dictation.state === 'starting' || dictation.state === 'listening'} onTalk={services?.TalkCard ? () => { dictation.stop(); setCard({ kind: 'talk', selection: card.selection, text: '', talkReference: [card.selection.region ? `Focused figure: ${card.selection.region.label || card.selection.region.kind}. Caption: ${card.selection.region.caption}. The image is not provided to this voice session.` : `Focused passage: ${card.selection.text}`, ...(card.turns ?? []).slice(-8).map(turn => `${turn.role}: ${turn.content}`)].join('\n') }) } : undefined} />
   // A finished quiz stays in play (score, the last answer's field, Try another quiz); its follow-ups open from the Notebook.
   const quizInPlay = card?.kind === 'quiz' || card?.kind === 'unit-quiz'
-  const activeCardBody = card && <ReaderCard {...(!phone && card.kind !== 'talk' ? { embedded: true, getAnchor: () => sourceAnchor(card.selection, true) } : {})} kind={card.kind} tall={card.kind === 'talk'} {...(phone ? { busy: !!card.busy } : {})} label={card.sourceUnverified ? 'Older private Talk · Source unverified' : `${card.kind === 'note' ? 'Note' : card.kind === 'ask-compose' ? 'Ask' : card.kind === 'talk' ? 'Talk' : card.kind} · Original PDF page ${card.selection.page}`} onClose={() => { cancelPending(); setCard(null); setSelection(null) }}>{card.kind === 'talk' && services?.TalkCard ? <services.TalkCard page={card.selection.page} text={pageText[card.selection.page] || card.selection.text} selectedText={card.selection.text} reference={card.talkReference} onClose={() => { cancelPending(); setCard(null) }} /> : <><span className="lab-visually-hidden">{card.selection.text}</span>{card.sourceRange && card.kind.includes('note') && <p className="pdf-original-reader__source-range">Source · Original PDF pages {card.sourceRange.from}–{card.sourceRange.to}</p>}{card.kind === 'unit-note' || card.kind === 'margin-note' ? <PdfNoteField id="pdf-unit-note" label="Your note on this section" placeholder="Write a note on this section…" value={note} onChange={setNote} onSave={() => saveUnitNote(card)} saved={!!card.saved} onBlur={event => { if (!phone && !(event.relatedTarget as HTMLElement | null)?.closest('button[type="submit"]')) { if (note.trim()) persistNote(card, note); else minimiseCard() } }} /> : card.kind === 'note' ? <PdfNoteField id="pdf-note" label="Your note" placeholder="Write a note…" value={note} onChange={setNote} onSave={saveNote} saved={!!card.saved} onBlur={event => { if (!phone && !(event.relatedTarget as HTMLElement | null)?.closest('button[type="submit"]')) { if (note.trim()) persistNote(card, note); else minimiseCard() } }} /> : card.kind === 'ask-compose' ? <PhoneFollowField value={question} onChange={setQuestion} onSend={text => void run('ask', card.selection, text)} placeholder={card.selection.region ? `Ask about this ${card.selection.region.kind === 'equation' ? 'formula' : 'figure'}` : card.freeY !== undefined ? 'Ask about this page' : 'Ask about this passage'} label={card.selection.region ? `Ask about this ${card.selection.region.kind === 'equation' ? 'formula' : 'figure'}` : card.freeY !== undefined ? 'Ask about this page' : 'Ask about this passage'} /> : card.kind === 'unit-quiz' && card.unitSource ? <PhoneQuizBody request={async onDelta => { const controller = new AbortController(); pending.current = controller; try { const answer = await services?.askUnitQuiz?.(card.unitSource!, controller.signal, text => { if (!controller.signal.aborted && card.quizToken === quizToken.current) onDelta(text) }); if (!answer?.trim() || controller.signal.aborted || card.quizToken !== quizToken.current) throw new Error('Unit quiz unavailable'); quizAnswer.current = answer; return answer } finally { if (pending.current === controller) pending.current = null } }} mark={async (item, answer, turns) => { const result = await services?.askUnitQuizCheck?.(card.unitSource!, { question: item.q, expected: item.answer, why: item.why, answer, turns }); if (!result || card.quizToken !== quizToken.current) throw new Error('Unit quiz check unavailable'); return result }} draft={quizDraft} setDraft={setQuizDraft} onComplete={summary => { if (card.quizToken !== quizToken.current) return; const id = services?.saveUnitQuizCardWithId?.(card.unitSource!, summary, quizAnswer.current) ?? null; setCard(previous => previous?.selection === card.selection ? { ...previous, text: summary, busy: false, saved: !!id, id: id ?? undefined } : previous); setRevision(n => n + 1) }} /> : card.kind === 'quiz' ? <PhoneQuizBody request={async onDelta => { pending.current?.abort(); const controller = new AbortController(); pending.current = controller; try { const answer = await services?.ask(card.selection, 'quiz', undefined, controller.signal, text => { if (!controller.signal.aborted && card.quizToken === quizToken.current) onDelta(text) }); if (!answer?.trim() || controller.signal.aborted || card.quizToken !== quizToken.current) throw new Error('Quiz unavailable'); quizAnswer.current = answer; return answer } finally { if (pending.current === controller) pending.current = null } }} mark={async (item, answer, turns) => { const result = await services?.askQuizCheck?.(card.selection, { question: item.q, expected: item.answer, why: item.why, answer, turns }); if (!result || card.quizToken !== quizToken.current) throw new Error('Quiz check unavailable'); return result }} draft={quizDraft} setDraft={setQuizDraft} onComplete={summary => { if (card.quizToken !== quizToken.current) return; const options = { data: { generatedQuiz: quizAnswer.current } }; const id = services?.saveCardWithId?.(card.selection, 'quiz', summary, options) ?? null; const saved = !!id || (!services?.saveCardWithId && services?.saveCard(card.selection, 'quiz', summary, options)) || false; setCard(previous => previous?.selection === card.selection ? { ...previous, text: summary, busy: false, saved, id: id ?? undefined } : previous); setRevision(n => n + 1) }} /> : <>{card.question && !cardTurns?.length && <div className="lab-pcard-you" data-testid="pdf-card-question"><LabInlineMarkdown>{card.question}</LabInlineMarkdown></div>}{card.busy && !card.pendingFollow && <PhoneWait />}{card.kind === 'unit-note-review' ? <><p className="pdf-original-reader__note-prose">{card.text}</p>{cardTurns?.length ? <div className="pdf-original-reader__thread">{cardTurns.map((turn, index) => <div key={index} className={turn.role === 'user' ? 'lab-pcard-you' : 'lab-pcard-answer'}><LabInlineMarkdown>{turn.content}</LabInlineMarkdown></div>)}</div> : null}</> : cardTurns?.length ? <div className="pdf-original-reader__thread">{cardTurns.map((turn, index) => <div key={index} className={turn.role === 'user' ? 'lab-pcard-you' : 'lab-pcard-answer'}>{turn.role === 'assistant' && (index === 0 || index === 1 && cardTurns?.[0]?.role === 'user') ? <PdfOriginalAnswer kind={card.kind} raw={turn.content} /> : turn.role === 'assistant' ? <PhoneAnswer text={turn.content} /> : <LabInlineMarkdown>{turn.content}</LabInlineMarkdown>}</div>)}</div> : card.failed ? <p className="lab-pcard-status" role="status" data-testid="pdf-card-failed">{card.text}</p> : <PdfOriginalAnswer kind={card.kind} raw={card.text} busy={card.busy} />}{card.saved === false && <p role="status">This answer could not be saved.</p>}</>}</>}{['note', 'unit-note', 'margin-note'].includes(card.kind) && card.turns && card.turns.length > 1 && <div className="pdf-original-reader__thread">{card.turns.slice(1).map((turn, index) => <div key={index} className={turn.role === 'user' ? 'lab-pcard-you' : 'lab-pcard-answer'}><LabInlineMarkdown>{turn.content}</LabInlineMarkdown></div>)}</div>}{card.pendingFollow && <div className="pdf-original-reader__thread"><div className="lab-pcard-you"><LabInlineMarkdown>{card.pendingFollow.question}</LabInlineMarkdown></div><div className="lab-pcard-answer">{card.pendingFollow.answer ? <PhoneAnswer text={card.pendingFollow.answer} /> : card.busy ? <PhoneWait /> : null}</div></div>}{quizInPlay ? card.saved === false && <p role="status">This answer could not be saved.</p> : card.saved && card.id && services?.askCardFollow && services.appendCardTurn && followField}</ReaderCard>
+  const activeCardBody = card && <ReaderCard {...(!phone && card.kind !== 'talk' ? { embedded: true, getAnchor: () => sourceAnchor(card.selection, true) } : {})} kind={card.kind} tall={card.kind === 'talk'} {...(phone ? { busy: !!card.busy } : {})} label={card.sourceUnverified ? 'Older private Talk · Source unverified' : `${card.kind === 'note' ? 'Note' : card.kind === 'ask-compose' ? 'Ask' : card.kind === 'talk' ? 'Talk' : card.kind} · Original PDF page ${card.selection.page}`} onClose={() => { cancelPending(); setCard(null); setSelection(null) }}>{card.kind === 'talk' && services?.TalkCard ? <services.TalkCard page={card.selection.page} text={pageText[card.selection.page] || card.selection.text} selectedText={card.selection.text} reference={card.talkReference} onClose={() => { cancelPending(); setCard(null) }} /> : <><span className="lab-visually-hidden">{card.selection.text}</span>{card.sourceRange && card.kind.includes('note') && <p className="pdf-original-reader__source-range">Source · Original PDF pages {card.sourceRange.from}–{card.sourceRange.to}</p>}{card.kind === 'unit-note' || card.kind === 'margin-note' ? <PdfNoteField phone={phone} id="pdf-unit-note" label="Your note on this section" placeholder="Write a note on this section…" value={note} onChange={setNote} onSave={() => saveUnitNote(card)} saved={!!card.saved} onBlur={event => { if (!phone && !(event.relatedTarget as HTMLElement | null)?.closest('button[type="submit"]')) { if (note.trim()) persistNote(card, note); else minimiseCard() } }} /> : card.kind === 'note' ? <PdfNoteField phone={phone} id="pdf-note" label="Your note" placeholder="Write a note…" value={note} onChange={setNote} onSave={saveNote} saved={!!card.saved} onBlur={event => { if (!phone && !(event.relatedTarget as HTMLElement | null)?.closest('button[type="submit"]')) { if (note.trim()) persistNote(card, note); else minimiseCard() } }} /> : card.kind === 'ask-compose' ? <PhoneFollowField value={question} onChange={setQuestion} onSend={text => void run('ask', card.selection, text)} placeholder={card.selection.region ? `Ask about this ${card.selection.region.kind === 'equation' ? 'formula' : 'figure'}` : card.freeY !== undefined ? 'Ask about this page' : 'Ask about this passage'} label={card.selection.region ? `Ask about this ${card.selection.region.kind === 'equation' ? 'formula' : 'figure'}` : card.freeY !== undefined ? 'Ask about this page' : 'Ask about this passage'} /> : card.kind === 'unit-quiz' && card.unitSource ? <PhoneQuizBody request={async onDelta => { const controller = new AbortController(); pending.current = controller; try { const answer = await services?.askUnitQuiz?.(card.unitSource!, controller.signal, text => { if (!controller.signal.aborted && card.quizToken === quizToken.current) onDelta(text) }); if (!answer?.trim() || controller.signal.aborted || card.quizToken !== quizToken.current) throw new Error('Unit quiz unavailable'); quizAnswer.current = answer; return answer } finally { if (pending.current === controller) pending.current = null } }} mark={async (item, answer, turns) => { const result = await services?.askUnitQuizCheck?.(card.unitSource!, { question: item.q, expected: item.answer, why: item.why, answer, turns }); if (!result || card.quizToken !== quizToken.current) throw new Error('Unit quiz check unavailable'); return result }} draft={quizDraft} setDraft={setQuizDraft} onComplete={summary => { if (card.quizToken !== quizToken.current) return; const id = services?.saveUnitQuizCardWithId?.(card.unitSource!, summary, quizAnswer.current) ?? null; setCard(previous => previous?.selection === card.selection ? { ...previous, text: summary, busy: false, saved: !!id, id: id ?? undefined } : previous); setRevision(n => n + 1) }} /> : card.kind === 'quiz' ? <PhoneQuizBody request={async onDelta => { pending.current?.abort(); const controller = new AbortController(); pending.current = controller; try { const answer = await services?.ask(card.selection, 'quiz', undefined, controller.signal, text => { if (!controller.signal.aborted && card.quizToken === quizToken.current) onDelta(text) }); if (!answer?.trim() || controller.signal.aborted || card.quizToken !== quizToken.current) throw new Error('Quiz unavailable'); quizAnswer.current = answer; return answer } finally { if (pending.current === controller) pending.current = null } }} mark={async (item, answer, turns) => { const result = await services?.askQuizCheck?.(card.selection, { question: item.q, expected: item.answer, why: item.why, answer, turns }); if (!result || card.quizToken !== quizToken.current) throw new Error('Quiz check unavailable'); return result }} draft={quizDraft} setDraft={setQuizDraft} onComplete={summary => { if (card.quizToken !== quizToken.current) return; const options = { data: { generatedQuiz: quizAnswer.current } }; const id = services?.saveCardWithId?.(card.selection, 'quiz', summary, options) ?? null; const saved = !!id || (!services?.saveCardWithId && services?.saveCard(card.selection, 'quiz', summary, options)) || false; setCard(previous => previous?.selection === card.selection ? { ...previous, text: summary, busy: false, saved, id: id ?? undefined } : previous); setRevision(n => n + 1) }} /> : <>{card.question && !cardTurns?.length && <div className="lab-pcard-you" data-testid="pdf-card-question"><LabInlineMarkdown>{card.question}</LabInlineMarkdown></div>}{card.busy && !card.pendingFollow && <PhoneWait />}{card.kind === 'unit-note-review' ? <><NoteView className="pdf-original-reader__note-prose">{card.text}</NoteView>{cardTurns?.length ? <div className="pdf-original-reader__thread">{cardTurns.map((turn, index) => <div key={index} className={turn.role === 'user' ? 'lab-pcard-you' : 'lab-pcard-answer'}><LabInlineMarkdown>{turn.content}</LabInlineMarkdown></div>)}</div> : null}</> : cardTurns?.length ? <div className="pdf-original-reader__thread">{cardTurns.map((turn, index) => <div key={index} className={turn.role === 'user' ? 'lab-pcard-you' : 'lab-pcard-answer'}>{turn.role === 'assistant' && (index === 0 || index === 1 && cardTurns?.[0]?.role === 'user') ? <PdfOriginalAnswer kind={card.kind} raw={turn.content} /> : turn.role === 'assistant' ? <PhoneAnswer text={turn.content} /> : <LabInlineMarkdown>{turn.content}</LabInlineMarkdown>}</div>)}</div> : card.failed ? <p className="lab-pcard-status" role="status" data-testid="pdf-card-failed">{card.text}</p> : <PdfOriginalAnswer kind={card.kind} raw={card.text} busy={card.busy} />}{card.saved === false && <p role="status">This answer could not be saved.</p>}</>}</>}{['note', 'unit-note', 'margin-note'].includes(card.kind) && card.turns && card.turns.length > 1 && <div className="pdf-original-reader__thread">{card.turns.slice(1).map((turn, index) => <div key={index} className={turn.role === 'user' ? 'lab-pcard-you' : 'lab-pcard-answer'}><LabInlineMarkdown>{turn.content}</LabInlineMarkdown></div>)}</div>}{card.pendingFollow && <div className="pdf-original-reader__thread"><div className="lab-pcard-you"><LabInlineMarkdown>{card.pendingFollow.question}</LabInlineMarkdown></div><div className="lab-pcard-answer">{card.pendingFollow.answer ? <PhoneAnswer text={card.pendingFollow.answer} /> : card.busy ? <PhoneWait /> : null}</div></div>}{quizInPlay ? card.saved === false && <p role="status">This answer could not be saved.</p> : card.saved && card.id && services?.askCardFollow && services.appendCardTurn && followField}</ReaderCard>
   const marginActionLabel = (kind: string) => ({ 'ask-compose': 'Ask', 'unit-note': 'Note', 'margin-note': 'Note', 'unit-quiz': 'Quiz me', 'unit-quiz-preparing': 'Quiz me', 'quiz-review': 'Quiz me', quiz: 'Quiz me', catchup: 'Catch me up', recap: 'Summary', factcheck: 'Evaluate' } as Record<string, string>)[kind] || kind.charAt(0).toUpperCase() + kind.slice(1)
   // A chapter's actions in the margin beside its heading, always shown (Anders, 3 Nov 2026): the heading itself stays
   // clear, and the leader runs only in the margin. Only headings on pages drawn now are found; the rest wait.
@@ -809,6 +916,8 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       </div>
     })(),
   }))
+  // A new note is one card from its first letter to its closing, whatever its saves call it.
+  const begunKey = card ? `draft:${card.selection.page}:${card.freeY ?? JSON.stringify(card.selection.rects[0] ?? '')}` : ''
   const railEntries: SourceMarginEntry[] = [
     ...chapterEntries,
     ...(foldedDraft && !card ? [{ id: 'unsaved-draft', label: marginActionLabel(foldedDraft.card.kind), source: () => sourceAnchor(foldedDraft.card.freeY !== undefined ? { ...foldedDraft.card.selection, rects: [[foldedDraft.card.selection.page, .1, foldedDraft.card.freeY, .001, .001]] } : foldedDraft.card.selection, true, true), order: foldedDraft.card.selection.page * 1_000_000 + (foldedDraft.card.freeY ?? foldedDraft.card.selection.rects[0]?.[2] ?? 0) * 100_000, open: false, content: null, preview: ['note', 'unit-note', 'margin-note'].includes(foldedDraft.card.kind) ? foldedDraft.note : foldedDraft.card.kind === 'ask-compose' ? foldedDraft.question : foldedDraft.card.text, free: foldedDraft.card.freeY !== undefined, onToggle: () => { setNote(foldedDraft.note); setQuestion(foldedDraft.question); setFollowDraft(foldedDraft.follow); setCard(foldedDraft.card); setFoldedDraft(null) } }] : []),
@@ -819,16 +928,16 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       const source: PdfOriginalSelection = { page: point?.page ?? item.page, text: item.text, rects: item.rects as PdfOriginalSelection['rects'] ?? [] }
       if (!source.rects.length && (point || free)) source.rects = [[source.page, .1, free?.y ?? point?.frac ?? 0, .001, .001]]
       return { id: 'card:' + item.id, label: item.kind === 'figure' && item.data?.region === 'formula' ? 'Formula' : marginActionLabel(item.kind), source: () => sourceAnchor(source, true, true), order: source.page * 1_000_000 + (source.rects[0]?.[2] ?? 0) * 100_000,
-        open: active, content: active ? activeCardBody : null, ...foldedPreview(item.kind, item.turns, raw => pdfOriginalAnswerPreview(item.kind, raw)), sourceText: item.text, free: !!free || item.kind === 'ask' && !!item.rects?.length && item.rects.every(rect => rect[3] === .001 && rect[4] === .001),
+        open: active, ...(active && card?.begun ? { heldKey: begunKey } : {}), content: active ? activeCardBody : null, ...foldedPreview(item.kind, item.turns, raw => pdfOriginalAnswerPreview(item.kind, raw)), ...(item.kind.includes('note') && !item.turns.some(turn => turn.role === 'assistant') ? { preview: item.turns[0]?.content ?? '', previewStyle: 'note' as const, previewNote: true } : {}), sourceText: item.text, free: !!free || item.kind === 'ask' && !!item.rects?.length && item.rects.every(rect => rect[3] === .001 && rect[4] === .001),
         onToggle: () => active ? minimiseCard() : openSavedCard(item), onDelete: () => { const entry = allSaved.find(saved => saved.kind === 'card' && saved.id === item.id); if (entry) deleteEntry(entry); if (active) setCard(null) } }
     }),
     ...(services?.marks ?? []).filter(mark => mark.note && !hidden.has('highlight:' + mark.id)).map(mark => {
       const source: PdfOriginalSelection = { page: mark.page, text: mark.text, rects: mark.rects.map(rect => [mark.page, ...rect] as [number, number, number, number, number]) }, active = card?.markId === mark.id
       return { id: 'mark:' + mark.id, label: 'Note', source: () => sourceAnchor(source, true, true), order: mark.page * 1_000_000 + (mark.rects[0]?.[1] ?? 0) * 100_000,
-        open: active, content: active ? activeCardBody : null, preview: mark.note, sourceText: mark.text, onToggle: () => active ? minimiseCard() : openSavedMark(mark),
+        open: active, ...(active && card?.begun ? { heldKey: begunKey } : {}), content: active ? activeCardBody : null, preview: mark.note, previewStyle: 'note' as const, previewNote: true, sourceText: mark.text, onToggle: () => active ? minimiseCard() : openSavedMark(mark),
         onDelete: () => { const entry = allSaved.find(saved => saved.kind === 'highlight' && saved.id === mark.id); if (entry) deleteEntry(entry); if (active) setCard(null) } }
     }),
-    ...(card && card.kind !== 'talk' && !(card.id && services?.cards.some(item => item.id === card.id)) && !(card.markId && services?.marks.some(mark => mark.id === card.markId && mark.note)) ? [{ id: 'draft', label: marginActionLabel(card.kind), source: () => {
+    ...(card && card.kind !== 'talk' && !(card.id && services?.cards.some(item => item.id === card.id)) && !(card.markId && services?.marks.some(mark => mark.id === card.markId && mark.note)) ? [{ id: 'draft', heldKey: begunKey, label: marginActionLabel(card.kind), source: () => {
       const source = card.freeY !== undefined ? { ...card.selection, rects: [[card.selection.page, .1, card.freeY, .001, .001]] as PdfOriginalSelection['rects'] } : card.selection
       return sourceAnchor(source, true, true)
     }, order: card.selection.page * 1_000_000 + (card.freeY ?? card.selection.rects[0]?.[2] ?? 0) * 100_000, open: true, content: activeCardBody, free: card.freeY !== undefined,
@@ -868,6 +977,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
         // reader is in when the file is over the send bound. A heading's Recap stays that unit's.
         else if (id === 'summarize' && unit) { const whole = pdfDocumentUnit(title, pages); void (whole ? runUnit('recap', pdfCompleteUnitPages(whole), whole, undefined, { unit, pages: pdfCompleteUnitPages(unit, true) }) : runUnit('recap', pdfCompleteUnitPages(unit, true))) }
         else if (id === 'talk') { if (card) minimiseCard(); setCard({kind:'talk', selection:pageSelection(), text:''}); setPane(null) }
+        else if (id === 'print') { setPane(null); setPrinting(true) }
         else if (id === 'library') leaveForShelf()
         else if (id === 'account') pageLocation().assign(newReader ? '/library?card=you&sharedReader=1&newReader=1' : '/library?card=you&sharedReader=1')
         else if (id === 'chat') {
@@ -889,26 +999,32 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const settingsTitle = pane === 'reading' ? 'Appearance' : pane === 'book' ? 'Book settings' : pane === 'audio' ? 'Audio settings' : 'Notebook'
   const panelName = pane === 'reading' ? 'aa' : pane === 'book' ? 'book-settings' : pane === 'audio' ? 'audio-settings' : 'notebook'
   const panelWidth = pane === 'reading' ? 320 : pane === 'notebook' ? 440 : 336
-  const zoomLimit = sideways ? 3 : pageZoomLimit
-  const audioControls = pane === 'audio' && services?.audio && <div className="pdf-original-reader__settings"><label htmlFor="pdf-audio-speed">Narration speed</label><select id="pdf-audio-speed" value={services.audio.speed} onChange={event => { services.audio?.setSpeed(Number(event.target.value)); setRevision(n => n + 1) }}>{[.75, 1, 1.25, 1.5, 2].map(value => <option key={value} value={value}>{value}×</option>)}</select>{services.audio.playing && <button onClick={() => { services.audio?.pause(); setRevision(n => n + 1) }}>Pause</button>}{!services.audio.playing && services.audio.resume && <button onClick={() => { if (services.audio?.resume?.()) setPane(null) }}>Continue</button>}{!services.audio.available && <p>Audio is unavailable for this page.</p>}</div>
-  const notebookControls = pane === 'notebook' && <div className="pdf-original-reader__notebook">{!!services?.recoverableTalkCount && services.adoptRecoverableTalk && <div className="pdf-original-reader__recovery" role="status"><p>{services.recoverableTalkCount} older {services.recoverableTalkCount === 1 ? 'Talk conversation has' : 'Talk conversations have'} no account label. If {services.recoverableTalkCount === 1 ? 'it is' : 'they are'} yours, attach {services.recoverableTalkCount === 1 ? 'it' : 'them'} to this account and review {services.recoverableTalkCount === 1 ? 'it' : 'them'} here.</p><button onClick={() => { setStatus(services.adoptRecoverableTalk?.() ? 'Older Talk conversations attached to this account.' : 'Could not attach older Talk conversations.'); setRevision(n => n + 1) }}>Attach older Talk conversations</button></div>}<div className="pdf-original-reader__notebook-tools"><button onClick={() => { void navigator.clipboard?.writeText(exportMarkdown()).then(() => setStatus('Notebook copied.')).catch(() => setStatus('Copy failed.')) }}>Copy all</button><button onClick={() => { const url = URL.createObjectURL(new Blob([exportMarkdown()], { type: 'text/markdown;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = filename(title); document.body.append(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 0) }}>Download</button></div><div className="pdf-original-reader__filters">{PDF_NOTEBOOK_FILTERS.map(([value, label]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}</div>{!saved.length && <p>{filter === 'highlights' ? 'No highlights saved for this book.' : filter === 'notes' ? 'No notes saved for this book.' : 'No saved entries on these pages.'}</p>}{saved.map(item => <article key={item.kind + item.id} className="pdf-original-reader__saved"><div className="pdf-original-reader__saved-head"><button onClick={() => { if (item.page !== null) { const point = item.kind === 'card' ? services?.cards.find(card => card.id === item.id)?.data?.sourceAnchor as { page?: number; frac?: number } | undefined : undefined; const rect = item.rects.find(rect => item.kind === 'highlight' ? rect.length === 4 : rect.length === 5 && rect[0] === item.page); jump(point?.page ?? item.page, point?.frac ?? rect?.[item.kind === 'highlight' ? 1 : 2] ?? 0) }; if (item.kind === 'card') { const found = services?.cards.find(card => card.id === item.id); if (found) openSavedCard(found) } else if (item.kind === 'highlight') { const found = services?.marks.find(mark => mark.id === item.id); if (found) openSavedMark(found) } else setCard({ kind: 'talk-review', selection: { page: item.page ?? place.page, text: '', rects: [] }, text: '', turns: item.turns, saved: true, sourceUnverified: item.page === null }) }}>{item.page === null ? item.label : `Original PDF page ${item.page} · ${item.label}`}</button>{item.kind !== 'talk' && <button onClick={() => deleteEntry(item)} aria-label={'Delete ' + item.label + ' on page ' + item.page}>Delete</button>}</div>{item.text && <blockquote>{item.text}</blockquote>}{item.sourceRange && <p>Source · Original PDF pages {item.sourceRange.from}–{item.sourceRange.to}</p>}{item.note && <p>{item.note}</p>}{item.turns.map((turn, index) => <div key={index} className={`pdf-original-reader__saved-turn${turn.role === 'user' ? ' lab-pcard-you' : ''}`}>{turn.role === 'assistant' && (index === 0 || index === 1 && item.turns[0]?.role === 'user') ? <PdfOriginalAnswer kind={item.label} raw={turn.content} /> : turn.content}</div>)}</article>)}</div>
+  const zoomLimit = PDF_ZOOM_LIMIT
+  const audioControls = pane === 'audio' && services?.audio && <div className="pdf-original-reader__settings"><label htmlFor="pdf-audio-speed">Narration speed</label><select id="pdf-audio-speed" value={services.audio.speed} onChange={event => { services.audio?.setSpeed(Number(event.target.value)); setRevision(n => n + 1) }}>{[.75, 1, 1.25, 1.5, 2].map(value => <option key={value} value={value}>{value}×</option>)}</select>{services.audio.playing && <button onClick={() => { services.audio?.pause(); setRevision(n => n + 1) }}>Pause</button>}{!services.audio.playing && services.audio.paused && <button onClick={() => { playAudio(); setPane(null) }}>Continue</button>}{!nr && services.audio.open && services.audio.skip && <div className="pdf-original-reader__skips"><button onClick={() => services.audio?.skip?.(-15)}>Back 15 seconds</button><button onClick={() => services.audio?.skip?.(15)}>Forward 15 seconds</button></div>}{!services.audio.available && <p>Audio is unavailable for this page.</p>}</div>
+  const notebookControls = pane === 'notebook' && <div className="pdf-original-reader__notebook">{!!services?.recoverableTalkCount && services.adoptRecoverableTalk && <div className="pdf-original-reader__recovery" role="status"><p>{services.recoverableTalkCount} older {services.recoverableTalkCount === 1 ? 'Talk conversation has' : 'Talk conversations have'} no account label. If {services.recoverableTalkCount === 1 ? 'it is' : 'they are'} yours, attach {services.recoverableTalkCount === 1 ? 'it' : 'them'} to this account and review {services.recoverableTalkCount === 1 ? 'it' : 'them'} here.</p><button onClick={() => { setStatus(services.adoptRecoverableTalk?.() ? 'Older Talk conversations attached to this account.' : 'Could not attach older Talk conversations.'); setRevision(n => n + 1) }}>Attach older Talk conversations</button></div>}<div className="pdf-original-reader__notebook-tools"><button onClick={() => { void navigator.clipboard?.writeText(exportMarkdown()).then(() => setStatus('Notebook copied.')).catch(() => setStatus('Copy failed.')) }}>Copy all</button><button onClick={() => { const url = URL.createObjectURL(new Blob([exportMarkdown()], { type: 'text/markdown;charset=utf-8' })); const a = document.createElement('a'); a.href = url; a.download = filename(title); document.body.append(a); a.click(); a.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 0) }}>Download</button><button onClick={() => { const csv = readwiseFile(); if (csv) downloadReadwiseCsv(title, csv); setStatus(t(csv ? 'contents.readwiseDownloaded' : 'contents.readwiseEmpty')) }}>Readwise CSV</button></div><div className="pdf-original-reader__filters">{PDF_NOTEBOOK_FILTERS.map(([value, label]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}</div>{!saved.length && <p>{filter === 'highlights' ? 'No highlights saved for this book.' : filter === 'notes' ? 'No notes saved for this book.' : 'No saved entries on these pages.'}</p>}{saved.map(item => <article key={item.kind + item.id} className="pdf-original-reader__saved"><div className="pdf-original-reader__saved-head"><button onClick={() => { if (item.page !== null) { const point = item.kind === 'card' ? services?.cards.find(card => card.id === item.id)?.data?.sourceAnchor as { page?: number; frac?: number } | undefined : undefined; const rect = item.rects.find(rect => item.kind === 'highlight' ? rect.length === 4 : rect.length === 5 && rect[0] === item.page); jump(point?.page ?? item.page, point?.frac ?? rect?.[item.kind === 'highlight' ? 1 : 2] ?? 0) }; if (item.kind === 'card') { const found = services?.cards.find(card => card.id === item.id); if (found) openSavedCard(found) } else if (item.kind === 'highlight') { const found = services?.marks.find(mark => mark.id === item.id); if (found) openSavedMark(found) } else setCard({ kind: 'talk-review', selection: { page: item.page ?? place.page, text: '', rects: [] }, text: '', turns: item.turns, saved: true, sourceUnverified: item.page === null }) }}>{item.page === null ? item.label : `Original PDF page ${item.page} · ${item.label}`}</button>{item.kind !== 'talk' && <button onClick={() => deleteEntry(item)} aria-label={'Delete ' + item.label + ' on page ' + item.page}>Delete</button>}</div>{item.text && <blockquote>{item.text}</blockquote>}{item.sourceRange && <p>Source · Original PDF pages {item.sourceRange.from}–{item.sourceRange.to}</p>}{item.note && <p>{item.note}</p>}{item.turns.map((turn, index) => <div key={index} className={`pdf-original-reader__saved-turn${turn.role === 'user' ? ' lab-pcard-you' : ''}`}>{turn.role === 'assistant' && (index === 0 || index === 1 && item.turns[0]?.role === 'user') ? <PdfOriginalAnswer kind={item.label} raw={turn.content} /> : turn.content}</div>)}</article>)}</div>
   return <div ref={root} className={`lab pdf-original-reader ${phone ? 'is-phone' : 'is-desktop'}${marginLayout ? ' is-sideways' : ''} ${theme === 'dark' ? 'is-night' : ''} ${theme === 'book' ? 'is-book-theme' : ''}${theme === 'white' ? ' is-white-theme' : ''}`} style={marginLayout ? { '--pdf-sideways-margin': marginWidth + 'px' } as CSSProperties : undefined} data-testid="lab-root" data-shared-reader="true" data-reader-ready={!nr || nrUpright || (pages > 0 && rules) ? 'true' : 'false'} data-pdf-original="true" data-reading-scroll={readingScrollActive ? 'true' : undefined} data-chrome-version="v2" data-theme={theme}{...(nr ? { 'data-new-reader': '1', 'data-nr-layout': nrLayout, 'data-book-id': bookId, 'data-nr-pdf-pages': nrUpright ? 'upright' : 'pages' } : {})}>
     {nr ? <nr.NrHeader layout={nrLayout} title={phone ? nr.ownPhoneTitle(title) : title} chapter={textBusy ? headerStage : chapterTitle} edition={null}
       controlsLit panelOpen={!!pane} phoneLit onBack={leaveForShelf}
       onTitle={() => setPane(pane === 'switcher' ? null : 'switcher')} titleExpanded={pane === 'switcher'}
       onChapter={() => setPane(pane === 'contents' ? null : 'contents')} open={{ chapter: pane === 'contents', aa: pane === 'reading' }}
-      play={services?.audio?.unavailable ? null : listening
-        ? { label: 'Pause', icon: 'pause', onPress: () => { services?.audio?.pause(); setRevision(n => n + 1) } }
-        : { label: 'Listen', icon: 'play', disabled: !services?.listen || !services.audio?.available || !currentText, onPress: () => { listenTried.current = true; services?.listen?.(place.page, currentText) } }}
+      play={services?.audio?.unavailable ? null : ribbonUp && listening ? { label: t('nr.ribbon.stop'), icon: 'stop', onPress: () => { pauseAudio(); services?.audio?.stop?.() } } : listening
+        ? { label: 'Pause', icon: 'pause', onPress: pauseAudio }
+        : { label: 'Listen', icon: 'play', disabled: !services?.listen || !services.audio?.available || !currentText, onPress: playAudio }}
       onAa={phone ? null : () => { setFromMenu(false); setPane(pane === 'reading' ? null : 'reading') }}
       t={{ open: pane === 'menu', spin: textBusy, onToggle: () => setPane(pane === 'menu' ? null : 'menu') }} />
     : <header className="lab-header"><a className="lab-v2-library-back" href={OWN_SHELF_HREF} aria-label="Back to library" title="Your books" onClick={event => { if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); leaveForShelf() }}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5.6M11 6.2 5.2 12l5.8 5.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></a><div className="lab-header-brand"><h1 className="lab-header-work"><button type="button" className="lab-header-book" data-testid="lab-header-book" aria-label={`Switch books, currently ${title}`} aria-expanded={pane === 'switcher'} aria-haspopup="dialog" onClick={() => setPane(pane === 'switcher' ? null : 'switcher')}><span>{title}</span></button></h1><span className="lab-title-sep" aria-hidden="true"> · </span><button type="button" className="lab-header-chapter" aria-label="Contents" onClick={() => setPane(pane === 'contents' ? null : 'contents')}>{chapterTitle}</button></div>
       <div className="lab-header-controls pdf-original-reader__head-actions"><button className="lab-v2-aa" aria-label="Appearance" onClick={() => setPane(pane === 'reading' ? null : 'reading')}>Aa</button>{!phone && <button className="lab-header-notebook" data-testid="lab-header-notebook" aria-label="Notebook" title="Notebook" onClick={() => setPane(pane === 'notebook' ? null : 'notebook')}><ReaderNotebookIcon /></button>}{!services?.audio?.unavailable && (listening
         ? <button className="lab-v2-play" aria-label="Pause" title="Pause" onClick={() => { services?.audio?.pause(); setRevision(n => n + 1) }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.4 6.5v11M15.6 6.5v11" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg></button>
-        : <button className="lab-v2-play" aria-label="Listen" title={services?.listen && services.audio?.available && !currentText ? 'This page has no text to read aloud' : undefined} disabled={!services?.listen || !services.audio?.available || !currentText} onClick={() => { listenTried.current = true; services?.listen?.(place.page, currentText) }}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.6 6.4v11.2L17.8 12 8.6 6.4Z" fill="currentColor" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round" /></svg></button>)}<LabSuperButton open={pane === 'menu'} onToggle={() => setPane(pane === 'menu' ? null : 'menu')} reducedMotion /></div></header>}
+        : <button className="lab-v2-play" aria-label="Listen" title={services?.listen && services.audio?.available && !currentText ? 'This page has no text to read aloud' : undefined} disabled={!services?.listen || !services.audio?.available || !currentText} onClick={playAudio}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.6 6.4v11.2L17.8 12 8.6 6.4Z" fill="currentColor" stroke="currentColor" strokeWidth="1.35" strokeLinejoin="round" /></svg></button>)}<LabSuperButton open={pane === 'menu'} onToggle={() => setPane(pane === 'menu' ? null : 'menu')} reducedMotion /></div></header>}
     {nr && textBusy && <span role="status" className="lab-visually-hidden" data-testid="nr-pdf-stage" data-stage={textProgress?.stage ?? 'loading'} data-state="now">{conversionStage}</span>}
     {nr && pane && !panels && newReaderPanelsSettled() && <ReaderLoadRecovery onContinue={() => setPane(null)}
       beforeReload={() => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place) }} />}
+    {printing && <Suspense fallback={null}><PdfPrintDialog title={title} pages={pages} bytes={async () => typeof bytes === 'function' ? await bytes() : bytes ?? null} onClose={() => setPrinting(false)}
+      chapter={unit && !unit.pages && units.length > 1 ? { from: unit.from, to: unit.to, title: chapterTitle } : null}
+      marks={(services?.marks ?? []).filter(mark => !hidden.has('highlight:' + mark.id))}
+      cards={allSaved.filter(item => item.kind === 'card').map(item => ({ page: item.page, rects: item.rects, own: item.label === 'Note', at: item.at, label: marginActionLabel(item.label),
+        // The request an answer was made with ("Explain this passage.") is not the reader's; a question they typed is.
+        body: item.label === 'Note' ? item.note : cardShownMessages(item.label, item.turns).map(turn => turn.role === 'user' ? `*${turn.content.trim().replace(/\s*\n\s*/g, ' ').replace(/\*/g, '')}*` : turn.content).join('\n') }))} /></Suspense>}
     {pane === 'switcher' && (!nr || panels) && <PdfBookSwitcher panels={panels} phone={phone} owner={owner} bookId={bookId} title={title} chapterLabel={chapterTitle} onClose={() => setPane(null)} beforeLeave={() => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place) }} />}
     {!nr && pane === 'contents' && <LabContentsV2 open bookId={bookId} title={title} editionKey="pdf-original" editionLabel="Original PDF pages" chapters={pdfChapters} chaptersReady={pages > 0} currentChapter={unitIndex + 1} currentPage={place.page - (unit?.from ?? 1) + 1} totalPages={unit ? unit.to - unit.from + 1 : pages} statuses={new Map()} conversations={contentsConversations} historyStatus="ready" highlights={pdfHighlights} unassignedHighlights={[]} onOpenHighlight={highlight => { const mark = services?.marks.find(mark => mark.id === highlight.id); if (mark) jump(mark.page, mark.rects[0]?.[1] ?? 0) }} onClose={() => setPane(null)} onSwitchBook={() => setPane('switcher')} onSelectChapter={number => { const entry = units[number - 1]; if (entry) jump(entry.start, pdfUnitFrac(entry)) }} onWarmChapter={() => {}} onOpenPassage={source => { const entry = units[source.chapterNumber - 1]; if (entry) jump(entry.start, pdfUnitFrac(entry)) }} onContinueConversation={conversation => contentsSources.find(item => item.id === conversation.id)?.open()} navigationFooter={pageJump} />}
     {panels && pane === 'contents' && <panels.NrContents phone={phone} open bookId={bookId} title={title} editionKey="pdf-original"
@@ -917,6 +1033,8 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       finished={new Set()} chapterPages={new Map(units.map((entry, i) => [i + 1, entry.start]))}
       conversations={contentsConversations} historyStatus="ready" highlights={pdfHighlights}
       onOpenHighlight={highlight => { const mark = services?.marks.find(item => item.id === highlight.id); if (mark) jump(mark.page, mark.rects[0]?.[1] ?? 0) }}
+      readwise={readwiseFile}
+      onRemoveHighlight={highlight => { const restore = services?.removeMark(highlight.id); if (!restore) return null; setRevision(n => n + 1); return () => { restore(); setRevision(n => n + 1) } }}
       onClose={() => setPane(null)} onSelectChapter={selectChapter} onWarmChapter={() => {}}
       onOpenPassage={source => { const entry = units[source.chapterNumber - 1]; if (entry) jump(entry.from + source.paragraphIndex) }}
       onContinueConversation={conversation => contentsSources.find(item => item.id === conversation.id)?.open()}
@@ -952,7 +1070,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       <div className="lab-v2-head is-titled pdf-original-reader__panel-head" data-reader-window-handle><h2 className="lab-v2-title">{pane === 'reading' ? 'Appearance' : pane === 'book' ? 'Book settings' : pane === 'audio' ? 'Audio settings' : 'Notebook'}</h2><button className="lab-v2-dismiss" onClick={() => setPane(null)} aria-label="Close panel">×</button></div><div className="lab-v2-sheet-body">
       {pane === 'reading' && <div className="pdf-original-reader__settings">
         <div className="lab-v2-themes" role="group" aria-label="Theme">{LAB_V2_THEMES.map(({ theme: value, label }) => <button key={value} type="button" data-testid={`lab-v2-theme-${value}`} className={`lab-v2-theme is-${value}${prefs.theme === value ? ' is-active' : ''}`} aria-pressed={prefs.theme === value} onClick={() => chooseTheme(value)}><span className="lab-v2-theme-face">Aa</span><span className="lab-v2-theme-label">{label}</span></button>)}</div>
-        <label htmlFor="pdf-page-size">Page size</label><div className="pdf-original-reader__page-size"><input className="lab-v2-slider" id="pdf-page-size" aria-label="Page size" type="range" min="0.5" max={sideways ? 3 : pageZoomLimit} step="0.05" value={Math.min(pageZoom, sideways ? 3 : pageZoomLimit)} onChange={event => chooseZoom(Number(event.target.value))} /><button onClick={() => chooseZoom(1)}>Fit</button></div>
+        <label htmlFor="pdf-page-size">Page size</label><div className="pdf-original-reader__page-size"><input className="lab-v2-slider" id="pdf-page-size" aria-label="Page size" type="range" min="0.5" max={zoomLimit} step="0.05" value={Math.min(pageZoom, zoomLimit)} onChange={event => chooseZoom(Number(event.target.value))} /><button onClick={() => chooseZoom(1)}>Fit</button></div>
         {onOpenText && <button className="pdf-original-reader__edition" disabled={textBusy} onClick={openText}>{openTextLabel}</button>}{conversionStatus}{textError && <p role="status">{textError}</p>}
       </div>}
       {pane === 'book' && <div className="pdf-original-reader__settings"><p>Reading edition</p><p aria-current="true">Original PDF pages</p>{onOpenText && <button disabled={textBusy} onClick={openText}>{openTextLabel}</button>}{conversionStatus}{textError && <p role="status">{textError}</p>}</div>}
@@ -1007,7 +1125,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       <button type="button" className="is-primary" onClick={() => { dismissOffer(); openText() }}>Read as Tinct book</button>
       <button type="button" onClick={dismissOffer}>Keep pages</button>
     </div>}
-    {nrUpright && nr ? <nr.NrPdfRotate /> : <main className="lab-body" {...(nr ? { 'data-testid': 'nr-pdf-pages' } : {})}><div className="lab-page-wrap"><PdfContinuousSurface headingActionsInMargin={!phone} sections={units.flatMap(entry => entry.frac === undefined ? [] : [{ key: entry.key, title: entry.title, page: entry.start, frac: entry.frac }])} bytes={bytes} initialPlace={initialPlace} requestedPlace={requestedPlace} onScrollHost={setScrollHost} onRegionCapture={services?.setPdfRegionCapture} onFigureAction={(action, source) => { if (action === 'highlight') { services?.saveHighlight(source, 'gold'); setRevision(n => n + 1) } else if (services?.cards.some(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))) { const existing = services.cards.find(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))!; openSavedCard(existing) } else if (action === 'ask') { setSelection(null); setQuestion(''); setCard({ kind: 'ask-compose', selection: source, text: '' }) } else void run('explain', source) }} headingActions={headingActions} activeCardId={card?.id} onSourceActivate={source => { if (source.kind === 'card') { const item = services?.cards.find(item => item.id === source.id); if (item) openSavedCard(item) } else { const item = services?.marks.find(item => item.id === source.id); if (item) openSavedMark(item) } }} highlights={withCardSource(services?.marks, card ?? (askingSelection && selection ? { selection } : null))} cards={services?.cards} follow={services?.follow} phone={phone} initialZoom={surfaceZoom} requestedZoom={surfaceZoom} onZoom={value => { if (!marginLayout) chooseZoom(sideways ? value * PDF_CARDS_ZOOM : value) }} onZoomRequest={marginLayout ? chooseZoom : undefined} zoomBase={marginLayout ? pageZoom : undefined} onZoomLimit={setPageZoomLimit} onVisiblePlace={next => { if (visiblePage.current !== next.page) { setTurnPage(next.page); if (phone) cancelPending(); setEndPage(null); setSelection(null); setBarState('menu'); setCard(current => current?.kind === 'talk' ? null : phone && !current?.saved ? null : current) }; visiblePage.current = next.page; setPlace(next); onVisiblePlace(next) }} onDocument={count => { pageCount.current = count; setPages(count); onDocument?.(count) }} onOutline={setOutline} onPageEnd={(page, atEnd) => setEndPage(current => atEnd ? page : current === page ? null : current)} onPageText={(page, text) => { setPageText(current => current[page] === text ? current : { ...current, [page]: text }); services?.setPdfPageText?.(page, text, pageCount.current) }} onSelection={next => { const selected = window.getSelection(); const range = selected?.rangeCount ? selected.getRangeAt(0) : null; const rect = range && typeof range.getBoundingClientRect === 'function' ? range.getBoundingClientRect() : null; if (rect?.width) setSelectionPoint({ x: rect.left, y: rect.top }); setSelection(next); setBarState('menu'); onSelection?.(next); setStatus('') }} /></div></main>}
+    {nrUpright && nr ? <nr.NrPdfRotate /> : <main className="lab-body" {...(nr ? { 'data-testid': 'nr-pdf-pages' } : {})}><div className="lab-page-wrap"><PdfContinuousSurface headingActionsInMargin={!phone} sections={units.flatMap(entry => entry.frac === undefined ? [] : [{ key: entry.key, title: entry.title, page: entry.start, frac: entry.frac }])} bytes={bytes} initialPlace={place} requestedPlace={requestedPlace} onScrollHost={setScrollHost} onRegionCapture={services?.setPdfRegionCapture} onFigureAction={(action, source) => { if (action === 'highlight') { services?.saveHighlight(source, 'gold'); setRevision(n => n + 1) } else if (services?.cards.some(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))) { const existing = services.cards.find(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))!; openSavedCard(existing) } else if (action === 'ask') { setSelection(null); setQuestion(''); setCard({ kind: 'ask-compose', selection: source, text: '' }) } else void run('explain', source) }} headingActions={headingActions} activeCardId={card?.id} onWord={services ? word => void run('define', word) : undefined} onSourceActivate={source => { if (source.kind === 'card') { const item = services?.cards.find(item => item.id === source.id); if (item) openSavedCard(item) } else { const item = services?.marks.find(item => item.id === source.id); if (item) openSavedMark(item) } }} highlights={withCardSource(services?.marks, card ?? (askingSelection && selection ? { selection } : null))} cards={services?.cards} follow={services?.follow} phone={phone} initialZoom={surfaceZoom} requestedZoom={surfaceZoom} onZoom={value => { if (!marginLayout) chooseZoom(sideways ? value * PDF_CARDS_ZOOM : value) }} onZoomRequest={marginLayout ? chooseZoom : undefined} zoomBase={marginLayout ? pageZoom : undefined} onVisiblePlace={next => { if (visiblePage.current !== next.page) { setTurnPage(next.page); if (phone) cancelPending(); setEndPage(null); setSelection(null); setBarState('menu'); setCard(current => current?.kind === 'talk' ? null : phone && !current?.saved ? null : current) }; visiblePage.current = next.page; setPlace(next); onVisiblePlace(next) }} onDocument={count => { pageCount.current = count; setPages(count); onDocument?.(count) }} onOutline={setOutline} onPageEnd={(page, atEnd) => setEndPage(current => atEnd ? page : current === page ? null : current)} onPageText={(page, text) => { setPageText(current => current[page] === text ? current : { ...current, [page]: text }); services?.setPdfPageText?.(page, text, pageCount.current) }} onSelection={next => { const selected = window.getSelection(); const range = selected?.rangeCount ? selected.getRangeAt(0) : null; const rect = range && typeof range.getBoundingClientRect === 'function' ? range.getBoundingClientRect() : null; if (rect?.width) setSelectionPoint({ x: rect.left, y: rect.top }); setSelection(next); setBarState('menu'); onSelection?.(next); setStatus('') }} /></div></main>}
     {phone && unit && atUnitEnd && !selection && !card && !voicePills && <aside className="pdf-original-reader__unit-actions" aria-label={`After ${unit.title || 'these pages'}`}>
       <strong>After {unit.title || `pages ${unit.from}–${unit.to}`}</strong>
       {currentText && completeUnitPages.length > 0 && services?.getPageText && services.askUnit && services.saveUnitCard && <button onClick={() => void runUnit('recap', completeUnitPages)}>Summary</button>}
@@ -1019,22 +1137,44 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       <button className="lab-chapter-progress is-interactive" onClick={() => setPane('contents')} aria-label={`Page ${place.page}${pages ? ` of ${pages}` : ''}. Contents`}><span className="lab-chapter-progress-info">Page {place.page}{pages ? ` of ${pages}` : ''}</span></button>
       <button className="lab-page-turn-btn" aria-label="Next PDF page" disabled={!pages || place.page >= pages} onClick={() => jump(place.page + 1)}>›</button>
     </nav>}
+    {nr && ribbonUp && services?.audio && (() => {
+      const audio = services.audio, time = audio.time ?? 0, duration = audio.duration ?? 0, step = nrLayout === 'phone' ? 15 : 30
+      return <nr.NrRibbon layout={nrLayout} playing={audio.playing} loading={!!audio.pending && !audio.playing}
+        narration={t('nr.ribbon.aiNarration')} chapter={audio.page ? `Page ${audio.page}` : ''}
+        time={nr.chapterTimeText(time, duration)} share={nr.chapterShare(time, duration)}
+        slider={{ min: 0, max: Math.max(1, Math.round(duration)), now: Math.round(time), text: nr.chapterTimeText(time, duration) ?? '',
+          onSeek: fraction => audio.seekTo?.(Math.max(0, Math.min(1, fraction)) * duration),
+          onKey: key => audio.skip?.(key === 'ArrowLeft' ? -step : step) }}
+        speed={audio.speed} trayOpen={speedTray} onSpeed={() => setSpeedTray(open => !open)} onCloseTray={() => setSpeedTray(false)}
+        onChooseSpeed={speed => { audio.setSpeed(speed); setRevision(n => n + 1) }}
+        onPlay={() => { if (audio.playing) pauseAudio(); else playAudio() }} onCancel={pauseAudio}
+        onBack={() => audio.skip?.(-step)} onForward={() => audio.skip?.(step)}
+        onSettings={() => { setSpeedTray(false); setFromMenu(false); setPane('audio') }}
+        sheetBox={ribbonBox} />
+    })()}
     {voicePills && <div className="pdf-original-reader__listen-pills"><div className="lab-listen-pills" data-testid="lab-listen-pills">
       <button type="button" className="lab-listen-pill" data-testid="lab-back-to-voice" onClick={backToVoice}><span aria-hidden="true">↑</span> Back to the voice</button>
       <button type="button" className="lab-listen-pill is-primary" data-testid="lab-listen-from-here" onClick={listenFromHere}><span aria-hidden="true">▶</span> Listen from here</button>
     </div></div>}
-    {selection && !handheld && !card && <SelectionDeskBar sharedReader onListen={listenSelection} onAskOpenChange={setAskingSelection} getAnchor={() => sourceAnchor(selection)} state={barState} color={highlightColor} marked={highlightedSelection === selection} noted={false} moreRows={[[ 'define', 'factcheck', 'counterpoint', ...(services?.askQuizCheck ? ['quiz' as const] : []) ], ['copy']]} fallback={selectionPoint} onAsk={() => { setQuestion(''); setCard({ kind: 'ask-compose', selection, text: '' }) }} onAskQuestion={question => void run('ask', selection, question)} onExplain={() => void run('explain', selection)} onSimplify={() => void run('simplify', selection)} onMore={more} onHighlight={() => { if (highlightedSelection === selection) setBarState('colors'); else highlight(highlightColor, true) }} onSwatch={highlight} onNote={() => { setNote(''); setCard({ kind: 'note', selection, text: '' }) }} onRemove={() => setSelection(null)} />}
+    {selection && !card && marking && <marking.NrSelectionBar variant={handheld ? 'phone' : 'desk'} saved={barState === 'existing' && highlightedSelection === selection}
+      color={highlightColor} marked={highlightedSelection === selection} noted={false} text={selection.text} fallback={selectionPoint} lines={selectionLines} typeToAsk
+      onAsk={seed => { setQuestion(seed ?? ''); setCard({ kind: 'ask-compose', selection, text: '' }) }}
+      onExplain={() => void run('explain', selection)} onSimplify={() => void run('simplify', selection)}
+      onEvaluate={() => more('factcheck')} onCounterpoint={() => more('counterpoint')} onCopy={() => more('copy')} onDefine={() => more('define')} onListen={listenSelection}
+      onHighlight={() => highlight(highlightColor, true)} onSwatch={color => highlight(color, highlightedSelection !== selection)}
+      onNote={() => { setNote(''); setCard({ kind: 'note', selection, text: '' }) }} onRemove={removeHighlight} onDismiss={() => setSelection(null)} />}
+    {selection && !handheld && !card && !marking && olderBar && <SelectionDeskBar sharedReader onListen={listenSelection} onAskOpenChange={setAskingSelection} getAnchor={() => sourceAnchor(selection)} state={barState} color={highlightColor} marked={highlightedSelection === selection} noted={false} moreRows={[[ 'define', 'factcheck', 'counterpoint', ...(services?.askQuizCheck ? ['quiz' as const] : []) ], ['copy']]} fallback={selectionPoint} onAsk={() => { setQuestion(''); setCard({ kind: 'ask-compose', selection, text: '' }) }} onAskQuestion={question => void run('ask', selection, question)} onExplain={() => void run('explain', selection)} onSimplify={() => void run('simplify', selection)} onMore={more} onHighlight={() => { if (highlightedSelection === selection) setBarState('colors'); else highlight(highlightColor, true) }} onSwatch={highlight} onNote={() => { setNote(''); setCard({ kind: 'note', selection, text: '' }) }} onRemove={removeHighlight} />}
     {snipping && !pane && <PdfSnipLayer host={scrollHost} onCancel={() => setSnipping(false)} onPick={pick => {
       setSnipping(false)
       if (services?.captureRegion) void run('explain', snipSource(pick.page, pick.region, pick.caption, services.captureRegion))
     }} />}
     {!nr && !selection && !card && !pane && !snipping && !conversionBar && !voicePills && <PdfRotateHint bookId={bookId} handheld={device.handheld} landscape={device.landscape} ready={pages > 0} />}
-    {selection && handheld && !card && <LabPhoneBar withDefine onListen={listenSelection} existingColor={highlightedSelection === selection ? highlightColor : undefined} text={selection.text} fallbackX={selectionPoint.x} fallbackY={selectionPoint.y}
+    {selection && handheld && !card && !marking && olderBar && <LabPhoneBar withDefine onListen={listenSelection} existingColor={highlightedSelection === selection ? highlightColor : undefined} text={selection.text} fallbackX={selectionPoint.x} fallbackY={selectionPoint.y}
       onAsk={() => { setQuestion(''); setCard({ kind: 'ask-compose', selection, text: '' }) }}
       onExplain={() => void run('explain', selection)} onSimplify={() => void run('simplify', selection)}
       onMore={more} onHighlight={color => highlight(color, highlightedSelection !== selection)}
       onNote={() => { setNote(''); setCard({ kind: 'note', selection, text: '' }) }}
-      onRemove={() => setSelection(null)} onDismiss={() => setSelection(null)} />}
+      onRemove={removeHighlight} onDismiss={() => setSelection(null)} />}
 
     {phone ? activeCardBody : <><SourceMarginRail host={scrollHost} entries={railEntries} ownsSourcePointer={event => {
       if (!(event.target instanceof Element) || !event.target.closest('.pdf-original__page')) return false

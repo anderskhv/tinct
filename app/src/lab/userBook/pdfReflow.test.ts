@@ -218,6 +218,8 @@ describe('Registered books are untouched', () => {
       'lab/sharedReader/pdf/PdfOriginalReaderShell.tsx', 'lab/sharedReader/pdf/PdfOriginalSurface.tsx',
       // Original figures use the same raw page engine/detector; they never invoke source-to-prose conversion.
       'lab/sharedReader/pdf/pdfOriginalFigures.ts',
+      // Print draws the file's own pages for the browser's print window; never conversion.
+      'lab/sharedReader/pdf/pdfPrint.ts',
       'lab/userBook/pdfEdition.ts', 'lab/userBook/usePdfOriginalServices.ts',
       // A scan's page images drawn for the account to recognise (scanRecognition.ts, 3 Nov 2026): the raw page
       // engine only, never conversion.

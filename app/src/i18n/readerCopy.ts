@@ -47,6 +47,22 @@ export const READER_COPY = {
   'menu.profile': { en: 'Profile', da: 'Profil' },
   'menu.createProfile': { en: 'Create profile', da: 'Opret profil' },
   'menu.explainFigure': { en: 'Explain a figure', da: 'Forklar en figur' },
+  'menu.print': { en: 'Print', da: 'Udskriv' },
+
+  // ── Print (print/PrintPanel.tsx) ──
+  'print.pages': { en: 'Pages', da: 'Sider' },
+  'print.chapter': { en: 'This chapter', da: 'Dette kapitel' },
+  'print.marked': { en: 'Pages with notes', da: 'Sider med noter' },
+  'print.wholeBook': { en: 'The whole book', da: 'Hele bogen' },
+  'print.allPages': { en: 'All pages', da: 'Alle sider' },
+  'print.beside': { en: 'Beside the text', da: 'Ved siden af teksten' },
+  'print.notes': { en: 'My notes', da: 'Mine noter' },
+  'print.answers': { en: 'AI answers', da: 'AI-svar' },
+  'print.preparing': { en: 'Preparing…', da: 'Gør klar…' },
+  'print.progress': { en: 'Preparing {n} of {total}', da: 'Gør {n} af {total} klar' },
+  'print.stop': { en: 'Stop', da: 'Stop' },
+  'print.cancel': { en: 'Cancel', da: 'Annuller' },
+  'print.failed': { en: 'This could not be prepared. Try again.', da: 'Det kunne ikke gøres klar. Prøv igen.' },
 
   // ── The sheets: Appearance, Book settings, Audio settings (labV2Sheet.ts, LabV2Sheet.tsx) ──
   'sheet.close': { en: 'Close', da: 'Luk' },
@@ -308,6 +324,8 @@ export const READER_COPY = {
   'contents.notebookCopied': { en: 'Notebook copied.', da: 'Noterne er kopieret.' },
   'contents.notebookCopyFailed': { en: 'Could not copy the Notebook. Download is still available.', da: 'Noterne kunne ikke kopieres. Du kan stadig hente dem.' },
   'contents.notebookDownloaded': { en: 'Notebook downloaded.', da: 'Noterne er hentet.' },
+  'contents.readwiseDownloaded': { en: 'Downloaded. Add it at readwise.io/import_bulk.', da: 'Hentet. Tilføj filen på readwise.io/import_bulk.' },
+  'contents.readwiseEmpty': { en: 'No highlights or notes to export yet.', da: 'Ingen fremhævninger eller noter at hente endnu.' },
   'contents.emptyHintTouch': { en: 'hold a passage to highlight it or write a note', da: 'hold på et tekststykke for at fremhæve det eller skrive en note' },
   'contents.chapterNote': { en: 'Chapter note', da: 'Kapitelnote' },
   'switcher.offline': { en: 'Showing books saved on this device.', da: 'Viser bøger gemt på denne enhed.' },

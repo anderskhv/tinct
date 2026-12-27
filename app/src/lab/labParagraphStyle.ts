@@ -110,6 +110,11 @@ export function isSeparatedList(text: string | undefined): boolean {
 
 const SMALL_WORDS = new Set(['a', 'an', 'the', 'and', 'or', 'nor', 'but', 'of', 'for', 'in', 'on', 'to', 'at', 'by', 'with', 'from', 'into', 'as', 'vs', 'is', 'its', 'de', 'la', 'le', 'du', 'des', 'et'])
 
+/** A line of ornaments that parts two scenes or sections: "* * *", "***", "•", "⁂". */
+export function isStarBreak(text: string | undefined): boolean {
+  return !!text && text.length <= 40 && /^\s*(?:[*∗⁎]\s*){1,20}$|^[\s·•⁂❧☙✦✧❦~]{1,12}$/u.test(text) && /\S/.test(text)
+}
+
 /**
  * A paragraph set as a heading in a book that records no kinds (every
  * built-in edition): a short line with no closing punctuation whose words are
@@ -151,10 +156,44 @@ export function paragraphKeepsWithNext(text: string | undefined): boolean {
   return looksLikeHeading(text)
 }
 
+/** One capitalised word alone that names what follows, where "MARY" or "NAPOLEON" signs what went before. */
+const NAMES_A_PIECE = /^(?:APPENDIX|BALLAD|CAROL|CHORUS|CONCLUSION|EPILOGUE|EPITAPH|FODNOTER|FOOTNOTES|GLOSS|HYMN|INDLEDNING|INTRODUCTION|NOTES?|POSTSCRIPT|PREFACE|PROCLAMATION|PROLOGUE|SONET|SONG|SONNET|SUMMARY|TILLÆG)$/
+/** A division named by its number stands as a heading even with nothing after it. */
+const DIVISION = /^(?:Section|Book|Part|Volume|Bind|Bog|Del)\s+(?:\d+|[IVXLC]+|\p{Lu}\p{Ll}+)\b/u
+
+/**
+ * The section headings of a chapter that records no kinds (most built-in editions): lines shaped like one
+ * (`looksLikeHeading`) that also stand like one, over text of their own. A letter's greeting and signature, a date
+ * line, a list of names and a poetry line in the Bible stay as they are. Registered as headings, they are set as a
+ * marked heading is, with room around them (Anders, 27 Dec 2026). Not for plays: their short lines are speech and entrances.
+ */
+export function sectionHeadings(paragraphs: readonly string[]): Array<LabParagraphKind | null> | undefined {
+  const plain = paragraphs.map(text => (text || '').replace(/(^|\s)_+|_+(\s|$)/g, '$1$2').replace(/\s+/g, ' ').trim())
+  const shaped = paragraphs.map(text => !isStarBreak(text) && looksLikeHeading(text))
+  const capitals = plain.map((text, index) => shaped[index] && text === text.toUpperCase())
+  const numbered = paragraphs.filter(text => /^[⁰¹²³⁴-⁹]/.test(text || '')).length > paragraphs.length / 3
+  // A chapter with many lines of capitals is cut up by them ("ORTHOGRAPHICAL" in Ulysses' newspaper office, "ALEPH" in a psalm).
+  const cutUp = capitals.filter(Boolean).length >= 5
+  let any = false
+  const kinds = plain.map((text, index): LabParagraphKind | null => {
+    if (!shaped[index]) return null
+    const words = text.split(' '), next = plain[index + 1]
+    const heading = capitals[index]
+      ? !/\b1[4-9]\d\d$/.test(text) && (words.length > 1 ? !/^(?:\p{Lu}\.\s*)+\S+$/u.test(text) : next !== undefined && (cutUp || NAMES_A_PIECE.test(text)))
+      : DIVISION.test(text) || !numbered && next !== undefined && (next.length >= 45 || shaped[index + 1] || !!text.match(/\b(?:Song|Chant)\b/))
+        && !/^(?:my\s+)?(?:dear|dearest|yours?|kære)\b/i.test(text) && !/^(?:\p{Lu}\.\s*)+\S+$/u.test(text) && !/^(?:re-)?enter\b/i.test(text)
+    any ||= heading
+    return heading ? 'heading' : null
+  })
+  return any ? kinds : undefined
+}
+
 /** A paragraph that is one bracketed stage direction (or the start of one): "[Enter Francisco…]", "_[Exit.]_". */
 export function isStageDirection(text: string | undefined): boolean {
   if (!text) return false
   const plain = text.replace(/\s+/g, ' ').trim()
+  // A bracketed quotation is a translation or a source (Montaigne has a thousand), not something done on a stage.
+  if (/^_?\[\s*["“”‘«„]/.test(plain)) return false
   // Opens with a bracket and either closes at the paragraph's end or runs on to the next paragraph ("[Enter Claudius,").
   return /^_?\[/.test(plain) && (/\][\W_]*$/.test(plain) || !plain.includes(']'))
 }
@@ -166,6 +205,8 @@ export function isStageDirection(text: string | undefined): boolean {
 export function paragraphKindClass(text: string | undefined, from = 0): string {
   // A figure (labFigures.ts) is a block of its own: never justified, never hyphenated.
   if (isFigureToken(text)) return ' is-figure'
+  // A break between scenes or sections ("* * *"), whatever a converter called it: centred, with room around it.
+  if (isStarBreak(text)) return ' is-star-break'
   const kind = paragraphKind(text)
   if (!kind) {
     // A play's whole-paragraph stage direction ("[Enter Francisco…]"): italic, no first-line indent.
@@ -187,7 +228,8 @@ const SUB_NUMBER = /^\s*(?:\(?[ivxlc]{1,6}[.)]|\(?[a-z]\)|\([a-z]\)|[a-h]\.)\s+\
  * "i." never reads as the section "I.".
  */
 export function isSubheading(text: string | undefined): boolean {
-  return !!text && SUB_NUMBER.test(text)
+  // Or one the book itself sets in italics ("_A. Feudal Socialism_").
+  return !!text && (SUB_NUMBER.test(text) || /^\s*_[^_]+_\s*$/.test(text))
 }
 
 const SAFE_HREF = /^https?:\/\/[^\s<>"]+$/i

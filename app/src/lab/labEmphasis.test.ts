@@ -119,3 +119,16 @@ describe('tokenizeWithEmphasis', () => {
     })
   })
 })
+
+describe('what the page prints for a typed text', () => {
+  const words = (text: string) => tokenizeWithEmphasis(text).map(word => word.text)
+  it('prints a dash for "--", one word for one word, and leaves rules and addresses', () => {
+    expect(words('to lie--no, rather a rock--')).toEqual(['to', 'lie—no,', 'rather', 'a', 'rock—'])
+    expect(words('--- https://a.b/c--d')).toEqual(['---', 'https://a.b/c--d'])
+  })
+  it('sets italics over a line end inside a paragraph, only where every mark has its partner', () => {
+    expect(tokenizeWithEmphasis('breviary. _Sin: Principes\nme gratis._ He').map(word => [word.text, word.emphasis]))
+      .toEqual([['breviary.', false], ['Sin:', true], ['Principes', true], ['me', true], ['gratis.', true], ['He', false]])
+    expect(words('_one\ntwo three_ and _four')).toEqual(['_one', 'two', 'three_', 'and', '_four'])
+  })
+})

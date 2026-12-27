@@ -48,7 +48,20 @@ dialogs or colours.
    to the opener. No Cancel in the actions → put a `tui-close` in the head.
 7. **Colour.** Teal accent (`--tui-accent`) for links, switches and focus only,
    never a large fill. E-ink: no shadows, motion or blur.
-8. **Radii.** Pills 999px; inputs 12px; cards and dialogs 18px; phone sheet top 20px.
+8. **Radii.** Pills 999px; inputs 12px; cards and dialogs 18px; phone sheet top 20px;
+   the small question card 14px.
+9. **Do you need a window?** (Style D, Anders, 27 Dec 2026.) First try to put the
+   controls where the thing they act on already is: on the library's front (Add your
+   own, `add-front.js`), in the page's margin (Print, `src/lab/print/PrintPanel.tsx`).
+   Only a quick question that must be answered gets the small white card
+   (`.add-card`, `.rt-remove-dialog`); on a phone, choices get the reader's sheet.
+   Never decorate a stock window with paper, marbling or grain to make it "Tinct".
+10. **One spacing scale and one type scale** on these screens. Space: 8, 16, 24, 32, 48.
+    8 inside a group, 24 between groups. Type: 13 labels, 15 UI, 17 reading and
+    choices, 28 panel title, 40 front title (34 on a phone). One left edge for title,
+    fields, text and buttons; no centred text. Targets 44px (a word in a row of
+    choices may be 36px). Always a visible Cancel; Escape does the same, and the
+    reader's place and scroll come back as they were.
 
 ## Before you ship a screen
 

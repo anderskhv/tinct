@@ -145,7 +145,11 @@ export default defineConfig(({ mode, command }) => {
         // Reserve index-* for the real reader entry. Native plugin entrypoints
         // also use index.ts; their lazy chunks must not impersonate the app
         // in shell stamping, production checks or offline registration.
-        chunkFileNames: chunk => chunk.name === 'index' ? 'assets/shared-index-[hash].js' : 'assets/[name]-[hash].js',
+        // Print shares the code that places a drawn initial (core/initials.ts) with the new reader, so it is a small
+        // chunk of its own, preloaded with the core. The name initials-* stays with the table of drawings (V9).
+        chunkFileNames: chunk => chunk.name === 'index' ? 'assets/shared-index-[hash].js'
+          : chunk.moduleIds.some(id => /[\\/]newReader[\\/]core[\\/]initials\.ts$/.test(id)) && chunk.name === 'initials' ? 'assets/initial-letter-[hash].js'
+          : 'assets/[name]-[hash].js',
         entryFileNames: chunk => chunk.name === 'labAuthStatus'
           ? 'lab/auth-status.js'
           : chunk.name === 'labSignIn'

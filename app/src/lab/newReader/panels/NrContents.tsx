@@ -17,6 +17,7 @@ import { contentsQuestion, contentsQuote, searchContents, type ContentsPlace } f
 import { notebookAiItem } from '../../labNotebookItem'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 import { sharedNotebookFilename, sharedNotebookMarkdown } from '../../sharedReader/sharedReaderNotebook'
+import { downloadReadwiseCsv, readwiseCsv, readwiseRows } from '../../sharedReader/readwiseCsv'
 import { localizedUnit } from '../core/text'
 import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
 import { nrDisplayPin } from '../nrDisplayPin'
@@ -48,6 +49,7 @@ export interface NrContentsProps {
   open: boolean
   bookId: string
   title: string
+  author?: string
   editionKey: string
   chapters: LabChapter[]
   sections?: Section[]
@@ -68,6 +70,8 @@ export interface NrContentsProps {
   touch?: boolean
   /** Production's Notebook tools (Copy all, Download). */
   sharedNotebook?: boolean
+  /** An own PDF's Readwise file, with its page numbers. */
+  readwise?: () => string | null
   onOpenIntroduction?: () => void
   onClose: () => void
   onSelectChapter: (chapter: number) => void
@@ -319,6 +323,13 @@ export function NrContents(props: NrContentsProps) {
     window.setTimeout(() => URL.revokeObjectURL(url), 0)
     setFeedback(t('contents.notebookDownloaded'))
   }
+  const downloadReadwise = () => {
+    const place = new Map(chapters.map((chapter, index) => [chapter.number, index]))
+    const csv = props.readwise ? props.readwise()
+      : readwiseCsv(props, readwiseRows([...highlights, ...chapterNotes], quote, chapter => place.get(chapter) ?? 1e9))
+    if (csv) downloadReadwiseCsv(props.title, csv)
+    setFeedback(t(csv ? 'contents.readwiseDownloaded' : 'contents.readwiseEmpty'))
+  }
   const emptyLine = { all: t('nr.notes.emptyAll'), highlights: t('nr.notes.emptyHighlights'), notes: t('nr.notes.emptyNotes'), ai: t('nr.notes.emptyAi') }[filter]
   // Slice S3's parts of this tab (newReader/marking/NrNotesList.tsx): folded chapters, the bin and its undo line,
   // the marks made in other editions. Null until the marking module is in.
@@ -407,6 +418,8 @@ export function NrContents(props: NrContentsProps) {
           <button type="button" data-testid="nr-notes-copy-all" aria-disabled={nothingSaved || undefined} onClick={() => { void copyAll() }}>{t('nr.notes.copyAll')}</button>
           <i aria-hidden="true">·</i>
           <button type="button" data-testid="nr-notes-download" aria-disabled={nothingSaved || undefined} onClick={download}>{t('nr.notes.download')}</button>
+          <i aria-hidden="true">·</i>
+          <button type="button" data-testid="nr-notes-readwise" onClick={downloadReadwise}>{t('nr.notes.readwise')}</button>
         </span>}
       </div>
       {feedback && <p className="nr-c-quiet" role="status"><i>{feedback}</i></p>}

@@ -1,7 +1,8 @@
 import { quietPageCopy as quiet } from './quietPageCopy'
 import { Component } from 'react'
-import { prepareLeafPrint } from '../realism/copyPrint'
-import { leafClip, mountCurl } from './NrLeafCurl'
+import { copyPrint, prepareLeafPrint } from '../realism/copyPrint'
+import { bindingAtRest, leafClip, mountCurl } from './NrLeafCurl'
+import type { SoftLeaf } from './softLeaf'
 
 /**
  * The page turn on the spread (spec/MOTION.md M-06; DESIGN-RULES.md 5.7). One turn for every source: key, click,
@@ -12,7 +13,8 @@ import { leafClip, mountCurl } from './NrLeafCurl'
  * React changes it, componentDidUpdate copies the new page that comes down. Copies are inert and carry no test ids
  * except `nr-text` on their book text (build/COMPARE.md § 5: a copy of book text is book text).
  *
- * Forward, 620 ms: one leaf, the old right page on its front and the new left page on its back, turns over the spine
+ * On a desktop the leaf is the soft one (softLeaf.ts, 560 ms, 26 Dec 2026). On a touch tablet, and until that file is
+ * in, it is NrLeafCurl's. Forward, 620 ms: one leaf, the old right page on its front and the new left page on its back, turns over the spine
  * with a gentle curl in its paper margins, lifting slowly and settling (NrLeafCurl; owner ruling 10 Dec 2026). The old
  * left page is held under it until the end. Backward is the mirror image. Reduced motion: the old spread fades out
  * over 200 ms. E-ink: no motion. Every part is a Web Animation of the same length, so a still can be taken at any
@@ -28,8 +30,18 @@ import { leafClip, mountCurl } from './NrLeafCurl'
 export interface NrTurn { direction: 'next' | 'previous'; nonce: number }
 
 const FADE_MS = 200
+/** Longer than this to draw the soft leaf where it lies, ms, and the simpler leaf turns instead: the next few frames cost as
+ *  much again. A Mac takes 50 to 140; GitHub's machines without a graphics card 97 to 378 (27 Dec 2026). */
+const SLOW = 160
+/** While the frames come slower than this, ms, the turn moves only so far in each, for its first 8 at most. */
+const STEP = 40
+/** The desktop's own leaf (softLeaf.ts), once it is in and where it turns; else NrLeafCurl's. */
+const softLeaf = (layer: HTMLElement | null) => { const soft = (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf; return soft && layer && soft.wanted(layer) ? soft : null }
 /** The longest a held spread waits for its chapter (the reader gives up waiting for the chapter to settle after 1200 ms). */
 const HOLD_MS = 2000
+
+/** Safari draws the old pages once more before it draws the leaf cut from them, and the turn began later: there it is one task. */
+const WHOLE = typeof navigator !== 'undefined' && !!navigator.vendor?.startsWith('Apple')
 
 type Side = 'left' | 'right'
 interface Snapshot { nonce: number; direction: NrTurn['direction']; old: Record<Side, HTMLElement | null>; spread: HTMLElement | null; hold?: boolean }
@@ -39,6 +51,26 @@ function motionMode(): 'turn' | 'fade' | 'none' {
   if (document.documentElement.dataset.eink === 'true') return 'none'
   if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'fade'
   return typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function' ? 'turn' : 'none'
+}
+
+/**
+ * Where the copies are laid out from: the page wrap's corner, on whole pixels of the window. In a window some 940 to 1070
+ * px wide the wrap itself stands on half a pixel. A copy that moves is a picture of its own, set on the screen by its
+ * corner: from there its words were drawn half a pixel aside, and jumped as each turn began and ended.
+ */
+function onPixels(wrap: HTMLElement) {
+  const box = wrap.getBoundingClientRect()
+  return { left: Math.floor(box.left), top: Math.floor(box.top), x: box.left - Math.floor(box.left), y: box.top - Math.floor(box.top) }
+}
+
+/** One page of the live spread: its text and its box. */
+function arrived(wrap: HTMLElement, side: Side) {
+  const spine = wrap.getBoundingClientRect(), middle = spine.left + spine.width / 2
+  const column = [...visiblePassage(wrap)?.querySelectorAll<HTMLElement>('[data-testid="nr-text"]') ?? []].find(el => {
+    const box = el.getBoundingClientRect()
+    return box.width > 0 && (box.left + box.width / 2 < middle) === (side === 'left')
+  })
+  return { column, page: wrap.querySelector(`:scope > .nr-book .nr-page.is-${side}`)?.getBoundingClientRect() }
 }
 
 /** The painted passage of the page wrap (not a measuring copy). */
@@ -78,13 +110,13 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement 
   const page = book?.querySelector<HTMLElement>(`.nr-page.is-${side}`)
   const passage = visiblePassage(wrap)
   if (!book || !page || !passage) return null
-  const wrapBox = wrap.getBoundingClientRect()
+  const wrapBox = wrap.getBoundingClientRect(), from = onPixels(wrap)
   const pageBox = page.getBoundingClientRect()
   const passageBox = passage.getBoundingClientRect()
   const leaf = document.createElement('div')
   leaf.className = `nr-leaf is-${side}`
   Object.assign(leaf.style, {
-    left: `${pageBox.left - wrapBox.left}px`, top: `${pageBox.top - wrapBox.top}px`,
+    left: `${pageBox.left - from.left}px`, top: `${pageBox.top - from.top}px`,
     width: `${pageBox.width}px`, height: `${pageBox.height}px`, clipPath: leafClip(side, pageBox.width, pageBox.height, 0, pageBox.width),
   })
   const inner = document.createElement('div')
@@ -104,6 +136,8 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement 
     position: 'absolute', left: `${passageBox.left - wrapBox.left}px`, top: `${passageBox.top - wrapBox.top}px`,
     width: `${passageBox.width}px`, height: `${passageBox.height}px`, padding: computed.padding, boxSizing: computed.boxSizing,
     margin: '0', zIndex: '1',
+    // A chapter being laid out is hidden for a moment (LabPassage, pendingLayout): a key pressed then turned empty pages.
+    visibility: 'visible',
   })
   const columnsBox = [...passage.children].find(child => child.classList.contains('lab-book-columns')) as HTMLElement | undefined
   if (columnsBox) {
@@ -121,6 +155,7 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false): HTMLElement 
       if (onThisPage && column.matches('[data-testid="nr-text"]')) {
         copy.setAttribute('data-testid', 'nr-text')
         copy.setAttribute('data-compare', 'flow')
+        softLeaf(wrap.querySelector<HTMLElement>(':scope > .nr-leaf-layer'))?.survey(leaf, column, pageBox, quiet)
       }
       columnsCopy.append(copy)
     }
@@ -157,6 +192,8 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
   /** The old spread lying over the book while a chapter turn waits for its chapter (see the head of this file). */
   private held: Snapshot | null = null
   private heldTimer: number | null = null
+  /** The turn whose leaf is still to be cut. */
+  private cutting: Snapshot | null = null
 
   getSnapshotBeforeUpdate(previous: { turn: NrTurn | null; hold?: NrTurn | null }): Snapshot | null {
     const turn = this.props.turn
@@ -191,6 +228,9 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     const layer = this.layer
     const wrap = layer?.parentElement
     if (!snapshot || !layer || !wrap) return
+    this.watchSize(wrap)
+    const { x, y } = onPixels(wrap)
+    Object.assign(layer.style, { left: x ? `${-x}px` : '', top: y ? `${-y}px` : '' })
     if (snapshot.hold) {
       // The old spread lies over the book, still, until its turn comes.
       const parts = snapshot.spread ? [snapshot.spread] : [snapshot.old.left, snapshot.old.right].filter((part): part is HTMLElement => !!part)
@@ -214,24 +254,80 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     const held = snapshot.old[heldSide]
     const unfolding = copyPage(wrap, heldSide, true)
     if (!folding || !held || !unfolding) return
-    const marked = unfolding.querySelector('.lab-highlight-stroke')
+    let marked: ArrayLike<HTMLElement> & Iterable<HTMLElement> = unfolding.querySelector('.lab-highlight-stroke')
       ? unfolding.querySelectorAll<HTMLElement>('.lab-hearing-line:has(> .lab-highlight-stroke)') : []
     prepareLeafPrint.get(layer)?.(folding, held, unfolding)
-    const start = mountCurl(layer, { folding, held, unfolding, forward })
+    const parts = { folding, held, unfolding, forward }
+    const soft = softLeaf(layer)
     this.turning(true)
-    requestAnimationFrame(() => {
-      if (!layer.contains(held)) return
-      // The page coming into view under the leaf wears its own, below everything that moves.
-      const under = document.createElement('div')
-      under.className = 'nr-leaf-under'
-      under.append(...copyMarks(wrap, foldSide))
-      if (under.childElementCount) layer.prepend(under)
-      const marks = copyMarks(wrap, heldSide)
-      if (marks.length) for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) inner.append(...marks.map(mark => mark.cloneNode(true)))
-    })
-    // The snapshots are already in place. Start every track on the same
-    // paint tick, unless a newer turn or unmount has taken their place.
-    requestAnimationFrame(() => { if (layer.contains(held)) this.run(start()) })
+    const lift = (start: () => Animation[], soft: SoftLeaf | null, now = false) => {
+      const mark = () => {
+        if (!layer.contains(held)) return
+        // The page coming into view under the leaf wears its own, below everything that moves.
+        const under = document.createElement('div')
+        under.className = 'nr-leaf-under'
+        Object.assign(under.style, { left: `${x}px`, top: `${y}px` })
+        under.append(...copyMarks(wrap, foldSide))
+        if (under.childElementCount) layer.prepend(under)
+        const marks = copyMarks(wrap, heldSide)
+        if (marks.length) for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) inner.append(...marks.filter(mark => soft?.shows(inner, mark) ?? true).map(mark => mark.cloneNode(true)))
+      }
+      if (now) mark(); else requestAnimationFrame(mark)
+      this.keepUp(layer, wrap, foldSide, heldSide, soft)
+      // The snapshots are already in place. Start every track on the same
+      // paint tick, unless a newer turn or unmount has taken their place.
+      requestAnimationFrame(() => {
+        if (!layer.contains(held)) return
+        this.run(start())
+        begin(soft, this.running)
+      })
+    }
+    // The turn's time runs once its frames come in time. Its first, lying flat, takes a Mac 50 to 140 ms to draw, and a
+    // machine without a graphics card as long again for the next few: with the time running, that one showed 3 frames of
+    // a turn (GitHub, 27 Dec 2026). Where the first comes in time, everything is as if it had run from the start.
+    const begin = (soft: SoftLeaf | null, turning: Animation[]) => {
+      // One already stopped is held by something else (a check looking at one moment): left alone.
+      const waiting = turning.filter(animation => animation.playState !== 'paused')
+      for (const animation of waiting) animation.pause()
+      let last = performance.now(), frame = 0, at = 0
+      const next = () => {
+        if (this.running !== turning) return
+        const took = performance.now() - last
+        last += took
+        // Where drawing the soft leaf took too long, the simpler leaf takes its place: nothing has moved.
+        // Out of sight a page draws no frames: that says nothing about the machine.
+        if (soft && !frame && took >= SLOW && took <= 2000 && !document.hidden && soft.tooSlow()) {
+          this.running = []
+          for (const animation of turning) animation.cancel()
+          const { column, page } = arrived(wrap, heldSide)
+          soft.whole(folding, quiet)
+          soft.whole(unfolding, quiet, column, page)
+          layer.replaceChildren()
+          lift(mountCurl(layer, parts), null, true)
+          return
+        }
+        at += Math.min(took, STEP)
+        if (took > STEP && ++frame < 8) {
+          for (const animation of waiting) animation.currentTime = at
+          requestAnimationFrame(next)
+        } else for (const animation of waiting) animation.startTime = Number(document.timeline.currentTime) - at
+      }
+      requestAnimationFrame(next)
+    }
+    if (soft) {
+      // The old pages lie over the new, still, while the leaf is cut from them in a task of its own: with the page's
+      // own change in one task, a slow machine stood still for longer than a frame may take (V4). It lays its own strokes (keepUp).
+      marked = []
+      const cut = () => { if (snapshot === this.cutting) lift(soft.mount(layer, parts, { quiet, copyPrint, bindingAtRest }), soft) }
+      this.cutting = snapshot
+      if (WHOLE) cut()
+      else {
+        layer.append(held, folding)
+        const { port1, port2 } = new MessageChannel()
+        port1.onmessage = () => { port1.close(); cut() }
+        port2.postMessage(null)
+      }
+    } else lift(mountCurl(layer, parts), null)
     // The first synchronous paint precedes final justification. The reader
     // measures the strokes again in its next frame. Carry those exact SVGs
     // onto the still-hidden back of the sheet, without recopying its text.
@@ -250,6 +346,77 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
         for (const stroke of strokes) line.append(quiet(stroke.cloneNode(true) as HTMLElement))
       }
     })
+  }
+
+  /**
+   * After a chapter turn the arriving page is not finished when it is copied: its title takes its
+   * size, its end loses "Next chapter" and its marks are placed over the next frames. The copies follow while the back
+   * of the leaf is still out of sight, so nothing changes as it lands.
+   */
+  private keepUp(layer: HTMLElement, wrap: HTMLElement, foldSide: Side, heldSide: Side, soft: SoftLeaf | null) {
+    const parts = '.lab-passage-header, .lab-chapter-end', on = layer.lastElementChild
+    let printed = '', marked = '', frame = 0
+    const look = () => {
+      if (!on || layer.lastElementChild !== on) return
+      if (++frame > 11) return
+      requestAnimationFrame(look)
+      if (![1, 3, 8].includes(frame)) return
+      const spine = wrap.getBoundingClientRect(), middle = spine.left + spine.width / 2
+      const live = [...visiblePassage(wrap)?.querySelectorAll<HTMLElement>(parts) ?? []].filter(el => {
+        const box = el.getBoundingClientRect()
+        return box.width > 0 && (box.left + box.width / 2 < middle) === (heldSide === 'left')
+      })
+      const { column, page } = arrived(wrap, heldSide)
+      if (column && page && column.querySelector('.lab-highlight-stroke')) soft?.restroke(column, page)
+      const now = live.map(el => el.outerHTML).join()
+      if (now !== printed) {
+        printed = now
+        for (const face of layer.querySelectorAll('.is-arriving')) {
+          const old = face.querySelectorAll<HTMLElement>(parts)
+          if (old.length === live.length) old.forEach((el, i) => el.replaceWith(quiet(live[i].cloneNode(true) as HTMLElement)))
+        }
+      }
+      const under = copyMarks(wrap, foldSide), back = copyMarks(wrap, heldSide)
+      const placed = [...under, ...back].map(mark => mark.outerHTML).join()
+      if (placed === marked) return
+      marked = placed
+      layer.querySelector(':scope > .nr-leaf-under')?.remove()
+      if (under.length) {
+        const box = document.createElement('div')
+        box.className = 'nr-leaf-under'
+        const { x, y } = onPixels(wrap)
+        Object.assign(box.style, { left: `${x}px`, top: `${y}px` })
+        box.append(...under)
+        layer.prepend(box)
+      }
+      for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) {
+        inner.querySelectorAll(':scope > .nr-margin-number').forEach(mark => mark.remove())
+        inner.append(...back.filter(mark => soft?.shows(inner, mark) ?? true).map(mark => mark.cloneNode(true)))
+      }
+    }
+    requestAnimationFrame(look)
+  }
+
+  /**
+   * The book changes size under a turn (the window is resized, the chat is docked): the copies are of the book as it was,
+   * and turned on up to 200 px beside it. The turn ends there; the page it turned to stands.
+   * Watched only while something turns, and on the book, which the reader
+   * sizes last.
+   */
+  private sized: ResizeObserver | null = null
+  private watchSize(wrap: HTMLElement) {
+    this.sized?.disconnect()
+    const book = wrap.querySelector<HTMLElement>('.nr-book')
+    if (!book || typeof ResizeObserver !== 'function') return
+    const width = book.offsetWidth, height = book.offsetHeight
+    const sized = this.sized = new ResizeObserver(() => {
+      if (book.offsetWidth === width && book.offsetHeight === height) return
+      sized.disconnect()
+      // Out of sight in this frame, gone in the next: taking the leaf away here made WebKit report a loop.
+      if (this.layer) this.layer.style.opacity = '0'
+      requestAnimationFrame(() => { if (this.sized === sized) this.clear() })
+    })
+    this.sized.observe(book)
   }
 
   componentWillUnmount() { this.clear() }
@@ -272,9 +439,12 @@ export class NrLeafTurn extends Component<{ turn: NrTurn | null; hold?: NrTurn |
     if (this.heldTimer !== null) window.clearTimeout(this.heldTimer)
     this.heldTimer = null
     this.held = null
+    this.cutting = null
+    this.sized?.disconnect()
+    this.sized = null
     this.layer?.replaceChildren()
     this.turning(false)
-    if (this.layer) this.layer.style.contain = ''
+    if (this.layer) Object.assign(this.layer.style, { contain: '', left: '', top: '', opacity: '' })
   }
 
   render() {

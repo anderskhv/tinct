@@ -58,7 +58,9 @@
     perItem.sort((p, q) => p - q);
     return varied >= lines.length * 0.6 && perItem[Math.floor(perItem.length / 2)] <= 1;
   }
-  function textRows(items) {
+  // `raise` (pdf-text.js converter 10): a raised number after a word stays on it as raised digits ("freedom,¹²", "m²").
+  const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  function textRows(items, { raise = false } = {}) {
     const rows = [];
     // On a word-box OCR page a word joins the line of the word before it when it follows it in the text
     // stream, with no line end (hasEOL) between, to its right and roughly level: grouping by y alone split
@@ -84,14 +86,23 @@
       // A superscript sign ("Intel®", "™", "†") follows its word in the stream, smaller and raised less than
       // an em: it belongs to that word's line, not a row of its own between lines (Intel SDM, 30 Oct 2026).
       // A note number or an exponent ("itself¹", "10⁻⁹") is left out of the line as before.
+      if (raise && last && !eol && !wordBoxes && /^\d{1,3}(?:[,–-]\d{1,3})*$/.test(it.str.trim()) && size <= last.size * 0.85 && y - last.y > last.size * 0.08 && y - last.y < last.size * 0.75
+        && x >= last.end - 1 && x - last.end < last.size * 0.35 && /[\p{L}\p{N}.,;:!?”’"')\]]\s*$/u.test(last.part.s)) {
+        last.part.s = last.part.s.trimEnd() + it.str.trim().replace(/\d/g, d => RAISED[d]);
+        last.part.w = Math.max(last.part.w, x + (it.width || 0) - last.part.x);
+        last.end = x + (it.width || 0);
+        eol = !!it.hasEOL;
+        continue;
+      }
       const raised = !row && last && !eol && /^[®™©℠†‡*∗§°]+$/u.test(it.str.trim()) && size <= last.size * 0.85 && y > last.y && y - last.y < last.size * 0.6
         && x >= last.end - 1 && x - last.end < last.size;
       if (raised) row = last.row;
       row ||= rows.find(r => Math.abs(r.y - y) < Math.max(2, size * 0.3));
       if (!row) { row = { y, parts: [] }; rows.push(row) }
       if (tall) row.y = y; // The line sits where its ordinary words do, not where the drop cap's box ends.
-      row.parts.push({ x, y, w: it.width || 0, s: it.str, size, font: it.fontName });
-      last = raised ? { ...last, end: x + (it.width || 0) } : { row, end: x + (it.width || 0), y, size, lineStart: eol };
+      const part = { x, y, w: it.width || 0, s: it.str, size, font: it.fontName };
+      row.parts.push(part);
+      last = raised ? { ...last, end: x + (it.width || 0) } : { row, part, end: x + (it.width || 0), y, size, lineStart: eol };
       eol = !!it.hasEOL;
     }
     // A line that runs across a wide gap into a second column is two lines: a heading in the

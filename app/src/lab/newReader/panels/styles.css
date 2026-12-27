@@ -306,6 +306,11 @@
 [data-new-reader="1"] .nr-tm-split > .nr-tm-row + .nr-tm-row { border-left: 1px solid var(--nr-head-line); padding-left: 13px; }
 [data-new-reader="1"] .nr-tm-row { display: flex; align-items: center; gap: 10px; width: 100%; height: 35px; padding: 0 14px; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-tm.is-phone .nr-tm-row { height: 44px; }
+/* An own PDF on a phone held sideways shows the desktop's menu, taller than the screen: it scrolls, its last row clear of
+   the player (27 Dec 2026). The phone's own drop scrolls in its .nr-panel-inner. */
+@media (max-height: 560px) {
+  [data-new-reader="1"] .nr-panel.is-desktop .nr-tm { box-sizing: border-box; max-height: calc(100dvh - var(--nr-header-h, 56px)); padding-bottom: 56px; overflow: hidden auto; overscroll-behavior: contain; }
+}
 [data-new-reader="1"] .nr-tm-icon { width: 16.5px; display: grid; place-items: center; color: var(--nr-meta); flex: none; }
 [data-new-reader="1"] .nr-tm-icon svg { width: 14.5px; height: 14.5px; display: block; }
 [data-new-reader="1"] .nr-tm-icon.is-ai { color: var(--nr-accent); }
@@ -582,7 +587,7 @@
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row,
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-read,
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-current { height: 34px; padding: 0; font-size: 15px; }
-[data-new-reader="1"] .nr-c.is-phone .nr-c-nhtabs { font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-nhtabs { flex-wrap: wrap; row-gap: 8px; font-size: var(--nr-menu-type); }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-hit-text { font-size: var(--nr-menu-type-book); }
 /* 16px at least: with pinch zoom allowed, iOS zooms the page when a smaller field takes focus (one-shot, 16 Dec 2026). */
 [data-new-reader="1"] .nr-c.is-phone .nr-c-field input { font-size: 16px; }

@@ -615,7 +615,8 @@ function recogniseScanInBackground(key: string, owner: string, hex: string, reco
             // The text layer's crops belong to its conversion: the recognised text names none of them.
             await keepFields(key, owner, { edition }, ['figureData'])
             // A scan without a text layer opened as its pages: from now on, the recognised text's own default.
-            if (noTextLayer) adoptOcrEditionChoice(hex, ocrDefaultEdition(edition))
+            // A phone only: elsewhere a PDF keeps opening on its own pages until the reader picks Tinct text (Anders, 26 Dec 2026).
+            if (noTextLayer && phoneNow()) adoptOcrEditionChoice(hex, ocrDefaultEdition(edition))
           },
         })
       } finally { await pdf.destroy().catch(() => {}) }

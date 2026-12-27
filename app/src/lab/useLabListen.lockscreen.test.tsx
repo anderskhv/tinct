@@ -300,3 +300,58 @@ it('does not fight another app: a second interruption right after an automatic r
   expect(h.result.current.playing).toBe(false)
   expect(session.playbackState).toBe('paused')
 })
+
+/** An essay with a line of stars, narrated on demand; the server has nothing to say for the stars. */
+const essay = ['The first part ends here.', '* * *', 'The second part begins here.', '* * *']
+async function essayPlayer(audio: FakeAudio, from: number, notYet: number[] = []) {
+  const ensure = vi.fn(async (indexes: number[]): Promise<NarrationParagraphResult[]> => Promise.all(indexes.map(async index => {
+    const tokens = narrationTextForParagraph(essay[index]).split(' ')
+    const textHash = await sha256Hex(tokens.join(' '))
+    if (notYet.includes(index)) return { paragraph: index, status: 'pending', textHash } as NarrationParagraphResult
+    if (essay[index] === '* * *') return { paragraph: index, status: 'failed', textHash, reason: 'validation_failed' } as NarrationParagraphResult
+    const chunks = chunkNarrationText(essay[index]).map(chunk => ({ ...chunk, ready: true, hash: `essay-${index}`, url: `/api/audio-file?clip=essay-${index}`, duration: 10, timingsUsable: true,
+      words: tokens.map((word, i) => ({ text: word, start: i, end: i + 1 })) }))
+    return { paragraph: index, status: 'ready', textHash, chunkCount: chunks.length, readyChunks: chunks.length, chunks, duration: 10 } as NarrationParagraphResult
+  })))
+  const onChapterComplete = vi.fn(() => true)
+  const followParagraphs = essay.map((value, index) => ({ index, text: value }))
+  const h = renderHook(() => useLabListen({
+    guardPlaybackRequests: true, bookId: 'essay', chapterNumber: 1, audioEdition: 'own', paragraphs: essay, followParagraphs,
+    createAudio: () => audio as unknown as HTMLAudioElement, narration: { voice: 'ara', prepared: () => [], ensure }, onChapterComplete,
+  }))
+  await act(async () => { await h.result.current.startAtPlace({ paragraphIndex: from, wordIndex: 0 }) })
+  return { h, onChapterComplete }
+}
+
+it('reads on past a line of stars, and past one that ends the chapter', async () => {
+  const audio = new FakeAudio()
+  const { h, onChapterComplete } = await essayPlayer(audio, 0)
+  await waitFor(() => expect(clipUrlOfSource(audio.src)).toContain('essay-0'))
+  await waitFor(() => expect(h.result.current.pending).toBe(false))
+  await act(async () => { audio.finish() })
+  await waitFor(() => expect(clipUrlOfSource(audio.src)).toContain('essay-2'))
+  await waitFor(() => expect(h.result.current.playing).toBe(true))
+  expect(h.result.current.narration.status).not.toBe('error')
+  await waitFor(() => expect(h.result.current.pending).toBe(false))
+  await act(async () => { audio.finish() })
+  await waitFor(() => expect(onChapterComplete).toHaveBeenCalled())
+})
+
+it('started on a line of stars, it reads from the paragraph after it, not from the chapter start', async () => {
+  const audio = new FakeAudio()
+  await essayPlayer(audio, 1)
+  await waitFor(() => expect(clipUrlOfSource(audio.src)).toContain('essay-2'))
+  expect(audio.playLog.some(source => source.includes('essay-0'))).toBe(false)
+})
+
+it('lock-screen Play at a place not yet recorded starts the element inside the tap', async () => {
+  const audio = new FakeAudio()
+  const { h } = await essayPlayer(audio, 0, [2])
+  await waitFor(() => expect(h.result.current.playing).toBe(true))
+  await waitFor(() => expect(h.result.current.pending).toBe(false))
+  await act(async () => { handlers.get('pause')!({ action: 'pause' }) })
+  await act(async () => { h.result.current.seekToPlace(2, 3) })
+  setVisibility('hidden')
+  audio.playLog = []
+  act(() => { handlers.get('play')!({ action: 'play' }); expect(audio.playLog.length).toBeGreaterThan(0) })
+})

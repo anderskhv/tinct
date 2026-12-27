@@ -194,8 +194,15 @@ export function NrHeader(props: NrHeaderProps) {
       // A sideways phone has no hover, and at the top of a new scroll it cannot scroll any farther up.
       if (layout === 'sideways' && event.type === 'pointerdown' && event instanceof PointerEvent &&
           event.pointerType === 'touch' && event.clientY <= TOP_ZONE_PX &&
-          event.target instanceof Element && event.target.closest('.continuous-reader') &&
-          !event.target.closest('button, a, input, textarea, .lab-hearing-line, .nr-card')) flip(false)
+          event.target instanceof Element && event.target.closest('.continuous-reader, .pdf-original__scroll') &&
+          !event.target.closest('button, a, input, textarea, .lab-hearing-line, .nr-card')) {
+        flip(false)
+        // The bar comes in under the finger: this tap's own click must not press what is on it (it opened Contents).
+        const swallow = (click: Event) => { click.preventDefault(); click.stopImmediatePropagation(); done() }
+        const done = () => { window.removeEventListener('click', swallow, true); window.clearTimeout(timer) }
+        const timer = window.setTimeout(done, 700)
+        window.addEventListener('click', swallow, true)
+      }
     }
     const SCROLL_INPUTS = ['wheel', 'touchmove', 'keydown'] as const
     const PRESSES = ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel'] as const
@@ -205,7 +212,7 @@ export function NrHeader(props: NrHeaderProps) {
       if (ref.current?.closest('[data-nr-scroll]')) return
       const target = event.target as HTMLElement | Document
       const element = target instanceof Document ? target.scrollingElement : target as HTMLElement
-      if (!element || !(element instanceof HTMLElement) || !element.closest?.('.continuous-reader, html')) return
+      if (!element || !(element instanceof HTMLElement) || !element.closest?.(layout === 'sideways' ? '.continuous-reader, .pdf-original__scroll, html' : '.continuous-reader, html')) return
       const top = element.scrollTop
       const before = last.get(element)
       last.set(element, top)
@@ -252,13 +259,16 @@ export function NrHeader(props: NrHeaderProps) {
     const isThin = lab.getAttribute('data-nr-thin') === '1'
     if (thin === isThin) return
     const surface = lab.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface]')
-    const scroller = surface?.querySelector<HTMLElement>('[data-testid="continuous-reader"]') ?? null
-    if (!surface || !scroller || layout !== 'margin') { lab.removeAttribute('data-nr-thin'); return }
-    const before = surface.getBoundingClientRect().top
-    if (thin && scroller.scrollTop < before - THIN_TOP_PX) return
+    // A PDF's original pages scroll in their own window (27 Dec 2026: the bar went, but its strip stayed over the pages).
+    const pages = lab.querySelector<HTMLElement>('.pdf-original__scroll')
+    const scroller = pages ?? surface?.querySelector<HTMLElement>('[data-testid="continuous-reader"]') ?? null
+    const moved = pages ?? surface
+    if (!moved || !scroller || layout !== 'margin') { lab.removeAttribute('data-nr-thin'); return }
+    const before = moved.getBoundingClientRect().top
+    if (thin && scroller.scrollTop < (pages ? before : before - THIN_TOP_PX)) return
     if (thin) lab.setAttribute('data-nr-thin', '1')
     else lab.removeAttribute('data-nr-thin')
-    const move = surface.getBoundingClientRect().top - before
+    const move = moved.getBoundingClientRect().top - before
     if (!move) return
     scroller.scrollTop += move
     scrollSeen.current.set(scroller, scroller.scrollTop)

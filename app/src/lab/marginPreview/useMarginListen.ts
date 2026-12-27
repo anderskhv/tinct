@@ -155,7 +155,8 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
   const ensure = useCallback(async (indexes: number[], signal: AbortSignal, mode?: 'next' | 'all', fromChunks?: Record<number, number>) => {
     const c = contextRef.current
     if (!c.voice) return []
-    const authToken = c.token ?? await readSupabaseAccessToken()
+    // As it is now: the one read when the page opened runs out within the hour, and the book would lose its Listen.
+    const authToken = await readSupabaseAccessToken().catch(() => null) ?? c.token
     const paragraphs = indexes.filter(i => i >= 0 && i < c.paragraphs.length).map(index => ({ index, text: c.paragraphs[index], fromChunk: fromChunks?.[index] }))
     if (ownHex) return ensureOwnNarration({ bookHex: ownHex, voice: c.voice, paragraphs, mode: mode ?? 'next' }, { signal, authToken })
     const results = await ensureNarration({

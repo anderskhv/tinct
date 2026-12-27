@@ -226,6 +226,19 @@ it('focuses an editor synchronously once its measured card is visible, without s
   expect(document.activeElement).toBe(other)
 })
 
+it('keeps the field being written in when a first save gives its card another id (Anders, 27 Dec 2026)', () => {
+  const host = document.createElement('div'); host.dataset.fixtureHost = 'true'; document.body.append(host)
+  const entry = (id: string, order: number, heldKey?: string): SourceMarginEntry => ({ id, heldKey, label: 'Note', source: () => ({ left: 0, right: 100, top: 100, bottom: 120 }),
+    order, open: !!heldKey, content: heldKey ? <textarea aria-label="New note" /> : null, onToggle: vi.fn() })
+  const { rerender } = render(<SourceMarginRail host={host} entries={[entry('older', 1), entry('later', 3), entry('draft', 2, 'draft:1')]} />)
+  const field = screen.getByRole('textbox', { name: 'New note' }); field.focus()
+  rerender(<SourceMarginRail host={host} entries={[entry('older', 1), entry('card:saved', 2, 'draft:1'), entry('later', 3)]} />)
+  expect(screen.getByRole('textbox', { name: 'New note' })).toBe(field)
+  expect(document.activeElement).toBe(field)
+  expect(field.closest('section')?.dataset.cardId).toBe('card:saved')
+  expect(field.closest('section')?.style.visibility).not.toBe('hidden')
+})
+
 it('places an entry once its page is marked ready, even when that mark is the last change (CI rollback, 3 Nov 2026)', async () => {
   const host = document.createElement('div'); host.dataset.fixtureHost = 'true'; document.body.append(host)
   Object.defineProperty(host, 'clientWidth', { value: 1400 }); Object.defineProperty(host, 'clientHeight', { value: 800 })
@@ -363,4 +376,26 @@ it('paints one section per card id, the first entry kept (a book-scroll chapter 
   rerender(<SourceMarginRail host={host} entries={[card(false, 'Lead')]} />)
   expect(screen.getAllByTestId('source-margin-item')).toHaveLength(1)
   expect(screen.queryByText('Folded copy')).toBeNull()
+})
+
+it('keeps the cards on the screen beside a page at Fit, and gives them a readable width beyond a zoomed one', async () => {
+  const cardAt = async (pageRight: number) => {
+    const host = document.createElement('div'); host.className = 'pdf-original__scroll'; document.body.append(host)
+    // A phone held sideways: 844 px, the page's column ends at 639 px.
+    Object.defineProperty(host, 'clientWidth', { value: 844 }); Object.defineProperty(host, 'clientHeight', { value: 390 })
+    const box = (right: number) => ({ left: 0, right, top: 0, bottom: 390, width: right, height: 390 }) as DOMRect
+    vi.spyOn(host, 'getBoundingClientRect').mockReturnValue(box(844))
+    const column = document.createElement('div'); column.className = 'pdf-original__pages'; host.append(column)
+    vi.spyOn(column, 'getBoundingClientRect').mockReturnValue(box(639))
+    const page = document.createElement('div'); page.className = 'pdf-original__page'; column.append(page)
+    vi.spyOn(page, 'getBoundingClientRect').mockReturnValue(box(pageRight))
+    render(<SourceMarginRail host={host} entries={[{ id: 'note', label: 'Note', source: () => ({ left: 40, right: 300, top: 60, bottom: 80 }), order: 1, open: true, content: <p>Words</p>, onToggle: vi.fn() }]} />)
+    await act(async () => { await new Promise(resolve => requestAnimationFrame(resolve)) })
+    const card = screen.getByTestId('source-margin-item'), at = { left: parseFloat(card.style.left), width: parseFloat(card.style.width) }
+    cleanup(); host.remove()
+    return at
+  }
+  const fit = await cardAt(623)
+  expect(fit.left + fit.width).toBeLessThanOrEqual(844 - 18)
+  expect((await cardAt(1300)).width).toBe(340)
 })

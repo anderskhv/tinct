@@ -29,7 +29,8 @@ vi.mock('../useLabListen', () => ({
 }))
 const reports = vi.hoisted(() => [] as Array<[boolean, string]>)
 vi.mock('../useLabListenReport', () => ({ useLabListenReport: (playing: boolean, bookId: string) => { reports.push([playing, bookId]) } }))
-vi.mock('../labAuth', () => ({ readSupabaseAccessToken: () => Promise.resolve('token') }))
+const auth = vi.hoisted(() => ({ token: 'token' }))
+vi.mock('../labAuth', () => ({ readSupabaseAccessToken: () => Promise.resolve(auth.token) }))
 const loads = vi.hoisted(() => [] as unknown[])
 vi.mock('../labSource', async (actual) => ({ ...(await actual<typeof import('../labSource')>()), loadLabBookSource: (input: unknown) => { loads.push(input); return Promise.reject(new Error('not for own books')) } }))
 const ensures = vi.hoisted(() => ({ own: [] as unknown[], shared: [] as unknown[] }))
@@ -139,5 +140,26 @@ describe('useMarginListen with an own book', () => {
     expect(player.options?.paragraphs).toEqual([])
     act(() => result.current.play({ chapterNumber: 3, paragraphIndex: 0, wordIndex: 0 }))
     await waitFor(() => expect(next.chapter).toHaveBeenCalledWith(3))
+  })
+
+  it('asks with the sign-in as it is now: the one from when the page opened runs out within the hour', async () => {
+    const { result } = mount()
+    await ready()
+    act(() => result.current.attachOwn!(frameText()))
+    act(() => result.current.play({ chapterNumber: 2, paragraphIndex: 0, wordIndex: 0 }))
+    await waitFor(() => expect(player.calls).toContainEqual(['startAtPlace', { paragraphIndex: 0, wordIndex: 0 }]))
+    auth.token = 'refreshed'
+    try {
+      await (player.options!.narration as { ensure: (i: number[], s: AbortSignal) => Promise<unknown> }).ensure([0], new AbortController().signal)
+      expect(ensures.own.at(-1)).toEqual([expect.anything(), expect.objectContaining({ authToken: 'refreshed' })])
+    } finally { auth.token = 'token' }
+  })
+
+  it('is read without its footnote numbers, every word in its place', async () => {
+    const { result } = mount()
+    await ready()
+    act(() => result.current.attachOwn!({ chapters: () => chapters, chapter: async n => ({ number: n, title: 'p. 2', paragraphs: ['In freedom,1 there was “truce.”² So [3] it is.'] }) }))
+    act(() => result.current.play({ chapterNumber: 2, paragraphIndex: 0, wordIndex: 0 }))
+    await waitFor(() => expect(player.options).toMatchObject({ paragraphs: ['In freedom, there was “truce.” So ¹ it is.'], followParagraphs: [{ index: 0, text: 'In freedom, there was “truce.” So ¹ it is.' }] }))
   })
 })
