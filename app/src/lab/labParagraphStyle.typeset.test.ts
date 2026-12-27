@@ -13,3 +13,10 @@ describe('typesetting classes of set-apart lines (books audit R2, R4)', () => {
     expect(paragraphKindClass('Whose heart was hot and heavy as he walked home that night, thinking it over.')).toBe('')
   })
 })
+
+describe('a line of stars', () => {
+  it('is a break of its own, never a heading', () => {
+    for (const line of ['* * *', '***', '•', '⁂', '* * * * * * *']) expect(paragraphKindClass(line)).toBe(' is-star-break')
+    for (const line of ['* A note on the text', '...', '—']) expect(paragraphKindClass(line)).not.toContain('is-star-break')
+  })
+})

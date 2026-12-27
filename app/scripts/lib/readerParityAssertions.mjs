@@ -146,7 +146,7 @@ export async function openFoldedCardInPlace(page, card) {
   assert.equal(await card.getAttribute('data-open'), 'false', 'card starts folded')
   const toggle = card.locator('.source-margin-toggle')
   const before = await toggle.boundingBox()
-  const lines = await card.locator('.source-margin-preview').evaluate(button => [...button.querySelectorAll('.source-margin-preview-question, .source-margin-preview-lead')].map(node => {
+  const lines = await card.locator('.source-margin-preview').evaluate(button => [...button.querySelectorAll('.source-margin-preview-question, .source-margin-preview-lead, .source-margin-preview-note > p:first-child')].map(node => {
     const text = node.firstChild, range = document.createRange(), probe = Math.min(24, text.textContent.length)
     range.setStart(text, 0); range.setEnd(text, probe)
     const box = range.getClientRects()[0], style = getComputedStyle(node)

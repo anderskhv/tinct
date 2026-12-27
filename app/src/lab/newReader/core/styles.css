@@ -584,6 +584,25 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
      (F320: 19 lines where the page draws 20). Measured and drawn text now share one weight. */
   font-weight: 400;
 }
+/* A section heading in the reader's own book stands clear of the text (Anders, 27 Dec 2026): one line of room in all, two
+   thirds of it above, so facing columns keep their lines level. At the top of a page only the room below is left. */
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure, .lab-native-page-measure) .lab-hearing-line.is-kind-heading:not(.is-kind-resumed) {
+  margin-top: calc(var(--nr-line) * .67em);
+  margin-bottom: calc(var(--nr-line) * .33em + var(--nr-gap));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure, .lab-native-page-measure) :is(.lab-hearing-stage, .lab-desktop-measure-row) > .lab-hearing-line.is-kind-heading:first-child:not(.lab-desktop-measure-row + .lab-desktop-measure-row > *) { margin-top: 0; }
+/* A line of stars between two sections is set as print sets it, in the middle with a line of room in all (Anders, 27 Dec
+   2026). A whole line keeps facing columns level; at the top of a page only the room below is left. */
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure, .lab-native-page-measure) .lab-hearing-line.is-star-break.lab-hearing-line.lab-hearing-line {
+  margin-top: calc(var(--nr-line) * .5em);
+  margin-bottom: calc(var(--nr-line) * .5em + var(--nr-gap));
+  text-align: center;
+  text-align-last: center;
+  text-indent: 0;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure, .lab-native-page-measure) :is(.lab-hearing-stage, .lab-desktop-measure-row) > .lab-hearing-line.is-star-break.lab-hearing-line.lab-hearing-line:first-child:not(.lab-desktop-measure-row + .lab-desktop-measure-row > *) { margin-top: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) :is(.lab-page-wrap[data-nr-surface], .lab-desktop-measure) .lab-hearing-line {
   font-size: calc(var(--nr-text-spread-size) * var(--nr-scale));
 }

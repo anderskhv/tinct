@@ -56,7 +56,9 @@
   // 8 (31 Oct 2026): scans: page numbers as OCR misreads them ("i6i M", "129 i"), a chapter's label line opens its chapter,
   // OCR's "V" and "l" for "?" and "!", and drop caps read from the page where the device draws it (readCap).
   // 9: keep attributed opening verse, distinguish a missing initial from a missing word.
-  const PDF_TEXT_CONVERTER = 9;
+  // 10 (27 Dec 2026): footnote numbers stay on their words as raised digits; a line that stops on "and", "of" or a comma runs
+  // on before a capital ("Adam Smith and" | "Karl Marx").
+  const PDF_TEXT_CONVERTER = 10;
   const CHAPTER_PAGES = 20;
   const S = () => global.TinctPdfScan;
 
@@ -457,7 +459,10 @@
   }
 
   // Paragraphs of one chapter's lines: [{ text, kind, page, breaks: [[word, page]] }] and its notes.
-  function paragraphsOf(lines, geo, hyphenated, indents, scanned = lines.some(l => l.ocr)) {
+  // A line cannot end a paragraph on one of these. A comma counts on a born-digital page only: OCR reads full stops as commas
+  // (Strauss, Ten Essays: "…something that is," closes a paragraph).
+  const UNFINISHED = /(?:^|\s)(?:and|or|of|the|a|an|to|in|with|by|for|from|as|at|on|but|that|which|than|is|was|were|are|his|her|its|their)$/u;
+  function paragraphsOf(lines, geo, hyphenated, indents, scanned = lines.some(l => l.ocr), rules = PDF_TEXT_CONVERTER) {
     const paras = [], notes = [];
     let cur = null, prev = null, note = null;
     const waiting = [];
@@ -509,12 +514,13 @@
       // on: OCR jitters the left margin and sets a hyphen's second half in from it ("re-" | "gards", 30 Oct
       // 2026 corpus). On a born-digital page only after a full line, so table cells and code stay apart; never
       // after a dot leader, which ends a form field or a contents entry ("box 1 ..... 1a" | "b Household").
-      if (fresh && cur && cur.kind !== 'heading' && prev && /^\p{Ll}/u.test(l.text) && !/\.{4,}/.test(prev.text)
+      const unfinished = rules >= 10 && prev && (UNFINISHED.test(prev.text) || (!scanned && /\p{L},$/u.test(prev.text)));
+      if (fresh && cur && cur.kind !== 'heading' && prev && (/^\p{Ll}/u.test(l.text) || (unfinished && /^[“‘"']?\p{Lu}\p{L}/u.test(l.text) && Math.abs(l.size - prev.size) < 0.6)) && !/\.{4,}/.test(prev.text)
         && (!TERMINAL.test(prev.text) || /\p{L}-$/u.test(prev.text))) {
         const pg = geo.get(prev.n + '|' + prev.col) || g;
         const fullPrev = prev.x2 - prev.x >= (pg.right - pg.left) * 0.8 && prev.words >= 5;
         const tooFar = prev.n === l.n && prev.col === l.col && prev.y - l.y > g.pitch * 2.2;
-        if ((scanned || fullPrev) && !tooFar) fresh = false;
+        if (((scanned && /^\p{Ll}/u.test(l.text)) || fullPrev) && !tooFar) fresh = false;
       }
       // A line opening with a bullet is a list item of its own ("• Pentium® processors" | "• P6 family processors").
       if (!fresh && cur && cur.kind !== 'heading' && /^[•▪◦‣●■□–]\s/u.test(l.text) && /^[•▪◦‣●■□–]\s/u.test(cur.text)) fresh = true;
@@ -898,13 +904,13 @@
         // larger than the text on the first page (a paper's affiliations and date) is the book's
         // too (converter 2). A page measured on it was no page of reading (16 Oct 2026).
         const titleBlock = (l, i) => (part.lead || !chapterEntries(scan).length) && i < first && l.n === lines[0]?.n && l.size > body.size * 1.1;
-        chapterLines = chapterLines.filter((l, i) => !titleBlock(l, i) && (i >= first || ![titleKey, authorKey].includes(norm(l.text)) || !norm(l.text)));
+        chapterLines = chapterLines.filter((l, i) => !titleBlock(l, i) && (i >= first || ![titleKey, authorKey, ...(rules >= 10 && authorKey ? [norm('by ' + scan.author)] : [])].includes(norm(l.text)) || !norm(l.text)));
       }
       // Keep a small affiliation with the byline instead of presenting it as the opening sentence.
       if (rules >= 9 && !chapters.length && authorKey && chapterLines[1]?.kind === 'line' &&
         chapterLines[0].kind === 'body' && chapterLines[0].size < body.size && chapterLines[0].words <= 10 &&
         chapterLines[0].y - chapterLines[1].y > body.size * 3) chapterLines[0] = { ...chapterLines[0], kind: 'byline' };
-      const { paras, notes } = paragraphsOf(chapterLines, geo, hyphenated, indents, scanned);
+      const { paras, notes } = paragraphsOf(chapterLines, geo, hyphenated, indents, scanned, rules);
       if (vocab.size) restoreDropCaps(paras, vocab, pairs, letters, asks, rules);
       if (!paras.length && !notes.length) continue;
       const all = notes.length ? [...paras, { text: 'Notes', kind: 'heading', page: notes[0].page, breaks: [] }, ...notes] : paras;
@@ -945,7 +951,7 @@
       const [x0, y0, x1, y1] = page.view;
       const list = items ? await items(n) : (await page.getTextContent()).items;
       const found = regions ? await regions(n, page, list).catch(() => []) : [];
-      pages[n - 1] = { n, x0, y0, w: x1 - x0, h: y1 - y0, rows: api.textRows(list), ...(found?.length ? { regions: found } : {}) };
+      pages[n - 1] = { n, x0, y0, w: x1 - x0, h: y1 - y0, rows: api.textRows(list, { raise: rules >= 10 }), ...(found?.length ? { regions: found } : {}) };
     };
     const lane = async () => {
       while (!stop && next <= count) {
@@ -1046,7 +1052,7 @@
     return null;
   }
   // A stored Tinct text this code can read as it is (its rules, not another version's).
-  const usable = e => !!e && e.format === 'tinct-user-edition-v1' && (e.source === 'pdf' ? [8, PDF_TEXT_CONVERTER].includes(e.converter) : e.source === 'ocr') && Array.isArray(e.chapters) && e.chapters.length > 0;
+  const usable = e => !!e && e.format === 'tinct-user-edition-v1' && (e.source === 'pdf' ? [8, 9, PDF_TEXT_CONVERTER].includes(e.converter) : e.source === 'ocr') && Array.isArray(e.chapters) && e.chapters.length > 0;
 
   // convert's options.pixels as a browser draws them: the page by pdf.js at 200 dpi (the scale the letters were measured at),
   // on white, in grey. Null without a document; a turned page, or one that cannot be drawn, gives none.

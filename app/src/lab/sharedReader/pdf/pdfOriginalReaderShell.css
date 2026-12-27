@@ -45,10 +45,10 @@ html[data-eink=true] .pdf-original-reader { --lab-paper:#fff; --lab-ink:#111; --
 /* A note: the ask field's look (approved mockup, 2 Nov 2026): an underline, the words in the book's type, the plain send arrow. */
 .pdf-original-reader .pdf-note-field { display:flex; align-items:flex-end; gap:8px; margin:4px 0 0; border-bottom:1px solid var(--lab-pcard-hair, var(--lab-border)); }
 .pdf-original-reader .pdf-note-field:focus-within { border-bottom-color:var(--lab-accent, currentColor); }
-.pdf-original-reader .pdf-note-field textarea { flex:1 1 auto; min-width:0; display:block; width:100%; min-height:34px; max-height:40vh; margin:0; padding:6px 0; border:0; border-radius:0; outline:0 !important; box-shadow:none; resize:none; overflow-y:auto; background:transparent; color:var(--lab-ink); caret-color:var(--lab-accent, currentColor); font:400 17px/1.4 'EB Garamond',Georgia,serif; overflow-wrap:anywhere; }
-.pdf-original-reader .pdf-note-field textarea::placeholder { color:var(--lab-ink-faint, var(--lab-ink-muted)); opacity:1; }
+.pdf-original-reader .pdf-note-field .tn-wrap { flex:1 1 auto; min-width:0; }
+.pdf-original-reader .pdf-note-field .tn-editor { min-height:34px; max-height:40vh; box-sizing:border-box; padding:4px 0; overflow-y:auto; outline:0 !important; color:var(--lab-ink); caret-color:var(--lab-accent, currentColor); font:400 17px/1.45 'EB Garamond',Georgia,serif; }
 .pdf-original-reader .pdf-note-field .lab-pcard-send { flex:none; width:36px; height:36px; margin:0; padding:0; border:0; cursor:pointer; }
-.pdf-original-reader .pdf-note-field__saved { display:block; width:100%; margin:0; padding:2px 0; border:0; background:none; color:var(--lab-ink); text-align:left; font:400 17px/1.45 'EB Garamond',Georgia,serif; white-space:pre-wrap; overflow-wrap:anywhere; cursor:text; }
+.pdf-original-reader .pdf-note-field__saved { display:block; width:100%; margin:0; padding:2px 0; border:0; background:none; color:var(--lab-ink); text-align:left; font:400 17px/1.45 'EB Garamond',Georgia,serif; overflow-wrap:anywhere; cursor:text; }
 .pdf-original-reader__status { position:fixed; z-index:110; left:50%; bottom:58px; transform:translateX(-50%); max-width:calc(100vw - 32px); background:var(--lab-surface); color:var(--lab-ink); border:1px solid var(--lab-border); border-radius:8px; padding:9px 12px; font:13px system-ui,sans-serif; }
 .pdf-original-reader__status button { border:0; background:none; color:inherit; text-decoration:underline; cursor:pointer; }
 html[data-eink=true] .pdf-original-reader__panel,html[data-eink=true] .pdf-original-reader__phone-actions { box-shadow:none; }
@@ -131,6 +131,7 @@ html[data-eink=true] .pdf-original-reader__panel,html[data-eink=true] .pdf-origi
 /* A folded PDF note's words in the place and type its saved note reopens in (.pdf-note-field__saved, 17px/1.45,
    measured 10px below the header), so opening only reveals more (tester, 9 Nov 2026). */
 .pdf-original-reader .source-margin-preview[data-preview="note"] { padding-top:10px!important; line-height:1.45!important; }
+.pdf-original-reader .source-margin-preview .source-margin-preview-note { line-height:1.45; }
 
 /* Listen from here's pills (the text reader's .lab-listen-pills, LabApp): above the page's foot, or the phone's page rail. */
 .pdf-original-reader .pdf-original-reader__listen-pills { position:fixed; left:0; right:0; bottom:16px; height:0; z-index:7; pointer-events:none; }

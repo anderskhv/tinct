@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { PdfContinuousSurface, pdfBaseSheetWidth, pdfZoomLimit, pdfSourcePlaceAt, pdfSourceLines } from './PdfContinuousSurface'
+import { PdfContinuousSurface, pdfBaseSheetWidth, pdfCanvasDensity, pdfSourcePlaceAt, pdfSourceLines } from './PdfContinuousSurface'
+import { PDF_ZOOM_LIMIT } from './pdfOriginalSourceLimits'
 import type { PdfOriginalDocument } from './PdfOriginalSurface'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
 it('caps wide desktop source sheets, keeps only adjacent canvases, and restores an exact page/fraction through jumps and zoom', async () => {
   expect(pdfBaseSheetWidth(2000)).toBe(1500)
-  expect(pdfZoomLimit(2000, false)).toBe(1.31)
-  expect(pdfZoomLimit(390, true)).toBe(3)
+  expect(PDF_ZOOM_LIMIT).toBe(3)
+  expect(pdfCanvasDensity(766, 1000, 2)).toBe(2)
+  expect(pdfCanvasDensity(2300, 3000, 2)).toBeCloseTo(1.42, 1)
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(2000)
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(500)
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ setTransform: vi.fn() } as unknown as CanvasRenderingContext2D)

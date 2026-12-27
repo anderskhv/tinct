@@ -1,0 +1,58 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { PdfOriginalReaderShell } from './PdfOriginalReaderShell'
+import { loadNewReaderCore } from '../../newReaderSeam'
+
+type Place = { page: number; frac: number }
+const surface = vi.hoisted(() => ({ opened: [] as unknown[], requested: null as unknown, see: null as null | ((place: { page: number; frac: number }) => void) }))
+vi.mock('../../newReader/core', async original => ({ ...await original<object>(), prepareNewReaderCore: async () => {}, NrHeader: () => null, NrPdfRotate: () => <p>Turn your phone</p> }))
+vi.mock('../../newReader/opening', () => ({}))
+vi.mock('../../newReader/panels', () => ({}))
+vi.mock('./PdfContinuousSurface', async () => {
+  const { useEffect } = await import('react')
+  return { PdfContinuousSurface: ({ initialPlace, requestedPlace, onVisiblePlace, onDocument }: { initialPlace?: Place; requestedPlace?: Place | null; onVisiblePlace?: (place: Place) => void; onDocument?: (pages: number) => void }) => {
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    useEffect(() => { surface.opened.push(initialPlace); onDocument?.(9) }, [])
+    surface.requested = requestedPlace
+    surface.see = onVisiblePlace ?? null
+    return <div data-testid="original-page" />
+  } }
+})
+
+beforeEach(async () => {
+  surface.opened = []
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+  vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15')
+  await loadNewReaderCore()
+  await turn(844, 390)
+})
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+
+const turn = (width: number, height: number) => act(async () => {
+  Object.defineProperties(window, { innerWidth: { configurable: true, value: width }, innerHeight: { configurable: true, value: height } })
+  window.dispatchEvent(new Event('resize'))
+  await new Promise(resolve => setTimeout(resolve, 50))
+})
+
+it('a phone turned upright and back opens the original pages where the reader was, not where the book was opened', async () => {
+  render(<PdfOriginalReaderShell newReader title="Paper" bytes={async () => new ArrayBuffer(4)} initialPlace={{ page: 1, frac: 0 }} onVisiblePlace={vi.fn()} />)
+  expect(surface.opened).toEqual([{ page: 1, frac: 0 }])
+  act(() => surface.see!({ page: 7, frac: .4 }))
+  await turn(390, 844)
+  expect(screen.getByText('Turn your phone')).toBeTruthy()
+  expect(screen.queryByTestId('original-page')).toBeNull()
+  await turn(844, 390)
+  expect(surface.opened).toEqual([{ page: 1, frac: 0 }, { page: 7, frac: .4 }])
+})
+
+it('nor where the reader last jumped to', async () => {
+  render(<PdfOriginalReaderShell newReader title="Paper" bytes={async () => new ArrayBuffer(4)} initialZoom={3} initialPlace={{ page: 1, frac: 0 }} onVisiblePlace={vi.fn()} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Next PDF page' }))
+  expect(surface.requested).toEqual({ page: 2, frac: 0 })
+  act(() => surface.see!({ page: 5, frac: .6 }))
+  await turn(390, 844)
+  await turn(844, 390)
+  expect(surface.opened.at(-1)).toEqual({ page: 5, frac: .6 })
+  expect(surface.requested).toBeNull()
+})
