@@ -2117,12 +2117,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       paragraphs: [{ index: 0, text: bookTransition.text, fromChunk }], mode,
     }, { signal, authToken: token })
   }, [bookTransition, narrationVoice, authToken, listenSource.bookId, listenSource.chapterNumber, prefs.primaryEdition])
+  const nextChapterRequestsRef = useRef(0)
   const narrationOption = useMemo(
     () => ((narrationApplies || ownNarration) && narrationVoice ? {
       voice: narrationVoice, ensure: narrationEnsure, prepared: narrationPrepared,
       // Own books are cut as the own-book route cuts them (English rules).
       language: editionNarrationLanguage ?? 'en',
       endingCue: bookTransition ? { text: bookTransition.text, ensure: narrationEndingEnsure } : undefined,
+      nextChapterRequests: nextChapterRequestsRef,
     } : null),
     [narrationApplies, ownNarration, narrationVoice, narrationEnsure, narrationPrepared, bookTransition, narrationEndingEnsure, editionNarrationLanguage],
   )
@@ -2217,6 +2219,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       while (cache.size > 4) cache.delete(cache.keys().next().value!)
     },
     speed: listen.speed,
+    requestsOut: () => listen.requestsOut() + listen.placesWaiting(),
+    requestRef: nextChapterRequestsRef,
     authToken,
     readToken: readSupabaseAccessToken,
   })
