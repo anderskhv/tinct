@@ -370,6 +370,8 @@ function headFirstPending(since: number): boolean {
 }
 /** Longest the first text waits for hyphenation patterns before paging without them. */
 const LAB_HYPHENATION_WAIT_MS = 300
+/** How long the text of a newer place may take before the reader is told it cannot be shown. */
+const LAB_REMOTE_PLACE_WAIT_MS = 10_000
 /** How long "Deleted. Undo" stays after a margin card or note is deleted. */
 /** The whole edition's Summary on a page or the phone hangs on no line: its wait shows on the bar's t (nrWaitMark.ts). */
 const NR_WHOLE_SUMMARY_ANCHOR = { element: () => document.querySelector('.lab[data-new-reader="1"] [data-testid="nr-header-t"]') }
@@ -2236,6 +2238,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // A resolved place in another chapter is loading; the reader keeps its
   // resolving state (no chapter heading, no passage) until it lands.
   const [remoteResumePending, setRemoteResumePending] = useState(false)
+  // The newer place being fetched, by its own number: other loads count up chapterNavigationRef too, and one of them (the
+  // edition the place itself brought) left the page at "finding your place…" for good, saving nothing (28 Dec 2026).
+  // `unshown`: its text did not come. Turns stay held behind that message, for a turn of the old page would be saved over it.
+  const remoteResumeRef = useRef<{ number: number; pending: boolean; landing?: LabRestoreWatch | null; unshown?: LabBookPlace }>({ number: 0, pending: false })
+  const endRemoteResume = useCallback((number: number) => {
+    if (remoteResumeRef.current.number !== number || !remoteResumeRef.current.pending) return
+    remoteResumeRef.current.pending = false
+    setRemoteResumePending(false)
+  }, [])
+  /** A chapter chosen while a newer place was on its way, or did not come, is newer still. */
+  const dropRemoteResume = useCallback(() => {
+    remoteResumeRef.current = { number: remoteResumeRef.current.number + 1, pending: false }
+    setRemoteResumePending(false)
+  }, [])
+  const showRemotePlaceRef = useRef<(place: LabBookPlace) => void>(() => {})
   // Set by the first tap, key or wheel on the reader; a cloud record that
   // lands after that never moves the page.
   const interactionRef = useRef(false)
@@ -2255,6 +2272,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   })
   const watchRestore = (place: { paragraphIndex: number; wordIndex: number }, chapterKey: string) => {
     restoreWatchRef.current = { ...place, chapterKey, interactions: interactionCountRef.current, retries: 0 }
+  }
+  // A newer place is being fetched, did not come, or its text is in and its page not yet on screen.
+  const movingToNewerPlaceRef = useRef<() => boolean>(() => false)
+  movingToNewerPlaceRef.current = () => {
+    const { pending, landing, unshown } = remoteResumeRef.current
+    return pending || !!unshown || (!!landing && landing === restoreWatchRef.current && !restoreLanded(landing, restoreViewNow()))
   }
   // The new reader: a place from the account that arrives after this device painted its own and moves the page
   // (R-053, shouldFollowLateCloudResume, unchanged) keeps the painted place in memory only, to offer the way back
@@ -2340,7 +2363,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       }
       apply(resolved)
     },
-    onRemoteResume: (place) => {
+    onRemoteResume: showRemotePlaceRef.current = (place) => {
       // The place names the book to load: a biblical pin is the Bible, a
       // registry pin is that book (never this book's loader with another
       // book's chapter number: a Crito 3 pin must not open Genesis 3).
@@ -2352,7 +2375,24 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // Own the reader like any chapter navigation: an older in-flight load
       // (the local chapter, an edition change) must not land after this one.
       const navigation = ++chapterNavigationRef.current
+      const resume: typeof remoteResumeRef.current = remoteResumeRef.current = { number: remoteResumeRef.current.number + 1, pending: true }
       setRemoteResumePending(true)
+      // A chapter still loading gives way with all it set: left behind, its loading page stood over this place for good.
+      cancelNrChapterTurn()
+      nrAwaitedRef.current = null
+      if (nrLoadingTimerRef.current !== null) window.clearTimeout(nrLoadingTimerRef.current)
+      nrLoadingTimerRef.current = null
+      setNrLoadingChapter(null)
+      if (keepPlayingChapterRef.current !== null) listen.stop()
+      keepPlayingChapterRef.current = null
+      setAudioChapterTransitioning(false)
+      const notShown = () => { resume.unshown = place; setReaderLoadError('Your saved chapter is temporarily unavailable. Please reload to try again.') }
+      // Late text still opens the place, after the message too.
+      const late = window.setTimeout(() => {
+        if (resume !== remoteResumeRef.current || !resume.pending) return
+        notShown()
+        endRemoteResume(resume.number)
+      }, LAB_REMOTE_PLACE_WAIT_MS)
       void loadLabBookSource({
         readingFirst: true,
         bookId: selection.bookId,
@@ -2362,7 +2402,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         // The place's own audio edition, never the one this device had open (remoteResumeAudioEditionKey).
         audioEditionKey: selection.bookId === currentLibraryBookId ? remoteResumeAudioEditionKey(selection) : undefined,
       }).then((loaded) => {
-        if (navigation !== chapterNavigationRef.current) return
+        if (navigation !== chapterNavigationRef.current) {
+          // Overtaken by another edition's load or a new layout, not by a chosen chapter (dropRemoteResume): still to be shown.
+          if (resume === remoteResumeRef.current) showRemotePlaceRef.current(place)
+          return
+        }
         if (loaded.chapterNumber !== place.sequentialChapter || !loaded.paragraphs.length) {
           throw new Error('Resume chapter unavailable')
         }
@@ -2376,6 +2420,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const loadedKey = labRestoreChapterKey(loaded.bookId, loaded.chapterNumber)
         restorePlaceRef.current = restoreTargetIn({ paragraphIndex, wordIndex }, loadedKey)
         watchRestore(restorePlaceRef.current, loadedKey)
+        resume.landing = restoreWatchRef.current
+        resume.unshown = undefined
         resumedPlaceRef.current = { chapterNumber: loaded.chapterNumber, paragraphIndex, wordIndex }
         placeRef.current = { paragraphIndex, wordIndex }
         setContinuousAnchor(placeRef.current)
@@ -2384,9 +2430,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         if (selection.prefs !== prefs) updatePrefs(selection.prefs)
         setBook(loaded)
       }).catch(() => {
-        if (navigation === chapterNavigationRef.current) setReaderLoadError('Your saved chapter is temporarily unavailable. Please reload to try again.')
+        if (resume === remoteResumeRef.current) notShown()
       }).finally(() => {
-        if (navigation === chapterNavigationRef.current) setRemoteResumePending(false)
+        window.clearTimeout(late)
+        endRemoteResume(resume.number)
       })
     },
   })
@@ -3224,6 +3271,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // never let that replace a requested Bible chapter. Generic books may
       // safely normalize an invalid saved chapter to their own first chapter.
       if (activeBookId === 'bible' && loaded.chapterNumber !== wanted && wanted !== 1) return
+      // Another edition chosen where a newer place could not be shown: that place, in this edition.
+      const { unshown } = remoteResumeRef.current
+      if (unshown) {
+        setReaderLoadError('')
+        showRemotePlaceRef.current({ ...unshown, primaryEditionKey })
+        return
+      }
       const loadedKey = labRestoreChapterKey(loaded.bookId, loaded.chapterNumber)
       const loadedTarget = restoreTargetFor(restorePlaceRef.current, loadedKey)
       if (loadedTarget && activeBookId === 'bible' && !placeInText(loaded.paragraphs, loadedTarget)) {
@@ -6282,6 +6336,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setRecentChapterReturn(null)
     setNotebookReturn(null)
     const navigation = ++chapterNavigationRef.current
+    dropRemoteResume()
     nrAwaitedRef.current = { navigation, number }
     if (listen.playing) {
       browseWhileListeningRef.current = true
@@ -6341,6 +6396,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [book.bookId, bookEditions, cancelNrChapterTurn, dismissFailedChapter, enterChapter, holdContinuousPlace, listen.playing, tocOpen, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
 
   const goToChapter = useCallback(async (number: number, landing: 'start' | 'end', preserveAudioSession = false, continuation?: { paragraphIndex: number; wordIndex: number }, scrolledInto = false, onEntered?: () => void) => {
+    // The old text's scroll is not a chosen chapter.
+    if (scrolledInto && movingToNewerPlaceRef.current()) return
     cancelNrChapterTurn()
     dismissFailedChapter()
     if (!scrolledInto) holdContinuousPlace()
@@ -6349,6 +6406,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // the scroll that reached it already dismissed the offer (onUserBrowse).
     if (!scrolledInto) setNotebookReturn(null)
     const navigation = ++chapterNavigationRef.current
+    dropRemoteResume()
     nrAwaitedRef.current = { navigation, number }
     browseWhileListeningRef.current = false
     setBrowseWhileListening(false)
@@ -6473,6 +6531,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // The new reader: the last word of the book has been read; the ribbon says so (N-46).
     if (next == null && newReader) setNrBookEnded(true)
     if (next == null) return false
+    // The voice reading on is not a chosen chapter: it ends here, and the newer place opens when its text comes.
+    if (movingToNewerPlaceRef.current()) return false
     if (nextChapterOpening?.chapterNumber === next && readingPage) {
       const endedChapter = book.chapterNumber
       setCarriedEnding({
@@ -6609,6 +6669,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return true
   }
   const goNext = useCallback(() => {
+    // The page is on its way to a newer place ("finding your place…"): a turn of the old one would call that off.
+    if (movingToNewerPlaceRef.current()) return
     if (nrReadTitlePair.current) { nrReadTitlePair.current(); return }
     // Book mode (leather book): forward from the title page turns the flyleaf (newReader/opening/flyTrigger.ts).
     if (newReaderOpening()?.flyForward()) return
@@ -6714,6 +6776,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   goNextRef.current = goNext
 
   const goPrev = useCallback(() => {
+    if (movingToNewerPlaceRef.current()) return
     cancelHeadFirstTurn()
     setNotebookReturn(null)
     countContinueTurn()
@@ -7462,7 +7525,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // A jump inside the chapter on screen is a navigation of its own, as a layout switch is: the Margin reader lands
       // on its anchor even when that is the anchor it last landed on. Searching "Psalm 23" from further down Psalm 23
       // set the place to 0:0 and left the page where it was (read-through 2, bug A).
-      if (contentsTarget.within) chapterNavigationRef.current += 1
+      if (contentsTarget.within) { chapterNavigationRef.current += 1; dropRemoteResume() }
       setContinuousAnchor(place)
     }
     pageAnchorRef.current = place
