@@ -12,6 +12,7 @@
  * In T1 and T2 the browser names itself as an iPad does: upright it reads Scroll, sideways the open book.
  * One pixel per point: WebKit on Linux draws in software, and at an iPad's two it took seconds to draw the open book
  * itself, bars or not, which says nothing of the layout tested here.
+ * `sharedReader=1`: a pull request is built without the switch the release is built with, and showed another reader.
  * Built dist on 127.0.0.1; other hosts stubbed; headless.
  *
  *   node scripts/check-new-reader-turn-wait.mjs     (READER_ENGINES=webkit,chromium)
@@ -80,7 +81,7 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
       Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 })
     })
     const page = await context.newPage()
-    await page.goto(`${origin}/reader?newReader=1`, { waitUntil: 'domcontentloaded' })
+    await page.goto(`${origin}/reader?sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
     await readerReady(page)
     const start = await settled(page, UP.width)
     const same = now => now.holds && now.bars === 0 && now.stored === start.stored && now.place === start.place
@@ -100,7 +101,7 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
 
     const phone = await readerContext(browser, origin, { phone: true, userAgent: IPHONE, init: { handoff: handoffAt(BOOK, CHAPTER, 60) } })
     const small = await phone.newPage()
-    await small.goto(`${origin}/reader?newReader=1`, { waitUntil: 'domcontentloaded' })
+    await small.goto(`${origin}/reader?sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
     await readerReady(small)
     const upright = await settled(small, 390)
     await small.setViewportSize({ width: 844, height: 390 })
