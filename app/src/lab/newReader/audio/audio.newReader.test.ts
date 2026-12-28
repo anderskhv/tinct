@@ -3,6 +3,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { chapterShare, chapterTimeText, estimatedChapterClock, formatChapterTime, speedLabel, speedSteps } from './time'
+import { foldTurns } from './pageFold'
 import { NR_COPY_S5 } from '../../../i18n/newReaderCopy/s5'
 
 describe('formatChapterTime (DATA.md § 4 rule 2)', () => {
@@ -67,5 +68,24 @@ describe('estimatedChapterClock: the ribbon keeps a clock when the clips are not
     expect(estimatedChapterClock(paragraphs, { paragraphIndex: 9, wordIndex: 0 }).time).toBeCloseTo(10 + 18 / 16 + 2)
     expect(estimatedChapterClock(paragraphs, { paragraphIndex: 1, wordIndex: 99 }).time).toBeCloseTo(10 + 18 / 16)
     expect(estimatedChapterClock([], { paragraphIndex: 0, wordIndex: 0 })).toEqual({ time: 0, duration: 0 })
+  })
+})
+
+describe("the phone's page let go", () => {
+  it('turns once it has come far enough, either way', () => {
+    expect(foldTurns(1, -72, 0)).toBe(false)
+    expect(foldTurns(1, -73, 0)).toBe(true)
+    expect(foldTurns(-1, 73, 0)).toBe(true)
+    expect(foldTurns(1, 73, 0)).toBe(false)
+  })
+  it('turns sooner with a flick, never with a brush', () => {
+    expect(foldTurns(1, -30, -.6)).toBe(true)
+    expect(foldTurns(-1, 30, .6)).toBe(true)
+    expect(foldTurns(1, -30, -.45)).toBe(false)
+    expect(foldTurns(1, -20, -2)).toBe(false)
+  })
+  it('goes back when flicked back', () => {
+    expect(foldTurns(1, -200, .4)).toBe(false)
+    expect(foldTurns(1, -200, .3)).toBe(true)
   })
 })
