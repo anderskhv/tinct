@@ -183,7 +183,7 @@ describe('the "Your own book" pop-up with several files', () => {
       const go = vi.fn(), fake = fakeEngine()
       await addToTinct.openFileEntry(null, { access: async () => true, go, engine: fake.engine, assessPdf: async () => null })
       choose(file('one.pdf'))
-      await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/reader?userBook=' + fake.keyOf('one.pdf').slice(4) + '&sharedReader=1&newReader=1'))
+      await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/reader?userBook=' + fake.keyOf('one.pdf').slice(4) + '&sharedReader=1'))
     } finally { delete document.documentElement.dataset.nrLibrary }
   })
 

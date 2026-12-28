@@ -197,7 +197,7 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       const block = nodes[0]?.closest('[data-nr-layout="spread"] [data-testid="nr-text"]')?.getBoundingClientRect()
       const paper = block && document.querySelector('[data-testid="nr-book"]')?.getBoundingClientRect()
       if (block && paper && leaves.length === 1 && el.offsetWidth <= block.width + 16) {
-        const card = nrPagePlace({ ...lines, block, pointAt: lines.first.left, foot: paper.bottom - NR_CARD_GAP,
+        const card = nrPagePlace({ ...lines, block, pointAt: lines.first.left, head: Math.max(bounds.top + NR_CARD_GAP / 2, paper.top), foot: Math.min(window.innerHeight - NR_CARD_GAP / 2, paper.bottom - NR_CARD_GAP),
           width: NR_ASK_WIDTH, height: NR_ANSWER_ROOM })
         const below = card.side === 'below'
         const top = below ? lines.last.bottom + NR_CARD_GAP : lines.first.top - NR_CARD_GAP - el.offsetHeight

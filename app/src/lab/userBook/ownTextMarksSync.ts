@@ -25,18 +25,27 @@ const ADOPTED_PREFIX = 'tinct-addbook:text-marks-adopted:'
 const PREVIOUS_PREFIX = 'tinct-addbook:text-marks-previous:'
 const QUARANTINE_PREFIX = 'tinct-addbook:text-marks-quarantine:'
 const CANONICAL_PREFIX = 'tinct-addbook:text-marks-canonical:'
+/** Marks whose own values are broken: beside the record, which an older version must still be able to read. */
+const REFUSED_PREFIX = 'tinct-addbook:text-marks-refused:'
 type CanonicalMarks = { marks: LabHighlight[]; items: TextItem[]; rev: number; dirty: boolean }
 const canonicalKey = (hex: string, owner: string, fileId: string) => `${CANONICAL_PREFIX}${owner}:${hex}:${fileId}`
+/** The fields an own book's record may hold. An older version refuses the whole record over any other, so none is ever added here. */
+const MARK_KEYS = new Set(['id', 'groupId', 'groupText', 'bookId', 'editionKey', 'chapterNumber', 'paragraphIndex', 'fromWord', 'endParagraphIndex', 'toWord', 'color', 'note', 'text', 'kept', 'updatedAt', 'kind', 'cardPlace'])
+/** A mark as the record holds it: what it does not know (a note's place on the two-page spread) stays out. */
+const recordedMark = (mark: LabHighlight): LabHighlight =>
+  Object.keys(mark).every(key => MARK_KEYS.has(key)) ? mark : Object.fromEntries(Object.entries(mark).filter(([key]) => MARK_KEYS.has(key))) as unknown as LabHighlight
+function validRecordedMark(mark: LabHighlight, hex: string): boolean {
+  return !!mark && typeof mark === 'object' && Object.keys(mark).every(key => MARK_KEYS.has(key))
+    && mark.bookId === userBookId(hex) && ID.test(mark.id) && COLORS.has(mark.color)
+    && Number.isInteger(mark.chapterNumber) && mark.chapterNumber >= 1
+    && [mark.paragraphIndex, mark.fromWord, mark.endParagraphIndex, mark.toWord].every(n => Number.isInteger(n) && n >= 0)
+    && (mark.text === undefined || typeof mark.text === 'string') && (mark.note === undefined || typeof mark.note === 'string')
+}
 function validCanonicalMarks(value: unknown, hex: string): value is CanonicalMarks {
   if (!value || typeof value !== 'object') return false
   const record = value as Partial<CanonicalMarks>
   if (!Array.isArray(record.marks) || !Array.isArray(record.items) || !Number.isInteger(record.rev) || record.rev! < 0 || typeof record.dirty !== 'boolean') return false
-  const markKeys = new Set(['id', 'groupId', 'groupText', 'bookId', 'editionKey', 'chapterNumber', 'paragraphIndex', 'fromWord', 'endParagraphIndex', 'toWord', 'color', 'note', 'text', 'kept', 'updatedAt', 'kind', 'cardPlace'])
-  if (record.marks.some(mark => !mark || typeof mark !== 'object' || Object.keys(mark).some(key => !markKeys.has(key))
-    || mark.bookId !== userBookId(hex) || !ID.test(mark.id) || !COLORS.has(mark.color)
-    || !Number.isInteger(mark.chapterNumber) || mark.chapterNumber < 1
-    || ![mark.paragraphIndex, mark.fromWord, mark.endParagraphIndex, mark.toWord].every(n => Number.isInteger(n) && n >= 0)
-    || mark.text !== undefined && typeof mark.text !== 'string' || mark.note !== undefined && typeof mark.note !== 'string')) return false
+  if (!record.marks.every(mark => validRecordedMark(mark, hex))) return false
   return !record.items.some(item => {
     if (!item || typeof item !== 'object' || !ID.test(item.id)) return true
     if ('gone' in item) return item.gone !== true || !time(item.u)
@@ -83,7 +92,7 @@ export function textMarkOf(highlight: LabHighlight, hex: string, edition: UserBo
   if (!time(at) || (highlight.text ?? '').length > 2000 || (highlight.note ?? '').length > 4000
     || highlight.groupId && !ID.test(highlight.groupId) || (highlight.groupText ?? '').length > 4000) return null
   return { v: 'text-v1', id: highlight.id, anchor, text: highlight.text ?? '', color: highlight.color, at,
-    ...(highlight.updatedAt && highlight.updatedAt > at ? { u: highlight.updatedAt } : {}),
+    ...(time(highlight.updatedAt) && highlight.updatedAt > at ? { u: highlight.updatedAt } : {}),
     ...(highlight.note ? { note: highlight.note } : {}),
     ...(highlight.groupId ? { groupId: highlight.groupId } : {}),
     ...(highlight.groupId && highlight.groupText ? { groupText: highlight.groupText } : {}),
@@ -285,13 +294,16 @@ export function listenOwnTextMarks(bookId: string, receive: (items: TextItem[], 
 }
 
 export function mergeIncomingLabMarks(current: LabHighlight[], items: TextItem[], hex: string, edition: UserBookEdition): LabHighlight[] {
+  // An edit the account cannot take (a note grown too long) is only here: the account's older version never replaces it.
+  const keepsOwn = (mark: LabHighlight, item: TextItem) => !textMarkOf(mark, hex, edition) && (mark.updatedAt ?? 0) > stamp(item)
   const known = new Map(items.map(item => [item.id, item]))
   const next = current.filter(mark => {
     if (mark.bookId !== userBookId(hex)) return true
     const item = known.get(mark.id)
-    return !item || !('gone' in item) && !labMarkOf(item, hex, edition)
+    return !item || !('gone' in item) && (!labMarkOf(item, hex, edition) || keepsOwn(mark, item))
   })
-  for (const item of items) if (!('gone' in item)) {
+  const kept = new Set(next.filter(mark => mark.bookId === userBookId(hex)).map(mark => mark.id))
+  for (const item of items) if (!('gone' in item) && !kept.has(item.id)) {
     const mark = labMarkOf(item, hex, edition)
     if (mark) next.push(mark)
   }
@@ -308,6 +320,7 @@ export class OwnTextMarksSync {
   private live = true
   private canonical: CanonicalMarks | null = null
   private invalidGeneration = false
+  private refusedSeen = new Set<string>()
   constructor(readonly hex: string, readonly owner: string, readonly edition: UserBookEdition,
     private readonly token: () => Promise<string | null> = ownBookToken, private readonly fetchImpl: FetchLike = fetch,
     readonly fileId?: string | null) {
@@ -398,24 +411,36 @@ export class OwnTextMarksSync {
   }
   private localCanonical(list: LabHighlight[], trackRemovals: boolean): boolean {
     if (!this.isTrusted()) return false
-    const current = this.canonical!, marks = list.filter(mark => mark.bookId === userBookId(this.hex))
-    const valid = marks.map(mark => textMarkOf(mark, this.hex, this.edition))
-    // A mark the account cannot hold blocks the upload (never a partial set), but the reader's marks are still kept
-    // on this device: in canonical mode this record is their only local copy (16 Nov 2026: they lived in memory only).
-    if (valid.some(mark => !mark)) {
-      if (JSON.stringify(marks) === JSON.stringify(current.marks)) return true
-      return this.commitCanonical({ ...current, marks })
-    }
-    const ids = new Set(marks.map(mark => mark.id))
+    const current = this.canonical!, all = list.filter(mark => mark.bookId === userBookId(this.hex)).map(recordedMark)
+    // One mark never holds up the others (28 Dec 2026: a note with a field unknown here stopped every later mark
+    // from being saved). A broken one is kept beside the record; one the account cannot hold (a note too long) stays
+    // in the record, on this device. The rest are saved and sent.
+    const marks = all.filter(mark => validRecordedMark(mark, this.hex))
+    this.keepRefused(all)
+    const valid = marks.map(mark => textMarkOf(mark, this.hex, this.edition)).filter(mark => mark !== null)
+    const ids = new Set(all.map(mark => mark.id))
     const removed: Gone[] = trackRemovals ? current.items.filter((item): item is TextMark => !('gone' in item) && item.v === 'text-v1' && item.anchor.converter === this.edition.converter && !ids.has(item.id))
       .map(item => ({ id: item.id, gone: true, u: Math.max(Date.now(), stamp(item) + 1) })) : []
-    const items = mergeTextItems(current.items, [...valid as TextMark[], ...removed])
+    const items = mergeTextItems(current.items, [...valid, ...removed])
     const changed = JSON.stringify(items) !== JSON.stringify(current.items)
     if (!changed && JSON.stringify(marks) === JSON.stringify(current.marks)) return true
     const next = { ...current, marks, items, dirty: current.dirty || changed }
     if (!this.commitCanonical(next)) return false
     if (next.dirty) this.scheduleCanonical()
     return true
+  }
+  /** The broken marks of this list, on this device; one repaired or removed since goes. */
+  private keepRefused(all: LabHighlight[]) {
+    const refused = all.filter(mark => !validRecordedMark(mark, this.hex))
+    if (!refused.length && !this.refusedSeen.size) return
+    try {
+      const key = REFUSED_PREFIX + this.owner + ':' + this.hex + ':' + this.fileId
+      const before: unknown = JSON.parse(localStorage.getItem(key) || '[]')
+      const others = (Array.isArray(before) ? before as LabHighlight[] : []).filter(mark => !this.refusedSeen.has(String(mark?.id)) && !all.some(now => String(now.id) === String(mark?.id)))
+      const next = [...others, ...refused]
+      if (next.length) localStorage.setItem(key, JSON.stringify(next)); else localStorage.removeItem(key)
+      this.refusedSeen = new Set(refused.map(mark => String(mark.id)))
+    } catch { /* the others are saved all the same */ }
   }
   private scheduleCanonical() { if (this.timer) clearTimeout(this.timer); this.timer = setTimeout(() => { this.timer = null; void this.sync() }, 1500) }
   private usable() { return this.fileId ? this.isTrusted() : this.live && userBookOwner() === this.owner && ownTextMarksBelongTo(this.hex, this.owner) }

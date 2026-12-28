@@ -1,7 +1,7 @@
 /**
  * Where a card stands on a page (DESIGN-RULES.md 5.6; INTERACTION.md R-101–R-103; MOTION.md M-14;
  * measurements.md § 2 "Card: explain, spread"): 12px under the last line of its passage, or 12px over its first line
- * when it would pass the page's foot. The text never moves, and the card never covers its own passage.
+ * when it would pass the page's foot. Only overlap the passage if neither side has room to read the answer.
  *
  * Across: the card's right edge stays within 8px of the text block's right edge and its left edge within 8px of the
  * block's left edge (F055, F088, F091, F082); inside that it starts 39.25px before the passage's first word and its
@@ -31,6 +31,8 @@ export function nrPagePlace(input: {
   pointAt: number
   /** The text block the passage stands in. */
   block: NrRect
+  head?: number
+  openedSide?: 'below' | 'above'
   /** The lowest y the card may reach (the page's foot). */
   foot: number
   width: number
@@ -39,31 +41,33 @@ export function nrPagePlace(input: {
   prefer?: 'below' | 'above'
   /** The arrow stands this far past `pointAt` (a passage: NR_ARROW_AHEAD; a link's centre: 0). */
   ahead?: number
-}): NrPagePlace {
-  const { first, last, pointAt, block, foot, width, height, prefer = 'below', ahead = 0 } = input
+}): NrPagePlace & { max: number } {
+  const { first, last, pointAt, block, head = block.top - NR_CARD_REACH, foot, width, height, prefer = 'below', ahead = 0 } = input
   const belowTop = last.bottom + NR_CARD_GAP
-  const aboveTop = first.top - NR_CARD_GAP - height
-  const fitsBelow = belowTop + height <= foot
-  const side: 'below' | 'above' = prefer === 'above'
-    ? (aboveTop >= block.top - NR_CARD_REACH || !fitsBelow ? 'above' : 'below')
-    : (fitsBelow ? 'below' : 'above')
-  const top = side === 'below' ? belowTop : aboveTop
+  const aboveBottom = first.top - NR_CARD_GAP
+  const room = { below: foot - belowTop, above: aboveBottom - head }
+  const side = input.openedSide ?? (room[prefer] >= Math.max(height, NR_ANSWER_ROOM)
+    ? prefer : room.below >= room.above ? 'below' : 'above')
+  const max = Math.min(foot - head, Math.max(NR_ANSWER_ROOM, room[side]))
+  const visible = Math.min(max, height)
+  const top = side === 'below' ? Math.min(belowTop, foot - visible) : Math.max(head, aboveBottom - visible)
   const lo = block.left - NR_CARD_REACH
   const hi = block.right + NR_CARD_REACH - width
   const left = Math.max(lo, Math.min(hi, pointAt - NR_CARD_LEAD))
   const arrow = Math.max(14, Math.min(width - 14 - 2 * NR_ARROW_HALF, pointAt + ahead - left - NR_ARROW_HALF))
-  return { left, top, side, arrow }
+  return { left, top, side, arrow, max }
 }
 
 /** Keep the first word's card placement unless that would point outside the
  * selected line beside the arrow (a passage ending with one wrapped word). */
-export function nrPassageTip(left: number, width: number, block: NrRect, edge: NrRect, linked?: number | null) {
+export function nrPassageTip(left: number, width: number, block: NrRect, edge: NrRect, linked?: number | null, viewportWidth = Infinity) {
   const tip = linked ?? (edge.left + edge.right) / 2
   const inset = 2 * NR_ARROW_HALF
   if (linked == null && (edge.right < left + inset || edge.left > left + width - inset)) {
     const aligned = Math.max(tip + inset - width, Math.min(left, tip - inset))
     left = Math.max(block.left - NR_CARD_REACH, Math.min(block.right + NR_CARD_REACH - width, aligned))
   }
+  left = Math.max(NR_CARD_GAP, Math.min(left, viewportWidth - width - NR_CARD_GAP))
   const arrow = Math.min(width - inset - NR_ARROW_HALF, Math.max(NR_ARROW_HALF, tip - left - NR_ARROW_HALF))
   return { left, arrow }
 }

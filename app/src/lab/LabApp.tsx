@@ -339,6 +339,7 @@ import type { NrPassageKind } from './newReader/ai/cards/NrPassageCard'
 import type { NrNeighbour } from './newReader/audio/NrPageSlide'
 import type { ChapterPages, NrBeside, NrPull, Spread, SpreadBeside } from './newReader/core'
 import type { FrontFold } from './newReader/opening/frontFold'
+import { newReaderCarried } from './newReader/newReaderFlag'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
 
@@ -658,9 +659,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // with the title page facing it on the spread ('land'; `fresh` until the first turn: no place is written, R-048).
   // 'open': the title page (phone) and the introduction in front, one turn back from there; on a layout with no landing
   // spread (the margin reader, Compare, and since the owner ruling of 10 Dec 2026 the phone and one pane) the first
-  // opening lands on them instead (`first`). Null with the switch off.
+  // opening lands on them instead (`first`). Null with the switch off, and for the Bible, which opens on its text: it has no
+  // title page to turn from, so a place held back for one was never saved (28 Dec 2026).
   const [nrFront, setNrFront] = useState<{ mode: 'open'; startAtEnd: boolean; first?: boolean; revisit?: boolean } | { mode: 'land'; fresh: boolean } | null>(
-    () => newReader && !source && !userBook && !FREE_MODE && firstOpeningForPage() ? { mode: 'land', fresh: true } : null)
+    () => newReader && !source && !userBook && !FREE_MODE && !TRY_DEMO && readerHandoff?.bookId !== 'bible' && firstOpeningForPage() ? { mode: 'land', fresh: true } : null)
   useEffect(() => {
     if (newReader && readerHandoff && firstOpeningForPage() && (!nrFront || (nrFront.mode === 'land' && !nrFront.fresh))) {
       markOpeningEntered(readerHandoff.bookId)
@@ -2414,7 +2416,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     keepContinueListing(listId, prior)
     if (prior) continueKeptRef.current.add(listId)
   }
+  // The turn off the first landing ends the hold only once its page is drawn: that turn is saved then.
+  const nrHeldTurnRef = useRef(false)
+  const nrLandingHolds = newReader && nrFront?.mode === 'land' && nrFront.fresh
   const notePlace = useCallback<typeof positionSync.notePlace>((reason, at) => {
+    if (reason === 'page-turn' && nrLandingHolds) nrHeldTurnRef.current = true
     // A restore that has not landed is retried, never saved as the page on screen.
     const watch = restoreWatchRef.current
     if (watch && holdPlaceWrite({ watch, reason, interactions: interactionCountRef.current, landed: restoreLanded(watch, restoreViewNow()) })) return
@@ -2452,7 +2458,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     else noteOwnPlace(userBook.hex, userBook.edition.chapters)
   // positionSync.notePlace is the stable callback the hook returns.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userBook, placeWritesSuspended, positionSync.notePlace])
+  }, [userBook, placeWritesSuspended, positionSync.notePlace, nrLandingHolds])
+  useEffect(() => {
+    if (nrHoldsPlace || !nrHeldTurnRef.current) return
+    nrHeldTurnRef.current = false
+    notePlace('page-turn')
+  }, [nrHoldsPlace, notePlace])
   // For a save made when a load ends: under the suspensions of that moment, not of the press that began it.
   const notePlaceRef = useRef(notePlace)
   notePlaceRef.current = notePlace
@@ -3049,6 +3060,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useLayoutEffect(() => {
     if (!readerHandoff || positionWritesSuspended || handoffActivatedRef.current) return
     handoffActivatedRef.current = true
+    // A first opening is not reading yet: its page 1 must not replace an account's place that could not be read.
+    if (newReader && firstOpeningForPage()) return
     notePlace('open-book', {
       sequentialChapter: book.chapterNumber,
       paragraphIndex: placeRef.current.paragraphIndex,
@@ -10695,7 +10708,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // ── The new reader's opening, returning and end (newReader/opening, slice S6) ───────────────────────────────────
   // Read-outs of this reader's state and production's own conditions; the only writes are production's handlers.
   const nrOpening = nr ? newReaderOpening() : null
-  const nrLibraryBook = !!nrOpening && !privateBook && !FREE_MODE && !TRY_DEMO && (book.bookId || 'bible') !== 'bible'
+  const nrNoFrontBook = privateBook || FREE_MODE || TRY_DEMO || (book.bookId || 'bible') === 'bible'
+  const nrLibraryBook = !!nrOpening && !nrNoFrontBook
+  // A reader who sees the text has no title page in front of it: this book has none, or its code never came. The place is
+  // held back only while one is shown (nrHoldsPlace).
+  const nrFrontMissing = !!nrFront && !!nr && book.paragraphs.length > 0 && !nrLibraryBook
+  useEffect(() => nrFrontMissing ? onNewReaderOpening(() => { if (nrNoFrontBook || !newReaderOpening()) setNrFront(null) }) : undefined, [nrFrontMissing, nrNoFrontBook])
   const nrAtBookStart = book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number
   const nrFrontShown = nrLibraryBook && nrFront?.mode === 'open'
   // Leather book (Anders, 16 Dec 2026): Scroll mode for the desktop margin reader, from the one lazy entry
@@ -10849,6 +10867,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrTitleCanPair = nrFrontSurface === 'spread' && nrFrontEditions.length === 2 && nrComparePartnerKeys.length === 1
   const nrTitleBoth = nrTitleCanPair && !!nrTitlePair && nrTitlePair === nrFront && (nrFrontShown || nrLandingLeaf)
   nrReadTitlePair.current = nrTitleBoth ? () => nrOpenCompare(nrComparePartnerKeys[0]) : null
+  const nrFinishFront = useCallback(() => {
+    if (nrReadTitlePair.current) nrReadTitlePair.current()
+    else setNrFront(nrFrontSurface === 'sheet' || (nrFront?.mode === 'open' && nrFront.revisit) ? null : { mode: 'land', fresh: false })
+  }, [nrFrontSurface, nrFront])
+  const nrSheetSwipe = nrLibraryBook && nrFrontSurface === 'sheet' && !nrOpeningBusy && !commandOverlay
+    && !keyboardPageTurnsBlocked && !nrEditionOpen && !desktopAskOpen && !callOpen && readerReady
+    ? nrFrontShown ? 'title' : continuousReader && nrAtBookStart ? 'chapter' : null
+    : null
+  useEffect(() => {
+    const root = labRootRef.current
+    if (!root || !nrOpening || !nrSheetSwipe) return
+    return nrOpening.watchSheetSwipe(root, nrSheetSwipe, nrSheetSwipe === 'title'
+      ? nrFinishFront : () => setNrFront({ mode: 'open', startAtEnd: true }))
+  }, [nrOpening, nrSheetSwipe, nrFinishFront, book.bookId])
   const nrTitleChoices = {
     both: nrTitleBoth,
     aidOpen: nrTitleAidOpen,
@@ -10940,7 +10972,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         if (!modernReturnHandoff(id)) return false
         const params = new URLSearchParams(readerPreviewSearch(window.location.search))
         params.set('book', id)
-        params.set('newReader', '1')
+        if (newReaderCarried(true)) params.set('newReader', '1')
         const destination = `/reader?${params}`
         // A library handoff can leave /reader unqualified. Once the suggested
         // book becomes the latest, Back must still reopen the book just read.
@@ -11433,7 +11465,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onBack={nrLeave}
         onLayout={onNrFrontLayout}
         // Past the margin reader's front matter: the margin reader itself at chapter 1, as it opens with no front matter.
-        onFinish={() => nrReadTitlePair.current ? nrReadTitlePair.current() : setNrFront(nrFrontSurface === 'sheet' || (nrFront?.mode === 'open' && nrFront.revisit) ? null : { mode: 'land', fresh: false })}
+        onFinish={nrFinishFront}
       />}
       {nrLandingLeaf && nrOpening && <nrOpening.NrFrontMatter
         surface="spread" landing bookId={book.bookId || 'bible'} title={nrBookTitle} subtitle={nrSubtitle} editions={nrFrontEditions}

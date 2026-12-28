@@ -43,7 +43,7 @@ import { useReaderWindow } from '../../useReaderWindow'
 import { LAB_V2_THEMES } from '../../labV2Sheet'
 import { loadPdfEngine } from '../../userBook/pdfEdition'
 import { USER_BOOKS_SHELF_URL } from '../../userBook/userBookId'
-import { type PdfOriginalHighlight, type PdfOriginalOutlineEntry, type PdfOriginalPlace, type PdfOriginalSelection, type PdfOriginalSurfaceProps } from './PdfOriginalSurface'
+import { openExistingPdf, pdfOriginalOutline, type PdfOriginalHighlight, type PdfOriginalOutlineEntry, type PdfOriginalPlace, type PdfOriginalSelection, type PdfOriginalSurfaceProps } from './PdfOriginalSurface'
 import { PdfContinuousSurface } from './PdfContinuousSurface'
 import { PDF_ZOOM_LIMIT } from './pdfOriginalSourceLimits'
 import { PdfNoteField } from './PdfNoteField'
@@ -64,6 +64,7 @@ import { cardShownMessages } from '../../marginPreview/marginPreviewCards'
 import { usePrintCommand } from '../../print/printShortcut'
 import '../../lab.css'
 import './pdfOriginalReaderShell.css'
+import { newReaderCarried } from '../../newReader/newReaderFlag'
 
 const PdfPrintDialog = lazy(() => import('./PdfPrintDialog'))
 
@@ -262,8 +263,6 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   // Each page reached is a page turn for reading time (Anders, 10 Nov 2026); `place` is declared below, so its page
   // comes through a ref the reader updates as it scrolls.
   const [turnPage, setTurnPage] = useState(1)
-  useLabReadingYear({ userId: accountId, bookId, chapter: 1, page: 0, turn: turnPage,
-    onCover: true, paused: !owner || pages === 0 || pane === 'contents', listeningRef, privateBook: true })
   // The same visible-time beats as /reader (they were missing for own PDFs).
   useLabFunnelVisibleTime()
   const pageCount = useRef(0)
@@ -294,7 +293,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const dictation = useLabDictation('own-pdf', setFollowDraft, { signedIn: !!services?.dictation, getAuthToken: () => services?.dictation?.getAuthToken(), getKeyterms: () => [], language: 'en' })
   useEffect(() => { if (dictation.notice) setStatus(dictation.notice) }, [dictation.notice])
   // The place is kept before the page goes (as the book switcher keeps it), then My shelf.
-  const leaveForShelf = () => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place); pageLocation().assign(newReader ? OWN_SHELF_HREF.replace('sharedReader=1', 'sharedReader=1&newReader=1') : OWN_SHELF_HREF) }
+  const leaveForShelf = () => { if (onBeforeLeave) onBeforeLeave(place); else onVisiblePlace(place); pageLocation().assign(OWN_SHELF_HREF.replace('sharedReader=1', 'sharedReader=1' + newReaderCarried(!!newReader))) }
   // Play is a toggle while a page is heard or starting (the margin reader's top Play, tinct-listen.js topPlay).
   // Pressed before the PDF's services are up: the wish is kept and the voice starts on its own once they are.
   const [playWanted, setPlayWanted] = useState(false)
@@ -361,7 +360,24 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const nrUpright = !!nr && device.handheld && !device.landscape
   // Held upright the pages are put away. Turned back they open where the reader was, not at the place the book was opened
   // at or last jumped to.
-  useEffect(() => { if (nrUpright) setRequestedPlace(null) }, [nrUpright])
+  useEffect(() => { if (nrUpright) { setRequestedPlace(null); setSnipping(false) } }, [nrUpright])
+  // Opened upright no page is drawn to say how many there are, so the file itself is asked: Contents, Print and the units need it.
+  useEffect(() => {
+    if (!nrUpright || pages) return
+    let live = true
+    void bytes().then(async source => {
+      if (!source?.byteLength) throw new Error('PDF file unavailable')
+      const pdf = await openExistingPdf(source)
+      try {
+        const entries = await pdfOriginalOutline(pdf).catch(() => [])
+        if (live) { setOutline(entries); pageCount.current = pdf.numPages; setPages(pdf.numPages); onDocument?.(pdf.numPages) }
+      } finally { void pdf.destroy() }
+    }).catch(() => { if (live) setStatus('This PDF could not be opened.') })
+    return () => { live = false }
+  }, [nrUpright, pages])
+  // The screen that asks for the phone on its side is reading time only while the voice reads.
+  useLabReadingYear({ userId: accountId, bookId, chapter: 1, page: 0, turn: turnPage,
+    onCover: true, paused: !owner || pages === 0 || pane === 'contents' || nrUpright && !services?.audio?.playing, listeningRef, privateBook: true })
   const nrLayout = phone ? 'phone' as const : marginLayout ? 'sideways' as const : 'margin' as const
   /** What the page is drawn at: the slider's size, or (sideways) Fit in the margin layout and a share of it in cards. */
   const surfaceZoom = !sideways ? pageZoom : marginLayout ? Math.min(pageZoom, 1) : pageZoom / PDF_CARDS_ZOOM
@@ -432,19 +448,37 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const atUnitEnd = !!unit && unit.to === place.page && endPage === place.page
   const completeUnitPages = unit && atUnitEnd ? pdfCompleteUnitPages(unit) : []
   const pageSelection = (): PdfOriginalSelection => ({ page: place.page, text: currentText, rects: [] })
-  const goTo = (page: number, frac = 0) => { cancelPending(); const next = { page: Math.max(1, Math.min(pages || 1, page)), frac: Math.max(0, Math.min(1, frac)) }; setEndPage(null); setRequestedPlace(next); setPlace(next); setPane(null); setSelection(null); setCard(current => current?.saved ? current : null) }
+  const goTo = (page: number, frac = 0) => { cancelPending(); const next = { page: Math.max(1, Math.min(pages || page, page)), frac: Math.max(0, Math.min(1, frac)) }; if (nrUpright) { visiblePage.current = next.page; onVisiblePlace(next) }; setEndPage(null); setRequestedPlace(nrUpright ? null : next); setPlace(next); setPane(null); setSelection(null); setCard(current => current?.saved ? current : null) }
   // A page the reader goes to while the voice is on is a move off the voice (as a scroll is, below).
-  const jump = (page: number, frac = 0) => { if (listening) browse(true); goTo(page, frac) }
+  const jump = (page: number, frac = 0) => { if (listening) browse(true); goTo(page, frac); if (voicePage()) apartRef.current = page !== voicePage() }
   /**
    * Listen from here (Anders, 16 Nov 2026: parity with the text reader). The view goes with the voice when the voice
    * turns the page, never back to it when the reader scrolls away (that was a snap-back). Once the reader moves off on
    * their own (a wheel, a drag, the keys, a page turned or chosen), the voice's page turns leave the view where it is,
    * and when the voice's word has been off screen for a moment two pills offer "Back to the voice" and "Listen from here".
    */
+  const servicesRef = useRef(services)
+  servicesRef.current = services
   const [browsing, setBrowsing] = useState(false)
   const browsingRef = useRef(false)
   const browse = (on: boolean) => { browsingRef.current = on; setBrowsing(on) }
   const followedRef = useRef<number | null>(null)
+  /**
+   * The reader has left the voice's page: from then on no page heard becomes their place, however the phone is turned and
+   * whoever starts the voice again (the lock screen, headphones), until they press Listen, go back to the voice, or the
+   * voice reaches the page they are on.
+   */
+  const apartRef = useRef(false)
+  const joinVoice = () => { apartRef.current = false; browse(false) }
+  /** The page the voice is on, or was last on; none while a voice just asked for is prepared. */
+  const voicePage = () => {
+    const { heardPage, audio } = servicesRef.current ?? {}
+    return heardPage ?? (audio?.paused ? audio.page : null) ?? (audio?.pending ? null : followedRef.current)
+  }
+  const seeVoicePage = () => {
+    const page = voicePage(), slot = page && scrollHost?.querySelector(`.pdf-original__slot[data-page="${page}"], .pdf-original__page[data-page="${page}"]`)
+    if (page && scrollHost) apartRef.current = !(slot && boxOnScreen(slot.getBoundingClientRect(), readerView()))
+  }
   useEffect(() => {
     const heard = services?.audio?.playing ? services.heardPage ?? null : null
     // Kept over a pause: going on from there is not a page turned by the voice, so the view stays where it is.
@@ -453,15 +487,22 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     followedRef.current = heard
     // Upright no page is drawn, so none reports the place: the page heard is the reader's, and is kept as it is reached.
     if (nrUpright) {
-      if (heard === visiblePage.current) return
+      if (heard === visiblePage.current) { apartRef.current = false; return }
+      if (apartRef.current) return
       const next = { page: heard, frac: 0 }
       visiblePage.current = heard
       setTurnPage(heard); setPlace(next); onVisiblePlace(next)
       return
     }
-    if (!browsingRef.current && heard !== visiblePage.current) goTo(heard)
+    if (browsingRef.current || apartRef.current) { seeVoicePage(); return }
+    if (heard !== visiblePage.current) goTo(heard)
   }, [services, services?.heardPage, services?.audio?.playing, pages, nrUpright])
-  useEffect(() => { if (!listening) browse(false) }, [listening])
+  useEffect(() => { if (!listening) browse(false); else if (apartRef.current) browse(true) }, [listening])
+  useEffect(() => {
+    if (!scrollHost) return
+    scrollHost.addEventListener('scroll', seeVoicePage, { passive: true })
+    return () => scrollHost.removeEventListener('scroll', seeVoicePage)
+  }, [scrollHost])
   useEffect(() => {
     if (!scrollHost || !listening) return
     const moved = () => { if (!browsingRef.current) browse(true) }
@@ -477,8 +518,6 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     window.addEventListener('keydown', key, true)
     return () => { scrollHost.removeEventListener('wheel', moved); scrollHost.removeEventListener('touchmove', moved); scrollHost.removeEventListener('pointerdown', bar); window.removeEventListener('keydown', key, true) }
   }, [scrollHost, listening])
-  const servicesRef = useRef(services)
-  servicesRef.current = services
   /** What the reader sees of the pages: below the top bar, above the phone's page rail. */
   const readerView = () => {
     const box = scrollHost!.getBoundingClientRect()
@@ -513,7 +552,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   /** Back to the voice: the view goes to the voice's word (its page when the word is not drawn). */
   const backToVoice = () => {
     const page = services?.heardPage
-    setVoicePills(false); browse(false)
+    setVoicePills(false); joinVoice()
     if (!page) return
     const sheet = scrollHost?.querySelector(`.pdf-original__page[data-page="${page}"]`), mark = sheet?.querySelector('.pdf-original__follow')
     const sheetBox = sheet?.getBoundingClientRect(), markBox = mark?.getBoundingClientRect()
@@ -521,7 +560,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   }
   /** Listen from here: the voice moves to the first sentence that begins on screen; the reader's place stays. */
   const listenFromHere = () => {
-    setVoicePills(false); browse(false)
+    setVoicePills(false); joinVoice()
     if (!scrollHost || !services?.listenFromScreen) return
     const view = readerView()
     const onScreen = [...scrollHost.querySelectorAll<HTMLElement>('.pdf-original__page[data-page]')]
@@ -543,7 +582,10 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     if (!services || (!pages && !nrUpright)) { onPlayPress?.(); setPlayWanted(true); return }
     const paused = services?.audio?.paused ? services.audio.page : null
     // A phone held upright in the new reader draws no pages, and still listens (Anders, 28 Dec 2026).
-    if (nrUpright && paused && services.audio?.resume?.()) { setRevision(n => n + 1); return }
+    // Read on elsewhere since, the reader's own page is what Play reads, as on the pages themselves.
+    const apart = apartRef.current
+    joinVoice()
+    if (nrUpright && paused && !apart && services.audio?.resume?.()) { setRevision(n => n + 1); return }
     if (nrUpright && !pages && services.listenAt) { void services.listenAt(place.page, null); return }
     if (paused) {
       const sheet = scrollHost?.querySelector(`.pdf-original__page[data-page="${paused}"]`)
@@ -593,7 +635,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const listenSelection = services?.listenAt && services.audio?.available && !services.audio.unavailable ? () => {
     const chosen = selection
     if (!chosen) return
-    browse(false); setSelection(null); window.getSelection()?.removeAllRanges()
+    joinVoice(); setSelection(null); window.getSelection()?.removeAllRanges()
     listenTried.current = true
     void services.listenAt?.(chosen.page, chosen.word ?? null)
   } : undefined
@@ -1028,7 +1070,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
         else if (id === 'talk') { if (card) minimiseCard(); setCard({kind:'talk', selection:pageSelection(), text:''}); setPane(null) }
         else if (id === 'print') { setPane(null); setPrinting(true) }
         else if (id === 'library') leaveForShelf()
-        else if (id === 'account') pageLocation().assign(newReader ? '/library?card=you&sharedReader=1&newReader=1' : '/library?card=you&sharedReader=1')
+        else if (id === 'account') pageLocation().assign('/library?card=you&sharedReader=1' + newReaderCarried(!!newReader))
         else if (id === 'chat') {
         const source: PdfOriginalSelection = { page: place.page, text: currentText, rects: [[place.page, .1, Math.min(.999, place.frac), .001, .001]] }
         const retained = card?.kind === 'ask-compose' && card.selection.page === place.page ? { card, question } : foldedDraft?.card.kind === 'ask-compose' && foldedDraft.card.selection.page === place.page ? foldedDraft : null
@@ -1044,7 +1086,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     const entry = units[number - 1]
     if (entry) jump(entry.start, pdfUnitFrac(entry))
   }
-  const notebookPrint = printsFromMenu() ? undefined : () => { setPane(null); setPrinting(true) }
+  const notebookPrint = printsFromMenu() || !pages ? undefined : () => { setPane(null); setPrinting(true) }
   const settings = pane === 'reading' || pane === 'book' || pane === 'audio' || pane === 'notebook'
   const settingsTitle = pane === 'reading' ? 'Appearance' : pane === 'book' ? 'Book settings' : pane === 'audio' ? 'Audio settings' : 'Notebook'
   const panelName = pane === 'reading' ? 'aa' : pane === 'book' ? 'book-settings' : pane === 'audio' ? 'audio-settings' : 'notebook'
@@ -1105,7 +1147,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
         return { chapters }
       } }} />}
     {panels ? pane === 'menu' && <panels.NrTMenu phone={phone} privateBook ownPdf followRequests={0}
-      pdfActions={{ text: !!currentText, talk: !!services?.TalkCard, audio: !!services?.audio, figure: !!services?.captureRegion,
+      pdfActions={{ text: !!currentText, talk: !!services?.TalkCard, audio: !!services?.audio, figure: !!services?.captureRegion && !nrUpright,
         catchup: !!(catchupPages.length && currentText && services?.askUnit && services.getPageText && services.saveUnitCard) }}
       onSelect={selectMenu} onClose={() => setPane(null)} /> :
     !nr && <LabSuperMenu open={pane === 'menu'} phone={phone} privateBook ownPdf sharedReader onClose={() => setPane(null)}

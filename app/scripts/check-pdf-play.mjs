@@ -39,7 +39,7 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const origin = `http://127.0.0.1:${server.address().port}`
 
 /** A PDF of these pages' lines; `scan`: each page is a picture with its words laid over it unseen, as recognised scans are. */
-function makePdf(pages, scan) {
+function makePdf(pages, scan, chapters = []) {
   const objects = ['<</Type/Catalog/Pages 2 0 R>>', '', '<</Type/Font/Subtype/Type1/BaseFont/Times-Roman>>',
     `<</Type/XObject/Subtype/Image/Width 8/Height 8/ColorSpace/DeviceGray/BitsPerComponent 8/Length 64>>\nstream\n${'~'.repeat(64)}\nendstream`]
   const kids = []
@@ -51,6 +51,12 @@ function makePdf(pages, scan) {
     kids.push(`${objects.length} 0 R`)
   }
   objects[1] = `<</Type/Pages/Kids[${kids.join(' ')}]/Count ${kids.length}>>`
+  if (chapters.length) {
+    const root = objects.length + 1
+    objects.push(`<</Type/Outlines/First ${root + 1} 0 R/Last ${root + chapters.length} 0 R/Count ${chapters.length}>>`)
+    chapters.forEach(([title, page], i) => objects.push(`<</Title(${title})/Parent ${root} 0 R/Dest[${kids[page - 1]}/Fit]${i ? `/Prev ${root + i} 0 R` : ''}${i < chapters.length - 1 ? `/Next ${root + i + 2} 0 R` : ''}>>`))
+    objects[0] = `<</Type/Catalog/Pages 2 0 R/Outlines ${root} 0 R>>`
+  }
   let text = '%PDF-1.4\n'; const at = []
   objects.forEach((object, i) => { at.push(text.length); text += `${i + 1} 0 obj\n${object}\nendobj\n` })
   const xref = text.length
@@ -58,9 +64,12 @@ function makePdf(pages, scan) {
 }
 const prose = (name, n = 14) => Array.from({ length: n }, (_, i) => `${name} line ${i + 1} tells how the lamp keeper walked slowly along the quiet harbour wall.`)
 const TITLE = ['The Lamp Keeper', 'An invented essay']
+const NAMES = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth']
 const files = {
   scan: makePdf([[...TITLE, ...prose('First')], prose('Second'), prose('Third')], true),
   ordinary: makePdf([TITLE, prose('Second'), prose('Third')], false),
+  long: makePdf(NAMES.map(name => prose(name)), true),
+  chapters: makePdf(NAMES.map(name => prose(name)), true, [['The harbour', 1], ['The lamp', 4], ['The storm', 7]]),
   cover: makePdf([[], prose('Second'), prose('Third')], false),
   pictures: makePdf([[], [], []], false),
 }
@@ -121,17 +130,19 @@ const { defaultBrowserType: _engine, isMobile, ...iphone } = devices['iPhone 13'
 const mobile = engine === firefox ? {} : { isMobile }
 SIZES.upright = { ...iphone, ...mobile }
 SIZES.sideways = { ...iphone, ...mobile, viewport: { width: 750, height: 342 } }
+// WebKit turns a wheel only in a page that is not a mobile one.
+SIZES['sideways, wheel'] = { ...iphone, viewport: SIZES.sideways.viewport }
 // An iPad says it is a Mac; its touch points tell (the init script below).
 const ipad = { hasTouch: true, deviceScaleFactor: 2, screen: { width: 820, height: 1180 }, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15' }
 SIZES['iPad upright'] = { ...ipad, ...mobile, viewport: { width: 820, height: 1106 } }
 SIZES['iPad sideways'] = { ...ipad, ...mobile, viewport: { width: 1180, height: 746 } }
 
-async function open(name, { file, size = 'desktop', newReader, guest = false, real = false, account = {}, voice = {} }, check) {
+async function open(name, { file, size = 'desktop', newReader, guest = false, real = false, untold = false, account = {}, voice = {}, marks = [] }, check) {
   const label = `${newReader ? 'new' : 'today'} ${size} · ${name}`
   if (only && !only.split(',').some(part => label.includes(part))) return
   const bytes = files[file], sha256 = createHash('sha256').update(bytes).digest('hex'), hex = sha256.slice(0, 24)
   const book = { id: fileId, type: 'pdf', sha256, name: 'lamp.pdf', title: 'The Lamp Keeper', author: '', size: bytes.length, createdAt: '2026-12-27T00:00:00.000Z' }
-  const spoken = [], outside = [], errors = []
+  const spoken = [], outside = [], errors = [], sets = { marks: { list: marks, rev: marks.length ? 1 : 0 }, cards: { list: [], rev: 0 } }
   const browser = await markInternal(await engine.launch({ headless: true, ...(engine === chromium ? { args: ['--mute-audio'] } : {}) }))
   const context = await browser.newContext({ serviceWorkers: 'block', reducedMotion: 'reduce', ...SIZES[size] })
   const page = await context.newPage(); page.setDefaultTimeout(15000)
@@ -144,10 +155,14 @@ async function open(name, { file, size = 'desktop', newReader, guest = false, re
     if (url.origin !== origin) { outside.push(url.origin); return route.abort() }
     if (p === '/api/user-books') {
       if (account.wait) await new Promise(resolve => setTimeout(resolve, account.wait))
-      return account.status ? json(account.status, { error: 'fixture' }) : json(200, { books: [book] })
+      return account.status ? json(account.status, { error: 'fixture' }) : json(200, { books: [book, ...(untold ? [{ ...book, id: 'second-paper', sha256: 'ab'.repeat(32), title: 'A Second Paper' }] : [])] })
     }
     if (p === `/api/user-books/${fileId}`) return route.fulfill({ contentType: 'application/pdf', body: bytes })
-    if (/^\/api\/user-books\/(?:marks|cards)\//.test(p)) return json(200, { marks: [], cards: [], rev: 0, fileId })
+    if (/^\/api\/user-books\/(?:marks|cards)\//.test(p)) {
+      const name = p.includes('/marks/') ? 'marks' : 'cards', set = sets[name]
+      if (request.method() === 'PUT') { set.list = request.postDataJSON()[name]; set.rev++; }
+      return json(200, { [name]: set.list, rev: set.rev, fileId })
+    }
     if (p === '/api/user-books/places') return json(200, { places: {} })
     if (/^\/api\/user-books\//.test(p)) return json(200, { place: null, cover: null, primer: null })
     if (p === '/api/public-books') return json(200, { books: [] })
@@ -179,12 +194,13 @@ async function open(name, { file, size = 'desktop', newReader, guest = false, re
   })
   try {
     await page.goto(`${origin}/qa-seed`)
-    await page.evaluate(async ({ hex, bytes, owner, fileId, guest, authKey, newReader }) => {
+    await page.evaluate(async ({ hex, bytes, owner, fileId, guest, authKey, newReader, untold }) => {
       localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme: 'book', voicePersona: 'female', voicePersonaChosen: true, audioSpeed: 1 }))
       if (guest) localStorage.setItem('tinct-addbook:guest-pdf', JSON.stringify({ hex }))
       else localStorage.setItem(authKey, JSON.stringify({ access_token: 'pdf-fixture', refresh_token: 'pdf-fixture', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 36000,
         token_type: 'bearer', user: { id: owner, email: 'pdf@example.test', aud: 'authenticated' } }))
-      if (newReader) localStorage.setItem('tinct:new-reader', '1')
+      if (newReader && !untold) localStorage.setItem('tinct:new-reader', '1')
+      if (untold) localStorage.setItem(`tinct-addbook:pos:pdf:${'ab'.repeat(12)}`, JSON.stringify({ page: 2, frac: 0, at: Date.now(), edition: 'p' }))
       const db = await new Promise((resolve, reject) => {
         const request = indexedDB.open('tinct-addbook', 1)
         request.onupgradeneeded = () => request.result.createObjectStore('books', { keyPath: 'key' })
@@ -193,11 +209,12 @@ async function open(name, { file, size = 'desktop', newReader, guest = false, re
       await new Promise((resolve, reject) => {
         const tx = db.transaction('books', 'readwrite')
         tx.objectStore('books').put({ key: `pdf:${hex}`, kind: 'pdf', owner: guest ? 'guest' : owner, ...(guest ? {} : { cloudId: fileId }), name: 'lamp.pdf', title: 'The Lamp Keeper', bytes: new Uint8Array(bytes).buffer, addedAt: Date.now() })
+        if (untold) tx.objectStore('books').put({ key: `pdf:${'ab'.repeat(12)}`, kind: 'pdf', owner, cloudId: 'second-paper', name: 'second.pdf', title: 'A Second Paper', bytes: new Uint8Array(bytes).buffer, addedAt: Date.now() })
         tx.oncomplete = resolve; tx.onerror = () => reject(tx.error)
       })
       db.close()
-    }, { hex, bytes: [...bytes], owner, fileId, guest, authKey: `sb-${ref}-auth-token`, newReader })
-    await page.goto(`${origin}/reader?userBook=${hex}&sharedReader=1&pages=1&newReader=${newReader ? 1 : 0}`)
+    }, { hex, bytes: [...bytes], owner, fileId, guest, authKey: `sb-${ref}-auth-token`, newReader, untold })
+    await page.goto(`${origin}/reader?userBook=${hex}&sharedReader=1&pages=1${untold ? '' : `&newReader=${newReader ? 1 : 0}`}`)
     const listen = page.getByRole('button', { name: 'Listen', exact: true })
     if (size === 'upright' && newReader) await page.getByTestId('nr-pdf-rotate').waitFor({ timeout: 45000 })
     else await page.locator('.pdf-original__page[data-ready="true"]').first().waitFor({ timeout: 45000 })
@@ -273,6 +290,33 @@ for (const newReader of [false, true]) {
     await page.setViewportSize(SIZES.sideways.viewport)
     ok(`${label}: turned sideways, the voice goes on over its page`, await following(page) === '1')
   })
+  if (newReader) await open('Explain a figure, turned upright', { file: 'scan', size: 'sideways', newReader }, async ({ page, label }) => {
+    const row = page.getByText('Explain a figure', { exact: true }), menu = page.getByTestId('nr-header-t').first(), tool = page.getByTestId('pdf-snip-layer')
+    await ready(page); await page.touchscreen.tap(330, 6); await ready(page)
+    await menu.click(); await row.click()
+    ok(`${label}: sideways the tool opens`, await tool.first().waitFor({ timeout: 8000 }).then(() => true, () => false))
+    await page.setViewportSize(SIZES.upright.viewport); await page.getByTestId('nr-pdf-rotate').waitFor(); await ready(page)
+    ok(`${label}: turning upright closes it`, await tool.count() === 0)
+    await menu.click(); await page.getByTestId('nr-menu-row').first().waitFor()
+    ok(`${label}: upright the menu has no such row`, await row.count() === 0)
+  })
+  // A device that never chose a reader must not be told one by a link: it would keep the new design after a rollback (28 Dec 2026).
+  if (newReader) await open('links tell the device nothing', { file: 'scan', newReader, untold: true }, async ({ page, label }) => {
+    const kept = () => page.evaluate(() => localStorage.getItem('tinct:new-reader')), book = page.url()
+    ok(`${label}: the new reader opens, the switch untouched`, await page.getByTestId('nr-header').count() === 1 && await kept() === null)
+    const menu = async () => { await page.getByTestId('nr-header-t').first().click(); await page.getByTestId('nr-menu-row').first().waitFor() }
+    for (const [name, press] of [['Back', () => page.getByTestId('nr-header-back').click()],
+      ['Library under the title', async () => { await page.getByTestId('nr-header-title').click(); await page.getByTestId('nr-reading-library').click() }],
+      ['Another own book under the title', async () => { await page.getByTestId('nr-header-title').click(); await page.locator('[data-testid="nr-reading-row"]').filter({ hasText: 'A Second Paper' }).click() }],
+      ['Profile in the menu', async () => { await menu(); await page.locator('[data-testid="nr-menu-row"][data-row="profile"]').click() }]]) {
+      const asked = []
+      const watch = request => { if (request.isNavigationRequest() && request.frame() === page.mainFrame()) asked.push(request.url()) }
+      page.on('request', watch); await press(); await page.waitForURL(url => url.href !== book, { timeout: 15000 }); await page.waitForTimeout(500); page.off('request', watch)
+      ok(`${label}: ${name} leaves it untouched`, asked.length > 0 && asked.every(url => !url.includes('newReader')) && await kept() === null, asked)
+      await page.goto(book); await page.locator('.pdf-original__page[data-ready="true"]').first().waitFor({ timeout: 45000 })
+      ok(`${label}: after ${name} the book opens in the new reader`, await page.getByTestId('nr-header').count() === 1 && await kept() === null)
+    }
+  })
   // Upright no page is drawn: the page heard must be the one kept (28 Dec 2026: a reload went back to where Play was pressed).
   if (newReader) for (const turned of [false, true]) await open(`${turned ? 'turned upright' : 'opened upright'}, heard to page 3`, { file: 'scan', size: turned ? 'sideways' : 'upright', newReader }, async ({ page, listen, heard, label }) => {
     await ready(page)
@@ -289,6 +333,91 @@ for (const newReader of [false, true]) {
     await page.setViewportSize(SIZES.sideways.viewport)
     const on = await page.waitForFunction(() => { const host = document.querySelector('.pdf-original__scroll'), slot = host?.querySelector('.pdf-original__slot[data-page="3"]'); return !!slot && slot.getBoundingClientRect().top < host.getBoundingClientRect().bottom - 60 }, null, { timeout: 15000 }).then(() => true, () => false)
     ok(`${label}: reloaded, it opens on page 3`, on)
+  })
+  // Read away from the voice, then turned upright: the pages heard must not take the reader's place (28 Dec 2026: 4 kept over 8).
+  if (newReader) for (const back of [false, true]) await open(`read ${back ? 'back' : 'on'} from the voice, then turned upright`, { file: 'long', size: 'sideways, wheel', newReader }, async ({ page, listen, spoken, heard, label }) => {
+    const [from, to] = back ? [7, 2] : [1, 6]
+    const hex = new URL(page.url()).searchParams.get('userBook')
+    const kept = () => page.evaluate(hex => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(key => key.includes(hex) && /"edition":"p"/.test(localStorage.getItem(key)))) || '{}').page, hex)
+    const top = () => page.evaluate(() => { const host = document.querySelector('.pdf-original__scroll'), y = host?.getBoundingClientRect().top + 120; return Number([...host?.querySelectorAll('.pdf-original__slot[data-page]') ?? []].find(slot => { const box = slot.getBoundingClientRect(); return box.top <= y && box.bottom > y })?.dataset.page ?? 0) })
+    // A rest now and then: Chromium sends one long turn of the wheel to the page it began on, which is put away on the way.
+    const wheelTo = async want => {
+      const way = await top() < want ? 220 : -220
+      await page.mouse.move(375, 200)
+      for (let i = 0; i < 80 && await top() !== want; i++) { await page.mouse.wheel(0, way); await page.waitForTimeout(i % 6 === 5 ? 700 : 60) }
+      // Well onto the page, not at its edge.
+      await page.mouse.wheel(0, way > 0 ? 160 : -60); await page.waitForTimeout(900); return await top() === want
+    }
+    const upright = async () => { await page.setViewportSize(SIZES.upright.viewport); await page.getByTestId('nr-pdf-rotate').waitFor() }
+    const sideways = async () => { await page.setViewportSize(SIZES.sideways.viewport); await page.locator('.pdf-original__page[data-ready="true"]').first().waitFor(); await page.waitForTimeout(1200) }
+    const pause = page.getByRole('button', { name: 'Pause', exact: true })
+    await ready(page)
+    if (back) await wheelTo(from)
+    await page.touchscreen.tap(330, 6); await ready(page); await listen.click()
+    ok(`${label}: the voice reads page ${from}`, await heard(`${NAMES[from - 1]} line 1`) && await following(page) === String(from))
+    ok(`${label}: scrolled to page ${to}`, await wheelTo(to) && await kept() === to, [await top(), await kept()])
+    await upright()
+    await page.evaluate(() => { window.__audioRate = 8 })
+    if (back) {
+      await listen.waitFor({ timeout: 60000 })
+      ok(`${label}: the voice has ended, page ${to} is kept`, await heard('Ninth line 14') && await kept() === to, await kept())
+    } else {
+      await heard('Third line 14'); await page.waitForTimeout(1500)
+      ok(`${label}: page ${to} is kept while page 3 is heard`, await kept() === to, await kept())
+      await page.evaluate(() => { window.__audioRate = 0.1 })
+      await sideways(); ok(`${label}: sideways again, on page ${to}`, await top() === to && await kept() === to, [await top(), await kept()])
+      await upright(); await page.waitForTimeout(800); await pause.click(); await listen.waitFor()
+      ok(`${label}: paused upright, page ${to} is kept`, await kept() === to, await kept())
+    }
+    await page.reload(); await page.getByTestId('nr-pdf-rotate').waitFor({ timeout: 45000 }); await sideways()
+    ok(`${label}: reloaded, it opens on page ${to}`, await top() === to, await top())
+    await upright(); await ready(page); spoken.length = 0; await listen.click()
+    ok(`${label}: Listen upright reads page ${to}`, await heard(`${NAMES[to - 1]} line`) && !spoken.some(text => text.includes(`${NAMES[to - 2]} line 1 `)), spoken.map(text => text.slice(0, 20)))
+    await page.evaluate(() => { window.__audioRate = 8 })
+    ok(`${label}: and from there the page heard is kept`, await page.waitForFunction(([hex, to]) => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(key => key.includes(hex) && /"edition":"p"/.test(localStorage.getItem(key)))) || '{}').page > to, [hex, to], { timeout: 20000 }).then(() => true, () => false), await kept())
+  })
+  // Paused, read on, then turned upright: Listen reads the reader's page, not the one paused on.
+  if (newReader) await open('paused, read on, then turned upright', { file: 'long', size: 'sideways, wheel', newReader }, async ({ page, listen, spoken, heard, label }) => {
+    await ready(page); await page.touchscreen.tap(330, 6); await ready(page); await listen.click(); await heard('First line 1'); await following(page)
+    await stop(page); await page.mouse.move(375, 200)
+    for (let i = 0; i < 15; i++) { await page.mouse.wheel(0, 220); await page.waitForTimeout(i % 6 === 5 ? 700 : 60) }
+    await page.waitForTimeout(900)
+    const on = await page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(key => /"edition":"p"/.test(localStorage.getItem(key))))).page)
+    await page.setViewportSize(SIZES.upright.viewport); await page.getByTestId('nr-pdf-rotate').waitFor(); await ready(page)
+    spoken.length = 0; await listen.click()
+    const name = NAMES[on - 1]
+    ok(`${label}: Listen reads the page read on to (${on})`, on > 3 && await heard(`${name} line`) && spoken[0].startsWith(name), spoken.map(text => text.slice(0, 20)))
+  })
+  // Opened upright no page is drawn to count them (28 Dec 2026: "Loading contents…" for good, a highlight saved page 1, Print had no pages).
+  if (newReader) await open('opened upright, Contents and Notes', { file: 'chapters', size: 'upright', newReader, marks: [{ id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', page: 6, text: 'lamp keeper walked', color: 'gold', rects: [[0.2, 0.3, 0.3, 0.02]], at: Date.now() }] }, async ({ page, label }) => {
+    const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(key => /"edition":"p"/.test(localStorage.getItem(key)))) || '{}').page)
+    const turned = async want => {
+      await page.setViewportSize(SIZES.sideways.viewport); await page.locator('.pdf-original__page[data-ready="true"]').first().waitFor(); await ready(page)
+      const on = await page.evaluate(() => { const host = document.querySelector('.pdf-original__scroll'), y = host.getBoundingClientRect().top + 120; return [...host.querySelectorAll('.pdf-original__slot[data-page]')].find(slot => slot.getBoundingClientRect().bottom > y)?.dataset.page })
+      ok(`${label}: turned sideways, it opens on page ${want}`, on === String(want) && await kept() === want, [on, await kept()])
+      await page.setViewportSize(SIZES.upright.viewport); await page.getByTestId('nr-pdf-rotate').waitFor()
+    }
+    const contents = page.getByTestId('nr-header-chapter')
+    await contents.click()
+    const rows = page.getByTestId('nr-contents-row')
+    ok(`${label}: Contents lists the chapters`, await rows.first().waitFor({ timeout: 10000 }).then(() => true, () => false))
+    await page.screenshot({ path: path.join(output, 'contents-upright.png') })
+    const want = 7
+    await rows.filter({ hasText: 'The storm' }).click(); await page.waitForTimeout(500)
+    ok(`${label}: the entry chosen is kept`, await kept() === want, [want, await kept()])
+    await turned(want)
+    await page.reload(); await page.getByTestId('nr-pdf-rotate').waitFor({ timeout: 45000 }); await ready(page)
+    await contents.click(); await page.getByRole('tab').nth(1).click()
+    await page.locator('[data-testid="nr-notes-filter"][data-filter="highlights"]').click(); await page.getByText('lamp keeper walked').first().click(); await page.waitForTimeout(500)
+    ok(`${label}: a highlight opened keeps its page`, await kept() === 6, await kept())
+    await turned(6)
+    await page.reload(); await page.getByTestId('nr-pdf-rotate').waitFor({ timeout: 45000 }); await ready(page)
+    await page.evaluate(() => { window.print = () => { window.__printed = document.querySelectorAll('[class^="pr-"] img').length } })
+    await contents.click(); await page.getByRole('tab').nth(1).click()
+    await page.getByTestId('nr-notes-print').click(); await page.locator('.print-pick').last().waitFor()
+    await page.getByRole('radio', { name: 'All pages' }).check(); await page.getByTestId('print-go').click()
+    const printed = await page.waitForFunction(() => window.__printed, null, { timeout: 30000 }).then(handle => handle.jsonValue(), () => 0)
+    ok(`${label}: Print has all nine pages`, printed >= 9, printed)
   })
   await open('paused while the voice is prepared', { file: 'scan', newReader, voice: { wait: 4000 } }, async ({ page, listen, spoken, label }) => {
     await ready(page); await listen.click(); await page.waitForTimeout(300); await stop(page)

@@ -4,6 +4,7 @@
  */
 import { labChapterWordWeights, labPageFolio, type LabBookPageWeight } from '../../labPrefs'
 import type { NrDisplayPin } from '../nrDisplayPin'
+import type { Section } from '../../../types'
 
 /** Lower-case roman numerals for the front matter's pages (NEW-BEHAVIOUR.md N-04): 3 → "iii". */
 export function nrRoman(value: number): string {
@@ -70,6 +71,41 @@ export function nrRowParts(title: string, number: number): { number: string; nam
   return { number: printed ?? String(number), name: name || unit }
 }
 
+/** What tells a chapter from the others of its book: the act, part or play it stands in, its number and its name. */
+export interface NrChapterPlace { part: string | null; number: string; name: string }
+
+/**
+ * Every chapter's place (Anders's reader walk, 28 Dec 2026: Hamlet's contents had two rows "1 A Room in the Castle").
+ * The part is the edition's own section, as today's reader groups them; without sections it is the words before the
+ * dash when every chapter has them ("Book One (1805) — Chapter 4"). Names that would still be the same keep them.
+ */
+export function nrChapterPlaces(chapters: ReadonlyArray<{ number: number; title: string }>, sections?: readonly Section[]): Map<number, NrChapterPlace> {
+  const part = new Map<number, string>()
+  const walk = (list: readonly Section[]) => list.forEach(section => {
+    for (const chapter of section.chapters ?? []) if (!part.has(chapter)) part.set(chapter, section.title)
+    walk(section.sections ?? [])
+  })
+  walk(sections ?? [])
+  const before = (title: string) => /^(.*?\D)\s+[—–]\s+\S/.exec(title)?.[1].trim() ?? null
+  if (!part.size && chapters.length > 1 && chapters.every(chapter => before(chapter.title))) for (const chapter of chapters) part.set(chapter.number, before(chapter.title)!)
+  const places = new Map(chapters.map(chapter => {
+    const own = part.get(chapter.number) ?? null, parts = nrRowParts(chapter.title, chapter.number)
+    return [chapter.number, { part: own, number: parts.number, name: own && parts.name.startsWith(own + ', ') ? parts.name.slice(own.length + 2) : parts.name }]
+  }))
+  const names = new Map<string, number>()
+  for (const { part: own, name } of places.values()) names.set(own + '\n' + name, (names.get(own + '\n' + name) ?? 0) + 1)
+  for (const chapter of chapters) {
+    const place = places.get(chapter.number)!
+    if (!place.part && before(chapter.title) && names.get(place.part + '\n' + place.name)! > 1) place.name = chapter.title
+  }
+  return places
+}
+
+/** The place in one line, for a row that stands alone: "Act 3 · A Room in the Castle". */
+export function nrPlaceName(place: NrChapterPlace): string {
+  return place.part && place.part !== place.name ? `${place.part} · ${place.name}` : place.name
+}
+
 /** A chapter's marks as its contents row counts them. */
 export interface NrChapterMarks { highlights: number; notes: number }
 export const NO_MARKS: NrChapterMarks = { highlights: 0, notes: 0 }
@@ -89,6 +125,8 @@ export function nrChapterMarks(marks: ReadonlyArray<{ chapterNumber: number; isN
 /** The chapters a contents panel lists, in reading order, with what the row prints. */
 export interface NrContentsRow {
   chapter: number
+  /** The act or part that begins with this row, printed over it. */
+  opens: string | null
   number: string
   name: string
   read: boolean
@@ -106,11 +144,14 @@ export function nrContentsRows(input: {
   marks: ReadonlyMap<number, NrChapterMarks>
   pages: ReadonlyMap<number, number>
   pin: NrDisplayPin | null
+  sections?: readonly Section[]
 }): NrContentsRow[] {
-  return input.chapters.map(chapter => {
-    const parts = nrRowParts(chapter.title, chapter.number)
+  const places = nrChapterPlaces(input.chapters, input.sections)
+  return input.chapters.map((chapter, index) => {
+    const parts = places.get(chapter.number)!
     return {
       chapter: chapter.number,
+      opens: parts.part !== (index ? places.get(input.chapters[index - 1].number)!.part : null) ? parts.part : null,
       number: parts.number,
       name: parts.name,
       read: input.finished.has(chapter.number) && chapter.number !== input.current,

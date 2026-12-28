@@ -364,15 +364,13 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     const natural = card.classList.contains('is-submitted') && card.closest('[data-nr-layout="spread"]') ? PAGE_ROOM : naturalHeight(card)
     // The side is chosen once, for an answer's room (a card still waiting is measured as tall as a short answer), and
     // kept (owner ruling 11 Dec 2026: a follow-up sent the card over the top bar).
-    const first = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot, width, height: opened.current ? natural : Math.max(natural, PAGE_ROOM), prefer: anchor?.prefer })
-    const side = opened.current?.side ?? first.side
+    const first = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, head, foot, width, height: natural,
+      prefer: anchor?.prefer, openedSide: opened.current?.side })
+    const { side, top, max } = first
     opened.current = { side }
-    const max = Math.max(80, side === 'below' ? foot - (lines.last.bottom + NR_CARD_GAP) : lines.first.top - NR_CARD_GAP - head)
-    const height = Math.min(natural, max)
-    const top = side === 'below' ? lines.last.bottom + NR_CARD_GAP : lines.first.top - NR_CARD_GAP - height
     // Aim at the ink adjacent to this edge, even when the selection wraps or the card is clamped.
     const edge = side === 'above' ? lines.first : lines.last
-    const { left, arrow } = nrPassageTip(first.left, width, block, edge, linked)
+    const { left, arrow } = nrPassageTip(first.left, width, block, edge, linked, window.innerWidth)
     const next: Place = { left, top, side, arrow, max: natural > max ? max : undefined }
     anchor?.onPlaced?.(side)
     setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - (next.arrow ?? 0)) < .25 && current.max === next.max ? current : next)
