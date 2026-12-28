@@ -7691,10 +7691,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // A chapter already read here is laid out again for the page's new shape (a tablet or phone turned, the type changed):
   // its text is hidden until the whole chapter is, seconds for a long one, and the book stood empty meanwhile. The bars
   // of a chapter on its way stand in for it (N-11, with its 400 ms). Only a picture: the pages and the place are not touched.
+  // So does the book's next chapter on the spread, once its text is here: a jump from Contents to a far chapter showed two
+  // empty pages for seconds (28 Dec 2026). The phone holds its old page instead.
   const nrLaidOutChapter = useRef<string | null>(null)
   const nrChapterShown = `${book.bookId || 'bible'}:${book.chapterNumber}`
   useLayoutEffect(() => { if (nrPageLaidOut && !initialResolving) nrLaidOutChapter.current = nrChapterShown }, [nrPageLaidOut, initialResolving, nrChapterShown])
-  const nrRelayoutWait = !!nr && measuredPaging && !nrPageLaidOut && nrLaidOutChapter.current === nrChapterShown
+  const nrChapterLaying = desktopPaging && nrLaidOutChapter.current !== nrChapterShown && !!nrLaidOutChapter.current?.startsWith(`${book.bookId || 'bible'}:`)
+  const nrRelayoutWait = !!nr && measuredPaging && !nrPageLaidOut && (nrChapterLaying || nrLaidOutChapter.current === nrChapterShown)
     && !initialResolving && !chapterCoverTitle && !modern.wait && !readerLoadError && !nrPhoneEditionWait
   const nrPhonePaged = !!nr && showPhoneChrome && measuredPaging && !desktopPaging && !mobileCompareActive
     && !chapterCoverTitle && !readerLoadError && !initialResolving && !modern.wait
@@ -12239,7 +12242,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {nr && nrRelayoutWait && !nrLoadingChapter && (showPhoneChrome
             ? <div className="nr-phone-edition-wait"><nr.NrLoadingLeaf title={book.chapterTitle} withHead={false} lines={48} /></div>
             : <div className={`nr-loading-layer is-relayout${nrSingle ? ' is-single' : ''}`}>
-              <nr.NrLoadingLeaf title={book.chapterTitle} withHead={false} lines={nrSingle ? 48 : 24} />
+              <nr.NrLoadingLeaf title={book.chapterTitle} withHead={nrChapterLaying} lines={nrSingle ? 48 : 24} />
               {!nrSingle && <nr.NrLoadingLeaf title={book.chapterTitle} withHead={false} lines={24} />}
             </div>)}
           {nrSpreadLeaves && nr && nrLoadingChapter && <div className="nr-loading-layer">
