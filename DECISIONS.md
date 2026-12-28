@@ -6,6 +6,7 @@ Live log per CLAUDE.md. Format: one row per decision, logged at the moment it's 
 
 | Date | Decision | Category | Escalated? | Reasoning |
 |---|---|---|---|---|
+| 2026-12-28 | The title page can be pulled over as soon as the opened book lies still (was two seconds later) | Bug fix | Yes (Captain) | A first visitor's pull right after the opening did nothing |
 | 2026-12-28 | In the two-page book the title page is pulled over by its edge like any other page: the first page lies under it, the engraving is on its back. Turning back onto it still plays the opening's own turn. No place is saved on the title page | Reader | Yes (Anders's reel shows it) | It was the one page of the book that did not come up in the hand |
 | 2026-12-28 | A page turned by a key, a tap or a click while the page before is still falling turns one page each: the falling page lands first. On the phone a tap on a page still coming down turns one page, not two | Bug fix | Yes (Captain, from review) | A quick second turn was lost in the two-page book, and doubled on the phone |
 | 2026-12-28 | The two-page book's page turns from a quarter of a page (was 40 %) or by a short quick pull (14 px at .35 px/ms; was 22 px at .58), and it lifts by the corner or edge the hand holds: top, middle or foot | Reader feature | Yes (Anders: "still think it should be slightly easier"; "when you peel from the top it should look like you're peeling from the top") | The leaf is the same cone with its point above the book, below it, or far off. Turns by key, click or voice keep their look |

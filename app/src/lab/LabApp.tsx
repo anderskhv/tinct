@@ -10642,7 +10642,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrChapterAwaited = () => nrAwaitedRef.current?.navigation === chapterNavigationRef.current && nrAwaitedRef.current.number !== book.chapterNumber
   const nrPullNow = useRef<Omit<NrPull, 'land'>>(null!)
   nrPullNow.current = {
-    free: direction => !!nrSpreadLeaves && nrLayout === 'spread' && !nrSingle && !nrLoadingChapter && !initialResolving && !nrOpeningBusy && !nrFrontShown && (!nrFront || (nrDelight && direction > 0 && !!nrOpening?.flyPulls())) && !nrEndOpen && !chapterCoverTitle && !readerLoadError && !modern.wait
+    free: direction => !!nrSpreadLeaves && nrLayout === 'spread' && !nrSingle && !nrLoadingChapter && !initialResolving && !nrFrontShown && (nrFront ? nrDelight && direction > 0 && !!nrOpening?.flyPulls() : !nrOpeningBusy) && !nrEndOpen && !chapterCoverTitle && !readerLoadError && !modern.wait
       && !nrReadTitlePair.current && !keyboardPageTurnsBlocked && !desktopAskOpen && !callOpen && !bookSwitcherOpen && !superMenuOpen && superSheet === null && accountPrompt === null,
     asked: () => chapterNavigationRef.current + nrChosenRef.current - nrSameTurnRef.current,
     title: off => nrFront && nrOpening ? nrOpening.flyPull(off) : null,

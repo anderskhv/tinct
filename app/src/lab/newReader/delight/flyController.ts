@@ -246,8 +246,8 @@ export function flyController(hooks: FlyHooks) {
     if (stage === 'first' && s?.fresh && s.landing) h.land()
   }
   const api = {
-    /** A pull forward lifts a page: the title page, or, once that has turned, chapter 1's first. */
-    pulls: () => stage === 'flyleaf' || stage === 'first',
+    /** A pull forward lifts a page once the book lies still: the title page, or, when that has turned, chapter 1's first. */
+    pulls: () => (stage === 'flyleaf' && !opening) || stage === 'first',
     /** The title page in the hand; 'wait' until its opening is done, null when it is not the page that lies there. */
     pull(off: () => void): { turn: () => void } | 'wait' | null {
       if (stage !== 'flyleaf') return null

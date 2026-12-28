@@ -22,7 +22,7 @@ const browser = await markInternal(await playwright[engine].launch(engine === 'f
 let failed = 0
 const check = (pass, name, detail) => { if (!pass) failed++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${pass ? '' : ' ' + JSON.stringify(detail)?.slice(0, 500)}`) }
 
-async function open({ begun = false, tablet = false } = {}) {
+async function open({ begun = false, tablet = false, atOnce = false } = {}) {
   const context = await readerContext(browser, base, { scale: 1, ...(tablet ? { phone: true, userAgent: IPAD } : {}), viewport: tablet ? { width: 1180, height: 820 } : { width, height }, init: { local: { 'tinct-lab-prefs': JSON.stringify({ theme, seenOnce: { 'intro:device': true } }), 'tinct:selection-actions-used': '1' } } })
   if (tablet) await context.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel' }); Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }) })
   const page = await context.newPage()
@@ -33,12 +33,14 @@ async function open({ begun = false, tablet = false } = {}) {
     await page.waitForTimeout(1500)
     await page.locator('#hero-book canvas').first().click()
     for (let i = 0; i < 400; i++) {
-      for (const frame of page.frames()) if (await frame.evaluate(wanted => document.querySelector('.lab')?.dataset.readerReady === 'true' && (document.querySelector('.lab').dataset.nrFly === 'flyleaf') === (wanted === 'title'), wanted).catch(() => false)) { await page.waitForTimeout(4000 * slow); return frame }
-      await page.waitForTimeout(200)
+      for (const frame of page.frames()) if (await frame.evaluate(wanted => document.querySelector('.lab')?.dataset.readerReady === 'true' && (document.querySelector('.lab').dataset.nrFly === 'flyleaf') === (wanted === 'title'), wanted).catch(() => false)) { if (!atOnce) await page.waitForTimeout(4000 * slow); return frame }
+      await page.waitForTimeout(atOnce ? 20 : 200)
     }
     throw new Error(`the ${wanted} page never lay open`)
   }
   let reader = await enter('title')
+  // The board has swung open and nothing moves any more.
+  if (atOnce) await reader.waitForFunction(() => { const fx = document.querySelector('.nr-delight-fx'); return fx?.querySelector('.board')?.style.display === 'none' && !fx.getAnimations({ subtree: true }).length }, null, { polling: 'raf', timeout: 30000 })
   if (begun) {
     // Read to the second spread and left; the library opens it there, and the reader pages back to the title.
     for (let i = 0; i < 2; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1800 * slow) }
@@ -139,6 +141,15 @@ const cases = {
     await t.reader.locator('.nr-front.is-landing').getByText('Summary', { exact: true }).first().click(); await t.rest(1500)
     check(await panels() > none, 'Summary opens', await panels())
   },
+  atOnce: async t => {
+    await t.press(); await t.to(.5, { steps: 18 }); await t.rest(250)
+    const held = await t.look()
+    check(held.air === 1 && held.saved === null, 'the moment the book lies open the title page comes up in the hand', held)
+    await t.up(); await t.rest(1200)
+    check(atFirst(await t.look()), 'and it turns once', await t.look())
+    await t.press(); await t.to(.5); await t.up(); await t.rest(2500)
+    check((await t.look()).folios === '2,3', 'the page after it straight away too', await t.look())
+  },
   begun: async t => {
     const start = await t.look()
     check(start.fly === 'flyleaf', 'a book already begun is paged back to its title page', start)
@@ -190,7 +201,7 @@ const cases = {
 for (const [name, run] of Object.entries(cases)) {
   if (only.length && !only.includes(name)) continue
   let t = null
-  try { t = await open({ begun: name === 'begun', tablet: name === 'tablet' }); await run(t) } catch (error) { check(false, `${name}: ran`, String(error).slice(0, 400)) }
+  try { t = await open({ begun: name === 'begun', tablet: name === 'tablet', atOnce: name === 'atOnce' }); await run(t) } catch (error) { check(false, `${name}: ran`, String(error).slice(0, 400)) }
   await t?.close()
 }
 await browser.close()
