@@ -358,7 +358,7 @@ let drawing: Promise<void> = Promise.resolve(), drawingPulled: Promise<void> = P
 /** When a page last began to turn, and whether a hand has come to the edge of one. */
 let turnedAt = -Infinity, handNear = false
 /** The shadows only a pulled page needs are drawn once no page has turned for this long, ms: an ordinary turn pays nothing for them. */
-const CALM_MS = 3000
+const CALM_MS = 10000
 /** Where a picture stands on the sheet, with a cell more on every side: the edge of the window falls between two cells. */
 const ACROSS = 6
 const spot = (k: number, cols: number, rows: number): Point => [(k % ACROSS) * (2 * cols + 2), Math.floor(k / ACROSS) * (rows + 2)]
@@ -609,4 +609,4 @@ const book = document.querySelector('.nr-book')
 if (book && typeof ResizeObserver === 'function') new ResizeObserver(() => measure()).observe(book)
 
 export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount; whole: typeof whole; tooSlow: typeof tooSlow; followEdge: typeof followEdge; gripAt: typeof gripAt; ready: typeof ready; /** A hand is at a page's edge: what a pull needs is drawn now. */ near: () => void; /** The shadows of both turns are drawn (scripts/check-new-reader-soft-leaf.mjs waits for it). */ shaded: () => boolean }
-Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount, whole, tooSlow, followEdge, gripAt, ready, near: () => { handNear = true }, shaded: () => shadows.size > 1 && [...shadows.values()].every(shadow => shadow.sheet) } satisfies SoftLeaf })
+Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount, whole, tooSlow, followEdge, gripAt, ready, near: () => { handNear = true }, shaded: () => { const turns = [...shadows].filter(([key]) => key.endsWith(',1')); return turns.length > 1 && turns.every(([, shadow]) => shadow.sheet) } } satisfies SoftLeaf })
