@@ -1739,6 +1739,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrAwaitedRef = useRef<{ navigation: number; number: number } | null>(null)
   /** Places chosen in Contents and search: one on the page in view asks for no chapter and no other page. */
   const nrChosenRef = useRef(0)
+  /** Chapters gone into on the way to where one turn back leads (retreatOver): the same turn, not another. */
+  const nrSameTurnRef = useRef(0)
   /** Lands a page falling into its turn (NrLeafTurn), before a key turns the next. */
   const nrLandLeaf = useRef(() => {})
 
@@ -5183,10 +5185,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return part && nr!.opensPart(part, chapterNumber) ? part : null
   }
   if (nrSpreadSettled) keepSpreadMap(book.chapterNumber, book.chapterTitle, readerParagraphs, readingPages, desktopEndInFooter)
+  const spreadCrossingLayout = `${book.bookId || 'bible'}:${readerEditionKey}:${readerLayoutKey}:${fullscreen}:${typeof window === 'undefined' ? '' : `${window.innerWidth}x${window.innerHeight}`}`
   const nrSpreadBeside = (direction: 1 | -1): SpreadBeside => !nr || !nrPairingDecided ? { kind: 'none' } : nr.spreadBeside(direction, {
     chapter: book.chapterNumber, index: readingPageIndex, alone: openingOnRight, first: nrFacingFirstLeft ?? 0, faced: nrHalfTitleRef.current.faced === book.chapterNumber,
     carried: carriedEndingCurrent ? { chapter: carriedEndingCurrent.chapterNumber, from: carriedEndingCurrent.previousAnchor } : null,
     facing: nextChapterOpening ? { kind: 'opening', next: nextOpeningPage?.continuation ?? null } : nrHalfTitleNext ? { kind: 'half-title' } : null,
+    crossing: crossingBack(spreadCrossings.get(book.chapterNumber), spreadCrossingLayout, readingPages, readingPageIndex),
   }, {
     before: chapter => prevLabChapter(book.chapters, chapter) ?? null,
     after: chapter => nextLabChapter(book.chapters, chapter) ?? null,
@@ -6541,7 +6545,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   // A pair chosen on the title page is only committed when the reader turns into the text.
   const nrReadTitlePair = useRef<(() => void) | null>(null)
-  const spreadCrossingLayout = `${book.bookId || 'bible'}:${readerEditionKey}:${readerLayoutKey}:${fullscreen}:${typeof window === 'undefined' ? '' : `${window.innerWidth}x${window.innerHeight}`}`
   const consumedOpeningCurrent = () => {
     const consumed = consumedOpeningRef.current
     return consumed?.bookId === (book.bookId || 'bible') && consumed.editionKey === readerEditionKey && consumed.chapterNumber === book.chapterNumber ? consumed.anchor : null
@@ -6562,12 +6565,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   retreatOverRef.current = (retreat, to) => {
     const target = to === 'before' ? prevLabChapter(book.chapters, book.chapterNumber) : retreat.over
     if (target == null) return false
-    const landing = to === 'before' ? 'end' : 'start'
+    const landing = to === 'before' ? 'end' : 'start', pulledOver = nrPulledOver.current
     spreadRetreatRef.current = { asked: to === 'before' ? { chapter: target, left: null, consumed: null, titleFaced: false, lastPage: 'left', over: book.chapterNumber } : null, landing: null }
     if (to === 'before') nrRetreatOpeningRef.current(target)
     if (browseWhileListeningRef.current) void browseToChapter(target, landing)
     else void goToChapter(target, landing)
+    nrSameTurnRef.current += 1
     requestNrChapterTurn(target, 'previous')
+    nrPulledOver.current = pulledOver
     return true
   }
   const goNext = useCallback(() => {
@@ -10542,7 +10547,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const start = nr.nrChapterStartFolio(chain, {
       key, chapter, previous: prevLabChapter(book.chapters, chapter) ?? null, next: nextLabChapter(book.chapters, chapter) ?? null,
       estimate: base ?? labBookPageEstimate({ currentPage: 1, totalPages: pageCount, chapterNumber: chapter, chapterWeights: book.chapters, wordsPerPage: measuredWordsPerPage, bookWordCount }).page,
-      firstOnRight: alone || first != null || (index > 0 && (nrSides.right.get(chapter) ?? index % 2 === 1)), pageCount, offset,
+      firstOnRight: alone || first != null || index % 2 === 1, pageCount, offset,
     })
     return alone ? start - 1 : nr.nrFolioOnSide(start + index + offset, false)
   }
@@ -10607,7 +10612,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   nrPullNow.current = {
     free: () => !!nrSpreadLeaves && nrLayout === 'spread' && !nrSingle && !nrLoadingChapter && !initialResolving && !nrOpeningBusy && !nrFrontShown && !nrFront && !nrEndOpen && !chapterCoverTitle && !readerLoadError && !modern.wait
       && !nrReadTitlePair.current && !keyboardPageTurnsBlocked && !desktopAskOpen && !callOpen && !bookSwitcherOpen && !superMenuOpen && superSheet === null && accountPrompt === null,
-    asked: () => chapterNavigationRef.current + nrChosenRef.current,
+    asked: () => chapterNavigationRef.current + nrChosenRef.current - nrSameTurnRef.current,
     beside: direction => nrChapterAwaited() ? 'wait' : direction > 0 && modernBlocksNextRef.current ? null : nrBesideNow(direction),
     turn: direction => { if (nrChapterAwaited()) return; if (direction > 0) goNextRef.current(); else nrGoPrevRef.current() },
   }

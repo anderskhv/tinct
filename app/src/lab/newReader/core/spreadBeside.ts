@@ -1,9 +1,10 @@
 /**
  * The spread a turn will land on, worked out from the pages in hand without turning (the page peel, leafPull.ts): which pages
  * stand on it, or which chapter must be laid out before that is known. It follows production's goNext and goPrev and the
- * spread's pairing (folios.ts, LabApp nrSides), and reads nothing but what it is given, so asking never moves the reader.
+ * spread's pairing (folios.ts, spreadRetreat.ts, LabApp nrSides), and reads nothing but what it is given, so asking never moves the reader.
  */
 import { pageIndexForPlace, type ChapterHearingPage } from '../../labHearing'
+import { spreadRetreatLanding, type SpreadCrossing, type SpreadRetreat } from '../../spreadRetreat'
 import { nrSpreadLeftIndex } from './folios'
 
 export interface PlaceInChapter { paragraphIndex: number; wordIndex: number }
@@ -25,6 +26,8 @@ export interface SpreadNow {
   carried: { chapter: number; from: PlaceInChapter | null } | null
   /** What faces this chapter's end on the right: the next chapter's opening (`next`: the word after it, null when that is all of it), or a biblical book's half-title. */
   facing: { kind: 'opening'; next: PlaceInChapter | null } | { kind: 'half-title' } | null
+  /** The turn that led onto this very spread from another chapter: back over the chapter's start is its reverse. */
+  crossing?: Omit<SpreadCrossing<unknown>, 'opening'> | null
 }
 
 export interface SpreadBook {
@@ -68,10 +71,11 @@ export function spreadBeside(direction: 1 | -1, now: SpreadNow, book: SpreadBook
   const here = book.pages(now.chapter)
   if (!here?.pages.length) return { kind: 'wait', chapter: now.chapter }
 
+  const opensAlone = (chapter: number, faced: boolean) => book.opensAlone(chapter) && !(faced && book.opensHalfTitle(chapter) && !firstOf(book, chapter))
   const standing = (chapter: number, index: number, { first = null, faced = false, carried = false }: { first?: number | null; faced?: boolean; carried?: boolean } = {}): SpreadBeside => {
     const map = book.pages(chapter)
     if (!map?.pages.length) return { kind: 'wait', chapter }
-    const alone = index === 0 && (carried || (book.opensAlone(chapter) && !(faced && book.opensHalfTitle(chapter) && !firstOf(book, chapter))))
+    const alone = index === 0 && (carried || opensAlone(chapter, faced))
     const right = !alone && index + 1 < map.pages.length ? index + 1 : null
     const spread: Spread = { chapter, index, alone, right, carried, facing: null, first }
     const next = book.after(chapter)
@@ -112,8 +116,12 @@ export function spreadBeside(direction: 1 | -1, now: SpreadNow, book: SpreadBook
     return standing(next, first, { first })
   }
 
-  if (now.index > now.first) {
-    const back = Math.max(now.first, now.index - 2)
+  const half = book.opensHalfTitle(now.chapter), opens = opensAlone(now.chapter, !!now.faced), before = book.before(now.chapter), { crossing } = now
+  // The chapter's first page faced the end of the one before: back from the page after it is that spread again.
+  const openingFaced = now.index === 1 && !now.carried && (!!crossing || now.first === 1 || (!opens && !half && before !== null))
+  if (now.index > 0 && !openingFaced) {
+    if (now.index === 2 && opens) return half ? standing(now.chapter, 0, { faced: true }) : standing(now.chapter, 1)
+    const back = Math.max(0, now.index - 2)
     return standing(now.chapter, back, { first: now.first || null, faced: now.faced, carried: back === 0 && !!now.carried })
   }
   if (now.alone && now.carried) {
@@ -125,8 +133,20 @@ export function spreadBeside(direction: 1 | -1, now: SpreadNow, book: SpreadBook
     const map = book.pages(chapter)
     return map?.pages.length ? standing(chapter, pageIndexForPlace(map.pages, from.paragraphIndex, from.wordIndex)) : { kind: 'wait', chapter }
   }
-  const before = book.before(now.chapter)
-  return before === null ? NONE : ending(before)
+  const landing = (chapter: number, retreat: Omit<SpreadRetreat, 'chapter'>): SpreadBeside => {
+    const map = book.pages(chapter)
+    if (!map?.pages.length) return { kind: 'wait', chapter }
+    const at = spreadRetreatLanding(map.pages, { chapter, ...retreat }, opensAlone(chapter, retreat.titleFaced)), past = book.before(chapter)
+    if (at === 'before' && past !== null) return landing(past, { left: null, consumed: null, titleFaced: false, lastPage: 'left', over: chapter })
+    if (at === 'after') return standing(retreat.over!, 0)
+    const { consumed, titleFaced } = retreat
+    return standing(chapter, typeof at === 'number' ? at : 0, { first: consumed && pageIndexForPlace(map.pages, consumed.paragraphIndex, consumed.wordIndex), faced: titleFaced })
+  }
+  if (before === null) return NONE
+  return landing(crossing?.from ?? before, {
+    left: crossing?.left ?? null, consumed: crossing?.consumed ?? null, titleFaced: !!crossing?.titleFaced, over: null,
+    lastPage: now.index === 1 || (half && !now.alone) ? 'left' : 'right',
+  })
 }
 
 /** The book's first chapter opens alone whatever faced it: nothing stands before it. */

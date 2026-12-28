@@ -347,6 +347,11 @@ const jobs = {
   first: same('back onto the book’s first page', 'left', { book: 'pride-and-prejudice', chapter: 1 }, { before: ['ArrowRight'], expect: () => document.querySelector('.lab-page-wrap').dataset.nrOpening === 'right' }),
   psalms: same('past short psalms', 'right', { book: 'bible', chapter: 594 }),
   psalmsBack: same('back over short psalms', 'left', { book: 'bible', chapter: 598 }),
+  // Back over a chapter start, where the turn forward left it, and where only the pages say what stood before.
+  returned: same('back over one-page chapters turned past', 'left', { book: 'the-manual', chapter: 4 }, { before: ['ArrowRight', 'ArrowRight', 'ArrowRight'] }),
+  unvisited: same('back over a one-page chapter not turned past', 'left', { book: 'the-manual', chapter: 5 }),
+  partBack: same('back over a part’s title', 'left', { book: 'brothers-karamazov', chapter: 5 }, { before: ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight'] }),
+  bookBack: same('back into the biblical book before', 'left', { book: 'bible', chapter: 1063 }, { before: ['ArrowRight', 'ArrowRight', 'ArrowRight'] }),
   dark: same('in Dark', 'right', { stored: { ...MARKED, 'tinct-lab-prefs': JSON.stringify({ theme: 'dark', darkMode: true }) } }),
   own: same('in an own book', 'right', { own: true }, { before: ['ArrowRight'] }),
   ownBack: same('back over an own book’s chapter', 'left', { own: true }, { before: ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight'] }),

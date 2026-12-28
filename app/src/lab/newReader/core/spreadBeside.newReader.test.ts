@@ -26,7 +26,6 @@ describe('the spread beside this one', () => {
     const book = library([9, 10, 9])
     expect(spread(spreadBeside(1, at(2, 2), book))).toMatchObject({ chapter: 2, index: 4, right: 5, alone: false, facing: null })
     expect(spread(spreadBeside(-1, at(2, 4), book))).toMatchObject({ chapter: 2, index: 2, right: 3 })
-    expect(spread(spreadBeside(-1, at(2, 1), book))).toMatchObject({ chapter: 2, index: 0, right: 1 })
   })
 
   it('leaves chapter 1 opening alone on the right, and turns back onto it', () => {
@@ -63,10 +62,27 @@ describe('the spread beside this one', () => {
     expect(spread(spreadBeside(-1, at(2, 1), bible))).toMatchObject({ index: 0, right: null, alone: true })
   })
 
-  it('turns back into the chapter before as this visit paired it', () => {
-    expect(spread(spreadBeside(-1, at(3, 0), library([9, 6, 9])))).toMatchObject({ chapter: 2, index: 5, right: null, facing: { kind: 'opening', chapter: 3 } })
-    expect(spread(spreadBeside(-1, at(3, 0), library([9, 6, 9], { firstOnRight: () => false })))).toMatchObject({ chapter: 2, index: 4, right: 5, facing: null })
-    expect(spread(spreadBeside(-1, at(3, 0), library([9, 6, 9], { firstOnRight: () => true })))).toMatchObject({ chapter: 2, index: 5, right: null })
+  it('turns back over a chapter start to the two pages before', () => {
+    expect(spread(spreadBeside(-1, at(3, 0), library([9, 6, 9])))).toMatchObject({ chapter: 2, index: 4, right: 5, facing: null })
+    expect(spread(spreadBeside(-1, at(3, 1), library([9, 6, 9])))).toMatchObject({ chapter: 2, index: 5, right: null, facing: { kind: 'opening', chapter: 3 } })
+    expect(spread(spreadBeside(-1, at(2, 0), library([4, 9])))).toMatchObject({ chapter: 1, index: 3, facing: { kind: 'opening', chapter: 2 } })
+  })
+
+  it('turns back over a crossing to the spread it was made from', () => {
+    const crossing = { layout: '', from: 2, left: { paragraphIndex: 0, wordIndex: 30 }, to: null, consumed: { paragraphIndex: 0, wordIndex: 10 }, titleFaced: false }
+    expect(spread(spreadBeside(-1, at(4, 0, { crossing }), library([9, 5, 1, 9])))).toMatchObject({ chapter: 2, index: 3, right: 4, first: 1 })
+    expect(spreadBeside(-1, at(4, 0, { crossing }), library([9, 5, 1, 9], { loading: [2] }))).toEqual({ kind: 'wait', chapter: 2 })
+  })
+
+  it('goes on past a one-page chapter that faced the one before it', () => {
+    expect(spread(spreadBeside(-1, at(4, 0), library([9, 5, 1, 9])))).toMatchObject({ chapter: 2, index: 4, right: null, facing: { kind: 'opening', chapter: 3 } })
+    // The chapter before is one page alone on the right: the page passed over is shown after all.
+    expect(spread(spreadBeside(-1, at(3, 0), library([1, 1, 9])))).toMatchObject({ chapter: 2, index: 0, facing: { kind: 'opening', chapter: 3 } })
+    expect(spreadBeside(-1, at(4, 0), library([9, 5, 1, 9], { loading: [2] }))).toEqual({ kind: 'wait', chapter: 2 })
+  })
+
+  it('turns back from the third page of a chapter that opens alone to its second', () => {
+    expect(spread(spreadBeside(-1, at(1, 2), library([9, 9])))).toMatchObject({ chapter: 1, index: 1, right: 2 })
   })
 
   it('does not turn back over an opening read on the spread before', () => {
