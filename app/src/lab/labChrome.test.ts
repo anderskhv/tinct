@@ -679,6 +679,10 @@ describe('touch on a scrolling passage', () => {
     expect(labLongPressCancelledByMove({ touchScroll: true, distance: 14, elapsedMs: 300 })).toBe(true)
     expect(labLongPressCancelledByMove({ touchScroll: false, distance: 14, elapsedMs: 50 })).toBe(true)
     expect(labLongPressCancelledByMove({ touchScroll: false, distance: 14, elapsedMs: 300 })).toBe(false)
+    // Rested first, then on its way before the press was due: a swipe. Only crept by then: still a press.
+    expect(labLongPressCancelledByMove({ touchScroll: false, distance: 40, elapsedMs: 135 })).toBe(true)
+    expect(labLongPressCancelledByMove({ touchScroll: false, distance: 22, elapsedMs: 135 })).toBe(false)
+    expect(labLongPressCancelledByMove({ touchScroll: false, distance: 40, elapsedMs: 160 })).toBe(false)
   })
 })
 

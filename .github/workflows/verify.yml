@@ -1083,6 +1083,9 @@ jobs:
       - name: A long press takes the word under the finger, and the bar covers none of it (phone and iPad, opened and turned)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-press-word.mjs
+      - name: A swipe that begins slowly turns the page, a held press selects (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-swipe-not-press.mjs
       - name: On a phone held sideways the browser selects none of the book's words, so iOS lays no menu over the bar
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-sideways-own-selection.mjs
