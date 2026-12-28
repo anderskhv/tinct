@@ -448,7 +448,7 @@ export function forgetOwnedReaderLocalState(owner: string, hex: string): void {
     try { if (localStorage.getItem(marker) === owner && !stillPresent()) localStorage.removeItem(marker) } catch { /* retain ownership boundary */ }
   }
   try {
-    for (const kind of ['text-marks-canonical:', 'text-cards-canonical:']) {
+    for (const kind of ['text-marks-canonical:', 'text-marks-refused:', 'text-cards-canonical:']) {
       if (kind === 'text-cards-canonical:' && chatStillClaimed) continue
       const stem = `tinct-addbook:${kind}${owner}:${hex}:`
       for (let i = localStorage.length - 1; i >= 0; i--) {
