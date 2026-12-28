@@ -772,6 +772,9 @@ jobs:
       - name: S7 place checks of the panes (P2 narrow window and tablet)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-place-s7b.mjs
+      - name: Scroll opens on its own chapter when the new reader's files come late, and the first scroll saves it
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-new-reader-opens-in-place.mjs
       # 23 Dec 2026: the saved place moved to a chapter before its text had loaded, and stayed there when it failed.
       - name: A chapter that fails to load keeps the place (page turn, jump, audio hand-over; Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
