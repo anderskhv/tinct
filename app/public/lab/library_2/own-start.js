@@ -5,7 +5,7 @@
 // sign-in, which names it; the Preparing page (/preparing) then adds it (a link: imports the article) and opens
 // the reader. The hero link's href="/byob" stays as the no-script fallback.
 import {putHandoff,putHandoffFiles,putPasteHandoff,peekPasteHandoff} from '../addbook/js/file-handoff.js?v=20261109bulk';
-import {pasteTooLong} from './own-add.js?v=20261111link';
+import {pasteTooLong,linkedFile} from './own-add.js?v=20261111link';
 import {linkHtml} from './paste-text.js?v=20261109add3';
 import {guestMayAdd,guestPdfLine} from './guest-pdf.js?v=20261225guest';
 import {ADD_TITLE,fileCard,filesRoute,backButton} from './add-choices.js?v=20261227front';
@@ -51,8 +51,8 @@ export function openOwnStart({from=null,go=href=>location.assign(href)}={}){
   // The first PDF opens without an account (guest-pdf.js); anything after it asks for one.
   if(guestMayAdd(file)&&!confirmed){rightsStep(file);return;}
   box.dataset.busy='1';status.textContent=`Opening ${file.name}…`;
-  // rights: sign-in carries the line "Adding it confirms you may read this file."
-  if(!await putHandoff(file,{rights:true})){delete box.dataset.busy;status.textContent='This browser could not keep the file. Sign in first, then choose it again.';return;}
+  // `rights` only when it was confirmed here; sign-in notes it when the reader goes on past its own line.
+  if(!await putHandoff(file,confirmed?{rights:true}:{})){delete box.dataset.busy;status.textContent='This browser could not keep the file. Sign in first, then choose it again.';return;}
   go(guestMayAdd(file)?'/preparing?own=file'+(document.documentElement.dataset.nrLibrary==='1'?'&sharedReader=1':''):toSignIn('file'));
  }
  // Several files at once (9 Nov 2026): all kept together; after sign-in the library's queue adds them
@@ -62,7 +62,7 @@ export function openOwnStart({from=null,go=href=>location.assign(href)}={}){
   if(filesRoute(files)!=='several'){void take(files[0]);return;}
   if(!files.some(file=>OK.test(file.name))){status.textContent='Choose PDFs, EPUBs or .txt files.';return;}
   box.dataset.busy='1';status.textContent=`Opening ${files.length} files…`;
-  if(!await putHandoffFiles(files,{rights:true})){delete box.dataset.busy;status.textContent='This browser could not keep the files. Sign in first, then choose them again.';return;}
+  if(!await putHandoffFiles(files)){delete box.dataset.busy;status.textContent='This browser could not keep the files. Sign in first, then choose them again.';return;}
   go(toSignIn('file'));
  }
  input.multiple=true;
@@ -86,7 +86,9 @@ export function openOwnStart({from=null,go=href=>location.assign(href)}={}){
     const tooLong=url?'':pasteTooLong(read.text);if(tooLong){entry.show(tooLong);return;}
     box.dataset.busy='1';entry.busy(true);uid||=crypto.randomUUID();
     // A link is kept as a link: /preparing imports the article once the reader is signed in.
-    const kept=url?{html:linkHtml(url),title:'',author:'',uid,url}:{html:read.html,title:read.title||'Pasted text',author:read.author,uid};
+    // A link to a file: sign-in says what adding it confirms, as for a chosen file, and notes that it did.
+    const linked=url&&linkedFile(url);
+    const kept=url?{html:linkHtml(url),title:'',author:'',uid,url,...(linked.file?{file:linked.name}:{})}:{html:read.html,title:read.title||'Pasted text',author:read.author,uid};
     if(!await putPasteHandoff(kept)){delete box.dataset.busy;entry.busy(false);entry.show(`This browser could not keep your ${url?'link':'text'}. Sign in first, then add it again.`);return;}
     go(toSignIn('paste'));
    }});

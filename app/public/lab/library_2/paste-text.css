@@ -154,6 +154,8 @@
 .add-front .own-file-card strong{font-weight:600;overflow-wrap:anywhere}
 .add-front .own-queue{max-height:min(38vh,300px)}
 .add-front .is-over{outline:1px dashed var(--tui-ink);outline-offset:4px}
+/* On a phone the question and the list are taller than the room under the book: its picture would show through the words. */
+@media (max-width:699px){.tui-scrim.add-front:has(.add-own:is([data-step=rights],[data-step=queue])){background:#0e1410eb}}
 /* The front's own words step aside for the line; its book and its scene stay. */
 html.adding-own :is(.hero-copy,.rt-info){visibility:hidden}
 html[data-eink] .add-front{--tui-ink:#000;--tui-ink-muted:#000;--tui-ink-faint:#333;--tui-line:#000;--tui-line-strong:#000;--tui-primary:#000;--tui-on-primary:#fff;--tui-focus:#000;--front-field:#fff;color-scheme:light}

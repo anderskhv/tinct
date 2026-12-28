@@ -75,6 +75,21 @@ export async function clearPasteHandoff() {
   catch { return false }
 }
 
+/**
+ * The reader went on past the line that says what adding confirms: noted on the
+ * record that line named (kept at `at`; `paste`: a link, else a file), never on one kept since in another tab.
+ */
+export async function noteRightsGiven(at, paste = false) {
+  const key = paste ? PASTE_KEY : KEY;
+  try {
+    await run('readwrite', store => {
+      const request = store.get(key);
+      request.onsuccess = () => { if (request.result?.at === at) store.put({ ...request.result, rights: true }, key) };
+      return request;
+    });
+  } catch { /* /preparing asks instead */ }
+}
+
 /** The handed-over File (once: it is deleted as it is taken), or null. */
 export async function takeHandoff(now = Date.now()) {
   try {

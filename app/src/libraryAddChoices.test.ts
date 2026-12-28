@@ -204,13 +204,47 @@ describe('the library pop-up, signed in', () => {
     submit(dialog())
     // The same rights confirmation as a chosen file.
     await vi.waitFor(() => expect(box().dataset.step).toBe('rights'))
-    expect(dialog().querySelector('.own-file-card strong')?.textContent).toBe('Variational Bayes.pdf')
+    // Asked before anything is fetched (Anders, 28 Dec 2026), so the file is named by its address.
+    expect(fetchImpl).not.toHaveBeenCalled()
+    expect(dialog().querySelector('.own-file-card strong')?.textContent).toBe('vb.pdf')
     const check = dialog().querySelector('.own-file-rights-box') as HTMLInputElement
     check.checked = true; check.dispatchEvent(new Event('change'))
     ;(dialog().querySelector('.own-file-continue') as HTMLButtonElement).click()
     await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/reader?userBook=' + key + '&sharedReader=1'))
     expect(fetchImpl.mock.calls.map(call => call[0])).toEqual(['/api/import-article', '/api/import-file'])
     expect(JSON.parse(fetchImpl.mock.calls[1][1].body)).toEqual({ url: 'https://papers.example.org/vb.pdf' })
+    const file = read.mock.calls[0][0] as File
+    expect([file.name, file.type, file.size]).toEqual(['Variational Bayes.pdf', 'application/pdf', pdf.length])
+    expect(preparePdf).toHaveBeenCalledTimes(1)
+  })
+
+  it('a link that turns out to be a PDF asks once it is known, before the file is downloaded (28 Dec 2026)', async () => {
+    window.history.replaceState(null, '', '/library?sharedReader=1')
+    document.documentElement.classList.add('signed-in')
+    const pdf = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31])
+    fetchImpl = vi.fn(async (path: string) => path === '/api/import-article'
+      ? new Response(JSON.stringify({ error: 'This link is a PDF. Download it and add it as a book.', code: 'pdf' }), { status: 415, headers: { 'content-type': 'application/json' } })
+      : new Response(pdf, { headers: { 'content-type': 'application/pdf', 'x-file-name': encodeURIComponent('Variational Bayes.pdf'), 'x-file-url': encodeURIComponent('https://papers.example.org/vb.pdf') } }))
+    vi.stubGlobal('fetch', fetchImpl)
+    vi.stubGlobal('TinctAI', { books: { upload: vi.fn() }, session: () => ({ token: 'token' }) })
+    let rights = false
+    const read = vi.fn(async (file: File) => ({ key: 'pdf:' + key, kind: 'pdf', bytes: new Uint8Array(await file.arrayBuffer()), name: file.name }))
+    const preparePdf = vi.fn(async () => ({ href: '/reader?userBook=' + key + '&sharedReader=1' }))
+    const engine = { RIGHTS_COPY: 'I may read this file.', rightsConfirmed: () => rights, confirmRights: () => { rights = true }, readFile: read, keepFile: async () => true, preparePdf, prepareEpub: async () => ({}), library: { touch: vi.fn() }, cloud: { mine: () => new Map() }, store: { get: () => null }, accountId: () => 'owner' }
+    const go = vi.fn()
+    add.openFileDialog({ engine: async () => engine, go, assessPdf: async () => null })
+    typeLink(dialog(), 'https://papers.example.org/download/17')
+    submit(dialog())
+    // The same rights confirmation as a chosen file.
+    await vi.waitFor(() => expect(box().dataset.step).toBe('rights'))
+    expect(fetchImpl.mock.calls.map(call => call[0])).toEqual(['/api/import-article'])
+    expect(dialog().querySelector('.own-file-card strong')?.textContent).toBe('17')
+    const check = dialog().querySelector('.own-file-rights-box') as HTMLInputElement
+    check.checked = true; check.dispatchEvent(new Event('change'))
+    ;(dialog().querySelector('.own-file-continue') as HTMLButtonElement).click()
+    await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/reader?userBook=' + key + '&sharedReader=1'))
+    expect(fetchImpl.mock.calls.map(call => call[0])).toEqual(['/api/import-article', '/api/import-file'])
+    expect(JSON.parse(fetchImpl.mock.calls[1][1].body)).toEqual({ url: 'https://papers.example.org/download/17' })
     const file = read.mock.calls[0][0] as File
     expect([file.name, file.type, file.size]).toEqual(['Variational Bayes.pdf', 'application/pdf', pdf.length])
     expect(preparePdf).toHaveBeenCalledTimes(1)
@@ -225,7 +259,7 @@ describe('the library pop-up, signed in', () => {
     vi.stubGlobal('fetch', fetchImpl)
     vi.stubGlobal('TinctAI', { books: { upload: vi.fn() }, session: () => ({ token: 'token' }) })
     const go = vi.fn()
-    add.openFileDialog({ engine: async () => ({ readFile: vi.fn() }), go })
+    add.openFileDialog({ engine: async () => ({ rightsConfirmed: () => true, readFile: vi.fn() }), go })
     typeLink(dialog(), 'https://example.org/huge.pdf')
     submit(dialog())
     await vi.waitFor(() => expect(dialog().querySelector('.own-paste-error')?.textContent).toBe('This file is larger than 50 MB, the limit for your own books.'))

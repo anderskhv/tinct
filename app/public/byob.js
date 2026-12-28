@@ -9,7 +9,7 @@
 // (own-add.js) and opens the reader. Signed in, Continue and Add go straight there.
 import {putHandoff,putHandoffFiles,putPasteHandoff,peekPasteHandoff} from '/lab/addbook/js/file-handoff.js?v=20261109bulk';
 import {pasteBox} from '/lab/library_2/paste-box.js?v=20261109add3';
-import {pasteTooLong,previewImport} from '/lab/library_2/own-add.js?v=20261111link';
+import {pasteTooLong,previewImport,linkedFile} from '/lab/library_2/own-add.js?v=20261111link';
 import {linkHtml} from '/lab/library_2/paste-text.js?v=20261109add3';
 import {filesRoute,linkForm} from '/lab/library_2/add-choices.js?v=20261227front';
 import {guestMayAdd,guestPdfLine} from '/lab/library_2/guest-pdf.js?v=20261225guest';
@@ -31,6 +31,8 @@ if(signedIn){
 $('rights').hidden=false;
 if(!signedIn){const line=guestPdfLine();if(line)$('drop').before(line);}
 let paste=null,link=null,mode='',uid='';
+// A link to a file: sign-in says what adding it confirms, as for a chosen file, and notes that it did. Otherwise /preparing asks.
+const fileLink=url=>{const linked=linkedFile(url);return !signedIn&&linked.file?{file:linked.name}:{};};
 const busy=on=>{for(const id of ['choose','link','paste','continue'])$(id).disabled=on;link?.busy(on);};
 const stepError=text=>{if(mode==='paste')$('paste-error').textContent=text;else if(mode==='link')link?.show(text);};
 async function take(file){
@@ -83,7 +85,7 @@ function startLink(value='',{push=true}={}){
       busy(true);
       uid||=crypto.randomUUID();
       // Kept as a link: /preparing imports the article once the reader is signed in.
-      if(!await putPasteHandoff({html:linkHtml(url),title:'',author:'',uid,url})){busy(false);link.show('This browser could not keep your link. Sign in first, then add it again.');return;}
+      if(!await putPasteHandoff({html:linkHtml(url),title:'',author:'',uid,url,...fileLink(url)})){busy(false);link.show('This browser could not keep your link. Sign in first, then add it again.');return;}
       go('paste');
     }});
     $('link-area').append(link.el);
@@ -109,7 +111,7 @@ $('continue').onclick=async()=>{
   busy(true);
   uid||=crypto.randomUUID();
   // A link typed alone is kept as a link: /preparing imports the article once the reader is signed in.
-  if(!await putPasteHandoff({html:draft.html,title:draft.title||(draft.url?'':'Pasted text'),author:draft.author,uid,...(draft.url?{url:draft.url}:{})})){
+  if(!await putPasteHandoff({html:draft.html,title:draft.title||(draft.url?'':'Pasted text'),author:draft.author,uid,...(draft.url?{url:draft.url,...fileLink(draft.url)}:{})})){
     busy(false);$('paste-error').textContent='This browser could not keep your text. Sign in first, then paste it again.';return;
   }
   go('paste');

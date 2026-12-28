@@ -21,6 +21,12 @@ export function fileCard(name){
  card.append(make('strong','',name));return card;
 }
 
+/** What adding a file means, above the rights confirmation: the pop-up's and /preparing's. */
+export const RIGHTS_INTRO={
+ one:'Tinct opens this here and keeps a private copy in your account, so you can open it on your other devices. It is never shared.',
+ several:'Tinct opens these here and keeps private copies in your account, so you can open them on your other devices. They are never shared.',
+};
+
 /** Where chosen or dropped files go: none, the one-file path, or the queue (own-queue.js). */
 export function filesRoute(list){
  const n=[...(list||[])].filter(Boolean).length;
