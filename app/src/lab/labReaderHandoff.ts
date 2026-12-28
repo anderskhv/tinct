@@ -1,3 +1,4 @@
+import { linkCutShort, rememberLink } from './linkCutShort'
 import { forgetOpeningEntry, hasOpeningEntry, keepOpeningEntry, openingEntryNow, type OpeningEntry } from './firstVisitHistory'
 import { libraryHost } from './readerFrame'
 import { sharedReaderEnabled } from './sharedReader/sharedReaderFlag'
@@ -357,7 +358,9 @@ export function consumeLabReaderHandoffForPage(): ReaderHandoffIntent | null {
   if (!pageHandoffRead) {
     pageHandoffRead = true
     pageFirstOpening = false
-    const params = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search)
+    const again = linkCutShort()
+    const params = typeof window === 'undefined' ? null : again ?? new URLSearchParams(window.location.search)
+    let chosen: ReaderHandoffIntent | null = null
     const heldBook = params?.get('heldBook')
     const heldEdition = params?.get('heldEdition') || 'original-en'
     const positive = (key: string, fallback: number) => {
@@ -370,7 +373,7 @@ export function consumeLabReaderHandoffForPage(): ReaderHandoffIntent | null {
           savedPlace: { bookId: heldBook, chapterNumber: positive('chapter', 1), paragraphIndex: positive('paragraph', 0), wordIndex: positive('word', 0), page: 0 } })
       : pageModernReturn
         ? handoffForModernReturn(pageModernReturn, consumeLabReaderHandoff())
-        : openingEntry(consumeLabReaderHandoff() ?? readerHandoffFromUrlParams(params), params)
+        : openingEntry((chosen = consumeLabReaderHandoff()) ?? readerHandoffFromUrlParams(params), params)
     if ((pageModernReturn || heldBook) && hasOpeningEntry()) {
       try { forgetOpeningEntry() } catch { /* Best effort only. */ }
     }
@@ -386,7 +389,9 @@ export function consumeLabReaderHandoffForPage(): ReaderHandoffIntent | null {
       && pageHandoff.savedPlace?.chapterNumber === Number(params.get('chapter'))
       ? { ...sceneHash, bookId: pageHandoff.bookId, chapterNumber: pageHandoff.savedPlace.chapterNumber, editionKey: sceneLinkEdition(params.get('edition')) }
       : null
-    if (!heldBook && pageHandoff && params?.has('chapter') && readerHandoffFromUrlParams(params)) forgetDeepLinkParams(params)
+    const linked = !heldBook && !!pageHandoff && !!params?.has('chapter') && !!readerHandoffFromUrlParams(params)
+    if (!again) rememberLink(linked && !chosen && !pageModernReturn ? params : null)
+    if (linked && params) forgetDeepLinkParams(params)
   }
   return pageHandoff
 }

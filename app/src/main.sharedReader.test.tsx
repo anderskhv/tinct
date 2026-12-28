@@ -162,3 +162,12 @@ it('does not redirect a refreshed opening to the latest private document', async
   await vi.waitFor(() => expect(mocks.render).toHaveBeenCalledOnce())
   expect(mocks.latest).not.toHaveBeenCalled()
 })
+
+it.each([['a direct link loaded again before its first place is saved', 0], ['a link since read', 1]])('decides Continue only for the second: %s', async (_, since) => {
+  const at = Date.now() - 1000
+  localStorage.setItem('tinct-lab-position', JSON.stringify({ books: { frankenstein: { bookId: 'frankenstein', headerBook: 'Frankenstein', chapterNumber: 2, sequentialChapter: 2, paragraphIndex: 0, wordIndex: 0, pageIndex: 0, primaryEditionKey: 'original-en', updatedAt: at - 60_000 + since * 120_000, deviceId: 'd', rev: 1 } }, finished: {} }))
+  window.history.replaceState({ tinctLink: { query: 'sharedReader=1&book=the-prince&chapter=4', at, ahead: {} } }, '', '/reader?sharedReader=1')
+  await import('./main')
+  await vi.waitFor(() => expect(mocks.render).toHaveBeenCalledOnce(), { timeout: 10000 })
+  expect(mocks.latest).toHaveBeenCalledTimes(since)
+})
