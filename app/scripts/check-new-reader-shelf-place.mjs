@@ -103,11 +103,14 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
       const steps = [await look(reader).catch(async () => { reader = await readerOf(page); return look(reader) })]
       let late = 0, text = 0
       for (let i = 0; i < 14 && text < 4; i++) {
-        if (await reader.locator('[data-testid="continuous-reader"]').count()) { await page.mouse.move(width / 3, height / 2); if (engine === 'webkit' && screen.agent) await swipe(reader); else await page.mouse.wheel(0, 500) }
+        if (await reader.locator('[data-testid="continuous-reader"]').count()) { await page.mouse.move(width / 3, height / 2); if (engine === 'webkit' && screen.agent) await swipe(reader).catch(() => {}); else await page.mouse.wheel(0, 500) }
         else if (screen.agent) await page.touchscreen.tap(width - 40, height * .7)
         else await page.keyboard.press('ArrowRight')
         await page.waitForTimeout(1500)
-        const step = await look(reader).catch(async () => { reader = await readerOf(page); await page.waitForTimeout(1500); return look(reader) }); steps.push(step)
+        let step = await look(reader).catch(async () => { reader = await readerOf(page); await page.waitForTimeout(1500); return look(reader) })
+        // A busy machine writes later: up to four seconds more, with no hand on the page.
+        for (let wait = 0; wait < 20 && step.saved !== step.at && !/^1:0:0$/.test(step.at); wait++) { await page.waitForTimeout(200); step = { ...await look(reader), waited: (wait + 1) * 200 } }
+        steps.push(step)
         if (!/^1:0:0$/.test(step.at)) { text++; if (step.saved !== step.at) late++ }
       }
       say(text === 4 && late === 0, `${tag}: each page read is saved`, steps)

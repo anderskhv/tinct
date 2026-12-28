@@ -2393,7 +2393,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     keepContinueListing(listId, prior)
     if (prior) continueKeptRef.current.add(listId)
   }
+  // The turn off the first landing ends the hold only once its page is drawn: that turn is saved then.
+  const nrHeldTurnRef = useRef(false)
+  const nrLandingHolds = newReader && nrFront?.mode === 'land' && nrFront.fresh
   const notePlace = useCallback<typeof positionSync.notePlace>((reason, at) => {
+    if (reason === 'page-turn' && nrLandingHolds) nrHeldTurnRef.current = true
     // A restore that has not landed is retried, never saved as the page on screen.
     const watch = restoreWatchRef.current
     if (watch && holdPlaceWrite({ watch, reason, interactions: interactionCountRef.current, landed: restoreLanded(watch, restoreViewNow()) })) return
@@ -2431,7 +2435,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     else noteOwnPlace(userBook.hex, userBook.edition.chapters)
   // positionSync.notePlace is the stable callback the hook returns.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userBook, placeWritesSuspended, positionSync.notePlace])
+  }, [userBook, placeWritesSuspended, positionSync.notePlace, nrLandingHolds])
+  useEffect(() => {
+    if (nrHoldsPlace || !nrHeldTurnRef.current) return
+    nrHeldTurnRef.current = false
+    notePlace('page-turn')
+  }, [nrHoldsPlace, notePlace])
   // For a save made when a load ends: under the suspensions of that moment, not of the press that began it.
   const notePlaceRef = useRef(notePlace)
   notePlaceRef.current = notePlace
