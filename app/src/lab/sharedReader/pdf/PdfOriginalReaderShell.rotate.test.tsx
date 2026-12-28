@@ -5,17 +5,18 @@ import { PdfOriginalReaderShell } from './PdfOriginalReaderShell'
 import { loadNewReaderCore } from '../../newReaderSeam'
 
 type Place = { page: number; frac: number }
-const surface = vi.hoisted(() => ({ opened: [] as unknown[], requested: null as unknown, see: null as null | ((place: { page: number; frac: number }) => void) }))
+const surface = vi.hoisted(() => ({ opened: [] as unknown[], requested: null as unknown, see: null as null | ((place: { page: number; frac: number }) => void), host: null as null | ((host: HTMLElement | null) => void) }))
 vi.mock('../../newReader/core', async original => ({ ...await original<object>(), prepareNewReaderCore: async () => {}, NrHeader: () => null, NrPdfRotate: () => <p>Turn your phone</p> }))
 vi.mock('../../newReader/opening', () => ({}))
 vi.mock('../../newReader/panels', () => ({}))
 vi.mock('./PdfContinuousSurface', async () => {
   const { useEffect } = await import('react')
-  return { PdfContinuousSurface: ({ initialPlace, requestedPlace, onVisiblePlace, onDocument }: { initialPlace?: Place; requestedPlace?: Place | null; onVisiblePlace?: (place: Place) => void; onDocument?: (pages: number) => void }) => {
+  return { PdfContinuousSurface: ({ initialPlace, requestedPlace, onVisiblePlace, onDocument, onScrollHost }: { onScrollHost?: (host: HTMLElement | null) => void; initialPlace?: Place; requestedPlace?: Place | null; onVisiblePlace?: (place: Place) => void; onDocument?: (pages: number) => void }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     useEffect(() => { surface.opened.push(initialPlace); onDocument?.(9) }, [])
     surface.requested = requestedPlace
     surface.see = onVisiblePlace ?? null
+    surface.host = onScrollHost ?? null
     return <div data-testid="original-page" />
   } }
 })
@@ -97,4 +98,33 @@ it('a Play pressed before the services are up counts as the reader\'s tap', asyn
   render(<PdfOriginalReaderShell title="Paper" owner="o" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={vi.fn()} onPlayPress={press} serviceStatus="Preparing highlights and AI…" />)
   fireEvent.click(screen.getAllByRole('button', { name: 'Listen' })[0])
   expect(press).toHaveBeenCalledTimes(1)
+})
+
+it('held upright, a reader who left the voice keeps their page until Listen, or until the voice reaches it', async () => {
+  const kept = vi.fn(), left = vi.fn(), listen = vi.fn(), resume = vi.fn(() => true), listenAt = vi.fn(async () => true)
+  const shell = (page: number, audio: object = {}) => <PdfOriginalReaderShell newReader title="Paper" owner="o" bytes={async () => new ArrayBuffer(4)} initialPlace={{ page: 3, frac: 0 }} onVisiblePlace={kept} onBeforeLeave={left}
+    services={{ ...heardServices(page), listen, listenAt, audio: { speed: 1, setSpeed: () => {}, playing: true, paused: false, page, pause: () => {}, resume, available: true, ...audio }, ...('playing' in audio ? { heardPage: null } : {}) } as never} />
+  const { rerender } = render(shell(3))
+  const host = document.createElement('div')
+  host.className = 'pdf-original__scroll'
+  const slots = (first: number) => { host.querySelectorAll('.pdf-original__slot').forEach(slot => slot.remove()); for (let n = 1; n <= 12; n++) { const slot = host.appendChild(document.createElement('div')); slot.className = 'pdf-original__slot'; slot.dataset.page = String(n); slot.getBoundingClientRect = () => ({ top: (n - first) * 500, bottom: (n - first) * 500 + 480, height: 480, left: 0, right: 700, width: 700 }) as DOMRect } }
+  host.getBoundingClientRect = () => ({ top: 0, bottom: 390, height: 390, left: 0, right: 844, width: 844 }) as DOMRect
+  const scrollTo = (page: number) => act(() => { slots(page); fireEvent.touchMove(host); surface.see!({ page, frac: .2 }); fireEvent.scroll(host) })
+  act(() => surface.host!(host))
+  scrollTo(8)
+  await turn(390, 844)
+  kept.mockClear()
+  rerender(shell(4)); rerender(shell(5))
+  expect(kept).not.toHaveBeenCalled()
+  // Sideways again they are where they were, and upright again still.
+  await turn(844, 390)
+  expect(surface.opened[surface.opened.length - 1]).toEqual({ page: 8, frac: .2 })
+  await turn(390, 844)
+  rerender(shell(6))
+  // Paused, and started again from the lock screen: nobody pressed Listen.
+  rerender(shell(6, { playing: false, paused: true })); rerender(shell(6)); rerender(shell(7))
+  expect(kept).not.toHaveBeenCalled()
+  // The voice comes to their page: from there they go on together.
+  rerender(shell(8)); rerender(shell(9))
+  expect(kept.mock.calls).toEqual([[{ page: 9, frac: 0 }]])
 })

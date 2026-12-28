@@ -61,6 +61,7 @@ const TITLE = ['The Lamp Keeper', 'An invented essay']
 const files = {
   scan: makePdf([[...TITLE, ...prose('First')], prose('Second'), prose('Third')], true),
   ordinary: makePdf([TITLE, prose('Second'), prose('Third')], false),
+  long: makePdf(['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth'].map(name => prose(name)), true),
   cover: makePdf([[], prose('Second'), prose('Third')], false),
   pictures: makePdf([[], [], []], false),
 }
@@ -121,6 +122,8 @@ const { defaultBrowserType: _engine, isMobile, ...iphone } = devices['iPhone 13'
 const mobile = engine === firefox ? {} : { isMobile }
 SIZES.upright = { ...iphone, ...mobile }
 SIZES.sideways = { ...iphone, ...mobile, viewport: { width: 750, height: 342 } }
+// WebKit turns a wheel only in a page that is not a mobile one.
+SIZES['sideways, wheel'] = { ...iphone, viewport: SIZES.sideways.viewport }
 // An iPad says it is a Mac; its touch points tell (the init script below).
 const ipad = { hasTouch: true, deviceScaleFactor: 2, screen: { width: 820, height: 1180 }, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15' }
 SIZES['iPad upright'] = { ...ipad, ...mobile, viewport: { width: 820, height: 1106 } }
@@ -318,6 +321,47 @@ for (const newReader of [false, true]) {
     await page.setViewportSize(SIZES.sideways.viewport)
     const on = await page.waitForFunction(() => { const host = document.querySelector('.pdf-original__scroll'), slot = host?.querySelector('.pdf-original__slot[data-page="3"]'); return !!slot && slot.getBoundingClientRect().top < host.getBoundingClientRect().bottom - 60 }, null, { timeout: 15000 }).then(() => true, () => false)
     ok(`${label}: reloaded, it opens on page 3`, on)
+  })
+  // Read away from the voice, then turned upright: the pages heard must not take the reader's place (28 Dec 2026: 4 kept over 8).
+  if (newReader) for (const back of [false, true]) await open(`read ${back ? 'back' : 'on'} from the voice, then turned upright`, { file: 'long', size: 'sideways, wheel', newReader }, async ({ page, listen, spoken, heard, label }) => {
+    const [from, to] = back ? [7, 2] : [1, 6], NAMES = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth']
+    const hex = new URL(page.url()).searchParams.get('userBook')
+    const kept = () => page.evaluate(hex => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(key => key.includes(hex) && /"edition":"p"/.test(localStorage.getItem(key)))) || '{}').page, hex)
+    const top = () => page.evaluate(() => { const host = document.querySelector('.pdf-original__scroll'), y = host?.getBoundingClientRect().top + 120; return Number([...host?.querySelectorAll('.pdf-original__slot[data-page]') ?? []].find(slot => { const box = slot.getBoundingClientRect(); return box.top <= y && box.bottom > y })?.dataset.page ?? 0) })
+    // A rest now and then: Chromium sends one long turn of the wheel to the page it began on, which is put away on the way.
+    const wheelTo = async want => {
+      await page.mouse.move(375, 200)
+      for (let i = 0; i < 80 && await top() !== want; i++) { await page.mouse.wheel(0, (await top() || 1) < want ? 220 : -220); await page.waitForTimeout(i % 6 === 5 ? 700 : 60) }
+      // Well onto the page, not at its edge.
+      await page.mouse.wheel(0, 160); await page.waitForTimeout(900); return await top() === want
+    }
+    const upright = async () => { await page.setViewportSize(SIZES.upright.viewport); await page.getByTestId('nr-pdf-rotate').waitFor() }
+    const sideways = async () => { await page.setViewportSize(SIZES.sideways.viewport); await page.locator('.pdf-original__page[data-ready="true"]').first().waitFor(); await page.waitForTimeout(1200) }
+    const pause = page.getByRole('button', { name: 'Pause', exact: true })
+    await ready(page)
+    if (back) await wheelTo(from)
+    await page.touchscreen.tap(330, 6); await ready(page); await listen.click()
+    ok(`${label}: the voice reads page ${from}`, await heard(`${NAMES[from - 1]} line 1`) && await following(page) === String(from))
+    ok(`${label}: scrolled to page ${to}`, await wheelTo(to) && await kept() === to, [await top(), await kept()])
+    await upright()
+    await page.evaluate(() => { window.__audioRate = 8 })
+    if (back) {
+      await listen.waitFor({ timeout: 60000 })
+      ok(`${label}: the voice has ended, page ${to} is kept`, await heard('Ninth line 14') && await kept() === to, await kept())
+    } else {
+      await heard('Third line 14'); await page.waitForTimeout(1500)
+      ok(`${label}: page ${to} is kept while page 3 is heard`, await kept() === to, await kept())
+      await page.evaluate(() => { window.__audioRate = 0.1 })
+      await sideways(); ok(`${label}: sideways again, on page ${to}`, await top() === to && await kept() === to, [await top(), await kept()])
+      await upright(); await page.waitForTimeout(800); await pause.click(); await listen.waitFor()
+      ok(`${label}: paused upright, page ${to} is kept`, await kept() === to, await kept())
+    }
+    await page.reload(); await page.getByTestId('nr-pdf-rotate').waitFor({ timeout: 45000 }); await sideways()
+    ok(`${label}: reloaded, it opens on page ${to}`, await top() === to, await top())
+    await upright(); await ready(page); spoken.length = 0; await listen.click()
+    ok(`${label}: Listen upright reads page ${to}`, await heard(`${NAMES[to - 1]} line`) && !spoken.some(text => text.includes(`${NAMES[to - 2]} line 1 `)), spoken.map(text => text.slice(0, 20)))
+    await page.evaluate(() => { window.__audioRate = 8 })
+    ok(`${label}: and from there the page heard is kept`, await page.waitForFunction(([hex, to]) => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(key => key.includes(hex) && /"edition":"p"/.test(localStorage.getItem(key)))) || '{}').page > to, [hex, to], { timeout: 20000 }).then(() => true, () => false), await kept())
   })
   await open('paused while the voice is prepared', { file: 'scan', newReader, voice: { wait: 4000 } }, async ({ page, listen, spoken, label }) => {
     await ready(page); await listen.click(); await page.waitForTimeout(300); await stop(page)
