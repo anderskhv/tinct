@@ -66,12 +66,12 @@ export function readingAngleRow(angle: string, lang: LanguageCode = 'en'): LabSu
 /**
  * Sprog (Danish step 1, Anders 1 Dec 2026): the language of Tinct's answers, for readers who read in a language
  * besides English (labLanguageNotice.ts decides who). Its own row with a rule before it, ahead of the settings groups,
- * as on the approved mockup; the detail is the current choice ("Følg bogen", "Dansk", "English"). The label is one of
- * the fixed Danish strings (i18n/languages.ts REPLY_LANGUAGE_MENU, kept in step by labSuperMenu.test.ts).
+ * as on the approved mockup; the detail is the current choice ("Follow the book", "Dansk", "English"). In the menu's
+ * own language, as every row (Anders, 28 Dec 2026).
  */
-export const LAB_LANGUAGE_LABEL = 'Sprog'
-export function languageRow(detail: string): LabSuperMenuRow {
-  return { id: 'language', label: LAB_LANGUAGE_LABEL, chevron: true, detail, ruleBefore: true }
+export const LAB_LANGUAGE_LABEL = 'Language'
+export function languageRow(detail: string, lang: LanguageCode = 'en'): LabSuperMenuRow {
+  return { id: 'language', label: labSuperMenuLabel('language', lang), chevron: true, detail, ruleBefore: true }
 }
 
 /**
@@ -81,7 +81,7 @@ export function languageRow(detail: string): LabSuperMenuRow {
 const ROW_COPY: Partial<Record<LabSuperMenuId, ReaderCopyKey>> = {
   chat: 'menu.chat', talk: 'menu.talk', summarize: 'menu.summarize', catchup: 'menu.catchUp', notebook: 'menu.notebook',
   text: 'menu.appearance', editions: 'menu.bookSettings', audio: 'menu.audioSettings', ai: 'menu.aiSettings',
-  angle: 'menu.readingAngle', library: 'menu.library', account: 'menu.profile', snip: 'menu.explainFigure', print: 'menu.print',
+  angle: 'menu.readingAngle', library: 'menu.library', account: 'menu.profile', snip: 'menu.explainFigure', print: 'menu.print', language: 'menu.language',
 }
 /** A menu row's name in the reader's interface language. */
 export function labSuperMenuLabel(id: LabSuperMenuId, lang: LanguageCode = 'en'): string {
@@ -145,7 +145,7 @@ export function labSuperMenuRows({ phone = false, privateBook = false, ownPdf = 
   ]
   const withSummary = summarize ? all.flatMap(row => row.id === 'conversation' ? [row, { id: 'summarize' as const, label: labSuperMenuLabel('summarize', lang) }] : [row]) : all
   const withAngle = readingAngle !== undefined ? withSummary.flatMap(row => row.id === 'ai' ? [row, readingAngleRow(readingAngle, lang)] : [row]) : withSummary
-  const withLanguage = language !== undefined ? withAngle.flatMap(row => row.id === 'text' ? [languageRow(language), row] : [row]) : withAngle
+  const withLanguage = language !== undefined ? withAngle.flatMap(row => row.id === 'text' ? [languageRow(language, lang), row] : [row]) : withAngle
   const rows = print ? withLanguage : withLanguage.filter(row => row.id !== 'print')
   // A reader's own book (userBook/): Chat, Talk and Catch me up as for any
   // book (2026-10-08; its recap is built from this device's text, one chapter

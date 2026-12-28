@@ -29,6 +29,7 @@ import { loadLabBookSource, nextLabChapter, type LabSource } from '../labSource'
 import { readLabDeviceId, readLabPositionLocal, writeLabPositionLocal } from '../labPositionStore'
 import { readNarrationReplay, storeNarrationReplay } from '../narrationReplayCache'
 import { narrationBridgeUrls, useLabListen } from '../useLabListen'
+import { useHeardBookTitle } from '../useHeardBookTitle'
 import { useLabListenReport } from '../useLabListenReport'
 import { narrationLanguage } from '../../narration/narrationCore'
 import { heardPlace, marginListenSnapshot, marginNarrationPlan, marginOwnNarrationPlan, marginOwnSource, marginVoiceChoices, withAudioPlace, withMarginVoice, type MarginListenAt, type MarginListenSnapshot, type MarginOwnChapter, type MarginVoiceChoices } from './marginListenModel'
@@ -189,11 +190,12 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
 
   const chapterCompleteRef = useRef<() => boolean>(() => false)
   const nextChapterAudioRef = useRef<() => { chapterNumber: number; urls: string[] } | null>(() => null)
+  const heardBookTitle = useHeardBookTitle(bookId, language, book?.title)
   const listen = useLabListen({
     guardPlaybackRequests: true,
     playbackUnavailable: !plan || plan.unavailable || !source,
     bookId,
-    bookTitle: book?.title,
+    bookTitle: heardBookTitle,
     chapterTitle: source?.chapterLabel,
     coverSrc: ownHex ? undefined : coverArtSrc(bookId),
     paragraphs: source?.paragraphs ?? EMPTY,

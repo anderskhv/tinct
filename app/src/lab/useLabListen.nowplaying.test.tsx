@@ -157,6 +157,44 @@ describe('Now Playing is the chapter, not the sentence group (F1)', () => {
     }
   })
 
+  it('sets the card once: no new details, buttons or state while the voice reads on (Anders\'s iPhone, 28 Dec 2026)', async () => {
+    const audio = new FakeAudio()
+    const count = { metadata: 0, handlers: 0, state: 0, position: 0 }
+    const details = new Set<unknown>()
+    let metadata: MediaMetadataInit | null = null, state = 'none'
+    const own = session.setActionHandler, state0 = session.setPositionState
+    Object.defineProperty(session, 'metadata', { get: () => metadata, set: value => { count.metadata += 1; details.add(value); metadata = value } })
+    Object.defineProperty(session, 'playbackState', { get: () => state, set: value => { count.state += 1; state = value } })
+    session.setActionHandler = (action, handler) => { count.handlers += 1; own(action, handler) }
+    session.setPositionState = value => { count.position += 1; state0(value) }
+    vi.useFakeTimers({ toFake: ['Date'], now: 1_000_000 })
+    const wait = (ms: number) => vi.setSystemTime(new Date().getTime() + ms)
+    try {
+      const h = await playing(audio, await prepared(10))
+      expect(details.size).toBe(1)
+      await waitFor(() => expect(position).not.toBeNull())
+      Object.assign(count, { metadata: 0, handlers: 0, state: 0, position: 0 })
+      const read = () => { for (let tick = 1; tick <= 36; tick += 1) { wait(250); audio.currentTime = tick / 4; act(() => { audio.dispatchEvent(new Event('timeupdate')) }) } }
+      read()
+      expect(h.result.current.currentTime).toBeCloseTo(9)
+      expect(count).toEqual({ metadata: 0, handlers: 0, state: 0, position: 0 })
+      wait(1000)
+      act(() => { audio.finish() })
+      await waitFor(() => expect(clipUrlOfSource(audio.src)).toContain('ezra-1'))
+      await waitFor(() => expect(position?.position).toBeCloseTo(10))
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 5)) })
+      read()
+      expect(count).toMatchObject({ metadata: 0, handlers: 0, state: 0 })
+      expect(count.position).toBeLessThanOrEqual(3)
+      expect(state).toBe('playing')
+      // The buttons registered at the start act on where the voice is now.
+      act(() => { handlers.get('seekbackward')!({ action: 'seekbackward', seekOffset: 5 }) })
+      expect(audio.currentTime).toBeCloseTo(4)
+      act(() => { handlers.get('pause')!({ action: 'pause' }) })
+      expect(state).toBe('paused')
+    } finally { vi.useRealTimers() }
+  })
+
   it('previous and next track step a paragraph; previous first returns to the start of the one playing', async () => {
     const audio = new FakeAudio()
     await playing(audio, await prepared(10))
