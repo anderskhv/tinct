@@ -39,7 +39,7 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const origin = `http://127.0.0.1:${server.address().port}`
 
 /** A PDF of these pages' lines; `scan`: each page is a picture with its words laid over it unseen, as recognised scans are. */
-function makePdf(pages, scan) {
+function makePdf(pages, scan, chapters = []) {
   const objects = ['<</Type/Catalog/Pages 2 0 R>>', '', '<</Type/Font/Subtype/Type1/BaseFont/Times-Roman>>',
     `<</Type/XObject/Subtype/Image/Width 8/Height 8/ColorSpace/DeviceGray/BitsPerComponent 8/Length 64>>\nstream\n${'~'.repeat(64)}\nendstream`]
   const kids = []
@@ -51,6 +51,12 @@ function makePdf(pages, scan) {
     kids.push(`${objects.length} 0 R`)
   }
   objects[1] = `<</Type/Pages/Kids[${kids.join(' ')}]/Count ${kids.length}>>`
+  if (chapters.length) {
+    const root = objects.length + 1
+    objects.push(`<</Type/Outlines/First ${root + 1} 0 R/Last ${root + chapters.length} 0 R/Count ${chapters.length}>>`)
+    chapters.forEach(([title, page], i) => objects.push(`<</Title(${title})/Parent ${root} 0 R/Dest[${kids[page - 1]}/Fit]${i ? `/Prev ${root + i} 0 R` : ''}${i < chapters.length - 1 ? `/Next ${root + i + 2} 0 R` : ''}>>`))
+    objects[0] = `<</Type/Catalog/Pages 2 0 R/Outlines ${root} 0 R>>`
+  }
   let text = '%PDF-1.4\n'; const at = []
   objects.forEach((object, i) => { at.push(text.length); text += `${i + 1} 0 obj\n${object}\nendobj\n` })
   const xref = text.length
@@ -58,10 +64,12 @@ function makePdf(pages, scan) {
 }
 const prose = (name, n = 14) => Array.from({ length: n }, (_, i) => `${name} line ${i + 1} tells how the lamp keeper walked slowly along the quiet harbour wall.`)
 const TITLE = ['The Lamp Keeper', 'An invented essay']
+const NAMES = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth']
 const files = {
   scan: makePdf([[...TITLE, ...prose('First')], prose('Second'), prose('Third')], true),
   ordinary: makePdf([TITLE, prose('Second'), prose('Third')], false),
-  long: makePdf(['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth'].map(name => prose(name)), true),
+  long: makePdf(NAMES.map(name => prose(name)), true),
+  chapters: makePdf(NAMES.map(name => prose(name)), true, [['The harbour', 1], ['The lamp', 4], ['The storm', 7]]),
   cover: makePdf([[], prose('Second'), prose('Third')], false),
   pictures: makePdf([[], [], []], false),
 }
@@ -129,12 +137,12 @@ const ipad = { hasTouch: true, deviceScaleFactor: 2, screen: { width: 820, heigh
 SIZES['iPad upright'] = { ...ipad, ...mobile, viewport: { width: 820, height: 1106 } }
 SIZES['iPad sideways'] = { ...ipad, ...mobile, viewport: { width: 1180, height: 746 } }
 
-async function open(name, { file, size = 'desktop', newReader, guest = false, real = false, untold = false, account = {}, voice = {} }, check) {
+async function open(name, { file, size = 'desktop', newReader, guest = false, real = false, untold = false, account = {}, voice = {}, marks = [] }, check) {
   const label = `${newReader ? 'new' : 'today'} ${size} · ${name}`
   if (only && !only.split(',').some(part => label.includes(part))) return
   const bytes = files[file], sha256 = createHash('sha256').update(bytes).digest('hex'), hex = sha256.slice(0, 24)
   const book = { id: fileId, type: 'pdf', sha256, name: 'lamp.pdf', title: 'The Lamp Keeper', author: '', size: bytes.length, createdAt: '2026-12-27T00:00:00.000Z' }
-  const spoken = [], outside = [], errors = []
+  const spoken = [], outside = [], errors = [], sets = { marks: { list: marks, rev: marks.length ? 1 : 0 }, cards: { list: [], rev: 0 } }
   const browser = await markInternal(await engine.launch({ headless: true, ...(engine === chromium ? { args: ['--mute-audio'] } : {}) }))
   const context = await browser.newContext({ serviceWorkers: 'block', reducedMotion: 'reduce', ...SIZES[size] })
   const page = await context.newPage(); page.setDefaultTimeout(15000)
@@ -150,7 +158,11 @@ async function open(name, { file, size = 'desktop', newReader, guest = false, re
       return account.status ? json(account.status, { error: 'fixture' }) : json(200, { books: [book, ...(untold ? [{ ...book, id: 'second-paper', sha256: 'ab'.repeat(32), title: 'A Second Paper' }] : [])] })
     }
     if (p === `/api/user-books/${fileId}`) return route.fulfill({ contentType: 'application/pdf', body: bytes })
-    if (/^\/api\/user-books\/(?:marks|cards)\//.test(p)) return json(200, { marks: [], cards: [], rev: 0, fileId })
+    if (/^\/api\/user-books\/(?:marks|cards)\//.test(p)) {
+      const name = p.includes('/marks/') ? 'marks' : 'cards', set = sets[name]
+      if (request.method() === 'PUT') { set.list = request.postDataJSON()[name]; set.rev++; }
+      return json(200, { [name]: set.list, rev: set.rev, fileId })
+    }
     if (p === '/api/user-books/places') return json(200, { places: {} })
     if (/^\/api\/user-books\//.test(p)) return json(200, { place: null, cover: null, primer: null })
     if (p === '/api/public-books') return json(200, { books: [] })
@@ -324,16 +336,17 @@ for (const newReader of [false, true]) {
   })
   // Read away from the voice, then turned upright: the pages heard must not take the reader's place (28 Dec 2026: 4 kept over 8).
   if (newReader) for (const back of [false, true]) await open(`read ${back ? 'back' : 'on'} from the voice, then turned upright`, { file: 'long', size: 'sideways, wheel', newReader }, async ({ page, listen, spoken, heard, label }) => {
-    const [from, to] = back ? [7, 2] : [1, 6], NAMES = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth']
+    const [from, to] = back ? [7, 2] : [1, 6]
     const hex = new URL(page.url()).searchParams.get('userBook')
     const kept = () => page.evaluate(hex => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(key => key.includes(hex) && /"edition":"p"/.test(localStorage.getItem(key)))) || '{}').page, hex)
     const top = () => page.evaluate(() => { const host = document.querySelector('.pdf-original__scroll'), y = host?.getBoundingClientRect().top + 120; return Number([...host?.querySelectorAll('.pdf-original__slot[data-page]') ?? []].find(slot => { const box = slot.getBoundingClientRect(); return box.top <= y && box.bottom > y })?.dataset.page ?? 0) })
     // A rest now and then: Chromium sends one long turn of the wheel to the page it began on, which is put away on the way.
     const wheelTo = async want => {
+      const way = await top() < want ? 220 : -220
       await page.mouse.move(375, 200)
-      for (let i = 0; i < 80 && await top() !== want; i++) { await page.mouse.wheel(0, (await top() || 1) < want ? 220 : -220); await page.waitForTimeout(i % 6 === 5 ? 700 : 60) }
+      for (let i = 0; i < 80 && await top() !== want; i++) { await page.mouse.wheel(0, way); await page.waitForTimeout(i % 6 === 5 ? 700 : 60) }
       // Well onto the page, not at its edge.
-      await page.mouse.wheel(0, 160); await page.waitForTimeout(900); return await top() === want
+      await page.mouse.wheel(0, way > 0 ? 160 : -60); await page.waitForTimeout(900); return await top() === want
     }
     const upright = async () => { await page.setViewportSize(SIZES.upright.viewport); await page.getByTestId('nr-pdf-rotate').waitFor() }
     const sideways = async () => { await page.setViewportSize(SIZES.sideways.viewport); await page.locator('.pdf-original__page[data-ready="true"]').first().waitFor(); await page.waitForTimeout(1200) }
@@ -362,6 +375,49 @@ for (const newReader of [false, true]) {
     ok(`${label}: Listen upright reads page ${to}`, await heard(`${NAMES[to - 1]} line`) && !spoken.some(text => text.includes(`${NAMES[to - 2]} line 1 `)), spoken.map(text => text.slice(0, 20)))
     await page.evaluate(() => { window.__audioRate = 8 })
     ok(`${label}: and from there the page heard is kept`, await page.waitForFunction(([hex, to]) => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(key => key.includes(hex) && /"edition":"p"/.test(localStorage.getItem(key)))) || '{}').page > to, [hex, to], { timeout: 20000 }).then(() => true, () => false), await kept())
+  })
+  // Paused, read on, then turned upright: Listen reads the reader's page, not the one paused on.
+  if (newReader) await open('paused, read on, then turned upright', { file: 'long', size: 'sideways, wheel', newReader }, async ({ page, listen, spoken, heard, label }) => {
+    await ready(page); await page.touchscreen.tap(330, 6); await ready(page); await listen.click(); await heard('First line 1'); await following(page)
+    await stop(page); await page.mouse.move(375, 200)
+    for (let i = 0; i < 15; i++) { await page.mouse.wheel(0, 220); await page.waitForTimeout(i % 6 === 5 ? 700 : 60) }
+    await page.waitForTimeout(900)
+    const on = await page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(key => /"edition":"p"/.test(localStorage.getItem(key))))).page)
+    await page.setViewportSize(SIZES.upright.viewport); await page.getByTestId('nr-pdf-rotate').waitFor(); await ready(page)
+    spoken.length = 0; await listen.click()
+    const name = NAMES[on - 1]
+    ok(`${label}: Listen reads the page read on to (${on})`, on > 3 && await heard(`${name} line`) && spoken[0].startsWith(name), spoken.map(text => text.slice(0, 20)))
+  })
+  // Opened upright no page is drawn to count them (28 Dec 2026: "Loading contents…" for good, a highlight saved page 1, Print had no pages).
+  if (newReader) await open('opened upright, Contents and Notes', { file: 'chapters', size: 'upright', newReader, marks: [{ id: 'a1b2c3d4e5f60718293a4b5c6d7e8f90', page: 6, text: 'lamp keeper walked', color: 'gold', rects: [[0.2, 0.3, 0.3, 0.02]], at: Date.now() }] }, async ({ page, label }) => {
+    const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(key => /"edition":"p"/.test(localStorage.getItem(key)))) || '{}').page)
+    const turned = async want => {
+      await page.setViewportSize(SIZES.sideways.viewport); await page.locator('.pdf-original__page[data-ready="true"]').first().waitFor(); await ready(page)
+      const on = await page.evaluate(() => { const host = document.querySelector('.pdf-original__scroll'), y = host.getBoundingClientRect().top + 120; return [...host.querySelectorAll('.pdf-original__slot[data-page]')].find(slot => slot.getBoundingClientRect().bottom > y)?.dataset.page })
+      ok(`${label}: turned sideways, it opens on page ${want}`, on === String(want) && await kept() === want, [on, await kept()])
+      await page.setViewportSize(SIZES.upright.viewport); await page.getByTestId('nr-pdf-rotate').waitFor()
+    }
+    const contents = page.getByTestId('nr-header-chapter')
+    await contents.click()
+    const rows = page.getByTestId('nr-contents-row')
+    ok(`${label}: Contents lists the chapters`, await rows.first().waitFor({ timeout: 10000 }).then(() => true, () => false))
+    await page.screenshot({ path: path.join(output, 'contents-upright.png') })
+    const want = 7
+    await rows.filter({ hasText: 'The storm' }).click(); await page.waitForTimeout(500)
+    ok(`${label}: the entry chosen is kept`, await kept() === want, [want, await kept()])
+    await turned(want)
+    await page.reload(); await page.getByTestId('nr-pdf-rotate').waitFor({ timeout: 45000 }); await ready(page)
+    await contents.click(); await page.getByRole('tab').nth(1).click()
+    await page.locator('[data-testid="nr-notes-filter"][data-filter="highlights"]').click(); await page.getByText('lamp keeper walked').first().click(); await page.waitForTimeout(500)
+    ok(`${label}: a highlight opened keeps its page`, await kept() === 6, await kept())
+    await turned(6)
+    await page.reload(); await page.getByTestId('nr-pdf-rotate').waitFor({ timeout: 45000 }); await ready(page)
+    await page.evaluate(() => { window.print = () => { window.__printed = document.querySelectorAll('[class^="pr-"] img').length } })
+    await contents.click(); await page.getByRole('tab').nth(1).click()
+    await page.getByTestId('nr-notes-print').click(); await page.locator('.print-pick').last().waitFor()
+    await page.getByRole('radio', { name: 'All pages' }).check(); await page.getByTestId('print-go').click()
+    const printed = await page.waitForFunction(() => window.__printed, null, { timeout: 30000 }).then(handle => handle.jsonValue(), () => 0)
+    ok(`${label}: Print has all nine pages`, printed >= 9, printed)
   })
   await open('paused while the voice is prepared', { file: 'scan', newReader, voice: { wait: 4000 } }, async ({ page, listen, spoken, label }) => {
     await ready(page); await listen.click(); await page.waitForTimeout(300); await stop(page)

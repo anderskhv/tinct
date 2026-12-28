@@ -43,7 +43,7 @@ import { useReaderWindow } from '../../useReaderWindow'
 import { LAB_V2_THEMES } from '../../labV2Sheet'
 import { loadPdfEngine } from '../../userBook/pdfEdition'
 import { USER_BOOKS_SHELF_URL } from '../../userBook/userBookId'
-import { type PdfOriginalHighlight, type PdfOriginalOutlineEntry, type PdfOriginalPlace, type PdfOriginalSelection, type PdfOriginalSurfaceProps } from './PdfOriginalSurface'
+import { openExistingPdf, pdfOriginalOutline, type PdfOriginalHighlight, type PdfOriginalOutlineEntry, type PdfOriginalPlace, type PdfOriginalSelection, type PdfOriginalSurfaceProps } from './PdfOriginalSurface'
 import { PdfContinuousSurface } from './PdfContinuousSurface'
 import { PDF_ZOOM_LIMIT } from './pdfOriginalSourceLimits'
 import { PdfNoteField } from './PdfNoteField'
@@ -263,8 +263,6 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   // Each page reached is a page turn for reading time (Anders, 10 Nov 2026); `place` is declared below, so its page
   // comes through a ref the reader updates as it scrolls.
   const [turnPage, setTurnPage] = useState(1)
-  useLabReadingYear({ userId: accountId, bookId, chapter: 1, page: 0, turn: turnPage,
-    onCover: true, paused: !owner || pages === 0 || pane === 'contents', listeningRef, privateBook: true })
   // The same visible-time beats as /reader (they were missing for own PDFs).
   useLabFunnelVisibleTime()
   const pageCount = useRef(0)
@@ -363,6 +361,23 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   // Held upright the pages are put away. Turned back they open where the reader was, not at the place the book was opened
   // at or last jumped to.
   useEffect(() => { if (nrUpright) { setRequestedPlace(null); setSnipping(false) } }, [nrUpright])
+  // Opened upright no page is drawn to say how many there are, so the file itself is asked: Contents, Print and the units need it.
+  useEffect(() => {
+    if (!nrUpright || pages) return
+    let live = true
+    void bytes().then(async source => {
+      if (!source?.byteLength) throw new Error('PDF file unavailable')
+      const pdf = await openExistingPdf(source)
+      try {
+        const entries = await pdfOriginalOutline(pdf).catch(() => [])
+        if (live) { setOutline(entries); pageCount.current = pdf.numPages; setPages(pdf.numPages); onDocument?.(pdf.numPages) }
+      } finally { void pdf.destroy() }
+    }).catch(() => { if (live) setStatus('This PDF could not be opened.') })
+    return () => { live = false }
+  }, [nrUpright, pages])
+  // The screen that asks for the phone on its side is reading time only while the voice reads.
+  useLabReadingYear({ userId: accountId, bookId, chapter: 1, page: 0, turn: turnPage,
+    onCover: true, paused: !owner || pages === 0 || pane === 'contents' || nrUpright && !services?.audio?.playing, listeningRef, privateBook: true })
   const nrLayout = phone ? 'phone' as const : marginLayout ? 'sideways' as const : 'margin' as const
   /** What the page is drawn at: the slider's size, or (sideways) Fit in the margin layout and a share of it in cards. */
   const surfaceZoom = !sideways ? pageZoom : marginLayout ? Math.min(pageZoom, 1) : pageZoom / PDF_CARDS_ZOOM
@@ -1071,7 +1086,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     const entry = units[number - 1]
     if (entry) jump(entry.start, pdfUnitFrac(entry))
   }
-  const notebookPrint = printsFromMenu() ? undefined : () => { setPane(null); setPrinting(true) }
+  const notebookPrint = printsFromMenu() || !pages ? undefined : () => { setPane(null); setPrinting(true) }
   const settings = pane === 'reading' || pane === 'book' || pane === 'audio' || pane === 'notebook'
   const settingsTitle = pane === 'reading' ? 'Appearance' : pane === 'book' ? 'Book settings' : pane === 'audio' ? 'Audio settings' : 'Notebook'
   const panelName = pane === 'reading' ? 'aa' : pane === 'book' ? 'book-settings' : pane === 'audio' ? 'audio-settings' : 'notebook'

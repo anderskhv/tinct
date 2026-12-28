@@ -6,9 +6,11 @@ import { loadNewReaderCore } from '../../newReaderSeam'
 
 type Place = { page: number; frac: number }
 const surface = vi.hoisted(() => ({ opened: [] as unknown[], requested: null as unknown, see: null as null | ((place: { page: number; frac: number }) => void), host: null as null | ((host: HTMLElement | null) => void) }))
-vi.mock('../../newReader/core', async original => ({ ...await original<object>(), prepareNewReaderCore: async () => {}, NrHeader: () => null, NrPdfRotate: () => <p>Turn your phone</p> }))
+vi.mock('../../newReader/core', async original => ({ ...await original<object>(), prepareNewReaderCore: async () => {}, NrHeader: ({ onChapter, onBack }: { onChapter: () => void; onBack: () => void }) => <><button onClick={onChapter}>Contents</button><button onClick={onBack}>Back</button></>, NrPdfRotate: () => <p>Turn your phone</p> }))
 vi.mock('../../newReader/opening', () => ({}))
-vi.mock('../../newReader/panels', () => ({}))
+vi.mock('../../newReader/panels', () => ({ NrContents: ({ chaptersReady, highlights, onOpenHighlight, onPrint }: { chaptersReady: boolean; highlights: Array<{ id: string }>; onOpenHighlight: (mark: { id: string }) => void; onPrint?: () => void }) =>
+  <div data-testid="contents" data-ready={String(chaptersReady)} data-print={String(!!onPrint)}>{highlights.map(mark => <button key={mark.id} onClick={() => onOpenHighlight(mark)}>Open {mark.id}</button>)}</div> }))
+vi.mock('./PdfOriginalSurface', async original => ({ ...await original<object>(), openExistingPdf: async () => ({ numPages: 9, destroy: async () => {} }) }))
 vi.mock('./PdfContinuousSurface', async () => {
   const { useEffect } = await import('react')
   return { PdfContinuousSurface: ({ initialPlace, requestedPlace, onVisiblePlace, onDocument, onScrollHost }: { onScrollHost?: (host: HTMLElement | null) => void; initialPlace?: Place; requestedPlace?: Place | null; onVisiblePlace?: (place: Place) => void; onDocument?: (pages: number) => void }) => {
@@ -116,6 +118,8 @@ it('held upright, a reader who left the voice keeps their page until Listen, or 
   kept.mockClear()
   rerender(shell(4)); rerender(shell(5))
   expect(kept).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByText('Back'))
+  expect(left).toHaveBeenLastCalledWith({ page: 8, frac: .2 })
   // Sideways again they are where they were, and upright again still.
   await turn(844, 390)
   expect(surface.opened[surface.opened.length - 1]).toEqual({ page: 8, frac: .2 })
@@ -127,4 +131,27 @@ it('held upright, a reader who left the voice keeps their page until Listen, or 
   // The voice comes to their page: from there they go on together.
   rerender(shell(8)); rerender(shell(9))
   expect(kept.mock.calls).toEqual([[{ page: 9, frac: 0 }]])
+})
+
+it('opened upright, the file itself says how many pages there are, and a highlight opened there keeps its page', async () => {
+  await turn(390, 844)
+  const kept = vi.fn(), counted = vi.fn(), leaving = vi.fn(), left: Array<(source: ArrayBuffer) => void> = []
+  const services = { ...heardServices(0, false), marks: [{ id: 'm', page: 6, text: 'kept words', color: 'gold', rects: [[.1, .25, .4, .03]] }] } as never
+  const { unmount } = render(<PdfOriginalReaderShell newReader title="Paper" owner="o" bytes={() => new Promise<ArrayBuffer>(done => { left.push(done) })} initialPlace={{ page: 4, frac: 0 }} onVisiblePlace={kept} onDocument={counted} onBeforeLeave={leaving} services={services} />)
+  // Before the count is known nothing is cut to it, nor saved.
+  fireEvent.click(screen.getByText('Contents'))
+  expect(screen.getByTestId('contents').dataset).toMatchObject({ ready: 'false', print: 'false' })
+  expect(kept).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByText('Open m'))
+  expect(kept.mock.calls).toEqual([[{ page: 6, frac: .25 }]])
+  fireEvent.click(screen.getByText('Back'))
+  expect(leaving).toHaveBeenLastCalledWith({ page: 6, frac: .25 })
+  await act(async () => { left[0](new ArrayBuffer(4)); await new Promise(resolve => setTimeout(resolve, 20)) })
+  expect(counted.mock.calls).toEqual([[9]])
+  fireEvent.click(screen.getByText('Contents'))
+  expect(screen.getByTestId('contents').dataset.print).toBe('true')
+  await turn(844, 390)
+  expect(surface.opened).toEqual([{ page: 6, frac: .25 }])
+  expect(surface.requested).toBeNull()
+  unmount()
 })
