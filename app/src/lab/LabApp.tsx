@@ -62,7 +62,7 @@ import { useAiSettingsAccountSync } from './labAiAccount'
 import { useSelectionActions } from './labSelectionActions'
 import { aiPrefsFor, setAiSettingsBook, useAiSettings, writeReplyLanguageChoice } from './labAiPrefs'
 import { aiReplyLanguage } from '../aiSettings'
-import { ENGLISH, REPLY_LANGUAGE_MENU, editionLanguage, languagePackage } from '../i18n/languages'
+import { ENGLISH, editionLanguage, languagePackage } from '../i18n/languages'
 import { readerNumber, readerTextFor, type ReaderCopyKey } from '../i18n/readerCopy'
 import { ReaderLanguageContext } from '../i18n/useReaderCopy'
 import { parseReplyLanguageChoice, resolveReplyLanguage } from '../companion/replyLanguage'
@@ -312,6 +312,7 @@ import { choosePdfPageAt, PDF_PAGES_EDITION_KEY, showPdfPageAt } from './userBoo
 import { chooseEpubMargin, EPUB_MARGIN_EDITION_KEY } from './userBook/epubView'
 import type { LoadedUserBook } from './userBook/userBookStore'
 import { readerMediaSession, readerMediaMetadata } from '../utils/readerMediaSession'
+import { useHeardBookTitle } from './useHeardBookTitle'
 import { continueHandoff } from '../preReader/continueHandoff'
 import { ownQuickBookRows, quickBookCompletedIds, quickBookPositions, quickBookRows, withOwnBookRows, type QuickAddedBooks, type QuickBookCatalogueEntry, type QuickBookRow } from '../preReader/quickBookSwitcher'
 import { ownContinueReading, readOwnShelf } from './userBook/ownShelf'
@@ -2127,11 +2128,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   )
   /** Nothing can be heard here: the player refuses to start, and Listen from here's gutter ▶ is never offered. */
   const listenPlaybackUnavailable = (privateBook && !ownNarration) || Boolean(temporaryHold) || (narrationInfo?.provider === 'grok' && streamedNarrationEdition ? !narrationOption : narrationOption || retainedBella ? false : audioUnavailable)
+  const heardBookTitle = useHeardBookTitle(book.bookId || 'bible', editionNarrationLanguage, book.bookTitle)
   const listen = useLabListen({
     guardPlaybackRequests: true,
     playbackUnavailable: listenPlaybackUnavailable,
     bookId: listenSource.bookId,
-    bookTitle: book.bookTitle,
+    bookTitle: heardBookTitle,
     // The lock screen's second line (F1): the author, never for an own book.
     author: privateBook ? undefined : getBook(listenSource.bookId || book.bookId || 'bible')?.author,
     chapterTitle: book.chapterLabel,
@@ -2782,9 +2784,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Sprog in the t menu: only for a reader who reads a language besides English (labLanguageNotice.ts).
   const menuLanguages = replyLanguageMenuLanguages({ readingLanguages, opened: languageNoticeState.opened, current: readerLanguage, chosen: replyChoice })
   const languageMenu = menuLanguages.length ? {
-    detail: replyChoice === 'book' ? REPLY_LANGUAGE_MENU.followBook : languagePackage(replyChoice).name,
+    detail: replyChoice === 'book' ? ui('language.followBook') : languagePackage(replyChoice).name,
     choices: [
-      { value: 'book', label: REPLY_LANGUAGE_MENU.followBook, detail: languagePackage(readerLanguage).name },
+      { value: 'book', label: ui('language.followBook'), detail: languagePackage(readerLanguage).name },
       ...menuLanguages.map(code => ({ value: code, label: languagePackage(code).name })),
       { value: 'en', label: ENGLISH.name },
     ],
@@ -12002,7 +12004,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           readingAngle={FREE_MODE ? null : { onOpen: openReadingAngle }}
           language={languageMenu ? {
             choice: replyChoice,
-            note: REPLY_LANGUAGE_MENU.note,
+            note: ui('language.note'),
             choices: languageMenu.choices,
             onChoose: value => writeReplyLanguageChoice(parseReplyLanguageChoice(value)),
           } : null}

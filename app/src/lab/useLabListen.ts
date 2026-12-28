@@ -440,8 +440,14 @@ function defaultCreateAudio(): HTMLAudioElement {
 function publishPlaybackState(playing: boolean): void {
   const session = readerMediaSession()
   if (!session) return
-  try { session.playbackState = playing ? 'playing' : 'paused' } catch { /* unsupported */ }
+  const next = playing ? 'playing' : 'paused'
+  try { if (session.playbackState !== next) session.playbackState = next } catch { /* unsupported */ }
 }
+
+/** The chapter clock moves by itself between statements; a drift under this many seconds is not a jump. */
+const NOW_PLAYING_DRIFT_S = 1
+/** Recordings replace estimated lengths as they arrive: a total that moves by less than this share keeps standing. */
+const NOW_PLAYING_LENGTH_SHARE = 0.01
 
 export function useLabListen(options: UseLabListenOptions) {
   const [playing, setPlayingState] = useState(false)
@@ -461,9 +467,13 @@ export function useLabListen(options: UseLabListenOptions) {
    * sentence group and the next: not a wait the reader should be offered to cancel (triage 11 Dec 2026, bug 16a).
    */
   const [sounded, setSounded] = useState(false)
+  /** The card's words and cover, kept as one object: a new one makes iOS load the cover and draw the card again. */
+  const metadataRef = useRef<{ key: string; value: MediaMetadata } | null>(null)
+  /** Restated since the voice last started. */
+  const metadataStatedRef = useRef(false)
   const setPlaying = useCallback((value: boolean) => {
     if (value) acquirePlaybackSession()
-    else { releasePlaybackSession(); setSounded(false) }
+    else { releasePlaybackSession(); setSounded(false); metadataStatedRef.current = false }
     setPlayingState(value)
     publishPlaybackState(value)
   }, [acquirePlaybackSession, releasePlaybackSession])
@@ -495,8 +505,10 @@ export function useLabListen(options: UseLabListenOptions) {
   speedRef.current = speed
   const [followParagraphs, setFollowParagraphs] = useState<FollowParagraph[]>(options.followParagraphs)
   const [clips, setClips] = useState<LabAudioClip[]>([])
-  const publishPositionRef = useRef<() => void>(() => {})
-  const applyMetadataRef = useRef<() => void>(() => {})
+  const publishPositionRef = useRef<(restate?: boolean) => void>(() => {})
+  /** The chapter clock as last stated, and when; the system runs it on from there. */
+  const statedRef = useRef<{ chapter: string; duration: number; position: number; rate: number; running: boolean; at: number } | null>(null)
+  const applyMetadataRef = useRef<(sounding?: boolean) => void>(() => {})
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const clipsRef = useRef<LabAudioClip[]>([])
   const paragraphsRef = useRef<FollowParagraph[]>(options.followParagraphs)
@@ -1524,8 +1536,9 @@ export function useLabListen(options: UseLabListenOptions) {
       setPlaying(true)
       if (stallRef.current && !pageHidden()) publishPlaybackState(false)
       if (!waitingForNarration(clipsRef.current[clipIndexRef.current], audio)) { setPending(false); setSounded(true) }
-      // iOS can drop Now Playing details set before audio first played; restate them once it does.
-      applyMetadataRef.current()
+      // iOS can drop Now Playing details set before audio first played; restate them once it does, and only then: not
+      // at every sentence group.
+      applyMetadataRef.current(true)
     }
     // Invariant 5: the one speed is applied on every play event too.
     const handlePlay = () => {
@@ -1558,11 +1571,11 @@ export function useLabListen(options: UseLabListenOptions) {
     // always reading the live clip, never a captured position from another file.
     let restate: ReturnType<typeof setTimeout> | undefined
     const publishPosition = (event: Event) => {
-      publishPositionRef.current()
+      publishPositionRef.current(['durationchange', 'seeked', 'pause'].includes(event?.type) && !audio.ended)
       if (!event || event.type !== 'durationchange' && event.type !== 'loadedmetadata' && event.type !== 'playing') return
       clearTimeout(restate)
       restate = setTimeout(() => {
-        if (audioRef.current === audio && !primingRef.current && !isUnlockSource(audio)) publishPositionRef.current()
+        if (audioRef.current === audio && !primingRef.current && !isUnlockSource(audio)) publishPositionRef.current(true)
       }, 0)
     }
     // WebKit restates Now Playing from the element itself when its source, duration or state changes: each sentence
@@ -2841,7 +2854,7 @@ export function useLabListen(options: UseLabListenOptions) {
     playPlace(all, { paragraphIndex: paragraphs[target], wordIndex: 0 }, playingRef.current, false)
   }
 
-  applyMetadataRef.current = () => {
+  applyMetadataRef.current = (sounding = false) => {
     const session = readerMediaSession()
     if (!session) return
     try {
@@ -2849,24 +2862,37 @@ export function useLabListen(options: UseLabListenOptions) {
       // author; the second line also names the voice as synthetic (AI Act art. 50).
       const book = options.bookTitle || options.bookId || 'Tinct audiobook'
       const chapter = options.chapterTitle || `Chapter ${options.chapterNumber ?? 1}`
-      session.metadata = readerMediaMetadata({
+      const details: MediaMetadataInit = {
         title: `${book} · ${chapter}`,
         artist: options.author ? `${options.author} · ${LAB_COPY.aiNarration}` : LAB_COPY.aiNarration,
         album: book,
         ...(options.coverSrc ? { artwork: [{ src: new URL(options.coverSrc, window.location.href).href, sizes: '540x810', type: 'image/webp' }] } : {}),
-      })
+      }
+      const key = JSON.stringify(details)
+      if (metadataRef.current?.key !== key) metadataRef.current = { key, value: readerMediaMetadata(details) }
+      const restate = sounding && !metadataStatedRef.current
+      if (sounding) metadataStatedRef.current = true
+      // Set only when the words or the cover change, when something else (Talk) took the card, or at the first sound.
+      if (restate || session.metadata !== metadataRef.current.value) session.metadata = metadataRef.current.value
     } catch { /* incomplete metadata */ }
   }
   useEffect(() => {
+    applyMetadataRef.current()
+  }, [options.bookId, options.bookTitle, options.author, options.chapterNumber, options.chapterTitle, options.coverSrc])
+  const actionsRef = useRef({ playFromMediaSession, pause, seek, seekChapter })
+  actionsRef.current = { playFromMediaSession, pause, seek, seekChapter }
+  useEffect(() => {
     const session = readerMediaSession()
     if (!session) return
-    applyMetadataRef.current()
+    // Registered once: these callbacks change with every second heard, and taking the buttons away and putting them back
+    // redraws the card (four times a second until 28 Dec 2026).
+    const act = actionsRef
     try {
-      session.setActionHandler('play', () => playFromMediaSession())
-      session.setActionHandler('pause', pause)
-      session.setActionHandler('seekbackward', details => seek(-(details.seekOffset || 15)))
-      session.setActionHandler('seekforward', details => seek(details.seekOffset || 30))
-      session.setActionHandler('seekto', details => { if (typeof details.seekTime === 'number') seekChapter(details.seekTime) })
+      session.setActionHandler('play', () => act.current.playFromMediaSession())
+      session.setActionHandler('pause', () => act.current.pause())
+      session.setActionHandler('seekbackward', details => act.current.seek(-(details.seekOffset || 15)))
+      session.setActionHandler('seekforward', details => act.current.seek(details.seekOffset || 30))
+      session.setActionHandler('seekto', details => { if (typeof details.seekTime === 'number') act.current.seekChapter(details.seekTime) })
     } catch { /* unsupported action or incomplete metadata */ }
     // Previous / next track (headphones, CarPlay, Control Center where it offers them): a paragraph back or on, within
     // the one chapter track. Previous more than 3 s into a paragraph goes to its start first, as a music player does.
@@ -2877,7 +2903,7 @@ export function useLabListen(options: UseLabListenOptions) {
       try { session.setActionHandler('play', null); session.setActionHandler('pause', null); session.setActionHandler('seekbackward', null); session.setActionHandler('seekforward', null); session.setActionHandler('seekto', null) } catch { /* unsupported */ }
       for (const action of ['previoustrack', 'nexttrack'] as const) { try { session.setActionHandler(action, null) } catch { /* unsupported */ } }
     }
-  }, [options.bookId, options.bookTitle, options.author, options.chapterNumber, options.chapterTitle, options.coverSrc, pause, playFromMediaSession, seek, seekChapter])
+  }, [])
 
   // When the page comes back (unlock, app switch, bfcache), the player says
   // what the element is doing, whatever events a suspended page missed.
@@ -2886,7 +2912,7 @@ export function useLabListen(options: UseLabListenOptions) {
     const reconcile = () => {
       const audio = audioRef.current
       if (!audio || primingRef.current || isUnlockSource(audio) || typeof audio.paused !== 'boolean') return
-      publishPositionRef.current()
+      publishPositionRef.current(true)
       if (interruptionRef.current) { attemptResumeRef.current(); return }
       if (playingRef.current && audio.paused && !audio.ended && audio.src
         && !pendingRef.current && !switchingRef.current && !bridgeRef.current) {
@@ -2905,7 +2931,7 @@ export function useLabListen(options: UseLabListenOptions) {
       const audio = audioRef.current
       if (!audio || !playingRef.current || userPausedRef.current || primingRef.current) return
       const current = clipsRef.current[clipIndexRef.current]
-      publishPositionRef.current()
+      publishPositionRef.current(true)
       // Locked while a recording is still being prepared: hold the element
       // now, while iOS still lets it play, rather than leave it idle.
       if (current?.kind === 'paragraph' && current.narration && waitingForNarration(current, audio) && !isHoldSource(audio) && !bridgeRef.current) {
@@ -2934,15 +2960,15 @@ export function useLabListen(options: UseLabListenOptions) {
   }, [scheduleNarrationLookAhead, setPlaying])
 
   useEffect(() => {
-    const session = readerMediaSession()
-    if (!session) return
-    try { session.playbackState = playing ? 'playing' : 'paused' } catch { /* unsupported */ }
+    publishPlaybackState(playing)
   }, [playing])
 
   // Each sentence group swaps the element's source, and a locked phone runs no
   // animation frames to re-render. Publish the chapter clock from the native
   // media events too, so the lock screen never falls back to the group's own.
-  publishPositionRef.current = () => {
+  // The system runs the clock on by itself: it is stated again when it would be wrong (a seek, a new speed, a wait) or
+  // when the element may have replaced it (`restate`), not at every tick.
+  publishPositionRef.current = (restate = false) => {
     const session = readerMediaSession()
     if (!session || bridgeRef.current) return
     const audio = audioRef.current
@@ -2958,12 +2984,20 @@ export function useLabListen(options: UseLabListenOptions) {
       duration += clipDuration
     })
     if (duration <= 0) return
+    const chapter = `${options.bookId}:${options.chapterNumber}:${options.audioEdition}`
+    const last = statedRef.current?.chapter === chapter ? statedRef.current : null
+    const length = last && Math.abs(duration - last.duration) < last.duration * NOW_PLAYING_LENGTH_SHARE ? last.duration : Math.max(0.001, duration)
+    const position = Math.max(0, Math.min(elapsed, length - 0.001))
+    const rate = audio?.playbackRate || speed
+    const running = playingRef.current && audio?.paused === false
+    const now = waitClockMs()
+    if (last && !restate && last.duration === length && last.rate === rate) {
+      const expected = last.position + (last.running ? (now - last.at) / 1000 * rate : 0)
+      if (Math.abs(position - expected) < NOW_PLAYING_DRIFT_S) return
+    }
+    statedRef.current = { chapter, duration: length, position, rate, running, at: now }
     try {
-      session.setPositionState({
-        duration: Math.max(0.001, duration),
-        playbackRate: audio?.playbackRate || speed,
-        position: Math.max(0, Math.min(elapsed, Math.max(0, duration - 0.001))),
-      })
+      session.setPositionState({ duration: length, playbackRate: rate, position })
     } catch { /* unsupported or incomplete metadata */ }
   }
 

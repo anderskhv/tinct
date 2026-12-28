@@ -58,7 +58,8 @@ describe('its English column is the words the reader shows today', () => {
     for (const layer of Object.keys(LAB_V2_SHEET_TITLES) as Array<keyof typeof LAB_V2_SHEET_TITLES>) {
       expect(labV2SheetTitle(layer)).toBe(LAB_V2_SHEET_TITLES[layer])
     }
-    // Sprog is Danish in every interface language.
+    // The language row's page is in the menu's language, as every other (Anders, 28 Dec 2026).
+    expect(labV2SheetTitle('language')).toBe('Language')
     expect(labV2SheetTitle('language', 'da')).toBe('Sprog')
     expect(labV2SheetTitle('reading', 'da')).toBe('Udseende')
   })

@@ -446,6 +446,9 @@ jobs:
       - name: Verify inline audio loading silently
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.audio == 'true' }}
         run: node scripts/check-inline-audio-loading.mjs
+      - name: Verify the lock screen's title, cover and buttons are not set again while the voice reads (Chromium and WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.audio == 'true' }}
+        run: node scripts/check-lock-screen-card.mjs
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         if: always()
