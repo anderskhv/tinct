@@ -90,5 +90,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     ? { suites: ALL, reason: `${event || 'not a pull request'}: everything` }
     : suitesFor(at > 0 ? process.argv.slice(at + 1) : changedFiles())
   for (const suite of SUITES) console.log(`${suite}=${suites.includes(suite)}`)
+  // The release's own checks (scripts/release-checks.mjs) run for every change but writing and the benchmarks.
+  console.log(`release=${suites.length > 0}`)
   console.log(`reason=${reason}`)
 }
