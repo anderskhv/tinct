@@ -15,35 +15,52 @@ import { readerContext } from './lib/newReaderDist.mjs'
 const args = process.argv.slice(2), value = (name, or) => args.includes(name) ? args[args.indexOf(name) + 1] : or
 const base = value('--base', 'http://127.0.0.1:3210'), engine = args.includes('--webkit') ? 'webkit' : args.includes('--firefox') ? 'firefox' : 'chromium'
 const [width, height] = value('--size', '1440x900').split('x').map(Number), theme = args.includes('--dark') ? 'dark' : 'light', only = value('--only', '').split(',').filter(Boolean)
+const IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15'
 const slow = engine === 'webkit' ? 3 : 1
 const browser = await markInternal(await playwright[engine].launch())
 let failed = 0
 const check = (pass, name, detail) => { if (!pass) failed++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${pass ? '' : ' ' + JSON.stringify(detail)?.slice(0, 500)}`) }
 
-async function open(finger = false) {
-  const context = await readerContext(browser, base, { scale: 1, viewport: { width, height }, init: { local: { 'tinct-lab-prefs': JSON.stringify({ theme, seenOnce: { 'intro:device': true } }), 'tinct:selection-actions-used': '1' } } })
+async function open({ begun = false, tablet = false } = {}) {
+  const context = await readerContext(browser, base, { scale: 1, ...(tablet ? { phone: true, userAgent: IPAD } : {}), viewport: tablet ? { width: 1180, height: 820 } : { width, height }, init: { local: { 'tinct-lab-prefs': JSON.stringify({ theme, seenOnce: { 'intro:device': true } }), 'tinct:selection-actions-used': '1' } } })
+  if (tablet) await context.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel' }); Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }) })
   const page = await context.newPage()
   page.on('pageerror', error => { if (!/access control/.test(String(error))) check(false, 'no page error', String(error)) })
-  await page.goto(`${base}/library?book=frankenstein&newReader=1&sharedReader=1`)
-  await page.waitForSelector('#hero-book canvas[data-painted]', { timeout: 60000 })
-  await page.waitForTimeout(1500)
-  await page.locator('#hero-book canvas').first().click()
-  let reader = null
-  for (let i = 0; i < 400 && !reader; i++) {
-    for (const frame of page.frames()) if (await frame.evaluate(() => document.querySelector('.lab')?.dataset.nrFly === 'flyleaf' && document.querySelector('.lab').dataset.readerReady === 'true').catch(() => false)) reader = frame
-    await page.waitForTimeout(200)
+  const enter = async wanted => {
+    await page.goto(`${base}/library?book=frankenstein&newReader=1&sharedReader=1`)
+    await page.waitForSelector('#hero-book canvas[data-painted]', { timeout: 60000 })
+    await page.waitForTimeout(1500)
+    await page.locator('#hero-book canvas').first().click()
+    for (let i = 0; i < 400; i++) {
+      for (const frame of page.frames()) if (await frame.evaluate(wanted => document.querySelector('.lab')?.dataset.readerReady === 'true' && (document.querySelector('.lab').dataset.nrFly === 'flyleaf') === (wanted === 'title'), wanted).catch(() => false)) { await page.waitForTimeout(4000 * slow); return frame }
+      await page.waitForTimeout(200)
+    }
+    throw new Error(`the ${wanted} page never lay open`)
   }
-  if (!reader) throw new Error('the title page never lay open')
-  await page.waitForTimeout(4000 * slow)
+  let reader = await enter('title')
+  if (begun) {
+    // Read to the second spread and left; the library opens it there, and the reader pages back to the title.
+    for (let i = 0; i < 2; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1800 * slow) }
+    reader = await enter('text')
+    for (let i = 0; i < 2; i++) { await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(2500 * slow) }
+  }
   const box = await reader.evaluate(() => { const r = document.querySelector('.lab-page-wrap > .nr-book > .nr-page.is-right').getBoundingClientRect(); return { right: r.right, bottom: r.bottom, top: r.top, width: r.width } })
   const from = { x: box.right - 14, y: box.bottom - 14 }
   let at = from.x
-  return { page, reader, box, from, finger,
+  return { page, reader, box, from,
     look: () => reader.evaluate(() => {
       const lab = document.querySelector('.lab'), place = JSON.parse(localStorage['tinct-lab-position'] ?? '{}').books?.frankenstein
       return { chapter: lab.dataset.chapter, fly: lab.dataset.nrFly ?? null, leaf: document.querySelectorAll('.nr-leaf-layer > *').length, air: document.querySelectorAll('.nr-title-air').length,
         folios: [...document.querySelectorAll('.lab-page-wrap:not(.nr-title-air) > .nr-book .nr-folio')].map(e => e.textContent).join(), saved: place ? [place.sequentialChapter, place.paragraphIndex, place.wordIndex].join() : null }
     }),
+    /** A real finger (Chromium only), from the bottom corner of either page: this many pages' widths inward. */
+    finger: async widths => {
+      const cdp = await context.newCDPSession(page), touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x == null ? [] : [{ x, y: from.y }] })
+      const x = box.right - 34
+      await touch('touchStart', x)
+      for (let k = 1; k <= 14; k++) { await touch('touchMove', x - widths * box.width * k / 14); await page.waitForTimeout(16) }
+      return () => touch('touchEnd')
+    },
     press: async (x = from.x, y = from.y) => { at = x; await page.mouse.move(x - 40, y - 10); await page.mouse.move(x, y); await page.mouse.down() },
     to: async (widths, { steps = 14, pause = 14 } = {}) => { const first = at, end = Math.max(4, from.x - widths * box.width); for (let k = 1; k <= steps; k++) { at = first + (end - first) * k / steps; await page.mouse.move(at, from.y); if (pause) await page.waitForTimeout(pause) } },
     up: () => page.mouse.up(), rest: ms => page.waitForTimeout(ms * slow),
@@ -121,6 +138,31 @@ const cases = {
     await t.reader.locator('.nr-front.is-landing').getByText('Summary', { exact: true }).first().click(); await t.rest(1500)
     check(await panels() > none, 'Summary opens', await panels())
   },
+  begun: async t => {
+    const start = await t.look()
+    check(start.fly === 'flyleaf', 'a book already begun is paged back to its title page', start)
+    await t.press(); await t.to(.5); await t.rest(200)
+    const held = await t.look()
+    check(held.air === 1 && held.saved === start.saved, 'there too it comes up, and the saved place stays', { start, held })
+    await t.to(.1); await t.up(); await t.rest(900)
+    check((await t.look()).fly === 'flyleaf' && (await t.look()).saved === start.saved, 'it lies back down, the place untouched', await t.look())
+    await t.press(); await t.to(.6); await t.up(); await t.rest(1500)
+    check(atFirst(await t.look()), 'and it turns once', await t.look())
+    await t.press(); await t.to(.6); await t.up(); await t.rest(2500)
+    const next = await t.look()
+    check(next.folios === '2,3' && next.saved?.startsWith('1,'), 'the next page too, and its place is saved', next)
+  },
+  tablet: async t => {
+    if (engine !== 'chromium') return
+    let lift = await t.finger(.5); await t.rest(300)
+    check((await t.look()).air === 1, 'on a tablet a finger takes the title page by its bottom corner', await t.look())
+    await lift(); await t.rest(1800)
+    check(atFirst(await t.look()), 'let go, it turns once', await t.look())
+    lift = await t.finger(.5); await t.rest(300)
+    check((await t.look()).leaf > 0, 'and the page after it by the same corner', await t.look())
+    await lift(); await t.rest(2500)
+    check((await t.look()).folios === '2,3', 'which turns once too', await t.look())
+  },
   resized: async t => {
     await t.press(); await t.to(.5); await t.page.setViewportSize({ width: width - 120, height: height - 40 }); await t.rest(1500); await t.up(); await t.rest(1200)
     check(atTitle(await t.look()), 'a window resized under it puts it back', await t.look())
@@ -143,7 +185,7 @@ const cases = {
 for (const [name, run] of Object.entries(cases)) {
   if (only.length && !only.includes(name)) continue
   let t = null
-  try { t = await open(); await run(t) } catch (error) { check(false, `${name}: ran`, String(error).slice(0, 400)) }
+  try { t = await open({ begun: name === 'begun', tablet: name === 'tablet' }); await run(t) } catch (error) { check(false, `${name}: ran`, String(error).slice(0, 400)) }
   await t?.close()
 }
 await browser.close()

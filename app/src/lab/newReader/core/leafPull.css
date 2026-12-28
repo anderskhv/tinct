@@ -13,3 +13,8 @@
 html [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-edge] { cursor: grab; }
 html[data-nr-pulling], html[data-nr-pulling] * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
 html[data-nr-pulling] :is(.lab-page-prev, .lab-page-next) { opacity: 0 !important; }
+/* A finger on the paper is the page's, on the title page too, where no text lies to say so. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .lab-page-wrap { touch-action: pinch-zoom; }
+/* On a tablet the empty bar at the foot lies over the page's lower corners: only its own controls take a press. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .lab-bottom-chrome { pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .lab-bottom-chrome :is(button, a, input, [role="button"], [role="slider"]) { pointer-events: auto; }

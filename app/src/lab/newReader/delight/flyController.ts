@@ -246,7 +246,7 @@ export function flyController(hooks: FlyHooks) {
     /** The title page in the hand; 'wait' until its opening is done, null when it is not the page that lies there. */
     pull(off: () => void): { turn: () => void } | 'wait' | null {
       if (stage !== 'flyleaf') return null
-      if (busy || opening || !op || stale()) return 'wait'
+      if (busy || opening || !op) return 'wait'
       // The finger is the page's now: its end is no tap or swipe.
       touch = null
       putBack = off
