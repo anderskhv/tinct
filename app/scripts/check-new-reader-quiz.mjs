@@ -2,6 +2,7 @@
 /**
  * Quiz me on a selected passage, from the press to the last question (28 Dec 2026).
  * - On a page the wait shows on the bar's "more" until the questions are written, as for the other cards; nothing did.
+ * - Every answer revealed and none given: the end says "3 of 3", not "0 of 0 right".
  * The two-page book, the margin reader, the tablet both ways and the phone, with the AI answered here after a delay.
  *   READER_ENGINES=chromium,webkit NEW_READER_DIST=<dir> node scripts/check-new-reader-quiz.mjs [--only <surface>]
  */
@@ -79,6 +80,8 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
         say(await page.getByTestId('nr-selection-bar').count() === 0 && await page.locator('.nr-wait-u').count() === 0, label + ': the bar and its wait go when the quiz stands')
         const first = await question(page)
         for (const last of [false, false, true]) { await action(page, 'show'); if (!last) await action(page, 'next') }
+        const end = await page.getByTestId('nr-quiz-count').innerText()
+        say(/^3 of 3$/.test(end.trim()), label + ': no score when every answer was shown', end)
       } catch (error) { say(false, label + ': the quiz ran', String(error).slice(0, 260)); await page.screenshot({ path: '/tmp/quiz.png' }).catch(() => {}) }
       await context.close()
     }

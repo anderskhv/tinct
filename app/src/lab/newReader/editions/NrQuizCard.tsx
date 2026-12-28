@@ -106,7 +106,7 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
   if (status === 'loading' || waitingNext) body = <Wait line={t('quiz.writing')} />
   else if (status === 'error' || !questions) body = <p className="nr-quiz-quiet"><button type="button" className="nr-quiz-link" data-testid="nr-quiz-action" data-action="retry" onClick={() => setAttempt(value => value + 1)}>{t('card.tryAgain')}</button></p>
   else body = <div className="nr-quiz" data-testid="nr-quiz">
-    <p className="nr-quiz-count" data-testid="nr-quiz-count">{done
+    <p className="nr-quiz-count" data-testid="nr-quiz-count">{done && answered
       ? t('nr.quiz.score', { n: at + 1, total, right, answered })
       : t('quiz.count', { n: at + 1, total })}</p>
     {!done && <p className="nr-quiz-question" data-testid="nr-quiz-question">{questions[at].q}</p>}
