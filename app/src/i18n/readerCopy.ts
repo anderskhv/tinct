@@ -334,7 +334,6 @@ export const READER_COPY = {
   'menu.followRequestsCount': { en: '{n} follow requests', da: '{n} venneanmodninger' },
   'sheet.offlineSaving': { en: 'Saving…', da: 'Gemmer…' },
   'sheet.makeOffline': { en: 'Make available offline', da: 'Gør tilgængelig offline' },
-  'menu.aiUse': { en: 'AI use', da: 'AI-forbrug' },
   'menu.aiResets': { en: 'Resets {date}', da: 'Nulstilles {date}' },
   'sheet.offlineSavingCount': { en: 'Saving… {done} of {total}', da: 'Gemmer… {done} af {total}' },
   // A saved place or link in a book removed from the library (editionAvailability.ts removedBooks): one quiet line, then the library.

@@ -169,7 +169,7 @@
     "x": 1208,
     "y": 56,
     "width": 232,
-    "height": 351
+    "height": 307
    },
    "attrs": {
     "data-panel": "t",
@@ -207,7 +207,11 @@
     "height": 22
    }
   },
-  {"name": "Full screen lives inside Aa, never beside it (23 Dec)", "selector": "[data-testid=\"nr-header-fullscreen\"]", "count": 0},
+  {
+   "name": "Full screen lives inside Aa, never beside it (23 Dec)",
+   "selector": "[data-testid=\"nr-header-fullscreen\"]",
+   "count": 0
+  },
   {
    "name": "t in the top bar, with its name (rule 17.2, R-174)",
    "selector": "[data-testid=\"nr-header-t\"]",
@@ -529,32 +533,14 @@
    "count": 0
   },
   {
-   "name": "\"AI use\" at the foot, a row like the menu's others (Anders, 26 Dec 2026) [Print row, Anders 27 Dec 2026]",
-   "selector": "[data-testid=\"nr-ai-use\"] [data-testid=\"nr-ai-use-label\"]",
-   "text": "AI use",
-   "style": {
-    "font-family~": "system-ui",
-    "color": "token:nr-ink"
-   },
-   "box": {
-    "x": 1249.5,
-    "y": 375.1
-   }
-  },
-  {
-   "name": "no bar in the row (Anders, 26 Dec 2026)",
-   "selector": "[data-testid=\"nr-ai-use\"] [data-testid=\"nr-ai-use-bar\"]",
-   "count": 0
-  },
-  {
-   "name": "the share used, \"55%\", then › (owner ruling 9 Dec 2026, owner round 1, item 9)",
-   "selector": "[data-testid=\"nr-ai-use\"] [data-testid=\"nr-ai-use-value\"]",
-   "text": "55%"
-  },
-  {
    "name": "the next-page button steps aside while the panel is open, so a click on the panel never turns the page (rules 9.2, 9.2b)",
    "selector": "[data-testid=\"lab-page-next\"]",
    "visible": false
+  },
+  {
+   "name": "no AI use line (Anders, 28 Dec 2026)",
+   "selector": "[data-testid=\"nr-ai-use\"]",
+   "count": 0
   }
  ],
  "accept": [
@@ -566,6 +552,15 @@
     30
    ],
    "reason": "rule 5.8: the line under the book is \"% of chapter\" and stays while a panel is open; the picture draws it with the chapter name, or not at all (ERRATA rule 5.8 row)"
+  },
+  {
+   "rect": [
+    1196,
+    280,
+    244,
+    160
+   ],
+   "reason": "erratum (ERRATA.md, F155, F156, F158, F160 and F158; Anders, 27 and 28 Dec 2026): the Print row stands under AI settings and the picture's AI use line is gone, so what stands from there to the foot of the menu, with its shadow, differs from the picture"
   }
  ]
 }

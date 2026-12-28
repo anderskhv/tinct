@@ -28242,6 +28242,11 @@
      "shows": "\"Copy all · Download\"",
      "build": "\"Copy all · Download · Readwise\": the highlights and the reader's own notes as the file Readwise imports. The two before it stand further left",
      "rule": "rule 10.7 (Anders, 26 Dec 2026)"
+    },
+    {
+     "shows": "\"Copy all · Download\" on the phone",
+     "build": "\"Copy all · Download · Print · Readwise\": a phone and an iPad have Print here, not in the t menu",
+     "rule": "rule 8.6, 10.7 (Anders, 28 Dec 2026)"
     }
    ]
   },
@@ -30891,8 +30896,8 @@
     },
     {
      "shows": "No Print row in the t menu",
-     "build": "\"Print\" under AI settings, a row like the others; what stands below it moves down one row (35px, 44px on the phone) and the panel is that much taller",
-     "rule": "rule 8.6 (Anders, 27 Dec 2026)"
+     "build": "\"Print\" under AI settings on a computer, a row like the others; what stands below it moves down one row (35px) and the panel is that much taller. A phone and an iPad have no such row: F157 has the rows it shows",
+     "rule": "rule 8.6 (Anders, 27 and 28 Dec 2026)"
     }
    ]
   },
@@ -31065,8 +31070,8 @@
     },
     {
      "shows": "No Print row in the t menu",
-     "build": "\"Print\" under AI settings, a row like the others; what stands below it moves down one row (35px, 44px on the phone) and the panel is that much taller",
-     "rule": "rule 8.6 (Anders, 27 Dec 2026)"
+     "build": "\"Print\" under AI settings on a computer, a row like the others; what stands below it moves down one row (35px) and the panel is that much taller. A phone and an iPad have no such row: F157 has the rows it shows",
+     "rule": "rule 8.6 (Anders, 27 and 28 Dec 2026)"
     }
    ]
   },
@@ -31232,11 +31237,6 @@
      "shows": "Smaller t menu labels",
      "build": "“increase slightly font size in t menu”",
      "rule": "Anders, 20 Dec 2026"
-    },
-    {
-     "shows": "No Print row in the t menu",
-     "build": "\"Print\" under AI settings, a row like the others; what stands below it moves down one row (35px, 44px on the phone) and the panel is that much taller",
-     "rule": "rule 8.6 (Anders, 27 Dec 2026)"
     }
    ]
   },
@@ -31444,8 +31444,13 @@
     },
     {
      "shows": "No Print row in the t menu",
-     "build": "\"Print\" under AI settings, a row like the others; what stands below it moves down one row (35px, 44px on the phone) and the panel is that much taller",
-     "rule": "rule 8.6 (Anders, 27 Dec 2026)"
+     "build": "\"Print\" under AI settings on a computer, a row like the others; what stands below it moves down one row (35px) and the panel is that much taller. A phone and an iPad have no such row: F157 has the rows it shows",
+     "rule": "rule 8.6 (Anders, 27 and 28 Dec 2026)"
+    },
+    {
+     "shows": "A foot line in the t menu: \"AI use\", a bar, \"Resets 1 January\"",
+     "build": "No such line, on any device. The share used, the reset date and Top up are in Profile, under AI credits",
+     "rule": "rule 12.4 (Anders, 28 Dec 2026)"
     }
    ]
   },
@@ -31758,8 +31763,8 @@
     },
     {
      "shows": "No Print row in the t menu",
-     "build": "\"Print\" under AI settings, a row like the others; what stands below it moves down one row (35px, 44px on the phone) and the panel is that much taller",
-     "rule": "rule 8.6 (Anders, 27 Dec 2026)"
+     "build": "\"Print\" under AI settings on a computer, a row like the others; what stands below it moves down one row (35px) and the panel is that much taller. A phone and an iPad have no such row: F157 has the rows it shows",
+     "rule": "rule 8.6 (Anders, 27 and 28 Dec 2026)"
     }
    ]
   },
@@ -56312,6 +56317,11 @@
      "shows": "\"Copy all · Download\"",
      "build": "\"Copy all · Download · Readwise\": the highlights and the reader's own notes as the file Readwise imports. The two before it stand further left",
      "rule": "rule 10.7 (Anders, 26 Dec 2026)"
+    },
+    {
+     "shows": "\"Copy all · Download\" on the phone",
+     "build": "\"Copy all · Download · Print · Readwise\": a phone and an iPad have Print here, not in the t menu",
+     "rule": "rule 8.6, 10.7 (Anders, 28 Dec 2026)"
     }
    ]
   },

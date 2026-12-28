@@ -78,6 +78,14 @@ export function readerDeviceClass(device: DesktopLayoutDevice): ReaderDeviceClas
   return 'desktop'
 }
 
+/**
+ * Whether the t menu holds Print (Anders, 28 Dec 2026: "Print is for computers only"). A phone and an iPad have it in
+ * the Notebook, beside Copy all and Download. A computer with a touch screen is a computer, whatever its window's width.
+ */
+export function printsFromMenu(device: DesktopLayoutDevice = desktopLayoutDevice()): boolean {
+  return readerDeviceClass(device) === 'desktop' && !/\bAndroid\b/.test(device.userAgent ?? '')
+}
+
 /** What the default layout knows of the book and the reader: an own PDF, and whether the new reader is on. */
 export type DefaultLayoutBook = { pasted?: boolean; kind?: string; newReader?: boolean }
 

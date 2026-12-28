@@ -117,7 +117,7 @@ function phoneRows(privateBook: boolean, lang: LanguageCode): LabSuperMenuRow[] 
  * Chapter actions (Catch me up, approved 2026-09-30, sits right under
  * Summarize), the settings groups, then library (phone only) and account.
  */
-export function labSuperMenuRows({ phone = false, privateBook = false, ownPdf = false, sharedReader = false, summarize = false, readingAngle, language, lang = 'en' }: {
+export function labSuperMenuRows({ phone = false, privateBook = false, ownPdf = false, sharedReader = false, summarize = false, print = true, readingAngle, language, lang = 'en' }: {
   phone?: boolean; privateBook?: boolean; ownPdf?: boolean
   /** The reader's interface language (i18n/useReaderCopy.ts): the rows' names. English by default. */
   lang?: LanguageCode
@@ -130,6 +130,8 @@ export function labSuperMenuRows({ phone = false, privateBook = false, ownPdf = 
    * reader has none (Anders, 10 Nov 2026): its start and chapter pills hold Summary, and Catch me up is "up to here".
    */
   summarize?: boolean
+  /** Print's row: a computer's only (labDesktopLayout.printsFromMenu); a phone and an iPad have it in the Notebook. */
+  print?: boolean
   /** Shared source identity; Notebook uses its dedicated desktop button. */
   sharedReader?: boolean
 } = {}): LabSuperMenuRow[] {
@@ -143,7 +145,8 @@ export function labSuperMenuRows({ phone = false, privateBook = false, ownPdf = 
   ]
   const withSummary = summarize ? all.flatMap(row => row.id === 'conversation' ? [row, { id: 'summarize' as const, label: labSuperMenuLabel('summarize', lang) }] : [row]) : all
   const withAngle = readingAngle !== undefined ? withSummary.flatMap(row => row.id === 'ai' ? [row, readingAngleRow(readingAngle, lang)] : [row]) : withSummary
-  const rows = language !== undefined ? withAngle.flatMap(row => row.id === 'text' ? [languageRow(language), row] : [row]) : withAngle
+  const withLanguage = language !== undefined ? withAngle.flatMap(row => row.id === 'text' ? [languageRow(language), row] : [row]) : withAngle
+  const rows = print ? withLanguage : withLanguage.filter(row => row.id !== 'print')
   // A reader's own book (userBook/): Chat, Talk and Catch me up as for any
   // book (2026-10-08; its recap is built from this device's text, one chapter
   // at a time). Book settings appears only for separate source choices (PDF

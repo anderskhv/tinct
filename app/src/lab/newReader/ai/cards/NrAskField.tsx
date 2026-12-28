@@ -13,7 +13,8 @@
  * words in the field, send ends it and sends them as soon as they are in. The words show in the field as the dictation
  * gives them (the browser's own recognition gives them while the reader speaks).
  */
-import { useContext, useEffect, useLayoutEffect, useRef } from 'react'
+import { useContext, useEffect, useId, useLayoutEffect, useRef } from 'react'
+import { WritingLabel } from '../../../WritingLabel'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../../i18n/readerCopy'
 import { FREE_MODE } from '../../../freeMode/freeModeContext'
@@ -92,8 +93,11 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
     }
   }, [micOn, value])
   const recording = recordingNow
+  const writingId = useId()
   return <div className={`nr-ask${big ? ' is-big' : ''}${recording ? ' is-recording' : ''}`} onClick={event => { if (!(event.target as Element).closest?.('button')) field.current?.focus({ preventScroll: true }) }}>
+    <WritingLabel htmlFor={writingId} />
     <textarea
+      id={writingId} name="tc-reader-search"
       ref={field}
       data-nr-autofocus={autoFocus ? '' : undefined}
       className="nr-ask-input"

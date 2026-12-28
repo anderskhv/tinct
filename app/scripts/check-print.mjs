@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
  * Print for a book (Anders, 27 Dec 2026), in both designs, from Scroll, from the two-page book and on a phone:
- *   P1  the t menu has one row called Print, and Cmd+P / Ctrl+P opens the same choices
+ *   P1  a computer's t menu has one row called Print; a phone's and an iPad's has none, and their Notebook has it beside Copy all
+ *       and Download (Anders, 28 Dec 2026); Cmd+P / Ctrl+P opens the same choices everywhere
  *   P2  the paper is Scroll's layout whatever is on screen: every paragraph, the highlights, each note level with its words
  *   P3  printing for real (Chromium's own PDF) and closing leaves the reader's place exactly where it was
  *   P4  the browser's own print command prints the chapter, never a picture of the screen
  *   P5  the choices stand whole on the screen
+ *   P7  the Notebook's tools stand whole and apart on the narrowest phone, in Danish and with large text
  *   P6  verse on paper: no word stands under the drawn letter, and a speaker's name starts where the lines under it do
  *
  *   node scripts/check-print.mjs [--webkit] [--out <dir>]
@@ -37,8 +39,25 @@ const marks = [
   mark(6, 0, 0, 0, 'gold', 'The whole chapter, in one line.', { kind: 'chapter', endParagraphIndex: 0 }),
 ]
 
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'
+const IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15'
+const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
+/** A touch screen as an iPad (a Mac with touch points) or a Windows laptop has it. */
+const touched = context => context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }))
+/** Opens the Notebook: the new reader's Contents, or the old reader's own button or row. */
+async function notebook(page, nr) {
+  if (nr) {
+    await page.locator('.nr-header-pill, [data-testid="nr-header-chapter"]').filter({ visible: true }).first().click()
+    await page.locator('[data-testid="nr-contents-tab"][data-tab="notes"]').click()
+    return page.locator('.nr-c-nhact')
+  }
+  if (await page.getByTestId('lab-header-notebook').count()) await page.getByTestId('lab-header-notebook').click()
+  else { await page.getByTestId('lab-super').first().click(); await page.getByTestId('lab-super-row-notebook').click() }
+  return page.locator('.notebook-tools')
+}
+
 async function run(name, { nr, view, phone = false, dark = false }) {
-  const context = await readerContext(browser, origin, { phone, ...(phone ? {} : { viewport: { width: 1470, height: 816 } }),
+  const context = await readerContext(browser, origin, { phone, ...(phone ? { userAgent: IPHONE } : { viewport: { width: 1470, height: 816 } }),
     init: { handoff: handoffAt(BOOK, CHAPTER, 0, 0, EDITION), local: { 'tinct-lab-highlights': JSON.stringify(marks), 'tinct-lab-highlights-tap-cleanup-v1': '1', ...(nr ? { 'tinct:new-reader': '1' } : {}), ...(dark ? { 'tinct-lab-prefs': JSON.stringify({ theme: 'dark', darkMode: true }) } : {}) } } })
   const page = await context.newPage(), errors = []
   page.setDefaultTimeout(30000)
@@ -55,7 +74,7 @@ async function run(name, { nr, view, phone = false, dark = false }) {
     if (nr && !phone) { await page.mouse.move(700, 4); await page.waitForTimeout(700) }
     await page.locator(nr ? '[data-testid="nr-header-t"], [data-testid="nr-pill-t"]' : '[data-testid="lab-super"]').first().click()
     const row = page.locator(nr ? '[data-testid="nr-menu-row"][data-row="print"]' : '[data-testid="lab-super-row-print"]')
-    ok(`P1 ${name}: the menu has Print`, await row.count() === 1 && (await row.textContent()).trim() === 'Print')
+    ok(`P1 ${name}: ${phone ? 'the menu has no Print' : 'the menu has Print'}`, phone ? await row.count() === 0 && await page.locator('[data-testid="nr-menu-row"], .lab-super-row-label').count() > 5 : await row.count() === 1 && (await row.textContent()).trim() === 'Print')
     if (OUT) await page.screenshot({ path: path.join(OUT, `${name}-menu${safari ? '-webkit' : ''}.png`) })
     await page.keyboard.press('Escape'); await page.waitForTimeout(300)
     await page.evaluate(() => { window.printed = []; window.print = () => { window.printed.push(document.title) } })
@@ -109,7 +128,6 @@ async function run(name, { nr, view, phone = false, dark = false }) {
   await context.close()
 }
 /** P5 for a phone on its side, no layout forced: it gets the wide reader, and Print its card, with the labels beside their choices. */
-const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'
 async function sideways() {
   const context = await readerContext(browser, origin, { phone: true, viewport: { width: 844, height: 390 }, userAgent: IPHONE, init: { handoff: handoffAt(BOOK, CHAPTER, 0, 0, EDITION), local: { 'tinct:new-reader': '1' } } })
   const page = await context.newPage()
@@ -132,6 +150,51 @@ async function sideways() {
       ok(`P5 sideways${beside ? ', in Danish' : ''}: the choices stand whole, no words on other words`, !over.hit.length && over.inside && over.seat === 'card', over)
     }
   } catch (error) { ok('sideways', false, String(error).slice(0, 500)) }
+  await context.close()
+}
+/** P1 and P7: where Print is, on every kind of device; from the Notebook it opens the choices, the Notebook closed, the place kept. */
+async function where(name, { nr, viewport, userAgent, touch = false, computer = false, danish = false, large = false }) {
+  const edition = danish ? 'modern-da' : EDITION
+  const context = await readerContext(browser, origin, { viewport, userAgent, init: { handoff: handoffAt(BOOK, CHAPTER, 1, 0, edition), local: { 'tinct-lab-highlights': JSON.stringify(marks.map(item => ({ ...item, editionKey: edition }))), 'tinct-lab-highlights-tap-cleanup-v1': '1', ...(nr ? { 'tinct:new-reader': '1' } : {}) } } })
+  if (touch) await touched(context)
+  const page = await context.newPage()
+  page.setDefaultTimeout(30000)
+  try {
+    await page.goto(`${origin}/reader?sharedReader=1&newReader=${nr ? 1 : 0}`)
+    if (nr) await readerReady(page); else await page.locator('.lab-hearing-line').first().waitFor()
+    await page.waitForTimeout(2500)
+    if (large) await page.addStyleTag({ content: '.nr-c-nhtabs, .notebook-tools, .nr-c-nhact { font-size: 20px !important }' })
+    const place = () => page.evaluate(() => document.querySelector('[data-testid="lab-root"]').dataset.place)
+    const before = await place()
+    if (nr) { await page.mouse.move(viewport.width / 2, 4); await page.waitForTimeout(700) }
+    await page.locator(nr ? '[data-testid="nr-header-t"], [data-testid="nr-pill-t"]' : '[data-testid="lab-super"]').filter({ visible: true }).first().click()
+    await page.locator(nr ? '[data-testid="nr-menu-row"]' : '.lab-super-row-label').first().waitFor()
+    ok(`P1 ${name}: the menu has ${computer ? '' : 'no '}Print`, await page.locator('[data-testid="nr-menu-row"][data-row="print"], [data-testid="lab-super-row-print"]').count() === (computer ? 1 : 0))
+    if (OUT) await page.screenshot({ path: path.join(OUT, `${name}-menu${safari ? '-webkit' : ''}.png`) })
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400)
+    if (nr) { await page.mouse.move(viewport.width / 2, 4); await page.waitForTimeout(700) }
+    const tools = await notebook(page, nr)
+    await tools.waitFor()
+    const word = danish && nr ? 'Udskriv' : 'Print', print = tools.getByRole('button', { name: word, exact: true })
+    ok(`P1 ${name}: the Notebook has ${computer ? 'no Print' : 'Print beside Copy all and Download'}`, await print.count() === (computer ? 0 : 1))
+    const fit = await tools.evaluate(root => {
+      const boxes = [...root.querySelectorAll('button')].map(node => { const range = document.createRange(); range.selectNodeContents(node); const box = range.getBoundingClientRect(); return { t: node.textContent, l: box.left, r: box.right, y: box.top, b: box.bottom } })
+      const panel = (root.closest('[data-testid="nr-panel"], .menu') ?? document.body).getBoundingClientRect()
+      const others = [...document.querySelectorAll('.nr-c-filter, .overlay-title, .overlay-head [data-close]')].map(node => { const box = node.getBoundingClientRect(); return { t: node.textContent, l: box.left, r: box.right, y: box.top, b: box.bottom } })
+      const hit = [...boxes, ...others].flatMap((a, i, all) => all.slice(i + 1).filter(b => a.l < b.r - 1 && b.l < a.r - 1 && a.y < b.b - 1 && b.y < a.b - 1).map(b => `${a.t} on ${b.t}`))
+      return { hit, out: boxes.filter(box => box.l < Math.max(0, panel.left) - 1 || box.r > Math.min(innerWidth, panel.right) + 1).map(box => box.t), wide: document.documentElement.scrollWidth <= innerWidth + 1 }
+    })
+    ok(`P7 ${name}: the Notebook's tools stand whole and apart`, !fit.hit.length && !fit.out.length && fit.wide, fit)
+    if (OUT) await page.screenshot({ path: path.join(OUT, `${name}-notebook${safari ? '-webkit' : ''}.png`) })
+    if (!computer) {
+      await print.click()
+      await page.getByTestId('print-panel').waitFor(); await page.waitForTimeout(500)
+      ok(`P1 ${name}: Print's choices open with the Notebook closed`, await page.locator('.nr-c, .lab-contents-v2').count() === 0)
+      if (OUT) await page.screenshot({ path: path.join(OUT, `${name}-choices${safari ? '-webkit' : ''}.png`) })
+      await page.locator('.print-cancel').click(); await page.waitForTimeout(700)
+      ok(`P3 ${name}: closing them leaves the reader where the Notebook was opened`, await page.locator('.print-panel').count() === 0 && await place() === before, { before, now: await place() })
+    }
+  } catch (error) { ok(`P1 ${name}`, false, String(error).slice(0, 500)); if (OUT) await page.screenshot({ path: path.join(OUT, `${name}-failed.png`) }).catch(() => {}) }
   await context.close()
 }
 async function verse(name, book, chapter) {
@@ -181,6 +244,13 @@ const names = Object.keys(all)
 // Two at a time: more starve each other of the machine.
 await Promise.all([0, 1].map(async lane => { for (const name of names.filter((_, i) => i % 2 === lane)) await run(name, all[name]) }))
 await sideways()
+const IPAD_AT = { userAgent: IPAD, touch: true }, UP = { width: 820, height: 1180 }, SIDE = { width: 1180, height: 820 }, SMALL = { userAgent: IPHONE, touch: true, viewport: { width: 320, height: 568 } }
+for (const [name, kind] of Object.entries({
+  'ipad-up': { nr: true, viewport: UP, ...IPAD_AT }, 'ipad-side': { nr: true, viewport: SIDE, ...IPAD_AT }, 'old-ipad-up': { nr: false, viewport: UP, ...IPAD_AT }, 'old-ipad-side': { nr: false, viewport: SIDE, ...IPAD_AT },
+  'small-phone': { nr: true, ...SMALL }, 'small-phone-danish': { nr: true, danish: true, ...SMALL }, 'small-phone-large': { nr: true, danish: true, large: true, ...SMALL },
+  'old-small-phone': { nr: false, ...SMALL }, 'old-small-phone-large': { nr: false, large: true, ...SMALL },
+  'touch-laptop': { nr: true, viewport: SIDE, userAgent: WINDOWS, touch: true, computer: true }, 'old-touch-laptop': { nr: false, viewport: SIDE, userAgent: WINDOWS, touch: true, computer: true },
+})) await where(name, kind)
 for (const [name, book, chapter] of [['poem', 'divine-comedy', 1], ['tragedy', 'oresteia', 2], ['play', 'hamlet', 1]]) await verse(name, book, chapter)
 await browser.close(); await close?.()
 console.log(failed ? `${failed} failed` : 'All passed')

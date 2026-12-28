@@ -354,9 +354,18 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
       const reading = () => page.locator('.pdf-original__scroll').evaluate(node => Math.round(node.scrollTop))
       if (newReader) { await page.touchscreen.tap(330, 6); await page.waitForTimeout(900) }
       const readingAt = await reading()
+      // Not in the t menu, which is a computer's (Anders, 28 Dec 2026): in the Notebook, beside Copy all and Download.
       await page.locator(newReader ? '[data-testid="nr-header-t"]' : '[data-testid="lab-super"]').first().click()
+      await page.locator(newReader ? '[data-testid="nr-menu-row"]' : '.lab-super-row-label').first().waitFor()
+      ok(`${name}: the t menu has no Print`, await page.getByRole('button', { name: 'Print', exact: true }).count() === 0)
+      if (newReader) {
+        await page.keyboard.press('Escape'); await page.waitForTimeout(400)
+        await page.locator('.nr-header-pill').first().click()
+        await page.locator('[data-testid="nr-contents-tab"][data-tab="notes"]').click()
+      } else await page.getByTestId('lab-super-row-notebook').click()
       await page.getByRole('button', { name: 'Print', exact: true }).click()
       await page.getByTestId('print-panel').waitFor(); await page.waitForTimeout(400); await shot('03h-print')
+      ok(`${name}: the Notebook is closed under Print's choices`, await page.locator('.nr-c, .pdf-original-reader__notebook').count() === 0)
       const seat = await page.evaluate(() => { const panel = document.querySelector('.print-panel'), box = panel.getBoundingClientRect(), go = panel.querySelector('.print-go').getBoundingClientRect(); return { seat: panel.dataset.seat, left: box.left, right: box.right, top: box.top, bottom: box.bottom, go: go.bottom, scrolls: panel.scrollHeight > panel.clientHeight + 1, wide: innerWidth, high: innerHeight } })
       ok(`${name}: Print stands whole on the screen`, seat.left >= 0 && seat.right <= seat.wide + 1 && seat.top >= 0 && seat.bottom <= seat.high + 1 && (seat.go <= seat.high || seat.scrolls), seat)
       await page.locator('.print-cancel').click(); await page.waitForTimeout(300)

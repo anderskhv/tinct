@@ -319,7 +319,6 @@
 [data-new-reader="1"] .nr-tm-label { white-space: nowrap; }
 [data-new-reader="1"] .nr-tm-chevron { margin-left: auto; color: var(--nr-meta); font-size: 14px; }
 [data-new-reader="1"] .nr-tm-request { margin-left: 8px; font: 11px var(--nr-font-ui); color: var(--nr-end-call); }
-/* AI use: a row like every other, its figure at the right; opens Profile › AI credits (Anders, 26 Dec 2026: "should be aligned"). */
 [data-new-reader="1"] .nr-tm-value { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--nr-meta); }
 [data-new-reader="1"] .nr-tm-value + .nr-tm-chevron { margin-left: 0; }
 [data-new-reader="1"] .nr-tm.is-phone { font-size: 13.5px; padding: 4px 4px 8px; }
@@ -588,6 +587,8 @@
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-read,
 [data-new-reader="1"] .nr-c.is-phone .nr-c-row.is-current { height: 34px; padding: 0; font-size: 15px; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-nhtabs { flex-wrap: wrap; row-gap: 8px; font-size: var(--nr-menu-type); }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-nhact { text-align: right; white-space: normal; }
+[data-new-reader="1"] .nr-c.is-phone .nr-c-nhact > button { white-space: nowrap; }
 [data-new-reader="1"] .nr-c.is-phone .nr-c-hit-text { font-size: var(--nr-menu-type-book); }
 /* 16px at least: with pinch zoom allowed, iOS zooms the page when a smaller field takes focus (one-shot, 16 Dec 2026). */
 [data-new-reader="1"] .nr-c.is-phone .nr-c-field input { font-size: 16px; }

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { printsFromMenu } from './labDesktopLayout'
 import { labSuperMenuRows, type LabSuperMenuId, type LabSuperMenuRow } from './labSuperMenu'
 import { ChatIcon, TalkIcon } from './LabReaderIcons'
 import { useReaderLanguage } from '../i18n/useReaderCopy'
@@ -152,7 +153,7 @@ export function LabSuperMenu({ rows: suppliedRows, open, phone, privateBook, own
   }, [open, onClose])
 
   if (!open) return null
-  const rows: LabSuperMenuRow[] = suppliedRows ?? labSuperMenuRows({ phone, privateBook, ownPdf, sharedReader, readingAngle, language, lang })
+  const rows: LabSuperMenuRow[] = suppliedRows ?? labSuperMenuRows({ phone, privateBook, ownPdf, sharedReader, print: printsFromMenu(), readingAngle, language, lang })
   const chat = readerText(lang, 'menu.chat')
   const talk = readerText(lang, 'menu.talk')
 
