@@ -747,3 +747,20 @@ it('skips inside a page, and back over its top into the page before', async () =
   expect(service.audio!.paused).toBe(true)
   service.dispose()
 })
+
+it('a pause while a page\'s text is being read for Play takes that Play back', async () => {
+  const play = vi.fn(), pause = vi.fn()
+  const player = { attachOwn: vi.fn(), play, pause, prime: vi.fn(), snapshot: () => ({ available: true }) }
+  const service = new PdfOriginalGeometry(HEX, OWNER, FILE, async () => null, vi.fn() as typeof fetch, player as never)
+  let layouts: (pages: Map<number, never>) => void = () => {}
+  service.readNarrationPages = () => new Promise(resolve => { layouts = resolve })
+  service.setPdfPageText(1, 'Printed first page.', 2)
+  const started = service.listenAt(1, null)
+  expect(service.audio?.pending).toBe(true)
+  service.audio?.pause()
+  expect(service.audio?.pending).toBe(false)
+  layouts(new Map())
+  expect(await started).toBe(false)
+  expect(play).not.toHaveBeenCalled()
+  service.dispose()
+})

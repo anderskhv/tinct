@@ -156,6 +156,7 @@ const guestFetch = (fetchImpl: FetchLike): FetchLike => (url, init) => {
 }
 
 /** One atomic owner/file-generation journal per set, including tombstones and the server revision. */
+type ScreenWords = Array<{ page: number; words: number[]; here?: boolean }>
 export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   private talkComponent: NonNullable<PdfOriginalReaderServices['TalkCard']> = props => createElement(PdfOriginalTalkCard,
     { ...props, hex: this.hex, owner: this.owner, fileId: this.fileId, chat: this.chat!,
@@ -235,6 +236,21 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   /** The page the reader pressed Play on, until its text is asked for. */
   private askedPage: number | null = null
   private listenProblem: string | null = null
+  /** The Play being prepared (its page's text is still read): a later Play, a pause or a stop takes it back. */
+  private asking = 0
+  private preparing = false
+  private async askPlay(prepare: (asked: number) => Promise<boolean>): Promise<boolean> {
+    this.player?.prime?.()
+    const asked = this.asking += 1
+    this.preparing = true
+    this.listenProblem = null
+    this.changed()
+    try { return await prepare(asked) } finally { if (asked === this.asking) this.endAsk() }
+  }
+  private endAsk() {
+    this.asking += 1
+    if (this.preparing) { this.preparing = false; this.changed() }
+  }
   private sayListenProblem(problem: string) { this.listenProblem = problem; this.changed() }
   private async loadPageText(page: number): Promise<string> {
     const bytes = await loadOwnedPdfBytes(this.hex, this.owner)
@@ -457,6 +473,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   }
   private startAt(page: number, wordIndex: number) {
     if (!this.trusted() || this.player?.snapshot().available === false) return false
+    this.endAsk()
     this.askedPage = page
     this.listenProblem = null
     this.player?.play({ chapterNumber: page, paragraphIndex: 0, wordIndex })
@@ -468,11 +485,15 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
    */
   listenAt = async (page: number, rendered: number | null): Promise<boolean> => {
     if (!this.trusted() || !this.player || this.player.snapshot().available === false || !Number.isInteger(page) || page < 1 || this.pages && page > this.pages) return false
-    this.player.prime?.()
+    return this.askPlay(asked => this.prepareAt(page, rendered, asked))
+  }
+  private async prepareAt(page: number, rendered: number | null, asked: number): Promise<boolean> {
     // No page drawn yet (a phone held upright): reading this one also tells how many there are.
     if (!this.pages) await this.loadPageText(page).catch(() => '')
+    if (asked !== this.asking) return false
     if (!this.pages) { this.sayListenProblem(PDF_LISTEN_UNREAD); return false }
     const found = await this.planFor(page).catch(() => undefined)
+    if (asked !== this.asking) return false
     if (found === undefined) { this.sayListenProblem(PDF_LISTEN_UNREAD); return false }
     if (!found) return this.startAt(Math.min(this.pages, page + 1), 0)
     const at = rendered === null ? 0 : this.spokenAt(found, rendered)
@@ -482,12 +503,15 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
    * Listen from here when the reader has moved off the voice (the text reader's pills): the first sentence that begins
    * on screen, in the order the voice reads (pages top to bottom), else the first word read on screen.
    */
-  listenFromScreen = async (pages: Array<{ page: number; words: number[]; here?: boolean }>): Promise<boolean> => {
+  listenFromScreen = async (pages: ScreenWords): Promise<boolean> => {
     if (!this.trusted() || !this.player || this.player.snapshot().available === false) return false
-    this.player.prime?.()
+    return this.askPlay(asked => this.prepareFromScreen(pages, asked))
+  }
+  private async prepareFromScreen(pages: ScreenWords, asked: number): Promise<boolean> {
     for (const { page, words } of pages) {
       if (!Number.isInteger(page) || page < 1 || page > this.pages || !words.length) continue
       const found = await this.planFor(page)
+      if (asked !== this.asking) return false
       if (!found) continue
       const visible = new Set(words), tokens = narrationTokens(found.text).map(text => ({ text }))
       const renderedOf = (i: number) => found.plan ? found.plan.words[i] : i
@@ -512,13 +536,13 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   get audio(): PdfOriginalReaderServices['audio'] {
     if (!this.trusted() || !this.player) return undefined
     const snapshot = this.player.snapshot()
-    return { speed: snapshot.speed, playing: snapshot.playing, pending: snapshot.pending === true, available: snapshot.available === true,
+    return { speed: snapshot.speed, playing: snapshot.playing, pending: snapshot.pending === true || this.preparing, available: snapshot.available === true,
       ...(snapshot.available === false ? { unavailable: true } : {}),
       ...(snapshot.status === 'error' ? { problem: PDF_LISTEN_REFUSED } : this.listenProblem ? { problem: this.listenProblem } : {}),
       setSpeed: speed => { if (this.trusted() && Number.isFinite(speed) && speed >= .5 && speed <= 2) this.player?.setSpeed?.(speed) },
-      pause: () => { if (this.trusted()) this.player?.pause?.() },
+      pause: () => { if (this.trusted()) { this.endAsk(); this.player?.pause?.() } },
       resume: () => this.trusted() && this.player?.resume?.() === true,
-      stop: () => { if (this.trusted()) this.player?.stop?.() },
+      stop: () => { if (this.trusted()) { this.endAsk(); this.player?.stop?.() } },
       open: snapshot.open === true && this.pageOf(snapshot.chapterNumber) !== null,
       page: this.pageOf(snapshot.chapterNumber),
       paused: snapshot.status === 'paused',
@@ -915,7 +939,9 @@ export function adoptGuestAnnotations(hex: string, owner: string, fileId: string
 
 /** The shell only sees a service after its local file ID or account copy proves the generation. */
 export function usePdfOriginalServices(hex: string, owner: string | null, enabled: boolean,
-  metadata?: { title: string; author: string }, onStatus?: (status: string) => void, retry = 0, onAccount?: (action: GuestAccountAction) => void): PdfOriginalReaderServices | null {
+  metadata?: { title: string; author: string }, onStatus?: (status: string) => void, retry = 0, onAccount?: (action: GuestAccountAction) => void,
+  /** Filled with the player's unlock, for a press on Play before the services are up. */
+  prime?: { current: (() => void) | null }): PdfOriginalReaderServices | null {
   const [service, setService] = useState<PdfOriginalGeometry | null>(null)
   const statusRef = useRef(onStatus)
   statusRef.current = onStatus
@@ -934,6 +960,7 @@ export function usePdfOriginalServices(hex: string, owner: string | null, enable
       .catch(() => { /* offline: nothing opened */ })
   } } : null, [hex, enabled, guest])
   const player = useMarginListen({ bookId: userBookId(hex), editionKey: enabled && !guest ? 'own' : null, own })
+  if (prime) prime.current = player.prime ?? null
   useEffect(() => { service?.setBookMetadata(metadata) }, [service, metadata?.title, metadata?.author])
   useEffect(() => {
     if (!enabled || !owner || !HEX.test(hex) || userBookOwner() !== owner) { setService(null); return }

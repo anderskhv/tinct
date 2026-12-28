@@ -129,6 +129,8 @@ export interface PdfOriginalReaderShellProps extends Pick<PdfOriginalSurfaceProp
   owner?: string
   title: string
   onBeforeLeave?: (place: PdfOriginalPlace) => void
+  /** Inside the press on Play, before the services are up: the browser counts only this moment as the reader's tap. */
+  onPlayPress?: () => void
   onOpenText?: (place: PdfOriginalPlace) => void
   textAvailable?: boolean
   /** The book was last read as its Tinct text on another device: offer it here (Anders, 3 Nov 2026). */
@@ -232,7 +234,7 @@ export function withCardSource(marks: PdfOriginalHighlight[] | undefined, card: 
 const readerWords = (error: unknown): string => { const said = (error as { readerMessage?: unknown } | null)?.readerMessage; return typeof said === 'string' ? said : '' }
 
 const detectSections = pdfSectionDetector(loadPdfEngine)
-export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, onBeforeLeave, bytes, initialPlace, onVisiblePlace, onDocument, onSelection, onOpenText, textAvailable = false, textOffer = false, textBusy = false, autoConvert = false, textProgress, textError, textRetry = true, initialZoom = 1, onZoom, services, serviceStatus, onRetryServices, scanOutline, unitRules, sectionDetector, newReader = false }: PdfOriginalReaderShellProps) {
+export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, onBeforeLeave, onPlayPress, bytes, initialPlace, onVisiblePlace, onDocument, onSelection, onOpenText, textAvailable = false, textOffer = false, textBusy = false, autoConvert = false, textProgress, textError, textRetry = true, initialZoom = 1, onZoom, services, serviceStatus, onRetryServices, scanOutline, unitRules, sectionDetector, newReader = false }: PdfOriginalReaderShellProps) {
   const root = useRef<HTMLDivElement>(null)
   // A guest's one PDF (userBook/guestPdf.ts) has no account to read or write.
   const accountId = owner && owner !== GUEST_OWNER ? owner : null
@@ -444,10 +446,18 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     const heard = services?.audio?.playing ? services.heardPage ?? null : null
     // Kept over a pause: going on from there is not a page turned by the voice, so the view stays where it is.
     if (!heard) return
-    if (heard === followedRef.current || heard > pages) return
+    if (heard === followedRef.current || !nrUpright && heard > pages) return
     followedRef.current = heard
+    // Upright no page is drawn, so none reports the place: the page heard is the reader's, and is kept as it is reached.
+    if (nrUpright) {
+      if (heard === visiblePage.current) return
+      const next = { page: heard, frac: 0 }
+      visiblePage.current = heard
+      setTurnPage(heard); setPlace(next); onVisiblePlace(next)
+      return
+    }
     if (!browsingRef.current && heard !== visiblePage.current) goTo(heard)
-  }, [services, services?.heardPage, services?.audio?.playing, pages])
+  }, [services, services?.heardPage, services?.audio?.playing, pages, nrUpright])
   useEffect(() => { if (!listening) browse(false) }, [listening])
   useEffect(() => {
     if (!scrollHost || !listening) return
@@ -527,7 +537,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     listenTried.current = true
     if (status && status === listenProblem) setStatus('')
     if (!services && pdfServicesFailed(serviceStatus)) { setStatus(PLAY_NEEDS_ACCOUNT); return }
-    if (!services || (!pages && !nrUpright)) { setPlayWanted(true); return }
+    if (!services || (!pages && !nrUpright)) { onPlayPress?.(); setPlayWanted(true); return }
     const paused = services?.audio?.paused ? services.audio.page : null
     // A phone held upright in the new reader draws no pages, and still listens (Anders, 28 Dec 2026).
     if (nrUpright && paused && services.audio?.resume?.()) { setRevision(n => n + 1); return }

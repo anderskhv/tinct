@@ -135,7 +135,7 @@ import {
   labAppearanceDeviceInput,
 } from './labChrome'
 import { LabContentsV2, type LegacyOwnEpubNotebookItem } from './LabContentsV2'
-import { withoutNoteMarks } from './userBook/noteMarks'
+import { readAloudText } from './userBook/noteMarks'
 import type { OwnTextCardsSync } from './userBook/ownTextCardsSync'
 import { userBookEditionKey as ownSourceEditionKey } from './userBook/userBookSource'
 import type { ContentsPlace } from './labContents'
@@ -1945,11 +1945,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }))
   // An own book is read without its footnote numbers and the notes at a chapter's end: the same words in the same places (userBook/noteMarks.ts).
   const listenText = useMemo(() => {
-    const paragraphs = privateBook
-      ? withoutNoteMarks(listenSource.paragraphs, registeredUserBook(listenSource.bookId)?.chapters.find(chapter => chapter.number === listenSource.chapterNumber)?.notes)
-      : listenSource.paragraphs
-    if (paragraphs === listenSource.paragraphs) return { paragraphs, followParagraphs: listenSource.followParagraphs }
-    return { paragraphs, followParagraphs: listenSource.followParagraphs.map(item => ({ ...item, text: paragraphs[item.index] ?? item.text })) }
+    const { paragraphs, quietFrom } = privateBook
+      ? readAloudText(listenSource.paragraphs, registeredUserBook(listenSource.bookId)?.chapters.find(chapter => chapter.number === listenSource.chapterNumber)?.notes)
+      : { paragraphs: listenSource.paragraphs }
+    if (paragraphs === listenSource.paragraphs) return { paragraphs, quietFrom, followParagraphs: listenSource.followParagraphs }
+    return { paragraphs, quietFrom, followParagraphs: listenSource.followParagraphs.map(item => ({ ...item, text: paragraphs[item.index] ?? item.text })) }
   }, [privateBook, listenSource.bookId, listenSource.chapterNumber, listenSource.paragraphs, listenSource.followParagraphs])
   const [browseWhileListening, setBrowseWhileListening] = useState(false)
   const [audioChapterTransitioning, setAudioChapterTransitioning] = useState(false)
@@ -2107,6 +2107,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     coverSrc: privateBook ? undefined : coverArtSrc(book.bookId || 'bible'),
     paragraphs: listenText.paragraphs,
     followParagraphs: listenText.followParagraphs,
+    quietFrom: listenText.quietFrom,
     chapterNumber: listenSource.chapterNumber,
     audioEdition: narrationOption || retainedBella ? prefs.primaryEdition : audioEditionKey,
     narration: narrationOption,

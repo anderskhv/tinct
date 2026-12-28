@@ -56,3 +56,32 @@ it('nor where the reader last jumped to', async () => {
   expect(surface.opened.at(-1)).toEqual({ page: 5, frac: .6 })
   expect(surface.requested).toBeNull()
 })
+
+const heardServices = (heardPage: number, playing = true) => ({ marks: [], cards: [], heardPage,
+  audio: { speed: 1, setSpeed: () => {}, playing, pause: () => {}, available: true } }) as unknown as NonNullable<Parameters<typeof PdfOriginalReaderShell>[0]['services']>
+
+it('held upright, every page heard is kept as the reader\'s place, opened upright or turned to it', async () => {
+  const kept = vi.fn(), left = vi.fn()
+  const shell = (page: number) => <PdfOriginalReaderShell newReader title="Paper" owner="o" bytes={async () => new ArrayBuffer(4)} initialPlace={{ page: 2, frac: .5 }} onVisiblePlace={kept} onBeforeLeave={left} services={heardServices(page)} />
+  await turn(390, 844)
+  const { rerender, unmount } = render(shell(2))
+  // The page Play began on keeps the reader's line in it.
+  expect(kept).not.toHaveBeenCalled()
+  rerender(shell(3)); rerender(shell(4))
+  expect(kept.mock.calls.map(([place]) => place)).toEqual([{ page: 3, frac: 0 }, { page: 4, frac: 0 }])
+  await turn(844, 390)
+  expect(surface.opened).toEqual([{ page: 4, frac: 0 }])
+  await turn(390, 844)
+  kept.mockClear()
+  rerender(shell(5))
+  expect(kept.mock.calls).toEqual([[{ page: 5, frac: 0 }]])
+  unmount()
+})
+
+it('a Play pressed before the services are up counts as the reader\'s tap', async () => {
+  const press = vi.fn()
+  await turn(844, 390)
+  render(<PdfOriginalReaderShell title="Paper" owner="o" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={vi.fn()} onPlayPress={press} serviceStatus="Preparing highlights and AI…" />)
+  fireEvent.click(screen.getAllByRole('button', { name: 'Listen' })[0])
+  expect(press).toHaveBeenCalledTimes(1)
+})
