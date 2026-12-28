@@ -451,6 +451,9 @@ export async function handleAdminPositionHistory(request: Request, env: AdminAcc
 
 // ===== Delete =====
 
+/** Longer than any sign-in token can live: Supabase allows a week at most (Tinct's last about an hour). */
+const DELETED_MARK_MS = 8 * 24 * 60 * 60_000
+
 async function runStep(steps: DeletionStep[], step: string, run: () => Promise<string | void | { skipped: string }>): Promise<boolean> {
   try {
     const result = await run()
@@ -628,6 +631,11 @@ export async function deleteAccountData(env: AdminAccountsEnv, account: Account,
   //    an in-flight alarm wrote meanwhile, and confirm the cascade.
   const authGone = steps.some(s => s.step === 'auth:delete-user' && (s.status === 'ok' || s.detail === 'auth user already deleted'))
   if (authGone) {
+    // First the mark that has every other device's token refused (worker.ts), so what the sweep clears stays clear.
+    await step('mark:account-deleted', async () => {
+      if (!env.READER_POSITION) throw new Error('READER_POSITION binding missing')
+      await env.READER_POSITION.getByName(userId).markAccountDeleted(Date.now() + DELETED_MARK_MS)
+    })
     for (const [name, run] of purgeAndKvSteps(env, userId, 'sweep:')) await step(name, run)
     await step('verify:cascade', async () => {
       const leftovers: string[] = []

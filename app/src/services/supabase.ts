@@ -6,6 +6,7 @@ import { createClient, navigatorLock, type SupabaseClient } from '@supabase/supa
 import { createBrowserAuthStorage } from './browserAuthStorage'
 import { serializeBrowserAuthLock } from './browserAuthLock'
 import { leavingAwareFetch } from './leavingFetch'
+import './accountDeleted'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || ''
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
