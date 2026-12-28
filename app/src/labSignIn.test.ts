@@ -462,6 +462,15 @@ describe('completed authentication', () => {
     expect(auth.verifyOtp).toHaveBeenCalledExactlyOnceWith({ email: 'back@example.com', token: '482913', type: 'email' })
   })
 
+  it('an address with a slip in it is not called missing', async () => {
+    await signedOut()
+    await submitEmail('not-an-email')
+    expect(document.querySelector('[data-auth-status]')!.textContent).toBe('Please check your email address.')
+    await submitEmail('')
+    expect(document.querySelector('[data-auth-status]')!.textContent).toBe('Please enter your email address.')
+    expect(auth.signInWithOtp).not.toHaveBeenCalled()
+  })
+
   it('an existing reader signing in by code goes straight back to their place', async () => {
     await signedOut()
     await submitEmail('back@example.com')
