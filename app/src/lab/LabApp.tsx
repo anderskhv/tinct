@@ -9717,6 +9717,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const madeInKey = stored?.card?.anchor?.editionKey && stored.card.anchor.editionKey !== readerEditionKey ? stored.card.anchor.editionKey : null
     const savedCard = saved?.card
     if (!saved || !savedCard?.anchor) return null
+    // A quiz kept by the earlier reader: its questions and answers, as Notes & highlights shows them.
+    if (savedCard.kind === 'quiz') return <nrAi.NrAiCard key={`saved:${savedCard.id}`} kind="quiz" label={ui('nr.end.quiz' as ReaderCopyKey)} mark placement={nrAi.nrCardPlacement(nrLayout)}
+      width={nrLayout === 'sideways' ? 300 : undefined} anchor={nrPassageAnchor(`saved:${savedCard.id}`, [{ chapterNumber: savedCard.anchor.chapterNumber, range: savedCard.anchor }])} account={nrAiAccount} onClose={() => setNrSavedCard(null)}
+      onRemove={continuousReader ? () => nrRemoveAiCard(savedCard.id) : undefined}>
+      {saved.messages.filter(message => message.role === 'assistant' && message.content?.trim()).map(message => <nrAi.NrAnswer key={message.id} text={message.content} streaming={false} />)}
+      {madeInKey ? <p className="nr-card-made-in" data-testid="nr-card-made-in">{nrMadeIn(madeInKey)}</p> : null}
+    </nrAi.NrAiCard>
     const kind = savedCard.kind === 'factcheck' ? 'evaluate'
       : savedCard.kind === 'recap' ? 'summary'
       : (['explain', 'simplify', 'counterpoint', 'ask', 'primer', 'summary'] as const).find(name => name === savedCard.kind)

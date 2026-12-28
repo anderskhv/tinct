@@ -4,6 +4,7 @@
  * - On a page the wait shows on the bar's "more" until the questions are written, as for the other cards; nothing did.
  * - Every answer revealed and none given: the end says "3 of 3", not "0 of 0 right".
  * - "Try another quiz" sends the questions already asked, so that it asks new ones; it showed the same quiz again.
+ * - A quiz kept by the earlier reader opens from its number in the margin; nothing opened.
  * The two-page book, the margin reader, the tablet both ways and the phone, with the AI answered here after a delay.
  *   READER_ENGINES=chromium,webkit NEW_READER_DIST=<dir> node scripts/check-new-reader-quiz.mjs [--only <surface>]
  */
@@ -25,6 +26,10 @@ const SURFACES = [
 const DELAY = 1800
 const quiz = n => JSON.stringify({ questions: [1, 2, 3].map(i => ({ q: `Quiz ${n}, question ${i}?`, answer: `Answer ${n}.${i}.`, why: 'Because.' })) })
 const sse = text => `data: ${JSON.stringify({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text } })}\n\ndata: {"type":"message_stop"}\n\n`
+const at = 1766900000000
+const SAVED = [{ id: 'mc_react_quiz_1766900000000', bookId: 'moby-dick', chapterNumber: 1, paragraphIndex: 2, startTimestamp: at, endTimestamp: at + 1, preview: 'Quiz me',
+  messages: [{ id: 'qa0', role: 'user', content: 'Quiz me', timestamp: at, bookId: 'moby-dick', chapterNumber: 1, paragraphIndex: 2 }, { id: 'qa1', role: 'assistant', content: '1. Why does he go to sea?\nThe kept answer.', timestamp: at + 1, bookId: 'moby-dick', chapterNumber: 1, paragraphIndex: 2 }],
+  card: { id: 'react_quiz_1766900000000', kind: 'quiz', chapterNumber: 1, at, u: at, text: 'kept passage', anchor: { editionKey: 'original-en', chapterNumber: 1, paragraphIndex: 2, fromWord: 3, endParagraphIndex: 2, toWord: 9 } } }]
 
 let failed = 0
 const say = (ok, text, detail) => { if (!ok) failed += 1; console.log((ok ? 'ok   ' : 'FAIL ') + text + (ok ? '' : ' ' + JSON.stringify(detail))) }
@@ -87,6 +92,18 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
         const second = await question(page).catch(() => null)
         say(asked.length === 2 && asked[1]?.asked?.length === 3 && asked[1].asked[0].q === first && !!second && second !== first, label + ': another quiz asks new questions', { asked: asked.map(item => item?.asked ?? null), first, second })
       } catch (error) { say(false, label + ': the quiz ran', String(error).slice(0, 260)); await page.screenshot({ path: '/tmp/quiz.png' }).catch(() => {}) }
+      await context.close()
+    }
+    {
+      const { context, page } = await open({ 'tinct:chat-history:moby-dick': JSON.stringify(SAVED) })
+      try {
+        await press(page.locator('[data-testid="nr-margin-number"], [data-testid="nr-margin-note"], [data-testid="nr-paper-note"]').first())
+        const card = page.locator('[data-testid="nr-card"][data-kind="quiz"]'); await card.waitFor({ timeout: 5000 }); await page.waitForTimeout(500)
+        const text = await card.innerText(), box = await card.boundingBox()
+        say(text.includes('The kept answer.') && box.x >= 0 && box.x + box.width <= surface.size[0] && box.y >= 0 && box.y + box.height <= surface.size[1] + 1, label + ': a kept quiz opens from its number', { text, box })
+        await press(card.getByTestId('nr-close')); await page.waitForTimeout(400)
+        say(await card.count() === 0, label + ': and closes')
+      } catch (error) { say(false, label + ': the kept quiz ran', String(error).slice(0, 260)); await page.screenshot({ path: `/tmp/quiz-saved-${engine}-${surface.name}.png` }).catch(() => {}) }
       await context.close()
     }
   }
