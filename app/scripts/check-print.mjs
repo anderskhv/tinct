@@ -66,7 +66,14 @@ async function run(name, { nr, view, phone = false, dark = false }) {
     await page.goto(`${origin}/reader?layout=${phone ? 'phone' : 'desktop'}&view=${view}&sharedReader=1${nr ? '&newReader=1' : '&newReader=0'}`)
     if (nr) await readerReady(page); else await page.locator('.lab-hearing-line').first().waitFor()
     await page.waitForTimeout(2500)
-    if (view === 'margin') { await page.mouse.move(500, 500); await page.mouse.wheel(0, 640); await page.waitForTimeout(1200) }
+    if (view === 'margin') {
+      const down = () => page.evaluate(() => Math.max(...[...document.querySelectorAll('*')].map(node => node.scrollTop)))
+      const from = await down()
+      // On a busy machine the wheel can land long after it is sent: the place is read once it has.
+      await page.mouse.move(500, 500); await page.mouse.wheel(0, 640)
+      for (let i = 0; i < 60 && await down() < from + 600; i++) await page.waitForTimeout(250)
+      await page.waitForTimeout(1200)
+    }
     const place = () => page.evaluate(() => ({ scroll: [...document.querySelectorAll('body > :not(.tinct-print) *')].filter(node => node.scrollTop).map(node => Math.round(node.scrollTop)), address: location.search, title: document.title,
       top: [...document.querySelectorAll('.lab-hearing-word')].find(word => { const box = word.getBoundingClientRect(); return box.width && box.top > 60 && box.left > 0 })?.textContent }))
     const before = await place()
