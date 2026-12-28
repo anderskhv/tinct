@@ -126,15 +126,15 @@ describe('another device after its account is deleted', () => {
     expect(vi.mocked(fetch).mock.calls.slice(before).filter(([url, init]) => String(url).includes('issue_reports') && init?.method === 'POST')).toEqual([])
   })
 
-  it('running the admin deletion again clears a place that came back before the mark existed', async () => {
-    const w = world()
-    await (w.positions.getByName(GONE) as ReaderPositionCoordinator).update(GONE, JSON.parse(place(4)))
-    w.kv.set(`lab-position:${GONE}`, place(4))
+  it('running the admin deletion again clears a place that came back before the mark existed, however the id is typed', async () => {
+    const w = world(), id = 'abcdefab-1111-4111-8111-111111111111'
+    await (w.positions.getByName(id) as ReaderPositionCoordinator).update(id, JSON.parse(place(4)))
+    w.kv.set(`lab-position:${id}`, place(4))
     const answer = vi.mocked(fetch).getMockImplementation()!
     vi.mocked(fetch).mockImplementation(async (input, init) => String(input).includes('/auth/v1/admin/users/') ? new Response('{}', { status: 404 }) : answer(input, init))
-    const again = await handleAdminDeleteUser(new Request('https://tinct.app/api/admin/delete-user', { method: 'POST', body: JSON.stringify({ userId: GONE, confirmEmail: 'gone@tinct.app' }) }), w.env as unknown as AdminAccountsEnv, async () => true)
+    const again = await handleAdminDeleteUser(new Request('https://tinct.app/api/admin/delete-user', { method: 'POST', body: JSON.stringify({ userId: id.toUpperCase(), confirmEmail: 'gone@tinct.app' }) }), w.env as unknown as AdminAccountsEnv, async () => true)
     expect(await again.json()).toMatchObject({ ok: true, accountAlreadyDeleted: true })
-    expect(placeRows(w, GONE)).toEqual([])
+    expect(placeRows(w, id)).toEqual([])
     expect(w.kv.size).toBe(0)
   })
 

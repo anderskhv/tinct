@@ -172,7 +172,7 @@ async function getAll(env: AdminAccountsEnv, table: string, filter: string, orde
 type Resolved = { account: Account } | { error: string; status: number }
 
 export async function resolveAccount(env: AdminAccountsEnv, body: Record<string, unknown>): Promise<Resolved> {
-  let userId = typeof body.userId === 'string' ? body.userId.trim() : ''
+  let userId = typeof body.userId === 'string' ? body.userId.trim().toLowerCase() : ''
   const email = normalizeEmail(body.email)
   if (!userId && email) {
     const res = await supabaseGet(env, `profiles?email=eq.${encodeURIComponent(email)}&select=id&limit=2`)
@@ -532,13 +532,15 @@ export async function handleAdminDeleteUser(request: Request, env: AdminAccounts
   const confirmEmail = normalizeEmail(body.confirmEmail)
   if (!confirmEmail) return reply({ error: 'confirmEmail is required' }, 400, request)
 
-  const resolved = await resolveAccount(env, { userId: body.userId.trim() })
+  // Stores are named by the id as Supabase writes it, in lower case.
+  const userId = body.userId.trim().toLowerCase()
+  const resolved = await resolveAccount(env, { userId })
   let account: Account
   if ('error' in resolved) {
     if (resolved.status !== 404) return reply({ error: resolved.error }, resolved.status, request)
     // Neither auth user nor profile exists: an earlier run already removed the
     // account. Re-running only clears leftovers still keyed by its id.
-    account = { userId: body.userId.trim(), email: null, authUser: null, profile: null }
+    account = { userId, email: null, authUser: null, profile: null }
   } else {
     account = resolved.account
     if (!account.email) return reply({ error: 'Account has no email to confirm against' }, 409, request)

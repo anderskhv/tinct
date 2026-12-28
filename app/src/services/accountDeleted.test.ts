@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // TIN-29, 28 Dec 2026: a phone still signed in to a deleted account went on looking signed in.
-const auth = vi.hoisted(() => ({ user: null as string | null, getSession: vi.fn(), signOut: vi.fn() }))
+const KEY = 'sb-qa-auth-token'
+const auth = vi.hoisted(() => ({ storageKey: 'sb-qa-auth-token', getSession: vi.fn(), signOut: vi.fn() }))
 vi.mock('./supabase', () => ({ supabase: { auth } }))
 import { LAB_DEVICE_USER_KEY } from '../lab/labDeviceIdentity'
 import { LAB_POSITION_STORAGE_KEY } from '../lab/labPosition'
@@ -14,6 +15,7 @@ import { unsealForTests } from './signOutSeal'
 const GONE = '11111111-1111-4111-8111-111111111111', NEXT = '22222222-2222-4222-8222-222222222222'
 const bearer = (sub: string) => ({ Authorization: `Bearer h.${Buffer.from(JSON.stringify({ sub, name: 'Søren' })).toString('base64url')}.s` })
 const deleted = () => Response.json({ error: 'Unauthorized', reason: 'account_deleted' }, { status: 401 })
+const signIn = (id: string) => localStorage.setItem(KEY, JSON.stringify({ access_token: 't', refresh_token: 'r', user: { id } }))
 const settle = () => new Promise(done => setTimeout(done, 20))
 
 function page(answer: () => Response) {
@@ -24,9 +26,10 @@ function page(answer: () => Response) {
 }
 
 beforeEach(() => {
-  auth.user = GONE
-  auth.getSession.mockImplementation(async () => ({ data: { session: auth.user ? { user: { id: auth.user } } : null } }))
-  auth.signOut.mockImplementation(async (options?: { scope?: string }) => { if (options?.scope !== 'local') return { error: new Error('403') }; auth.user = null; return { error: null } })
+  // Supabase cannot be reached: neither call ever answers.
+  auth.getSession.mockImplementation(() => new Promise(() => {}))
+  auth.signOut.mockImplementation(() => new Promise(() => {}))
+  signIn(GONE)
   localStorage.setItem(LAB_POSITION_STORAGE_KEY, '{"books":{}}')
   localStorage.setItem('tinct:chat', 'words')
   localStorage.setItem(LAB_DEVICE_USER_KEY, GONE)
@@ -35,12 +38,12 @@ beforeEach(() => {
 afterEach(() => { unsealForTests(); localStorage.clear(); vi.clearAllMocks() })
 
 describe('the answer that the account is deleted', () => {
-  it('signs the device out, keeps nothing of the account and opens the library', async () => {
+  it('signs the device out with Supabase out of reach, keeps nothing of the account and opens the library', async () => {
     const { win, go, asked } = page(deleted)
     const response = await win.fetch('/api/lab-position', { headers: bearer(GONE) })
     expect(await response.json()).toMatchObject({ reason: 'account_deleted' })
     await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/library'))
-    expect(auth.user).toBeNull()
+    expect(auth.signOut).not.toHaveBeenCalled()
     expect(Object.keys(localStorage)).toEqual([LAB_PREFS_KEY])
     localStorage.setItem(LAB_POSITION_STORAGE_KEY, 'the save made while leaving')
     expect(localStorage.getItem(LAB_POSITION_STORAGE_KEY)).toBeNull()
@@ -67,12 +70,13 @@ describe('the answer that the account is deleted', () => {
   })
 
   it('touches nothing once another reader has signed in here', async () => {
-    auth.user = NEXT
     const { win, go } = page(deleted)
-    await win.fetch('/api/lab-position', { headers: bearer(GONE) })
+    const asking = win.fetch('/api/lab-position', { headers: bearer(GONE) })
+    signIn(NEXT)
+    await asking
     await settle()
     expect(go).not.toHaveBeenCalled()
-    expect(auth.signOut).not.toHaveBeenCalled()
+    expect(localStorage.getItem(KEY)).toContain(NEXT)
     expect(localStorage.getItem('tinct:chat')).toBe('words')
   })
 })
