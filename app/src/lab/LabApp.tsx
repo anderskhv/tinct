@@ -6881,7 +6881,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (keyboardPageTurnsBlocked || (desktopAskOpen && !dockedAskAllowsKeys) || callOpen || bookSwitcherOpen || superMenuOpen || superSheet !== null || accountPrompt !== null) return
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || document.documentElement.dataset.tinctCommandsOpen === 'true') return
-      const direction = labKeyboardPageDirection(event.key)
+      const direction = labKeyboardPageDirection(event.key, event.shiftKey)
       if (direction == null) return
       const target = event.target as HTMLElement | null
       if (target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.closest('[role=slider]') || target.isContentEditable)) return
