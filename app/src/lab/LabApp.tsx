@@ -312,6 +312,7 @@ import { choosePdfPageAt, PDF_PAGES_EDITION_KEY, showPdfPageAt } from './userBoo
 import { chooseEpubMargin, EPUB_MARGIN_EDITION_KEY } from './userBook/epubView'
 import type { LoadedUserBook } from './userBook/userBookStore'
 import { readerMediaSession, readerMediaMetadata } from '../utils/readerMediaSession'
+import { useHeardBookTitle } from './useHeardBookTitle'
 import { continueHandoff } from '../preReader/continueHandoff'
 import { ownQuickBookRows, quickBookCompletedIds, quickBookPositions, quickBookRows, withOwnBookRows, type QuickAddedBooks, type QuickBookCatalogueEntry, type QuickBookRow } from '../preReader/quickBookSwitcher'
 import { ownContinueReading, readOwnShelf } from './userBook/ownShelf'
@@ -2127,11 +2128,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   )
   /** Nothing can be heard here: the player refuses to start, and Listen from here's gutter ▶ is never offered. */
   const listenPlaybackUnavailable = (privateBook && !ownNarration) || Boolean(temporaryHold) || (narrationInfo?.provider === 'grok' && streamedNarrationEdition ? !narrationOption : narrationOption || retainedBella ? false : audioUnavailable)
+  const heardBookTitle = useHeardBookTitle(book.bookId || 'bible', editionNarrationLanguage, book.bookTitle)
   const listen = useLabListen({
     guardPlaybackRequests: true,
     playbackUnavailable: listenPlaybackUnavailable,
     bookId: listenSource.bookId,
-    bookTitle: book.bookTitle,
+    bookTitle: heardBookTitle,
     // The lock screen's second line (F1): the author, never for an own book.
     author: privateBook ? undefined : getBook(listenSource.bookId || book.bookId || 'bible')?.author,
     chapterTitle: book.chapterLabel,
