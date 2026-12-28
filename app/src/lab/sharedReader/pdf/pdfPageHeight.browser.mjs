@@ -26,7 +26,10 @@ for(const e of [chromium,webkit]){
   await p.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<style>html,body,#app{height:100%;margin:0;}</style><div id="app"></div>'}))
   p.on('pageerror',err=>console.error(err.message.slice(0,90)))
   await p.goto('http://127.0.0.1/')
-  for(const f of result.outputFiles)await (f.path.endsWith('.css')?p.addStyleTag({content:f.text}):p.addScriptTag({content:f.text}))
+  // Styles first, as the app loads them: without them the pages cannot scroll yet, and the start place is lost.
+  const css=f=>f.path.endsWith('.css')
+  for(const f of result.outputFiles.filter(css))await p.addStyleTag({content:f.text})
+  for(const f of result.outputFiles.filter(f=>!css(f)))await p.addScriptTag({content:f.text})
   await p.locator('[data-page="3"][data-ready="true"]').waitFor()
   await p.waitForTimeout(330)
   const state=()=>p.evaluate(()=>{const el=document.querySelector('.pdf-original__scroll'),sheet=document.querySelector('.pdf-original__slot[data-page="3"]');return [el.scrollTop,el.scrollHeight-el.clientHeight,sheet.offsetTop,sheet.offsetHeight,window.reports.at(-1)]})
