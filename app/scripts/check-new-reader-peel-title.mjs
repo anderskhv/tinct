@@ -17,7 +17,8 @@ const base = value('--base', 'http://127.0.0.1:3210'), engine = args.includes('-
 const [width, height] = value('--size', '1440x900').split('x').map(Number), theme = args.includes('--dark') ? 'dark' : 'light', only = value('--only', '').split(',').filter(Boolean)
 const IPAD = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15'
 const slow = engine === 'webkit' ? 3 : 1
-const browser = await markInternal(await playwright[engine].launch())
+// Without a mouse of its own, Firefox on a server says there is none, and draws no leather book.
+const browser = await markInternal(await playwright[engine].launch(engine === 'firefox' ? { firefoxUserPrefs: { 'ui.primaryPointerCapabilities': 6, 'ui.allPointerCapabilities': 6 } } : {}))
 let failed = 0
 const check = (pass, name, detail) => { if (!pass) failed++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${pass ? '' : ' ' + JSON.stringify(detail)?.slice(0, 500)}`) }
 
