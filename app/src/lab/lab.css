@@ -2357,8 +2357,10 @@
 }
 /* A verse number with no text after it is not drawn (labBareVerseMarkers): its word span is left empty. A paragraph
    that holds nothing else (the WEB's Romans 16 ends on "26 27") then draws nothing, and takes no room either: no
-   paragraph gap before the chapter's end. The same rule sets the measured page, so the two agree. */
-.lab .lab-hearing-line:not(:has(.lab-hearing-word:not(:empty), .lab-word-fragment)):has(.lab-hearing-word:empty) {
+   paragraph gap before the chapter's end. The same rule sets the measured page, so the two agree.
+   Asked of the paragraph's own children only: a :has() on any word below it made WebKit restyle every paragraph on the
+   page each time a page was tried (33 ms a trial instead of 3; a turned iPad stood empty for seconds). */
+.lab .lab-hearing-line:has(> .lab-hearing-word:empty):not(:has(> :not(.lab-hearing-word:empty))) {
   margin-top: 0;
   margin-bottom: 0;
 }
