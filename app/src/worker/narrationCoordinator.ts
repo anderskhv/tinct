@@ -12,10 +12,19 @@ export class NarrationCoordinator extends DurableObject {
     this.ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS lease (id INTEGER PRIMARY KEY, token TEXT, expires INTEGER)')
     this.ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS spend (day TEXT PRIMARY KEY, bytes INTEGER NOT NULL)')
   }
-  claim(token: string): boolean {
+  /** Held for `ms` from now; the holder claims again to hold it longer. */
+  claim(token: string, ms = 120_000): boolean {
     const now = Date.now()
-    this.ctx.storage.sql.exec('INSERT INTO lease VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET token=excluded.token, expires=excluded.expires WHERE lease.expires <= ?', token, now + 120000, now)
+    this.ctx.storage.sql.exec('INSERT INTO lease VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET token=excluded.token, expires=excluded.expires WHERE lease.expires <= ? OR lease.token = excluded.token', token, now + ms, now)
     return this.ctx.storage.sql.exec<{ token: string }>('SELECT token FROM lease WHERE id=1').one().token === token
+  }
+  /** Holds on to a claim before each paid try: false once another maker has had it, even if that one has since let go. */
+  renew(token: string, ms: number): boolean {
+    return this.ctx.storage.transactionSync(() => {
+      const held = this.ctx.storage.sql.exec<{ token: string }>('SELECT token FROM lease WHERE id=1').toArray()[0]?.token === token
+      if (held) this.ctx.storage.sql.exec('UPDATE lease SET expires=? WHERE id=1', Date.now() + ms)
+      return held
+    })
   }
   release(token: string): void {
     this.ctx.storage.sql.exec('DELETE FROM lease WHERE id=1 AND token=?', token)

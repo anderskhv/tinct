@@ -20,6 +20,7 @@ import { isValidUUID } from './worker/lib/security'
 import { supabaseGet } from './worker/lib/supabase'
 import { handleAudioFile, handleAudioManifest, parseByteRange } from './worker/routes/audio'
 import { handleNarration } from './worker/routes/narration'
+import { keepMaking } from './worker/lib/narrationLease'
 import { handleOwnAudio, handleOwnEnsure } from './worker/routes/ownBookNarration'
 import { handleOwnCatchUp } from './worker/routes/ownCatchUp'
 import { handleOwnTextRepair } from './worker/routes/ownTextRepair'
@@ -467,7 +468,7 @@ const worker = {
     }
 
     // Read-aloud of a reader's own book: separate routes, storage and budget (ownBookNarration.ts).
-    if (url.pathname === '/api/narration/own/ensure') return handleOwnEnsure(request, env, ctx, { verifyUser, verifySiteAdmin, checkRateLimit })
+    if (url.pathname === '/api/narration/own/ensure') return keepMaking(ctx, hold => handleOwnEnsure(request, env, ctx, { verifyUser, verifySiteAdmin, checkRateLimit }, hold))
     if (url.pathname === '/api/narration/own/audio') return handleOwnAudio(request, env, Date.now())
     // Catch me up on a reader's own book: one chapter per request, recap kept privately (ownCatchUp.ts).
     if (url.pathname === '/api/own-catch-up') return handleOwnCatchUp(request, env, ctx, { verifyUser, checkRateLimit, allowsAi: allowsAi('catch_up') })
