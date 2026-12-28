@@ -328,7 +328,9 @@ async function sourceParityNew(page, output, hex, savedQuiz) {
   await open.getByTestId('source-margin-minimise').click()
   await page.getByTestId('nr-header-t').click()
   await page.locator('[data-testid="nr-menu-row"][data-row="ai-settings"]').click()
-  await page.getByTestId('ai-settings-angle').waitFor()
+  await page.getByRole('tab', { name: 'This book', exact: true }).click()
+  await page.locator('#nr-settings-angle').fill('What the method assumes')
+  assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('tinct:reading-angle:userbook-')).map(key => JSON.parse(localStorage.getItem(key))).join('|')), 'What the method assumes', 'the reading angle is set in AI settings, for this book')
   console.log(`Original PDF in the new design passed: Primer · Summary by the heading, no start list, saved quiz opens, reading angle in AI settings. ${output}`)
 }
 
