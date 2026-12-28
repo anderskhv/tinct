@@ -26,6 +26,9 @@
  *       partial answer; the answer then comes whole into the card where it stands
  *   W9  a submitted desktop Ask immediately shows its question and ⁂ in the destination card.
  *       Follow-ups wait below their question, never on Send. Reduced motion keeps the waiting mark still.
+ *   W10 a Primer or a Summary longer than the room its sheet kept (Anders, 28 Dec 2026: "the primer kinda jumps a bit when
+ *       it finally loads"): the heading glides up once, never most of the way in one frame, the field stays where it
+ *       was, and the text fades in; with reduced motion and on e-ink it stands grown at once
  *
  * Built dist served on 127.0.0.1; every AI route is answered here after the delay (no AI call leaves the machine);
  * every other host is stubbed; service workers blocked; headless and muted.
@@ -101,7 +104,7 @@ async function open(layout, { paragraph = 2, reducedMotion, fail = false, eink =
     if (url.pathname === '/api/lab-chapter-notes') {
       state.notes += 1
       await wait(DELAY)
-      return route.fulfill({ status: 200, json: { beats: [{ title: 'What happens', text: SUMMARY }] } })
+      return route.fulfill({ status: 200, json: { beats: state.beats ?? [{ title: 'What happens', text: SUMMARY }] } })
     }
     if (url.pathname === '/api/edition-patches') return route.fulfill({ status: 200, json: [] })
     return route.fulfill({ status: 404, json: {} })
@@ -706,6 +709,41 @@ for (const layout of LAYOUTS.filter(item => item.margin)) {
   const still = await page.locator('.nr-ask-stars .nr-stars').evaluate(el => [el.children.length, ...[...el.children].map(star => getComputedStyle(star).animationName)])
   ok('W9 reduced motion: the stars stay still', still[0] === 3 && still.slice(1).every(name => name === 'none'), still)
   ok('reduced motion (margin reader): no page errors', errors.length === 0, errors)
+  await context.close()
+}
+
+// W10: an answer longer than the room the phone's sheet kept.
+const LONG = ['In this book', 'How it is built', 'Watch for'].map(title => ({ title, text: `${SUMMARY} ${SUMMARY}` }))
+for (const layout of LAYOUTS.filter(item => item.phone)) for (const mode of [{}, { reducedMotion: 'reduce' }, { eink: true }]) for (const kind of mode.eink ? ['primer'] : ['primer', 'summary']) {
+  const still = !!(mode.reducedMotion || mode.eink), tag = `phone long ${kind}${mode.eink ? ' (e-ink)' : still ? ' (reduced motion)' : ''}`
+  const { context, page, state, errors } = await open(layout, { paragraph: 0, ...mode })
+  state.beats = LONG
+  await page.locator(`[data-testid="nr-primer-line-${kind}"]:visible`).first().tap()
+  await page.locator('.nr-card.is-sheet .nr-ask-stars').waitFor()
+  await page.waitForTimeout(900)
+  await page.evaluate(() => {
+    window.__grow = []
+    const look = () => {
+      const card = document.querySelector('.nr-card.is-sheet'), answer = card?.querySelector('.nr-card-answer')
+      if (card) window.__grow.push({ t: performance.now(), head: card.querySelector('.nr-card-head').getBoundingClientRect().top, field: card.querySelector('.nr-ask').getBoundingClientRect().bottom, ink: answer ? Number(getComputedStyle(answer).opacity) : null })
+      if (window.__grow.length < 600) requestAnimationFrame(look)
+    }
+    look()
+  })
+  await page.locator('.nr-card.is-sheet .nr-card-answer').waitFor({ timeout: 15000 })
+  await page.waitForTimeout(1000)
+  const frames = await page.evaluate(() => window.__grow)
+  const at = frames.findIndex(frame => frame.ink !== null), before = frames[at - 1], after = frames.slice(at), last = after.at(-1), grown = before.head - last.head
+  ok(`${tag} W10: the answer needs a taller sheet`, grown > 60, grown)
+  if (still) ok(`${tag} W10: it stands grown at once, its text whole`, after.every(frame => Math.abs(frame.head - last.head) < .5 && frame.ink === 1))
+  else {
+    const early = after.filter(frame => frame.t - after[0].t < 40), ended = after.find(frame => Math.abs(frame.head - last.head) < .5)
+    ok(`${tag} W10: the heading glides up once, less than a fifth of the way in the first 40 ms`, early.every(frame => before.head - frame.head < grown / 5) && after.every((frame, i) => !i || frame.head <= after[i - 1].head + .01) && ended.t - after[0].t > 250, { early: early.map(frame => Math.round(before.head - frame.head)), of: Math.round(grown), ms: Math.round(ended.t - after[0].t) })
+    ok(`${tag} W10: the field stays where it was`, after.every(frame => Math.abs(frame.field - before.field) < 1), [...new Set(after.map(frame => Math.round(frame.field - before.field)))])
+    ok(`${tag} W10: the text fades in`, after[0].ink < .1 && last.ink === 1 && after.some(frame => frame.ink > .2 && frame.ink < .8), after.slice(0, 5).map(frame => frame.ink))
+  }
+  ok(`${tag}: no page errors`, errors.length === 0, errors)
+  await shot(page, `phone-long-${kind}${still ? '-still' : ''}`)
   await context.close()
 }
 

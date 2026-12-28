@@ -143,8 +143,9 @@ export interface NrAiCardProps {
   onRemove?: () => void
 }
 
-/** The phone sheet's one rise (the approved mock, 18 Dec 2026). */
-const RISE = '300ms cubic-bezier(.19, .86, .25, 1)'
+/** A sheet that stood through its wait grows into a longer answer softly (Anders, 28 Dec 2026: "the primer kinda jumps a
+ *  bit when it finally loads"): slow at both ends, where the sheet's entrance curve took half the way in one frame. */
+const GROW = { duration: 420, easing: 'cubic-bezier(.45, 0, .2, 1)' }
 const stillMotion = () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-eink') === 'true')
 
 type Place = { left: number; top: number; width?: number; side?: 'below' | 'above'; arrow?: number; max?: number; scroll?: boolean; line?: number; fit?: number }
@@ -418,7 +419,9 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     return () => { observer?.disconnect(); window.removeEventListener('resize', again) }
   }, [placement, held])
   /** The card's own answer has come into a sheet that already stood (an Ask card's first answer, Try again): the sheet
-   *  has that answer's height at once and rises into it by moving alone, once. Never shorter than it stood. */
+   *  has that answer's height at once and rises into it by moving alone, once, its field staying where it was and the
+   *  answer fading in. Never shorter than it stood. */
+  const growing = useRef<Animation[]>([])
   const riseInto = useCallback(() => {
     const card = ref.current
     if (!card || placement !== 'sheet') return
@@ -429,13 +432,13 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     const natural = card.getBoundingClientRect().height
     if (kept) card.style.height = `${Math.max(before, natural)}px`
     stood.current = Math.max(before, natural)
-    if (natural - before < .5 || stillMotion()) return
+    const grown = natural - before
+    if (grown < .5 || stillMotion() || !card.animate) return
     card.style.animation = 'none'
-    card.style.transition = 'none'
-    card.style.transform = `translateY(${natural - before}px)`
-    void card.offsetHeight
-    card.style.transition = `transform ${RISE}`
-    card.style.transform = ''
+    growing.current = [card.animate([{ transform: `translateY(${grown}px)` }, { transform: 'none' }], GROW)]
+    const field = card.querySelector('.nr-ask')
+    if (field) growing.current.push(field.animate([{ transform: `translateY(${-grown}px)` }, { transform: 'none' }], GROW))
+    for (const answer of card.querySelectorAll('.nr-card-answer')) growing.current.push(answer.animate([{ opacity: 0 }, { opacity: 0, offset: .25 }, { opacity: 1 }], { ...GROW, easing: 'linear' }))
   }, [placement])
   useLayoutEffect(() => {
     if (held) return
@@ -563,6 +566,7 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     if (!card) return
     let drag: { y: number; dy: number; at: number; live: boolean } | null = null
     const start = (event: TouchEvent) => {
+      for (const animation of growing.current.splice(0)) animation.cancel()
       if (event.touches.length !== 1) { drag = null; return }
       const target = event.target as Element | null
       // From the top of its scroll, or from its grab and head: otherwise the finger scrolls the answer. A field keeps
