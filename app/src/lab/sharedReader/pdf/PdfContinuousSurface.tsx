@@ -3,7 +3,7 @@ import {
   drawTextLayer, openExistingPdf, pdfOriginalFollowRect, pdfOriginalOutline, pdfPageFraction,
   projectPdfSelection, visiblePdfHighlightRects,
   type PdfOriginalDocument, type PdfOriginalFollow, type PdfOriginalPage,
-  type PdfOriginalPlace, type PdfOriginalSelection, type PdfOriginalSurfaceProps,
+  type PdfOriginalPlace, type PdfOriginalSelection, type PdfOriginalSurfaceProps, type PdfSelectionRect,
 } from './PdfOriginalSurface'
 import { readPdfOriginalSelection, readPdfOriginalWord, markPdfTextFurniture, paintPdfOriginalSelection } from './pdfOriginalSelection'
 import { findPdfHeading, placePdfHeadingActions, type PdfHeadingActions } from './pdfHeadingGeometry'
@@ -73,7 +73,7 @@ function PdfSheet({ pdf, number, width, height, highlights, follow, onText, onSe
   const [ready, setReady] = useState(false)
   const [headingRects, setHeadingRects] = useState<Array<{ heading: PdfHeadingActions; selection: PdfOriginalSelection }>>([])
   const [shownHeading, setShownHeading] = useState<string | null>(null)
-  const [heard, setHeard] = useState<ReturnType<typeof pdfOriginalFollowRect>>(null)
+  const [heard, setHeard] = useState<PdfSelectionRect[]>([])
   const items = useRef<Awaited<ReturnType<PdfOriginalPage['getTextContent']>>['items']>([])
   useEffect(() => {
     const surface = canvas.current, text = layer.current
@@ -118,7 +118,8 @@ function PdfSheet({ pdf, number, width, height, highlights, follow, onText, onSe
     // Width is the exact rendered sheet size. Changing it invalidates the old text geometry.
   }, [pdf, number, width, onSize, onReady, onText, onError])
   useEffect(() => {
-    setHeard(ready && follow && layer.current ? pdfOriginalFollowRect(layer.current, items.current, follow, number) : null)
+    const text = layer.current
+    setHeard(ready && follow && text ? [follow.wordIndex, follow.tailIndex ?? -1].flatMap(wordIndex => { const rect = pdfOriginalFollowRect(text, items.current, { ...follow, wordIndex }, number); return rect ? [rect] : [] }) : [])
   }, [ready, follow, number])
   useLayoutEffect(() => {
     const text = layer.current
@@ -146,7 +147,7 @@ function PdfSheet({ pdf, number, width, height, highlights, follow, onText, onSe
     <canvas ref={canvas} aria-hidden="true" />
     <div className="pdf-original__highlights" aria-hidden="true">{ready && visiblePdfHighlightRects(highlights, number).map(rect =>
       <span key={rect.id} className="pdf-original__highlight" style={{ left: `${rect.left * 100}%`, top: `${rect.top * 100}%`, width: `${rect.width * 100}%`, height: `${rect.height * 100}%`, backgroundColor: rect.color, ...(rect.box ? { opacity: .55 } : {}) }} />
-    )}{heard && <span className="pdf-original__follow" style={{ left: `${heard[1] * 100}%`, top: `${heard[2] * 100}%`, width: `${heard[3] * 100}%`, height: `${heard[4] * 100}%` }} />}</div>
+    )}{heard.map((rect, index) => <span key={index} className="pdf-original__follow" style={{ left: `${rect[1] * 100}%`, top: `${rect[2] * 100}%`, width: `${rect[3] * 100}%`, height: `${rect[4] * 100}%` }} />)}</div>
     <div className="pdf-original__text" ref={layer} />
     <div className="pdf-original__card-lines" aria-hidden="true">{ready && cards.filter(card => card.kind !== 'figure').flatMap(card => (card.rects ?? []).filter(rect => rect.length === 5 && rect[0] === number && rect[3] > 0 && rect[4] > 0).map((rect, index) => <span key={card.id + index} data-card-id={card.id} data-active={card.id === activeCardId} style={{ left: `${rect[1] * 100}%`, top: `${(rect[2] + rect[4]) * 100}%`, width: `${rect[3] * 100}%` }} />))}</div>
     {inlineActions && headingRects.map(({ heading, selection }) => {
