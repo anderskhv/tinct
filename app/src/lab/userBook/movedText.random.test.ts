@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ChatConversation } from '../../types'
 import type { LabHighlight } from '../labHighlights'
-import { knowEarlierText, movedPlace, movedRange } from './movedText'
+import { knowEarlierText, movedChapter, movedPlace, movedRange } from './movedText'
 import { pdfPlaceConverter, readPdfTextPlace } from './pdfEditions'
 import { pageOfTextPlace } from './pdfAnchors'
 import { cardConversationId } from '../marginPreview/marginPreviewCards'
@@ -96,6 +96,37 @@ it('a margin note stands beside its own word or nowhere, and a place on its word
   expect(kept).toBeGreaterThan(asked * .7)
 }, 60_000)
 
+it('a chapter is the one that begins as it began or carries its title alone, and never two of them the same', () => {
+  const wrong: string[] = []
+  let asked = 0, found = 0
+  for (const noise of [0, .03, .08]) for (let seed = 1; seed <= 150; seed++) {
+    const roll = dice(seed * 8191), { old, now } = twice(roll, noise), titles = [roll.pick(['Pages 1–2', 'One', 'Notes']), 'Two', roll.pick(['Pages 3–4', 'Notes', 'Three']), 'Four']
+    const chapterOf = new Map<number, number>(), starts = [0, 4, 9, 14]
+    old.forEach((paragraph, i) => paragraph.words.forEach(word => chapterOf.set(word.id, starts.filter(at => at <= i).length)))
+    const split = (text: Paragraph[], cuts: Array<{ at: number; title: string }>) => ({ ...book('ocr', 2, text), chapters: cuts.map((cut, i) => { const own = text.slice(cut.at, cuts[i + 1]?.at)
+      return { number: i + 1, title: cut.title, paragraphs: own.map(paragraph => paragraph.words.map(word => word.text).join(' ')), pages: own.map(paragraph => paragraph.page) } }) })
+    const before = { ...split(old, starts.map((at, i) => ({ at, title: titles[i] }))), converter: 10, source: 'pdf' as const }
+    // The new text finds some of the beginnings, misses others, and may set one where no chapter began.
+    const cuts = [{ at: 0, title: roll.next() < .5 ? titles[0] : 'Own' }]
+    now.forEach((paragraph, i) => { const own = chapterOf.get(paragraph.words[0].id), last = i && chapterOf.get(now[i - 1].words.at(-1)!.id)
+      if (i && (own && last && own !== last ? roll.next() < .7 : roll.next() < .08)) cuts.push({ at: i, title: own && roll.next() < .5 ? titles[own - 1] : 'Another' }) })
+    const edition = split(now, cuts), taken = new Set<number>()
+    knowEarlierText(edition, before)
+    for (let chapter = 1; chapter <= 4; chapter++) {
+      asked++
+      const at = movedChapter(edition, 10, chapter)
+      if (at === null) continue
+      found++
+      if (taken.has(at)) wrong.push(`${seed}/${noise}: two at ${at}`)
+      taken.add(at)
+      const own = now.slice(cuts[at - 1].at, cuts[at]?.at).flatMap(paragraph => paragraph.words.flatMap(word => chapterOf.get(word.id) ?? []))
+      if (own.length && cuts[at - 1].title !== titles[chapter - 1] && own[0] !== chapter) wrong.push(`${seed}/${noise}: ${chapter} at ${at}, which begins in ${own[0]}`)
+    }
+  }
+  expect(wrong).toEqual([])
+  expect(found).toBeGreaterThan(asked / 3)
+}, 60_000)
+
 it('a place is found at its words in the end, whichever record knew it and whenever the earlier text arrives', () => {
   const wrong: string[] = []
   for (let seed = 1; seed <= 400; seed++) {
@@ -127,8 +158,17 @@ it('two devices, any order: nothing is lost, deleted unasked or on other words, 
   try {
     for (let seed = FIRST; seed < FIRST + RUNS; seed++) {
       const roll = dice(seed * 104729), { old, now } = twice(roll, .03), steps: string[] = []
+      // Chapters begin where they will in each text: some beginnings are the same, some are not.
+      const oldCuts = [0, 1 + roll.int(8), 9 + roll.int(8)], idAt = (text: Paragraph[], i: number) => text[i].words.find(word => word.id >= 0)?.id
+      const newCuts = now.flatMap((_, i) => !i || (oldCuts.some(at => at && idAt(old, at) === idAt(now, i)) ? roll.next() < .7 : roll.next() < .05) ? [i] : [])
+      const cutsOf = (text: Paragraph[]) => text === old ? oldCuts : newCuts
+      const inChapters = (edition: UserBookEdition, text: Paragraph[]): UserBookEdition => { const cuts = cutsOf(text), { paragraphs, pages } = edition.chapters[0]
+        return { ...edition, chapters: cuts.map((at, i) => ({ number: i + 1, title: `${edition.source} ${i + 1}`, paragraphs: paragraphs.slice(at, cuts[i + 1]), pages: pages!.slice(at, cuts[i + 1]) })) } }
+      /** Paragraph numbers of the whole text, from a chapter's. */
+      const flat = <T extends { chapterNumber: number; paragraphIndex: number; endParagraphIndex: number }>(text: Paragraph[], r: T): T => { const at = cutsOf(text)[r.chapterNumber - 1]; return { ...r, paragraphIndex: r.paragraphIndex + at, endParagraphIndex: r.endParagraphIndex + at } }
+      const beginning = (text: Paragraph[], chapter: number) => { const cuts = cutsOf(text), at = cuts[chapter - 1]; return text.slice(at, Math.min(at + 2, cuts[chapter] ?? text.length)).flatMap(paragraph => paragraph.words.map(word => word.id)).filter(id => id >= 0) }
       const say = (what: string) => { const known = wrong.get(what) ?? []; known.push(`${seed}: ${steps.join(' ')}`); wrong.set(what, known) }
-      type Truth = { words: Set<number>; point: boolean; long: boolean; device: number; at: number; gone: number; marker: string }
+      type Truth = { words: Set<number>; chapter?: boolean; point: boolean; long: boolean; device: number; at: number; gone: number; marker: string }
       const truth = new Map<string, Truth>(), server = { marks: [] as TextItem[], cards: [] as OwnTextCardItem[], marksRev: 1, cardsRev: 1 }
       let made = 0, offline = false
       const fetchImpl = (async (url: RequestInfo | URL, init?: RequestInit) => {
@@ -143,10 +183,12 @@ it('two devices, any order: nothing is lost, deleted unasked or on other words, 
       }) as typeof fetch
       /** The words at a range of one of the two texts. */
       const own = (known: Truth) => (id: number) => known.words.has(id)
-      const idsAt = (text: Paragraph[], r: { paragraphIndex: number; fromWord: number; endParagraphIndex: number; toWord: number }, point = false) => text.slice(r.paragraphIndex, r.endParagraphIndex + 1)
+      const idsIn = (text: Paragraph[], r: { paragraphIndex: number; fromWord: number; endParagraphIndex: number; toWord: number }, point = false) => text.slice(r.paragraphIndex, r.endParagraphIndex + 1)
         .flatMap((paragraph, i) => paragraph.words.slice(i ? 0 : r.fromWord, r.paragraphIndex + i === r.endParagraphIndex ? (point ? r.fromWord + 1 : r.toWord) : undefined)).map(word => word.id)
+      const idsAt = (text: Paragraph[], r: { chapterNumber: number; paragraphIndex: number; fromWord: number; endParagraphIndex: number; toWord: number }, known: Truth) =>
+        known.chapter ? beginning(text, r.chapterNumber) : idsIn(text, flat(text, r), known.point)
       const devices = [0, 1].map(() => {
-        const before = book('pdf', 10, old), after = book('ocr', 2, now)
+        const before = inChapters(book('pdf', 10, old), old), after = inChapters(book('ocr', 2, now), now)
         return { storage: new Map([['sb-test-auth-token', JSON.stringify({ user: { id: OWNER } })]]), before, after, edition: before, full: false,
           marks: null as unknown as OwnTextMarksSync, cards: null as unknown as OwnTextCardsSync, list: [] as LabHighlight[], rows: [] as ChatConversation[], waiting: [] as Array<() => void> }
       })
@@ -170,15 +212,20 @@ it('two devices, any order: nothing is lost, deleted unasked or on other words, 
       const place = (d: typeof devices[0], length = 1 + roll.int(6)) => {
         const text = textOf(d)
         for (;;) { const p = roll.int(text.length), words = text[p].words, from = roll.int(words.length), chosen = words.slice(from, from + length)
-          if (chosen.every(word => word.id >= 0)) return { range: { chapterNumber: 1, paragraphIndex: p, fromWord: from, endParagraphIndex: p, toWord: from + chosen.length }, chosen } }
+          if (chosen.every(word => word.id >= 0)) { const cuts = cutsOf(text), chapter = cuts.filter(at => at <= p).length, own = p - cuts[chapter - 1]
+            return { range: { chapterNumber: chapter, paragraphIndex: own, fromWord: from, endParagraphIndex: own, toWord: from + chosen.length }, chosen } } }
       }
       const act: Record<string, (d: typeof devices[0]) => void | Promise<void>> = {
         other: () => use(1 - here),
         mark: d => { const point = roll.next() < .3, long = roll.next() < .25, { range, chosen } = place(d, point ? 1 : undefined), id = `hl-${1000 + made}-m${made++}`, at = ++clock, n = here
           d.list = [...d.list, { id, bookId: userBookId(HEX), editionKey: 'own-en', ...range, ...(point ? { toWord: range.fromWord } : {}), text: point ? '' : chosen.map(word => word.text).join(' '), color: 'gold', updatedAt: at, ...(point || long ? { note: (long ? 'n'.repeat(4001) : 'note') + at } : {}) }]
           d.waiting.push(() => truth.set(id, { words: new Set(chosen.map(word => word.id)), point, long, device: n, at, gone: 0, marker: point || long ? String(at) : '' })); saveMarks(d) },
-        card: d => { const long = roll.next() < .25, { range, chosen } = place(d), id = `card-${made++}`, at = ++clock, conversation = cardConversationId(id), messages = [{ id: `${conversation}:0`, role: 'assistant' as const, content: (long ? 'c'.repeat(12_001) : 'An answer.') + at, timestamp: at, bookId: userBookId(HEX), chapterNumber: 1, paragraphIndex: range.paragraphIndex, highlightedText: chosen.map(word => word.text).join(' ') }]
-          const row = { id: conversation, bookId: userBookId(HEX), chapterNumber: 1, paragraphIndex: range.paragraphIndex, startTimestamp: at, endTimestamp: at, messages, preview: messages[0].content.slice(0, 80), card: { id, kind: 'explain', chapterNumber: 1, at, u: at, anchor: { editionKey: 'own-en', ...range }, text: messages[0].highlightedText } } as ChatConversation
+        chapter: d => { const text = textOf(d), number = 1 + roll.int(cutsOf(text).length), words = new Set(beginning(text, number)); if (!words.size) return
+          const long = roll.next() < .25, id = `hl-${1000 + made}-c${made++}`, at = ++clock, n = here
+          d.list = [...d.list, { id, bookId: userBookId(HEX), editionKey: 'own-en', kind: 'chapter', chapterNumber: number, paragraphIndex: 0, fromWord: 0, endParagraphIndex: 0, toWord: 0, text: '', color: 'gold', updatedAt: at, note: (long ? 'n'.repeat(4001) : 'chapter') + at }]
+          d.waiting.push(() => truth.set(id, { words, chapter: true, point: false, long, device: n, at, gone: 0, marker: String(at) })); saveMarks(d) },
+        card: d => { const long = roll.next() < .25, { range, chosen } = place(d), id = `card-${made++}`, at = ++clock, conversation = cardConversationId(id), messages = [{ id: `${conversation}:0`, role: 'assistant' as const, content: (long ? 'c'.repeat(12_001) : 'An answer.') + at, timestamp: at, bookId: userBookId(HEX), chapterNumber: range.chapterNumber, paragraphIndex: range.paragraphIndex, highlightedText: chosen.map(word => word.text).join(' ') }]
+          const row = { id: conversation, bookId: userBookId(HEX), chapterNumber: range.chapterNumber, paragraphIndex: range.paragraphIndex, startTimestamp: at, endTimestamp: at, messages, preview: messages[0].content.slice(0, 80), card: { id, kind: 'explain', chapterNumber: range.chapterNumber, at, u: at, anchor: { editionKey: 'own-en', ...range }, text: messages[0].highlightedText } } as ChatConversation
           const next = [...d.cards.read(), row]
           if (d.cards.persist(next)) { d.rows = d.cards.read(); truth.set(id, { words: new Set(chosen.map(word => word.id)), point: false, long, device: here, at, gone: 0, marker: String(at) }) } },
         edit: d => { if (!d.list.length) return; const id = roll.pick(d.list).id, at = ++clock, long = roll.next() < .4, n = here
@@ -201,9 +248,9 @@ it('two devices, any order: nothing is lost, deleted unasked or on other words, 
       const names = Object.keys(act)
       const look = () => {
         const d = devices[here], text = textOf(d)
-        for (const mark of d.marks.read()) { const known = truth.get(mark.id); if (known && !idsAt(text, mark, known.point).some(own(known))) say('mark drawn on other words') }
-        for (const row of d.cards.read()) { const known = truth.get(row.card!.id); if (known && !idsAt(text, row.card!.anchor!).some(own(known))) say('card drawn on other words') }
-        for (const item of [...server.marks, ...server.cards]) if (!('gone' in item) && item.v === 'text-v1' && item.anchor.kind === 'range') { const known = truth.get(item.id); if (known && !idsAt(item.anchor.converter === 2 ? now : old, item.anchor).some(own(known))) say('account given other words') }
+        for (const mark of d.marks.read()) { const known = truth.get(mark.id); if (known && !idsAt(text, mark, known).some(own(known))) say('mark drawn on other words') }
+        for (const row of d.cards.read()) { const known = truth.get(row.card!.id); if (known && !idsAt(text, row.card!.anchor!, known).some(own(known))) say('card drawn on other words') }
+        for (const item of [...server.marks, ...server.cards]) if (!('gone' in item) && item.v === 'text-v1') { const known = truth.get(item.id); if (known && !idsAt(item.anchor.converter === 2 ? now : old, item.anchor as never, known).some(own(known))) say('account given other words') }
       }
       for (let step = 0; step < 40; step++) { const name = roll.pick(names); steps.push(name + here); await act[name](devices[here]); look() }
       offline = false

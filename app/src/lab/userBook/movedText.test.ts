@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { LabHighlight } from '../labHighlights'
-import { knowEarlierText, movedPlace, movedRange, standsAt } from './movedText'
+import { knowEarlierText, movedChapter, movedPlace, movedRange, standsAt } from './movedText'
+import { assembleOcrEdition } from './ocrEdition'
 import { OwnTextMarksSync, textMarkOf, type TextItem } from './ownTextMarksSync'
 import { OwnTextCardsSync } from './ownTextCardsSync'
 import { pdfPlaceConverter, readPdfTextPlace } from './pdfEditions'
@@ -344,6 +345,32 @@ describe('what a reader keeps in a PDF whose text was replaced', () => {
     expect(word(movedPlace(next, first, spot))).toBe('stable')
     const gone = between('stable', '')
     expect(gone.word(movedPlace(gone.next, gone.first, spot))).toBe('where')
+  })
+  describe('a note on a whole chapter', () => {
+    const titles = ['North wind', 'South wind'], lines = ['There was an old cottage on the hill where the travellers rested.', 'Another house stood in the rain across the silent meadow.']
+    const old: UserBookEdition = { ...book('pdf', 10, [], []), chapters: lines.map((line, i) => ({ number: i + 1, title: titles[i], paragraphs: [line], pages: [i + 1] })) }
+    const p = (x: string) => ({ t: 'p' as const, x }), h = (x: string) => ({ t: 'h1' as const, x })
+    const read = (first: ReturnType<typeof p | typeof h>[], second: ReturnType<typeof p | typeof h>[]) => {
+      const next = assembleOcrEdition({ title: 'Own', author: '', pages: [{ page: 1, blocks: first }, { page: 2, blocks: second }] })
+      knowEarlierText(next, old)
+      return next
+    }
+    const at = (next: UserBookEdition) => [movedChapter(next, 10, 1), movedChapter(next, 10, 2)]
+    it('stays on its own chapter, also where the one before ends on its first page or its title was read differently', () => {
+      expect(at(read([h(titles[0]), p(lines[0])], [h(titles[1]), p(lines[1])]))).toEqual([1, 2])
+      expect(at(read([h(titles[0]), p(lines[0])], [p('The first chapter ends here.'), h(titles[1]), p(lines[1])]))).toEqual([1, 2])
+      expect(at(read([h('NORTH'), p(lines[0])], [p('The first chapter ends here.'), h('SOUTH'), p(lines[1])]))).toEqual([1, 2])
+    })
+    it('is listed when its chapter was joined to another or is not there, and never takes the other’s number', async () => {
+      const joined = read([p(lines[0])], [p(lines[1])]), missing = read([h(titles[0]), p(lines[0])], [])
+      expect([at(joined), at(missing)]).toEqual([[1, null], [1, null]])
+      const note = (n: number): TextItem => ({ v: 'text-v1', id: `hl-1000-chapter${n}`, text: '', note: `On ${titles[n - 1]}`, at: 1000, u: 1000, color: 'gold', anchor: { kind: 'chapter', editionKey: 'own-en', chapterNumber: n, converter: 10 } })
+      const a = account([note(1), note(2)]), marks = a.open(joined); await marks.open()
+      expect([marks.read().map(mark => [mark.chapterNumber, mark.note]), marks.unplacedMarks().map(mark => mark.note)]).toEqual([[[1, 'On North wind']], ['On South wind']])
+      marks.changed(marks.read().map(mark => ({ ...mark, note: 'Edited', updatedAt: 5000 }))); await marks.sync()
+      expect(a.state.marks.map(item => 'gone' in item ? 'gone' : [item.id, item.anchor.chapterNumber, item.note])).toEqual([['hl-1000-chapter1', 1, 'Edited'], ['hl-1000-chapter2', 2, 'On South wind']])
+      marks.dispose()
+    })
   })
   it('a place known only from another device waits for the text it was read in', () => {
     const { first, next, word } = between('stable', 'old stable'), key = `tinct-addbook:place:${HEX}`

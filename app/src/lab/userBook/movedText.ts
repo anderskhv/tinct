@@ -244,11 +244,45 @@ export function standsAt(edition: UserBookEdition, range: TextRange, passage: st
   return here === query || likeness(here.slice(0, COMPARED), query.slice(0, COMPARED)) >= 0.6
 }
 
-/** A chapter's number in the new text: the chapter its first page is in, or null without the earlier text. */
+const OPENING = [80, 40, SEED * 2]
+const titleOf = (title: string | undefined) => (title ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
+/**
+ * The one chapter that is this chapter: it has the title, which no other has in either text, on the same page or the
+ * next; or it begins with the words this one begins with (its first paragraph may have become the title). A chapter
+ * whose beginning now stands inside another is not that one (28 Dec 2026: the note on chapter 2 became chapter 1's).
+ */
+function sameChapter(edition: UserBookEdition, earlier: UserBookEdition, index: number): number | null {
+  const before = lettersOfEdition(earlier), now = lettersOfEdition(edition), chapter = earlier.chapters[index]
+  const title = titleOf(chapter.title), titled = (chapters: Chapters) => chapters.flatMap((item, i) => titleOf(item.title) === title ? [i] : [])
+  const here = titled(edition.chapters), page = chapter.pages?.[0], there = edition.chapters[here[0]]?.pages?.[0]
+  if (title && here.length === 1 && titled(earlier.chapters).length === 1 && page !== undefined && there !== undefined && Math.abs(there - page) <= 1) return here[0]
+  const letterAt = (letters: Letters, chapters: Chapters, c: number, paragraph: number) => letterOf(letters, chapters, chapters[c].number, paragraph, 0)
+  const end = index + 1 < earlier.chapters.length ? letterAt(before, earlier.chapters, index + 1, 0) : before.text.length
+  for (let paragraph = 0; paragraph < Math.min(2, chapter.paragraphs.length); paragraph++) {
+    const start = letterAt(before, earlier.chapters, index, paragraph)
+    if (start === null || end === null) continue
+    for (const n of OPENING) {
+      const query = before.text.slice(start, Math.min(start + n, end))
+      if (query.length < SEED * 2 || !once(before, query, start)) continue
+      const exact = occurrences(now.text, query, 2), found = exact.length ? exact : alike(now.text, query).map(([a]) => a)
+      if (found.length !== 1) continue
+      const word = now.words[wordAt(now, found[0])], from = letterAt(now, edition.chapters, word.chapter, 0)
+      // A letter or two aside: the first one may have been read differently.
+      return from !== null && Math.abs(found[0] - from) <= 2 ? word.chapter : null
+    }
+  }
+  return null
+}
+const CHAPTERS = new WeakMap<UserBookEdition, WeakMap<UserBookEdition, Array<number | null>>>()
+/** A chapter's number in the new text, or null: not known for certain, as without the earlier text. */
 export function movedChapter(edition: UserBookEdition, converter: number, chapterNumber: number): number | null {
-  const earlier = earlierText(edition, converter)
-  const at = earlier && pageOfTextPlace(earlier.chapters, { chapterNumber, paragraphIndex: 0, wordIndex: 0 })
-  return at ? textPlaceOfPage(edition.chapters, at.page, at.frac)?.chapterNumber ?? null : null
+  const earlier = earlierText(edition, converter), index = earlier?.chapters.findIndex(item => item.number === chapterNumber) ?? -1
+  if (!earlier || index < 0) return null
+  let known = CHAPTERS.get(edition)
+  if (!known) CHAPTERS.set(edition, known = new WeakMap())
+  if (!known.has(earlier)) known.set(earlier, earlier.chapters.map((_, i) => sameChapter(edition, earlier, i)))
+  const all = known.get(earlier)!, found = all[index]
+  return found !== null && all.filter(item => item === found).length === 1 ? edition.chapters[found].number : null
 }
 
 /** A reading place of the earlier text in the new one: at the same words, else at the same height of the same PDF page. */
