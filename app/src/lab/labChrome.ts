@@ -1361,8 +1361,8 @@ export function labSwipeTurnDirection(input: {
 
 export interface TrailPoint { at: number; x: number }
 
-/** This far back from its furthest, px, a hand has turned round; less is its own shaking. */
-const TURNED_ROUND = 6
+/** This far from where it last turned round, px, the hand means it; less is its own shaking. */
+const TURNED_ROUND = 8
 
 /**
  * The hand's speed as it lets go, px/ms, by the events' own times: drawing the page delays them, and is no rest of the
@@ -1379,8 +1379,8 @@ export function handSpeed(trail: readonly TrailPoint[], up: TrailPoint, rest: nu
     const point = trail[i]
     if (point.x > high.x) high = point
     if (point.x < low.x) low = point
-    if (high.x - Math.max(end.x, point.x) >= TURNED_ROUND) { from = high; break }
-    if (Math.min(end.x, point.x) - low.x >= TURNED_ROUND) { from = low; break }
+    if (point !== high && point.x <= high.x && high.x - end.x >= TURNED_ROUND) { from = high; break }
+    if (point !== low && point.x >= low.x && end.x - low.x >= TURNED_ROUND) { from = low; break }
   }
   return (end.x - from.x) / Math.max(1, end.at - from.at)
 }

@@ -110,6 +110,7 @@ const marked = async ([name, chapter, key, before]) => {
 const dragged = async () => {
   const page = await open(3); await page.keyboard.press('ArrowRight'); await landed(page, 500)
   const saved = () => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => /position|place/i.test(k)).map(k => [k, localStorage[k]])))
+  const at = async () => { const { books } = JSON.parse((await saved())['tinct-lab-position']), b = books['the-prince']; return [b.sequentialChapter, b.paragraphIndex, b.wordIndex].join() }
   const start = await words(page), place = await saved()
   await page.mouse.move(1372, 640); await page.mouse.down()
   for (let x = 1360; x > 700; x -= 60) { await page.mouse.move(x, 630); await page.waitForTimeout(16) }
@@ -122,13 +123,13 @@ const dragged = async () => {
   await page.mouse.move(1372, 640); await page.mouse.down()
   for (let x = 1360; x > 700; x -= 60) { await page.mouse.move(x, 630); await page.waitForTimeout(16) }
   await page.waitForTimeout(300); await page.mouse.up(); await page.waitForTimeout(1500); await landed(page, 500)
-  const next = await words(page), moved = await saved()
+  const next = await words(page), moved = await saved(), stands = await at()
   check(next !== start && JSON.stringify(moved) !== JSON.stringify(place), 'let go past the turn: the page turns and the new place is saved')
   await page.reload(); await page.waitForTimeout(3000); await landed(page, 500)
   check(await words(page) === next, 'and reopened, the reader is on that page')
   await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(1500); await landed(page, 500); const back = await words(page)
   await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1500); await landed(page, 500)
-  check(back === start && await words(page) === next, 'one page on: where the key goes', { start, back, next })
+  check(back === start && await words(page) === next && await at() === stands, 'one page on: where the key goes, and the place it saves', { start, back, next, stands, now: await at() })
   await page.context().close()
 }
 const modes = async () => {

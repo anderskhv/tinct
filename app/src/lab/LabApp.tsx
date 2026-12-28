@@ -1844,6 +1844,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // (spreadRetreat.ts). `asked` until the chapter's text is in hand, then `landing` until its pages are.
   const [spreadCrossings] = useState(() => readSpreadCrossings<{ text: typeof nextOpening; page: typeof nextOpeningPage }>())
   const spreadRetreatRef = useRef<{ asked: SpreadRetreat | null; landing: SpreadRetreat | null }>({ asked: null, landing: null })
+  /** The reader's moves asked for as it began: a later one ends it. */
+  const spreadRetreatAskedRef = useRef(0)
   const spreadOpensAloneRef = useRef(false)
   /** The spread's pages are the ones measured for the chapter, type and window shown. */
   const spreadMeasuredRef = useRef(false)
@@ -5229,21 +5231,22 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // same rules the next-opening paginator uses: its first page and the page after it are handed over before the turn,
   // under the keys the chapter before will look them up by. The paginator still measures it there and keeps the same
   // page; with the switch off nothing is handed over.
-  const nrRetreatOpeningRef = useRef<(previous: number) => void>(() => {})
-  nrRetreatOpeningRef.current = previous => {
-    if (!nr || !desktopSpread || desktopCompareActive || book.chaptersProvisional || openingOnRight) return
-    const pagesNow = readingPagesRef.current
-    if (!pagesNow.length || nativeMeasuredContent !== readerParagraphs || desktopMeasuredKey !== desktopLayoutKey) return
+  const nrRetreatOpeningRef = useRef<(previous: number, over?: number) => void>(() => {})
+  nrRetreatOpeningRef.current = (previous, over = book.chapterNumber) => {
+    if (!nr || !desktopSpread || desktopCompareActive || book.chaptersProvisional || (over === book.chapterNumber && openingOnRight)) return
+    // A one-page chapter passed over on the way back faces that chapter's end.
+    const passed = over === book.chapterNumber ? null : nrSpreadMap(over), pagesNow = passed?.pages ?? readingPagesRef.current
+    if ((over !== book.chapterNumber && !passed) || !pagesNow.length || nativeMeasuredContent !== readerParagraphs || desktopMeasuredKey !== desktopLayoutKey) return
     const bookId = book.bookId || 'bible'
-    const title = book.chapters.find(chapter => chapter.number === book.chapterNumber)?.title ?? null
+    const title = book.chapters.find(chapter => chapter.number === over)?.title ?? null
     const key = nextOpeningCacheKey({
-      desktopSpread, bookId, readerEditionKey, shownEditionKey, nextChapterNumber: book.chapterNumber, nextChapterTitle: title,
-      nextOpensBibleBook: book.bookTitle === LAB_COPY.bookTitle && bibleBookOpeningTitle(book.chapters, book.chapterNumber) != null,
+      desktopSpread, bookId, readerEditionKey, shownEditionKey, nextChapterNumber: over, nextChapterTitle: title,
+      nextOpensBibleBook: book.bookTitle === LAB_COPY.bookTitle && bibleBookOpeningTitle(book.chapters, over) != null,
       chaptersProvisional: book.chaptersProvisional,
     })
     if (!key || !title) return
     const layoutKey = `${layoutKeyFor(readerEditionKey, previous)}:${desktopCompareActive}:${book.bookId}${nrPane ? `:nr-${nrPane}` : ''}:next:${key}`
-    const paragraphs = readerParagraphs
+    const paragraphs = passed?.paragraphs ?? readerParagraphs
     setNextOpening({ key, title, paragraphs })
     setNextOpeningPage({ key: layoutKey, paragraphs, page: pagesNow[0], continuation: pageAnchorOf(pagesNow[1]) })
   }
@@ -6552,24 +6555,30 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   /** Back over the chapter's start: the spread before, as the crossing left it or as the page counts give it. */
   const retreatSpread = (prev: number, lastPage: SpreadRetreat['lastPage'], pages: ChapterHearingPage[], index: number) => {
     const crossing = crossingBack(spreadCrossings.get(book.chapterNumber), spreadCrossingLayout, pages, index)
-    const target = crossing?.from ?? prev
+    // The spread before is laid out already, as a page pulled back shows it: straight there, past a one-page chapter too.
+    const beside = !crossing && pages.length > 0 && index === readingPageIndex ? nrSpreadBeside(-1) : null, shown = beside?.kind === 'spread' ? beside.spread : null
+    const target = crossing?.from ?? shown?.chapter ?? prev
     if (crossing?.opening) { setNextOpening(crossing.opening.text); setNextOpeningPage(crossing.opening.page) }
     else if (target === prev) nrRetreatOpeningRef.current(prev)
-    spreadRetreatRef.current = { asked: { chapter: target, left: crossing?.left ?? null, consumed: crossing?.consumed ?? null, titleFaced: !!crossing?.titleFaced, lastPage, over: null }, landing: null }
+    else if (shown?.facing?.kind === 'opening') nrRetreatOpeningRef.current(target, shown.facing.chapter)
+    spreadRetreatRef.current = { asked: { chapter: target, left: crossing?.left ?? (shown && pageAnchorOf(nrSpreadMap(shown.chapter)?.pages[shown.index])) ?? null, consumed: crossing?.consumed ?? null, titleFaced: !!crossing?.titleFaced, lastPage, over: null }, landing: null }
     if (listen.playing) void browseToChapter(target, 'end')
     else void goToChapter(target, 'end')
+    spreadRetreatAskedRef.current = chapterNavigationRef.current + nrChosenRef.current
     requestNrChapterTurn(target, 'previous')
   }
   const retreatSpreadRef = useRef(retreatSpread)
   retreatSpreadRef.current = retreatSpread
   retreatOverRef.current = (retreat, to) => {
     const target = to === 'before' ? prevLabChapter(book.chapters, book.chapterNumber) : retreat.over
-    if (target == null) return false
+    // The reader has asked to be elsewhere since: the turn back ends where it is.
+    if (target == null || spreadRetreatAskedRef.current !== chapterNavigationRef.current + nrChosenRef.current) return false
     const landing = to === 'before' ? 'end' : 'start', pulledOver = nrPulledOver.current
     spreadRetreatRef.current = { asked: to === 'before' ? { chapter: target, left: null, consumed: null, titleFaced: false, lastPage: 'left', over: book.chapterNumber } : null, landing: null }
     if (to === 'before') nrRetreatOpeningRef.current(target)
     if (browseWhileListeningRef.current) void browseToChapter(target, landing)
     else void goToChapter(target, landing)
+    spreadRetreatAskedRef.current = chapterNavigationRef.current + nrChosenRef.current
     nrSameTurnRef.current += 1
     requestNrChapterTurn(target, 'previous')
     nrPulledOver.current = pulledOver

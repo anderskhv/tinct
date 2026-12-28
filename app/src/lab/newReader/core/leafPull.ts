@@ -127,7 +127,7 @@ export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
     const { press } = pull
     if (event.pointerId !== press.id) return
     // Let go where the browser could not tell us, or the reader has gone elsewhere.
-    if ((event.pointerType === 'mouse' && !event.buttons) || (pull.at !== 'lifted' && port.moves() !== press.moves)) { cancel(); return }
+    if ((event.pointerType === 'mouse' && !event.buttons) || (pull.at !== 'lifted' && (port.moves() !== press.moves || resized(press)))) { cancel(); return }
     const inward = (press.x - event.clientX) * press.direction, along = event.clientY - press.y
     if (pull.at === 'pressed') {
       if (Math.max(Math.abs(inward), Math.abs(along)) < START) return

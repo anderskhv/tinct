@@ -100,6 +100,8 @@ const where = page => page.evaluate(() => {
   return JSON.stringify([document.querySelector('.lab')?.dataset.chapter, words.length, words.slice(0, 10).map(w => w.textContent).join(' '), words.slice(-4).map(w => w.textContent).join(' '), [...document.querySelectorAll('.lab-page-wrap > .nr-book .nr-folio')].map(e => e.textContent)])
 })
 const saved = page => page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => /position|place/i.test(k)).sort().map(k => [k, localStorage[k]])))
+/** The place saved last: book, chapter, paragraph and word. */
+const stands = page => page.evaluate(() => { const b = Object.values(JSON.parse(localStorage['tinct-lab-position'] ?? '{}').books ?? {}).sort((a, b) => b.updatedAt - a.updatedAt)[0]; return b ? [b.bookId, b.sequentialChapter, b.paragraphIndex, b.wordIndex].join() : null })
 const leaf = page => page.evaluate(() => document.querySelector('.lab-page-wrap > .nr-leaf-layer')?.childElementCount ?? 0)
 const landed = async (page, rest = 300) => { await page.waitForFunction(() => !document.querySelector('.nr-leaf-layer > *'), null, { timeout: 90000 }); await page.waitForTimeout(rest) }
 /** A slow machine lays the lines of a chapter just opened again some seconds after its words are in, and may only then turn its leaf. */
@@ -163,7 +165,7 @@ const same = (name, side, options, { before = [], expect = null } = {}) => async
   const start = async () => { const page = await open(options); if (!options.context?.hasTouch) await plate(page); for (const key of before) { await page.keyboard.press(key); await page.waitForTimeout(400); await landed(page, 1800) } await settled(page); return page }
   const keyed = await start()
   await keyed.keyboard.press(side === 'right' ? 'ArrowRight' : 'ArrowLeft'); await keyed.waitForTimeout(1500); await landed(keyed, 1500); await settled(keyed)
-  const there = await where(keyed); await keyed.context().close()
+  const there = await where(keyed), kept = await stands(keyed); await keyed.context().close()
   const page = await start(), here = await where(page), place = await saved(page)
   const held = await lifted(page, side, options.hand)
   await held.to(.03, { steps: 1 })
@@ -179,6 +181,7 @@ const same = (name, side, options, { before = [], expect = null } = {}) => async
   const after = await picture(page, `${name}-3`), now = await where(page), gap = await apart(page, over, after)
   check(gap.clear < LIMIT && gap.faint < FAINT, `${name}: what lay under the leaf is the page that stays`, gap)
   check(now === there && now !== here, `${name}: it turned once, where the key goes`, { now, there })
+  check(await stands(page) === kept, `${name}: and the place saved is the one the key saves`, { now: await stands(page), kept })
   if (expect) check(await page.evaluate(expect), `${name}: the spread it is meant to try`)
   await page.context().close()
 }

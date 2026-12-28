@@ -38,8 +38,10 @@ describe('the speed of the hand', () => {
     // Drawn in 360, then back 130, the last 70 of it in 10 ms: outward, whatever came before.
     expect(handSpeed([point(0, 500), point(30, 300), point(60, 140), point(80, 200)], point(90, 270), 100)).toBeGreaterThan(3)
     expect(handSpeed([point(0, 140), point(30, 250), point(60, 200)], point(90, 160), 100)).toBeCloseTo(-1.5)
-    // A pixel or two of shaking is not turning round.
-    expect(handSpeed([point(0, 500), point(30, 450), point(40, 452)], point(60, 420), 100)).toBeCloseTo(-80 / 60)
+    // Rested first, creeping a little: the way out is what counts.
+    expect(handSpeed([point(15, 282), point(90, 280), point(95, 289)], point(105, 300), 100)).toBeCloseTo(20 / 15)
+    // A few pixels of shaking at the end are not turning round.
+    expect(handSpeed([point(0, 500), point(30, 450), point(60, 420)], point(68, 424), 100)).toBeCloseTo(-76 / 68)
   })
   it('is not lost to a page busy drawing, which hears of the moves late but with their own times', () => {
     expect(handSpeed([{ at: 0, x: 500 }, { at: 30, x: 470 }, { at: 60, x: 440 }], { at: 70, x: 430 }, 100)).toBeCloseTo(-1)
@@ -81,6 +83,13 @@ describe('a pull waiting for its page', () => {
     document.querySelector('.is-right')!.getBoundingClientRect = () => ({ left: 700, right: 1400, top: 0, bottom: 800, width: 700, height: 800, x: 700, y: 0, toJSON: () => '' })
     hand('pointerup', 700, 0)
     expect(turn).not.toHaveBeenCalled()
+  })
+  it('never lifts a page of a book that changed its size between the press and the pull', () => {
+    const { hand, lift } = book()
+    hand('pointerdown', 1180)
+    document.querySelector('.is-right')!.getBoundingClientRect = () => ({ left: 700, right: 1400, top: 0, bottom: 800, width: 700, height: 800, x: 700, y: 0, toJSON: () => '' })
+    hand('pointermove', 1000)
+    expect(lift).not.toHaveBeenCalled()
   })
   it('is over when the button came up where nothing told us', () => {
     const { turn, hand } = book()
