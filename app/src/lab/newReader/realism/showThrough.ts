@@ -216,13 +216,16 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
   /** The prints of the spread last pictured under a page in the hand. */
   let shown = new Map<'left' | 'right', Element | null>()
   /** The spread a pulled page came down on: the prints seen under the leaf are that spread's for as long as it stands. */
-  let landedOn = ''
-  const standing = () => {
-    const t = through(), leaf = page('left'), check = eligible()
-    if (!t || !leaf || !check.eligible || check.dark || book.dataset.nrPlate !== 'ready') return ''
-    const column = book.closest('.lab-page-wrap')?.querySelector(':scope > .lab-passage [data-testid="nr-text"]'), type = column && getComputedStyle(column)
+  let landedOn = '', pictured = ''
+  const spread = (t: NrThrough, of: HTMLElement, wrap: Element | null) => {
+    const leaf = page('left', of), column = wrap?.querySelector(':scope > .lab-passage [data-testid="nr-text"]'), type = column && getComputedStyle(column)
+    if (!leaf) return ''
     const about = [t.index - 1, t.index, t.index + 1, t.index + 2].map(i => [t.pages[i], pageWords(t.pages[i], t.paragraphs)])
-    return JSON.stringify([check.root?.dataset.chapter, t.index, t.right, t.pages.length, about, leaf.offsetWidth, leaf.offsetHeight, type?.fontFamily, type?.fontSize, type?.lineHeight])
+    return JSON.stringify([t.index, t.right, t.pages.length, about, leaf.offsetWidth, leaf.offsetHeight, type?.fontFamily, type?.fontSize, type?.lineHeight])
+  }
+  const standing = () => {
+    const t = through(), check = eligible()
+    return t && check.eligible && !check.dark && book.dataset.nrPlate === 'ready' ? spread(t, book, book.closest('.lab-page-wrap')) : ''
   }
   const layer = book.closest('.lab-page-wrap')?.querySelector('.nr-leaf-layer')
   // One spread either way, two on smaller pages for fast consecutive
@@ -456,6 +459,7 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
         const its = wrap.querySelector<HTMLElement>(':scope > .nr-book')
         if (!its) return
         draw(0, { book: its, wrap, through })
+        pictured = spread(through, its, wrap)
         shown = new Map((['left', 'right'] as const).map(side => [side, page(side, its)?.querySelector(':scope > .nr-ghost') ?? null]))
       },
       // The prints that lay under the leaf stay: the reader has seen them, and knows less for a moment (the chapter
@@ -463,7 +467,7 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       landed: () => {
         jobs.length = 0
         clear()
-        landedOn = [...shown.values()].some(Boolean) ? standing() : ''
+        landedOn = [...shown.values()].some(Boolean) && pictured === standing() ? pictured : ''
         if (landedOn) { for (const [side, print] of shown) if (print) page(side)?.querySelector(':scope > .nr-page-shade')?.after(print) }
         else draw(0)
         shown.clear()

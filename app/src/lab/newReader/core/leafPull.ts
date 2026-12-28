@@ -7,6 +7,7 @@
  * Text, marks, notes, links, an existing selection and open panels keep their press, and so does a click without a drag.
  */
 import './leafPull.css'
+import { handSpeed, type TrailPoint } from '../../labChrome'
 
 /** How far in from the paper's outer edge a press takes the page, px. */
 const REACH = { mouse: 50, touch: 58 }
@@ -37,16 +38,6 @@ export interface PullPort {
   turn(direction: Direction): void
   /** The turn is called off: the page lies where it lay, though its leaf was falling. False when no leaf was up. */
   cancel(): boolean
-}
-
-export interface TrailPoint { at: number; x: number }
-
-/** The hand's speed as it lets go, px/ms. By the events' own times: drawing the leaf delays them, and is no rest of the hand. */
-export function releaseSpeed(trail: readonly TrailPoint[], up: TrailPoint): number {
-  const first = trail[0], last = trail[trail.length - 1]
-  if (!first || up.at - last.at > STILL_MS) return 0
-  if (trail.length === 2 && Math.abs(up.x - last.x) < 3) return (last.x - first.x) / Math.max(1, last.at - first.at)
-  return (up.x - first.x) / Math.max(1, up.at - first.at)
 }
 
 /** Whether a page let go turns. All inward: how far it was pulled, how fast it moves, how far it was taken back. */
@@ -95,6 +86,8 @@ export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
   const rest = () => { cancelAnimationFrame(catching); pull = { at: 'rest' }; root.removeAttribute('data-nr-pulling') }
   /** The page goes back where it lay. */
   const drop = () => { if (pull.at === 'lifted') pull.leaf.letGo(false); rest() }
+  /** The book has another size than when the page was taken, though the window has not (the chat put away). */
+  const resized = (press: Press) => wrap.querySelector(':scope > .nr-book > .nr-page.is-right')?.getBoundingClientRect().width !== press.width
   const cancel = () => { point(null); rest(); return port.cancel() }
   const pulled = (press: Press) => { const { x, at } = press.trail[press.trail.length - 1]; return { at, distance: Math.max(0, (press.x - x) * press.direction) } }
   const draw = () => {
@@ -107,7 +100,7 @@ export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
     catching = requestAnimationFrame(() => {
       if (pull.at !== 'waiting') return
       const { press } = pull
-      if (port.moves() !== press.moves) { cancel(); return }
+      if (port.moves() !== press.moves || resized(press)) { cancel(); return }
       const leaf = port.free() ? port.lift(press.direction, press.y - press.top) : 'wait'
       if (leaf === 'wait') { wait(); return }
       if (!leaf) { rest(); return }
@@ -165,9 +158,9 @@ export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
     rest()
     if (was.at === 'pressed') return
     const distance = (press.x - event.clientX) * press.direction, up = { at: event.timeStamp, x: event.clientX }
-    const turns = turnsOver({ width: press.width, distance, speed: -press.direction * releaseSpeed(press.trail, up), back: press.furthest - distance })
+    const turns = turnsOver({ width: press.width, distance, speed: -press.direction * handSpeed(press.trail, up, STILL_MS), back: press.furthest - distance })
     if (was.at === 'lifted') was.leaf.letGo(turns)
-    else if (turns && port.moves() === press.moves && port.free()) port.turn(press.direction)
+    else if (turns && port.moves() === press.moves && !resized(press) && port.free()) port.turn(press.direction)
     // The click a browser makes of this press is nobody's.
     swallowed = performance.now() + 400
     event.preventDefault()
