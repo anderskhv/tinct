@@ -1,11 +1,11 @@
 import { quietPageCopy as quiet } from './quietPageCopy'
-import { Component, startTransition, type ReactNode } from 'react'
+import { Component, type ReactNode } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 import { copyPrint, prepareLeafPrint, pulledPrint } from '../realism/copyPrint'
 import type { NrThrough } from '../realism/showThrough'
-import { bindingAtRest, leafClip, mountCurl, type CurlParts } from './NrLeafCurl'
+import { bindingAtRest, leafClip, mountCurl } from './NrLeafCurl'
 import { NrBookPages, type NrLeaf } from './NrSpreadBook'
-import type { Direction, LiftedLeaf, PullPort } from './leafPull'
+import type { Direction, PullPort } from './leafPull'
 import type { SoftLeaf } from './softLeaf'
 
 /**
@@ -31,7 +31,7 @@ import type { SoftLeaf } from './softLeaf'
  * copies rather than copying the page again. A hold no turn follows (the chapter failed, or its loading leaf is to
  * show) is lifted when `hold` goes back to null, and after HOLD_MS at the latest.
  *
- * A page can also be pulled over by hand (leafPull.ts; Anders, 27 Dec 2026). The spread beside this one is then rendered
+ * A page can also be pulled over by hand (leafPull.ts, leafLift.ts; Anders, 27 Dec 2026). The spread beside this one is then rendered
  * for a picture only, from the pages the reader has already laid out (`beside`, spreadBeside.ts), and the soft leaf is
  * mounted between copies and held at the hand's place. Nothing of the reader moves until the leaf has come down: then
  * `turn` is called once, and the leaf lies over the reader until the page it turned to stands under it (`Pulled`).
@@ -86,10 +86,8 @@ export interface NrPull { free: (direction: Direction) => boolean; beside: (dire
  */
 type Pulled = { at: 'held' | 'returning' | 'falling'; turn: () => void; moves: number } | { at: 'landing'; asked: number | null } | { at: 'landed' }
 
-type Aloft = Extract<Pulled, { turn: () => void }>
+export type Aloft = Extract<Pulled, { turn: () => void }>
 
-/** Let go, the leaf plays on a little faster than a turn; back, at least at this speed and never longer than BACK_MS. */
-const ON_SPEED = 1.08, BACK_SPEED = .84, BACK_MS = 260
 /** How long the leaf lies over the page it turned to: the page's strokes and note marks are placed over its first frames. */
 const LANDED_MS = 150
 
@@ -243,6 +241,10 @@ function copySpread(wrap: HTMLElement): HTMLElement | null {
   return spread
 }
 
+/** What lifting a page (leafLift.ts) needs of this file's bundle. */
+const LIFT_TOOLS = { copyPage, onPixels, quiet, copyPrint, pulledPrint, bindingAtRest }
+export type LiftTools = typeof LIFT_TOOLS
+
 interface LeafTurnProps {
   turn: NrTurn | null
   hold?: NrTurn | null
@@ -251,26 +253,27 @@ interface LeafTurnProps {
   /** The page the reader is on: when it changes under a page in the hand, that page is let go. */
   place?: string
 }
-interface Picture { beside: NrBeside; host: HTMLElement; marks: HTMLElement; numbers?: ReactNode }
+export interface Picture { beside: NrBeside; host: HTMLElement; marks: HTMLElement; numbers?: ReactNode }
 
 export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | null }> {
   state: { picture: Picture | null } = { picture: null }
-  private pulled: Pulled | null = null
+  pulled: Pulled | null = null
+  private lift: typeof import('./leafLift').lift | null = null
   private unhear: (() => void) | null = null
   private gone = false
-  private layer: HTMLDivElement | null = null
-  private running: Animation[] = []
+  layer: HTMLDivElement | null = null
+  running: Animation[] = []
   /** The book over the opening's own drawings, where the title page turns. */
-  private air: HTMLElement | null = null
+  air: HTMLElement | null = null
   /** The old spread lying over the book while a chapter turn waits for its chapter (see the head of this file). */
-  private held: Snapshot | null = null
+  held: Snapshot | null = null
   private heldTimer: number | null = null
   private landedTimer: number | null = null
   /** Moves that came without a pulled page, and those asked for by one. */
   private moved = 0
   private own = 0
   /** Counts the reader's moves, asked for or made, that no pulled page made. */
-  private moves() { return this.moved + this.asked() - this.own }
+  moves() { return this.moved + this.asked() - this.own }
   private asked() { return this.props.pull?.asked() ?? 0 }
   /** The turn whose leaf is still to be cut. */
   private cutting: Snapshot | null = null
@@ -324,7 +327,7 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     if (!this.layer) return
     if (this.props.pull) this.props.pull.land.current = () => { if (this.pulled?.at === 'falling') this.land(this.pulled) }
     // Once the first page has settled: the reader's first bundle carries none of it.
-    const load = () => { if (!this.gone) void import('./leafPull').then(({ pullEdge }) => { if (!this.gone && this.layer) this.unhear = pullEdge(this.layer, this.port) }).catch(() => {}) }
+    const load = () => { if (!this.gone) void import('./leafLift').then(({ pullEdge, lift }) => { if (!this.gone && this.layer) { this.lift = lift; this.unhear = pullEdge(this.layer, this.port) } }).catch(() => {}) }
     if (typeof requestIdleCallback === 'function') requestIdleCallback(load, { timeout: 3000 }); else window.setTimeout(load, 1200)
   }
 
@@ -341,166 +344,21 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
       }).catch(() => {})
       return free
     },
-    lift: (direction, y) => this.lift(direction, y),
+    lift: (direction, y) => this.lift?.(this, LIFT_TOOLS, direction, y) ?? null,
     turn: direction => this.props.pull?.turn(direction),
     moves: () => this.moves(),
     cancel: () => this.cancel(),
   }
 
   /** The leaf goes, and nothing has turned; one whose turn is made already stays until its page stands. */
-  private cancel(): boolean {
+  cancel(): boolean {
     if (!this.pulled || this.pulled.at === 'landing' || this.pulled.at === 'landed') return false
     this.clear()
     return true
   }
 
-  private lift(direction: Direction, y: number): LiftedLeaf | 'wait' | null {
-    const layer = this.layer, wrap = layer?.parentElement
-    if (!layer || !wrap) return null
-    // The next page is taken before the last is quite down: that one lands now.
-    if (this.pulled?.at === 'falling') this.land(this.pulled)
-    if (this.pulled?.at === 'landing' || this.held) return 'wait'
-    const soft = (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf
-    if (!soft) return 'wait'
-    const title = direction > 0 ? this.props.pull?.title(() => this.cancel()) : null
-    if (title === 'wait') return title
-    if (title) return this.liftTitle(wrap, title.turn, soft, y)
-    const beside = this.props.pull?.beside(direction)
-    if (!beside || beside === 'wait') return beside ?? null
-    this.clear()
-    const forward = direction > 0, foldSide: Side = forward ? 'right' : 'left', heldSide: Side = forward ? 'left' : 'right'
-    const folding = copyPage(wrap, foldSide, false, { soft, marks: document }), held = copyPage(wrap, heldSide, false, { soft, marks: document })
-    if (!folding || !held) return null
-    const [under, unfolding] = this.picture(wrap, beside, picture => [foldSide, heldSide].map(side => copyPage(picture.host, side, true, { soft, marks: picture.marks.parentElement! })))
-    if (!under || !unfolding) return null
-    this.watchSize(wrap)
-    const { x, y: down } = onPixels(wrap)
-    Object.assign(layer.style, { left: x ? `${-x}px` : '', top: down ? `${-down}px` : '' })
-    this.turning(true)
-    under.classList.add('is-under')
-    layer.append(under)
-    return this.take(layer, { folding, held, unfolding, forward }, beside.turn, soft, y)
-  }
-
-  /** Puts the leaf in the hand. */
-  private take(layer: HTMLElement, parts: CurlParts, turn: () => void, soft: SoftLeaf, y: number, binding = bindingAtRest): LiftedLeaf {
-    const { folding } = parts, width = parseFloat(folding.style.width), height = parseFloat(folding.style.height)
-    const tracks = this.running = soft.mount(layer, parts, { quiet, copyPrint, bindingAtRest: binding }, soft.gripAt(height, y))()
-    const duration = Number(tracks[0].effect!.getTiming().duration), at = soft.followEdge(width, height, y)
-    let share = 0
-    // Never its very ends: there a track is over, and the browser may drop what it holds.
-    const show = () => { for (const track of tracks) track.currentTime = duration * Math.max(.0001, Math.min(.9999, share)) }
-    for (const track of tracks) track.pause()
-    show()
-    const pulled: Aloft = this.pulled = { at: 'held', turn, moves: this.moves() }
-    return {
-      draw: distance => {
-        if (this.pulled !== pulled) return
-        share = at(distance)
-        show()
-      },
-      letGo: turns => {
-        if (this.pulled !== pulled) return
-        pulled.at = turns ? 'falling' : 'returning'
-        const speed = turns ? ON_SPEED : -Math.max(BACK_SPEED, duration * share / BACK_MS)
-        for (const track of tracks) { track.playbackRate = speed; track.play() }
-        tracks[0].finished.then(() => {
-          if (this.pulled !== pulled) return
-          if (turns) this.land(pulled)
-          else this.clear()
-        }, () => {})
-      },
-    }
-  }
-
-  /**
-   * The title page of Book mode's opening, on the right of the marbled endpaper. The opening draws the endpaper above the
-   * book (delight/bookOpening.ts), so the leaf turns in a copy of the book's box above that. Under it lies chapter 1 as it stands,
-   * on its back the page facing chapter 1.
-   */
-  private liftTitle(wrap: HTMLElement, turn: () => void, soft: SoftLeaf, y: number): LiftedLeaf | null {
-    const layer = this.layer!, root = wrap.closest<HTMLElement>('.lab'), front = root?.querySelector<HTMLElement>('.nr-front.is-landing:not(.nr-delight-fx *)')
-    if (!root || !front) return null
-    this.clear()
-    // Copied as they are once the title page has turned, with their print from behind.
-    const stage = root.dataset.nrFly
-    root.dataset.nrFly = 'first'
-    pulledPrint.get(layer)?.landed()
-    const under = copyPage(wrap, 'right', true, { soft, marks: document }), unfolding = copyPage(wrap, 'left', true, { soft, marks: document })
-    root.dataset.nrFly = stage
-    if (!under || !unfolding) return null
-    // The opening keeps the foot out of sight until the turn.
-    for (const page of [under, unfolding]) page.querySelectorAll<HTMLElement>('.nr-folio, .nr-foot').forEach(el => { el.style.visibility = '' })
-    const folding = under.cloneNode(false) as HTMLElement, inner = under.firstElementChild!.cloneNode(false) as HTMLElement
-    const paper = under.querySelector<HTMLElement>('.nr-page')!.cloneNode(true) as HTMLElement
-    paper.querySelectorAll('.nr-ghost, .nr-folio, .nr-foot').forEach(el => el.remove())
-    paper.classList.remove('nr-arriving')
-    const box = wrap.getBoundingClientRect(), at = front.getBoundingClientRect(), title = quiet(front.cloneNode(true) as HTMLElement)
-    Object.assign(title.style, { position: 'absolute', inset: 'auto', left: `${at.left - box.left}px`, top: `${at.top - box.top}px`, width: `${at.width}px`, height: `${at.height}px`, margin: '0', translate: 'none', transform: 'none', clipPath: 'none', animation: 'none', zIndex: '1' })
-    inner.append(paper, title)
-    folding.append(inner)
-    const air = this.air = wrap.cloneNode(false) as HTMLElement
-    for (const name of ['data-testid', 'id', 'role', 'data-nr-edge']) air.removeAttribute(name)
-    air.classList.add('nr-title-air')
-    air.setAttribute('aria-hidden', 'true')
-    Object.assign(air.style, { position: 'fixed', inset: 'auto', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, margin: '0', translate: 'none', transform: 'none', clipPath: 'none', animation: 'none', transition: 'none', zIndex: '41', pointerEvents: 'none', background: 'none' })
-    const book = wrap.querySelector<HTMLElement>(':scope > .nr-book')!.cloneNode(false) as HTMLElement, over = layer.cloneNode(false) as HTMLElement
-    book.removeAttribute('data-testid')
-    book.style.visibility = 'hidden'
-    const { x, y: down } = onPixels(wrap)
-    Object.assign(over.style, { left: x ? `${-x}px` : '', top: down ? `${-down}px` : '' })
-    under.classList.add('is-under')
-    over.append(under)
-    air.append(book, over)
-    root.append(air)
-    this.watchSize(wrap)
-    this.turning(true)
-    const taken = this.take(over, { folding, held: unfolding.cloneNode(false) as HTMLElement, unfolding, forward: true }, turn, soft, y, (layer, margin) => {
-      const fold = bindingAtRest(layer, margin)
-      // Its left half is the paper's; the endpaper lies there.
-      if (fold) fold.style.clipPath = 'inset(0 0 0 50%)'
-      return fold
-    })
-    return taken
-  }
-
-  /** Renders the spread beside this one where the live one stands, unseen, for as long as `copy` takes to copy it. */
-  private picture<T>(wrap: HTMLElement, beside: NrBeside, copy: (picture: Picture) => T): T {
-    const box = wrap.getBoundingClientRect(), scale = box.width / (wrap.offsetWidth || 1) || 1
-    const host = wrap.cloneNode(false) as HTMLElement
-    for (const name of ['data-testid', 'id', 'role', 'data-nr-opening', 'data-nr-edge']) host.removeAttribute(name)
-    host.classList.remove('is-first-reveal', 'is-resolving')
-    if (beside.alone) host.dataset.nrOpening = 'right'
-    Object.assign(host.style, { position: 'absolute', inset: '0 auto auto 0', margin: '0', width: `${box.width / scale}px`, height: `${box.height / scale}px`, visibility: 'hidden', animation: 'none', transform: 'none', transition: 'none' })
-    const book = wrap.querySelector<HTMLElement>(':scope > .nr-book')!.cloneNode(false) as HTMLElement
-    book.removeAttribute('data-testid')
-    host.append(book)
-    const marks = document.createElement('div'), aside = document.createElement('div')
-    marks.className = 'nr-margin-numbers'
-    aside.style.visibility = 'hidden'
-    aside.append(marks)
-    // Beside the wrap, not in it: the wrap's own rules for the spread that stands there (its page alone on the right) are not for this one.
-    wrap.after(host)
-    wrap.closest('.lab')?.append(aside)
-    const stands = host.getBoundingClientRect()
-    Object.assign(host.style, { left: `${(box.left - stands.left) / scale}px`, top: `${(box.top - stands.top) / scale}px` })
-    const picture: Picture = { beside, host, marks }
-    try {
-      flushSync(() => this.setState({ picture }))
-      if (this.layer) pulledPrint.get(this.layer)?.beside(host, beside.through)
-      const numbers = beside.marks(host)
-      if (numbers) flushSync(() => this.setState({ picture: { ...picture, numbers } }))
-      return copy(picture)
-    } finally {
-      host.remove()
-      aside.remove()
-      // React takes its own time over it, once the leaf is up: the picture is out of the page already.
-      startTransition(() => this.setState(({ picture: now }) => now?.host === host ? { picture: null } : null))
-    }
-  }
-
   /** The leaf is down: the reader turns, once, under it. */
-  private land({ turn, moves }: Aloft) {
+  land({ turn, moves }: Aloft) {
     // The reader has asked to be somewhere else since it was lifted.
     if (moves !== this.moves()) { this.clear(); return }
     for (const track of this.running) if (track.playState !== 'finished') track.finish()
@@ -704,7 +562,7 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
    * sizes last.
    */
   private sized: ResizeObserver | null = null
-  private watchSize(wrap: HTMLElement) {
+  watchSize(wrap: HTMLElement) {
     this.sized?.disconnect()
     const book = wrap.querySelector<HTMLElement>('.nr-book')
     if (!book || typeof ResizeObserver !== 'function') return
@@ -726,7 +584,7 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
   componentWillUnmount() { this.gone = true; if (this.props.pull) this.props.pull.land.current = () => {}; this.unhear?.(); this.clear() }
 
   /** While copies of the marks turn with their pages, the marks themselves are out of sight (marking/styles.lazy.css). */
-  private turning(on: boolean) {
+  turning(on: boolean) {
     this.layer?.closest('.lab')?.toggleAttribute('data-nr-turning', on)
   }
 
@@ -736,7 +594,7 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     last.finished.then(() => { if (this.running === animations) this.clear() }, () => {})
   }
 
-  private clear() {
+  clear() {
     this.pulled = null
     if (this.landedTimer !== null) window.clearTimeout(this.landedTimer)
     this.landedTimer = null

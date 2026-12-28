@@ -58,6 +58,11 @@ export interface NrSeam {
   headBefore?: (chapterNumber: number, measuring: boolean) => ReactNode
   /** Later slices: anything after a chapter end in the margin reader (S6's The End sheet after the last chapter). */
   endExtra?: (chapterNumber: number | undefined) => ReactNode
+  /** A reader's own book: the whole book's Primer and Summary, under the title and the chapter's own line. */
+  headAids?: (chapterNumber: number, measuring: boolean) => ReactNode
+  /** How many paragraphs open the chapter as its title's own (a subtitle, the author's name and post): they stand
+   * between the title and its Primer and Summary. */
+  creditLines?: (chapterNumber: number) => number
   /** S4: the primer or summary card open from a chapter head or a chapter end, so its link shows it is open. */
   chapterCard?: { kind: 'primer' | 'summary'; chapterNumber: number; at: 'head' | 'end'; /** Opened from a Bible book's title page, not the chapter's head. */ titlePage?: boolean } | null
   /** S3: the saved mark whose card is open (its passage is drawn "on"), or null. */

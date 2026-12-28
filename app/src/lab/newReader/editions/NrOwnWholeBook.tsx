@@ -1,8 +1,8 @@
 /**
  * A reader's own book's line for the whole book: "⁂ the whole book · primer · summary" (Anders, 10 Dec 2026:
  * "book-level primers are missing from your own books"). A library book has this line on its title page (rule 8.2,
- * NrFrontMatter); an own book has no title page, so the line stands at the top of its first chapter, above the
- * chapter's head, in every layout, with the same words, links and test ids. Only a book of two or more chapters has
+ * NrFrontMatter); an own book has no title page, so the line stands in its first chapter's head, under the title and
+ * the author lines that belong to it, in every layout, with the same words, links and test ids. Only a book of two or more chapters has
  * it (as the margin reader's own-EPUB "Before you start" for the whole book, reader.js `primer.book`): a one-chapter
  * book's whole is its chapter, whose head already offers its primer.
  *

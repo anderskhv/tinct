@@ -78,6 +78,13 @@ export function registerArgument(text: string | undefined): void {
   kinds.set(text, 'argument')
 }
 
+/** The paragraphs that open a chapter as its title's own: its subtitle, its author and the author's post. */
+export function titleCreditLines(paragraphs: readonly string[] | null | undefined): number {
+  if (!paragraphs) return 0
+  const end = paragraphs.findIndex(text => !['subtitle', 'byline'].includes(paragraphKind(text) ?? ''))
+  return end < 0 ? paragraphs.length : end
+}
+
 export function paragraphKind(text: string | undefined): LabParagraphKind | null {
   if (!text) return null
   return kinds.get(text) ?? (isSeparatedList(text) ? 'index' : null)

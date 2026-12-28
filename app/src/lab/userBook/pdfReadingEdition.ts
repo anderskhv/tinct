@@ -7,7 +7,18 @@ import type { UserBookEdition } from './userEdition'
  * paragraph, page and word indexes stay untouched.
  */
 export function pdfReadingEdition(edition: UserBookEdition): UserBookEdition {
-  return withNoteNumbers(withOpeningVerse(edition))
+  return withNoteNumbers(withOpeningVerse(withAffiliation(edition)))
+}
+
+/** The author's post under the name ("President, Example College"), which converters before 9 left as the first
+ * sentence of the text: a post and where it is held, or a place of work, between the name and an opening quotation. */
+const AFFILIATION = /^\p{Lu}[^.!?;:“”"]*, (?:the )?\p{Lu}[^.!?;:“”"]*[\p{L})]$|\b(?:University|College|Institute|Academy|Department|Laboratory|Faculty|Foundation)\b/u
+function withAffiliation(edition: UserBookEdition): UserBookEdition {
+  const opening = edition.chapters[0]
+  const first = opening?.paragraphs[0]
+  if (edition.source !== 'pdf' || edition.converter >= 9 || !edition.author || !first || !opening.kinds || opening.kinds[0] || opening.kinds[1] !== 'line'
+    || !AFFILIATION.test(first) || /[.!?;:,]$/.test(first) || first.split(/\s+/).length > 10) return edition
+  return { ...edition, chapters: [{ ...opening, kinds: ['byline', ...opening.kinds.slice(1)] }, ...edition.chapters.slice(1)] }
 }
 
 /** Footnote numbers raised, in every conversion so far: the chapter's own notes, where they are listed, keep theirs. */

@@ -76,12 +76,35 @@ const apart = (page, a, b) => page.evaluate(async ([a, b]) => {
   for (let k = 0; k < x.length; k += 4) if (Math.max(Math.abs(x[k] - y[k]), Math.abs(x[k + 1] - y[k + 1]), Math.abs(x[k + 2] - y[k + 2])) > 24) clear++
   return +(clear / x.length * 400).toFixed(3)
 }, [a.toString('base64'), b.toString('base64')])
+/** The title's words as they stand, and, once turned, whether the print behind them reads backwards: how like each its ink is, column by column. */
+const titleInk = reader => reader.evaluate(() => {
+  const page = document.querySelector('.lab-page-wrap > .nr-book > .nr-page.is-right').getBoundingClientRect(), range = document.createRange()
+  const size = e => parseFloat(getComputedStyle(e).fontSize), title = [...document.querySelectorAll('.nr-front.is-landing:not(.nr-delight-fx *) *')].filter(e => !e.children.length && e.textContent.trim()).sort((a, b) => size(b) - size(a))[0]
+  range.selectNodeContents(title)
+  const box = range.getBoundingClientRect(), style = getComputedStyle(title)
+  return { text: title.textContent.trim(), font: `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`, x: box.left - page.left, y: box.top - page.top, h: box.height }
+})
+const printed = (reader, title) => reader.evaluate(({ text, font, x, y, h }) => {
+  const page = document.querySelector('.lab-page-wrap > .nr-book > .nr-page.is-left'), print = page.querySelector(':scope > .nr-ghost[data-print="title"]')
+  if (!print) return null
+  const w = page.offsetWidth, columns = (draw, backwards) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: w, height: page.offsetHeight }), ctx = canvas.getContext('2d')
+    draw(ctx)
+    const { data } = ctx.getImageData(0, Math.round(y), w, Math.round(h)), ink = Array(w).fill(0)
+    for (let i = 3; i < data.length; i += 4) ink[(i >> 2) % w] += data[i]
+    return backwards ? ink.reverse() : ink
+  }
+  const words = ctx => { ctx.font = font; ctx.textBaseline = 'middle'; ctx.fillText(text, x, y + h / 2) }
+  const seen = columns(ctx => ctx.drawImage(print, 0, 0, w, page.offsetHeight)), dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0)
+  const like = other => +(dot(seen, other) / Math.sqrt(dot(seen, seen) * dot(other, other))).toFixed(3)
+  return { backwards: like(columns(words, true)), forwards: like(columns(words)) }
+}, title)
 const atTitle = s => s.fly === 'flyleaf' && !s.air && s.chapter === '1' && s.saved === null
 const atFirst = s => s.fly === 'first' && !s.air && !s.leaf && s.chapter === '1' && s.folios === '1'
 
 const cases = {
   on: async t => {
-    const flat = await t.shot()
+    const flat = await t.shot(), title = theme === 'light' ? await titleInk(t.reader) : null
     await t.press(); await t.to(.02, { steps: 3 }); await t.rest(300)
     const up = await t.look(), lifted = await t.shot()
     check(up.air === 1 && up.fly === 'flyleaf' && up.saved === null, 'the title page comes up in the hand', up)
@@ -93,6 +116,10 @@ const cases = {
     const now = await t.look(), gap = await apart(t.page, over, await t.shot())
     check(atFirst(now), 'let go, it turns once, to page 1', now)
     check(gap < .3, 'what lay under it is what stays', gap)
+    if (title) {
+      const print = await printed(t.reader, title)
+      check(print?.backwards > .9 && print.backwards > print.forwards, 'the title seen from behind reads backwards', print)
+    }
     await t.press(); await t.to(.6); await t.up(); await t.rest(2500)
     const next = await t.look()
     check(next.folios === '2,3' && next.saved?.startsWith('1,'), 'the next page is pulled as any other, and its place saved', next)

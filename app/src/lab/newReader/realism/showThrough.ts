@@ -95,6 +95,9 @@ function lay(canvas: HTMLCanvasElement, w: number, h: number): boolean {
   if (canvas.height !== h) canvas.height = h
   const x = canvas.getContext('2d', PRINT_CONTEXT)
   if (!x || !scratch) return false
+  // Safari forgets the mirror set for the next print when this one is taken from the scratch with its own still on it: every
+  // print after the first read the right way round.
+  scratch.getContext('2d')?.setTransform(1, 0, 0, 1, 0, 0)
   x.setTransform(1, 0, 0, 1, 0, 0)
   x.clearRect(0, 0, w, h)
   try { x.filter = 'blur(0.45px)' } catch { /* no canvas filter */ }

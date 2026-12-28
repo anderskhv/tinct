@@ -18,7 +18,7 @@ import {categories,eras,metadata} from './taxonomy.js?v=20261120shelf';
 import {clamp,ease,mix,destination,bookPages,orbFrame,sceneCrop,panelBounds,TUCK,tuckAt,tuckStep,tuckRelease,tuckSettled,tuckShape,tuckRestY,tuckCovers,NEW_OPENING_ROOM,coverGround} from './motion.js?v=20261209open';
 import {renderBookMetadata,readingTime,bookCategory} from './book-metadata.js?v=20261120shelf';
 import {enabled as addEnabled,warmFreeSearch,borrowFromCatalogue,renderSearchGroups,tinctRow,addEngine,paperCover,appendOwnShelf,setAddBusy,syncSearchAddFile,syncLibraryAdd,syncShelfAdd,confirmDeleteUpload,deleteUpload,editOwnBookDetails,ownTableId,ownBookCard,shelfMenu,shelfMenuOpenIn,afterShelfMenu,closeShelfMenus,shelfAction,READ_LATER,OFF_READING,ADD_PARAM,PREMIUM_PAGE,resetAddAccess,canAdd,finishAdd,openFileEntry} from './add-to-tinct.js?v=20261227front';
-import {takeHandoffFiles,peekPasteHandoff} from '../addbook/js/file-handoff.js?v=20261109bulk';
+import {openHandoffFiles,peekPasteHandoff} from '../addbook/js/file-handoff.js?v=20261109bulk';
 // The new reader's switch (docs/design/reader-redesign/build/FLAG.md § 3): read and stripped from the address here, so
 // a book opened from the library carries it into the reader. It decides the opening motion only (DESIGN-RULES 1.2a).
 import {applyNewReaderFromUrl,newReaderEnabled} from '/lab/new-reader-activation.js?v=20261208s6';
@@ -247,7 +247,7 @@ $('hero-own')?.addEventListener('click',event=>{
 function openOwnEntryFromParam(){
  const params=new URLSearchParams(location.search),own=params.get('own');if(own!=='file'&&own!=='paste')return;
  params.delete('own');const rest=params.toString();try{history.replaceState(history.state,'',location.pathname+(rest?'?'+rest:'')+location.hash);}catch{}
- void (async()=>{const files=own==='file'?await takeHandoffFiles():[];const layer=await openFileEntry($('library-add'),{onSearch:()=>setSearch(true)});if(!layer)return;if(files.length)layer.addFiles?.(files);else if(own==='paste')layer.showPaste?.(await peekPasteHandoff());})();
+ void (async()=>{const {files,done}=own==='file'?await openHandoffFiles():{files:[]};const layer=await openFileEntry($('library-add'),{onSearch:()=>setSearch(true)});if(!layer)return;if(files.length)layer.addFiles?.(files,{done});else if(own==='paste')layer.showPaste?.(await peekPasteHandoff());})();
 }
 [['Featured',books.map((_,i)=>i)]].forEach(([title,indices])=>{const section=el('section','shelf');section.append(el('h2','',title));const row=el('div','book-row');row.setAttribute('aria-label',title);indices.forEach(i=>row.append(titledCover(books[i])));section.append(row);$('shelves').append(section);shelfMemory?.observe(section);});
 // No "Read your own books" band (Anders, 10 Nov 2026: removed): "Add your own" is the + on the shelves and the hero.

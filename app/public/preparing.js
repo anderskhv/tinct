@@ -9,7 +9,8 @@ import {peekHandoffEntry,takeHandoff,peekPasteHandoff,clearPasteHandoff,putHando
 import {paperCoverUrl} from '/lab/book-cover.js?v=20261009owncover';
 import {cleanPaste,htmlText} from '/lab/library_2/paste-text.js?v=20261109add3';
 import {guestMayAdd,guestPdfHref,noteGuestPdf} from '/lab/library_2/guest-pdf.js?v=20261225guest';
-import {importedReaderHref,previewImport,addEngine,loadFileEngine,pasteBook,savePastedText,keepOwnFile,noteAdded,draftFromLink,pasteTooLong,isFileLink,importFile} from '/lab/library_2/own-add.js?v=20261111link';
+import {importedReaderHref,previewImport,addEngine,loadFileEngine,pasteBook,savePastedText,keepOwnFile,noteAdded,draftFromLink,pasteTooLong,isFileLink,importFile,linkedFile} from '/lab/library_2/own-add.js?v=20261111link';
+import {ADD_TITLE,RIGHTS_INTRO} from '/lab/library_2/add-choices.js?v=20261227front';
 
 const $=id=>document.getElementById(id);
 const own=new URLSearchParams(location.search).get('own')==='file'?'file':'paste';
@@ -55,13 +56,33 @@ async function ready(){
   return engineApi;
 }
 
+/**
+ * The rights confirmation, here on the page, before the file is fetched or read (Anders, 28 Dec 2026: he was sent back
+ * to the library for it). `given`: the line was shown on /byob, the library's sheet or sign-in. Resolves true once confirmed.
+ */
+function mayAdd(engineApi,name,given){
+  if(engineApi.rightsConfirmed())return true;
+  if(given){engineApi.confirmRights();return true;}
+  const line=$('line').textContent;
+  $('line').textContent=ADD_TITLE;$('bar').hidden=true;
+  $('rights-file').textContent=name;$('rights-intro').textContent=RIGHTS_INTRO.one;$('rights-copy').textContent=engineApi.RIGHTS_COPY;
+  $('rights-box').checked=false;$('rights-continue').disabled=true;$('rights').hidden=false;
+  $('rights-box').onchange=()=>{$('rights-continue').disabled=!$('rights-box').checked;};
+  $('rights-box').focus({preventScroll:true});
+  return new Promise(resolve=>{
+    $('rights-continue').onclick=()=>{engineApi.confirmRights();$('rights').hidden=true;$('bar').hidden=false;$('line').textContent=line;resolve(true);};
+    $('rights-cancel').onclick=async()=>{await(own==='file'?takeHandoff():clearPasteHandoff());location.replace(SHELF);resolve(false);};
+  });
+}
+
 let importing=false;
 const hostOf=url=>{try{return new URL(url).hostname.replace(/^www\./,'');}catch{return '';}};
 async function addText(draft,{fromFile=false}={}){
   const link=typeof draft.url==='string'&&draft.url?draft.url:'';
+  const linked=link?linkedFile(link):null,fetching=linked?.file?`Downloading the file from ${hostOf(link)}…`:`Importing the article from ${hostOf(link)}…`;
   importing=!!link;
-  $('line').textContent=link?`Importing the article from ${hostOf(link)}…`:'Preparing your text…';
-  document.title=(link?'Importing the article':'Preparing your text')+' · Tinct';
+  $('line').textContent=link?fetching:'Preparing your text…';
+  document.title=(linked?.file?'Preparing your book':link?'Importing the article':'Preparing your text')+' · Tinct';
   cover(draft.title||hostOf(link),draft.author);
   const back=fromFile?{back:'/library?sharedReader=1&own=file',backLabel:'Open the library'}:{back:'/byob',backLabel:'Back to your text'};
   progress(.08);
@@ -70,11 +91,13 @@ async function addText(draft,{fromFile=false}={}){
   if(!engineApi)return;
   // A link: the article is imported now (own-add.js draftFromLink); a page with no text says so, and the link stays kept.
   if(link){
+    if(linked.file&&!await mayAdd(engineApi,linked.name,draft.rights))return;
     try{draft=await draftFromLink(draft);}
     catch(error){
       // A link to a PDF or EPUB (Anders, 11 Nov 2026): the file is fetched once, kept as /byob keeps a chosen
-      // file, and added on the file path (the library asks for the rights confirmation when it is still owed).
+      // file, and added on the file path, once the rights are confirmed.
       if(isFileLink(error)){
+        if(!await mayAdd(engineApi,linked.name,draft.rights))return;
         $('line').textContent=`Downloading the file from ${hostOf(link)}…`;
         let file;try{file=await importFile(link);}catch(failed){fail(message(failed,'Tinct could not open this file. Download it and add it instead.'),back);return;}
         if(!await putHandoff(file)){fail('This browser could not keep the file. Download it and add it instead.',back);return;}
@@ -120,17 +143,16 @@ async function addFile(entry){
     if(!guest)engineApi=await ready();
   }catch{fail('This file could not be opened. Choose another file.',back);return;}
   if(!engineApi)return;
+  if(!guest&&!await mayAdd(engineApi,file.name,entry.rights))return;
   try{
     const read=await engineApi.readFile(file);
     if(read.error){fail(read.error,{back:'/byob',backLabel:'Choose another file'});return;}
     // Named a PDF, but its bytes are something else: that needs the account.
     if(guest&&read.kind!=='pdf'){signIn();return;}
     if(!engineApi.rightsConfirmed()){
-      // The line "Adding it confirms you may read this file." was shown on /byob or sign-in (entry.rights):
-      // recorded as the rights dialog records it, and sent with the account copy. Otherwise the library asks.
+      // A guest's first PDF: the line was shown where it was chosen (entry.rights), and is recorded as the dialog's is.
       if(entry.rights)engineApi.confirmRights();
-      else if(guest){location.replace('/byob');return;}
-      else{location.replace('/library?sharedReader=1&own=file');return;}
+      else{location.replace('/byob');return;}
     }
     progress(.3);
     const {kept,opened}=await keepOwnFile(engineApi,file,read,{progress});
