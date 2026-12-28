@@ -13,7 +13,7 @@
  * On a phone, an iPad upright (Scroll) and sideways, and a desktop: at each step the stored place is the page's place.
  *   READER_ENGINES=chromium,webkit NEW_READER_DIST=<dir> SHELF_ONLY=bible,own SHELF_SCREENS=phone,desktop node scripts/check-new-reader-shelf-place.mjs
  * After a release it runs against the site in TINCT_ORIGIN (deploy.yml, group new-reader): marked as Tinct's own traffic,
- * paid routes stubbed, and with a stand-in account no request of its own reaches the site's API.
+ * paid routes stubbed, in the reader the site gives by itself, and with a stand-in account no request of its own reaches the site's API.
  */
 import * as playwright from '@playwright/test'
 import { createHash } from 'node:crypto'
@@ -102,7 +102,7 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
           })
         }, { ref, USER, hex, sha256, bytes: [...bytes], own: name === 'own' })
       }
-      await page.goto(`${origin}/library?newReader=1&sharedReader=1${name === 'own' ? '#my-shelf' : ''}`)
+      await page.goto(`${origin}/library${REMOTE_ORIGIN ? '' : '?newReader=1&sharedReader=1'}${name === 'own' ? '#my-shelf' : ''}`)
       const cover = name === 'own' ? page.locator('button:visible, a:visible').filter({ hasText: 'The Span of Accounts' }).or(page.locator('[aria-label*="The Span of Accounts"]:visible')).first() : page.locator(`#shelves canvas[data-book="${id}"]`).first()
       await cover.waitFor({ state: 'attached' })
       // The shelf may redraw as the account's books come in: the cover is then a new element.
