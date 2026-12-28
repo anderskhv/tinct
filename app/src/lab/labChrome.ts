@@ -1359,6 +1359,32 @@ export function labSwipeTurnDirection(input: {
   return labVerticalSwipePageDirection(input.deltaX, input.deltaY, input.durationMs)
 }
 
+export interface TrailPoint { at: number; x: number }
+
+/** This far from where it last turned round, px, the hand means it; less is its own shaking. */
+const TURNED_ROUND = 8
+
+/**
+ * The hand's speed as it lets go, px/ms, by the events' own times: drawing the page delays them, and is no rest of the
+ * hand. Taken since it last turned round: over the whole trail, a page drawn in and flicked back out counted as flicked in.
+ * A hand still for `rest` ms has no speed left.
+ */
+export function handSpeed(trail: readonly TrailPoint[], up: TrailPoint, rest: number): number {
+  const last = trail[trail.length - 1]
+  if (!last || up.at - last.at > rest) return 0
+  // A release that overtook its last move says nothing of its own.
+  const end = trail.length === 2 && Math.abs(up.x - last.x) < 3 ? last : up
+  let from = trail[0], high = end, low = end
+  for (let i = trail.length - 1; i >= 0; i--) {
+    const point = trail[i]
+    if (point.x > high.x) high = point
+    if (point.x < low.x) low = point
+    if (point !== high && point.x <= high.x && high.x - end.x >= TURNED_ROUND) { from = high; break }
+    if (point !== low && point.x >= low.x && end.x - low.x >= TURNED_ROUND) { from = low; break }
+  }
+  return (end.x - from.x) / Math.max(1, end.at - from.at)
+}
+
 /**
  * The page-turn zone a selection drag is in: the outer horizontal edges of a
  * desktop spread and, on it, below the right page's text or above the left

@@ -349,12 +349,37 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="compare"] .n
 [data-new-reader="1"] .nr-card-made-in { margin: 6px 0 0; font: italic 400 13.5px var(--nr-font-book); color: var(--nr-meta); }
 
 
-/* ── An own book's line for the whole book, above its first chapter's head (NrOwnWholeBook; Anders, 10 Dec 2026) ──
-   The title page's line (opening/styles.css .nr-tp-whole) in the head's place: centred, the head's small caps. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head .nr-own-whole {
-  margin: 0 0 calc(30px * var(--u, 1) * var(--nr-scale, 1));
-  text-align: center;
-  letter-spacing: .14em;
+/* ── An own book's line for the whole book, under its first chapter's title (NrOwnWholeBook; Anders, 28 Dec 2026) ──
+   Set and spaced as a library chapter's "Primer · Summary"; under the chapter's own line, a little closer. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head .nr-own-whole { margin: calc(16px * var(--u, 1) * var(--nr-scale, 1)) 0 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head .nr-primer-line + .nr-own-whole { margin-top: calc(6px * var(--nr-scale, 1)); }
+/* A PDF's own title keeps a library head's room below the line. */
+html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-article="pdf"] .nr-chapter-head[data-chapter="1"]:has(.nr-pdf-source):not(:has(.nr-head-name)):not([data-nr-credits]) > .nr-own-whole {
+  padding-bottom: calc(26px * var(--u, 1) * var(--nr-scale, 1));
+}
+/* The title's own lines (a subtitle, the author's post) are paragraphs of the text below the head. They and the Primer
+   and Summary change places in the space both already have: nothing is laid out again, so no word or page moves. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head[data-nr-credits] > .nr-primer-line {
+  line-height: 1.3;
+  transform: translateY(var(--nr-credit-room, 0px));
+}
+/* The head's box still covers the room the author lines now stand in: only its links take a press, so those words are
+   chosen and marked as any others. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head[data-nr-credits] { pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head[data-nr-credits] .nr-head-link { pointer-events: auto; }
+/* The room below the line is a library head's: what the last author line leaves of it (a PDF's leaves more). */
+[data-new-reader="1"] .lab[data-new-reader="1"] { --nr-credit-u: .7083; --nr-credit-gap: calc(38px * var(--nr-credit-u) * var(--nr-scale, 1)); }
+[data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="margin"], [data-nr-layout="sideways"]) { --nr-credit-u: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] { --nr-credit-u: .62; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-article="pdf"] { --nr-credit-gap: calc(13px * var(--nr-scale, 1)); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head[data-nr-credits] > .nr-primer-line:nth-last-child(1 of .nr-primer-line) { padding-bottom: var(--nr-credit-gap); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head[data-nr-credits]:not([hidden]) ~ * .lab-hearing-line[data-nr-credit] { text-align: center; text-align-last: center; text-indent: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head[data-nr-credits][data-opening-ink="phone"]:not([hidden]) ~ * .lab-hearing-line[data-nr-credit] { text-align: left; text-align-last: left; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head[data-nr-credits]:not([hidden]) ~ * .lab-hearing-line[data-nr-credit] {
+  transform: translateY(calc(-16px * var(--nr-credit-u) * var(--nr-scale, 1) - 18.2px * var(--nr-scale, 1) - var(--nr-credit-gap)));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head[data-nr-credits="2"]:not([hidden]) ~ * .lab-hearing-line[data-nr-credit] {
+  transform: translateY(calc(-16px * var(--nr-credit-u) * var(--nr-scale, 1) - 42.4px * var(--nr-scale, 1) - var(--nr-credit-gap)));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-own-whole .nr-ast { font-size: 1em; margin-right: .5em; letter-spacing: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-own-whole-label { text-transform: lowercase; }

@@ -649,6 +649,13 @@ export function NrSpreadBook({ left, right, progress = 0, motion, through, front
       : plateCanvas}
     <div className="nr-cloth" />
     <div className="nr-block" />
+    <NrBookPages left={left} right={right} frontispiece={frontispiece} />
+  </div>
+}
+
+/** The two leaves' own furniture: of the spread on screen, and of the one pictured under a page being pulled (NrLeafTurn). */
+export function NrBookPages({ left, right, frontispiece }: { left: NrLeaf; right: NrLeaf; frontispiece?: string }) {
+  return <>
     <div className={`nr-page is-left${left.blank ? ' is-blank' : ''}`} data-testid="nr-page-left">
       <div className="nr-page-shade" />
       {left.blank && frontispiece && <NrFrontispiece bookId={frontispiece} />}
@@ -660,5 +667,5 @@ export function NrSpreadBook({ left, right, progress = 0, motion, through, front
       {!right.blank && right.runningHead && <div className="nr-running-head" data-testid="nr-running-head-right">{right.runningHead}</div>}
       {!right.blank && right.folio && <div className="nr-folio" data-testid="nr-folio-right">{right.folio}</div>}
     </div>
-  </div>
+  </>
 }

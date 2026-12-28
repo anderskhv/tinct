@@ -125,6 +125,8 @@ export interface ReaderOpening {
   open: (from?: number, two?: { after: Promise<void>; span: number }) => Promise<void>
   /** Turns the flyleaf (1: onto page 1; −1: back over the endpaper) and resolves when it lies flat. */
   turn: (dir: 1 | -1) => Promise<void>
+  /** The flyleaf has been turned by hand (core/NrLeafTurn): the first page lies open, with no motion. */
+  turned: () => void
   /** At rest on endpaper | title page, no motion (a page turned back to, a reload on the title page). */
   rest: () => void
   dispose: () => void
@@ -274,6 +276,7 @@ export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpen
       return swing.start()
     },
     turn: (dir) => run(dir === 1 ? 'turn' : 'turn-back', book.turn(dir)),
+    turned: () => { stop?.(); stop = null; const { dur, frame } = book.turn(1); frame(dur) },
     rest: () => { stop?.(); book.rest() },
     dispose: () => { stop?.(); book.dispose() },
     manual: manualClock(),

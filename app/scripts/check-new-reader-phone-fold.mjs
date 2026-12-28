@@ -46,6 +46,8 @@ async function open(engine, theme, extra = {}, place = ['frankenstein', 5, 4]) {
     if (!hold) await send('up', ...at)
     return () => send('up', ...at)
   }
+  /** As a hand does it: each move on its own time, not when the page has drawn the last. */
+  const flick = async (x, y, dx) => { const going = [send('down', x, y)]; for (let i = 1; i <= 4; i++) { await wait(12); going.push(send('move', x + dx * i / 4, y)) } going.push(send('up', x + dx, y)); await Promise.all(going) }
   const text = () => page.evaluate(() => [...document.querySelectorAll('.lab-page-wrap[data-nr-surface] > .lab-passage [data-testid="lab-word"]')].slice(0, 12).map(word => word.textContent.trim()).join(' '))
   const saved = () => page.evaluate(() => Object.entries(localStorage).filter(([key]) => /place|position/i.test(key)).map(([key, value]) => key + value.replace(/"(at|updatedAt|savedAt|ts|time)":[^,}]+/g, '')).sort().join('|'))
   const state = () => page.evaluate(() => ({ fold: document.querySelectorAll('.nr-fold').length, sheets: document.querySelector('.nr-slide-layer')?.childElementCount ?? 0, hidden: document.querySelectorAll('[data-nr-folding]').length, calm: document.querySelectorAll('[data-nr-calm],[data-nr-sliding]').length }))
@@ -56,7 +58,7 @@ async function open(engine, theme, extra = {}, place = ['frankenstein', 5, 4]) {
     let off = 0; for (let i = 0; i < p.length; i += 4) { let run = 0; for (let k = -8; k <= 8; k += 4) run += (p[i + k] ?? 0) - (q[i + k] ?? 0); if (Math.abs(run / 5) > 48) off++ }
     return +(off / p.length * 400).toFixed(3)
   }, [a, b, clip])
-  return { browser, page, errors, drag, text, saved, state, quiet, shot, differ, tap: async x => { await send('down', x, 300); await wait(30); await send('up', x, 300) } }
+  return { browser, page, errors, drag, flick, text, saved, state, quiet, shot, differ, tap: async x => { await send('down', x, 300); await wait(30); await send('up', x, 300) } }
 }
 
 /** A chapter's opening looks the same in the fold as once it has landed, folding back to it and on into it. */
@@ -104,6 +106,18 @@ async function run(engine, theme) {
     const placed = await r.saved()
     await r.drag(340, 200, [[250, 210], [338, 210]]); await r.quiet()
     ok('a page put back leaves the screen and the saved place as they were', await r.text() === pages[0] && await r.saved() === placed && await r.differ(again, await r.shot(), [0, 0, W, H]) < .1, { off: await r.differ(again, await r.shot(), [0, 0, W, H]) })
+
+    // Drawn a little and let go at rest, it goes back; a little further, it turns (28 Dec 2026).
+    lift = await r.drag(340, 430, [[280, 430]], { hold: true }); await wait(150); await lift(); await r.quiet()
+    ok('drawn 60 px and let go at rest, it goes back', await r.text() === pages[0] && await r.saved() === placed)
+    lift = await r.drag(340, 430, [[256, 430]], { hold: true }); await wait(150); await lift(); await r.quiet()
+    ok('drawn 84 px and let go at rest, it turns', await r.text() === pages[1])
+    await r.drag(60, 430, [[330, 430]]); await r.quiet()
+    if (engine === 'chromium') {
+      await r.flick(340, 430, -40); await r.quiet()
+      ok('a short flick turns it', await r.text() === pages[1])
+      await r.drag(60, 430, [[330, 430]]); await r.quiet()
+    }
 
     // What the fold uncovers is what stays.
     lift = await r.drag(389, 330, [[200, 330], [8, 330, 14]], { hold: true }); await wait(150)

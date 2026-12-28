@@ -103,6 +103,37 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     lines.observe(scope, { childList: true, subtree: true })
     return () => { sizes.disconnect(); lines.disconnect() }
   })
+  // The lines that belong to the title (a subtitle, "President, Example College") are paragraphs of the text, below this
+  // head. They and the head's Primer and Summary change places by a transform alone (editions/styles.css), so no page
+  // break, word or place moves; how far the Primer goes down is measured here.
+  const aids = seam?.headAids?.(chapterNumber, measuring)
+  const chapterAids = !seam?.freeMode && !seam?.headSource
+  const aidLines = (chapterAids ? 1 : 0) + (aids ? 1 : 0)
+  const credits = aidLines ? seam?.creditLines?.(chapterNumber) ?? 0 : 0
+  useLayoutEffect(() => {
+    const head = ref.current, scope = head?.parentElement
+    if (!head || !scope || !credits || measuring) return
+    const lines = () => Array.from(scope.querySelectorAll<HTMLElement>('.lab-hearing-line:not(.is-hyphen-planning)')).slice(0, credits)
+    const measure = () => {
+      const found = lines()
+      let room = 0, below = parseFloat(getComputedStyle(head).marginBottom) || 0
+      for (const line of found) {
+        const style = getComputedStyle(line), box = line.getBoundingClientRect()
+        room += Math.max(below, parseFloat(style.marginTop) || 0) + (line.offsetWidth > 0 && box.width > 0 ? box.height * line.offsetWidth / box.width : line.offsetHeight)
+        below = parseFloat(style.marginBottom) || 0
+      }
+      if (found.length) head.style.setProperty('--nr-credit-room', `${room - (parseFloat(getComputedStyle(found[found.length - 1]).paddingBottom) || 0)}px`)
+      else head.style.removeProperty('--nr-credit-room')
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const sizes = new ResizeObserver(measure)
+    const follow = () => { sizes.disconnect(); for (const line of lines()) sizes.observe(line); measure() }
+    follow()
+    const changes = new MutationObserver(follow)
+    changes.observe(scope, { childList: true, subtree: true })
+    return () => { sizes.disconnect(); changes.disconnect() }
+  }, [credits, measuring, layout])
   // The initial is the whole first word ("I"): the page hides the word and its space, not only the letter.
   const wordInitial = !!letter && initialIsWord(known ?? painted)
   const motif = initialMotif(seam?.bookId ?? '', printedChapterNumber(title, chapterNumber))
@@ -146,7 +177,8 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     // Scroll mounts several chapters together. Use the observer's initial
     // delivery before paint instead of forcing layout as each one mounts.
     // A paged turn needs the heading synchronously for its leaf copy.
-    if (!observer || (layout !== 'margin' && layout !== 'sideways')) fit()
+    // Once more in the type the first fit puts on it, which is narrower: the copy is taken before the observer looks.
+    if (!observer || (layout !== 'margin' && layout !== 'sideways')) { fit(); if (head.dataset.openingInk) fit() }
     observer?.observe(head)
     return () => {
       observer?.disconnect()
@@ -164,6 +196,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     data-compare={!measuring && (layout === 'margin' || layout === 'sideways') ? 'flow' : undefined}
     data-chapter={chapterNumber}
     data-nr-address-lines={count || undefined}
+    data-nr-credits={credits ? aidLines : undefined}
   >
     {seam?.headBefore?.(chapterNumber, measuring)}
     <h1 className="lab-passage-headline nr-head-chapter" data-testid={measuring ? undefined : 'nr-head-chapter'}>{opening ? <span>{lines.unit}</span> : lines.unit}</h1>
@@ -175,7 +208,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
         Primer · Summary directly under it. */}
     {articleAuthor && <div className="nr-article-author">{articleAuthor}</div>}
     {seam?.headSource && <div className="nr-pdf-source" data-testid={measuring ? undefined : 'nr-pdf-source'}>{seam.headSource}</div>}
-    {!seam?.freeMode && !seam?.headSource && <div className={`nr-primer-line${card ? ' is-on' : ''}`} data-testid={measuring ? undefined : 'nr-primer-line'}>
+    {chapterAids && <div className={`nr-primer-line${card ? ' is-on' : ''}`} data-testid={measuring ? undefined : 'nr-primer-line'}>
       {/* One inline run, so an open card's underline runs under the whole line (S4, F055). */}
       <span className="nr-primer-run"><span className="nr-ast" data-testid={measuring ? undefined : 'nr-primer-line-mark'} aria-hidden="true">⁂</span>{' '}
       <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-primer-line-primer'} disabled={busy}
@@ -188,6 +221,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
         onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
         onClick={event => { event.stopPropagation(); if (!measuring) seam?.onSummary(chapterNumber) }}>{t('card.summary')}</button></span>
     </div>}
+    {aids}
     {seam?.headExtra?.(chapterNumber)}
     {layout === 'compare' && !measuring && !loading && <NrHeadTwin
       unit={lines.unit} name={lines.name} primer={!seam?.freeMode && !seam?.headSource} drawing={letter ? initialSvg(letter, motif, uid + 'twin') : null} />}

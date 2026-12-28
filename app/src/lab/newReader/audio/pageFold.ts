@@ -8,8 +8,11 @@
 export interface FoldAt { edge: number; y: number; tilt: number }
 export interface FoldParts { root: HTMLElement; under: HTMLElement; window: HTMLElement; front: HTMLElement; flap: HTMLElement; back: HTMLElement; roll: HTMLElement; fall: HTMLElement; width: number; height: number }
 
-/** Sideways travel before the page moves, and before it turns when let go; the speed that turns it sooner (px, px, px/ms). */
-export const FOLD_START = 8, FOLD_TURN = 44, FOLD_FLICK = .35
+/** Sideways travel before the page moves, and before it turns when let go, px. */
+export const FOLD_START = 8
+const FOLD_TURN = 72
+/** A flick turns it sooner: this fast, once it has come this far (px/ms, px). This fast the other way puts it back. */
+const FOLD_FLICK = .5, FLICK_FROM = 24, FLICK_BACK = .35
 const RETURN_MS = 180, TURN_MS = 340, STEPS = 24
 
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value))
@@ -27,7 +30,7 @@ export function foldUnder(direction: 1 | -1, x: number, y: number, dx: number, d
 /** Whether a page let go turns: far enough or flicked, and not flicked back. `speed` is the finger's last, px/ms. */
 export function foldTurns(direction: 1 | -1, dx: number, speed: number): boolean {
   const on = -dx * direction, onSpeed = -speed * direction
-  return on > 0 && onSpeed > -FOLD_FLICK && (on > FOLD_TURN || onSpeed > FOLD_FLICK)
+  return onSpeed > -FLICK_BACK && (on > FOLD_TURN || on > FLICK_FROM && onSpeed > FOLD_FLICK)
 }
 
 /** Every part's transform for a fold. The lists keep one shape, so a browser moves between two of them part by part. */

@@ -75,6 +75,21 @@ export async function clearPasteHandoff() {
   catch { return false }
 }
 
+/**
+ * The reader went on past the line that says what adding confirms: noted on the
+ * record that line named (kept at `at`; `paste`: a link, else a file), never on one kept since in another tab.
+ */
+export async function noteRightsGiven(at, paste = false) {
+  const key = paste ? PASTE_KEY : KEY;
+  try {
+    await run('readwrite', store => {
+      const request = store.get(key);
+      request.onsuccess = () => { if (request.result?.at === at) store.put({ ...request.result, rights: true }, key) };
+      return request;
+    });
+  } catch { /* /preparing asks instead */ }
+}
+
 /** The handed-over File (once: it is deleted as it is taken), or null. */
 export async function takeHandoff(now = Date.now()) {
   try {
@@ -85,14 +100,22 @@ export async function takeHandoff(now = Date.now()) {
   } catch { return null }
 }
 
-/** Every handed-over File (once: they are deleted as they are taken): one or several, or []. */
-export async function takeHandoffFiles(now = Date.now()) {
-  try {
-    const record = await run('readonly', store => store.get(KEY));
-    if (record) await run('readwrite', store => store.delete(KEY));
-    if (!record?.file || !fresh(record, now)) return [];
-    return Array.isArray(record.files) && record.files.length ? record.files : [record.file];
-  } catch { return [] }
+/**
+ * Every handed-over File, and `done` to forget them once they are added. Not before: WebKit cannot read a file
+ * any more when the record it came from is deleted (28 Dec 2026: "This file could not be read from this device").
+ */
+export async function openHandoffFiles() {
+  const entry = await peekHandoffEntry();
+  if (!entry) return { files: [], done: async () => {} };
+  return {
+    files: Array.isArray(entry.files) && entry.files.length ? entry.files : [entry.file],
+    // Only this record: another file may have been kept since.
+    done: () => run('readwrite', store => {
+      const request = store.get(KEY);
+      request.onsuccess = () => { if (request.result?.at === entry.at) store.delete(KEY) };
+      return request;
+    }).then(() => {}, () => {}),
+  };
 }
 
 /** The handed-over File without taking it (sign-in shows its name), or null. */

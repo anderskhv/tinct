@@ -56,6 +56,8 @@ export interface FlyHooks {
   ready: () => void
   /** Back onto the landing (LabApp: setNrFront({ mode: 'land', fresh: false })). */
   land: () => void
+  /** The reader's own turn forward, as a key makes it. */
+  next: () => void
 }
 
 type Stage = 'pending' | 'flyleaf' | 'first' | 'back' | null
@@ -70,6 +72,8 @@ export function flyController(hooks: FlyHooks) {
   let looks = 0
   let warmed = false
   let opening = false
+  /** Puts back the title page a hand has lifted (core/NrLeafTurn). */
+  let putBack: (() => void) | null = null
   // The title page as the turning leaf carries it: an edition picked afterwards makes the leaf stale.
   let leafTitle: string | null = null
   const liveTitle = () => h.root()?.querySelector('.nr-front.is-landing .nr-front-title')?.innerHTML ?? null
@@ -156,7 +160,10 @@ export function flyController(hooks: FlyHooks) {
     const from = touch, point = event.changedTouches[0]
     touch = null
     const book = h.root()?.querySelector('.lab-page-wrap')?.getBoundingClientRect()
-    if (from && point && book && turnsFlyleaf(from, { x: point.clientX, y: point.clientY }, book)) api.forward()
+    if (from && point && book && turnsFlyleaf(from, { x: point.clientX, y: point.clientY }, book)) {
+      // Tapped while a lifted title page still falls: it lands, and the page after it turns.
+      if (putBack) h.next(); else api.forward()
+    }
   }
   window.addEventListener('touchstart', onTouchStart, { passive: true })
   window.addEventListener('touchend', onTouchEnd, { passive: true })
@@ -234,7 +241,22 @@ export function flyController(hooks: FlyHooks) {
     }
   }
 
+  const free = () => {
+    // React must leave the fresh-title hold before the next page turn.
+    if (stage === 'first' && s?.fresh && s.landing) h.land()
+  }
   const api = {
+    /** A pull forward lifts a page once the book lies still: the title page, or, when that has turned, chapter 1's first. */
+    pulls: () => (stage === 'flyleaf' && !opening) || stage === 'first',
+    /** The title page in the hand; 'wait' until its opening is done, null when it is not the page that lies there. */
+    pull(off: () => void): { turn: () => void } | 'wait' | null {
+      if (stage !== 'flyleaf') return null
+      if (busy || opening || !op) return 'wait'
+      // The finger is the page's now: its end is no tap or swipe.
+      touch = null
+      putBack = off
+      return { turn: () => { putBack = null; if (stage === 'flyleaf' && op && !busy) { op.turned(); free() } } }
+    },
     update() {
       const root = h.root()
       // The in-app F toggle changes the page box even when the browser
@@ -249,11 +271,12 @@ export function flyController(hooks: FlyHooks) {
     /** The page turn forward: from the title page it turns the flyleaf. */
     forward(): boolean {
       if (stage !== 'flyleaf' || busy) return false
+      putBack?.()
+      putBack = null
       const bookId = s?.bookId
       void turn(1).then(() => {
-        // React must leave the fresh-title hold before the next page turn.
-        // Do not release it for a cancelled turn or a different book.
-        if (stage === 'first' && s?.fresh && s.landing && s.bookId === bookId) h.land()
+        // Not for a cancelled turn or a different book.
+        if (s?.bookId === bookId) free()
       })
       return true
     },

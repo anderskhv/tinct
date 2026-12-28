@@ -1,0 +1,20 @@
+/* A page pulled over by its outer edge (leafPull.ts): the lifted lip under a mouse at the edge, and the hand while it holds. */
+[data-new-reader="1"] .nr-pull-hint {
+  position: absolute; z-index: 3; width: 27px; height: 160px; pointer-events: none; opacity: 0; transition: opacity .13s;
+  background: linear-gradient(90deg, transparent, rgb(81 64 41 / 8%) 55%, rgb(255 253 245 / 66%) 80%, rgb(101 73 38 / 40%) 97%, rgb(48 34 15 / 31%));
+  mask-image: linear-gradient(transparent, #000 42%, #000 58%, transparent);
+}
+[data-new-reader="1"] .nr-pull-hint[data-side="right"] { right: 8px; }
+[data-new-reader="1"] .nr-pull-hint[data-side="left"] { left: 8px; transform: scaleX(-1); }
+[data-new-reader="1"] .lab[data-theme="dark"] .nr-pull-hint {
+  background: linear-gradient(90deg, transparent, rgb(0 0 0 / 22%) 55%, rgb(255 255 255 / 9%) 80%, rgb(0 0 0 / 45%) 97%, rgb(0 0 0 / 60%));
+}
+[data-new-reader="1"] [data-nr-edge] > .nr-pull-hint { opacity: 1; }
+html [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-edge] { cursor: grab; }
+html[data-nr-pulling], html[data-nr-pulling] * { cursor: grabbing !important; user-select: none !important; -webkit-user-select: none !important; }
+html[data-nr-pulling] :is(.lab-page-prev, .lab-page-next) { opacity: 0 !important; }
+/* A finger on the paper is the page's, on the title page too, where no text lies to say so. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .lab-page-wrap { touch-action: pinch-zoom; }
+/* On a tablet the empty bar at the foot lies over the page's lower corners: only its own controls take a press. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .lab-bottom-chrome { pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"] .lab-bottom-chrome :is(button, a, input, [role="button"], [role="slider"]) { pointer-events: auto; }

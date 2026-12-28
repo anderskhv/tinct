@@ -899,9 +899,11 @@ export function LabPassage({
   // The paragraphs of the mark whose card is open: they stay at full strength while the rest of the spread dims (rule 5.6).
   const nrOnMark = newReader?.openMarkId ? highlights.find(mark => mark.id === newReader.openMarkId && mark.chapterNumber === chapterNumber) : undefined
   const nrAddressCount = newReader?.addressLines?.(chapterNumber) ?? 0
+  const nrCredits = newReader?.creditLines?.(chapterNumber) ?? 0
   const nrParagraph = (paragraphIndex: number, resumed: boolean) => newReader
     ? { 'data-testid': 'nr-paragraph', 'data-paragraph': paragraphIndex, 'data-chapter': chapterNumber, 'data-anchor-id': `${chapterNumber}:${paragraphIndex}`,
       'data-nr-address-lines': nrAddressCount && paragraphIndex <= nrAddressCount ? nrAddressCount : undefined,
+      'data-nr-credit': paragraphIndex < nrCredits ? '' : undefined,
       'data-nr-resumed': resumed ? 'true' : undefined, 'data-nr-poetry': poetryLineKind(paragraphs, paragraphIndex) ?? undefined,
       'data-nr-on': (nrOnMark && paragraphIndex >= nrOnMark.paragraphIndex && paragraphIndex <= nrOnMark.endParagraphIndex)
         || (newReader.openAiPassage ?? []).some(part => part.chapterNumber === chapterNumber && paragraphIndex >= part.paragraphIndex && paragraphIndex <= part.endParagraphIndex) ? '' : undefined }
@@ -925,7 +927,7 @@ export function LabPassage({
   // to a mark (the pencil) changes it, with the same ranges; the marking module arriving after the first page (it draws
   // a note's underline) paints again too (!!nrMarking).
   const nrNotesKey = newReader ? highlights.map(mark => markSignature(mark, nrOpenMark)).join(',') : ''
-  useTextRangeHighlights(articleRef, layoutKey, [paragraphs, compareParagraphs, readingPage, marksKey, compareMarksKey, selectionPaintKey, appliedSelection, nrOpenMark, !!nrMarking, nrNotesKey], appliedSelection)
+  const repaintMarks = useTextRangeHighlights(articleRef, layoutKey, [paragraphs, compareParagraphs, readingPage, marksKey, compareMarksKey, selectionPaintKey, appliedSelection, nrOpenMark, !!nrMarking, nrNotesKey], appliedSelection)
   // New reader: a selection the system made (a touch screen's own handles, assistive technology) opens the same bar
   // as the reader's own drag (INTERACTION.md R-088). Production's drag is still in hand when this runs (dragRef).
   const nativeSelectRef = useRef<(() => void) | null>(null)
@@ -1049,6 +1051,8 @@ export function LabPassage({
   }, [paintedLinesKey, nextReadingPage, compare, Boolean(chapterEnd), layoutKey])
   useLayoutEffect(() => {
     markFullContinuedTails(articleRef.current)
+    // A picture of the page is copied before its next frame, when the live page's marks follow the lines moved here.
+    if (pictured && desktopSpread) repaintMarks()
   }, [paintedLinesKey, nextReadingPage, paintedBranch, compare, showHeadline, layoutKey, paragraphs])
   // `stableWords`: a line whose words did not change keeps its nodes when the chapter changes role, test ids included.
   // They are set here, so every word says what it is now; a line rendered again writes the same value.
@@ -1686,7 +1690,7 @@ export function LabPassage({
               data-page-turn-nonce={pageTurn?.nonce}
               ref={pageStageRef}
             >
-              {renderReadingLines(readingLines, inertWords, !inertWords, stableWords)}
+              {renderReadingLines(readingLines, inertWords, !inertWords || (pictured && desktopSpread), stableWords)}
             </div>
           )}
           {!compare && (!desktopSpread || !nextReadingPage) && chapterEnd}

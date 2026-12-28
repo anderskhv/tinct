@@ -1078,6 +1078,8 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     await addToTinct.openFileEntry(entry(), { access: async () => true, go, keep, engine })
     choose(new File(['PK'], 'sovereign.epub', { type: 'application/epub+zip' }))
     await vi.waitFor(() => expect(dialog()!.querySelector('.own-file-rights')).not.toBeNull())
+    // The question comes first (Anders, 28 Dec 2026): the file is not read before it is answered.
+    expect(steps).toEqual([])
     const box = dialog()!
     expect(box.querySelector('.own-file-card')!.textContent).toBe('sovereign.epub')
     expect(box.textContent).toContain('Tinct opens this here and keeps a private copy in your account')
@@ -1089,7 +1091,7 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     expect(ok.disabled).toBe(false)
     ok.click()
     await vi.waitFor(() => expect(go).toHaveBeenCalledTimes(1))
-    expect(steps).toEqual(['read sovereign.epub', 'rights', 'keep', 'epub sovereign.epub epub:abc'])
+    expect(steps).toEqual(['rights', 'read sovereign.epub', 'keep', 'epub sovereign.epub epub:abc'])
     expect(go).toHaveBeenCalledWith('/reader?userBook=abc')
     expect(keep).not.toHaveBeenCalled()
     // The progress is shown in the pop-up while it works.
@@ -1133,7 +1135,7 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     await vi.waitFor(() => expect(dialog()?.querySelector('.own-file-rights')).toBeTruthy())
     ;(dialog()!.querySelector('.own-file-cancel') as HTMLButtonElement).click()
     expect(dialog()).toBeNull()
-    expect(steps).toEqual(['read a.epub'])
+    expect(steps).toEqual([])
     expect(go).not.toHaveBeenCalled()
   })
 
