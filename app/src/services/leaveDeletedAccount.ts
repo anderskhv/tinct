@@ -3,6 +3,7 @@ import { wipeLabDeviceUserData } from '../lab/labSignOut'
 import { clearSignedInCookie } from '../utils/authCookie'
 import { nativeAuthStorage } from '../utils/nativeAuthStorage'
 import { isNativeCapacitor } from '../utils/nativePlatform'
+import { tellOtherTabs } from './accountDeleted'
 import { sealReaderDataForSignOut, signOutSealed } from './signOutSeal'
 import { supabase } from './supabase'
 
@@ -14,9 +15,9 @@ function sessionAccount(raw: string | null): string | null {
 }
 
 /**
- * Signs this device out of an account that no longer exists and keeps nothing of it, as the Sign out button does, but
- * sends nothing first: there is no account to send to. Only while the device is that account's: an answer that comes
- * after someone else has signed in here touches nothing.
+ * Takes this page out of an account that no longer exists. The device keeps nothing of it, as after the Sign out button,
+ * but nothing is sent first: there is no account to send to. If someone else has signed in on the device by now, what is
+ * kept here is theirs and stays; only the page leaves, which would otherwise save the old account's place among it.
  *
  * It asks no server. Supabase's own signOut keeps the session when its server cannot be reached, whatever the scope, and
  * the library then found the same account again on every load. In a browser nothing here waits, so no other sign-in can
@@ -28,14 +29,18 @@ export async function leaveDeletedAccount(account: string, go: (url: string) => 
   const raw = !key ? null : native ? await nativeAuthStorage.getItem(key) : localStorage.getItem(key)
   const current = raw === null ? localStorage.getItem(LAB_DEVICE_USER_KEY) : sessionAccount(raw)
   // Sealed: this page is already signing out.
-  if (current !== account || signOutSealed()) return false
-  if (key && native) await nativeAuthStorage.removeItem(key)
-  else if (key) localStorage.removeItem(key)
+  if (signOutSealed()) return false
+  const someoneElse = current !== null && current !== account
+  if (key && !someoneElse) {
+    if (native) await nativeAuthStorage.removeItem(key)
+    else localStorage.removeItem(key)
+  }
+  tellOtherTabs(account)
   sealReaderDataForSignOut()
-  clearSignedInCookie()
-  wipeLabDeviceUserData()
-  // Supabase's own word to the other open tabs.
-  try { const tabs = new BroadcastChannel(key!); tabs.postMessage({ event: 'SIGNED_OUT', session: null }); tabs.close() } catch { /* they find no session at their next request */ }
+  if (!someoneElse) {
+    clearSignedInCookie()
+    wipeLabDeviceUserData()
+  }
   go('/library')
   return true
 }
