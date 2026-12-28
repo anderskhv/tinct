@@ -657,9 +657,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // with the title page facing it on the spread ('land'; `fresh` until the first turn: no place is written, R-048).
   // 'open': the title page (phone) and the introduction in front, one turn back from there; on a layout with no landing
   // spread (the margin reader, Compare, and since the owner ruling of 10 Dec 2026 the phone and one pane) the first
-  // opening lands on them instead (`first`). Null with the switch off.
+  // opening lands on them instead (`first`). Null with the switch off, and for the Bible, which opens on its text: it has no
+  // title page to turn from, so a place held back for one was never saved (28 Dec 2026).
   const [nrFront, setNrFront] = useState<{ mode: 'open'; startAtEnd: boolean; first?: boolean; revisit?: boolean } | { mode: 'land'; fresh: boolean } | null>(
-    () => newReader && !source && !userBook && !FREE_MODE && firstOpeningForPage() ? { mode: 'land', fresh: true } : null)
+    () => newReader && !source && !userBook && !FREE_MODE && !TRY_DEMO && readerHandoff?.bookId !== 'bible' && firstOpeningForPage() ? { mode: 'land', fresh: true } : null)
   useEffect(() => {
     if (newReader && readerHandoff && firstOpeningForPage() && (!nrFront || (nrFront.mode === 'land' && !nrFront.fresh))) {
       markOpeningEntered(readerHandoff.bookId)
@@ -10442,7 +10443,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // ── The new reader's opening, returning and end (newReader/opening, slice S6) ───────────────────────────────────
   // Read-outs of this reader's state and production's own conditions; the only writes are production's handlers.
   const nrOpening = nr ? newReaderOpening() : null
-  const nrLibraryBook = !!nrOpening && !privateBook && !FREE_MODE && !TRY_DEMO && (book.bookId || 'bible') !== 'bible'
+  const nrNoFrontBook = privateBook || FREE_MODE || TRY_DEMO || (book.bookId || 'bible') === 'bible'
+  const nrLibraryBook = !!nrOpening && !nrNoFrontBook
+  // A reader who sees the text has no title page in front of it: this book has none, or its code never came. The place is
+  // held back only while one is shown (nrHoldsPlace).
+  const nrFrontMissing = !!nrFront && !!nr && book.paragraphs.length > 0 && !nrLibraryBook
+  useEffect(() => nrFrontMissing ? onNewReaderOpening(() => { if (nrNoFrontBook || !newReaderOpening()) setNrFront(null) }) : undefined, [nrFrontMissing, nrNoFrontBook])
   const nrAtBookStart = book.chapters.length > 0 && book.chapterNumber === book.chapters[0].number
   const nrFrontShown = nrLibraryBook && nrFront?.mode === 'open'
   // Leather book (Anders, 16 Dec 2026): Scroll mode for the desktop margin reader, from the one lazy entry

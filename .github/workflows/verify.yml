@@ -1119,6 +1119,11 @@ jobs:
       - name: Crossing into a preloaded chapter preserves every word at both text sizes
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-chapter-ahead.mjs
+      # 28 Dec 2026: the Bible, opened from the shelf, never saved a new reader's place: it was held back for a title page
+      # the Bible does not have. The Bible, a book with a title page, a play and an own EPUB, tapped on the library's shelf.
+      - name: A book tapped on the shelf saves the place from the first page read, and reopens there (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-new-reader-shelf-place.mjs
       - name: Refresh keeps the title and first two turns on phone and desktop
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-first-refresh.mjs
