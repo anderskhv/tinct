@@ -52,8 +52,8 @@ export interface NrSeam {
   headSource?: string | null
   /** An imported article keeps its byline and its Primer and Summary controls. */
   articleAuthor?: string
-  /** S7: Quiz me at the chapter end, for a reader's own PDF only (DESIGN-RULES.md 8.5; N-63): "quiz me · summary". */
-  quizAtEnd?: boolean
+  /** S7: a reader's own PDF: Summary at every chapter end, and no engraving at its opening. */
+  ownPdf?: boolean
   /** S7: a block drawn before the chapter head (a part's title, a biblical book's half-title). */
   headBefore?: (chapterNumber: number, measuring: boolean) => ReactNode
   /** Later slices: anything after a chapter end in the margin reader (S6's The End sheet after the last chapter). */

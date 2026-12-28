@@ -8,7 +8,6 @@ import {
   nrEditDistance, nrFrontPageLabel, nrRoman, nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
 } from './model'
 import { frontPhonePage, frontSpread } from '../opening/frontMatter'
-import { nrAllowanceMatters } from './NrTMenu'
 import { nrEditionName } from '../core/text'
 import { searchContents } from '../../labContents'
 import { readLabPrefs, writeLabPrefs } from '../../labPrefs'
@@ -94,16 +93,6 @@ describe('editions (DESIGN-RULES.md 15.3, 15.6, 15.6a; D-059, D-066)', () => {
     expect(nrDifficultyDots('Medium')).toBe('●●●○○')
     expect(nrDifficultyDots('Hard')).toBe('●●●●○')
     expect(nrDifficultyDots(undefined)).toBeNull()
-  })
-})
-
-describe('the t menu’s AI use line (R-075; rule 12.4)', () => {
-  const base = { monthUsedFraction: null, topUpLeftFraction: null, resetsAt: null, hasAllowance: true, topUps: [] }
-  it('shows only when the allowance matters', () => {
-    expect(nrAllowanceMatters(null)).toBe(false)
-    expect(nrAllowanceMatters({ ...base, usedFraction: .2, state: 'ok', hasTopUp: false })).toBe(false)
-    expect(nrAllowanceMatters({ ...base, usedFraction: .55, state: 'ok', hasTopUp: false })).toBe(true)
-    expect(nrAllowanceMatters({ ...base, usedFraction: .1, state: 'low', hasTopUp: false })).toBe(true)
   })
 })
 

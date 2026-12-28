@@ -233,6 +233,8 @@ export interface UseLabListenOptions {
   coverSrc?: string
   paragraphs: string[]
   followParagraphs: FollowParagraph[]
+  /** The paragraph an own book's end notes begin at: read only for a reader who starts the voice among them. */
+  quietFrom?: number
   chapterNumber?: number
   audioEdition?: string
   playbackSpeed?: number
@@ -707,6 +709,16 @@ export function useLabListen(options: UseLabListenOptions) {
       : paragraphsRef.current
   }
 
+  /** The voice was started among the chapter's end notes, so they are read; started in the text, it ends before them. */
+  const readNotesRef = useRef(false)
+  const chooseNotes = (paragraphIndex: number): boolean => {
+    const { quietFrom } = optionsRef.current
+    const read = quietFrom !== undefined && paragraphIndex >= quietFrom
+    if (read === readNotesRef.current) return false
+    readNotesRef.current = read
+    return true
+  }
+
   /** Clips for the narration tuple: one per known sentence group, or one placeholder per paragraph. */
   const rebuildNarrationClips = useCallback(() => {
     const before = clipsRef.current[clipIndexRef.current]
@@ -715,7 +727,9 @@ export function useLabListen(options: UseLabListenOptions) {
       : null
     const hashes = narrationHashesRef.current
     const clips: LabAudioClip[] = []
+    const { quietFrom, paragraphs: { length: textEnd } } = optionsRef.current
     for (const paragraph of narrationParagraphs()) {
+      if (quietFrom !== undefined && !readNotesRef.current && paragraph.index >= quietFrom && paragraph.index < textEnd) continue
       const textHash = hashes.get(paragraph.index)
       if (textHash == null) continue
       const entry = narrationPreparedRef.current.get(paragraph.index)
@@ -1601,6 +1615,8 @@ export function useLabListen(options: UseLabListenOptions) {
   /** The element's own muted state from before the unlock clip muted it. */
   const primingMutedRef = useRef(false)
   const unlockedRef = useRef(false)
+  /** The browser refused to start the element outside a tap: the next press unlocks it, whatever it holds. */
+  const refusedRef = useRef(false)
 
   const ensureAudio = useCallback((): HTMLAudioElement => {
     if (audioRef.current) return audioRef.current
@@ -1658,11 +1674,13 @@ export function useLabListen(options: UseLabListenOptions) {
    * this synchronously from the tap that opens the companion. It plays 8 ms
    * of muted silence once, then leaves the element empty. An element that
    * already holds narration has played inside a gesture and is left alone.
+   * `beforeText`: the tap came before the chapter's text was read (an own book), so nothing is playable yet.
    */
-  const unlockPlayback = useCallback(() => {
-    if (unlockedRef.current || optionsRef.current.playbackUnavailable) return
+  const unlockPlayback = useCallback((beforeText = false) => {
+    if ((unlockedRef.current && !refusedRef.current) || (optionsRef.current.playbackUnavailable && !beforeText)) return
     const audio = ensureAudio()
-    if (audio.src || playingRef.current || pendingRef.current) { unlockedRef.current = true; return }
+    const locked = refusedRef.current && !playingRef.current && !pendingRef.current
+    if (!locked && (audio.src || playingRef.current || pendingRef.current)) { unlockedRef.current = true; return }
     unlockedRef.current = true
     primingRef.current = true
     const wasMuted = Boolean(audio.muted)
@@ -1672,6 +1690,7 @@ export function useLabListen(options: UseLabListenOptions) {
       if (!primingRef.current) return
       primingRef.current = false
       if (!unlocked) unlockedRef.current = false
+      else refusedRef.current = false
       // A real play request may already own the element; leave it be.
       if (isUnlockSource(audio)) {
         try { audio.pause() } catch { /* ignore */ }
@@ -1680,7 +1699,7 @@ export function useLabListen(options: UseLabListenOptions) {
       try { audio.muted = wasMuted } catch { /* jsdom */ }
     }
     try {
-      audio.src = LAB_SILENT_UNLOCK_SRC
+      if (!audio.src) audio.src = LAB_SILENT_UNLOCK_SRC
       // Calling play() inside the gesture is what unlocks the element; pause
       // at once so nothing, not even silence, keeps the output. An abort from
       // that pause still counts; a refusal (no gesture) tries again next tap.
@@ -1714,7 +1733,7 @@ export function useLabListen(options: UseLabListenOptions) {
 
   /** Every paragraph is silent (ornaments). Asked of the words: no clips can also mean the chapter changed while they were looked up. */
   const nothingToSay = () => Boolean(optionsRef.current.narration) && optionsRef.current.paragraphs.length > 0
-    && [...optionsRef.current.paragraphs, optionsRef.current.narration?.endingCue?.text ?? ''].every(text => chunkNarrationText(text).length === 0)
+    && [...(readNotesRef.current ? optionsRef.current.paragraphs : optionsRef.current.paragraphs.slice(0, optionsRef.current.quietFrom)), optionsRef.current.narration?.endingCue?.text ?? ''].every(text => chunkNarrationText(text).length === 0)
 
   const playClip = useCallback((index: number, offsetSeconds: number, andPlay = true, reload = false) => {
     pendingPlaceRef.current = null
@@ -1852,11 +1871,13 @@ export function useLabListen(options: UseLabListenOptions) {
       setPending(false)
       if (started) {
         setSounded(true)
+        refusedRef.current = false
         chapterHandoffRef.current = false
         applyRate(audio, speed)
         syncFollow(index, audio.currentTime || offsetSeconds)
         return
       }
+      refusedRef.current = true
       playingRef.current = false
       chapterHandoffRef.current = false
       setPlaying(false)
@@ -1879,6 +1900,7 @@ export function useLabListen(options: UseLabListenOptions) {
   ) => {
     let paragraphIndex = place?.paragraphIndex ?? 0
     let wordIndex = place?.wordIndex ?? 0
+    if (chooseNotes(paragraphIndex) && optionsRef.current.narration) { rebuildNarrationClips(); clips = clipsRef.current }
     const titleIndex = clips.findIndex(clip => clip.kind === 'title')
     let index = includeTitleAtChapterStart && paragraphIndex === 0 && wordIndex === 0 && titleIndex >= 0
       ? titleIndex
@@ -2415,6 +2437,7 @@ export function useLabListen(options: UseLabListenOptions) {
     narrationRetryRef.current = null
     setNarrationState({ status: 'idle' })
     retryPlaybackRef.current = () => { void start(place) }
+    chooseNotes(place?.paragraphIndex ?? 0)
     try {
       const clips = await resolveClips()
       if (request !== playRequestRef.current) return false
@@ -2445,6 +2468,7 @@ export function useLabListen(options: UseLabListenOptions) {
     narrationRetryRef.current = null
     setNarrationState({ status: 'idle' })
     retryPlaybackRef.current = () => { void startAtPlace(place) }
+    chooseNotes(place?.paragraphIndex ?? 0)
     try {
       const clips = await resolveClips()
       if (request !== playRequestRef.current) return false
@@ -2610,6 +2634,7 @@ export function useLabListen(options: UseLabListenOptions) {
     }).catch(() => {
       if (!requestIsCurrent(request)) return
       setPending(false)
+      refusedRef.current = true
       narrationRetryRef.current = () => retryPlaybackRef.current()
       setNarrationState({ status: 'error', paragraphIndex: 0, message: narrationFailureMessage('playback'), reason: 'playback' })
       playingRef.current = false

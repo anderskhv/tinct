@@ -140,6 +140,25 @@ it('reproduces the first-attempt failure: audio started later, outside the gestu
   } finally { vi.useRealTimers() }
 })
 
+it('a press after the browser refused unlocks the element though a recording is on it', async () => {
+  vi.useFakeTimers()
+  try {
+    const h = gestureGatedHarness()
+    await act(async () => { await h.result.current.startAtPlace({ paragraphIndex: 0, wordIndex: 0 }) })
+    await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
+    expect(h.result.current.narration).toMatchObject({ status: 'error', reason: 'playback' })
+    expect(h.audio.src).toContain('p0.mp3')
+    act(() => h.inGesture(() => h.result.current.unlockPlayback(true)))
+    await act(async () => { await vi.advanceTimersByTimeAsync(0) })
+    expect(h.audio.muted).toBe(false)
+    // The page's text is read first, so the start itself comes after the press.
+    await act(async () => { await h.result.current.startAtPlace({ paragraphIndex: 0, wordIndex: 3 }) })
+    await act(async () => { await vi.advanceTimersByTimeAsync(2000) })
+    expect(h.result.current.playing).toBe(true)
+    expect(h.audio.currentTime).toBe(3)
+  } finally { vi.useRealTimers() }
+})
+
 it('starts audio outside the gesture when the Talk tap unlocked the element first', async () => {
   const h = gestureGatedHarness()
   act(() => h.inGesture(() => h.result.current.unlockPlayback()))

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
+import { WritingLabel } from './WritingLabel'
 import { createPortal } from 'react-dom'
 import { LAB_COPY } from './labCopy'
 import type { LabCastMember, LabChapter, LabMark } from './labSource'
@@ -38,6 +39,7 @@ export function LabInTheBook({
   phone = false,
   hideToggle = false,
 }: LabInTheBookProps) {
+  const searchId = useId()
   const [tab, setTab] = useState<InTheBookTab>('search')
   const [query, setQuery] = useState('')
 
@@ -106,7 +108,11 @@ export function LabInTheBook({
 
           {tab === 'search' && (
             <div role="tabpanel">
+              <WritingLabel htmlFor={searchId} text="Search" />
               <input
+                id={searchId} name="tc-reader-search"
+                type="search"
+                autoComplete="off"
                 className="lab-search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}

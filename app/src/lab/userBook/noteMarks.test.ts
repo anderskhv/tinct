@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { chunkNarrationText, narrationTokens } from '../../narration/narrationCore'
-import { withoutNoteMarks } from './noteMarks'
+import { notesStart, readAloudText, withoutNoteMarks } from './noteMarks'
 
 describe('withoutNoteMarks', () => {
   it('leaves footnote numbers unspoken and every word in its place', () => {
@@ -69,5 +69,39 @@ describe('withoutNoteMarks', () => {
   })
   it('a letter with a star is a note mark too', () => {
     expect(said(['It was provided for; *f strict laws and the nation. *b If so.'])).toEqual(['It was provided for; strict laws and the nation. If so.'])
+  })
+  it('a scan\'s misread note numbers are not read; the text\'s own signs are', () => {
+    expect(said(['For riches are but sorts of power.!® So the nature of humanity.”° It burned.”6* There are truths.*? In Christ.2° So past,!® he said. It was a defeat.”? And teach.\'* them.']))
+      .toEqual(['For riches are but sorts of power. So the nature of humanity.” It burned.” There are truths. In Christ. So past, he said. It was a defeat.” And teach.\' them.'])
+    // A question after an abbreviation, a cry inside a question, a temperature, a trade mark.
+    const plain = ['Did he say “Stop!”? It was 25° and 30°, by Acme® and others, at five a.m.? Yes!', 'What?! No!!']
+    expect(withoutNoteMarks(plain)).toBe(plain)
+    // One such sign alone is no reason to look for more.
+    expect(said(['It was a defeat.? So it was.'])).toEqual(['It was a defeat.? So it was.'])
+  })
+  it('the notes gathered at a chapter\'s end are not read, and the chapter\'s own text is', () => {
+    const chapter = ['So it ended.¹', 'And they went home.²', 'Notes', '1 The council\'s book, p. 4.', '* See also the letters.', '2 Ibid.']
+    expect(said(chapter)).toEqual(['So it ended.', 'And they went home.', '', '', '', ''])
+    expect(notesStart(chapter)).toBe(2)
+    // The conversion knows where they begin, whatever a scan made of their numbers.
+    const scanned = ['So it ended.', 'Notes', 'First Principles, p. 37.', '\' See the letters.']
+    expect(notesStart(scanned)).toBe(4)
+    expect(withoutNoteMarks(scanned, 1).map(text => narrationTokens(text).length)).toEqual(scanned.map(text => narrationTokens(text).length))
+    expect(chunkNarrationText(withoutNoteMarks(scanned, 1)[2])).toEqual([])
+    // A section of the text called Notes, and a chapter that is all notes.
+    expect(said(['It began.', 'Notes', 'He kept notes all his life.', 'They filled a trunk.'])[2]).toBe('He kept notes all his life.')
+    expect(said(['Notes', '1 The first.', '2 The second.'])[1]).toBe('1 The first.')
+  })
+  it('a section called Notes whose numbers answer to nothing in the text is the chapter\'s own', () => {
+    const chapter = ['He began with a plan.', 'Notes', '1 Buy the paper and the ink.', '2 Write every morning.', '3 Read it aloud.']
+    expect(notesStart(chapter)).toBe(5)
+    expect(said(chapter)[2]).toBe('1 Buy the paper and the ink.')
+    expect(readAloudText(chapter).quietFrom).toBeUndefined()
+    // Marked in the text, in any of the ways print marks them, it is the notes.
+    for (const text of ['A plan.1 A morning.2 A voice.3', 'A plan[1–3] of it.', 'A plan¹ and more² of it.']) expect(notesStart([text, ...chapter.slice(1)])).toBe(1)
+  })
+  it('the player is given the notes\' words and where they begin', () => {
+    const chapter = ['So it ended.¹', 'And they went home.²', 'Notes', '1 The council\'s book, p. 4.', '2 Ibid.']
+    expect(readAloudText(chapter)).toEqual({ paragraphs: ['So it ended.', 'And they went home.', 'Notes', '1 The council\'s book, p. 4.', '2 Ibid.'], quietFrom: 2 })
   })
 })

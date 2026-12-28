@@ -172,8 +172,9 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   // The one PDF without an account (guestPdf.ts): what needs one opens the account sheet over the page.
   const guest = owner === GUEST_OWNER
   const [accountFor, setAccountFor] = useState<GuestAccountAction | null>(null)
+  const primeListen = useRef<(() => void) | null>(null)
   const pdfServices = usePdfOriginalServices(hex, owner ?? null, sharedReader && matches && state.status === 'original',
-    matches && state.status === 'original' ? { title: state.title, author: state.author } : undefined, setPdfServiceStatus, pdfServiceRetry, setAccountFor)
+    matches && state.status === 'original' ? { title: state.title, author: state.author } : undefined, setPdfServiceStatus, pdfServiceRetry, setAccountFor, primeListen)
   useEffect(() => {
     let live = true
     let marks: OwnTextMarksSync | null = null
@@ -418,6 +419,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     onOpenPages={() => setPdfSheetClosed(true)} booksHref={shelfHref} />
   if (matches && state.status === 'original' && owner && sharedReader) return <><PdfOriginalReaderShell key={`${owner}:${hex}`} bookId={`userbook-${hex}`} owner={owner} title={state.title} services={pdfServices ?? undefined} serviceStatus={pdfServiceStatus} onRetryServices={() => setPdfServiceRetry(n => n + 1)} scanOutline={state.scanOutline} newReader={newReader}
     bytes={() => loadOwnedPdfBytes(hex, owner)} initialPlace={state.place} initialZoom={readPdfOriginalZoom(hex, owner)} onZoom={zoom => notePdfOriginalZoom(hex, owner, zoom)}
+    onPlayPress={() => primeListen.current?.()}
     onBeforeLeave={place => { notePdfOriginalPlace(hex, owner, place, pdfPages, true) }}
     onDocument={setPdfPages} onVisiblePlace={place => notePdfOriginalPlace(hex, owner, place, pdfPages)}
     autoConvert={(convertedFor.current?.hex !== hex || convertedFor.current?.owner !== owner) && new URLSearchParams(window.location.search).get('convert') === '1'} textAvailable={state.hasText} textOffer={!!state.readAsText} textProgress={textProgress} textBusy={textBusy} textError={textError} textRetry={textRetry}

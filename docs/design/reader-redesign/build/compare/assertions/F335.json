@@ -86,9 +86,9 @@
    }
   },
   {
-   "name": "chapter-end line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings]",
+   "name": "chapter-end line [owner ruling 10 Dec 2026: notes closer to the text] [round 2: merged rulings] [Anders, 28 Dec 2026: Quiz me on a selected passage]",
    "selector": "[data-testid=\"nr-chapter-end\"]",
-   "text": "Quiz me · Summary",
+   "text": "Summary",
    "box": {
     "width": 744,
     "height": 18
@@ -100,15 +100,18 @@
    "count": 0
   },
   {
-   "name": "quiz me at the chapter end (rule 8.5) [owner ruling 10 Dec 2026]",
+   "name": "no Quiz me at the chapter end (rule 8.5) [Anders, 28 Dec 2026: Quiz me on a selected passage]",
    "selector": "[data-testid=\"nr-chapter-end-quiz\"]",
-   "text": "Quiz me",
-   "domText": "Quiz me"
+   "count": 0
   },
   {
-   "name": "the quiz's card stands while its questions are on their way [Anders 25 Dec 2026: no moving line in Scroll; the card stands at once with its stars]",
+   "name": "the quiz's card stands while its questions are on their way [Anders 25 Dec 2026: no moving line in Scroll; the card stands at once with its stars] [Anders, 28 Dec 2026: Quiz me on a selected passage]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]",
-   "count": 1
+   "count": 1,
+   "attrs": {
+    "data-compare": "anchored"
+   },
+   "anchored": {}
   },
   {
    "name": "the wait is said aloud (role status) [Anders 25 Dec 2026: no moving line in Scroll; the card stands at once with its stars]",

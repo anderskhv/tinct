@@ -4083,6 +4083,7 @@ Caption on the board: Margin reader
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| More has no Quiz me | "Quiz me" stands third in More, under Counterpoint, with "A question about this passage"; the list is one row taller (49 px on a computer, 59 px on the phone). Library books, own books and PDFs alike | rule 8.5, 11.2 (Anders, 28 Dec 2026) |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -4228,6 +4229,7 @@ Caption on the board: One fixed list
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| More has no Quiz me | "Quiz me" stands third in More, under Counterpoint, with "A question about this passage"; the list is one row taller (49 px on a computer, 59 px on the phone). Library books, own books and PDFs alike | rule 8.5, 11.2 (Anders, 28 Dec 2026) |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -4317,6 +4319,7 @@ Caption on the board: A saved highlight: Simplify and Remove
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
 | The selection bar of a saved highlight ending in the word "Remove" | A bin, named "Remove" for assistive technology; the bar is 33px narrower. Owner feedback, Anders, 18 Dec 2026: "remove should just be a trash icon". The AI lines and kept cards of the notes column carry the same bin ("should we [have] a trash icon for AI cards in margin reader"): it removes the card with no question, and production's undo line offers it back | rule 11.5 |
 | Back remained visible above a quiet spread. | “we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden. | Anders, 21 Dec 2026 |
+| More has no Quiz me | "Quiz me" stands third in More, under Counterpoint, with "A question about this passage"; the list is one row taller (49 px on a computer, 59 px on the phone). Library books, own books and PDFs alike | rule 8.5, 11.2 (Anders, 28 Dec 2026) |
 
 **Code.**
 - app/src/components/reader/SelectionPopup.tsx:460-481 (desktop bar state and More rows), :464-468 moreRows
@@ -4407,6 +4410,7 @@ Caption on the board: Phone
 | The ⁂ in the primer line at 14px, small caps, tracking 2.24px | 16.1px, no tracking, as every other frame | rule 2.3 |
 | "Show page" greyed in More | Left out: Show page is in More only for the reader's own PDF (owner ruling 10 Dec 2026) | rule 11.2 |
 | The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and "Evaluate" | Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; "Fact check". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share) | rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10 |
+| More has no Quiz me | "Quiz me" stands third in More, under Counterpoint, with "A question about this passage"; the list is one row taller (49 px on a computer, 59 px on the phone). Library books, own books and PDFs alike | rule 8.5, 11.2 (Anders, 28 Dec 2026) |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneBar.tsx:170 lab-phone-bar, :180-205 buttons (lab-pbar-*), :209-212 More menu (lab-phone-more, lab-pmore-{id})
@@ -9609,6 +9613,7 @@ Caption on the board: Phone
 |---|---|---|
 | On the phone, a highlight in notes & highlights as a colour mark with its passage set in the colour | Owner ruling 11 Dec 2026 (on #1058): each highlight shows the first line of its passage, cut with "…" on one line, in the book's font, beside its colour mark. The picture is redrawn under the bar from the build (`../UPDATES.md` update 13) | rule 10.7 |
 | "Copy all · Download" | "Copy all · Download · Readwise": the highlights and the reader's own notes as the file Readwise imports. The two before it stand further left | rule 10.7 (Anders, 26 Dec 2026) |
+| "Copy all · Download" on the phone, on the filters' line | "Copy all · Download · Print · Readwise": a phone and an iPad have Print here, not in the t menu. The four stand on a line of their own under the filters, so the list begins 22 to 26 px lower. The pictures are redrawn under the bar from the build, as in `../UPDATES.md` update 13 (picture y 184 to the foot) | rule 8.6, 10.7 (Anders, 28 Dec 2026) |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
@@ -9948,6 +9953,7 @@ Caption on the board: Phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | "Copy all · Download" | "Copy all · Download · Readwise": the highlights and the reader's own notes as the file Readwise imports. The two before it stand further left | rule 10.7 (Anders, 26 Dec 2026) |
+| "Copy all · Download" on the phone, on the filters' line | "Copy all · Download · Print · Readwise": a phone and an iPad have Print here, not in the t menu. The four stand on a line of their own under the filters, so the list begins 22 to 26 px lower. The pictures are redrawn under the bar from the build, as in `../UPDATES.md` update 13 (picture y 184 to the foot) | rule 8.6, 10.7 (Anders, 28 Dec 2026) |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
@@ -10978,7 +10984,7 @@ Caption on the board: From the t
 | Scroll mode with the top roller standing at y 58 wherever the reader is, the text fading out under it, no shade beside the sheet, and (F302) a band of the binding along the top of The End's sheet with the room showing between it and the lower roller | The top roller belongs to the top of the book: the book's first sheet starts at its axis and the roller goes up and off the screen with the paper; in the middle of the book there is no roller and no fade, the paper runs to the top of the reader's window, and the lower roller stands at the end of the book (owner feedback, Anders, 18 Dec 2026: "the top part of the scroll should disappear once you scroll past it and let the paper take the full width of the page until you get to the bottom scroller at the end of the book"). The sheet casts a soft shade on the desk along its left edge, starting at the roller's axis (owner's pick 18 Dec 2026: "For scroll shade I like A … just starting it from the middle of the scroll bar"). The End's sheet has no band along its top and its paper runs to the lower roller's axis. The frames keep their pixel comparison: their reference pictures are redrawn from this build (`compare.cjs --snapshot`, the pinned full Chromium) only where this build differs from the build before it | rule 6.2, 6.8 |
 | The margin reader with a panel hanging from the bar: bar and panel in the lighter `--nr-bar` with a hairline, a band across the window; the rest of the bar's words and icons stepped back to .55; a 16 px curved join in that lighter colour beside the panel | On the margin reader bar, panel and joins are still one surface, in the desk's own colour (`--nr-room-margin`), so no band crosses the window and the bar has no hairline; the bar is not dimmed (the scrim starts under it, as before); its words and icons keep their own ink at full strength, the open control in ink; the panel hangs from the bar's bottom edge with its edge and shadow, and the curved joins of rule 9.2b stand beside it in that same colour. Owner feedback, Anders, 18 Dec 2026, on Scroll with the t menu and Appearance open: "the top bar in this layout is wrong, should be same color as background and you can't see the icons … you also see some weirdness here … in all themes"; and on the first build of it: "shouldn't the menu be the same color as the top bar? That's, I think, what we normally have". And on a build without the joins: "I want the curve - otherwise looks good". Rule 9.2c stands on the spread and in Compare. The pixel frames keep their pixel comparison, redrawn as in the row above | rule 9.2c, 9.2b |
 | Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
-| No Print row in the t menu | "Print" under AI settings, a row like the others; what stands below it moves down one row (35px, 44px on the phone) and the panel is that much taller | rule 8.6 (Anders, 27 Dec 2026) |
+| No Print row in the t menu | "Print" under AI settings on a computer, a row like the others; what stands below it moves down one row (35px) and the panel is that much taller. A phone and an iPad have no such row: F157 has the rows it shows | rule 8.6 (Anders, 27 and 28 Dec 2026) |
 
 **Code.**
 - app/src/lab/LabSuperMenu.tsx:159-225 (lab-super-layer, lab-super-scrim, lab-super-menu, rows lab-super-row-{id}, detail, request dot)
@@ -11048,7 +11054,7 @@ Caption on the board: Spread
 | The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
-| No Print row in the t menu | "Print" under AI settings, a row like the others; what stands below it moves down one row (35px, 44px on the phone) and the panel is that much taller | rule 8.6 (Anders, 27 Dec 2026) |
+| No Print row in the t menu | "Print" under AI settings on a computer, a row like the others; what stands below it moves down one row (35px) and the panel is that much taller. A phone and an iPad have no such row: F157 has the rows it shows | rule 8.6 (Anders, 27 and 28 Dec 2026) |
 
 **Code.**
 - app/src/lab/LabSuperMenu.tsx:159-225 (lab-super-layer, lab-super-scrim, lab-super-menu, rows lab-super-row-{id}, detail, request dot)
@@ -11117,7 +11123,6 @@ Caption on the board: Phone: flows from the lit top bar
 | A short tapered rule under the chapter title (and its name), 34% of the measure, 2px | No rule under the chapter title, on every surface (Anders, 16 Dec 2026, leather book: "remove the rule under the chapter title, everywhere"; the one change to the text page). The chapter head is shorter by the rule and its margin (12.9px on the spread, 16px in the margin reader, 10.7px on the phone, about 12px on the tablets), and what hangs under it rises with it: the drawn initial, the first-visit hint, the Primer and catch-up cards. On chapter 1's first page one more line fits, so the pages after it break one line later | rule 8.1, 5.3a |
 | The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | Smaller t menu labels | “increase slightly font size in t menu” | Anders, 20 Dec 2026 |
-| No Print row in the t menu | "Print" under AI settings, a row like the others; what stands below it moves down one row (35px, 44px on the phone) and the panel is that much taller | rule 8.6 (Anders, 27 Dec 2026) |
 
 **Code.**
 - app/src/lab/LabSuperMenu.tsx:159-225 (lab-super-layer, lab-super-scrim, lab-super-menu, rows lab-super-row-{id}, detail, request dot)
@@ -11187,7 +11192,8 @@ Caption on the board: AI use
 | The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
-| No Print row in the t menu | "Print" under AI settings, a row like the others; what stands below it moves down one row (35px, 44px on the phone) and the panel is that much taller | rule 8.6 (Anders, 27 Dec 2026) |
+| No Print row in the t menu | "Print" under AI settings on a computer, a row like the others; what stands below it moves down one row (35px) and the panel is that much taller. A phone and an iPad have no such row: F157 has the rows it shows | rule 8.6 (Anders, 27 and 28 Dec 2026) |
+| A foot line in the t menu: "AI use", a bar, "Resets 1 January" | No such line, on any device. The share used, the reset date and Top up are in Profile, under AI credits | rule 12.4 (Anders, 28 Dec 2026) |
 
 **Code.**
 - app/src/lab/LabSuperMenu.tsx:159-225 (lab-super-layer, lab-super-scrim, lab-super-menu, rows lab-super-row-{id}, detail, request dot)
@@ -11320,7 +11326,7 @@ Caption on the board: The request, opened
 | The t menu 290px wide, 44px rows, 15px type; on the phone full width with a ringed t; the AI use line "Resets 1 January" | Owner ruling 9 Dec 2026 (owner round 1): 232px, 35px rows, 12px type (phone: 232px flush right under the t with one join, 44px rows, a bold t, no ring); the AI use row "55% ›", a button to Profile | rule 7.6, 12.4 |
 | No line under the book while a panel, the chat, Talk or catch me up is open | The line under the book stays ("14% of chapter" at the fixture's place). Only the audio ribbon takes its place | rule 5.8 |
 | The right page has padding 6px 0 and a 1px bottom line while a panel is open | No padding, no line | rule 2.3 |
-| No Print row in the t menu | "Print" under AI settings, a row like the others; what stands below it moves down one row (35px, 44px on the phone) and the panel is that much taller | rule 8.6 (Anders, 27 Dec 2026) |
+| No Print row in the t menu | "Print" under AI settings on a computer, a row like the others; what stands below it moves down one row (35px) and the panel is that much taller. A phone and an iPad have no such row: F157 has the rows it shows | rule 8.6 (Anders, 27 and 28 Dec 2026) |
 
 **Code.**
 - app/src/lab/LabSuperMenu.tsx:159-225 (lab-super-layer, lab-super-scrim, lab-super-menu, rows lab-super-row-{id}, detail, request dot)
@@ -21613,6 +21619,7 @@ Caption on the board: Phone
 | The frame shows | Build | Rule |
 |---|---|---|
 | "Copy all · Download" | "Copy all · Download · Readwise": the highlights and the reader's own notes as the file Readwise imports. The two before it stand further left | rule 10.7 (Anders, 26 Dec 2026) |
+| "Copy all · Download" on the phone, on the filters' line | "Copy all · Download · Print · Readwise": a phone and an iPad have Print here, not in the t menu. The four stand on a line of their own under the filters, so the list begins 22 to 26 px lower. The pictures are redrawn under the bar from the build, as in `../UPDATES.md` update 13 (picture y 184 to the foot) | rule 8.6, 10.7 (Anders, 28 Dec 2026) |
 
 **Code.**
 - app/src/lab/LabContentsV2.tsx:31 NOTEBOOK_FILTERS (AI, Highlights, Notes, All), :34 NOTEBOOK_EMPTY, :432 "Copy all" / "Download", :440-442 filter buttons (contents-notebook-{value}), :452-454 notebook rows, delete and "Undo"
@@ -22869,7 +22876,8 @@ Caption on the board: A scan: its pages only
 | The frame shows | Build | Rule |
 |---|---|---|
 | "This PDF has no recognised text, so it opens as its original pages only." | Production's sentence: "This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages." | rule 12.1 |
-| Header "Your books · Survey 1911 (scan) ∨" | "Survey 1911 (scan) · Original pages", no ∨: the title slot holds the PDF's title and the second part names the state | rule 4.8 |
+| Header "Your books · Survey 1911 (scan) ∨" | "Survey 1911 (scan) · Original PDF", no ∨: the title slot holds the PDF's title and the second part names the state | rule 4.8 |
+| "open its pages"; "Turn your phone sideways to read the original pages." | "Open the original PDF"; "Turn your phone sideways to read the original PDF." Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it. | rule 12.1 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
@@ -22896,9 +22904,9 @@ Caption on the board: A scan: its pages only
 |---|---|---|
 | your PDF · 212 pages | new |  |
 | This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages. | production | app/src/lab/sharedReader/pdf/PdfOriginalReaderShell.tsx (text error "pages_only") |
-| open its pages | new |  |
+| Open the original PDF | new | Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it. |
 | back to your books | new |  |
-| Original pages | production | app/src/lab/labSuperMenu.ts:36 (the name of the view) |
+| Original PDF | production | app/src/lab/labSuperMenu.ts:36 (the name of the view) |
 
 **Wording rulings.**
 - Sentence: production's "This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages." wins over the frame's wording (../DESIGN-RULES.md 12.1).
@@ -23003,6 +23011,7 @@ Caption on the board: As its original pages
 | The frame shows | Build | Rule |
 |---|---|---|
 | An uploaded PDF's original pages drawn as set text | The reader draws the pages of the PDF itself. The frame is compared `structural` | `../build/COMPARE.md` § 5 |
+| Nothing beside a PDF section's heading | "Primer · Summary" level with the heading, with a fine rule from the page. No "Before you start" list, reading angle, Quiz me or Note there | rule 8.1b (Anders, 28 Dec 2026) |
 
 **Code.**
 - app/src/lab/userBook/UserBookReader.tsx (own-book reader shell; :415-420 conversion errors)
@@ -23072,6 +23081,7 @@ Caption on the board: Phone: turn sideways for pages
 | The frame shows | Build | Rule |
 |---|---|---|
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+| "open its pages"; "Turn your phone sideways to read the original pages." | "Open the original PDF"; "Turn your phone sideways to read the original PDF." Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it. | rule 12.1 |
 | An uploaded PDF's original pages drawn as set text | The reader draws the pages of the PDF itself. The frame is compared `structural` | `../build/COMPARE.md` § 5 |
 
 **Code.**
@@ -23097,7 +23107,7 @@ Caption on the board: Phone: turn sideways for pages
 | String | Status | Source or note |
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
-| Turn your phone sideways to read the original pages. | new | Production's hint is "Turn your phone sideways to read the page larger." (PdfRotateHint.tsx:24), a dismissible hint over the pages. Here it is the whole state: the pages are not drawn on a phone held upright. |
+| Turn your phone sideways to read the original PDF. | new | Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it. Production's hint is "Turn your phone sideways to read the page larger." (PdfRotateHint.tsx:24), a dismissible hint over the pages. Here it is the whole state: the pages are not drawn on a phone held upright. |
 
 **Wording rulings.**
 - "Turn your phone sideways to read the original pages." replaces production's "Turn your phone sideways to read the page larger." (the state changed: the page is no longer drawn upright).
@@ -23135,6 +23145,7 @@ Caption on the board: Writing questions…
 | The margin reader's quiz card standing while its questions are written: "⁂ Quiz me ×" with "Writing questions…" and three waiting dots | No card stands while the questions are on their way: Quiz me at the chapter end is busy (aria-busy) with the wait's line drawn under it, and the card appears once, whole, when the questions are in. Owner feedback, Anders, 18 Dec 2026 (fb18-margin): the margin reader takes the same wait as the phone and the spread. The frame's last step waits for that line; it stays `structural` | rule 8.5 |
 | The converted document and its quiz used the earlier flat sheet. | “the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller. | Anders, 21 Dec 2026 |
 | Phone cards at their December heights (about 41%, Define 25%, the primer, summary and catch-up as high as their text); in Scroll the quiz waits with a moving line under Quiz me and no card | Phone cards stand at 60% of the screen and Define at 29%, from the press, the three stars going round while the answer comes. In Scroll the card stands in the margin with its stars. The moving line is the book's alone. F110, F254 and F283 keep their pixel comparison against pictures redrawn from this build | Anders, 25 Dec 2026 |
+| "Quiz me · Summary" at a PDF chapter's end; the quiz's card beside that line | "Summary" alone. The quiz opens from More on a selected passage and its card stands beside the passage | rule 8.5 (Anders, 28 Dec 2026) |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:257-340 quiz card (VERDICT_WORD, one open question at a time, typed answer, verdict, "Show answer", "Next question →", score, "Try another quiz")
@@ -23178,7 +23189,7 @@ Caption on the board: Writing questions…
 **Fixture.**
 
 ```json
-{"id": "F335", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "waiting"}, "quiz": {"status": "loading"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-stars\"]"}], "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F335", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "waiting"}, "quiz": {"status": "loading"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"1\"]", "from": 0, "to": 60}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-stars\"]"}], "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
@@ -23202,6 +23213,7 @@ Caption on the board: Nearly. Show answer · next question
 | An AI card whose "Ask a follow-up" field is 42 px high or more (42 to 44 px with its text at 16.5 px) | The card's follow-up field is 36 px high with 15.5 px text, as slim as type-to-ask's, so every card that carries it is 6 to 8 px shorter; a card that stands above its line or at the window's foot starts that much lower. No fade over a card's foot: the hairline above the field marks where the answer ends. Owner feedback, Anders, 17 Dec 2026, item D4: "the bottom is half transparent or faded, and 'Ask a follow-up' looks too big". The pixel frames F089, F092, F096, F104, F105, F182, F253 and F276 keep their pixel comparison, against reference pictures redrawn from this build with `compare.cjs --snapshot` and the pinned full Chromium | rule 11.10 |
 | The converted document and its quiz used the earlier flat sheet. | “the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller. | Anders, 21 Dec 2026 |
 | A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
+| "Quiz me · Summary" at a PDF chapter's end; the quiz's card beside that line | "Summary" alone. The quiz opens from More on a selected passage and its card stands beside the passage | rule 8.5 (Anders, 28 Dec 2026) |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:257-340 quiz card (VERDICT_WORD, one open question at a time, typed answer, verdict, "Show answer", "Next question →", score, "Try another quiz")
@@ -23251,7 +23263,7 @@ Caption on the board: Nearly. Show answer · next question
 **Fixture.**
 
 ```json
-{"id": "F336", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 2, "of": 3, "verdict": "nearly"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-quiz-verdict\"][data-number=\"2\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F336", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 2, "of": 3, "verdict": "nearly"}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"1\"]", "from": 0, "to": 60}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-quiz-verdict\"][data-number=\"2\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.
@@ -23273,6 +23285,7 @@ Caption on the board: Score · try another quiz
 | Header "Moby-Dick · Chapter 1 — Loomings · your PDF ∨" and Moby-Dick text standing in for the uploaded book | The fixture's own book: header "Symposium · The Gathering ∨" with no edition part, and the text of the text set `own-symposium` (`../states/states.json`, `canned_text`). The words "your PDF" never stand in the header. The frame is compared `structural` | rule 4.8 |
 | The converted document and its quiz used the earlier flat sheet. | “the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller. | Anders, 21 Dec 2026 |
 | A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
+| "Quiz me · Summary" at a PDF chapter's end; the quiz's card beside that line | "Summary" alone. The quiz opens from More on a selected passage and its card stands beside the passage | rule 8.5 (Anders, 28 Dec 2026) |
 
 **Code.**
 - app/src/lab/marginPhone/LabPhoneCards.tsx:257-340 quiz card (VERDICT_WORD, one open question at a time, typed answer, verdict, "Show answer", "Next question →", score, "Try another quiz")
@@ -23318,7 +23331,7 @@ Caption on the board: Score · try another quiz
 **Fixture.**
 
 ```json
-{"id": "F337", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 3, "of": 3, "right": 2, "done": true}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "click", "target": "[data-testid=\"nr-chapter-end-quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-quiz-action\"][data-action=\"again\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
+{"id": "F337", "book": "own:symposium", "chapter": 1, "layout": "margin", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"ai": {"kind": "quiz", "mode": "done"}, "quiz": {"question": 3, "of": 3, "right": 2, "done": true}, "steps": [{"do": "wait", "for": "[data-testid=\"lab-root\"][data-nr-arrive=\"settle\"]", "gone": true}, {"do": "select", "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"1\"]", "from": 0, "to": 60}, {"do": "wait", "for": "[data-testid=\"nr-selection-bar\"]"}, {"do": "click", "target": "[data-testid=\"nr-selection-more\"]"}, {"do": "click", "target": "[data-testid=\"nr-more-row\"][data-row=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-card\"][data-kind=\"quiz\"]"}, {"do": "wait", "for": "[data-testid=\"nr-quiz-action\"][data-action=\"again\"]"}], "open": {"card": "quiz"}, "text": "own-symposium", "place": {"paragraph": 11}}, "edition": "text"}
 ```
 - The place is the last paragraph of the chapter: set `place.paragraph` to the chapter's last paragraph index from the edition file.
 - Quiz for an uploaded PDF: `ai.kind` "quiz" with the `quiz` key; the steps click "quiz me" in the chapter-end line.

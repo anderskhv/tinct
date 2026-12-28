@@ -8,7 +8,8 @@
  * The field itself is the `textarea` (the box the reader sees: its line, fill and radius), so its placeholder is the
  * production attribute; the controls lie over its right end.
  */
-import { useLayoutEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useId, useLayoutEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { WritingLabel } from '../../../WritingLabel'
 import type { LabConversationState } from '../../../labAsk'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 
@@ -81,10 +82,13 @@ export function NrChatField(props: NrChatFieldProps) {
     else if (action === 'recall' && props.onRecall) { event.preventDefault(); props.onRecall() }
   }
 
+  const writingId = useId()
   return <div className={`nr-chat-field${big ? ' is-big' : ''}${status ? ' has-status' : ''}${recording ? ' is-recording' : ''}${writing ? ' is-writing' : ''}${props.offline ? ' is-offline' : ''}${props.kept ? ' is-kept' : ''}`}>
     {attachment && <p className="nr-chat-attachment" data-compare="flow">{attachment.text}
       {attachment.onRemove && <button type="button" className="nr-chat-attachment-remove" aria-label="Remove" onClick={attachment.onRemove}>×</button>}</p>}
+    <WritingLabel htmlFor={writingId} />
     <textarea
+      id={writingId} name="tc-reader-search"
       ref={node => { ref.current = node; props.fieldRef?.(node) }}
       className="nr-chat-field-input"
       data-testid={testId}

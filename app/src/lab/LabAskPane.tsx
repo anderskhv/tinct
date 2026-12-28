@@ -509,7 +509,7 @@ export function LabAskPane({
       <div className={`tc-field${draft.length === 0 ? ' is-empty' : ''}`}>
         <label className="lab-visually-hidden" htmlFor="lab-ask-input">{composerPlaceholder || LAB_COPY.askPlaceholder}</label>
         <textarea autoComplete="off"
-          id="lab-ask-input"
+          id="lab-ask-input" name="tc-reader-search"
           data-testid="lab-ask-input"
           ref={node => {
             textareaRef.current = node

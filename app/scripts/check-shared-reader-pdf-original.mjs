@@ -281,6 +281,59 @@ async function sourceParity(page, calls, output) {
   console.log(`Original PDF source contracts passed: heading-hover/focus, real rail, natural cards, notes/Undo, figure image/follow-up, earlier-unit catch-up. ${output}`)
 }
 
+// The new design (Anders, 28 Dec 2026): no "Before you start" list beside a PDF's own pages. A section heading has one
+// quiet "Primer · Summary" line, level with it in the margin; the reading angle is in AI settings, and a quiz already
+// made still opens. The quiz is made here in today's reader first, as a reader who had one before the new design.
+async function sourceParityNew(page, output, hex, savedQuiz) {
+  await fs.mkdir(output, { recursive: true })
+  const ready = page.locator('.pdf-original__text [data-pdf-heading]').first()
+  await ready.waitFor({ timeout: 45000 })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.locator('[data-testid="pdf-heading-actions"]').first().getByRole('button', { name: 'Quiz me', exact: true }).click()
+  await page.getByTestId('lab-phone-quiz-show').click({ timeout: 45000 })
+  for (let i = 0; i < 100 && !savedQuiz(); i++) await page.waitForTimeout(100)
+  assert(savedQuiz(), 'the quiz made in today’s reader is saved')
+  await page.goto(`${origin}/reader?userBook=${hex}&sharedReader=1&pages=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+  await page.locator('[data-testid="lab-root"][data-new-reader="1"]').waitFor({ timeout: 45000 })
+  const host = page.locator('.pdf-original__scroll')
+  for (const size of [{ width: 1440, height: 900 }, { width: 820, height: 1106 }, { width: 1106, height: 820 }]) {
+    const at = `${size.width}x${size.height}`
+    await page.setViewportSize(size)
+    const heading = page.locator('.pdf-original__text [data-pdf-heading]').filter({ hasText: '1 Introduction' }).first()
+    await heading.waitFor({ timeout: 45000 })
+    const line = page.locator(`[data-testid="pdf-heading-actions"][data-unit-key="${await heading.getAttribute('data-pdf-heading')}"]`)
+    await line.waitFor()
+    await settlePaint(page)
+    assert.deepEqual(await line.getByRole('button').allTextContents(), ['Primer', 'Summary'], `${at}: a section has Primer and Summary`)
+    for (const id of ['pdf-start-card', 'pdf-reading-angle', 'pdf-whole-summary']) assert.equal(await page.getByTestId(id).count(), 0, `${at}: no ${id}`)
+    assert.equal(await page.getByText('Before you start', { exact: true }).count(), 0, `${at}: no "Before you start"`)
+    const headingBox = await heading.boundingBox(), box = await line.boundingBox()
+    const pageRight = await host.locator('.pdf-original__page').evaluateAll(nodes => Math.max(...nodes.map(node => node.getBoundingClientRect().right)))
+    assert(headingBox && box && box.x >= pageRight + 10 && box.x + box.width <= size.width && Math.abs(box.y - headingBox.y) < 40,
+      `${at}: Primer · Summary stands in the margin, level with its heading: ${JSON.stringify({ headingBox, box, pageRight })}`)
+    await page.screenshot({ path: path.join(output, `pdf-new-margin-${at}.png`) })
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await settlePaint(page)
+  const quiz = host.locator('[data-testid="source-margin-item"][data-open="false"]').filter({ hasText: 'Quiz me' })
+  await quiz.waitFor({ timeout: 45000 })
+  await quiz.getByTestId('source-margin-open').click()
+  const open = host.locator('[data-testid="source-margin-item"][data-open="true"]')
+  await open.getByText('Which page has its own spoken words?').first().waitFor()
+  await page.screenshot({ path: path.join(output, 'pdf-new-saved-quiz.png') })
+  await open.getByTestId('source-margin-minimise').click()
+  await page.locator('[data-testid="pdf-heading-actions"]').first().getByRole('button', { name: 'Summary', exact: true }).click()
+  await open.getByText(/A grounded local fixture answer|These printed pages introduce/).first().waitFor()
+  await page.screenshot({ path: path.join(output, 'pdf-new-summary.png') })
+  await open.getByTestId('source-margin-minimise').click()
+  await page.getByTestId('nr-header-t').click()
+  await page.locator('[data-testid="nr-menu-row"][data-row="ai-settings"]').click()
+  await page.getByRole('tab', { name: 'This book', exact: true }).click()
+  await page.locator('#nr-settings-angle').fill('What the method assumes')
+  assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('tinct:reading-angle:userbook-')).map(key => JSON.parse(localStorage.getItem(key))).join('|')), 'What the method assumes', 'the reading angle is set in AI settings, for this book')
+  console.log(`Original PDF in the new design passed: Primer · Summary by the heading, no start list, saved quiz opens, reading angle in AI settings. ${output}`)
+}
+
 async function conversionParity(page,hex,success,output,documentUrls) {
   await fs.mkdir(output,{recursive:true})
   await page.setViewportSize({width:1440,height:900})
@@ -579,7 +632,11 @@ async function run(name, browserType, narrationSuccess = false, sourceBytes = or
       return
     }
     if (process.env.PDF_SOURCE_PARITY === '1') {
-      try { await sourceParity(page, calls, process.env.TINCT_PARITY_OUTPUT || '/tmp/tinct-reader-restored-parity') }
+      const folder = process.env.TINCT_PARITY_OUTPUT || '/tmp/tinct-reader-restored-parity'
+      try {
+        if (name.endsWith('-new')) await sourceParityNew(page, folder, hex, () => sets.cards.list.some(item => item.data?.action === 'quiz'))
+        else await sourceParity(page, calls, folder)
+      }
       catch (error) {
         const folder = process.env.TINCT_PARITY_OUTPUT || '/tmp/tinct-reader-restored-parity'
         await page.screenshot({ path: path.join(folder, 'failure.png') }).catch(() => {})
@@ -1070,7 +1127,7 @@ try {
     if(process.env.PDF_ORIGINAL_WEBKIT==='1')await run('webkit-fresh-discovery',webkit,false,freshDiscoveryBytes)
   }
   else if (process.env.PDF_CONVERSION_PARITY === '1') { await run('chromium-conversion',chromium,false,conversionBytes); await run('chromium-conversion-scan',chromium,false,conversionScanBytes) }
-  else if (process.env.PDF_SOURCE_PARITY === '1') await run('chromium-parity', chromium, false, parityBytes)
+  else if (process.env.PDF_SOURCE_PARITY === '1') { await run('chromium-parity', chromium, false, parityBytes); await run('chromium-parity-new', chromium, false, parityBytes) }
   else {
   await run('chromium', chromium)
   await run('chromium-success', chromium, true)

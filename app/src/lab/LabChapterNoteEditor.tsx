@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { WritingLabel } from './WritingLabel'
 import { LAB_KEYBOARD_SHEET_ATTR } from './labChrome'
 import { consumeDismissGesture } from '../utils/consumeDismissGesture'
 import { useLabKeyboardDock } from './useLabKeyboardDock'
@@ -20,6 +21,7 @@ export interface LabChapterNoteEditorProps {
  * outside or Escape keeps what was typed (saved), never silently drops it.
  */
 export function LabChapterNoteEditor({ initialNote, keyboardDock, anchor, onSave, onClose }: LabChapterNoteEditorProps) {
+  const writingId = useId()
   const [draft, setDraft] = useState(initialNote)
   const rootRef = useRef<HTMLDivElement | null>(null)
   const fieldRef = useRef<HTMLTextAreaElement | null>(null)
@@ -84,7 +86,9 @@ export function LabChapterNoteEditor({ initialNote, keyboardDock, anchor, onSave
   >
     <div className="popup-issue-form popup-highlight-note">
       <div className="popup-note-body">
+        <WritingLabel htmlFor={writingId} />
         <textarea autoComplete="off"
+          id={writingId} name="tc-reader-search"
           ref={fieldRef}
           className="popup-textarea"
           data-testid="lab-chapter-note-field"

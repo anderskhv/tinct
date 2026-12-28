@@ -338,6 +338,9 @@ jobs:
           PDF_ORIGINAL_DIST: dist
           PDF_ORIGINAL_WEBKIT: '1'
         run: node scripts/check-shared-reader-pdf-original.mjs
+      - name: Verify Play on an original PDF - a late or absent account, and a phone held upright
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
+        run: node scripts/check-pdf-play.mjs --only=account,upright
       - name: Verify original PDF source and figure follow-ups before release
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
         env:
@@ -778,6 +781,9 @@ jobs:
       - name: S7 place checks of the panes (P2 narrow window and tablet)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-place-s7b.mjs
+      - name: Scroll opens on its own chapter when the new reader's files come late, and the first scroll saves it
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-new-reader-opens-in-place.mjs
       # 23 Dec 2026: the saved place moved to a chapter before its text had loaded, and stayed there when it failed.
       - name: A chapter that fails to load keeps the place (page turn, jump, audio hand-over; Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
@@ -1042,6 +1048,15 @@ jobs:
       - name: A touch screen keeps no browser selection in the book text, as the old reader (no iOS blue)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-touch-selection.mjs
+      - name: On a phone held sideways every card, list and panel is whole on the screen, closes, and keeps the place
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-sideways-cards.mjs
+      - name: A long press takes the word under the finger, and the bar covers none of it (phone and iPad, opened and turned)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-press-word.mjs
+      - name: On a phone held sideways the browser selects none of the book's words, so iOS lays no menu over the bar
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-sideways-own-selection.mjs
       # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
       # From...' and then more space for chapter". At 390, 360, 340 and 308 px, lit and quiet, the chapter reads whole and the title
       # gives way, nothing overlaps and nothing moves between lit and quiet (DESIGN-RULES.md 7.1).

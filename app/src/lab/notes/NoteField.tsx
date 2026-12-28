@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react'
 import { createNoteEditor, type NoteEditorHandle, type NoteEditorState } from './noteEditor'
 import './notes.css'
+import '../writingLabel.css'
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '')
 export const NOTE_KEYS = MAC ? { bold: '⌘B', italic: '⌘I' } : { bold: 'Ctrl+B', italic: 'Ctrl+I' }
@@ -29,6 +30,7 @@ export function NoteField({ value, onChange, placeholder, ariaLabel, className =
   change.current = onChange
   const [state, setState] = useState<NoteEditorState>({ bold: false, italic: false, bullet: false })
   const [editing, setEditing] = useState(false)
+  const nameId = useId()
   const [lift, setLift] = useState(0)
 
   useLayoutEffect(() => {
@@ -62,7 +64,9 @@ export function NoteField({ value, onChange, placeholder, ariaLabel, className =
     <div className={`tn-wrap${editing ? ' is-editing' : ''}${keyboardBar ? ' is-phone' : ''}`}
       onFocus={() => setEditing(true)}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setEditing(false) }}>
-      <div ref={field} className={`${className} tn-editor`} data-testid={testId} data-placeholder={placeholder} aria-label={ariaLabel} />
+      {/* As WritingLabel: a label cannot name a contenteditable, so Safari is pointed at these words instead. */}
+      <span id={nameId} className="writing-label" aria-hidden="true">{ariaLabel}</span>
+      <div ref={field} className={`${className} tn-editor`} aria-labelledby={nameId} data-testid={testId} data-placeholder={placeholder} aria-label={ariaLabel} />
       <div className="tn-fmt" role="toolbar" aria-label="Format" hidden={!editing}
         style={keyboardBar ? { bottom: lift } : undefined} data-testid="note-format">
         <button type="button" className="tn-b" aria-pressed={state.bold} aria-label="Bold" aria-keyshortcuts={MAC ? 'Meta+B' : 'Control+B'} title={`Bold ${NOTE_KEYS.bold}`} onPointerDown={hold} onMouseDown={hold} onClick={run('bold')}>B</button>

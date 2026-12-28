@@ -5,6 +5,7 @@
  * them as the new reader's rows, in the paper strip on desktop and as the full page under the bar on the phone.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { WritingLabel } from '../../WritingLabel'
 import type { ChatConversation, EditionData, Section } from '../../../types'
 import { loadEdition } from '../../../data/editionLoader'
 import { registeredUserBook, userBookEditionKey } from '../../userBook/userBookSource'
@@ -70,6 +71,8 @@ export interface NrContentsProps {
   touch?: boolean
   /** Production's Notebook tools (Copy all, Download). */
   sharedNotebook?: boolean
+  /** Print, on a phone and an iPad (Anders, 28 Dec 2026); a computer has it in the t menu. Closes the panel first. */
+  onPrint?: () => void
   /** An own PDF's Readwise file, with its page numbers. */
   readwise?: () => string | null
   onOpenIntroduction?: () => void
@@ -419,6 +422,10 @@ export function NrContents(props: NrContentsProps) {
           <i aria-hidden="true">·</i>
           <button type="button" data-testid="nr-notes-download" aria-disabled={nothingSaved || undefined} onClick={download}>{t('nr.notes.download')}</button>
           <i aria-hidden="true">·</i>
+          {props.onPrint && <>
+            <button type="button" data-testid="nr-notes-print" onClick={props.onPrint}>{t('menu.print')}</button>
+            <i aria-hidden="true">·</i>
+          </>}
           <button type="button" data-testid="nr-notes-readwise" onClick={downloadReadwise}>{t('nr.notes.readwise')}</button>
         </span>}
       </div>
@@ -472,7 +479,8 @@ export function NrContents(props: NrContentsProps) {
       <button type="button" className="nr-c-back" data-testid="nr-search-back" aria-label={t('contents.backToContents')}
         onClick={() => { setSearching(false); setQuery('') }}>←</button>
       <label className="nr-c-field"><SearchGlyph />
-        <input ref={inputRef} type="search" data-testid="nr-search-input" aria-label={bible ? t('nr.contents.search') : t('contents.searchField', { title: props.title })}
+        <WritingLabel text="Search" />
+        <input ref={inputRef} name="tc-reader-search" type="search" autoComplete="off" data-testid="nr-search-input" aria-label={bible ? t('nr.contents.search') : t('contents.searchField', { title: props.title })}
           onKeyDown={event => { if (event.key === 'Enter' && reference) { event.preventDefault(); props.onSelectChapter(reference.chapters[reference.at]) } }}
           placeholder={t('contents.searchPlaceholder')} value={query} onChange={event => setQuery(event.target.value)} />
       </label>

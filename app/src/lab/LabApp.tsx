@@ -135,7 +135,7 @@ import {
   labAppearanceDeviceInput,
 } from './labChrome'
 import { LabContentsV2, type LegacyOwnEpubNotebookItem } from './LabContentsV2'
-import { withoutNoteMarks } from './userBook/noteMarks'
+import { readAloudText } from './userBook/noteMarks'
 import type { OwnTextCardsSync } from './userBook/ownTextCardsSync'
 import { userBookEditionKey as ownSourceEditionKey } from './userBook/userBookSource'
 import type { ContentsPlace } from './labContents'
@@ -254,7 +254,7 @@ import { hyphenLangForEdition, loadHyphenator } from './labHyphenate'
 import { markOpeningEntered } from './firstVisitHistory'
 import { firstOpeningForPage, modernReturnHandoff } from './labReaderHandoff'
 import { LAB_READER_HANDOFF_KEY, consumeLabReaderHandoffForPage, deepLinkViewForPage, linkedEditionForPage, modernReturnForPage, sharedLinkForPage, pendingLabSourceForHandoff, prefsFromLabReaderHandoff, prefsFromLabResumePlace, releaseLabReaderHandoffForPage, savedPlaceForMissingChapter, sceneHandoffForPage, type PageSceneHandoff } from './labReaderHandoff'
-import { chosenDesktopReaderLayout, defaultDesktopReaderLayout, desktopLayoutDevice, initialDesktopReaderLayout, marginReaderFirstLine, marginTextStayed, marginReaderRoom, readerDeviceClass, readsMarginOnHandheld, storeDesktopReaderLayout, type DesktopLayoutDevice, type DesktopReaderLayout } from './labDesktopLayout'
+import { chosenDesktopReaderLayout, defaultDesktopReaderLayout, desktopLayoutDevice, initialDesktopReaderLayout, marginReaderFirstLine, marginTextStayed, marginReaderRoom, printsFromMenu, readerDeviceClass, readsMarginOnHandheld, storeDesktopReaderLayout, type DesktopLayoutDevice, type DesktopReaderLayout } from './labDesktopLayout'
 import { marginPreviewOptedIn } from './marginPreview/marginPreviewFlag'
 import { isMarginPreviewBook, marginPreviewReturnHref } from './marginPreview/marginPreviewModel'
 import { LAB_INITIAL_CLOUD_WAIT_MS, accountLabPositionRecord, biblicalBookId, recentChapterPlace, type LabBookPlace, type LabReaderStateSnapshot } from './labPosition'
@@ -304,7 +304,7 @@ import { BOOKS, getBook } from '../data/bookRegistry'
 import { useLabReadingMemory } from '../readingMemory/useLabReadingMemory'
 import { isUserBookId, ownBookOpenUrl, USER_BOOKS_SHELF_URL, userBookHex } from './userBook/userBookId'
 import { crossingBack, keepSpreadCrossing, readSpreadCrossings, spreadRetreatLanding, type SpreadCrossing, type SpreadRetreat } from './spreadRetreat'
-import { registerUserBook, userBookLabSource } from './userBook/userBookSource'
+import { registerUserBook, registeredUserBook, userBookLabSource } from './userBook/userBookSource'
 import { userBookLangAttribute } from './userBook/userBookLanguage'
 import { readUserBookPlace, writeUserBookPlace } from './userBook/userBookPlace'
 import { flushOwnPlaces, noteOwnPlace, notePdfPlace } from './userBook/ownSync'
@@ -783,15 +783,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Margin reader (the desktop surface) when Margin is the book's layout
   // (Anders, 4 Nov 2026; labDesktopLayout.readsMarginOnHandheld). Read at
   // mount from the same inputs as the layout below, then on every resize.
+  // In the new reader a reader's own book does so too on an iPad held upright (Anders, 25 Dec 2026).
   const handheldMarginFor = (device: DesktopLayoutDevice, layout: DesktopReaderLayout, phoneCompare: boolean) =>
-    sharedReader && !userBook && layoutOverride === null && readsMarginOnHandheld(device, layout, phoneCompare)
+    sharedReader && (!userBook || (newReader && readerDeviceClass(device) === 'ipad-portrait')) && layoutOverride === null && readsMarginOnHandheld(device, layout, phoneCompare)
   const [initialHandheldMargin] = useState(() => {
-    if (typeof window === 'undefined' || !sharedReader || userBook || layoutOverride !== null) return false
+    if (typeof window === 'undefined' || !sharedReader || (userBook && !newReader) || layoutOverride !== null) return false
     const bookId = book.bookId || 'bible'
     const savedMode = labBookSavedReaderMode(bookId)
     const linked = readerHandoff ? deepLinkViewForPage() : null
     const device = desktopLayoutDevice()
-    const layout = initialDesktopReaderLayout({ bookId, search: linked ? `?view=${linked}` : (search ?? window.location.search), savedMode, device, newReader })
+    const layout = initialDesktopReaderLayout({ bookId, search: linked ? `?view=${linked}` : (search ?? window.location.search), kind: userBook?.kind, pasted: userBook?.pasted, hex: userBook?.hex, savedMode, device, newReader })
     const phoneCompare = initialLabCompareView({ profile: 'phone', stored: readStoredCompareView('phone', bookId), savedMode })
     return handheldMarginFor(device, layout, phoneCompare)
   })
@@ -1968,12 +1969,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     audioTitle: book.audioTitle,
       chapters: book.chapters,
   }))
-  // An own book is read without its footnote numbers: the same words in the same places (userBook/noteMarks.ts).
+  // An own book is read without its footnote numbers and the notes at a chapter's end: the same words in the same places (userBook/noteMarks.ts).
   const listenText = useMemo(() => {
-    const paragraphs = privateBook ? withoutNoteMarks(listenSource.paragraphs) : listenSource.paragraphs
-    if (paragraphs === listenSource.paragraphs) return { paragraphs, followParagraphs: listenSource.followParagraphs }
-    return { paragraphs, followParagraphs: listenSource.followParagraphs.map(item => ({ ...item, text: paragraphs[item.index] ?? item.text })) }
-  }, [privateBook, listenSource.paragraphs, listenSource.followParagraphs])
+    const { paragraphs, quietFrom } = privateBook
+      ? readAloudText(listenSource.paragraphs, registeredUserBook(listenSource.bookId)?.chapters.find(chapter => chapter.number === listenSource.chapterNumber)?.notes)
+      : { paragraphs: listenSource.paragraphs }
+    if (paragraphs === listenSource.paragraphs) return { paragraphs, quietFrom, followParagraphs: listenSource.followParagraphs }
+    return { paragraphs, quietFrom, followParagraphs: listenSource.followParagraphs.map(item => ({ ...item, text: paragraphs[item.index] ?? item.text })) }
+  }, [privateBook, listenSource.bookId, listenSource.chapterNumber, listenSource.paragraphs, listenSource.followParagraphs])
   const [browseWhileListening, setBrowseWhileListening] = useState(false)
   const [audioChapterTransitioning, setAudioChapterTransitioning] = useState(false)
   const audioChapterCompleteRef = useRef<() => boolean>(() => false)
@@ -2130,6 +2133,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     coverSrc: privateBook ? undefined : coverArtSrc(book.bookId || 'bible'),
     paragraphs: listenText.paragraphs,
     followParagraphs: listenText.followParagraphs,
+    quietFrom: listenText.quietFrom,
     chapterNumber: listenSource.chapterNumber,
     audioEdition: narrationOption || retainedBella ? prefs.primaryEdition : audioEditionKey,
     narration: narrationOption,
@@ -4955,6 +4959,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       load: nextLayoutText,
     })
   }
+  const notebookPrint = printsFromMenu() ? undefined : () => { setTocOpen(false); setPrinting(true) }
   const printReady = !initialResolving && !book.chaptersProvisional && readerParagraphs.length > 0
   usePrintCommand(() => { if (printReady) { setSuperMenuOpen(false); setSuperSheet(null); setPrinting(true) } }, () => { const run = printRunRef.current; if (run && printReady) run.layOpenChapter(printSource(run)) })
   useEffect(() => {
@@ -7686,15 +7691,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const frame = requestAnimationFrame(requestNewReaderPanels)
     return () => cancelAnimationFrame(frame)
   }, [nrPanelsPending, tocOpen, bookSwitcherOpen, superMenuOpen, superSheet, nrEditionOpen, readerReady, nrFindingReady, nrLandingLaidOut])
-  // The t menu's AI use figure, asked for once the page has settled, so the menu's first opening is whole (NrTMenu).
-  const nrWarmMenu = !!nrp && !!signedIn && readerReady && !nrOpeningBusy
-  useEffect(() => {
-    if (!nrWarmMenu || !nrp) return
-    const id = window.setTimeout(() => nrp.warmNrMenuAllowance(async () => authToken ?? await readSupabaseAccessToken()), 1500)
-    return () => window.clearTimeout(id)
-  // Once a page load: the token may be renewed meanwhile.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nrWarmMenu])
   // S7's panel-only parts (editions/later.ts) are asked for once the first page is up and has settled (a second on,
   // when the browser is idle); a panel that needs them sooner asks for them itself.
   useEffect(() => {
@@ -9421,15 +9417,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ask.primeVoice()
     requestAnimationFrame(() => handleTalk())
   }
-  // S7 (rule 8.5; F335–F337): Quiz me in the new reader's card, for the new reader only.
+  // Quiz me in the new reader's card, for the new reader only: on a selected passage (Anders, 28 Dec 2026), its card at the passage.
   const renderNrQuizCard = (card: PhoneCard) => {
     if (!nr || !nrAi || card.kind !== 'quiz') return null
     const passage = card.passage ?? phoneChapterPassage()
-    const onScreen = (selector: string) => [...document.querySelectorAll(selector)].find(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight }) ?? null
-    const link = '[data-testid="nr-chapter-end-quiz"]'
     return <WithDraft key={`quiz:${card.openedAt}`} store={draftStore}>{draft => <nrAi.NrQuizCard parts={{ Shell: nrAi.NrAiCard as never, Field: nrAi.NrAskField as never, Wait: nrAi.NrWait as never }}
       placement={nrAi.nrCardPlacement(nrLayout)} account={nrAiAccount}
-      anchor={{ element: () => onScreen(link), pointAt: () => { const el = onScreen(link); if (!el) return null; const r = el.getBoundingClientRect(); return (r.left + r.right) / 2 }, prefer: 'above', columnLead: 13.4 }}
+      anchor={nrPassageAnchor(`quiz:${card.openedAt}`, passage.ranges ?? [])}
       onClose={closePhoneCard}
       request={onDelta => phoneCompanion(passage, 'quiz', onDelta)}
       mark={(question, answer, turns) => phoneCompanion({ ...passage, text: '' }, 'quiz_check', () => {}, { question: question.q, expected: question.answer, why: question.why, answer, turns })}
@@ -10431,7 +10425,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     articleAuthor: linkedArticle ? userBook?.edition.author?.trim() : undefined,
     headSource: ownPdf && userBook ? (book.chapterNumber === 1 && userBook.edition.author && (/^Pages \d+[-–]\d+$/i.test(userBook.edition.chapters[0]?.title ?? '') || userBook.edition.chapters[0]?.title === nrBookTitle)
       ? userBook.edition.author : nr.ownPdfSource(userBook.edition, ui)) : null,
-    quizAtEnd: ownPdf,
+    ownPdf,
     endExtra: chapterNumber => nrEndExtraRef.current(chapterNumber),
     chapterCard: nrChapterCard,
     openMarkId: nrNoteOpen?.id ?? null,
@@ -11743,10 +11737,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         libraryLabel={privateBook ? ui('menu.yourBooks') : undefined}
         followRequests={menuRequestShown ? menuRequestShown.request.others + 1 : 0}
         language={languageMenu?.detail}
-        getToken={signedIn ? async () => authToken ?? await readSupabaseAccessToken() : null}
         onSelect={id => { setNrSheetOrigin('menu'); handleSuperMenuSelect(id) }}
-        // The AI use row opens Profile, whose first card holds AI credits and its Top up (owner ruling 9 Dec 2026).
-        onAiUse={() => { setNrSheetOrigin('menu'); handleSuperMenuSelect('account') }}
         onClose={() => setSuperMenuOpen(false)}
       />}
       {printing && printRun && <Suspense fallback={null}><BookPrint source={printSource(printRun)} onClose={() => setPrinting(false)} /></Suspense>}
@@ -12898,6 +12889,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         search={contentsSearch}
         touch={showPhoneChrome || handheldMargin}
         sharedNotebook={sharedReader}
+        onPrint={notebookPrint}
         onOpenIntroduction={privateBook ? undefined : nrLibraryBook ? () => {
           listen.pause()
           setTocOpen(false)
@@ -12951,6 +12943,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         search={contentsSearch}
         notebookRecovery={ownNotebookRecovery}
         sharedNotebook={sharedReader}
+        onPrint={notebookPrint}
         legacyOwnEpubItems={sharedReader && userBook && userBook.kind !== 'pdf' ? legacyOwnEpubItems : undefined}
         onDeleteNotebookItem={sharedReader ? item => {
           if (item.kind === 'card') return ask.deleteCard(item.id)
@@ -13047,6 +13040,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onSimplify={() => phoneBarAction('simplify')}
           onEvaluate={() => phoneBarAction('factcheck')}
           onCounterpoint={() => phoneBarAction('counterpoint')}
+          onQuiz={() => phoneBarAction('quiz')}
           onCopy={() => phoneBarAction('copy')}
           onShare={nrShareSelection}
           onDefine={() => phoneBarAction('define')}

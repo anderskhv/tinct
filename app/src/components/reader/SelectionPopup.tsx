@@ -1,5 +1,6 @@
 import { consumeDismissGesture } from '../../utils/consumeDismissGesture'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { WritingLabel } from '../../lab/WritingLabel'
 import { flushSync } from 'react-dom'
 import type { CharacterSelection, NamesakeNotice } from '../../services/characters/characterCards'
 import { subtitleRepeatsBody } from '../../services/characters/cardSubtitle'
@@ -253,6 +254,7 @@ export function SelectionPopup({
   const compactAnchor = useRef<{ x: number; y: number; selectionX: number; selectionY: number } | null>(null)
   const explainAnchor = useRef<{ x: number; y: number; height: number; edge: 'below' | 'above' } | null>(null)
   const contextualExplain = lab && !!onRequestExplanation
+  const writingId = useId()
   const [explainPlacement, setExplainPlacement] = useState({ edge: 'bottom', available: 520 })
   const [explainIntent, setExplainIntent] = useState<ExplainIntent | undefined>(undefined)
   const openContextualExplanation = (intent?: ExplainIntent) => {
@@ -500,6 +502,7 @@ export function SelectionPopup({
         onSimplify={() => (ask ? openContextualExplanation('simplify') : onExplain())}
         onEvaluate={() => (ask ? openContextualExplanation('factcheck') : onExplain())}
         onCounterpoint={() => (ask ? openContextualExplanation('counterpoint') : onExplain())}
+        onQuiz={() => onQuizPassage?.()}
         onCopy={onCopy}
         onShare={newReaderBar.onShare}
         onDefine={() => { if (onPassageAction) onPassageAction('define'); else onDefine() }}
@@ -634,7 +637,10 @@ export function SelectionPopup({
           </header>
           {showDefineInput ? (
             <div className="popup-define-head">
+              <WritingLabel htmlFor={writingId} text="Search" />
               <input
+                id={writingId} name="tc-reader-search"
+                autoComplete="off"
                 className="popup-define-input"
                 type="text"
                 value={defineQuery}
@@ -674,7 +680,9 @@ export function SelectionPopup({
               >{tag}</button>
             ))}
           </div>
+          <WritingLabel htmlFor={writingId} />
           <textarea autoComplete="off"
+            id={writingId} name="tc-reader-search"
             className="popup-note-input"
             value={issueComment}
             onChange={e => setIssueComment(e.target.value)}
@@ -703,7 +711,9 @@ export function SelectionPopup({
         <div className="lab-dnote">
           <div className="lab-dnote-body">
             {selection.text && <p className="lab-dnote-quote">“{cutQuote(selection.text)}”</p>}
+            <WritingLabel htmlFor={writingId} />
             <textarea autoComplete="off"
+              id={writingId} name="tc-reader-search"
               ref={noteFieldRef}
               className="lab-dnote-field"
               value={noteInput}
@@ -745,7 +755,9 @@ export function SelectionPopup({
             <button type="button" className="popup-add-note is-pressed" aria-label="Close note" aria-pressed="true" onClick={() => { setNoteInput(selection.existingNote || ''); setPopupMode(homeMode) }}><span aria-hidden="true">+</span></button>
           </div>}
           <div className={contextualExplain ? 'popup-note-body' : undefined}>
+            <WritingLabel htmlFor={writingId} />
             <textarea autoComplete="off"
+              id={writingId} name="tc-reader-search"
               ref={noteFieldRef}
               className="popup-textarea"
               value={noteInput}

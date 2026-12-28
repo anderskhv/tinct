@@ -1098,6 +1098,12 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   opacity: 0;
   transition: transform 240ms ease, opacity 240ms ease;
 }
+/* It steps aside while a card stands in the margin: it lay over the card's head, and a tap on the card's × opened the t menu (28 Dec 2026). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"]:has(.nr-card:is(.is-column, .is-margin)):not(:has(.nr-panel)) .nr-header {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-foot { display: none; }
 /* The left minimap bars are gone (rule 6.9). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .source-minimap { display: none; }

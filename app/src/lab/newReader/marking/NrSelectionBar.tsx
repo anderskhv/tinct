@@ -49,6 +49,7 @@ export interface NrSelectionBarProps {
   onSimplify: () => void
   onEvaluate: () => void
   onCounterpoint: () => void
+  onQuiz: () => void
   onCopy: () => void
   onShare?: () => void
   onDefine: () => void
@@ -424,6 +425,7 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
         setMoreOpen(false)
         if (row === 'evaluate') props.onEvaluate()
         else if (row === 'counterpoint') props.onCounterpoint()
+        else if (row === 'quiz') props.onQuiz()
         else if (row === 'copy') props.onCopy()
         else if (row === 'share-image') props.onShare?.()
         else if (row === 'define') props.onDefine()

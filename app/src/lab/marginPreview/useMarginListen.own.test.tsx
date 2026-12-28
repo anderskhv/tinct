@@ -23,7 +23,7 @@ vi.mock('../useLabListen', () => ({
     return {
       ...player.state, buffering: false, isPending: () => player.state.pending, speed: 1, chapterTime: 0, chapterDuration: 0, clipIndex: 0, currentTime: 0,
       start: call('start'), startAtPlace: call('startAtPlace'), seekToPlace: call('seekToPlace'), pause: call('pause'), dismissNarration: call('dismissNarration'),
-      resume: () => true, stop: call('stop'), handoffChapter: call('handoffChapter'), seek: call('seek'), seekChapter: call('seekChapter'), setSpeed: call('setSpeed'),
+      resume: () => true, stop: call('stop'), handoffChapter: call('handoffChapter'), seek: call('seek'), seekChapter: call('seekChapter'), setSpeed: call('setSpeed'), unlockPlayback: call('unlockPlayback'),
     }
   },
 }))
@@ -129,6 +129,37 @@ describe('useMarginListen with an own book', () => {
     expect(result.current.snapshot()).toMatchObject({ available: false, open: false })
   })
 
+  it('the browser refusing to start the sound keeps Play for another tap', async () => {
+    const { result, rerender } = mount()
+    await ready()
+    player.state = { ...player.state, src: 'blob:clip', narration: { status: 'error', paragraphIndex: 0, message: 'Tap to play', reason: 'playback' } }
+    rerender()
+    expect(result.current.snapshot()).toMatchObject({ available: true, status: 'error', open: true })
+    expect(player.calls).not.toContainEqual(['dismissNarration'])
+  })
+
+  it('unlocks the sound inside the tap, before the text is read', async () => {
+    const { result } = mount()
+    await ready()
+    act(() => result.current.attachOwn!(frameText()))
+    player.calls.length = 0
+    act(() => result.current.play({ chapterNumber: 2, paragraphIndex: 0, wordIndex: 0 }))
+    expect(player.calls[0]).toEqual(['unlockPlayback', true])
+  })
+
+  it('Play works again on a page that was passed over the first time', async () => {
+    const { result } = mount()
+    await ready()
+    const chapter = vi.fn(async (n: number) => ({ number: Math.max(2, n), title: 'p', paragraphs: ['Words to read.'] }))
+    act(() => result.current.attachOwn!({ chapters: () => chapters, chapter }))
+    const starts = () => player.calls.filter(([name]) => name === 'startAtPlace').length
+    const before = starts()
+    act(() => result.current.play({ chapterNumber: 1, paragraphIndex: 0, wordIndex: 0 }))
+    await waitFor(() => expect(starts()).toBe(before + 1))
+    act(() => result.current.play({ chapterNumber: 1, paragraphIndex: 0, wordIndex: 0 }))
+    await waitFor(() => expect(starts()).toBe(before + 2))
+  })
+
   it('another text opened in the frame: what was loaded from the last one goes', async () => {
     const { result } = mount()
     await ready()
@@ -161,5 +192,33 @@ describe('useMarginListen with an own book', () => {
     act(() => result.current.attachOwn!({ chapters: () => chapters, chapter: async n => ({ number: n, title: 'p. 2', paragraphs: ['In freedom,1 there was “truce.”² So [3] it is.'] }) }))
     act(() => result.current.play({ chapterNumber: 2, paragraphIndex: 0, wordIndex: 0 }))
     await waitFor(() => expect(player.options).toMatchObject({ paragraphs: ['In freedom, there was “truce.” So ¹ it is.'], followParagraphs: [{ index: 0, text: 'In freedom, there was “truce.” So ¹ it is.' }] }))
+  })
+
+  it('a pause or a stop while the chapter\'s text is on its way takes the start back', async () => {
+    for (const how of ['pause', 'stop'] as const) {
+      const { result, unmount } = mount()
+      await ready()
+      let answer: (chapter: { number: number; title: string; paragraphs: string[] }) => void = () => {}
+      act(() => result.current.attachOwn!({ chapters: () => chapters, chapter: () => new Promise(resolve => { answer = resolve }) }))
+      act(() => result.current.play({ chapterNumber: 2, paragraphIndex: 0, wordIndex: 0 }))
+      expect(result.current.snapshot().pending).toBe(true)
+      act(() => result.current[how]())
+      await act(async () => { answer({ number: 3, title: 'p. 3', paragraphs: ['Words to read.'] }); await Promise.resolve() })
+      expect(result.current.snapshot().pending).toBe(false)
+      expect(player.calls.filter(([name]) => name === 'startAtPlace')).toEqual([])
+      act(() => result.current.play({ chapterNumber: 2, paragraphIndex: 0, wordIndex: 0 }))
+      await act(async () => { answer({ number: 2, title: 'p. 2', paragraphs: ['Words to read.'] }); await Promise.resolve() })
+      await waitFor(() => expect(player.calls.filter(([name]) => name === 'startAtPlace')).toHaveLength(1))
+      unmount(); player.calls = []
+    }
+  })
+
+  it('unlocks the sound inside the tap though a recording is loaded', async () => {
+    const { result, rerender } = mount()
+    await ready()
+    player.state = { ...player.state, src: 'blob:clip', narration: { status: 'error', paragraphIndex: 0, message: 'Tap to play', reason: 'playback' } }
+    rerender()
+    act(() => result.current.prime!())
+    expect(player.calls[player.calls.length - 1]).toEqual(['unlockPlayback', true])
   })
 })

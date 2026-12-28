@@ -364,3 +364,29 @@ describe('Play on the lock screen', () => {
     expect(p.audio.currentTime).toBe(3)
   })
 })
+
+describe('an own book\'s end notes (quietFrom)', () => {
+  const chapter = ['The text is read.', 'Notes', '1 The first note.', '2 The second note.']
+  it('are left out when the voice comes to them from the text', async () => {
+    const voice: Voice = { asked: [] }
+    const p = player(chapter, voice, { quietFrom: 1 })
+    await p.at({ paragraphIndex: 0 })
+    await p.hears('p0-c0')
+    await act(async () => { p.audio.finish() })
+    await waitFor(() => expect(p.onChapterComplete).toHaveBeenCalledTimes(1))
+    expect(voice.asked).toEqual(['0:0'])
+  })
+  it('are read from the place Play is pressed at among them, and the chapter is not left', async () => {
+    const p = player(chapter, { asked: [] }, { quietFrom: 1 })
+    await p.at({ paragraphIndex: 2 })
+    await p.hears('p2-c0')
+    expect(p.onChapterComplete).not.toHaveBeenCalled()
+    await act(async () => { p.audio.finish() })
+    await p.hears('p3-c0')
+    // Back in the text, the voice ends before them again.
+    await p.at({ paragraphIndex: 0 })
+    await p.hears('p0-c0')
+    await act(async () => { p.audio.finish() })
+    await waitFor(() => expect(p.onChapterComplete).toHaveBeenCalledTimes(1))
+  })
+})
