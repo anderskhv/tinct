@@ -106,6 +106,32 @@ for (const engine of engines) for (const [W, H] of engine === 'webkit' ? SIZES.s
       await look(`one word${low}${said}`, '.nr-card', async () => { await press(row, 0); return (await page.locator('.nr-card').count()) ? '' : tap('[data-testid=nr-selection-explain]') })
     }
   }
+  // Share as image: a few words, and every word on the screen with the three choices on (28 Dec 2026: Copy and Download
+  // lay under the foot of the screen, and nothing scrolled).
+  for (const [length, row, span] of [['a few words', 90, 2], ['a long passage', 0, 400]]) {
+    await showBar(false)
+    const before = await place(), where = `${engine} ${W}x${H} share as image, ${length}`
+    await press(row, span)
+    const missed = await tap('[data-testid=nr-selection-more]') || (await page.waitForTimeout(600), await page.locator('.nr-more [data-row="share-image"]').scrollIntoViewIfNeeded(), await tap('.nr-more [data-row="share-image"]'))
+    await page.waitForTimeout(900)
+    for (const option of await page.locator('[data-testid=nr-share-option][aria-checked=false]').all()) await option.click()
+    const b = await box('.nr-share'), sheet = await page.evaluate(() => {
+      const reach = e => { const b = e.getBoundingClientRect(), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return b.top >= 0 && b.bottom <= innerHeight && !!hit && e.contains(hit) }
+      const well = document.querySelector('.nr-share-well'), last = document.querySelector('[data-testid=nr-share-card-foot]')
+      const buttons = [...document.querySelectorAll('[data-testid=nr-share-action], [data-testid=nr-share-option], .nr-share .nr-close')]
+      if (well) well.scrollTop = well.scrollHeight
+      const end = last?.getBoundingClientRect(), frame = well?.getBoundingClientRect()
+      return { buttons: buttons.length, reached: buttons.filter(reach).length, end: !!end && end.bottom <= frame.bottom && end.top >= frame.top, room: frame && Math.round(frame.height) }
+    })
+    say(!missed && !!b && b[0] >= 0 && b[1] >= 0 && b[2] <= W && b[3] <= H, `${where}: whole on the screen [${b ?? missed}]`)
+    say(sheet.buttons === 6 && sheet.reached === 6, `${where}: Copy, Download, the choices and × can be tapped ${JSON.stringify(sheet)}`)
+    say(sheet.end && sheet.room >= 60, `${where}: the card scrolls to its end ${JSON.stringify(sheet)}`)
+    const covered = await tap('.nr-share .nr-close')
+    await page.waitForTimeout(900)
+    say(!covered && !(await page.locator('.nr-share').count()), `${where}: its × closes it`)
+    const after = await place()
+    say(after === before, `${where}: the place is kept${after === before ? '' : ` ${before} -> ${after}`}`)
+  }
   // The chapter's head clear of the bar.
   await page.evaluate(() => document.querySelector('[data-testid=continuous-reader]').scrollBy(0, -60))
   await page.waitForTimeout(900)

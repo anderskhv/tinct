@@ -176,7 +176,29 @@
   padding: 12px 18px 26px;
   border-radius: 24px 24px 0 0;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share .nr-close { height: auto; font: 400 17px var(--nr-font-ui); line-height: normal; color: #8d8477; }
+/* A long passage, or a phone held sideways, is taller than the window: only the card's well scrolls, so ×, the choices
+   and the buttons stay on the screen (28 Dec 2026: Copy and Download lay under the foot, and nothing scrolled). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share { display: flex; flex-direction: column; max-height: calc(100% - 166px); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share.is-phone { max-height: calc(100% - 24px); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share > * { flex: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share > .nr-share-well { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share > .nr-share-actions { margin-left: 0; }
+@media (max-height: 560px) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share:not(.is-phone) { top: 8px; max-height: calc(100% - 16px); padding: 12px 18px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share > .nr-share-well { margin-top: 8px; padding: 12px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share > .nr-share-options { margin-top: 8px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share > .nr-share-actions { margin-top: 6px; }
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-share .nr-close { height: auto; font: 400 17px var(--nr-font-ui); line-height: normal; color: #6a6256; }
+/* The sheet is cream in every theme, so in the dark one its own words take the light inks; the card keeps the theme's. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] :is(.nr-share-head, .nr-share-options, .nr-share-actions, .nr-share-status) {
+  --nr-ink: #14110d;
+  --nr-meta: #6a6256;
+  --nr-field-line: #cfc6b4;
+  --nr-chrome-open: #3d372e;
+  --nr-chrome-paper: #3d372e;
+  --nr-pill-on-fill: #1a1712;
+}
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-card-context,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-card-passage { font: 400 15.5px/1.5 var(--nr-font-book); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-card-context { color: var(--nr-placeholder); }

@@ -1042,6 +1042,9 @@ jobs:
       - name: On a phone held sideways every card, list and panel is whole on the screen, closes, and keeps the place
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-sideways-cards.mjs
+      - name: Share as image holds a long passage on every screen, with Close, Copy and Download in reach and readable
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-share-sheet.mjs
       - name: A long press takes the word under the finger, and the bar covers none of it (phone and iPad, opened and turned)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-press-word.mjs

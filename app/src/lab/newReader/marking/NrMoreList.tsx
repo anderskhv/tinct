@@ -63,7 +63,9 @@ export function NrMoreList(props: NrMoreListProps) {
     const frame = props.frame(), room = frame.bottom - frame.top - 32, height = Math.min(list.offsetHeight, room)
     const placed = props.place({ left: box.left, top: box.top, right: box.right, bottom: box.bottom, below: props.barBelow }, dots.getBoundingClientRect(), frame, list.offsetWidth, height)
     // The list is drawn inside the bar (it shares its dismissal): its place is relative to the bar.
-    setAt({ left: placed.left - box.left, top: placed.top - box.top, max: height < list.offsetHeight ? height : undefined })
+    // Too short for the list to clear the bar: it stands as far right as it can, off the bar's words.
+    const over = placed.top < box.bottom && placed.top + height > box.top
+    setAt({ left: (over ? Math.max(placed.left, frame.right - list.offsetWidth - 8) : placed.left) - box.left, top: placed.top - box.top, max: height < list.offsetHeight ? height : undefined })
   }, [sheet, props.barBelow])
   useLayoutEffect(() => {
     // The card itself takes focus (no ring drawn on a control nobody chose); Tab reaches × and the rows.
