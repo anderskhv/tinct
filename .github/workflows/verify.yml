@@ -324,6 +324,12 @@ jobs:
       - name: Verify native PDF selection stays on source ink
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
         run: node src/lab/sharedReader/pdf/pdfOriginalSelection.browser.mjs
+      - name: Verify a PDF page's own height coming in late leaves the reader where they are
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
+        run: node src/lab/sharedReader/pdf/pdfPageHeight.browser.mjs
+      - name: Verify a scanned PDF's pages are drawn and sent in Safari's engine
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
+        run: node scripts/check-own-scan-pages.mjs
       - name: Verify PDF format conversion preserves the source place
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
         env:
@@ -525,6 +531,7 @@ jobs:
       - run: CI=true npm run build && npm run verify-bundle
       - run: npx playwright install webkit
       - run: node scripts/check-new-reader-phone-keyboard.mjs --engines webkit --out artifacts/phone-webkit
+      - run: node scripts/check-own-scan-pages.mjs --engines webkit
       - uses: actions/upload-artifact@v4
         if: always()
         with:

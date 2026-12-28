@@ -596,7 +596,9 @@ function readPagesInBackground(key: string, owner: string, hex: string, record: 
     const { loadPdfEngine, loadPdfOcr } = await import('./pdfEdition')
     const [engine, job] = await Promise.all([loadPdfEngine(), loadPdfOcr()])
     const pdfjs = engine.pdfjs as typeof engine.pdfjs & { OPS: PdfOps }
-    const pdf = await pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, verbosity: 0 }).promise as unknown as { numPages: number; destroy(): Promise<void> }
+    // Safari's engine drew a scan's pages white from images its worker made, and every page was taken for blank
+    // (28 Dec 2026): the images come as plain pixels.
+    const pdf = await pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, isOffscreenCanvasSupported: false, verbosity: 0 }).promise as unknown as { numPages: number; destroy(): Promise<void> }
     try {
       if (!noTextLayer && !imageScan) {
         imageScan = await isImageScan(pdf as never, pdfjs.OPS)

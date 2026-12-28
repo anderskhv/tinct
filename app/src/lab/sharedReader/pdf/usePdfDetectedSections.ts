@@ -8,7 +8,7 @@ export type PdfSectionDetector = (bytes: ArrayBuffer, live: () => boolean) => Pr
 export const pdfSectionDetector = (loadEngine: typeof loadPdfEngine): PdfSectionDetector => async (bytes, live) => {
   const engine = await loadEngine()
   if (!live()) return null
-  const pdf = await engine.pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, verbosity: 0 }).promise as unknown as Parameters<typeof detectPdfDocumentSections>[0] & { destroy: () => Promise<void>; getOutline?: () => Promise<unknown[] | null> }
+  const pdf = await engine.pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, isOffscreenCanvasSupported: false, verbosity: 0 }).promise as unknown as Parameters<typeof detectPdfDocumentSections>[0] & { destroy: () => Promise<void>; getOutline?: () => Promise<unknown[] | null> }
   try {
     // Bookmarks name the chapters already (pdfOriginalOutline); detection is for files without them.
     if (!live() || pdf.numPages > PDF_SECTION_PAGES || ((await pdf.getOutline?.().catch(() => null)) ?? []).length) return null

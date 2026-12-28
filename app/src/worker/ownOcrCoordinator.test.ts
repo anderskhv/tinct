@@ -167,6 +167,36 @@ describe('OwnOcrCoordinator: a job from upload to Tinct text', () => {
     expect(await w.job().status()).toMatchObject({ state: 'done', done: 1, blank: 1 })
   })
 
+  it('reads a book again whose every page was recorded as blank, when a device that can draw it opens it', async () => {
+    const w = world()
+    await w.start(3, { blank: [1, 2, 3] })
+    await w.run()
+    expect(await w.job().status()).toMatchObject({ state: 'failed', reason: 'no_text', blank: 3 })
+    // A device that still draws every page white changes nothing.
+    expect(await w.start(3, { blank: [1, 2, 3] })).toMatchObject({ state: 'failed', reason: 'no_text', blank: 3 })
+    expect(await w.start(3, { blank: [2] })).toMatchObject({ state: 'uploading', blank: 1, missing: [1, 3] })
+    await w.upload(1, 3)
+    await w.run()
+    expect(await w.job().status()).toMatchObject({ state: 'done', done: 2, blank: 1 })
+    expect(w.r2.objects.has(ocrEditionKey(USER, HEX))).toBe(true)
+    // Charged for the pages read, once.
+    expect(w.usageOf(`ocr-pages:${USER}`)).toBe(2)
+  })
+
+  it('leaves a book alone that was read and has no text, or has blank pages among pages read', async () => {
+    const pictures = world()
+    pictures.setRecognize(async () => ({ reply: { printed_page: null, blocks: [] }, usage: USAGE } as unknown as OcrRecognition))
+    await pictures.start(2, { blank: [2] })
+    await pictures.upload(1)
+    await pictures.run()
+    expect(await pictures.start(2)).toMatchObject({ state: 'failed', reason: 'no_text', done: 1, blank: 1 })
+    const read = world()
+    await read.start(2, { blank: [2] })
+    await read.upload(1)
+    await read.run()
+    expect(await read.start(2)).toMatchObject({ state: 'done', done: 1, blank: 1 })
+  })
+
   it('names the month of the account asking: its own pages, and the trial ceiling in the trial, with or without a job', async () => {
     const w = world()
     expect(await w.job().status({ userId: USER, tier: 'trial' })).toMatchObject({ state: 'none', month: { used: 0, limit: 300 } })

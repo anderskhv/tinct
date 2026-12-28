@@ -161,6 +161,9 @@
     const { hex, pages, api, local, live = () => true } = ctx;
     const sleep = ctx.sleep || (ms => new Promise(r => setTimeout(r, ms)));
     const show = status => { if (live()) ctx.onStatus?.(status, local.get()) };
+    // Every page white is a device that cannot draw them, not an empty book: the account is never told so.
+    const allBlank = () => pages > 1 && new Set(local.get().blank || []).size >= pages;
+    if (allBlank()) local.set({ blank: [] });
     let status = await api.start(hex, { pages, blank: local.get().blank || [], ...(ctx.rerun ? { rerun: ctx.rerun } : {}) });
     local.set({ asked: true, started: true, ready: false });
     for (let round = 0; live(); round++) {
@@ -183,6 +186,7 @@
           },
         });
         if (!live()) return status;
+        if (allBlank()) { local.set({ blank: [], prepared: 0 }); throw Object.assign(new Error('render_failed'), { code: 'render_failed' }) }
         // Blank pages found on the way: the account counts them as done (never sent, never charged).
         status = found.length ? await api.start(hex, { pages, blank: local.get().blank || [] }) : await api.status(hex);
         if (!status) return status;

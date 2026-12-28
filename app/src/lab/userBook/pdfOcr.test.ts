@@ -274,6 +274,16 @@ describe('sending pages: only what is missing, four at a time, only while visibl
     expect(state.blank.has(2)).toBe(true)
   })
 
+  it('never tells the account that a whole book is blank: the device could not draw it, and the next try begins again', async () => {
+    const { state, api } = account(3)
+    const local = memory()
+    const run = (render: () => Promise<unknown>) => ocr.run({ hex: 'h', pages: 3, api, local, render, sleep: async () => { api.recognise() }, pollMs: 0 })
+    await expect(run(async () => ({ blank: true }))).rejects.toThrow('render_failed')
+    expect(state.blank.size).toBe(0)
+    expect(local.get()).toMatchObject({ blank: [] })
+    expect(await run(async () => ({ blank: false, blob: new Blob(['x']) }))).toMatchObject({ state: 'done', done: 3 })
+  })
+
   it('re-runs the pages that could not be read: asks with rerun "failed" and sends those pages again', async () => {
     const { state, api } = account(3)
     state.started = true

@@ -226,7 +226,7 @@ export async function convertPdf(bytes: ArrayBuffer, options: { rules?: number; 
   options.onProgress?.({ stage: 'loading' })
   const engine = await (options.engine ?? loadPdfEngine)()
   // pdf.js takes over (detaches) the buffer it is given: it reads a copy.
-  const pdf = await engine.pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, verbosity: 0 }).promise
+  const pdf = await engine.pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, isOffscreenCanvasSupported: false, verbosity: 0 }).promise
   try {
     const kept = engine.scan.current(options.stored) && (options.stored as PdfScan).layout ? options.stored as PdfScan : null
     options.onProgress?.({ stage: 'scanning' })

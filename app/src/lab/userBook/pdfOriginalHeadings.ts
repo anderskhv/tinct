@@ -37,7 +37,7 @@ async function discoverHeadings(hex: string, owner: string, options: DiscoveryOp
     if (!live()) return null
     const engine = await deps.engine()
     if (!live()) return null
-    pdf = await engine.pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, verbosity: 0 }).promise
+    pdf = await engine.pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, isOffscreenCanvasSupported: false, verbosity: 0 }).promise
     if (!live()) return null
     const scan = await engine.scan.scan(pdf, { fileName: options.fileName, live })
     if (!live() || !validScan(scan, pdf.numPages)) return null

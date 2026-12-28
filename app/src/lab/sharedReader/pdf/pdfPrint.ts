@@ -71,7 +71,7 @@ const PRINT_WIDTH = 1400
 type OpenPdf = PdfOriginalDocument & { destroy?: () => Promise<void> }
 async function openPdf(bytes: ArrayBuffer): Promise<OpenPdf> {
   const engine = await loadPdfEngine()
-  return await (engine.pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, verbosity: 0 }).promise as unknown as Promise<OpenPdf>)
+  return await (engine.pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, isOffscreenCanvasSupported: false, verbosity: 0 }).promise as unknown as Promise<OpenPdf>)
 }
 async function drawPage(pdf: OpenPdf, number: number, width: number): Promise<{ url: string; ratio: number }> {
   const page = await pdf.getPage(number), base = page.getViewport({ scale: 1 }), viewport = page.getViewport({ scale: width / base.width })

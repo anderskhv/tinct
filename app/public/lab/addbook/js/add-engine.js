@@ -431,7 +431,7 @@
     const lib = await pdfjs();
     if (!lib) return null;
     let doc = null;
-    try { doc = await lib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise; await doc.getPage(1); return null }
+    try { doc = await lib.getDocument({ data: bytes.slice(), isEvalSupported: false, isOffscreenCanvasSupported: false }).promise; await doc.getPage(1); return null }
     catch (e) { return e?.name === 'PasswordException' ? PDF_LOCKED : PDF_BROKEN }
     finally { try { doc?.destroy() } catch {} }
   }
@@ -540,7 +540,7 @@
     if (!rec || !defaultTitle(rec, rec.name || file.name) && rec.author) return null;
     let doc = null, found = null;
     try {
-      doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+      doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false, isOffscreenCanvasSupported: false }).promise;
       found = await scanApi.titleOf(doc, { fileName: file.name });
     } finally { try { doc?.destroy() } catch {} }
     if (!found) return null;
