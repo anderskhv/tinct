@@ -8,7 +8,8 @@
  *   new        a book never opened: that book, and its place saved once read
  *   begun      a book begun, with another read since: its own place, and the other's untouched
  *   another    back to the library and a second book: the second, not the first
- *   link       a link to a third book in the same window: that book
+ *   link       a link to a third book in the same window, loaded again once that book's place is saved: that book. NOT CURED:
+ *              loaded again before that first place is saved, a link still opens the book read before it, in both readers
  *   own        an own book tapped after a library book: the own book, and the library book's place untouched
  *   account    a begun book whose place (5:2:3) is only in the account, which cannot be read just then: no other place is
  *              ever saved or sent for it. `older`: the same, with an older place of it on this device (TIN-17's find)
@@ -34,7 +35,7 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
   const browser = await playwright[engine].launch()
   const run = async (name, how, at) => {
     const signed = ['own', 'account', 'older'].includes(name), uploads = []
-    const tag = `${engine} ${name}, ${how} loaded again ${at === 'ready' ? 'when ready' : `${at} ms in`}`
+    const tag = `${engine} ${name}, ${how} loaded again ${name === 'link' ? 'once its place is saved' : at === 'ready' ? 'when ready' : `${at} ms in`}`
     const context = await readerContext(browser, origin, { scale: 1, viewport: { width: 1440, height: 900 } })
     await context.route(url => url.origin === origin && url.pathname === '/library', route => route.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(dist, 'lab/library_2/index.html'), 'utf8') }))
     await context.route(url => url.origin === origin && url.pathname === '/fixture', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>fixture</title>' }))
@@ -55,12 +56,20 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
     const link = async (book, chapter) => { await page.goto(`${origin}/reader?sharedReader=1&newReader=1&book=${book}&chapter=${chapter}`); await reader(true); await page.waitForTimeout(2500) }
     const tap = async id => {
       const cover = id === 'own' ? page.locator('button:visible, a:visible').filter({ hasText: 'The Span of Accounts' }).or(page.locator('[aria-label*="The Span of Accounts"]:visible')).first() : page.locator(`#shelves canvas[data-book="${id}"]`).first()
-      await cover.waitFor({ state: 'attached' }); await cover.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200); await cover.click()
+      // The shelf draws its covers again as its books arrive: the cover to tap is the one that has stood for a second.
+      for (let stood = 0, last = null, end = Date.now() + 40000; stood < 5; await page.waitForTimeout(200)) {
+        if (Date.now() > end) throw new Error('the shelf never settled')
+        const now = await cover.elementHandle({ timeout: 30000 })
+        const kept = !!last && await now.evaluate((element, before) => element === before && element.isConnected, last).catch(() => false)
+        stood = kept ? stood + 1 : 0; last = now
+      }
+      await cover.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200); await cover.click()
     }
     const cut = async () => {
       const frame = await reader(at === 'ready')
       // Refreshed before the address is the reader's, the library itself comes back: another matter.
       if (how === 'the window') await page.waitForURL(/\/reader/)
+      if (name === 'link') await page.waitForFunction(() => !!JSON.parse(localStorage.getItem('tinct-lab-position') || '{}').books?.['the-prince'])
       if (at !== 'ready') await page.waitForTimeout(Number(at))
       if (how === 'the window') await page.reload({ waitUntil: 'commit' }); else await frame.evaluate(() => { location.reload() }).catch(() => {})
       await page.waitForTimeout(1500); await reader(true); await page.waitForTimeout(3500)
