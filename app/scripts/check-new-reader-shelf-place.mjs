@@ -102,7 +102,7 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
           })
         }, { ref, USER, hex, sha256, bytes: [...bytes], own: name === 'own' })
       }
-      await page.goto(`${origin}/library${name === 'own' ? '#my-shelf' : ''}`)
+      await page.goto(`${origin}/library?newReader=1&sharedReader=1${name === 'own' ? '#my-shelf' : ''}`)
       const cover = name === 'own' ? page.locator('button:visible, a:visible').filter({ hasText: 'The Span of Accounts' }).or(page.locator('[aria-label*="The Span of Accounts"]:visible')).first() : page.locator(`#shelves canvas[data-book="${id}"]`).first()
       await cover.waitFor({ state: 'attached' })
       // The shelf may redraw as the account's books come in: the cover is then a new element.

@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
+import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readLabHighlights, writeLabHighlights, type LabHighlight } from '../labHighlights'
-import { adoptUnassignedOwnTextMarks, guardOwnTextMarks, mergeIncomingLabMarks, mergeTextItems, OwnTextMarksSync, ownTextMarksBelongTo, ownTextMarksCanonical, readOwnedTextMarks, releaseOwnTextMarksGuard, textMarkOf, unassignedOwnTextMarkCount, type TextItem } from './ownTextMarksSync'
+import { adoptUnassignedOwnTextMarks, guardOwnTextMarks, mergeIncomingLabMarks, mergeTextItems, OwnTextMarksSync, ownTextMarksBelongTo, ownTextMarksCanonical, readOwnedTextMarks, releaseOwnTextMarksGuard, startOwnTextMarksSync, textMarkOf, unassignedOwnTextMarkCount, type TextItem } from './ownTextMarksSync'
 import { userBookId } from './userBookId'
+import { useLabHighlights } from '../useLabHighlights'
 import type { UserBookEdition } from './userEdition'
 
 const HEX = 'ab'.repeat(12)
@@ -313,6 +315,62 @@ describe('owned EPUB text marks', () => {
     again.changed([mark(), broken]); again.changed([mark()])
     expect(localStorage.getItem(key)).toBeNull()
     again.dispose()
+  })
+
+  const accountOf = (fileId: string, items: LabHighlight[]) => {
+    const state = { marks: items.map(item => textMarkOf(item, HEX, edition)!) as TextItem[], rev: 1 }
+    const fetchImpl = (async (_url: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'PUT') { state.marks = JSON.parse(String(init.body)).marks; return json({ rev: ++state.rev, fileId }) }
+      return json({ rev: state.rev, marks: state.marks, fileId })
+    }) as typeof fetch
+    const add = (item: LabHighlight) => { state.marks = [...state.marks, textMarkOf(item, HEX, edition)!]; state.rev++ }
+    return { state, add, gone: () => state.marks.filter(item => 'gone' in item).map(item => item.id), fetchImpl,
+      open: () => new OwnTextMarksSync(HEX, OWNER, edition, async () => 'token', fetchImpl, fileId) }
+  }
+  for (const note of ['An edit', 'x'.repeat(4001)]) it(`a mark that came while a note of ${note.length} characters was saved from an older list is not deleted; removed later, it is`, async () => {
+    const other = mark('hl-1900-elsewhere'), account = accountOf('e'.repeat(32), [mark()]), sync = account.open()
+    await sync.open()
+    const stale = sync.read().map(item => ({ ...item, note, updatedAt: 5200 }))
+    sync.changed(stale)
+    account.add(other); await sync.sync()
+    // Read for another purpose: the reader's own list still lacks it.
+    expect(sync.read()).toHaveLength(2)
+    expect(sync.changed(stale)).toBe(true); sync.changed(stale); await sync.sync()
+    expect(account.gone()).toEqual([])
+    expect(sync.read().map(item => [item.id, item.note]).sort()).toEqual([[mark().id, note], [other.id, undefined]].sort())
+    sync.changed(sync.read()); sync.changed(sync.read().filter(item => item.id !== other.id)); await sync.sync()
+    expect(account.gone()).toEqual([other.id])
+    expect(sync.read().map(item => [item.id, item.note])).toEqual([[mark().id, note]])
+    sync.dispose()
+  })
+  it('a mark a full device could not write down is not deleted from the account', async () => {
+    const fileId = 'e'.repeat(32), other = mark('hl-1901-full'), account = accountOf(fileId, [mark(), other])
+    const elsewhere = new OwnTextMarksSync(HEX, OWNER, { ...edition, converter: 99 }, async () => 'token', account.fetchImpl, fileId)
+    await elsewhere.open(); elsewhere.dispose()
+    const write = Storage.prototype.setItem
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key, value) {
+      if (value.length > (this.getItem(key)?.length ?? 0) && key.includes('canonical')) throw new DOMException('Quota', 'QuotaExceededError')
+      write.call(this, key, value)
+    })
+    const sync = account.open()
+    await sync.open(); sync.changed(sync.read()); full.mockRestore(); sync.changed([]); await sync.sync()
+    expect(account.gone()).toEqual([])
+    sync.dispose()
+  })
+  it('in the open reader, one mark removed while another comes from the account deletes that one only', async () => {
+    const fileId = 'e'.repeat(32), kept = mark(), target = mark('hl-1902-target'), other = mark('hl-1903-coming')
+    const account = accountOf(fileId, [kept, target]), sync = startOwnTextMarksSync(HEX, OWNER, edition, fileId)
+    Object.assign(sync, { fetchImpl: account.fetchImpl, token: async () => 'token' })
+    await sync.open()
+    const hook = renderHook(() => useLabHighlights(1, { bookId: userBookId(HEX), editionKey: 'own-en', paragraphs: edition.chapters[0].paragraphs }))
+    act(() => hook.result.current.setNote(kept.id, 'x'.repeat(4001)))
+    await act(async () => { account.add(other); await sync.sync(); expect(hook.result.current.remove(target.id)).toBe(true) })
+    await act(async () => { await sync.sync() })
+    expect(account.gone()).toEqual([target.id])
+    expect(hook.result.current.allHighlights.map(item => [item.id, item.note?.length]).sort()).toEqual([[kept.id, 4001], [other.id, undefined]].sort())
+    act(() => { expect(hook.result.current.remove(other.id)).toBe(true) }); await sync.sync()
+    expect(account.gone().sort()).toEqual([target.id, other.id].sort())
+    hook.unmount(); sync.dispose(); releaseOwnTextMarksGuard(HEX)
   })
 
   it('refuses to upload a partial set when a local mark cannot be represented', async () => {
