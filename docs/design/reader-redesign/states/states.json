@@ -58745,15 +58745,17 @@
      "drawn": "This PDF has no recognised text, so it opens as its original pages only."
     },
     {
-     "text": "open its pages",
-     "status": "new"
+     "text": "Open the original PDF",
+     "status": "new",
+     "drawn": "open its pages",
+     "note": "Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it."
     },
     {
      "text": "back to your books",
      "status": "new"
     },
     {
-     "text": "Original pages",
+     "text": "Original PDF",
      "status": "production",
      "source": "app/src/lab/labSuperMenu.ts:36 (the name of the view)"
     }
@@ -58805,8 +58807,13 @@
     },
     {
      "shows": "Header \"Your books · Survey 1911 (scan) ∨\"",
-     "build": "\"Survey 1911 (scan) · Original pages\", no ∨: the title slot holds the PDF's title and the second part names the state",
+     "build": "\"Survey 1911 (scan) · Original PDF\", no ∨: the title slot holds the PDF's title and the second part names the state",
      "rule": "rule 4.8"
+    },
+    {
+     "shows": "\"open its pages\"; \"Turn your phone sideways to read the original pages.\"",
+     "build": "\"Open the original PDF\"; \"Turn your phone sideways to read the original PDF.\" Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it.",
+     "rule": "rule 12.1"
     },
     {
      "shows": "The desktop top bar as the tinted band `--nr-bar` with a 1px hairline",
@@ -59174,9 +59181,10 @@
      "source": "app/src/lab/LabSuperButton.tsx (the t mark)"
     },
     {
-     "text": "Turn your phone sideways to read the original pages.",
+     "text": "Turn your phone sideways to read the original PDF.",
      "status": "new",
-     "note": "Production's hint is \"Turn your phone sideways to read the page larger.\" (PdfRotateHint.tsx:24), a dismissible hint over the pages. Here it is the whole state: the pages are not drawn on a phone held upright."
+     "drawn": "Turn your phone sideways to read the original pages.",
+     "note": "Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it. Production's hint is \"Turn your phone sideways to read the page larger.\" (PdfRotateHint.tsx:24), a dismissible hint over the pages. Here it is the whole state: the pages are not drawn on a phone held upright."
     }
    ],
    "copy_rulings": [
@@ -59228,6 +59236,11 @@
      "shows": "The phone's top bar as the tinted band `--nr-bar` with a hairline",
      "build": "Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c)",
      "rule": "rule 9.2a-phone, MOTION M-09"
+    },
+    {
+     "shows": "\"open its pages\"; \"Turn your phone sideways to read the original pages.\"",
+     "build": "\"Open the original PDF\"; \"Turn your phone sideways to read the original PDF.\" Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it.",
+     "rule": "rule 12.1"
     },
     {
      "shows": "An uploaded PDF's original pages drawn as set text",

@@ -1,0 +1,306 @@
+// Play on an own PDF's original pages, before any conversion (Anders, 27 Dec 2026: "pressing play here for audio didnt
+// work"): it reads from the page the reader is on, or says in words why it cannot. On a built app (dist/), today's reader
+// and the new one, with PDFs made here (invented text) and a stand-in voice: no AI or TTS is called.
+// - a scan with a text layer, an ordinary PDF from its title page, a cover without text (twice), pictures only
+// - pressed before the account has answered; the account out of reach; the voice failing; signed out
+// - a phone held upright and sideways; --webkit adds real media elements, whose starts WebKit refuses long after a tap
+//   cd app && npm run build && node scripts/check-pdf-play.mjs [--webkit|--firefox] [--only=<texts in a case's name, by commas>]
+//   (TINCT_DIST=<dir> for another build, TINCT_PDF_PLAY_OUTPUT=<dir> for the screenshots)
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { createServer } from 'node:http'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+import { chromium, webkit, firefox, devices } from '@playwright/test'
+import { build } from 'esbuild'
+import { markInternal } from './lib/internalTraffic.cjs'
+
+const args = process.argv.slice(2), only = args.find(a => a.startsWith('--only='))?.slice(7) ?? ''
+const engine = args.includes('--webkit') ? webkit : args.includes('--firefox') ? firefox : chromium
+const dist = path.resolve(process.env.TINCT_DIST || 'dist'), output = path.resolve(process.env.TINCT_PDF_PLAY_OUTPUT || 'artifacts/pdf-play')
+await fs.mkdir(output, { recursive: true })
+const corePath = path.join(output, 'narrationCore.mjs')
+await build({ entryPoints: [path.resolve('src/narration/narrationCore.ts')], bundle: true, format: 'esm', platform: 'node', outfile: corePath, logLevel: 'error' })
+const core = await import(`${corePath}?${Date.now()}`)
+const fileId = 'e'.repeat(32), owner = 'pdf-play-fixture-owner', WPS = 3
+const bundle = (await fs.readdir(path.join(dist, 'assets'))).find(name => /^supabase-.*\.js$/.test(name))
+const ref = bundle && /https:\/\/([a-z0-9]+)\.supabase\.co/.exec(await fs.readFile(path.join(dist, 'assets', bundle), 'utf8'))?.[1]
+assert(ref, 'built reader must include a synthetic Supabase project reference')
+const mime = file => ({ '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.wav': 'audio/wav' }[path.extname(file)] || 'application/octet-stream')
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url || '/', 'http://127.0.0.1')
+  if (url.pathname === '/qa-seed') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end('<!doctype html><title>PDF fixture</title>'); return }
+  const file = path.resolve(dist, '.' + (url.pathname === '/reader' ? '/app.html' : decodeURIComponent(url.pathname)))
+  if (!file.startsWith(dist + path.sep)) { res.writeHead(403); res.end(); return }
+  try { const body = await fs.readFile(file); res.writeHead(200, { 'Content-Type': mime(file) }); res.end(body) } catch { res.writeHead(404); res.end() }
+})
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+const origin = `http://127.0.0.1:${server.address().port}`
+
+/** A PDF of these pages' lines; `scan`: each page is a picture with its words laid over it unseen, as recognised scans are. */
+function makePdf(pages, scan) {
+  const objects = ['<</Type/Catalog/Pages 2 0 R>>', '', '<</Type/Font/Subtype/Type1/BaseFont/Times-Roman>>',
+    `<</Type/XObject/Subtype/Image/Width 8/Height 8/ColorSpace/DeviceGray/BitsPerComponent 8/Length 64>>\nstream\n${'~'.repeat(64)}\nendstream`]
+  const kids = []
+  for (const lines of pages) {
+    const words = lines.length ? `BT /F1 12 Tf 15 TL ${scan ? '3 Tr ' : ''}72 700 Td\n${lines.map(line => `(${line.replace(/([\\()])/g, '\\$1')}) Tj T*\n`).join('')}ET\n` : ''
+    const body = `${scan || !lines.length ? 'q 612 0 0 792 0 0 cm /I1 Do Q\n' : ''}${words}`
+    objects.push(`<</Length ${body.length}>>\nstream\n${body}endstream`)
+    objects.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 3 0 R>>/XObject<</I1 4 0 R>>>>/Contents ${objects.length} 0 R>>`)
+    kids.push(`${objects.length} 0 R`)
+  }
+  objects[1] = `<</Type/Pages/Kids[${kids.join(' ')}]/Count ${kids.length}>>`
+  let text = '%PDF-1.4\n'; const at = []
+  objects.forEach((object, i) => { at.push(text.length); text += `${i + 1} 0 obj\n${object}\nendobj\n` })
+  const xref = text.length
+  return Buffer.from(`${text}xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${at.map(n => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<</Size ${objects.length + 1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`, 'latin1')
+}
+const prose = (name, n = 14) => Array.from({ length: n }, (_, i) => `${name} line ${i + 1} tells how the lamp keeper walked slowly along the quiet harbour wall.`)
+const TITLE = ['The Lamp Keeper', 'An invented essay']
+const files = {
+  scan: makePdf([[...TITLE, ...prose('First')], prose('Second'), prose('Third')], true),
+  ordinary: makePdf([TITLE, prose('Second'), prose('Third')], false),
+  cover: makePdf([[], prose('Second'), prose('Third')], false),
+  pictures: makePdf([[], [], []], false),
+}
+/** Eight thousand samples a second of silence, for the media elements WebKit really starts. */
+const silence = seconds => {
+  const n = 8000 * seconds, b = Buffer.alloc(44 + n, 128)
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22)
+  b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40)
+  return b
+}
+
+let failures = 0
+const ok = (label, pass, detail) => { if (!pass) failures++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${!pass && detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 600) : ''}`) }
+
+/** A silent player whose clock runs on a timer (check-pdf-listen-from-here.mjs), unless real media is asked for. */
+function initScript({ real }) {
+  if (window.speechSynthesis) window.speechSynthesis.speak = () => { throw Error('Browser speech must not be used') }
+  if (real) {
+    window.__plays = []
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () { const src = this.src, started = play.call(this); started.then(() => window.__plays.push(['ok', src]), error => window.__plays.push([error.name, src])); return started }
+    return
+  }
+  class SilentAudio extends EventTarget {
+    constructor() { super(); Object.assign(this, { _src: '', currentTime: 0, duration: NaN, paused: true, ended: false, playbackRate: 1, defaultPlaybackRate: 1, preload: 'auto', muted: true, volume: 1, readyState: 0, networkState: 1, _timer: 0, error: null }) }
+    get buffered() { const end = Number.isFinite(this.duration) ? this.duration : 0; return { length: 1, start: () => 0, end: () => end } }
+    get src() { return this._src }
+    set src(value) {
+      this._src = value ? new URL(value, location.href).href : ''
+      this.currentTime = 0; this.ended = false
+      const m = /-d([\d.]+)\.mp3/.exec(decodeURIComponent(this._src))
+      this.duration = m ? Number(m[1]) : 1
+      this.readyState = 4
+      queueMicrotask(() => { for (const type of ['loadstart', 'durationchange', 'loadedmetadata', 'loadeddata', 'progress', 'canplay', 'canplaythrough']) this.dispatchEvent(new Event(type)) })
+    }
+    get currentSrc() { return this._src }
+    play() {
+      this.paused = false; this.ended = false
+      clearInterval(this._timer)
+      this._timer = setInterval(() => {
+        if (this.paused) return
+        this.currentTime = Math.min(this.duration, this.currentTime + 0.1 * this.playbackRate * window.__audioRate)
+        this.dispatchEvent(new Event('timeupdate'))
+        if (this.currentTime >= this.duration) { this.paused = true; this.ended = true; clearInterval(this._timer); this.dispatchEvent(new Event('pause')); this.dispatchEvent(new Event('ended')) }
+      }, 100)
+      queueMicrotask(() => { this.dispatchEvent(new Event('play')); this.dispatchEvent(new Event('playing')) })
+      return Promise.resolve()
+    }
+    pause() { clearInterval(this._timer); if (!this.paused) { this.paused = true; queueMicrotask(() => this.dispatchEvent(new Event('pause'))) } }
+    load() {} canPlayType() { return 'probably' } setAttribute() {} removeAttribute(name) { if (name === 'src') this._src = '' }
+  }
+  window.__audioRate = 0.1
+  window.Audio = SilentAudio
+}
+
+const SIZES = { desktop: { viewport: { width: 1440, height: 900 } } }
+const { defaultBrowserType: _engine, isMobile, ...iphone } = devices['iPhone 13']
+const mobile = engine === firefox ? {} : { isMobile }
+SIZES.upright = { ...iphone, ...mobile }
+SIZES.sideways = { ...iphone, ...mobile, viewport: { width: 750, height: 342 } }
+// An iPad says it is a Mac; its touch points tell (the init script below).
+const ipad = { hasTouch: true, deviceScaleFactor: 2, screen: { width: 820, height: 1180 }, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15' }
+SIZES['iPad upright'] = { ...ipad, ...mobile, viewport: { width: 820, height: 1106 } }
+SIZES['iPad sideways'] = { ...ipad, ...mobile, viewport: { width: 1180, height: 746 } }
+
+async function open(name, { file, size = 'desktop', newReader, guest = false, real = false, account = {}, voice = {} }, check) {
+  const label = `${newReader ? 'new' : 'today'} ${size} · ${name}`
+  if (only && !only.split(',').some(part => label.includes(part))) return
+  const bytes = files[file], sha256 = createHash('sha256').update(bytes).digest('hex'), hex = sha256.slice(0, 24)
+  const book = { id: fileId, type: 'pdf', sha256, name: 'lamp.pdf', title: 'The Lamp Keeper', author: '', size: bytes.length, createdAt: '2026-12-27T00:00:00.000Z' }
+  const spoken = [], outside = [], errors = []
+  const browser = await markInternal(await engine.launch({ headless: true, ...(engine === chromium ? { args: ['--mute-audio'] } : {}) }))
+  const context = await browser.newContext({ serviceWorkers: 'block', reducedMotion: 'reduce', ...SIZES[size] })
+  const page = await context.newPage(); page.setDefaultTimeout(15000)
+  page.on('pageerror', error => errors.push(error.message))
+  await context.route(url => url.origin !== origin || url.pathname.startsWith('/api/'), async route => {
+    const request = route.request(), url = new URL(request.url()), p = url.pathname
+    const json = (status, body) => route.fulfill({ status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': origin,
+      'Access-Control-Allow-Methods': 'GET, POST, PATCH, PUT, OPTIONS', 'Access-Control-Allow-Headers': request.headers()['access-control-request-headers'] || '*' }, body: JSON.stringify(body) })
+    if (url.hostname.endsWith('.supabase.co')) return json(200, p === '/auth/v1/user' ? { id: owner, email: 'pdf@example.test', aud: 'authenticated' } : [])
+    if (url.origin !== origin) { outside.push(url.origin); return route.abort() }
+    if (p === '/api/user-books') {
+      if (account.wait) await new Promise(resolve => setTimeout(resolve, account.wait))
+      return account.status ? json(account.status, { error: 'fixture' }) : json(200, { books: [book] })
+    }
+    if (p === `/api/user-books/${fileId}`) return route.fulfill({ contentType: 'application/pdf', body: bytes })
+    if (/^\/api\/user-books\/(?:marks|cards)\//.test(p)) return json(200, { marks: [], cards: [], rev: 0, fileId })
+    if (p === '/api/user-books/places') return json(200, { places: {} })
+    if (/^\/api\/user-books\//.test(p)) return json(200, { place: null, cover: null, primer: null })
+    if (p === '/api/public-books') return json(200, { books: [] })
+    if (p === '/api/narration/voices') {
+      if (voice.wait) await new Promise(resolve => setTimeout(resolve, voice.wait))
+      return json(200, { enabled: true, provider: 'grok', ownBooks: true, voices: [{ key: 'f', label: 'Ara', persona: 'female' }, { key: 'm', label: 'Helios', persona: 'male' }] })
+    }
+    if (p === '/api/narration/own/ensure') {
+      if (voice.status) return json(voice.status, { error: 'fixture' })
+      const input = request.postDataJSON()
+      spoken.push(...input.paragraphs.map(({ text }) => text))
+      return json(200, { paragraphs: input.paragraphs.map(({ index, text }) => {
+        const tokens = core.narrationTokens(text)
+        const chunks = core.chunkNarrationTokens(tokens).map(chunk => {
+          const duration = (chunk.wordTo - chunk.wordFrom) / WPS
+          return { ...chunk, ready: true, hash: `${index}-${chunk.index}`, url: `/api/narration/own/audio?fixture=${index}-${chunk.index}-d${duration}.mp3`, duration,
+            words: tokens.slice(chunk.wordFrom, chunk.wordTo).map((word, i) => ({ text: word, start: i / WPS, end: (i + 1) / WPS })), timingsUsable: true }
+        })
+        return { paragraph: index, status: 'ready', textHash: createHash('sha256').update(tokens.join(' ')).digest('hex'), chunkCount: chunks.length, readyChunks: chunks.length,
+          duration: tokens.length / WPS, words: null, timingsUsable: true, chunks, source: 'cache' }
+      }) })
+    }
+    if (p === '/api/narration/own/audio') return route.fulfill({ contentType: 'audio/wav', body: silence(20) })
+    return json(404, { error: 'fixture endpoint unavailable' })
+  })
+  await page.addInitScript(initScript, { real })
+  if (size.startsWith('iPad')) await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }); Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel' })
+  })
+  try {
+    await page.goto(`${origin}/qa-seed`)
+    await page.evaluate(async ({ hex, bytes, owner, fileId, guest, authKey, newReader }) => {
+      localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme: 'book', voicePersona: 'female', voicePersonaChosen: true, audioSpeed: 1 }))
+      if (guest) localStorage.setItem('tinct-addbook:guest-pdf', JSON.stringify({ hex }))
+      else localStorage.setItem(authKey, JSON.stringify({ access_token: 'pdf-fixture', refresh_token: 'pdf-fixture', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 36000,
+        token_type: 'bearer', user: { id: owner, email: 'pdf@example.test', aud: 'authenticated' } }))
+      if (newReader) localStorage.setItem('tinct:new-reader', '1')
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('tinct-addbook', 1)
+        request.onupgradeneeded = () => request.result.createObjectStore('books', { keyPath: 'key' })
+        request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error)
+      })
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('books', 'readwrite')
+        tx.objectStore('books').put({ key: `pdf:${hex}`, kind: 'pdf', owner: guest ? 'guest' : owner, ...(guest ? {} : { cloudId: fileId }), name: 'lamp.pdf', title: 'The Lamp Keeper', bytes: new Uint8Array(bytes).buffer, addedAt: Date.now() })
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error)
+      })
+      db.close()
+    }, { hex, bytes: [...bytes], owner, fileId, guest, authKey: `sb-${ref}-auth-token`, newReader })
+    await page.goto(`${origin}/reader?userBook=${hex}&sharedReader=1&pages=1${newReader ? '&newReader=1' : ''}`)
+    const listen = page.getByRole('button', { name: 'Listen', exact: true })
+    if (size === 'upright' && newReader) await page.getByTestId('nr-pdf-rotate').waitFor({ timeout: 45000 })
+    else await page.locator('.pdf-original__page[data-ready="true"]').first().waitFor({ timeout: 45000 })
+    const heard = async words => { for (let i = 0; i < 100 && !spoken.some(text => text.includes(words)); i++) await page.waitForTimeout(100); return spoken.some(text => text.includes(words)) }
+    const says = async words => page.locator('.pdf-original-reader__status').filter({ hasText: words }).waitFor({ timeout: 12000 }).then(() => true, () => false)
+    await check({ page, listen, spoken, heard, says, label })
+    ok(`${label}: no page error, nothing sent elsewhere`, !errors.length && !outside.length, { errors, outside })
+  } catch (error) { ok(`${label}: ${error.message.split('\n')[0]}`, false) }
+  finally { await page.screenshot({ path: path.join(output, `${label.replace(/[^a-z0-9]+/gi, '-')}.png`) }).catch(() => {}); await browser.close() }
+}
+
+const following = page => page.waitForFunction(() => document.querySelector('.pdf-original__follow')?.closest('[data-page]')?.dataset.page, null, { timeout: 15000 }).then(handle => handle.jsonValue(), () => null)
+const stop = page => page.getByRole('button', { name: /^(Stop|Pause)/ }).first().click()
+
+for (const newReader of [false, true]) {
+  const ready = page => page.waitForTimeout(1200)
+  await open('a scan with a text layer', { file: 'scan', newReader }, async ({ page, listen, heard, label }) => {
+    await ready(page); await listen.click()
+    ok(`${label}: reads page 1`, await heard('First line 1') && await following(page) === '1')
+    await stop(page)
+    await page.locator('.pdf-original__scroll').evaluate(host => { host.scrollTop = host.querySelector('.pdf-original__slot[data-page="2"]').offsetTop + 10 })
+    await ready(page); await listen.first().click()
+    ok(`${label}: moved to page 2, Play reads page 2`, await heard('Second line') && await following(page) === '2')
+  })
+  await open('a title page with little text', { file: 'ordinary', newReader }, async ({ page, listen, heard, label }) => {
+    await ready(page); await listen.click()
+    ok(`${label}: reads the title`, await heard('Lamp Keeper'))
+  })
+  await open('a cover without text', { file: 'cover', newReader }, async ({ page, listen, heard, label }) => {
+    await ready(page); await listen.click()
+    ok(`${label}: reads on from the first page with words`, await heard('Second line 1') && await following(page) === '2')
+    await stop(page)
+    await page.locator('.pdf-original__scroll').evaluate(host => { host.scrollTop = 0 })
+    await ready(page); await listen.first().click()
+    ok(`${label}: and again the second time`, await following(page) === '2')
+  })
+  await open('pictures only', { file: 'pictures', newReader }, async ({ page, listen, says, label }) => {
+    await ready(page); await listen.click()
+    ok(`${label}: says there is nothing to read aloud, and Play stays`, await says('no text to read aloud') && await listen.count() === 1)
+  })
+  await open('pressed before the account has answered', { file: 'scan', newReader, account: { wait: 4000 } }, async ({ page, listen, heard, label }) => {
+    await listen.click()
+    ok(`${label}: the press is taken`, await page.getByRole('button', { name: /^(Stop|Pause)/ }).count() > 0)
+    ok(`${label}: starts on its own`, await heard('First line 1') && await following(page) === '1')
+  })
+  // The page is drawn and its text known before the account answers; Play pressed after both (27 Dec 2026: nothing at all).
+  await open('the account answering after the page is drawn', { file: 'scan', newReader, account: { wait: 4000 } }, async ({ page, listen, heard, label }) => {
+    await page.waitForTimeout(7000); await listen.click()
+    ok(`${label}: reads page 1`, await heard('First line 1') && await following(page) === '1')
+  })
+  await open('the voice failing', { file: 'scan', newReader, voice: { status: 500 } }, async ({ page, listen, says, label }) => {
+    await ready(page); await listen.click()
+    ok(`${label}: says read aloud is not available`, await says('Read aloud is not available'))
+  })
+  await open('signed out', { file: 'scan', newReader, guest: true }, async ({ page, listen, spoken, label }) => {
+    await ready(page); await listen.click()
+    const sheet = await page.getByText(/free account/i).first().waitFor({ timeout: 8000 }).then(() => true, () => false)
+    ok(`${label}: asks for an account, reads nothing`, sheet && !spoken.length)
+  })
+  await open('sideways', { file: 'scan', size: 'sideways', newReader }, async ({ page, listen, heard, label }) => {
+    // The new design's bar tucks away; a tap at the top edge brings it.
+    if (newReader) { await ready(page); await page.touchscreen.tap(330, 6) }
+    await ready(page); await listen.click()
+    ok(`${label}: reads page 1`, await heard('First line 1'))
+  })
+  await open('upright', { file: 'scan', size: 'upright', newReader }, async ({ page, listen, heard, label }) => {
+    await ready(page); await listen.click()
+    ok(`${label}: reads page 1`, await heard('First line 1'))
+    if (!newReader) return
+    const paused = page.getByRole('button', { name: 'Pause', exact: true })
+    await paused.click(); await listen.waitFor(); await listen.click()
+    ok(`${label}: goes on after a pause`, await paused.waitFor({ timeout: 8000 }).then(() => true, () => false))
+    await page.setViewportSize(SIZES.sideways.viewport)
+    ok(`${label}: turned sideways, the voice goes on over its page`, await following(page) === '1')
+  })
+  for (const size of ['iPad upright', 'iPad sideways']) {
+    const show = async page => { if (newReader && !await page.getByRole('button', { name: /^(Listen|Stop|Pause)$/ }).first().isVisible()) await page.touchscreen.tap(500, 6) }
+    await open('Play', { file: 'scan', size, newReader }, async ({ page, listen, heard, label }) => {
+      await ready(page); await show(page); await listen.tap()
+      ok(`${label}: reads page 1`, await heard('First line 1') && await following(page) === '1')
+      await show(page); await stop(page)
+      await page.locator('.pdf-original__scroll').evaluate(host => { host.scrollTop = host.querySelector('.pdf-original__slot[data-page="2"]').offsetTop + 10 })
+      await ready(page); await show(page); await listen.first().tap()
+      ok(`${label}: moved to page 2, Play reads page 2`, await heard('Second line') && await following(page) === '2')
+    })
+    await open('Play, the account answering late', { file: 'scan', size, newReader, account: { wait: 4000 } }, async ({ page, listen, heard, label }) => {
+      await page.waitForTimeout(7000); await show(page); await listen.tap()
+      ok(`${label}: reads page 1`, await heard('First line 1') && await following(page) === '1')
+    })
+  }
+  // The voice's settings come seven seconds after the tap: a start this late is refused unless the tap unlocked the sound.
+  if (engine === webkit) await open('real media, long after the tap', { file: 'scan', newReader, real: true, voice: { wait: 9000 } }, async ({ page, listen, label }) => {
+    await listen.click(); await page.waitForTimeout(16000)
+    const plays = await page.evaluate(() => window.__plays)
+    ok(`${label}: the sound starts`, plays.some(([result, src]) => result === 'ok' && src.includes('/own/audio')), plays)
+  })
+}
+// The account out of reach: the services never come up.
+for (const newReader of [false, true]) await open('the account out of reach', { file: 'scan', newReader, account: { status: 500 } }, async ({ page, listen, says, heard, label }) => {
+  await page.waitForTimeout(1200); await listen.click()
+  const told = await says('Reading aloud needs this PDF in your account')
+  ok(`${label}: says why, or reads from the copy it knows`, told ? await page.getByRole('button', { name: 'Try again' }).count() === 1 : await heard('First line 1'))
+})
+server.close()
+console.log(failures ? `${failures} failed` : 'all passed', '· screenshots in', output)
+process.exit(failures ? 1 : 0)

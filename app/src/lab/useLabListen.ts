@@ -1658,9 +1658,10 @@ export function useLabListen(options: UseLabListenOptions) {
    * this synchronously from the tap that opens the companion. It plays 8 ms
    * of muted silence once, then leaves the element empty. An element that
    * already holds narration has played inside a gesture and is left alone.
+   * `beforeText`: the tap came before the chapter's text was read (an own book), so nothing is playable yet.
    */
-  const unlockPlayback = useCallback(() => {
-    if (unlockedRef.current || optionsRef.current.playbackUnavailable) return
+  const unlockPlayback = useCallback((beforeText = false) => {
+    if (unlockedRef.current || (optionsRef.current.playbackUnavailable && !beforeText)) return
     const audio = ensureAudio()
     if (audio.src || playingRef.current || pendingRef.current) { unlockedRef.current = true; return }
     unlockedRef.current = true

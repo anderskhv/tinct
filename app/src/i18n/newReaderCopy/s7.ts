@@ -49,13 +49,13 @@ export const NR_COPY_S7 = {
   'nr.free.switch': { en: 'Edition', da: 'Udgave' },
   // A reader's own PDF (DESIGN-RULES.md 4.8; NEW-BEHAVIOUR.md N-63; F330–F334).
   'nr.pdf.preparing': { en: 'Preparing', da: 'Forbereder' },
-  'nr.pdf.originalPages': { en: 'Original pages', da: 'Originale sider' },
+  'nr.pdf.originalPages': { en: 'Original PDF', da: 'Original PDF' },
   'nr.pdf.head': { en: 'your PDF · {n} pages', da: 'din PDF · {n} sider' },
   'nr.pdf.leave': { en: 'You can leave this page; the book appears on your shelf when it is ready.', da: 'Du kan godt forlade siden; bogen kommer på din hylde, når den er klar.' },
-  'nr.pdf.openPages': { en: 'Open its pages', da: 'Åbn siderne' },
+  'nr.pdf.openPages': { en: 'Open the original PDF', da: 'Åbn den originale PDF' },
   'nr.pdf.backToBooks': { en: 'Back to your books', da: 'Tilbage til dine bøger' },
   'nr.pdf.source': { en: 'From your PDF', da: 'Fra din PDF' },
-  'nr.pdf.rotate': { en: 'Turn your phone sideways to read the original pages.', da: 'Vend telefonen på siden for at læse de originale sider.' },
+  'nr.pdf.rotate': { en: 'Turn your phone sideways to read the original PDF.', da: 'Vend telefonen på siden for at læse den originale PDF.' },
   // A note shown in another edition (rule 15.9; F296).
   'nr.card.madeIn': { en: 'made in the {title}', da: 'skrevet i {title}' },
   // Advanced: a play's layout (F177).

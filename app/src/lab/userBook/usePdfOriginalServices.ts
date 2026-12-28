@@ -13,6 +13,7 @@ import { internalTrafficHeaders } from '../../utils/internalTraffic'
 import { listAccountBooks, ownBookToken, type FetchLike } from './ownAccount'
 import { loadOwnedPdfBytes, readOwnedBookFileId, savePendingOwnedPdf, userBookOwner } from './userBookStore'
 import { openPdfOriginalBytes } from '../sharedReader/pdf/PdfOriginalSurface'
+import { PDF_SERVICES_PREPARING, PDF_SERVICES_SAVING } from '../sharedReader/pdf/pdfServiceStatus'
 import { loadPdfEngine } from './pdfEdition'
 import { GUEST_FILE_ID, GUEST_OWNER } from './guestPdf'
 import { gateLabAiAction } from '../labAccountPrompt'
@@ -43,6 +44,9 @@ const HEX = /^[0-9a-f]{24}$/
 const PDF_NARRATION_WINDOW = 4
 /** How many pages read-aloud passes over looking for one with words to read. */
 const PDF_NARRATION_SKIP_PAGES = 10
+export const PDF_LISTEN_NO_TEXT = 'There is no text to read aloud here. These pages may be pictures only.'
+export const PDF_LISTEN_UNREAD = 'This page could not be read aloud. Press Play to try again.'
+export const PDF_LISTEN_REFUSED = 'Your browser stopped the sound. Press Play again.'
 const key = (name: SetName, owner: string, fileId: string, hex: string) => `tinct-addbook:pdf-original-${name}:${owner}:${fileId}:${hex}`
 const gone = (item: Item): item is OwnMarkGone => 'gone' in item
 const updated = (item: Item) => gone(item) ? item.u : item.u ?? item.at
@@ -187,7 +191,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   }
   constructor(readonly hex: string, readonly owner: string, readonly fileId: string,
     private readonly token: () => Promise<string | null> = ownBookToken, private readonly fetchImpl: FetchLike = fetch,
-    private readonly player?: Pick<MarginListenApi, 'attachOwn' | 'play' | 'snapshot'> & Partial<Pick<MarginListenApi, 'subscribe' | 'pause' | 'resume' | 'setSpeed' | 'skip' | 'seekChapter' | 'stop'>>,
+    private readonly player?: Pick<MarginListenApi, 'attachOwn' | 'play' | 'snapshot'> & Partial<Pick<MarginListenApi, 'subscribe' | 'prime' | 'pause' | 'resume' | 'setSpeed' | 'skip' | 'seekChapter' | 'stop'>>,
     metadata?: { title: string; author: string }, private readonly onAccount?: (action: GuestAccountAction) => void) {
     // Native window.fetch needs Window as its receiver. Calling this.fetchImpl()
     // otherwise throws before any marks/cards or companion request is sent.
@@ -208,26 +212,37 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
       chapters: () => Array.from({ length: this.pages }, (_, index) => ({ number: index + 1, title: `Original PDF page ${index + 1}` })),
       chapter: async page => {
         if (!this.trusted() || page < 1 || page > this.pages) return null
+        // Only a start the reader asked for is answered in words: the voice reaching the book's end is not.
+        const asked = this.askedPage === page
+        this.askedPage = null
         // A page with nothing to read aloud (blank, or only a table, a figure's labels, running heads) is passed
         // over: the next page with words starts from its top (useMarginListen follows the number returned).
-        for (let n = page; n <= Math.min(this.pages, page + PDF_NARRATION_SKIP_PAGES); n++) {
-          const text = this.pageTexts.get(n) ?? await this.loadPageText(n)
-          if (!this.trusted()) return null
-          const spoken = text ? await this.spokenText(n, text) : ''
-          if (!this.trusted()) return null
-          if (spoken) return { number: n, title: `Original PDF page ${n}`, paragraphs: [spoken] }
-        }
+        try {
+          for (let n = page; n <= Math.min(this.pages, page + PDF_NARRATION_SKIP_PAGES); n++) {
+            const text = this.pageTexts.get(n) ?? await this.loadPageText(n)
+            if (!this.trusted()) return null
+            const spoken = text ? await this.spokenText(n, text) : ''
+            if (!this.trusted()) return null
+            if (spoken) return { number: n, title: `Original PDF page ${n}`, paragraphs: [spoken] }
+          }
+          if (asked) this.sayListenProblem(PDF_LISTEN_NO_TEXT)
+        } catch { if (asked) this.sayListenProblem(PDF_LISTEN_UNREAD) }
         return null
       },
     })
     if ('subscribe' in (this.player ?? {})) this.unsubscribePlayer = (this.player as MarginListenApi).subscribe(() => this.changed())
   }
+  /** The page the reader pressed Play on, until its text is asked for. */
+  private askedPage: number | null = null
+  private listenProblem: string | null = null
+  private sayListenProblem(problem: string) { this.listenProblem = problem; this.changed() }
   private async loadPageText(page: number): Promise<string> {
     const bytes = await loadOwnedPdfBytes(this.hex, this.owner)
     if (!bytes || !this.trusted()) return ''
     const engine = await loadPdfEngine()
     const pdf = await openPdfOriginalBytes(bytes, engine.pdfjs as unknown as Parameters<typeof openPdfOriginalBytes>[1])
     try {
+      this.pages ||= pdf.numPages
       if (page > pdf.numPages) return ''
       const content = await (await pdf.getPage(page)).getTextContent()
       const text = content.items.map(item => item.str).join(' ').trim()
@@ -424,7 +439,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
     return (page, text) => {
       if (!this.trusted() || this.player?.snapshot().available === false || !text.trim()) return
       this.pageTexts.set(page, text)
-      this.player?.play({ chapterNumber: page, paragraphIndex: 0, wordIndex: 0 })
+      this.startAt(page, 0)
     }
   }
   /** The page's narration plan as the player gets it (made now when the voice has not reached the page yet). */
@@ -442,6 +457,8 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
   }
   private startAt(page: number, wordIndex: number) {
     if (!this.trusted() || this.player?.snapshot().available === false) return false
+    this.askedPage = page
+    this.listenProblem = null
     this.player?.play({ chapterNumber: page, paragraphIndex: 0, wordIndex })
     return true
   }
@@ -450,8 +467,13 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
    * that is not read (a table, a link) starts at the next word read after it, and past the page's last, the next page.
    */
   listenAt = async (page: number, rendered: number | null): Promise<boolean> => {
-    if (!this.trusted() || !this.player || this.player.snapshot().available === false || !Number.isInteger(page) || page < 1 || page > this.pages) return false
-    const found = await this.planFor(page)
+    if (!this.trusted() || !this.player || this.player.snapshot().available === false || !Number.isInteger(page) || page < 1 || this.pages && page > this.pages) return false
+    this.player.prime?.()
+    // No page drawn yet (a phone held upright): reading this one also tells how many there are.
+    if (!this.pages) await this.loadPageText(page).catch(() => '')
+    if (!this.pages) { this.sayListenProblem(PDF_LISTEN_UNREAD); return false }
+    const found = await this.planFor(page).catch(() => undefined)
+    if (found === undefined) { this.sayListenProblem(PDF_LISTEN_UNREAD); return false }
     if (!found) return this.startAt(Math.min(this.pages, page + 1), 0)
     const at = rendered === null ? 0 : this.spokenAt(found, rendered)
     return at === null ? (page < this.pages ? this.startAt(page + 1, 0) : false) : this.startAt(page, at)
@@ -462,6 +484,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
    */
   listenFromScreen = async (pages: Array<{ page: number; words: number[] }>): Promise<boolean> => {
     if (!this.trusted() || !this.player || this.player.snapshot().available === false) return false
+    this.player.prime?.()
     for (const { page, words } of pages) {
       if (!Number.isInteger(page) || page < 1 || page > this.pages || !words.length) continue
       const found = await this.planFor(page)
@@ -479,13 +502,17 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
       }
       if (first !== null) return this.startAt(page, first)
     }
-    return false
+    // Nothing read aloud is on screen (a cover, a full-page picture): the next words after it.
+    const last = pages[pages.length - 1]
+    if (!last) return false
+    return last.words.length && last.page < this.pages ? this.startAt(last.page + 1, 0) : this.listenAt(last.page, null)
   }
   get audio(): PdfOriginalReaderServices['audio'] {
     if (!this.trusted() || !this.player) return undefined
     const snapshot = this.player.snapshot()
     return { speed: snapshot.speed, playing: snapshot.playing, pending: snapshot.pending === true, available: snapshot.available === true,
       ...(snapshot.available === false ? { unavailable: true } : {}),
+      ...(snapshot.status === 'error' ? { problem: PDF_LISTEN_REFUSED } : this.listenProblem ? { problem: this.listenProblem } : {}),
       setSpeed: speed => { if (this.trusted() && Number.isFinite(speed) && speed >= .5 && speed <= 2) this.player?.setSpeed?.(speed) },
       pause: () => { if (this.trusted()) this.player?.pause?.() },
       resume: () => this.trusted() && this.player?.resume?.() === true,
@@ -916,7 +943,7 @@ export function usePdfOriginalServices(hex: string, owner: string | null, enable
       } catch { setService(null); statusRef.current?.('Highlights could not be read on this device.') }
       return () => { active?.dispose(); setService(null) }
     }
-    statusRef.current?.('Preparing highlights and AI…')
+    statusRef.current?.(PDF_SERVICES_PREPARING)
     void (async () => {
       const localId = await readOwnedBookFileId(hex, owner)
       const token = await ownBookToken()
@@ -926,11 +953,11 @@ export function usePdfOriginalServices(hex: string, owner: string | null, enable
       // A successful account listing is authoritative: it may reveal delete/reupload.
       let fileId = account ? file?.id : localId
       if (account && !fileId && !localId && token) {
-        statusRef.current?.('Saving this PDF to your account…')
+        statusRef.current?.(PDF_SERVICES_SAVING)
         fileId = await savePendingOwnedPdf(hex, owner, token) ?? undefined
         if (!live || userBookOwner() !== owner) return
       }
-      if (!fileId || !FILE_ID.test(fileId)) { statusRef.current?.('This PDF’s account copy is unavailable. Try again to enable highlights and AI.'); return }
+      if (!fileId || !FILE_ID.test(fileId)) { statusRef.current?.('This PDF’s account copy is unavailable. Try again to enable highlights, reading aloud and AI.'); return }
       adoptGuestAnnotations(hex, owner, fileId)
       active = new PdfOriginalGeometry(hex, owner, fileId, ownBookToken, fetch, player, metadataRef.current)
       setService(active)
