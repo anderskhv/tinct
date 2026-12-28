@@ -5,7 +5,8 @@ import {
   type PdfOriginalDocument, type PdfOriginalFollow, type PdfOriginalPage,
   type PdfOriginalPlace, type PdfOriginalSelection, type PdfOriginalSurfaceProps, type PdfSelectionRect,
 } from './PdfOriginalSurface'
-import { readPdfOriginalSelection, readPdfOriginalWord, markPdfTextFurniture, paintPdfOriginalSelection } from './pdfOriginalSelection'
+import { fitPdfScanRect, fitPdfScanText } from './pdfScanInk'
+import { pickPdfWordAt, readPdfOriginalSelection, readPdfOriginalWord, markPdfTextFurniture, paintPdfOriginalSelection } from './pdfOriginalSelection'
 import { findPdfHeading, placePdfHeadingActions, type PdfHeadingActions } from './pdfHeadingGeometry'
 import { PdfFigureTools, type PdfFigureAction } from './PdfFigureTools'
 import { capturePdfRegion, type PdfRegionCapture } from './pdfOriginalFigures'
@@ -110,6 +111,8 @@ function PdfSheet({ pdf, number, width, height, highlights, follow, onText, onSe
       } else drawTextLayer(text, content, viewport)
       if (!live) return
       markPdfTextFurniture(text, content.items, base)
+      await fitPdfScanText(text.parentElement!, text, surface, page, content.items, base)
+      if (!live) return
       items.current = content.items
       onText?.(number, content.items.map(item => item.str).join(' ').trim())
       setReady(true); onReady(number, true)
@@ -145,11 +148,11 @@ function PdfSheet({ pdf, number, width, height, highlights, follow, onText, onSe
     if (key) setShownHeading(key)
   }}>
     <canvas ref={canvas} aria-hidden="true" />
-    <div className="pdf-original__highlights" aria-hidden="true">{ready && visiblePdfHighlightRects(highlights, number).map(rect =>
+    <div className="pdf-original__highlights" aria-hidden="true">{ready && visiblePdfHighlightRects(highlights, number, layer.current?.parentElement).map(rect =>
       <span key={rect.id} className="pdf-original__highlight" style={{ left: `${rect.left * 100}%`, top: `${rect.top * 100}%`, width: `${rect.width * 100}%`, height: `${rect.height * 100}%`, backgroundColor: rect.color, ...(rect.box ? { opacity: .55 } : {}) }} />
     )}{heard.map((rect, index) => <span key={index} className="pdf-original__follow" style={{ left: `${rect[1] * 100}%`, top: `${rect[2] * 100}%`, width: `${rect[3] * 100}%`, height: `${rect[4] * 100}%` }} />)}</div>
     <div className="pdf-original__text" ref={layer} />
-    <div className="pdf-original__card-lines" aria-hidden="true">{ready && cards.filter(card => card.kind !== 'figure').flatMap(card => (card.rects ?? []).filter(rect => rect.length === 5 && rect[0] === number && rect[3] > 0 && rect[4] > 0).map((rect, index) => <span key={card.id + index} data-card-id={card.id} data-active={card.id === activeCardId} style={{ left: `${rect[1] * 100}%`, top: `${(rect[2] + rect[4]) * 100}%`, width: `${rect[3] * 100}%` }} />))}</div>
+    <div className="pdf-original__card-lines" aria-hidden="true">{ready && cards.filter(card => card.kind !== 'figure').flatMap(card => (card.rects ?? []).filter(rect => rect.length === 5 && rect[0] === number && rect[3] > 0 && rect[4] > 0).map(rect => [rect[0], ...fitPdfScanRect(layer.current?.parentElement, rect.slice(1))]).map((rect, index) => <span key={card.id + index} data-card-id={card.id} data-active={card.id === activeCardId} style={{ left: `${rect[1] * 100}%`, top: `${(rect[2] + rect[4]) * 100}%`, width: `${rect[3] * 100}%` }} />))}</div>
     {inlineActions && headingRects.map(({ heading, selection }) => {
       const last = selection.rects.at(-1)!, left = Math.min(width - 290, (last[1] + last[3]) * width + 12)
       return <div key={heading.key} className={`pdf-original__heading-actions ${shownHeading === heading.key ? 'is-shown' : ''}`} data-testid="pdf-heading-actions" data-unit-key={heading.key} role="group" aria-label={`${heading.title} actions`}
@@ -493,17 +496,18 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
       <text x={17} y={620} className="pdf-original__map-progress" data-testid="pdf-source-progress" aria-label={`Page ${visible.page} of ${pdf.numPages}`}>{visible.page}/{pdf.numPages}</text>
     </svg>}
     <div className="pdf-original__scroll" ref={scroller} tabIndex={0} onPointerDown={event => { const page = (event.target as Element).closest<HTMLElement>('.pdf-original__page'); if (page && !(event.target as Element).closest('button,input,textarea')) setDragPage(Number(page.dataset.page)) }} onMouseUp={event => { if ((event.target as Element).closest('button,input,textarea,.source-margin-rail')) return
+      if (event.detail === 2) pickPdfWordAt(window.getSelection(), event.clientX, event.clientY)
       const word = event.detail === 2 && onWord && scroller.current ? readPdfOriginalWord(scroller.current, window.getSelection()) : null
       if (word) onWord!(word)
       else select()
     }} onKeyUp={event => { if (event.key === 'Shift' || event.shiftKey || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a')) select() }} onClick={event => {
       if (!onSourceActivate || !(window.getSelection()?.isCollapsed ?? true) || (event.target as Element).closest('button,input,textarea,.source-margin-rail')) return
-      for (const card of [...cards].reverse()) for (const rect of card.rects ?? []) {
-        const sheet = scroller.current?.querySelector<HTMLElement>(`.pdf-original__page[data-page="${rect[0]}"]`), box = sheet?.getBoundingClientRect()
+      for (const card of [...cards].reverse()) for (const saved of card.rects ?? []) {
+        const sheet = scroller.current?.querySelector<HTMLElement>(`.pdf-original__page[data-page="${saved[0]}"]`), rect = [saved[0], ...fitPdfScanRect(sheet, saved.slice(1))], box = sheet?.getBoundingClientRect()
         if (box && rect.length === 5 && event.clientX >= box.left + rect[1] * box.width && event.clientX <= box.left + (rect[1] + rect[3]) * box.width && event.clientY >= box.top + rect[2] * box.height && event.clientY <= box.top + (rect[2] + rect[4]) * box.height) { onSourceActivate({ kind: 'card', id: card.id }); return }
       }
-      for (const mark of [...highlights].reverse()) for (const rect of mark.rects) {
-        const sheet = scroller.current?.querySelector<HTMLElement>(`.pdf-original__page[data-page="${mark.page}"]`), box = sheet?.getBoundingClientRect()
+      for (const mark of [...highlights].reverse()) for (const saved of mark.rects) {
+        const sheet = scroller.current?.querySelector<HTMLElement>(`.pdf-original__page[data-page="${mark.page}"]`), rect = fitPdfScanRect(sheet, saved), box = sheet?.getBoundingClientRect()
         if (box && event.clientX >= box.left + rect[0] * box.width && event.clientX <= box.left + (rect[0] + rect[2]) * box.width && event.clientY >= box.top + rect[1] * box.height && event.clientY <= box.top + (rect[1] + rect[3]) * box.height) { onSourceActivate({ kind: 'mark', id: mark.id }); return }
       }
     }} onScroll={event => {

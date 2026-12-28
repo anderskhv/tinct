@@ -45,9 +45,11 @@ export function markPdfTextFurniture(layer: HTMLElement, items: readonly TextIte
     if (furniture.has(index)) span.dataset.pdfFurniture = 'true'
     else delete span.dataset.pdfFurniture
     const transform = items[index].transform
-    if (Math.abs(view.transform[1] * transform[0] + view.transform[3] * transform[1]) > .01 * Math.hypot(view.transform[0] * transform[0] + view.transform[2] * transform[1], view.transform[1] * transform[0] + view.transform[3] * transform[1])) span.dataset.pdfSide = 'true'
+    if (Math.abs(view.transform[1] * transform[0] + view.transform[3] * transform[1]) > .1 * Math.hypot(view.transform[0] * transform[0] + view.transform[2] * transform[1], view.transform[1] * transform[0] + view.transform[3] * transform[1])) span.dataset.pdfSide = 'true'
   }
 }
+
+const narrowSpace = (span: Element | null | undefined) => { const box = span?.getBoundingClientRect(); return !!box && box.height > 0 && box.width < box.height * .1 }
 
 /** A page's text pieces in reading order. A scan's recognised text can break one word into pieces: a "space" too narrow
  *  to be one on the page is left out, so the pieces on both sides still meet. */
@@ -56,7 +58,7 @@ function wordNodes(layer: Element): Text[] {
   for (let text = walker.nextNode() as Text | null; text; text = walker.nextNode() as Text | null) {
     const span = element(text)
     if (span?.closest('[data-pdf-furniture]')) continue
-    if (!text.data.trim()) { const box = span?.getBoundingClientRect(); if (box && box.height > 0 && box.width < box.height * .1) continue }
+    if (!text.data.trim() && narrowSpace(span)) continue
     nodes.push(text)
   }
   return nodes
@@ -138,7 +140,7 @@ export function readPdfOriginalSelection(root: HTMLElement, selection: Selection
   const startSide = element(range.startContainer)?.closest('[data-pdf-side]'), endSide = element(range.endContainer)?.closest('[data-pdf-side]')
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), rects: PdfSelectionRect[] = [], parts: string[] = [], pages = new Map<number, string[]>()
   const aspects = new Map<number, number>()
-  let previous: { node: Text; last: number } | null = null, word: number | null = null
+  let previous: { node: Text; last: number } | null = null, spaced = false, word: number | null = null
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (!range.intersectsNode(node)) continue
     const span = element(node), layer = span?.closest<HTMLElement>('.pdf-original__text'), sheet = layer?.closest<HTMLElement>('.pdf-original__page')
@@ -146,7 +148,7 @@ export function readPdfOriginalSelection(root: HTMLElement, selection: Selection
     const side = span?.closest('[data-pdf-side]')
     if (side && side !== startSide && side !== endSide) continue
     const text = node as Text, from = node === range.startContainer ? range.startOffset : 0, to = node === range.endContainer ? range.endOffset : text.length
-    if (to <= from || !text.data.slice(from, to).trim()) continue
+    if (to <= from || !text.data.slice(from, to).trim()) { spaced ||= !!text.data && !narrowSpace(span); continue }
     if (!rects.length) word = pdfRenderedWord(text, from)
     const fragment = document.createRange(); fragment.setStart(text, from); fragment.setEnd(text, to)
     const boxes = fragment.getClientRects?.() ?? []
@@ -154,16 +156,34 @@ export function readPdfOriginalSelection(root: HTMLElement, selection: Selection
     aspects.set(pageNumber, bounds.height / bounds.width)
     rects.push(...projectPdfSelection(pageNumber, bounds, boxes))
     const lastBox = previous?.node.parentElement?.getBoundingClientRect(), nextBox = span?.getBoundingClientRect()
-    const joins = previous && lastBox && nextBox && previous.last === previous.node.length && from === 0
+    const joins = !spaced && previous && lastBox && nextBox && previous.last === previous.node.length && from === 0
       && !/\s$/.test(previous.node.data) && !/^\s/.test(text.data) && Math.abs(lastBox.top - nextBox.top) < Math.max(lastBox.height, nextBox.height) * .6
       && Math.abs(nextBox.left - lastBox.right) < Math.max(2, lastBox.height * .15)
     parts.push((parts.length && !joins ? ' ' : '') + text.data.slice(from, to))
     const page = Number(sheet.dataset.page), pageParts = pages.get(page) ?? []
     pageParts.push((pageParts.length && !joins ? ' ' : '') + text.data.slice(from, to)); pages.set(page, pageParts)
-    previous = { node: text, last: to }
+    previous = { node: text, last: to }; spaced = false
   }
   const text = parts.join('').replace(/\s+/g, ' ').trim()
   return rects.length && text.length >= (expandWords ? 2 : 1) ? { page: rects[0][0], text, rects: pdfSelectionLineRects(rects, aspects), ...(word !== null ? { word } : {}), ...(pages.size > 1 ? { pages: [...pages].map(([n, parts]) => ({ n, text: parts.join('').replace(/\s+/g, ' ').trim() })) } : {}) } : null
+}
+
+/** A double-click on the last letter of a piece can pick the space or the word after it: the word under the pointer it is. */
+export function pickPdfWordAt(selection: Selection | null, x: number, y: number): void {
+  const span = document.elementFromPoint?.(x, y)?.closest<HTMLElement>('.pdf-original__text span[data-pdf-item]'), node = span?.firstChild
+  if (!selection || node?.nodeType !== Node.TEXT_NODE) return
+  const range = document.createRange()
+  for (const match of (node as Text).data.matchAll(/[\p{L}\p{M}\p{N}'’]+/gu)) {
+    range.setStart(node, match.index); range.setEnd(node, match.index + match[0].length)
+    const box = range.getBoundingClientRect()
+    if (x < box.left || x > box.right) continue
+    if (selection.rangeCount) {
+      const picked = selection.getRangeAt(0)
+      if (picked.compareBoundaryPoints(Range.START_TO_END, range) > 0 && picked.compareBoundaryPoints(Range.END_TO_START, range) < 0) return
+    }
+    selection.removeAllRanges(); selection.addRange(range)
+    return
+  }
 }
 
 const LINE_HYPHEN = /[-\u00ad\u2010]\s*$/
