@@ -4,7 +4,7 @@ import type { LabHighlight } from '../labHighlights'
 import { knowEarlierText, movedPlace, movedRange, standsAt } from './movedText'
 import { OwnTextMarksSync, textMarkOf, type TextItem } from './ownTextMarksSync'
 import { OwnTextCardsSync } from './ownTextCardsSync'
-import { readPdfTextPlace } from './pdfEditions'
+import { pdfPlaceConverter, readPdfTextPlace } from './pdfEditions'
 import { userBookId } from './userBookId'
 import type { UserBookEdition } from './userEdition'
 
@@ -31,12 +31,17 @@ const at = (paragraphIndex: number, fromWord: number, toWord: number, endParagra
 
 describe('a passage in a PDF whose text was replaced', () => {
   it('is found by its own words, in another paragraph', () => {
-    const now = after(), found = movedRange(now, { converter: 10, ...at(2, 6, 16) }, 'all human patience is reduced to the wish for quiet:')!
+    const now = after()
+    // Until the earlier text is at hand it is not known that it stood there once.
+    expect(movedRange(now, { converter: 10, ...at(2, 6, 16) }, 'all human patience is reduced to the wish for quiet:')).toBeNull()
+    knowEarlierText(now, before)
+    const found = movedRange(now, { converter: 10, ...at(2, 6, 16) }, 'all human patience is reduced to the wish for quiet:')!
     expect(wordsAt(now, found)).toBe('all human patience is reduced to the wish for quiet:')
     expect(found.paragraphIndex).toBe(2)
   })
   it('is found though its note number was misread and it ran over a paragraph break', () => {
     const now = after()
+    knowEarlierText(now, before)
     const note = movedRange(now, { converter: 10, ...at(0, 6, 10) }, 'quarrel with one’s night-watchman.!®')!
     expect(wordsAt(now, note)).toBe('quarrel with one’s night-watchman.16')
     const across = movedRange(now, { converter: 10, ...at(1, 10, 3, 2) }, 'the ordinary handling of cargo.')!
@@ -102,27 +107,36 @@ describe('what a reader keeps in a PDF whose text was replaced', () => {
     return { state, open: (edition: UserBookEdition) => new OwnTextMarksSync(HEX, OWNER, edition, async () => 'token', fetchImpl, FILE) }
   }
   const saved = () => account([textMarkOf(POWER, HEX, before)!, textMarkOf(TWICE, HEX, before)!])
+  // The same text under older rules: a mark made in it waits while `before` is known and this is not.
+  const older = book('pdf', 9, before.chapters[0].paragraphs, before.chapters[0].pages!)
+  const savedInTwo = () => account([textMarkOf(POWER, HEX, before)!, textMarkOf(TWICE, HEX, older)!])
 
   it('draws a highlight on its own words, before and after the account answers, and rewrites nothing', async () => {
-    const a = saved(), first = a.open(before)
+    const a = savedInTwo(), first = a.open(before)
     await first.open(); first.dispose()
-    const kept = JSON.stringify(a.state.marks), now = after(), marks = a.open(now)
+    const kept = JSON.stringify(a.state.marks), now = after()
+    knowEarlierText(now, before)
+    const marks = a.open(now)
     for (const step of ['at once', 'after the account']) {
       if (step !== 'at once') await marks.open()
       expect(marks.read().map(mark => [mark.id, wordsAt(now, mark)])).toEqual([[POWER.id, POWER.text]])
     }
-    expect(marks.unplaced()).toEqual([10])
-    knowEarlierText(now, before); marks.earlierTextKnown()
+    expect(marks.unplaced()).toEqual([9])
+    knowEarlierText(now, older); marks.earlierTextKnown()
     expect(marks.unplaced()).toEqual([])
     expect(marks.read().map(mark => wordsAt(now, mark)).sort()).toEqual(['all human patience is reduced to the wish for quiet:', 'the wish for quiet.17'])
     expect(JSON.stringify(a.state.marks)).toBe(kept)
     marks.dispose()
-    const back = a.open(before); await back.open()
+    const again = book('pdf', 10, before.chapters[0].paragraphs, before.chapters[0].pages!)
+    knowEarlierText(again, older)
+    const back = a.open(again); await back.open()
     expect(back.read().map(mark => [mark.paragraphIndex, mark.fromWord]).sort()).toEqual([[2, 6], [3, 12]])
     back.dispose()
   })
   it('an edited note is saved at its words, a deleted one is deleted in the account, and one not drawn stays', async () => {
-    const a = saved(), now = after(), marks = a.open(now)
+    const a = savedInTwo(), now = after()
+    knowEarlierText(now, before)
+    const marks = a.open(now)
     await marks.open()
     marks.changed(marks.read().map(mark => ({ ...mark, note: 'Edited', updatedAt: 5000 })))
     await marks.sync()
@@ -130,13 +144,16 @@ describe('what a reader keeps in a PDF whose text was replaced', () => {
     expect(edited).toMatchObject({ note: 'Edited', anchor: { converter: 2, paragraphIndex: 2 } })
     marks.changed([]); await marks.sync()
     expect(a.state.marks.find(item => item.id === POWER.id)).toMatchObject({ gone: true })
-    expect(a.state.marks.find(item => item.id === TWICE.id)).toMatchObject({ v: 'text-v1', anchor: { converter: 10, paragraphIndex: 3 } })
+    expect(a.state.marks.find(item => item.id === TWICE.id)).toMatchObject({ v: 'text-v1', anchor: { converter: 9, paragraphIndex: 3 } })
     marks.dispose()
   })
   it('puts back a note already saved with the earlier text’s numbers under the new text', async () => {
     const wrong = textMarkOf(POWER, HEX, before)!, now = after()
     const a = account([{ ...wrong, anchor: { ...wrong.anchor, converter: 2, paragraphIndex: 1, endParagraphIndex: 1, fromWord: 0, toWord: 5 } as typeof wrong.anchor }]), marks = a.open(now)
     await marks.open()
+    // It names the new text: which earlier one it was made in is asked for.
+    expect([marks.read(), marks.unplaced().includes(10)]).toEqual([[], true])
+    knowEarlierText(now, before); marks.earlierTextKnown()
     expect(marks.read().map(mark => wordsAt(now, mark))).toEqual([POWER.text])
     marks.dispose()
   })
@@ -151,14 +168,16 @@ describe('what a reader keeps in a PDF whose text was replaced', () => {
     marks.dispose()
   })
   it('draws a card on its own words, and keeps one it cannot place', async () => {
-    const card = (id: string, r: ReturnType<typeof at>, text: string) => ({ v: 'text-v1', id, kind: 'explain', anchor: { kind: 'range', editionKey: 'own-en', converter: 10, ...r }, text, turns: [{ role: 'assistant', content: 'An answer.' }], at: 1000, u: 1000 })
-    const items = [card('card-power', at(2, 6, 16), POWER.text!), card('card-twice', at(3, 12, 16), TWICE.text!)]
+    const card = (id: string, r: ReturnType<typeof at>, text: string, converter = 10) => ({ v: 'text-v1', id, kind: 'explain', anchor: { kind: 'range', editionKey: 'own-en', converter, ...r }, text, turns: [{ role: 'assistant', content: 'An answer.' }], at: 1000, u: 1000 })
+    const items = [card('card-power', at(2, 6, 16), POWER.text!), card('card-twice', at(3, 12, 16), TWICE.text!, 9)]
     const puts: string[] = []
     const fetchImpl = (async (_url: RequestInfo | URL, init?: RequestInit) => { if (init?.method === 'PUT') puts.push(String(init.body)); return new Response(JSON.stringify({ cards: items, rev: 1, fileId: FILE })) }) as typeof fetch
-    const now = after(), cards = new OwnTextCardsSync(HEX, OWNER, now, async () => 'token', fetchImpl, FILE)
+    const now = after()
+    knowEarlierText(now, before)
+    const cards = new OwnTextCardsSync(HEX, OWNER, now, async () => 'token', fetchImpl, FILE)
     await cards.open()
     expect(cards.read().map(row => [row.card!.id, wordsAt(now, row.card!.anchor!)])).toEqual([['card-power', POWER.text]])
-    knowEarlierText(now, before); cards.earlierTextKnown()
+    knowEarlierText(now, older); cards.earlierTextKnown()
     expect(cards.read()).toHaveLength(2)
     expect(cards.persist(cards.read())).toBe(true)
     await cards.sync()
@@ -203,8 +222,8 @@ describe('what a reader keeps in a PDF whose text was replaced', () => {
     await first.open()
     first.changed(first.read().map(mark => ({ ...mark, note: long, updatedAt: 9000 }))); first.dispose()
     const read = after().chapters[0], now = book('ocr', 2, ['A title page.', ...read.paragraphs], [1, ...read.pages!]), marks = a.open(now); await marks.open()
-    expect(marks.read().map(mark => [mark.id, wordsAt(now, mark), mark.note!.length])).toEqual([[POWER.id, POWER.text, 40_000]])
-    // The other one waits, and a save meanwhile does not lose it.
+    expect([marks.read(), marks.unplacedMarks().map(mark => mark.note!.length)]).toEqual([[], [40_000, 40_000]])
+    // They wait, and a save meanwhile does not lose them.
     marks.changed(marks.read())
     knowEarlierText(now, before); marks.earlierTextKnown()
     expect(marks.read().map(mark => [wordsAt(now, mark), mark.note!.length]).sort()).toEqual([[POWER.text, 40_000], ['the wish for quiet.17', 40_000]])
@@ -218,7 +237,7 @@ describe('what a reader keeps in a PDF whose text was replaced', () => {
     const read = after().chapters[0], now = book('ocr', 2, ['A title page.', ...read.paragraphs], [1, ...read.pages!]), marks = a.open(now)
     await marks.open()
     const list = marks.read()
-    expect(list.map(mark => mark.id)).toEqual([POWER.id])
+    expect(list).toEqual([])
     expect(marks.unplaced().length).toBeGreaterThan(0)
     marks.changed(list)
     knowEarlierText(now, before); marks.earlierTextKnown()
@@ -267,6 +286,17 @@ describe('what a reader keeps in a PDF whose text was replaced', () => {
     expect(marks.read().map(mark => [wordsAt(now, { ...mark, toWord: mark.fromWord + 1 }), mark.note?.length])).toEqual([['all', 4001]])
     marks.dispose()
   })
+  it('one word kept only here, whose text is no longer known, is listed: the same word stands under those numbers in the other text too', async () => {
+    const line = (first: string) => `${first}the sea was quiet and in silence the the crowd waited for a little captain with his great lamp.`
+    const old = book('pdf', 10, [line('')], [2]), now = book('ocr', 2, [line('Then ')], [2])
+    knowEarlierText(now, old)
+    const a = account([]), marks = a.open(now); await marks.open()
+    marks.changed([highlight('hl-1000-the1', at(0, 8, 9), 'the', { note: 'n'.repeat(4001) })]); marks.dispose()
+    localStorage.removeItem(Object.keys(localStorage).find(key => key.includes('made-in-text'))!)
+    const back = a.open(now); await back.open()
+    expect([back.read().length, back.unplacedMarks().map(mark => mark.id)]).toEqual([0, ['hl-1000-the1']])
+    back.dispose()
+  })
   it('a longer note is not replaced by the account’s older one when the book opens in its earlier text again', async () => {
     const point = highlight('hl-1000-point1', at(2, 6, 6), '', { note: 'Short' }), a = account([textMarkOf(point, HEX, before)!]), now = after()
     knowEarlierText(now, before)
@@ -292,6 +322,38 @@ describe('what a reader keeps in a PDF whose text was replaced', () => {
     const rest = book('ocr', 2, ['Something else is printed here altogether, line after line of it. A cat slept outside.'], [2])
     knowEarlierText(rest, scanned)
     expect(movedRange(rest, { converter: 10, ...at(0, 1, 2) }, 'cat')).toBeNull()
+  })
+  // The words between two stretches both texts have (TIN-17's review, 28 Dec 2026).
+  const left = 'The travellers followed the path across the silent meadow to the', right = 'where they spent every afternoon tending the horses.', COTTAGE = 'old stone cottage with a thatched roof'
+  const between = (was: string, is: string, more = '') => {
+    const line = (word: string) => [left, word, right, more].filter(Boolean).join(' ')
+    const first = book('pdf', 10, [line(was)], [7]), next = book('ocr', 2, [line(is)], [7])
+    knowEarlierText(next, first)
+    return { first, next, word: (place: { wordIndex: number } | null) => place && line(is).split(' ')[place.wordIndex] }
+  }
+  it('is never drawn on the same words further on when its own are gone, whether or not the earlier text is at hand', () => {
+    const { next } = between(COTTAGE, '', `Much farther on stood another ${COTTAGE}.`), made = { converter: 10, ...at(0, 11, 18) }
+    expect(movedRange(next, made, COTTAGE)).toBeNull()
+    expect(movedRange(book('ocr', 2, next.chapters[0].paragraphs, [7]), made, COTTAGE)).toBeNull()
+  })
+  it('a margin note never moves to the next word when its own is gone, and a place stays on its word', () => {
+    const made = { converter: 10, ...at(0, 11, 12) }, spot = { chapterNumber: 1, paragraphIndex: 0, wordIndex: 11 }
+    expect(movedRange(between('stable', '').next, made, '', true)).toBeNull()
+    expect(movedRange(between('stable', 'old stable').next, made, '', true)).toMatchObject({ fromWord: 12 })
+    const { first, next, word } = between('stable', 'old stable')
+    expect(word(movedPlace(next, first, spot))).toBe('stable')
+    const gone = between('stable', '')
+    expect(gone.word(movedPlace(gone.next, gone.first, spot))).toBe('where')
+  })
+  it('a place known only from another device waits for the text it was read in', () => {
+    const { first, next, word } = between('stable', 'old stable'), key = `tinct-addbook:place:${HEX}`
+    localStorage.setItem(`tinct-addbook:pos:pdf:${HEX}`, JSON.stringify({ page: 7, frac: 0, at: 5000, edition: 't', chapterNumber: 1, paragraphIndex: 0, wordIndex: 11, converter: 10 }))
+    expect(pdfPlaceConverter(HEX)).toBe(10)
+    expect(readPdfTextPlace(HEX, next, { near: true })).not.toBeNull()
+    expect(localStorage.getItem(key)).toBeNull()
+    expect(word(readPdfTextPlace(HEX, next, { previous: first, near: true }))).toBe('stable')
+    expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ converter: 2, wordIndex: 12 })
+    expect(pdfPlaceConverter(HEX)).toBe(2)
   })
   it('keeps the place as it was read while the earlier text is not at hand, and finds it later', () => {
     const key = `tinct-addbook:place:${HEX}`, stored = JSON.stringify({ chapterNumber: 1, paragraphIndex: 2, wordIndex: 6, updatedAt: 5000, converter: 10 })

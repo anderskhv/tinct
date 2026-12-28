@@ -24,7 +24,10 @@ export function noteMadeIn(key: string, now: ReadonlyArray<{ id: string; at: Num
   const value = JSON.stringify(next)
   try {
     if ((localStorage.getItem(MADE_IN_PREFIX + key) ?? '{}') === value) return
-    localStorage.removeItem(MADE_IN_PREFIX + key)
-    if (value !== '{}') localStorage.setItem(MADE_IN_PREFIX + key, value)
-  } catch { /* not known then: found by its words, or listed with the notes */ }
+    if (value === '{}') localStorage.removeItem(MADE_IN_PREFIX + key)
+    else localStorage.setItem(MADE_IN_PREFIX + key, value)
+  } catch {
+    // Not known then: found by its words, or listed with the notes. What stood there may name another text for the same numbers.
+    try { localStorage.removeItem(MADE_IN_PREFIX + key) } catch { /* no storage */ }
+  }
 }

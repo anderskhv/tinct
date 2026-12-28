@@ -55,3 +55,13 @@ it('a place that comes from another device while the book opens goes to its word
   await waitFor(() => expect(screen.getByTestId('opened-book')).toBeTruthy(), { timeout: 6000 })
   expect(store.shown!.place).toMatchObject({ paragraphIndex: 2, wordIndex: 7 })
 }, 15_000)
+
+it('a page place from another device, read in a text this device never made, goes to its words', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ marks: [], cards: [], rev: 0, fileId: FILE }))))
+  store.earlier.mockResolvedValue(before)
+  const reconcile = async () => { localStorage.setItem(`tinct-addbook:pos:pdf:${HEX}`, JSON.stringify({ page: 8, frac: 0, at: 9000, edition: 't', chapterNumber: 1, paragraphIndex: 1, wordIndex: 7, converter: 10 })) }
+  render(<UserBookReader hex={HEX} owner={OWNER} sharedReader open={async () => ({ ok: true, book: loaded(now()) })} reconcile={reconcile} />)
+  await waitFor(() => expect(screen.getByTestId('opened-book')).toBeTruthy(), { timeout: 6000 })
+  expect(store.earlier).toHaveBeenCalledWith(HEX, OWNER, 10)
+  expect(store.shown!.place).toMatchObject({ paragraphIndex: 2, wordIndex: 7 })
+}, 15_000)

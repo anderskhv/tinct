@@ -28,9 +28,9 @@ import { pdfReadingEdition } from './pdfReadingEdition'
 import { knowEarlierText, textCanMove } from './movedText'
 import { editionSource } from './userEdition'
 import { registerUserBook } from './userBookSource'
-import { earlierPdfText, hasOwnedPdfText, loadOwnedPdfBytes, openUserBook, readOwnedBookMetadata, readOwnedBookFileId, readOwnedPdfScanEntries, type LoadedUserBook, type UserBookOpenResult } from './userBookStore'
+import { earlierPdfText, hasOwnedPdfText, loadOwnedPdfBytes, openUserBook, readOwnedBookMetadata, readOwnedBookFileId, readOwnedPdfScanEntries, textOfPlace, type LoadedUserBook, type UserBookOpenResult } from './userBookStore'
 import { reconcileOpenPlace, reconcilePdfPlace } from './ownSync'
-import { PDF_EDITION_PREFIX, readPdfTextPlace } from './pdfEditions'
+import { PDF_EDITION_PREFIX, pdfPlaceConverter, readPdfTextPlace } from './pdfEditions'
 import { epubViewHere, readEpubPlace, type EpubView } from './epubView'
 import { registerFigureAssets } from '../labFigures'
 import { readLabHighlights } from '../labHighlights'
@@ -267,6 +267,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       // 20 Oct 2026, mockup 2b: never the Tinct reader there), which takes the same place from its pages or text.
       if (!sharedReader && !phone && result.book.kind === 'pdf') { toMargin(); return }
       // A place read later on another device of the account opens here.
+      const readUnder = pdfPlaceConverter(hex)
       await reconcile(hex, result.book, owner).catch(() => {})
       if (!live) return
       const metadataQuick = await openingDetail(metadata)
@@ -282,7 +283,10 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       let fileId = /^[0-9a-f]{32}$/.test(metadataRecord?.id ?? '') ? metadataRecord!.id
         : localId?.ready ? localId.value : null
       const sourceBook = withOwnBookMetadata(result.book, metadataRecord)
-      const book = { ...sourceBook, place: (sourceBook.kind === 'pdf' ? readPdfTextPlace(hex, sourceBook.edition, { page, previous: sourceBook.earlier, near: editionSource(sourceBook.edition) === 'ocr' }) : readEpubPlace(hex, sourceBook.edition, undefined, { requireUniqueQuote: sharedReader })) ?? sourceBook.place }
+      // The place that came with it may have been read in a text this device has not made.
+      const earlier = sourceBook.kind === 'pdf' && pdfPlaceConverter(hex) !== readUnder ? await textOfPlace(hex, sourceBook.edition, sourceBook.earlier ?? null, converter => earlierPdfText(hex, owner ?? '', converter)) : sourceBook.earlier ?? null
+      if (!live) return
+      const book = { ...sourceBook, ...(earlier ? { earlier } : {}), place: (sourceBook.kind === 'pdf' ? readPdfTextPlace(hex, sourceBook.edition, { page, previous: earlier, near: editionSource(sourceBook.edition) === 'ocr' }) : readEpubPlace(hex, sourceBook.edition, undefined, { requireUniqueQuote: sharedReader })) ?? sourceBook.place }
       if (sharedReader && owner) guardOwnTextMarks(hex)
       const openAnnotations = async (generation: string | null) => {
         if (!sharedReader || !owner || !live) return

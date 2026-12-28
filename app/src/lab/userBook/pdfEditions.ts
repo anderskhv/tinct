@@ -182,6 +182,12 @@ function inEdition(edition: UserBookEdition, place: PdfTextPlace): PdfTextPlace 
   return { chapterNumber: chapter.number, paragraphIndex: place.paragraphIndex, wordIndex: Math.min(place.wordIndex, Math.max(0, words - 1)) }
 }
 
+/** The rules of the text the newest place of a PDF was read in, its own or the shared one; undefined when none says. */
+export function pdfPlaceConverter(hex: string): number | null | undefined {
+  const pos = readPos(hex)
+  return pos && typeof pos.at === 'number' && pos.at > storedPlaceTime(hex) && whole(pos.chapterNumber, 1) && typeof pos.converter === 'number' ? pos.converter : storedPlaceConverter(hex)
+}
+
 /**
  * Where the Tinct text of a PDF opens: the reader's own place, or the shared
  * place when it is newer (read in Original pages, here or on another device):
@@ -210,7 +216,7 @@ export function readPdfTextPlace(hex: string, edition: UserBookEdition, options:
     const previous = options.previous && options.previous.converter === rules ? options.previous : null
     const before = previous ? readUserBookPlace(hex, previous) : null
     const spot = before && previous ? movedPlace(edition, previous, before) : options.near ? nearPlace(readPos(hex, options.read)) ?? own : null
-    own = spot ? { chapterNumber: spot.chapterNumber, paragraphIndex: spot.paragraphIndex, wordIndex: spot.wordIndex, updatedAt: (before ?? own)!.updatedAt, converter: edition.converter } : null
+    own = spot ? { chapterNumber: spot.chapterNumber, paragraphIndex: spot.paragraphIndex, wordIndex: spot.wordIndex, updatedAt: (before ?? own)?.updatedAt ?? storedPlaceTime(hex), converter: edition.converter } : null
     moved = true
     guessed = !previous && !!own
   }
@@ -225,7 +231,10 @@ export function readPdfTextPlace(hex: string, edition: UserBookEdition, options:
     const earlier = !carried && options.previous && pos.converter === options.previous.converter && whole(pos.chapterNumber, 1)
       ? inEdition(options.previous, { chapterNumber: pos.chapterNumber as number, paragraphIndex: pos.paragraphIndex as number, wordIndex: pos.wordIndex as number }) : null
     const spot = carried ?? (earlier ? movedPlace(edition, options.previous!, earlier) : null) ?? textPlaceOfPage(edition.chapters, pos.page as number, frac)
-    if (spot) { place = { ...spot, updatedAt: posAt, converter: edition.converter }; guessed = guessed && !carried }
+    if (spot) {
+      place = { ...spot, updatedAt: posAt, converter: edition.converter }
+      guessed = !!options.near && !carried && !earlier && whole(pos.chapterNumber, 1) && typeof pos.converter === 'number'
+    }
   }
   const page = options.page
   if (whole(page, 1) && (!place || pageOfTextPlace(edition.chapters, place)?.page !== page)) {

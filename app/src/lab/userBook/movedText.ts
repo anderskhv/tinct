@@ -91,10 +91,18 @@ function alike(text: string, query: string): Array<[number, number]> {
   return found
 }
 
+const NEARBY = 20_000
+/**
+ * Printed once in the earlier text too: of two, the one left in the new text may be the other. One read a little
+ * differently is looked for in the pages around the letter `at` (one further off is on another page), or everywhere.
+ */
+const once = (before: Letters, query: string, at?: number) => occurrences(before.text, query, 2).length < 2
+  && alike(at === undefined ? before.text : before.text.slice(Math.max(0, at - NEARBY), at + NEARBY), query).length < 2
+
 const AROUND = [80, 40, 20], BESIDE = 8
 /** Where the letters [from, to] of the earlier text stand in the new one, by the words around them. `sure`: the words before and after both stand there, so what is between them is the same print, however it was read. */
 function byContext(before: Letters, now: Letters, from: number, to: number): { at: [number, number]; sure: boolean } | null {
-  const only = (query: string) => { const found = occurrences(now.text, query, 2); return found.length === 1 ? found[0] : null }
+  const only = (query: string) => { const found = occurrences(now.text, query, 2); return found.length === 1 && once(before, query, from) ? found[0] : null }
   const room = (to - from) * 2 + SEED
   for (const n of AROUND) {
     const left = from < n ? null : only(before.text.slice(from - n, from)), right = to + n > before.text.length ? null : only(before.text.slice(to, to + n))
@@ -108,10 +116,10 @@ function byContext(before: Letters, now: Letters, from: number, to: number): { a
     const start = Math.max(0, from - left), end = Math.min(before.text.length, to + right)
     if (end - start < 20) continue
     const query = before.text.slice(start, end), exact = occurrences(now.text, query)
-    if (exact.length === 1) return { at: [exact[0] + (from - start), exact[0] + (to - start)], sure: left > 0 && right > 0 }
+    if (exact.length === 1 && once(before, query, from)) return { at: [exact[0] + (from - start), exact[0] + (to - start)], sure: left > 0 && right > 0 }
     if (exact.length) continue
     const close = alike(now.text, query)
-    if (close.length === 1) return { at: [close[0][0] + (from - start), close[0][1] - (end - to)], sure: false }
+    if (close.length === 1 && once(before, query, from)) return { at: [close[0][0] + (from - start), close[0][1] - (end - to)], sure: false }
   }
   return null
 }
@@ -121,6 +129,14 @@ function pageAt(edition: UserBookEdition, letters: Letters, index: number): numb
   if (!letters.words.length) return null
   const at = letters.words[wordAt(letters, index)]
   return pageOfTextPlace(edition.chapters, { chapterNumber: edition.chapters[at.chapter].number, paragraphIndex: at.paragraph, wordIndex: at.word })?.page ?? null
+}
+/** The word as it stands between two letters of the text: itself, else the one read a letter or two differently. */
+function wordBetween(letters: Letters, [from, to]: [number, number], word: string): Array<[number, number]> {
+  if (!word || !letters.words.length) return []
+  const there: Array<[number, number]> = []
+  for (let i = wordAt(letters, from); i < letters.at.length && letters.at[i] < to; i++) if (letters.at[i] >= from) there.push([letters.at[i], letters.at[i + 1] ?? letters.text.length])
+  const same = there.filter(([a, z]) => letters.text.slice(a, z) === word)
+  return same.length ? same : there.filter(([a, z]) => likeness(letters.text.slice(a, z), word) >= 0.6)
 }
 /** Begins where a word begins and ends where one ends: "cat" is not in "education". */
 function wholeWords(letters: Letters, from: number, to: number): boolean {
@@ -151,9 +167,11 @@ export function knowEarlierText(edition: UserBookEdition, earlier: UserBookEditi
 }
 /** Found once for each passage: a sync asks for every mark again. */
 const MOVED = new WeakMap<UserBookEdition, Map<string, TextRange | null>>()
+/** Long enough to be known by its own words: "the" stands under any numbers in any text. */
+export const longPassage = (passage: string) => lettersOfText(passage).length >= SEED * 2
 /** The rules of the earlier conversion whose numbers these are: the passage stands there. For a mark that does not say, or says wrongly, which text it was made in. */
 export function converterOf(edition: UserBookEdition, range: TextRange, passage: string): number | null {
-  if (passage) for (const [converter, earlier] of EARLIER.get(edition) ?? []) if (standsAt(earlier, range, passage)) return converter
+  if (longPassage(passage)) for (const [converter, earlier] of EARLIER.get(edition) ?? []) if (standsAt(earlier, range, passage)) return converter
   return null
 }
 const earlierText = (edition: UserBookEdition, converter: number) => EARLIER.get(edition)?.get(converter) ?? null
@@ -162,9 +180,10 @@ const earlierText = (edition: UserBookEdition, converter: number) => EARLIER.get
 export const textCanMove = (edition: UserBookEdition | null | undefined) => !!edition && editionSource(edition) !== 'epub'
 
 /**
- * A passage made under `converter`, in `edition`: by its place in the earlier text when that is at hand, else by its
- * own words when they are enough to know it by and stand there once. `point`: a note in the blank margin,
- * beside one word and without a passage.
+ * A passage made under `converter`, in `edition`. Both texts must be at hand: words that stand once in the new text
+ * may have stood twice in the earlier one, and the ones the reader marked be the ones that are gone. Between the words
+ * that stood before and after it, or, where those are not found, as the only such words in both. `point`: a note in
+ * the blank margin, beside one word and without a passage.
  */
 export function movedRange(edition: UserBookEdition, made: TextRange & { converter: number }, passage: string, point = false): TextRange | null {
   let known = MOVED.get(edition)
@@ -174,40 +193,44 @@ export function movedRange(edition: UserBookEdition, made: TextRange & { convert
   return known.get(key)!
 }
 function findRange(edition: UserBookEdition, made: TextRange & { converter: number }, passage: string, point: boolean): TextRange | null {
-  const now = lettersOfEdition(edition), earlier = earlierText(edition, made.converter)
-  const query = lettersOfText(passage), long = query.length >= SEED * 2
+  // Numbers that name this text and do not stand in it say nothing: any earlier text tells whether the words stood twice.
+  const earlier = earlierText(edition, made.converter) ?? (made.converter === edition.converter ? [...(EARLIER.get(edition)?.values() ?? [])].pop() : undefined)
+  if (!earlier) return null
+  const now = lettersOfEdition(edition), before = lettersOfEdition(earlier)
+  const query = lettersOfText(passage), long = longPassage(passage)
   // Its numbers are that text's only when its words stand there.
-  const before = earlier && standsAt(earlier, made, passage) ? lettersOfEdition(earlier) : null
-  const from = before && letterOf(before, earlier!.chapters, made.chapterNumber, made.paragraphIndex, made.fromWord)
-  const to = before && letterOf(before, earlier!.chapters, made.chapterNumber, made.endParagraphIndex, point ? made.fromWord + 1 : made.toWord)
+  const known = standsAt(earlier, made, passage)
+  const from = known ? letterOf(before, earlier.chapters, made.chapterNumber, made.paragraphIndex, made.fromWord) : null
+  const to = known ? letterOf(before, earlier.chapters, made.chapterNumber, made.endParagraphIndex, point ? made.fromWord + 1 : made.toWord) : null
   // The same page in both texts, or the next one: the same words pages away are another passage.
-  const page = before && from !== null ? pageAt(earlier!, before, from) : null
+  const page = from !== null ? pageAt(earlier, before, from) : null
   const samePage = (index: number) => { const here = page === null ? null : pageAt(edition, now, index); return here === null || Math.abs(here - page!) <= 1 }
   const found = !query ? [] : occurrences(now.text, query).map((at): [number, number] => [at, at + query.length])
     .filter(([a, z]) => (long || wholeWords(now, a, z)) && samePage(a))
   const own = found.length || !query ? found : alike(now.text, query).filter(([a]) => samePage(a))
-  const near = before && from !== null && to !== null && to >= from ? byContext(before, now, from, to) : null
+  const near = from !== null && to !== null && to >= from ? byContext(before, now, from, to) : null
   // A few words are known only by the letters right before and right after them: a common one stands on every line.
   const beside = (one: string, other: string) => !one || likeness(one, other) >= 0.6
-  const between = ([a, z]: [number, number]) => beside(before!.text.slice(Math.max(0, from! - BESIDE), from!), now.text.slice(Math.max(0, a - BESIDE), a))
-    && beside(before!.text.slice(to!, to! + BESIDE), now.text.slice(z, z + BESIDE))
-  if (near && samePage(near.at[0]) && (near.sure || long || between(near.at) || own.some(at => at[0] < near.at[1] && at[1] > near.at[0] && between(at)))) {
-    const [a, z] = near.at
+  const between = ([a, z]: [number, number]) => beside(before.text.slice(Math.max(0, from! - BESIDE), from!), now.text.slice(Math.max(0, a - BESIDE), a))
+    && beside(before.text.slice(to!, to! + BESIDE), now.text.slice(z, z + BESIDE))
+  const within = ([from, to]: [number, number], [a, z]: [number, number]) => (Math.min(to, z) - Math.max(from, a)) * 2 >= to - from
+  if (near && samePage(near.at[0])) {
+    const settled = (at: [number, number]) => near.sure || long || between(at)
     if (point) {
-      // Beside its own word, where that is still there: a word may have been read in before it.
-      const word = before!.text.slice(from!, to!), there = word ? occurrences(now.text.slice(a, z), word).filter(at => wholeWords(now, a + at, a + at + word.length)) : []
-      return rangeOf(edition, now, there.length === 1 ? [a + there[0], a + there[0] + word.length] : near.at, true)
+      const there = wordBetween(now, near.at, before.text.slice(from!, to!)).filter(settled)
+      return there.length === 1 ? rangeOf(edition, now, there[0], true) : null
     }
-    if (!query) return rangeOf(edition, now, near.at)
+    if (!query) return settled(near.at) ? rangeOf(edition, now, near.at) : null
     // The words around it say where it is, and it must read as itself there, a letter or two aside: a mark is never
     // drawn on words that are not its own, though the print may be the same.
-    const there = own.filter(at => at[0] < z && at[1] > a && (near.sure || long || between(at)))
+    const there = own.filter(at => within(at, near.at) && settled(at))
     if (there.length) return there.length === 1 ? rangeOf(edition, now, there[0]) : null
-    const range = rangeOf(edition, now, near.at)
+    const range = settled(near.at) ? rangeOf(edition, now, near.at) : null
     if (range && standsAt(edition, range, passage)) return range
+    // Its place is known, and it is not there: the same words elsewhere are others.
+    if (near.sure) return null
   }
-  // Without them a few words can stand anywhere, and a longer passage only where it stands once.
-  return long && own.length === 1 ? rangeOf(edition, now, own[0]) : null
+  return long && own.length === 1 && once(before, query, from ?? undefined) ? rangeOf(edition, now, own[0]) : null
 }
 
 /** Whether the words at a range are the passage kept with it (false: the numbers belong to another text). */
@@ -234,7 +257,8 @@ export function movedPlace(edition: UserBookEdition, earlier: UserBookEdition, p
   const from = letterOf(before, earlier.chapters, place.chapterNumber, place.paragraphIndex, place.wordIndex)
   const to = letterOf(before, earlier.chapters, place.chapterNumber, place.paragraphIndex, place.wordIndex + 1)
   const at = from === null || to === null ? null : byContext(before, now, from, to)
-  const range = at && rangeOf(edition, now, at.at, true)
+  // At its own word between the words around it, else where it stood.
+  const range = at && rangeOf(edition, now, wordBetween(now, at.at, before.text.slice(from!, to!))[0] ?? at.at, true)
   const page = pageOfTextPlace(earlier.chapters, place)
   const byPage = page ? textPlaceOfPage(edition.chapters, page.page, page.frac) : null
   if (!range) return byPage

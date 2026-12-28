@@ -2,7 +2,9 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ChatConversation } from '../../types'
 import type { LabHighlight } from '../labHighlights'
-import { knowEarlierText, movedRange } from './movedText'
+import { knowEarlierText, movedPlace, movedRange } from './movedText'
+import { pdfPlaceConverter, readPdfTextPlace } from './pdfEditions'
+import { pageOfTextPlace } from './pdfAnchors'
 import { cardConversationId } from '../marginPreview/marginPreviewCards'
 import { OwnTextCardsSync, type OwnTextCardItem } from './ownTextCardsSync'
 import { mergeIncomingLabMarks, OwnTextMarksSync, type TextItem } from './ownTextMarksSync'
@@ -13,7 +15,7 @@ import type { UserBookEdition } from './userEdition'
  * Two rules, over random books and random orders of events (28 Dec 2026: fixing one order at a time let the next one
  * through). A mark is drawn on its own words or not at all, and only a mark the reader removed is ever deleted.
  */
-const HEX = 'cd'.repeat(12), OWNER = 'owner-a', FILE = 'a'.repeat(32), RUNS = Number(process.env.OWN_TEXT_RUNS || 150)
+const HEX = 'cd'.repeat(12), OWNER = 'owner-a', FILE = 'a'.repeat(32), RUNS = Number(process.env.OWN_TEXT_RUNS || 150), FIRST = Number(process.env.OWN_TEXT_FIRST || 1)
 const VOCABULARY = 'the the the of of a and in to is was cat dog house quiet harbour sea wind long night morning keeper lamp ship captain storm weather crowd market street with from under over never always some little great old new door window letter voice silence'.split(' ')
 type Word = { id: number; text: string }
 type Paragraph = { page: number; words: Word[] }
@@ -28,6 +30,12 @@ function dice(seed: number) {
 function twice(roll: ReturnType<typeof dice>, noise: number) {
   let id = 0
   const old: Paragraph[] = Array.from({ length: 18 }, (_, i) => ({ page: 1 + Math.floor(i / 3), words: Array.from({ length: 12 + roll.int(40) }, () => ({ id: id++, text: roll.pick(VOCABULARY) + (roll.next() < .1 ? '.' : '') })) }))
+  // Passages printed twice, on one page or pages apart: the one read again may not be the one marked.
+  for (let n = roll.int(5); n > 0; n--) {
+    const from = roll.pick(old), to = roll.pick([old[Math.min(old.length - 1, old.indexOf(from) + roll.int(2))], roll.pick(old)]), start = roll.int(from.words.length)
+    const same = from.words.slice(start, start + 4 + roll.int(24)).map(word => ({ id: id++, text: roll.next() < noise ? word.text + 'x' : word.text }))
+    to.words.splice(roll.pick([0, to.words.length, roll.int(to.words.length)]), 0, ...same)
+  }
   const now: Paragraph[] = old.map(paragraph => ({ page: paragraph.page, words: paragraph.words.flatMap(word => {
     const r = roll.next() / (noise || 1e-9)
     return r < 1 ? [{ id: word.id, text: roll.pick(VOCABULARY) }] : r < 1.5 ? [{ id: word.id, text: word.text + 'x' }] : r < 1.7 ? [] : r < 1.9 ? [word, { id: -1, text: roll.pick(VOCABULARY) }] : [word]
@@ -35,6 +43,9 @@ function twice(roll: ReturnType<typeof dice>, noise: number) {
   if (roll.next() < .7) now.unshift({ page: 1, words: [{ id: -1, text: 'TITLE' }, { id: -1, text: 'here' }] })
   if (roll.next() < .7) { const i = 1 + roll.int(now.length - 2); now.splice(i, 2, { page: now[i].page, words: [...now[i].words, ...now[i + 1].words] }) }
   if (roll.next() < .5) now.splice(roll.int(now.length), 1)
+  // A line of a page left out.
+  for (let n = roll.int(4); n > 0; n--) { const paragraph = roll.pick(now); if (paragraph.words.length > 8) paragraph.words.splice(roll.int(paragraph.words.length - 7), 1 + roll.int(20)) }
+  for (let i = now.length; i--;) if (!now[i].words.length) now.splice(i, 1)
   return { old, now }
 }
 const book = (source: 'pdf' | 'ocr', converter: number, text: Paragraph[]): UserBookEdition => ({ format: 'tinct-user-edition-v1', converter, source, title: 'Own', author: '', language: 'en', droppedImages: 0,
@@ -62,6 +73,47 @@ it('a passage is found on its own words or not at all', () => {
   expect(elsewhere).toBe(0)
 }, 60_000)
 
+it('a margin note stands beside its own word or nowhere, and a place on its word, or near it when that is gone', () => {
+  let asked = 0, kept = 0, found = 0, wrong = 0, far = 0
+  for (const noise of [0, .02, .05, .12]) for (let seed = 1; seed <= 40; seed++) {
+    const roll = dice(seed * 6151), { old, now } = twice(roll, noise), before = book('pdf', 10, old), edition = book('ocr', 2, now)
+    knowEarlierText(edition, before)
+    const ids = now.map(paragraph => paragraph.words.map(word => word.id)), everywhere = new Set(ids.flat())
+    for (let k = 0; k < 12; k++) {
+      const p = roll.int(old.length), w = roll.int(old[p].words.length), id = old[p].words[w].id
+      const point = movedRange(edition, { converter: 10, chapterNumber: 1, paragraphIndex: p, fromWord: w, endParagraphIndex: p, toWord: w + 1 }, '', true)
+      if (point && ids[point.paragraphIndex][point.fromWord] !== id) wrong++
+      const place = movedPlace(edition, before, { chapterNumber: 1, paragraphIndex: p, wordIndex: w })!
+      if (Math.abs(now[place.paragraphIndex].page - old[p].page) > 1) far++
+      if (!everywhere.has(id)) continue
+      asked++
+      if (point) found++
+      if (ids[place.paragraphIndex][place.wordIndex] === id) kept++
+    }
+  }
+  expect([wrong, far]).toEqual([0, 0])
+  expect(found).toBeGreaterThan(asked * .7)
+  expect(kept).toBeGreaterThan(asked * .7)
+}, 60_000)
+
+it('a place is found at its words in the end, whichever record knew it and whenever the earlier text arrives', () => {
+  const wrong: string[] = []
+  for (let seed = 1; seed <= 400; seed++) {
+    localStorage.clear()
+    const roll = dice(seed * 3571), { old, now } = twice(roll, .03), before = book('pdf', 10, old), edition = book('ocr', 2, now)
+    const p = roll.int(old.length), spot = { chapterNumber: 1, paragraphIndex: p, wordIndex: roll.int(old[p].words.length) }, end = movedPlace(edition, before, spot)
+    const kind = roll.pick(['place', 'shared', 'both', 'shared newer'] as const), page = pageOfTextPlace(before.chapters, spot)!
+    const elsewhere = { chapterNumber: 1, paragraphIndex: roll.int(old.length), wordIndex: 0 }
+    if (kind !== 'shared') localStorage.setItem(`tinct-addbook:place:${HEX}`, JSON.stringify({ ...(kind === 'shared newer' ? elsewhere : spot), converter: 10, updatedAt: 5000 }))
+    if (kind !== 'place') localStorage.setItem(`tinct-addbook:pos:pdf:${HEX}`, JSON.stringify({ ...spot, ...page, converter: 10, edition: 't', at: kind === 'shared newer' ? 6000 : 5000 }))
+    for (let n = roll.int(3); n > 0; n--) readPdfTextPlace(HEX, edition, { near: true })
+    if (pdfPlaceConverter(HEX) !== 10) wrong.push(`${seed} ${kind}: the text it was read in is forgotten`)
+    const place = readPdfTextPlace(HEX, edition, { previous: before, near: true }), again = readPdfTextPlace(HEX, edition, { near: true })
+    for (const got of [place, again]) if (JSON.stringify([got?.paragraphIndex, got?.wordIndex]) !== JSON.stringify([end?.paragraphIndex, end?.wordIndex])) wrong.push(`${seed} ${kind}`)
+  }
+  expect(wrong).toEqual([])
+})
+
 /**
  * Two devices of one account, each with its own storage and its own text open (the earlier one or the one read from the
  * pages), marks, notes and cards made, edited, lengthened past what the account holds and removed on both, in any
@@ -73,7 +125,7 @@ it('two devices, any order: nothing is lost, deleted unasked or on other words, 
   const write = Storage.prototype.setItem, date = vi.spyOn(Date, 'now').mockImplementation(() => ++clock)
   Storage.prototype.setItem = function (key: string, value: string) { if (full && value.length > (this.getItem(key)?.length ?? 0)) throw new DOMException('full', 'QuotaExceededError'); write.call(this, key, value) }
   try {
-    for (let seed = 1; seed <= RUNS; seed++) {
+    for (let seed = FIRST; seed < FIRST + RUNS; seed++) {
       const roll = dice(seed * 104729), { old, now } = twice(roll, .03), steps: string[] = []
       const say = (what: string) => { const known = wrong.get(what) ?? []; known.push(`${seed}: ${steps.join(' ')}`); wrong.set(what, known) }
       type Truth = { words: Set<number>; point: boolean; long: boolean; device: number; at: number; gone: number; marker: string }
@@ -90,8 +142,7 @@ it('two devices, any order: nothing is lost, deleted unasked or on other words, 
         return answer()
       }) as typeof fetch
       /** The words at a range of one of the two texts. */
-      // A margin note stands beside a word; where that word is lost in the new reading, beside its neighbour.
-      const own = (known: Truth) => (id: number) => known.words.has(id) || known.point && (known.words.has(id - 1) || known.words.has(id + 1))
+      const own = (known: Truth) => (id: number) => known.words.has(id)
       const idsAt = (text: Paragraph[], r: { paragraphIndex: number; fromWord: number; endParagraphIndex: number; toWord: number }, point = false) => text.slice(r.paragraphIndex, r.endParagraphIndex + 1)
         .flatMap((paragraph, i) => paragraph.words.slice(i ? 0 : r.fromWord, r.paragraphIndex + i === r.endParagraphIndex ? (point ? r.fromWord + 1 : r.toWord) : undefined)).map(word => word.id)
       const devices = [0, 1].map(() => {

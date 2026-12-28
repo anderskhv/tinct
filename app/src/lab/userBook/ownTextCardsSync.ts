@@ -9,7 +9,7 @@ import type { UnplacedNote } from './ownTextMarksSync'
 import { userBookId } from './userBookId'
 import { userBookOwner } from './userBookStore'
 import { EDITION_CONVERTERS, editionSource, type UserBookEdition } from './userEdition'
-import { converterOf, movedChapter, movedRange, standsAt, textCanMove } from './movedText'
+import { converterOf, longPassage, movedChapter, movedRange, standsAt, textCanMove } from './movedText'
 
 type Gone = { id: string; gone: true; u: number }
 export type EpubPageCard = { v: 'epub-page-v1'; id: string; page: number; text: string; kind: OwnTextCardDraft['kind']; turns: OwnTextCardDraft['turns']; at: number; u?: number;
@@ -179,7 +179,7 @@ function cardHere(row: ChatConversation, converter: number | null, edition: User
     const chapterNumber = converter === null ? null : converter === edition.converter ? card.chapterNumber : movedChapter(edition, converter, card.chapterNumber)
     return chapterNumber === null ? null : { ...row, chapterNumber, card: { ...card, chapterNumber } }
   }
-  if (converter === null && !text) return null
+  if (converter === null && !longPassage(text)) return null
   const range = { chapterNumber: a.chapterNumber, paragraphIndex: a.paragraphIndex, fromWord: a.fromWord, endParagraphIndex: a.endParagraphIndex, toWord: a.toWord }
   const found = cardIn({ text, anchor: { kind: 'range', editionKey: a.editionKey, converter: converter ?? converterOf(edition, range, text) ?? edition.converter, ...range } } as OwnTextCardDraft, edition)
   if (!found || found.anchor.kind !== 'range' || converter === null && !standsAt(edition, found.anchor, text)) return null
@@ -257,8 +257,10 @@ export class OwnTextCardsSync {
   }
   unplaced(): number[] {
     const edition = this.edition
-    return edition && this.isTrusted() ? [...new Set([...this.state.items.flatMap(item => unplacedIn(item, edition) ? [(item as OwnTextCardDraft).anchor.converter] : []),
-      ...(this.kept(this.state.conversations, this.state.items).some(item => !item.here) ? [...EDITION_CONVERTERS.pdf].reverse().filter(converter => converter !== edition.converter) : [])])] : []
+    if (!edition || !this.isTrusted()) return []
+    const made = this.state.items.flatMap(item => unplacedIn(item, edition) ? [(item as OwnTextCardDraft).anchor.converter] : [])
+    return [...new Set([...made.filter(converter => converter !== edition.converter),
+      ...(made.includes(edition.converter) || this.kept(this.state.conversations, this.state.items).some(item => !item.here) ? [...EDITION_CONVERTERS.pdf].reverse().filter(converter => converter !== edition.converter) : [])])]
   }
   /** Cards kept whose passage is not found in the open text (ownTextMarksSync.ts unplacedMarks). */
   unplacedCards(): UnplacedNote[] {

@@ -16,7 +16,7 @@ import { adoptGuestPdf, guestPdfHex, GUEST_OWNER } from './guestPdf'
 import { userBookId } from './userBookId'
 import { readUserBookPlace, storedPlaceConverter, type UserBookPlace } from './userBookPlace'
 import { CURRENT_CONVERTER, EDITION_CONVERTERS, LEGACY_EDITION_CONVERTER, USER_EDITION_FORMAT, editionSource, usableUserEdition, type UserBookEdition, type UserEditionSource } from './userEdition'
-import { adoptOcrEditionChoice, applyPhoneOpenRule, keptPdfPrimerKind, pdfEditionChoice, pdfEditionUntold, phoneNow, readPdfTextPlace } from './pdfEditions'
+import { adoptOcrEditionChoice, applyPhoneOpenRule, keptPdfPrimerKind, pdfEditionChoice, pdfEditionUntold, pdfPlaceConverter, phoneNow, readPdfTextPlace } from './pdfEditions'
 import type { EpubView } from './epubView'
 import { ocrDefaultEdition } from './ocrEdition'
 import type { ConvertedPdf, PdfScan, PdfConversionProgress } from './pdfEdition'
@@ -746,19 +746,20 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
   const cover = typeof record.cover === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(record.cover) ? record.cover : null
   const images = new Map<string, Blob>([...figureData].map(([id, image]) => [id, new Blob([image.data], { type: image.type })]))
   // Recognised text took the place of the text this reader read, marked and noted in.
-  let earlier = previous ?? record.previousEdition ?? null
-  const readUnder = storedPlaceConverter(hex)
-  const replaced = editionSource(edition) === 'ocr' && typeof readUnder === 'number' && readUnder !== edition.converter
-  if (replaced && earlier?.converter !== readUnder) {
-    earlier = await Promise.race([earlierPdfText(hex, owner, readUnder, options.convert), new Promise<null>(resolve => setTimeout(() => resolve(null), EARLIER_TEXT_MS))]) ?? earlier
-  }
-  const place = readPdfTextPlace(hex, edition, { page: options.page, previous: earlier, near: replaced })
+  const earlier = await textOfPlace(hex, edition, previous ?? record.previousEdition ?? null, converter => earlierPdfText(hex, owner, converter, options.convert))
+  const place = readPdfTextPlace(hex, edition, { page: options.page, previous: earlier, near: editionSource(edition) === 'ocr' })
   repairStoredInBackground(key, owner, hex, edition, place)
   return { ok: true, book: { hex, bookId: userBookId(hex), kind: 'pdf', ...(pages ? { pdfPages: pages } : {}), edition, images, place, cover, ...(earlier ? { earlier } : {}) } }
 }
 
 /** The longest an opening waits for the earlier text its place was read in. */
 const EARLIER_TEXT_MS = 20_000
+/** The earlier text the newest place was read in, when recognised text replaced it: `known` when that is it, or nothing better comes in time. */
+export async function textOfPlace(hex: string, edition: UserBookEdition, known: UserBookEdition | null, find: (converter: number) => Promise<UserBookEdition | null>): Promise<UserBookEdition | null> {
+  const readUnder = pdfPlaceConverter(hex)
+  if (editionSource(edition) !== 'ocr' || typeof readUnder !== 'number' || readUnder === edition.converter || known?.converter === readUnder) return known
+  return await Promise.race([find(readUnder), new Promise<null>(resolve => setTimeout(() => resolve(null), EARLIER_TEXT_MS))]) ?? known
+}
 const convertingEarlier = new Map<string, Promise<UserBookEdition | null>>()
 /**
  * A PDF's text under the rules a place, highlight or note was made in, when recognised text has replaced it: kept

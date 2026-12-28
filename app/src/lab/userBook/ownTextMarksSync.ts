@@ -7,7 +7,7 @@ import { userBookOwner } from './userBookStore'
 import type { UserBookEdition } from './userEdition'
 import { EDITION_CONVERTERS, editionSource } from './userEdition'
 import { madeIn, noteMadeIn, readMadeIn } from './madeInText'
-import { converterOf, movedChapter, movedRange, standsAt, textCanMove } from './movedText'
+import { converterOf, longPassage, movedChapter, movedRange, standsAt, textCanMove } from './movedText'
 
 type Anchor = { editionKey: string; converter: number; chapterNumber: number } & (
   | { kind: 'chapter' }
@@ -339,7 +339,7 @@ function placedHere(mark: LabHighlight, converter: number | null, edition: UserB
   if (!textCanMove(edition)) return mark
   const { chapterNumber, paragraphIndex, fromWord, endParagraphIndex, toWord, editionKey } = mark, text = mark.text ?? ''
   const point = paragraphIndex === endParagraphIndex && fromWord === toWord
-  if (converter === null && (!text || mark.kind)) return null
+  if (converter === null && (!longPassage(text) || mark.kind)) return null
   const range = { chapterNumber, paragraphIndex, fromWord, endParagraphIndex, toWord: point ? fromWord + 1 : toWord }
   const a = anchorIn({ v: 'text-v1', id: mark.id, color: mark.color, at: 1, text, anchor: mark.kind
     ? { editionKey: editionKey!, converter: converter!, chapterNumber, kind: 'chapter' }
@@ -461,8 +461,10 @@ export class OwnTextMarksSync {
   unplaced(): number[] {
     if (!this.isTrusted()) return []
     const { marks, items } = this.canonical!
-    return [...new Set([...items.flatMap(item => unplacedIn(item, this.edition) ? [(item as TextMark).anchor.converter] : []),
-      ...(this.kept(marks, items).some(item => !item.here) ? [...EDITION_CONVERTERS.pdf].reverse().filter(converter => converter !== this.edition.converter) : [])])]
+    const made = items.flatMap(item => unplacedIn(item, this.edition) ? [(item as TextMark).anchor.converter] : [])
+    // One that names this text and does not stand in it was made in some earlier one.
+    return [...new Set([...made.filter(converter => converter !== this.edition.converter),
+      ...(made.includes(this.edition.converter) || this.kept(marks, items).some(item => !item.here) ? [...EDITION_CONVERTERS.pdf].reverse().filter(converter => converter !== this.edition.converter) : [])])]
   }
   /** Those marks, for the reader's notes list: kept, and shown there by their words, not on the page. */
   unplacedMarks(): UnplacedNote[] {
