@@ -12,7 +12,8 @@
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { parsePhoneQuiz, parsePhoneQuizMark, parsePhoneQuizPartial, PHONE_QUIZ_LENGTH } from '../../marginPhone/LabPhoneCards'
-import type { QuizTurn } from '../../../companion/companionRequest'
+import { QUIZ_ASKED_MAX, type QuizTurn } from '../../../companion/companionRequest'
+import type { QuizAsked } from '../../../companion/marginPrompts'
 
 type Question = NonNullable<ReturnType<typeof parsePhoneQuiz>>[number]
 type Verdict = 'right' | 'nearly' | 'not_yet' | 'shown'
@@ -37,7 +38,8 @@ export interface NrQuizCardProps {
   onClose: () => void
   /** The card is shown, its wait over (NrAiCard). */
   onShown?: () => void
-  request: (onDelta: (text: string) => void) => Promise<string>
+  /** `asked`: the questions of the quizzes before this one on the same card, for new ones. */
+  request: (onDelta: (text: string) => void, asked?: QuizAsked[]) => Promise<string>
   mark: (question: Question, answer: string, turns?: QuizTurn[]) => Promise<string>
   draft: string
   setDraft: (text: string) => void
@@ -58,6 +60,7 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
   const requestRef = useRef(request)
   requestRef.current = request
   const markingRef = useRef(false)
+  const askedRef = useRef<QuizAsked[]>([])
   useEffect(() => {
     let active = true
     let shown = 0
@@ -66,7 +69,7 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
       if (!active) return
       const partial = parsePhoneQuizPartial(text).slice(0, PHONE_QUIZ_LENGTH)
       if (partial.length > shown) { shown = partial.length; setQuestions(partial); setStatus(partial.length >= PHONE_QUIZ_LENGTH ? 'ready' : 'streaming') }
-    }).then(text => {
+    }, askedRef.current.length ? askedRef.current : undefined).then(text => {
       if (!active) return
       const parsed = (parsePhoneQuiz(text) ?? parsePhoneQuizPartial(text)).slice(0, PHONE_QUIZ_LENGTH)
       if (parsed.length) { setQuestions(parsed); setStatus('ready') } else setStatus('error')
@@ -99,6 +102,10 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
     }).catch(() => { setMarkError(true); setDraft(answer) }).finally(() => { markingRef.current = false; setMarking(false) })
   }
   const show = () => setResults(current => { const next = [...current]; next[at] = { verdict: 'shown', feedback: '', answer: current[at]?.answer }; return next })
+  const another = () => {
+    askedRef.current = [...askedRef.current, ...(questions ?? []).map((question, i) => ({ q: question.q, ...(results[i]?.verdict === 'right' ? {} : { missed: true }) }))].slice(-QUIZ_ASKED_MAX)
+    setAttempt(value => value + 1)
+  }
   const nextQuestion = () => { setIndex(value => value + 1); setDraft(''); setMarkError(false) }
 
   const verdictWord = (verdict: Verdict) => verdict === 'right' ? t('quiz.right') : verdict === 'nearly' ? t('quiz.nearly') : verdict === 'not_yet' ? t('quiz.notYet') : ''
@@ -123,7 +130,7 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
       {!done && !settled && result && !last && <span className="nr-sep" aria-hidden="true"> · </span>}
       {!done && result && !last && <button type="button" className="nr-quiz-link" data-testid="nr-quiz-action" data-action="next" onClick={nextQuestion}>{t('quiz.next')}</button>}
       {!done && !result && <button type="button" className="nr-quiz-link" data-testid="nr-quiz-action" data-action="show" onClick={show}>{t('quiz.showAnswer')}</button>}
-      {done && <button type="button" className="nr-quiz-link" data-testid="nr-quiz-action" data-action="again" onClick={() => setAttempt(value => value + 1)}>{t('quiz.another')}</button>}
+      {done && <button type="button" className="nr-quiz-link" data-testid="nr-quiz-action" data-action="again" onClick={another}>{t('quiz.another')}</button>}
     </p>}
   </div>
   const asking = !!questions && (status === 'ready' || writing) && at < questions.length && !done && !settled

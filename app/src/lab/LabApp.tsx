@@ -8314,8 +8314,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
   }
   /** One of the companion's actions on a passage, on the routes Explain uses (useLabAsk.explainSelection). */
-  const phoneCompanion = (passage: PhonePassage, intent: 'define' | 'simplify' | 'factcheck' | 'counterpoint' | 'quiz' | 'quiz_check' | undefined, onDelta: (text: string) => void, quiz?: { question: string; expected: string; why?: string; answer: string; turns?: import('../companion/companionRequest').QuizTurn[] }, inSentence?: string) => ask.explainSelection({
-    text: passage.text, intent, quiz, inSentence,
+  const phoneCompanion = (passage: PhonePassage, intent: 'define' | 'simplify' | 'factcheck' | 'counterpoint' | 'quiz' | 'quiz_check' | undefined, onDelta: (text: string) => void, quiz?: { question: string; expected: string; why?: string; answer: string; turns?: import('../companion/companionRequest').QuizTurn[] }, inSentence?: string, asked?: import('../companion/marginPrompts').QuizAsked[]) => ask.explainSelection({
+    text: passage.text, intent, quiz, inSentence, asked,
     editionKey: passage.editionKey, editionLabel: editionLabelFor(passage.editionKey, allBookEditions),
     paragraphs: passage.paragraphs, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel,
     paragraphIndex: passage.paragraphIndex,
@@ -9519,7 +9519,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       placement={nrAi.nrCardPlacement(nrLayout)} account={nrAiAccount}
       anchor={nrPassageAnchor(`quiz:${card.openedAt}`, passage.ranges ?? [])}
       onClose={closePhoneCard} onShown={nrCardShown(card.openedAt)}
-      request={onDelta => phoneCompanion(passage, 'quiz', onDelta)}
+      request={(onDelta, asked) => phoneCompanion(passage, 'quiz', onDelta, undefined, undefined, asked)}
       mark={(question, answer, turns) => phoneCompanion({ ...passage, text: '' }, 'quiz_check', () => {}, { question: question.q, expected: question.answer, why: question.why, answer, turns })}
       draft={draft} setDraft={setDraft} onMic={handleMic} micOn={dictation.state !== 'idle'} />}</WithDraft>
   }

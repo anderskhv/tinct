@@ -3,6 +3,7 @@
  * Quiz me on a selected passage, from the press to the last question (28 Dec 2026).
  * - On a page the wait shows on the bar's "more" until the questions are written, as for the other cards; nothing did.
  * - Every answer revealed and none given: the end says "3 of 3", not "0 of 0 right".
+ * - "Try another quiz" sends the questions already asked, so that it asks new ones; it showed the same quiz again.
  * The two-page book, the margin reader, the tablet both ways and the phone, with the AI answered here after a delay.
  *   READER_ENGINES=chromium,webkit NEW_READER_DIST=<dir> node scripts/check-new-reader-quiz.mjs [--only <surface>]
  */
@@ -82,6 +83,9 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
         for (const last of [false, false, true]) { await action(page, 'show'); if (!last) await action(page, 'next') }
         const end = await page.getByTestId('nr-quiz-count').innerText()
         say(/^3 of 3$/.test(end.trim()), label + ': no score when every answer was shown', end)
+        await action(page, 'again'); await page.waitForTimeout(DELAY + 1200)
+        const second = await question(page).catch(() => null)
+        say(asked.length === 2 && asked[1]?.asked?.length === 3 && asked[1].asked[0].q === first && !!second && second !== first, label + ': another quiz asks new questions', { asked: asked.map(item => item?.asked ?? null), first, second })
       } catch (error) { say(false, label + ': the quiz ran', String(error).slice(0, 260)); await page.screenshot({ path: '/tmp/quiz.png' }).catch(() => {}) }
       await context.close()
     }
