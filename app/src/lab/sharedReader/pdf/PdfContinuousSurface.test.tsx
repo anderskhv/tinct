@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { PdfContinuousSurface, pdfBaseSheetWidth, pdfCanvasDensity, pdfSourcePlaceAt, pdfSourceLines } from './PdfContinuousSurface'
 import { PDF_ZOOM_LIMIT } from './pdfOriginalSourceLimits'
@@ -220,4 +220,24 @@ it('publishes the complete source silhouette once, independently of virtualised 
   rerender(<PdfContinuousSurface bytes={async () => new ArrayBuffer(1)} openDocument={async () => pdf} onVisiblePlace={() => {}} requestedPlace={{ page: 4, frac: .5 }} />)
   await waitFor(() => expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('4'))
   expect([...container.querySelectorAll('.pdf-original__map-line')].map(line => line.outerHTML)).toEqual(lines)
+})
+
+it("a page's own height coming in never undoes a scroll just made", async () => {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(700)
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(500)
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ setTransform: vi.fn() } as unknown as CanvasRenderingContext2D)
+  const open: Record<number, () => void> = {}
+  const pdf: PdfOriginalDocument = { numPages: 9, destroy: vi.fn(async () => {}), getPage: vi.fn(async (n: number) => {
+    if (n === 3) await new Promise<void>(go => { open[n] = go })
+    return { getViewport: ({ scale }: { scale: number }) => ({ width: 600 * scale, height: (n === 3 ? 700 : 900) * scale, scale, transform: [scale, 0, 0, -scale, 0, 900 * scale] }),
+      render: () => ({ promise: Promise.resolve() }), getTextContent: async () => ({ items: [] }) }
+  }) }
+  const { container } = render(<PdfContinuousSurface phone bytes={async () => new Uint8Array([1]).buffer} openDocument={async () => pdf} initialPlace={{ page: 2, frac: 0 }} onVisiblePlace={vi.fn()} />)
+  await waitFor(() => expect(container.querySelector('.pdf-original__page[data-page="2"]')?.getAttribute('data-ready')).toBe('true'))
+  const host = container.querySelector('.pdf-original__scroll') as HTMLElement, far = host.scrollTop + 2600
+  // The browser tells of a scroll a moment later; page 3 is measured in between.
+  host.scrollTop = far
+  await act(async () => { open[3](); await new Promise(resolve => setTimeout(resolve, 20)) })
+  expect((container.querySelector('.pdf-original__slot[data-page="3"]') as HTMLElement).style.height).not.toBe((container.querySelector('.pdf-original__slot[data-page="2"]') as HTMLElement).style.height)
+  expect(host.scrollTop).toBe(far)
 })
