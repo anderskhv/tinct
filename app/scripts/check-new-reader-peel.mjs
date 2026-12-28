@@ -201,9 +201,10 @@ const hands = async () => {
   const page = await open({ stored: MARKED }); await plate(page); await page.keyboard.press('ArrowRight'); await landed(page, 1500); await settled(page)
   const here = await where(page), place = await saved(page)
   const stays = async name => { await page.waitForTimeout(500); await landed(page, 300); check(await where(page) === here && await saved(page) === place, `${name}: the page and the saved place stay`, { here, now: await where(page) }) }
-  let held = await lifted(page, 'right'); await held.to(.45); await page.waitForTimeout(150); await held.up(); await stays('let go before the middle')
-  held = await lifted(page, 'left'); await held.to(.45); await page.waitForTimeout(150); await held.up(); await stays('the left page let go before the middle')
+  let held = await lifted(page, 'right'); await held.to(.35); await page.waitForTimeout(150); await held.up(); await stays('let go at 35 %')
+  held = await lifted(page, 'left'); await held.to(.35); await page.waitForTimeout(150); await held.up(); await stays('the left page let go at 35 %')
   held = await lifted(page, 'right'); await held.to(.9); await held.to(.7); await page.waitForTimeout(150); await held.up(); await stays('taken back')
+  held = await lifted(page, 'right'); await held.to(.6); await held.to(.44); await page.waitForTimeout(150); await held.up(); await stays('taken back to just past the turn')
   held = await lifted(page, 'right'); await held.to(.9); await page.keyboard.press('Escape'); await page.waitForTimeout(100); await held.up(); await stays('Escape')
   check(await page.evaluate(() => !!document.querySelector('.lab-page-wrap')), 'Escape: the book is still open')
   held = await lifted(page, 'right'); await held.to(.6); await page.waitForTimeout(150)
@@ -220,9 +221,9 @@ const hands = async () => {
   await page.setViewportSize({ width: 1300, height: 860 }); await page.waitForTimeout(400)
   check(await leaf(page) === 0, 'a window resized: the leaf is gone'); await held.up(); await page.setViewportSize(viewport); await page.waitForTimeout(2500); await stays('a window resized')
   // Let go past it, once each time; and at once again before the last is down.
-  held = await lifted(page, 'right'); await held.to(.7); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page)
-  const one = await where(page); check(one !== here, 'let go past the middle, it turns')
-  held = await lifted(page, 'left'); await held.to(.7); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page); check(await where(page) === here, 'and back')
+  held = await lifted(page, 'right'); await held.to(.43); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page)
+  const one = await where(page); check(one !== here, 'let go at 43 %, it turns')
+  held = await lifted(page, 'left'); await held.to(.43); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page); check(await where(page) === here, 'and back')
   held = await lifted(page, 'right'); await page.waitForTimeout(300)
   // As a hand does it: the events come on their own time, not each when the page has drawn the last.
   // Sent to Chromium directly: Playwright's own moves can be overtaken by the release.

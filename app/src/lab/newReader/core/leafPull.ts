@@ -1,7 +1,7 @@
 /**
  * Pulling a page of the two-page book over by its outer edge (the page peel; Anders, 27 Dec 2026: "soft looks nice"). A
  * press on the bare paper at the edge, drawn inward, lifts the leaf, which follows the hand and stays where it is held;
- * let go past the middle, or flicked, it turns, and otherwise it lies back down. The leaf itself is NrLeafTurn's
+ * let go past two fifths of a page, or flicked, it turns, and otherwise it lies back down. The leaf itself is NrLeafTurn's
  * (`PullPort`); this file hears the hand and decides. Loaded after the first page (NrLeafTurn).
  *
  * Text, marks, notes, links, an existing selection and open panels keep their press, and so does a click without a drag.
@@ -16,6 +16,8 @@ const SAFARI_EDGE = 20
 const START = 6
 /** The part of the hand's way its speed is taken from, ms, and how long a still hand keeps its speed. */
 const TRAIL_MS = 95, STILL_MS = 100
+/** The share of a page it is pulled before it turns when let go (Anders, 28 Dec 2026: at .54 "slightly too much"). */
+const TURNS_FROM = .4
 /** A leaf that had to wait for its page comes up to the hand in this time, ms. */
 const CATCH_UP_MS = 140
 
@@ -51,7 +53,7 @@ export function releaseSpeed(trail: readonly TrailPoint[], up: TrailPoint): numb
 export function turnsOver({ width, distance, speed, back }: { width: number; distance: number; speed: number; back: number }): boolean {
   if (distance < 22 || speed < -.32) return false
   if (speed > .58) return true
-  return back <= Math.min(65, width * .12) && distance >= width * .54
+  return back <= Math.min(65, width * .12) && distance >= width * TURNS_FROM
 }
 
 interface Press { id: number; x: number; y: number; target: Element; direction: Direction; top: number; width: number; furthest: number; moves: number; trail: TrailPoint[] }

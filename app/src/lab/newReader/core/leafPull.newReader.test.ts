@@ -5,10 +5,10 @@ import { pullEdge, releaseSpeed, turnsOver } from './leafPull'
 const page = { width: 660, distance: 0, speed: 0, back: 0 }
 
 describe('a page let go', () => {
-  it('goes back from the middle and turns a little past it', () => {
-    expect(turnsOver({ ...page, distance: 330 })).toBe(false)
-    expect(turnsOver({ ...page, distance: 356 })).toBe(false)
-    expect(turnsOver({ ...page, distance: 357 })).toBe(true)
+  it('goes back from a third of a page and turns from two fifths', () => {
+    expect(turnsOver({ ...page, distance: 231 })).toBe(false)
+    expect(turnsOver({ ...page, distance: 263 })).toBe(false)
+    expect(turnsOver({ ...page, distance: 264 })).toBe(true)
   })
   it('turns with a flick inward, once it is a pull at all', () => {
     expect(turnsOver({ ...page, distance: 40, speed: .6 })).toBe(true)
@@ -20,6 +20,8 @@ describe('a page let go', () => {
     expect(turnsOver({ ...page, distance: 500, back: 66 })).toBe(false)
     expect(turnsOver({ ...page, distance: 500, back: 64 })).toBe(true)
     expect(turnsOver({ width: 400, distance: 300, speed: 0, back: 49 })).toBe(false)
+    expect(turnsOver({ ...page, distance: 270, speed: -.4 })).toBe(false)
+    expect(turnsOver({ ...page, distance: 270, back: 66 })).toBe(false)
     expect(turnsOver({ ...page, distance: 500, back: 200, speed: .7 })).toBe(true)
   })
 })
