@@ -321,6 +321,7 @@ export class OwnTextMarksSync {
   private canonical: CanonicalMarks | null = null
   private invalidGeneration = false
   private refusedSeen = new Set<string>()
+  private lastToken: string | null = null
   /** Come from the account and not in any list of the reader's since: missing from a list, they are not deleted, only not in it yet. */
   private arriving = new Set<string>()
   constructor(readonly hex: string, readonly owner: string, readonly edition: UserBookEdition,
@@ -520,6 +521,7 @@ export class OwnTextMarksSync {
     if (!this.usable()) return
     const token = await this.token()
     if (!token || !this.usable()) return
+    this.lastToken = token
     // PDF Tinct text has source-word anchors, which must never enter the
     // original page-rectangle marks generation.
     const url = `/api/user-books/${editionSource(this.edition) === 'epub' ? 'marks' : 'text-marks'}/${this.hex}`
@@ -558,6 +560,7 @@ export class OwnTextMarksSync {
     if (!this.isTrusted()) return
     const token = await this.token()
     if (!token || !this.isTrusted()) return
+    this.lastToken = token
     const url = `/api/user-books/${editionSource(this.edition) === 'epub' ? 'marks' : 'text-marks'}/${this.hex}`
     const call = async (method: string, body?: object) => {
       const response = await this.fetchImpl(url, { method, credentials: 'same-origin', cache: 'no-store',
@@ -600,7 +603,34 @@ export class OwnTextMarksSync {
     this.invalidGeneration = true
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENT, { detail: { bookId: userBookId(this.hex), items: [], edition: this.edition, invalid: true } }))
   }
-  dispose() { this.live = false; if (this.timer) clearTimeout(this.timer); controllers.delete(this.owner + ':' + this.hex) }
+  /**
+   * The page is being left with a mark not yet sent (28 Dec 2026: a note reached the reader's other device only once
+   * the book was opened here again). Sent at once, with the last token and revision, in a request that outlives the
+   * page. Its answer is not read: the mark stays unsent here until an ordinary sync has seen it on the account.
+   */
+  leaving(): void {
+    if (!this.timer && !this.running || !this.lastToken || !this.usable()) return
+    const record: Pick<CanonicalMarks, 'items' | 'rev' | 'dirty'> = this.fileId ? this.canonical! : { items: this.items, rev: this.rev, dirty: this.dirty }
+    const { items, rev, dirty } = record
+    if (!dirty) return
+    const body = JSON.stringify({ marks: items, rev, ...(this.fileId ? { expectedFileId: this.fileId } : {}) })
+    // A browser refuses a longer one from a page being left.
+    if (new Blob([body]).size > 60_000) return
+    try {
+      void this.fetchImpl(`/api/user-books/${editionSource(this.edition) === 'epub' ? 'marks' : 'text-marks'}/${this.hex}`, { method: 'PUT', keepalive: true, credentials: 'same-origin', cache: 'no-store',
+        headers: { Authorization: `Bearer ${this.lastToken}`, 'Content-Type': 'application/json' }, body }).catch(() => {})
+    } catch { /* kept here, sent on the next open */ }
+  }
+  dispose() { this.leaving(); this.live = false; if (this.timer) clearTimeout(this.timer); controllers.delete(this.owner + ':' + this.hex) }
+}
+
+let watchingLeave = false
+function watchLeave() {
+  if (watchingLeave || typeof window === 'undefined') return
+  watchingLeave = true
+  const leave = () => { for (const controller of controllers.values()) controller.leaving() }
+  window.addEventListener('pagehide', leave)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave() })
 }
 
 export function startOwnTextMarksSync(hex: string, owner: string, edition: UserBookEdition, fileId?: string | null): OwnTextMarksSync {
@@ -610,6 +640,7 @@ export function startOwnTextMarksSync(hex: string, owner: string, edition: UserB
   controllers.get(key)?.dispose()
   const controller = new OwnTextMarksSync(hex, owner, edition, undefined, undefined, fileId)
   controllers.set(key, controller)
+  watchLeave()
   return controller
 }
 export function noteOwnTextMarks(hex: string, list: LabHighlight[]): boolean {
