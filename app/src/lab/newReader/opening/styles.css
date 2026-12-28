@@ -43,6 +43,7 @@
   pointer-events: none;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-page { background: var(--nr-paper); --nr-front-gap: 52px; touch-action: pinch-zoom; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"]:has(.nr-panel.is-desktop:is([data-panel="primer"], [data-panel="summary"], [data-panel="character"])) .nr-front.is-page { z-index: 38; }
 /* While the title pages are in front, the chapter behind them is laid out but not shown, and its page buttons rest. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"]:not([data-nr-front-fold]) :is(.lab-page-wrap, .lab-page-turn, .lab-bottom-chrome),
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-front="open"]:not([data-nr-front-fold]) .lab-page-wrap * { visibility: hidden !important; }
