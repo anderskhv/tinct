@@ -326,7 +326,7 @@ async function sourceParityNew(page, output, hex, savedQuiz) {
   await open.getByText(/A grounded local fixture answer|These printed pages introduce/).first().waitFor()
   await page.screenshot({ path: path.join(output, 'pdf-new-summary.png') })
   await open.getByTestId('source-margin-minimise').click()
-  await page.getByTestId('lab-super').click()
+  await page.getByTestId('nr-header-t').click()
   await page.locator('[data-testid="nr-menu-row"][data-row="ai-settings"]').click()
   await page.getByTestId('ai-settings-angle').waitFor()
   console.log(`Original PDF in the new design passed: Primer · Summary by the heading, no start list, saved quiz opens, reading angle in AI settings. ${output}`)
