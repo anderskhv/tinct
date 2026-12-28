@@ -689,6 +689,8 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
       onProgress: ({ phase, done, total }) => options.onProgress?.(phase === 'reading' ? { stage: 'reading', done, total } : phase === 'preparing' ? { stage: 'preparing', done, total } : { stage: 'loading' }),
     })
   }
+  // Waited for and not ready: another try can bring it, so the PDF is not said to have no text.
+  const stillReading = () => waited && reading?.state.phase !== 'ended'
   const recognised = async (): Promise<UserBookEdition | null> => {
     const found = await Promise.race([ocr(hex).catch(() => null), new Promise<null>(resolve => setTimeout(() => resolve(null), READING_PATIENCE.answer * 1000))]) ?? await readFromPages()
     if (found) adoptOcrEditionChoice(hex, ocrDefaultEdition(found))
@@ -697,7 +699,7 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
   // A scan: its text, if the account has recognised it.
   if (!edition && (scan?.textPages === 0 || layout === 'pages-only')) {
     edition = await recognised()
-    if (!edition) return { ok: false, reason: 'pages_only', message: PAGES_ONLY_MESSAGE }
+    if (!edition) return { ok: false, reason: 'pages_only', ...(stillReading() ? { failed: true as const } : {}), message: PAGES_ONLY_MESSAGE }
     edition = await repairScanErrors(hex, edition)
     await keepFields(key, owner, { edition }).catch(() => {})
   }
@@ -721,7 +723,7 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
     edition = made.edition ?? (made.scan.textPages === 0 ? await recognised() : null)
     if (!edition) {
       if (made.fresh) await keepFields(key, owner, { scan: made.scan, layout: made.scan.layout, pages: made.scan.pages }).catch(() => {})
-      return { ok: false, reason: 'pages_only', message: PAGES_ONLY_MESSAGE }
+      return { ok: false, reason: 'pages_only', ...(stillReading() ? { failed: true as const } : {}), message: PAGES_ONLY_MESSAGE }
     }
     options.onProgress?.({ stage: 'saving' })
     edition = await repairScanErrors(hex, edition)
