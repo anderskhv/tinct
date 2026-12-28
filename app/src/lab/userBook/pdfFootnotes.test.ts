@@ -65,6 +65,17 @@ describe('footnotes at the foot of a page', () => {
       expect(notesOf(convert([page(1, items)]))).toEqual([`1 Minutes of the council, the second book, the cost of oil. ${text}`])
     }
   })
+  it('at the foot of page after page of a scan are no running foot, nor is the line set there on another page', () => {
+    const pages = Array.from({ length: 12 }, (_, k) => {
+      const foot = k === 6 ? [at("' For the name is given only to a lamp whose keepers", 84, 66, 8), at('belong to a circle of the older men.', 72, 56, 8)]
+        : [at('* The clerk of the harbour kept two books, one for oil and one for wages, and in', 84, 76, 8), at(`the ${WORDS[k]} year he lost the second of them.`, 72, 66, 8), at(k % 2 ? `' Ibid., p. ${130 + k}.` : `* Minutes of the council, ${WORDS[k]} and ${WORDS[k + 1]}.`, 84, 56, 8)]
+      return page(k + 1, [...column(prose(30, k), 720), ...foot])
+    }).map(p => ({ ...p, rows: p.rows.map(row => ({ ...row as object, ocr: true })) }))
+    const notes = notesOf(convert(pages)).join(' | ')
+    expect(notes).toContain('whose keepers belong to a circle of the older men.')
+    expect(notes.match(/Ibid/g)).toHaveLength(6)
+    expect(notesOf(convert(pages, 10)).join(' ')).not.toContain('circle of the older men')
+  })
 })
 
 describe('text of its own size', () => {

@@ -117,23 +117,27 @@
   function documentLines(pages, title = '', keep = () => false, rules = PDF_TEXT_CONVERTER) {
     const api = S();
     const isFurniture = api.furniture(pages, title);
-    // Where running heads and feet are set (the line, its size), from those found repeating:
-    // a head that changes from chapter to chapter, set in the same place, is one too. The slot is exact: a looser one
-    // (31 Oct 2026, tried) let one line wrongly called furniture take the first or last line of every page of Pride and Prejudice.
-    const slots = new Set();
-    for (const p of pages) for (const r of p.rows) if (!api.isPageNumber(r.text) && isFurniture(p, r) && edge(p, r)) slots.add(Math.round(r.y - p.y0) + '|' + r.size);
-    const inSlot = (p, r) => edge(p, r) && r.words <= 12 && slots.has(Math.round(r.y - p.y0) + '|' + r.size);
     // A page's last line that closes the block above it (a note's "13 WtF, ‘Key Recommendations’, p. 37.") is no running foot,
     // which stands apart or repeats word for word.
     const unnumbered = r => r.text.replace(/\d+/g, '0'), often = Math.max(3, pages.length * 0.1);
     const printed = new Map();
     if (rules >= 11) for (const p of pages) for (const t of new Set(p.rows.map(unnumbered))) printed.set(t, (printed.get(t) || 0) + 1);
     const closes = (p, r) => {
-      if (rules < 11 || r.ocr || r.y - p.y0 > p.h * 0.12 || !/\p{L}{3}/u.test(r.text) || printed.get(unnumbered(r)) >= often) return false;
+      if (rules < 11 || r.y - p.y0 > p.h * 0.12 || !/\p{L}{3}/u.test(r.text)) return false;
+      // On a scan only a line that opens as a note does, "' Ibid., p. 133." also at the foot of page after page.
+      if (r.ocr && /^[*†‡§¶^•»«'’]{1,2}\s?(?:Ibid|Id\.|Op\.|Loc\.|See|Cf)/i.test(r.text)) return true;
+      if (printed.get(unnumbered(r)) >= often) return false;
+      if (r.ocr) return /^[*†‡§¶^•»«'’]{1,2}\s?\p{Lu}/u.test(r.text);
       if (p.rows.some(q => q !== r && Math.abs(q.size - r.size) < 0.3 && q.y > r.y && q.y - r.y < r.size * 1.5 && q.x < r.x2 && q.x2 > r.x && /\p{L}{3}/u.test(q.text))) return true;
       const note = /^(\d{1,3})\s/.exec(r.text), number = note && note[1].replace(/\d/g, d => RAISED[d]);
       return !!note && p.rows.some(q => q.size > r.size && new RegExp('(?<![' + RAISED + '])' + number + '(?![' + RAISED + '])').test(q.text));
     };
+    // Where running heads and feet are set (the line, its size), from those found repeating:
+    // a head that changes from chapter to chapter, set in the same place, is one too. The slot is exact: a looser one
+    // (31 Oct 2026, tried) let one line wrongly called furniture take the first or last line of every page of Pride and Prejudice.
+    const slots = new Set();
+    for (const p of pages) for (const r of p.rows) if (!api.isPageNumber(r.text) && isFurniture(p, r) && edge(p, r) && !(r.ocr && closes(p, r))) slots.add(Math.round(r.y - p.y0) + '|' + r.size);
+    const inSlot = (p, r) => edge(p, r) && r.words <= 12 && slots.has(Math.round(r.y - p.y0) + '|' + r.size);
     const kept = pages.map(p => ({ ...p, rows: p.rows.filter(r => keep(p, r) || (((!isFurniture(p, r) && !inSlot(p, r)) || closes(p, r)) && r.text.trim())) }));
     const body = api.bodyOf(kept.flatMap(p => p.rows));
     if (!body) return { lines: [], body: null, scanned: false };
