@@ -114,7 +114,7 @@ const cases = {
     await t.press(); await t.to(.5); await t.page.keyboard.press('ArrowRight'); await t.up(); await t.rest(2500)
     check(atFirst(await t.look()), 'a key while it is held turns it once', await t.look())
     await t.page.keyboard.press('ArrowLeft'); await t.rest(2000)
-    await t.press(); await t.to(.12); await t.up(); await t.page.keyboard.press('ArrowRight'); await t.rest(2500)
+    await t.press(); await t.to(.12); await t.rest(200); await t.up(); await t.page.keyboard.press('ArrowRight'); await t.rest(2500)
     check(atFirst(await t.look()), 'a key while it goes back turns it once', await t.look())
     await t.page.keyboard.press('ArrowLeft'); await t.rest(2000)
     await t.press(); await t.to(.4, { steps: 5 }); await t.up(); await t.page.keyboard.press('ArrowRight'); await t.rest(3000)
