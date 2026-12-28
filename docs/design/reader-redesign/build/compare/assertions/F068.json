@@ -72,19 +72,19 @@
    }
   },
   {
-   "name": "the More list [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
+   "name": "the More list [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026] [Anders, 28 Dec 2026: Quiz me on a selected passage]",
    "selector": "[data-testid=\"nr-more\"]",
    "box": {
     "x": 0,
-    "y": 465.5,
+    "y": 406.4,
     "width": 390,
-    "height": 378.5
+    "height": 437.6
    }
   },
   {
-   "name": "the More list has its four rows on a library book: Define only for one word, Show page only for an own PDF (rules 11.2) [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026]",
+   "name": "the More list has its five rows on a library book: Define only for one word, Show page only for an own PDF (rules 11.2) [owner ruling 10 Dec 2026] [owner ruling 11 Dec 2026] [Anders, 28 Dec 2026: Quiz me on a selected passage]",
    "selector": "[data-testid=\"nr-more-row\"]",
-   "count": 4
+   "count": 5
   },
   {
    "name": "More list surface",
@@ -124,6 +124,24 @@
    "name": "More row 2 hint",
    "selector": "[data-testid=\"nr-more-row\"][data-row=\"counterpoint\"] [data-testid=\"nr-more-hint\"]",
    "text": "The strongest objection to it",
+   "style": {
+    "font-size": "13.5px",
+    "color": "token:nr-meta"
+   }
+  },
+  {
+   "name": "More row 3: Quiz me [Anders, 28 Dec 2026: Quiz me on a selected passage]",
+   "selector": "[data-testid=\"nr-more-row\"][data-row=\"quiz\"] [data-testid=\"nr-more-label\"]",
+   "text": "Quiz me",
+   "style": {
+    "font-size": "16.5px",
+    "color": "token:nr-ink"
+   }
+  },
+  {
+   "name": "More row 3 hint [Anders, 28 Dec 2026: Quiz me on a selected passage]",
+   "selector": "[data-testid=\"nr-more-row\"][data-row=\"quiz\"] [data-testid=\"nr-more-hint\"]",
+   "text": "A question about this passage",
    "style": {
     "font-size": "13.5px",
     "color": "token:nr-meta"
@@ -198,9 +216,9 @@
    }
   },
   {
-   "name": "no Quiz me in More (rule 8.5, 14)",
+   "name": "Quiz me is in More (rules 8.5, 11.2) [Anders, 28 Dec 2026: Quiz me on a selected passage]",
    "selector": "[data-testid=\"nr-more-row\"][data-row=\"quiz\"]",
-   "count": 0
+   "count": 1
   },
   {
    "name": "no People so far in More (rule 14)",
@@ -208,9 +226,9 @@
    "count": 0
   },
   {
-   "name": "the ⁂ of the two AI rows",
+   "name": "the ⁂ of the three AI rows [Anders, 28 Dec 2026: Quiz me on a selected passage]",
    "selector": "[data-testid=\"nr-more-ast\"]",
-   "count": 2,
+   "count": 3,
    "style": {
     "color": "token:nr-accent"
    }

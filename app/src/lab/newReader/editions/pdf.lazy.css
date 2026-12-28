@@ -180,3 +180,18 @@ html[data-new-reader="1"]:not([data-eink="true"]) .lab.pdf-original-reader[data-
 
 /* The player under the original pages (the margin reader's ribbon): the voice's two pills stand above it. */
 [data-new-reader="1"] .lab.pdf-original-reader[data-nr-ribbon] .pdf-original-reader__listen-pills { bottom: 66px; }
+
+/* A section's "Primer · Summary" beside a PDF's own page (Anders, 28 Dec 2026): the quiet line of a book's chapter
+   heading (rule 8.1b), level with the section's heading. */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .source-margin-item.is-links { border-left: 0; padding: 0; }
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .source-margin-item.is-links .nr-primer-line {
+  position: relative; display: flex; align-items: center; margin: 0; padding-left: 16px; font-size: 17px; white-space: nowrap;
+}
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .source-margin-item.is-links .nr-primer-line::before {
+  content: ""; position: absolute; left: -18px; width: 24px; height: 1px; background: currentColor; opacity: .42; pointer-events: none;
+}
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .source-margin-item.is-links .nr-head-link { min-height: 32px; padding: 0; }
+@media (pointer: coarse) {
+  [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .source-margin-item.is-links .nr-primer-line { top: -14px; }
+  [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .source-margin-item.is-links .nr-head-link { min-height: 44px; }
+}

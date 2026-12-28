@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './lib/oldReader.cjs'
 // Free reading mode's t menu (/reader?book=…&mode=free&ref=…; approved mockup, Anders 27 Nov 2026). On a built app
 // (dist/), served here, as a guest, at 1440×900 and 390×844:
 // - the menu is Summarize this chapter, Catch me up | Appearance, Book settings | the way back, Create profile, with

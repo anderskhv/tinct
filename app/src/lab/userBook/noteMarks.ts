@@ -107,9 +107,19 @@ function isPower(base: string, raised: string): boolean {
   return !/[.,;:!?”’"'»…_]$/u.test(base)
 }
 
+/**
+ * A scan's note number as OCR misreads it: signs after a sentence's end or a comma ("power.!®", "humanity.”°", "burned.”6*").
+ * Signs that print never sets there; a lone "?" or "!" ("defeat.”?") only after a whole word ("etc.?" is print) and only in a
+ * chapter with other such marks.
+ */
+const SIGN_MARK = /^(.*\p{L}[)\]”’"']?(?:[.,;:][)\]”’"']{0,2}|[!?][)\]”’"']{0,2}(?=.*[®°©§>*^])))(?=[!?”’"'\d]*[®°©§>*^])[®°©§>*^!?”’"'\d]{1,3}$/u
+const LONE_MARK = /^(.*\p{Ll}{4}[.,;][”"]?)[!?]{1,2}$/u
+const FEWEST_SIGNS = 3
+
 /** One word without the marks stuck to it. */
-function bareWord(word: string): string {
+function bareWord(word: string, scan = false): string {
   let text = word.replace(UNSEEN, '').replace(LIGATURE, sign => sign.normalize('NFKC'))
+  if (scan) text = (SIGN_MARK.exec(text) ?? LONE_MARK.exec(text))?.[1] ?? text
   for (let before = ''; before !== text;) {
     before = text
     const raised = RAISED_MARK.exec(text)
@@ -126,7 +136,7 @@ function bareWord(word: string): string {
 const ends = (text: string) => /[.,;:!?…][)\]”’"'»]*$/u.test(text)
 
 /** The paragraph's words (and the spaces between them) without the marks that need no other paragraph to be known. */
-function withoutPrint(parts: string[]): string[] {
+function withoutPrint(parts: string[], scan = false): string[] {
   if (!parts.some(part => /[\p{L}\p{N}]/u.test(part))) return parts
   const out = [...parts]
   // Words are at the even places (split with its spaces kept); a paragraph that begins with a space has an empty first one.
@@ -162,7 +172,7 @@ function withoutPrint(parts: string[]): string[] {
         continue
       }
     }
-    const bare = bareWord(word)
+    const bare = bareWord(word, scan)
     if (!bare) { silence(i); continue }
     out[i] = bare
     spoken = i
@@ -170,12 +180,68 @@ function withoutPrint(parts: string[]): string[] {
   return out
 }
 
-/** The chapter's paragraphs for the player: the same words, without their footnote numbers and other marks of print. */
-export function withoutNoteMarks(paragraphs: string[]): string[] {
-  const words = paragraphs.map(text => withoutPrint(text.split(/(\s+)/)))
+const NOTES_HEADING = /^(?:end|foot)?notes\W*$/i
+const OPENS_NOTE = /^\W{0,2}(?:\d{1,3}\b|[*†‡§¶^⁰¹²³⁴⁵⁶⁷⁸⁹])/u
+
+/**
+ * Where the notes gathered at a chapter's end begin: where the conversion set them (`UserBookChapter.notes`), or a "Notes"
+ * heading with text before it and, after it, paragraphs that mostly open on a note's number or sign, most of them marked in
+ * that text: a "Notes" section of numbered paragraphs is the chapter's own. The chapter's length when there are none; a
+ * chapter that is all notes is read.
+ */
+export function notesStart(paragraphs: string[], recorded?: number): number {
+  if (recorded && recorded < paragraphs.length) return Math.min(recorded, notesStart(paragraphs.slice(0, recorded)))
+  const at = paragraphs.map(text => NOTES_HEADING.test(text.trim())).lastIndexOf(true)
+  const notes = paragraphs.slice(at + 1)
+  if (at <= 0 || !notes.length || notes.filter(text => OPENS_NOTE.test(text)).length < notes.length * 0.6) return paragraphs.length
+  const marked = notesMarked(paragraphs.slice(0, at)), opened = notes.flatMap(text => noteOpened(text) ?? [])
+  return opened.filter(sign => marked.has(sign)).length >= opened.length * 0.5 ? at : paragraphs.length
+}
+
+const plainDigits = (text: string) => text.replace(new RegExp(`[${RAISED}]`, 'gu'), digit => String(RAISED.indexOf(digit)))
+
+/** The number or sign a note opens on. */
+function noteOpened(text: string): string | null {
+  const found = /^\W{0,2}?(\d{1,3}\b|[*†‡§¶]+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/u.exec(text)?.[1]
+  return found ? plainDigits(found) : null
+}
+
+/** Every number and sign the text sends its reader to a note with. */
+function notesMarked(paragraphs: string[]): Set<string> {
+  const words = paragraphs.map(text => text.split(/(\s+)/)), found = new Set(marksOf(words).map(mark => String(mark.value)))
+  const add = (numbers: string) => {
+    const parts = plainDigits(numbers).match(/\d+|[–-]/gu) ?? []
+    parts.forEach((part, i) => {
+      if (/\d/u.test(part)) { found.add(String(Number(part))); return }
+      for (let n = Number(parts[i - 1]) + 1; n < Number(parts[i + 1]); n++) found.add(String(n))
+    })
+  }
+  for (const word of words.flat()) {
+    const raised = RAISED_MARK.exec(word), symbol = SYMBOL_MARK.exec(word)
+    if (raised && !isPower(raised[1], raised[2])) add(raised[2])
+    if (symbol) found.add(symbol[2])
+    if (SYMBOL_ALONE.test(word)) found.add(word)
+    for (const [bracket] of word.matchAll(new RegExp(BRACKET, 'gu'))) add(bracket)
+  }
+  return found
+}
+
+/** The chapter's paragraphs for the player: the same words, without their footnote numbers and other marks of print, and nothing said for the notes at its end. */
+export function withoutNoteMarks(paragraphs: string[], recorded?: number): string[] {
+  const end = notesStart(paragraphs, recorded)
+  if (end < paragraphs.length) return [...withoutNoteMarks(paragraphs.slice(0, end)), ...paragraphs.slice(end).map(text => text.replace(/\S+/g, SILENT))]
+  const signs = paragraphs.reduce((sum, text) => sum + text.split(/\s+/).filter(word => SIGN_MARK.test(word)).length, 0)
+  const words = paragraphs.map(text => withoutPrint(text.split(/(\s+)/), signs >= FEWEST_SIGNS))
   const marks = marksOf(words)
   const notes = noteRuns(marks)
   for (const mark of marks) if (mark.strong || notes.has(mark)) words[mark.paragraph][mark.word] = mark.base + mark.after
   const out = paragraphs.map((text, index) => strandedMarks(text) ? text.replace(/\d/g, digit => RAISED[Number(digit)]) : words[index].join(''))
   return out.some((text, index) => text !== paragraphs[index]) ? out : paragraphs
+}
+
+/** What the player is given of a chapter: every word of it, and where its end notes begin when it has any (read only when asked for there). */
+export function readAloudText(paragraphs: string[], recorded?: number): { paragraphs: string[]; quietFrom?: number } {
+  const quietFrom = notesStart(paragraphs, recorded)
+  if (quietFrom >= paragraphs.length) return { paragraphs: withoutNoteMarks(paragraphs) }
+  return { paragraphs: [...withoutNoteMarks(paragraphs.slice(0, quietFrom)), ...withoutNoteMarks(paragraphs.slice(quietFrom))], quietFrom }
 }

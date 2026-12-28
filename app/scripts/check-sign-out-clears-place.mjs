@@ -89,7 +89,7 @@ try {
       document.cookie = 'tinct_auth=1; path=/'
     }, { keys: [...sessionKeys], user: USER, device: DEVICE })
 
-    await page.goto(`${origin}/reader?${fresh ? 'sharedReader=1&newReader=1&' : ''}book=moby-dick&layout=${name.replace('new ', '')}`, { waitUntil: 'domcontentloaded' })
+    await page.goto(`${origin}/reader?${fresh ? 'sharedReader=1&newReader=1&' : 'newReader=0&'}book=moby-dick&layout=${name.replace('new ', '')}`, { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(() => document.querySelector('.lab')?.dataset.readerReady === 'true', null, { timeout: 60000 })
     if (await page.getByTestId('lab-chapter-cover').isVisible().catch(() => false)) await page.keyboard.press('ArrowRight')
     await page.waitForTimeout(1500)

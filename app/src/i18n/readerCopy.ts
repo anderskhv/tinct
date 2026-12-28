@@ -96,7 +96,7 @@ export const READER_COPY = {
   'sheet.textSize': { en: 'Text size', da: 'Tekststørrelse' },
   'sheet.bookFormat': { en: 'Book format', da: 'Bogformat' },
   'sheet.tinctBook': { en: 'Tinct book', da: 'Tinct-bog' },
-  'sheet.originalPages': { en: 'Original pages', da: 'Originale sider' },
+  'sheet.originalPages': { en: 'Original PDF', da: 'Original PDF' },
   'sheet.originalPagesHint': { en: 'Return to the PDF at this reading place.', da: 'Tilbage til PDF’en på dette sted.' },
   'sheet.inAiSettings': { en: 'In AI settings', da: 'Under AI-indstillinger' },
   'sheet.none': { en: 'None', da: 'Ingen' },
@@ -334,7 +334,6 @@ export const READER_COPY = {
   'menu.followRequestsCount': { en: '{n} follow requests', da: '{n} venneanmodninger' },
   'sheet.offlineSaving': { en: 'Saving…', da: 'Gemmer…' },
   'sheet.makeOffline': { en: 'Make available offline', da: 'Gør tilgængelig offline' },
-  'menu.aiUse': { en: 'AI use', da: 'AI-forbrug' },
   'menu.aiResets': { en: 'Resets {date}', da: 'Nulstilles {date}' },
   'sheet.offlineSavingCount': { en: 'Saving… {done} of {total}', da: 'Gemmer… {done} af {total}' },
   // A saved place or link in a book removed from the library (editionAvailability.ts removedBooks): one quiet line, then the library.

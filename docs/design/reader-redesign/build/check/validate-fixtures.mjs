@@ -446,7 +446,7 @@ function route(fx) {
           if (m) { open.add('card'); open.add('card:' + m[1]); if (m[1] !== 'ask') { open.add('sent:' + m[1]); cardsMade++ } else open.add('asking') }
           if (id === 'nr-selection-note') { open.add('card'); open.add('card:note'); cardsMade++ }
           if (id === 'nr-selection-more') open.add('more')
-          if (id === 'nr-more-row') { if (['evaluate', 'counterpoint', 'define'].includes(a.row)) { open.add('card'); open.add('card:' + a.row); open.add('sent:' + a.row); cardsMade++ } else if (a.row === 'share-image') open.add('opener:more-row:share-image') }
+          if (id === 'nr-more-row') { if (['evaluate', 'counterpoint', 'quiz', 'define'].includes(a.row)) { open.add('card'); open.add('card:' + a.row); open.add('sent:' + a.row); cardsMade++ } else if (a.row === 'share-image') open.add('opener:more-row:share-image') }
           if (id === 'nr-header-chapter') open.add('panel:contents')
           if (id === 'nr-header-title') open.add('panel:reading-now')
           if (id === 'nr-header-edition') open.add('panel:edition')

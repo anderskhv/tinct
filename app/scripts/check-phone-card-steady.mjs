@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './lib/oldReader.cjs'
 // The phone's answer card opens at one height and keeps it until it closes (Anders, 14 Nov 2026: "the mobile cards
 // are still jumpy -- sometimes they open up and resize up/down ... even had one jump upwards just to add a blank
 // space"). Before the fix a longer answer grew the card in steps with 10% of the screen as headroom, a follow-up grew

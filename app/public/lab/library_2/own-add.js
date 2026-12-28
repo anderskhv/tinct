@@ -12,13 +12,12 @@ export function importedReaderHref(href,preview=document.documentElement.dataset
  if(!url.searchParams.has('userBook'))return href;
  url.pathname='/reader';
  url.searchParams.set('sharedReader','1');
- url.searchParams.set('newReader','1');
  return url.pathname+url.search+url.hash;
 }
 
 // Only an opted-in guest coming from the library carries the reader through sign-in.
 export function previewImport(){
- try{return new URLSearchParams(location.search).get('sharedReader')==='1'&&localStorage.getItem('tinct:new-reader')==='1';}
+ try{return new URLSearchParams(location.search).get('sharedReader')==='1'&&localStorage.getItem('tinct:new-reader')!=='0';}
  catch{return false;}
 }
 

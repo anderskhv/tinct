@@ -28,7 +28,8 @@ async function walk(browser, name, options, steps) {
     back.searchParams.set('code', 'stand-in'); back.searchParams.set('state', url.searchParams.get('state'))
     return route.fulfill({ contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(String(back))})</script>` })
   })
-  await context.addInitScript(() => localStorage.setItem('tinct:new-reader', '1'))
+  // Nothing stored: a new reader on a new device, with the build's own default (NEW_USER_OPT_IN=1: the private link).
+  if (process.env.NEW_USER_OPT_IN === '1') await context.addInitScript(() => localStorage.setItem('tinct:new-reader', '1'))
   const shot = label => page.screenshot({ path: path.join(out, `${name}-${label}.png`) })
   const email = `${name}-${run}@example.com`
   const signIn = async (returnTo, address = email) => {

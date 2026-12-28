@@ -88,7 +88,7 @@
 /* index.css has a legacy global .note-source (uppercase, tracked); the quoted passage is the book's own words, never all-caps. */
 .lab-contents-v2 .result .note-source { margin:6px 0 0; color:var(--muted); font:italic 400 15px/1.35 'EB Garamond',Georgia,serif; text-transform:none; letter-spacing:normal; }
 .lab-contents-v2 .note-count { margin-top:6px; }
-.lab-contents-v2 .notebook-tools { display:flex; gap:8px; flex:none; align-items:center; font-size:11px; color:var(--muted); }
+.lab-contents-v2 .notebook-tools { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:0 8px; flex:0 1 auto; align-items:center; font-size:11px; color:var(--muted); }
 .lab-contents-v2 .notebook-tools button { min-height:34px; padding:0 3px; }
 .lab-contents-v2 .notebook-tools button:hover { color:var(--gold); }
 .lab-contents-v2 .notebook-entry { display:flex; align-items:stretch; border-bottom:1px solid var(--line); }

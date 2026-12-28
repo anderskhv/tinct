@@ -11,7 +11,7 @@ import { resolve } from 'node:path'
 import { LabPassage, unprintedClass } from './LabPassage'
 import { LabNativePaginator } from './LabNativePaginator'
 import { labBareWords, labMeasureParagraphInto, labWordSpacing, measuredLineStarts } from './labMeasureParagraph'
-import { chapterHearingPages, chapterPagesCover, isBareVerseMarker, isLabVerseMarker, labBareVerseMarkers, LAB_VERSE_SEPARATOR, labVerseMarkerDisplay, tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
+import { chapterHearingPages, chapterPagesCover, isBareVerseMarker, isLabVerseMarker, labBareVerseMarkers, LAB_VERSE_SEPARATOR, labVerseMarkerDisplay, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
 import { narrationTokens, isSilentNarrationToken, legacySpokenText } from '../narration/narrationCore'
 
 afterEach(cleanup)
@@ -234,7 +234,9 @@ describe('the page, as painted and as measured', () => {
     expect(unprintedClass(['¹ In the beginning'], [{ paragraphIndex: 0, from: 0, words: tokenizeHearingWords('¹ In the beginning') }], [0])).toBe('')
     const css = readFileSync(resolve(process.cwd(), 'src/lab/lab.css'), 'utf8')
     // Its own margins go wherever it is built (painted, measured, the phone's column flow): the empty word spans say so.
-    expect(css).toMatch(/\.lab \.lab-hearing-line:not\(:has\(\.lab-hearing-word:not\(:empty\), \.lab-word-fragment\)\):has\(\.lab-hearing-word:empty\) \{\s*margin-top: 0;\s*margin-bottom: 0;\s*\}/)
+    expect(css).toMatch(/\.lab \.lab-hearing-line:has\(> \.lab-hearing-word:empty\):not\(:has\(> :not\(\.lab-hearing-word:empty\)\)\) \{\s*margin-top: 0;\s*margin-bottom: 0;\s*\}/)
+    // Never asked of any word below the paragraph: WebKit then restyles every paragraph each time a page is tried.
+    expect(css).not.toMatch(/\.lab-hearing-line:(?:not\(:)?has\(\.lab-hearing-word:not/)
     // And the text before it ends the chapter as a last paragraph does, by a rule that weighs what that rule weighs.
     const last = css.indexOf('.lab-passage.is-reading .lab-hearing-stage > .lab-hearing-line:last-child {')
     const before = css.indexOf('.lab-passage.is-reading .lab-hearing-stage > .lab-hearing-line:has(+ .is-unprinted:where(:last-child)) {')
@@ -242,6 +244,24 @@ describe('the page, as painted and as measured', () => {
     expect(before).toBeGreaterThan(last)
     expect(css.slice(before, css.indexOf('}', before))).toMatch(/margin-bottom: 0;/)
   })
+
+  it('a paragraph asked by its own children is the paragraph asked by any word in it, for every slice that holds an undrawn number', () => {
+    const anyWord = (p: Element) => !p.querySelector('.lab-word-fragment') && [...p.querySelectorAll('.lab-hearing-word')].every(word => !word.childNodes.length) && !!p.querySelector('.lab-hearing-word')
+    const empty = (child: Element) => child.classList.contains('lab-hearing-word') && !child.childNodes.length
+    const ownChildren = (p: Element) => [...p.children].some(empty) && [...p.children].every(empty)
+    let collapsed = 0
+    for (const chapter of edition('web-en')) for (const text of chapter.paragraphs) {
+      if (!labBareVerseMarkers(text).size) continue
+      const words = tokenizeHearingWords(text)
+      for (let from = 0; from < words.length; from += 1) for (let to = from + 1; to <= Math.min(words.length, from + 4); to += 1) for (const tailFragment of [undefined, 2]) {
+        const slice = segmentWordTexts(words, { paragraphIndex: 0, from, to, ...(tailFragment && to < words.length ? { tailFragment } : {}) })
+        const p = labMeasureParagraphInto(document.createElement('p'), slice, { text, from })
+        expect(ownChildren(p), `${chapter.title} ${from}-${to}`).toBe(anyWord(p))
+        if (anyWord(p)) collapsed += 1
+      }
+    }
+    expect(collapsed).toBeGreaterThan(5)
+  }, 60_000)
 
   it('the phone’s column flow lays the number out empty and marks it, so its page is the page of the word before', () => {
     const view = render(createElement(LabNativePaginator, { chapterTitle: 'Romans 16', paragraphs: romans, layoutKey: 'test', onPages: vi.fn() }))

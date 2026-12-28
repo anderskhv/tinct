@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 // Muted acceptance for the narration speed popover (4 Nov 2026).
 //
 // Production bug: in the desktop margin reader the popover was painted over

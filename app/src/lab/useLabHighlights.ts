@@ -245,7 +245,10 @@ export function useLabHighlights(chapterNumber: number, scope?: {
   useEffect(() => { undoStackRef.current = [] }, [bookId, userId])
   const markById = (id: string) => highlightsRef.current.find(h => h.id === id)
 
-  const addOrReuse = useCallback((range: LabHighlightRange, color: LabHighlightColor = 'gold', editionKey = scope?.editionKey, targetChapter = chapterNumber) => {
+  const addOrReuse = useCallback((chosen: LabHighlightRange, color: LabHighlightColor = 'gold', editionKey = scope?.editionKey, targetChapter = chapterNumber) => {
+    // An own book's record has no place on the spread (userBook/ownTextMarksSync): a note on blank paper stands at its line.
+    const { spreadPoint, ...line } = chosen
+    const range: LabHighlightRange = spreadPoint && !isUserBookId(scope?.bookId ?? '') ? chosen : line
     const list = highlightsRef.current.filter(h => inScope(h, editionKey) && !highlightOffCurrentText(h) && !isLabChapterNote(h))
     // Several blank-paper notes can share a source word. Reuse only the same spot.
     const point = range.spreadPoint

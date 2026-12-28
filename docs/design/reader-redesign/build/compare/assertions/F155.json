@@ -478,7 +478,7 @@
       "count": 0
     },
     {
-      "name": "no AI use line while the allowance does not matter (R-075)",
+      "name": "no AI use line (R-075; Anders, 28 Dec 2026)",
       "selector": "[data-testid=\"nr-ai-use\"]",
       "count": 0
     }
@@ -518,7 +518,7 @@
         244,
         116
       ],
-      "reason": "erratum (ERRATA.md, F155–F158, F160; Anders, 27 Dec 2026): the Print row stands under AI settings, so Profile and the foot of the menu, with its shadow, stand 35px lower than the picture draws them"
+      "reason": "erratum (ERRATA.md, F155, F156, F158, F160; Anders, 27 Dec 2026): the Print row stands under AI settings, so Profile and the foot of the menu, with its shadow, stand 35px lower than the picture draws them"
     }
   ]
 }

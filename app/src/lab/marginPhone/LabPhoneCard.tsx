@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode, type MutableRefObject } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type MutableRefObject } from 'react'
+import { WritingLabel } from '../WritingLabel'
 import { consumeDismissGesture } from '../../utils/consumeDismissGesture'
 import { LAB_KEYBOARD_SHEET_ATTR } from '../labChrome'
 import { LabInlineMarkdown, LabMarkdown } from '../LabMarkdown'
@@ -497,6 +498,7 @@ export function PhoneFollow({ value, onChange, onSend, onMic: micOffered, micOn 
     observer?.observe(el.closest('.lab-pcard-follow-box') ?? el)
     return () => observer?.disconnect()
   }, [value, field])
+  const writingId = useId()
   // On the phone the keyboard goes once the question is sent, so the card has its room back for the answer
   // (Anders, 16 Nov 2026: with the keyboard left up "you don't really see the response").
   const send = () => {
@@ -510,7 +512,9 @@ export function PhoneFollow({ value, onChange, onSend, onMic: micOffered, micOn 
   return (
     <div className="lab-pcard-follow">
       <div className="lab-pcard-follow-box" onClick={event => { if (!(event.target as Element).closest?.('button')) field.current?.focus({ preventScroll: true }) }}>
+        <WritingLabel htmlFor={writingId} />
         <textarea autoComplete="off"
+          id={writingId} name="tc-reader-search"
           ref={field}
           className="lab-pcard-follow-input"
           data-testid="lab-phone-card-input"

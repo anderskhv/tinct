@@ -16,6 +16,14 @@ const KEY = 'tinct:paper-bleed'
 /** The paper above the window, px (realism/styles.css holds the same figure). */
 export const PAPER_REST = 120
 
+/**
+ * The phone turned sideways, the document goes back to its top while it can still scroll, and is made short again once
+ * the turn has settled. Shortened at once, Safari went on placing the page by the scroll it had: a press took words
+ * lines below the finger (Anders's iPhone, 28 Dec 2026).
+ */
+const PAPER_LEAVES_MS = 1500
+let leaving = 0
+
 /** Safari itself on an iPhone: not another browser or an app's own window there, nor Tinct opened from the home screen. */
 export function iPhoneSafari(agent = navigator.userAgent, standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true): boolean {
   return !standalone && /iPhone/.test(agent) && /Version\/[\d.]+ .*Safari\//.test(agent) && !/CriOS|FxiOS|EdgiOS|OPT\/|GSA\//.test(agent)
@@ -37,9 +45,15 @@ export function NrPaperBleed() {
     if (!on) return
     const root = document.documentElement, before = window.history.scrollRestoration
     window.history.scrollRestoration = 'manual'
+    window.clearTimeout(leaving)
     root.setAttribute('data-nr-bleed', '')
     const release = restLabViewportAt(PAPER_REST)
-    return () => { root.removeAttribute('data-nr-bleed'); window.history.scrollRestoration = before; release() }
+    return () => {
+      root.setAttribute('data-nr-bleed', 'leaving')
+      window.history.scrollRestoration = before
+      release()
+      leaving = window.setTimeout(() => root.removeAttribute('data-nr-bleed'), PAPER_LEAVES_MS)
+    }
   }, [on])
   return null
 }

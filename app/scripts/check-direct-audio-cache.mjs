@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 import {chromium} from '@playwright/test'
 import http from 'node:http'
 import fs from 'node:fs/promises'

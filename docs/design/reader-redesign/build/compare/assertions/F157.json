@@ -103,13 +103,13 @@
    }
   },
   {
-   "name": "panel [owner round 1, 9 Dec 2026] [Print row, Anders 27 Dec 2026]",
+   "name": "panel [owner round 1, 9 Dec 2026] [Print on computers only, Anders 28 Dec 2026]",
    "selector": "[data-testid=\"nr-panel\"]",
    "box": {
     "x": 158,
     "y": 92,
     "width": 232,
-    "height": 435
+    "height": 391
    },
    "attrs": {
     "data-panel": "t",
@@ -180,9 +180,9 @@
    }
   },
   {
-   "name": "10 rows (R-075) [Print row, Anders 27 Dec 2026]",
+   "name": "9 rows (R-075) [Print on computers only, Anders 28 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"]",
-   "count": 10
+   "count": 9
   },
   {
    "name": "row 1: \"Chat\" [owner round 1, 9 Dec 2026]",
@@ -337,30 +337,30 @@
    }
   },
   {
-   "name": "row 8: \"Print\" [Print row, Anders 27 Dec 2026]",
-   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"print\"] [data-testid=\"nr-row-label\"]",
-   "text": "Print",
+   "name": "row 8: \"Library\" [owner round 1, 9 Dec 2026] [Print on computers only, Anders 28 Dec 2026]",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"library\"] [data-testid=\"nr-row-label\"]",
+   "text": "Library",
    "style": {
     "font-family~": "system-ui",
     "color": "token:nr-ink"
    },
    "box": {
     "x": 203.5,
-    "y": 385.6
+    "y": 394.6
    }
   },
   {
-   "name": "row \"Print\" in its place in the order (R-075) [Print row, Anders 27 Dec 2026]",
+   "name": "row \"Library\" in its place in the order (R-075) [Print on computers only, Anders 28 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"]",
    "index": 7,
    "attrs": {
-    "data-row": "print"
+    "data-row": "library"
    }
   },
   {
-   "name": "row 9: \"Library\" [owner round 1, 9 Dec 2026] [Print row, Anders 27 Dec 2026]",
-   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"library\"] [data-testid=\"nr-row-label\"]",
-   "text": "Library",
+   "name": "row 9: \"Profile\" [owner round 1, 9 Dec 2026] [Print on computers only, Anders 28 Dec 2026]",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"profile\"] [data-testid=\"nr-row-label\"]",
+   "text": "Profile",
    "style": {
     "font-family~": "system-ui",
     "color": "token:nr-ink"
@@ -371,30 +371,9 @@
    }
   },
   {
-   "name": "row \"Library\" in its place in the order (R-075) [Print row, Anders 27 Dec 2026]",
+   "name": "row \"Profile\" in its place in the order (R-075) [Print on computers only, Anders 28 Dec 2026]",
    "selector": "[data-testid=\"nr-menu-row\"]",
    "index": 8,
-   "attrs": {
-    "data-row": "library"
-   }
-  },
-  {
-   "name": "row 10: \"Profile\" [owner round 1, 9 Dec 2026] [Print row, Anders 27 Dec 2026]",
-   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"profile\"] [data-testid=\"nr-row-label\"]",
-   "text": "Profile",
-   "style": {
-    "font-family~": "system-ui",
-    "color": "token:nr-ink"
-   },
-   "box": {
-    "x": 203.5,
-    "y": 482.6
-   }
-  },
-  {
-   "name": "row \"Profile\" in its place in the order (R-075) [Print row, Anders 27 Dec 2026]",
-   "selector": "[data-testid=\"nr-menu-row\"]",
-   "index": 9,
    "attrs": {
     "data-row": "profile"
    }
@@ -407,6 +386,11 @@
   {
    "name": "no Summarize row",
    "selector": "[data-testid=\"nr-menu-row\"][data-row=\"summarize\"]",
+   "count": 0
+  },
+  {
+   "name": "no Print row on the phone [Print on computers only, Anders 28 Dec 2026]",
+   "selector": "[data-testid=\"nr-menu-row\"][data-row=\"print\"]",
    "count": 0
   }
  ],

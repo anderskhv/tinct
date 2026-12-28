@@ -338,6 +338,9 @@ jobs:
           PDF_ORIGINAL_DIST: dist
           PDF_ORIGINAL_WEBKIT: '1'
         run: node scripts/check-shared-reader-pdf-original.mjs
+      - name: Verify Play on an original PDF - a late or absent account, a phone held upright, and links that leave the reader switch alone
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
+        run: node scripts/check-pdf-play.mjs --only=account,upright,links
       - name: Verify original PDF source and figure follow-ups before release
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
         env:
@@ -600,6 +603,14 @@ jobs:
       - name: The place is shared by the old and the new reader (P13)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-new-reader-place.mjs
+      # 28 Dec 2026: in Scroll the title page stayed over a chapter chosen in Contents, and the place was not saved.
+      - name: A place chosen from the title page opens and is saved
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: READER_ENGINES=chromium node scripts/check-new-reader-title-jump.mjs --only desktop-scroll,ipad-upright,phone,phone-sideways
+      # 28 Dec 2026: a book first opened on a phone held sideways had no top bar for the whole of chapter 1.
+      - name: The top bar comes back after the title page
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: READER_ENGINES=chromium node scripts/check-new-reader-first-bar.mjs
       - name: The compare script tests itself
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --self-test --out /tmp/compare-self-test
@@ -769,6 +780,9 @@ jobs:
       - name: S7 place checks of the panes (P2 narrow window and tablet)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-place-s7b.mjs
+      - name: Scroll opens on its own chapter when the new reader's files come late, and the first scroll saves it
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-new-reader-opens-in-place.mjs
       # 23 Dec 2026: the saved place moved to a chapter before its text had loaded, and stayed there when it failed.
       - name: A chapter that fails to load keeps the place (page turn, jump, audio hand-over; Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
@@ -927,6 +941,9 @@ jobs:
       - name: 'Drag a note to another line (P2, Anders 16 Dec 2026: margin reader by its line, spread by its number, phone by a long press on the card; Escape and letting go off the text put it back; a reload keeps it)'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-note-drag.mjs
+      - name: Own books keep a note on blank paper and every mark after it (reload, second device; 28 Dec 2026)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        run: node scripts/check-own-book-paper-note.mjs --engines chromium
       - name: Own books' whole-book primer (EPUB, pasted text, PDF; made through the stubbed primer route, kept, reopened)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-own-book-primer.mjs
@@ -1033,6 +1050,18 @@ jobs:
       - name: A touch screen keeps no browser selection in the book text, as the old reader (no iOS blue)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-touch-selection.mjs
+      - name: On a phone held sideways every card, list and panel is whole on the screen, closes, and keeps the place
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-sideways-cards.mjs
+      - name: Share as image holds a long passage on every screen, with Close, Copy and Download in reach and readable
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-share-sheet.mjs
+      - name: A long press takes the word under the finger, and the bar covers none of it (phone and iPad, opened and turned)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-press-word.mjs
+      - name: On a phone held sideways the browser selects none of the book's words, so iOS lays no menu over the bar
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-sideways-own-selection.mjs
       # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
       # From...' and then more space for chapter". At 390, 360, 340 and 308 px, lit and quiet, the chapter reads whole and the title
       # gives way, nothing overlaps and nothing moves between lit and quiet (DESIGN-RULES.md 7.1).
@@ -1059,6 +1088,12 @@ jobs:
       - name: Touch, access and the short phone (selection, hit areas, zoom, sideways menu, loading line, flicker)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-touch.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/touch
+      # 28 Dec 2026, turning an iPad: the book stood empty for seconds after a turn. While a chapter is laid out for the
+      # page's new shape the loading bars stand on it, the place is kept, and a phone turned back upright never shows
+      # another page first. Chromium and WebKit.
+      - name: Turning an iPad or a phone never leaves an empty book or a wrong page
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        run: node scripts/check-new-reader-turn-wait.mjs
       # Owner, Anders, 18 Dec 2026 (iPhone, Poetics): "there's a character gallery when there's no characters - let's cut
       # that for books that don't have characters". The title page's whole-book line on the phone and the spread: no
       # gallery on Poetics, the Ethics and On Liberty; the gallery, opening the book's people, on a novel, a play and a
@@ -1092,6 +1127,11 @@ jobs:
       - name: Crossing into a preloaded chapter preserves every word at both text sizes
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-chapter-ahead.mjs
+      # 28 Dec 2026: the Bible, opened from the shelf, never saved a new reader's place: it was held back for a title page
+      # the Bible does not have. The Bible, a book with a title page, a play and an own EPUB, tapped on the library's shelf.
+      - name: A book tapped on the shelf saves the place from the first page read, and reopens there (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-new-reader-shelf-place.mjs
       - name: Refresh keeps the title and first two turns on phone and desktop
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-first-refresh.mjs

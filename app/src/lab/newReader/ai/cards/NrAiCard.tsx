@@ -48,6 +48,8 @@ const PAGE_ROOM = NR_ANSWER_ROOM
 
 /** The room a card in the notes column keeps for its answer when it opens low in the window. */
 const COLUMN_ROOM = 300
+/** The least a card level with its line gets on a phone held sideways: its head, three lines and its field. */
+const SIDEWAYS_ROOM = 170
 /** Make room for up to four more margin lines (17px × 1.45). Longer answers keep their own scroll. */
 const COLUMN_FIT = 100
 
@@ -143,8 +145,9 @@ export interface NrAiCardProps {
   onRemove?: () => void
 }
 
-/** The phone sheet's one rise (the approved mock, 18 Dec 2026). */
-const RISE = '300ms cubic-bezier(.19, .86, .25, 1)'
+/** A sheet that stood through its wait grows into a longer answer softly (Anders, 28 Dec 2026: "the primer kinda jumps a
+ *  bit when it finally loads"): slow at both ends, where the sheet's entrance curve took half the way in one frame. */
+const GROW = { duration: 420, easing: 'cubic-bezier(.45, 0, .2, 1)' }
 const stillMotion = () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-eink') === 'true')
 
 type Place = { left: number; top: number; width?: number; side?: 'below' | 'above'; arrow?: number; max?: number; scroll?: boolean; line?: number; fit?: number }
@@ -274,8 +277,9 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     if (!lines && placement === 'column' && anchor?.columnFoot) {
       const host = document.querySelector('.lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper')
       const right = host ? host.getBoundingClientRect().right : window.innerWidth - 352
-      const next = { left: right + gutter, top: columnBottom - card.offsetHeight }
-      setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
+      // A phone held sideways has a narrower margin than the card's own width (its × stood off the screen, 28 Dec 2026).
+      const next = { left: right + gutter, top: columnBottom - card.offsetHeight, ...(sideways ? { width: Math.round(window.innerWidth - gutter * 2 - right), max: columnBottom } : {}) }
+      setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.width === next.width ? current : next)
       return
     }
     if (!lines) {
@@ -309,7 +313,8 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
       const columnTop = columnHost ? columnHost.getBoundingClientRect().top : 0
       // Room for an answer: a card opened low in the window opens higher, so an answer has room under its head.
       // Held sideways that room is the whole column: a saved card, whose answer is there, keeps level with its line instead.
-      const room = sideways && anchor?.fromNumber ? 0 : Math.min(COLUMN_ROOM, columnBottom - columnTop)
+      // Low on that short screen it rises just enough to be read (it ran off the foot, 28 Dec 2026).
+      const room = Math.min(sideways && anchor?.fromNumber ? SIDEWAYS_ROOM : COLUMN_ROOM, columnBottom - columnTop)
       const left = right + gutter, top = Math.max(columnTop, Math.min((lines.first.top + lines.first.bottom) / 2 - HEAD_AT, columnBottom - Math.max(card.offsetHeight, room)))
       // Full width to 24px from the window's right edge (owner ruling, Anders, 14 Dec 2026).
       const colWidth = sideways ? Math.round(window.innerWidth - gutter - left) : Math.round(Math.max(Math.min(240, window.innerWidth - 12 - left), window.innerWidth - 24 - left)) /* never past the window (an iPad upright) */
@@ -359,15 +364,13 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     const natural = card.classList.contains('is-submitted') && card.closest('[data-nr-layout="spread"]') ? PAGE_ROOM : naturalHeight(card)
     // The side is chosen once, for an answer's room (a card still waiting is measured as tall as a short answer), and
     // kept (owner ruling 11 Dec 2026: a follow-up sent the card over the top bar).
-    const first = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, foot, width, height: opened.current ? natural : Math.max(natural, PAGE_ROOM), prefer: anchor?.prefer })
-    const side = opened.current?.side ?? first.side
+    const first = nrPagePlace({ first: lines.first, last: lines.last, pointAt, block, head, foot, width, height: natural,
+      prefer: anchor?.prefer, openedSide: opened.current?.side })
+    const { side, top, max } = first
     opened.current = { side }
-    const max = Math.max(80, side === 'below' ? foot - (lines.last.bottom + NR_CARD_GAP) : lines.first.top - NR_CARD_GAP - head)
-    const height = Math.min(natural, max)
-    const top = side === 'below' ? lines.last.bottom + NR_CARD_GAP : lines.first.top - NR_CARD_GAP - height
     // Aim at the ink adjacent to this edge, even when the selection wraps or the card is clamped.
     const edge = side === 'above' ? lines.first : lines.last
-    const { left, arrow } = nrPassageTip(first.left, width, block, edge, linked)
+    const { left, arrow } = nrPassageTip(first.left, width, block, edge, linked, window.innerWidth)
     const next: Place = { left, top, side, arrow, max: natural > max ? max : undefined }
     anchor?.onPlaced?.(side)
     setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - (next.arrow ?? 0)) < .25 && current.max === next.max ? current : next)
@@ -418,7 +421,9 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     return () => { observer?.disconnect(); window.removeEventListener('resize', again) }
   }, [placement, held])
   /** The card's own answer has come into a sheet that already stood (an Ask card's first answer, Try again): the sheet
-   *  has that answer's height at once and rises into it by moving alone, once. Never shorter than it stood. */
+   *  has that answer's height at once and rises into it by moving alone, once, its field staying where it was and the
+   *  answer fading in. Never shorter than it stood. */
+  const growing = useRef<Animation[]>([])
   const riseInto = useCallback(() => {
     const card = ref.current
     if (!card || placement !== 'sheet') return
@@ -429,13 +434,13 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     const natural = card.getBoundingClientRect().height
     if (kept) card.style.height = `${Math.max(before, natural)}px`
     stood.current = Math.max(before, natural)
-    if (natural - before < .5 || stillMotion()) return
+    const grown = natural - before
+    if (grown < .5 || stillMotion() || !card.animate) return
     card.style.animation = 'none'
-    card.style.transition = 'none'
-    card.style.transform = `translateY(${natural - before}px)`
-    void card.offsetHeight
-    card.style.transition = `transform ${RISE}`
-    card.style.transform = ''
+    growing.current = [card.animate([{ transform: `translateY(${grown}px)` }, { transform: 'none' }], GROW)]
+    const field = card.querySelector('.nr-ask')
+    if (field) growing.current.push(field.animate([{ transform: `translateY(${-grown}px)` }, { transform: 'none' }], GROW))
+    for (const answer of card.querySelectorAll('.nr-card-answer')) growing.current.push(answer.animate([{ opacity: 0 }, { opacity: 0, offset: .25 }, { opacity: 1 }], { ...GROW, easing: 'linear' }))
   }, [placement])
   useLayoutEffect(() => {
     if (held) return
@@ -563,6 +568,7 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     if (!card) return
     let drag: { y: number; dy: number; at: number; live: boolean } | null = null
     const start = (event: TouchEvent) => {
+      for (const animation of growing.current.splice(0)) animation.cancel()
       if (event.touches.length !== 1) { drag = null; return }
       const target = event.target as Element | null
       // From the top of its scroll, or from its grab and head: otherwise the finger scrolls the answer. A field keeps

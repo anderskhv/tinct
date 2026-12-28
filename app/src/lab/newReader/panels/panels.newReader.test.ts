@@ -5,10 +5,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
   nrChapterFirstPages, nrChapterMarks, nrChapterPageLabel, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrDifficultyDots,
-  nrEditDistance, nrFrontPageLabel, nrRoman, nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
+  nrEditDistance, nrFrontPageLabel, nrRoman, nrChapterPlaces, nrPlaceName, nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
 } from './model'
 import { frontPhonePage, frontSpread } from '../opening/frontMatter'
-import { nrAllowanceMatters } from './NrTMenu'
 import { nrEditionName } from '../core/text'
 import { searchContents } from '../../labContents'
 import { readLabPrefs, writeLabPrefs } from '../../labPrefs'
@@ -97,16 +96,6 @@ describe('editions (DESIGN-RULES.md 15.3, 15.6, 15.6a; D-059, D-066)', () => {
   })
 })
 
-describe('the t menu’s AI use line (R-075; rule 12.4)', () => {
-  const base = { monthUsedFraction: null, topUpLeftFraction: null, resetsAt: null, hasAllowance: true, topUps: [] }
-  it('shows only when the allowance matters', () => {
-    expect(nrAllowanceMatters(null)).toBe(false)
-    expect(nrAllowanceMatters({ ...base, usedFraction: .2, state: 'ok', hasTopUp: false })).toBe(false)
-    expect(nrAllowanceMatters({ ...base, usedFraction: .55, state: 'ok', hasTopUp: false })).toBe(true)
-    expect(nrAllowanceMatters({ ...base, usedFraction: .1, state: 'low', hasTopUp: false })).toBe(true)
-  })
-})
-
 describe('preferences the panels write are the old reader’s (TESTS.md § 6, S2)', () => {
   it('round-trips through tinct-lab-prefs unchanged in shape', () => {
     const before = readLabPrefs('desktop')
@@ -128,5 +117,34 @@ describe('the S2 words in Danish (owner ruling, Q-001)', () => {
     for (const name of ['NrContents.tsx', 'model.ts', 'NrReadingNow.tsx', 'NrSettings.tsx', 'NrTMenu.tsx']) {
       expect(readFileSync(resolve(__dirname, name), 'utf8')).not.toContain('__nrDisplayPin')
     }
+  })
+})
+
+describe('the act or part in contents', () => {
+  const edition = (id: string) => JSON.parse(readFileSync(`public/data/editions/${id}.json`, 'utf8')) as { chapters: Array<{ number: number; title: string }>; sections?: Section[] }
+  const list = (id: string) => { const { chapters, sections } = edition(id); return nrContentsRows({ chapters, sections, current: 1, finished: new Set(), marks: new Map(), pages: new Map(), pin: null }) }
+
+  it('heads each act, so two scenes with one name can be told apart', () => {
+    const rows = list('hamlet-original-en')
+    expect(rows.filter(row => row.opens).map(row => [row.chapter, row.opens])).toEqual([[1, 'Act 1'], [6, 'Act 2'], [8, 'Act 3'], [12, 'Act 4'], [19, 'Act 5']])
+    const places = nrChapterPlaces(edition('hamlet-original-en').chapters, edition('hamlet-original-en').sections)
+    expect([8, 12].map(n => nrPlaceName(places.get(n)!))).toEqual(['Act 3 · A Room in the Castle', 'Act 4 · A Room in the Castle'])
+  })
+  it('heads the parts and the plays of a trilogy, and does not say a part twice', () => {
+    const crime = list('crime-and-punishment-original-en')
+    expect([crime[0].opens, crime[0].name, crime[7].opens]).toEqual(['Part 1', 'Chapter 1', 'Part 2'])
+    expect(list('oresteia-original-en').filter(row => row.opens).map(row => row.opens)).toEqual(['Agamemnon', 'The Libation Bearers (Choephori)', 'The Eumenides'])
+    expect(list('war-and-peace-original-en')[0]).toMatchObject({ opens: 'Book One (1805)', name: 'Chapter 1' })
+  })
+  it('leaves a book without parts as it was', () => {
+    for (const id of ['faust-part-1-modern-en', 'antigone-original-en', 'frankenstein-original-en', 'moby-dick-original-en']) {
+      const { chapters } = edition(id), rows = list(id)
+      expect(rows.every(row => row.opens === null)).toBe(true)
+      expect(rows.map(row => [row.number, row.name])).toEqual(chapters.map(chapter => Object.values(nrRowParts(chapter.title, chapter.number))))
+    }
+  })
+  it('no two rows of a part read the same, unless the edition itself repeats a name', () => {
+    const rows = list('hume-enquiry-original-en')
+    expect(new Set(rows.map(row => row.name)).size).toBe(rows.length)
   })
 })

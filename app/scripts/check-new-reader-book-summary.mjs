@@ -51,7 +51,7 @@ const WHOLE = [
 const CHAPTER = [{ title: 'A letter north', text: 'CHAPTER-SUMMARY Walton writes to his sister from St. Petersburgh.' }]
 
 async function readerOn(layout, { newReader = true, fail = 0, delay = 0 } = {}) {
-  const context = await readerContext(browser, origin, { phone: layout.phone })
+  const context = await readerContext(browser, origin, { phone: layout.phone, viewport: layout.viewport })
   await context.addInitScript(([id, first, view, on]) => {
     try {
       if (sessionStorage.getItem('check-book-summary')) return
@@ -82,7 +82,7 @@ async function readerOn(layout, { newReader = true, fail = 0, delay = 0 } = {}) 
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.goto(`${origin}/reader?sharedReader=1&layout=${layout.query}${newReader ? '&newReader=1' : ''}`, { waitUntil: 'domcontentloaded' })
+  await page.goto(`${origin}/reader?sharedReader=1${layout.query ? `&layout=${layout.query}` : ''}&newReader=${newReader ? 1 : 0}`, { waitUntil: 'domcontentloaded' })
   return { context, page, state, errors }
 }
 const titleSummary = page => page.locator('[data-testid="nr-title-page"]:visible [data-testid="nr-primer-line-summary"]').first()
@@ -98,6 +98,26 @@ const closeCard = async page => {
   await page.waitForTimeout(400)
 }
 const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}.png`) }) }
+
+{
+  const { page, context } = await readerOn({ phone: true, viewport: { width: 844, height: 390 } })
+  const title = page.locator('[data-nr-layout="sideways"] [data-testid="nr-title-page"]:visible').first()
+  await title.waitFor({ timeout: 45000 })
+  for (const kind of ['primer', 'summary']) {
+    const link = title.getByTestId(`nr-primer-line-${kind}`)
+    await link.tap()
+    const card = page.locator(`[data-testid="nr-card"][data-kind="${kind}"]`)
+    const x = card.getByTestId('nr-card-close')
+    await x.waitFor({ timeout: 15000 })
+    await shot(page, `sideways-${kind}`)
+    const closed = await x.tap({ timeout: 5000 }).then(() => true, () => false)
+    ok(`sideways: ${kind} opens above the title and its close button works`, closed)
+    if (!closed) await page.keyboard.press('Escape')
+    await card.waitFor({ state: 'detached' })
+    ok(`sideways: ${kind} returns to the title`, await link.isVisible())
+  }
+  await context.close()
+}
 
 const LAYOUTS = [
   { name: 'spread', query: 'desktop&view=two-page', view: 'two-page', quiet: true },

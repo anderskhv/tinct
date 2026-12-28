@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import './lib/oldReader.cjs'
 // Follow-up questions typed in a phone card leave the page as it was (Anders, 26 and 27 Nov 2026, iPhone: "Open a
 // card, type in 3 or 4 questions, swipe it down and see if it moves down the text": afterwards about half the page
 // was blank; first seen after the People card in Acts 9).

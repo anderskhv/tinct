@@ -1,4 +1,5 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { WritingLabel } from './lab/WritingLabel'
 import ReactDOM from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import { useAuth } from './hooks/useAuth'
@@ -169,6 +170,7 @@ export function LibraryAssistant({ host }: { host?: LibraryAssistantHost } = {})
   })
   const [catalogue, setCatalogue] = useState<LibraryCatalogue | null>(null)
   const [mode, setMode] = useState<Mode>(null)
+  const writingId = useId()
   const [searchDraft, setSearchDraft] = useState('')
   const [chatDraft, setChatDraft] = useState('')
   const [turns, setTurns] = useState<Turn[]>([])
@@ -424,7 +426,7 @@ export function LibraryAssistant({ host }: { host?: LibraryAssistantHost } = {})
       </div>}
       {mode === 'search' && <>
         <a className="library-search-account" href={signedIn ? `/sign-in?mode=account&returnTo=${encodeURIComponent(returnTo)}` : labSignInHref('signin', returnTo)}>{signedIn ? 'Account' : 'Sign in'}</a>
-        <label className="library-assistant-field">{icon('search')}<input autoFocus type="search" value={searchDraft} onChange={event => setSearchDraft(event.target.value)} placeholder={`Search ${books.length} books`} aria-label="Search by title, author, subject, or description" /><button type="button" onClick={() => setSearchDraft('')} aria-label="Clear search">{searchDraft ? 'Clear' : ''}</button></label>
+        <label className="library-assistant-field">{icon('search')}<WritingLabel text="Search" /><input name="tc-reader-search" autoComplete="off" autoFocus type="search" value={searchDraft} onChange={event => setSearchDraft(event.target.value)} placeholder={`Search ${books.length} books`} aria-label="Search by title, author, subject, or description" /><button type="button" onClick={() => setSearchDraft('')} aria-label="Clear search">{searchDraft ? 'Clear' : ''}</button></label>
         <div className="library-search-results" aria-live="polite">
           {results.length ? <BookActions onOpen={chooseBook} books={results} /> : <p>No books match “{searchDraft}”.</p>}
         </div>
@@ -440,7 +442,8 @@ export function LibraryAssistant({ host }: { host?: LibraryAssistantHost } = {})
           {failedQuestion && !sending && <button className="library-retry" type="button" onClick={() => void sendChat(failedQuestion)}>Retry</button>}
         </div>
         <form className="library-chat-form" onSubmit={event => { event.preventDefault(); void sendChat() }}>
-          <input autoFocus value={chatDraft} onChange={event => setChatDraft(event.target.value)} placeholder="What would you like to read?" aria-label="Message the librarian" />
+          <WritingLabel htmlFor={writingId} />
+          <input id={writingId} name="tc-reader-search" autoComplete="off" autoFocus value={chatDraft} onChange={event => setChatDraft(event.target.value)} placeholder="What would you like to read?" aria-label="Message the librarian" />
           <button type="submit" disabled={!chatDraft.trim() || sending} aria-label="Send">{icon('send')}</button>
         </form>
       </>}

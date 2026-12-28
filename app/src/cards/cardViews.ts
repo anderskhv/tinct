@@ -588,8 +588,7 @@ function fileField(): HTMLInputElement {
 }
 
 /** At or above this share of the month's credits used, a Premium reader's Top up row ($5, $10) shows: 50% (Anders,
- * 9 Dec 2026, owner round 1; it was 90% from 14 Oct 2026). The new reader's t menu shows its AI use row from the same
- * point (NrTMenu nrAllowanceMatters), so the row that opens these cards always finds Top up there. */
+ * 9 Dec 2026, owner round 1; it was 90% from 14 Oct 2026). */
 export const TOP_UP_ROW_FROM_PERCENT = 50
 /** At or above this share used, a free reader's Get Premium row shows (Anders, 14 Oct 2026; unchanged). */
 export const GET_PREMIUM_ROW_FROM_PERCENT = 90

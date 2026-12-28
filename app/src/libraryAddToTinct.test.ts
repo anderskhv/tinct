@@ -1153,7 +1153,7 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
       const retry = dialog()!.querySelector<HTMLButtonElement>('[data-step="retry-file"] button.tui-btn--primary')!
       expect(document.activeElement).toBe(retry)
       retry.click()
-      await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/reader?userBook=abc&sharedReader=1&newReader=1'))
+      await vi.waitFor(() => expect(go).toHaveBeenCalledWith('/reader?userBook=abc&sharedReader=1'))
       expect(save).toHaveBeenCalledTimes(2)
       expect(save).toHaveBeenNthCalledWith(1, file, expect.anything())
       expect(save).toHaveBeenNthCalledWith(2, file, expect.anything())

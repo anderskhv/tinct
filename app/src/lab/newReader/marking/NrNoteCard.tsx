@@ -192,13 +192,16 @@ export function NrNoteCard(props: NrNoteCardProps) {
       if (props.layout === 'phone') { setPlace({ left: 0, top: window.innerHeight - card.offsetHeight, above: false, arrow: 40 }); return }
       if (props.layout === 'margin') {
         const sheet = (part.words[0].closest('[data-testid="nr-sheet"]') ?? part.column).getBoundingClientRect()
-        const viewLeft = sheet.right + 26
-        const colWidth = Math.max(240, Math.round(window.innerWidth - 24 - viewLeft))
+        // A phone held sideways has a narrower margin: the card keeps inside it, as the answer cards do (NrAiCard.tsx).
+        const sideways = !!document.querySelector('.lab[data-new-reader="1"][data-nr-layout="sideways"]')
+        const viewLeft = sheet.right + (sideways ? 12 : 26)
+        const colWidth = Math.round(sideways ? window.innerWidth - 12 - viewLeft : Math.max(Math.min(240, window.innerWidth - 12 - viewLeft), window.innerWidth - 24 - viewLeft))
         if (scrollHost) {
           const box = scrollHost.getBoundingClientRect()
           // The head's label stands level with the click (HEAD_AT below the box's top), clamped to the window the
           // reader sees at the moment it opens; it then rides the page's scroll with the text.
           let viewTop = props.clickY !== undefined ? props.clickY - HEAD_AT : level
+          if (sideways && props.clickY === undefined && first.top < box.bottom) viewTop = Math.max(box.top, Math.min(viewTop, box.bottom - card.offsetHeight - 12))
           if (props.clickY !== undefined && !opened.current) {
             viewTop = Math.max(box.top + 8, Math.min(viewTop, box.bottom - card.offsetHeight - 8))
             opened.current = viewTop + scrollHost.scrollTop - scrollOrigin(scrollHost)

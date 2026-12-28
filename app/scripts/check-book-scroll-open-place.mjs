@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 // Book scroll opens at the saved place (Anders, 14 Nov 2026: "I opened Luke and it opened on Luke 1"; others opened in
 // the first chapter of their book). A landing that found no word for the saved place left the page at the top of the
 // scroll unit (Luke 1 for Luke 13, chapter 1 for a whole book), and a click there made that chapter the reader's own and

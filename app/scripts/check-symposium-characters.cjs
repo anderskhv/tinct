@@ -1,3 +1,4 @@
+require('./lib/oldReader.cjs')
 const { markInternal } = require('./lib/internalTraffic.cjs')
 // Chapter files are served as packs from the build (scripts/chapter-packs.ts): compare with dist when it has them.
 const { chapterFileName, servedFile } = require('./lib/chapterFiles.cjs')

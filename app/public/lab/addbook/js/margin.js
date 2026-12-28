@@ -308,7 +308,7 @@
       // A3 (Anders, 22 Oct 2026): the dark bar itself becomes the field, 440px wide on the desktop
       // (Esc goes back to the actions); a placeholder, the mic and a round send. No spelling marks or autocorrect
       // bubble (macOS put an "ads ×" correction chip under "adsf"): a question is the reader's own words.
-      return `<label class="mr-bar__field"><textarea class="mr-ask" rows="1" enterkeyhint="send" placeholder="Ask about this passage" aria-label="Ask about this passage" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="sentences">${esc(o.question || '')}</textarea></label>`
+      return `<label class="mr-bar__field"><span class="mr-writing-label" aria-hidden="true">Write here</span><textarea class="mr-ask" name="tc-reader-search" rows="1" enterkeyhint="send" placeholder="Ask about this passage" aria-label="Ask about this passage" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="sentences">${esc(o.question || '')}</textarea></label>`
         + `<button type="button" class="mr-bar__item is-mic" data-m="mic" aria-label="Dictate" aria-pressed="false">${ICONS.mic}</button>`
         + `<button type="button" class="mr-bar__send" data-m="send" aria-label="Send"${o.question ? '' : ' disabled'}>${ICONS.up}</button>`;
     }
@@ -855,7 +855,7 @@
   function followHtml({ link = '', field = true, label = 'Follow up', placeholder = 'Ask a follow-up', talk = true } = {}) {
     if (!field && !link) return '';
     const talkBtn = talk ? `<button type="button" class="mr-follow__talk" data-c="talk" aria-label="Talk about this">${CARD_ICONS.talk}</button>` : '';
-    const box = field ? `<div class="mr-follow__box"><span class="mr-follow__field"><textarea class="mr-follow__input" rows="1" enterkeyhint="send" placeholder="${esc(placeholder)}" aria-label="${esc(label)}" spellcheck="false" autocorrect="off" autocomplete="off"></textarea></span><button type="button" class="mr-follow__mic" data-c="mic" aria-label="Dictate" aria-pressed="false">${CARD_ICONS.mic}</button>${talkBtn}<button type="button" class="mr-follow__send" data-c="send" aria-label="Send" disabled>${CARD_ICONS.send}</button></div>` : '';
+    const box = field ? `<div class="mr-follow__box"><label class="mr-follow__field"><span class="mr-writing-label" aria-hidden="true">Write here</span><textarea class="mr-follow__input" name="tc-reader-search" rows="1" enterkeyhint="send" placeholder="${esc(placeholder)}" aria-label="${esc(label)}" spellcheck="false" autocorrect="off" autocomplete="off"></textarea></label><button type="button" class="mr-follow__mic" data-c="mic" aria-label="Dictate" aria-pressed="false">${CARD_ICONS.mic}</button>${talkBtn}<button type="button" class="mr-follow__send" data-c="send" aria-label="Send" disabled>${CARD_ICONS.send}</button></div>` : '';
     return `<div class="mr-follow${field ? ' has-field' : ''}">${box}${link}</div>`;
   }
   /**

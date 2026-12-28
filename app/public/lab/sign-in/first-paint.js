@@ -3,7 +3,7 @@
 // The module takes over with its validated destination once it is ready.
 (function () {
   try {
-    if (localStorage.getItem('tinct:new-reader') !== '1') return;
+    if (localStorage.getItem('tinct:new-reader') === '0') return;
     var target = new URLSearchParams(location.search).get('returnTo');
     if (!target || !/^\/(library|reader|preparing)\?/.test(target) ||
         new URL(target, location.origin).searchParams.get('sharedReader') !== '1') return;

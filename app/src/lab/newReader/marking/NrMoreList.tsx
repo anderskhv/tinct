@@ -1,6 +1,6 @@
 /**
  * More (DESIGN-RULES.md 11.2; INTERACTION.md R-091, R-092, R-097; frames F064, F066–F068): one fixed list in every
- * layout, for new and saved passages: Fact check, Counterpoint (each with a teal ⁂), a divider, Copy, Share as image,
+ * layout, for new and saved passages: Fact check, Counterpoint, Quiz me (each with a teal ⁂; Quiz me: Anders, 28 Dec 2026), a divider, Copy, Share as image,
  * Define, Show page. A row that does not apply is greyed and does nothing, except two that are left out: Show page, which
  * only an own PDF has (owner ruling 10 Dec 2026, F064), and Define when more than one word is selected (owner ruling
  * 11 Dec 2026: "hide Define when unavailable"). "Fact check" was "Evaluate" (owner ruling 11 Dec 2026). On desktop the list
@@ -14,12 +14,13 @@ import { useReaderText } from '../../../i18n/useReaderCopy'
 import { selectionAnchor } from './nrSelection'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 
-export type NrMoreRowId = 'evaluate' | 'counterpoint' | 'copy' | 'share-image' | 'define' | 'show-page' | 'listen'
+export type NrMoreRowId = 'evaluate' | 'counterpoint' | 'quiz' | 'copy' | 'share-image' | 'define' | 'show-page' | 'listen'
 
 interface Row { id: NrMoreRowId; label: ReaderCopyKey; hint: ReaderCopyKey; ai?: boolean }
 const AI_ROWS: Row[] = [
   { id: 'evaluate', label: 'nr.more.factcheck' as ReaderCopyKey, hint: 'more.factcheckHint', ai: true },
   { id: 'counterpoint', label: 'more.counterpoint', hint: 'more.counterpointHint', ai: true },
+  { id: 'quiz', label: 'more.quiz', hint: 'more.quizHint', ai: true },
 ]
 const PASSAGE_ROWS: Row[] = [
   { id: 'listen', label: 'bar.listen', hint: 'nr.more.listenHint' as ReaderCopyKey },
@@ -50,7 +51,7 @@ export interface NrMoreListProps {
 export function NrMoreList(props: NrMoreListProps) {
   const t = useReaderText()
   const ref = useRef<HTMLDivElement | null>(null)
-  const [at, setAt] = useState<{ left: number; top: number } | null>(null)
+  const [at, setAt] = useState<{ left: number; top: number; max?: number } | null>(null)
   const sheet = props.variant === 'sheet'
   useLayoutEffect(() => {
     if (sheet) return
@@ -58,9 +59,13 @@ export function NrMoreList(props: NrMoreListProps) {
     const dots = bar?.querySelector('[data-testid="nr-selection-more"]')
     if (!bar || !list || !dots) return
     const box = bar.getBoundingClientRect()
-    const placed = props.place({ left: box.left, top: box.top, right: box.right, bottom: box.bottom, below: props.barBelow }, dots.getBoundingClientRect(), props.frame(), list.offsetWidth, list.offsetHeight)
+    // A phone held sideways is shorter than the list: it takes the height there is and scrolls.
+    const frame = props.frame(), room = frame.bottom - frame.top - 32, height = Math.min(list.offsetHeight, room)
+    const placed = props.place({ left: box.left, top: box.top, right: box.right, bottom: box.bottom, below: props.barBelow }, dots.getBoundingClientRect(), frame, list.offsetWidth, height)
     // The list is drawn inside the bar (it shares its dismissal): its place is relative to the bar.
-    setAt({ left: placed.left - box.left, top: placed.top - box.top })
+    // Too short for the list to clear the bar: it stands as far right as it can, off the bar's words.
+    const over = placed.top < box.bottom && placed.top + height > box.top
+    setAt({ left: (over ? Math.max(placed.left, frame.right - list.offsetWidth - 8) : placed.left) - box.left, top: placed.top - box.top, max: height < list.offsetHeight ? height : undefined })
   }, [sheet, props.barBelow])
   useLayoutEffect(() => {
     // The card itself takes focus (no ring drawn on a control nobody chose); Tab reaches × and the rows.
@@ -99,7 +104,7 @@ export function NrMoreList(props: NrMoreListProps) {
   if (!sheet) {
     return (
       <div ref={ref} className={`nr-more is-drop${at ? '' : ' is-measuring'}`} data-testid="nr-more" data-compare="anchored" data-anchor={selectionAnchor()}
-        role="menu" aria-label={t('bar.more')} style={{ left: at?.left ?? 0, top: at?.top ?? 0 }} onKeyDown={onKeyDown}>
+        role="menu" aria-label={t('bar.more')} style={{ left: at?.left ?? 0, top: at?.top ?? 0, ...(at?.max ? { maxHeight: at.max, overflowY: 'auto', overscrollBehavior: 'contain' } : {}) }} onKeyDown={onKeyDown}>
         {groups}
       </div>
     )

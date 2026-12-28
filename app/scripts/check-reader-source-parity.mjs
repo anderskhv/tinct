@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 // Final pre-Codex behavior acceptance for catalogue Margin and authorized paged/phone differences.
 // All AI/API traffic is mocked; an isolated muted browser reads the exact local build.
 // Desktop pages open the one-chapter Margin reader with ?bookScroll=0: whole-book scroll is on for every desktop

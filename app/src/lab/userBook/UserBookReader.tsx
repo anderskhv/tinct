@@ -42,6 +42,7 @@ import { discoverOriginalPdfHeadings } from './pdfOriginalHeadings'
 import { pdfReaderViewUrl } from './pdfReaderHandoff'
 import { usePdfOriginalServices } from './usePdfOriginalServices'
 import { newReaderCore } from '../newReaderSeam'
+import { newReaderCarried } from '../newReader/newReaderFlag'
 
 // The margin reader's frame and its shell, loaded only for a book that opens there.
 const MarginOwnBook = lazy(() => import('../marginPreview/MarginPreview').then(module => ({ default: module.MarginOwnBook })))
@@ -163,7 +164,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   const [pdfPages, setPdfPages] = useState<number | undefined>()
   // Keep the original open through conversion. Only a failed conversion needs the recovery sheet.
   const [pdfSheetClosed, setPdfSheetClosed] = useState(false)
-  const shelfHref = sharedReader ? USER_BOOKS_SHELF_URL.replace('#', newReader ? '?sharedReader=1&newReader=1#' : '?sharedReader=1#') : USER_BOOKS_SHELF_URL
+  const shelfHref = sharedReader ? USER_BOOKS_SHELF_URL.replace('#', `?sharedReader=1${newReaderCarried(!!newReader)}#`) : USER_BOOKS_SHELF_URL
   const NrPdfStatus = newReader ? newReaderCore()?.NrPdfStatus : undefined
   const identity: ReaderIdentity = { hex, owner: owner ?? null, sharedReader }
   const matches = state.status !== 'opening' && state.hex === hex && state.owner === identity.owner && state.sharedReader === sharedReader
@@ -172,8 +173,9 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   // The one PDF without an account (guestPdf.ts): what needs one opens the account sheet over the page.
   const guest = owner === GUEST_OWNER
   const [accountFor, setAccountFor] = useState<GuestAccountAction | null>(null)
+  const primeListen = useRef<(() => void) | null>(null)
   const pdfServices = usePdfOriginalServices(hex, owner ?? null, sharedReader && matches && state.status === 'original',
-    matches && state.status === 'original' ? { title: state.title, author: state.author } : undefined, setPdfServiceStatus, pdfServiceRetry, setAccountFor)
+    matches && state.status === 'original' ? { title: state.title, author: state.author } : undefined, setPdfServiceStatus, pdfServiceRetry, setAccountFor, primeListen)
   useEffect(() => {
     let live = true
     let marks: OwnTextMarksSync | null = null
@@ -418,6 +420,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     onOpenPages={() => setPdfSheetClosed(true)} booksHref={shelfHref} />
   if (matches && state.status === 'original' && owner && sharedReader) return <><PdfOriginalReaderShell key={`${owner}:${hex}`} bookId={`userbook-${hex}`} owner={owner} title={state.title} services={pdfServices ?? undefined} serviceStatus={pdfServiceStatus} onRetryServices={() => setPdfServiceRetry(n => n + 1)} scanOutline={state.scanOutline} newReader={newReader}
     bytes={() => loadOwnedPdfBytes(hex, owner)} initialPlace={state.place} initialZoom={readPdfOriginalZoom(hex, owner)} onZoom={zoom => notePdfOriginalZoom(hex, owner, zoom)}
+    onPlayPress={() => primeListen.current?.()}
     onBeforeLeave={place => { notePdfOriginalPlace(hex, owner, place, pdfPages, true) }}
     onDocument={setPdfPages} onVisiblePlace={place => notePdfOriginalPlace(hex, owner, place, pdfPages)}
     autoConvert={(convertedFor.current?.hex !== hex || convertedFor.current?.owner !== owner) && new URLSearchParams(window.location.search).get('convert') === '1'} textAvailable={state.hasText} textOffer={!!state.readAsText} textProgress={textProgress} textBusy={textBusy} textError={textError} textRetry={textRetry}

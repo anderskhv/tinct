@@ -50,6 +50,8 @@ export interface MarginListenApi {
   subscribe: (listener: (snapshot: MarginListenSnapshot) => void) => () => void
   /** Play from this place (or, already loaded in this chapter, move the playing narration there). */
   play: (at: MarginListenAt) => void
+  /** In the tap that will lead to play() once some text is read: Safari refuses a start that comes long after its tap. */
+  prime?: () => void
   /** Paused with a recording loaded: go on from the start of the sentence heard. -> false when there is nothing to resume. */
   resume: () => boolean
   pause: () => void
@@ -70,6 +72,9 @@ export interface MarginListenApi {
 /** How often the place heard is kept while listening (the book reader keeps its place at least this often). */
 export const MARGIN_LISTEN_PLACE_MS = 10_000
 
+/** The waits before the voice's settings are asked for again when no answer came. */
+export const NARRATION_INFO_WAITS_MS = [2_000, 6_000]
+
 interface Request { chapterNumber: number; paragraphIndex: number; wordIndex: number; mode: 'place' | 'start' }
 
 function readPrefs(): LabPrefs {
@@ -78,7 +83,7 @@ function readPrefs(): LabPrefs {
   return parseLabPrefs(raw, 'desktop')
 }
 
-type ListenSource = Pick<LabSource, 'chapterNumber' | 'chapterLabel' | 'paragraphs' | 'followParagraphs' | 'chapters' | 'audioTitle'>
+type ListenSource = Pick<LabSource, 'chapterNumber' | 'chapterLabel' | 'paragraphs' | 'followParagraphs' | 'chapters' | 'audioTitle'> & { quietFrom?: number }
 
 /**
  * `own`: a reader's own book (MarginOwnBook): its text comes from the frame (attachOwn), it is read aloud through the
@@ -102,8 +107,17 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
   useEffect(() => {
     let cancelled = false
     void readSupabaseAccessToken().then(t => { if (!cancelled) setToken(t ?? null) }, () => { if (!cancelled) setToken(null) })
-    void fetchNarrationPilotInfo().then(i => { if (!cancelled) setInfo(i) })
-    return () => { cancelled = true }
+    let timer = 0
+    // An answer that never came is not a no: asked again before Play is taken away.
+    const ask = (waits: number[]) => {
+      void fetchNarrationPilotInfo().then(i => {
+        if (cancelled) return
+        if (!i.enabled && waits.length && /^(?:network|timeout|http_5\d\d)$/.test(i.reason ?? '')) timer = window.setTimeout(() => ask(waits.slice(1)), waits[0])
+        else setInfo(i)
+      })
+    }
+    ask(NARRATION_INFO_WAITS_MS)
+    return () => { cancelled = true; window.clearTimeout(timer) }
   }, [])
 
   // The chapter asked for decides the plan (a chapter outside the narration's scope cannot be heard).
@@ -129,7 +143,9 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
       void own.chapter(request.chapterNumber)
         .then(chapter => {
           if (loadingRef.current !== key) return
-          if (!chapter) { loadingRef.current = null; setRequest(null); return }
+          // Asked for again later (its page passed over, another page read since), it is loaded again.
+          loadingRef.current = null
+          if (!chapter) { setRequest(null); return }
           // A chapter (a PDF's page) without text to read is passed over: the next one with text starts from its top.
           if (chapter.number !== request.chapterNumber) setRequest({ chapterNumber: chapter.number, paragraphIndex: 0, wordIndex: 0, mode: request.mode })
           setSource(marginOwnSource(chapter, own.chapters()))
@@ -182,6 +198,7 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
     coverSrc: ownHex ? undefined : coverArtSrc(bookId),
     paragraphs: source?.paragraphs ?? EMPTY,
     followParagraphs: source?.followParagraphs ?? EMPTY_FOLLOW,
+    quietFrom: source?.quietFrom,
     chapterNumber: source?.chapterNumber,
     audioEdition: plan?.audioEdition,
     narration,
@@ -207,7 +224,9 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
   const premiumRequired = Boolean(ownHex) && listen.narration.status === 'error' && listen.narration.reason === 'own_book_premium'
   // Any other failure of an own book's narration (the route's error, 5xx, a timeout, a stall): the book has no read aloud
   // on this page from then on (Anders, 22 Oct 2026: never the browser's voice instead); the frame takes Play and the dock away.
-  const ownFailed = Boolean(ownHex) && listen.narration.status === 'error' && listen.narration.reason !== 'own_book_premium'
+  // The browser refusing to start (Safari, too long after the tap) is no failure of the voice: Play stays, for another tap.
+  const refused = listen.narration.status === 'error' && listen.narration.reason === 'playback'
+  const ownFailed = Boolean(ownHex) && listen.narration.status === 'error' && listen.narration.reason !== 'own_book_premium' && !refused
   const [ownBroken, setOwnBroken] = useState(false)
   useEffect(() => {
     if (!ownFailed) return
@@ -259,6 +278,15 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
     const place = { paragraphIndex: request.paragraphIndex, wordIndex: request.wordIndex }
     void (request.mode === 'start' ? listenRef.current.start(place) : listenRef.current.startAtPlace(place))
   }, [request, source, plan])
+
+  // Paused or stopped before the voice has begun: the start still on its way (the settings, the chapter's text) is taken back.
+  const requestRef = useRef(request)
+  requestRef.current = request
+  const takeBack = useCallback(() => {
+    if (!requestRef.current || startedRef.current === requestRef.current) return
+    loadingRef.current = null
+    setRequest(null)
+  }, [])
 
   const playingChapter = source?.chapterNumber ?? null
   const heard = heardPlace(playingChapter, listen.follow)
@@ -329,16 +357,18 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
       const loaded = sourceRef.current?.chapterNumber === at.chapterNumber
       if (loaded && l.src && l.playing) { l.seekToPlace(at.paragraphIndex, at.wordIndex); return }
       if (l.playing || l.isPending()) l.pause()
+      if (ownHex) l.unlockPlayback(true)
       startedRef.current = null
       setRequest({ ...at, mode: 'place' })
     },
+    ...(ownHex ? { prime: () => { const l = listenRef.current; if (!l.playing && l.isPending()) l.pause(); l.unlockPlayback(true) } } : {}),
     resume: () => {
       const l = listenRef.current
       if (!l.src) return false
       setDismissed(false)
       return l.resume(true) !== false
     },
-    pause: () => { listenRef.current.pause() },
+    pause: () => { takeBack(); listenRef.current.pause() },
     skip: (seconds) => { listenRef.current.seek(seconds) },
     seekChapter: (seconds) => { listenRef.current.seekChapter(seconds) },
     setSpeed: (rate) => { listenRef.current.setSpeed(rate) },
@@ -349,6 +379,7 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
       setPrefs(next)
     },
     stop: () => {
+      takeBack()
       const l = listenRef.current
       if (l.playing || l.isPending()) l.pause()
       writePlace()
@@ -356,7 +387,7 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
     },
     // The frame's text (again, when another text of the book opens there): whatever was loaded from the last one goes.
     ...(ownHex ? { attachOwn: (own: MarginOwnListenSource) => { ownSourceRef.current = own; loadingRef.current = null; startedRef.current = null; setSource(null); setRequest(null) } } : {}),
-  }), [writePlace, ownHex])
+  }), [writePlace, takeBack, ownHex])
 }
 
 const EMPTY: string[] = []

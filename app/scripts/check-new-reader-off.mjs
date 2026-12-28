@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /**
- * The new reader's switch, off and on (docs/design/reader-redesign/build/FLAG.md § 6, § 8; RELEASE.md § 4 R4).
+ * The new reader's switch: on by default, and the way back to the old reader (docs/design/reader-redesign/build/FLAG.md § 6, § 8; RELEASE.md § 4 R4).
  *
  * Against the built `dist` (served here, every /api/ route and every other host stubbed), or against the origin
  * in TINCT_ORIGIN when that is set (production: marked as Tinct's own traffic, paid routes stubbed):
- *   1. /reader?layout=desktop&sharedReader=1 and /reader?layout=phone&sharedReader=1 with empty storage:
- *      no data-new-reader on <html> or on the reader root, no request for the new reader's chunk, reader ready.
+ *   1. /reader?layout=desktop&sharedReader=1 and /reader?layout=phone&sharedReader=1 with empty storage: the new
+ *      reader, nothing stored. With newReader=0: no data-new-reader on <html> or on the reader root, no request
+ *      for the new reader's chunk, reader ready.
  *   2. With &newReader=1: the attribute is "1" on both, the parameter is gone from the address, and after a
  *      reload without it the attribute is still "1".
  *   3. With &newReader=0: the attribute is absent after a reload.
@@ -98,26 +99,48 @@ const ready = page => page.waitForFunction(() => document.querySelector('[data-t
 const marks = page => page.evaluate(() => ({
   html: document.documentElement.getAttribute('data-new-reader'),
   root: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-new-reader') ?? null,
+  // The new reader's own bar, drawn by its lazy code: the attribute alone is there even when that code did not load.
+  bar: Boolean(document.querySelector('[data-testid="nr-header"]')),
   build: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-build') ?? null,
   search: location.search,
   stored: (() => { try { return localStorage.getItem('tinct:new-reader') } catch { return 'unreadable' } })(),
 }))
 
+// The build decides the default (verify-bundle holds it to release/new-reader-rollout.json). On an origin the served
+// build is asked, so that a production rolled back to a build from before the rollout passes too.
+let defaultOn = true
+if (remote) {
+  const source = await (await fetch(`${origin}/lab/new-reader-activation.js`, { headers: { 'x-tinct-check': '1' } })).text()
+  defaultOn = (await import(`data:text/javascript,${encodeURIComponent(source)}`)).NEW_READER_DEFAULT
+  if (typeof defaultOn !== 'boolean') throw new Error('the served build does not say which reader is the default')
+}
+
 for (const phone of [false, true]) {
   const name = phone ? 'phone' : 'desktop'
   const base = `${origin}/reader?layout=${name}&sharedReader=1`
 
-  // 1. Off: empty storage.
+  // 1a. On by default: empty storage.
+  {
+    const { context, page, errors } = await openContext(phone)
+    await page.goto(base, { waitUntil: 'domcontentloaded' })
+    await ready(page)
+    const got = await marks(page), mark = defaultOn ? '1' : null, word = defaultOn ? 'on' : 'off (this build)'
+    ok(`${name}: ${word} by default, nothing stored`, got.html === mark && got.root === mark && got.bar === defaultOn && got.stored === null, got)
+    ok(`${name}: ${word} by default, no page error`, errors.length === 0, errors)
+    await context.close()
+  }
+
+  // 1b. Off: a device that went back to the old reader.
   {
     const { context, page, requests, errors } = await openContext(phone)
-    await page.goto(base, { waitUntil: 'domcontentloaded' })
+    await page.goto(`${base}&newReader=0`, { waitUntil: 'domcontentloaded' })
     await ready(page)
     await page.waitForTimeout(1500)
     const got = await marks(page)
     const chunk = requests.filter(url => NEW_CHUNK.test(url))
-    ok(`${name}: off by default, no data-new-reader`, got.html === null && got.root === null && got.build === null, got)
-    ok(`${name}: off by default, the new reader's chunk is not requested`, chunk.length === 0, chunk)
-    ok(`${name}: off by default, no page error`, errors.length === 0, errors)
+    ok(`${name}: newReader=0, no data-new-reader`, got.html === null && got.root === null && got.build === null, got)
+    ok(`${name}: newReader=0, the new reader's chunk is not requested`, chunk.length === 0, chunk)
+    ok(`${name}: newReader=0, no page error`, errors.length === 0, errors)
     await context.close()
   }
 

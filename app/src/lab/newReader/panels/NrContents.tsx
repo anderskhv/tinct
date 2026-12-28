@@ -4,7 +4,8 @@
  * and its handlers: the same props, the same search (`searchContents`), the same Notebook rows and export. This draws
  * them as the new reader's rows, in the paper strip on desktop and as the full page under the bar on the phone.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { WritingLabel } from '../../WritingLabel'
 import type { ChatConversation, EditionData, Section } from '../../../types'
 import { loadEdition } from '../../../data/editionLoader'
 import { registeredUserBook, userBookEditionKey } from '../../userBook/userBookSource'
@@ -29,7 +30,7 @@ import { NrMarkCounts } from './NrMarkCounts'
 import { loadNewReaderLater, useNewReaderLater } from '../../newReaderSeam'
 import {
   NR_SEARCH_PASSAGE_ROWS, NR_SEARCH_TITLE_ROWS, nrChapterMarks, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrFrontPageLabel,
-  nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
+  nrChapterPlaces, nrPlaceName, nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
 } from './model'
 
 type Tab = 'contents' | 'notes'
@@ -70,6 +71,8 @@ export interface NrContentsProps {
   touch?: boolean
   /** Production's Notebook tools (Copy all, Download). */
   sharedNotebook?: boolean
+  /** Print, on a phone and an iPad (Anders, 28 Dec 2026); a computer has it in the t menu. Closes the panel first. */
+  onPrint?: () => void
   /** An own PDF's Readwise file, with its page numbers. */
   readwise?: () => string | null
   onOpenIntroduction?: () => void
@@ -181,8 +184,13 @@ export function NrContents(props: NrContentsProps) {
   const marks = useMemo(() => nrChapterMarks([...props.highlights.filter(h => h.bookId === bookId && h.editionKey === editionKey), ...chapterNotes]
     .map(h => ({ chapterNumber: h.chapterNumber, isNote: isNotebookNote(h) }))), [props.highlights, bookId, editionKey, chapterNotes])
   const marked = useMemo(() => new Set(marks.keys()), [marks])
-  const rows = useMemo(() => nrContentsRows({ chapters, current: currentChapter, finished: props.finished, marks, pages: props.chapterPages, pin }),
-    [chapters, currentChapter, props.finished, marks, props.chapterPages, pin])
+  // An original PDF lists its own printed headings; the Bible has its own contents.
+  const sections = useMemo(() => props.pdfOriginal || bible ? undefined : language === 'da' ? props.sections?.map(function danish(section): Section { return { ...section, title: localizedUnit(section.title, language), sections: section.sections?.map(danish) } }) : props.sections,
+    [props.pdfOriginal, props.sections, bible, language])
+  const places = useMemo(() => nrChapterPlaces(props.pdfOriginal || bible ? [] : chapters, sections), [chapters, sections, props.pdfOriginal, bible])
+  const placeParts = (n: number, title: string) => { const place = places.get(n); return place ? { number: place.number, name: nrPlaceName(place) } : nrRowParts(title, n) }
+  const rows = useMemo(() => nrContentsRows({ chapters, sections, current: currentChapter, finished: props.finished, marks, pages: props.chapterPages, pin }),
+    [chapters, sections, currentChapter, props.finished, marks, props.chapterPages, pin])
   const percent = nrCurrentPercent(props.currentPercent, pin)
 
   // R-203: the current row stands sixth from the top (phone: eighth); the list's end comes first when it is near.
@@ -194,7 +202,8 @@ export function NrContents(props: NrContentsProps) {
     const first = nrContentsFirstRow(index, phone)
     const row = listRef.current.querySelector<HTMLElement>(`[data-testid="nr-contents-row"][data-chapter="${rows[first]?.chapter}"]`)
     if (!row || first === 0) { listRef.current.scrollTop = 0; return }
-    listRef.current.scrollTop = Math.max(0, row.offsetTop - 12)
+    const opens = row.previousElementSibling?.getAttribute('data-testid') === 'nr-contents-part' ? row.previousElementSibling as HTMLElement : row
+    listRef.current.scrollTop = Math.max(0, opens.offsetTop - 12)
     listTopRef.current = listRef.current.scrollTop <= 0
   }, [open, tab, searching, rows, phone])
 
@@ -253,7 +262,7 @@ export function NrContents(props: NrContentsProps) {
       lines.push(<div key="titles" className="nr-search-group" data-testid="nr-search-group" data-group="titles">
         <div className="nr-c-shd"><span data-testid="nr-search-group-head">{t('nr.search.titles')}</span><span className="nr-c-shd-count" data-testid="nr-search-group-count">{titles.length}</span></div>
         {shown.map(chapter => {
-          const parts = nrRowParts(chapter.title, chapter.number)
+          const parts = placeParts(chapter.number, chapter.title)
           const page = rowPage(chapter.number)
           return <button type="button" key={chapter.number} className="nr-c-row is-title-hit" data-testid="nr-search-title-row" data-chapter={chapter.number}
             onClick={() => props.onSelectChapter(chapter.number)}>
@@ -419,6 +428,10 @@ export function NrContents(props: NrContentsProps) {
           <i aria-hidden="true">·</i>
           <button type="button" data-testid="nr-notes-download" aria-disabled={nothingSaved || undefined} onClick={download}>{t('nr.notes.download')}</button>
           <i aria-hidden="true">·</i>
+          {props.onPrint && <>
+            <button type="button" data-testid="nr-notes-print" onClick={props.onPrint}>{t('menu.print')}</button>
+            <i aria-hidden="true">·</i>
+          </>}
           <button type="button" data-testid="nr-notes-readwise" onClick={downloadReadwise}>{t('nr.notes.readwise')}</button>
         </span>}
       </div>
@@ -433,20 +446,20 @@ export function NrContents(props: NrContentsProps) {
       {nrMarking ? <nrMarking.NrNotesList currentChapter={currentChapter} entries={entries.map(entry => ({ ...entry, markId: entry.highlight?.id ?? null,
           color: entry.highlight && entry.kind === 'highlight' && !entry.highlight.note?.trim() && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) ? entry.highlight.color : null }))}
         countLine={kindsLine}
-        chapterParts={n => { const parts = nrRowParts(chapterTitle(n), n); return { number: String(parts.number ?? ''), name: String(parts.name ?? '') } }}
+        chapterParts={n => { const parts = placeParts(n, chapterTitle(n)); return { number: String(parts.number ?? ''), name: String(parts.name ?? '') } }}
         renderEntry={entry => renderEntry(entry)}
         onRemove={props.onRemoveHighlight ? entry => entry.highlight ? props.onRemoveHighlight!(entry.highlight) : null : undefined}
         // The chapter's row is its own line, the entries after it (F134–F136 read the row alone: "1 Loomings 4").
         renderFlat={decorate => groupsOf(entries.slice(0, notesLimit)).map(group => <section key={group.chapter} className="nr-c-nhgroup">
-          <div className="nr-c-nhh" data-testid="nr-notes-chapter" data-chapter={group.chapter}><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
-            <i>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</i>
+          <div className="nr-c-nhh" data-testid="nr-notes-chapter" data-chapter={group.chapter}><span className="nr-c-no">{placeParts(group.chapter, chapterTitle(group.chapter)).number}</span>
+            <i>{placeParts(group.chapter, chapterTitle(group.chapter)).name}</i>
             <span className="nr-c-nhcount">{kindsLine(entries.filter(entry => entry.chapter === group.chapter))}</span></div>
           {group.items.map(entry => <div key={entry.id}>{decorate({ ...entry, markId: entry.highlight?.id ?? null,
             color: entry.highlight && entry.kind === 'highlight' && !entry.highlight.note?.trim() && !isPointNote(entry.highlight) && !isLabChapterNote(entry.highlight) ? entry.highlight.color : null })}</div>)}
         </section>)} />
       : groups.map(group => <section key={group.chapter} className="nr-c-nhgroup" data-testid="nr-notes-chapter" data-chapter={group.chapter}>
-        <div className="nr-c-nhh"><span className="nr-c-no">{nrRowParts(chapterTitle(group.chapter), group.chapter).number}</span>
-          <i>{nrRowParts(chapterTitle(group.chapter), group.chapter).name}</i>
+        <div className="nr-c-nhh"><span className="nr-c-no">{placeParts(group.chapter, chapterTitle(group.chapter)).number}</span>
+          <i>{placeParts(group.chapter, chapterTitle(group.chapter)).name}</i>
           <span className="nr-c-nhcount">{kindsLine(entries.filter(entry => entry.chapter === group.chapter))}</span></div>
         {group.items.map(entry => renderEntry(entry))}
       </section>)}
@@ -472,7 +485,8 @@ export function NrContents(props: NrContentsProps) {
       <button type="button" className="nr-c-back" data-testid="nr-search-back" aria-label={t('contents.backToContents')}
         onClick={() => { setSearching(false); setQuery('') }}>←</button>
       <label className="nr-c-field"><SearchGlyph />
-        <input ref={inputRef} type="search" data-testid="nr-search-input" aria-label={bible ? t('nr.contents.search') : t('contents.searchField', { title: props.title })}
+        <WritingLabel text="Search" />
+        <input ref={inputRef} name="tc-reader-search" type="search" autoComplete="off" data-testid="nr-search-input" aria-label={bible ? t('nr.contents.search') : t('contents.searchField', { title: props.title })}
           onKeyDown={event => { if (event.key === 'Enter' && reference) { event.preventDefault(); props.onSelectChapter(reference.chapters[reference.at]) } }}
           placeholder={t('contents.searchPlaceholder')} value={query} onChange={event => setQuery(event.target.value)} />
       </label>
@@ -510,7 +524,7 @@ export function NrContents(props: NrContentsProps) {
             : <>
               {props.pdfOriginal ? props.pdfOriginal.pageJump : frontRows}
               <div className="nr-c-chs">
-                {rows.map(row => <button type="button" key={row.chapter} className={`nr-c-row${row.read ? ' is-read' : ''}${row.current ? ' is-current' : ''}`}
+                {rows.map(row => <Fragment key={row.chapter}>{row.opens && !props.pdfOriginal && <div className="nr-c-shd nr-c-part" role="heading" aria-level={3} data-testid="nr-contents-part">{row.opens}</div>}<button type="button" className={`nr-c-row${row.read ? ' is-read' : ''}${row.current ? ' is-current' : ''}`}
                   data-testid="nr-contents-row" data-chapter={row.chapter} data-label={row.name} aria-current={row.current ? 'true' : undefined}
                   onPointerEnter={() => props.onWarmChapter(row.chapter)} onClick={() => props.onSelectChapter(row.chapter)}>
                   {/* An original PDF has page ranges or printed headings. Parsing a chapter number
@@ -521,7 +535,7 @@ export function NrContents(props: NrContentsProps) {
                   <NrMarkCounts marks={row.marks} />
                   {/* No leader and no progress bar (owner ruling 10 Dec 2026): the current row has its rule and its %. */}
                   <span className="nr-c-fo"><span data-testid="nr-contents-row-page">{row.current ? `${percent}%` : row.page}</span></span>
-                </button>)}
+                </button></Fragment>)}
               </div>
             </>}
         </div>

@@ -1,0 +1,58 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { NrTMenu } from './NrTMenu'
+
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+function menu(language: string | null, onSelect = vi.fn()) {
+  const host = document.body.appendChild(document.createElement('div'))
+  act(() => createRoot(host).render(<NrTMenu phone={false} followRequests={0} language={language} onSelect={onSelect} onClose={() => {}} />))
+  return { row: document.querySelector<HTMLElement>('[data-row="language"]'), onSelect }
+}
+
+afterEach(() => { document.body.innerHTML = '' })
+
+describe('Sprog in the t menu (production’s row: only for a reader who reads a language besides English)', () => {
+  it('names the choice and opens the language panel', () => {
+    const { row, onSelect } = menu('Følg bogen')
+    expect(row?.textContent).toContain('Sprog')
+    expect(row?.textContent).toContain('Følg bogen')
+    act(() => row!.click())
+    expect(onSelect).toHaveBeenCalledWith('language')
+  })
+  it('is not there for a reader of English only', () => {
+    expect(menu(null).row).toBeNull()
+  })
+})
+
+const device = (userAgent: string, platform: string, maxTouchPoints: number) => {
+  vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent)
+  vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform)
+  Object.defineProperty(navigator, 'maxTouchPoints', { value: maxTouchPoints, configurable: true })
+}
+
+describe('Print is a computer’s, and AI use is in Profile (Anders, 28 Dec 2026)', () => {
+  afterEach(() => { vi.restoreAllMocks(); Reflect.deleteProperty(navigator, 'maxTouchPoints') })
+  const print = () => { menu(null); return document.querySelectorAll('[data-row="print"]').length }
+  it('a Mac and a touch laptop have the Print row', () => {
+    device('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15', 'MacIntel', 0)
+    expect(print()).toBe(1)
+    document.body.innerHTML = ''
+    device('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0', 'Win32', 10)
+    expect(print()).toBe(1)
+  })
+  it('an iPad, an iPhone and an Android tablet do not', () => {
+    for (const [agent, platform] of [['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15', 'MacIntel'], ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)', 'iPhone'], ['Mozilla/5.0 (Linux; Android 15; Pixel Tablet)', 'Linux armv81']]) {
+      device(agent, platform, 5)
+      expect(print()).toBe(0)
+      document.body.innerHTML = ''
+    }
+  })
+  it('no menu has an AI use row', () => {
+    menu(null)
+    expect(document.querySelector('[data-testid="nr-ai-use"]')).toBeNull()
+    expect(document.body.textContent).not.toContain('AI use')
+  })
+})

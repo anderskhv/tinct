@@ -81,6 +81,17 @@ for (const [name, engine, options] of CASES) {
     check('the address names the book', new URL(page.url()).pathname === '/reader', page.url().replace(BASE, ''))
     check('the window has the reader\'s title', await page.title() === await reader(page).title(), await page.title())
     check('nothing of the library is painted under it', await page.evaluate(() => getComputedStyle(document.getElementById('library')).visibility === 'hidden'))
+    // The library keeps its scrollbar's room (scrollbar-gutter), and the open book was cut off there: a dark strip at the
+    // right. The window's own widths do not tell; what is laid out against its right edge does.
+    const short = await page.evaluate(() => {
+      const edge = document.createElement('i')
+      edge.style.cssText = 'position:fixed;top:0;right:0;width:1px;height:1px'
+      document.documentElement.append(edge)
+      const right = edge.getBoundingClientRect().right
+      edge.remove()
+      return innerWidth - right
+    })
+    check('the open book reaches the window\'s right edge', short === 0, `${short} px short`)
     // Turned and left at once: what was read is saved before the frame goes.
     await turn(page, 6)
     const left = await place(page)

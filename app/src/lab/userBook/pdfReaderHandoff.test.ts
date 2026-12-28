@@ -24,11 +24,11 @@ it('carries the reader switch across conversion without replaying the request', 
   expect(url).toBe(`/reader?userBook=${hex}&sharedReader=1&newReader=1&page=7&frac=0.25`)
 })
 
-it('retains the active new reader after opening parameters have been cleared', () => {
+it('stays in the shared reader after opening parameters have been cleared, and leaves the reader\'s switch to the build', () => {
   for (const view of ['pages', 'text'] as const) {
     const url = new URL(pdfReaderViewUrl(hex, view, { page: 5, frac: .75 }, '?convert=1', true), 'https://reader.invalid')
     expect(Object.fromEntries(url.searchParams)).toEqual({
-      userBook: hex, page: '5', frac: '0.75', sharedReader: '1', newReader: '1', ...(view === 'pages' ? { pages: '1' } : {}),
+      userBook: hex, page: '5', frac: '0.75', sharedReader: '1', ...(view === 'pages' ? { pages: '1' } : {}),
     })
   }
 })

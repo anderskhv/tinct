@@ -1,3 +1,4 @@
+import './lib/oldReader.cjs'
 // Private shared-reader selection controls, run against a local Vite server.
 // All API/provider traffic is mocked; the browser is isolated and muted.
 import assert from 'node:assert/strict'

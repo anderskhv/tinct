@@ -1,6 +1,7 @@
+import { readFileSync, readdirSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  NEW_READER_DEFAULT,
+  NEW_READER_DEFAULT, newReaderCarried,
   NEW_READER_KEY,
   applyNewReaderFromUrl,
   newReaderEnabled,
@@ -41,10 +42,10 @@ function fakeWindow(href: string, storage: MemoryStorage | 'throws') {
 afterEach(() => resetNewReaderPageValue())
 
 describe('the new reader switch', () => {
-  it('is off by default when the build leaves VITE_NEW_READER_DEFAULT unset', () => {
-    expect(NEW_READER_DEFAULT).toBe(false)
-    expect(newReaderEnabled(new MemoryStorage())).toBe(false)
-    expect(newReaderEnabled(null)).toBe(false)
+  it('is on by default, for every reader (rollout step R1, FLAG.md § 9)', () => {
+    expect(NEW_READER_DEFAULT).toBe(true)
+    expect(newReaderEnabled(new MemoryStorage())).toBe(true)
+    expect(newReaderEnabled(null)).toBe(true)
   })
 
   it('newReader=1 stores "1" and strips only that parameter, keeping the rest and the hash', () => {
@@ -74,7 +75,7 @@ describe('the new reader switch', () => {
     applyNewReaderFromUrl(page.win)
     expect(storage.values.size).toBe(0)
     expect(page.address()).toBe('/reader?book=bible')
-    expect(newReaderEnabled(storage)).toBe(false)
+    expect(newReaderEnabled(storage, false)).toBe(false)
   })
 
   it('an address without the parameter is left alone', () => {
@@ -112,5 +113,19 @@ describe('the new reader switch', () => {
     expect(newReaderOnFor('2', '1', false)).toBe(true)
     expect(newReaderOnFor(null, '0', true)).toBe(false)
     expect(newReaderOnFor(null, null, true)).toBe(true)
+  })
+
+  it('a link carries the switch only when the build leaves the reader off, so a rollback reaches every reader', () => {
+    expect(newReaderCarried(true)).toBe('')
+    expect(newReaderCarried(true, false)).toBe('&newReader=1')
+    expect(newReaderCarried(false, false)).toBe('')
+  })
+
+  it('no page writes the switch into a link of its own', () => {
+    const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter(file => /\.tsx?$/.test(file) && !/\.test\./.test(file)).map(file => 'src/' + file)
+      .concat(readdirSync('public/lab/library_2').filter(file => file.endsWith('.js')).map(file => 'public/lab/library_2/' + file))
+    const writes = files.flatMap(file => readFileSync(file, 'utf8').split('\n').filter(line => !/^\s*(\*|\/\/|\/\*)/.test(line)
+      && /[?&]newReader=1|\.set\('newReader', ?'1'\)/.test(line) && !line.includes('newReaderCarried')).map(line => file + ': ' + line.trim().slice(0, 120)))
+    expect(writes).toEqual([])
   })
 })

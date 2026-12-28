@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { WritingLabel } from './WritingLabel'
 import { NoteView } from './notes/NoteView'
 import type { ChatConversation, EditionData, Section } from '../types'
 import { loadEdition } from '../data/editionLoader'
@@ -75,6 +76,8 @@ interface Props {
   notebookRecovery?: ReactNode
   /** The private shared reader's Notebook tools; omitted in the public reader. */
   sharedNotebook?: boolean
+  /** Print, on a phone and an iPad (Anders, 28 Dec 2026); a computer has it in the t menu. Closes the panel first. */
+  onPrint?: () => void
   /** Delete using the existing highlight/card store and return an undo operation using its revision rules. */
   onDeleteNotebookItem?: (item: { kind: 'highlight' | 'card'; id: string }) => (() => boolean | void) | null
   /** The book's introduction (in the library). Omitted when there is none to open. */
@@ -118,6 +121,7 @@ export function LabContentsV2(props: Props) {
   const nodes = useMemo(() => contentsTree(chapters, sections, bookId === 'bible'), [chapters, sections, bookId])
   const flat = useMemo(() => flattenContents(nodes), [nodes])
   const current = flat.find(node => node.chapter === currentChapter)
+  const searchId = useId()
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(current?.parents.map(n => n.id)))
   const [view, setView] = useState<View | null>(null)
   const [tab, setTab] = useState<'chapters' | 'figures'>('chapters')
@@ -450,8 +454,8 @@ export function LabContentsV2(props: Props) {
       </>}
       {view && <section className="overlay" aria-label={view === 'search' ? 'Search book and chats' : view === 'chats' ? 'Chats' : view === 'notebook' ? LAB_NOTEBOOK_LABEL : 'Highlights & notes'}>
         <div className="overlay-head">
-          {view === 'search' ? <><Icon name="search" /><input type="search" aria-label={'Search ' + title} placeholder="Search book or chats…" value={query} onChange={event => setQuery(event.target.value)} /></> : <span className="overlay-title">{view === 'notebook' ? LAB_NOTEBOOK_LABEL : view === 'chats' ? 'Chats' : view === 'highlight' ? (selection && isLabChapterNote(selection) ? 'Chapter note' : 'Highlight') : 'Highlights & notes'}</span>}
-          {view === 'notebook' && props.sharedNotebook && <div className="notebook-tools"><button aria-label="Copy all Notebook entries" onClick={() => { void copyNotebook() }}>Copy all</button><button aria-label="Download Notebook" onClick={downloadNotebook}>Download</button><button onClick={downloadReadwise}>Readwise CSV</button></div>}
+          {view === 'search' ? <><Icon name="search" /><WritingLabel htmlFor={searchId} text="Search" /><input id={searchId} name="tc-reader-search" type="search" autoComplete="off" aria-label={'Search ' + title} placeholder="Search book or chats…" value={query} onChange={event => setQuery(event.target.value)} /></> : <span className="overlay-title">{view === 'notebook' ? LAB_NOTEBOOK_LABEL : view === 'chats' ? 'Chats' : view === 'highlight' ? (selection && isLabChapterNote(selection) ? 'Chapter note' : 'Highlight') : 'Highlights & notes'}</span>}
+          {view === 'notebook' && props.sharedNotebook && <div className="notebook-tools"><button aria-label="Copy all Notebook entries" onClick={() => { void copyNotebook() }}>Copy all</button><button aria-label="Download Notebook" onClick={downloadNotebook}>Download</button>{props.onPrint && <button onClick={props.onPrint}>Print</button>}<button onClick={downloadReadwise}>Readwise CSV</button></div>}
           <button data-close aria-label="Close overlay" onClick={() => closeAction.current()}><Icon name="close" /></button>
         </div>
         {view === 'highlights' && <nav className="scopes" aria-label="Highlights shown">

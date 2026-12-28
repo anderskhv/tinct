@@ -7,6 +7,37 @@ const line = (left: number, top: number, right: number, bottom: number) => ({ le
 const block = line(770, 167, 1302, 752)
 
 describe('nrPagePlace (rule 5.6, M-14)', () => {
+  it('keeps the right edge and close button on a narrow spread without detaching the arrow', () => {
+    const placed = nrPassageTip(514, 460, line(522, 113, 882, 651), line(522, 465, 824, 487), null, 960)
+    expect(placed.left + 460).toBe(948)
+    expect(placed.left + placed.arrow + 6).toBe(673)
+  })
+  it('leaves room to read and scroll the answer even when the selection fills a page', () => {
+    const page = { first: line(140, 113, 496, 135), last: line(80, 665, 402, 687), pointAt: 140,
+      block: line(80, 113, 496, 709), head: 62, foot: 760, width: 400, height: 450 }
+    const low = nrPagePlace(page)
+    expect(low.side).toBe('below')
+    expect(low.max).toBe(220)
+    expect(low.top + low.max).toBe(page.foot)
+    const high = nrPagePlace({ ...page, first: line(140, 176, 496, 198) })
+    expect(high.side).toBe('above')
+    expect(high.top).toBe(page.head)
+    expect(high.max).toBe(220)
+    const short = nrPagePlace({ ...page, height: 108 })
+    expect(short.top + 108).toBe(page.foot)
+  })
+  it('keeps a growing answer on its opening side and clears the selected lines when there is space', () => {
+    const page = { first: line(800, 175, 1150, 197), last: line(800, 425, 1150, 447), pointAt: 800,
+      block, head: 62, foot: 760, width: 400, height: 580 }
+    const place = nrPagePlace(page)
+    expect(place.side).toBe('below')
+    expect(place.top).toBe(459)
+    expect(place.top + place.max).toBe(page.foot)
+    const resized = nrPagePlace({ ...page, head: 62, foot: 233, openedSide: place.side })
+    expect(resized.side).toBe(place.side)
+    expect(resized.top).toBe(page.head)
+    expect(resized.top + resized.max).toBe(233)
+  })
   it('aims at the short last line of a wrapped selection without shifting a card whose arrow already reaches it', () => {
     const page = line(138, 128, 670, 752)
     const wrapped = nrPassageTip(251, 400, page, line(138, 160, 188, 188))

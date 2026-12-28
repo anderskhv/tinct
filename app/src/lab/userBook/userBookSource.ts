@@ -62,8 +62,8 @@ export function userBookEditions(edition: UserBookEdition, { phone = typeof wind
   const list: Edition[] = pdf
     ? [
         { key, language, style: 'original', label: 'Tinct text', aligned: false, hasAudio: false },
-        // On the desktop its pages are read in Margin view, named so as an EPUB's is (Anders, 19 Oct 2026: the way back).
-        { key: PDF_PAGES_EDITION_KEY, language, style: 'original', label: phone ? 'Original pages' : 'Margin view (original pages)', aligned: false, hasAudio: false },
+        // One name everywhere (Anders, 27 Dec 2026: "we should only say Original PDF").
+        { key: PDF_PAGES_EDITION_KEY, language, style: 'original', label: 'Original PDF', aligned: false, hasAudio: false },
       ]
     : [
         { key, language, style: 'original', label: 'EPUB', aligned: false, hasAudio: false },

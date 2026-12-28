@@ -365,7 +365,7 @@ export function PdfOriginalSurface({ bytes, initialPlace, requestedPlace, onVisi
     return () => document.removeEventListener('selectionchange', paint)
   }, [])
 
-  return <section className="pdf-original" aria-label="Original PDF pages">
+  return <section className="pdf-original" aria-label="Original PDF">
     <div className="pdf-original__controls">
       <button type="button" onClick={() => go(page - 1)} disabled={!documentPdf || page <= 1} aria-label="Previous PDF page">Previous</button>
       <span aria-live="polite">Page {page} of {documentPdf?.numPages ?? '…'}</span>

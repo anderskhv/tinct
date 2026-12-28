@@ -1,3 +1,4 @@
+require('./lib/oldReader.cjs')
 const { markInternal } = require('./lib/internalTraffic.cjs')
 const {chromium,webkit}=require('playwright'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const origin=process.env.TEST_ORIGIN||'https://tinct.app',built=process.env.READER_BUILT!=='0',out=process.env.ARTIFACT_DIR||'artifacts/reader-spread';
