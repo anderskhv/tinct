@@ -22870,6 +22870,7 @@ Caption on the board: A scan: its pages only
 |---|---|---|
 | "This PDF has no recognised text, so it opens as its original pages only." | Production's sentence: "This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages." | rule 12.1 |
 | Header "Your books · Survey 1911 (scan) ∨" | "Survey 1911 (scan) · Original PDF", no ∨: the title slot holds the PDF's title and the second part names the state | rule 4.8 |
+| "open its pages"; "Turn your phone sideways to read the original pages." | "Open the original PDF"; "Turn your phone sideways to read the original PDF." Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it. | rule 12.1 |
 | The desktop top bar as the tinted band `--nr-bar` with a 1px hairline | Owner ruling 11 Dec 2026: the closed bar is the colour of the surface it sits on (the margin reader's room; the room on the spread and in Compare), with no hairline, in every desktop layout and theme; behaviour unchanged. While a panel hangs from it, bar and panel are one surface in `--nr-bar` (9.2c). The pixel frames that failed on the bar (F064, F079, F086, F089, F092, F096, F104, F105, F109, F182, F253, F276, F291, F330, F331) had their bar band (y 0–56) repainted on 11 Dec 2026 from the built reader (`compare.cjs --snapshot`); nothing else in the pictures touched | rule 9.2a |
 
 **Code.**
@@ -23072,6 +23073,7 @@ Caption on the board: Phone: turn sideways for pages
 | The frame shows | Build | Rule |
 |---|---|---|
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
+| "open its pages"; "Turn your phone sideways to read the original pages." | "Open the original PDF"; "Turn your phone sideways to read the original PDF." Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it. | rule 12.1 |
 | An uploaded PDF's original pages drawn as set text | The reader draws the pages of the PDF itself. The frame is compared `structural` | `../build/COMPARE.md` § 5 |
 
 **Code.**
