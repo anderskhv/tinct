@@ -603,6 +603,10 @@ jobs:
       - name: The place is shared by the old and the new reader (P13)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-new-reader-place.mjs
+      # 28 Dec 2026: in Scroll the title page stayed over a chapter chosen in Contents, and the place was not saved.
+      - name: A place chosen from the title page opens and is saved
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: READER_ENGINES=chromium node scripts/check-new-reader-title-jump.mjs --only desktop-scroll,ipad-upright,phone
       - name: The compare script tests itself
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --self-test --out /tmp/compare-self-test
