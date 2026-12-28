@@ -69,10 +69,11 @@ for (const engine of engines) for (const [W, H] of engine === 'webkit' ? SIZES.s
     await page.touchscreen.tap(at.x, at.y)
     return at.own ? '' : 'something lies over it'
   }
+  // Back up by less than the 40 px that bring the bar back: on a slow machine those count as the reader's own scroll up.
   const showBar = async on => {
     if (await barShown() === on) return
     if (on) await page.evaluate(() => { const r = document.querySelector('[data-testid=continuous-reader]'); r.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, clientX: innerWidth - 100, clientY: 10 })); r.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch', isPrimary: true, clientX: innerWidth - 100, clientY: 10 })) })
-    else await page.evaluate(async () => { const r = document.querySelector('[data-testid=continuous-reader]'); for (const by of [40, -20, -20]) { r.dispatchEvent(new Event('touchmove', { bubbles: true })); r.scrollBy(0, by); await new Promise(d => setTimeout(d, 60)) } })
+    else await page.evaluate(async () => { const r = document.querySelector('[data-testid=continuous-reader]'); for (const by of [40, -20, -10]) { r.dispatchEvent(new Event('touchmove', { bubbles: true })); r.scrollBy(0, by); await new Promise(d => setTimeout(d, 60)) } })
     await page.waitForTimeout(900)
     if (await barShown() !== on) say(false, `${engine} ${W}x${H}: the top bar ${on ? 'comes' : 'goes'} when asked`)
   }
