@@ -115,6 +115,18 @@ function byContext(before: Letters, now: Letters, from: number, to: number): [nu
   return null
 }
 
+/** The PDF page a letter of the text stands on, or null for a text without pages. */
+function pageAt(edition: UserBookEdition, letters: Letters, index: number): number | null {
+  if (!letters.words.length) return null
+  const at = letters.words[wordAt(letters, index)]
+  return pageOfTextPlace(edition.chapters, { chapterNumber: edition.chapters[at.chapter].number, paragraphIndex: at.paragraph, wordIndex: at.word })?.page ?? null
+}
+/** Begins where a word begins and ends where one ends: "cat" is not in "education". */
+function wholeWords(letters: Letters, from: number, to: number): boolean {
+  const starts = (index: number) => index >= letters.text.length || letters.at[wordAt(letters, index)] === index
+  return starts(from) && starts(to)
+}
+
 function rangeOf(edition: UserBookEdition, letters: Letters, [from, to]: [number, number], point = false): TextRange | null {
   if (!letters.words.length || to < from) return null
   let first = wordAt(letters, from)
@@ -127,19 +139,23 @@ function rangeOf(edition: UserBookEdition, letters: Letters, [from, to]: [number
   return { chapterNumber: edition.chapters[a.chapter].number, paragraphIndex: a.paragraph, fromWord: a.word, endParagraphIndex: z.paragraph, toWord: point ? a.word : z.word + 1 }
 }
 
-/** The conversion a book's highlights and place were made in, for the edition that replaced it (kept beside it: userBookStore.ts). */
-const EARLIER = new WeakMap<UserBookEdition, UserBookEdition>()
+/** The conversions a book's highlights and place were made in, by their rules, for the edition that replaced them (kept beside it: userBookStore.ts). */
+const EARLIER = new WeakMap<UserBookEdition, Map<number, UserBookEdition>>()
 export function knowEarlierText(edition: UserBookEdition, earlier: UserBookEdition | null | undefined): void {
   if (!earlier || earlier === edition || earlier.converter === edition.converter) return
-  EARLIER.set(edition, earlier)
+  const known = EARLIER.get(edition)
+  if (known?.get(earlier.converter) === earlier) return
+  EARLIER.set(edition, new Map([...(known ?? []), [earlier.converter, earlier]]))
   MOVED.delete(edition)
 }
 /** Found once for each passage: a sync asks for every mark again. */
 const MOVED = new WeakMap<UserBookEdition, Map<string, TextRange | null>>()
-const earlierText = (edition: UserBookEdition, converter: number) => {
-  const earlier = EARLIER.get(edition)
-  return earlier?.converter === converter ? earlier : null
+/** The rules of the earlier conversion whose numbers these are: the passage stands there. For a mark that does not say, or says wrongly, which text it was made in. */
+export function converterOf(edition: UserBookEdition, range: TextRange, passage: string): number | null {
+  if (passage) for (const [converter, earlier] of EARLIER.get(edition) ?? []) if (standsAt(earlier, range, passage)) return converter
+  return null
 }
+const earlierText = (edition: UserBookEdition, converter: number) => EARLIER.get(edition)?.get(converter) ?? null
 
 /** Only a PDF's text is replaced under a reader: an EPUB keeps the rules it was first converted with. */
 export const textCanMove = (edition: UserBookEdition | null | undefined) => !!edition && editionSource(edition) !== 'epub'
@@ -158,21 +174,33 @@ export function movedRange(edition: UserBookEdition, made: TextRange & { convert
 }
 function findRange(edition: UserBookEdition, made: TextRange & { converter: number }, passage: string, point: boolean): TextRange | null {
   const now = lettersOfEdition(edition), earlier = earlierText(edition, made.converter)
-  const query = lettersOfText(passage)
+  const query = lettersOfText(passage), long = query.length >= SEED * 2
   let near: [number, number] | null = null
-  if (earlier) {
+  // The same page in both texts, or the next one: the same words pages away are another passage.
+  let samePage = (_: number) => true
+  // Its numbers are that text's only when its words stand there.
+  if (earlier && standsAt(earlier, made, passage)) {
     const before = lettersOfEdition(earlier)
     const from = letterOf(before, earlier.chapters, made.chapterNumber, made.paragraphIndex, made.fromWord)
     const to = letterOf(before, earlier.chapters, made.chapterNumber, made.endParagraphIndex, point ? made.fromWord + 1 : made.toWord)
+    const page = from === null ? null : pageAt(earlier, before, from)
+    samePage = index => { const here = page === null ? null : pageAt(edition, now, index); return here === null || Math.abs(here - page!) <= 1 }
     if (from !== null && to !== null && to >= from) near = byContext(before, now, from, to)
+    if (near && !samePage(near[0])) near = null
   }
   if (point || !query) return near ? rangeOf(edition, now, near, point) : null
   const exact = occurrences(now.text, query).map((from): [number, number] => [from, from + query.length])
-  const found = exact.length ? exact : alike(now.text, query)
-  const expected = near ? near[0] : letterOf(now, edition.chapters, made.chapterNumber, made.paragraphIndex, made.fromWord)
-  // Without the earlier text the numbers are only a hint: a few words that stand in several places are left alone.
-  const one = theOne(found, expected, near ? 200 : query.length >= 24 ? 6000 : -1)
-  return one ? rangeOf(edition, now, one) : near ? rangeOf(edition, now, near) : null
+    .filter(([from, to]) => (long || wholeWords(now, from, to)) && samePage(from))
+  const found = exact.length ? exact : alike(now.text, query).filter(([from]) => samePage(from))
+  // The words around it say where it is; its own words, found there, say where it ends.
+  if (near) {
+    const there = found.filter(([from]) => Math.abs(from - near![0]) <= 200)
+    return rangeOf(edition, now, theOne(there, near[0], 200) ?? near)
+  }
+  // Without them the numbers are only a hint. A few words alone can stand anywhere: left for when the earlier text is at hand.
+  if (!earlier && !long) return null
+  const one = theOne(found, letterOf(now, edition.chapters, made.chapterNumber, made.paragraphIndex, made.fromWord), long ? 6000 : -1)
+  return one ? rangeOf(edition, now, one) : null
 }
 
 /** Whether the words at a range are the passage kept with it (false: the numbers belong to another text). */

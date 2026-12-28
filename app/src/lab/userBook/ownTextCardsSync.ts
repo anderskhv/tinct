@@ -7,7 +7,7 @@ import { ownBookToken, type FetchLike } from './ownAccount'
 import { userBookId } from './userBookId'
 import { userBookOwner } from './userBookStore'
 import { editionSource, type UserBookEdition } from './userEdition'
-import { movedChapter, movedRange, standsAt, textCanMove } from './movedText'
+import { converterOf, movedChapter, movedRange, standsAt, textCanMove } from './movedText'
 
 type Gone = { id: string; gone: true; u: number }
 export type EpubPageCard = { v: 'epub-page-v1'; id: string; page: number; text: string; kind: OwnTextCardDraft['kind']; turns: OwnTextCardDraft['turns']; at: number; u?: number;
@@ -164,11 +164,11 @@ function cardIn(item: OwnTextCardDraft, edition: UserBookEdition): OwnTextCardDr
     return chapterNumber === null ? null : same ? item : { ...item, anchor: { ...a, converter: edition.converter, chapterNumber } }
   }
   if (same && standsAt(edition, a, item.text)) return item
-  const moved = movedRange(edition, a, item.text)
-  return moved ? { ...item, anchor: { ...a, ...moved, converter: edition.converter } } : same ? item : null
+  const moved = movedRange(edition, same ? { ...a, converter: converterOf(edition, a, item.text) ?? a.converter } : a, item.text)
+  return moved ? { ...item, anchor: { ...a, ...moved, converter: edition.converter } } : same && editionSource(edition) !== 'ocr' ? item : null
 }
 const unplacedIn = (item: OwnTextCardItem, edition: UserBookEdition) => !('gone' in item) && item.v === 'text-v1' && textCanMove(edition)
-  && item.anchor.converter !== edition.converter && !cardIn(item, edition)
+  && !cardIn(item, edition)
 
 /** A remote correction replaces only matching cards; ordinary Talk and unprojectable cards remain local. */
 function project(items: OwnTextCardItem[], hex: string, edition: UserBookEdition, local: ChatConversation[]): ChatConversation[] {

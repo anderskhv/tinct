@@ -83,6 +83,17 @@ describe('openUserBook: a scan whose text the account recognised', () => {
     expect(records.get(`pdf:${HEX}`)!.edition).toBeUndefined()
   })
 
+  it('does not wait without an end for an account that never answers', async () => {
+    vi.useFakeTimers()
+    try {
+      keepScan({ bytes: undefined })
+      let done: unknown = null
+      void openUserBook(HEX, { owner: OWNER, ocr: () => new Promise(() => {}), convert: never, onProgress: () => {}, sharedReader: true }).then(result => { done = result })
+      await vi.advanceTimersByTimeAsync(200_000)
+      expect(done).toMatchObject({ ok: false, reason: expect.stringMatching(/^pages/) })
+    } finally { vi.useRealTimers() }
+  })
+
   it('asks the account for a scan it is classifying for the first time', async () => {
     records.set(`pdf:${HEX}`, { key: `pdf:${HEX}`, kind: 'pdf', owner: OWNER, name: 'scan.pdf', bytes: new ArrayBuffer(8) })
     const convert = vi.fn(async () => ({ edition: null, scan: SCAN, fresh: true }))

@@ -26,6 +26,7 @@ import { ownBookFrameUrl, USER_BOOKS_SHELF_URL } from './userBookId'
 import { MARGIN_PREVIEW_KEY, MARGIN_PREVIEW_PARAM } from '../marginPreview/marginPreviewFlag'
 import { pdfReadingEdition } from './pdfReadingEdition'
 import { knowEarlierText, textCanMove } from './movedText'
+import { editionSource } from './userEdition'
 import { registerUserBook } from './userBookSource'
 import { earlierPdfText, hasOwnedPdfText, loadOwnedPdfBytes, openUserBook, readOwnedBookMetadata, readOwnedBookFileId, readOwnedPdfScanEntries, type LoadedUserBook, type UserBookOpenResult } from './userBookStore'
 import { reconcileOpenPlace, reconcilePdfPlace } from './ownSync'
@@ -129,6 +130,20 @@ function pageParam(): number | null {
   } catch { return null }
 }
 
+/**
+ * Convert was pressed and has not ended: "text" is already the choice (openPdfBook reads it), so a page closed or
+ * reloaded meanwhile would open the scanner's text without waiting. It opens on the PDF's pages again instead.
+ */
+const CONVERTING_PREFIX = 'tinct-addbook:converting:'
+const converting = new Set<string>()
+function endCutShortConversion(hex: string): void {
+  try {
+    if (converting.has(hex) || !localStorage.getItem(CONVERTING_PREFIX + hex)) return
+    localStorage.removeItem(CONVERTING_PREFIX + hex)
+    localStorage.setItem(PDF_EDITION_PREFIX + hex, JSON.stringify('pages'))
+  } catch { /* blocked storage: nothing was chosen either */ }
+}
+
 export function UserBookReader({ hex, owner, phone = false, sharedReader = false, newReader = false, open = openUserBook, forward = replaceLocation, reconcile = reconcilePlace }: {
   hex: string
   owner?: string | null
@@ -178,7 +193,9 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   const pdfServices = usePdfOriginalServices(hex, owner ?? null, sharedReader && matches && state.status === 'original',
     matches && state.status === 'original' ? { title: state.title, author: state.author } : undefined, setPdfServiceStatus, pdfServiceRetry, setAccountFor, primeListen)
   useEffect(() => {
+    endCutShortConversion(hex)
     let live = true
+    const offEarlier: Array<() => void> = []
     let marks: OwnTextMarksSync | null = null
     let cards: OwnTextCardsSync | null = null
     let legacyImport: ReturnType<typeof setTimeout> | null = null
@@ -263,7 +280,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       let fileId = /^[0-9a-f]{32}$/.test(metadataRecord?.id ?? '') ? metadataRecord!.id
         : localId?.ready ? localId.value : null
       const sourceBook = withOwnBookMetadata(result.book, metadataRecord)
-      const book = { ...sourceBook, place: (sourceBook.kind === 'pdf' ? readPdfTextPlace(hex, sourceBook.edition, { page }) : readEpubPlace(hex, sourceBook.edition, undefined, { requireUniqueQuote: sharedReader })) ?? sourceBook.place }
+      const book = { ...sourceBook, place: (sourceBook.kind === 'pdf' ? readPdfTextPlace(hex, sourceBook.edition, { page, previous: sourceBook.earlier, near: editionSource(sourceBook.edition) === 'ocr' }) : readEpubPlace(hex, sourceBook.edition, undefined, { requireUniqueQuote: sharedReader })) ?? sourceBook.place }
       if (sharedReader && owner) guardOwnTextMarks(hex)
       const openAnnotations = async (generation: string | null) => {
         if (!sharedReader || !owner || !live) return
@@ -285,13 +302,26 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         })()
         await Promise.all([marksOpening, cardsOpening])
         if (!live) return
-        // Marks and cards of a text this device no longer has (movedText.ts): it is converted again in the background, and they are drawn.
-        const waiting = textCanMove(book.edition) && [...new Set([...(marks?.unplaced() ?? []), ...(cards?.unplaced() ?? [])])].find(converter => converter !== book.earlier?.converter)
-        if (waiting) void earlierPdfText(hex, owner, waiting).then(earlier => {
-          if (!live || !earlier) return
-          knowEarlierText(book.edition, earlier)
-          marks?.earlierTextKnown(); cards?.earlierTextKnown()
-        })
+        // Marks and cards of texts this device no longer has (movedText.ts): each is converted again in the background,
+        // once, and they are drawn. The account can bring them long after the book has opened.
+        const asked = new Set<number>(book.earlier ? [book.earlier.converter] : [])
+        let queue: Promise<void> = Promise.resolve()
+        const seek = () => {
+          if (!live || !textCanMove(book.edition)) return
+          for (const converter of new Set([...(marks?.unplaced() ?? []), ...(cards?.unplaced() ?? [])])) {
+            if (asked.has(converter)) continue
+            asked.add(converter)
+            queue = queue.then(() => live ? earlierPdfText(hex, owner, converter) : null).then(earlier => {
+              if (!live || !earlier) return
+              knowEarlierText(book.edition, earlier)
+              marks?.earlierTextKnown(); cards?.earlierTextKnown()
+            }).catch(() => {})
+          }
+        }
+        if (textCanMove(book.edition)) {
+          offEarlier.push(listenOwnTextMarks(book.bookId, seek), cards?.subscribe(seek) ?? (() => {}))
+          seek()
+        }
         setRecoverableMarks(unassignedOwnTextMarkCount(hex, owner))
         setRecoverableCards(cards ? unassignedOwnTextCardCount(hex, owner, generation) : 0)
         if (book.kind !== 'pdf') {
@@ -367,7 +397,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     const visible = () => { if (document.visibilityState === 'visible') refresh() }
     window.addEventListener('online', refresh)
     document.addEventListener('visibilitychange', visible)
-    return () => { live = false; if (legacyImport !== null) clearTimeout(legacyImport); window.removeEventListener('online', refresh); document.removeEventListener('visibilitychange', visible); marks?.dispose(); cards?.dispose(); if (sharedReader) releaseOwnTextMarksGuard(hex) }
+    return () => { live = false; for (const off of offEarlier) off(); if (legacyImport !== null) clearTimeout(legacyImport); window.removeEventListener('online', refresh); document.removeEventListener('visibilitychange', visible); marks?.dispose(); cards?.dispose(); if (sharedReader) releaseOwnTextMarksGuard(hex) }
   }, [hex, open, owner, phone, sharedReader, newReader, forward, reconcile])
 
   useEffect(() => {
@@ -444,6 +474,8 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         // Commit the visible source spot before conversion; its fresh timestamp wins
         // over an older text position even when the PDF has not moved this session.
         notePdfOriginalPlace(hex,owner,place,pdfPages,true)
+        converting.add(hex)
+        localStorage.setItem(CONVERTING_PREFIX + hex, '1')
         localStorage.setItem(PDF_EDITION_PREFIX + hex, JSON.stringify('text'))
         localStorage.removeItem('tinct-addbook:desk-edition:' + hex)
         localStorage.removeItem('tinct-addbook:phone-edition:' + hex)
@@ -451,14 +483,16 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         if (!stillHere()) return
         if (!converted.ok) {
           localStorage.setItem(PDF_EDITION_PREFIX+hex,JSON.stringify('pages'))
-          setTextRetry(converted.reason!=='pages_only')
-          setTextError(converted.reason==='pages_only' ? 'This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages.' : 'The Tinct book could not be prepared. Your original pages and reading place are safe; please try again.')
+          const noText=converted.reason==='pages_only' && !converted.failed
+          setTextRetry(!noText)
+          setTextError(noText ? 'This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages.' : 'The Tinct book could not be prepared. Your original pages and reading place are safe; please try again.')
           return
         }
+        localStorage.setItem(PDF_EDITION_PREFIX + hex, JSON.stringify('text'))
         forward(pdfReaderViewUrl(hex,'text',place,window.location.search,!!newReader))
       } catch {
         if (stillHere()) { try { localStorage.setItem(PDF_EDITION_PREFIX+hex,JSON.stringify('pages')) } catch { /* keep the source open */ }; setTextError('The Tinct book could not be prepared. Your original pages are still open; please try again.') }
-      } finally { if (stillHere()) setTextBusy(false) }
+      } finally { converting.delete(hex); try { localStorage.removeItem(CONVERTING_PREFIX + hex) } catch { /* the next opening sees to it */ }; if (stillHere()) setTextBusy(false) }
     }} />
     {guest && <LabAccountSheet open={!!accountFor} action={accountFor ?? 'chat'} returnTo={`/reader?userBook=${hex}&sharedReader=1`} onClose={() => setAccountFor(null)} desktop={!phone} bookTitle={state.title} />}
   </>

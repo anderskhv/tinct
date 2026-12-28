@@ -58,6 +58,14 @@ export function storedPlaceConverter(hex: string): number | null | undefined {
   }
 }
 
+/** When the saved place was read, whatever text its numbers belong to. */
+export function storedPlaceTime(hex: string): number {
+  try {
+    const at = (JSON.parse(localStorage.getItem(PLACE_PREFIX + hex) || 'null') as Partial<UserBookPlace> | null)?.updatedAt
+    return typeof at === 'number' ? at : 0
+  } catch { return 0 }
+}
+
 /**
  * Keep a new place, with the conversion rules it was read under (`converter`).
  * The account revision this device last saw for the book (`rev`, ownSync.ts)

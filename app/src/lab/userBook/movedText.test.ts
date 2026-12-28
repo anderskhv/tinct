@@ -44,7 +44,7 @@ describe('a passage in a PDF whose text was replaced', () => {
     expect(wordsAt(now, across)).toBe('the ordinary handling of cargo.')
   })
   it('is left alone when the same few words stand twice, until the earlier text tells which', () => {
-    const now = after(), made = { converter: 10, ...at(3, 11, 15) }, words = 'the wish for quiet.!®'
+    const now = after(), made = { converter: 10, ...at(3, 12, 16) }, words = 'the wish for quiet.!®'
     expect(movedRange(now, made, words)).toBeNull()
     knowEarlierText(now, before)
     const found = movedRange(now, made, words)!
@@ -71,6 +71,20 @@ describe('a passage in a PDF whose text was replaced', () => {
     expect(standsAt(after(), at(2, 0, 3), 'In a crowded')).toBe(true)
     expect(standsAt(after(), at(1, 0, 6), 'all human patience is reduced to')).toBe(false)
   })
+  it('is not put inside another word, nor on another page', () => {
+    const scanned = book('pdf', 10, ['The cat sat by the door all morning long and slept.', 'More.'], [2, 10])
+    const read = book('ocr', 2, ['The dog sat by the door all morning long and slept.', 'Of education there was little, and one cat.'], [2, 10])
+    const made = { converter: 10, ...at(0, 1, 2) }
+    expect(movedRange(read, made, 'cat')).toBeNull()
+    knowEarlierText(read, scanned)
+    expect(wordsAt(read, movedRange(read, made, 'cat')!)).toBe('dog')
+  })
+  it('knows two earlier texts at once', () => {
+    const now = after(), older = book('pdf', 9, ['Marlow alone.', ...before.chapters[0].paragraphs], [7, 7, 8, 8, 8])
+    knowEarlierText(now, before); knowEarlierText(now, older)
+    expect(movedRange(now, { converter: 10, ...at(2, 5, 6) }, '', true)).toMatchObject({ paragraphIndex: 2 })
+    expect(movedRange(now, { converter: 9, ...at(3, 5, 6) }, '', true)).toMatchObject({ paragraphIndex: 2 })
+  })
 })
 
 describe('what a reader keeps in a PDF whose text was replaced', () => {
@@ -78,7 +92,7 @@ describe('what a reader keeps in a PDF whose text was replaced', () => {
   afterEach(() => localStorage.clear())
   const highlight = (id: string, r: ReturnType<typeof at>, text: string, extra: Partial<LabHighlight> = {}): LabHighlight => ({ id, bookId: userBookId(HEX), editionKey: 'own-en', ...r, text, color: 'gold', updatedAt: 1000, ...extra })
   const POWER = highlight('hl-1000-power1', at(2, 6, 16), 'all human patience is reduced to the wish for quiet:', { note: 'My note' })
-  const TWICE = highlight('hl-1000-twice1', at(3, 11, 15), 'the wish for quiet.!®')
+  const TWICE = highlight('hl-1000-twice1', at(3, 12, 16), 'the wish for quiet.!®')
   function account(items: TextItem[]) {
     const state = { marks: items, rev: 1 }
     const fetchImpl = (async (_url: RequestInfo | URL, init?: RequestInit) => {
@@ -104,7 +118,7 @@ describe('what a reader keeps in a PDF whose text was replaced', () => {
     expect(JSON.stringify(a.state.marks)).toBe(kept)
     marks.dispose()
     const back = a.open(before); await back.open()
-    expect(back.read().map(mark => [mark.paragraphIndex, mark.fromWord]).sort()).toEqual([[2, 6], [3, 11]])
+    expect(back.read().map(mark => [mark.paragraphIndex, mark.fromWord]).sort()).toEqual([[2, 6], [3, 12]])
     back.dispose()
   })
   it('an edited note is saved at its words, a deleted one is deleted in the account, and one not drawn stays', async () => {
@@ -126,9 +140,18 @@ describe('what a reader keeps in a PDF whose text was replaced', () => {
     expect(marks.read().map(mark => wordsAt(now, mark))).toEqual([POWER.text])
     marks.dispose()
   })
+  it('does not draw a mark on words that are not its own, and does not delete it either', async () => {
+    const a = account([{ ...textMarkOf(POWER, HEX, before)!, anchor: { ...textMarkOf(POWER, HEX, before)!.anchor, converter: 2 } as never }])
+    const other = book('ocr', 2, ['Nothing alike.', 'Other words.', 'A stranger was met on the long journey up the hill by nobody at all that day.'], [7, 8, 8]), marks = a.open(other)
+    await marks.open()
+    expect(marks.read()).toEqual([])
+    marks.changed(marks.read()); await marks.sync()
+    expect(a.state.marks).toMatchObject([{ id: POWER.id, v: 'text-v1' }])
+    marks.dispose()
+  })
   it('draws a card on its own words, and keeps one it cannot place', async () => {
     const card = (id: string, r: ReturnType<typeof at>, text: string) => ({ v: 'text-v1', id, kind: 'explain', anchor: { kind: 'range', editionKey: 'own-en', converter: 10, ...r }, text, turns: [{ role: 'assistant', content: 'An answer.' }], at: 1000, u: 1000 })
-    const items = [card('card-power', at(2, 6, 16), POWER.text!), card('card-twice', at(3, 11, 15), TWICE.text!)]
+    const items = [card('card-power', at(2, 6, 16), POWER.text!), card('card-twice', at(3, 12, 16), TWICE.text!)]
     const puts: string[] = []
     const fetchImpl = (async (_url: RequestInfo | URL, init?: RequestInit) => { if (init?.method === 'PUT') puts.push(String(init.body)); return new Response(JSON.stringify({ cards: items, rev: 1, fileId: FILE })) }) as typeof fetch
     const now = after(), cards = new OwnTextCardsSync(HEX, OWNER, now, async () => 'token', fetchImpl, FILE)
@@ -146,5 +169,57 @@ describe('what a reader keeps in a PDF whose text was replaced', () => {
     const now = after(), place = readPdfTextPlace(HEX, now, { previous: before })!
     expect(now.chapters[0].paragraphs[place.paragraphIndex].split(' ')[place.wordIndex]).toBe('all')
     expect(readPdfTextPlace(HEX, now)).toMatchObject({ paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex })
+  })
+  it('a mark only just found is not taken for a deleted one', async () => {
+    const a = saved(), now = after(), marks = a.open(now)
+    await marks.open()
+    const list = marks.read()
+    marks.changed(list)
+    knowEarlierText(now, before); marks.earlierTextKnown()
+    // The reader's list from before, saved once more before it has heard.
+    marks.changed(list); await marks.sync()
+    expect(a.state.marks.some(item => 'gone' in item)).toBe(false)
+    expect(marks.read().map(mark => mark.id).sort()).toEqual([POWER.id, TWICE.id].sort())
+    // Deleted by the reader after that, it goes.
+    marks.changed(marks.read()); marks.changed(marks.read().filter(mark => mark.id !== TWICE.id)); await marks.sync()
+    expect(a.state.marks.find(item => item.id === TWICE.id)).toMatchObject({ gone: true })
+    marks.dispose()
+  })
+  it('a full device that cannot write a mark down does not delete it from the account', async () => {
+    const a = saved(), first = a.open(after()); await first.open(); first.changed(first.read()); first.dispose()
+    const size = Math.max(...Object.keys(localStorage).filter(key => key.includes('canonical')).map(key => localStorage.getItem(key)!.length))
+    const write = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key: string, value: string) { if (key.includes('canonical') && value.length > size) throw new DOMException('full', 'QuotaExceededError'); write.call(this, key, value) }
+    try {
+      const now = after(); knowEarlierText(now, before)
+      const marks = a.open(now); await marks.open()
+      marks.changed(marks.read()); await marks.sync(); marks.dispose()
+    } finally { Storage.prototype.setItem = write }
+    expect(a.state.marks.some(item => 'gone' in item)).toBe(false)
+  })
+  it('a note too long for the account keeps its words and stands on its passage, or waits', async () => {
+    const long = 'n'.repeat(40_000), a = saved(), first = a.open(before)
+    await first.open()
+    first.changed(first.read().map(mark => ({ ...mark, note: long, updatedAt: 9000 }))); first.dispose()
+    const read = after().chapters[0], now = book('ocr', 2, ['A title page.', ...read.paragraphs], [1, ...read.pages!]), marks = a.open(now); await marks.open()
+    expect(marks.read().map(mark => [mark.id, wordsAt(now, mark), mark.note!.length])).toEqual([[POWER.id, POWER.text, 40_000]])
+    // The other one waits, and a save meanwhile does not lose it.
+    marks.changed(marks.read())
+    knowEarlierText(now, before); marks.earlierTextKnown()
+    expect(marks.read().map(mark => [wordsAt(now, mark), mark.note!.length]).sort()).toEqual([[POWER.text, 40_000], ['the wish for quiet.17', 40_000]])
+    expect(a.state.marks.some(item => 'gone' in item)).toBe(false)
+    marks.dispose()
+  })
+  it('keeps the place as it was read while the earlier text is not at hand, and finds it later', () => {
+    const key = `tinct-addbook:place:${HEX}`, stored = JSON.stringify({ chapterNumber: 1, paragraphIndex: 2, wordIndex: 6, updatedAt: 5000, converter: 10 })
+    localStorage.setItem(key, stored)
+    localStorage.setItem(`tinct-addbook:pos:pdf:${HEX}`, JSON.stringify({ page: 8, frac: 0, at: 5000, edition: 't', chapterNumber: 1, paragraphIndex: 2, wordIndex: 6, converter: 10 }))
+    const now = after()
+    // Its page meanwhile, not its numbers.
+    expect(readPdfTextPlace(HEX, now, { near: true })).toMatchObject({ paragraphIndex: 2, wordIndex: 0 })
+    expect(localStorage.getItem(key)).toBe(stored)
+    const place = readPdfTextPlace(HEX, now, { previous: before, near: true })!
+    expect(now.chapters[0].paragraphs[place.paragraphIndex].split(' ')[place.wordIndex]).toBe('all')
+    expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ converter: 2 })
   })
 })

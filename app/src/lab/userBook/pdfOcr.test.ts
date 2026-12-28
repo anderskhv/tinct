@@ -284,6 +284,20 @@ describe('sending pages: only what is missing, four at a time, only while visibl
     expect(await run(async () => ({ blank: false, blob: new Blob(['x']) }))).toMatchObject({ state: 'done', done: 3 })
   })
 
+  it('counts the pages the account has as blank already: the rest drawn white does not make the book blank', async () => {
+    const { state, api } = account(3)
+    state.started = true; state.blank.add(1); state.missing = new Set([2, 3])
+    await expect(ocr.run({ hex: 'h', pages: 3, api, local: memory(), render: async () => ({ blank: true }), sleep: async () => {}, pollMs: 0 })).rejects.toMatchObject({ code: 'all_blank' })
+    expect([...state.blank]).toEqual([1])
+  })
+
+  it('ends on a book drawn blank where the browser keeps nothing', async () => {
+    const { api } = account(3), render = vi.fn(async () => ({ blank: true }))
+    await expect(ocr.run({ hex: 'h', pages: 3, api, local: { get: () => ({}), set: () => {} }, render, sleep: async () => {}, pollMs: 0 })).rejects.toMatchObject({ code: 'all_blank' })
+    expect(render).toHaveBeenCalledTimes(3)
+    expect(api.start).toHaveBeenCalledTimes(1)
+  })
+
   it('re-runs the pages that could not be read: asks with rerun "failed" and sends those pages again', async () => {
     const { state, api } = account(3)
     state.started = true

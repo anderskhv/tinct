@@ -158,7 +158,9 @@
    * `onStatus(status, local)` after every change. Resolves with the last status.
    */
   async function run(ctx) {
-    const { hex, pages, api, local, live = () => true } = ctx;
+    const { hex, pages, api, live = () => true } = ctx;
+    // What this run finds holds for this run, also where the browser keeps nothing (storage full or blocked).
+    const found = {}, local = { get: () => ({ ...ctx.local.get(), ...found }), set: patch => { Object.assign(found, patch); ctx.local.set(patch) } };
     const sleep = ctx.sleep || (ms => new Promise(r => setTimeout(r, ms)));
     const show = status => { if (live()) ctx.onStatus?.(status, local.get()) };
     // Every page white is a device that cannot draw them, not an empty book: the account is never told so.
@@ -172,7 +174,7 @@
         let left = list.length;
         local.set({ prepared: pages - left });
         show(status);
-        const found = [];
+        const white = [];
         await upload(list, {
           render: ctx.render,
           put: (n, blob) => api.put(hex, n, blob),
@@ -180,15 +182,16 @@
           live,
           onPage: (n, how) => {
             left -= 1;
-            if (how === 'blank') { found.push(n); local.set({ blank: [...new Set([...(local.get().blank || []), n])] }) }
+            if (how === 'blank') { white.push(n); local.set({ blank: [...new Set([...(local.get().blank || []), n])] }) }
             local.set({ prepared: pages - left });
             show(status);
           },
         });
         if (!live()) return status;
-        if (allBlank()) { local.set({ blank: [], prepared: 0 }); throw Object.assign(new Error('render_failed'), { code: 'render_failed' }) }
+        // Counted with the pages the account has as blank already (found on an earlier visit, or by another device).
+        if (allBlank() || pages > 1 && white.length && white.length + (status?.blank || 0) >= pages) { local.set({ blank: [], prepared: 0 }); throw Object.assign(new Error('render_failed'), { code: 'all_blank' }) }
         // Blank pages found on the way: the account counts them as done (never sent, never charged).
-        status = found.length ? await api.start(hex, { pages, blank: local.get().blank || [] }) : await api.status(hex);
+        status = white.length ? await api.start(hex, { pages, blank: local.get().blank || [] }) : await api.status(hex);
         if (!status) return status;
         // Done already (a few pages, recognised as they came): said below, once the text is kept.
         if (status.state !== 'done') show(status);
