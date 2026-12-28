@@ -1045,6 +1045,9 @@ jobs:
       - name: A long press takes the word under the finger, and the bar covers none of it (phone and iPad, opened and turned)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-press-word.mjs
+      - name: On a phone held sideways the browser selects none of the book's words, so iOS lays no menu over the bar
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-sideways-own-selection.mjs
       # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
       # From...' and then more space for chapter". At 390, 360, 340 and 308 px, lit and quiet, the chapter reads whole and the title
       # gives way, nothing overlaps and nothing moves between lit and quiet (DESIGN-RULES.md 7.1).
