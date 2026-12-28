@@ -32,7 +32,7 @@ export type Direction = 1 | -1
 export interface LiftedLeaf { draw(distance: number): void; letGo(turns: boolean): void }
 export interface PullPort {
   /** The page can be turned now, as far as anything open over it goes. */
-  free(): boolean
+  free(direction: Direction): boolean
   /** Changes when the reader goes, or asks to go, anywhere but where a pulled page takes it: a pull not lifted yet is over. */
   moves(): number
   /** Lifts the leaf at this height of the page. 'wait': its page is not ready yet. null: no page of text lies there. */
@@ -77,7 +77,7 @@ export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
     if (!left?.width || !right?.width || event.clientY < right.top || event.clientY > right.bottom) return null
     const direction: Direction = event.clientX > right.left ? 1 : -1
     const inside = direction > 0 ? right.right - event.clientX : event.clientX - left.left
-    return inside < -2 || inside > (event.pointerType === 'mouse' ? REACH.mouse : REACH.touch) || !port.free() ? null : { direction, top: right.top, width: right.width }
+    return inside < -2 || inside > (event.pointerType === 'mouse' ? REACH.mouse : REACH.touch) || !port.free(direction) ? null : { direction, top: right.top, width: right.width }
   }
   const point = (event: PointerEvent | null) => {
     const edge = event?.pointerType === 'mouse' && !event.buttons ? edgeAt(event) : null
@@ -104,7 +104,7 @@ export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
       if (pull.at !== 'waiting') return
       const { press } = pull
       if (port.moves() !== press.moves || resized(press)) { cancel(); return }
-      const leaf = port.free() ? port.lift(press.direction, press.y - press.top) : 'wait'
+      const leaf = port.free(press.direction) ? port.lift(press.direction, press.y - press.top) : 'wait'
       if (leaf === 'wait') { wait(); return }
       if (!leaf) { rest(); return }
       pull = { at: 'lifted', press, leaf, drawn: performance.now(), late: true }
@@ -163,7 +163,7 @@ export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
     const distance = (press.x - event.clientX) * press.direction, up = { at: event.timeStamp, x: event.clientX }
     const turns = turnsOver({ width: press.width, distance, speed: -press.direction * handSpeed(press.trail, up, STILL_MS), back: press.furthest - distance })
     if (was.at === 'lifted') was.leaf.letGo(turns)
-    else if (turns && port.moves() === press.moves && !resized(press) && port.free()) port.turn(press.direction)
+    else if (turns && port.moves() === press.moves && !resized(press) && port.free(press.direction)) port.turn(press.direction)
     // The click a browser makes of this press is nobody's.
     swallowed = performance.now() + 400
     event.preventDefault()

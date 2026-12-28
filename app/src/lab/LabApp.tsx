@@ -10642,13 +10642,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrChapterAwaited = () => nrAwaitedRef.current?.navigation === chapterNavigationRef.current && nrAwaitedRef.current.number !== book.chapterNumber
   const nrPullNow = useRef<Omit<NrPull, 'land'>>(null!)
   nrPullNow.current = {
-    free: () => !!nrSpreadLeaves && nrLayout === 'spread' && !nrSingle && !nrLoadingChapter && !initialResolving && !nrOpeningBusy && !nrFrontShown && !nrFront && !nrEndOpen && !chapterCoverTitle && !readerLoadError && !modern.wait
+    free: direction => !!nrSpreadLeaves && nrLayout === 'spread' && !nrSingle && !nrLoadingChapter && !initialResolving && !nrOpeningBusy && !nrFrontShown && (!nrFront || (nrDelight && direction > 0 && !!nrOpening?.flyPulls())) && !nrEndOpen && !chapterCoverTitle && !readerLoadError && !modern.wait
       && !nrReadTitlePair.current && !keyboardPageTurnsBlocked && !desktopAskOpen && !callOpen && !bookSwitcherOpen && !superMenuOpen && superSheet === null && accountPrompt === null,
     asked: () => chapterNavigationRef.current + nrChosenRef.current - nrSameTurnRef.current,
+    title: off => nrFront && nrOpening ? nrOpening.flyPull(off) : null,
     beside: direction => nrChapterAwaited() ? 'wait' : direction > 0 && modernBlocksNextRef.current ? null : nrBesideNow(direction),
     turn: direction => { if (nrChapterAwaited()) return; if (direction > 0) goNextRef.current(); else nrGoPrevRef.current() },
   }
-  const nrPull = useRef<NrPull>({ free: () => nrPullNow.current.free(), beside: direction => nrPullNow.current.beside(direction), turn: direction => nrPullNow.current.turn(direction), asked: () => nrPullNow.current.asked(), land: nrLandLeaf }).current
+  const nrPull = useRef<NrPull>({ free: direction => nrPullNow.current.free(direction), title: off => nrPullNow.current.title(off), beside: direction => nrPullNow.current.beside(direction), turn: direction => nrPullNow.current.turn(direction), asked: () => nrPullNow.current.asked(), land: nrLandLeaf }).current
   nrTurnsToCome.current.wait = direction => {
     if (!desktopSpread || !nrChapterTurnRef.current || !nrChapterAwaited()) return false
     const { turns } = nrTurnsToCome.current

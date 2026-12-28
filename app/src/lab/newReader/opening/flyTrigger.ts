@@ -28,6 +28,10 @@ export function fly(book: boolean, land: () => void): void {
 }
 /** The page turn forward; true when the flyleaf took it. */
 export const flyForward = (): boolean => !!ctl?.forward()
+/** A pull forward finds the title page, or chapter 1's first page right after it. */
+export const flyPulls = (): boolean => !!ctl?.pulls()
+/** The title page taken in the hand; `off` puts it back when something else turns it. */
+export const flyPull = (off: () => void) => ctl?.pull(off) ?? null
 /** Back from chapter 1's first page in Book mode: the flyleaf turns back over the endpaper (`land` brings the landing). */
 export function flyBack(): boolean {
   if (ctl) return ctl.back()
