@@ -48,6 +48,8 @@ const PAGE_ROOM = NR_ANSWER_ROOM
 
 /** The room a card in the notes column keeps for its answer when it opens low in the window. */
 const COLUMN_ROOM = 300
+/** The least a card level with its line gets on a phone held sideways: its head, three lines and its field. */
+const SIDEWAYS_ROOM = 170
 /** Make room for up to four more margin lines (17px × 1.45). Longer answers keep their own scroll. */
 const COLUMN_FIT = 100
 
@@ -275,8 +277,9 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     if (!lines && placement === 'column' && anchor?.columnFoot) {
       const host = document.querySelector('.lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader-paper')
       const right = host ? host.getBoundingClientRect().right : window.innerWidth - 352
-      const next = { left: right + gutter, top: columnBottom - card.offsetHeight }
-      setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 ? current : next)
+      // A phone held sideways has a narrower margin than the card's own width (its × stood off the screen, 28 Dec 2026).
+      const next = { left: right + gutter, top: columnBottom - card.offsetHeight, ...(sideways ? { width: Math.round(window.innerWidth - gutter * 2 - right), max: columnBottom } : {}) }
+      setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.width === next.width ? current : next)
       return
     }
     if (!lines) {
@@ -310,7 +313,8 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
       const columnTop = columnHost ? columnHost.getBoundingClientRect().top : 0
       // Room for an answer: a card opened low in the window opens higher, so an answer has room under its head.
       // Held sideways that room is the whole column: a saved card, whose answer is there, keeps level with its line instead.
-      const room = sideways && anchor?.fromNumber ? 0 : Math.min(COLUMN_ROOM, columnBottom - columnTop)
+      // Low on that short screen it rises just enough to be read (it ran off the foot, 28 Dec 2026).
+      const room = Math.min(sideways && anchor?.fromNumber ? SIDEWAYS_ROOM : COLUMN_ROOM, columnBottom - columnTop)
       const left = right + gutter, top = Math.max(columnTop, Math.min((lines.first.top + lines.first.bottom) / 2 - HEAD_AT, columnBottom - Math.max(card.offsetHeight, room)))
       // Full width to 24px from the window's right edge (owner ruling, Anders, 14 Dec 2026).
       const colWidth = sideways ? Math.round(window.innerWidth - gutter - left) : Math.round(Math.max(Math.min(240, window.innerWidth - 12 - left), window.innerWidth - 24 - left)) /* never past the window (an iPad upright) */

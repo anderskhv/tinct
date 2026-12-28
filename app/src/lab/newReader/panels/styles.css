@@ -308,6 +308,8 @@
 [data-new-reader="1"] .nr-tm.is-phone .nr-tm-row { height: 44px; }
 /* An own PDF on a phone held sideways shows the desktop's menu, taller than the screen: it scrolls, its last row clear of
    the player (27 Dec 2026). The phone's own drop scrolls in its .nr-panel-inner. */
+/* Any other panel there keeps to the screen too, and scrolls (28 Dec 2026: Appearance ran off its foot). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-panel.is-desktop > .nr-panel-body { max-height: calc(100dvh - var(--nr-header-h, 56px)); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
 @media (max-height: 560px) {
   [data-new-reader="1"] .nr-panel.is-desktop .nr-tm { box-sizing: border-box; max-height: calc(100dvh - var(--nr-header-h, 56px)); padding-bottom: 56px; overflow: hidden auto; overscroll-behavior: contain; }
 }

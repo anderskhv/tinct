@@ -51,7 +51,7 @@ export interface NrMoreListProps {
 export function NrMoreList(props: NrMoreListProps) {
   const t = useReaderText()
   const ref = useRef<HTMLDivElement | null>(null)
-  const [at, setAt] = useState<{ left: number; top: number } | null>(null)
+  const [at, setAt] = useState<{ left: number; top: number; max?: number } | null>(null)
   const sheet = props.variant === 'sheet'
   useLayoutEffect(() => {
     if (sheet) return
@@ -59,9 +59,11 @@ export function NrMoreList(props: NrMoreListProps) {
     const dots = bar?.querySelector('[data-testid="nr-selection-more"]')
     if (!bar || !list || !dots) return
     const box = bar.getBoundingClientRect()
-    const placed = props.place({ left: box.left, top: box.top, right: box.right, bottom: box.bottom, below: props.barBelow }, dots.getBoundingClientRect(), props.frame(), list.offsetWidth, list.offsetHeight)
+    // A phone held sideways is shorter than the list: it takes the height there is and scrolls.
+    const frame = props.frame(), room = frame.bottom - frame.top - 32, height = Math.min(list.offsetHeight, room)
+    const placed = props.place({ left: box.left, top: box.top, right: box.right, bottom: box.bottom, below: props.barBelow }, dots.getBoundingClientRect(), frame, list.offsetWidth, height)
     // The list is drawn inside the bar (it shares its dismissal): its place is relative to the bar.
-    setAt({ left: placed.left - box.left, top: placed.top - box.top })
+    setAt({ left: placed.left - box.left, top: placed.top - box.top, max: height < list.offsetHeight ? height : undefined })
   }, [sheet, props.barBelow])
   useLayoutEffect(() => {
     // The card itself takes focus (no ring drawn on a control nobody chose); Tab reaches × and the rows.
@@ -100,7 +102,7 @@ export function NrMoreList(props: NrMoreListProps) {
   if (!sheet) {
     return (
       <div ref={ref} className={`nr-more is-drop${at ? '' : ' is-measuring'}`} data-testid="nr-more" data-compare="anchored" data-anchor={selectionAnchor()}
-        role="menu" aria-label={t('bar.more')} style={{ left: at?.left ?? 0, top: at?.top ?? 0 }} onKeyDown={onKeyDown}>
+        role="menu" aria-label={t('bar.more')} style={{ left: at?.left ?? 0, top: at?.top ?? 0, ...(at?.max ? { maxHeight: at.max, overflowY: 'auto', overscrollBehavior: 'contain' } : {}) }} onKeyDown={onKeyDown}>
         {groups}
       </div>
     )
