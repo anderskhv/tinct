@@ -85,6 +85,12 @@ describe('recognising a scan, once its kind is known', () => {
     const back = deps({ state: 'paused', tier: 'premium', reason: 'premium_required' })
     expect(await recogniseScan('ab', back)).toBe('kept')
   })
+
+  it('goes on with a book the account holds no text of: every page was taken for blank, and is drawn again', async () => {
+    const d = deps({ state: 'failed', tier: 'premium', reason: 'no_text' })
+    expect(await recogniseScan('ab', d)).toBe('kept')
+    expect(d.run).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('a reading that others wait for', () => {
