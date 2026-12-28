@@ -25,6 +25,8 @@ import { useLabAutoOffline } from './useLabAutoOffline'
 import { useLabLibraryWarm } from './useLabLibraryWarm'
 import { offlineEditionKeys } from './labOfflineBook'
 import { footnotesInHand, useChapterFootnotes, type PlacedFootnote } from './labFootnotes'
+import { placeOwnFootnotes } from './userBook/ownFootnotes'
+import { editionSource } from './userBook/userEdition'
 import { LabFootnote, type OpenFootnote } from './LabFootnote'
 import { namesakesAt, resolveCharacter, wordSelectionOffsets } from '../services/characters/characterCards'
 import { LabBookSwitcher } from './LabBookSwitcher'
@@ -3712,7 +3714,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ? privateLibraryDestination(privateBook ? USER_BOOKS_SHELF_URL : `${LAB_LIBRARY_URL}${readerPreviewSearch(window.location.search)}`, sharedReader)
     : null)
   // Author footnotes, for the edition actually on the page; other editions never request any.
-  const chapterFootnotes = useChapterFootnotes(firstPageShown && !privateBook ? book.bookId : undefined, readerEditionKey, book.chapterNumber, readerParagraphs)
+  const editionFootnotes = useChapterFootnotes(firstPageShown && !privateBook ? book.bookId : undefined, readerEditionKey, book.chapterNumber, readerParagraphs)
+  // An own PDF's note numbers open their notes from its own text.
+  const ownFootnotesIn = useMemo(() => {
+    const own = privateBook ? registeredUserBook(book.bookId || '') : null
+    if (!own || editionSource(own) === 'epub') return null
+    const known = new Map<number, PlacedFootnote[]>()
+    return (chapter: number) => { if (!known.has(chapter)) known.set(chapter, placeOwnFootnotes(own.chapters, chapter)); return known.get(chapter)! }
+  }, [privateBook, book.bookId, readerParagraphs])
+  const chapterFootnotes = ownFootnotesIn && firstPageShown ? ownFootnotesIn(book.chapterNumber) : editionFootnotes
   const [openFootnote, setOpenFootnote] = useState<OpenFootnote | null>(null)
   const showFootnote = useCallback((note: PlacedFootnote, marker: HTMLElement) => {
     const rect = marker.getBoundingClientRect()
@@ -10700,7 +10710,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         ...deafText, readingPage: map.pages[index], nextReadingPage: spread.right != null ? map.pages[spread.right] : undefined,
         chapterPages: map.pages, paragraphs: map.paragraphs, chapterTitle: map.title, chapterNumber: chapter,
         chapterEnd: ends ? passageChapterEnd(chapter, map.title, map.endInFooter) : undefined,
-        ...(home ? null : { highlights: nrMarksIn(chapter), markedIndexes: new Set<number>(), footnotes: footnotesInHand(book.bookId || 'bible', readerEditionKey, chapter, map.paragraphs) }),
+        ...(home ? null : { highlights: nrMarksIn(chapter), markedIndexes: new Set<number>(), footnotes: ownFootnotesIn ? ownFootnotesIn(chapter) : footnotesInHand(book.bookId || 'bible', readerEditionKey, chapter, map.paragraphs) }),
         nextChapterOpening: opening ? { title: opening.title, chapterNumber: facing!.chapter, paragraphs: opening.paragraphs, page: opening.pages[0], highlights: highlightsApi.highlights, selectingRange: null, onPrimer: privateBook ? undefined : () => {} } : undefined,
         previousChapterEnding: spread.carried && carriedEndingCurrent ? { ...carriedEndingCurrent, highlights: highlightsApi.highlights, selectingRange: null } : undefined,
       })}</NewReaderSeamContext.Provider>,

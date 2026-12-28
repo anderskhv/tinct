@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { consumeDismissGesture } from '../utils/consumeDismissGesture'
 import type { PlacedFootnote } from './labFootnotes'
 
@@ -33,6 +33,22 @@ export function LabFootnote({ open, onClose }: { open: OpenFootnote; onClose: ()
     return () => { window.removeEventListener('pointerdown', outside, true); window.removeEventListener('keydown', onKey, true) }
   }, [])
   useEffect(() => { ref.current?.focus({ preventScroll: true }) }, [open.note.id])
+  // An own book's: above or below its number and never over it, whatever its length: a long note scrolls in the room there
+  // is. The popup's touch styles read their place from these two properties, and stand at the top of the page without them.
+  useLayoutEffect(() => {
+    const box = ref.current
+    if (!box || !open.note.inText) return
+    const edge = 12
+    box.style.maxHeight = `${Math.max(120, (open.showBelow ? window.innerHeight - open.y : open.y) - edge)}px`
+    const { offsetWidth: width, offsetHeight: height } = box
+    const left = `${Math.max(edge, Math.min(open.x - width / 2, window.innerWidth - width - edge))}px`
+    const top = `${open.showBelow ? open.y : Math.max(edge, open.y - height)}px`
+    box.style.transform = 'none'
+    box.style.left = left
+    box.style.top = top
+    box.style.setProperty('--anchored-popup-x', left)
+    box.style.setProperty('--anchored-popup-y', top)
+  }, [open])
   return (
     <div
       ref={ref}
