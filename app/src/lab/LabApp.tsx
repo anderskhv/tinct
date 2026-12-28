@@ -303,7 +303,7 @@ import { isShakespearePhone } from './labShakespeare'
 import { BOOKS, getBook } from '../data/bookRegistry'
 import { useLabReadingMemory } from '../readingMemory/useLabReadingMemory'
 import { isUserBookId, ownBookOpenUrl, USER_BOOKS_SHELF_URL, userBookHex } from './userBook/userBookId'
-import { registerUserBook, userBookLabSource } from './userBook/userBookSource'
+import { registerUserBook, registeredUserBook, userBookLabSource } from './userBook/userBookSource'
 import { userBookLangAttribute } from './userBook/userBookLanguage'
 import { readUserBookPlace, writeUserBookPlace } from './userBook/userBookPlace'
 import { flushOwnPlaces, noteOwnPlace, notePdfPlace } from './userBook/ownSync'
@@ -1943,12 +1943,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     audioTitle: book.audioTitle,
       chapters: book.chapters,
   }))
-  // An own book is read without its footnote numbers: the same words in the same places (userBook/noteMarks.ts).
+  // An own book is read without its footnote numbers and the notes at a chapter's end: the same words in the same places (userBook/noteMarks.ts).
   const listenText = useMemo(() => {
-    const paragraphs = privateBook ? withoutNoteMarks(listenSource.paragraphs) : listenSource.paragraphs
+    const paragraphs = privateBook
+      ? withoutNoteMarks(listenSource.paragraphs, registeredUserBook(listenSource.bookId)?.chapters.find(chapter => chapter.number === listenSource.chapterNumber)?.notes)
+      : listenSource.paragraphs
     if (paragraphs === listenSource.paragraphs) return { paragraphs, followParagraphs: listenSource.followParagraphs }
     return { paragraphs, followParagraphs: listenSource.followParagraphs.map(item => ({ ...item, text: paragraphs[item.index] ?? item.text })) }
-  }, [privateBook, listenSource.paragraphs, listenSource.followParagraphs])
+  }, [privateBook, listenSource.bookId, listenSource.chapterNumber, listenSource.paragraphs, listenSource.followParagraphs])
   const [browseWhileListening, setBrowseWhileListening] = useState(false)
   const [audioChapterTransitioning, setAudioChapterTransitioning] = useState(false)
   const audioChapterCompleteRef = useRef<() => boolean>(() => false)
