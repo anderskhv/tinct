@@ -226,12 +226,13 @@ export function NrContents(props: NrContentsProps) {
   const trimmed = query.trim()
   const historyLine = props.historyStatus === 'loading' ? t('contents.historyLoading') : props.historyStatus === 'unavailable' ? t('contents.historyLocal') : null
   // S7 (F132, F133): in the Bible a reference ("Prov 28") goes to its chapter.
-  const reference = bible && scope !== 'chats' ? later?.parseBibleReference(trimmed, props.sections) ?? null : null
+  const reference = useMemo(() => bible && scope !== 'chats' ? later?.parseBibleReference(trimmed, props.sections) ?? null : null, [bible, scope, later, trimmed, props.sections])
+  const openReference = useRef<(() => void) | null>(null)
   const searchBody = (): ReactNode => {
     if (!trimmed) return <p className="nr-c-quiet" data-testid="nr-search-status"><i>{t('contents.searchEmpty')}</i></p>
     if (reference && later) return <later.NrBibleSearch reference={reference} editionKey={editionKey} titles={new Map(chapters.map(chapter => [chapter.number, chapter.title]))}
       loaded={data?.chapters.find(chapter => chapter.number === reference.chapters[reference.at])?.paragraphs ?? null}
-      finished={props.finished} onSelectChapter={props.onSelectChapter} />
+      finished={props.finished} onSelectChapter={props.onSelectChapter} onOpenPassage={props.onOpenPassage} openChosen={openReference} />
     const lines: ReactNode[] = []
     // R-133: production's history line stands in the Chats scope (F131), not over the book's results (F313).
     if (scope === 'chats' && historyLine) lines.push(<p key="history" className="nr-c-quiet" data-testid="nr-search-status"><i>{historyLine}</i></p>)
@@ -487,7 +488,7 @@ export function NrContents(props: NrContentsProps) {
       <label className="nr-c-field"><SearchGlyph />
         <WritingLabel text="Search" />
         <input ref={inputRef} name="tc-reader-search" type="search" autoComplete="off" data-testid="nr-search-input" aria-label={bible ? t('nr.contents.search') : t('contents.searchField', { title: props.title })}
-          onKeyDown={event => { if (event.key === 'Enter' && reference) { event.preventDefault(); props.onSelectChapter(reference.chapters[reference.at]) } }}
+          onKeyDown={event => { if (event.key === 'Enter' && reference) { event.preventDefault(); openReference.current?.() } }}
           placeholder={t('contents.searchPlaceholder')} value={query} onChange={event => setQuery(event.target.value)} />
       </label>
       <button type="button" className="nr-c-icon is-close" data-testid={bible ? 'nr-close' : 'nr-panel-close'} aria-label={t('nr.contents.close')} onClick={onClose}><CloseGlyph /></button>
