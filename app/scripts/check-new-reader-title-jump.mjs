@@ -21,6 +21,7 @@ const SURFACES = [
   { name: 'ipad-upright', size: [834, 1112], agent: IPAD, tablet: true, bar: true },
   { name: 'ipad-sideways', size: [1194, 790], agent: IPAD, tablet: true },
   { name: 'phone', size: [390, 844], agent: IPHONE, touch: true },
+  { name: 'phone-sideways', size: [844, 390], agent: IPHONE, touch: true },
 ].filter(surface => !only || only.includes(surface.name))
 const BOOK = 'frankenstein', BEGUN = 3, CHOSEN = 8, FOUND = 10
 const highlight = { id: 'hl_1766900000000_qa', bookId: BOOK, editionKey: 'original-en', chapterNumber: CHOSEN, paragraphIndex: 2, fromWord: 0, endParagraphIndex: 2, toWord: 5, color: 'gold', kept: true, text: 'qa', updatedAt: 1766900000000 }
@@ -54,6 +55,11 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
       for (let i = 0; i < 9 && !(await pill.isVisible() && await pill.isEnabled()); i++) {
         if (touch) await page.touchscreen.tap(surface.size[0] - 30, Math.round(surface.size[1] * .6)); else await page.keyboard.press('ArrowRight')
         await page.waitForTimeout(1300)
+      }
+      // On its side a phone's bar slides away; read on and back a little, it comes down.
+      if (surface.name === 'phone-sideways') for (let i = 0; i < 18; i++) {
+        await page.evaluate(by => { const text = document.querySelector('[data-testid="continuous-reader"]'); text.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: by })); text.scrollBy(0, by) }, i < 12 ? 60 : -30)
+        await page.waitForTimeout(i === 17 ? 900 : 40)
       }
       await press(pill); await page.waitForTimeout(400)
       // A quiet bar on the phone only lights up at the first tap.
