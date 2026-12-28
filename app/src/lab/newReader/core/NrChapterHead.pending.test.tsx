@@ -29,6 +29,21 @@ it.each([false, true])('prints an article author on the opening only and keeps b
   unmount()
 })
 
+it('sets the whole book’s line under the title and the chapter’s own line, on an own book’s first chapter only', () => {
+  const chapters = [{ number: 1, title: 'The Lamp' }, { number: 2, title: 'The Shade' }]
+  const value = { layout: 'spread', bookId: 'userbook-example', chapters, liveChapter: 1, firstParagraph: () => '', plainOpening: () => true,
+    creditLines: (chapter: number) => chapter === 1 ? 1 : 0, headAids: (chapter: number) => chapter === 1 ? <div className="nr-primer-line nr-own-whole" /> : null } as unknown as NrSeam
+  const head = (title: string) => <NewReaderSeamContext.Provider value={value}><article><NrChapterHead title={title} /></article></NewReaderSeamContext.Provider>
+  const { container, rerender, unmount } = render(head(chapters[0].title))
+  const first = container.querySelector('.nr-chapter-head')!
+  expect([...first.children].map(child => child.className.trim())).toEqual(['lab-passage-headline nr-head-chapter', 'nr-primer-line', 'nr-primer-line nr-own-whole'])
+  expect(first.getAttribute('data-nr-credits')).toBe('2')
+  rerender(head(chapters[1].title))
+  expect(container.querySelector('.nr-own-whole')).toBeNull()
+  expect(container.querySelector('.nr-chapter-head')!.hasAttribute('data-nr-credits')).toBe(false)
+  unmount()
+})
+
 it('ignores a yielded hyphenation trial when measuring the initial below a letter’s address', async () => {
   const title = 'Letter 1'
   const value = {

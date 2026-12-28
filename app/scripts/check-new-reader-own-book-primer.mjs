@@ -2,10 +2,10 @@
 /**
  * The whole book's Primer on a reader's own book in the new reader (Anders, 10 Dec 2026: "book-level primers are
  * missing from your own books"), on the built dist with the switch on. A library book has "⁂ the whole book · primer ·
- * summary" on its title page; an own book of two or more chapters has the same line above its first chapter's head.
+ * summary" on its title page; an own book of two or more chapters has the same line in its first chapter's head.
  * For an own EPUB, a pasted text and a PDF made a Tinct text, at 1440 × 900 (and the EPUB at 390 × 844):
  *
- *   1. the line shows above the first chapter's head, with its primer and summary links; no other chapter has it;
+ *   1. the line shows in the first chapter's head, under its title (Anders, 28 Dec 2026), with its primer and summary links; no other chapter has it;
  *   2. primer opens the chapter primers' card and is made through the chapter primers' route (the companion's primer,
  *      `/api/chat`, answered here by a stub: no model is reached), as the unit "book" with every chapter as a page;
  *   3. the card shows the stub's beats, and the primer is kept on this device as the chapters' primers are
@@ -226,15 +226,15 @@ async function run(browser, name, { phone = false, spread = false } = {}) {
     await first.context.close()
     return
   }
-  ok(`${tag}: "⁂ the whole book · primer · summary" stands above the first chapter's head`, await visibleLine(page)
+  ok(`${tag}: "⁂ the whole book · primer · summary" stands in the first chapter's head`, await visibleLine(page)
     && info.heads.every(head => head.line === (head.chapter === String(info.heads[0]?.chapter)))
     && /the whole book\s*·\s*primer\s*·\s*summary/i.test((await line(page).first().innerText()).replace(/\s+/g, ' ')), info.heads)
   const geometry = await page.evaluate(() => {
     const whole = document.querySelector('[data-testid="nr-whole-book-line"]')?.getBoundingClientRect()
     const unit = whole && document.querySelector('[data-testid="nr-whole-book-line"]')?.closest('[data-testid="nr-chapter-head"]')?.querySelector('[data-testid="nr-head-chapter"]')?.getBoundingClientRect()
-    return whole && unit ? { line: Math.round(whole.bottom), head: Math.round(unit.top) } : null
+    return whole && unit ? { line: Math.round(whole.top), head: Math.round(unit.bottom) } : null
   })
-  ok(`${tag}: the line is above the chapter's "CHAPTER 1."`, !!geometry && geometry.line <= geometry.head, geometry)
+  ok(`${tag}: the line is under the chapter's "CHAPTER 1."`, !!geometry && geometry.line >= geometry.head, geometry)
   await page.screenshot({ path: path.join(output, `${shot}-entry.png`) })
 
   // Primer: the chapter primers' card, made through their route, as the whole book.

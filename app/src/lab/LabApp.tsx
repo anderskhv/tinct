@@ -263,7 +263,7 @@ import { isResumeListenCommand, resolveLabPlaybackSkip, type LabPlaybackSkip } f
 import { LabParagraphListen, LISTEN_OFFER_MS } from './LabParagraphListen'
 import { boxOnScreen, firstSentenceStartOnPage, firstSentenceStartOnScreen, sentenceStartTest, type ScreenWord, type SentenceStartTest } from './labListenFromHere'
 import { isPlayText, isPlayBook } from './labVerseLines'
-import { paragraphSetRagged } from './labParagraphStyle'
+import { paragraphSetRagged, titleCreditLines } from './labParagraphStyle'
 import { adjacentPageIndex, applyPaintShrink, canUseLabPageBudget, chapterHearingPages, chapterPageSegments, chapterPageTail, clampedChapterProgress, cutPageTailTo, followOnReadingPage, growPageByFirstOmittedWord, growPageByWords, growPaintedPageIfSlack, labChapterPageStartPercent, labChapterProgress, labNavPageList, labPageBudgetFromMetrics, leftoverWordCount, listeningSentenceStart, pageAnchorOf, pageIndexForPlace, reflowAfterCut, restorePageIndexForAnchor, sameChapterPages, snapShrinkEndToSentence, spreadIndexForPlace, tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
 import { SelectionPopup, type PopupMode, type SelectionInfo } from '../components/reader/SelectionPopup'
 import { useDefine } from '../components/reader/useDefine'
@@ -10375,7 +10375,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const onScreen = (selector: string) => [...document.querySelectorAll(selector)].find(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight }) ?? null
       // A card opened from a Bible book's title page hangs on that page's own "primer · summary" line, not chapter 1's.
       const head = card.titlePage ? '[data-testid="nr-half-title"]' : `[data-testid="nr-chapter-head"][data-chapter="${card.chapterNumber}"]`
-      // An own book's whole-book Primer hangs on its line above the first chapter's head (NrOwnWholeBook).
+      // An own book's whole-book Primer hangs on its line in the first chapter's head (NrOwnWholeBook).
       const whole = privateBook && card.chapterNumber === OWN_BOOK_PRIMER_CHAPTER ? '[data-testid="nr-whole-book-line"]' : null
       const link = whole ? `${whole} [data-testid="nr-primer-line-${card.kind}"]`
         : card.at === 'end' ? '[data-testid="nr-chapter-end-summary"]' : `${head} [data-testid="nr-primer-line"] [data-testid="nr-primer-line-${card.kind}"]`
@@ -10446,14 +10446,17 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               onSummary={(number, name) => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name)} />
             : null
         }
-      // An own book of two or more chapters: "⁂ the whole book · primer · summary" above its first chapter's head, in the
-      // title page's place (NrOwnWholeBook; Anders, 10 Dec 2026).
-      : ownWholeBookChapters
-        ? (chapterNumber, measuring) => chapterNumber === book.chapters[0]?.number
-          ? <nr.NrOwnWholeBook measuring={measuring} open={nrChapterCard?.chapterNumber === OWN_BOOK_PRIMER_CHAPTER ? nrChapterCard.kind : null}
-            onPrimer={() => openOwnBookPrimerRef.current()} onSummary={() => nrOpenBookCardRef.current('summary')} />
-          : null
-        : undefined,
+      : undefined,
+    // An own book of two or more chapters: "the whole book · Primer · Summary" under its first chapter's title and the
+    // author lines that belong to it (NrOwnWholeBook; Anders, 28 Dec 2026: "should be under the title as they are in
+    // library books").
+    headAids: ownWholeBookChapters
+      ? (chapterNumber, measuring) => chapterNumber === book.chapters[0]?.number
+        ? <nr.NrOwnWholeBook measuring={measuring} open={nrChapterCard?.chapterNumber === OWN_BOOK_PRIMER_CHAPTER ? nrChapterCard.kind : null}
+          onPrimer={() => openOwnBookPrimerRef.current()} onSummary={() => nrOpenBookCardRef.current('summary')} />
+        : null
+      : undefined,
+    creditLines: privateBook ? chapterNumber => chapterNumber === book.chapters[0]?.number ? titleCreditLines(nrChapterParagraphs(chapterNumber)) : 0 : undefined,
     articleAuthor: linkedArticle ? userBook?.edition.author?.trim() : undefined,
     headSource: ownPdf && userBook ? (book.chapterNumber === 1 && userBook.edition.author && (/^Pages \d+[-–]\d+$/i.test(userBook.edition.chapters[0]?.title ?? '') || userBook.edition.chapters[0]?.title === nrBookTitle)
       ? userBook.edition.author : nr.ownPdfSource(userBook.edition, ui)) : null,
