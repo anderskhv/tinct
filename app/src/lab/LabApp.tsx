@@ -10575,8 +10575,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [nrFront, nrFrontSurface])
   useEffect(() => {
     // The top bar returns on the first turn inside chapter 1, or on any move away from its first page.
-    if (nrFront?.mode === 'land' && (!nrAtBookStart || readingPageIndex !== 0)) setNrFront(null)
-  }, [nrFront, nrAtBookStart, readingPageIndex])
+    // Text that scrolls has no page to turn: there it returns with chapter 1 itself (a phone held sideways had no bar).
+    if (nrFront?.mode === 'land' && (!nrAtBookStart || readingPageIndex !== 0 || (continuousReader && !nrFront.fresh))) setNrFront(null)
+  }, [nrFront, nrAtBookStart, readingPageIndex, continuousReader])
   // The book opening (newReader/opening/openingRun.ts, drawn before the app ran) swings onto the landing once it is laid
   // out: chapter 1's first page, the title page beside it on the spread, the book's finest drawings settled. When the
   // landing goes first (a later place, not a first opening after all), the opening leaves instead.
