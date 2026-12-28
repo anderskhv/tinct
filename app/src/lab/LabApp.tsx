@@ -10596,6 +10596,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrTitleCanPair = nrFrontSurface === 'spread' && nrFrontEditions.length === 2 && nrComparePartnerKeys.length === 1
   const nrTitleBoth = nrTitleCanPair && !!nrTitlePair && nrTitlePair === nrFront && (nrFrontShown || nrLandingLeaf)
   nrReadTitlePair.current = nrTitleBoth ? () => nrOpenCompare(nrComparePartnerKeys[0]) : null
+  const nrFinishFront = useCallback(() => {
+    if (nrReadTitlePair.current) nrReadTitlePair.current()
+    else setNrFront(nrFrontSurface === 'sheet' || (nrFront?.mode === 'open' && nrFront.revisit) ? null : { mode: 'land', fresh: false })
+  }, [nrFrontSurface, nrFront])
+  const nrSheetSwipe = nrLibraryBook && nrFrontSurface === 'sheet' && !nrOpeningBusy && !commandOverlay
+    && !keyboardPageTurnsBlocked && !nrEditionOpen && !desktopAskOpen && !callOpen && readerReady
+    ? nrFrontShown ? 'title' : continuousReader && nrAtBookStart ? 'chapter' : null
+    : null
+  useEffect(() => {
+    const root = labRootRef.current
+    if (!root || !nrOpening || !nrSheetSwipe) return
+    return nrOpening.watchSheetSwipe(root, nrSheetSwipe, nrSheetSwipe === 'title'
+      ? nrFinishFront : () => setNrFront({ mode: 'open', startAtEnd: true }))
+  }, [nrOpening, nrSheetSwipe, nrFinishFront, book.bookId])
   const nrTitleChoices = {
     both: nrTitleBoth,
     aidOpen: nrTitleAidOpen,
@@ -11180,7 +11194,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onBack={nrLeave}
         onLayout={onNrFrontLayout}
         // Past the margin reader's front matter: the margin reader itself at chapter 1, as it opens with no front matter.
-        onFinish={() => nrReadTitlePair.current ? nrReadTitlePair.current() : setNrFront(nrFrontSurface === 'sheet' || (nrFront?.mode === 'open' && nrFront.revisit) ? null : { mode: 'land', fresh: false })}
+        onFinish={nrFinishFront}
       />}
       {nrLandingLeaf && nrOpening && <nrOpening.NrFrontMatter
         surface="spread" landing bookId={book.bookId || 'bible'} title={nrBookTitle} subtitle={nrSubtitle} editions={nrFrontEditions}

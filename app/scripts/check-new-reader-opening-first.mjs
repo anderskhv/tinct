@@ -26,23 +26,24 @@
  * the server here answers every /api/ itself (empty), and the browser can resolve no host but this one
  * (--host-resolver-rules). Service workers are blocked. Nothing leaves the machine.
  *
- *   node scripts/check-new-reader-opening-first.mjs [--out artifacts/new-reader/opening-first] [--only phone,book,scroll]
+ *   node scripts/check-new-reader-opening-first.mjs [--out artifacts/new-reader/opening-first] [--only phone,book,scroll,touch]
  *   (NEW_READER_DIST=<dir> for another build)
  */
 // The opening that changes page (the one Scroll, a phone and ?openingFrame=0 have). The reader over the library: check-new-reader-frame.mjs.
-import { chromium, webkit } from '@playwright/test'
+import { chromium, devices, webkit } from '@playwright/test'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
+import { readerContext } from './lib/newReaderDist.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
 const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
 const OUT = path.resolve(option('--out', 'artifacts/new-reader/opening-first'))
-const ONLY = option('--only', 'phone,book,scroll').split(',')
+const ONLY = option('--only', 'phone,book,scroll,touch').split(',')
 fs.mkdirSync(OUT, { recursive: true })
 const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
 if (!fs.existsSync(path.join(dist, 'app.html'))) throw new Error(`no ${dist}/app.html; run npm run build`)
@@ -219,6 +220,49 @@ for (const item of CASES) {
   } finally {
     await browser.close()
   }
+}
+if (ONLY.includes('touch')) {
+  const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'], executablePath: process.env.PW_CHROMIUM }))
+  try {
+    const context = await readerContext(browser, origin, { phone: true, viewport: { width: 810, height: 986 }, userAgent: devices['iPad Pro 11'].userAgent })
+    const page = await context.newPage()
+    const session = await context.newCDPSession(page)
+    const swipe = async (from, to) => {
+      const point = y => [{ x: 175, y }]
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(from) })
+      for (let i = 1; i <= 8; i++) {
+        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(from + (to - from) * i / 8) })
+        await page.waitForTimeout(35)
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await page.waitForTimeout(500)
+    }
+    await page.goto(`${origin}/library?book=frankenstein&sharedReader=1&newReader=1`)
+    await page.locator('#hero-book canvas[data-painted]').tap()
+    const sheet = page.locator('.nr-front.is-sheet')
+    await page.waitForSelector('.lab[data-reader-ready="true"][data-nr-scroll="1"]:not([data-nr-scroll-open]) .nr-front.is-sheet')
+    await page.waitForSelector('#nr-opening', { state: 'detached' })
+    await sheet.evaluate(el => { el.scrollTop = 0 })
+    const scrolls = await sheet.evaluate(el => el.scrollHeight > el.clientHeight + 2)
+    if (scrolls) {
+      await swipe(620, 200)
+      check('iPad: the swipe that scrolls to the foot does not also leave the title', await sheet.isVisible())
+    }
+    await page.touchscreen.tap(175, 620)
+    check('iPad: a tap stays on the sheet, with no reading position', await sheet.isVisible() &&
+      await page.evaluate(() => !JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books?.frankenstein))
+    await swipe(620, 200)
+    const first = await page.evaluate(() => !document.querySelector('.nr-front.is-sheet') &&
+      document.querySelector('.continuous-reader')?.scrollTop === 0 && document.querySelector('.lab')?.dataset.chapter === '1')
+    check('iPad: an upward swipe at the foot opens the first line of the first chapter', first)
+    if (first) {
+      await swipe(200, 620)
+      check('iPad: a downward swipe at the start returns to the foot of the title', await sheet.isVisible() &&
+        await sheet.evaluate(el => el.scrollTop + el.clientHeight >= el.scrollHeight - 2))
+    }
+  } catch (error) {
+    check('iPad: the touch opening ran', false, String(error).slice(0, 400))
+  } finally { await browser.close() }
 }
 // Safari lays the board out at each size of the flight instead of scaling it: the painting must stay on it (23 Dec 2026:
 // placed in pixels of the landed board, it flew beside the board's left edge).
