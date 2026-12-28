@@ -10880,7 +10880,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrOpeningLands = nrFrontLand || nrFirstFront
   // Book mode (leather book, 16 Dec 2026): the opening's state machine is a lazy chunk (newReader/opening/flyTrigger.ts,
   // delight/flyController.ts), which reads the reader's state from the root's attributes after each render.
-  useEffect(() => { nrOpening?.fly(nrDelight, () => setNrFront({ mode: 'land', fresh: false })) })
+  useEffect(() => { nrOpening?.fly(nrDelight, () => setNrFront({ mode: 'land', fresh: false }), () => turnPage(1)) })
   useEffect(() => {
     if (nrOpening && !nrOpeningLands) nrOpening.openingAbort()
   }, [nrOpening, nrOpeningLands])

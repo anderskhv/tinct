@@ -162,6 +162,10 @@ const cases = {
     check((await t.look()).leaf > 0, 'and the page after it by the same corner', await t.look())
     await lift(); await t.rest(2500)
     check((await t.look()).folios === '2,3', 'which turns once too', await t.look())
+    for (let i = 0; i < 2; i++) { await t.page.keyboard.press('ArrowLeft'); await t.rest(2500) }
+    lift = await t.finger(.5); await lift()
+    await t.page.touchscreen.tap(t.box.right - 60, t.from.y - 140); await t.rest(3000)
+    check((await t.look()).folios === '2,3', 'a tap while the title page falls turns the page after it', await t.look())
   },
   resized: async t => {
     await t.press(); await t.to(.5); await t.page.setViewportSize({ width: width - 120, height: height - 40 }); await t.rest(1500); await t.up(); await t.rest(1200)

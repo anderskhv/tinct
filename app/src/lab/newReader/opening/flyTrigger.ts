@@ -10,18 +10,20 @@ let ctl: FlyController | null = null
 let loading = false
 let backWanted = false
 let landing = () => {}
+let next = () => {}
 
 /**
  * After each render: `book` when Book mode's landing is up; a book the library flew back to its page (marked in <head>
  * by openingRun.ts) wants it too. `land` brings the landing back (LabApp: setNrFront({ mode: 'land', fresh: false })).
  */
-export function fly(book: boolean, land: () => void): void {
+export function fly(book: boolean, land: () => void, turn: () => void): void {
   landing = land
+  next = turn
   if (ctl) { ctl.update(); return }
   if (loading || !(book || document.documentElement.getAttribute('data-nr-delight-opening') === 'flight-return')) return
   loading = true
   void import('../delight/flyController').then((m) => {
-    ctl = m.flyController({ ready: () => openingReady('spread'), land: () => landing() })
+    ctl = m.flyController({ ready: () => openingReady('spread'), land: () => landing(), next: () => next() })
     if (backWanted) { backWanted = false; ctl.back() }
     ctl.update()
   }, () => { loading = false })

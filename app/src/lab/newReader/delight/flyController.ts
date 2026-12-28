@@ -56,6 +56,8 @@ export interface FlyHooks {
   ready: () => void
   /** Back onto the landing (LabApp: setNrFront({ mode: 'land', fresh: false })). */
   land: () => void
+  /** The reader's own turn forward, as a key makes it. */
+  next: () => void
 }
 
 type Stage = 'pending' | 'flyleaf' | 'first' | 'back' | null
@@ -158,7 +160,10 @@ export function flyController(hooks: FlyHooks) {
     const from = touch, point = event.changedTouches[0]
     touch = null
     const book = h.root()?.querySelector('.lab-page-wrap')?.getBoundingClientRect()
-    if (from && point && book && turnsFlyleaf(from, { x: point.clientX, y: point.clientY }, book)) api.forward()
+    if (from && point && book && turnsFlyleaf(from, { x: point.clientX, y: point.clientY }, book)) {
+      // Tapped while a lifted title page still falls: it lands, and the page after it turns.
+      if (putBack) h.next(); else api.forward()
+    }
   }
   window.addEventListener('touchstart', onTouchStart, { passive: true })
   window.addEventListener('touchend', onTouchEnd, { passive: true })
