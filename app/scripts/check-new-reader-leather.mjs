@@ -501,8 +501,9 @@ async function turns(base, layout, label) {
   const busy = async () => (await cdp.send('Performance.getMetrics')).metrics.find(m => m.name === 'TaskDuration').value * 1000
   const out = []
   let leafGrain = null
-  for (let i = 0; i < 6; i++) {
-    const key = i < 3 ? 'ArrowRight' : 'ArrowLeft'
+  // One key a turn, as a reader's: four spreads to the chapter's end, into the next chapter, and back again.
+  for (let i = 0; i < 10; i++) {
+    const key = i < 5 ? 'ArrowRight' : 'ArrowLeft'
     const from = await busy()
     const sample = await page.evaluate(async key => {
       const longTasks = []
@@ -522,7 +523,6 @@ async function turns(base, layout, label) {
       requestAnimationFrame(tick)
       await new Promise(resolve => requestAnimationFrame(resolve))
       document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
-      window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
       await new Promise(resolve => setTimeout(resolve, 750))
       running = false
       observer.disconnect()
