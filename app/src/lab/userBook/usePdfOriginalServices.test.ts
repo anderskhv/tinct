@@ -313,7 +313,8 @@ it('starts the voice at a selected word, or at the first sentence that begins on
   // Only page 1's footer on screen, or a sheet whose words are not there: the next words after it, or that sheet's own.
   expect(await service.listenFromScreen([{ page: 1, words: [0, 1, 2, 3, 4, 5] }])).toBe(true)
   expect(play).toHaveBeenLastCalledWith({ chapterNumber: 2, paragraphIndex: 0, wordIndex: 0 })
-  expect(await service.listenFromScreen([{ page: 1, words: [] }])).toBe(true)
+  // Two pages on screen, neither drawn yet: the page the reader is on, not the one below it.
+  expect(await service.listenFromScreen([{ page: 1, words: [], here: true }, { page: 2, words: [] }])).toBe(true)
   expect(play).toHaveBeenLastCalledWith({ chapterNumber: 1, paragraphIndex: 0, wordIndex: 0 })
   service.dispose()
 })

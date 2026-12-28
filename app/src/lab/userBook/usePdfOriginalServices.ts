@@ -482,7 +482,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
    * Listen from here when the reader has moved off the voice (the text reader's pills): the first sentence that begins
    * on screen, in the order the voice reads (pages top to bottom), else the first word read on screen.
    */
-  listenFromScreen = async (pages: Array<{ page: number; words: number[] }>): Promise<boolean> => {
+  listenFromScreen = async (pages: Array<{ page: number; words: number[]; here?: boolean }>): Promise<boolean> => {
     if (!this.trusted() || !this.player || this.player.snapshot().available === false) return false
     this.player.prime?.()
     for (const { page, words } of pages) {
@@ -502,10 +502,12 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
       }
       if (first !== null) return this.startAt(page, first)
     }
-    // Nothing read aloud is on screen (a cover, a full-page picture): the next words after it.
+    // Nothing read aloud is on screen. A page without words there may only not be drawn yet: the reader's own page first,
+    // read from its top, or from the next words when it has none (a cover, a full-page picture).
+    const blank = pages.filter(({ words }) => !words.length), next = blank.find(({ here }) => here) ?? blank[blank.length - 1]
+    if (next) return this.listenAt(next.page, null)
     const last = pages[pages.length - 1]
-    if (!last) return false
-    return last.words.length && last.page < this.pages ? this.startAt(last.page + 1, 0) : this.listenAt(last.page, null)
+    return !!last && this.startAt(Math.min(this.pages, last.page + 1), 0)
   }
   get audio(): PdfOriginalReaderServices['audio'] {
     if (!this.trusted() || !this.player) return undefined
