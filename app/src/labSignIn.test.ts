@@ -483,7 +483,7 @@ describe('completed authentication', () => {
     release(); await flush()
     auth.verifyOtp.mockResolvedValueOnce({ data: { session: null }, error: { message: 'Token has expired or is invalid', code: 'otp_expired', status: 403 } })
     await typeCode('111111')
-    expect(document.querySelector('[data-auth-status]')!.textContent).toBe('That code has expired. Send a new one.')
+    expect(document.querySelector('[data-auth-status]')!.textContent).toBe('That code did not work, or it has expired. Check it, or send a new one.')
     expect(document.querySelector<HTMLInputElement>('[data-code-input]')!.value).toBe('')
     expect(mode()).toBe('code')
   })
