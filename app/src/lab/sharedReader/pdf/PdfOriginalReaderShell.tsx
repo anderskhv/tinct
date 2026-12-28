@@ -122,7 +122,7 @@ export interface PdfOriginalReaderServices {
   /** Listen from here on a selection: the voice starts at this rendered word of the page (null: the page's start). */
   listenAt?: (page: number, word: number | null) => Promise<boolean>
   /** Listen from here off the voice: the first sentence that begins among these on-screen rendered words, page by page. */
-  listenFromScreen?: (pages: Array<{ page: number; words: number[] }>) => Promise<boolean>
+  listenFromScreen?: (pages: Array<{ page: number; words: number[]; here?: boolean }>) => Promise<boolean>
   TalkCard?: ComponentType<{ page: number; text: string; selectedText?: string; reference?: string; onClose: () => void }>
 }
 export interface PdfOriginalReaderShellProps extends Pick<PdfOriginalSurfaceProps, 'bytes' | 'initialPlace' | 'onVisiblePlace' | 'onDocument' | 'onSelection'> {
@@ -516,7 +516,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     const view = readerView()
     const onScreen = [...scrollHost.querySelectorAll<HTMLElement>('.pdf-original__page[data-page]')]
       .filter(sheet => boxOnScreen(sheet.getBoundingClientRect(), view))
-      .map(sheet => ({ page: Number(sheet.dataset.page), words: pdfRenderedWordsIn(sheet.querySelector('.pdf-original__text') ?? sheet, view.top, view.bottom) }))
+      .map(sheet => ({ page: Number(sheet.dataset.page), words: pdfRenderedWordsIn(sheet.querySelector('.pdf-original__text') ?? sheet, view.top, view.bottom), here: Number(sheet.dataset.page) === place.page }))
       .sort((a, b) => a.page - b.page)
     listenTried.current = true
     void services.listenFromScreen(onScreen)
