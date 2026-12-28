@@ -1,5 +1,5 @@
 /**
- * Quiz me for a reader's own PDF in the new reader (DESIGN-RULES.md 8.5; NEW-BEHAVIOUR.md N-63; STATES.md F335–F337):
+ * Quiz me on a selected passage in the new reader (Anders, 28 Dec 2026; DESIGN-RULES.md 8.5; NEW-BEHAVIOUR.md N-63; STATES.md F335–F337):
  * "⁂ quiz me ×" in the one AI card (slice S4's shell, handed in as `Shell`, so this file never loads the AI chunk), its
  * body three open questions one at a time, never multiple choice. "Writing questions…" with the waiting dots; then
  * "2 of 3", the question in bold, the reader's answer in italic beside a grey rule, "Nearly." and the reply, "show

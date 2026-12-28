@@ -58,8 +58,10 @@ async function checkLibraryRow(page, name) {
   console.log('REVIEW_BEGIN '+name+'-switcher');const encoded=screenshot.toString('base64');for(let i=0;i<encoded.length;i+=12000)console.log('REVIEW_CHUNK '+encoded.slice(i,i+12000));console.log('REVIEW_END');
 }
 
+// Playwright's phone keeps a computer's name; the t menu has Print on computers only (28 Dec 2026).
+const IPHONE='Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'
 async function boot(browser, phone, bookId='bible', edition='kjv-en', chapterNumber=1, fixture={}) {
-  const context = await browser.newContext({ viewport: phone ? { width:390,height:844 } : {width:1440,height:900}, serviceWorkers:'block', hasTouch:phone, deviceScaleFactor:fixture.deviceScaleFactor||1 })
+  const context = await browser.newContext({ viewport: phone ? { width:390,height:844 } : {width:1440,height:900}, serviceWorkers:'block', hasTouch:phone, deviceScaleFactor:fixture.deviceScaleFactor||1, ...(fixture.userAgent?{userAgent:fixture.userAgent}:{}) })
   // A returning reader, who has used Ask, Explain or Simplify: no first-visit hint above the text (16 Nov 2026).
   if(!fixture.firstVisit) await context.addInitScript(() => localStorage.setItem('tinct:selection-actions-used', '1'))
   const page = await context.newPage()
@@ -964,7 +966,7 @@ async function menuRedesign(engine,name,phone,explicitShared=false) {
   let state
   const result={engine:name,layout:phone?'phone-new-menu':explicitShared?'desktop-shared-new-menu':'desktop-new-menu',live}
   try {
-    state=await boot(browser,phone,'notes-from-underground','original-en',1,{sharedReader:explicitShared})
+    state=await boot(browser,phone,'notes-from-underground','original-en',1,{sharedReader:explicitShared,...(phone?{userAgent:IPHONE}:{})})
     const {page,requests}=state
     const shared=await page.getByTestId('lab-root').getAttribute('data-shared-reader')==='true'
     const sharedPhone=phone && shared

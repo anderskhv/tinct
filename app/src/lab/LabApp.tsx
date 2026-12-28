@@ -9247,15 +9247,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ask.primeVoice()
     requestAnimationFrame(() => handleTalk())
   }
-  // S7 (rule 8.5; F335–F337): Quiz me in the new reader's card, for the new reader only.
+  // Quiz me in the new reader's card, for the new reader only: on a selected passage (Anders, 28 Dec 2026), its card at the passage.
   const renderNrQuizCard = (card: PhoneCard) => {
     if (!nr || !nrAi || card.kind !== 'quiz') return null
     const passage = card.passage ?? phoneChapterPassage()
-    const onScreen = (selector: string) => [...document.querySelectorAll(selector)].find(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight }) ?? null
-    const link = '[data-testid="nr-chapter-end-quiz"]'
     return <WithDraft key={`quiz:${card.openedAt}`} store={draftStore}>{draft => <nrAi.NrQuizCard parts={{ Shell: nrAi.NrAiCard as never, Field: nrAi.NrAskField as never, Wait: nrAi.NrWait as never }}
       placement={nrAi.nrCardPlacement(nrLayout)} account={nrAiAccount}
-      anchor={{ element: () => onScreen(link), pointAt: () => { const el = onScreen(link); if (!el) return null; const r = el.getBoundingClientRect(); return (r.left + r.right) / 2 }, prefer: 'above', columnLead: 13.4 }}
+      anchor={nrPassageAnchor(`quiz:${card.openedAt}`, passage.ranges ?? [])}
       onClose={closePhoneCard}
       request={onDelta => phoneCompanion(passage, 'quiz', onDelta)}
       mark={(question, answer, turns) => phoneCompanion({ ...passage, text: '' }, 'quiz_check', () => {}, { question: question.q, expected: question.answer, why: question.why, answer, turns })}
@@ -10256,7 +10254,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     articleAuthor: linkedArticle ? userBook?.edition.author?.trim() : undefined,
     headSource: ownPdf && userBook ? (book.chapterNumber === 1 && userBook.edition.author && (/^Pages \d+[-–]\d+$/i.test(userBook.edition.chapters[0]?.title ?? '') || userBook.edition.chapters[0]?.title === nrBookTitle)
       ? userBook.edition.author : nr.ownPdfSource(userBook.edition, ui)) : null,
-    quizAtEnd: ownPdf,
+    ownPdf,
     endExtra: chapterNumber => nrEndExtraRef.current(chapterNumber),
     chapterCard: nrChapterCard,
     openMarkId: nrNoteOpen?.id ?? null,
@@ -12772,6 +12770,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onSimplify={() => phoneBarAction('simplify')}
           onEvaluate={() => phoneBarAction('factcheck')}
           onCounterpoint={() => phoneBarAction('counterpoint')}
+          onQuiz={() => phoneBarAction('quiz')}
           onCopy={() => phoneBarAction('copy')}
           onShare={nrShareSelection}
           onDefine={() => phoneBarAction('define')}

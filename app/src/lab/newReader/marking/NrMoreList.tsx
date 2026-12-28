@@ -1,6 +1,6 @@
 /**
  * More (DESIGN-RULES.md 11.2; INTERACTION.md R-091, R-092, R-097; frames F064, F066–F068): one fixed list in every
- * layout, for new and saved passages: Fact check, Counterpoint (each with a teal ⁂), a divider, Copy, Share as image,
+ * layout, for new and saved passages: Fact check, Counterpoint, Quiz me (each with a teal ⁂; Quiz me: Anders, 28 Dec 2026), a divider, Copy, Share as image,
  * Define, Show page. A row that does not apply is greyed and does nothing, except two that are left out: Show page, which
  * only an own PDF has (owner ruling 10 Dec 2026, F064), and Define when more than one word is selected (owner ruling
  * 11 Dec 2026: "hide Define when unavailable"). "Fact check" was "Evaluate" (owner ruling 11 Dec 2026). On desktop the list
@@ -14,12 +14,13 @@ import { useReaderText } from '../../../i18n/useReaderCopy'
 import { selectionAnchor } from './nrSelection'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 
-export type NrMoreRowId = 'evaluate' | 'counterpoint' | 'copy' | 'share-image' | 'define' | 'show-page' | 'listen'
+export type NrMoreRowId = 'evaluate' | 'counterpoint' | 'quiz' | 'copy' | 'share-image' | 'define' | 'show-page' | 'listen'
 
 interface Row { id: NrMoreRowId; label: ReaderCopyKey; hint: ReaderCopyKey; ai?: boolean }
 const AI_ROWS: Row[] = [
   { id: 'evaluate', label: 'nr.more.factcheck' as ReaderCopyKey, hint: 'more.factcheckHint', ai: true },
   { id: 'counterpoint', label: 'more.counterpoint', hint: 'more.counterpointHint', ai: true },
+  { id: 'quiz', label: 'more.quiz', hint: 'more.quizHint', ai: true },
 ]
 const PASSAGE_ROWS: Row[] = [
   { id: 'listen', label: 'bar.listen', hint: 'nr.more.listenHint' as ReaderCopyKey },

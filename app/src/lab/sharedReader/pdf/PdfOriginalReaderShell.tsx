@@ -925,12 +925,19 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   }
   // The whole document's Summary: every page as one document when it fits the send bound (#761), else the first unit.
   const summarizeWhole = (source: PdfOriginalSelection) => { const first = units.find(unit => !unit.matter) ?? units[0]; if (!first) return; const whole = pdfDocumentUnit(title, pages); void (whole ? runUnit('recap', pdfCompleteUnitPages(whole), whole, source, { unit: first, pages: pdfCompleteUnitPages(first, true) }) : runUnit('recap', pdfCompleteUnitPages(first, true), first, source)) }
-  const chapterEntries: SourceMarginEntry[] = phone ? [] : headingActions.map((heading, index) => ({
-    id: 'unit:' + heading.key, label: index === 0 ? 'Before you start' : heading.title, actions: true as const, variant: index === 0 ? 'start' as const : 'start-later' as const, open: true, onToggle: () => {},
+  // The new design has no such list (Anders, 28 Dec 2026): a section with something to prepare has its quiet
+  // "Primer · Summary" line, as under a book's chapter heading. The whole document's Summary is in the t menu, the
+  // reading angle in AI settings, and a note opens where the margin is clicked.
+  const chapterEntries: SourceMarginEntry[] = phone ? [] : headingActions.filter(heading => !nr || heading.actions.length > 1).map((heading, index) => ({
+    id: 'unit:' + heading.key, label: !nr && index === 0 ? 'Before you start' : heading.title, actions: true as const, variant: nr ? 'links' as const : index === 0 ? 'start' as const : 'start-later' as const, ...(nr ? { free: true } : {}), open: true, onToggle: () => {},
     source: () => { const found = headingSelection(heading); return found ? sourceAnchor(found, false, true) : null },
     // Ordered by the heading's own line, as every card is by its passage, and just ahead of a card on that line.
     order: heading.page * 1_000_000 + (headingSelection(heading)?.rects[0]?.[2] ?? 0) * 100_000 - 1,
     content: (() => {
+      const press = (action: string) => heading.onAction(action, headingSelection(heading) ?? { page: heading.page, text: heading.title, rects: [] })
+      if (nr) return <div className="nr-primer-line" role="group" aria-label={`${heading.title} actions`} data-testid="pdf-heading-actions" data-unit-key={heading.key}>
+        <button type="button" className="nr-head-link" data-action="primer" onClick={() => press('primer')}>Primer</button><span className="nr-sep" aria-hidden="true"> · </span><button type="button" className="nr-head-link" data-action="recap" onClick={() => press('recap')}>Summary</button>
+      </div>
       const acts = <div className="pdf-original__margin-actions" role="group" aria-label={`${heading.title} actions`} data-testid="pdf-heading-actions" data-unit-key={heading.key}>
         {heading.actions.map(action => <button key={action.id} type="button" data-action={action.id}
           onClick={() => heading.onAction(action.id, headingSelection(heading) ?? { page: heading.page, text: heading.title, rects: [] })}>{action.label}</button>)}
@@ -1163,7 +1170,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     {phone && unit && atUnitEnd && !selection && !card && !voicePills && <aside className="pdf-original-reader__unit-actions" aria-label={`After ${unit.title || 'these pages'}`}>
       <strong>After {unit.title || `pages ${unit.from}–${unit.to}`}</strong>
       {currentText && completeUnitPages.length > 0 && services?.getPageText && services.askUnit && services.saveUnitCard && <button onClick={() => void runUnit('recap', completeUnitPages)}>Summary</button>}
-      {currentText && completeUnitPages.length > 0 && services?.getPageText && services.askUnitQuiz && services.askUnitQuizCheck && services.saveUnitQuizCardWithId && <button onClick={() => void runUnitQuiz()}>Quiz me</button>}
+      {!nr && currentText && completeUnitPages.length > 0 && services?.getPageText && services.askUnitQuiz && services.askUnitQuizCheck && services.saveUnitQuizCardWithId && <button onClick={() => void runUnitQuiz()}>Quiz me</button>}
       {services?.saveUnitNote && <button onClick={() => openUnitNote()}>Note</button>}
     </aside>}
     {phone && !nrUpright && <nav className={`lab-page-turn pdf-original-reader__footer${phone ? ' is-phone-rail' : ''}`} aria-label="Page">
@@ -1194,7 +1201,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       color={highlightColor} marked={highlightedSelection === selection} noted={false} text={selection.text} fallback={selectionPoint} lines={selectionLines} typeToAsk
       onAsk={seed => { setQuestion(seed ?? ''); setCard({ kind: 'ask-compose', selection, text: '' }) }}
       onExplain={() => void run('explain', selection)} onSimplify={() => void run('simplify', selection)}
-      onEvaluate={() => more('factcheck')} onCounterpoint={() => more('counterpoint')} onCopy={() => more('copy')} onDefine={() => more('define')} onListen={listenSelection}
+      onEvaluate={() => more('factcheck')} onCounterpoint={() => more('counterpoint')} onQuiz={() => more('quiz')} onCopy={() => more('copy')} onDefine={() => more('define')} onListen={listenSelection}
       onHighlight={() => highlight(highlightColor, true)} onSwatch={color => highlight(color, highlightedSelection !== selection)}
       onNote={() => { setNote(''); setCard({ kind: 'note', selection, text: '' }) }} onRemove={removeHighlight} onDismiss={() => setSelection(null)} />}
     {selection && !handheld && !card && !marking && olderBar && <SelectionDeskBar sharedReader onListen={listenSelection} onAskOpenChange={setAskingSelection} getAnchor={() => sourceAnchor(selection)} state={barState} color={highlightColor} marked={highlightedSelection === selection} noted={false} moreRows={[[ 'define', 'factcheck', 'counterpoint', ...(services?.askQuizCheck ? ['quiz' as const] : []) ], ['copy']]} fallback={selectionPoint} onAsk={() => { setQuestion(''); setCard({ kind: 'ask-compose', selection, text: '' }) }} onAskQuestion={question => void run('ask', selection, question)} onExplain={() => void run('explain', selection)} onSimplify={() => void run('simplify', selection)} onMore={more} onHighlight={() => { if (highlightedSelection === selection) setBarState('colors'); else highlight(highlightColor, true) }} onSwatch={highlight} onNote={() => { setNote(''); setCard({ kind: 'note', selection, text: '' }) }} onRemove={removeHighlight} />}

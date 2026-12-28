@@ -1,7 +1,7 @@
 /**
  * The chapter end of the new reader (DESIGN-RULES.md 8.3, 8.4, 8.5; NEW-BEHAVIOUR.md N-08): a ⁂ tailpiece over
  * "summary · next chapter →", then, for a signed-out reader, one quiet line "keep your place on every device · create
- * a free account". No quiz in a library book. On the spread "next chapter →" is left out when the next chapter
+ * a free account". No quiz (Anders, 28 Dec 2026: only on a selected passage). On the spread "next chapter →" is left out when the next chapter
  * already stands on the facing page.
  *
  * It stands where production's chapter end stands (LabChapterEnd), in painted pages and measuring copies alike; the
@@ -12,7 +12,6 @@ import { useNewReaderSeam } from '../../newReaderSeam'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { labCurrentPath, labSignInHref } from '../../labAccountPrompt'
 import type { NrChapterEndProps } from './seam'
-import { useMarginPhone } from '../../marginPhone/marginPhoneContext'
 
 /** Only its links are its own: a tap or a swipe on the paper round them turns the page, as anywhere on it (25 Dec 2026). */
 const keepControls = (event: SyntheticEvent) => { if ((event.target as Element).closest?.('a, button, input, select, textarea')) event.stopPropagation() }
@@ -24,10 +23,7 @@ export function NrChapterEnd({ chapterNumber, hasNext, busy = false, measuring =
   // Otherwise a font event can remove the row, pull the last line back a
   // page, then restore the row when that removes the facing preview.
   const facing = !measuring && !!seam?.nextFacing && (seam.layout === 'spread' || seam.layout === 'compare')
-  // Quiz me stands first at the end of a reader's own PDF (S7, rule 8.5), opening production's quiz card.
-  const pills = useMarginPhone()
-  const quiz = !!seam?.quizAtEnd && !!pills?.onQuiz && !seam?.freeMode
-  const summary = (recap || quiz) && !seam?.freeMode && !!onDiscuss
+  const summary = (recap || !!seam?.ownPdf) && !seam?.freeMode && !!onDiscuss
   const next = hasNext && !facing
   const account = !!seam?.accountLine
   // S4: the summary card this end opened is open.
@@ -42,9 +38,6 @@ export function NrChapterEnd({ chapterNumber, hasNext, busy = false, measuring =
     onPointerDown={keepControls} onPointerUp={keepControls} onClick={keepControls}>
     <div className="nr-end-ast" aria-hidden="true">⁂</div>
     <div className="nr-end-line" data-testid={measuring ? undefined : 'nr-chapter-end'}>
-      {quiz && <button type="button" className="nr-head-link" data-testid={measuring ? undefined : 'nr-chapter-end-quiz'} disabled={busy}
-        tabIndex={measuring ? -1 : 0} onClick={event => { if (!measuring) pills?.onQuiz?.(event.currentTarget.getBoundingClientRect()) }}>{t('nr.end.quiz')}</button>}
-      {quiz && (summary || next) && <span className="nr-sep" aria-hidden="true"> · </span>}
       {summary && <button type="button" className={`nr-head-link${open ? ' is-on' : ''}`} data-testid={measuring ? undefined : 'nr-chapter-end-summary'} data-anchor-id={measuring || chapterNumber == null ? undefined : `end:${chapterNumber}`} disabled={busy}
         tabIndex={measuring ? -1 : 0} aria-label={t('end.summaryAria')} aria-expanded={open || undefined} onClick={() => { if (!measuring) onDiscuss?.() }}>{t('card.summary')}</button>}
       {summary && next && <span className="nr-sep" aria-hidden="true"> · </span>}

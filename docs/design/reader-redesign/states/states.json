@@ -12097,6 +12097,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "More has no Quiz me",
+     "build": "\"Quiz me\" stands third in More, under Counterpoint, with \"A question about this passage\"; the list is one row taller (49 px on a computer, 59 px on the phone). Library books, own books and PDFs alike",
+     "rule": "rule 8.5, 11.2 (Anders, 28 Dec 2026)"
     }
    ]
   },
@@ -12469,6 +12474,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "More has no Quiz me",
+     "build": "\"Quiz me\" stands third in More, under Counterpoint, with \"A question about this passage\"; the list is one row taller (49 px on a computer, 59 px on the phone). Library books, own books and PDFs alike",
+     "rule": "rule 8.5, 11.2 (Anders, 28 Dec 2026)"
     }
    ]
   },
@@ -12709,6 +12719,11 @@
      "shows": "Back remained visible above a quiet spread.",
      "build": "“we should also hide that like we do for the t menu”. Keep its touch target and check that it is hidden.",
      "rule": "Anders, 21 Dec 2026"
+    },
+    {
+     "shows": "More has no Quiz me",
+     "build": "\"Quiz me\" stands third in More, under Counterpoint, with \"A question about this passage\"; the list is one row taller (49 px on a computer, 59 px on the phone). Library books, own books and PDFs alike",
+     "rule": "rule 8.5, 11.2 (Anders, 28 Dec 2026)"
     }
    ]
   },
@@ -12894,6 +12909,11 @@
      "shows": "The AI cards and the selection bar as drawn before the owner's rulings of 11 Dec 2026: card text 16.5/24.26px (phone 17.5px), the typed question in italic, a × on the phone's card, a card that changes side as its answer grows, the phone's bar with a second row of five colours, More with a greyed Define and \"Evaluate\"",
      "build": "Owner rulings 11 Dec 2026: card text 15.5/22.5px on a page, 15/21px in the notes column, 16.5px on the phone; typed text upright; the phone's card has no × (swiped down); a card keeps the side it opened on (chosen with room for an answer) and scrolls inside; the phone's bar of a new selection is one row; Define left out for more than one word; \"Fact check\". The cards' measured boxes, the phone frames F062, F064, F065, F068, F072, F090, F093, F106, F107, F192 and F277 become structural (their card or bar differs over more than the accepted share)",
      "rule": "rule 5.6a, 6.6a, 7.5a, 7.10, 11.2, 11.4, 11.10"
+    },
+    {
+     "shows": "More has no Quiz me",
+     "build": "\"Quiz me\" stands third in More, under Counterpoint, with \"A question about this passage\"; the list is one row taller (49 px on a computer, 59 px on the phone). Library books, own books and PDFs alike",
+     "rule": "rule 8.5, 11.2 (Anders, 28 Dec 2026)"
     }
    ]
   },
@@ -27394,6 +27414,11 @@
      "shows": "\"Copy all · Download\"",
      "build": "\"Copy all · Download · Readwise\": the highlights and the reader's own notes as the file Readwise imports. The two before it stand further left",
      "rule": "rule 10.7 (Anders, 26 Dec 2026)"
+    },
+    {
+     "shows": "\"Copy all · Download\" on the phone, on the filters' line",
+     "build": "\"Copy all · Download · Print · Readwise\": a phone and an iPad have Print here, not in the t menu. The four stand on a line of their own under the filters, so the list begins 22 to 26 px lower. The pictures are redrawn under the bar from the build, as in `../UPDATES.md` update 13 (picture y 184 to the foot)",
+     "rule": "rule 8.6, 10.7 (Anders, 28 Dec 2026)"
     }
    ]
   },
@@ -28244,8 +28269,8 @@
      "rule": "rule 10.7 (Anders, 26 Dec 2026)"
     },
     {
-     "shows": "\"Copy all · Download\" on the phone",
-     "build": "\"Copy all · Download · Print · Readwise\": a phone and an iPad have Print here, not in the t menu",
+     "shows": "\"Copy all · Download\" on the phone, on the filters' line",
+     "build": "\"Copy all · Download · Print · Readwise\": a phone and an iPad have Print here, not in the t menu. The four stand on a line of their own under the filters, so the list begins 22 to 26 px lower. The pictures are redrawn under the bar from the build, as in `../UPDATES.md` update 13 (picture y 184 to the foot)",
      "rule": "rule 8.6, 10.7 (Anders, 28 Dec 2026)"
     }
    ]
@@ -56319,8 +56344,8 @@
      "rule": "rule 10.7 (Anders, 26 Dec 2026)"
     },
     {
-     "shows": "\"Copy all · Download\" on the phone",
-     "build": "\"Copy all · Download · Print · Readwise\": a phone and an iPad have Print here, not in the t menu",
+     "shows": "\"Copy all · Download\" on the phone, on the filters' line",
+     "build": "\"Copy all · Download · Print · Readwise\": a phone and an iPad have Print here, not in the t menu. The four stand on a line of their own under the filters, so the list begins 22 to 26 px lower. The pictures are redrawn under the bar from the build, as in `../UPDATES.md` update 13 (picture y 184 to the foot)",
      "rule": "rule 8.6, 10.7 (Anders, 28 Dec 2026)"
     }
    ]
@@ -59140,6 +59165,11 @@
      "shows": "An uploaded PDF's original pages drawn as set text",
      "build": "The reader draws the pages of the PDF itself. The frame is compared `structural`",
      "rule": "`../build/COMPARE.md` § 5"
+    },
+    {
+     "shows": "Nothing beside a PDF section's heading",
+     "build": "\"Primer · Summary\" level with the heading, with a fine rule from the page. No \"Before you start\" list, reading angle, Quiz me or Note there",
+     "rule": "rule 8.1b (Anders, 28 Dec 2026)"
     }
    ]
   },
@@ -59351,8 +59381,22 @@
        "gone": true
       },
       {
+       "do": "select",
+       "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"1\"]",
+       "from": 0,
+       "to": 60
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-selection-bar\"]"
+      },
+      {
        "do": "click",
-       "target": "[data-testid=\"nr-chapter-end-quiz\"]"
+       "target": "[data-testid=\"nr-selection-more\"]"
+      },
+      {
+       "do": "click",
+       "target": "[data-testid=\"nr-more-row\"][data-row=\"quiz\"]"
       },
       {
        "do": "wait",
@@ -59407,6 +59451,11 @@
      "shows": "Phone cards at their December heights (about 41%, Define 25%, the primer, summary and catch-up as high as their text); in Scroll the quiz waits with a moving line under Quiz me and no card",
      "build": "Phone cards stand at 60% of the screen and Define at 29%, from the press, the three stars going round while the answer comes. In Scroll the card stands in the margin with its stars. The moving line is the book's alone. F110, F254 and F283 keep their pixel comparison against pictures redrawn from this build",
      "rule": "Anders, 25 Dec 2026"
+    },
+    {
+     "shows": "\"Quiz me · Summary\" at a PDF chapter's end; the quiz's card beside that line",
+     "build": "\"Summary\" alone. The quiz opens from More on a selected passage and its card stands beside the passage",
+     "rule": "rule 8.5 (Anders, 28 Dec 2026)"
     }
    ]
   },
@@ -59538,8 +59587,22 @@
        "gone": true
       },
       {
+       "do": "select",
+       "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"1\"]",
+       "from": 0,
+       "to": 60
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-selection-bar\"]"
+      },
+      {
        "do": "click",
-       "target": "[data-testid=\"nr-chapter-end-quiz\"]"
+       "target": "[data-testid=\"nr-selection-more\"]"
+      },
+      {
+       "do": "click",
+       "target": "[data-testid=\"nr-more-row\"][data-row=\"quiz\"]"
       },
       {
        "do": "wait",
@@ -59603,6 +59666,11 @@
      "shows": "A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it.",
      "build": "“I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside.",
      "rule": "Anders, 24 Dec 2026"
+    },
+    {
+     "shows": "\"Quiz me · Summary\" at a PDF chapter's end; the quiz's card beside that line",
+     "build": "\"Summary\" alone. The quiz opens from More on a selected passage and its card stands beside the passage",
+     "rule": "rule 8.5 (Anders, 28 Dec 2026)"
     }
    ]
   },
@@ -59721,8 +59789,22 @@
        "gone": true
       },
       {
+       "do": "select",
+       "target": "[data-testid=\"nr-paragraph\"][data-paragraph=\"1\"]",
+       "from": 0,
+       "to": 60
+      },
+      {
+       "do": "wait",
+       "for": "[data-testid=\"nr-selection-bar\"]"
+      },
+      {
        "do": "click",
-       "target": "[data-testid=\"nr-chapter-end-quiz\"]"
+       "target": "[data-testid=\"nr-selection-more\"]"
+      },
+      {
+       "do": "click",
+       "target": "[data-testid=\"nr-more-row\"][data-row=\"quiz\"]"
       },
       {
        "do": "wait",
@@ -59777,6 +59859,11 @@
      "shows": "A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it.",
      "build": "“I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside.",
      "rule": "Anders, 24 Dec 2026"
+    },
+    {
+     "shows": "\"Quiz me · Summary\" at a PDF chapter's end; the quiz's card beside that line",
+     "build": "\"Summary\" alone. The quiz opens from More on a selected passage and its card stands beside the passage",
+     "rule": "rule 8.5 (Anders, 28 Dec 2026)"
     }
    ]
   },

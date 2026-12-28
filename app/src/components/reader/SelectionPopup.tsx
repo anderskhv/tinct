@@ -502,6 +502,7 @@ export function SelectionPopup({
         onSimplify={() => (ask ? openContextualExplanation('simplify') : onExplain())}
         onEvaluate={() => (ask ? openContextualExplanation('factcheck') : onExplain())}
         onCounterpoint={() => (ask ? openContextualExplanation('counterpoint') : onExplain())}
+        onQuiz={() => onQuizPassage?.()}
         onCopy={onCopy}
         onShare={newReaderBar.onShare}
         onDefine={() => { if (onPassageAction) onPassageAction('define'); else onDefine() }}

@@ -113,7 +113,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const card = !measuring && seam?.chapterCard?.at === 'head' && !seam.chapterCard.titlePage && seam.chapterCard.chapterNumber === chapterNumber ? seam.chapterCard.kind : null
   // Every chapter shares the same type. The vignette belongs to the opening
   // only. Biblical books have their own engraving on the half-title.
-  const opening = !measuring && !loading && seam?.bookId && !seam.headSource && !articleAuthor && !seam.quizAtEnd
+  const opening = !measuring && !loading && seam?.bookId && !seam.headSource && !articleAuthor && !seam.ownPdf
     && !(lines.name && isArgument(lines.name))
   const vignette = opening && layout === 'phone' && firstChapter === chapterNumber && seam.bookId !== 'bible'
   useLayoutEffect(() => {

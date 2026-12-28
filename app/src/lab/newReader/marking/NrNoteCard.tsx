@@ -193,7 +193,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
       if (props.layout === 'margin') {
         const sheet = (part.words[0].closest('[data-testid="nr-sheet"]') ?? part.column).getBoundingClientRect()
         const viewLeft = sheet.right + 26
-        const colWidth = Math.max(240, Math.round(window.innerWidth - 24 - viewLeft))
+        const colWidth = Math.round(Math.max(Math.min(240, window.innerWidth - 12 - viewLeft), window.innerWidth - 24 - viewLeft))
         if (scrollHost) {
           const box = scrollHost.getBoundingClientRect()
           // The head's label stands level with the click (HEAD_AT below the box's top), clamped to the window the

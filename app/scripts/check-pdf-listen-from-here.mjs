@@ -153,7 +153,7 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
     return json(404, { error: 'fixture endpoint unavailable' })
   })
   await page.addInitScript(initScript, { authKey, owner })
-  if (newReader) await page.addInitScript(() => localStorage.setItem('tinct:new-reader', '1'))
+  await page.addInitScript(value => localStorage.setItem('tinct:new-reader', value), newReader ? '1' : '0')
   const shot = async label => page.screenshot({ path: path.join(output, `${name}-${label}.png`) })
   /** The reader's view of the pages, the voice's word (the follow mark) and the pills. */
   const look = () => page.evaluate(() => {
