@@ -5230,7 +5230,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     opensHalfTitle: nrOpensBibleBookAt,
     firstOnRight: chapter => nrSides.right.get(chapter),
   })
-  const nrLayNumber = !nrPairingDecided || nrOpeningBusy || nrSingle || !nr?.pullsPages() ? null : ([1, -1] as const).map(nrSpreadBeside)
+  const nrLayNumber = !nrPairingDecided || nrOpeningBusy || nrSingle || readerLoadError || !nr?.pullsPages() ? null : ([1, -1] as const).map(nrSpreadBeside)
     .find((beside): beside is Extract<SpreadBeside, { kind: 'wait' }> => beside.kind === 'wait' && !nrSpreadMap(beside.chapter))?.chapter ?? null
   const nrLayKey = nrLayNumber != null ? nrSpreadMapKey(nrLayNumber) : null
   const [nrLay, setNrLay] = useState<{ key: string; number: number; title: string; paragraphs: string[] } | null>(null)
