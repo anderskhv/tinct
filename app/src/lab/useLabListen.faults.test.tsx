@@ -272,6 +272,106 @@ describe('a recording\'s link', () => {
   })
 })
 
+describe('a request for the voice that is lost on the way while the page is in front of the reader', () => {
+  const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+  const losing = async (error: () => Error) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const p = player(['One is read here.'], { asked: [] })
+    const answers = p.ensure.getMockImplementation()!
+    p.ensure.mockImplementation(async () => { throw error() })
+    await p.at({ paragraphIndex: 0 })
+    await waitFor(() => expect(p.ensure).toHaveBeenCalled())
+    return { ...p, back: () => { p.ensure.mockImplementation(answers) } }
+  }
+  const lost = () => new NarrationEnsureError('network', 'network')
+  it('is sent again by itself, and the voice starts', async () => {
+    const p = await losing(lost)
+    await pass(3500)
+    expect(p.h.result.current.narration.status).toBe('loading')
+    expect(p.h.result.current.pending).toBe(true)
+    p.back()
+    await pass(4000)
+    await p.hears('p0-c0')
+  })
+  it('for good: six tries in about half a minute, then Retry, and Retry starts it', async () => {
+    const p = await losing(lost)
+    await pass(29_000)
+    expect(p.h.result.current.narration.status).toBe('loading')
+    await pass(5000)
+    expect(p.h.result.current.narration).toMatchObject({ status: 'error', reason: 'network' })
+    await pass(60_000)
+    expect(p.ensure).toHaveBeenCalledTimes(6)
+    p.back()
+    act(() => { p.h.result.current.retryNarration() })
+    await p.hears('p0-c0')
+  })
+  it('a pause meanwhile stays a pause, and nothing more is asked for', async () => {
+    const p = await losing(lost)
+    await pass(500)
+    act(() => { p.h.result.current.pause() })
+    p.back()
+    await pass(60_000)
+    expect(p.ensure).toHaveBeenCalledTimes(1)
+    expect(p.h.result.current.playing).toBe(false)
+    expect(p.h.result.current.narration.status).not.toBe('error')
+  })
+  it.each([['own_book_limit', 429], ['own_book_premium', 402], ['unauthenticated', 401], ['http', 500]] as const)('an answer that says no (%s) is shown at once and not asked for again', async (code, status) => {
+    const p = await losing(() => new NarrationEnsureError(code, code, status))
+    await waitFor(() => expect(p.h.result.current.narration).toMatchObject({ status: 'error', reason: code }))
+    await pass(60_000)
+    expect(p.ensure).toHaveBeenCalledTimes(1)
+  })
+})
+
+it('a sentence that takes longer than a minute once the voice has been heard is waited for, and read in its place', async () => {
+  const p = player(['One is read here.', 'Two is read here.'], { asked: [] })
+  const answers = p.ensure.getMockImplementation()!
+  let release = () => {}
+  const back = new Promise<void>(resolve => { release = resolve })
+  p.ensure.mockImplementation(async (indexes, ...rest) => { if (indexes[0] === 1) await back; return answers(indexes, ...rest) })
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  await p.at({ paragraphIndex: 0 })
+  await p.hears('p0-c0')
+  await act(async () => { p.audio.finish() })
+  await act(async () => { await vi.advanceTimersByTimeAsync(75_000) })
+  expect(p.h.result.current.playing).toBe(true)
+  expect(p.h.result.current.narration.status).not.toBe('error')
+  release()
+  await p.hears('p1-c0')
+})
+it('two minutes in all, however often its request is lost and sent again', async () => {
+  const p = player(['One is read here.', 'Two is read here.'], { asked: [] })
+  const answers = p.ensure.getMockImplementation()!
+  p.ensure.mockImplementation(async (indexes, ...rest) => {
+    if (indexes[0] !== 1) return answers(indexes, ...rest)
+    await new Promise(resolve => setTimeout(resolve, 50_000))
+    throw new NarrationEnsureError('timeout', 'network')
+  })
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  await p.at({ paragraphIndex: 0 })
+  await p.hears('p0-c0')
+  await act(async () => { p.audio.finish() })
+  await act(async () => { await vi.advanceTimersByTimeAsync(110_000) })
+  expect(p.h.result.current.narration.status).toBe('loading')
+  await act(async () => { await vi.advanceTimersByTimeAsync(14_000) })
+  expect(p.h.result.current.narration.status).toBe('error')
+  expect(p.h.result.current.playing).toBe(false)
+})
+it('a sentence that never comes ends in Retry after two minutes', async () => {
+  const p = player(['One is read here.', 'Two is read here.'], { asked: [] })
+  const answers = p.ensure.getMockImplementation()!
+  p.ensure.mockImplementation(async (indexes, ...rest) => { if (indexes[0] === 1) await new Promise(() => {}); return answers(indexes, ...rest) })
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  await p.at({ paragraphIndex: 0 })
+  await p.hears('p0-c0')
+  await act(async () => { p.audio.finish() })
+  await act(async () => { await vi.advanceTimersByTimeAsync(115_000) })
+  expect(p.h.result.current.narration.status).toBe('loading')
+  await act(async () => { await vi.advanceTimersByTimeAsync(8_000) })
+  expect(p.h.result.current.narration).toMatchObject({ status: 'error', reason: 'timeout' })
+  expect(p.h.result.current.playing).toBe(false)
+})
+
 describe('a recording whose download fails while the page is in front of the reader (iPhone, 28 Dec 2026)', () => {
   const two = ['One is read here.', 'Two is read here.']
   const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
@@ -360,6 +460,19 @@ describe('a recording whose download fails while the page is in front of the rea
     expect(p.audio.paused).toBe(true)
     expect(p.h.result.current.playing).toBe(false)
     expect(p.h.result.current.pending).toBe(false)
+  })
+  it('Play after a pause has all the tries again, however long the pause was', async () => {
+    const p = failing('p0-c0')
+    await p.start()
+    await pass(1500)
+    act(() => { p.h.result.current.pause() })
+    await pass(51_000)
+    act(() => { p.h.result.current.resume() })
+    await pass(29_000)
+    expect(p.h.result.current.narration.status).not.toBe('error')
+    p.back()
+    await pass(3000)
+    await p.hears('p0-c0')
   })
 })
 

@@ -69,8 +69,8 @@ export const NARRATION_HOLD_MAX_MS = 10 * 60_000
 export function narrationReloadDelayMs(attempt: number): number {
   return Math.min(15_000, 1_000 * 2 ** Math.max(0, attempt))
 }
-/** In front of the reader, the same recording is asked for again for this long (at 1, 3, 7, 15 and 30 seconds), then Retry shows. */
-export const NARRATION_VISIBLE_RETRY_MS = 30_000
+/** In front of the reader, a recording or an answer that was lost on the way is asked for again this often (at 1, 3, 7, 15 and 30 seconds), then Retry shows. */
+export const NARRATION_VISIBLE_RETRIES = 5
 /** Failures no wait can fix: the reader has to act (sign in, reload) or there is nothing to play. */
 const NARRATION_FINAL_REASONS = new Set([
   'budget_exhausted', 'unauthenticated', 'not_configured', 'provider_auth', 'provider_payment',
@@ -146,6 +146,12 @@ export const NARRATION_POLL_MAX_MS = 5_000
 export const NARRATION_SLOW_START_SECONDS = 5
 /** Without any answer from the server for this long, a start is a real stall. */
 const PENDING_DEADLINE_MS = 45_000
+/**
+ * Both limits once the voice has been heard, at a sentence still being made: the Worker may take 80 seconds over one
+ * (three tries), and a sentence whose request was lost stays locked for two minutes. At 45 seconds the voice stopped
+ * for good at the one that took a minute (Danish Pinocchio 29, 28 Dec 2026).
+ */
+export const NARRATION_GAP_CEILING_MS = 120_000
 
 /** The n-th wait (0-based) for a group still being made: the server's hint, growing by half each time. */
 export function narrationPollDelayMs(poll: number, retryAfterMs?: number): number {
@@ -473,6 +479,8 @@ export function useLabListen(options: UseLabListenOptions) {
   const metadataRef = useRef<{ key: string; value: MediaMetadata } | null>(null)
   /** Restated since the voice last started. */
   const metadataStatedRef = useRef(false)
+  const soundedRef = useRef(false)
+  soundedRef.current = sounded
   const setPlaying = useCallback((value: boolean) => {
     if (value) acquirePlaybackSession()
     else { releasePlaybackSession(); setSounded(false); metadataStatedRef.current = false }
@@ -623,7 +631,7 @@ export function useLabListen(options: UseLabListenOptions) {
   // The deadline is a stall guard: it restarts whenever the server answers
   // "still being made", so only silence (a hung request) trips it; the
   // preparation loop enforces its own ceiling for long waits.
-  const armPendingDeadline = useCallback(() => {
+  const armPendingDeadline = useCallback((limit: number = PENDING_DEADLINE_MS) => {
     clearTimeout(loadingDeadlineRef.current)
     loadingDeadlineRef.current = setTimeout(function expire() {
       // Never stop on a timer while audio may still come: a hidden page that
@@ -647,7 +655,7 @@ export function useLabListen(options: UseLabListenOptions) {
       narrationRetryRef.current = () => retryPlaybackRef.current()
       setNarrationState({ status: 'error', paragraphIndex: clipsRef.current[clipIndexRef.current]?.kind === 'paragraph' ? (clipsRef.current[clipIndexRef.current] as Extract<LabAudioClip, { kind: 'paragraph' }>).index : 0,
         message: 'Audio took too long to start. Try again.', reason: 'timeout' })
-    }, PENDING_DEADLINE_MS)
+    }, limit)
   }, [])
 
   const setPending = useCallback((value: boolean) => {
@@ -658,7 +666,7 @@ export function useLabListen(options: UseLabListenOptions) {
     clearTimeout(loadingDeadlineRef.current)
     if (!value) { setLoading(false); return }
     loadingTimerRef.current = setTimeout(() => setLoading(true), 150)
-    armPendingDeadline()
+    armPendingDeadline(soundedRef.current ? NARRATION_GAP_CEILING_MS : PENDING_DEADLINE_MS)
   }, [armPendingDeadline])
 
   const audioChapter = () => optionsRef.current.chapterNumber ?? 1
@@ -1007,6 +1015,8 @@ export function useLabListen(options: UseLabListenOptions) {
       const audio = audioRef.current
       return Boolean(audio && isHoldSource(audio) && !audio.paused && playingRef.current)
     }
+    // A gap once the voice has been heard has one limit from its start, however often its sentence is asked for.
+    const rearm = () => armPendingDeadline(soundedRef.current ? Math.max(0, startedAt + NARRATION_GAP_CEILING_MS - waitClockMs()) : PENDING_DEADLINE_MS)
     // Each productive round lands one chunk; a chunk beyond the ready prefix
     // needs as many rounds as it is deep, plus a few spare. Waiting on a
     // group still being made does not use up rounds: it is bounded by time.
@@ -1027,24 +1037,27 @@ export function useLabListen(options: UseLabListenOptions) {
       )
       if (superseded()) { reportWait('cancelled'); return }
       if (!outcome.ok) {
-        const ceiling = holding() ? NARRATION_HOLD_MAX_MS : NARRATION_PREPARE_CEILING_MS
+        const ceiling = holding() ? NARRATION_HOLD_MAX_MS : soundedRef.current ? NARRATION_GAP_CEILING_MS : NARRATION_PREPARE_CEILING_MS
         if (outcome.reason !== 'pending') {
           if (NARRATION_TEXT_REASONS.has(outcome.reason)) continue
-          if (!holding() || NARRATION_FINAL_REASONS.has(outcome.reason)) break
+          if (NARRATION_FINAL_REASONS.has(outcome.reason)) break
+          // In front of the reader only a request lost on the way is sent again: an answer that says no is shown.
+          if (!holding() && (outcome.reason !== 'network' || failures >= NARRATION_VISIBLE_RETRIES)) break
           const delay = narrationReloadDelayMs(failures)
           if (waitClockMs() - startedAt + delay > ceiling) break
           failures += 1
           polls += 1
-          armPendingDeadline()
+          rearm()
           await wait(delay)
           if (superseded()) { reportWait('cancelled'); return }
           continue
         }
+        failures = 0
         const delay = narrationPollDelayMs(polls, outcome.retryAfterMs)
         if (waitClockMs() - startedAt + delay > ceiling) break
         polls += 1
         // The server answered: this is a wait, not a stall.
-        armPendingDeadline()
+        rearm()
         if (polls === 1) setNarrationState({ status: 'loading', paragraphIndex: target.paragraphIndex, waiting: true })
         await wait(delay)
         if (superseded()) { reportWait('cancelled'); return }
@@ -2085,7 +2098,7 @@ export function useLabListen(options: UseLabListenOptions) {
    * The playing recording failed to load (a car between cells). Load it again
    * from the same second, with back-off, holding the element with silence on
    * a hidden page, for up to NARRATION_HOLD_MAX_MS; in front of the reader
-   * for NARRATION_VISIBLE_RETRY_MS. False leaves the ordinary visible error
+   * NARRATION_VISIBLE_RETRIES times. False leaves the ordinary visible error
    * with Retry: a damaged file, a reader who paused, or a budget used up.
    * WebKit reports a dropped or refused load as MEDIA_ERR_SRC_NOT_SUPPORTED,
    * so that code is no verdict on the file.
@@ -2102,7 +2115,7 @@ export function useLabListen(options: UseLabListenOptions) {
     const now = waitClockMs()
     const prior = reloadRef.current?.url === url ? reloadRef.current : { url, attempts: 0, since: now }
     const delay = narrationReloadDelayMs(prior.attempts)
-    const spent = pageHidden() ? now - prior.since > NARRATION_HOLD_MAX_MS : now - prior.since + delay > NARRATION_VISIBLE_RETRY_MS
+    const spent = pageHidden() ? now - prior.since > NARRATION_HOLD_MAX_MS : prior.attempts >= NARRATION_VISIBLE_RETRIES
     if (spent) { reloadRef.current = null; return false }
     reloadRef.current = { ...prior, attempts: prior.attempts + 1 }
     const live = Number.isFinite(audio.currentTime) ? audio.currentTime : 0
@@ -2574,6 +2587,8 @@ export function useLabListen(options: UseLabListenOptions) {
     userPausedRef.current = false
     systemPausedRef.current = false
     lastAutoResumeRef.current = null
+    // The reader asks again: a recording that failed before the pause has all its tries once more.
+    reloadRef.current = null
     // Paused during the rest between chapters (N-45): Play starts the next chapter at once.
     const rested = restPendingRef.current
     if (rested) {

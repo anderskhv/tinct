@@ -692,7 +692,7 @@ describe('cancellable inline playback loading', () => {
     const h = harness()
     await act(async () => { void h.result.current.startAtPlace({ paragraphIndex: 1 }) })
     await waitFor(() => expect(h.calls).toHaveLength(1))
-    await act(async () => h.calls[0].reject(new Error('network')))
+    await act(async () => h.calls[0].reject(new NarrationEnsureError('HTTP 500', 'http', 500)))
     expect(h.result.current.pending).toBe(false)
     expect(h.result.current.loading).toBe(false)
     expect(h.result.current.narration.status).toBe('error')
