@@ -48,6 +48,8 @@ interface UserBookRecord {
   figureData?: Record<string, UserBookImage>
   /** Converter 4 and earlier kept Blobs here; such a record converts again. */
   figureImages?: unknown
+  /** The converted text that recognised text replaced: the reader's place, highlights and notes made in it are found by it (movedText.ts). */
+  previousEdition?: UserBookEdition
   /** The book's cover as a JPEG data: URL (Add a book or the reader draws it from the file). */
   cover?: unknown
   /** Below OWN_COVER_VERSION the cover was a 180 px thumbnail (or never drawn): it is drawn again. */
@@ -71,6 +73,8 @@ export interface LoadedUserBook {
   images: Map<string, Blob>
   /** Saved place, already checked against the edition; null opens the first chapter. */
   place: UserBookPlace | null
+  /** The text this one replaced, when this device has it (movedText.ts). */
+  earlier?: UserBookEdition
   /** The book's own cover (a data: URL kept on this device), or null. */
   cover?: string | null
   /** Without one here: the account's stored copy of it, as this device kept it (ownCovers.ts), or null. */
@@ -293,7 +297,9 @@ async function keepFields(key: string, owner: string, fields: Record<string, unk
         if (!record || record.owner !== owner) return
         const rest: Record<string, unknown> = { ...record }
         for (const field of drop) delete rest[field]
-        store.put({ ...rest, ...fields })
+        const replaced = record.edition
+        const recognised = !!fields.edition && editionSource(fields.edition as UserBookEdition) === 'ocr'
+        store.put({ ...rest, ...(recognised && replaced && editionSource(replaced) === 'pdf' ? { previousEdition: replaced } : {}), ...fields })
       }
       tx.oncomplete = () => resolve()
       tx.onerror = () => reject(tx.error)
@@ -697,9 +703,42 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
   const pages = Number.isInteger(pageCount) && (pageCount as number) > 0 ? pageCount as number : undefined
   const cover = typeof record.cover === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(record.cover) ? record.cover : null
   const images = new Map<string, Blob>([...figureData].map(([id, image]) => [id, new Blob([image.data], { type: image.type })]))
-  const place = readPdfTextPlace(hex, edition, { page: options.page, previous })
+  // Recognised text took the place of the text this reader read, marked and noted in.
+  let earlier = previous ?? record.previousEdition ?? null
+  const readUnder = storedPlaceConverter(hex)
+  const replaced = editionSource(edition) === 'ocr' && typeof readUnder === 'number' && readUnder !== edition.converter
+  if (replaced && earlier?.converter !== readUnder) {
+    earlier = await Promise.race([earlierPdfText(hex, owner, readUnder, options.convert), new Promise<null>(resolve => setTimeout(() => resolve(null), EARLIER_TEXT_MS))]) ?? earlier
+  }
+  const place = readPdfTextPlace(hex, edition, { page: options.page, previous: earlier, near: replaced })
   repairStoredInBackground(key, owner, hex, edition, place)
-  return { ok: true, book: { hex, bookId: userBookId(hex), kind: 'pdf', ...(pages ? { pdfPages: pages } : {}), edition, images, place, cover } }
+  return { ok: true, book: { hex, bookId: userBookId(hex), kind: 'pdf', ...(pages ? { pdfPages: pages } : {}), edition, images, place, cover, ...(earlier ? { earlier } : {}) } }
+}
+
+/** The longest an opening waits for the earlier text its place was read in. */
+const EARLIER_TEXT_MS = 20_000
+const convertingEarlier = new Map<string, Promise<UserBookEdition | null>>()
+/**
+ * A PDF's text under the rules a place, highlight or note was made in, when recognised text has replaced it: kept
+ * beside the edition since then, else converted from the file once more (a book replaced before it was kept, or on
+ * another device) and kept.
+ */
+export function earlierPdfText(hex: string, owner: string, converter: number, convert: PdfConverter = convertPdfBytes): Promise<UserBookEdition | null> {
+  const key = 'pdf:' + hex, id = `${owner}:${hex}:${converter}`
+  const running = convertingEarlier.get(id)
+  if (running) return running
+  const work = (async () => {
+    const record = await readRecord(key, owner)
+    if (!record) return null
+    if (record.previousEdition?.converter === converter) return record.previousEdition
+    if (!(record.bytes instanceof ArrayBuffer) || !EDITION_CONVERTERS.pdf.includes(converter)) return null
+    const { edition } = await convert(record.bytes, { rules: converter, fileName: record.name, stored: record.scan })
+    if (edition?.converter !== converter || editionSource(edition) !== 'pdf') return null
+    await keepFields(key, owner, { previousEdition: edition }).catch(() => {})
+    return edition
+  })().catch(() => null).finally(() => convertingEarlier.delete(id))
+  convertingEarlier.set(id, work)
+  return work
 }
 
 const COVER_HEAL_DELAY_MS = 1500

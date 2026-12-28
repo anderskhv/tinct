@@ -25,8 +25,9 @@ import { LabApp } from '../LabApp'
 import { ownBookFrameUrl, USER_BOOKS_SHELF_URL } from './userBookId'
 import { MARGIN_PREVIEW_KEY, MARGIN_PREVIEW_PARAM } from '../marginPreview/marginPreviewFlag'
 import { pdfReadingEdition } from './pdfReadingEdition'
+import { knowEarlierText, textCanMove } from './movedText'
 import { registerUserBook } from './userBookSource'
-import { hasOwnedPdfText, loadOwnedPdfBytes, openUserBook, readOwnedBookMetadata, readOwnedBookFileId, readOwnedPdfScanEntries, type LoadedUserBook, type UserBookOpenResult } from './userBookStore'
+import { earlierPdfText, hasOwnedPdfText, loadOwnedPdfBytes, openUserBook, readOwnedBookMetadata, readOwnedBookFileId, readOwnedPdfScanEntries, type LoadedUserBook, type UserBookOpenResult } from './userBookStore'
 import { reconcileOpenPlace, reconcilePdfPlace } from './ownSync'
 import { PDF_EDITION_PREFIX, readPdfTextPlace } from './pdfEditions'
 import { epubViewHere, readEpubPlace, type EpubView } from './epubView'
@@ -270,6 +271,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         // account requests are independent. Start each even while the other waits.
         const marksOpening = (async () => {
           try {
+            knowEarlierText(book.edition, book.earlier)
             if (generation) marks = startOwnTextMarksSync(hex, owner, book.edition, generation)
             // A later response is still delivered to the mounted reader.
             if (marks) await Promise.race([marks.open(), new Promise<void>(resolve => setTimeout(resolve, 2500))])
@@ -283,6 +285,13 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         })()
         await Promise.all([marksOpening, cardsOpening])
         if (!live) return
+        // Marks and cards of a text this device no longer has (movedText.ts): it is converted again in the background, and they are drawn.
+        const waiting = textCanMove(book.edition) && [...new Set([...(marks?.unplaced() ?? []), ...(cards?.unplaced() ?? [])])].find(converter => converter !== book.earlier?.converter)
+        if (waiting) void earlierPdfText(hex, owner, waiting).then(earlier => {
+          if (!live || !earlier) return
+          knowEarlierText(book.edition, earlier)
+          marks?.earlierTextKnown(); cards?.earlierTextKnown()
+        })
         setRecoverableMarks(unassignedOwnTextMarkCount(hex, owner))
         setRecoverableCards(cards ? unassignedOwnTextCardCount(hex, owner, generation) : 0)
         if (book.kind !== 'pdf') {

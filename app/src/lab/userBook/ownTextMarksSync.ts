@@ -6,6 +6,7 @@ import { userBookId } from './userBookId'
 import { userBookOwner } from './userBookStore'
 import type { UserBookEdition } from './userEdition'
 import { editionSource } from './userEdition'
+import { movedChapter, movedRange, standsAt, textCanMove } from './movedText'
 
 type Anchor = { editionKey: string; converter: number; chapterNumber: number } & (
   | { kind: 'chapter' }
@@ -99,9 +100,36 @@ export function textMarkOf(highlight: LabHighlight, hex: string, edition: UserBo
     ...(validNoteCardPlace(highlight.cardPlace) ? { cardPlace: validNoteCardPlace(highlight.cardPlace)! } : {}) }
 }
 
+/**
+ * The mark's anchor in the text that is open. A PDF's text can be replaced under its marks (movedText.ts): one made
+ * in the earlier text, or saved with that text's numbers under the new one's name, is found by its passage. Null:
+ * not found for certain, so it stays stored and is not drawn.
+ */
+function anchorIn(item: TextMark, edition: UserBookEdition): Anchor | null {
+  const a = item.anchor
+  if (!textCanMove(edition)) return a.converter === edition.converter ? a : null
+  if (a.kind === 'chapter') {
+    if (a.converter === edition.converter) return a
+    const chapterNumber = movedChapter(edition, a.converter, a.chapterNumber)
+    return chapterNumber === null ? null : { ...a, converter: edition.converter, chapterNumber }
+  }
+  const same = a.converter === edition.converter
+  if (same && standsAt(edition, a, item.text)) return a
+  const point = item.text === '' && a.paragraphIndex === a.endParagraphIndex && a.toWord === a.fromWord + 1
+  const moved = movedRange(edition, a, item.text, point)
+  if (!moved) return same ? a : null
+  return { ...a, ...moved, toWord: point ? moved.fromWord + 1 : moved.toWord, converter: edition.converter }
+}
+/** Made in another text of this PDF and not found in this one: kept for that text, never drawn on this one's words. */
+const unplacedIn = (item: TextItem, edition: UserBookEdition) => !('gone' in item) && item.v === 'text-v1' && textCanMove(edition)
+  && item.anchor.converter !== edition.converter && !anchorIn(item, edition)
+/** Shown in this text, so its absence from the reader's list is a deletion. */
+const shownIn = (item: TextItem, edition: UserBookEdition): item is TextMark => !('gone' in item) && item.v === 'text-v1' && !!anchorIn(item, edition)
+
 function labMarkOf(item: TextMark | EpubPageMark, hex: string, edition: UserBookEdition): LabHighlight | null {
   if (item.v !== 'text-v1') return null
-  const a = item.anchor
+  const a = anchorIn(item, edition)
+  if (!a) return null
   if (a.converter !== edition.converter || !edition.chapters.some(c => c.number === a.chapterNumber)) return null
   const point = a.kind === 'range' && item.text === '' && a.paragraphIndex === a.endParagraphIndex && a.toWord === a.fromWord + 1
   return { id: item.id, bookId: userBookId(hex), editionKey: a.editionKey, chapterNumber: a.chapterNumber,
@@ -127,7 +155,7 @@ function applyToLocal(items: TextItem[], hex: string, edition: UserBookEdition, 
   const next = readLabHighlights().filter(mark => {
     if (mark.bookId !== bookId) return true
     const item = known.get(mark.id)
-    return !item || !('gone' in item) && !labMarkOf(item, hex, edition)
+    return !item || !('gone' in item) && !labMarkOf(item, hex, edition) && !unplacedIn(item, edition)
   })
   for (const item of items) if (!('gone' in item)) {
     const mark = labMarkOf(item, hex, edition)
@@ -294,13 +322,13 @@ export function listenOwnTextMarks(bookId: string, receive: (items: TextItem[], 
 }
 
 export function mergeIncomingLabMarks(current: LabHighlight[], items: TextItem[], hex: string, edition: UserBookEdition): LabHighlight[] {
-  // An edit the account cannot take (a note grown too long) is only here: the account's older version, or an older deletion, never replaces it.
+  // An edit the account cannot take (a note grown too long) is only here: the account's older version never replaces it.
   const keepsOwn = (mark: LabHighlight, item: TextItem) => !textMarkOf(mark, hex, edition) && (mark.updatedAt ?? 0) > stamp(item)
   const known = new Map(items.map(item => [item.id, item]))
   const next = current.filter(mark => {
     if (mark.bookId !== userBookId(hex)) return true
     const item = known.get(mark.id)
-    return !item || keepsOwn(mark, item) || !('gone' in item) && !labMarkOf(item, hex, edition)
+    return !item || !('gone' in item) && (!labMarkOf(item, hex, edition) && !unplacedIn(item, edition) || keepsOwn(mark, item))
   })
   const kept = new Set(next.filter(mark => mark.bookId === userBookId(hex)).map(mark => mark.id))
   for (const item of items) if (!('gone' in item) && !kept.has(item.id)) {
@@ -321,8 +349,6 @@ export class OwnTextMarksSync {
   private canonical: CanonicalMarks | null = null
   private invalidGeneration = false
   private refusedSeen = new Set<string>()
-  /** Come from the account and not in any list of the reader's since: missing from a list, they are not deleted, only not in it yet. */
-  private arriving = new Set<string>()
   constructor(readonly hex: string, readonly owner: string, readonly edition: UserBookEdition,
     private readonly token: () => Promise<string | null> = ownBookToken, private readonly fetchImpl: FetchLike = fetch,
     readonly fileId?: string | null) {
@@ -336,6 +362,7 @@ export class OwnTextMarksSync {
       const initial: CanonicalMarks = parsed as CanonicalMarks ?? { marks: [], items: [], rev: 0, dirty: false }
       if (!raw) { const value = JSON.stringify(initial); localStorage.setItem(key, value); if (localStorage.getItem(key) !== value) throw new Error('private marks canonical unavailable') }
       this.canonical = initial
+      this.replace()
       this.archiveUnknownLegacy()
       return
     }
@@ -362,6 +389,23 @@ export class OwnTextMarksSync {
       const known = new Set(archived.map(mark => JSON.stringify(mark)))
       localStorage.setItem(UNASSIGNED_PREFIX + this.hex, JSON.stringify([...archived, ...scoped.filter(mark => !known.has(JSON.stringify(mark)))]))
     } catch { /* original global data is left intact */ }
+  }
+  /** The marks of this account's record drawn again on the open text: at once, before any answer from the account. */
+  private replace(): void {
+    const current = this.canonical
+    if (!current || !textCanMove(this.edition)) return
+    const marks = mergeIncomingLabMarks(current.marks, current.items, this.hex, this.edition)
+    if (JSON.stringify(marks) !== JSON.stringify(current.marks)) this.commitCanonical({ ...current, marks })
+  }
+  /** The converters of marks made in a text of this PDF that is not at hand, and not found without it. */
+  unplaced(): number[] {
+    return this.isTrusted() ? [...new Set(this.canonical!.items.flatMap(item => unplacedIn(item, this.edition) ? [(item as TextMark).anchor.converter] : []))] : []
+  }
+  /** The earlier text is at hand now (movedText.ts knowEarlierText): marks waiting for it are drawn. */
+  earlierTextKnown(): void {
+    if (!this.isTrusted()) return
+    this.replace()
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENT, { detail: { bookId: userBookId(this.hex), items: this.canonical!.items, edition: this.edition } }))
   }
   isTrusted(): boolean {
     if (!this.live || this.invalidGeneration || userBookOwner() !== this.owner || !this.fileId || !this.canonical) return false
@@ -421,13 +465,8 @@ export class OwnTextMarksSync {
     this.keepRefused(all)
     const valid = marks.map(mark => textMarkOf(mark, this.hex, this.edition)).filter(mark => mark !== null)
     const ids = new Set(all.map(mark => mark.id))
-    // Deleted: this device's record had it as drawn, the reader's list has had it, and now it is gone from the list. A
-    // mark that has only just come, or that a full device could not write down, is not (28 Dec 2026).
-    if (trackRemovals) for (const id of ids) this.arriving.delete(id)
-    const drawn = new Set(current.marks.map(mark => mark.id))
-    const removed: Gone[] = trackRemovals ? current.items.filter((item): item is TextMark => !('gone' in item) && item.v === 'text-v1' && item.anchor.converter === this.edition.converter && !ids.has(item.id) && drawn.has(item.id) && !this.arriving.has(item.id))
+    const removed: Gone[] = trackRemovals ? current.items.filter((item): item is TextMark => shownIn(item, this.edition) && !ids.has(item.id))
       .map(item => ({ id: item.id, gone: true, u: Math.max(Date.now(), stamp(item) + 1) })) : []
-    if (trackRemovals) marks.push(...current.marks.filter(mark => this.arriving.has(mark.id)))
     const items = mergeTextItems(current.items, [...valid, ...removed])
     const changed = JSON.stringify(items) !== JSON.stringify(current.items)
     if (!changed && JSON.stringify(marks) === JSON.stringify(current.marks)) return true
@@ -460,7 +499,7 @@ export class OwnTextMarksSync {
     const existing = new Map(this.items.map(item => [item.id, item]))
     const live = valid as TextMark[]
     const ids = new Set(live.map(mark => mark.id))
-    const removed: Gone[] = trackRemovals ? this.items.filter((item): item is TextMark => !('gone' in item) && item.v === 'text-v1' && item.anchor.converter === this.edition.converter && !ids.has(item.id))
+    const removed: Gone[] = trackRemovals ? this.items.filter((item): item is TextMark => shownIn(item, this.edition) && !ids.has(item.id))
       .map(item => ({ id: item.id, gone: true, u: Math.max(Date.now(), stamp(item) + 1) }))
       : []
     const merged = mergeTextItems(this.items, [...live.map(mark => {
@@ -570,8 +609,6 @@ export class OwnTextMarksSync {
       const marks = mergeIncomingLabMarks(old.marks, items, this.hex, this.edition).filter(mark => mark.bookId === userBookId(this.hex))
       const next = { marks, items, rev, dirty: old.dirty || JSON.stringify(items) !== JSON.stringify(remote) }
       if (!this.commitCanonical(next)) return false
-      const had = new Set(old.marks.map(mark => mark.id))
-      for (const mark of marks) if (!had.has(mark.id)) this.arriving.add(mark.id)
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENT, { detail: { bookId: userBookId(this.hex), items, edition: this.edition } }))
       return true
     }

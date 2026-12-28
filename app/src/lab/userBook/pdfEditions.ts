@@ -27,6 +27,7 @@
  * reader.js openKind).
  */
 import { pageOfTextPlace, textPlaceOfPage, type PdfTextPlace } from './pdfAnchors'
+import { movedPlace } from './movedText'
 import { readUserBookPlace, storedPlaceConverter, writeUserBookPlace, type UserBookPlace } from './userBookPlace'
 import type { UserBookChapter, UserBookEdition } from './userEdition'
 import { PHONE_MAX_WIDTH } from './epubView'
@@ -186,9 +187,11 @@ function inEdition(edition: UserBookEdition, place: PdfTextPlace): PdfTextPlace 
  * place when it is newer (read in Original pages, here or on another device):
  * its spot in the text when it carries one under these rules, else the text
  * at its page. `page` (a link's `&page=`) wins when the place is on another
- * page. The place chosen is kept as the reader's own.
+ * page. The place chosen is kept as the reader's own. `previous`: the text the
+ * place was read in, when the book's text was replaced; `near`: that text cannot
+ * be had, so a place without a page keeps its numbers rather than being lost.
  */
-export function readPdfTextPlace(hex: string, edition: UserBookEdition, options: { page?: number | null; read?: Read; previous?: UserBookEdition | null } = {}): UserBookPlace | null {
+export function readPdfTextPlace(hex: string, edition: UserBookEdition, options: { page?: number | null; read?: Read; previous?: UserBookEdition | null; near?: boolean } = {}): UserBookPlace | null {
   let own = readUserBookPlace(hex, edition)
   // A place read under other rules (a conversion made before this one) names other paragraphs:
   // it moves to the same spot on its PDF page, found in the conversion it was read in when that
@@ -198,9 +201,8 @@ export function readPdfTextPlace(hex: string, edition: UserBookEdition, options:
   if (typeof rules === 'number' && rules !== edition.converter) {
     const previous = options.previous && options.previous.converter === rules ? options.previous : null
     const before = previous ? readUserBookPlace(hex, previous) : null
-    const at = before && previous ? pageOfTextPlace(previous.chapters, before) : null
-    const spot = at ? textPlaceOfPage(edition.chapters, at.page, at.frac) : null
-    own = spot && before ? { ...spot, updatedAt: before.updatedAt, converter: edition.converter } : null
+    const spot = before && previous ? movedPlace(edition, previous, before) : options.near ? own : null
+    own = spot ? { chapterNumber: spot.chapterNumber, paragraphIndex: spot.paragraphIndex, wordIndex: spot.wordIndex, updatedAt: (before ?? own)!.updatedAt, converter: edition.converter } : null
     moved = true
   }
   const pos = readPos(hex, options.read)
@@ -211,7 +213,9 @@ export function readPdfTextPlace(hex: string, edition: UserBookEdition, options:
       ? inEdition(edition, { chapterNumber: pos.chapterNumber as number, paragraphIndex: pos.paragraphIndex as number, wordIndex: pos.wordIndex as number })
       : null
     const frac = typeof pos.frac === 'number' && Number.isFinite(pos.frac) ? Math.max(0, Math.min(1, pos.frac)) : 0
-    const spot = carried ?? textPlaceOfPage(edition.chapters, pos.page as number, frac)
+    const earlier = !carried && options.previous && pos.converter === options.previous.converter && whole(pos.chapterNumber, 1)
+      ? inEdition(options.previous, { chapterNumber: pos.chapterNumber as number, paragraphIndex: pos.paragraphIndex as number, wordIndex: pos.wordIndex as number }) : null
+    const spot = carried ?? (earlier ? movedPlace(edition, options.previous!, earlier) : null) ?? textPlaceOfPage(edition.chapters, pos.page as number, frac)
     if (spot) place = { ...spot, updatedAt: posAt, converter: edition.converter }
   }
   const page = options.page

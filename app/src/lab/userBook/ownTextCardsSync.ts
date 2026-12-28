@@ -7,6 +7,7 @@ import { ownBookToken, type FetchLike } from './ownAccount'
 import { userBookId } from './userBookId'
 import { userBookOwner } from './userBookStore'
 import { editionSource, type UserBookEdition } from './userEdition'
+import { movedChapter, movedRange, standsAt, textCanMove } from './movedText'
 
 type Gone = { id: string; gone: true; u: number }
 export type EpubPageCard = { v: 'epub-page-v1'; id: string; page: number; text: string; kind: OwnTextCardDraft['kind']; turns: OwnTextCardDraft['turns']; at: number; u?: number;
@@ -154,16 +155,31 @@ function cardOf(row: ChatConversation, hex: string, edition: UserBookEdition): O
     data: c.data, at: c.at, u: c.u })
 }
 
+/** The card on the open text: as it is, or found again when the PDF's text was replaced under it (ownTextMarksSync.ts anchorIn). Null: not in this text. */
+function cardIn(item: OwnTextCardDraft, edition: UserBookEdition): OwnTextCardDraft | null {
+  const a = item.anchor, same = a.converter === edition.converter
+  if (!textCanMove(edition)) return same ? item : null
+  if (a.kind === 'chapter') {
+    const chapterNumber = same ? a.chapterNumber : movedChapter(edition, a.converter, a.chapterNumber)
+    return chapterNumber === null ? null : same ? item : { ...item, anchor: { ...a, converter: edition.converter, chapterNumber } }
+  }
+  if (same && standsAt(edition, a, item.text)) return item
+  const moved = movedRange(edition, a, item.text)
+  return moved ? { ...item, anchor: { ...a, ...moved, converter: edition.converter } } : same ? item : null
+}
+const unplacedIn = (item: OwnTextCardItem, edition: UserBookEdition) => !('gone' in item) && item.v === 'text-v1' && textCanMove(edition)
+  && item.anchor.converter !== edition.converter && !cardIn(item, edition)
+
 /** A remote correction replaces only matching cards; ordinary Talk and unprojectable cards remain local. */
 function project(items: OwnTextCardItem[], hex: string, edition: UserBookEdition, local: ChatConversation[]): ChatConversation[] {
   const known = new Map(items.map(item => [item.id, item]))
   const next = local.filter(row => {
     if (!row.card) return true
     const item = known.get(row.card.id)
-    return !item || !('gone' in item) && (item.v !== 'text-v1' || item.anchor.converter !== edition.converter || !item.turns.length)
+    return !item || !('gone' in item) && (item.v !== 'text-v1' || !cardIn(item, edition) || !item.turns.length) && !unplacedIn(item, edition)
   })
-  for (const item of items) if (!('gone' in item) && item.v === 'text-v1' && item.anchor.converter === edition.converter) {
-    const rendered = conversationOf(item, hex)
+  for (const item of items) if (!('gone' in item) && item.v === 'text-v1') {
+    const here = cardIn(item, edition), rendered = here && conversationOf(here, hex)
     if (rendered) next.push(rendered)
   }
   return next
@@ -195,7 +211,19 @@ export class OwnTextCardsSync {
       state = fresh
     }
     this.state = state
+    this.replace()
   }
+  /** The cards of this account's record on the open text: at once, before any answer from the account. */
+  private replace(): void {
+    if (!this.edition || !textCanMove(this.edition)) return
+    const conversations = project(this.state.items, this.hex, this.edition, this.state.conversations)
+    if (stable(conversations) !== stable(this.state.conversations)) this.commit({ ...this.state, conversations })
+  }
+  unplaced(): number[] {
+    const edition = this.edition
+    return edition && this.isTrusted() ? [...new Set(this.state.items.flatMap(item => unplacedIn(item, edition) ? [(item as OwnTextCardDraft).anchor.converter] : []))] : []
+  }
+  earlierTextKnown(): void { if (this.isTrusted()) this.replace() }
   isTrusted(): boolean {
     if (!this.live || this.invalidGeneration || userBookOwner() !== this.owner) return false
     try { return localStorage.getItem(key(this.hex, this.owner, this.fileId)) === JSON.stringify(this.state) } catch { return false }
