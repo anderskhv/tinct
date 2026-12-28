@@ -1645,7 +1645,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     headFirstTurnTimerRef.current = null
   }, [])
   useLayoutEffect(() => cancelHeadFirstTurn, [book.bookId, book.chapterNumber, readerEditionKey, desktopPaging, cancelHeadFirstTurn])
-  useLayoutEffect(() => { setNativeMeasuredContent(null); setNativeHeadContent(null); nativeHeadOnlyRef.current = 0 }, [desktopPaging])
+  // Scroll in between counts too: a phone turned sideways and back estimates its pages afresh, and with the map from
+  // before the turn still taken for theirs, a long chapter showed a wrong page until it was laid out.
+  useLayoutEffect(() => { setNativeMeasuredContent(null); setNativeHeadContent(null); nativeHeadOnlyRef.current = 0 }, [desktopPaging, measuredPaging])
   const nativeContentRef = useRef(readerParagraphs)
   nativeContentRef.current = readerParagraphs
   // The edition a saved place is numbered in. A switch between editions whose paragraphs do not line up changes the
