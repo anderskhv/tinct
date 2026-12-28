@@ -231,29 +231,35 @@ for(const engine of [chromium,webkit])for(const design of ['new','earlier']) {
       await page.waitForFunction(()=>!document.fullscreenElement)
     }
     const anchor=()=>page.getByTestId('lab-word').first().evaluate(n=>document.querySelector('[data-testid="lab-root"]').dataset.chapter+':'+n.dataset.paragraphIndex+':'+n.dataset.wordIndex)
+    // The page counts as settled once it has stood for 3 s, ready and with the new design's leaf landed. The theme change
+    // above lays the chapter out again, and on a slow machine that ends seconds later; a turn begun before it lands on a
+    // page of the old layout. At a chapter boundary the existing reader retreats to the previous chapter's last page,
+    // which need not be the old spread's first leaf.
+    const settled=()=>page.evaluate(async()=>{
+      await document.fonts.ready
+      const started=performance.now();let previous='',stableSince=started
+      while(performance.now()-started<40000){
+        const root=document.querySelector('[data-testid="lab-root"]'),words=document.querySelectorAll('[data-testid="lab-word"]'),word=words[0]
+        const value=root?.dataset.chapter+':'+word?.dataset.paragraphIndex+':'+word?.dataset.wordIndex+' '+words.length
+        if(value!==previous||root?.dataset.readerReady!=='true'||root.hasAttribute('data-nr-turning')){previous=value;stableSince=performance.now()}
+        if(word&&performance.now()-stableSince>=3000)return
+        await new Promise(resolve=>setTimeout(resolve,50))
+      }
+      throw Error('The page did not settle')
+    })
+    const movedFrom=was=>page.waitForFunction(was=>{const n=document.querySelector('[data-testid="lab-word"]');return n&&document.querySelector('[data-testid="lab-root"]').dataset.chapter+':'+n.dataset.paragraphIndex+':'+n.dataset.wordIndex!==was},was)
+    await settled()
     const initial=await anchor()
     const initialChapter=initial.split(':')[0]
     await page.keyboard.press('j')
-    await page.waitForFunction(initial=>{const n=document.querySelector('[data-testid="lab-word"]');return n&&document.querySelector('[data-testid="lab-root"]').dataset.chapter+':'+n.dataset.paragraphIndex+':'+n.dataset.wordIndex!==initial},initial)
+    await movedFrom(initial)
+    await settled()
+    const onward=await anchor()
+    assert.notEqual(onward,initial,'J turns to the next page')
     await page.keyboard.press('k')
-    await page.waitForFunction(chapter=>{const root=document.querySelector('[data-testid="lab-root"]');return root?.dataset.readerReady==='true'&&root.dataset.chapter===chapter},initialChapter)
-    // At a chapter boundary the existing reader retreats to the previous
-    // chapter's last page, which need not be the old spread's first leaf.
-    // Chapter data readiness precedes final font measurement/pagination.
-    // Record the settled page before testing disabled keys, not an intermediate
-    // last-page index while the previous-chapter transition is still resolving.
-    await page.evaluate(async()=>{
-      await document.fonts.ready
-      const started=performance.now();let previous='',stableSince=started
-      while(performance.now()-started<10000){
-        const root=document.querySelector('[data-testid="lab-root"]'),word=document.querySelector('[data-testid="lab-word"]')
-        const value=root?.dataset.chapter+':'+word?.dataset.paragraphIndex+':'+word?.dataset.wordIndex
-        if(value!==previous||root?.dataset.readerReady!=='true'){previous=value;stableSince=performance.now()}
-        if(word&&performance.now()-stableSince>=500)return
-        await new Promise(resolve=>setTimeout(resolve,50))
-      }
-      throw Error('Reader did not settle after returning to the previous chapter')
-    })
+    await movedFrom(onward)
+    await settled()
+    assert.equal((await anchor()).split(':')[0],initialChapter,'K turns back')
     const returned=await anchor(),settledParagraph=await first()
     await page.keyboard.press('Control+k')
     await page.getByLabel('Letter shortcuts').uncheck()
