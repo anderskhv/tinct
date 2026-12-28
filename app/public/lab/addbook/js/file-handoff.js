@@ -100,14 +100,22 @@ export async function takeHandoff(now = Date.now()) {
   } catch { return null }
 }
 
-/** Every handed-over File (once: they are deleted as they are taken): one or several, or []. */
-export async function takeHandoffFiles(now = Date.now()) {
-  try {
-    const record = await run('readonly', store => store.get(KEY));
-    if (record) await run('readwrite', store => store.delete(KEY));
-    if (!record?.file || !fresh(record, now)) return [];
-    return Array.isArray(record.files) && record.files.length ? record.files : [record.file];
-  } catch { return [] }
+/**
+ * Every handed-over File, and `done` to forget them once they are added. Not before: WebKit cannot read a file
+ * any more when the record it came from is deleted (28 Dec 2026: "This file could not be read from this device").
+ */
+export async function openHandoffFiles() {
+  const entry = await peekHandoffEntry();
+  if (!entry) return { files: [], done: async () => {} };
+  return {
+    files: Array.isArray(entry.files) && entry.files.length ? entry.files : [entry.file],
+    // Only this record: another file may have been kept since.
+    done: () => run('readwrite', store => {
+      const request = store.get(KEY);
+      request.onsuccess = () => { if (request.result?.at === entry.at) store.delete(KEY) };
+      return request;
+    }).then(() => {}, () => {}),
+  };
 }
 
 /** The handed-over File without taking it (sign-in shows its name), or null. */

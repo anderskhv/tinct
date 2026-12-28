@@ -303,7 +303,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
   entry.paste.title.contentEditable='false';
   await addPasted({html:draft.html,title:draft.title||'Pasted text',author:draft.author,uid:pasteDraft?.uid||'',source:''},{fromHandoff:!!pasteDraft?.fromHandoff,retry:text=>pasteStep(text)});
  }
- async function addFile(file,{authorized=false}={}){
+ async function addFile(file,{authorized=false,done=null}={}){
   if(!authorized&&!await authorize()||!layer.isConnected)return;
   if (/\.txt$/i.test(file.name) || file.type === 'text/plain') {
    if (file.size > 50 * 1024 * 1024) { chooseStep('This text file exceeds the 50 MB limit.'); return; }
@@ -344,6 +344,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
    }
    // The original library can still open an unkept file in its viewer.
    if(!kept){note(OWN_BOOK_COPY.unkept);go(await keep(file)?fallback:MY_SHELF_URL);return;}
+   await done?.();
    noteAdded(read.key);
    // A PDF opens on its own pages (Anders, 26 Dec 2026). Only a phone, where a dense or scanned page is hard to
    // read, is offered Tinct text first (700px: the reader's own phone width, epubView.ts).
@@ -409,7 +410,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
   queueBar.hidden=batch.done;
   queueFine.textContent=batch.done?'':'You can close this. Each book goes to My shelf as soon as it is ready.';
  }
- async function addFiles(files,{rights=false}={}){
+ async function addFiles(files,{rights=false,done=null}={}){
   if(!await authorize()||!layer.isConnected)return;
   let engineApi;
   try{engineApi=await api();}catch{chooseStep(OWN_BOOK_COPY.failed);return;}
@@ -427,6 +428,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
    onChange:(_items,item)=>{if(item?.status==='ready'&&item.key)dispatchEvent(new CustomEvent('library2:own-added',{detail:{key:item.key}}));current.draw?.();},
    onSettled:items=>{
     current.done=true;
+    void done?.();
     showShelf();
     // All added: the pop-up goes and My shelf shows them. Otherwise the list stays (or comes back) with each reason.
     if(items.every(item=>item.status==='ready')){if(current.draw)closeFileDialog();if(batch===current)batch=null;return;}
@@ -441,7 +443,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
  layer.showReady=chooseStep;
  layer.addFile=addFile;
  // Several files (from /byob or the signed-out sheet via /preparing): `rights` when the line was shown there.
- layer.addFiles=(files,options)=>{const list=[...(files||[])].filter(Boolean);if(!list.length)return;return list.length===1?addFile(list[0]):addFiles(list,options);};
+ layer.addFiles=(files,options)=>{const list=[...(files||[])].filter(Boolean);if(!list.length)return;return list.length===1?addFile(list[0],options):addFiles(list,options);};
  // A kept text (from /byob or the signed-out sheet) shown again; a kept link in Insert link.
  layer.showPaste=(draft=null)=>{
   if(!pasteEnabled())return;
