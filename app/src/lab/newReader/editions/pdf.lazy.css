@@ -195,3 +195,28 @@ html[data-new-reader="1"]:not([data-eink="true"]) .lab.pdf-original-reader[data-
   [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .source-margin-item.is-links .nr-primer-line { top: -14px; }
   [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .source-margin-item.is-links .nr-head-link { min-height: 44px; }
 }
+
+/* Convert to Tinct book, its progress and its failure, under the edition being read (Anders, 27 Dec 2026): a button that
+   looks like one, then one line and one bar in its place, all in the menu's own type. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-convert {
+  display: block; width: 100%; min-height: 36px; margin: 10px 0 2px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: var(--nr-ink); color: var(--nr-paper); font: 500 var(--nr-menu-type)/1.4 var(--nr-font-ui); text-align: center; cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-convert:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
+[data-new-reader="1"] .nr-s.is-phone .nr-pdf-convert { min-height: 44px; }
+@media (pointer: coarse) { [data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-convert { min-height: 44px; } }
+[data-new-reader="1"] .nr-pdf-converting { display: grid; align-content: center; gap: 8px; min-height: 36px; margin: 10px 0 2px; }
+[data-new-reader="1"] .nr-s.is-phone .nr-pdf-converting { min-height: 44px; }
+[data-new-reader="1"] .nr-pdf-converting > p { margin: 0; font: var(--nr-menu-type)/1.4 var(--nr-font-ui); color: var(--nr-ink); font-variant-numeric: tabular-nums; }
+[data-new-reader="1"] .nr-pdf-converting-track { height: 3px; border-radius: 2px; overflow: hidden; background: var(--nr-track); }
+[data-new-reader="1"] .nr-pdf-converting-track > i { display: block; height: 100%; border-radius: 2px; background: var(--nr-ink); transition: width .3s linear; }
+[data-new-reader="1"] .nr-pdf-convert-error { margin: 10px 0 0; font: var(--nr-menu-type)/1.4 var(--nr-font-ui); color: var(--nr-ink); }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .nr-pdf-converting-track > i { transition: none; } }
+[data-new-reader="1"] .lab[data-eink="true"] .nr-pdf-converting-track > i { transition: none; }
+
+/* On a phone held upright, above the line that asks for it on its side. Its height is kept, so nothing moves under it. */
+[data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .nr-pdf-rotate-room:has(.nr-pdf-choice) { flex-direction: column; gap: 40px; }
+[data-new-reader="1"] .nr-pdf-choice { width: 100%; max-width: 340px; min-height: 112px; text-align: center; }
+[data-new-reader="1"] .nr-pdf-choice-note { margin: 12px 0 0; font: 400 14px/20px var(--nr-font-ui); color: var(--nr-meta); }
+[data-new-reader="1"] .nr-pdf-choice .nr-pdf-convert-error { margin: 0 0 12px; }
+[data-new-reader="1"] .nr-pdf-choice ~ .nr-pdf-rotate { gap: 20px; transform: none; }

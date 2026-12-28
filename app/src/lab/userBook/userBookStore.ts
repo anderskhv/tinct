@@ -90,7 +90,7 @@ export type UserBookOpenResult =
    * 'pages': a PDF the reader reads in Original pages. Both go on to the viewer.
    */
   | { ok: false; reason: 'signed_out' | 'missing' | 'unreadable' | 'storage' | 'pages_only' | 'pages' | 'margin'; message: string
-    /** 'pages_only' though the PDF may well have text: another try can work. */
+    /** 'pages_only' because the conversion itself failed: the PDF may well have text, and another try can work. */
     failed?: boolean }
 
 /** The account the files on this device are tagged with, as Add a book reads it; a signed-out reader's one PDF is the guest's (guestPdf.ts). */

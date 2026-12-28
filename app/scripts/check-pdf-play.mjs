@@ -440,6 +440,32 @@ for (const newReader of [false, true]) {
       ok(`${label}: reads page 1`, await heard('First line 1') && await following(page) === '1')
     })
   }
+  if (newReader) for (const size of ['upright', 'iPad upright', 'iPad sideways']) {
+    const show = async page => { if (!await page.getByRole('button', { name: 'Listen', exact: true }).first().isVisible()) await page.touchscreen.tap(500, 6) }
+    await open('Convert', { file: 'ordinary', size, newReader }, async ({ page, label }) => {
+      const shot = state => page.screenshot({ path: path.join(output, `${label.replace(/[^a-z0-9]+/gi, '-')}-${state}.png`) })
+      const button = name => page.getByRole('button', { name, exact: true })
+      await ready(page); if (size !== 'upright') await show(page)
+      if (size !== 'upright') await page.getByTestId('nr-header-aa').tap()
+      await button('Convert to Tinct book').waitFor(); await shot('1-rest')
+      const box = await button('Convert to Tinct book').boundingBox(), view = page.viewportSize()
+      ok(`${label}: the button is whole on the screen and tall enough to press`, box.height >= 44 && box.x >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height, box)
+      const under = size === 'upright' && (await page.locator('.nr-pdf-rotate').boundingBox()).y
+      await page.waitForFunction(() => window.TinctPdfText)
+      await page.evaluate(() => { const text = window.TinctPdfText, convert = text.convert
+        text.convert = (pdf, options) => window.__let ? convert(pdf, options) : new Promise((_, no) => { window.__no = no; options.onProgress?.(2, 3) }) })
+      await button('Convert to Tinct book').tap()
+      await page.getByTestId('nr-pdf-converting').filter({ hasText: 'Converting page 2 of 3' }).waitFor(); await page.waitForTimeout(400); await shot('2-converting')
+      ok(`${label}: one line and one bar while converting`, await page.getByRole('progressbar').count() === 1 && await button('Convert to Tinct book').count() === 0)
+      if (size === 'upright') ok(`${label}: nothing below it moved`, Math.abs((await page.locator('.nr-pdf-rotate').boundingBox()).y - under) < 1, under)
+      await page.evaluate(() => window.__no(new Error('fixture')))
+      await button('Try again').waitFor(); await page.waitForTimeout(400); await shot('3-failed')
+      ok(`${label}: a failure is told in place`, await page.getByText('This PDF could not be converted.').first().isVisible() && await page.locator('[data-pdf-original="true"]').count() === 1)
+      await page.evaluate(() => { window.__let = true }); await button('Try again').tap()
+      ok(`${label}: Try again opens the Tinct book`, await page.waitForFunction(() => !document.querySelector('[data-pdf-original="true"]') && document.querySelectorAll('[data-testid="lab-word"]').length > 20, null, { timeout: 30000 }).then(() => true, () => false))
+      await page.waitForTimeout(1200)
+    })
+  }
   // The voice's settings come seven seconds after the tap: a start this late is refused unless the tap unlocked the sound.
   if (engine === webkit) await open('real media, long after the tap', { file: 'scan', newReader, real: true, voice: { wait: 9000 } }, async ({ page, listen, label }) => {
     await listen.click(); await page.waitForTimeout(16000)

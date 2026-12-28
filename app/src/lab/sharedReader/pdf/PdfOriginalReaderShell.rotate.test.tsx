@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { ReactNode } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { PdfOriginalReaderShell } from './PdfOriginalReaderShell'
@@ -6,7 +7,7 @@ import { loadNewReaderCore } from '../../newReaderSeam'
 
 type Place = { page: number; frac: number }
 const surface = vi.hoisted(() => ({ opened: [] as unknown[], requested: null as unknown, see: null as null | ((place: { page: number; frac: number }) => void), host: null as null | ((host: HTMLElement | null) => void) }))
-vi.mock('../../newReader/core', async original => ({ ...await original<object>(), prepareNewReaderCore: async () => {}, NrHeader: ({ onChapter, onBack }: { onChapter: () => void; onBack: () => void }) => <><button onClick={onChapter}>Contents</button><button onClick={onBack}>Back</button></>, NrPdfRotate: () => <p>Turn your phone</p> }))
+vi.mock('../../newReader/core', async original => ({ ...await original<object>(), prepareNewReaderCore: async () => {}, NrHeader: ({ onChapter, onBack }: { onChapter: () => void; onBack: () => void }) => <><button onClick={onChapter}>Contents</button><button onClick={onBack}>Back</button></>, NrPdfRotate: ({ convert, resting }: { convert?: ReactNode; resting?: boolean }) => <>{convert && <div data-testid="choice" data-resting={String(resting)}>{convert}</div>}<p>Turn your phone</p></> }))
 vi.mock('../../newReader/opening', () => ({}))
 vi.mock('../../newReader/panels', () => ({ NrContents: ({ chaptersReady, highlights, onOpenHighlight, onPrint }: { chaptersReady: boolean; highlights: Array<{ id: string }>; onOpenHighlight: (mark: { id: string }) => void; onPrint?: () => void }) =>
   <div data-testid="contents" data-ready={String(chaptersReady)} data-print={String(!!onPrint)}>{highlights.map(mark => <button key={mark.id} onClick={() => onOpenHighlight(mark)}>Open {mark.id}</button>)}</div> }))
@@ -154,4 +155,25 @@ it('opened upright, the file itself says how many pages there are, and a highlig
   expect(surface.opened).toEqual([{ page: 6, frac: .25 }])
   expect(surface.requested).toBeNull()
   unmount()
+})
+
+it('held upright, a PDF not converted yet offers it there: the button, then its progress, then another try', async () => {
+  await turn(390, 844)
+  const openText = vi.fn()
+  const shell = (props: object = {}) => <PdfOriginalReaderShell newReader title="Paper" bytes={async () => new ArrayBuffer(4)} initialPlace={{ page: 4, frac: 0 }} onVisiblePlace={vi.fn()} onOpenText={openText} {...props} />
+  const { rerender } = render(shell())
+  fireEvent.click(screen.getByRole('button', { name: 'Convert to Tinct book' }))
+  expect(openText).toHaveBeenCalledWith({ page: 4, frac: 0 })
+  expect(screen.getByTestId('choice').dataset.resting).toBe('true')
+  rerender(shell({ textBusy: true, textProgress: { stage: 'text', done: 3, total: 9 } }))
+  expect(screen.getByTestId('nr-pdf-converting').textContent).toBe('Converting page 3 of 9')
+  expect(screen.queryByRole('button', { name: 'Convert to Tinct book' })).toBeNull()
+  rerender(shell({ textError: 'This PDF could not be converted.', textRetry: true }))
+  expect(screen.getAllByText('This PDF could not be converted.')).toHaveLength(1)
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(openText).toHaveBeenCalledTimes(2)
+  // Converted already: the choice is in Appearance, and the screen only asks for the phone on its side.
+  rerender(shell({ textAvailable: true }))
+  expect(screen.queryByTestId('choice')).toBeNull()
+  expect(screen.getByText('Turn your phone')).toBeTruthy()
 })

@@ -216,6 +216,15 @@ it('keeps original pages open and restores their preference when no readable con
   expect(JSON.parse(localStorage.getItem(`tinct-addbook:edition:${hex}`)||'null')).toBe('pages')
 })
 
+it('a conversion that failed says so and can be tried again; it does not claim the PDF has no text', async()=>{
+  window.history.replaceState(null,'',`/reader?userBook=${hex}&pages`)
+  const open=vi.fn(async()=>({ok:false as const,reason:'pages_only' as const,failed:true,message:'x'}))
+  render(<UserBookReader hex={hex} owner="account-a" sharedReader open={open} forward={vi.fn()} />)
+  await screen.findByTestId('original-pages')
+  fireEvent.click(screen.getByRole('button',{name:'Convert fixture'}))
+  await waitFor(()=>expect(screen.getByRole('status').textContent).toBe('This PDF could not be converted.'))
+})
+
 it('does not navigate from an old account conversion that completes after an account change',async()=>{
   window.history.replaceState(null,'',`/reader?userBook=${hex}&pages`)
   let finish!:(value:{ok:true;book:ReturnType<typeof book>})=>void
