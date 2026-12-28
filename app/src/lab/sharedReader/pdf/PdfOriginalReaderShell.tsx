@@ -430,16 +430,22 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     if (!nr) setPane('reading')
     void onOpenText(place)
   }, [autoConvert, onOpenText, place, nr])
-  const conversionStage = textProgress?.stage === 'text' ? `${nr ? 'Converting page' : 'Preparing pages'} ${textProgress.done ?? 0} of ${textProgress.total ?? pages}` : ({ loading: 'Opening the PDF…', scanning: 'Checking the text and chapters…', images: 'Preparing illustrations…', saving: 'Saving your Tinct book…' }[textProgress?.stage ?? 'loading'])
+  // The new design's line and its stretch of the one bar, stage by stage. The bar never goes back while it converts.
+  const NR_COUNTED: Record<string, string> = { preparing: 'Preparing', reading: 'Reading', text: 'Converting' }
+  const NR_SHARE: Record<string, [number, number]> = { loading: [2, 2], scanning: [4, 4], preparing: [5, 30], reading: [30, 90], text: [5, 90], images: [92, 92], saving: [97, 97] }
+  const nrStage: string = textProgress?.stage ?? 'loading', nrDone = textProgress?.done ?? 0, nrTotal = Math.max(1, textProgress?.total ?? pages)
+  const [shareFrom, shareTo] = NR_SHARE[nrStage] ?? NR_SHARE.loading
+  const shareSoFar = useRef(0)
+  shareSoFar.current = textBusy ? Math.max(shareSoFar.current, shareFrom + (shareTo - shareFrom) * Math.min(1, nrDone / nrTotal)) : 0
+  const conversionShare = shareSoFar.current
+  const conversionStage = nr && NR_COUNTED[nrStage] ? `${NR_COUNTED[nrStage]} page ${Math.max(1, nrDone)} of ${nrTotal}`
+    : textProgress?.stage === 'text' ? `Preparing pages ${textProgress.done ?? 0} of ${textProgress.total ?? pages}` : ({ loading: 'Opening the PDF…', scanning: 'Checking the text and chapters…', images: 'Preparing illustrations…', saving: 'Saving your Tinct book…' }[textProgress?.stage ?? 'loading'])
   // Keep the stage (and counts where available) readable beside the title
   // on a narrow phone. The live region and settings retain the full wording.
   const headerStage = !phone ? conversionStage : textProgress?.stage === 'text'
     ? `Pages ${textProgress.done ?? 0} / ${textProgress.total ?? pages}`
     : ({ loading: 'Opening PDF…', scanning: 'Checking text…', images: 'Illustrations…', saving: 'Saving…' }[textProgress?.stage ?? 'loading'])
   const conversionProgress = <progress aria-label="Conversion progress" {...(textProgress?.stage === 'text' && textProgress.total ? { max: textProgress.total, value: textProgress.done ?? 0 } : {})} />
-  // One bar for the whole conversion: the pages are most of it, and it never goes back between the stages.
-  const conversionShare = textProgress?.stage === 'text' ? 5 + 85 * Math.min(1, (textProgress.done ?? 0) / Math.max(1, textProgress.total ?? pages))
-    : { loading: 2, scanning: 4, images: 92, saving: 97 }[textProgress?.stage ?? 'loading']
   const conversionStatus = textBusy && <div className="pdf-original-reader__conversion" role="status"><p>{conversionStage}</p>{conversionProgress}</div>
   // Conversion stays in view however it started (Anders, 6 Nov 2026): accepting the offer, or a pane closed while it
   // runs, left nothing on screen until the Tinct book opened. The offer's bar shows the progress, then any failure.
