@@ -423,7 +423,7 @@ export class OwnTextMarksSync {
     const ids = new Set(all.map(mark => mark.id))
     // Deleted: this device's record had it as drawn, the reader's list has had it, and now it is gone from the list. A
     // mark that has only just come, or that a full device could not write down, is not (28 Dec 2026).
-    for (const id of ids) this.arriving.delete(id)
+    if (trackRemovals) for (const id of ids) this.arriving.delete(id)
     const drawn = new Set(current.marks.map(mark => mark.id))
     const removed: Gone[] = trackRemovals ? current.items.filter((item): item is TextMark => !('gone' in item) && item.v === 'text-v1' && item.anchor.converter === this.edition.converter && !ids.has(item.id) && drawn.has(item.id) && !this.arriving.has(item.id))
       .map(item => ({ id: item.id, gone: true, u: Math.max(Date.now(), stamp(item) + 1) })) : []
