@@ -12018,7 +12018,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         />
       )}
       {figureCard && (
-        <LabFigureCard figure={figureCard} onClose={() => setFigureCard(null)}
+        <LabFigureCard figure={figureCard} {...(nr ? { aiSign: '⁂' } : {})} onClose={() => setFigureCard(null)}
           onExplain={explainFigure} onAsk={askAboutFigure}
           onShowPage={ownPdf && figureCard.chapterNumber != null && figureCard.paragraphIndex != null
             ? figure => openPdfPages({ chapterNumber: figure.chapterNumber!, paragraphIndex: figure.paragraphIndex!, wordIndex: 0 })

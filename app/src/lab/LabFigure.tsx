@@ -44,7 +44,8 @@ export function LabFigureThumb({ figure }: { figure: LabFigure }) {
  * A figure on the page: inline (full column width, caption beneath) or a
  * strip (thumbnail, "FIGURE N ↗", caption), as labFigures decides for this
  * layout. The box sizes are the measuring copy's exactly (figureElement).
- * It is a button: a tap opens the figure card, never a selection or a page turn.
+ * It is a button: a tap opens the figure card, never a selection. A swipe from it turns the page, and so does a tap
+ * near the phone page's edge (LabPassage).
  */
 export function LabFigureView({ figure, onOpen }: { figure: LabFigure; onOpen?: (figure: LabFigure) => void }) {
   const place = figurePlacement(figure)
@@ -80,8 +81,9 @@ const MAX_ZOOM = 5
  * zoomed), its caption, and Explain / Chat, in the Catch me up sheet. An
  * overlay only: opening and closing it never moves the reader.
  */
-export function LabFigureCard({ figure, onClose, onExplain, onAsk, onShowPage }: {
+export function LabFigureCard({ figure, aiSign = '✧', onClose, onExplain, onAsk, onShowPage }: {
   figure: LabFigure
+  aiSign?: string
   onClose: () => void
   onExplain?: (figure: LabFigure) => void
   onAsk?: (figure: LabFigure) => void
@@ -153,7 +155,7 @@ export function LabFigureCard({ figure, onClose, onExplain, onAsk, onShowPage }:
           {figure.caption && <p className="lab-figure-card-caption">{figure.caption}</p>}
         </div>
         {(onExplain || onAsk || onShowPage) && <div className="lab-catch-up-foot lab-figure-card-foot">
-          {onExplain && <button type="button" className="lab-catch-up-discuss" data-testid="lab-figure-explain" onClick={() => onExplain(figure)}>✧ Explain</button>}
+          {onExplain && <button type="button" className="lab-catch-up-discuss" data-testid="lab-figure-explain" onClick={() => onExplain(figure)}>{aiSign} Explain</button>}
           {onAsk && <button type="button" className="lab-catch-up-discuss" data-testid="lab-figure-ask" onClick={() => onAsk(figure)}>Chat</button>}
           {onShowPage && <button type="button" className="lab-catch-up-discuss" data-testid="lab-figure-show-page" onClick={() => onShowPage(figure)}>Show page</button>}
         </div>}
