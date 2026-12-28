@@ -33,7 +33,12 @@ sys.argv=[sys.argv[0]];m.main()`,fixture],{stdio:['ignore','ignore','inherit']})
 bridge.on('error',error=>console.error(error))
 try {
 for(let i=0;i<50;i++){try{if((await fetch('http://127.0.0.1:47653/health')).ok)break}catch{};if(i===49)throw Error('Theme bridge did not start');await new Promise(r=>setTimeout(r,100))}
-for(const engine of [chromium,webkit]) {
+// Both designs: the one readers get, and the earlier one they can still choose (?newReader=0), as this browser has stored it.
+for(const engine of [chromium,webkit])for(const design of ['new','earlier']) {
+  const isNew=design==='new'
+  // Production is opened as a reader opens it, with nothing chosen, so the new design must be the default there. A local
+  // build may have it off by default: there it is asked for.
+  const asked=isNew&&!live
   const browser=await markInternal(await engine.launch({headless:true,...(engine===chromium?{args:['--mute-audio']}:{})}))
   const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'})
   if(engine===chromium)await context.grantPermissions(['local-network-access'],{origin})
@@ -43,14 +48,29 @@ for(const engine of [chromium,webkit]) {
   page.on('requestfinished',request=>pending.delete(request))
   page.on('requestfailed',request=>pending.delete(request))
   const shot=async name=>{
-    await page.screenshot({path:output+'/'+engine.name()+'-'+name+'.png'})
-    if(process.env.TINCT_DESKTOP_VISUAL==='1')console.log('TINCT_SCREENSHOT '+engine.name()+'-'+name+' '+(await page.screenshot({type:'jpeg',quality:50})).toString('base64'))
+    await page.screenshot({path:output+'/'+engine.name()+'-'+design+'-'+name+'.png'})
+    if(process.env.TINCT_DESKTOP_VISUAL==='1')console.log('TINCT_SCREENSHOT '+engine.name()+'-'+design+'-'+name+' '+(await page.screenshot({type:'jpeg',quality:50})).toString('base64'))
   }
   page.setDefaultTimeout(20000)
+  if(asked||!isNew)await page.addInitScript(value=>{try{localStorage.setItem('tinct:new-reader',value)}catch{}},isNew?'1':'0')
   page.on('pageerror',error=>{errors.push(error.message);network.push({kind:'pageerror',at:Date.now(),url:page.url(),message:error.message,stack:error.stack})})
   page.on('requestfailed',req=>network.push({kind:'failed',at:Date.now(),url:req.url(),failure:req.failure(),resource:req.resourceType()}))
   page.on('response',response=>{if(response.url().includes('/spines/'))network.push({kind:'response',at:Date.now(),url:response.url(),status:response.status(),headers:response.headers()})})
   page.on('console',message=>{if(message.text().startsWith('WARM_TRACE '))network.push({kind:'browser',at:Date.now(),message:message.text()})})
+  // The library loads the reader's files ahead. WebKit reports each one cut off by leaving the page as a page error, so
+  // the page is left once its loading has ended: in the new design, after the list of those files has been asked for.
+  // Every page error still fails the check.
+  let readerFilesAsked=false
+  page.on('framenavigated',frame=>{if(frame===page.mainFrame())readerFilesAsked=false})
+  page.on('request',request=>{if(request.url().includes('/lab/reader-warm.json'))readerFilesAsked=true})
+  const loaded=async()=>{
+    const started=Date.now();let quietSince=started
+    while(Date.now()-quietSince<500){
+      if(pending.size||(isNew&&!readerFilesAsked))quietSince=Date.now()
+      if(Date.now()-started>30000)throw Error(`The library never finished loading (reader files asked for: ${readerFilesAsked}): `+[...pending.values()].map(item=>item.url).join(', '))
+      await new Promise(resolve=>setTimeout(resolve,50))
+    }
+  }
   await page.addInitScript(()=>{
     const trace=(event,extra={})=>console.log('WARM_TRACE '+JSON.stringify({event,url:location.href,at:performance.now(),...extra}))
     window.addEventListener('pagehide',()=>trace('pagehide'))
@@ -93,7 +113,7 @@ for(const engine of [chromium,webkit]) {
   })
   try {
     // A visitor who never opted in gets no commands panel, no Ctrl/Cmd+K and no letter shortcuts.
-    await page.goto(origin+'/library',{waitUntil:'domcontentloaded'})
+    await page.goto(origin+(asked?'/library?sharedReader=1':'/library'),{waitUntil:'domcontentloaded'})
     await page.locator('#search-toggle').waitFor()
     await page.waitForTimeout(800)
     assert.equal(await page.locator('#library-commands').count(),0,'no commands button without opting in')
@@ -102,7 +122,8 @@ for(const engine of [chromium,webkit]) {
     await page.waitForTimeout(400)
     assert.equal(await page.evaluate(()=>document.documentElement.dataset.tinctCommandsOpen),undefined,'no commands panel without opting in')
     assert.equal(await page.locator('#librarian-live .library-chat-form').isVisible().catch(()=>false),false,'no letter shortcuts without opting in')
-    await page.goto(origin+'/library?omarchy=1',{waitUntil:'domcontentloaded'})
+    await loaded()
+    await page.goto(origin+'/library?omarchy=1'+(asked?'&sharedReader=1':''),{waitUntil:'domcontentloaded'})
     await page.locator('#library-commands').waitFor()
     await page.waitForFunction(()=>document.documentElement.dataset.tinctTheme==='omarchy')
     await page.keyboard.press('?')
@@ -118,19 +139,30 @@ for(const engine of [chromium,webkit]) {
     await page.keyboard.press('Escape')
     await page.locator('#header').click({position:{x:5,y:5}})
     await page.keyboard.press('c')
-    await page.locator('#librarian-live .library-chat-form').waitFor()
+    if(isNew){
+      // The new design has no librarian (Anders, 11 Dec 2026, DESIGN-RULES.md section 14): C and T do nothing in the
+      // library, and the commands offer neither.
+      await page.keyboard.press('t')
+      await page.waitForTimeout(1500)
+      for(const part of ['#librarian','#librarian-panel','#librarian-live .library-chat-form'])assert.equal(await page.locator(part).isVisible().catch(()=>false),false,`the new design shows no librarian (${part})`)
+      const offered=await page.evaluate(()=>window.__tinctDesktopCommands?.commands.map(command=>command.id)??[])
+      assert(offered.length>3,'the library offers its commands')
+      assert.deepEqual(offered.filter(id=>/chat|talk/.test(id)),[],'the library offers no Chat or Talk')
+    }else await page.locator('#librarian-live .library-chat-form').waitFor()
     assert.equal(requests.filter(x=>/chat$/.test(x)).length,0,'opening chat does not send a message')
     await page.keyboard.press('Escape')
     await shot('library-persia')
 
+    await loaded()
     await page.evaluate(()=>sessionStorage.setItem('tinct:lab-reader-handoff',JSON.stringify({kind:'open-reader',bookId:'frankenstein',primaryEditionKey:'original-en',savedPlace:{bookId:'frankenstein',chapterNumber:3,paragraphIndex:2,wordIndex:0,page:0}})))
-    await page.goto(origin+'/reader',{waitUntil:'domcontentloaded'})
+    await page.goto(origin+(asked?'/reader?sharedReader=1':'/reader'),{waitUntil:'domcontentloaded'})
     await page.waitForFunction(()=>document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady==='true',null,{timeout:45000})
     await page.evaluate(()=>document.fonts.ready)
     await page.waitForFunction(()=>window.__tinctDesktopCommands?.commands.length>10)
     if(live&&process.env.TINCT_EXPECTED_BUNDLE)assert(await page.locator('script[src]').evaluateAll((nodes,expected)=>nodes.some(n=>new URL(n.src).pathname===expected),process.env.TINCT_EXPECTED_BUNDLE),'production serves the expected bundle')
     const first=()=>page.getByTestId('lab-word').first().getAttribute('data-paragraph-index')
     const paragraph=await first();assert.notEqual(paragraph,null,'the test anchors an actual visible paragraph')
+    assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-new-reader')),isNew,`the ${design} design is open`)
     await page.keyboard.press('?')
     await page.getByLabel('Tinct appearance').selectOption('omarchy')
     if(engine===chromium){
@@ -168,17 +200,27 @@ for(const engine of [chromium,webkit]) {
     await page.keyboard.press('Escape')
     assert.equal(await first(),paragraph,'chat return preserves reading position')
     await page.keyboard.press('s')
-    await page.getByTestId('lab-v2-sheet').waitFor()
+    // The same command opens each design's own Aa panel.
+    const settings=isNew?page.locator('[data-testid="nr-panel"][data-panel="aa"]'):page.getByTestId('lab-v2-sheet')
+    await settings.waitFor()
     await page.keyboard.press('Space')
     assert.equal(await first(),paragraph,'Space in settings never turns the page')
     await page.keyboard.press('Escape')
+    await settings.waitFor({state:'hidden'})
     await page.keyboard.press('Control+k')
     await page.getByLabel('Find a Tinct command').fill('Prince of Persia')
     await page.keyboard.press('Enter')
     await page.waitForFunction(()=>document.documentElement.dataset.tinctTheme==='persia')
     await shot('reader-persia')
     await page.evaluate(()=>document.activeElement?.blur())
-    if(engine===chromium){
+    if(isNew){
+      // The new design has put full screen away: no F and no command (Anders, 23 Dec 2026, DECISIONS.md).
+      assert.equal(await page.evaluate(()=>window.__tinctDesktopCommands.commands.some(command=>command.id==='fullscreen')),false,'the new design offers no full screen command')
+      await page.keyboard.press('f')
+      await page.waitForTimeout(1000)
+      assert.equal(await page.evaluate(()=>!!document.fullscreenElement),false,'F does not open full screen in the new design')
+      assert.equal(await first(),paragraph,'F leaves the page where it was')
+    }else if(engine===chromium){
       await page.keyboard.press('f')
       await page.waitForFunction(()=>!!document.fullscreenElement)
       await page.keyboard.press('?')
@@ -234,12 +276,13 @@ for(const engine of [chromium,webkit]) {
     assert.equal(await first(),settledParagraph,'Talk keeps its reading anchor even when microphone is unavailable')
     assert.equal(requests.filter(x=>/chat$|voice-session$/.test(x)).length,0,'no real AI calls during keyboard verification')
     await page.setViewportSize({width:390,height:844})
-    await page.goto(origin+'/reader?layout=phone',{waitUntil:'domcontentloaded'})
+    await page.goto(origin+'/reader?layout=phone'+(asked?'&sharedReader=1':''),{waitUntil:'domcontentloaded'})
     await page.waitForFunction(()=>document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady==='true',null,{timeout:45000})
+    assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-new-reader')),isNew,`the ${design} design is open on the phone`)
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'themed phone reader fits the viewport')
     await shot('phone-persia')
     assert.deepEqual(errors,[])
-    report.push({engine:engine.name(),live,themeSync:engine===chromium?'real-loopback':'unavailable-fallback',libraryChat:true,readerCommands:true,placePreserved:true,silentTalk:true})
+    report.push({engine:engine.name(),live,themeSync:engine===chromium?'real-loopback':'unavailable-fallback',design,libraryChat:!isNew,readerCommands:true,placePreserved:true,silentTalk:true})
   } catch(error) {
     // Capture before the fallback screenshot: it also waits for fonts and can
     // otherwise hide which request was still outstanding at the first failure.
@@ -248,7 +291,7 @@ for(const engine of [chromium,webkit]) {
     await shot('failure').catch(()=>{})
     console.error({url:page.url(),errors,requests,keys:await page.evaluate(()=>window.__tinctKeyTrace),state:await page.evaluate(()=>({theme:document.documentElement.dataset.tinctTheme,active:document.activeElement?.outerHTML.slice(0,300),open:document.documentElement.dataset.tinctCommandsOpen})),body:(await page.locator('body').innerText()).slice(0,1800)})
     throw error
-  } finally {await context.close();await browser.close();await fs.writeFile(output+'/report.json',JSON.stringify(report,null,2));await fs.writeFile(output+'/'+engine.name()+'-network.json',JSON.stringify(network,null,2))}
+  } finally {await context.close();await browser.close();await fs.writeFile(output+'/report.json',JSON.stringify(report,null,2));await fs.writeFile(output+'/'+engine.name()+'-'+design+'-network.json',JSON.stringify(network,null,2))}
 }
 console.log(JSON.stringify(report))
 } finally {bridge.kill();await fs.rm(fixture,{recursive:true,force:true})}
