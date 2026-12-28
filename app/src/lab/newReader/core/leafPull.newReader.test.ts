@@ -6,15 +6,15 @@ import { pullEdge, turnsOver } from './leafPull'
 const page = { width: 660, distance: 0, speed: 0, back: 0 }
 
 describe('a page let go', () => {
-  it('goes back from a third of a page and turns from two fifths', () => {
-    expect(turnsOver({ ...page, distance: 231 })).toBe(false)
-    expect(turnsOver({ ...page, distance: 263 })).toBe(false)
-    expect(turnsOver({ ...page, distance: 264 })).toBe(true)
+  it('goes back from a fifth of a page and turns from a quarter', () => {
+    expect(turnsOver({ ...page, distance: 132 })).toBe(false)
+    expect(turnsOver({ ...page, distance: 164 })).toBe(false)
+    expect(turnsOver({ ...page, distance: 165 })).toBe(true)
   })
   it('turns with a flick inward, once it is a pull at all', () => {
-    expect(turnsOver({ ...page, distance: 40, speed: .6 })).toBe(true)
-    expect(turnsOver({ ...page, distance: 21, speed: 2 })).toBe(false)
-    expect(turnsOver({ ...page, distance: 200, speed: .5 })).toBe(false)
+    expect(turnsOver({ ...page, distance: 20, speed: .4 })).toBe(true)
+    expect(turnsOver({ ...page, distance: 13, speed: 2 })).toBe(false)
+    expect(turnsOver({ ...page, distance: 130, speed: .3 })).toBe(false)
   })
   it('goes back when flicked back or taken back, unless flicked in again', () => {
     expect(turnsOver({ ...page, distance: 600, speed: -.4 })).toBe(false)
@@ -64,22 +64,22 @@ describe('a pull waiting for its page', () => {
 
   it('turns once when it is let go past the turn', () => {
     const { turn, hand } = book()
-    hand('pointerdown', 1180); hand('pointermove', 1000); hand('pointermove', 700); hand('pointerup', 700, 0)
+    hand('pointerdown', 1180); hand('pointermove', 1080); hand('pointermove', 700); hand('pointerup', 700, 0)
     expect(turn.mock.calls).toEqual([[1]])
   })
   it('turns nothing when the reader has gone elsewhere meanwhile', () => {
     const { now, turn, hand } = book()
-    hand('pointerdown', 1180); hand('pointermove', 1000)
+    hand('pointerdown', 1180); hand('pointermove', 1080)
     now.moves++
     hand('pointerup', 700, 0)
-    hand('pointerdown', 1180); hand('pointermove', 1000)
+    hand('pointerdown', 1180); hand('pointermove', 1080)
     now.moves++
     hand('pointermove', 700); hand('pointerup', 700, 0)
     expect(turn).not.toHaveBeenCalled()
   })
   it('is over when the book has changed its size under the hand', () => {
     const { turn, hand } = book()
-    hand('pointerdown', 1180); hand('pointermove', 1000); hand('pointermove', 700)
+    hand('pointerdown', 1180); hand('pointermove', 1080); hand('pointermove', 700)
     document.querySelector('.is-right')!.getBoundingClientRect = () => ({ left: 700, right: 1400, top: 0, bottom: 800, width: 700, height: 800, x: 700, y: 0, toJSON: () => '' })
     hand('pointerup', 700, 0)
     expect(turn).not.toHaveBeenCalled()
@@ -88,34 +88,34 @@ describe('a pull waiting for its page', () => {
     const { hand, lift } = book()
     hand('pointerdown', 1180)
     document.querySelector('.is-right')!.getBoundingClientRect = () => ({ left: 700, right: 1400, top: 0, bottom: 800, width: 700, height: 800, x: 700, y: 0, toJSON: () => '' })
-    hand('pointermove', 1000)
+    hand('pointermove', 1080)
     expect(lift).not.toHaveBeenCalled()
   })
   it('is over when the button came up where nothing told us', () => {
     const { turn, hand } = book()
-    hand('pointerdown', 1180); hand('pointermove', 1000, 0); hand('pointermove', 700, 0); hand('pointerup', 700, 0)
+    hand('pointerdown', 1180); hand('pointermove', 1080, 0); hand('pointermove', 700, 0); hand('pointerup', 700, 0)
     expect(turn).not.toHaveBeenCalled()
   })
   const frames = () => new Promise(done => setTimeout(done, 60))
   it('lifts under a hand held still, once its page has come', async () => {
     const { now, turn, hand, draw, letGo } = book()
-    hand('pointerdown', 1180); hand('pointermove', 1000)
+    hand('pointerdown', 1180); hand('pointermove', 1080)
     await frames()
     expect(draw).not.toHaveBeenCalled()
     now.ready = true
     await frames()
     expect(draw).toHaveBeenCalled()
-    hand('pointerup', 1000, 0)
+    hand('pointerup', 1080, 0)
     expect(letGo.mock.calls).toEqual([[false]])
     expect(turn).not.toHaveBeenCalled()
   })
   it.each([
-    ['let go', (hand: (type: string, x: number, buttons?: number) => void) => hand('pointerup', 1000, 0)],
+    ['let go', (hand: (type: string, x: number, buttons?: number) => void) => hand('pointerup', 1080, 0)],
     ['called off', () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))],
     ['left behind by the reader', (_: unknown, now: { moves: number }) => { now.moves++ }],
   ])('never lifts once it is %s', async (_, end) => {
     const { now, turn, hand, draw } = book()
-    hand('pointerdown', 1180); hand('pointermove', 1000)
+    hand('pointerdown', 1180); hand('pointermove', 1080)
     // Long enough to be no flick.
     await frames(); await frames()
     end(hand, now)
@@ -128,13 +128,13 @@ describe('a pull waiting for its page', () => {
     const { now, hand, lift } = book()
     hand('pointerdown', 1180)
     now.moves++
-    hand('pointermove', 1000)
+    hand('pointermove', 1080)
     expect(lift).not.toHaveBeenCalled()
   })
   it('lays the page back for a key, but not for Shift', async () => {
     const { now, hand, letGo } = book()
     now.ready = true
-    hand('pointerdown', 1180); hand('pointermove', 1000)
+    hand('pointerdown', 1180); hand('pointermove', 1080)
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift' }))
     expect(letGo).not.toHaveBeenCalled()
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }))
@@ -153,12 +153,12 @@ describe('a pull waiting for its page', () => {
   })
   it('lies back down when it is let go as it comes up under a still hand', async () => {
     const { now, hand, draw, letGo } = book()
-    hand('pointerdown', 1180); hand('pointermove', 1000)
+    hand('pointerdown', 1180); hand('pointermove', 1080)
     await frames(); await frames()
     now.ready = true
     // One clock for both, as in a browser.
     const clock = vi.spyOn(performance, 'now').mockImplementation(() => new Event('tick').timeStamp)
-    draw.mockImplementationOnce(() => hand('pointerup', 1000, 0))
+    draw.mockImplementationOnce(() => hand('pointerup', 1080, 0))
     await frames()
     clock.mockRestore()
     expect(letGo.mock.calls).toEqual([[false]])

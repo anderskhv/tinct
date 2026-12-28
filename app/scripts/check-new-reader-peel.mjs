@@ -204,8 +204,8 @@ const hands = async () => {
   const page = await open({ stored: MARKED }); await plate(page); await page.keyboard.press('ArrowRight'); await landed(page, 1500); await settled(page)
   const here = await where(page), place = await saved(page)
   const stays = async name => { await page.waitForTimeout(500); await landed(page, 300); check(await where(page) === here && await saved(page) === place, `${name}: the page and the saved place stay`, { here, now: await where(page) }) }
-  let held = await lifted(page, 'right'); await held.to(.35); await page.waitForTimeout(150); await held.up(); await stays('let go at 35 %')
-  held = await lifted(page, 'left'); await held.to(.35); await page.waitForTimeout(150); await held.up(); await stays('the left page let go at 35 %')
+  let held = await lifted(page, 'right'); await held.to(.2); await page.waitForTimeout(150); await held.up(); await stays('let go at 20 %')
+  held = await lifted(page, 'left'); await held.to(.2); await page.waitForTimeout(150); await held.up(); await stays('the left page let go at 20 %')
   held = await lifted(page, 'right'); await held.to(.9); await held.to(.7); await page.waitForTimeout(150); await held.up(); await stays('taken back')
   held = await lifted(page, 'right'); await held.to(.6); await held.to(.44); await page.waitForTimeout(150); await held.up(); await stays('taken back to just past the turn')
   held = await lifted(page, 'right'); await held.to(.9); await page.keyboard.press('Escape'); await page.waitForTimeout(100); await held.up(); await stays('Escape')
@@ -224,23 +224,46 @@ const hands = async () => {
   await page.setViewportSize({ width: 1300, height: 860 }); await page.waitForTimeout(400)
   check(await leaf(page) === 0, 'a window resized: the leaf is gone'); await held.up(); await page.setViewportSize(viewport); await page.waitForTimeout(2500); await stays('a window resized')
   // Let go past it, once each time; and at once again before the last is down.
-  held = await lifted(page, 'right'); await held.to(.43); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page)
-  const one = await where(page); check(one !== here, 'let go at 43 %, it turns')
-  held = await lifted(page, 'left'); await held.to(.43); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page); check(await where(page) === here, 'and back')
+  held = await lifted(page, 'right'); await held.to(.28); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page)
+  const one = await where(page); check(one !== here, 'let go at 28 %, it turns')
+  held = await lifted(page, 'left'); await held.to(.28); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page); check(await where(page) === here, 'and back')
   held = await lifted(page, 'right'); await page.waitForTimeout(300)
   // As a hand does it: the events come on their own time, not each when the page has drawn the last.
   // Sent to Chromium directly: Playwright's own moves can be overtaken by the release.
   const wire = engine === 'chromium' ? await page.context().newCDPSession(page) : null
   const sent = (type, x) => wire ? wire.send('Input.dispatchMouseEvent', { type, x, y: held.y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 }) : type === 'mouseReleased' ? page.mouse.up() : page.mouse.move(x, held.y)
-  const going = [], flicked = k => held.x - held.width * (.06 + k * .03); for (let k = 1; k <= 6; k++) { going.push(sent('mouseMoved', flicked(k))); await new Promise(done => setTimeout(done, 12)) }
+  const going = [], flicked = k => held.x - held.width * (.06 + k * .012); for (let k = 1; k <= 6; k++) { going.push(sent('mouseMoved', flicked(k))); await new Promise(done => setTimeout(done, 12)) }
   going.push(sent('mouseReleased', flicked(6))); await Promise.all(going); if (wire) await page.mouse.up(); await page.waitForTimeout(900); await landed(page)
-  if (engine === 'chromium') check(await where(page) === one, 'a flick turns it')
+  if (engine === 'chromium') check(await where(page) === one, 'a short quick pull turns it')
   else if (await where(page) !== one) { console.log('note a flick drawn by this machine was too slow to be one'); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(900); await landed(page) }
   for (const side of ['left', 'right', 'right', 'left', 'left']) { const next = await hand(page, side); await next.to(.8, { steps: 6, pause: 8 }); await page.waitForTimeout(110); await next.up(); await page.waitForTimeout(60) }
   await page.waitForTimeout(900); await landed(page, 500)
   check(await where(page) === here, 'five pulls one on the other end five pages along', { here, now: await where(page) })
   held = await lifted(page, 'right'); await held.to(.8); await page.waitForTimeout(110); await held.up(); await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(1200); await landed(page)
   check(await where(page) === here, 'a key pressed as it falls: the page turned is turned back')
+  await page.context().close()
+}
+
+/** Where the leaf's two outer corners stand, in from where they lay: what the hand holds comes first (Anders, 28 Dec 2026). */
+const corners = (page, side) => page.evaluate(side => {
+  const faces = [...document.querySelectorAll('.nr-soft-leaf .nr-facet:not(.is-arriving)')], face = faces[faces.length - 1], style = getComputedStyle(face)
+  const [ox, oy] = style.transformOrigin.split(' ').map(parseFloat), turn = new DOMMatrix(style.transform), base = [face.offsetLeft, face.offsetTop]
+  const points = [...style.clipPath.matchAll(/(-?[\d.]+)px (-?[\d.]+)px/g)].map(m => [+m[1], +m[2]]).map(([x, y]) => { const p = turn.transformPoint({ x: x - ox, y: y - oy }); return { flat: base[0] + x, y, x: base[0] + ox + p.x } })
+  const out = side === 'right' ? 1 : -1, foot = Math.max(...points.map(p => p.y)), far = half => half.reduce((a, b) => (b.flat - a.flat) * out > 0 ? b : a), top = far(points.filter(p => p.y < foot * .25)), low = far(points.filter(p => p.y > foot * .75))
+  return { top: Math.round((top.flat - top.x) * out), foot: Math.round((low.flat - low.x) * out) }
+}, side)
+const grips = async () => {
+  const page = await open({ stored: MARKED }); await plate(page); await page.keyboard.press('ArrowRight'); await landed(page, 1500); await settled(page)
+  const box = await page.evaluate(() => { const r = document.querySelector('.lab-page-wrap > .nr-book > .nr-page.is-right').getBoundingClientRect(); return { top: r.top, height: r.height } })
+  for (const side of ['right', 'left']) for (const [name, at] of [['top', .12], ['middle', .43], ['foot', .88]]) {
+    const here = await where(page), place = await saved(page), held = await lifted(page, side, { y: Math.round(box.top + box.height * at) })
+    await held.to(.45); await page.waitForTimeout(250)
+    const { top, foot } = await corners(page, side)
+    await picture(page, `held-${side}-${name}`)
+    check(name === 'top' ? top > foot + 40 : name === 'foot' ? foot > top + 40 : Math.abs(top - foot) < Math.max(top, foot) * .3, `${side}, pulled by its ${name}: that part comes first`, { top, foot })
+    await held.to(.1); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(400); await landed(page)
+    check(await where(page) === here && await saved(page) === place, `${side}, pulled by its ${name} and put back: the page and the saved place stay`)
+  }
   await page.context().close()
 }
 
@@ -274,11 +297,11 @@ const slowly = async () => {
   // Psalm 79 opens a file of its own: the psalm before it, and the whole Bible, are held back nine seconds.
   const late = { book: 'bible', chapter: 557, slow: name => /editions-chapters\/.*p0(?!557)\d+\.json$|editions\/bible-/.test(name) }
   let page = await open(late); await plate(page)
-  let here = await where(page), place = await saved(page), held = await hand(page, 'left'); await held.to(.35); await page.waitForTimeout(150)
+  let here = await where(page), place = await saved(page), held = await hand(page, 'left'); await held.to(.2); await page.waitForTimeout(150)
   check(await leaf(page) === 0, 'the chapter before is not in: no page lifts')
   await held.up(); await page.waitForTimeout(600)
   check(await where(page) === here && await saved(page) === place, 'and let go early, nothing turns')
-  held = await hand(page, 'left'); await held.to(.4); const early = await leaf(page)
+  held = await hand(page, 'left'); await held.to(.2); const early = await leaf(page)
   check(await comes(page) && !early, 'held still until it is in, the page lifts under the hand', { early })
   await page.waitForTimeout(400); await held.up(); await page.waitForTimeout(600); await landed(page)
   check(await where(page) === here && await saved(page) === place, 'and lies back down, the place unmoved')
@@ -326,15 +349,15 @@ const touch = async () => {
   check(await page.evaluate(() => !window.nrSoftLeaf), 'a tablet has not fetched the soft leaf before it is touched')
   await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1500); await landed(page, 1500); await settled(page)
   const here = await where(page), place = await saved(page)
-  let held = await lifted(page, 'right', { finger: true }); await held.to(.35); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(500); await landed(page)
-  check(await where(page) === here && await saved(page) === place, 'a finger lets go at 35 %: the page and the saved place stay', { here, now: await where(page), place, saved: await saved(page) })
+  let held = await lifted(page, 'right', { finger: true }); await held.to(.2); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(500); await landed(page)
+  check(await where(page) === here && await saved(page) === place, 'a finger lets go at 20 %: the page and the saved place stay', { here, now: await where(page), place, saved: await saved(page) })
   held = await lifted(page, 'right', { finger: true }); await held.to(.7); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page)
   const one = await where(page); check(one !== here, 'past it, the page turns')
   held = await lifted(page, 'left', { finger: true }); await held.to(.7); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page); check(await where(page) === here, 'and back, once')
   await page.context().close()
   // TIN-17's finding: a finger that rests while the leaf's own file is on its way.
   const cold = await open({ context: tablet, wait: 2500, slow: name => /softLeaf/i.test(name) }); await cold.keyboard.press('ArrowRight'); await cold.waitForTimeout(1500); await landed(cold, 1500); await settled(cold)
-  const before = await where(cold), kept = await saved(cold), finger = await hand(cold, 'right', { finger: true }); await finger.to(.3)
+  const before = await where(cold), kept = await saved(cold), finger = await hand(cold, 'right', { finger: true }); await finger.to(.2)
   const at = await leaf(cold); check(!at && await comes(cold), 'a finger held still while the leaf loads: the page lifts under it', { at })
   await finger.up(); await cold.waitForTimeout(600); await landed(cold)
   check(await where(cold) === before && await saved(cold) === kept, 'and lies back down, the place unmoved')
@@ -342,6 +365,7 @@ const touch = async () => {
 }
 
 const jobs = {
+  grips,
   on: same('on', 'right', { stored: MARKED }, { before: ['ArrowRight'] }),
   back: same('back', 'left', { stored: MARKED }, { before: ['ArrowRight', 'ArrowRight'] }),
   over: same('into the next chapter', 'right', { stored: MARKED, chapter: 2 }),

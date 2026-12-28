@@ -369,8 +369,9 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     this.turning(true)
     under.classList.add('is-under')
     layer.append(under)
-    const tracks = this.running = soft.mount(layer, { folding, held, unfolding, forward }, { quiet, copyPrint, bindingAtRest })()
-    const duration = Number(tracks[0].effect!.getTiming().duration), at = soft.followEdge(parseFloat(folding.style.width), parseFloat(folding.style.height), y)
+    const width = parseFloat(folding.style.width), height = parseFloat(folding.style.height)
+    const tracks = this.running = soft.mount(layer, { folding, held, unfolding, forward }, { quiet, copyPrint, bindingAtRest }, soft.gripAt(height, y))()
+    const duration = Number(tracks[0].effect!.getTiming().duration), at = soft.followEdge(width, height, y)
     let share = 0
     // Never its very ends: there a track is over, and the browser may drop what it holds.
     const show = () => { for (const track of tracks) track.currentTime = duration * Math.max(.0001, Math.min(.9999, share)) }

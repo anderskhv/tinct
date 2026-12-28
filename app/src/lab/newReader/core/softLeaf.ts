@@ -1,7 +1,8 @@
 /**
  * The desktop's page turn (Anders, 26 Dec 2026: "I like the new page turns"): the whole leaf turns about the spine,
  * bent, its lower outer corner ahead. The paper is a cone: flat facets between creases that fan out from one point on
- * the spine's line below the book. Creases never move in the paper, so each facet is a fixed cut of the page and only
+ * the spine's line below the book; a page pulled by its upper part has that point above the book, and one taken in the
+ * middle has it far off, so what the hand holds comes first (Anders, 28 Dec 2026). Creases never move in the paper, so each facet is a fixed cut of the page and only
  * its transform changes.
  *
  * It is drawn straight from above, without perspective, as NrLeafCurl is (the page keeps its size, 16 Dec 2026). A
@@ -215,10 +216,16 @@ const reachOf = (width: number, height: number) => REACH * height * Math.max(1, 
 /** How far the cuts of the leaf reach past their creases, px. */
 const LAP = 3
 
+/** Which part of the leaf leads: its lower corner (1, as in every turn no hand makes), its middle (0) or its upper corner (-1). */
+export type Grip = 1 | 0 | -1
+export const gripAt = (height: number, y: number): Grip => y < height * .36 ? -1 : y > height * .64 ? 1 : 0
+/** Held in the middle the creases stand all but upright. */
+const pointOf = (width: number, height: number, grip: Grip) => reachOf(width, height) * (grip ? 1 : 7)
+
 /** The creases, from the spine out. The part of the leaf before a crease follows the part past it by `lag`. */
-function creasesOf(width: number, height: number): Crease[] {
-  const reach = reachOf(width, height), most = Math.atan(width / reach)
-  return AT.map(share => ({ x: 0, y: height + reach, dx: Math.sin(share * most), dy: -Math.cos(share * most), lag: LAG * (1 - share / AT[AT.length - 1]) }))
+function creasesOf(width: number, height: number, grip: Grip): Crease[] {
+  const reach = pointOf(width, height, grip), most = Math.atan(width / reach), head = grip < 0
+  return AT.map(share => ({ x: 0, y: head ? -reach : height + reach, dx: (head ? -1 : 1) * Math.sin(share * most), dy: -Math.cos(share * most), lag: LAG * (1 - share / AT[AT.length - 1]) }))
 }
 
 /** Every facet as it lies at a moment, seen from above: translate(x, y) rotate(r1) scaleX(c) rotate(r2) about the spine's head. */
@@ -297,11 +304,14 @@ function paperOf(side: 'left' | 'right', width: number, height: number): Point[]
   return [...p.map(([u, head]) => [u * width, head + 2.4] as Point), ...[...p].reverse().map(([u, , foot]) => [u * width, height - foot - 2.4] as Point)]
 }
 
-let kept: { key: string; creases: Crease[]; moves: ReturnType<typeof samples> } | null = null
-function motion(width: number, height: number) {
-  const key = `${width}x${height}`
-  if (kept?.key !== key) { const creases = creasesOf(width, height); kept = { key, creases, moves: samples(creases) } }
-  return kept
+const motions = new Map<string, { creases: Crease[]; moves: ReturnType<typeof samples> }>()
+function motion(width: number, height: number, grip: Grip) {
+  const key = [width, height, grip].join(), known = motions.get(key)
+  if (known) return known
+  if (motions.size > 5) motions.clear()
+  const creases = creasesOf(width, height, grip), fresh = { creases, moves: samples(creases) }
+  motions.set(key, fresh)
+  return fresh
 }
 
 /**
@@ -309,7 +319,7 @@ function motion(width: number, height: number) {
  * the turn for a distance in px. The edge does not cross the book evenly, and a leaf in the hand must stay under it.
  */
 export function followEdge(width: number, height: number, y: number): (distance: number) => number {
-  const { creases, moves } = motion(width, height)
+  const { creases, moves } = motion(width, height, gripAt(height, y))
   let facet = 0
   creases.forEach((crease, i) => { if ((width - crease.x) * -crease.dy + (y - crease.y) * crease.dx >= 0) facet = i })
   const way = moves.list.map(sample => ({ at: sample.offset, distance: width - sample.at(facet, width, y)[0] }))
@@ -327,7 +337,7 @@ const made = new Map<string, Map<string, Keyframe[][]>>()
 function keyframesFor(key: string) {
   const known = made.get(key)
   if (known) return known
-  if (made.size > 7) made.clear()
+  if (made.size > 11) made.clear()
   const fresh = new Map<string, Keyframe[][]>()
   made.set(key, fresh)
   return fresh
@@ -343,14 +353,16 @@ function keyframesFor(key: string) {
  */
 interface Shadow { /** From the spine to either side of a picture, and its height, px. */ across: number; down: number; sheet: HTMLImageElement | null; depth: Keyframe[]; steps: Keyframe[] }
 const shadows = new Map<string, Shadow>()
+/** One after another, in the order asked for. */
+let drawing: Promise<void> = Promise.resolve()
 /** Where a picture stands on the sheet, with a cell more on every side: the edge of the window falls between two cells. */
 const ACROSS = 6
 const spot = (k: number, cols: number, rows: number): Point => [(k % ACROSS) * (2 * cols + 2), Math.floor(k / ACROSS) * (rows + 2)]
-function shadowOf(width: number, height: number, d: 1 | -1): Shadow {
-  const key = [width, height, d].join(), known = shadows.get(key)
+function shadowOf(width: number, height: number, d: 1 | -1, grip: Grip): Shadow {
+  const key = [width, height, d, grip].join(), known = shadows.get(key)
   if (known) return known
-  if (shadows.size > 5) shadows.clear()
-  const { creases, moves } = motion(width, height)
+  if (shadows.size > 11) shadows.clear()
+  const { creases, moves } = motion(width, height, grip)
   // One pixel of a picture is `cell` px of the page: the shadow is far softer than that. The sheet stays under 2000 px.
   const cell = Math.max(8, height / 96, width / 80), cols = Math.ceil(width / cell), rows = Math.ceil(height / cell)
   const shadow: Shadow = { across: cols * cell, down: rows * cell, sheet: null, depth: [], steps: [] }
@@ -365,7 +377,7 @@ function shadowOf(width: number, height: number, d: 1 | -1): Shadow {
     shadow.steps.push({ offset: Math.max(0, (k - .5) / SAMPLES), transform: at }, { offset: Math.min(1, (k + .5) / SAMPLES), transform: at })
   })
   shadow.depth = thin(depth)
-  void drawShadow(shadow, { width, height, d, cell, cols, rows, creases, list: moves.list }).catch(() => {})
+  drawing = drawing.then(() => shadows.get(key) === shadow ? drawShadow(shadow, { width, height, d, cell, cols, rows, creases, list: moves.list }) : undefined).catch(() => {})
   return shadow
 }
 
@@ -430,17 +442,17 @@ async function drawShadow(shadow: Shadow, { width, height, d, cell, cols, rows, 
 /** What a turn needs that goes by the page's size alone, made ready while the reader reads: both ways, before the first. */
 function ready(width: number, height: number) {
   if (width < 100 || height < 100) return
-  for (const d of [1, -1] as const) shadowOf(width, height, d)
+  for (const grip of [1, -1, 0] as const) for (const d of [1, -1] as const) shadowOf(width, height, d, grip)
 }
 
 /** Mounts the still first frame; the motion is returned, to start in a later one (as mountCurl). */
-export function mount(layer: HTMLElement, { folding, held, unfolding, forward }: CurlParts, { quiet, copyPrint, bindingAtRest }: SoftLeafTools): () => Animation[] {
+export function mount(layer: HTMLElement, { folding, held, unfolding, forward }: CurlParts, { quiet, copyPrint, bindingAtRest }: SoftLeafTools, grip: Grip = 1): () => Animation[] {
   layer.style.contain = 'size layout style'
   held.classList.add('is-held')
   const d = forward ? 1 : -1
   const width = parseFloat(folding.style.width), height = parseFloat(folding.style.height), top = parseFloat(folding.style.top)
   const spine = forward ? parseFloat(folding.style.left) : parseFloat(folding.style.left) + width
-  const { creases, moves } = motion(width, height)
+  const { creases, moves } = motion(width, height, grip)
   const fold = bindingAtRest(layer, Math.round(width * .074))
 
   const redraws: ((all: ({ words: Word[] } | null)[]) => void)[] = []
@@ -498,12 +510,13 @@ export function mount(layer: HTMLElement, { folding, held, unfolding, forward }:
     facet.append(inner)
     // The shade between two creases, exact at both: it is a function of the direction from the point they meet in.
     const ax = spine - left + way * creases[i].x, ay = creases[i].y + top - up
-    const angle = (k: number) => Math.atan2(creases[Math.min(k, creases.length - 1)].dx, Math.abs(creases[Math.min(k, creases.length - 1)].dy))
-    const reach = last ? Math.atan(width / reachOf(width, height)) : angle(i + 1)
+    const angle = (k: number) => Math.atan2(Math.abs(creases[Math.min(k, creases.length - 1)].dx), Math.abs(creases[Math.min(k, creases.length - 1)].dy))
+    const reach = last ? Math.atan(width / pointOf(width, height, grip)) : angle(i + 1)
     const shade = (outer: boolean) => {
-      // Clockwise from up at the point the creases meet in. The first tone is held before the crease too: a cone's end
+      // Clockwise from up at the point the creases meet in, or from down where it lies above the book. The first tone is held before the crease too: a cone's end
       // and start meet there, and the jump drew a line along it.
-      const a0 = angle(i), [lo, hi] = way > 0 ? [a0, reach] : [-reach, -a0], dark = way > 0 !== outer
+      const a0 = angle(i), outward = way > 0 === grip >= 0, turned = grip < 0 ? Math.PI : 0
+      const [lo, hi] = outward ? [turned + a0, turned + reach] : [turned - reach, turned - a0], dark = outward !== outer
       const hold = .3, first = `rgba(0,0,0,${dark ? 1 : 0})`
       const background = `conic-gradient(from ${n(lo - hold, 5)}rad at ${n(ax)}px ${n(ay)}px, ${first} 0, ${first} ${hold}rad, rgba(0,0,0,${dark ? 0 : 1}) ${n(hi - lo + hold, 5)}rad)`
       return box('nr-strip-light', { inset: '0', background })
@@ -519,7 +532,7 @@ export function mount(layer: HTMLElement, { folding, held, unfolding, forward }:
   const facets = creases.flatMap((_, i) => [facetOf(folding, i, false), facetOf(unfolding, i, true)]).filter(f => !!f)
   // The leaf's own shadow, under the whole leaf, so no bare paper shows below a lifted corner like a second sheet.
   // Drawn a moment later, it waits for the next turn.
-  const { across, down, sheet, depth, steps } = shadowOf(width, height, d)
+  const { across, down, sheet, depth, steps } = shadowOf(width, height, d, grip)
   const shadow = box('nr-cast-shadow', { left: `${spine - across}px`, top: `${top}px`, width: `${2 * across}px`, height: `${down}px`, overflow: 'hidden' }, ...(sheet ? [sheet] : []))
   // The pages and what falls on them keep to the book; the leaf itself is a sheet in the air and is cut by nothing.
   const ground = box('nr-soft-leaf', { inset: '0', clipPath: spreadClip(width, height, spine - width, top) }, held, shadow)
@@ -529,7 +542,7 @@ export function mount(layer: HTMLElement, { folding, held, unfolding, forward }:
   layer.append(ground, air)
   folding.remove()
 
-  const last = creases.length - 1, drawn = keyframesFor([width, height, d].join())
+  const last = creases.length - 1, drawn = keyframesFor([width, height, d, grip].join())
   // How dark a facet's paper is: its front greys as it stands up, its back stays bright.
   const dark = (c: number, back: boolean) => DARK[back ? 1 : 0] * (1 - Math.abs(c)) ** .9
   const tracksOf = ({ i, back, facet, near, far, pale }: NonNullable<ReturnType<typeof facetOf>>): Track[] => {
@@ -586,5 +599,5 @@ measure()
 const book = document.querySelector('.nr-book')
 if (book && typeof ResizeObserver === 'function') new ResizeObserver(() => measure()).observe(book)
 
-export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount; whole: typeof whole; tooSlow: typeof tooSlow; followEdge: typeof followEdge; ready: typeof ready; /** The shadows of both turns are drawn (scripts/check-new-reader-soft-leaf.mjs waits for it). */ shaded: () => boolean }
-Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount, whole, tooSlow, followEdge, ready, shaded: () => shadows.size > 1 && [...shadows.values()].every(shadow => shadow.sheet) } satisfies SoftLeaf })
+export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount; whole: typeof whole; tooSlow: typeof tooSlow; followEdge: typeof followEdge; gripAt: typeof gripAt; ready: typeof ready; /** The shadows of both turns are drawn (scripts/check-new-reader-soft-leaf.mjs waits for it). */ shaded: () => boolean }
+Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount, whole, tooSlow, followEdge, gripAt, ready, shaded: () => shadows.size > 1 && [...shadows.values()].every(shadow => shadow.sheet) } satisfies SoftLeaf })
