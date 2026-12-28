@@ -10,6 +10,8 @@
  *   T3  A phone turned sideways (Scroll) and back upright in a long chapter never shows a page without the reader's own
  *       word: it waits behind the bars. It showed an estimated page, far from the place, until the chapter was laid out.
  * In T1 and T2 the browser names itself as an iPad does: upright it reads Scroll, sideways the open book.
+ * One pixel per point: WebKit on Linux draws in software, and at an iPad's two it took seconds to draw the open book
+ * itself, bars or not, which says nothing of the layout tested here.
  * Built dist on 127.0.0.1; other hosts stubbed; headless.
  *
  *   node scripts/check-new-reader-turn-wait.mjs     (READER_ENGINES=webkit,chromium)
@@ -72,7 +74,7 @@ const watch = page => page.evaluate(() => {
 for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(',')) {
   const browser = await playwright[engine].launch({ headless: true })
   try {
-    const context = await readerContext(browser, origin, { viewport: UP, userAgent: IPAD, scale: 2, init: { handoff: handoffAt(BOOK, CHAPTER, PARAGRAPH) } })
+    const context = await readerContext(browser, origin, { viewport: UP, userAgent: IPAD, scale: 1, init: { handoff: handoffAt(BOOK, CHAPTER, PARAGRAPH) } })
     await context.addInitScript(() => {
       Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel' })
       Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 })
