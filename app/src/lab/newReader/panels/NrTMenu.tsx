@@ -8,7 +8,7 @@
  * flush right under the t with one curved join (W1).
  */
 import type { ReactNode } from 'react'
-import { LAB_LANGUAGE_LABEL, type LabSuperMenuId } from '../../labSuperMenu'
+import type { LabSuperMenuId } from '../../labSuperMenu'
 import { printsFromMenu } from '../../labDesktopLayout'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { NrPanelFrame } from './NrPanelFrame'
@@ -56,7 +56,7 @@ export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, 
   ]
   const actions: Row[] = [{ id: 'catch-me-up', menu: 'catchup', label: t('menu.catchUp'), icon: ICONS.ast, chevron: false, ai: true }]
   const settings: Row[] = [
-    ...(language ? [{ id: 'language', menu: 'language' as const, label: LAB_LANGUAGE_LABEL, icon: ICONS.language, chevron: true, value: language }] : []),
+    ...(language ? [{ id: 'language', menu: 'language' as const, label: t('menu.language'), icon: ICONS.language, chevron: true, value: language }] : []),
     { id: 'appearance', menu: 'text', label: t('menu.appearance'), icon: ICONS.aa, chevron: true },
     ...(!privateBook || ownPdf ? [{ id: 'book-settings', menu: 'editions' as const, label: t('menu.bookSettings'), icon: ICONS.book, chevron: true }] : []),
     { id: 'audio-settings', menu: 'audio', label: t('menu.audioSettings'), icon: ICONS.audio, chevron: true },

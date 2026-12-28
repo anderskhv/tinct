@@ -102,7 +102,7 @@ export interface LabV2SheetProps {
    */
   language?: {
     choice: string
-    /** A short note under the title (REPLY_LANGUAGE_MENU.note). */
+    /** A short note under the title (i18n/readerCopy.ts language.note). */
     note: string
     choices: Array<{ value: string; label: string; detail?: string }>
     onChoose: (value: string) => void

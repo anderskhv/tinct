@@ -46,6 +46,11 @@ export const READER_COPY = {
   'menu.yourBooks': { en: 'Your books', da: 'Dine bøger' },
   'menu.profile': { en: 'Profile', da: 'Profil' },
   'menu.createProfile': { en: 'Create profile', da: 'Opret profil' },
+  // The row that chooses the language of the answers and the menus, and its own page. A language's own name (Dansk,
+  // English) is never translated (i18n/languages.ts).
+  'menu.language': { en: 'Language', da: 'Sprog' },
+  'language.followBook': { en: 'Follow the book', da: 'Følg bogen' },
+  'language.note': { en: 'The language Tinct answers in.', da: 'Sproget, Tinct svarer på.' },
   'menu.explainFigure': { en: 'Explain a figure', da: 'Forklar en figur' },
   'menu.print': { en: 'Print', da: 'Udskriv' },
 
