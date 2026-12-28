@@ -332,7 +332,10 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
   private readonly port: PullPort = {
     free: direction => {
       const free = pullsPages() && !!this.props.pull?.free(direction)
-      if (free && !(window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf) void import('./softLeaf').then(() => {
+      const soft = (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf
+      if (free) soft?.near()
+      if (free && !soft) void import('./softLeaf').then(() => {
+        (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf?.near()
         const page = this.layer?.parentElement?.querySelector(':scope > .nr-book > .nr-page.is-right')?.getBoundingClientRect()
         if (page) (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf?.ready(page.width, page.height)
       }).catch(() => {})

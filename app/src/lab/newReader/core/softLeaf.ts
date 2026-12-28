@@ -353,8 +353,12 @@ function keyframesFor(key: string) {
  */
 interface Shadow { /** From the spine to either side of a picture, and its height, px. */ across: number; down: number; sheet: HTMLImageElement | null; depth: Keyframe[]; steps: Keyframe[] }
 const shadows = new Map<string, Shadow>()
-/** One after another, in the order asked for. */
-let drawing: Promise<void> = Promise.resolve()
+/** One after another, in the order asked for; those only a pulled page needs, by themselves. */
+let drawing: Promise<void> = Promise.resolve(), drawingPulled: Promise<void> = Promise.resolve()
+/** When a page last began to turn, and whether a hand has come to the edge of one. */
+let turnedAt = -Infinity, handNear = false
+/** The shadows only a pulled page needs are drawn once no page has turned for this long, ms: an ordinary turn pays nothing for them. */
+const CALM_MS = 3000
 /** Where a picture stands on the sheet, with a cell more on every side: the edge of the window falls between two cells. */
 const ACROSS = 6
 const spot = (k: number, cols: number, rows: number): Point => [(k % ACROSS) * (2 * cols + 2), Math.floor(k / ACROSS) * (rows + 2)]
@@ -377,17 +381,20 @@ function shadowOf(width: number, height: number, d: 1 | -1, grip: Grip): Shadow 
     shadow.steps.push({ offset: Math.max(0, (k - .5) / SAMPLES), transform: at }, { offset: Math.min(1, (k + .5) / SAMPLES), transform: at })
   })
   shadow.depth = thin(depth)
-  drawing = drawing.then(() => shadows.get(key) === shadow ? drawShadow(shadow, { width, height, d, cell, cols, rows, creases, list: moves.list }) : undefined).catch(() => {})
+  const draw = () => shadows.get(key) === shadow ? drawShadow(shadow, { width, height, d, cell, cols, rows, creases, list: moves.list, pulled: grip !== 1 }) : undefined
+  if (grip === 1) drawing = drawing.then(draw).catch(() => {})
+  else drawingPulled = drawingPulled.then(draw).catch(() => {})
   return shadow
 }
 
 /** Wait for a moment in which nothing else is asked of the page, and no page turns. */
-async function idle() {
+async function idle(pulled = false) {
+  while (pulled && !handNear && performance.now() - turnedAt < CALM_MS) await new Promise(done => setTimeout(done, 250))
   do await new Promise<void>(done => { if (typeof requestIdleCallback === 'function') requestIdleCallback(() => done(), { timeout: 400 }); else setTimeout(done, 16) })
   while (document.querySelector('.nr-leaf-layer > *') && await new Promise(done => setTimeout(done, 150, true)))
 }
 
-async function drawShadow(shadow: Shadow, { width, height, d, cell, cols, rows, creases, list }: { width: number; height: number; d: 1 | -1; cell: number; cols: number; rows: number; creases: Crease[]; list: Sample[] }) {
+async function drawShadow(shadow: Shadow, { width, height, d, cell, cols, rows, creases, list, pulled }: { width: number; height: number; d: 1 | -1; cell: number; cols: number; rows: number; creases: Crease[]; list: Sample[]; pulled: boolean }) {
   const paper = paperOf(d > 0 ? 'right' : 'left', width, height)
   const cuts = creases.map((crease, i) => {
     const outer = i ? cut(paper, crease, 1, 0) : paper
@@ -401,7 +408,7 @@ async function drawShadow(shadow: Shadow, { width, height, d, cell, cols, rows, 
   const out = strip.getContext('2d')
   if (!out) return
   for (let k = 0; k < list.length; k++) {
-    await idle()
+    await idle(pulled)
     const s = list[k]
     const shapes = cuts.map((points, i) => {
       // The lamp stands at the upper left: what is higher throws its shadow further down and to the right.
@@ -442,11 +449,13 @@ async function drawShadow(shadow: Shadow, { width, height, d, cell, cols, rows, 
 /** What a turn needs that goes by the page's size alone, made ready while the reader reads: both ways, before the first. */
 function ready(width: number, height: number) {
   if (width < 100 || height < 100) return
+  if (turnedAt < 0) turnedAt = performance.now()
   for (const grip of [1, -1, 0] as const) for (const d of [1, -1] as const) shadowOf(width, height, d, grip)
 }
 
 /** Mounts the still first frame; the motion is returned, to start in a later one (as mountCurl). */
 export function mount(layer: HTMLElement, { folding, held, unfolding, forward }: CurlParts, { quiet, copyPrint, bindingAtRest }: SoftLeafTools, grip: Grip = 1): () => Animation[] {
+  turnedAt = performance.now()
   layer.style.contain = 'size layout style'
   held.classList.add('is-held')
   const d = forward ? 1 : -1
@@ -599,5 +608,5 @@ measure()
 const book = document.querySelector('.nr-book')
 if (book && typeof ResizeObserver === 'function') new ResizeObserver(() => measure()).observe(book)
 
-export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount; whole: typeof whole; tooSlow: typeof tooSlow; followEdge: typeof followEdge; gripAt: typeof gripAt; ready: typeof ready; /** The shadows of both turns are drawn (scripts/check-new-reader-soft-leaf.mjs waits for it). */ shaded: () => boolean }
-Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount, whole, tooSlow, followEdge, gripAt, ready, shaded: () => shadows.size > 1 && [...shadows.values()].every(shadow => shadow.sheet) } satisfies SoftLeaf })
+export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount; whole: typeof whole; tooSlow: typeof tooSlow; followEdge: typeof followEdge; gripAt: typeof gripAt; ready: typeof ready; /** A hand is at a page's edge: what a pull needs is drawn now. */ near: () => void; /** The shadows of both turns are drawn (scripts/check-new-reader-soft-leaf.mjs waits for it). */ shaded: () => boolean }
+Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount, whole, tooSlow, followEdge, gripAt, ready, near: () => { handNear = true }, shaded: () => shadows.size > 1 && [...shadows.values()].every(shadow => shadow.sheet) } satisfies SoftLeaf })
