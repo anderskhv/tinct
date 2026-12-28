@@ -55,6 +55,7 @@ import { PdfSnipLayer } from './PdfSnipLayer'
 import { pdfServicesFailed } from './pdfServiceStatus'
 import { snipSource } from './pdfOriginalSnip'
 import { pdfRenderedWordsIn } from './pdfOriginalSelection'
+import { fitPdfScanRect, pdfPageFitted } from './pdfScanInk'
 import { boxOnScreen, LISTEN_PILLS_SETTLE_MS } from '../../labListenFromHere'
 import { pdfCatchUpPages, pdfCompleteUnitPages, pdfDocumentUnit, pdfOriginalUnits, pdfPrimerPages, pdfUnitAt, type PdfOriginalScanOutline, type PdfOriginalUnit, type PdfOriginalUnitRules } from './pdfOriginalUnits'
 import { pdfUnitFrac } from './pdfOriginalUnits'
@@ -855,9 +856,21 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       ? 'The full source for this saved answer is unavailable. This follow-up was not sent.' : readerWords(error) || 'This follow-up could not be completed.'); setCard(previous => previous && previous.id === from.id ? { ...previous, busy: false } : previous) } }
     finally { if (pending.current === controller) pending.current = null }
   }
+  const marksSelection = (mark: { page: number; text: string; rects: number[][] }, selected: PdfOriginalSelection) => {
+    if (mark.text !== selected.text || !mark.rects.length) return false
+    // On a scan both are compared where they are drawn: a mark may be saved from words narrower than the print.
+    const sheet = root.current?.querySelector(`.pdf-original__page[data-page="${mark.page}"]`), slack = pdfPageFitted(sheet) ? .003 : .0002
+    const boxes = selected.rects.filter(([page]) => page === mark.page).map(([, ...box]) => fitPdfScanRect(sheet, box))
+    return mark.rects.map(rect => fitPdfScanRect(sheet, rect)).every(rect => boxes.some(box => box.every((n, i) => Math.abs(n - rect[i]) < slack)))
+  }
+  /** The selection with the places of the marks already on its words, so saving it again changes them and adds none. */
+  const onSavedMarks = (selected: PdfOriginalSelection): PdfOriginalSelection => {
+    const under = (services?.marks ?? []).filter(mark => marksSelection(mark, selected)), pages = new Set(under.map(mark => mark.page))
+    return under.length ? { ...selected, rects: [...under.flatMap(mark => mark.rects.map(rect => [mark.page, ...rect] as PdfOriginalSelection['rects'][number])), ...selected.rects.filter(([page]) => !pages.has(page))] } : selected
+  }
   const highlight = (color: HighlightColor, keepSelection = false) => {
     if (!selection || !services) { setStatus(serviceStatus || 'Highlights are unavailable.'); return }
-    const saved = services.saveHighlight(selection, color)
+    const saved = services.saveHighlight(onSavedMarks(selection), color)
     setStatus(saved ? 'Highlight saved.' : 'Highlight could not be saved.')
     if (saved) {
       setHighlightColor(color); setHighlightedSelection(selection)
@@ -869,7 +882,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     }
     setRevision(n => n + 1)
   }
-  const saveNote = () => { if (!card || !services || !note.trim()) return; const saved = card.markId ? persistNote(card, note) : services.saveNote(card.selection, note.trim()); setStatus(saved ? 'Note saved.' : 'Note could not be saved.'); setSelection(null); setCard(null); setNote('') }
+  const saveNote = () => { if (!card || !services || !note.trim()) return; const saved = card.markId ? persistNote(card, note) : services.saveNote(onSavedMarks(card.selection), note.trim()); setStatus(saved ? 'Note saved.' : 'Note could not be saved.'); setSelection(null); setCard(null); setNote('') }
   void revision
   const allSaved = [
     ...(services?.marks ?? []).map(item => ({ id: item.id, kind: 'highlight' as const, page: item.page, text: item.text, note: item.note || '', at: item.at,
@@ -940,9 +953,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   }
   /** Remove highlight on the bar: the mark under this selection, on every page it runs over, with Undo. */
   const removeHighlight = () => {
-    const near = (a: number, b: number) => Math.abs(a - b) < .0002
-    const under = selection && services?.marks.find(mark => mark.text === selection.text && mark.rects.length > 0
-      && mark.rects.every(rect => selection.rects.some(([page, ...box]) => page === mark.page && box.every((n, i) => near(n, rect[i])))))
+    const under = selection && services?.marks.find(mark => marksSelection(mark, selection))
     setSelection(null); setHighlightedSelection(null); setBarState('menu')
     if (!under || !services) { setStatus('This highlight could not be removed.'); return }
     const restores = services.marks.filter(mark => mark.id === under.id || mark.text === under.text && mark.at === under.at)
@@ -1272,8 +1283,8 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     {phone ? activeCardBody : <><SourceMarginRail host={scrollHost} entries={railEntries} ownsSourcePointer={event => {
       if (!(event.target instanceof Element) || !event.target.closest('.pdf-original__page')) return false
       const rects = [...(services?.cards ?? []).flatMap(item => item.rects ?? []), ...(services?.marks ?? []).flatMap(item => item.rects.map(rect => [item.page, ...rect]))]
-      return rects.some(([page, x, y, width, height]) => {
-        const box = scrollHost?.querySelector<HTMLElement>(`.pdf-original__page[data-page="${page}"]`)?.getBoundingClientRect()
+      return rects.some(([page, ...saved]) => {
+        const sheet = scrollHost?.querySelector<HTMLElement>(`.pdf-original__page[data-page="${page}"]`), box = sheet?.getBoundingClientRect(), [x, y, width, height] = fitPdfScanRect(sheet, saved)
         return !!box && event.clientX >= box.left + x * box.width && event.clientX <= box.left + (x + width) * box.width && event.clientY >= box.top + y * box.height && event.clientY <= box.top + (y + height) * box.height
       })
     }} onBlankNote={({ clientY }) => {

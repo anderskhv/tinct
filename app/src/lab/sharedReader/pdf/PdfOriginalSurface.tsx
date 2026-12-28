@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadPdfEngine } from '../../userBook/pdfEdition'
 import type { PdfRegionImage } from './pdfOriginalFigures'
+import { fitPdfScanRect } from './pdfScanInk'
 import { paintPdfOriginalSelection, readPdfOriginalSelection } from './pdfOriginalSelection'
 import './pdfOriginal.css'
 
@@ -59,10 +60,11 @@ const highlightColors: Record<string, string> = {
 }
 
 /** Paint only finite, positive page-local fractions; stored geometry may predate this renderer. */
-export function visiblePdfHighlightRects(highlights: PdfOriginalHighlight[], page: number) {
-  return highlights.flatMap(mark => mark.page !== page ? [] : mark.rects.flatMap((rect, index) => {
+export function visiblePdfHighlightRects(highlights: PdfOriginalHighlight[], page: number, sheet?: Element | null) {
+  return highlights.flatMap(mark => mark.page !== page ? [] : mark.rects.flatMap((saved, index) => {
     // PDF marks carry four coordinates; cards carry the separate five-number page tuple.
-    if (rect.length !== 4 || !rect.every(Number.isFinite) || rect[2] <= 0 || rect[3] <= 0) return []
+    if (saved.length !== 4 || !saved.every(Number.isFinite) || saved[2] <= 0 || saved[3] <= 0) return []
+    const rect = mark.box ? saved : fitPdfScanRect(sheet, saved)
     const left = clamp(rect[0], 0, 1), top = clamp(rect[1], 0, 1)
     const right = clamp(rect[0] + rect[2], 0, 1), bottom = clamp(rect[1] + rect[3], 0, 1)
     if (right <= left || bottom <= top) return []
