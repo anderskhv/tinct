@@ -85,7 +85,9 @@ export type UserBookOpenResult =
    * 'pages_only': a PDF without text to reflow (a scan), read in its pages;
    * 'pages': a PDF the reader reads in Original pages. Both go on to the viewer.
    */
-  | { ok: false; reason: 'signed_out' | 'missing' | 'unreadable' | 'storage' | 'pages_only' | 'pages' | 'margin'; message: string }
+  | { ok: false; reason: 'signed_out' | 'missing' | 'unreadable' | 'storage' | 'pages_only' | 'pages' | 'margin'; message: string
+    /** 'pages_only' because the conversion itself failed: the PDF may well have text, and another try can work. */
+    failed?: boolean }
 
 /** The account the files on this device are tagged with, as Add a book reads it; a signed-out reader's one PDF is the guest's (guestPdf.ts). */
 export function userBookOwner(): string | null {
@@ -672,7 +674,7 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
     const tell = phone && pdfEditionUntold(hex, layout ?? 'text', undefined, sourceOptions) ? { phoneKind: { primer: (kinds: readonly string[]) => keptPdfPrimerKind(hex, kinds) } } : {}
     try { made = await (options.convert ?? convertPdfBytes)(record.bytes, { rules: conversionRules(record.edition, storedPlaceConverter(hex), 'pdf'), fileName: record.name, stored: record.scan, ...tell, ...(options.onProgress ? { onProgress: options.onProgress } : {}) }) } catch { made = null }
     // Its pages still open in the viewer, which says what it can of a damaged file.
-    if (!made) return { ok: false, reason: 'pages_only', message: PAGES_ONLY_MESSAGE }
+    if (!made) return { ok: false, reason: 'pages_only', failed: true, message: PAGES_ONLY_MESSAGE }
     layout = made.scan.layout?.default ?? layout
     pageCount ??= made.scan.pages
     edition = made.edition ?? (made.scan.textPages === 0 ? await recognised() : null)

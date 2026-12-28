@@ -23082,6 +23082,7 @@ Caption on the board: Phone: turn sideways for pages
 |---|---|---|
 | The phone's top bar as the tinted band `--nr-bar` with a hairline | Owner ruling 10 Dec 2026: the bar is the page's own paper with no hairline, greyed after the first page turn as production's is. These frames' bars were repainted to the paper on 10 Dec 2026 (the band's colour moved to the paper's, the hairline removed; nothing else in the picture touched). Frames with a panel dropping from the bar keep the band (9.2c) | rule 9.2a-phone, MOTION M-09 |
 | "open its pages"; "Turn your phone sideways to read the original pages." | "Open the original PDF"; "Turn your phone sideways to read the original PDF." Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it. | rule 12.1 |
+| Only the phone on its side and its line | Above them, while the PDF has not been converted: the button "Convert to Tinct book", with "It can take a while, and some details may be lost." under it; the line then begins "Or turn your phone sideways". Once converted, the drawn screen. DECISIONS.md, 28 Dec 2026. | rule 4.8 |
 | An uploaded PDF's original pages drawn as set text | The reader draws the pages of the PDF itself. The frame is compared `structural` | `../build/COMPARE.md` § 5 |
 
 **Code.**
@@ -23108,6 +23109,8 @@ Caption on the board: Phone: turn sideways for pages
 |---|---|---|
 | t | production | app/src/lab/LabSuperButton.tsx (the t mark) |
 | Turn your phone sideways to read the original PDF. | new | Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it. Production's hint is "Turn your phone sideways to read the page larger." (PdfRotateHint.tsx:24), a dismissible hint over the pages. Here it is the whole state: the pages are not drawn on a phone held upright. |
+| Or turn your phone sideways to read the original PDF. | new | Under Convert to Tinct book, while the PDF has no Tinct text yet (DECISIONS.md, 28 Dec 2026). |
+| It can take a while, and some details may be lost. | new | Under Convert to Tinct book on the same screen (DECISIONS.md, 28 Dec 2026). |
 
 **Wording rulings.**
 - "Turn your phone sideways to read the original pages." replaces production's "Turn your phone sideways to read the page larger." (the state changed: the page is no longer drawn upright).

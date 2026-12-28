@@ -120,6 +120,8 @@ export function dropOpenParams(): void {
   } catch { /* the address stays */ }
 }
 
+/** The original stays open at the same place, with a Try again beside these words. */
+const PDF_CONVERT_FAILED = 'This PDF could not be converted.'
 /** A link's `&page=<n>` (Original pages' "Tinct text" button): the page to open the text at. */
 function pageParam(): number | null {
   try {
@@ -413,7 +415,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       <button type="button" onClick={() => { if (adoptUnassignedOwnTextMarks(hex, owner)) pageLocation().reload() }}>Attach older highlights</button>
     </div>}
   </details> : null} />
-  if (matches && state.status === 'original' && owner && sharedReader && NrPdfStatus && !pdfSheetClosed && !textBusy && textError) return <NrPdfStatus
+  if (matches && state.status === 'original' && owner && sharedReader && NrPdfStatus && !pdfSheetClosed && !textBusy && textError && !textRetry) return <NrPdfStatus
     title={state.title} pages={state.scanOutline?.pages ?? pdfPages ?? null}
     stage={null} error={textError}
     theme={document.documentElement.dataset.theme || 'book'}
@@ -442,13 +444,14 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         if (!stillHere()) return
         if (!converted.ok) {
           localStorage.setItem(PDF_EDITION_PREFIX+hex,JSON.stringify('pages'))
-          setTextRetry(converted.reason!=='pages_only')
-          setTextError(converted.reason==='pages_only' ? 'This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages.' : 'The Tinct book could not be prepared. Your original pages and reading place are safe; please try again.')
+          const noText=converted.reason==='pages_only' && !converted.failed
+          setTextRetry(!noText)
+          setTextError(noText ? 'This PDF needs recognised text before it can become a Tinct book. You can keep reading the original PDF.' : PDF_CONVERT_FAILED)
           return
         }
         forward(pdfReaderViewUrl(hex,'text',place,window.location.search,!!newReader))
       } catch {
-        if (stillHere()) { try { localStorage.setItem(PDF_EDITION_PREFIX+hex,JSON.stringify('pages')) } catch { /* keep the source open */ }; setTextError('The Tinct book could not be prepared. Your original pages are still open; please try again.') }
+        if (stillHere()) { try { localStorage.setItem(PDF_EDITION_PREFIX+hex,JSON.stringify('pages')) } catch { /* keep the source open */ }; setTextError(PDF_CONVERT_FAILED) }
       } finally { if (stillHere()) setTextBusy(false) }
     }} />
     {guest && <LabAccountSheet open={!!accountFor} action={accountFor ?? 'chat'} returnTo={`/reader?userBook=${hex}&sharedReader=1`} onClose={() => setAccountFor(null)} desktop={!phone} bookTitle={state.title} />}
