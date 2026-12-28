@@ -1744,6 +1744,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrChosenRef = useRef(0)
   /** Chapters gone into on the way to where one turn back leads (retreatOver): the same turn, not another. */
   const nrSameTurnRef = useRef(0)
+  /** Turns asked for while one into another chapter is under way on the spread; they follow it, unless the reader goes elsewhere. */
+  const nrTurnsToCome = useRef({ turns: [] as { direction: number; asked: number; at: number }[], wait: (_direction: number): boolean => false })
   /** Lands a page falling into its turn (NrLeafTurn), before a key turns the next. */
   const nrLandLeaf = useRef(() => {})
 
@@ -4469,6 +4471,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setSettleIndex(pageIdx)
   }, [readingPageIndex, readingPages, nativePagesRevision, nativeMeasuredContent, phoneAskOpen, listen.playing, browseWhileListening, measuredPaging, readerControlsVisible, chrome, readerParagraphs, book.chapterNumber, continuousReader])
 
+  // Turned upright or made narrow in the middle of a turn back: the chapter is read from its end, as on one page.
+  useLayoutEffect(() => { if (!desktopSpread) spreadRetreatRef.current = { asked: null, landing: null } }, [desktopSpread])
+
   useEffect(() => {
     if (continuousReader) return
     // A queued effect may still hold the provisional map after measurement
@@ -6078,6 +6083,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     commitUnsettledNav(committed)
     chapterLandingRef.current = null
     landingChapterRef.current = null
+    spreadRetreatRef.current.landing = null
     openAtEndRef.current = false
     setOpenAtEnd(false)
     const activeAnchor = { paragraphIndex: page.paragraphIndex, wordIndex: page.from }
@@ -6785,6 +6791,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
   }, [book.bookId, book.chapterNumber, book.chapters, readerEditionKey, browseToChapter, chapterCoverTitle, goToChapter, goToPage, listen.playing, desktopSpread, quietDesktopAfterTurn, openingOnRight, carriedEndingCurrent, continuousReader, cancelHeadFirstTurn, requestNrChapterTurn, countContinueTurn, nrOpensBibleBook, spreadCrossingLayout])
 
+  // Every turn the reader asks for (a key, a tap, a swipe, an arrow) comes through here: a page pulled over by hand and still
+  // falling lands first, so its turn is made too and this one counts from it.
+  const turnPage = useCallback((direction: number) => {
+    nrLandLeaf.current()
+    // The turn before this one goes into another chapter, which has not come yet: this one is made from there.
+    if (nrTurnsToCome.current.wait(direction)) return
+    if (direction > 0) goNextRef.current()
+    else nrGoPrevRef.current()
+  }, [])
+
   // Keyboard page turns, matching the classic Reader: ArrowRight / PageDown /
   // Space turn forward, ArrowLeft / PageUp turn back. Typing surfaces and open
   // overlays keep their keys; the chapter cover handles its own arrows and
@@ -6808,9 +6824,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       // reader after a transport button was clicked, matching existing use.
       if (event.key === ' ' && target instanceof HTMLElement && target.closest('button,a,summary,[role=button]')) return
       event.preventDefault()
-      nrLandLeaf.current()
-      if (direction > 0) goNextRef.current()
-      else nrGoPrevRef.current()
+      turnPage(direction)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -9018,8 +9032,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       { id: 'talk', label: callOpen || ask.voiceActive ? 'End voice conversation' : 'Talk about this book', key: 't', enabled: canReadCommand, run: () => { if (callOpen) endCall(); else if (ask.voiceActive) closePhoneAsk(); else handleTalk() } },
       { id: 'listen', label: listen.playing ? 'Pause narration' : 'Listen to this page', key: 'p', enabled: () => canReadCommand() && !callOpen && !ask.voiceActive, run: handleBarListen },
       { id: 'read', label: 'Return to reading', key: 'r', run: () => { if(callOpen || phoneAskOpen || desktopAskOpen) closePhoneAsk(); else if(showPhoneChrome ? mobileCompareActive : desktopCompareActive) (showPhoneChrome ? toggleMobileCompareByReader : toggleDesktopCompareByReader)() } },
-      { id: 'next', label: 'Next page', key: 'j', enabled: canTurnCommand, run: goNext },
-      { id: 'previous', label: 'Previous page', key: 'k', enabled: canTurnCommand, run: goPrev },
+      { id: 'next', label: 'Next page', key: 'j', enabled: canTurnCommand, run: () => turnPage(1) },
+      { id: 'previous', label: 'Previous page', key: 'k', enabled: canTurnCommand, run: () => turnPage(-1) },
       { id: 'next-chapter', label: 'Next chapter', key: ']', enabled: () => canTurnCommand() && nextLabChapter(book.chapters, book.chapterNumber) != null, run: () => { const n=nextLabChapter(book.chapters,book.chapterNumber); if(n!=null)void (listen.playing?browseToChapter(n,'start'):goToChapter(n,'start')) } },
       { id: 'previous-chapter', label: 'Previous chapter', key: '[', enabled: () => canTurnCommand() && prevLabChapter(book.chapters, book.chapterNumber) != null, run: () => { const n=prevLabChapter(book.chapters,book.chapterNumber); if(n!=null)void (listen.playing?browseToChapter(n,'start'):goToChapter(n,'start')) } },
       { id: 'contents', label: 'Contents, highlights and notes', key: 'i', enabled: canReadCommand, run: () => { setReaderControlsVisible(true); setTocOpen(true) } },
@@ -10635,6 +10649,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     turn: direction => { if (nrChapterAwaited()) return; if (direction > 0) goNextRef.current(); else nrGoPrevRef.current() },
   }
   const nrPull = useRef<NrPull>({ free: () => nrPullNow.current.free(), beside: direction => nrPullNow.current.beside(direction), turn: direction => nrPullNow.current.turn(direction), asked: () => nrPullNow.current.asked(), land: nrLandLeaf }).current
+  nrTurnsToCome.current.wait = direction => {
+    if (!desktopSpread || !nrChapterTurnRef.current || !nrChapterAwaited()) return false
+    const { turns } = nrTurnsToCome.current
+    if (turns.length < 3) turns.push({ direction, asked: nrPullNow.current.asked(), at: performance.now() })
+    return true
+  }
+  useEffect(() => {
+    const { turns } = nrTurnsToCome.current
+    if (!turns.length) return
+    if (!desktopSpread || readerLoadError || nrLoadingChapter || turns[0].asked !== nrPullNow.current.asked() || performance.now() - turns[0].at > 4000) { turns.length = 0; return }
+    if (nrChapterTurnRef.current || nrChapterAwaited() || !nrPairingSettled || !pagesStableRef.current) return
+    turnPage(turns.shift()!.direction)
+    for (const turn of turns) turn.asked = nrPullNow.current.asked()
+  })
   // The chapter's text is late (its loading leaf shows, N-11) or failed (N-64): lift the held spread, no turn.
   useEffect(() => {
     if (nrLoadingChapter || readerLoadError) cancelNrChapterTurn()
@@ -12402,8 +12430,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             verticalSwipeTurns={showPhoneChrome}
             onSelectRange={phoneAsk ? undefined : handleSelectRange}
             onSelectingChange={phoneAsk ? undefined : handleSelectingChange}
-            onSelectionPageTurn={!phoneAsk && !selectionPopup && !mobileCompareActive && !desktopCompareActive ? direction => { if (direction > 0) goNext(); else goPrev() } : undefined}
-            onSelectionExtendTurn={desktopSpread && !phoneAsk && !desktopCompareActive ? direction => { if (direction > 0) goNext(); else goPrev() } : undefined}
+            onSelectionPageTurn={!phoneAsk && !selectionPopup && !mobileCompareActive && !desktopCompareActive ? turnPage : undefined}
+            onSelectionExtendTurn={desktopSpread && !phoneAsk && !desktopCompareActive ? turnPage : undefined}
             onPageTurn={labPageTurnSurfaceEnabled({
               phoneChrome: showPhoneChrome,
               buttons: pageTurnAffordance.buttons,
@@ -12413,8 +12441,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             })
               ? (direction) => {
                   setReaderControlsVisible(false)
-                  if (direction > 0) goNext()
-                  else goPrev()
+                  turnPage(direction)
                 }
               : undefined}
             onToggleControls={showPhoneChrome && !phoneAsk && !selectionPopup
@@ -12649,7 +12676,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               className={`${pageTurnAffordance.buttons ? 'lab-page-turn-btn' : 'lab-visually-hidden'} lab-page-prev`}
               data-testid="lab-page-prev"
               aria-label={nr ? ui('nr.turn.previous') : LAB_COPY.previous}
-              onClick={goPrev}
+              onClick={() => turnPage(-1)}
             >
               {pageTurnAffordance.buttons ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg> : '←'}
             </button>
@@ -12700,7 +12727,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               className={`${pageTurnAffordance.buttons ? 'lab-page-turn-btn' : 'lab-visually-hidden'} lab-page-next`}
               data-testid="lab-page-next"
               aria-label={nr ? ui('nr.turn.next') : LAB_COPY.next}
-              onClick={() => goNext()}
+              onClick={() => turnPage(1)}
             >
               {pageTurnAffordance.buttons ? <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg> : '→'}
             </button>

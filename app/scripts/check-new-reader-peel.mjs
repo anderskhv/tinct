@@ -360,7 +360,27 @@ const touch = async () => {
   held = await lifted(page, 'right', { finger: true }); await held.to(.7); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page)
   const one = await where(page); check(one !== here, 'past it, the page turns')
   held = await lifted(page, 'left', { finger: true }); await held.to(.7); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page); check(await where(page) === here, 'and back, once')
+  // A tap or a swipe while a pulled page is still coming down: both turns are made (28 Dec 2026; the pulled one was lost).
+  const keyed = async keys => { for (const key of keys) { await page.keyboard.press(key); await page.waitForTimeout(1300) } await landed(page) }
+  await keyed(['ArrowRight', 'ArrowRight']); const two = await where(page); await keyed(['ArrowLeft', 'ArrowLeft'])
+  for (const [name, then] of [['a tap', () => page.touchscreen.tap(tablet.viewport.width - 70, tablet.viewport.height * .75)], ['a click on the arrow', () => page.evaluate(() => document.querySelector('[data-testid="lab-page-next"]').click())]]) {
+    held = await lifted(page, 'right', { finger: true }); await held.to(.7); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(60); await then(); await page.waitForTimeout(1300); await landed(page)
+    check(await where(page) === two, `${name} as the page falls: two pages on`, { now: await where(page), two }); await keyed(['ArrowLeft', 'ArrowLeft'])
+    check(await where(page) === here, `${name} as the page falls: and two back`, { now: await where(page), here })
+  }
   await page.context().close()
+  // Over a chapter's end the next chapter has yet to come: what is asked for meanwhile is made from there.
+  const border = async act => { const at = await open({ context: tablet, wait: 2500, chapter: 2 }); await act(at); await at.waitForTimeout(2500); await landed(at, 1500); const ends = { page: await where(at), saved: await stands(at) }; await at.context().close(); return ends }
+  const keys = (count, gap) => async at => { for (let i = 0; i < count; i++) { await at.keyboard.press('ArrowRight'); await at.waitForTimeout(gap) } }
+  const slow2 = await border(keys(2, 1800))
+  const pulledOver = await border(async at => { const over = await lifted(at, 'right', { finger: true }); await over.to(.7); await at.waitForTimeout(150); await over.up(); await at.waitForTimeout(60); await at.touchscreen.tap(tablet.viewport.width - 70, tablet.viewport.height * .75) })
+  check(JSON.stringify(pulledOver) === JSON.stringify(slow2), 'pulled into the next chapter, and a tap as the page falls: two turns', { pulledOver, slow2 })
+  // Turned upright in the middle of a turn back into the chapter before: its end stands, and a page turned there is saved.
+  const upright = await open({ context: tablet, wait: 2500, chapter: 5 }); await upright.keyboard.press('ArrowLeft'); await upright.setViewportSize({ width: 820, height: 1180 }); await upright.waitForTimeout(3500)
+  const end = { page: await where(upright), saved: await stands(upright) }; await upright.keyboard.press('ArrowLeft'); await upright.waitForTimeout(2000)
+  const before2 = { page: await where(upright), saved: await stands(upright) }
+  check(/^4\b/.test(String(await upright.evaluate(() => document.querySelector('.lab').dataset.chapter))) && before2.page !== end.page && before2.saved !== end.saved, 'turned upright while turning back: the chapter before, and the next turn is saved', { end, before2 })
+  await upright.context().close()
   // TIN-17's finding: a finger that rests while the leaf's own file is on its way.
   const cold = await open({ context: tablet, wait: 2500, slow: name => /softLeaf/i.test(name) }); await cold.keyboard.press('ArrowRight'); await cold.waitForTimeout(1500); await landed(cold, 1500); await settled(cold)
   const before = await where(cold), kept = await saved(cold), finger = await hand(cold, 'right', { finger: true }); await finger.to(.2)

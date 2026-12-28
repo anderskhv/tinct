@@ -284,7 +284,7 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
         const foreign = turned && this.pulled.asked !== null && this.pulled.asked !== this.asked()
         if (foreign) this.clear()
         else if (turned) this.pulled = { at: 'landed' }
-        else if (held) this.heldTimer = window.setTimeout(() => { if (this.pulled?.at === 'landing') this.clear() }, HOLD_MS)
+        else if (held) { if (this.heldTimer !== null) window.clearTimeout(this.heldTimer); this.heldTimer = window.setTimeout(() => { if (this.pulled?.at === 'landing') this.clear() }, HOLD_MS) }
         else if (!hold && previous.hold) this.clear()
         if (!foreign) return null
       }
