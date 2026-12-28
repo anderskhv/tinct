@@ -359,7 +359,7 @@ const jobs = {
   flat, hands, kept, slowly, not, touch,
 }
 if (engine === 'firefox') { delete jobs.touch; delete jobs.tabletOn }
-if (engine === 'firefox') for (const name of Object.keys(jobs)) if (!['on', 'back', 'over', 'hands', 'kept'].includes(name)) delete jobs[name]
+if (engine === 'firefox') for (const name of Object.keys(jobs)) if (!['on', 'back', 'over', 'returned', 'unvisited', 'bookBack', 'hands', 'kept'].includes(name)) delete jobs[name]
 const only = value('--only'), list = Object.entries(jobs).filter(([name]) => !only || only.split(',').includes(name))
 await Promise.all((engine === 'chromium' ? [0, 1] : [0]).map(async () => { for (let job = list.shift(); job; job = list.shift()) await job[1]().catch(error => check(false, job[0], error.message)) }))
 await browser.close(); close()
