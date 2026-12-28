@@ -15,7 +15,7 @@ import { narrationLanguage } from '../../narration/narrationCore'
 import { resolvedAudioIsAvailable } from '../../utils/audioEditionSelection'
 import { narrationPilotApplies, resolveNarrationVoice, type NarrationPilotInfo } from '../labNarration'
 import { effectiveLabAudioEdition, type LabPrefs } from '../labPrefs'
-import { withoutNoteMarks } from '../userBook/noteMarks'
+import { readAloudText } from '../userBook/noteMarks'
 import type { LabBookPlace, LabPositionState } from '../labPosition'
 import type { FollowTarget } from '../labFollow'
 import type { Edition } from '../../types'
@@ -92,11 +92,12 @@ export interface MarginOwnChapter { number: number; title: string; paragraphs: s
 /** What the player needs of an own book's chapter, in the shape the book reader's source has (userBookSource.ts). */
 export function marginOwnSource(chapter: MarginOwnChapter, chapters: Array<{ number: number; title: string }>) {
   // Without its footnote numbers, as in the book reader (LabApp listenText).
-  const paragraphs = withoutNoteMarks(chapter.paragraphs)
+  const { paragraphs, quietFrom } = readAloudText(chapter.paragraphs)
   return {
     chapterNumber: chapter.number,
     chapterLabel: chapter.title,
     paragraphs,
+    ...(quietFrom === undefined ? {} : { quietFrom }),
     followParagraphs: paragraphs.map((text, index) => ({ index, text })),
     chapters: chapters.map(c => ({ number: c.number, title: c.title })),
   }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { chunkNarrationText, narrationTokens } from '../../narration/narrationCore'
-import { notesStart, withoutNoteMarks } from './noteMarks'
+import { notesStart, readAloudText, withoutNoteMarks } from './noteMarks'
 
 describe('withoutNoteMarks', () => {
   it('leaves footnote numbers unspoken and every word in its place', () => {
@@ -91,5 +91,17 @@ describe('withoutNoteMarks', () => {
     // A section of the text called Notes, and a chapter that is all notes.
     expect(said(['It began.', 'Notes', 'He kept notes all his life.', 'They filled a trunk.'])[2]).toBe('He kept notes all his life.')
     expect(said(['Notes', '1 The first.', '2 The second.'])[1]).toBe('1 The first.')
+  })
+  it('a section called Notes whose numbers answer to nothing in the text is the chapter\'s own', () => {
+    const chapter = ['He began with a plan.', 'Notes', '1 Buy the paper and the ink.', '2 Write every morning.', '3 Read it aloud.']
+    expect(notesStart(chapter)).toBe(5)
+    expect(said(chapter)[2]).toBe('1 Buy the paper and the ink.')
+    expect(readAloudText(chapter).quietFrom).toBeUndefined()
+    // Marked in the text, in any of the ways print marks them, it is the notes.
+    for (const text of ['A plan.1 A morning.2 A voice.3', 'A plan[1–3] of it.', 'A plan¹ and more² of it.']) expect(notesStart([text, ...chapter.slice(1)])).toBe(1)
+  })
+  it('the player is given the notes\' words and where they begin', () => {
+    const chapter = ['So it ended.¹', 'And they went home.²', 'Notes', '1 The council\'s book, p. 4.', '2 Ibid.']
+    expect(readAloudText(chapter)).toEqual({ paragraphs: ['So it ended.', 'And they went home.', 'Notes', '1 The council\'s book, p. 4.', '2 Ibid.'], quietFrom: 2 })
   })
 })

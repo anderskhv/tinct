@@ -193,4 +193,32 @@ describe('useMarginListen with an own book', () => {
     act(() => result.current.play({ chapterNumber: 2, paragraphIndex: 0, wordIndex: 0 }))
     await waitFor(() => expect(player.options).toMatchObject({ paragraphs: ['In freedom, there was “truce.” So ¹ it is.'], followParagraphs: [{ index: 0, text: 'In freedom, there was “truce.” So ¹ it is.' }] }))
   })
+
+  it('a pause or a stop while the chapter\'s text is on its way takes the start back', async () => {
+    for (const how of ['pause', 'stop'] as const) {
+      const { result, unmount } = mount()
+      await ready()
+      let answer: (chapter: { number: number; title: string; paragraphs: string[] }) => void = () => {}
+      act(() => result.current.attachOwn!({ chapters: () => chapters, chapter: () => new Promise(resolve => { answer = resolve }) }))
+      act(() => result.current.play({ chapterNumber: 2, paragraphIndex: 0, wordIndex: 0 }))
+      expect(result.current.snapshot().pending).toBe(true)
+      act(() => result.current[how]())
+      await act(async () => { answer({ number: 3, title: 'p. 3', paragraphs: ['Words to read.'] }); await Promise.resolve() })
+      expect(result.current.snapshot().pending).toBe(false)
+      expect(player.calls.filter(([name]) => name === 'startAtPlace')).toEqual([])
+      act(() => result.current.play({ chapterNumber: 2, paragraphIndex: 0, wordIndex: 0 }))
+      await act(async () => { answer({ number: 2, title: 'p. 2', paragraphs: ['Words to read.'] }); await Promise.resolve() })
+      await waitFor(() => expect(player.calls.filter(([name]) => name === 'startAtPlace')).toHaveLength(1))
+      unmount(); player.calls = []
+    }
+  })
+
+  it('unlocks the sound inside the tap though a recording is loaded', async () => {
+    const { result, rerender } = mount()
+    await ready()
+    player.state = { ...player.state, src: 'blob:clip', narration: { status: 'error', paragraphIndex: 0, message: 'Tap to play', reason: 'playback' } }
+    rerender()
+    act(() => result.current.prime!())
+    expect(player.calls[player.calls.length - 1]).toEqual(['unlockPlayback', true])
+  })
 })

@@ -83,7 +83,7 @@ function readPrefs(): LabPrefs {
   return parseLabPrefs(raw, 'desktop')
 }
 
-type ListenSource = Pick<LabSource, 'chapterNumber' | 'chapterLabel' | 'paragraphs' | 'followParagraphs' | 'chapters' | 'audioTitle'>
+type ListenSource = Pick<LabSource, 'chapterNumber' | 'chapterLabel' | 'paragraphs' | 'followParagraphs' | 'chapters' | 'audioTitle'> & { quietFrom?: number }
 
 /**
  * `own`: a reader's own book (MarginOwnBook): its text comes from the frame (attachOwn), it is read aloud through the
@@ -198,6 +198,7 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
     coverSrc: ownHex ? undefined : coverArtSrc(bookId),
     paragraphs: source?.paragraphs ?? EMPTY,
     followParagraphs: source?.followParagraphs ?? EMPTY_FOLLOW,
+    quietFrom: source?.quietFrom,
     chapterNumber: source?.chapterNumber,
     audioEdition: plan?.audioEdition,
     narration,
@@ -278,6 +279,15 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
     void (request.mode === 'start' ? listenRef.current.start(place) : listenRef.current.startAtPlace(place))
   }, [request, source, plan])
 
+  // Paused or stopped before the voice has begun: the start still on its way (the settings, the chapter's text) is taken back.
+  const requestRef = useRef(request)
+  requestRef.current = request
+  const takeBack = useCallback(() => {
+    if (!requestRef.current || startedRef.current === requestRef.current) return
+    loadingRef.current = null
+    setRequest(null)
+  }, [])
+
   const playingChapter = source?.chapterNumber ?? null
   const heard = heardPlace(playingChapter, listen.follow)
   const heardRef = useRef(heard)
@@ -347,18 +357,18 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
       const loaded = sourceRef.current?.chapterNumber === at.chapterNumber
       if (loaded && l.src && l.playing) { l.seekToPlace(at.paragraphIndex, at.wordIndex); return }
       if (l.playing || l.isPending()) l.pause()
-      if (ownHex && !l.src) l.unlockPlayback(true)
+      if (ownHex) l.unlockPlayback(true)
       startedRef.current = null
       setRequest({ ...at, mode: 'place' })
     },
-    ...(ownHex ? { prime: () => { const l = listenRef.current; if (!l.src) l.unlockPlayback(true) } } : {}),
+    ...(ownHex ? { prime: () => { const l = listenRef.current; if (!l.playing && l.isPending()) l.pause(); l.unlockPlayback(true) } } : {}),
     resume: () => {
       const l = listenRef.current
       if (!l.src) return false
       setDismissed(false)
       return l.resume(true) !== false
     },
-    pause: () => { listenRef.current.pause() },
+    pause: () => { takeBack(); listenRef.current.pause() },
     skip: (seconds) => { listenRef.current.seek(seconds) },
     seekChapter: (seconds) => { listenRef.current.seekChapter(seconds) },
     setSpeed: (rate) => { listenRef.current.setSpeed(rate) },
@@ -369,6 +379,7 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
       setPrefs(next)
     },
     stop: () => {
+      takeBack()
       const l = listenRef.current
       if (l.playing || l.isPending()) l.pause()
       writePlace()
@@ -376,7 +387,7 @@ export function useMarginListen(input: { bookId: string; editionKey: string | nu
     },
     // The frame's text (again, when another text of the book opens there): whatever was loaded from the last one goes.
     ...(ownHex ? { attachOwn: (own: MarginOwnListenSource) => { ownSourceRef.current = own; loadingRef.current = null; startedRef.current = null; setSource(null); setRequest(null) } } : {}),
-  }), [writePlace, ownHex])
+  }), [writePlace, takeBack, ownHex])
 }
 
 const EMPTY: string[] = []

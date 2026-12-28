@@ -360,7 +360,7 @@ async function run(name, browserType, contextOptions, phone, newReader = false) 
       ok(`${name}: the t menu has no Print`, await page.getByRole('button', { name: 'Print', exact: true }).count() === 0)
       if (newReader) {
         await page.keyboard.press('Escape'); await page.waitForTimeout(400)
-        await page.locator('.nr-header-pill').first().click()
+        await page.getByTestId('nr-header-chapter').first().click()
         await page.locator('[data-testid="nr-contents-tab"][data-tab="notes"]').click()
       } else await page.getByTestId('lab-super-row-notebook').click()
       await page.getByRole('button', { name: 'Print', exact: true }).click()

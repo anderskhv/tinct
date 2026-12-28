@@ -273,6 +273,29 @@ for (const newReader of [false, true]) {
     await page.setViewportSize(SIZES.sideways.viewport)
     ok(`${label}: turned sideways, the voice goes on over its page`, await following(page) === '1')
   })
+  // Upright no page is drawn: the page heard must be the one kept (28 Dec 2026: a reload went back to where Play was pressed).
+  if (newReader) for (const turned of [false, true]) await open(`${turned ? 'turned upright' : 'opened upright'}, heard to page 3`, { file: 'scan', size: turned ? 'sideways' : 'upright', newReader }, async ({ page, listen, heard, label }) => {
+    await ready(page)
+    if (turned) { await page.touchscreen.tap(330, 6); await ready(page) }
+    await listen.click(); await heard('First line 1')
+    if (turned) { await following(page); await page.setViewportSize(SIZES.upright.viewport); await page.getByTestId('nr-pdf-rotate').waitFor() }
+    await page.evaluate(() => { window.__audioRate = 8 })
+    await heard('Third line 1')
+    const place = hex => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(key => key.includes(hex) && /"edition":"p"/.test(localStorage.getItem(key)))) || '{}').page
+    const hex = new URL(page.url()).searchParams.get('userBook')
+    const kept = await page.waitForFunction(([read, hex]) => new Function(`return (${read})`)()(hex) === 3, [place.toString(), hex], { timeout: 12000 }).then(() => true, () => false)
+    ok(`${label}: page 3 is kept as it is heard`, kept, await page.evaluate(place, hex))
+    await page.reload(); await page.getByTestId('nr-pdf-rotate').waitFor({ timeout: 45000 })
+    await page.setViewportSize(SIZES.sideways.viewport)
+    const on = await page.waitForFunction(() => { const host = document.querySelector('.pdf-original__scroll'), slot = host?.querySelector('.pdf-original__slot[data-page="3"]'); return !!slot && slot.getBoundingClientRect().top < host.getBoundingClientRect().bottom - 60 }, null, { timeout: 15000 }).then(() => true, () => false)
+    ok(`${label}: reloaded, it opens on page 3`, on)
+  })
+  await open('paused while the voice is prepared', { file: 'scan', newReader, voice: { wait: 4000 } }, async ({ page, listen, spoken, label }) => {
+    await ready(page); await listen.click(); await page.waitForTimeout(300); await stop(page)
+    ok(`${label}: Play is back at once`, await listen.first().waitFor({ timeout: 2000 }).then(() => true, () => false))
+    await page.waitForTimeout(6000)
+    ok(`${label}: nothing starts later`, !spoken.length && await following(page).then(p => p === null), spoken)
+  })
   for (const size of ['iPad upright', 'iPad sideways']) {
     const show = async page => { if (newReader && !await page.getByRole('button', { name: /^(Listen|Stop|Pause)$/ }).first().isVisible()) await page.touchscreen.tap(500, 6) }
     await open('Play', { file: 'scan', size, newReader }, async ({ page, listen, heard, label }) => {
@@ -290,6 +313,11 @@ for (const newReader of [false, true]) {
   }
   // The voice's settings come seven seconds after the tap: a start this late is refused unless the tap unlocked the sound.
   if (engine === webkit) await open('real media, long after the tap', { file: 'scan', newReader, real: true, voice: { wait: 9000 } }, async ({ page, listen, label }) => {
+    await listen.click(); await page.waitForTimeout(16000)
+    const plays = await page.evaluate(() => window.__plays)
+    ok(`${label}: the sound starts`, plays.some(([result, src]) => result === 'ok' && src.includes('/own/audio')), plays)
+  })
+  if (engine === webkit) await open('real media, pressed long before the account answers', { file: 'scan', newReader, real: true, account: { wait: 9000 } }, async ({ page, listen, label }) => {
     await listen.click(); await page.waitForTimeout(16000)
     const plays = await page.evaluate(() => window.__plays)
     ok(`${label}: the sound starts`, plays.some(([result, src]) => result === 'ok' && src.includes('/own/audio')), plays)
