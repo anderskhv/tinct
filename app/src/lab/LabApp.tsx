@@ -7241,6 +7241,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const openContentsPassage = useCallback((place: ContentsPlace, chat?: ChatConversation, chapterOnly = false, flash?: PhoneCardRange['range']) => {
     const bookId = book.bookId || 'bible'
     if (!book.chapters.some(ch => ch.number === place.chapterNumber) || (chat && chat.bookId !== bookId)) return
+    // A title page in front goes: over the chapter chosen it hid the text and held its place back (28 Dec 2026).
+    setNrFront(null)
     const chapter = book.chapters.find(ch => ch.number === place.chapterNumber)!
     const remembered = chapterOnly ? recentChapterPlace(readPositionState(), bookId, chapter, prefs.primaryEdition) : null
     setNotebookReturn(null)
