@@ -1392,7 +1392,7 @@ export function settingsCard(env: CardsEnv): CardSpec {
       }) as HTMLButtonElement : null
       if (password && sendingReset) { password.disabled = true; password.setAttribute('aria-busy', 'true') }
       body.append(group(
-        row({ label: CARDS_COPY.account, value: planWord(env), chevron: true, onClick: () => card.stack.push(accountCard(env)), testid: 'settings-account' }),
+        row({ label: CARDS_COPY.account, value: planWord(env).replace('first month free', 'first\u00a0month\u00a0free'), className: 'is-plan', chevron: true, onClick: () => card.stack.push(accountCard(env)), testid: 'settings-account' }),
         env.session.email ? row({ label: CARDS_COPY.email, value: shortEmail(env.session.email), testid: 'settings-email' }) : null,
         password,
       )!)
