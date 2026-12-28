@@ -153,10 +153,14 @@ async function run(engine) {
   await Promise.all([readerReady(page), readerReady(plain.page)]); await page.waitForTimeout(2200)
   await rests('a reload'); await same('a reload')
   ok('paper, a reload: the same page', JSON.stringify((await words(page))[0]) === JSON.stringify(place[0]), { was: place[0], now: (await words(page))[0] })
+  // Shortened while Safari still turned, the document left it placing the page by a scroll that was gone, and a press
+  // took words lines below the finger (28 Dec 2026): it goes to its top first, while it can still scroll.
+  await page.evaluate(() => { window.__leaves = []; new MutationObserver(() => __leaves.push([document.documentElement.getAttribute('data-nr-bleed'), scrollY, document.documentElement.scrollHeight - innerHeight])).observe(document.documentElement, { attributes: true, attributeFilter: ['data-nr-bleed'] }) })
   for (const [name, size] of [['turned sideways', SIDE], ['turned back', UP]]) {
     for (const p of [plain.page, page]) { await p.setViewportSize(size); await p.waitForTimeout(1800) }
     if (size === UP) await rests(name)
     else ok('paper, turned sideways: the scroll reader has none of it', await page.evaluate(() => scrollY === 0 && !document.documentElement.hasAttribute('data-nr-bleed')))
+    if (size === SIDE) { const leaves = await page.evaluate(() => __leaves); ok('paper, turned sideways: the document is at its top before it is shortened', leaves[0]?.[0] === 'leaving' && leaves[0][1] === 0 && leaves[0][2] > 100 && leaves.at(-1)[0] === null, leaves) }
     await same(name)
     const now = await words(page), top = place[0]
     ok(`paper, ${name}: the place is kept`, now.some(w => w.p === top.p && w.w === top.w) || now.some(w => w.p === place.at(-1).p && w.w === place.at(-1).w) || now.some(w => place.some(q => q.p === w.p && q.w === w.w)), { top, now: now[0] })
