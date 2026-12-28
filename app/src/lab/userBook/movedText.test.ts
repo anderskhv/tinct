@@ -229,6 +229,54 @@ describe('what a reader keeps in a PDF whose text was replaced', () => {
     expect(marks.read().map(mark => mark.id)).toEqual([POWER.id])
     marks.dispose()
   })
+  /** A device whose storage takes nothing longer than what is there. */
+  const full = async (run: () => Promise<void>) => {
+    const write = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key: string, value: string) { if (value.length > (this.getItem(key)?.length ?? 0)) throw new DOMException('full', 'QuotaExceededError'); write.call(this, key, value) }
+    try { await run() } finally { Storage.prototype.setItem = write }
+  }
+  it('a full device draws a highlight on its own words, and an edit once there is room is sent at those words', async () => {
+    const a = account([textMarkOf(POWER, HEX, before)!]), first = a.open(before)
+    await first.open(); first.changed(first.read()); first.dispose()
+    const now = after(); knowEarlierText(now, before)
+    let marks!: OwnTextMarksSync
+    await full(async () => { marks = a.open(now); await marks.open(); expect(marks.read().map(mark => wordsAt(now, mark))).toEqual([POWER.text]) })
+    marks.changed(marks.read().map(mark => ({ ...mark, note: 'An edit', updatedAt: 9000 }))); await marks.sync()
+    const sent = a.state.marks[0] as Extract<TextItem, { v: 'text-v1' }>
+    expect(sent).toMatchObject({ note: 'An edit', anchor: { converter: 2 } })
+    expect(wordsAt(now, sent.anchor as never)).toBe(POWER.text)
+    marks.dispose()
+  })
+  it('a full device draws a card on its own words', async () => {
+    const card = { v: 'text-v1', id: 'card-power', kind: 'explain', anchor: { kind: 'range', editionKey: 'own-en', converter: 10, ...at(2, 6, 16) }, text: POWER.text, turns: [{ role: 'assistant', content: 'An answer.' }], at: 1000, u: 1000 }
+    const fetchImpl = (async () => new Response(JSON.stringify({ cards: [card], rev: 1, fileId: FILE }))) as typeof fetch
+    const open = (edition: UserBookEdition) => new OwnTextCardsSync(HEX, OWNER, edition, async () => 'token', fetchImpl, FILE)
+    const first = open(before); await first.open(); first.dispose()
+    const now = after(); knowEarlierText(now, before)
+    await full(async () => { const cards = open(now); await cards.open(); expect(cards.read().map(row => wordsAt(now, row.card!.anchor!))).toEqual([POWER.text]); cards.dispose() })
+  })
+  for (const inAccount of [true, false]) it(`a margin note too long for the account stands beside its own word, ${inAccount ? 'with' : 'without'} a shorter one there`, async () => {
+    const point = highlight('hl-1000-point1', at(2, 6, 6), '', { note: 'In the margin' }), a = account(inAccount ? [textMarkOf(point, HEX, before)!] : []), first = a.open(before)
+    await first.open(); first.changed([{ ...point, note: 'n'.repeat(4001), updatedAt: 5200 }]); first.dispose()
+    // Without the earlier text it is listed, not drawn on whatever has its numbers now.
+    const waiting = a.open(after()); await waiting.open()
+    expect([waiting.read().length, waiting.unplacedMarks().map(note => note.note?.length)]).toEqual([0, [4001]])
+    waiting.dispose()
+    const now = after(); knowEarlierText(now, before)
+    const marks = a.open(now); await marks.open()
+    expect(marks.read().map(mark => [wordsAt(now, { ...mark, toWord: mark.fromWord + 1 }), mark.note?.length])).toEqual([['all', 4001]])
+    marks.dispose()
+  })
+  it('a longer note is not replaced by the account’s older one when the book opens in its earlier text again', async () => {
+    const point = highlight('hl-1000-point1', at(2, 6, 6), '', { note: 'Short' }), a = account([textMarkOf(point, HEX, before)!]), now = after()
+    knowEarlierText(now, before)
+    const marks = a.open(now); await marks.open()
+    marks.changed(marks.read()); marks.changed(marks.read().map(mark => ({ ...mark, note: 'n'.repeat(4001), updatedAt: 5200 }))); marks.dispose()
+    const back = a.open(before); await back.open()
+    back.changed(back.read()); await back.sync()
+    expect([...back.read(), ...back.unplacedMarks()].map(mark => mark.note?.length)).toEqual([4001])
+    back.dispose()
+  })
   it('is not the same word further on, and a word read a letter differently is still itself', () => {
     const scanned = book('pdf', 10, ['The cat sat by the door all morning long and slept. A cat slept outside in the cold.'], [2])
     const now = book('ocr', 2, ['The dog sat by the door all morning long and slept. A cat slept outside in the cold.'], [2])

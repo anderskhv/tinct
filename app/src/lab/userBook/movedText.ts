@@ -193,7 +193,12 @@ function findRange(edition: UserBookEdition, made: TextRange & { converter: numb
     && beside(before!.text.slice(to!, to! + BESIDE), now.text.slice(z, z + BESIDE))
   if (near && samePage(near.at[0]) && (near.sure || long || between(near.at) || own.some(at => at[0] < near.at[1] && at[1] > near.at[0] && between(at)))) {
     const [a, z] = near.at
-    if (point || !query) return rangeOf(edition, now, near.at, point)
+    if (point) {
+      // Beside its own word, where that is still there: a word may have been read in before it.
+      const word = before!.text.slice(from!, to!), there = word ? occurrences(now.text.slice(a, z), word).filter(at => wholeWords(now, a + at, a + at + word.length)) : []
+      return rangeOf(edition, now, there.length === 1 ? [a + there[0], a + there[0] + word.length] : near.at, true)
+    }
+    if (!query) return rangeOf(edition, now, near.at)
     // The words around it say where it is, and it must read as itself there, a letter or two aside: a mark is never
     // drawn on words that are not its own, though the print may be the same.
     const there = own.filter(at => at[0] < z && at[1] > a && (near.sure || long || between(at)))

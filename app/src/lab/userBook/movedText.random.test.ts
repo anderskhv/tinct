@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { ChatConversation } from '../../types'
 import type { LabHighlight } from '../labHighlights'
 import { knowEarlierText, movedRange } from './movedText'
-import { OwnTextMarksSync, textMarkOf, type TextItem } from './ownTextMarksSync'
+import { cardConversationId } from '../marginPreview/marginPreviewCards'
+import { OwnTextCardsSync, type OwnTextCardItem } from './ownTextCardsSync'
+import { mergeIncomingLabMarks, OwnTextMarksSync, type TextItem } from './ownTextMarksSync'
 import { userBookId } from './userBookId'
 import type { UserBookEdition } from './userEdition'
 
@@ -10,7 +13,7 @@ import type { UserBookEdition } from './userEdition'
  * Two rules, over random books and random orders of events (28 Dec 2026: fixing one order at a time let the next one
  * through). A mark is drawn on its own words or not at all, and only a mark the reader removed is ever deleted.
  */
-const HEX = 'cd'.repeat(12), OWNER = 'owner-a', FILE = 'a'.repeat(32)
+const HEX = 'cd'.repeat(12), OWNER = 'owner-a', FILE = 'a'.repeat(32), RUNS = Number(process.env.OWN_TEXT_RUNS || 150)
 const VOCABULARY = 'the the the of of a and in to is was cat dog house quiet harbour sea wind long night morning keeper lamp ship captain storm weather crowd market street with from under over never always some little great old new door window letter voice silence'.split(' ')
 type Word = { id: number; text: string }
 type Paragraph = { page: number; words: Word[] }
@@ -59,53 +62,114 @@ it('a passage is found on its own words or not at all', () => {
   expect(elsewhere).toBe(0)
 }, 60_000)
 
-it('only what the reader removed is deleted, and everything else is on the page or in the notes list', async () => {
-  const wrong: string[] = []
-  const write = Storage.prototype.setItem
-  let full = false
-  Storage.prototype.setItem = function (key: string, value: string) { if (full && key.includes('canonical') && value.length > (this.getItem(key)?.length ?? 0)) throw new DOMException('full', 'QuotaExceededError'); write.call(this, key, value) }
+/**
+ * Two devices of one account, each with its own storage and its own text open (the earlier one or the one read from the
+ * pages), marks, notes and cards made, edited, lengthened past what the account holds and removed on both, in any
+ * order, offline and with storage that takes nothing more. What each stands for is known by the words it was made on.
+ */
+it('two devices, any order: nothing is lost, deleted unasked or on other words, on the page or in the account', async () => {
+  const wrong = new Map<string, string[]>()
+  let clock = 1_000_000, full = false
+  const write = Storage.prototype.setItem, date = vi.spyOn(Date, 'now').mockImplementation(() => ++clock)
+  Storage.prototype.setItem = function (key: string, value: string) { if (full && value.length > (this.getItem(key)?.length ?? 0)) throw new DOMException('full', 'QuotaExceededError'); write.call(this, key, value) }
   try {
-    for (let seed = 1; seed <= 400; seed++) {
-      localStorage.clear(); localStorage.setItem('sb-test-auth-token', JSON.stringify({ user: { id: OWNER } }))
-      const roll = dice(seed * 104729), { old, now } = twice(roll, .03), before = book('pdf', 10, old), after = book('ocr', 2, now)
-      let made = 0, offline = false, edition = before
-      const mark = (): LabHighlight => { const p = roll.int(old.length), words = old[p].words, from = roll.int(words.length - 3), to = from + 1 + roll.int(3), id = made++
-        return { id: `hl-${1000 + id}-m${id}`, bookId: userBookId(HEX), editionKey: 'own-en', chapterNumber: 1, paragraphIndex: p, fromWord: from, endParagraphIndex: p, toWord: to, text: words.slice(from, to).map(word => word.text).join(' '), color: 'gold', updatedAt: 1000 } }
-      const account = { marks: [mark(), mark(), mark()].map(item => textMarkOf(item, HEX, before)!) as TextItem[], rev: 1 }
-      const fetchImpl = (async (_url: RequestInfo | URL, init?: RequestInit) => {
+    for (let seed = 1; seed <= RUNS; seed++) {
+      const roll = dice(seed * 104729), { old, now } = twice(roll, .03), steps: string[] = []
+      const say = (what: string) => { const known = wrong.get(what) ?? []; known.push(`${seed}: ${steps.join(' ')}`); wrong.set(what, known) }
+      type Truth = { words: Set<number>; point: boolean; long: boolean; device: number; at: number; gone: number; marker: string }
+      const truth = new Map<string, Truth>(), server = { marks: [] as TextItem[], cards: [] as OwnTextCardItem[], marksRev: 1, cardsRev: 1 }
+      let made = 0, offline = false
+      const fetchImpl = (async (url: RequestInfo | URL, init?: RequestInit) => {
         if (offline) throw new Error('offline')
-        const answer = (status = 200) => new Response(JSON.stringify({ marks: account.marks, rev: account.rev, fileId: FILE }), { status })
+        const kind = String(url).includes('cards') ? 'cards' as const : 'marks' as const
+        const answer = (status = 200) => new Response(JSON.stringify({ [kind]: server[kind], rev: server[`${kind}Rev`], fileId: FILE }), { status })
         if (init?.method !== 'PUT') return answer()
         const sent = JSON.parse(String(init.body))
-        if (sent.rev !== account.rev) return answer(409)
-        account.marks = sent.marks; account.rev++
+        if (sent.rev !== server[`${kind}Rev`]) return answer(409)
+        server[kind] = sent[kind]; server[`${kind}Rev`]++
         return answer()
       }) as typeof fetch
-      const open = () => new OwnTextMarksSync(HEX, OWNER, edition, async () => 'token', fetchImpl, FILE)
-      let sync = open(), list = sync.read()
-      const removed = new Set<string>(), long = new Set<string>(), steps: string[] = []
-      sync.changed(list)
-      const act: Record<string, () => void | Promise<void>> = {
-        elsewhere: () => { account.marks = [...account.marks, textMarkOf(mark(), HEX, before)!]; account.rev++ },
-        sync: () => sync.sync(),
-        heard: () => { list = sync.read() },
-        save: () => { sync.changed(list) },
-        remove: () => { if (!list.length) return; const id = roll.pick(list).id, next = list.filter(item => item.id !== id); if (sync.changed(next)) { removed.add(id); long.delete(id); list = next } },
-        lengthen: () => { if (!list.length) return; const id = roll.pick(list).id, next = list.map(item => item.id === id ? { ...item, note: 'n'.repeat(4001), updatedAt: Date.now() + steps.length } : item); if (sync.changed(next)) { long.add(id); list = next } },
-        reopen: () => { sync.dispose(); edition = roll.next() < .7 ? after : before; sync = open(); list = sync.read(); sync.changed(list) },
-        earlier: () => { if (edition === after) { knowEarlierText(after, before); sync.earlierTextKnown() } },
-        full: () => { full = !full },
-        offline: () => { offline = !offline },
-        look: () => { sync.read(); sync.unplacedMarks() },
+      /** The words at a range of one of the two texts. */
+      // A margin note stands beside a word; where that word is lost in the new reading, beside its neighbour.
+      const own = (known: Truth) => (id: number) => known.words.has(id) || known.point && (known.words.has(id - 1) || known.words.has(id + 1))
+      const idsAt = (text: Paragraph[], r: { paragraphIndex: number; fromWord: number; endParagraphIndex: number; toWord: number }, point = false) => text.slice(r.paragraphIndex, r.endParagraphIndex + 1)
+        .flatMap((paragraph, i) => paragraph.words.slice(i ? 0 : r.fromWord, r.paragraphIndex + i === r.endParagraphIndex ? (point ? r.fromWord + 1 : r.toWord) : undefined)).map(word => word.id)
+      const devices = [0, 1].map(() => {
+        const before = book('pdf', 10, old), after = book('ocr', 2, now)
+        return { storage: new Map([['sb-test-auth-token', JSON.stringify({ user: { id: OWNER } })]]), before, after, edition: before, full: false,
+          marks: null as unknown as OwnTextMarksSync, cards: null as unknown as OwnTextCardsSync, list: [] as LabHighlight[], rows: [] as ChatConversation[], waiting: [] as Array<() => void> }
+      })
+      let here = 0
+      const use = (n: number) => {
+        const from = devices[here], to = devices[n]
+        full = false
+        from.storage = new Map(Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)!).map(key => [key, localStorage.getItem(key)!]))
+        localStorage.clear(); for (const [key, value] of to.storage) localStorage.setItem(key, value)
+        here = n; full = to.full
       }
-      for (let step = 0; step < 25; step++) { const name = roll.pick(Object.keys(act)); steps.push(name); await act[name]() }
-      full = offline = false
-      await sync.sync(); await sync.sync()
-      const shown = new Set([...sync.read(), ...sync.unplacedMarks()].map(item => item.id)), record = new Map(sync.record().map(item => [item.id, item]))
-      const deleted = account.marks.filter(item => 'gone' in item && !removed.has(item.id)), unseen = account.marks.filter(item => !('gone' in item) && !shown.has(item.id)), cut = [...long].filter(id => record.get(id)?.note?.length !== 4001)
-      if (deleted.length || unseen.length || cut.length) wrong.push(`${seed}: ${deleted.length} deleted, ${unseen.length} unseen, ${cut.length} notes lost after ${steps.join(' ')}`)
-      sync.dispose()
+      localStorage.clear(); for (const [key, value] of devices[0].storage) localStorage.setItem(key, value)
+      const textOf = (d: typeof devices[0]) => d.edition === d.after ? now : old
+      const open = (d: typeof devices[0]) => {
+        try { d.marks = new OwnTextMarksSync(HEX, OWNER, d.edition, async () => 'token', fetchImpl, FILE); d.cards = new OwnTextCardsSync(HEX, OWNER, d.edition, async () => 'token', fetchImpl, FILE) } catch { full = d.full = false; d.marks = new OwnTextMarksSync(HEX, OWNER, d.edition, async () => 'token', fetchImpl, FILE); d.cards = new OwnTextCardsSync(HEX, OWNER, d.edition, async () => 'token', fetchImpl, FILE) }
+        d.list = d.marks.read(); d.rows = d.cards.read(); d.waiting = []
+        d.marks.changed(d.list)
+      }
+      const saveMarks = (d: typeof devices[0]) => { if (d.marks.changed(d.list)) { for (const done of d.waiting) done(); d.waiting = [] } }
+      use(1); open(devices[1]); use(0); open(devices[0])
+      const place = (d: typeof devices[0], length = 1 + roll.int(6)) => {
+        const text = textOf(d)
+        for (;;) { const p = roll.int(text.length), words = text[p].words, from = roll.int(words.length), chosen = words.slice(from, from + length)
+          if (chosen.every(word => word.id >= 0)) return { range: { chapterNumber: 1, paragraphIndex: p, fromWord: from, endParagraphIndex: p, toWord: from + chosen.length }, chosen } }
+      }
+      const act: Record<string, (d: typeof devices[0]) => void | Promise<void>> = {
+        other: () => use(1 - here),
+        mark: d => { const point = roll.next() < .3, long = roll.next() < .25, { range, chosen } = place(d, point ? 1 : undefined), id = `hl-${1000 + made}-m${made++}`, at = ++clock, n = here
+          d.list = [...d.list, { id, bookId: userBookId(HEX), editionKey: 'own-en', ...range, ...(point ? { toWord: range.fromWord } : {}), text: point ? '' : chosen.map(word => word.text).join(' '), color: 'gold', updatedAt: at, ...(point || long ? { note: (long ? 'n'.repeat(4001) : 'note') + at } : {}) }]
+          d.waiting.push(() => truth.set(id, { words: new Set(chosen.map(word => word.id)), point, long, device: n, at, gone: 0, marker: point || long ? String(at) : '' })); saveMarks(d) },
+        card: d => { const long = roll.next() < .25, { range, chosen } = place(d), id = `card-${made++}`, at = ++clock, conversation = cardConversationId(id), messages = [{ id: `${conversation}:0`, role: 'assistant' as const, content: (long ? 'c'.repeat(12_001) : 'An answer.') + at, timestamp: at, bookId: userBookId(HEX), chapterNumber: 1, paragraphIndex: range.paragraphIndex, highlightedText: chosen.map(word => word.text).join(' ') }]
+          const row = { id: conversation, bookId: userBookId(HEX), chapterNumber: 1, paragraphIndex: range.paragraphIndex, startTimestamp: at, endTimestamp: at, messages, preview: messages[0].content.slice(0, 80), card: { id, kind: 'explain', chapterNumber: 1, at, u: at, anchor: { editionKey: 'own-en', ...range }, text: messages[0].highlightedText } } as ChatConversation
+          const next = [...d.cards.read(), row]
+          if (d.cards.persist(next)) { d.rows = d.cards.read(); truth.set(id, { words: new Set(chosen.map(word => word.id)), point: false, long, device: here, at, gone: 0, marker: String(at) }) } },
+        edit: d => { if (!d.list.length) return; const id = roll.pick(d.list).id, at = ++clock, long = roll.next() < .4, n = here
+          d.list = d.list.map(item => item.id === id ? { ...item, note: (long ? 'n'.repeat(4001) : 'edit') + at, updatedAt: at } : item)
+          d.waiting.push(() => { const known = truth.get(id); if (known && at > known.at) Object.assign(known, { long, device: n, at, marker: String(at) }) }); saveMarks(d) },
+        follow: d => { const rows = d.cards.read().filter(row => row.card); if (!rows.length) return; const chosen = roll.pick(rows), at = ++clock, long = roll.next() < .3
+          const next = d.cards.read().map(row => row.id === chosen.id ? { ...row, endTimestamp: at, messages: [...row.messages, { ...row.messages[0], id: `${row.id}:${row.messages.length}`, content: (long ? 'c'.repeat(12_001) : 'More.') + at, timestamp: at }].map((message, i) => { const { highlightedText, ...rest } = message; return i ? rest : { ...rest, highlightedText } }), card: { ...row.card!, u: at } } : row)
+          if (d.cards.persist(next)) Object.assign(truth.get(chosen.card!.id)!, { long: long || truth.get(chosen.card!.id)!.long && chosen.messages.some(message => message.content.length > 12_000), device: here, at, marker: String(at) }) },
+        remove: d => { if (!d.list.length) return; const id = roll.pick(d.list).id, next = d.list.filter(item => item.id !== id), at = ++clock
+          if (d.marks.changed(next)) { for (const done of d.waiting) done(); d.waiting = []; d.list = next; truth.get(id)!.gone = at } },
+        discard: d => { const rows = d.cards.read().filter(row => row.card); if (!rows.length) return; const row = roll.pick(rows), at = ++clock; if (d.cards.deleteCard(row.id)) truth.get(row.card!.id)!.gone = at },
+        sync: async d => { await d.marks.sync(); await d.cards.sync() },
+        heard: d => { d.list = mergeIncomingLabMarks(d.list, d.marks.forList(), HEX, d.edition, d.marks.onlyHere()); saveMarks(d) },
+        save: saveMarks,
+        reopen: d => { d.marks.dispose(); d.cards.dispose(); d.edition = roll.next() < .7 ? d.after : d.before; open(d) },
+        earlier: d => { if (d.edition === d.after) { knowEarlierText(d.after, d.before); d.marks.earlierTextKnown(); d.cards.earlierTextKnown() } },
+        full: d => { full = d.full = !d.full },
+        offline: () => { offline = !offline },
+      }
+      const names = Object.keys(act)
+      const look = () => {
+        const d = devices[here], text = textOf(d)
+        for (const mark of d.marks.read()) { const known = truth.get(mark.id); if (known && !idsAt(text, mark, known.point).some(own(known))) say('mark drawn on other words') }
+        for (const row of d.cards.read()) { const known = truth.get(row.card!.id); if (known && !idsAt(text, row.card!.anchor!).some(own(known))) say('card drawn on other words') }
+        for (const item of [...server.marks, ...server.cards]) if (!('gone' in item) && item.v === 'text-v1' && item.anchor.kind === 'range') { const known = truth.get(item.id); if (known && !idsAt(item.anchor.converter === 2 ? now : old, item.anchor).some(own(known))) say('account given other words') }
+      }
+      for (let step = 0; step < 40; step++) { const name = roll.pick(names); steps.push(name + here); await act[name](devices[here]); look() }
+      offline = false
+      for (let round = 0; round < 3; round++) for (const n of [0, 1]) { use(n); full = devices[n].full = false; if (!round) saveMarks(devices[n]); await act.sync(devices[n]); act.heard(devices[n]); look() }
+      for (const n of [0, 1]) {
+        use(n)
+        const d = devices[n], seen = new Map([...d.marks.read().map(item => [item.id, item.note ?? ''] as const), ...d.cards.read().map(row => [row.card!.id, row.messages.map(message => message.content).join()] as const), ...[...d.marks.unplacedMarks(), ...d.cards.unplacedCards()].map(item => [item.id, item.note ?? ''] as const)])
+        for (const [id, known] of truth) {
+          if (known.gone > known.at) { if (seen.has(id) && n !== known.device) say('removed, yet seen'); continue }
+          if (known.gone) continue
+          if (n === known.device && !seen.get(id)?.includes(known.marker)) say(`${id.startsWith('card') ? 'card' : 'mark'} lost where it was written`)
+          if (!known.long && !truth.get(id)!.long && n !== known.device && !id.startsWith('card') && !seen.has(id)) say('mark not seen on the other device')
+        }
+        if ([...server.marks, ...server.cards].some(item => 'gone' in item && !truth.get(item.id)?.gone)) say('deleted unasked')
+        d.marks.dispose(); d.cards.dispose()
+      }
     }
-  } finally { Storage.prototype.setItem = write }
-  expect(wrong).toEqual([])
-}, 60_000)
+  } finally { Storage.prototype.setItem = write; date.mockRestore() }
+  expect([...wrong].map(([what, runs]) => `${what} in ${runs.length}: ${runs.sort((a, b) => a.length - b.length)[0]}`)).toEqual([])
+}, Math.max(120_000, RUNS * 30))

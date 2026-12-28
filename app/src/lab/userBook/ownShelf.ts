@@ -431,7 +431,7 @@ export function forgetOwnedReaderLocalState(owner: string, hex: string): void {
   const chatStillClaimed = localStorage.getItem(chatMarker) === owner && localStorage.getItem(chatKey) !== null
   const prefixes = [
     'text-marks-sync:', 'text-marks-local:', 'text-marks-previous:', 'text-marks-adopted:', 'text-marks-quarantine:',
-    'text-marks-canonical:', 'text-cards-canonical:', 'text-cards-adopted:',
+    'text-marks-canonical:', 'text-cards-canonical:', 'text-cards-adopted:', 'made-in-text:marks:', 'made-in-text:cards:',
     'legacy-epub-annotations:', 'legacy-epub-migrated:', 'legacy-epub-backup-quarantine:', 'static-epub-marks:', 'static-epub-cards:',
   ]
   for (const prefix of prefixes) {
@@ -448,7 +448,7 @@ export function forgetOwnedReaderLocalState(owner: string, hex: string): void {
     try { if (localStorage.getItem(marker) === owner && !stillPresent()) localStorage.removeItem(marker) } catch { /* retain ownership boundary */ }
   }
   try {
-    for (const kind of ['text-marks-canonical:', 'text-marks-refused:', 'text-cards-canonical:']) {
+    for (const kind of ['text-marks-canonical:', 'text-marks-refused:', 'text-cards-canonical:', 'made-in-text:marks:', 'made-in-text:cards:']) {
       if (kind === 'text-cards-canonical:' && chatStillClaimed) continue
       const stem = `tinct-addbook:${kind}${owner}:${hex}:`
       for (let i = localStorage.length - 1; i >= 0; i--) {
