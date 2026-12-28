@@ -6,7 +6,7 @@
  * in the Danish text: once the voice has settled, the title, cover, buttons and "playing" are not set again, the
  * position is stated a few times a recording and never goes back, the card has the Danish title, and neither the tab's
  * title or icon nor the buttons and pictures of the page's own player change.
- * The narration is answered here with a quiet stand-in tone; nothing leaves the machine. The card itself is only on a
+ * The narration is answered here with silence; nothing leaves the machine. The card itself is only on a
  * phone: this counts what the page asks for.
  *
  *   node scripts/check-lock-screen-card.mjs [--engines chromium,webkit] [--seconds 30]   (TINCT_DIST=<dir> for another build)
@@ -23,6 +23,7 @@ import { markInternal } from './lib/internalTraffic.cjs'
 import { serveDist } from './lib/newReaderDist.mjs'
 
 const option = (name, fallback) => { const at = process.argv.indexOf(name); return at > 0 ? process.argv[at + 1] : fallback }
+if (process.env.TINCT_ORIGIN) throw new Error('This check runs on a local build only: unset TINCT_ORIGIN')
 const ENGINES = option('--engines', 'chromium,webkit').split(',')
 const WATCH = Number(option('--seconds', '30'))
 const BOOK = 'pinocchio', EDITION = 'modern-da', TITLE = 'Pinocchios eventyr', SECONDS = 6
@@ -33,11 +34,10 @@ await build({ entryPoints: [path.resolve('src/narration/narrationCore.ts')], bun
 const core = await import(pathToFileURL(corePath).href)
 await fs.rm(work, { recursive: true, force: true })
 
-const rate = 8000, tone = Buffer.alloc(44 + rate * SECONDS)
+const rate = 8000, tone = Buffer.alloc(44 + rate * SECONDS, 128)
 tone.write('RIFF', 0); tone.writeUInt32LE(36 + rate * SECONDS, 4); tone.write('WAVEfmt ', 8); tone.writeUInt32LE(16, 16)
 tone.writeUInt16LE(1, 20); tone.writeUInt16LE(1, 22); tone.writeUInt32LE(rate, 24); tone.writeUInt32LE(rate, 28); tone.writeUInt16LE(1, 32); tone.writeUInt16LE(8, 34)
 tone.write('data', 36); tone.writeUInt32LE(rate * SECONDS, 40)
-for (let i = 0; i < rate * SECONDS; i += 1) tone[44 + i] = 128 + Math.round(6 * Math.sin(i / 6))
 
 const files = await serveDist(dist)
 const paragraphsOf = chapter => (readChapter(dist, `${BOOK}-${EDITION}`, chapter)?.paragraphs || []).map(raw => typeof raw === 'string' ? raw : raw?.text ?? '')
