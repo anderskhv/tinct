@@ -13015,6 +13015,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         currentPercent={continuousReader ? continuousPercent : chapterProgress.percent}
         finished={finishedChapters}
         chapterPages={nrChapterPages}
+        wordsPerPage={continuousReader ? 300 : measuredWordsPerPage}
+        placePage={continuousReader ? undefined : (chapter, paragraphIndex, wordIndex) => {
+          const first = nrChapterPages.get(chapter)
+          if (first == null || chapter !== book.chapterNumber || !readingPages.length) return null
+          const index = pageIndexForPlace(readingPages, paragraphIndex, wordIndex)
+          const facing = desktopSpread && !desktopCompareActive && nrFacingFirstLeft != null && index >= nrFacingFirstLeft
+          return first + index + (facing ? 1 - nrFacingFirstLeft : 0)
+        }}
         conversations={ask.conversations}
         historyStatus={ask.historyStatus}
         highlights={nrMarking ? highlightsApi.allHighlights.filter(mark => mark.kind !== 'chapter') : highlightsApi.highlights}
