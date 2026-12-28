@@ -25,6 +25,9 @@
  *       "ready" with the page's words in place and is then removed; nothing moves; and in every painted frame the
  *       reader is either under the cover or whole (plate ready, the page's words in place). A reload (no referrer)
  *       loads as in H1, with no hold
+ *   H4  the first cover is the finished one (Anders, 28 Dec 2026: "the book changes design in the first few secs"): on a
+ *       direct load the book never fades, hides or moves while its words arrive, and its rims keep their colour (within
+ *       16 levels) when the photograph takes over; a brown and a green book, and Dark
  *   S1  the plate draws once at load with no pixel read-back (the paper gain is baked into pages-shade.webp); chat
  *       docked and closed again puts the earlier picture back by a copy, not a draw, and it is the same picture to the
  *       pixel; the draw times are printed
@@ -447,6 +450,65 @@ for (const [width, height] of [[942, 750], [1440, 900]]) {
     }, { images: [css, plate].map(png => png.toString('base64')), box: bounds })
     ok(`H3 ${width}: the outline stays in place as texture arrives`, change < 28, { change })
     ok(`H3 ${width}: first word stays in place`, JSON.stringify(await firstWord()) === JSON.stringify(before))
+  } finally { release(); await context.close() }
+}
+
+// ---- H4: the first cover is the finished one ----
+for (const [bookId, theme] of [['pride-and-prejudice', 'light'], ['moby-dick', 'book'], ['moby-dick', 'dark']]) {
+  const context = await readerContext(browser, origin, { viewport: { width: 1440, height: 900 }, init: {
+    local: { 'tinct-lab-prefs': JSON.stringify(theme === 'dark' ? { theme, darkMode: true } : { theme }) },
+  } })
+  let release
+  const runtime = new Promise(resolve => { release = resolve })
+  const page = await context.newPage()
+  await page.route('**/plateRuntime-*.js', async route => { await runtime; await route.continue() })
+  await page.addInitScript(() => {
+    window.__cover = { frames: 0, faded: [] }
+    const look = () => {
+      const book = document.querySelector('.lab-page-wrap > .nr-book')
+      if (book && !book.dataset.nrPlate) {
+        window.__cover.frames++
+        for (let at = book; at; at = at.parentElement) {
+          const style = getComputedStyle(at)
+          if (style.opacity !== '1' || style.visibility !== 'visible' || style.transform !== 'none') window.__cover.faded.push(`${at.className}: opacity ${style.opacity}, ${style.visibility}, ${style.transform}`)
+        }
+      }
+      requestAnimationFrame(look)
+    }
+    look()
+  })
+  try {
+    await page.goto(`${origin}/reader?book=${bookId}&chapter=5&layout=desktop&view=two-page&theme=${theme}&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
+    await readerReady(page)
+    await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.nrSettled === 'true' && !document.querySelector('.lab-page-wrap.is-first-reveal'))
+    const box = await page.locator('.lab-page-wrap > .nr-book').boundingBox()
+    // The board above the pages, beside the left page and beside the right one (in Dark: the pages' own edges).
+    const rims = theme === 'dark'
+      ? [{ x: box.x + 4, y: box.y + 300, width: 8, height: 200 }, { x: box.x + 24, y: box.y + 300, width: 8, height: 200 }, { x: box.x + box.width - 12, y: box.y + 300, width: 8, height: 200 }]
+      : [{ x: box.x + 236, y: box.y - 3, width: 100, height: 3 }, { x: box.x + 4, y: box.y + 300, width: 8, height: 200 }, { x: box.x + box.width + 4, y: box.y + 300, width: 8, height: 200 }]
+    const read = async () => {
+      const shot = (await page.screenshot()).toString('base64')
+      return page.evaluate(async ({ shot, rims }) => {
+        const image = new Image()
+        image.src = 'data:image/png;base64,' + shot
+        await image.decode()
+        const canvas = Object.assign(document.createElement('canvas'), { width: image.width, height: image.height })
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(image, 0, 0)
+        return rims.map(r => {
+          const data = ctx.getImageData(Math.round(r.x), Math.round(r.y), r.width, r.height).data
+          return [0, 1, 2].map(c => { let sum = 0; for (let i = c; i < data.length; i += 4) sum += data[i]; return Math.round(sum / (data.length / 4)) })
+        })
+      }, { shot, rims })
+    }
+    const first = await read()
+    const seen = await page.evaluate(() => window.__cover)
+    ok(`H4 ${bookId}, ${theme}: the book stands still and whole from its first frame while the words arrive`, seen.frames > 5 && seen.faded.length === 0, { frames: seen.frames, faded: seen.faded.slice(0, 3) })
+    release()
+    await settled(page)
+    const last = await read()
+    const change = Math.max(...first.flatMap((rim, i) => rim.map((v, c) => Math.abs(v - last[i][c]))))
+    ok(`H4 ${bookId}, ${theme}: the first cover has the finished one's colour`, change <= 16, { change, first, last })
   } finally { release(); await context.close() }
 }
 

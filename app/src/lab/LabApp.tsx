@@ -10270,13 +10270,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // The default setting for this window and surface: the size the frames draw (DESIGN-RULES.md 2.9, N-68).
   const nrDefaultFontSize = labReadingFontSize({ fontSize: readingFontSize, fontSizeExplicit: false }, layoutProfile, desktopDefaultFontSize)
   const nrCloth = nr ? nr.clothFor(privateBook ? null : book.bookId || 'bible') : null
-  const nrRootStyle: Record<string, string> = nrCloth ? {
+  const nrLeather = nr ? nr.leatherFor(privateBook ? null : book.bookId || 'bible') : null
+  const nrRootStyle: Record<string, string> = nrCloth && nrLeather ? {
     // At phone measures the wider Literata face otherwise strands one or two
     // words on justified lines. Use the same tracking for measurement and ink.
     '--nr-phone-tracking': readingFont === 'literata' && readingAlignment === 'justify' ? 'clamp(-.012em, (100vw - 52px - 18em) / 100, 0px)' : '0px',
     '--nr-setting-scale': String(readingFontSize / Math.max(.1, nrDefaultFontSize)),
     '--nr-book-cloth-top': nrCloth.top,
     '--nr-book-cloth-bottom': nrCloth.bottom,
+    '--nr-book-leather-top': nrLeather.top,
+    '--nr-book-leather-bottom': nrLeather.bottom,
   } : {}
   // Only the Danish interface needs the alternate catalogue. Keep edition and position keys unchanged.
   const [danishTitles, setDanishTitles] = useState<typeof import('../data/danishTitles') | null>(null)
