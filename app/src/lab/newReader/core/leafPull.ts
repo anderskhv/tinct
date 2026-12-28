@@ -4,7 +4,8 @@
  * let go past a quarter of a page, or flicked, it turns, and otherwise it lies back down. The leaf itself is NrLeafTurn's
  * (`PullPort`); this file hears the hand and decides. Loaded after the first page (NrLeafTurn).
  *
- * Text, marks, notes, links, an existing selection and open panels keep their press, and so does a click without a drag.
+ * Text, marks, notes, links, an existing selection and open panels keep their press, and so does a click without a drag:
+ * the arrows in the middle of either edge turn the page when clicked, and lift it when drawn.
  */
 import './leafPull.css'
 import { handSpeed, type TrailPoint } from '../../labChrome'
@@ -57,7 +58,7 @@ type Pull =
   | { at: 'waiting'; press: Press }
   | { at: 'lifted'; press: Press; leaf: LiftedLeaf; drawn: number; late: boolean }
 
-const KEEPS = 'button, a, input, textarea, select, .lab-hearing-line, .nr-margin-number, .nr-half-title, .nr-part-title, [contenteditable="true"], [role="dialog"], [role="button"]'
+const KEEPS = 'button:not(.lab-page-turn-btn), a, input, textarea, select, .lab-hearing-line, .nr-margin-number, .nr-half-title, .nr-part-title, [contenteditable="true"], [role="dialog"], [role="button"]'
 
 export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
   const wrap = layer.parentElement!, root = document.documentElement
@@ -70,7 +71,7 @@ export function pullEdge(layer: HTMLElement, port: PullPort): () => void {
 
   const edgeAt = (event: PointerEvent) => {
     const target = event.target
-    if (!(target instanceof Element) || !wrap.contains(target) || target.closest(KEEPS) || !window.getSelection()?.isCollapsed) return null
+    if (!(target instanceof Element) || !(wrap.contains(target) || target.closest('.lab-page-turn-btn')) || target.closest(KEEPS) || !window.getSelection()?.isCollapsed) return null
     if (event.pointerType !== 'mouse' && Math.min(event.clientX, window.innerWidth - event.clientX) < SAFARI_EDGE) return null
     const left = wrap.querySelector(':scope > .nr-book > .nr-page.is-left')?.getBoundingClientRect(), right = wrap.querySelector(':scope > .nr-book > .nr-page.is-right')?.getBoundingClientRect()
     if (!left?.width || !right?.width || event.clientY < right.top || event.clientY > right.bottom) return null

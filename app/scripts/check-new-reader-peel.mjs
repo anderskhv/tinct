@@ -255,7 +255,7 @@ const corners = (page, side) => page.evaluate(side => {
 const grips = async () => {
   const page = await open({ stored: MARKED }); await plate(page); await page.keyboard.press('ArrowRight'); await landed(page, 1500); await settled(page)
   const box = await page.evaluate(() => { const r = document.querySelector('.lab-page-wrap > .nr-book > .nr-page.is-right').getBoundingClientRect(); return { top: r.top, height: r.height } })
-  for (const side of ['right', 'left']) for (const [name, at] of [['top', .12], ['middle', .43], ['foot', .88]]) {
+  for (const side of ['right', 'left']) for (const [name, at] of [['top', .12], ['middle', .5], ['foot', .88]]) {
     const here = await where(page), place = await saved(page), held = await lifted(page, side, { y: Math.round(box.top + box.height * at) })
     await held.to(.45); await page.waitForTimeout(250)
     const { top, foot } = await corners(page, side)
@@ -264,6 +264,12 @@ const grips = async () => {
     await held.to(.1); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(400); await landed(page)
     check(await where(page) === here && await saved(page) === place, `${side}, pulled by its ${name} and put back: the page and the saved place stay`)
   }
+  // The arrow standing in the middle of the edge still turns the page when it is only clicked, once.
+  const here = await where(page), left = await hand(page, 'left', { y: Math.round(box.top + box.height * .5) })
+  await left.up(); await page.waitForTimeout(1200); await landed(page)
+  const back = await where(page); check(back !== here, 'a click on the arrow at the edge turns the page')
+  await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1200); await landed(page)
+  check(await where(page) === here, 'and one page only')
   await page.context().close()
 }
 
