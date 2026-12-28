@@ -294,13 +294,13 @@ export function listenOwnTextMarks(bookId: string, receive: (items: TextItem[], 
 }
 
 export function mergeIncomingLabMarks(current: LabHighlight[], items: TextItem[], hex: string, edition: UserBookEdition): LabHighlight[] {
-  // An edit the account cannot take (a note grown too long) is only here: the account's older version never replaces it.
+  // An edit the account cannot take (a note grown too long) is only here: the account's older version, or an older deletion, never replaces it.
   const keepsOwn = (mark: LabHighlight, item: TextItem) => !textMarkOf(mark, hex, edition) && (mark.updatedAt ?? 0) > stamp(item)
   const known = new Map(items.map(item => [item.id, item]))
   const next = current.filter(mark => {
     if (mark.bookId !== userBookId(hex)) return true
     const item = known.get(mark.id)
-    return !item || !('gone' in item) && (!labMarkOf(item, hex, edition) || keepsOwn(mark, item))
+    return !item || keepsOwn(mark, item) || !('gone' in item) && !labMarkOf(item, hex, edition)
   })
   const kept = new Set(next.filter(mark => mark.bookId === userBookId(hex)).map(mark => mark.id))
   for (const item of items) if (!('gone' in item) && !kept.has(item.id)) {
