@@ -112,7 +112,10 @@ for (const layout of LAYOUTS) {
       label: host ? host.querySelectorAll('[data-testid="nr-card-label"], .nr-card-label, .nr-card-head').length : -1,
       buttons: host ? [...host.querySelectorAll('[data-testid="nr-card-input-button"]')].map(b => b.dataset.button) : [],
       // Everything the host shows besides the field itself (a textarea's text node is its value).
-      text: host ? (() => { const copy = host.cloneNode(true); copy.querySelectorAll('textarea').forEach(el => el.remove()); return copy.textContent.trim() })() : '',
+      text: host ? (() => { const copy = host.cloneNode(true); copy.querySelectorAll('textarea').forEach(el => el.remove())
+        // Safari's own label (WritingLabel) is in the page but not on it: left out only while it is a clipped pixel.
+        host.querySelectorAll('.writing-label').forEach((el, i) => { const box = el.getBoundingClientRect(); if (box.width <= 1 && box.height <= 1 && getComputedStyle(el).overflow === 'hidden') copy.querySelectorAll('.writing-label')[i].dataset.unseen = '' })
+        copy.querySelectorAll('[data-unseen]').forEach(el => el.remove()); return copy.textContent.trim() })() : '',
     }
   })
   ok(`${layout.name}: typing opens the slim Ask field in the bar's place, no card`, slim.inSlim && slim.tag === 'TEXTAREA' && slim.cards === 0, slim)
