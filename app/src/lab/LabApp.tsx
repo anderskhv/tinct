@@ -8424,7 +8424,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (phoneAskOpen) { dictation.stop(); closePhoneAsk() }
     if (callOpen) endCall()
     const nrWaits = nrCardsWaitWhole && !!selectionPopup && 'openedAt' in card
-      && card.kind !== 'ask' && !!nrPassageKindOf(card) && !nrImmediateSheet(card)
+      && card.kind !== 'ask' && (nrQuizNew(card) ? nrAi!.nrCardPlacement(nrLayout) === 'page' : !!nrPassageKindOf(card) && !nrImmediateSheet(card))
     nrWaitSelectionRef.current = nrWaits && 'openedAt' in card ? card.openedAt : null
     if (!nrWaits) setSelectionPopup(null)
     phoneAnswerRef.current = null
@@ -9518,7 +9518,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return <WithDraft key={`quiz:${card.openedAt}`} store={draftStore}>{draft => <nrAi.NrQuizCard parts={{ Shell: nrAi.NrAiCard as never, Field: nrAi.NrAskField as never, Wait: nrAi.NrWait as never }}
       placement={nrAi.nrCardPlacement(nrLayout)} account={nrAiAccount}
       anchor={nrPassageAnchor(`quiz:${card.openedAt}`, passage.ranges ?? [])}
-      onClose={closePhoneCard}
+      onClose={closePhoneCard} onShown={nrCardShown(card.openedAt)}
       request={onDelta => phoneCompanion(passage, 'quiz', onDelta)}
       mark={(question, answer, turns) => phoneCompanion({ ...passage, text: '' }, 'quiz_check', () => {}, { question: question.q, expected: question.answer, why: question.why, answer, turns })}
       draft={draft} setDraft={setDraft} onMic={handleMic} micOn={dictation.state !== 'idle'} />}</WithDraft>

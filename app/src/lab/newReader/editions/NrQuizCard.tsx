@@ -20,7 +20,7 @@ interface Result { verdict: Verdict; feedback: string; answer?: string; turns?: 
 
 /** The parts of S4's card the quiz uses (ai/cards/NrAiCard.tsx, NrAskField.tsx; ai/states/NrWait.tsx). */
 export interface NrQuizCardParts {
-  Shell: ComponentType<{ kind: 'quiz'; hold?: boolean; placement: never; label: string; mark?: boolean; anchor?: never; width?: number; onClose: () => void;
+  Shell: ComponentType<{ kind: 'quiz'; hold?: boolean; placement: never; label: string; mark?: boolean; anchor?: never; width?: number; onClose: () => void; onShown?: () => void;
     children?: ReactNode; field?: ReactNode; busy?: boolean; account?: never }>
   Field: ComponentType<{ value: string; onChange: (value: string) => void; onSend: (value: string) => void; onMic?: () => void; micOn?: boolean; noTalk?: boolean;
     placeholder?: string; label?: string; disabled?: boolean }>
@@ -35,6 +35,8 @@ export interface NrQuizCardProps {
   account?: unknown
   width?: number
   onClose: () => void
+  /** The card is shown, its wait over (NrAiCard). */
+  onShown?: () => void
   request: (onDelta: (text: string) => void) => Promise<string>
   mark: (question: Question, answer: string, turns?: QuizTurn[]) => Promise<string>
   draft: string
@@ -43,7 +45,7 @@ export interface NrQuizCardProps {
   micOn?: boolean
 }
 
-export function NrQuizCard({ parts, placement, anchor, account, width, onClose, request, mark, draft, setDraft, onMic, micOn }: NrQuizCardProps) {
+export function NrQuizCard({ parts, placement, anchor, account, width, onClose, onShown, request, mark, draft, setDraft, onMic, micOn }: NrQuizCardProps) {
   const t = useReaderText()
   const { Shell, Field, Wait } = parts
   const [questions, setQuestions] = useState<Question[] | null>(null)
@@ -128,7 +130,7 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
   const field = asking ? <Field value={draft} onChange={setDraft} onSend={submit} onMic={onMic} micOn={micOn} noTalk
     placeholder={t('quiz.yourAnswer')} label={t('quiz.yourAnswer')} disabled={marking} /> : undefined
   return <Shell kind="quiz" placement={placement as never} anchor={anchor as never} account={account as never} label={t('nr.end.quiz')} mark width={width}
-    onClose={onClose} field={field} busy={status === 'loading' || marking}
+    onClose={onClose} onShown={onShown} field={field} busy={status === 'loading' || marking}
     // On a page the card stands once its questions are all written; elsewhere it stands at once, its wait inside it
     // (NrAiCard `hold`).
     hold={status === 'loading' || status === 'streaming'}>{body}</Shell>
