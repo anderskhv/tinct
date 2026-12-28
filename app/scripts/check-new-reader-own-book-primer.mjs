@@ -22,7 +22,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
-import { chromium } from '@playwright/test'
+import { chromium, devices } from '@playwright/test'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { zip } from '../../addbooks/web/test/make-epub.mjs'
 
@@ -104,9 +104,11 @@ const PRIMER = { kind: 'textbook', role: 'In brief', gist: 'A short book on lamp
     { title: 'Watch for', items: [{ text: 'How each chapter answers the one before it.', cite: '{p. 2}' }] }] }
 const answer = text => ({ status: 200, contentType: 'application/json', body: JSON.stringify({ content: [{ type: 'text', text }], stop_reason: 'end_turn' }) })
 
-async function open(browser, book, { phone = false, spread = false, log, reuse = null } = {}) {
-  const context = reuse ?? await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, deviceScaleFactor: 2,
-    hasTouch: phone, isMobile: phone, serviceWorkers: 'block', reducedMotion: 'reduce' })
+async function open(browser, book, { phone = false, spread = false, tablet = false, log, reuse = null } = {}) {
+  const viewport = tablet ? { width: 810, height: 986 } : phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }
+  const context = reuse ?? await browser.newContext({ viewport, deviceScaleFactor: 2,
+    userAgent: tablet ? devices['iPad Pro 11'].userAgent : undefined,
+    hasTouch: phone || tablet, isMobile: phone || tablet, serviceWorkers: 'block', reducedMotion: 'reduce' })
   if (!reuse) {
     await context.route('**/*', async route => {
       const request = route.request(), u = new URL(request.url())
@@ -176,7 +178,10 @@ async function open(browser, book, { phone = false, spread = false, log, reuse =
       db.close()
     }, { book: { ...book, bytes: book.bytes ?? null }, user: USER })
   }
-  const view = phone ? '&layout=phone' : `&layout=desktop&view=${spread ? 'two-page' : 'margin'}`
+  if (tablet) await page.evaluate(({ hex, converter }) => {
+    localStorage.setItem(`tinct-addbook:place:${hex}`, JSON.stringify({ chapterNumber: 1, paragraphIndex: 2, wordIndex: 0, updatedAt: Date.now(), converter }))
+  }, { hex: book.hex, converter: book.edition.converter })
+  const view = tablet ? '&view=margin' : phone ? '&layout=phone' : `&layout=desktop&view=${spread ? 'two-page' : 'margin'}`
   await page.goto(`${origin}/reader?userBook=${book.hex}&sharedReader=1${view}`, { waitUntil: 'domcontentloaded' })
   try {
     await page.waitForFunction(() => document.querySelector('.lab')?.dataset.readerReady === 'true', null, { timeout: 90000 })
@@ -271,9 +276,36 @@ async function run(browser, name, { phone = false, spread = false } = {}) {
   await first.context.close()
 }
 
+async function checkTabletCatchUp(browser) {
+  const log = { chat: [], catchUp: [] }
+  const { context, page, errors } = await open(browser, BOOKS.pdf, { tablet: true, log })
+  try {
+    const root = page.locator('.lab')
+    const requests = []
+    page.on('request', request => {
+      if (/\/api\/(?:own-catch-up|lab-catch-up|lab-recap)/.test(request.url())) requests.push(request)
+    })
+    const start = await root.evaluate(el => [el.dataset.place, el.dataset.nrLayout, el.dataset.marginRoom])
+    ok('converted PDF: starts in Scroll at the saved word', start.join() === '2:0,margin,tablet-portrait', start)
+    await page.getByTestId('nr-header-t').tap()
+    await page.locator('[data-testid="nr-menu-row"][data-row="catch-me-up"]').tap()
+    const card = page.locator('[data-testid="nr-card"][data-kind="catch-up"]')
+    await card.getByText('Chapter 1 in brief.').waitFor({ timeout: 10000 })
+    const post = requests.find(request => request.method() === 'POST')?.postDataJSON()
+    ok('converted PDF: Catch me up calls only the private route through this paragraph',
+      requests.length === 2 && log.catchUp.join() === 'GET,POST' && post?.book === BOOKS.pdf.hex && post.through === 2
+      && post.text === BOOKS.pdf.edition.chapters[0].paragraphs.slice(0, 3).join('\n\n'))
+    ok('converted PDF: shows progress in the current chapter', /\d+% in/.test(await card.locator('[data-here="true"]').innerText()))
+    await card.getByTestId('nr-card-close').tap()
+    await card.waitFor({ state: 'hidden' })
+    ok('converted PDF: returns to the saved word without errors', await root.getAttribute('data-place') === '2:0' && errors.length === 0, errors)
+  } finally { await context.close() }
+}
+
 const browser = await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio'] }))
 try {
   const only = (process.env.OWN_PRIMER_ONLY || '').split(',').filter(Boolean)
+  if (!only.length || only.includes('pdf')) await checkTabletCatchUp(browser)
   for (const [name, options] of [['epub', {}], ['epub', { spread: true }], ['pasted', {}], ['pdf', {}], ['epub', { phone: true }], ['single', {}]]) {
     if (only.length && !only.includes(name)) continue
     try { await run(browser, name, options) } catch (error) { ok(`${BOOKS[name].label}${options.phone ? ' (phone)' : options.spread ? ' (spread)' : ''}: ran to the end`, false, String(error?.message || error).slice(0, 300)) }

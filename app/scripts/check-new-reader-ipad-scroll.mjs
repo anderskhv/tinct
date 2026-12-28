@@ -44,6 +44,55 @@ async function checkSummaryField(browser) {
   await context.close()
 }
 
+async function checkNewNote(browser) {
+  const context = await readerContext(browser, server.origin, {
+    phone: true, viewport, scale: 1, userAgent: devices['iPad Pro 11'].userAgent,
+    init: { handoff: handoffAt('moby-dick', 1, 3) },
+  })
+  const page = await context.newPage()
+  await page.goto(`${server.origin}/reader?view=margin&newReader=1&sharedReader=1`)
+  await readerReady(page)
+  await page.evaluate(() => document.fonts.ready)
+  const root = page.locator('.lab')
+  await page.waitForSelector('.lab[data-place="3:0"]')
+  await page.evaluate(async () => {
+    const words = [...document.querySelectorAll('.continuous-reader [data-testid="lab-word"]')]
+      .map(word => word.getClientRects()[0]).filter(box => box && box.width > 8 && box.y > innerHeight * .7 && box.bottom < innerHeight - 50)
+    const target = document.elementFromPoint(words[0].left + 4, words[0].top + 8)
+    const press = (type, box) => target.dispatchEvent(new PointerEvent('pointer' + type, {
+      bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true,
+      clientX: box.left + 4, clientY: box.top + 8, button: type === 'move' ? -1 : 0, buttons: type === 'up' ? 0 : 1,
+    }))
+    press('down', words[0])
+    await new Promise(resolve => setTimeout(resolve, 720))
+    press('move', words[4])
+    await new Promise(resolve => setTimeout(resolve, 100))
+    press('up', words[4])
+  })
+  await page.getByTestId('nr-selection-note').tap()
+  const input = page.locator('.nr-note-input')
+  const note = 'Why does the narrator go to sea?'
+  await input.fill(note)
+  await page.evaluate(() => {
+    Object.defineProperty(visualViewport, 'height', { value: 430, configurable: true })
+    visualViewport.dispatchEvent(new Event('resize'))
+  })
+  await page.waitForFunction(() => ['.nr-note-input', '.nr-note-tools'].every(selector => {
+    const box = document.querySelector(selector).getBoundingClientRect()
+    return box.top >= 0 && box.bottom <= visualViewport.height
+  }), null, { timeout: 4000 })
+  await page.evaluate(() => {
+    delete visualViewport.height
+    visualViewport.dispatchEvent(new Event('resize'))
+  })
+  await page.getByTestId('nr-card-close').tap()
+  await input.waitFor({ state: 'hidden' })
+  await page.getByTestId('nr-margin-number').tap()
+  assert.equal((await input.innerText()).trim(), note)
+  assert.equal(await root.getAttribute('data-place'), '3:0')
+  await context.close()
+}
+
 async function checkRestoredWord(browser) {
   const context = await readerContext(browser, server.origin, {
     phone: true, viewport, scale: 1, userAgent: devices['iPad Pro 11'].userAgent,
@@ -178,6 +227,6 @@ async function check(browser) {
 try {
   for (const engine of [chromium, webkit]) {
     const browser = await engine.launch({ headless: true, args: engine === chromium ? ['--mute-audio'] : [] })
-    try { await checkSummaryField(browser); await checkRestoredWord(browser); await check(browser) } finally { await browser.close() }
+    try { await checkSummaryField(browser); await checkNewNote(browser); await checkRestoredWord(browser); await check(browser) } finally { await browser.close() }
   }
 } finally { server.close() }

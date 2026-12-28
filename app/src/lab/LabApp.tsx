@@ -154,7 +154,7 @@ import type { NrSettingsProps } from './newReader/panels/NrSettings'
 import { PhoneIcon } from './marginPhone/LabPhoneCard'
 import { BOOK_SUMMARY_TITLE, CATCH_UP_TITLE, LabCatchUpSheet } from './LabCatchUpSheet'
 import { BOOK_CHARACTERS_TITLE, BOOK_PRIMER_TITLE, LabBookPrimerSheet, useBookPrimerAvailable } from './LabBookPrimerSheet'
-import { LabOwnCatchUpSheet } from './userBook/LabOwnCatchUpSheet'
+import { LabOwnCatchUpSheet, OWN_CATCH_UP_ENTRY_TITLE } from './userBook/LabOwnCatchUpSheet'
 import { getLibraryMeta } from '../data/libraryTaxonomy'
 import { bookHasCharacters, CHARACTER_GALLERY_OFFERED } from './labBookCharacters'
 import { useNrOpeningBusy } from './useNrOpeningBusy'
@@ -9591,7 +9591,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   useEffect(() => {
     // The new reader draws catch me up in its notes column itself (newReader/ai, R-104).
-    if (!continuousReader || superSheet !== 'catchup' || nrAiRef.current) return
+    if (!continuousReader || superSheet !== 'catchup' || !legacyChapterCards) return
     if (phoneCardRef.current?.kind === 'note' || phoneCardRef.current?.kind === 'chapter-note') closePhoneCard()
     const id=`mc_unit_catchup_${book.chapterNumber}_${readerEditionKey}`
     desktopUnitAnchorsRef.current.set(id,{paragraphIndex:placeRef.current.paragraphIndex,fromWord:placeRef.current.wordIndex ?? 0})
@@ -9599,7 +9599,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     setDesktopCatchup(true); setDesktopCatchupAsSummary(false); setDesktopOpenId(id); setDesktopContinuationId(id); setSuperSheet(null)
   // A menu activation is a free unit companion at this reading position, even if a boundary is virtualised away.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [continuousReader,superSheet])
+  }, [continuousReader, superSheet, legacyChapterCards])
   const marginConversations = ask.conversations.map(inReaderEdition).filter(item => item.bookId === (book.bookId || 'bible') && item.card && !item.card.gone && item.chapterNumber === book.chapterNumber && (!item.card.anchor || item.card.anchor.editionKey === readerEditionKey))
   // A Catch me up card sorts by the place it was opened at, like every card by its passage (Anders, 10 Nov 2026:
   // ordered first, it pushed every earlier passage's card below it into one stack).
@@ -11677,7 +11677,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           {...(showPhoneChrome ? catchUpFollowProps : {})}
         />
       )}
-      {!frontispieceVisible && nrAi && superSheet === 'catchup' && !userBook && !book.chaptersProvisional && <nrAi.NrCatchUpCard
+      {!frontispieceVisible && nrAi && superSheet === 'catchup' && (userBook ? continuousReader : !book.chaptersProvisional) && <nrAi.NrCatchUpCard
         key={catchUpOpenedAt}
         placement={nrCentredScroll ? 'page' : nrAi.nrCardPlacement(nrLayout)}
         anchor={nrLayout === 'margin' || nrLayout === 'sideways' ? nrCatchUpAnchor(book.chapterNumber) : undefined}
@@ -11688,8 +11688,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         completed={finishedChapters.has(book.chapterNumber)}
         paragraphs={readerParagraphs}
         form={getLibraryMeta(book.bookId || 'bible')?.form ?? null}
-        chapterPercent={nr?.nrDisplayPin()?.chapterPercent ?? chapterProgress.percent}
-        readToken={readSupabaseAccessToken}
+        chapterPercent={nr?.nrDisplayPin()?.chapterPercent ?? (continuousReader ? continuousPercent : undefined) ?? chapterProgress.percent}
+        own={userBook ? { hex: userBook.hex, chapters: userBook.edition.chapters, title: OWN_CATCH_UP_ENTRY_TITLE } : undefined}
+        readToken={userBook ? ownCatchUpToken : readSupabaseAccessToken}
         onClose={() => setSuperSheet(null)}
         field={shown => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField noTalk={nrLayout === 'phone' || nrLayout === 'sideways'} big={nrLayout === 'phone'} value={draft}
           onChange={text => { dictation.stop(); setDraft(text) }}
