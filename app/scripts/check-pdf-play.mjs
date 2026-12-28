@@ -197,7 +197,7 @@ async function open(name, { file, size = 'desktop', newReader, guest = false, re
       })
       db.close()
     }, { hex, bytes: [...bytes], owner, fileId, guest, authKey: `sb-${ref}-auth-token`, newReader })
-    await page.goto(`${origin}/reader?userBook=${hex}&sharedReader=1&pages=1${newReader ? '&newReader=1' : ''}`)
+    await page.goto(`${origin}/reader?userBook=${hex}&sharedReader=1&pages=1&newReader=${newReader ? 1 : 0}`)
     const listen = page.getByRole('button', { name: 'Listen', exact: true })
     if (size === 'upright' && newReader) await page.getByTestId('nr-pdf-rotate').waitFor({ timeout: 45000 })
     else await page.locator('.pdf-original__page[data-ready="true"]').first().waitFor({ timeout: 45000 })
