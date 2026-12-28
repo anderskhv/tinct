@@ -1059,6 +1059,12 @@ jobs:
       - name: Touch, access and the short phone (selection, hit areas, zoom, sideways menu, loading line, flicker)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-touch.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/touch
+      # 28 Dec 2026, turning an iPad: the book stood empty for seconds after a turn. While a chapter is laid out for the
+      # page's new shape the loading bars stand on it, the place is kept, and a phone turned back upright never shows
+      # another page first. Chromium and WebKit.
+      - name: Turning an iPad or a phone never leaves an empty book or a wrong page
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        run: node scripts/check-new-reader-turn-wait.mjs
       # Owner, Anders, 18 Dec 2026 (iPhone, Poetics): "there's a character gallery when there's no characters - let's cut
       # that for books that don't have characters". The title page's whole-book line on the phone and the spread: no
       # gallery on Poetics, the Ethics and On Liberty; the gallery, opening the book's people, on a novel, a play and a
