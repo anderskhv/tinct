@@ -12241,7 +12241,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           </div>}
           {nr && nrRelayoutWait && !nrLoadingChapter && (showPhoneChrome
             ? <div className="nr-phone-edition-wait"><nr.NrLoadingLeaf title={book.chapterTitle} withHead={false} lines={48} /></div>
-            : <div className={`nr-loading-layer is-relayout${nrSingle ? ' is-single' : ''}`}>
+            : <div className={`nr-loading-layer is-relayout${nrSingle ? ' is-single' : ''}${nrChapterLaying ? '' : ' is-same'}`}>
               <nr.NrLoadingLeaf title={book.chapterTitle} withHead={nrChapterLaying} lines={nrSingle ? 48 : 24} />
               {!nrSingle && <nr.NrLoadingLeaf title={book.chapterTitle} withHead={false} lines={24} />}
             </div>)}
