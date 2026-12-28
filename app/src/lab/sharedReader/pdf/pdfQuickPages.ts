@@ -6,7 +6,9 @@ import type { PdfOriginalDocument, PdfOriginalPage } from './PdfOriginalSurface'
  * ahead of the reader are drawn small beforehand, one at a time; a page shows that picture until its own is ready, and
  * while the reader flips only the small ones are drawn. What the file's pages were opened to is let go again behind them.
  */
-const WIDTH = 360, KEPT = 24, AHEAD = 5, NEAR = 5
+const WIDTH = 360, KEPT = 24, NEAR = 5
+/** Pages drawn small ahead of the reader: many while they rest, as a scan can take longer to open than a flip gives it. */
+const AHEAD = 5, RESTING = 12
 /** Pages turned closer together than this are flipping; it has ended when none has turned for REST. */
 const FLIP = 900, REST = 220, IDLE = 500
 
@@ -73,7 +75,7 @@ export class PdfQuickPages {
 
   private prepare() {
     // In a flip the page now on screen is soon gone: the next ones come first, so that they are there when turned to.
-    const next = Array.from({ length: AHEAD }, (_, i) => this.at + (i + 1) * this.way)
+    const next = Array.from({ length: this.moving ? AHEAD : RESTING }, (_, i) => this.at + (i + 1) * this.way)
     const wanted = this.moving ? [...next, this.at] : [this.at, ...next, this.at - this.way]
     this.queue = wanted.filter(n => n >= 1 && n <= this.pdf.numPages && !this.pictures.has(n) && !this.failed.has(n))
     void this.run()
@@ -88,10 +90,12 @@ export class PdfQuickPages {
         const page = await this.pdf.getPage(n), base = page.getViewport({ scale: 1 }), viewport = page.getViewport({ scale: WIDTH / base.width })
         picture.width = Math.ceil(viewport.width); picture.height = Math.ceil(viewport.height)
         const context = picture.getContext('2d', { alpha: false })
-        if (!context) break
+        // No room for another picture: the rest are left, so that what waits for them goes on.
+        if (!context) { this.queue = []; break }
         this.opened.add(n)
         await page.render({ canvasContext: context, viewport }).promise
         if (this.live) this.put(n, picture)
+        if (Math.abs(n - this.at) > NEAR) { this.opened.delete(n); page.cleanup?.() }
       } catch { this.failed.add(n) }
       if (!this.pictures.has(n)) picture.width = picture.height = 0
     }

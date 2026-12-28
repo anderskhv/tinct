@@ -10,8 +10,8 @@ export type PdfSelectionRect = [page: number, x: number, y: number, width: numbe
 /** `word`: the rendered word the selection begins at on `page` (pdfOriginalFollowRect's count), for Listen from here. */
 export type PdfOriginalSelection = { page: number; text: string; rects: PdfSelectionRect[]; word?: number; pages?: Array<{ n: number; text: string }>; region?: { kind: 'figure' | 'table' | 'equation'; label: string; caption: string; identity?: object; image: () => Promise<PdfRegionImage | null> } }
 export type PdfOriginalHighlight = { id: string; page: number; rects: number[][]; color: string; box?: boolean; text?: string }
-/** `tailIndex`: the second half of a word broken at a line's end. */
-export type PdfOriginalFollow = { page: number; wordIndex: number; tailIndex?: number; text: string }
+/** `tails`: the pieces of the second half of a word broken at a line's end. */
+export type PdfOriginalFollow = { page: number; wordIndex: number; tails?: readonly number[]; text: string }
 export type PdfOriginalOutlineEntry = { title: string; page: number | null; items: PdfOriginalOutlineEntry[] }
 type PdfOutlineItem = { title?: string; dest?: unknown; items?: PdfOutlineItem[] }
 

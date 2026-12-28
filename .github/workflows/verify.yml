@@ -354,6 +354,9 @@ jobs:
       - name: Verify native PDF selection stays on source ink
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
         run: node src/lab/sharedReader/pdf/pdfOriginalSelection.browser.mjs
+      - name: Verify a PDF page's own height coming in late leaves the reader where they are
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
+        run: node src/lab/sharedReader/pdf/pdfPageHeight.browser.mjs
       - name: Verify PDF format conversion preserves the source place
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
         env:

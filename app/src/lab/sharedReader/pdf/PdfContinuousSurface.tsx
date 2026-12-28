@@ -145,7 +145,7 @@ function PdfSheet({ pdf, quick, number, width, height, highlights, follow, onTex
   }, [pdf, quick, number, width, onSize, onReady, onText, onError])
   useEffect(() => {
     const text = layer.current
-    setHeard(ready && follow && text ? [follow.wordIndex, follow.tailIndex ?? -1].flatMap(wordIndex => { const rect = pdfOriginalFollowRect(text, items.current, { ...follow, wordIndex }, number); return rect ? [rect] : [] }) : [])
+    setHeard(ready && follow && text ? [follow.wordIndex, ...(follow.tails ?? [])].flatMap(wordIndex => { const rect = pdfOriginalFollowRect(text, items.current, { ...follow, wordIndex }, number); return rect ? [rect] : [] }) : [])
   }, [ready, follow, number])
   useLayoutEffect(() => {
     const text = layer.current
@@ -282,6 +282,9 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
   const zoomRef = useRef(zoom), drawnWidth = useRef(0)
   /** How far down the reader's place was when it was last heard of. */
   const placeTop = useRef(0)
+  /** How far down the view was before this render's heights: near the end of a file that grew shorter, the browser moves it. */
+  const scrolled = useRef(0)
+  scrolled.current = scroller.current?.scrollTop ?? 0
   zoomRef.current = zoom
   const zoomBaseRef = useRef(zoomBase)
   zoomBaseRef.current = zoomBase
@@ -378,7 +381,7 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
     // A page's own height came in: the view moves only by what that moved the reader's place. Set back to the place last
     // heard of, it undid a scroll just made, and stopped a quick flip.
     if (drawnWidth.current !== sheetWidth) root.scrollTop = top
-    else if (Math.abs(top - placeTop.current) >= 1) root.scrollTop += top - placeTop.current
+    else if (Math.abs(top - placeTop.current) >= 1) root.scrollTop = scrolled.current + top - placeTop.current
     placeTop.current = top
     // The middle of what was on screen stays in the middle as the page grows sideways.
     const from = drawnWidth.current

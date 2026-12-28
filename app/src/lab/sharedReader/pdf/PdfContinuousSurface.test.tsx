@@ -241,3 +241,31 @@ it("a page's own height coming in never undoes a scroll just made", async () => 
   expect((container.querySelector('.pdf-original__slot[data-page="3"]') as HTMLElement).style.height).not.toBe((container.querySelector('.pdf-original__slot[data-page="2"]') as HTMLElement).style.height)
   expect(host.scrollTop).toBe(far)
 })
+
+it('a page above growing shorter keeps the place near the end of the file, where the browser has already moved the view', async () => {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(632)
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(650)
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ setTransform: vi.fn() } as unknown as CanvasRenderingContext2D)
+  let open = () => {}
+  const seen = vi.fn(), pdf: PdfOriginalDocument = { numPages: 3, destroy: vi.fn(async () => {}), getPage: vi.fn(async (n: number) => {
+    if (n === 2) await new Promise<void>(go => { open = go })
+    return { getViewport: ({ scale }: { scale: number }) => ({ width: 600 * scale, height: (n === 2 ? 320 : 900) * scale, scale, transform: [scale, 0, 0, -scale, 0, 900 * scale] }),
+      render: () => ({ promise: Promise.resolve() }), getTextContent: async () => ({ items: [] }) }
+  }) }
+  // A view that, like a browser's, never stands further down than its pages reach.
+  let down = 0
+  const slots = (host: Element) => [...host.querySelectorAll<HTMLElement>('.pdf-original__slot')].reduce((sum, slot) => sum + parseFloat(slot.style.height) + 14, 14)
+  const own = { get(this: Element) { return down = Math.min(down, Math.max(0, slots(this) - 650)) }, set(this: Element, value: number) { down = Math.max(0, Math.min(value, slots(this) - 650)) }, configurable: true }
+  const before = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop')!
+  Object.defineProperty(Element.prototype, 'scrollTop', own)
+  try {
+    const { container } = render(<PdfContinuousSurface phone bytes={async () => new Uint8Array([1]).buffer} openDocument={async () => pdf} initialPlace={{ page: 3, frac: 0.3 }} onVisiblePlace={seen} />)
+    await waitFor(() => expect(container.querySelector('.pdf-original__page[data-page="3"]')?.getAttribute('data-ready')).toBe('true'))
+    const host = container.querySelector('.pdf-original__scroll')!
+    await act(async () => { open(); await new Promise(resolve => setTimeout(resolve, 20)) })
+    fireEvent.scroll(host)
+    const place = seen.mock.calls.at(-1)![0]
+    expect(place.page).toBe(3)
+    expect(place.frac).toBeCloseTo(0.3, 1)
+  } finally { Object.defineProperty(Element.prototype, 'scrollTop', before) }
+})
