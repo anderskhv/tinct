@@ -6,7 +6,7 @@ Live log per CLAUDE.md. Format: one row per decision, logged at the moment it's 
 
 | Date | Decision | Category | Escalated? | Reasoning |
 |---|---|---|---|---|
-| 2026-12-28 | While a chapter that failed to load is shown, the page peel fetches no neighbouring chapter | Bug fix | Yes (Captain) | The fetch could bring the chapter in behind the error, so what "try again" did depended on it |
+| 2026-12-28 | While a chapter that failed to load is shown, no neighbouring chapter is fetched or laid out ahead | Bug fix | Yes (Captain) | The fetch could bring the chapter in behind the error, so what "try again" did depended on it |
 | 2026-12-28 | The shadows only a pulled page needs are drawn once no page has turned for 3 s, or when a hand comes to a page's edge | Performance | Yes (Captain) | They were drawn during the reader's first turns and made an ordinary turn about a tenth heavier. A page pulled by its upper half within a moment of the hand's arrival may come up without its cast shadow |
 | 2026-12-28 | The compare fixture F290 (Malachi's end facing Matthew's title page) reads on from Malachi 3 instead of turning back from Matthew 1; its picture and assertions are unchanged | Test | Yes (Captain) | Since turning back shows the two pages before, back from a Matthew 1 opened directly shows all of Malachi 4, so that route no longer reaches the frame's spread. Reading on from Malachi 3 does |
 | 2026-12-28 | The title page can be pulled over as soon as the opened book lies still (was two seconds later) | Bug fix | Yes (Captain) | A first visitor's pull right after the opening did nothing |

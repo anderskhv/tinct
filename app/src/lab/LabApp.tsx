@@ -5010,7 +5010,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // writes nothing and changes no state of the reader: its pages go only to that shared map.
   const aheadChapterNumber = nr && !book.chaptersProvisional && !initialResolving && !userBook ? nextChapterNumber : null
   // Not under a book opening behind ?opening=2 (useNrOpeningBusy.ts): the next chapter is laid out when it is over.
-  const aheadWanted = aheadChapterNumber != null && !!nextChapterTitle && readingPages.length > 0 && !nrOpeningBusy
+  const aheadWanted = aheadChapterNumber != null && !!nextChapterTitle && readingPages.length > 0 && !nrOpeningBusy && !readerLoadError
     // Any page, once it has settled (the timers below wait for stillness): the next chapter is laid out in idle time, not
     // only near the end, so a chapter change is instant (Anders, 17 Dec 2026, D14). Never before this chapter's own whole
     // map is in: a hidden paginator measuring beside the live one kept the reader from ever becoming ready (WebKit, a
