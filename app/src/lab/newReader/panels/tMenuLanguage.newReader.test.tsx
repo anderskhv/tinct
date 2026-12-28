@@ -3,12 +3,13 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NrTMenu } from './NrTMenu'
+import { ReaderLanguageContext } from '../../../i18n/useReaderCopy'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-function menu(language: string | null, onSelect = vi.fn()) {
+function menu(language: string | null, onSelect = vi.fn(), lang: 'en' | 'da' = 'da') {
   const host = document.body.appendChild(document.createElement('div'))
-  act(() => createRoot(host).render(<NrTMenu phone={false} followRequests={0} language={language} onSelect={onSelect} onClose={() => {}} />))
+  act(() => createRoot(host).render(<ReaderLanguageContext.Provider value={lang}><NrTMenu phone={false} followRequests={0} language={language} onSelect={onSelect} onClose={() => {}} /></ReaderLanguageContext.Provider>))
   return { row: document.querySelector<HTMLElement>('[data-row="language"]'), onSelect }
 }
 
@@ -21,6 +22,11 @@ describe('Sprog in the t menu (production’s row: only for a reader who reads a
     expect(row?.textContent).toContain('Følg bogen')
     act(() => row!.click())
     expect(onSelect).toHaveBeenCalledWith('language')
+  })
+  it('is in English in an English menu (Anders, 28 Dec 2026)', () => {
+    const { row } = menu('Follow the book', vi.fn(), 'en')
+    expect(row?.textContent).toContain('Language')
+    expect(row?.textContent).not.toContain('Sprog')
   })
   it('is not there for a reader of English only', () => {
     expect(menu(null).row).toBeNull()

@@ -128,15 +128,15 @@ export const LAB_V2_SHEET_TITLES: Record<LabV2SheetLayer, string> = {
   font: 'Font',
   account: 'Account',
   catchup: 'Catch me up',
-  // Sprog (Danish step 1): the language of Tinct's answers (labSuperMenu.ts LAB_LANGUAGE_LABEL).
+  // The language of Tinct's answers and menus (labSuperMenu.ts LAB_LANGUAGE_LABEL).
   language: LAB_LANGUAGE_LABEL,
 }
 
-/** Each title's row in the copy table (i18n/readerCopy.ts); LAB_V2_SHEET_TITLES is its English column. Sprog has none: it is Danish in every language. */
+/** Each title's row in the copy table (i18n/readerCopy.ts); LAB_V2_SHEET_TITLES is its English column. */
 const SHEET_TITLE_COPY: Partial<Record<LabV2SheetLayer, ReaderCopyKey>> = {
   reading: 'menu.appearance', editions: 'menu.bookSettings', audio: 'menu.audioSettings', mainEdition: 'sheet.mainVersion',
   audioEdition: 'sheet.audiobookVersion', compareEdition: 'sheet.compareVersion', advanced: 'sheet.advanced', font: 'sheet.font',
-  account: 'sheet.account', catchup: 'menu.catchUp',
+  account: 'sheet.account', catchup: 'menu.catchUp', language: 'menu.language',
 }
 
 export function labV2SheetTitle(layer: LabV2SheetLayer, lang: LanguageCode = 'en'): string {

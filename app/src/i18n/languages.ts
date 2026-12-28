@@ -88,10 +88,3 @@ export function editionLanguage(bookId: string | null | undefined, editionKey: s
   if (!bookId || !editionKey) return 'en'
   return OTHER_LANGUAGES.find(language => language.offers(bookId, editionKey))?.code ?? 'en'
 }
-
-/** The menu's Sprog (fixed Danish strings, checked by Anders). The choices are "Følg bogen" and each language's own name. */
-export const REPLY_LANGUAGE_MENU = {
-  label: 'Sprog',
-  followBook: 'Følg bogen',
-  note: 'Sproget, Tinct svarer på.',
-} as const

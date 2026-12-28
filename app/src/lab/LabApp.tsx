@@ -62,7 +62,7 @@ import { useAiSettingsAccountSync } from './labAiAccount'
 import { useSelectionActions } from './labSelectionActions'
 import { aiPrefsFor, setAiSettingsBook, useAiSettings, writeReplyLanguageChoice } from './labAiPrefs'
 import { aiReplyLanguage } from '../aiSettings'
-import { ENGLISH, REPLY_LANGUAGE_MENU, editionLanguage, languagePackage } from '../i18n/languages'
+import { ENGLISH, editionLanguage, languagePackage } from '../i18n/languages'
 import { readerNumber, readerTextFor, type ReaderCopyKey } from '../i18n/readerCopy'
 import { ReaderLanguageContext } from '../i18n/useReaderCopy'
 import { parseReplyLanguageChoice, resolveReplyLanguage } from '../companion/replyLanguage'
@@ -2784,9 +2784,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Sprog in the t menu: only for a reader who reads a language besides English (labLanguageNotice.ts).
   const menuLanguages = replyLanguageMenuLanguages({ readingLanguages, opened: languageNoticeState.opened, current: readerLanguage, chosen: replyChoice })
   const languageMenu = menuLanguages.length ? {
-    detail: replyChoice === 'book' ? REPLY_LANGUAGE_MENU.followBook : languagePackage(replyChoice).name,
+    detail: replyChoice === 'book' ? ui('language.followBook') : languagePackage(replyChoice).name,
     choices: [
-      { value: 'book', label: REPLY_LANGUAGE_MENU.followBook, detail: languagePackage(readerLanguage).name },
+      { value: 'book', label: ui('language.followBook'), detail: languagePackage(readerLanguage).name },
       ...menuLanguages.map(code => ({ value: code, label: languagePackage(code).name })),
       { value: 'en', label: ENGLISH.name },
     ],
@@ -12004,7 +12004,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           readingAngle={FREE_MODE ? null : { onOpen: openReadingAngle }}
           language={languageMenu ? {
             choice: replyChoice,
-            note: REPLY_LANGUAGE_MENU.note,
+            note: ui('language.note'),
             choices: languageMenu.choices,
             onChoose: value => writeReplyLanguageChoice(parseReplyLanguageChoice(value)),
           } : null}
