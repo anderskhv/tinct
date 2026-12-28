@@ -337,6 +337,7 @@ import type { NrLayout, NrSeam } from './newReader/core/seam'
 import type { NrPassageKind } from './newReader/ai/cards/NrPassageCard'
 import type { NrNeighbour } from './newReader/audio/NrPageSlide'
 import type { FrontFold } from './newReader/opening/frontFold'
+import { newReaderCarried } from './newReader/newReaderFlag'
 
 const PHONE_QUERY = LAB_PHONE_QUERY
 
@@ -10686,7 +10687,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         if (!modernReturnHandoff(id)) return false
         const params = new URLSearchParams(readerPreviewSearch(window.location.search))
         params.set('book', id)
-        params.set('newReader', '1')
+        if (newReaderCarried(true)) params.set('newReader', '1')
         const destination = `/reader?${params}`
         // A library handoff can leave /reader unqualified. Once the suggested
         // book becomes the latest, Back must still reopen the book just read.

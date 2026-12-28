@@ -17,6 +17,7 @@ import { continueHandoff } from '../../../preReader/continueHandoff'
 import { LAB_READER_HANDOFF_KEY } from '../../labReaderHandoff'
 import { sharedReaderDestination } from '../sharedReaderFlag'
 import { coverArtSrc } from '../../../../public/lab/book-cover.js'
+import { newReaderCarried } from '../../newReader/newReaderFlag'
 
 /** Same Reading now rows and saved-place handoff as the text reader. */
 export function PdfBookSwitcher({ panels, phone, owner: providedOwner, bookId, title, chapterLabel, onClose, beforeLeave }: { panels?: NrPanelsModule | null; phone?: boolean; owner?: string; bookId: string; title: string; chapterLabel: string; onClose: () => void; beforeLeave: () => void }) {
@@ -49,7 +50,7 @@ export function PdfBookSwitcher({ panels, phone, owner: providedOwner, bookId, t
     const shared = sharedReaderDestination(panels && href.startsWith('/lab/addbook/?userBook=') ? href.replace('/lab/addbook/', '/reader') : href)
     if (!panels || !shared.startsWith('/reader?')) return shared
     const url = new URL(shared, window.location.origin)
-    url.searchParams.set('newReader', '1')
+    if (newReaderCarried(true)) url.searchParams.set('newReader', '1')
     return url.pathname + url.search + url.hash
   }
   const select = (row: QuickBookRow) => {
@@ -61,6 +62,6 @@ export function PdfBookSwitcher({ panels, phone, owner: providedOwner, bookId, t
   }
   if (panels) return <panels.NrReadingNow phone={!!phone} current={{ bookId, title, chapterLabel, coverSrc: '' }}
     rows={rows} loading={loading} error={error} offline={!navigator.onLine} onClose={onClose} onSelect={select}
-    onLibrary={() => { beforeLeave(); pageLocation().assign('/library?sharedReader=1&newReader=1') }} />
+    onLibrary={() => { beforeLeave(); pageLocation().assign('/library?sharedReader=1' + newReaderCarried(true)) }} />
   return <LabBookSwitcher current={{ bookId, title, chapterLabel, coverSrc: '' }} rows={rows} loading={loading} error={error} onClose={onClose} onSelect={select} onLibrary={() => { beforeLeave(); pageLocation().assign('/library?sharedReader=1') }} />
 }

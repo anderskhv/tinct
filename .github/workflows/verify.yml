@@ -338,9 +338,9 @@ jobs:
           PDF_ORIGINAL_DIST: dist
           PDF_ORIGINAL_WEBKIT: '1'
         run: node scripts/check-shared-reader-pdf-original.mjs
-      - name: Verify Play on an original PDF - a late or absent account, and a phone held upright
+      - name: Verify Play on an original PDF - a late or absent account, a phone held upright, and links that leave the reader switch alone
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
-        run: node scripts/check-pdf-play.mjs --only=account,upright
+        run: node scripts/check-pdf-play.mjs --only=account,upright,links
       - name: Verify original PDF source and figure follow-ups before release
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
         env:

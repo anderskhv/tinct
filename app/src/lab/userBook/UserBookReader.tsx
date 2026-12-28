@@ -42,6 +42,7 @@ import { discoverOriginalPdfHeadings } from './pdfOriginalHeadings'
 import { pdfReaderViewUrl } from './pdfReaderHandoff'
 import { usePdfOriginalServices } from './usePdfOriginalServices'
 import { newReaderCore } from '../newReaderSeam'
+import { newReaderCarried } from '../newReader/newReaderFlag'
 
 // The margin reader's frame and its shell, loaded only for a book that opens there.
 const MarginOwnBook = lazy(() => import('../marginPreview/MarginPreview').then(module => ({ default: module.MarginOwnBook })))
@@ -163,7 +164,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   const [pdfPages, setPdfPages] = useState<number | undefined>()
   // Keep the original open through conversion. Only a failed conversion needs the recovery sheet.
   const [pdfSheetClosed, setPdfSheetClosed] = useState(false)
-  const shelfHref = sharedReader ? USER_BOOKS_SHELF_URL.replace('#', newReader ? '?sharedReader=1&newReader=1#' : '?sharedReader=1#') : USER_BOOKS_SHELF_URL
+  const shelfHref = sharedReader ? USER_BOOKS_SHELF_URL.replace('#', `?sharedReader=1${newReaderCarried(!!newReader)}#`) : USER_BOOKS_SHELF_URL
   const NrPdfStatus = newReader ? newReaderCore()?.NrPdfStatus : undefined
   const identity: ReaderIdentity = { hex, owner: owner ?? null, sharedReader }
   const matches = state.status !== 'opening' && state.hex === hex && state.owner === identity.owner && state.sharedReader === sharedReader

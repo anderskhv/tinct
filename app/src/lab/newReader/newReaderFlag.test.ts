@@ -1,6 +1,7 @@
+import { readFileSync, readdirSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
-  NEW_READER_DEFAULT,
+  NEW_READER_DEFAULT, newReaderCarried,
   NEW_READER_KEY,
   applyNewReaderFromUrl,
   newReaderEnabled,
@@ -112,5 +113,19 @@ describe('the new reader switch', () => {
     expect(newReaderOnFor('2', '1', false)).toBe(true)
     expect(newReaderOnFor(null, '0', true)).toBe(false)
     expect(newReaderOnFor(null, null, true)).toBe(true)
+  })
+
+  it('a link carries the switch only when the build leaves the reader off, so a rollback reaches every reader', () => {
+    expect(newReaderCarried(true)).toBe('')
+    expect(newReaderCarried(true, false)).toBe('&newReader=1')
+    expect(newReaderCarried(false, false)).toBe('')
+  })
+
+  it('no page writes the switch into a link of its own', () => {
+    const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter(file => /\.tsx?$/.test(file) && !/\.test\./.test(file)).map(file => 'src/' + file)
+      .concat(readdirSync('public/lab/library_2').filter(file => file.endsWith('.js')).map(file => 'public/lab/library_2/' + file))
+    const writes = files.flatMap(file => readFileSync(file, 'utf8').split('\n').filter(line => !/^\s*(\*|\/\/|\/\*)/.test(line)
+      && /[?&]newReader=1|\.set\('newReader', ?'1'\)/.test(line) && !line.includes('newReaderCarried')).map(line => file + ': ' + line.trim().slice(0, 120)))
+    expect(writes).toEqual([])
   })
 })

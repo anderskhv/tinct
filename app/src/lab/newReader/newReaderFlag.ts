@@ -79,6 +79,12 @@ export function newReaderEnabled(
   return defaultOn
 }
 
+/**
+ * What a link to another page carries: `?newReader=1` only when the build leaves the reader off. The device remembers
+ * that parameter, so a link that always carried it would hold the reader in the new design after a rollback.
+ */
+export const newReaderCarried = (on: boolean, defaultOn = NEW_READER_DEFAULT): '&newReader=1' | '' => on && !defaultOn ? '&newReader=1' : ''
+
 /** Test seam: forget the value an earlier address set. */
 export function resetNewReaderPageValue(): void {
   pageValue = null

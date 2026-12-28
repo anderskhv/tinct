@@ -12,7 +12,6 @@ export function importedReaderHref(href,preview=document.documentElement.dataset
  if(!url.searchParams.has('userBook'))return href;
  url.pathname='/reader';
  url.searchParams.set('sharedReader','1');
- url.searchParams.set('newReader','1');
  return url.pathname+url.search+url.hash;
 }
 

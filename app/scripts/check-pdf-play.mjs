@@ -126,7 +126,7 @@ const ipad = { hasTouch: true, deviceScaleFactor: 2, screen: { width: 820, heigh
 SIZES['iPad upright'] = { ...ipad, ...mobile, viewport: { width: 820, height: 1106 } }
 SIZES['iPad sideways'] = { ...ipad, ...mobile, viewport: { width: 1180, height: 746 } }
 
-async function open(name, { file, size = 'desktop', newReader, guest = false, real = false, account = {}, voice = {} }, check) {
+async function open(name, { file, size = 'desktop', newReader, guest = false, real = false, untold = false, account = {}, voice = {} }, check) {
   const label = `${newReader ? 'new' : 'today'} ${size} · ${name}`
   if (only && !only.split(',').some(part => label.includes(part))) return
   const bytes = files[file], sha256 = createHash('sha256').update(bytes).digest('hex'), hex = sha256.slice(0, 24)
@@ -144,7 +144,7 @@ async function open(name, { file, size = 'desktop', newReader, guest = false, re
     if (url.origin !== origin) { outside.push(url.origin); return route.abort() }
     if (p === '/api/user-books') {
       if (account.wait) await new Promise(resolve => setTimeout(resolve, account.wait))
-      return account.status ? json(account.status, { error: 'fixture' }) : json(200, { books: [book] })
+      return account.status ? json(account.status, { error: 'fixture' }) : json(200, { books: [book, ...(untold ? [{ ...book, id: 'second-paper', sha256: 'ab'.repeat(32), title: 'A Second Paper' }] : [])] })
     }
     if (p === `/api/user-books/${fileId}`) return route.fulfill({ contentType: 'application/pdf', body: bytes })
     if (/^\/api\/user-books\/(?:marks|cards)\//.test(p)) return json(200, { marks: [], cards: [], rev: 0, fileId })
@@ -179,12 +179,13 @@ async function open(name, { file, size = 'desktop', newReader, guest = false, re
   })
   try {
     await page.goto(`${origin}/qa-seed`)
-    await page.evaluate(async ({ hex, bytes, owner, fileId, guest, authKey, newReader }) => {
+    await page.evaluate(async ({ hex, bytes, owner, fileId, guest, authKey, newReader, untold }) => {
       localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme: 'book', voicePersona: 'female', voicePersonaChosen: true, audioSpeed: 1 }))
       if (guest) localStorage.setItem('tinct-addbook:guest-pdf', JSON.stringify({ hex }))
       else localStorage.setItem(authKey, JSON.stringify({ access_token: 'pdf-fixture', refresh_token: 'pdf-fixture', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 36000,
         token_type: 'bearer', user: { id: owner, email: 'pdf@example.test', aud: 'authenticated' } }))
-      if (newReader) localStorage.setItem('tinct:new-reader', '1')
+      if (newReader && !untold) localStorage.setItem('tinct:new-reader', '1')
+      if (untold) localStorage.setItem(`tinct-addbook:pos:pdf:${'ab'.repeat(12)}`, JSON.stringify({ page: 2, frac: 0, at: Date.now(), edition: 'p' }))
       const db = await new Promise((resolve, reject) => {
         const request = indexedDB.open('tinct-addbook', 1)
         request.onupgradeneeded = () => request.result.createObjectStore('books', { keyPath: 'key' })
@@ -193,11 +194,12 @@ async function open(name, { file, size = 'desktop', newReader, guest = false, re
       await new Promise((resolve, reject) => {
         const tx = db.transaction('books', 'readwrite')
         tx.objectStore('books').put({ key: `pdf:${hex}`, kind: 'pdf', owner: guest ? 'guest' : owner, ...(guest ? {} : { cloudId: fileId }), name: 'lamp.pdf', title: 'The Lamp Keeper', bytes: new Uint8Array(bytes).buffer, addedAt: Date.now() })
+        if (untold) tx.objectStore('books').put({ key: `pdf:${'ab'.repeat(12)}`, kind: 'pdf', owner, cloudId: 'second-paper', name: 'second.pdf', title: 'A Second Paper', bytes: new Uint8Array(bytes).buffer, addedAt: Date.now() })
         tx.oncomplete = resolve; tx.onerror = () => reject(tx.error)
       })
       db.close()
-    }, { hex, bytes: [...bytes], owner, fileId, guest, authKey: `sb-${ref}-auth-token`, newReader })
-    await page.goto(`${origin}/reader?userBook=${hex}&sharedReader=1&pages=1&newReader=${newReader ? 1 : 0}`)
+    }, { hex, bytes: [...bytes], owner, fileId, guest, authKey: `sb-${ref}-auth-token`, newReader, untold })
+    await page.goto(`${origin}/reader?userBook=${hex}&sharedReader=1&pages=1${untold ? '' : `&newReader=${newReader ? 1 : 0}`}`)
     const listen = page.getByRole('button', { name: 'Listen', exact: true })
     if (size === 'upright' && newReader) await page.getByTestId('nr-pdf-rotate').waitFor({ timeout: 45000 })
     else await page.locator('.pdf-original__page[data-ready="true"]').first().waitFor({ timeout: 45000 })
@@ -282,6 +284,23 @@ for (const newReader of [false, true]) {
     ok(`${label}: turning upright closes it`, await tool.count() === 0)
     await menu.click(); await page.getByTestId('nr-menu-row').first().waitFor()
     ok(`${label}: upright the menu has no such row`, await row.count() === 0)
+  })
+  // A device that never chose a reader must not be told one by a link: it would keep the new design after a rollback (28 Dec 2026).
+  if (newReader) await open('links tell the device nothing', { file: 'scan', newReader, untold: true }, async ({ page, label }) => {
+    const kept = () => page.evaluate(() => localStorage.getItem('tinct:new-reader')), book = page.url()
+    ok(`${label}: the new reader opens, the switch untouched`, await page.getByTestId('nr-header').count() === 1 && await kept() === null)
+    const menu = async () => { await page.getByTestId('nr-header-t').first().click(); await page.getByTestId('nr-menu-row').first().waitFor() }
+    for (const [name, press] of [['Back', () => page.getByTestId('nr-header-back').click()],
+      ['Library under the title', async () => { await page.getByTestId('nr-header-title').click(); await page.getByTestId('nr-reading-library').click() }],
+      ['Another own book under the title', async () => { await page.getByTestId('nr-header-title').click(); await page.locator('[data-testid="nr-reading-row"]').filter({ hasText: 'A Second Paper' }).click() }],
+      ['Profile in the menu', async () => { await menu(); await page.locator('[data-testid="nr-menu-row"][data-row="profile"]').click() }]]) {
+      const asked = []
+      const watch = request => { if (request.isNavigationRequest() && request.frame() === page.mainFrame()) asked.push(request.url()) }
+      page.on('request', watch); await press(); await page.waitForURL(url => url.href !== book, { timeout: 15000 }); await page.waitForTimeout(500); page.off('request', watch)
+      ok(`${label}: ${name} leaves it untouched`, asked.length > 0 && asked.every(url => !url.includes('newReader')) && await kept() === null, asked)
+      await page.goto(book); await page.locator('.pdf-original__page[data-ready="true"]').first().waitFor({ timeout: 45000 })
+      ok(`${label}: after ${name} the book opens in the new reader`, await page.getByTestId('nr-header').count() === 1 && await kept() === null)
+    }
   })
   // Upright no page is drawn: the page heard must be the one kept (28 Dec 2026: a reload went back to where Play was pressed).
   if (newReader) for (const turned of [false, true]) await open(`${turned ? 'turned upright' : 'opened upright'}, heard to page 3`, { file: 'scan', size: turned ? 'sideways' : 'upright', newReader }, async ({ page, listen, heard, label }) => {
