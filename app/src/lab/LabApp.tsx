@@ -9268,7 +9268,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!nr || !nrAi || card.kind !== 'quiz') return null
     const passage = card.passage ?? phoneChapterPassage()
     return <WithDraft key={`quiz:${card.openedAt}`} store={draftStore}>{draft => <nrAi.NrQuizCard parts={{ Shell: nrAi.NrAiCard as never, Field: nrAi.NrAskField as never, Wait: nrAi.NrWait as never }}
-      placement={nrAi.nrCardPlacement(nrLayout)} account={nrAiAccount}
+      placement={nrAi.nrCardPlacement(nrLayout, nrCentredScroll)} account={nrAiAccount}
       anchor={nrPassageAnchor(`quiz:${card.openedAt}`, passage.ranges ?? [])}
       onClose={closePhoneCard}
       request={onDelta => phoneCompanion(passage, 'quiz', onDelta)}
@@ -9370,7 +9370,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     const word = card.kind === 'define' ? card.word : undefined
     const wait = nrWaitLine.current?.key === key ? nrWaitLine.current.line : card.kind === 'ask' ? ask.typedStatus : null
-    return <nrAi.NrPassageCard key={key} kind={kind} immediate={nrImmediateSheet(card)} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)}
+    return <nrAi.NrPassageCard key={key} kind={kind} immediate={nrImmediateSheet(card)} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout, nrCentredScroll)}
       pane={nrLayout === 'sideways' ? 'sideways' : nrPane}
       anchor={nrPassageAnchor(key, passage.ranges ?? [])}
       passage={passage.text}
@@ -9483,7 +9483,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // the passage: the number is looked up only while the reader is sideways.
     const numberId = savedCard.id
     if (!anchor.fromNumber) anchor.fromNumber = () => document.querySelector(`.lab[data-new-reader="1"][data-nr-layout="sideways"] [data-testid="nr-margin-number"][data-anchor="${CSS.escape(numberId)}"]`)
-    return <nrAi.NrPassageCard key={`saved:${savedCard.id}`} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout)}
+    return <nrAi.NrPassageCard key={`saved:${savedCard.id}`} kind={kind} account={nrAiAccount} placement={nrAi.nrCardPlacement(nrLayout, nrCentredScroll)}
       pane={nrLayout === 'sideways' ? 'sideways' : nrPane}
       anchor={anchor}
       passage={savedCard.text ?? ''}
@@ -9985,6 +9985,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrLayout: NrLayout = showPhoneChrome ? 'phone'
     : continuousReader ? (handheldMargin && readerDeviceClass(desktopLayoutDevice()) === 'phone-landscape' ? 'sideways' : 'margin')
     : desktopCompareActive ? 'compare' : 'spread'
+  const nrCentredScroll = nrLayout === 'margin' && marginRoom === 'tablet-portrait'
   useLayoutEffect(() => {
     if (!continuousReader || !marginHost) return
     const active = marginConversations.find(item => item.id === desktopOpenId)
@@ -11158,10 +11159,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       style={{
         // Scroll mode's sheet (leather book step 5; delight.js scrollGeo): x 117, min(946 px, window − 494 px) wide, from
         // the first render so the text is laid out once; the measure is unchanged, so only the side margins deepen.
-        // An iPad upright has a third of a desktop's width: the sheet takes all but a card's column (Anders, 25 Dec 2026).
-        ...(nrScrollSheet ? marginRoom === 'tablet-portrait'
-          ? { ['--nr-sheet-left' as string]: '40px', ['--nr-sheet-width' as string]: 'calc(100vw - 294px)' }
-          : { ['--nr-sheet-left' as string]: '117px', ['--nr-sheet-width' as string]: 'min(946px, calc(100vw - 494px))' } : null),
+        ...(nrScrollSheet && !nrCentredScroll ? { ['--nr-sheet-left' as string]: '117px', ['--nr-sheet-width' as string]: 'min(946px, calc(100vw - 494px))' } : null),
         ['--lab-font-reader' as string]: labFontFamilyCss(readingFont),
         ['--lab-font-ascent' as string]: String(labFontMetrics(readingFont).ascent),
         ['--lab-font-descent' as string]: String(labFontMetrics(readingFont).descent),
@@ -11681,7 +11679,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       )}
       {!frontispieceVisible && nrAi && superSheet === 'catchup' && !userBook && !book.chaptersProvisional && <nrAi.NrCatchUpCard
         key={catchUpOpenedAt}
-        placement={nrAi.nrCardPlacement(nrLayout)}
+        placement={nrCentredScroll ? 'page' : nrAi.nrCardPlacement(nrLayout)}
         anchor={nrLayout === 'margin' || nrLayout === 'sideways' ? nrCatchUpAnchor(book.chapterNumber) : undefined}
         bookId={book.bookId || 'bible'} editionKey={readerEditionKey} bookTitle={book.bookTitle}
         chapters={book.chapters} sections={book.sections}
@@ -11776,7 +11774,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         own={chapterNotes.own}
         scopeLabel={nrWholeSummary ? book.bookTitle || undefined : bookScopeName(chapterNotes.request.scope) ?? undefined}
         // On the front sheets show the Summary above the title, never behind it in the notes column.
-        placement={nrWholeSummary && nrLayout !== 'phone' && (nrFrontShown || nrLayout !== 'margin') ? 'panel' : nrAi.nrCardPlacement(nrLayout)}
+        placement={nrWholeSummary && nrLayout !== 'phone' && (nrFrontShown || nrLayout !== 'margin' || nrCentredScroll) ? 'panel' : nrAi.nrCardPlacement(nrLayout, nrCentredScroll)}
         anchor={nrWholeSummary ? nrWholeSummaryAnchor(chapterNotes.request.chapterNumber) : nrChapterCardAnchor(nrChapterCard)}
         onClose={() => {
           if (nrHalfShown && chapterNotes.titlePage) setNrHalfPage(null)
@@ -12667,7 +12665,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onOpenPassage={place => openFromNotebook(place, { paragraphIndex: place.paragraphIndex, endParagraphIndex: place.paragraphIndex, fromWord: place.wordIndex, toWord: place.wordIndex + 1 })}
         onOpenHighlight={highlight => {
           openFromNotebook({ chapterNumber: highlight.chapterNumber, paragraphIndex: highlight.paragraphIndex, wordIndex: highlight.fromWord }, highlight)
-          if (showPhoneChrome && nrMarking?.hasNote(highlight) && !isLabChapterNote(highlight)) {
+          if ((showPhoneChrome || nrCentredScroll) && nrMarking?.hasNote(highlight) && !isLabChapterNote(highlight)) {
             setNrNoteOpen({ id: highlight.id, part: 0, fromNotebook: true })
           }
         }}
@@ -12775,7 +12773,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         // Rules 11.8–11.8a: just this person, without the legacy People heading or gallery.
         // Keep the title page's separate whole-book Character gallery and the released mention cutoff.
         if (nrAi) return <nrAi.NrAiCard key={key} kind="character" bare label={character.card.name}
-          placement={nrAi.nrCardPlacement(nrLayout)} anchor={nrPassageAnchor(`character:${key}`, passage.ranges ?? [])}
+          placement={nrAi.nrCardPlacement(nrLayout, nrCentredScroll)} anchor={nrPassageAnchor(`character:${key}`, passage.ranges ?? [])}
           onClose={() => leaveSelectionInfo()} field={marginPhone ? follow(character.card) : undefined}>
           <PhoneCharacterBody character={character} single renderFollow={() => null} />
           {!marginPhone && <button type="button" className="nr-notebook-passage" onClick={() => leaveSelectionInfo(true)}>{ui('bar.more')}</button>}
@@ -12873,7 +12871,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const numbered = continuousReader ? nrMarginNoteItems : nrMarking.numberMarks(nrNumbered.filter(item => item.chapterNumber === nrOpenNote.chapterNumber))
         const mark = nrOpenNote
         return <NrNoteCard key={mark.id} markId={mark.id} part={nrNoteOpen.part} fromMarker={nrNoteOpen.fromMarker} fromNotebook={nrNoteOpen.fromNotebook}
-          layout={showPhoneChrome ? 'phone' : continuousReader ? 'margin' : 'spread'}
+          layout={showPhoneChrome ? 'phone' : continuousReader && !nrCentredScroll ? 'margin' : 'spread'}
+          centredScroll={nrCentredScroll}
           number={numbered.find(item => item.id === mark.id)?.number ?? null}
           clickY={nrNoteOpen.clickY} spreadPoint={nrNoteOpen.spreadPoint ?? mark.spreadPoint}
           value={mark.note || ''} paragraphIndex={mark.paragraphIndex} fromWord={mark.fromWord} endParagraphIndex={mark.endParagraphIndex} toWord={mark.toWord}
@@ -12932,7 +12931,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       })()}
       {nrMarking && continuousReader && nrMarginNoteItems.length > 0 && (() => {
         const NrMarginNotes = nrMarking.NrMarginNotes
-        return <NrMarginNotes items={nrMarginNoteItems} bare={nrLayout === 'sideways'} openId={nrNoteOpen?.id ?? nrOpenAiCardId() ?? nrUnitCardIdRef.current()} openNew={!nrNoteOpen && !nrSavedCard} onMove={nrMoveNote}
+        return <NrMarginNotes items={nrMarginNoteItems} bare={nrLayout === 'sideways' || nrCentredScroll} inset={nrCentredScroll} openId={nrNoteOpen?.id ?? nrOpenAiCardId() ?? nrUnitCardIdRef.current()} openNew={!nrNoteOpen && !nrSavedCard} onMove={nrMoveNote}
           onRemove={nrRemoveAiCard} onFold={highlightsApi.setFolded}
           onOpen={id => {
           // A note opens its card beside the column; a saved AI card through the same door as its number.

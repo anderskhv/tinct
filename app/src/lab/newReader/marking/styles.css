@@ -322,6 +322,14 @@
    (the column marks the root while it is drawn: no :has() over the reader); an open card stays production's. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes { position: fixed; inset: 0 auto auto 0; z-index: 30; pointer-events: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes.is-in-scroll { position: absolute; inset: 0 auto auto 0; z-index: 6; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes.is-in-scroll .nr-margin-number {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  margin-top: -8px;
+  text-align: center;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes.is-in-scroll .nr-margin-number::before { inset: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-margin-notes:not(.is-in-scroll) {
   inset: var(--nr-header-h) 0 0 0;
 }

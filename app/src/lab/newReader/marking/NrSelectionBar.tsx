@@ -11,6 +11,7 @@
 import { forwardRef, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { HighlightColor } from '../../../types'
 import { NR_ANSWER_ROOM, NR_ASK_WIDTH, NR_CARD_GAP, nrPagePlace } from '../ai/cards/placement'
+import { nrWritingRoom, watchWritingRoom } from '../core/nrKeyboardSheet'
 import { deskBarPlace, deskMorePlace, firstAndLastLine, leafAt, type DeskBox } from '../../../components/reader/deskBarPlace'
 import { deskBarShortcut, deskBarShortcutLabel, type DeskBarShortcut } from '../../../components/reader/deskBarShortcuts'
 import { consumeDismissGesture } from '../../../utils/consumeDismissGesture'
@@ -154,7 +155,9 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
         const word = words[0]?.getBoundingClientRect()
         const dx = word ? word.left - slim.word.left : 0, dy = word ? word.top - slim.word.top : 0
         const height = el.offsetHeight
-        setPlace({ left: slim.left + dx, top: (slim.below ? slim.top : slim.top + slim.height - height) + dy, below: slim.below })
+        const top = (slim.below ? slim.top : slim.top + slim.height - height) + dy
+        const room = el.closest('[data-margin-room="tablet-portrait"]') ? nrWritingRoom() : null
+        setPlace({ left: slim.left + dx, top: room ? Math.max(room.top + 12, Math.min(top, room.bottom - height - 12)) : top, below: slim.below })
         return
       }
       if (phone) {
@@ -217,7 +220,8 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
     // The slim field grows with a longer question: its edge facing the passage stays put.
     const grows = askOpen && slimFrom.current && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => at()) : null
     if (grows && ref.current) grows.observe(ref.current)
-    return () => { cancelAnimationFrame(frame); grows?.disconnect(); window.removeEventListener('resize', schedule); window.removeEventListener('scroll', schedule, true) }
+    const unwatch = askOpen ? watchWritingRoom(schedule) : null
+    return () => { unwatch?.(); cancelAnimationFrame(frame); grows?.disconnect(); window.removeEventListener('resize', schedule); window.removeEventListener('scroll', schedule, true) }
   }, [phone, saved, marked, askOpen, fallback.x, fallback.y, props.cursor?.x, props.cursor?.y])
 
   // A new state (saved, coloured) closes More and the tooltip.
