@@ -10,8 +10,9 @@
  * layer or without: a scan without one is any PDF whose scan found no text (`textPages` 0); one with a
  * layer is a PDF whose sampled pages are each a single full-page image (`isImageScan`).
  *
- * One job per book and page load, in the background, never holding the book back: started after the book
- * opens, page images drawn and sent only while the page is in front (pdf-ocr.js run, the viewer's own
+ * One job per book and page load, in the background: started after the book
+ * opens in any view (its pages too), and tried again while it is open when the account copy is not in yet or the
+ * account does not answer. Convert waits for it with its progress (waitForPageText), never without an end. Page images drawn and sent only while the page is in front (pdf-ocr.js run, the viewer's own
  * job, so a job begun in either goes on in the other and on the reader's other devices). Free accounts,
  * signed out, offline, the switch off (404) or a month's ceiling reached: nothing is started and the
  * book reads as before. When the text is ready it is kept on the book's record in place of the text
@@ -94,6 +95,8 @@ export async function recogniseScan(hex: string, deps: {
     await deps.keep(edition)
     return 'kept'
   }
+  // The plan could not be read just now: not the same as having none.
+  if (status.tier === null) return 'unavailable'
   if (status.tier !== 'premium' && status.tier !== 'trial') return 'free'
   // The account copy is still on its way (a book just added): the next open starts it.
   if (status.stored === false) return 'not-stored'
@@ -102,4 +105,92 @@ export async function recogniseScan(hex: string, deps: {
   const edition = await deps.run()
   if (edition) await deps.keep(edition)
   return edition ? 'kept' : 'started'
+}
+
+/** Where one book's reading stands, for a reader who waits for its text. */
+export type PageReadingPhase = 'checking' | 'storing' | 'preparing' | 'reading' | 'later' | 'ended'
+export interface PageReadingState { phase: PageReadingPhase; done: number; total: number }
+export interface PageReading {
+  state: PageReadingState
+  /** The text, or null when this page load brings none. */
+  text: Promise<UserBookEdition | null>
+  /** Someone waits: a reading that has not begun yet begins now. */
+  hurry(): void
+}
+
+/** The job's own status (pdf-ocr.js run) as a reader is told it: pages drawn and sent, then pages read. */
+export function pageReadingState(status: unknown, local: Record<string, unknown> = {}): PageReadingState {
+  const s = (status ?? {}) as Record<string, unknown>, n = (value: unknown) => typeof value === 'number' && value > 0 ? value : 0
+  const total = n(s.pages), sent = Math.min(total, Math.max(n(local.prepared), n(s.uploaded) + n(s.blank)))
+  return sent < total ? { phase: 'preparing', done: sent, total } : { phase: 'reading', done: Math.min(total, n(s.done) + n(s.failed) + n(s.blank)), total }
+}
+
+/** Tried again while the book is open: the account copy not in yet, the account busy, the connection gone. */
+export const READING_RETRY_MS = [5_000, 10_000, 20_000, 40_000, 60_000, 60_000, 60_000] as const
+
+/**
+ * One book's reading for as long as the page is open. `attempt` is one try (recogniseScan); `later` outcomes are
+ * tried again, the others end it.
+ */
+export function startPageReading(options: {
+  delay: number
+  attempt: (report: (state: PageReadingState) => void) => Promise<{ outcome: ScanRecognitionOutcome; edition: UserBookEdition | null }>
+  retry?: readonly number[]
+}): PageReading {
+  let wake: () => void = () => {}
+  const pause = (ms: number) => new Promise<void>(resolve => { const timer = setTimeout(resolve, ms); wake = () => { clearTimeout(timer); resolve() } })
+  const reading: PageReading = { state: { phase: 'checking', done: 0, total: 0 }, text: Promise.resolve(null), hurry: () => wake() }
+  reading.text = (async () => {
+    await pause(options.delay)
+    for (const wait of [...(options.retry ?? READING_RETRY_MS), null]) {
+      reading.state = { phase: 'checking', done: 0, total: 0 }
+      const { outcome, edition } = await options.attempt(state => { reading.state = state }).catch(() => ({ outcome: 'unavailable' as const, edition: null }))
+      if (edition) return edition
+      if (outcome !== 'not-stored' && outcome !== 'unavailable' || wait === null) return null
+      reading.state = { phase: outcome === 'not-stored' ? 'storing' : 'later', done: 0, total: 0 }
+      await pause(wait)
+    }
+    return null
+  })().finally(() => { reading.state = { ...reading.state, phase: 'ended' } })
+  return reading
+}
+
+/** How long Convert waits (seconds the page is in front): for a first answer, for the account copy, for the next page, and in all. */
+export const READING_PATIENCE = { answer: 12, storing: 20, still: 45, paceAfter: 20, longest: 180 } as const
+
+/**
+ * The page-read text for a reader who asked for the Tinct book, or null to go on with the PDF's own text layer:
+ * when there will be none, when it stands still, and when the pages left would take too long. The reading goes on
+ * in the background then, and its text is there at the next open. Nobody waits without an end.
+ */
+export async function waitForPageText(reading: PageReading, options: {
+  onProgress?: (state: PageReadingState) => void
+  visible?: () => boolean
+  tickMs?: number
+} = {}): Promise<UserBookEdition | null> {
+  const patience = READING_PATIENCE, tickMs = options.tickMs ?? 1000
+  let over = false
+  const given = reading.text.finally(() => { over = true })
+  const tired = (async () => {
+    let waited = 0, still = 0, storing = 0, seen = '', began: { at: number; done: number } | null = null
+    while (!over) {
+      await new Promise(resolve => setTimeout(resolve, tickMs))
+      if (over) break
+      const { state } = reading, mark = `${state.phase}:${state.done}`
+      if (state.phase === 'later') return
+      if (mark !== seen) { seen = mark; still = 0; options.onProgress?.(state) }
+      // A page in the background neither sends nor asks: the clock stops with it.
+      if (options.visible && !options.visible()) continue
+      waited++; still++
+      if (state.phase === 'checking' && still >= patience.answer) return
+      if (state.phase === 'storing' && ++storing >= patience.storing) return
+      if (still >= patience.still || waited >= patience.longest) return
+      if (state.phase === 'reading') {
+        began ??= { at: waited, done: state.done }
+        const spent = waited - began.at, read = state.done - began.done
+        if (spent >= patience.paceAfter && read > 0 && waited + (state.total - state.done) * spent / read > patience.longest) return
+      }
+    }
+  })().then(() => null)
+  return Promise.race([given, tired]).finally(() => { over = true })
 }

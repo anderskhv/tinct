@@ -120,3 +120,31 @@ describe('openUserBook: a scan whose text the account recognised', () => {
     expect((await openUserBook(HEX, { owner: OWNER, convert: never })).ok).toBe(true)
   })
 })
+
+describe('page-read text and the scanner’s text layer', () => {
+  const layer = (): UserBookEdition => ({ ...prose(), source: 'pdf', converter: 10, chapters: [{ number: 1, title: 'Pages 1–20', paragraphs: ['Tbe text of page 1.', 'Tbe text of page 2.'], pages: [1, 2] }] })
+  const SCANNED = { ...SCAN, textPages: 3, layout: { default: 'text' } }
+
+  it('a conversion that ends after the pages were read does not write over them', async () => {
+    records.set(`pdf:${HEX}`, { key: `pdf:${HEX}`, kind: 'pdf', owner: OWNER, name: 'scan.pdf', bytes: new ArrayBuffer(8) })
+    localStorage.setItem(`tinct-addbook:edition:${HEX}`, '"text"')
+    const convert = vi.fn(async () => {
+      records.set(`pdf:${HEX}`, { ...records.get(`pdf:${HEX}`)!, edition: prose() })
+      return { edition: layer(), scan: SCANNED, fresh: true }
+    })
+    const result = await openUserBook(HEX, { owner: OWNER, convert: convert as never, ocr: async () => null })
+    expect(result.ok && result.book.edition.source).toBe('ocr')
+    expect(records.get(`pdf:${HEX}`)).toMatchObject({ edition: { source: 'ocr' }, scan: { textPages: 3 } })
+  })
+
+  it('a place jumped to in a text this device no longer has is found by converting it once more, and kept for the next time', async () => {
+    records.set(`pdf:${HEX}`, { key: `pdf:${HEX}`, kind: 'pdf', owner: OWNER, name: 'scan.pdf', bytes: new ArrayBuffer(8), scan: SCANNED, edition: prose() })
+    localStorage.setItem(`tinct-addbook:edition:${HEX}`, '"text"')
+    localStorage.setItem(`tinct-addbook:place:${HEX}`, JSON.stringify({ chapterNumber: 1, paragraphIndex: 1, wordIndex: 0, updatedAt: 0, converter: 10 }))
+    const convert = vi.fn(async () => ({ edition: layer(), scan: SCANNED, fresh: false }))
+    const result = await openUserBook(HEX, { owner: OWNER, convert: convert as never })
+    expect(convert).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ rules: 10 }))
+    expect(result.ok && result.book.place).toMatchObject({ paragraphIndex: 1, converter: 2 })
+    expect(records.get(`pdf:${HEX}`)).toMatchObject({ edition: { source: 'ocr' }, previousEdition: { converter: 10 } })
+  })
+})

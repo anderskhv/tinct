@@ -36,7 +36,7 @@ export function addbookScriptTag(doc: Pick<Document, 'querySelector'> | null = t
 }
 const BASE = '/lab/addbook/'
 
-export type PdfConversionProgress = { stage: 'loading' | 'scanning' | 'text' | 'images' | 'saving'; done?: number; total?: number }
+export type PdfConversionProgress = { stage: 'loading' | 'scanning' | 'preparing' | 'reading' | 'text' | 'images' | 'saving'; done?: number; total?: number }
 
 export interface PdfLayout { default: PdfLayoutDefault; score: number; signals: Record<string, boolean> }
 export interface PdfScan {
@@ -162,6 +162,7 @@ export interface PdfOcrJob {
     hex: string; pages: number; api: unknown; local: { get(): Record<string, unknown>; set(patch: Record<string, unknown>): void }
     live: () => boolean; waitVisible: () => Promise<void>; sleep?: (ms: number) => Promise<void>
     render: (n: number) => Promise<{ blank: boolean; blob?: Blob }>
+    onStatus?: (status: unknown, local: Record<string, unknown>) => void
     onEdition: (edition: UserBookEdition) => void | Promise<void>
   }) => Promise<unknown>
 }
