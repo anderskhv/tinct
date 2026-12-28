@@ -607,6 +607,32 @@ describe('useLabListen narration pilot (sentence groups)', () => {
     expect(h.audio.src).toContain('hash-1-0.mp3')
   })
 
+  it('a sentence still being made when the voice reaches it: Pause stays, and the wait shows after a second, not before', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const h = harness()
+      const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+      await act(async () => { void h.result.current.startAtPlace({ paragraphIndex: 0, wordIndex: 0 }) })
+      await waitFor(() => expect(h.calls.length).toBe(1))
+      await act(async () => { await h.answer(h.calls[0], { 0: 1 }) })
+      await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(1))
+      await act(async () => h.pending[0].resolve())
+      await waitFor(() => expect(h.calls.length).toBe(3))
+      act(() => h.audio.dispatchEvent(new Event('ended')))
+      await pass(600)
+      expect(h.result.current).toMatchObject({ playing: true, starting: false, waiting: false })
+      await pass(600)
+      expect(h.result.current).toMatchObject({ playing: true, starting: false, waiting: true })
+      await pass(75_000)
+      expect(h.result.current).toMatchObject({ playing: true, starting: false, waiting: true })
+      await act(async () => { await h.answer(h.calls[1], { 1: 1, 2: 0 }); await h.answer(h.calls[2], { 2: 1 }) })
+      await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(2))
+      expect(h.audio.src).toContain('hash-1-0.mp3')
+      await act(async () => h.pending[1].resolve())
+      expect(h.result.current.waiting).toBe(false)
+    } finally { vi.useRealTimers() }
+  })
+
   it('treats a rate limit as a short wait, not a failure', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     try {

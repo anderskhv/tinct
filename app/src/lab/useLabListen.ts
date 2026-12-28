@@ -182,6 +182,8 @@ export function narrationSynthesisWidth(rate: number): number {
   if (!Number.isFinite(rate) || rate < 1.5) return 2
   return 3
 }
+/** Silence between two sentence groups shows as waiting after this long; shorter ones keep Pause as it is. */
+export const NARRATION_WAIT_SHOW_MS = 1_000
 
 /**
  * After iOS pauses the element by itself (a notification sound, Siri, a call),
@@ -496,10 +498,12 @@ export function useLabListen(options: UseLabListenOptions) {
    * started, Pause still pauses, and no stall deadline runs.
    */
   const [buffering, setBufferingState] = useState(false)
+  /** The recording's clock stands still though it should run (the stall watchdog). */
+  const [stalled, setStalled] = useState(false)
   const bufferingTimerRef = useRef<ReturnType<typeof setTimeout>>()
   const setBuffering = useCallback((value: boolean) => {
     clearTimeout(bufferingTimerRef.current)
-    if (!value) { setBufferingState(false); return }
+    if (!value) { setBufferingState(false); setStalled(false); return }
     bufferingTimerRef.current = setTimeout(() => setBufferingState(true), BUFFERING_SHOW_AFTER_MS)
   }, [])
   const pendingRef = useRef(false)
@@ -2250,6 +2254,7 @@ export function useLabListen(options: UseLabListenOptions) {
       stallRef.current = stall
       positionRef.current = { clipIndex: index, time: stall.time }
       setBufferingState(true)
+      setStalled(true)
     }
     stall.attempts += 1
     const at = { index, time: stall.time, request: playRequestRef.current, since: now }
@@ -2294,6 +2299,7 @@ export function useLabListen(options: UseLabListenOptions) {
       // recovery below keeps sound (silence) on the element meanwhile.
       clearTimeout(bufferingTimerRef.current)
       setBufferingState(true)
+      setStalled(true)
       if (!pageHidden()) publishPlaybackState(false)
     }
     // Bytes still arriving for a recording the element streams: a slow load, not a wedge. Wait it out.
@@ -3057,9 +3063,20 @@ export function useLabListen(options: UseLabListenOptions) {
     ? { kind: 'none' as const }
     : follow
 
+  // Silence once the voice has sounded: the next sentence group is still being made, or its recording has stalled.
+  const silent = playing && sounded && (pending || stalled)
+  const [waiting, setWaiting] = useState(false)
+  useEffect(() => {
+    if (!silent) { setWaiting(false); return }
+    const timer = setTimeout(() => setWaiting(true), NARRATION_WAIT_SHOW_MS)
+    return () => clearTimeout(timer)
+  }, [silent])
+
   return {
     pending,
     loading,
+    /** Playing, and silent for over a second: the transport keeps Pause, with a ring that says so. */
+    waiting: silent && waiting,
     /** Playing, but waiting for audio mid-recording: show the loading ring, keep Pause. */
     buffering: buffering && playing && !pending,
     /**

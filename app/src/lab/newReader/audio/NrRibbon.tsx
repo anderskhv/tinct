@@ -41,6 +41,8 @@ export interface NrRibbonProps {
   playing: boolean
   /** The narration is being prepared: a ring on the disc, "cancel" beside the transport (F219, F221, F223). */
   loading: boolean
+  /** The voice has gone silent between two sentences for over a second: a ring turns round the pause sign. The disc still pauses. */
+  waiting?: boolean
   /** "AI narration" and the chapter's name as the running head prints it. */
   narration: string
   chapter: string
@@ -221,9 +223,9 @@ export function NrRibbon(props: NrRibbonProps) {
       {!(phone && end) && <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-back" aria-label={t('nr.ribbon.skipBack')} onClick={props.onBack}>
         <SkipIcon direction="back" seconds={skip} size={phone ? 26 : 24} />
       </button>}
-      <button type="button" className={`nr-ribbon-play${props.loading ? ' is-loading' : ''}`} data-testid="nr-ribbon-play"
+      <button type="button" className={`nr-ribbon-play${props.loading ? ' is-loading' : props.waiting ? ' is-waiting' : ''}`} data-testid="nr-ribbon-play"
         aria-label={props.loading ? t('top.cancelAudio') : props.playing ? t('top.pause') : t('top.play')}
-        aria-pressed={props.playing && !props.loading} aria-busy={props.loading || undefined} onClick={props.onPlay}>
+        aria-pressed={props.playing && !props.loading} aria-busy={props.loading || props.waiting || undefined} onClick={props.onPlay}>
         <DiscIcon playing={props.playing} loading={props.loading} size={phone ? 16 : 14} />
       </button>
       {!(phone && end) && <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-forward" aria-label={t('nr.ribbon.skipForward')} onClick={props.onForward}>

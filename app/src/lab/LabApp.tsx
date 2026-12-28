@@ -11370,9 +11370,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     toggle={nrRibbonToggle}
     // Only a wait to start shows the spinner and Cancel (R-136). Once the voice has sounded, the gap between two
     // sentence groups, and the look-ahead's "next recording not here yet" (buffering), keep Pause: the button pauses
-    // then anyway (triage 11 Dec 2026, bug 16a: "Cancel" flashed at every group change).
+    // then anyway (triage 11 Dec 2026, bug 16a: "Cancel" flashed at every group change). A silence over a second is
+    // shown, on the disc alone: a ring round Pause (Anders, 28 Dec 2026: a minute of silence looked like playing).
     playing={listen.playing && !listen.starting}
     loading={listen.starting}
+    waiting={listen.waiting}
     narration={ui('nr.ribbon.aiNarration')}
     // The Bible names the chapter as the bar does ("Psalm 121", not "Psalms 121"; read-through 10 Dec 2026, bug 16).
     chapter={!privateBook && (book.bookId || 'bible') === 'bible' ? nrBibleLabel(nrNarratedTitle) : nr.runningHeadName(nrNarratedTitle)}
