@@ -1127,6 +1127,9 @@ jobs:
       - name: A first book opening does a later one's work under the motion (phone, Book mode, Scroll mode; ?opening=2)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-opening-first.mjs --out artifacts/new-reader/opening-first
+      - name: A book tapped on the shelf opens as that book when its page loads twice (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        run: node scripts/check-new-reader-opening-cut-short.mjs
       - name: 'Print: notes beside their words in both designs, and the reader keeps its place'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: |

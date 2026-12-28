@@ -51,12 +51,13 @@ const swipe = frame => frame.evaluate(async () => {
     box?.scrollBy(0, 50); await new Promise(done => setTimeout(done, 40))
   }
 })
-const look = frame => frame.evaluate(hex => {
+/** `id`: the book tapped. Its own place, never another book's (28 Dec 2026: a reader who landed in Genesis passed). */
+const look = (frame, id) => frame.evaluate(({ hex, id }) => {
   const lab = document.querySelector('[data-testid="lab-root"]'), record = JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')
   const own = Object.entries(localStorage).find(([key, value]) => key.includes(hex) && /paragraphIndex/.test(value))
-  const at = own ? JSON.parse(own[1]) : record && Object.values(record.books)[0], place = at?.place ?? at
+  const at = own ? JSON.parse(own[1]) : record && record.books[id === 'bible' ? 'genesis' : id], place = at?.place ?? at
   return { at: `${lab.dataset.chapter}:${lab.dataset.place}`, saved: place?.paragraphIndex === undefined ? null : `${place.sequentialChapter ?? place.chapterNumber}:${place.paragraphIndex}:${place.wordIndex}`, front: !!document.querySelector('.nr-front:not([hidden])') }
-}, hex)
+}, { hex, id })
 
 for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(',')) {
   const browser = await playwright[engine].launch()
@@ -101,10 +102,10 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
       await cover.waitFor({ state: 'attached' }); await cover.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200)
       if (screen.agent) await cover.tap(); else await cover.click()
       let reader = await readerOf(page); await page.waitForTimeout(3500)
-      const steps = [await look(reader).catch(async () => { reader = await readerOf(page); return look(reader) })]
+      const steps = [await look(reader, id).catch(async () => { reader = await readerOf(page); return look(reader, id) })]
       if (name === 'unread') {
         await page.waitForTimeout(9000)
-        const step = await look(reader); say(step.at === '1:0:0' && step.saved === null && uploads.length === 0, `${tag}: opened and left alone, nothing is saved over the account's place`, { step, uploads })
+        const step = await look(reader, id); say(step.at === '1:0:0' && step.saved === null && uploads.length === 0, `${tag}: opened and left alone, nothing is saved over the account's place`, { step, uploads })
         await context.close(); return
       }
       let late = 0, text = 0
@@ -113,9 +114,9 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
         else if (screen.agent) await page.touchscreen.tap(width - 40, height * .7)
         else await page.keyboard.press('ArrowRight')
         await page.waitForTimeout(1500)
-        let step = await look(reader).catch(async () => { reader = await readerOf(page); await page.waitForTimeout(1500); return look(reader) })
+        let step = await look(reader, id).catch(async () => { reader = await readerOf(page); await page.waitForTimeout(1500); return look(reader, id) })
         // A busy machine writes later: up to four seconds more, with no hand on the page.
-        for (let wait = 0; wait < 20 && step.saved !== step.at && !/^1:0:0$/.test(step.at); wait++) { await page.waitForTimeout(200); step = { ...await look(reader), waited: (wait + 1) * 200 } }
+        for (let wait = 0; wait < 20 && step.saved !== step.at && !/^1:0:0$/.test(step.at); wait++) { await page.waitForTimeout(200); step = { ...await look(reader, id), waited: (wait + 1) * 200 } }
         steps.push(step)
         if (!/^1:0:0$/.test(step.at)) { text++; if (step.saved !== step.at) late++ }
       }
@@ -124,7 +125,7 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
       if (name === 'signed-in') say(uploads.length > 0 && Object.values(uploads.at(-1).books)[0]?.paragraphIndex > 0, `${tag}: the account has it`, uploads.length)
       const last = steps.at(-1), url = reader.url()
       await page.goto(url); await readerReady(page); await page.waitForTimeout(2000)
-      const again = await look(page)
+      const again = await look(page, id)
       say(again.at === last.at, `${tag}: reopened where it was`, { last, again })
       say(!errors.length, `${tag}: no page errors`, errors)
     } catch (error) { say(false, `${tag}: ran to its end`, [String(error).slice(0, 300), page.url()]); if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `${tag.replace(/[ ,]+/g, '-')}.png`) }).catch(() => {}) }
