@@ -14,6 +14,7 @@
 //
 // No dependencies: the workflow is read as text.
 import { spawnSync } from 'node:child_process'
+import { lookup } from 'node:dns/promises'
 import fs from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -161,6 +162,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     for (const { group, ...step } of asked.flatMap(group => stepsOf(text, group).map(step => ({ ...step, group })))) {
       const own = { ...facts, group }
       if (AFTER_RELEASE[step.name]) { console.log('Waits for the release: ' + step.name + ' (' + AFTER_RELEASE[step.name] + ')'); continue }
+      const { address } = await lookup('tinct.app')
+      if (address !== '127.0.0.1') { console.error('tinct.app is the real site here (' + address + '): nothing is checked before a merge there'); process.exit(1) }
       console.log('::group::' + step.name)
       const started = Date.now()
       const env = { ...process.env, CI: 'true', TINCT_ORIGIN: 'https://tinct.app', TEST_ORIGIN: 'https://tinct.app', BUNDLE: facts.bundle }
