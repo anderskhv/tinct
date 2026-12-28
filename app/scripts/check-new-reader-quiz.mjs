@@ -19,7 +19,7 @@ const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf
 const SURFACES = [
   { name: 'desktop-book', size: [1440, 900], view: 'two-page', page: true },
   { name: 'desktop-scroll', size: [1440, 900], view: 'margin' },
-  { name: 'ipad-upright', size: [834, 1112], agent: IPAD, tablet: true, page: true },
+  { name: 'ipad-upright', size: [834, 1112], agent: IPAD, tablet: true },
   { name: 'ipad-sideways', size: [1194, 790], agent: IPAD, tablet: true, page: true },
   { name: 'phone', size: [390, 844], agent: IPHONE, touch: true },
 ].filter(surface => !only || only.includes(surface.name))
@@ -94,14 +94,15 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
       } catch (error) { say(false, label + ': the quiz ran', String(error).slice(0, 260)); await page.screenshot({ path: '/tmp/quiz.png' }).catch(() => {}) }
       await context.close()
     }
-    {
+    // An upright phone stands no numbers beside its text (rule 7.4).
+    if (!surface.touch) {
       const { context, page } = await open({ 'tinct:chat-history:moby-dick': JSON.stringify(SAVED) })
       try {
         await press(page.locator('[data-testid="nr-margin-number"], [data-testid="nr-margin-note"], [data-testid="nr-paper-note"]').first())
         const card = page.locator('[data-testid="nr-card"][data-kind="quiz"]'); await card.waitFor({ timeout: 5000 }); await page.waitForTimeout(500)
         const text = await card.innerText(), box = await card.boundingBox()
         say(text.includes('The kept answer.') && box.x >= 0 && box.x + box.width <= surface.size[0] && box.y >= 0 && box.y + box.height <= surface.size[1] + 1, label + ': a kept quiz opens from its number', { text, box })
-        await press(card.getByTestId('nr-close')); await page.waitForTimeout(400)
+        await press(card.getByTestId('nr-card-close')); await page.waitForTimeout(400)
         say(await card.count() === 0, label + ': and closes')
       } catch (error) { say(false, label + ': the kept quiz ran', String(error).slice(0, 260)); await page.screenshot({ path: `/tmp/quiz-saved-${engine}-${surface.name}.png` }).catch(() => {}) }
       await context.close()
