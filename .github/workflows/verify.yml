@@ -529,7 +529,7 @@ jobs:
         working-directory: app
         run: |
           command -v certutil || sudo apt-get install -y -qq libnss3-tools
-          node scripts/serve-release-build.mjs > "$RUNNER_TEMP/release-build.log" 2>&1 &
+          npm run serve:release-build > "$RUNNER_TEMP/release-build.log" 2>&1 &
           for i in $(seq 1 90); do grep -q '^ready' "$RUNNER_TEMP/release-build.log" && exit 0; sleep 1; done
           cat "$RUNNER_TEMP/release-build.log"
           exit 1
@@ -1249,6 +1249,7 @@ jobs:
             'margin-layout': on('margin'), 'audio-and-menu': on('audio', 'featured'), app: true, 'reading-benchmark': true, publication: true, 'release-checks': released, 'phone-webkit': on('newreader'), 'new-reader': on('newreader') }
           const problems = []
           if (needs.changes.result !== 'success') problems.push(`changes: ${needs.changes.result} (the suites could not be chosen, or the book treatment gate failed)`)
+          if (process.env.GITHUB_EVENT_NAME === 'pull_request' && !['true', 'false'].includes(s.release)) problems.push("changes: it did not say whether the release's own checks are needed")
           for (const [job, { result }] of Object.entries(needs)) {
             if (job === 'changes') continue
             const ok = result === 'success' || (result === 'skipped' && !carries[job])

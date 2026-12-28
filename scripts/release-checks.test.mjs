@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { AFTER_RELEASE, WORKFLOW, applies, fill, partsOf, problems, readGroups, readSteps, stepsOf } from './release-checks.mjs'
+import { AFTER_RELEASE, BEFORE_MERGE, WORKFLOW, applies, fill, partsOf, problems, readGroups, readSteps, stepsOf } from './release-checks.mjs'
 
 const text = fs.readFileSync(new URL(`../${WORKFLOW}`, import.meta.url), 'utf8')
 const verify = fs.readFileSync(new URL('../.github/workflows/verify.yml', import.meta.url), 'utf8')
@@ -35,6 +35,22 @@ test('commands and settings are filled in as the release has them', () => {
   assert.equal(omarchy.env.TINCT_DESKTOP_LIVE, '1')
 })
 
+test('a step this script cannot read, or could mistake for another, is a problem', () => {
+  const [one] = stepsOf(text, 'library')
+  const adding = lines => problems(text.replace('      - name: ' + one.name + '\n', lines.join('\n') + '\n      - name: ' + one.name + '\n')).join('; ')
+  assert.match(adding(['      - name: Someone else', '        uses: someone/check@v1']), /"Someone else" uses an action/)
+  assert.match(adding(['      - name: ' + one.name, "        if: ${{ matrix.group == 'nowhere' }}", '        run: ' + one.run.trim()]), /runs in no group.*Two steps are named/)
+  assert.match(adding(['      - run: node scripts/check-stray.mjs']), /has no name/)
+  assert.match(adding(['      - name: One line', '        env: { A: b }', '        run: "true"']), /settings on one line/)
+})
+
+test('only the line Cloudflare itself answers is left out of the smoke test', () => {
+  const smoke = readGroups(text).flatMap(group => stepsOf(text, group)).filter(step => step.run.includes('smoke-test.sh'))
+  assert.equal(smoke.length, 2)
+  for (const step of smoke) assert.deepEqual(BEFORE_MERGE[step.name]?.env, { SMOKE_BEFORE_MERGE: '1' })
+  assert(!text.includes('SMOKE_BEFORE_MERGE'))
+})
+
 test('a condition or setting this script does not know stops it', () => {
   assert.throws(() => applies("matrix.group == 'library' && github.actor == 'someone'", { group: 'library' }), /github\.actor/)
   assert.throws(() => fill('${{ secrets.TOKEN }}', facts), /secrets\.TOKEN/)
@@ -53,4 +69,5 @@ test('verify.yml runs them on the build the release makes, and waits for them', 
   assert(job.includes('node scripts/release-checks.mjs --group'))
   assert(/^    needs: \[.*\brelease-checks\b.*\]$/m.test(verify.slice(verify.indexOf('\n  ci-summary:'))))
   assert(verify.includes("'release-checks': released"))
+  assert(verify.includes("!['true', 'false'].includes(s.release)"))
 })

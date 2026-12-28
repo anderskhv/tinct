@@ -34,6 +34,10 @@ const SCREENS = [
   { name: 'iPad sideways', agent: IPAD, size: [1194, 790], tablet: true }, { name: 'desktop', size: [1440, 900] },
 ].filter(screen => !process.env.SHELF_SCREENS || process.env.SHELF_SCREENS.split(',').includes(screen.name))
 const CASES = ['bible', 'frankenstein', 'hamlet', 'own', 'signed-in', 'unread', 'no-front'].filter(name => !process.env.SHELF_ONLY || process.env.SHELF_ONLY.split(',').includes(name))
+for (const [name, asked, known] of [['SHELF_SCREENS', process.env.SHELF_SCREENS, ['phone', 'iPad upright', 'iPad sideways', 'desktop']], ['SHELF_ONLY', process.env.SHELF_ONLY, ['bible', 'frankenstein', 'hamlet', 'own', 'signed-in', 'unread', 'no-front']]]) {
+  const strange = asked?.split(',').filter(item => item && !known.includes(item)) ?? []
+  if (strange.length) throw new Error(`${name}: no ${strange.join(', ')}; there are ${known.join(', ')}`)
+}
 const ref = fs.readdirSync(path.join(dist, 'assets')).filter(file => file.endsWith('.js')).map(file => /https:\/\/([a-z0-9]+)\.supabase\.co/.exec(fs.readFileSync(path.join(dist, 'assets', file), 'utf8'))?.[1]).find(Boolean)
 const bytes = Buffer.from(makeNumberedEpub()), sha256 = createHash('sha256').update(bytes).digest('hex'), hex = sha256.slice(0, 24), USER = '11111111-1111-4111-8111-111111111111'
 let failed = 0
