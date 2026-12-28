@@ -263,7 +263,7 @@
   // "1990 and GNP" or "24 percent of …" opening a line of a note is no new note.
   // `open`: the last note so far. -> index in `ordered` -> the note's number or sign, or null for a line running on.
   const fullSize = (r, body) => !r.figure && r.size > body.size * 0.93 && r.words >= 4;
-  const NOTE_OPENS = /^(\d{1,3}|[*†‡§¶]{1,3})[.)]?\s*(?=["“‘'(\[]*\p{L}|\d)/u;
+  const NOTE_OPENS = /^(\d{1,3}(?!\d)|[*†‡§¶]{1,3})[.)]?\s*(?=["“‘'(\[]*\p{L}|\d)/u;
   const SCAN_NOTE = /^(?:[*†‡§¶^•»«]{1,2}|\d{1,3}[*'’"]?|\d?[*?])\s*(?=["“‘'(\[]*\p{Lu}|\d?[IVX]+,)/u;
   const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
   function footNotes(ordered, body, open, loose) {

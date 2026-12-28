@@ -58,6 +58,13 @@ describe('footnotes at the foot of a page', () => {
       ...note('1', 'The council sat twice in the spring, and the clerk noted that of the lamps then burning', 140), at('24 were new and the rest had been mended in the autumn before.', 84, 130, 8)]
     expect(notesOf(convert([page(1, items)]))).toEqual(['1 The council sat twice in the spring, and the clerk noted that of the lamps then burning 24 were new and the rest had been mended in the autumn before.'])
   })
+  it('never opens with a part of a number', () => {
+    const small = ['54, pp. 1011 to 1017, where the clerk gives the cost of oil in every quarter of the year', '10, 000 lamps less than the year before, and the keepers were paid from what was left over', '10-lamp stands were set along the mole before the winter, as the council had asked them to']
+    for (const text of small) {
+      const items = [...column(prose(20), 720), ...marked('and the lamps were lit.', '1', 460), ...marked('and so it stayed.', '5', 447), ...note('1', 'Minutes of the council, the second book, the cost of oil.', 150), at(text, 84, 140, 8)]
+      expect(notesOf(convert([page(1, items)]))).toEqual([`1 Minutes of the council, the second book, the cost of oil. ${text}`])
+    }
+  })
 })
 
 describe('text of its own size', () => {
