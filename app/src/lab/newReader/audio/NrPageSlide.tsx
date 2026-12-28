@@ -1,7 +1,7 @@
 import { quietPageCopy as quiet } from '../core/quietPageCopy'
 import { Component, type ReactNode } from 'react'
 import { createPortal, flushSync } from 'react-dom'
-import { LAB_PAGE_LONG_PRESS_MS, labSwipePageDirection, labTapPageDirection } from '../../labChrome'
+import { handSpeed, LAB_PAGE_LONG_PRESS_MS, labSwipePageDirection, labTapPageDirection, type TrailPoint } from '../../labChrome'
 import { buildFold, drawFold, foldTurns, foldUnder, FOLD_START, settleFold, type FoldAt, type FoldParts } from './pageFold'
 import type { NrPaperPress } from '../marking/NrPaperNotes'
 import { paperStock, warmPaper } from './slidePaper'
@@ -236,7 +236,7 @@ export class NrPageSlide extends Component<SlideProps> {
 
   // ── Swipe to fold ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-  private press: { id: number; x: number; y: number; at: number; word: boolean; margin: boolean; /** On the bar or the page number: a swipe there folds, a tap is theirs. */ edge: boolean; link: boolean; /** On the book's title pages: a tap is theirs. */ front: boolean; claimed?: boolean; target: EventTarget | null; trail: Array<[number, number]> } | null = null
+  private press: { id: number; x: number; y: number; at: number; word: boolean; margin: boolean; /** On the bar or the page number: a swipe there folds, a tap is theirs. */ edge: boolean; link: boolean; /** On the book's title pages: a tap is theirs. */ front: boolean; claimed?: boolean; target: EventTarget | null; trail: TrailPoint[] } | null = null
   private fold: { parts: FoldParts; direction: 1 | -1; at: FoldAt; from: number; chapter: number; turn: () => void; landing?: 'moving' | 'waiting'; turned?: boolean; home: number | undefined } | null = null
   private landTimer = 0
   private calmTimer = 0
@@ -294,9 +294,11 @@ export class NrPageSlide extends Component<SlideProps> {
     if (!front && (!margin && !target.closest('.lab-passage') || !edge && !link && target.closest('button, a, input, textarea, select') || margin && !this.props.onEdge?.(0))) return
     // A page still coming down is put down at once: the next one can be taken straight away.
     // Turned only now, under the finger, the text it touched is gone and the passage never hears this press: it is ours.
-    const early = !!this.fold && !this.fold.turned
+    // Kept by the turn, the same line takes the new page's words, and the passage does hear it: one tap turned twice.
+    const pending = !!this.fold && !this.fold.turned
     if (!this.finishFold()) return
-    this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, word: !early && !(event as NrPaperPress).nrPaper && !!target.closest('.lab-hearing-line'), margin: margin || early, edge, link: link || front && !!target.closest('button, a'), front, target, trail: [[event.timeStamp, event.clientX]] }
+    const early = pending && !target.isConnected
+    this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, word: !early && !(event as NrPaperPress).nrPaper && !!target.closest('.lab-hearing-line'), margin: margin || early, edge, link: link || front && !!target.closest('button, a'), front, target, trail: [{ at: event.timeStamp, x: event.clientX }] }
   }
 
   private onMove = (event: PointerEvent) => {
@@ -313,8 +315,8 @@ export class NrPageSlide extends Component<SlideProps> {
       // The press is the fold's now: the passage neither selects nor turns with it.
       press.target?.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: press.id, pointerType: event.pointerType }))
     }
-    press.trail.push([event.timeStamp, event.clientX])
-    while (press.trail.length > 2 && event.timeStamp - press.trail[0][0] > 90) press.trail.shift()
+    press.trail.push({ at: event.timeStamp, x: event.clientX })
+    while (press.trail.length > 2 && event.timeStamp - press.trail[0].at > 90) press.trail.shift()
     const fold = this.fold
     if (!fold) return
     const { width, height } = fold.parts, travel = fold.direction > 0 ? Math.min(0, dx - fold.from) : Math.max(0, dx - fold.from)
@@ -344,9 +346,7 @@ export class NrPageSlide extends Component<SlideProps> {
       document.addEventListener('click', swallow, { capture: true, once: true })
       window.setTimeout(() => document.removeEventListener('click', swallow, true), 350)
     }
-    const [t0, x0] = press.trail[0], last = press.trail[press.trail.length - 1]
-    // A finger that stopped before it lifted has no speed left.
-    const speed = event.timeStamp - last[0] > 90 ? 0 : (event.clientX - x0) / Math.max(1, event.timeStamp - t0)
+    const speed = handSpeed(press.trail, { at: event.timeStamp, x: event.clientX }, 90)
     this.letGo(!!this.fold && event.type === 'pointerup' && foldTurns(this.fold.direction, event.clientX - press.x, speed))
   }
 

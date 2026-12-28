@@ -554,9 +554,6 @@ html[data-new-reader="1"][data-nr-bleed] .lab[data-new-reader="1"][data-nr-layou
    interval. All dimensions are painted inside the existing book box. */
 @media (hover: hover) and (pointer: fine), (hover: none) and (pointer: coarse) and (orientation: landscape) and (min-width: 1000px) and (min-height: 500px), (hover: none) and (pointer: coarse) and (orientation: portrait) and (min-width: 740px) and (min-height: 900px) {
   .lab[data-new-reader="1"]:not([data-eink="true"]):not([data-theme="dark"]):not([data-nr-ribbon]) .lab-page-wrap[data-nr-surface="spread"] .nr-book:not([data-nr-plate="ready"]) {
-    --nr-cold-unit: calc(var(--nr-book-h) / 1338);
-    --nr-cold-left: var(--nr-plate-left-overhang, 0px);
-    --nr-cold-right: var(--nr-plate-right-overhang, 0px);
     & > .nr-cloth, &::after {
       inset: calc(-7 * var(--nr-cold-unit)) calc(2 * var(--nr-cold-unit) - var(--nr-cold-right))
              calc(-15 * var(--nr-cold-unit)) calc(2 * var(--nr-cold-unit) - var(--nr-cold-left));
@@ -564,7 +561,19 @@ html[data-new-reader="1"][data-nr-bleed] .lab[data-new-reader="1"][data-nr-layou
     }
     &::after { box-shadow: 0 2px 6px #0002, 1px 6px 16px #0001; }
     & > .nr-cloth {
-      clip-path: polygon(0 .3%, 48% 0, 49% .75%, 50% .95%, 51% .75%, 52% 0, 100% .3%, 100% 99.7%, 52% 100%, 50% 99.35%, 48% 100%, 0 99.7%);
+      /* The leather the photograph will show (core/cloth.ts leatherFor), so the book does not change its cover a moment
+         after it opens (Anders, 28 Dec 2026): 48 px of its grain, the light on the four turned edges as the photograph
+         has it, in its own units, and the colour. In the first sheet, as a picture fetched later would show late. */
+      background:
+        url("data:image/webp;base64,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") 0 0 / 48px 48px,
+        linear-gradient(180deg, #c3c3c3, #d4d4d4 calc(5 * var(--nr-cold-unit)), #999 calc(11 * var(--nr-cold-unit)), #808080 calc(20 * var(--nr-cold-unit)),
+          #808080 calc(100% - 26 * var(--nr-cold-unit)), #454545 calc(100% - 18 * var(--nr-cold-unit)), #353535 calc(100% - 14 * var(--nr-cold-unit)), #464646 calc(100% - 4 * var(--nr-cold-unit)), #333),
+        linear-gradient(90deg, #525252 calc(3 * var(--nr-cold-unit)), #757575 calc(6 * var(--nr-cold-unit)), #919191 calc(28 * var(--nr-cold-unit)), #808080 calc(60 * var(--nr-cold-unit)),
+          #808080 calc(100% - 14 * var(--nr-cold-unit)), #696969 calc(100% - 7 * var(--nr-cold-unit)), #4d4d4d calc(100% - 4 * var(--nr-cold-unit))),
+        linear-gradient(180deg, var(--nr-book-leather-top, #2a3a2f), var(--nr-book-leather-bottom, #233127));
+      background-blend-mode: overlay, overlay, overlay, normal;
+      box-shadow: none;
+      clip-path: polygon(0 0, 48% 0, 49% .75%, 50% .95%, 51% .75%, 52% 0, 100% 0, 100% 100%, 52% 100%, 50% 99.35%, 48% 100%, 0 100%);
     }
     & > .nr-cloth::after, & > .nr-block::before, & > .nr-block::after, &::before { content: none; }
     & > .nr-page.is-left > .nr-page-shade {
@@ -573,15 +582,35 @@ html[data-new-reader="1"][data-nr-bleed] .lab[data-new-reader="1"][data-nr-layou
     & > .nr-page.is-right > .nr-page-shade {
       background: linear-gradient(to right, #0005, #0001 2px, transparent 18px);
     }
+  }
+  .lab[data-new-reader="1"]:not([data-eink="true"]):not([data-nr-ribbon]) .lab-page-wrap[data-nr-surface="spread"] .nr-book:not([data-nr-plate="ready"]) {
+    --nr-cold-unit: calc(var(--nr-book-h) / 1338);
+    --nr-cold-left: var(--nr-plate-left-overhang, 0px);
+    --nr-cold-right: var(--nr-plate-right-overhang, 0px);
     & > .nr-page.is-left {
       --nr-cold-edge: calc(30 * var(--nr-cold-unit) - var(--nr-cold-left));
-      clip-path: polygon(var(--nr-cold-edge) 3%, calc(var(--nr-cold-edge) + 4px) 1.5%, 36% .55%, 67% .1%, 84% .2%, 94% .9%, 100% 1.9%,
-        100% 98.9%, 94% 99.5%, 75% 100%, 46% 99.8%, calc(var(--nr-cold-edge) + 4px) 99%, var(--nr-cold-edge) 98%);
+      clip-path: polygon(var(--nr-cold-edge) 2.4%, calc(var(--nr-cold-edge) + 14 * var(--nr-cold-unit)) 1.9%, calc(var(--nr-cold-edge) + 26 * var(--nr-cold-unit)) 1.5%, calc(var(--nr-cold-edge) + 40 * var(--nr-cold-unit)) 1.3%, 36% .55%, 67% .1%, 84% .2%, 94% .9%, 100% 1.9%,
+        100% 98.9%, 94% 99.5%, 75% 100%, 46% 99.8%, calc(var(--nr-cold-edge) + 36 * var(--nr-cold-unit)) 99.3%, calc(var(--nr-cold-edge) + 13 * var(--nr-cold-unit)) 99%, var(--nr-cold-edge) 98.6%);
     }
     & > .nr-page.is-right {
       --nr-cold-edge: calc(100% - 34 * var(--nr-cold-unit) + var(--nr-cold-right));
-      clip-path: polygon(0 1.9%, 6% .9%, 16% .25%, 28% .15%, 50% .4%, 75% 1.1%, calc(var(--nr-cold-edge) - 4px) 1.5%, var(--nr-cold-edge) 3%,
-        var(--nr-cold-edge) 98%, calc(var(--nr-cold-edge) - 4px) 99%, 54% 99.8%, 25% 100%, 6% 99.5%, 0 98.9%);
+      clip-path: polygon(0 1.9%, 6% .9%, 16% .25%, 28% .15%, 50% .4%, 75% 1%, calc(var(--nr-cold-edge) - 40 * var(--nr-cold-unit)) 1.3%, calc(var(--nr-cold-edge) - 26 * var(--nr-cold-unit)) 1.5%, calc(var(--nr-cold-edge) - 14 * var(--nr-cold-unit)) 1.9%, var(--nr-cold-edge) 2.4%,
+        var(--nr-cold-edge) 98.6%, calc(var(--nr-cold-edge) - 13 * var(--nr-cold-unit)) 99%, calc(var(--nr-cold-edge) - 36 * var(--nr-cold-unit)) 99.3%, 54% 99.8%, 25% 100%, 6% 99.5%, 0 98.9%);
     }
   }
+  /* The empty book is on the table while the words are fetched, so only the words fade in over it. The first fade took
+     the whole book away and brought it back (Anders, 28 Dec 2026, "the flickering book"). */
+  [data-new-reader="1"]:not([data-nr-arrive]) .lab[data-new-reader="1"]:not([data-eink="true"]) .lab-page-wrap.is-first-reveal[data-nr-surface="spread"] {
+    animation: none;
+    & > :not(.nr-book, .nr-book-plate-host) { animation: lab-first-reveal .24s ease-out both; }
+  }
+  /* Dark has no board: the finished book is its two pages in the dim room, so nothing else is drawn first either. */
+  .lab[data-new-reader="1"]:not([data-eink="true"])[data-theme="dark"]:not([data-nr-ribbon]) .lab-page-wrap[data-nr-surface="spread"] .nr-book:not([data-nr-plate="ready"]) {
+    & > .nr-cloth, & > .nr-block, &::before, &::after { display: none; }
+    & > .nr-page.is-left > .nr-page-shade { background: linear-gradient(to left, #0005, #0001 2px, transparent 8px); }
+    & > .nr-page.is-right > .nr-page-shade { background: linear-gradient(to right, #0005, #0001 2px, transparent 8px); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-new-reader="1"]:not([data-nr-arrive]) .lab[data-new-reader="1"]:not([data-eink="true"]) .lab-page-wrap.is-first-reveal[data-nr-surface="spread"] > :not(.nr-book, .nr-book-plate-host) { animation: none; }
 }

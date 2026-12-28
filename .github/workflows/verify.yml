@@ -627,6 +627,11 @@ jobs:
       - name: A page turned back to in the previous chapter is still there after a reload
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-new-reader-turn-back.mjs --base http://127.0.0.1:3210
+      - name: Back is the exact reverse of forward on the two-page spread
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: |
+          node scripts/check-spread-back.mjs --only=manual
+          node scripts/check-spread-back.mjs --only=hamlet
       # Anders, 25 Dec 2026, on his own iPad: "doesnt open well". Safari's engine by touch, sideways and upright.
       - name: A book opens properly on an iPad, sideways and upright
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
@@ -648,6 +653,14 @@ jobs:
       - name: The desktop's soft leaf carries everything that stands on its pages
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-soft-leaf.mjs --base http://127.0.0.1:3210
+      # Anders, 27 Dec 2026, on a page pulled over by its edge: "soft looks nice".
+      - name: A page pulled by its edge shows the page it turns to, and moves nothing until it has turned
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        run: node scripts/check-new-reader-peel.mjs --base http://127.0.0.1:3210
+      # Anders, 28 Dec 2026: the title page comes up in the hand as every other page does.
+      - name: The title page is pulled over onto the book's first page
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        run: node scripts/check-new-reader-peel-title.mjs --base http://127.0.0.1:3210
       # Anders, 26 Dec 2026, on his iPhone: "the very first book opening didnt work"; "I can't peel the pick version page".
       - name: The phone's first opening draws its book, and its title page folds
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
@@ -1114,6 +1127,9 @@ jobs:
       - name: A first book opening does a later one's work under the motion (phone, Book mode, Scroll mode; ?opening=2)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-opening-first.mjs --out artifacts/new-reader/opening-first
+      - name: A book tapped on the shelf opens as that book when its page loads twice (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        run: node scripts/check-new-reader-opening-cut-short.mjs
       - name: 'Print: notes beside their words in both designs, and the reader keeps its place'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: |

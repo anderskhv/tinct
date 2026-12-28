@@ -52564,7 +52564,7 @@
    "fixture": {
     "id": "F290",
     "book": "bible",
-    "chapter": 930,
+    "chapter": 928,
     "edition": "bsb-en",
     "layout": "spread",
     "theme": "book",
@@ -52588,7 +52588,15 @@
      "steps": [
       {
        "do": "key",
-       "key": "ArrowLeft"
+       "key": "ArrowRight"
+      },
+      {
+       "do": "wait",
+       "ms": 1500
+      },
+      {
+       "do": "key",
+       "key": "ArrowRight"
       },
       {
        "do": "wait",

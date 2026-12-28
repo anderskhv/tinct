@@ -146,7 +146,8 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     // Scroll mounts several chapters together. Use the observer's initial
     // delivery before paint instead of forcing layout as each one mounts.
     // A paged turn needs the heading synchronously for its leaf copy.
-    if (!observer || (layout !== 'margin' && layout !== 'sideways')) fit()
+    // Once more in the type the first fit puts on it, which is narrower: the copy is taken before the observer looks.
+    if (!observer || (layout !== 'margin' && layout !== 'sideways')) { fit(); if (head.dataset.openingInk) fit() }
     observer?.observe(head)
     return () => {
       observer?.disconnect()

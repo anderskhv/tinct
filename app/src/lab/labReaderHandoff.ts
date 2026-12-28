@@ -1,4 +1,5 @@
-import { forgetOpeningEntry, hasOpeningEntry } from './firstVisitHistory'
+import { forgetOpeningEntry, hasOpeningEntry, keepOpeningEntry, openingEntryNow, type OpeningEntry } from './firstVisitHistory'
+import { libraryHost } from './readerFrame'
 import { sharedReaderEnabled } from './sharedReader/sharedReaderFlag'
 import { editionHold, isBookTemporarilyHeld } from '../data/editionAvailability'
 import { getBook } from '../data/bookRegistry'
@@ -320,16 +321,29 @@ function openingEntry(intent: ReaderHandoffIntent | null, params: URLSearchParam
       forgetOpeningEntry()
       return intent
     }
-    const history = window.history
     if (intent) {
-      if (pageFirstOpening) {
-        const { bookId, primaryEditionKey } = intent
-        history.replaceState({ ...history.state, tinctOpening: { bookId, primaryEditionKey } }, '')
-      } else forgetOpeningEntry()
+      const { bookId, primaryEditionKey } = intent
+      if (pageFirstOpening) keepOpeningEntry({ bookId, primaryEditionKey })
+      // A book already begun, opened over the library: loaded again before it is saved as the book being read, it would
+      // give way to the one read before it.
+      else if (libraryHost()) {
+        const at = intent.savedPlace, own = localPlace(bookId)
+        const here = !!at && !!own && own.sequentialChapter === at.chapterNumber && own.paragraphIndex === at.paragraphIndex && own.wordIndex === at.wordIndex
+        keepOpeningEntry({ bookId, primaryEditionKey, entered: true, begun: true, since: own?.updatedAt ?? 0, here }, intent)
+      }
+      else forgetOpeningEntry()
       return intent
     }
-    const opening = history.state?.tinctOpening
     if (!hasOpeningEntry()) return null
+    const opening = openingEntryNow() as OpeningEntry
+    // Cut short before a newer place of the book came, read here or from the account, a begun book opens where it would
+    // have: by the same hand-off, which the library page keeps. Without that page, only at a place this device has: any
+    // other, its first page too, would be saved over the account's.
+    if (opening.begun && !((localPlace(opening.bookId)?.updatedAt ?? 0) > (opening.since ?? 0))) {
+      const kept = libraryHost()?.opening
+      if (kept?.bookId === opening.bookId && kept.intent) return kept.intent
+      if (!opening.here || !localPlace(opening.bookId)) return null
+    }
     const resume = modernReturnHandoff(opening.bookId, opening.primaryEditionKey)
     pageFirstOpening = Boolean(resume && opening.entered !== true && !localPlace(opening.bookId))
     return resume
