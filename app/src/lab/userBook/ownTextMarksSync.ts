@@ -321,6 +321,8 @@ export class OwnTextMarksSync {
   private canonical: CanonicalMarks | null = null
   private invalidGeneration = false
   private refusedSeen = new Set<string>()
+  /** Come from the account and not in any list of the reader's since: missing from a list, they are not deleted, only not in it yet. */
+  private arriving = new Set<string>()
   constructor(readonly hex: string, readonly owner: string, readonly edition: UserBookEdition,
     private readonly token: () => Promise<string | null> = ownBookToken, private readonly fetchImpl: FetchLike = fetch,
     readonly fileId?: string | null) {
@@ -419,8 +421,13 @@ export class OwnTextMarksSync {
     this.keepRefused(all)
     const valid = marks.map(mark => textMarkOf(mark, this.hex, this.edition)).filter(mark => mark !== null)
     const ids = new Set(all.map(mark => mark.id))
-    const removed: Gone[] = trackRemovals ? current.items.filter((item): item is TextMark => !('gone' in item) && item.v === 'text-v1' && item.anchor.converter === this.edition.converter && !ids.has(item.id))
+    // Deleted: this device's record had it as drawn, the reader's list has had it, and now it is gone from the list. A
+    // mark that has only just come, or that a full device could not write down, is not (28 Dec 2026).
+    for (const id of ids) this.arriving.delete(id)
+    const drawn = new Set(current.marks.map(mark => mark.id))
+    const removed: Gone[] = trackRemovals ? current.items.filter((item): item is TextMark => !('gone' in item) && item.v === 'text-v1' && item.anchor.converter === this.edition.converter && !ids.has(item.id) && drawn.has(item.id) && !this.arriving.has(item.id))
       .map(item => ({ id: item.id, gone: true, u: Math.max(Date.now(), stamp(item) + 1) })) : []
+    if (trackRemovals) marks.push(...current.marks.filter(mark => this.arriving.has(mark.id)))
     const items = mergeTextItems(current.items, [...valid, ...removed])
     const changed = JSON.stringify(items) !== JSON.stringify(current.items)
     if (!changed && JSON.stringify(marks) === JSON.stringify(current.marks)) return true
@@ -563,6 +570,8 @@ export class OwnTextMarksSync {
       const marks = mergeIncomingLabMarks(old.marks, items, this.hex, this.edition).filter(mark => mark.bookId === userBookId(this.hex))
       const next = { marks, items, rev, dirty: old.dirty || JSON.stringify(items) !== JSON.stringify(remote) }
       if (!this.commitCanonical(next)) return false
+      const had = new Set(old.marks.map(mark => mark.id))
+      for (const mark of marks) if (!had.has(mark.id)) this.arriving.add(mark.id)
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENT, { detail: { bookId: userBookId(this.hex), items, edition: this.edition } }))
       return true
     }
