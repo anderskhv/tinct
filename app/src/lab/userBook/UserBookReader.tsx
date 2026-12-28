@@ -34,7 +34,7 @@ import { PDF_EDITION_PREFIX, readPdfTextPlace } from './pdfEditions'
 import { epubViewHere, readEpubPlace, type EpubView } from './epubView'
 import { registerFigureAssets } from '../labFigures'
 import { readLabHighlights } from '../labHighlights'
-import { adoptUnassignedOwnTextMarks, guardOwnTextMarks, listenOwnTextMarks, releaseOwnTextMarksGuard, startOwnTextMarksSync, unassignedOwnTextMarkCount, type OwnTextMarksSync } from './ownTextMarksSync'
+import { adoptUnassignedOwnTextMarks, guardOwnTextMarks, listenOwnTextMarks, releaseOwnTextMarksGuard, startOwnTextMarksSync, unassignedOwnTextMarkCount, type OwnTextMarksSync, type UnplacedNote } from './ownTextMarksSync'
 import { currentOwnBookMetadata, withOwnBookMetadata } from './ownBookMetadata'
 import { adoptUnassignedOwnTextCards, OwnTextCardsSync, unassignedOwnTextCardCount } from './ownTextCardsSync'
 import { allLegacyEpubNotebookItems, claimLegacyEpubAnnotations, migrateVerifiedLegacyEpubMarks, syncClaimedLegacyEpubPages, unclaimedLegacyEpubCount, type LegacyOwnEpubItem } from './legacyEpubMarks'
@@ -174,6 +174,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   const [marginPhone] = useState(() => phone && (sharedReader || typeof window !== 'undefined' && ownMarginPhone(window.location.search)))
   const [marginSearch, setMarginSearch] = useState(() => typeof window === 'undefined' ? '' : window.location.search)
   const [recoverableMarks, setRecoverableMarks] = useState(0)
+  const [unplaced, setUnplaced] = useState<UnplacedNote[]>([])
   const [recoverableCards, setRecoverableCards] = useState(0)
   const [unclaimedEpubMarks, setUnclaimedEpubMarks] = useState(0)
   const [legacyEpubItems, setLegacyEpubItems] = useState<LegacyOwnEpubItem[]>([])
@@ -195,6 +196,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   useEffect(() => {
     endCutShortConversion(hex)
     let live = true
+    setUnplaced([])
     const offEarlier: Array<() => void> = []
     let marks: OwnTextMarksSync | null = null
     let cards: OwnTextCardsSync | null = null
@@ -306,15 +308,19 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         // once, and they are drawn. The account can bring them long after the book has opened.
         const asked = new Set<number>(book.earlier ? [book.earlier.converter] : [])
         let queue: Promise<void> = Promise.resolve()
+        const wanted = () => new Set([...(marks?.unplaced() ?? []), ...(cards?.unplaced() ?? [])])
         const seek = () => {
           if (!live || !textCanMove(book.edition)) return
-          for (const converter of new Set([...(marks?.unplaced() ?? []), ...(cards?.unplaced() ?? [])])) {
+          const kept = [...(marks?.unplacedMarks() ?? []), ...(cards?.unplacedCards() ?? [])]
+          setUnplaced(before => JSON.stringify(before) === JSON.stringify(kept) ? before : kept)
+          for (const converter of wanted()) {
             if (asked.has(converter)) continue
             asked.add(converter)
-            queue = queue.then(() => live ? earlierPdfText(hex, owner, converter) : null).then(earlier => {
+            queue = queue.then(() => live && wanted().has(converter) ? earlierPdfText(hex, owner, converter) : null).then(earlier => {
               if (!live || !earlier) return
               knowEarlierText(book.edition, earlier)
               marks?.earlierTextKnown(); cards?.earlierTextKnown()
+              seek()
             }).catch(() => {})
           }
         }
@@ -438,7 +444,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     return () => registerFigureAssets(null)
   }, [images])
 
-  if (matches && state.status === 'ready') return <LabApp userBook={state.book} marginPhone={marginPhone || undefined} sharedReader={sharedReader || undefined} newReader={newReader || undefined} legacyOwnEpubItems={legacyEpubItems} ownCardController={state.cards} ownNotebookRecovery={sharedReader && owner && (recoverableCards + unclaimedEpubMarks + recoverableMarks > 0) ? <details className="lab-own-notebook-recovery"><summary>Review older saved entries</summary>
+  if (matches && state.status === 'ready') return <LabApp userBook={state.book} unplacedNotes={unplaced} marginPhone={marginPhone || undefined} sharedReader={sharedReader || undefined} newReader={newReader || undefined} legacyOwnEpubItems={legacyEpubItems} ownCardController={state.cards} ownNotebookRecovery={sharedReader && owner && (recoverableCards + unclaimedEpubMarks + recoverableMarks > 0) ? <details className="lab-own-notebook-recovery"><summary>Review older saved entries</summary>
     {sharedReader && owner && recoverableCards > 0 && <div role="status" className="lab-own-cards-recovery">
       <p>{recoverableCards} older {recoverableCards === 1 ? 'conversation is' : 'conversations are'} not yet linked to an account. If {recoverableCards === 1 ? 'it is' : 'they are'} yours, attach {recoverableCards === 1 ? 'it' : 'them'} to this account.</p>
       <button type="button" onClick={() => { if (adoptUnassignedOwnTextCards(hex, owner, state.fileId)) pageLocation().reload() }}>Attach older conversations</button>

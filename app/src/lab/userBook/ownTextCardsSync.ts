@@ -4,6 +4,7 @@ import { LAB_CHAT_MAX_MESSAGES_PER_BOOK, mergeChatConversations, parseChatConver
 import { cardConversationId } from '../marginPreview/marginPreviewCards'
 import { ownTextCardDraft, type OwnTextCardDraft, type SharedReaderCard } from '../sharedReader/sharedReaderCards'
 import { ownBookToken, type FetchLike } from './ownAccount'
+import type { UnplacedNote } from './ownTextMarksSync'
 import { userBookId } from './userBookId'
 import { userBookOwner } from './userBookStore'
 import { editionSource, type UserBookEdition } from './userEdition'
@@ -222,6 +223,12 @@ export class OwnTextCardsSync {
   unplaced(): number[] {
     const edition = this.edition
     return edition && this.isTrusted() ? [...new Set(this.state.items.flatMap(item => unplacedIn(item, edition) ? [(item as OwnTextCardDraft).anchor.converter] : []))] : []
+  }
+  /** Cards kept whose passage is not found in the open text (ownTextMarksSync.ts unplacedMarks). */
+  unplacedCards(): UnplacedNote[] {
+    const edition = this.edition
+    return edition && this.isTrusted() ? this.state.items.filter((item): item is OwnTextCardDraft => unplacedIn(item, edition) && !!(item as OwnTextCardDraft).turns.length)
+      .map(item => ({ id: item.id, kind: 'ai', text: item.text, note: item.turns[item.turns.length - 1].content })) : []
   }
   earlierTextKnown(): void { if (this.isTrusted()) this.replace() }
   isTrusted(): boolean {

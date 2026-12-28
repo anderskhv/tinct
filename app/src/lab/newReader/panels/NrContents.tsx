@@ -11,6 +11,7 @@ import { loadEdition } from '../../../data/editionLoader'
 import { registeredUserBook, userBookEditionKey } from '../../userBook/userBookSource'
 import { isUserBookId } from '../../userBook/userBookId'
 import type { LabChapter } from '../../labSource'
+import type { UnplacedNote } from '../../userBook/ownTextMarksSync'
 import { isLabChapterNote, type LabHighlight } from '../../labHighlights'
 import { highlightCreatedAt, highlightHasNote } from '../../labHighlightOrder'
 import { isCardTombstone } from '../../labChatHistory'
@@ -63,6 +64,8 @@ export interface NrContentsProps {
   conversations: ChatConversation[]
   highlights: LabHighlight[]
   chapterNotes?: LabHighlight[]
+  /** An own PDF's marks and cards whose words are not in the open text: shown here only. */
+  unplacedNotes?: readonly UnplacedNote[]
   historyStatus: 'loading' | 'ready' | 'unavailable'
   /** Open on the notes & highlights tab (production's Notebook) or straight in search (Ctrl+F). */
   notebook?: boolean
@@ -317,8 +320,10 @@ export function NrContents(props: NrContentsProps) {
     const order = new Map(chapters.map((chapter, index) => [chapter.number, index]))
     return [...marks, ...cards].sort((a, b) => (order.get(a.chapter) ?? 1e9) - (order.get(b.chapter) ?? 1e9) || a.at - b.at)
   }, [filter, highlights, chapterNotes, chats, chapters])
-  const nothingSaved = !highlights.length && !chapterNotes.length && !chats.filter(chat => !isCardTombstone(chat)).length
+  const unplaced = (props.unplacedNotes ?? []).filter(item => filter === 'all' || item.kind === (filter === 'notes' ? 'note' : filter === 'ai' ? 'ai' : 'highlight'))
+  const nothingSaved = !props.unplacedNotes?.length && !highlights.length && !chapterNotes.length && !chats.filter(chat => !isCardTombstone(chat)).length
   const notebookMarkdown = () => sharedNotebookMarkdown({ title: props.title, bookId, editionKey, highlights, chapterNotes, conversations: chats, chapterTitle, quote })
+    + (props.unplacedNotes?.length ? `\n## ${t('nr.notes.unplaced')}\n\n${props.unplacedNotes.map(item => [item.text && `> ${item.text.replace(/\n/g, '\n> ')}`, item.note].filter(Boolean).join('\n\n')).join('\n\n')}\n` : '')
   const copyAll = async () => {
     if (nothingSaved) return
     try { await navigator.clipboard.writeText(notebookMarkdown()); setFeedback(t('contents.notebookCopied')) }
@@ -436,7 +441,7 @@ export function NrContents(props: NrContentsProps) {
         </span>}
       </div>
       {feedback && <p className="nr-c-quiet" role="status"><i>{feedback}</i></p>}
-      {!entries.length && props.historyStatus !== 'loading' && <>
+      {!entries.length && !unplaced.length && props.historyStatus !== 'loading' && <>
         <p className="nr-c-quiet" data-testid="nr-notes-empty"><i>{emptyLine}</i></p>
         {filter === 'all' && <p className="nr-c-quiet" data-testid="nr-notes-empty-hint"><i>{t('nr.notes.emptyHint')}</i></p>}
       </>}
@@ -464,6 +469,14 @@ export function NrContents(props: NrContentsProps) {
         {group.items.map(entry => renderEntry(entry))}
       </section>)}
       {entries.length > notesLimit && (!nrMarking || entries.length <= nrMarking.NR_NOTES_FOLD) && <button type="button" className="nr-c-smore is-centre" onClick={() => setNotesLimit(limit => limit + SHOW_STEP)}>{t('nr.notes.showMore', { n: entries.length - notesLimit })}</button>}
+      {unplaced.length > 0 && <section className="nr-c-nhgroup" data-testid="nr-notes-unplaced">
+        <div className="nr-c-nhh"><i>{t('nr.notes.unplaced')}</i></div>
+        {unplaced.map(item => <div key={item.kind + item.id} className="nr-c-entry" data-kind={item.kind}>
+          <span className={`nr-c-type${item.kind === 'note' ? ' is-note' : ''}`}>{item.kind === 'ai' ? t('nr.notes.filterAi') : t(item.kind === 'note' ? 'nr.notes.type.note' : 'nr.notes.type.highlight')}</span>
+          <span className="nr-c-body">{item.text && <span className={`nr-c-nq${item.note ? ' is-quote' : ''}`}>{item.note ? `“${item.text}”` : item.text}</span>}
+            {item.note && <span className={`nr-c-nn ${item.kind === 'ai' ? 'is-ai' : 'is-mine'}`}>{item.note}</span>}</span>
+        </div>)}
+      </section>}
     </>
   }
 
