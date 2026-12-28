@@ -12,6 +12,7 @@
  *   F342: the reference's `bt long` and `bt long2`).
  */
 import type { ReaderText } from '../../../../i18n/readerCopy'
+import { repeatsNumber } from '../../core/text'
 
 const UNIT_WORD = /^\s*(chapter|book|letter|act|part|canto|scene|psalm|psalms|kapitel|bog|brev|prologue|epilogue|preface|introduction|volume)\b/i
 /** A play's act or scene named as a title ("First Act.", "Act the First", "Scene II", "Prologue"): its own unit. */
@@ -28,8 +29,8 @@ export function edgeChapterParts(title: string, chapterNumber: number): { number
   const trimmed = title.trim()
   if (!trimmed || /\s[—–]\s/.test(trimmed) || UNIT_WORD.test(trimmed) || ACT_TITLE.test(trimmed)) return null
   const prefixed = PREFIX.exec(trimmed)
-  if (prefixed) return { number: prefixed[1], name: prefixed[2].trim() }
-  if (/^\d+$/.test(trimmed)) return null
+  if (prefixed) return repeatsNumber(prefixed[2], prefixed[1]) ? null : { number: prefixed[1], name: prefixed[2].trim() }
+  if (/^\d+$/.test(trimmed) || repeatsNumber(trimmed, chapterNumber)) return null
   return { number: String(chapterNumber), name: trimmed }
 }
 
