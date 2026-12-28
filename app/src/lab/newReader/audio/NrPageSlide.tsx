@@ -294,8 +294,10 @@ export class NrPageSlide extends Component<SlideProps> {
     if (!front && (!margin && !target.closest('.lab-passage') || !edge && !link && target.closest('button, a, input, textarea, select') || margin && !this.props.onEdge?.(0))) return
     // A page still coming down is put down at once: the next one can be taken straight away.
     // Turned only now, under the finger, the text it touched is gone and the passage never hears this press: it is ours.
-    const early = !!this.fold && !this.fold.turned
+    // Kept by the turn, the same line takes the new page's words, and the passage does hear it: one tap turned twice.
+    const pending = !!this.fold && !this.fold.turned
     if (!this.finishFold()) return
+    const early = pending && !target.isConnected
     this.press = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, word: !early && !(event as NrPaperPress).nrPaper && !!target.closest('.lab-hearing-line'), margin: margin || early, edge, link: link || front && !!target.closest('button, a'), front, target, trail: [{ at: event.timeStamp, x: event.clientX }] }
   }
 
