@@ -860,6 +860,9 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   column-gap: var(--desktop-gutter, 100px);
   padding: var(--desktop-pad-top, 70px) var(--desktop-pad-x, 74px) var(--desktop-pad-bottom, 65px);
 }
+/* The same chapter laid out again for a new shape: no flash on a quick one, and nothing here takes a tap. */
+[data-new-reader="1"] .nr-loading-layer.is-relayout { pointer-events: none; animation: nr-phone-edition-delay 400ms step-end; }
+[data-new-reader="1"] .nr-loading-layer.is-single { grid-template-columns: 1fr; }
 [data-new-reader="1"] .nr-loading-leaf { position: relative; overflow: hidden; }
 /* The outgoing chapter is not shown under the bars; the text replaces them with no motion when it arrives. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-loading="true"] > .lab-passage { visibility: hidden; }
