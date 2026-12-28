@@ -579,8 +579,8 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
     const plan = this.spokenPlans.get(page)
     if (plan) {
       const rendered = pdfNarrationRenderedWord(plan, wordIndex!)
-      const tail = plan.tails?.get(wordIndex!)
-      return rendered === null ? null : { page, wordIndex: rendered, ...(tail === undefined ? {} : { tailIndex: tail }), text: plan.source }
+      const tails = plan.tails?.get(wordIndex!)
+      return rendered === null ? null : { page, wordIndex: rendered, ...(tails ? { tails } : {}), text: plan.source }
     }
     const text = this.pageTexts.get(page)
     return text ? { page, wordIndex: wordIndex!, text } : null

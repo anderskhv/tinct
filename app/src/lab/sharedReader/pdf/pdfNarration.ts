@@ -59,8 +59,8 @@ export interface PdfNarrationPlan {
   text: string
   /** Per spoken token, the rendered word index it is (-1 for an inserted word). */
   words: number[]
-  /** A word broken at a line's end is one token: the rendered word its second half is. */
-  tails?: ReadonlyMap<number, number>
+  /** A word broken at a line's end is one token: the rendered words its second half is printed as. */
+  tails?: ReadonlyMap<number, readonly number[]>
   /** The rendered page extraction the indices refer to (items' str joined by spaces, trimmed). */
   source: string
   skipped: Array<{ text: string; reason: PdfNarrationSkipReason }>
@@ -724,6 +724,11 @@ const captioned = (seg: Seg) => !!seg.caption || CAPTION.test(seg.text)
 const titleOver = (before: Seg | undefined, a: Seg, b: Seg) => a.size - b.size > 0.05 * a.size && !captioned(b)
   && (b.top - a.bottom) - (before && continues(before, a) ? a.top - before.bottom : 0) > 0.4 * a.size
 
+/** Whether a word broken at the end of `a` can go on at the head of `b`: the line under it, or the next column's first. Not
+ *  what stands beside it. */
+const wraps = (a: Seg, b: Seg) => Math.abs(b.size - a.size) <= a.size * 0.15
+  && (b.base > a.base + a.size * 0.5 ? a.x < b.x2 && b.x < a.x2 : b.base < a.base - a.size * 0.5 && b.x > a.x)
+
 /** The plan for one page: what is spoken, in order, and what is not and why. */
 export type PdfHyphenatedWords = { words: ReadonlySet<string>; prefixes: ReadonlySet<string> }
 /** The converter's rule (pdf-text.js hyphenatedWords): "self-evident" printed inside a line keeps its hyphen where a line
@@ -798,10 +803,10 @@ export function pdfNarrationPlan(page: PdfNarrationPageInput, context: PdfNarrat
   }
   // Contents entries stay a plain list (their page numbers are left out, rule 6).
   const contentsLines = new Set(segs.filter(seg => seg.words.some(w => w.skip === 'contents page number')).map(seg => seg.line))
-  const tokens: string[] = [], map: number[] = [], tails = new Map<number, number>()
+  const tokens: string[] = [], map: number[] = [], tails = new Map<number, number[]>()
   const hyphenated = context.hyphenated ?? pdfHyphenatedWords([page])
   /** The token a line of text ended on: the next line's first word may be its second half. */
-  let lineEnd = -1
+  let lineEnd = -1, lineOf: Seg | null = null
   const firstSpoken = (seg: Seg) => seg.prefix ?? seg.words.find(w => !w.skip)?.text ?? ''
   ordered.forEach((seg, i) => {
     if (seg.prefix) for (const word of seg.prefix.split(' ')) { tokens.push(word); map.push(-1) }
@@ -809,20 +814,20 @@ export function pdfNarrationPlan(page: PdfNarrationPageInput, context: PdfNarrat
     seg.words.forEach((w, k) => {
       if (w.skip) return
       // Rule 7: a piece of the word just spoken joins it; the token keeps the first piece's rendered word.
-      if (w.glue && said && said === seg.words[k - 1]) { tokens[tokens.length - 1] += w.text; said = w; return }
-      const joined = !spoke && !seg.prefix && lineEnd === tokens.length - 1 ? brokenWord(tokens[lineEnd] ?? '', w.text, hyphenated) : null
-      if (joined) { tokens[lineEnd] = joined; tails.set(lineEnd, w.index); spoke = true; said = w; return }
+      if (w.glue && said && said === seg.words[k - 1]) { tokens[tokens.length - 1] += w.text; tails.get(tokens.length - 1)?.push(w.index); said = w; return }
+      const joined = !spoke && !seg.prefix && lineEnd === tokens.length - 1 && lineOf && wraps(lineOf, seg) ? brokenWord(tokens[lineEnd] ?? '', w.text, hyphenated) : null
+      if (joined) { tokens[lineEnd] = joined; tails.set(lineEnd, [w.index]); spoke = true; said = w; return }
       tokens.push(w.text); map.push(w.index); spoke = true; said = w
     })
     if (seg.marker) { lineEnd = -1; return }
     if (!spoke) return
-    lineEnd = tokens.length - 1
+    lineEnd = tokens.length - 1; lineOf = seg
     // A heading ends where its block does: a full stop gives the voice its pause. A heading runs on into the
     // next line when that line opens in the same type right below it (a lead-in sentence wrapping).
     const next = ordered[i + 1]
     const end = seg.frags[seg.frags.length - 1]
     const last = tokens[tokens.length - 1]
-    if (next && brokenWord(last, firstSpoken(next), hyphenated)) return
+    if (next && wraps(seg, next) && brokenWord(last, firstSpoken(next), hyphenated)) return
     if (next && headingLike(seg, body) && end.size >= seg.size * 0.9
       && !(next.frags.length && Math.abs(next.frags[0].size - end.size) <= end.size * 0.1 && next.top - seg.bottom < seg.size * 0.8)
       && tokens.length && !/[.!?:;,…]$/u.test(last)) tokens[tokens.length - 1] += '.'
@@ -862,7 +867,7 @@ export function pdfNarrationSpokenIndex(plan: Pick<PdfNarrationPlan, 'words' | '
   if (!Number.isInteger(rendered) || rendered < 0 || !plan.words.length) return null
   const exact = plan.words.indexOf(rendered)
   if (exact >= 0) return exact
-  for (const [token, tail] of plan.tails ?? []) if (tail === rendered) return token
+  for (const [token, tail] of plan.tails ?? []) if (tail.includes(rendered)) return token
   const tokens = plan.text.split(' '), source = plan.source.match(/\S+/gu) ?? []
   if (rendered >= source.length) return null
   let piece = -1
