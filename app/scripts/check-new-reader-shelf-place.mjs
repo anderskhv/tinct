@@ -8,6 +8,7 @@
  *   hamlet        a play, the same
  *   own           the reader's own EPUB, tapped on My shelf (a stand-in account)
  *   signed-in     the Bible again, with a stand-in account that has no place in it
+ *   unread        the Bible, with an account whose place in Genesis 20 cannot be read just then: opening alone saves nothing
  *   no-front      Frankenstein with the title page's code unreachable: its text shows, so its place is saved
  * On a phone, an iPad upright (Scroll) and sideways, and a desktop: at each step the stored place is the page's place.
  *   READER_ENGINES=chromium,webkit NEW_READER_DIST=<dir> SHELF_ONLY=bible,own node scripts/check-new-reader-shelf-place.mjs
@@ -29,7 +30,7 @@ const SCREENS = [
   { name: 'phone', agent: IPHONE, size: [390, 844] }, { name: 'iPad upright', agent: IPAD, size: [834, 1112], tablet: true },
   { name: 'iPad sideways', agent: IPAD, size: [1194, 790], tablet: true }, { name: 'desktop', size: [1440, 900] },
 ]
-const CASES = ['bible', 'frankenstein', 'hamlet', 'own', 'signed-in', 'no-front'].filter(name => !process.env.SHELF_ONLY || process.env.SHELF_ONLY.split(',').includes(name))
+const CASES = ['bible', 'frankenstein', 'hamlet', 'own', 'signed-in', 'unread', 'no-front'].filter(name => !process.env.SHELF_ONLY || process.env.SHELF_ONLY.split(',').includes(name))
 const ref = fs.readdirSync(path.join(dist, 'assets')).filter(file => file.endsWith('.js')).map(file => /https:\/\/([a-z0-9]+)\.supabase\.co/.exec(fs.readFileSync(path.join(dist, 'assets', file), 'utf8'))?.[1]).find(Boolean)
 const bytes = Buffer.from(makeNumberedEpub()), sha256 = createHash('sha256').update(bytes).digest('hex'), hex = sha256.slice(0, 24), USER = '11111111-1111-4111-8111-111111111111'
 let failed = 0
@@ -60,8 +61,8 @@ const look = frame => frame.evaluate(hex => {
 for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(',')) {
   const browser = await playwright[engine].launch()
   const run = async ({ screen, name }) => {
-    const tag = `${engine} ${screen.name}, ${name}`, [width, height] = screen.size, account = name === 'own' || name === 'signed-in'
-    const id = name === 'signed-in' ? 'bible' : name === 'no-front' ? 'frankenstein' : name
+    const tag = `${engine} ${screen.name}, ${name}`, [width, height] = screen.size, account = ['own', 'signed-in', 'unread'].includes(name)
+    const id = name === 'signed-in' || name === 'unread' ? 'bible' : name === 'no-front' ? 'frankenstein' : name
     const context = await readerContext(browser, origin, { phone: !!screen.agent, scale: 1, ...(screen.agent ? { userAgent: screen.agent } : {}), viewport: { width, height } })
     if (screen.tablet) await context.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel' }); Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }) })
     await context.route(url => url.origin === origin && url.pathname === '/library', route => route.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(dist, 'lab/library_2/index.html'), 'utf8') }))
@@ -71,7 +72,7 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
     if (account) {
       const user = { id: USER, email: 'fixture@example.invalid', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
       await context.route(url => url.hostname.endsWith('.supabase.co'), route => route.fulfill({ json: new URL(route.request().url()).pathname.startsWith('/auth/') ? user : [] }))
-      await context.route(url => url.origin === origin && url.pathname === '/api/lab-position', route => { if (route.request().method() === 'PUT') uploads.push(route.request().postDataJSON()); return route.fulfill({ json: uploads.at(-1) ?? { books: {} } }) })
+      await context.route(url => url.origin === origin && url.pathname === '/api/lab-position', route => { if (route.request().method() === 'PUT') uploads.push(route.request().postDataJSON()); else if (name === 'unread') return route.fulfill({ status: 503, json: { error: 'unavailable' } }); return route.fulfill({ json: uploads.at(-1) ?? { books: {} } }) })
       await context.route(url => url.origin === origin && url.pathname.startsWith('/api/user-books'), route => {
         const at = new URL(route.request().url()).pathname
         if (at === '/api/user-books') return route.fulfill({ json: { books: name === 'own' ? [{ id: sha256.slice(0, 32), type: 'epub', sha256, name: 'span.epub', title: 'The Span of Accounts', author: '', size: bytes.length, createdAt: '2026-10-01T00:00:00Z', cover: null }] : [] } })
@@ -101,6 +102,11 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
       if (screen.agent) await cover.tap(); else await cover.click()
       let reader = await readerOf(page); await page.waitForTimeout(3500)
       const steps = [await look(reader).catch(async () => { reader = await readerOf(page); return look(reader) })]
+      if (name === 'unread') {
+        await page.waitForTimeout(9000)
+        const step = await look(reader); say(step.at === '1:0:0' && step.saved === null && uploads.length === 0, `${tag}: opened and left alone, nothing is saved over the account's place`, { step, uploads })
+        await context.close(); return
+      }
       let late = 0, text = 0
       for (let i = 0; i < 14 && text < 4; i++) {
         if (await reader.locator('[data-testid="continuous-reader"]').count()) { await page.mouse.move(width / 3, height / 2); if (engine === 'webkit' && screen.agent) await swipe(reader).catch(() => {}); else await page.mouse.wheel(0, 500) }

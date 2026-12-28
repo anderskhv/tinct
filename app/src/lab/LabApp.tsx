@@ -3037,6 +3037,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useLayoutEffect(() => {
     if (!readerHandoff || positionWritesSuspended || handoffActivatedRef.current) return
     handoffActivatedRef.current = true
+    // A first opening is not reading yet: its page 1 must not replace an account's place that could not be read.
+    if (newReader && firstOpeningForPage()) return
     notePlace('open-book', {
       sequentialChapter: book.chapterNumber,
       paragraphIndex: placeRef.current.paragraphIndex,
