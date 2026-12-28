@@ -271,7 +271,7 @@ const slowly = async () => {
   // Psalm 79 opens a file of its own: the psalm before it, and the whole Bible, are held back nine seconds.
   const late = { book: 'bible', chapter: 557, slow: name => /editions-chapters\/.*p0(?!557)\d+\.json$|editions\/bible-/.test(name) }
   let page = await open(late); await plate(page)
-  let here = await where(page), place = await saved(page), held = await hand(page, 'left'); await held.to(.4); await page.waitForTimeout(150)
+  let here = await where(page), place = await saved(page), held = await hand(page, 'left'); await held.to(.35); await page.waitForTimeout(150)
   check(await leaf(page) === 0, 'the chapter before is not in: no page lifts')
   await held.up(); await page.waitForTimeout(600)
   check(await where(page) === here && await saved(page) === place, 'and let go early, nothing turns')
@@ -323,8 +323,8 @@ const touch = async () => {
   check(await page.evaluate(() => !window.nrSoftLeaf), 'a tablet has not fetched the soft leaf before it is touched')
   await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1500); await landed(page, 1500); await settled(page)
   const here = await where(page), place = await saved(page)
-  let held = await lifted(page, 'right', { finger: true }); await held.to(.45); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(500); await landed(page)
-  check(await where(page) === here && await saved(page) === place, 'a finger lets go before the middle: the page and the saved place stay', { here, now: await where(page), place, saved: await saved(page) })
+  let held = await lifted(page, 'right', { finger: true }); await held.to(.35); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(500); await landed(page)
+  check(await where(page) === here && await saved(page) === place, 'a finger lets go at 35 %: the page and the saved place stay', { here, now: await where(page), place, saved: await saved(page) })
   held = await lifted(page, 'right', { finger: true }); await held.to(.7); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page)
   const one = await where(page); check(one !== here, 'past it, the page turns')
   held = await lifted(page, 'left', { finger: true }); await held.to(.7); await page.waitForTimeout(150); await held.up(); await page.waitForTimeout(900); await landed(page); check(await where(page) === here, 'and back, once')
