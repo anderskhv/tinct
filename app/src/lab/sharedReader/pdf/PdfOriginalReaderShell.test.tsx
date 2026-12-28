@@ -1188,6 +1188,53 @@ it('follows the voice to its next page but never pulls a reader who scrolled awa
   expect(requestedPages).toEqual([2, 3, 4])
 })
 
+it('keeps a Play pressed before the PDF is ready, and starts the voice once it is', () => {
+  const listen = vi.fn()
+  const shell = (services?: PdfOriginalReaderServices, serviceStatus = 'Preparing highlights and AI…') => <PdfOriginalReaderShell title="Own PDF" owner="o" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={() => {}} services={services} serviceStatus={serviceStatus} onRetryServices={() => {}} />
+  const { rerender } = render(shell())
+  fireEvent.click(screen.getByRole('button', { name: 'Listen' }))
+  expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy()
+  rerender(shell(listenServices(idleAudio(), listen), ''))
+  expect(listen).toHaveBeenCalledTimes(1)
+  expect(listen).toHaveBeenCalledWith(1, 'A page with usable text.')
+})
+
+it('a Play taken back before the PDF is ready starts nothing', () => {
+  const listen = vi.fn()
+  const shell = (services?: PdfOriginalReaderServices) => <PdfOriginalReaderShell title="Own PDF" owner="o" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={() => {}} services={services} serviceStatus="" />
+  const { rerender } = render(shell())
+  fireEvent.click(screen.getByRole('button', { name: 'Listen' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+  rerender(shell(listenServices(idleAudio(), listen)))
+  expect(listen).not.toHaveBeenCalled()
+})
+
+it('says why Play cannot start when the PDF\'s account copy is out of reach, and offers another try', () => {
+  const retry = vi.fn()
+  render(<PdfOriginalReaderShell title="Own PDF" owner="o" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={() => {}} serviceStatus="This PDF could not connect to your account. Try again." onRetryServices={retry} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Listen' }))
+  expect(screen.getByText(/Reading aloud needs this PDF in your account/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(retry).toHaveBeenCalledTimes(1)
+})
+
+it('gives the pages drawn before the account answered to the services that come up later', () => {
+  const setPdfPageText = vi.fn()
+  const shell = (services?: PdfOriginalReaderServices) => <PdfOriginalReaderShell title="Own PDF" owner="o" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={() => {}} services={services} />
+  const { rerender } = render(shell())
+  rerender(shell({ ...listenServices(idleAudio()), setPdfPageText }))
+  expect(setPdfPageText).toHaveBeenCalledWith(1, 'A page with usable text.', 3)
+})
+
+it('says in words why a Play did not start', () => {
+  const shell = (audio: ReturnType<typeof idleAudio>) => <PdfOriginalReaderShell title="Own PDF" owner="o" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={() => {}} services={listenServices(audio)} />
+  const { rerender } = render(shell(idleAudio()))
+  fireEvent.click(screen.getByRole('button', { name: 'Listen' }))
+  rerender(shell(idleAudio({ problem: 'There is no text to read aloud here.' })))
+  expect(screen.getByText('There is no text to read aloud here.')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Listen' })).toBeTruthy()
+})
+
 it('offers Listen from here on a selection while the PDF can be read aloud, starting the voice at the selected words', () => {
   const listenAt = vi.fn(async () => true)
   const { rerender } = render(<PdfOriginalReaderShell title="Own PDF" owner="o" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={() => {}} services={{ ...listenServices(idleAudio()), listenAt }} />)

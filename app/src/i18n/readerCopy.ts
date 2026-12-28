@@ -96,7 +96,7 @@ export const READER_COPY = {
   'sheet.textSize': { en: 'Text size', da: 'Tekststørrelse' },
   'sheet.bookFormat': { en: 'Book format', da: 'Bogformat' },
   'sheet.tinctBook': { en: 'Tinct book', da: 'Tinct-bog' },
-  'sheet.originalPages': { en: 'Original pages', da: 'Originale sider' },
+  'sheet.originalPages': { en: 'Original PDF', da: 'Original PDF' },
   'sheet.originalPagesHint': { en: 'Return to the PDF at this reading place.', da: 'Tilbage til PDF’en på dette sted.' },
   'sheet.inAiSettings': { en: 'In AI settings', da: 'Under AI-indstillinger' },
   'sheet.none': { en: 'None', da: 'Ingen' },

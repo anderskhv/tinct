@@ -23,7 +23,7 @@ vi.mock('../useLabListen', () => ({
     return {
       ...player.state, buffering: false, isPending: () => player.state.pending, speed: 1, chapterTime: 0, chapterDuration: 0, clipIndex: 0, currentTime: 0,
       start: call('start'), startAtPlace: call('startAtPlace'), seekToPlace: call('seekToPlace'), pause: call('pause'), dismissNarration: call('dismissNarration'),
-      resume: () => true, stop: call('stop'), handoffChapter: call('handoffChapter'), seek: call('seek'), seekChapter: call('seekChapter'), setSpeed: call('setSpeed'),
+      resume: () => true, stop: call('stop'), handoffChapter: call('handoffChapter'), seek: call('seek'), seekChapter: call('seekChapter'), setSpeed: call('setSpeed'), unlockPlayback: call('unlockPlayback'),
     }
   },
 }))
@@ -127,6 +127,37 @@ describe('useMarginListen with an own book', () => {
     player.state = { ...player.state, narration: { status: 'idle' } }
     rerender()
     expect(result.current.snapshot()).toMatchObject({ available: false, open: false })
+  })
+
+  it('the browser refusing to start the sound keeps Play for another tap', async () => {
+    const { result, rerender } = mount()
+    await ready()
+    player.state = { ...player.state, src: 'blob:clip', narration: { status: 'error', paragraphIndex: 0, message: 'Tap to play', reason: 'playback' } }
+    rerender()
+    expect(result.current.snapshot()).toMatchObject({ available: true, status: 'error', open: true })
+    expect(player.calls).not.toContainEqual(['dismissNarration'])
+  })
+
+  it('unlocks the sound inside the tap, before the text is read', async () => {
+    const { result } = mount()
+    await ready()
+    act(() => result.current.attachOwn!(frameText()))
+    player.calls.length = 0
+    act(() => result.current.play({ chapterNumber: 2, paragraphIndex: 0, wordIndex: 0 }))
+    expect(player.calls[0]).toEqual(['unlockPlayback', true])
+  })
+
+  it('Play works again on a page that was passed over the first time', async () => {
+    const { result } = mount()
+    await ready()
+    const chapter = vi.fn(async (n: number) => ({ number: Math.max(2, n), title: 'p', paragraphs: ['Words to read.'] }))
+    act(() => result.current.attachOwn!({ chapters: () => chapters, chapter }))
+    const starts = () => player.calls.filter(([name]) => name === 'startAtPlace').length
+    const before = starts()
+    act(() => result.current.play({ chapterNumber: 1, paragraphIndex: 0, wordIndex: 0 }))
+    await waitFor(() => expect(starts()).toBe(before + 1))
+    act(() => result.current.play({ chapterNumber: 1, paragraphIndex: 0, wordIndex: 0 }))
+    await waitFor(() => expect(starts()).toBe(before + 2))
   })
 
   it('another text opened in the frame: what was loaded from the last one goes', async () => {

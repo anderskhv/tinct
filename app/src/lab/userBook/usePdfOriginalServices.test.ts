@@ -217,6 +217,24 @@ it('hands real visible page text to the existing own-book narration player witho
   service.dispose()
 })
 
+it('a Play that finds nothing to read says so; the voice reaching the end of the book does not', async () => {
+  let source: { chapter: (page: number) => Promise<unknown> } | undefined
+  const play = vi.fn()
+  const player = { attachOwn: vi.fn(value => { source = value }), play, prime: vi.fn(), snapshot: () => ({ available: true }) }
+  const service = new PdfOriginalGeometry(HEX, OWNER, FILE, async () => null, vi.fn() as typeof fetch, player as never)
+  for (const page of [1, 2, 3]) service.setPdfPageText(page, '', 3)
+  expect(await source?.chapter(3)).toBeNull()
+  expect(service.audio?.problem).toBeUndefined()
+  await service.listenAt(1, null)
+  expect(player.prime).toHaveBeenCalled()
+  expect(play).toHaveBeenCalledWith({ chapterNumber: 2, paragraphIndex: 0, wordIndex: 0 })
+  expect(await source?.chapter(2)).toBeNull()
+  expect(service.audio?.problem).toMatch(/no text to read aloud/)
+  await service.listenAt(1, null)
+  expect(service.audio?.problem).toBeUndefined()
+  service.dispose()
+})
+
 it('reads aloud only the main text of a PDF page, and the follow highlight lands only on words it reads', async () => {
   let snap: Record<string, unknown> = { available: true, playing: false }
   let source: { chapter: (page: number) => Promise<{ number: number; paragraphs: string[] } | null> } | undefined
@@ -292,6 +310,11 @@ it('starts the voice at a selected word, or at the first sentence that begins on
   // From the middle of the first line: the sentence that begins at "Second".
   await service.listenFromScreen([{ page: 3, words: [8, 9, 10, 11] }])
   expect(play).toHaveBeenLastCalledWith({ chapterNumber: 3, paragraphIndex: 0, wordIndex: 3 })
+  // Only page 1's footer on screen, or a sheet whose words are not there: the next words after it, or that sheet's own.
+  expect(await service.listenFromScreen([{ page: 1, words: [0, 1, 2, 3, 4, 5] }])).toBe(true)
+  expect(play).toHaveBeenLastCalledWith({ chapterNumber: 2, paragraphIndex: 0, wordIndex: 0 })
+  expect(await service.listenFromScreen([{ page: 1, words: [] }])).toBe(true)
+  expect(play).toHaveBeenLastCalledWith({ chapterNumber: 1, paragraphIndex: 0, wordIndex: 0 })
   service.dispose()
 })
 

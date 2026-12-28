@@ -447,7 +447,7 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
     const next = pdfSourcePlaceAt(clamp((event.clientY - box.top) / box.height, 0, 1) * sourceMap.total, sourceMap.heights)
     jump(next.page, next.frac)
   }
-  return <section className={`pdf-original ${phone ? 'pdf-original--phone' : 'pdf-original--desktop'}`} aria-label="Original PDF pages">
+  return <section className={`pdf-original ${phone ? 'pdf-original--phone' : 'pdf-original--desktop'}`} aria-label="Original PDF">
     {error && <p role="alert">{error}</p>}
     {!phone && pdf && <svg className="pdf-original__minimap" data-testid="pdf-source-minimap" viewBox="0 0 34 600" preserveAspectRatio="none" role="group" aria-label="PDF reading overview">
       <g role="slider" tabIndex={0} aria-label="Original PDF position" aria-valuemin={1} aria-valuemax={pdf.numPages} aria-valuenow={visible.page}
@@ -460,7 +460,7 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
         event.preventDefault()
         jump(event.key === 'Home' ? 1 : event.key === 'End' ? pdf.numPages : current + step)
       }}>
-      <title>Drag to move through original PDF pages</title>
+      <title>Drag to move through the original PDF</title>
       <rect width={34} height={600} fill="transparent" />
       {mapLines.map((line, index) => <line key={index} x1={line.left} x2={line.right} y1={line.y + .5} y2={line.y + .5} className="pdf-original__map-line" />)}
       <rect x={.5} y={mapPosition * 600} width={33} height={Math.max(4, Math.min(600 - mapPosition * 600, viewportHeight / sourceMap.total * 600))} rx={4} className="pdf-original__map-window" />
