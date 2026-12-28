@@ -10,7 +10,7 @@ import type { PdfOriginalPage } from './PdfOriginalSurface'
 type Item = Awaited<ReturnType<PdfOriginalPage['getTextContent']>>['items'][number]
 type View = { width: number; height: number; transform: number[] }
 type Ops = { fnArray: number[]; argsArray: unknown[] }
-type OpsPage = PdfOriginalPage & { getOperatorList?: () => Promise<Ops> }
+type OpsPage = PdfOriginalPage & { getOperatorList?: () => Promise<Ops>; _intentStates?: Map<unknown, { operatorList?: Ops & { lastChunk?: boolean } | null }> }
 /** A word's edge on a line at `y` (fractions of the page): where the recognised box had it, and where the ink has it. */
 type Edge = { y: number; from: number; to: number }
 type Ink = { data: Uint8ClampedArray; width: number; height: number; dark: number }
@@ -80,7 +80,9 @@ export async function fitPdfScanText(sheet: Element, layer: HTMLElement, canvas:
   edges.delete(sheet)
   const readOps = (page as OpsPage).getOperatorList
   if (!readOps || !items.length) return
-  const list = await readOps.call(page).catch(() => null)
+  // What the page was just drawn from, when pdf.js still has it: asking for the list again opens the page's picture twice.
+  const drawn = [...(page as OpsPage)._intentStates?.values() ?? []].find(state => state.operatorList?.lastChunk)?.operatorList
+  const list = drawn ?? await readOps.call(page).catch(() => null)
   if (!list || !pdfPageIsScan(list, view)) return
   const ink = pageInk(canvas), bounds = layer.getBoundingClientRect()
   if (!ink || !bounds.width || !bounds.height) return

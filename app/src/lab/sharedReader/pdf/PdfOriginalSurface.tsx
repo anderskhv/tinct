@@ -20,6 +20,7 @@ export interface PdfOriginalPage {
   getViewport(options: { scale: number }): { width: number; height: number; scale: number; transform: number[] }
   render(options: { canvasContext: CanvasRenderingContext2D; viewport: unknown }): { promise: Promise<void>; cancel?: () => void }
   getTextContent(): Promise<{ items: TextItem[] }>
+  cleanup?(): unknown
 }
 export interface PdfOriginalDocument {
   numPages: number
