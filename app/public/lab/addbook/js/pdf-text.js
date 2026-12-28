@@ -1107,7 +1107,9 @@
     // is used nowhere else in the book.
     const used = new Map();
     for (const l of documented.lines) for (const w of l.text.split(/\s+/)) used.set(w, (used.get(w) || 0) + 1);
-    const noise = l => scanned && l.kind !== 'line' && l.kind !== 'figure' && l.words <= 4 && l.text.split(/\s+/).filter(Boolean).every(w => /\p{L}/u.test(w) ? /[\d^>|<{}\\]|\p{L}[)(\]]/u.test(w) && used.get(w) === 1 : !/^\d{1,4}$/.test(w));
+    // The last word of a paragraph with its note's number on it ("deputies.”!3", "rible.>") is no noise.
+    const unmarked = w => rules >= 11 ? w.replace(/(\p{L}{3}[.,;:!?”’"')\]]+)[^\p{L}\s]{1,3}$/u, '$1') : w;
+    const noise = l => scanned && l.kind !== 'line' && l.kind !== 'figure' && l.words <= 4 && l.text.split(/\s+/).filter(Boolean).every(w => /\p{L}/u.test(w) ? /[\d^>|<{}\\]|\p{L}[)(\]]/u.test(unmarked(w)) && used.get(w) === 1 : !/^\d{1,4}$/.test(w));
     const lines = documented.lines.filter(l => !lists.has(l.n) && !junk.has(l) && !noise(l)).map(l => scanned && /\^| [1lV] /.test(l.text) ? { ...l, text: bang(l.text, true) } : l).filter(l => l.text);
     if (!lines.some(l => l.kind === 'body')) return null;
     const hyphenated = hyphenatedWords(lines);

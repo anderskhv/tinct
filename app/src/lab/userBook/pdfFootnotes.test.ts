@@ -83,6 +83,13 @@ describe('note numbers a scan misreads', () => {
     expect(last(['.1', '.2', '.3', '.4', '.5', '.6', '.7', '.8', '.9', '.!°', '.!!', '.!?', '.”!3', '.14'])).toEqual(
       ['to the end.¹', 'to the end.²', 'to the end.³', 'to the end.⁴', 'to the end.⁵', 'to the end.⁶', 'to the end.⁷', 'to the end.⁸', 'to the end.⁹', 'to the end.¹⁰', 'to the end.¹¹', 'to the end.¹²', 'to the end.”¹³', 'to the end.¹⁴'])
   })
+  it('do not take the last word of a paragraph with them when it stands alone on its line', () => {
+    const pages = Array.from({ length: 12 }, (_, k) => page(k + 1, column([...prose(5, k), `${PROSE[k % PROSE.length].slice(0, 60)} and so to the`, k === 4 ? 'deputies.\u201d!5' : k === 7 ? 'watchman.>' : `end of it.${k + 1}`, 'S33 t) VS>fyl', ...prose(4, k + 1)], 720))).map(item => ({ ...item, rows: item.rows.map(row => ({ ...row as object, ocr: true })) }))
+    const text = (rules: number) => bodyOf(convert(pages, rules)).join(' ')
+    expect([/deputies/, /watchman/].map(word => word.test(text(11)))).toEqual([true, true])
+    expect(text(11)).not.toContain('VS>fyl')
+    expect(/deputies/.test(text(10))).toBe(false)
+  })
   it('stay as they were read where two numbers fit', () => {
     const out = last(['.1', '.?', '.4', '.5', '.6', '.7', '.8', '.9', '.10', '.11', '.12'])!
     expect(out.slice(0, 3)).toEqual(['to the end.¹', 'to the end.?', 'to the end.⁴'])
