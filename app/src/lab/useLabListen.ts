@@ -69,6 +69,8 @@ export const NARRATION_HOLD_MAX_MS = 10 * 60_000
 export function narrationReloadDelayMs(attempt: number): number {
   return Math.min(15_000, 1_000 * 2 ** Math.max(0, attempt))
 }
+/** In front of the reader, the same recording is asked for again for this long (at 1, 3, 7, 15 and 30 seconds), then Retry shows. */
+export const NARRATION_VISIBLE_RETRY_MS = 30_000
 /** Failures no wait can fix: the reader has to act (sign in, reload) or there is nothing to play. */
 const NARRATION_FINAL_REASONS = new Set([
   'budget_exhausted', 'unauthenticated', 'not_configured', 'provider_auth', 'provider_payment',
@@ -555,6 +557,8 @@ export function useLabListen(options: UseLabListenOptions) {
   const systemPausedRef = useRef(false)
   /** Reloads of one clip after its audio failed to load: which URL, how many, since when. */
   const reloadRef = useRef<{ url: string; attempts: number; since: number } | null>(null)
+  /** The play request whose failed recording is loaded again on a timer (the page is visible). */
+  const reloadTimedRef = useRef<number | null>(null)
   const startHoldRef = useRef<(audio: HTMLAudioElement) => boolean>(() => false)
   const reloadClipRef = useRef<(audio: HTMLAudioElement) => boolean>(() => false)
   const runHoldRef = useRef<() => void>(() => {})
@@ -1817,7 +1821,8 @@ export function useLabListen(options: UseLabListenOptions) {
       try { audio.muted = primingMutedRef.current } catch { /* jsdom */ }
     }
     // `reload`: a stalled element loads the recording afresh (assigning src always reloads).
-    const sameSrc = !reload && sourcePlaysClip(audio.src, url)
+    // One whose load failed never plays again without it, whoever asks (Retry too).
+    const sameSrc = !reload && !audio.error && sourcePlaysClip(audio.src, url)
     // At an automatic boundary, pausing the ended element before assigning
     // the next source makes WebKit hand lock-screen ownership back to the
     // page. Preserve the active native media session and arm autoplay before
@@ -1880,6 +1885,8 @@ export function useLabListen(options: UseLabListenOptions) {
       () => requestIsCurrent(request) && playingRef.current,
     ).then(started => {
       if (!requestIsCurrent(request) || audio.src !== expectedSrc) return
+      // Its download failed and is on its way to being loaded again: not a refused start.
+      if (!started && reloadTimedRef.current === request) return
       switchingRef.current = false
       setPending(false)
       if (started) {
@@ -2077,34 +2084,40 @@ export function useLabListen(options: UseLabListenOptions) {
   /**
    * The playing recording failed to load (a car between cells). Load it again
    * from the same second, with back-off, holding the element with silence on
-   * a hidden page, for up to NARRATION_HOLD_MAX_MS. False leaves the ordinary
-   * visible error with Retry: a damaged file, a visible page's non-network
-   * error, a reader who paused, or a budget used up.
+   * a hidden page, for up to NARRATION_HOLD_MAX_MS; in front of the reader
+   * for NARRATION_VISIBLE_RETRY_MS. False leaves the ordinary visible error
+   * with Retry: a damaged file, a reader who paused, or a budget used up.
+   * WebKit reports a dropped or refused load as MEDIA_ERR_SRC_NOT_SUPPORTED,
+   * so that code is no verdict on the file.
    */
   reloadClipRef.current = (audio) => {
     if (!playingRef.current || userPausedRef.current || isNativeCapacitor()) return false
     const code = audio.error?.code
     // MEDIA_ERR_DECODE: the file itself is damaged; loading it again will not help.
     if (code === 3) return false
-    // WebKit also reports a dropped load as MEDIA_ERR_SRC_NOT_SUPPORTED; hidden, nobody can tap Retry.
-    if (code !== 2 && !pageHidden()) return false
     const index = clipIndexRef.current
     const clip = clipsRef.current[index]
     const url = clip?.kind === 'paragraph' ? clip.url : undefined
     if (!url) return false
     const now = waitClockMs()
     const prior = reloadRef.current?.url === url ? reloadRef.current : { url, attempts: 0, since: now }
-    if (now - prior.since > NARRATION_HOLD_MAX_MS) { reloadRef.current = null; return false }
+    const delay = narrationReloadDelayMs(prior.attempts)
+    const spent = pageHidden() ? now - prior.since > NARRATION_HOLD_MAX_MS : now - prior.since + delay > NARRATION_VISIBLE_RETRY_MS
+    if (spent) { reloadRef.current = null; return false }
     reloadRef.current = { ...prior, attempts: prior.attempts + 1 }
     const live = Number.isFinite(audio.currentTime) ? audio.currentTime : 0
     const time = live > 0 ? live : positionRef.current.clipIndex === index ? positionRef.current.time : 0
     positionRef.current = { clipIndex: index, time }
-    const delay = narrationReloadDelayMs(prior.attempts)
     const request = playRequestRef.current
     const run = () => { playClipRef.current(index, time, true) }
     if (pageHidden() && startHoldRef.current(audio)) {
       holdRef.current = { run, request, notBefore: now + delay }
     } else {
+      reloadTimedRef.current = request
+      // The failed load is over: a pause from here on is the phone's, and cancels the reload.
+      switchingRef.current = false
+      stallRef.current = null
+      setPending(true)
       setTimeout(() => {
         if (request === playRequestRef.current && playingRef.current && !userPausedRef.current) run()
       }, delay)
@@ -2248,7 +2261,7 @@ export function useLabListen(options: UseLabListenOptions) {
     if (!audio.src || isUnlockSource(audio) || isHoldSource(audio) || bridgeRef.current || interruptionRef.current || audio.ended) return
     const index = clipIndexRef.current
     const clip = clipsRef.current[index]
-    if (!clip || waitingForNarration(clip, audio)) return
+    if (!clip || waitingForNarration(clip, audio) || reloadTimedRef.current === playRequestRef.current) return
     const now = waitClockMs()
     const progress = progressRef.current
     if (progress.src !== audio.src) { progressRef.current = { src: audio.src, time: audio.currentTime || 0, at: now }; return }

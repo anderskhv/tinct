@@ -272,6 +272,97 @@ describe('a recording\'s link', () => {
   })
 })
 
+describe('a recording whose download fails while the page is in front of the reader (iPhone, 28 Dec 2026)', () => {
+  const two = ['One is read here.', 'Two is read here.']
+  const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+  const failing = (clip: string) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const voice: Voice = { asked: [] }
+    const p = player(two, voice)
+    let down = true
+    p.audio.dead = source => down && source.includes(clip)
+    /** Play, up to the first refused download: finding the words takes real time, which the clock here must not run past. */
+    const start = async () => { await p.at({ paragraphIndex: 0 }); await waitFor(() => expect(p.audio.playLog.length).toBeGreaterThan(0)) }
+    return { ...p, voice, start, back: () => { down = false }, tries: () => p.audio.playLog.filter(source => source.includes(clip)).length }
+  }
+  it('the first one: loaded again by itself, and the voice starts with it', async () => {
+    const p = failing('p0-c0')
+    await p.start()
+    await pass(3500)
+    expect(p.h.result.current.narration.status).not.toBe('error')
+    expect(p.h.result.current.pending).toBe(true)
+    p.back()
+    await pass(4000)
+    await p.hears('p0-c0')
+    expect(p.h.result.current.narration).toEqual({ status: 'idle' })
+    expect(p.voice.asked.filter(group => group === '0:0')).toHaveLength(1)
+  })
+  it('the next one: the voice goes on with it, nothing skipped', async () => {
+    const p = failing('p1-c0')
+    await p.start()
+    await p.hears('p0-c0')
+    await pass(100)
+    act(() => { p.audio.finish() })
+    await pass(2000)
+    p.back()
+    await pass(2000)
+    await p.hears('p1-c0')
+    expect(p.h.result.current.clipIndex).toBe(1)
+    expect(p.onChapterComplete).not.toHaveBeenCalled()
+  })
+  it('part-way through: on from the same second', async () => {
+    const p = failing('p0-c0')
+    p.back()
+    await p.start()
+    await p.hears('p0-c0')
+    p.audio.currentTime = 6
+    p.audio.error = { code: 4 }
+    act(() => { p.audio.dispatchEvent(new Event('error')) })
+    await pass(1100)
+    await p.hears('p0-c0')
+    act(() => { p.audio.dispatchEvent(new Event('loadedmetadata')) })
+    expect(p.audio.currentTime).toBe(6)
+  })
+  it('for good: six tries in about half a minute, then Retry, and Retry starts it', async () => {
+    const p = failing('p0-c0')
+    await p.start()
+    await pass(29_000)
+    expect(p.h.result.current.narration.status).not.toBe('error')
+    await pass(40_000)
+    expect(p.h.result.current.narration).toMatchObject({ status: 'error', reason: 'playback' })
+    expect(p.h.result.current.playing).toBe(false)
+    expect(p.h.result.current.pending).toBe(false)
+    const loads = p.tries()
+    await pass(60_000)
+    expect(p.tries()).toBe(loads)
+    p.back()
+    act(() => { p.h.result.current.retryNarration() })
+    await p.hears('p0-c0')
+  })
+  it('a pause by the reader meanwhile stays a pause', async () => {
+    const p = failing('p0-c0')
+    await p.start()
+    await pass(500)
+    act(() => { p.h.result.current.pause() })
+    p.back()
+    await pass(60_000)
+    expect(p.audio.paused).toBe(true)
+    expect(p.h.result.current.playing).toBe(false)
+    expect(p.h.result.current.narration.status).not.toBe('error')
+  })
+  it('a pause by the phone meanwhile stays a pause', async () => {
+    const p = failing('p0-c0')
+    await p.start()
+    await pass(500)
+    act(() => { p.audio.paused = true; p.audio.dispatchEvent(new Event('pause')) })
+    p.back()
+    await pass(60_000)
+    expect(p.audio.paused).toBe(true)
+    expect(p.h.result.current.playing).toBe(false)
+    expect(p.h.result.current.pending).toBe(false)
+  })
+})
+
 describe('Play on the lock screen', () => {
   const two = ['One is read here.', 'Two is read here.']
   it('after iOS dropped the media with an error: the same tap loads it again at the same second', async () => {

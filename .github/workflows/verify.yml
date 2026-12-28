@@ -1125,6 +1125,10 @@ jobs:
       - name: The wait for the voice shows on the phone (the ribbon's ring in ink, the bar's wait; Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-audio-wait.mjs --out artifacts/new-reader/audio-wait
+      # 28 Dec 2026 (Anders's iPhone): one failed download in the first minute after Play stopped the voice for good.
+      - name: A recording whose download fails is loaded again, and the voice goes on (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-narration-download-fails.mjs
       # Same day: "my first book opening on phone was rather choppy, my second one was smooth", and the same asked for the
       # desktop. Behind ?opening=2, a first opening in a fresh profile and a later one, on the phone and in the desktop's
       # Book and Scroll modes: the book does not move before the reader is laid out, and under the motion nothing comes
