@@ -58735,15 +58735,17 @@
      "drawn": "This PDF has no recognised text, so it opens as its original pages only."
     },
     {
-     "text": "open its pages",
-     "status": "new"
+     "text": "Open the original PDF",
+     "status": "new",
+     "drawn": "open its pages",
+     "note": "Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it."
     },
     {
      "text": "back to your books",
      "status": "new"
     },
     {
-     "text": "Original pages",
+     "text": "Original PDF",
      "status": "production",
      "source": "app/src/lab/labSuperMenu.ts:36 (the name of the view)"
     }
@@ -58795,7 +58797,7 @@
     },
     {
      "shows": "Header \"Your books · Survey 1911 (scan) ∨\"",
-     "build": "\"Survey 1911 (scan) · Original pages\", no ∨: the title slot holds the PDF's title and the second part names the state",
+     "build": "\"Survey 1911 (scan) · Original PDF\", no ∨: the title slot holds the PDF's title and the second part names the state",
      "rule": "rule 4.8"
     },
     {
@@ -59164,9 +59166,10 @@
      "source": "app/src/lab/LabSuperButton.tsx (the t mark)"
     },
     {
-     "text": "Turn your phone sideways to read the original pages.",
+     "text": "Turn your phone sideways to read the original PDF.",
      "status": "new",
-     "note": "Production's hint is \"Turn your phone sideways to read the page larger.\" (PdfRotateHint.tsx:24), a dismissible hint over the pages. Here it is the whole state: the pages are not drawn on a phone held upright."
+     "drawn": "Turn your phone sideways to read the original pages.",
+     "note": "Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it. Production's hint is \"Turn your phone sideways to read the page larger.\" (PdfRotateHint.tsx:24), a dismissible hint over the pages. Here it is the whole state: the pages are not drawn on a phone held upright."
     }
    ],
    "copy_rulings": [

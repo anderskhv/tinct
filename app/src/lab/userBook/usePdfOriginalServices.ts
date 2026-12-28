@@ -242,6 +242,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
     const engine = await loadPdfEngine()
     const pdf = await openPdfOriginalBytes(bytes, engine.pdfjs as unknown as Parameters<typeof openPdfOriginalBytes>[1])
     try {
+      this.pages ||= pdf.numPages
       if (page > pdf.numPages) return ''
       const content = await (await pdf.getPage(page)).getTextContent()
       const text = content.items.map(item => item.str).join(' ').trim()
@@ -466,8 +467,11 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
    * that is not read (a table, a link) starts at the next word read after it, and past the page's last, the next page.
    */
   listenAt = async (page: number, rendered: number | null): Promise<boolean> => {
-    if (!this.trusted() || !this.player || this.player.snapshot().available === false || !Number.isInteger(page) || page < 1 || page > this.pages) return false
+    if (!this.trusted() || !this.player || this.player.snapshot().available === false || !Number.isInteger(page) || page < 1 || this.pages && page > this.pages) return false
     this.player.prime?.()
+    // No page drawn yet (a phone held upright): reading this one also tells how many there are.
+    if (!this.pages) await this.loadPageText(page).catch(() => '')
+    if (!this.pages) { this.sayListenProblem(PDF_LISTEN_UNREAD); return false }
     const found = await this.planFor(page).catch(() => undefined)
     if (found === undefined) { this.sayListenProblem(PDF_LISTEN_UNREAD); return false }
     if (!found) return this.startAt(Math.min(this.pages, page + 1), 0)

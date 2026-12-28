@@ -158,7 +158,6 @@ const PDF_NOTEBOOK_FILTERS: Array<[PdfNotebookFilter, string]> = [['ai', 'AI'], 
 // Back from an own PDF is to My shelf, where the reader's own books are ("My private uploads"), not the library's front
 // (tester, 9 Nov 2026: "dropped back to the main page with all the books").
 const OWN_SHELF_HREF = USER_BOOKS_SHELF_URL.replace('#', '?sharedReader=1#')
-const PLAY_SIDEWAYS = 'Turn your phone sideways to listen to the original PDF.'
 const PLAY_NEEDS_ACCOUNT = 'Reading aloud needs this PDF in your account, and it could not be reached.'
 const LISTEN_GONE = 'Read aloud is not available for this book right now.'
 type Pane = 'menu' | 'contents' | 'reading' | 'book' | 'audio' | 'notebook' | 'switcher' | null
@@ -527,10 +526,12 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const playAudio = () => {
     listenTried.current = true
     if (status && status === listenProblem) setStatus('')
-    if (nrUpright && !pages) { setStatus(PLAY_SIDEWAYS); return }
     if (!services && pdfServicesFailed(serviceStatus)) { setStatus(PLAY_NEEDS_ACCOUNT); return }
-    if (!services || !pages) { setPlayWanted(true); return }
+    if (!services || (!pages && !nrUpright)) { setPlayWanted(true); return }
     const paused = services?.audio?.paused ? services.audio.page : null
+    // A phone held upright in the new reader draws no pages, and still listens (Anders, 28 Dec 2026).
+    if (nrUpright && paused && services.audio?.resume?.()) { setRevision(n => n + 1); return }
+    if (nrUpright && !pages && services.listenAt) { void services.listenAt(place.page, null); return }
     if (paused) {
       const sheet = scrollHost?.querySelector(`.pdf-original__page[data-page="${paused}"]`)
       if (sheet && boxOnScreen(sheet.getBoundingClientRect(), readerView()) && services?.audio?.resume?.()) { setRevision(n => n + 1); return }
@@ -546,16 +547,18 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const [ribbonBox, setRibbonBox] = useState<{ left: number; width: number } | null>(null)
   useLayoutEffect(() => {
     if (!ribbonUp) return
+    // Set only when it differs: this runs at every render, and with the pages just coming back a set of the same looped (28 Dec 2026).
+    const put = (left: number, width: number) => { if (ribbonBox?.left !== left || ribbonBox.width !== width) setRibbonBox({ left, width }) }
     const measure = () => {
       const host = scrollHost?.getBoundingClientRect()
       // A phone held sideways: the whole width.
-      if (host?.width && marginLayout) { setRibbonBox(before => before && before.left === host.left && before.width === host.width ? before : { left: host.left, width: host.width }); return }
+      if (host?.width && marginLayout) { put(host.left, host.width); return }
       const sheet = scrollHost?.querySelector('.pdf-original__page')?.getBoundingClientRect()
-      if (!host || !sheet || !host.width) { setRibbonBox(null); return }
+      if (!host || !sheet || !host.width) { if (ribbonBox) setRibbonBox(null); return }
       // Under the sheet, as wide as it: never past the window, and never too narrow for its controls.
       const width = Math.min(host.width, Math.max(Math.min(sheet.width, host.width), 600))
       const left = Math.min(Math.max(host.left, sheet.left + (sheet.width - width) / 2), host.right - width)
-      setRibbonBox(before => before && before.left === left && before.width === width ? before : { left, width })
+      put(left, width)
     }
     measure()
     window.addEventListener('resize', measure)
@@ -570,9 +573,9 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   }, [services])
   useEffect(() => {
     if (!playWanted) return
-    if (services && pages) { setPlayWanted(false); playAudio() }
+    if (services && (pages || nrUpright)) { setPlayWanted(false); playAudio() }
     else if (pdfServicesFailed(serviceStatus)) { setPlayWanted(false); setStatus(PLAY_NEEDS_ACCOUNT) }
-  }, [playWanted, services, serviceStatus, pages])
+  }, [playWanted, services, serviceStatus, pages, nrUpright])
   /** Listen from here on a selection: the voice starts at the selected word, playing or not. */
   const listenSelection = services?.listenAt && services.audio?.available && !services.audio.unavailable ? () => {
     const chosen = selection

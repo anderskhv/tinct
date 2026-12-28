@@ -4,7 +4,7 @@
 // - a scan with a text layer, an ordinary PDF from its title page, a cover without text (twice), pictures only
 // - pressed before the account has answered; the account out of reach; the voice failing; signed out
 // - a phone held upright and sideways; --webkit adds real media elements, whose starts WebKit refuses long after a tap
-//   cd app && npm run build && node scripts/check-pdf-play.mjs [--webkit|--firefox] [--only=<text in a case's name>]
+//   cd app && npm run build && node scripts/check-pdf-play.mjs [--webkit|--firefox] [--only=<texts in a case's name, by commas>]
 //   (TINCT_DIST=<dir> for another build, TINCT_PDF_PLAY_OUTPUT=<dir> for the screenshots)
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -128,7 +128,7 @@ SIZES['iPad sideways'] = { ...ipad, ...mobile, viewport: { width: 1180, height: 
 
 async function open(name, { file, size = 'desktop', newReader, guest = false, real = false, account = {}, voice = {} }, check) {
   const label = `${newReader ? 'new' : 'today'} ${size} · ${name}`
-  if (only && !label.includes(only)) return
+  if (only && !only.split(',').some(part => label.includes(part))) return
   const bytes = files[file], sha256 = createHash('sha256').update(bytes).digest('hex'), hex = sha256.slice(0, 24)
   const book = { id: fileId, type: 'pdf', sha256, name: 'lamp.pdf', title: 'The Lamp Keeper', author: '', size: bytes.length, createdAt: '2026-12-27T00:00:00.000Z' }
   const spoken = [], outside = [], errors = []
@@ -263,9 +263,15 @@ for (const newReader of [false, true]) {
     await ready(page); await listen.click()
     ok(`${label}: reads page 1`, await heard('First line 1'))
   })
-  await open('upright', { file: 'scan', size: 'upright', newReader }, async ({ page, listen, heard, says, label }) => {
+  await open('upright', { file: 'scan', size: 'upright', newReader }, async ({ page, listen, heard, label }) => {
     await ready(page); await listen.click()
-    ok(`${label}: ${newReader ? 'says to turn the phone' : 'reads page 1'}`, newReader ? await says('sideways to listen') : await heard('First line 1'))
+    ok(`${label}: reads page 1`, await heard('First line 1'))
+    if (!newReader) return
+    const paused = page.getByRole('button', { name: 'Pause', exact: true })
+    await paused.click(); await listen.waitFor(); await listen.click()
+    ok(`${label}: goes on after a pause`, await paused.waitFor({ timeout: 8000 }).then(() => true, () => false))
+    await page.setViewportSize(SIZES.sideways.viewport)
+    ok(`${label}: turned sideways, the voice goes on over its page`, await following(page) === '1')
   })
   // The new reader draws no pages on an upright iPad yet.
   for (const size of newReader ? ['iPad sideways'] : ['iPad upright', 'iPad sideways']) {
