@@ -361,7 +361,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const nrUpright = !!nr && device.handheld && !device.landscape
   // Held upright the pages are put away. Turned back they open where the reader was, not at the place the book was opened
   // at or last jumped to.
-  useEffect(() => { if (nrUpright) setRequestedPlace(null) }, [nrUpright])
+  useEffect(() => { if (nrUpright) { setRequestedPlace(null); setSnipping(false) } }, [nrUpright])
   const nrLayout = phone ? 'phone' as const : marginLayout ? 'sideways' as const : 'margin' as const
   /** What the page is drawn at: the slider's size, or (sideways) Fit in the margin layout and a share of it in cards. */
   const surfaceZoom = !sideways ? pageZoom : marginLayout ? Math.min(pageZoom, 1) : pageZoom / PDF_CARDS_ZOOM
@@ -1105,7 +1105,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
         return { chapters }
       } }} />}
     {panels ? pane === 'menu' && <panels.NrTMenu phone={phone} privateBook ownPdf followRequests={0}
-      pdfActions={{ text: !!currentText, talk: !!services?.TalkCard, audio: !!services?.audio, figure: !!services?.captureRegion,
+      pdfActions={{ text: !!currentText, talk: !!services?.TalkCard, audio: !!services?.audio, figure: !!services?.captureRegion && !nrUpright,
         catchup: !!(catchupPages.length && currentText && services?.askUnit && services.getPageText && services.saveUnitCard) }}
       onSelect={selectMenu} onClose={() => setPane(null)} /> :
     !nr && <LabSuperMenu open={pane === 'menu'} phone={phone} privateBook ownPdf sharedReader onClose={() => setPane(null)}

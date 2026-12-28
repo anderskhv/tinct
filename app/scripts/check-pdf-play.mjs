@@ -273,6 +273,16 @@ for (const newReader of [false, true]) {
     await page.setViewportSize(SIZES.sideways.viewport)
     ok(`${label}: turned sideways, the voice goes on over its page`, await following(page) === '1')
   })
+  if (newReader) await open('Explain a figure, turned upright', { file: 'scan', size: 'sideways', newReader }, async ({ page, label }) => {
+    const row = page.getByText('Explain a figure', { exact: true }), menu = page.getByTestId('nr-header-t').first(), tool = page.getByTestId('pdf-snip-layer')
+    await ready(page); await page.touchscreen.tap(330, 6); await ready(page)
+    await menu.click(); await row.click()
+    ok(`${label}: sideways the tool opens`, await tool.first().waitFor({ timeout: 8000 }).then(() => true, () => false))
+    await page.setViewportSize(SIZES.upright.viewport); await page.getByTestId('nr-pdf-rotate').waitFor(); await ready(page)
+    ok(`${label}: turning upright closes it`, await tool.count() === 0)
+    await menu.click(); await page.getByTestId('nr-menu-row').first().waitFor()
+    ok(`${label}: upright the menu has no such row`, await row.count() === 0)
+  })
   // Upright no page is drawn: the page heard must be the one kept (28 Dec 2026: a reload went back to where Play was pressed).
   if (newReader) for (const turned of [false, true]) await open(`${turned ? 'turned upright' : 'opened upright'}, heard to page 3`, { file: 'scan', size: turned ? 'sideways' : 'upright', newReader }, async ({ page, listen, heard, label }) => {
     await ready(page)
