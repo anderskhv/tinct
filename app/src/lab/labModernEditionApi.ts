@@ -4,6 +4,7 @@
  * edition loader, so the library's add engine (src/libraryAdd.ts) can ask the
  * same questions and start the same checkout as the reader (labModernEdition.ts).
  */
+import { PurchaseNotIncludedError, STORE_BUILD } from '../utils/storeBuild'
 import { isPublicBookId } from '../../public/lab/public-books.js'
 import { apiUrl } from '../utils/apiUrl'
 
@@ -90,6 +91,7 @@ export const MODERN_PREMIUM_REQUIRED = 'premium_required'
 
 /** Starts Stripe Checkout; resolves to the Checkout URL. The Worker picks the price. */
 export async function startModernCheckout(bookId: string, chapter: number, token: string, fetchImpl: FetchLike = fetch): Promise<string> {
+  if (STORE_BUILD) throw new PurchaseNotIncludedError()
   const response = await fetchImpl(statusUrl(bookId, '/checkout'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

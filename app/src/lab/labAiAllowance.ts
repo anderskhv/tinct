@@ -4,6 +4,7 @@
  * currency or amount, only the fraction used, a state and the reset time.
  * Nothing renders unless the Worker says the allowance is switched on.
  */
+import { STORE_BUILD } from '../utils/storeBuild'
 import { checkoutReturnTo } from '../cards/paymentReturn'
 import { AI_ALLOWANCE_ENFORCED } from '../aiAllowanceSwitch'
 import { apiUrl } from '../utils/apiUrl'
@@ -147,6 +148,7 @@ export async function fetchAiAllowance(token: string, fetchImpl: FetchLike = fet
 
 /** Opens the top-up checkout; resolves to the Stripe URL, or null. */
 export async function startTopUpCheckout(token: string, pack: TopUpPack, fetchImpl: FetchLike = fetch): Promise<string | null> {
+  if (STORE_BUILD) return null
   const abort = new AbortController()
   const timeout = setTimeout(() => abort.abort(), 12_000)
   try {

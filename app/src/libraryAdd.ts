@@ -16,6 +16,7 @@
  * place read in Margin view (`epubPlaces`). `rememberJustRead`
  * names the book the viewer just read in this device's library snapshot (local only).
  */
+import { STORE_BUILD } from './utils/storeBuild'
 import { apiUrl } from './utils/apiUrl'
 import { supabase } from './services/supabase'
 import { readCachedSupabaseUser, readLabLibraryBootSnapshot, snapshotWithReaderPlace, writeLabLibraryBootSnapshot } from './lab/labLibraryBoot'
@@ -122,7 +123,8 @@ export async function canAdd(fetchImpl: typeof fetch = fetch): Promise<boolean |
 
 /** The book's Modern English edition: its state and offer, as the reader asks (labModernEditionApi). Null when it cannot be told. */
 export function modernStatus(bookId: string, fetchImpl: typeof fetch = fetch): Promise<ModernStatus | null> {
-  return token().then(auth => fetchModernStatus(bookId, fetchImpl, auth))
+  // A store build asks nothing after an add: the question only sells the edition (src/utils/storeBuild.ts).
+  return token().then(auth => fetchModernStatus(bookId, fetchImpl, auth)).then(status => (STORE_BUILD && status ? { ...status, offer: null } : status))
 }
 
 /**

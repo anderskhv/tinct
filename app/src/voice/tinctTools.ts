@@ -1,3 +1,4 @@
+import { STORE_BUILD } from '../utils/storeBuild'
 import { FONT_SIZE_MAX, FONT_SIZE_MIN, FONT_SIZE_STEP } from '../types'
 import type { ReadingHistoryPeriod } from './readingMemory'
 import type { VoiceApplicationToolResult } from './types'
@@ -9,7 +10,9 @@ import { AI_ALLOWANCE_ENFORCED } from '../aiAllowanceSwitch'
  * Premium includes a monthly amount of AI use, in the words of Terms §3,
  * plus audiobooks and adding any book (Anders, 2026-10-07). Explain and Simplify are free (24 Dec 2026).
  */
-export function tinctPricingFact(allowanceOn: boolean = AI_ALLOWANCE_ENFORCED): string {
+export function tinctPricingFact(allowanceOn: boolean = AI_ALLOWANCE_ENFORCED, store: boolean = STORE_BUILD): string {
+  // A store build names no price (src/utils/storeBuild.ts).
+  if (store) return 'Reading without an account is free. A free account includes a 30-day Premium trial. Prices and purchases are not included in this app.'
   return allowanceOn
     ? 'Reading without an account is free. A free account includes a 30-day Premium trial. Library books, Explain and Simplify are free. Premium is $5 per month and adds audiobooks, asking about any page, Talk and your own books, with a monthly amount of AI use shown as a bar in the app. When it runs out, you can still read and listen.'
     : 'Reading without an account is free. A free account includes a 30-day Premium trial. Premium is $5 per month and includes 100 AI messages per month, audiobook, adding any book, Cast, offline mode, export, and the reading journal.'

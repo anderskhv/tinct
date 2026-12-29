@@ -1,3 +1,4 @@
+import { NOT_INCLUDED_IN_ACCOUNT, STORE_BUILD } from '../utils/storeBuild'
 import { toggleReadingLanguage, type ReadingLanguage } from '../social/readingLanguages'
 /**
  * The six account cards (and the small cards behind their rows), as
@@ -639,7 +640,7 @@ function creditsGroup(env: CardsEnv, card: CardHandle, open: { resets: boolean; 
   // trial's allowance is over.
   const topUpOffered = !noAllowance && used >= TOP_UP_ROW_FROM_PERCENT
   const nearlyGone = !noAllowance && used >= GET_PREMIUM_ROW_FROM_PERCENT
-  const topUpRow = topUpOffered && env.data.plan === 'premium' && packs.length ? row({
+  const offeredRow = topUpOffered && env.data.plan === 'premium' && packs.length ? row({
     label: open.buying ? 'Opening checkout…' : CARDS_COPY.topUp,
     value: resets ? CARDS_COPY.orWaitUntil(resets) : null,
     chevron: true,
@@ -671,6 +672,8 @@ function creditsGroup(env: CardsEnv, card: CardHandle, open: { resets: boolean; 
     testid: 'you-get-premium',
     onClick: () => card.stack.push(accountCard(env)),
   }) : null
+  // A store build sells nothing here: the row that would have sold says so instead (src/utils/storeBuild.ts).
+  const topUpRow = offeredRow && STORE_BUILD ? notIncludedRow('you-not-included') : offeredRow
   return group(
     creditsRow,
     topUpLeft !== null ? meter(CARDS_COPY.topUpBar, Math.round((1 - Math.max(0, Math.min(1, topUpLeft))) * 100), CARDS_COPY.used, true, 'you-top-up-bar') : null,
@@ -1409,6 +1412,11 @@ export function settingsCard(env: CardsEnv): CardSpec {
   }
 }
 
+/** Where a store build would have sold something: the words alone, not a button (src/utils/storeBuild.ts). */
+function notIncludedRow(testid: string): HTMLElement {
+  return row({ label: NOT_INCLUDED_IN_ACCOUNT, testid })
+}
+
 /** Behind Settings → Account: the plan, changing it, and deleting the account. */
 export function accountCard(env: CardsEnv): CardSpec {
   let confirming = false
@@ -1425,7 +1433,7 @@ export function accountCard(env: CardsEnv): CardSpec {
       // Manage (Stripe's portal) only with a Stripe subscription to manage; Premium by
       // grant has none, and its portal would say "No payment method": the plan row alone.
       const freeMonth = !env.data.lifetime && inFreeMonth(env)
-      const plans = premium && !freeMonth
+      const offered = premium && !freeMonth
         ? (env.data.billing ? [row({
           label: CARDS_COPY.manage, chevron: true, testid: 'account-manage', onClick: async () => {
             const url = await openBillingPortal(token)
@@ -1442,9 +1450,12 @@ export function accountCard(env: CardsEnv): CardSpec {
             try { env.navigate(await startPremiumCheckout(token, interval)) } catch { status = CARDS_COPY.paymentFailed; card.refresh() }
           },
         }))
+      // A store build shows no plan, price or billing link (src/utils/storeBuild.ts): a plan on sale becomes one
+      // "Not included in your account" row; a paid plan keeps its plan row without Stripe's Manage.
+      const plans = !STORE_BUILD ? offered : premium && !freeMonth ? [] : offered.length ? [notIncludedRow('account-not-included')] : []
       const lifetime = premium && env.data.lifetime === true
       body.append(group(row({ label: lifetime || freeMonth ? planWord(env) : premium ? CARDS_COPY.premiumAccount : CARDS_COPY.freeAccount, testid: 'account-plan' }), ...plans)!)
-      const billing = freeMonth && plans.length ? billingStartLine(env) : ''
+      const billing = !STORE_BUILD && freeMonth && plans.length ? billingStartLine(env) : ''
       if (billing) body.append(el('p', { className: 'tc-foot', text: billing, dataset: { testid: 'account-billing-start' } }))
       const returned = paymentLine(env, 'account')
       if (returned) {

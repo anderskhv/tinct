@@ -1,3 +1,4 @@
+import { NOT_INCLUDED_IN_ACCOUNT, STORE_BUILD } from '../utils/storeBuild'
 import { pageLocation } from './readerFrame'
 import { readingChatTurns, readingChatFocusTurn, freshAskConversation, freshAskTurns, type FreshAsk } from './readingChatTurns'
 import { useReadingScrollActivity } from './sharedReader/useReadingScrollActivity'
@@ -12025,7 +12026,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           narrationPilot={{ info: narrationInfo, voice: narrationVoice }}
           onAccountVoice={signedIn || FREE_MODE ? undefined : () => { setSuperSheet(null); setAccountPrompt({ action: 'audio' }) }}
           modernOffer={signedIn && modern.status?.offer && !bookEditions.some(edition => edition.key === MODERN_EDITION_KEY)
-            ? { price: formatModernPrice(modern.status.offer.cents), busy: modernCheckoutBusy, onBuy: () => { void buyModernEdition() } }
+            // A store build names no price and starts no purchase: the row says it is not included (src/utils/storeBuild.ts).
+            ? STORE_BUILD ? { price: NOT_INCLUDED_IN_ACCOUNT, busy: true, onBuy: () => {} }
+              : { price: formatModernPrice(modern.status.offer.cents), busy: modernCheckoutBusy, onBuy: () => { void buyModernEdition() } }
             : undefined}
           readingAngle={FREE_MODE ? null : { onOpen: openReadingAngle }}
           language={languageMenu ? {

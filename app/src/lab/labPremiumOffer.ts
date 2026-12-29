@@ -5,6 +5,7 @@
  * which intervals are on sale in /api/subscription-info `intervals`. A plan
  * the Worker does not list is not shown.
  */
+import { PurchaseNotIncludedError, STORE_BUILD } from '../utils/storeBuild'
 import { apiUrl } from '../utils/apiUrl'
 import { readAttributionPayload } from '../utils/attribution'
 import { checkoutReturnTo } from '../cards/paymentReturn'
@@ -58,6 +59,7 @@ export async function fetchSubscriptionInfo(token: string, fetchImpl: FetchLike 
 
 /** Starts Stripe Checkout for the chosen interval; resolves to the Checkout URL. */
 export async function startPremiumCheckout(token: string, interval: PremiumInterval, fetchImpl: FetchLike = fetch): Promise<string> {
+  if (STORE_BUILD) throw new PurchaseNotIncludedError()
   const response = await fetchImpl(apiUrl('/api/create-checkout'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },

@@ -18,6 +18,7 @@
  *
  * Every call resolves (never throws).
  */
+import { STORE_BUILD } from '../utils/storeBuild'
 import { tellOtherTabs } from '../services/accountDeleted'
 import { LAB_CATALOGUE_URL } from '../../public/lab/library-model.js'
 import { accountLabPositionRecord, type LabPositionState } from '../lab/labPosition'
@@ -186,6 +187,8 @@ export async function deleteOwnAccount(token: string, userId: string, fetchImpl:
 }
 
 export async function openBillingPortal(token: string, fetchImpl: typeof fetch = fetch): Promise<string | null> {
+  // A store build links to no web billing page (src/utils/storeBuild.ts).
+  if (STORE_BUILD) return null
   try {
     const res = await fetchImpl(apiUrl('/api/create-portal'), { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}' })
     const data = await res.json().catch(() => ({})) as { url?: unknown }

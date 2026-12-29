@@ -8,6 +8,7 @@
  * Presentation only. The state comes from production's /api/ai-allowance (fetchAiAllowance) and a pill opens
  * production's checkout (startTopUpCheckout, the same request the account cards send): nothing about billing changes.
  */
+import { NOT_INCLUDED_IN_ACCOUNT, STORE_BUILD } from '../../../../utils/storeBuild'
 import { pageLocation } from '../../../readerFrame'
 import { useEffect, useRef, useState } from 'react'
 import { useReaderLanguage, useReaderText } from '../../../../i18n/useReaderCopy'
@@ -66,7 +67,8 @@ function NrAllowancePaused({ allowance, getToken, navigate, place }: { allowance
   }
   return <>
     <NrQuietLine kind="allowance" place={place}>{nrAllowancePausedLine(t, allowance, lang)}</NrQuietLine>
-    {packs.length > 0 && <div className="nr-top-up" data-testid="nr-top-up">
+    {packs.length > 0 && STORE_BUILD && <NrQuietLine kind="allowance" place={place}>{NOT_INCLUDED_IN_ACCOUNT}</NrQuietLine>}
+    {packs.length > 0 && !STORE_BUILD && <div className="nr-top-up" data-testid="nr-top-up">
       <span className="nr-top-up-word">{t('nr.ai.topUp')}</span>
       {packs.map(pack => <button key={pack} type="button" className="nr-top-up-pill" data-testid="nr-top-up-pill" data-pack={pack}
         aria-label={t(pack === 'chat_pack_200' ? 'ai.topUpSmall' : 'ai.topUpLarge')} aria-busy={buying === pack || undefined}
