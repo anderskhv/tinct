@@ -7,7 +7,7 @@
  *   E2  a chapter whose text comes late: its bars stay until its own pages do
  *   E3  a turn on a slow machine: the old spread, bars if it takes long, then the text; never a turn over a few words, nor
  *       a turn after the new pages have stood open (Chromium only)
- *   E4  a chapter chosen in Contents whose text is here already: bars at once, on a slow machine too
+ *   E4  a chapter chosen in Contents whose text is here already: bars after 180 ms, on a slow machine too
  *   E5  each opens at the place it should
  * Built dist on 127.0.0.1, every other host stubbed, headless. --webkit for WebKit.
  */
@@ -43,10 +43,11 @@ const watch = page => page.evaluate(() => {
     if (!passage) return
     const layer = wrap.querySelector('.nr-leaf-layer')
     const bars = [...wrap.querySelectorAll('.nr-loading-leaf')].filter(leaf => getComputedStyle(leaf).visibility === 'visible')
+    const waits = wrap.querySelector('.nr-loading-layer.is-soon')
     const now = {
       chapter: Number(document.querySelector('[data-testid="lab-root"]').dataset.chapter),
       text: getComputedStyle(passage).visibility === 'visible' && !!passage.querySelector('[data-testid="lab-word"]'),
-      bars: bars.length, overEngraving: !!wrap.querySelector('.nr-frontispiece') && bars.some(leaf => leaf.getBoundingClientRect().right < innerWidth / 2),
+      bars: waits && getComputedStyle(waits).opacity === '0' ? 0 : bars.length, soon: !!waits, overEngraving: !!wrap.querySelector('.nr-frontispiece') && bars.some(leaf => leaf.getBoundingClientRect().right < innerWidth / 2),
       held: !!layer?.childElementCount, turning: !!layer?.getAnimations({ subtree: true }).length,
     }
     const last = seen.at(-1)
@@ -55,15 +56,37 @@ const watch = page => page.evaluate(() => {
   look()
 })
 
-async function judge(label, page, chapter, place) {
+async function judge(label, page, chapter, place, soon = false) {
   await page.waitForFunction(chapter => { const last = window.__stood.at(-1); return last?.chapter === chapter && last.text && !last.held && !last.bars }, chapter, { timeout: 60_000 }).catch(() => {})
   await page.waitForTimeout(300)
   const stood = await page.evaluate(() => window.__stood), last = stood.at(-1)
-  ok(`${label}: the book is never empty`, stood.length > 0 && !stood.some(at => !at.text && !at.bars && !at.held), stood)
+  // Lines on their way (E4) may wait 180 ms unseen, so that a quick jump shows none; the frames after a long task come later.
+  ok(`${label}: the book is never empty${soon ? ' but while its lines wait to show' : ''}`, stood.length > 0 && !stood.some(at => !at.text && !at.bars && !at.held && !(soon && at.soon)), stood)
   ok(`${label}: no leaf turns over pages not laid out`, !stood.some(at => at.turning && !at.text), stood)
   const at = await page.evaluate(() => document.querySelector('[data-testid="lab-root"]').dataset.place)
   ok(`${label}: it ends on chapter ${chapter} at ${place}`, last?.chapter === chapter && last.text && !last.bars && at === place, { last, at })
   return stood
+}
+
+/** The right-hand page in each filmed frame: text, lines (grey only) or empty; frames alike are told once. */
+async function filmed(film) {
+  const page = await (await browser.newContext()).newPage(), shown = []
+  for (const { t, data } of film) {
+    const is = await page.evaluate(async data => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${data}`
+      await image.decode()
+      const { width, height } = image, context = new OffscreenCanvas(width, height).getContext('2d')
+      context.drawImage(image, 0, 0)
+      const points = context.getImageData(width * .54, height * .15, width * .36, height * .7).data
+      let grey = 0, dark = 0
+      for (let i = 0; i < points.length; i += 4) { if (points[i] < 150) dark += 1; else if (points[i] < 238) grey += 1 }
+      return dark > points.length / 400 ? 'text' : grey > points.length / 80 ? 'lines' : 'empty'
+    }, data)
+    if (shown.at(-1)?.is !== is) shown.push({ t: t - film[0].t, is })
+  }
+  await page.context().close()
+  return shown
 }
 
 const name = safari ? 'webkit' : 'chromium'
@@ -99,9 +122,21 @@ for (const [chapter, slow] of safari ? [[4, false], [1, false]] : [[4, true], [1
   const row = page.locator(`[data-testid="nr-contents-row"][data-chapter="${chapter}"]`).first()
   await row.waitFor()
   await watch(page)
-  if (slow) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: 12 })
+  // What is drawn while the page itself is busy, no script of its own can say: it is filmed.
+  const film = []
+  if (slow) {
+    const cdp = await context.newCDPSession(page)
+    cdp.on('Page.screencastFrame', frame => { film.push({ t: Math.round(frame.metadata.timestamp * 1000), data: frame.data }); cdp.send('Page.screencastFrameAck', { sessionId: frame.sessionId }).catch(() => {}) })
+    await cdp.send('Page.startScreencast', { format: 'png', maxWidth: 720, maxHeight: 450 })
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 12 })
+  }
   await row.click()
-  const stood = await judge(`${name} chapter ${chapter} from Contents, its text here`, page, chapter, '0:0')
+  const stood = await judge(`${name} chapter ${chapter} from Contents, its text here`, page, chapter, '0:0', true)
+  if (slow) {
+    const shown = await filmed(film), empty = shown.findIndex(at => at.is === 'empty'), after = shown.slice(empty + 1).find(at => at.is !== 'empty')
+    ok(`${name} chapter ${chapter} from Contents, a slow machine: the lines are drawn within half a second, before the text`, empty >= 0 && after?.is === 'lines' && after.t - shown[empty].t < 500, shown)
+    console.log('     ', shown.map(at => `${at.t} ${at.is}`).join(', '))
+  }
   if (chapter === 1) ok(`${name} chapter 1 from Contents: no bars over the engraving`, !stood.some(now => now.overEngraving), stood)
   await context.close()
 }
