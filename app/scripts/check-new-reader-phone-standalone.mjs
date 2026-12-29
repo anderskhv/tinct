@@ -160,7 +160,6 @@ async function phoneContext(browser, engineName, phone, book, hex) {
       const page = passage ? window.__nrLines(passage, Math.min(wrapBottom, bar)) : []
       // The page's words as (paragraph, word) in reading order, hyphenated halves once.
       const ids = [], texts = []
-      let leadFragment = false
       // A page-edge fragment (the tail of a word hyphenated across the turn) counts as its word.
       for (const word of passage?.querySelectorAll('[data-paragraph-index][data-word-index], [data-fragment-paragraph][data-fragment-word]') ?? []) {
         // Verse numbers are not counted (a bare one is laid out empty; the first page's first may stand in the initial).
@@ -169,14 +168,13 @@ async function phoneContext(browser, engineName, phone, book, hex) {
         range.selectNodeContents(word)
         if (window.__nrVerseNumber(word) || ![...range.getClientRects()].some(rect => rect.width > 0 && rect.height > 0)) continue
         const id = `${word.dataset.paragraphIndex ?? word.dataset.fragmentParagraph}:${word.dataset.wordIndex ?? word.dataset.fragmentWord}`
-        if (!ids.length) leadFragment = word.hasAttribute('data-fragment-word')
         if (ids[ids.length - 1] !== id) { ids.push(id); texts.push(word.textContent) }
       }
       const chapter = passage?.querySelector('[data-chapter]')?.getAttribute('data-chapter') ?? null
       const top = document.querySelector('.nr-header.is-phone')?.getBoundingClientRect().height ?? null
       return {
         bar: Math.round(bar), folio: Math.round(folio), wrapBottom: Math.round(wrapBottom), chapter, top,
-        page: shown(page), lastBottom: page.length ? page[page.length - 1].bottom : 0, hidden: page.filter(l => !l.shown).map(l => l.text), ids, texts, leadFragment,
+        page: shown(page), lastBottom: page.length ? page[page.length - 1].bottom : 0, hidden: page.filter(l => !l.shown).map(l => l.text), ids, texts,
         incoming: copies[1] ? shown(window.__nrLines(copies[1], layerClip)) : null,
       }
     }
@@ -273,8 +271,10 @@ await Promise.all((process.env.READER_ENGINES || 'chromium,webkit').split(',').m
         ok(`${name}: the last line clears the foot and the page number, and no line lies under the page`,
           settled.lastBottom <= settled.bar - CLEAR && settled.lastBottom <= settled.wrapBottom && (!settled.folio || settled.lastBottom <= settled.folio) && settled.hidden.length === 0,
           { lastBottom: settled.lastBottom, bar: settled.bar, folio: settled.folio, wrapBottom: settled.wrapBottom, hidden: settled.hidden, last: settled.page.slice(-1) })
-        // A word hyphenated across the turn ends one page and starts the next: counted on the page it starts.
-        const ids = settled.leadFragment && settled.ids[0] === previous.ids[previous.ids.length - 1] ? settled.ids.slice(1) : settled.ids
+        // A word hyphenated across the turn ends one page with its head and starts the next with its tail (two
+        // different texts of one word): counted on the page it starts. The same text on both pages is a word twice.
+        const split = settled.ids[0] === previous.ids[previous.ids.length - 1] && settled.texts[0] !== previous.texts[previous.texts.length - 1]
+        const ids = split ? settled.ids.slice(1) : settled.ids
         const last = at.get(previous.ids[previous.ids.length - 1]), first = at.get(ids[0])
         const runs = ids.every((id, i) => at.get(id) === first + i)
         // Where words went missing: how the page holds them, if at all.
@@ -285,7 +285,7 @@ await Promise.all((process.env.READER_ENGINES || 'chromium,webkit').split(',').m
           return { id, nodes: nodes.map(node => { const range = document.createRange(); range.selectNodeContents(node); const rect = node.getBoundingClientRect(); return { html: node.outerHTML.slice(0, 160), inPassage: !!node.closest('.lab-page-wrap > .lab-passage'), rects: range.getClientRects().length, box: [Math.round(rect.left), Math.round(rect.top), Math.round(rect.width), Math.round(rect.height)] } }) }
         }), chapterWords.slice(last + 1, Math.min(first, last + 6))) : null
         ok(`${name}: the page's words follow the page before's, none missing and none twice`, last != null && first === last + 1 && runs,
-          { previousLast: previous.ids[previous.ids.length - 1], first: ids[0], expected: chapterWords[last + 1], words: ids.length, missing, firstTexts: settled.texts.slice(0, 4), inOrder: runs, outOfOrder: (i => i < 0 ? null : { at: i, id: ids[i], expected: chapterWords[first + i], before: ids.slice(Math.max(0, i - 2), i) })(ids.findIndex((id, i) => at.get(id) !== first + i)) })
+          { previousLast: previous.ids[previous.ids.length - 1], first: ids[0], expected: chapterWords[last + 1], words: ids.length, missing, firstTexts: settled.texts.slice(0, 4), previousLastText: previous.texts.at(-1), inOrder: runs, outOfOrder: (i => i < 0 ? null : { at: i, id: ids[i], expected: chapterWords[first + i], before: ids.slice(Math.max(0, i - 2), i) })(ids.findIndex((id, i) => at.get(id) !== first + i)) })
         previous = settled
       }
       const cuts = (await trace(page)).filter(entry => entry.k === 'paint-shrink' && entry.changed)
