@@ -12,6 +12,8 @@ interface Note { number: number; page: number; text: string }
 const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 /** A word that ends in one raised number: after a mark of print, or on a word of two letters or more ("m²" is a power). */
 const MARKED = /(?:\p{L}{2}|\d{4}|[.,;:!?…)\]”’"'»])([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,3})[.,;:!?…)\]”’"'»—]*$/u
+/** A measure or a function to the second or third power ("50 cm²", "sin²"), or a plain figure ("1000²"): no note. */
+const POWER = /(?:(?:^|[^\p{L}])(?:[kcdmnµμ]m|ft|in|yd|mi|sec|sin|cos|tan|log|ln)|\d)[²³][.,;:!?…)\]”’"'»—]*$/iu
 /** "12. Locke", "12) Locke", "12 Locke", "12Locke", and "12, Locke" where the point was misread; not "1958 was", "1.5 m" or "10-fold". */
 const NOTE = /^(\d{1,3})(?!\d)(?:[.)](?!\d)\s*|,\s+(?=\D)|\s+|(?=[\p{Lu}“‘"'(\[]))(?=\S)/u
 /** A note whose number was read as letters: "V7. Strauss". */
@@ -30,15 +32,25 @@ function notesFrom(chapter: NotedChapter): number {
   return at >= 0 && chapter.paragraphs.slice(at + 1).filter(text => NOTE.test(text)).length >= (turnsBack(chapter, at) ? 1 : 3) ? at : chapter.paragraphs.length
 }
 const fromFeet = (chapter: NotedChapter): boolean => chapter.notes === undefined && turnsBack(chapter, notesFrom(chapter))
+/** A text read from page images before its notes' beginning was recorded: notes that begin on the text's last page may be that page's own or a list. */
+const unsure = (chapter: NotedChapter): boolean => {
+  const at = notesFrom(chapter)
+  return chapter.notes === undefined && at < chapter.paragraphs.length && !turnsBack(chapter, at) && chapter.pages?.[at + 1] === chapter.pages?.[at - 1]
+}
 
 function notesOf(chapter: NotedChapter): Note[] {
+  const from = notesFrom(chapter)
   const listed = chapter.paragraphs.flatMap((text, i) => {
-    if (i < notesFrom(chapter)) return []
+    if (i < from) return []
     const number = NOTE.exec(text), start = number ?? UNREAD.exec(text)
     return start ? [{ number: number ? Number(number[1]) : 0, page: chapter.pages?.[i] ?? 0, text: text.slice(start[0].length) }] : []
   })
-  // Read as something else between its two neighbours ("55, 50, 57"; "76, V7, 78"), it is the one between them.
-  return listed.map((note, i) => i > 0 && listed[i - 1].number > 0 && listed[i + 1]?.number === listed[i - 1].number + 2 ? { ...note, number: listed[i - 1].number + 1 } : note)
+  // Read as something else in a list that counts on around it ("54, 55, 50, 57, 58"; "76, V7, 78"), it is the one between
+  // its neighbours. Notes gathered from the pages' feet may count from 1 on each page: there nothing is inferred.
+  const counts = (i: number) => listed[i - 1]?.number > 0 && listed[i + 1]?.number === listed[i - 1].number + 2
+    && [-3, -2, 2, 3].some(step => listed[i + step] !== undefined && listed[i + step].number === listed[i - 1].number + 1 + step)
+  const misread = (i: number) => listed[i].number !== 1 && listed[i].number !== listed[i - 1].number && listed[i].number !== listed[i + 1].number
+  return (chapter.notes !== undefined || fromFeet(chapter) ? listed : listed.map((note, i) => counts(i) && misread(i) ? { ...note, number: listed[i - 1].number + 1 } : note))
     .filter(note => note.number > 0)
 }
 
@@ -54,7 +66,7 @@ function marksOf(chapter: NotedChapter): Array<{ number: number; paragraphIndex:
   return chapter.paragraphs.slice(0, notesFrom(chapter)).flatMap((text, paragraphIndex) => !/[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(text) ? [] :
     text.split(/\s+/).filter(Boolean).flatMap((word, wordIndex) => {
       const mark = MARKED.exec(word)
-      return mark ? [{ number: Number(mark[1].replace(/./g, digit => String(RAISED.indexOf(digit)))), paragraphIndex, wordIndex }] : []
+      return mark && !POWER.test(word) ? [{ number: Number(mark[1].replace(/./g, digit => String(RAISED.indexOf(digit)))), paragraphIndex, wordIndex }] : []
     }))
 }
 
@@ -62,8 +74,9 @@ function marksOf(chapter: NotedChapter): Array<{ number: number; paragraphIndex:
  * The notes a chapter's numbers open. A footnote (`notes`: gathered from the pages' feet) is the one with its number on the
  * number's own page; a printed list's is the one with its number in the list that closes this part of the book. The number
  * must stand once in the text and once in the notes, or it opens nothing: a wrong note is worse than none.
+ * `pageRead`: the text was read from page images.
  */
-export function placeOwnFootnotes(chapters: readonly NotedChapter[], chapterNumber: number): PlacedFootnote[] {
+export function placeOwnFootnotes(chapters: readonly NotedChapter[], chapterNumber: number, pageRead = false): PlacedFootnote[] {
   const at = chapters.findIndex(chapter => chapter.number === chapterNumber), chapter = chapters[at]
   if (!chapter) return []
   const marks = marksOf(chapter)
@@ -76,7 +89,7 @@ export function placeOwnFootnotes(chapters: readonly NotedChapter[], chapterNumb
   } else {
     const listed = (item: NotedChapter) => item.notes === undefined && notesFrom(item) < item.paragraphs.length && !fromFeet(item)
     const close = chapters.findIndex((item, i) => i >= at && listed(item))
-    if (close < 0) return []
+    if (close < 0 || (pageRead && unsure(chapters[close]))) return []
     let open = at
     while (open > 0 && !listed(chapters[open - 1])) open--
     const notes = notesOf(chapters[close]), all = chapters.slice(open, close + 1).flatMap(marksOf)

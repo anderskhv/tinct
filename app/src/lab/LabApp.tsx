@@ -3720,7 +3720,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const own = privateBook ? registeredUserBook(book.bookId || '') : null
     if (!own || editionSource(own) === 'epub') return null
     const known = new Map<number, PlacedFootnote[]>()
-    return (chapter: number) => { if (!known.has(chapter)) known.set(chapter, placeOwnFootnotes(own.chapters, chapter)); return known.get(chapter)! }
+    return (chapter: number) => { if (!known.has(chapter)) known.set(chapter, placeOwnFootnotes(own.chapters, chapter, editionSource(own) === 'ocr')); return known.get(chapter)! }
   }, [privateBook, book.bookId, readerParagraphs])
   const chapterFootnotes = ownFootnotesIn && firstPageShown ? ownFootnotesIn(book.chapterNumber) : editionFootnotes
   const [openFootnote, setOpenFootnote] = useState<OpenFootnote | null>(null)
