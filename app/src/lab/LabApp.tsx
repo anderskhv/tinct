@@ -363,6 +363,8 @@ const LAB_FIRST_REVEAL_MS = 400
 const LISTEN_PILLS_SETTLE_MS = 500
 /** Longest a page turn waits for the rest of a head-first chapter map before using the one it has. */
 const LAB_HEAD_FIRST_HOLD_MS = 3000
+/** The longest the old spread is held for a chapter to be laid out, ms; then the bars of a chapter on its way take its place. */
+const NR_TURN_WAIT_MS = 2000
 /** How often a held page turn asks the paginator whether the page it wants is laid out yet. */
 const LAB_HEAD_FIRST_POLL_MS = 60
 /** Whether the map on screen is a head-first map whose rest is still being laid out (LabNativePaginator `headFirst`). */
@@ -1287,7 +1289,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // (`nrTurnHold`, NrLeafTurn) until the chapter it goes to has arrived and settled, then turns it like any other page
   // (owner, 10 Dec 2026). The ref names the chapter awaited; nothing here touches the place. Null with the switch off.
   const [nrTurnHold, setNrTurnHold] = useState<{ direction: 'next' | 'previous'; nonce: number } | null>(null)
-  const nrChapterTurnRef = useRef<{ chapter: number; direction: 'next' | 'previous' } | null>(null)
+  const nrChapterTurnRef = useRef<{ chapter: number; direction: 'next' | 'previous'; asked: number } | null>(null)
   const nrChapterTurnOnRef = useRef(false)
   /** The turn under way was made by hand (NrLeafTurn): its leaf is already down. */
   const nrPulledOver = useRef(false)
@@ -1313,10 +1315,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [releaseNrHeldChrome])
   const requestNrChapterTurn = useCallback((chapter: number, direction: 'next' | 'previous') => {
     if (!nrChapterTurnOnRef.current) return
-    nrChapterTurnRef.current = { chapter, direction }
+    nrChapterTurnRef.current = { chapter, direction, asked: performance.now() }
     nrPulledOver.current = false
     setNrHeldChrome(current => current ?? nrShownChromeRef.current)
-    // At the latest when NrLeafTurn lifts a hold no turn followed (its HOLD_MS), the bar names the chapter shown.
+    // At the latest a moment after a hold is given up (NR_TURN_WAIT_MS), the bar names the chapter shown.
     window.clearTimeout(nrHeldChromeTimer.current)
     nrHeldChromeTimer.current = window.setTimeout(() => setNrHeldChrome(null), 2600)
     setNrTurnHold(current => ({ direction, nonce: (current?.nonce ?? 0) + 1 }))
@@ -10758,11 +10760,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useEffect(() => {
     const pending = nrChapterTurnRef.current
     if (!pending || pending.chapter !== book.chapterNumber) return
-    const start = performance.now()
     let frame = 0
     const tick = () => {
       if (nrChapterTurnRef.current !== pending) return
-      if (!pagesStableRef.current && performance.now() - start < 1200) { frame = requestAnimationFrame(tick); return }
+      if (!pagesStableRef.current) {
+        // Never turned over pages not laid out: they showed a few words of the chapter, or none (28 Dec 2026).
+        if (performance.now() - pending.asked < NR_TURN_WAIT_MS) frame = requestAnimationFrame(tick)
+        else cancelNrChapterTurn()
+        return
+      }
       nrChapterTurnRef.current = null
       const pulledOver = nrPulledOver.current
       setNrTurnHold(null)
@@ -10773,7 +10779,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [book.chapterNumber, readingPages, readingPageIndex])
+  }, [book.chapterNumber, readingPages, readingPageIndex, cancelNrChapterTurn])
   const nrLiveFootNumbers = nr ? {
     mode: readerProgressMode,
     page: chapterProgress.currentPage,
