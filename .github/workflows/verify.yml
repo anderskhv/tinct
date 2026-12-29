@@ -788,12 +788,15 @@ jobs:
       - name: S1 accessibility and speed (A1, A2, A4, A6, A9, A10, V2, V3, V4, V9)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         run: node scripts/check-new-reader-s1.mjs
+      - name: The two-page book is never empty while a chapter is laid out, and no page turns over it (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        run: |
+          node scripts/check-new-reader-empty-pages.mjs
+          node scripts/check-new-reader-empty-pages.mjs --webkit
       - name: A page turn into another chapter turns like any other page on the spread (rules 5.3, 5.7)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: |
           node scripts/check-new-reader-chapter-turn.mjs
-          node scripts/check-new-reader-empty-pages.mjs
-          node scripts/check-new-reader-empty-pages.mjs --webkit
           node scripts/check-new-reader-chapter-typesetting.mjs
           node scripts/check-reader-chapter-crossings.mjs
           node scripts/check-reader-chapter-crossings.mjs --default
