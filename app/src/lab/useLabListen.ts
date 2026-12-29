@@ -69,6 +69,8 @@ export const NARRATION_HOLD_MAX_MS = 10 * 60_000
 export function narrationReloadDelayMs(attempt: number): number {
   return Math.min(15_000, 1_000 * 2 ** Math.max(0, attempt))
 }
+/** In front of the reader, a recording or an answer that was lost on the way is asked for again this often (at 1, 3, 7, 15 and 30 seconds), then Retry shows. */
+export const NARRATION_VISIBLE_RETRIES = 5
 /** Failures no wait can fix: the reader has to act (sign in, reload) or there is nothing to play. */
 const NARRATION_FINAL_REASONS = new Set([
   'budget_exhausted', 'unauthenticated', 'not_configured', 'provider_auth', 'provider_payment',
@@ -144,6 +146,12 @@ export const NARRATION_POLL_MAX_MS = 5_000
 export const NARRATION_SLOW_START_SECONDS = 5
 /** Without any answer from the server for this long, a start is a real stall. */
 const PENDING_DEADLINE_MS = 45_000
+/**
+ * Both limits once the voice has been heard, at a sentence still being made: the Worker may take 80 seconds over one
+ * (three tries), and is waited for with the ring showing. At 45 seconds the voice stopped for good at the sentence that
+ * took a minute (Danish Pinocchio 29, 28 Dec 2026).
+ */
+export const NARRATION_GAP_CEILING_MS = 120_000
 
 /** The n-th wait (0-based) for a group still being made: the server's hint, growing by half each time. */
 export function narrationPollDelayMs(poll: number, retryAfterMs?: number): number {
@@ -162,18 +170,26 @@ export function narrationLookAheadWidth(rate: number): number {
 
 /**
  * How many sentence groups the look-ahead prepares at once while playing,
- * by speed: 2 up to 1.25x, 3 from 1.5x. One at a time (the rule until
- * 2026-10-20) could not keep up at 1.75x with ~3.5 s per short paragraph
- * (Anders, To the Lighthouse): playback outran the queue. The groups are
+ * at every speed. One at a time (the rule until 2026-10-20) could not keep up
+ * at 1.75x with ~3.5 s per short paragraph (Anders, To the Lighthouse), and
+ * with two (until 2026-12-28) one that took a minute left one for the rest. The groups are
  * always the next ones in playing order and always inside the window, so
  * this changes when they are made, never how many: the Worker's per-group
  * lease still makes each once, and its 60 ensure requests a minute per
  * reader are far above a round every few seconds.
  */
-export function narrationSynthesisWidth(rate: number): number {
-  if (!Number.isFinite(rate) || rate < 1.5) return 2
-  return 3
-}
+export const NARRATION_SYNTHESIS_WIDTH = 3
+/**
+ * A round waits this long for all its answers. One that takes longer keeps its
+ * place among the NARRATION_SYNTHESIS_WIDTH and is adopted when it lands; the
+ * sentence groups after it are made meanwhile (Anders's iPhone, 28 Dec 2026:
+ * one slow group stopped everything behind it).
+ */
+export const NARRATION_ROUND_WAIT_MS = 5_000
+/** How often a place waiting for a free request looks again. */
+const NARRATION_SLOT_CHECK_MS = 250
+/** Silence between two sentence groups shows as waiting after this long; shorter ones keep Pause as it is. */
+export const NARRATION_WAIT_SHOW_MS = 1_000
 
 /**
  * After iOS pauses the element by itself (a notification sound, Siri, a call),
@@ -281,6 +297,8 @@ export interface LabNarrationOption {
   lookAhead?: number
   /** Warmed opening states; accepted only after exact text-hash validation. */
   prepared?: () => NarrationParagraphResult[]
+  /** 1 while the next chapter's own request is out (useNarrationPrefetch): it takes one of the NARRATION_SYNTHESIS_WIDTH. */
+  nextChapterRequests?: { readonly current: number }
 }
 
 export type LabNarrationState =
@@ -471,6 +489,8 @@ export function useLabListen(options: UseLabListenOptions) {
   const metadataRef = useRef<{ key: string; value: MediaMetadata } | null>(null)
   /** Restated since the voice last started. */
   const metadataStatedRef = useRef(false)
+  const soundedRef = useRef(false)
+  soundedRef.current = sounded
   const setPlaying = useCallback((value: boolean) => {
     if (value) acquirePlaybackSession()
     else { releasePlaybackSession(); setSounded(false); metadataStatedRef.current = false }
@@ -486,10 +506,12 @@ export function useLabListen(options: UseLabListenOptions) {
    * started, Pause still pauses, and no stall deadline runs.
    */
   const [buffering, setBufferingState] = useState(false)
+  /** The recording's clock stands still though it should run (the stall watchdog). */
+  const [stalled, setStalled] = useState(false)
   const bufferingTimerRef = useRef<ReturnType<typeof setTimeout>>()
   const setBuffering = useCallback((value: boolean) => {
     clearTimeout(bufferingTimerRef.current)
-    if (!value) { setBufferingState(false); return }
+    if (!value) { setBufferingState(false); setStalled(false); return }
     bufferingTimerRef.current = setTimeout(() => setBufferingState(true), BUFFERING_SHOW_AFTER_MS)
   }, [])
   const pendingRef = useRef(false)
@@ -555,6 +577,8 @@ export function useLabListen(options: UseLabListenOptions) {
   const systemPausedRef = useRef(false)
   /** Reloads of one clip after its audio failed to load: which URL, how many, since when. */
   const reloadRef = useRef<{ url: string; attempts: number; since: number } | null>(null)
+  /** The play request whose failed recording is loaded again on a timer (the page is visible). */
+  const reloadTimedRef = useRef<number | null>(null)
   const startHoldRef = useRef<(audio: HTMLAudioElement) => boolean>(() => false)
   const reloadClipRef = useRef<(audio: HTMLAudioElement) => boolean>(() => false)
   const runHoldRef = useRef<() => void>(() => {})
@@ -572,7 +596,12 @@ export function useLabListen(options: UseLabListenOptions) {
   /** Links asked for again once (run out, or refused by the server): never a second time. */
   const renewedLinksRef = useRef<Set<string>>(new Set())
   const completeChapterRef = useRef<() => void>(() => {})
-  const narrationRoundRef = useRef<Promise<NarrationParagraphResult[]> | null>(null)
+  const narrationRoundRef = useRef<Promise<unknown> | null>(null)
+  /** Sentence groups asked for and not answered yet, by groupKey. */
+  const groupsAskedRef = useRef<Map<string, { answer: Promise<unknown>; signal: AbortSignal }>>(new Map())
+  const lookAheadAgainRef = useRef<() => void>(() => {})
+  /** Places the reader waits at that no request is out for yet: a free request goes to them first. */
+  const placesWaitingRef = useRef(0)
   /** Resolves (and is replaced) each time one answer of a parallel round has been adopted. */
   const roundProgressRef = useRef(deferredSignal())
   const narrationLookAheadRef = useRef<Promise<void> | null>(null)
@@ -619,7 +648,7 @@ export function useLabListen(options: UseLabListenOptions) {
   // The deadline is a stall guard: it restarts whenever the server answers
   // "still being made", so only silence (a hung request) trips it; the
   // preparation loop enforces its own ceiling for long waits.
-  const armPendingDeadline = useCallback(() => {
+  const armPendingDeadline = useCallback((limit: number = PENDING_DEADLINE_MS) => {
     clearTimeout(loadingDeadlineRef.current)
     loadingDeadlineRef.current = setTimeout(function expire() {
       // Never stop on a timer while audio may still come: a hidden page that
@@ -643,7 +672,7 @@ export function useLabListen(options: UseLabListenOptions) {
       narrationRetryRef.current = () => retryPlaybackRef.current()
       setNarrationState({ status: 'error', paragraphIndex: clipsRef.current[clipIndexRef.current]?.kind === 'paragraph' ? (clipsRef.current[clipIndexRef.current] as Extract<LabAudioClip, { kind: 'paragraph' }>).index : 0,
         message: 'Audio took too long to start. Try again.', reason: 'timeout' })
-    }, PENDING_DEADLINE_MS)
+    }, limit)
   }, [])
 
   const setPending = useCallback((value: boolean) => {
@@ -654,7 +683,7 @@ export function useLabListen(options: UseLabListenOptions) {
     clearTimeout(loadingDeadlineRef.current)
     if (!value) { setLoading(false); return }
     loadingTimerRef.current = setTimeout(() => setLoading(true), 150)
-    armPendingDeadline()
+    armPendingDeadline(soundedRef.current ? NARRATION_GAP_CEILING_MS : PENDING_DEADLINE_MS)
   }, [armPendingDeadline])
 
   const audioChapter = () => optionsRef.current.chapterNumber ?? 1
@@ -696,6 +725,14 @@ export function useLabListen(options: UseLabListenOptions) {
   }
 
   const groupKey = (target: ChunkTarget) => `${target.paragraphIndex}:${target.chunkIndex}`
+  /** The request still out for this sentence group, if any; one that a pause or a new chapter cancelled is none. */
+  const askedGroup = (key: string) => {
+    const asked = groupsAskedRef.current.get(key)
+    return asked && !asked.signal.aborted ? asked : null
+  }
+  const groupsOut = () => [...groupsAskedRef.current.values()].filter(asked => !asked.signal.aborted)
+  /** The next chapter's request (useNarrationPrefetch), which counts among the NARRATION_SYNTHESIS_WIDTH. */
+  const requestsElsewhere = () => optionsRef.current.narration?.nextChapterRequests?.current ?? 0
   /** This clip's words could not be recorded in NARRATION_GROUP_TRIES tries. */
   const givenUp = (clip: LabAudioClip | undefined): boolean => clip?.kind === 'paragraph' && !!clip.narration && !clip.url
     && (groupFailuresRef.current.get(groupKey({ paragraphIndex: clip.index, chunkIndex: clip.chunk?.index ?? 0 }))?.tries ?? 0) >= NARRATION_GROUP_TRIES
@@ -853,8 +890,9 @@ export function useLabListen(options: UseLabListenOptions) {
   /**
    * One ensure round: the Worker generates at most one missing sentence
    * group for the first incomplete paragraph in `indexes` and reports every
-   * requested paragraph. Rounds are serialised so two loops never race the
-   * same chunk; a caller that finds a round in flight awaits it.
+   * requested paragraph. The look-ahead's rounds run one at a time; the
+   * reader's own place waits only for its own sentence group, or for a free
+   * request, and goes before anything made ahead.
    */
   const ensureRound = useCallback(async (
     indexes: number[],
@@ -862,18 +900,34 @@ export function useLabListen(options: UseLabListenOptions) {
     fromChunks?: Record<number, number>,
     /** Several distinct sentence groups to prepare at once (fast playback); the first is the one reported on. */
     parallel?: Array<{ index: number; chunk: number }>,
+    /** Return after NARRATION_ROUND_WAIT_MS with what has landed; the rest is adopted as it lands. */
+    ahead = false,
+    /** The reader has gone to another place since: this one is asked for no more. */
+    superseded?: () => boolean,
   ): Promise<NarrationOutcome> => {
     const generation = playRequestRef.current
+    const cancelled = () => generation !== playRequestRef.current || Boolean(superseded?.())
     const narration = optionsRef.current.narration
     if (!narration || indexes.length === 0) return { ok: false, reason: 'not_configured' }
-    while (narrationRoundRef.current) {
+    while (ahead && narrationRoundRef.current) {
       // A round in flight may land what this caller needs part-way (its parallel answers apply as they come).
       try { await Promise.race([narrationRoundRef.current, roundProgressRef.current.promise]) } catch { /* reported by its own caller */ }
-      if (generation !== playRequestRef.current) return { ok: false, reason: 'cancelled' }
+      if (cancelled()) return { ok: false, reason: 'cancelled' }
       // The round in flight may have landed exactly what this caller needs.
       if (satisfied?.()) return { ok: true }
     }
-    if (generation !== playRequestRef.current) return { ok: false, reason: 'cancelled' }
+    if (cancelled()) return { ok: false, reason: 'cancelled' }
+    const wantedKey = groupKey({ paragraphIndex: indexes[0], chunkIndex: fromChunks?.[indexes[0]] ?? 0 })
+    const free = () => NARRATION_SYNTHESIS_WIDTH - groupsOut().length - requestsElsewhere() - (ahead ? placesWaitingRef.current : 0)
+    if (!ahead) placesWaitingRef.current += 1
+    try {
+      // Asked for already and still being made: its answer is the one to wait for. Otherwise the first free request.
+      for (let asked = askedGroup(wantedKey); asked || free() <= 0; asked = askedGroup(wantedKey)) {
+        try { await Promise.race([...(asked ? [asked.answer] : []), wait(NARRATION_SLOT_CHECK_MS)]) } catch { /* asked for again below */ }
+        if (cancelled()) return { ok: false, reason: 'cancelled' }
+        if (satisfied?.()) return { ok: true }
+      }
+    } finally { if (!ahead) placesWaitingRef.current -= 1 }
     const signal = narrationSignal()
     // Each parallel request names its own sentence group: the Worker makes
     // the first missing group at or after it, and its per-group lease keeps
@@ -893,31 +947,43 @@ export function useLabListen(options: UseLabListenOptions) {
     // The first request is the ordinary one (every paragraph in `indexes`
     // reported, so cached paragraphs arrive whole in one answer); the others
     // each name one further group to make at the same time.
-    const requests: Array<{ indexes: number[]; fromChunks?: Record<number, number> }> = parallel && parallel.length > 1
-      ? [{ indexes, fromChunks }, ...parallel.slice(1).map(target => ({ indexes: [target.index], fromChunks: { [target.index]: target.chunk } }))]
-      : []
-    const round = requests.length > 1
-      ? Promise.all(requests.map(request => ensureIndexes(request.indexes, request.fromChunks).then((results) => {
-          // Adopted on the same terms as the round's own end: unless a tuple change or stop aborted it.
-          if (!signal.aborted) {
-            applyPreparedNarration(results)
-            noteGroupFailures(results, request.fromChunks)
-            const progress = roundProgressRef.current
-            roundProgressRef.current = deferredSignal()
-            progress.resolve()
-          }
-          return results
-        })))
-        .then(answers => answers.flat())
-      : ensureIndexes(indexes, fromChunks)
+    const requests: Array<{ indexes: number[]; fromChunks?: Record<number, number> }> =
+      [{ indexes, fromChunks }, ...(parallel ?? []).slice(1)
+        .filter(target => !askedGroup(groupKey({ paragraphIndex: target.index, chunkIndex: target.chunk })))
+        .slice(0, Math.max(0, free() - 1)).map(target => ({ indexes: [target.index], fromChunks: { [target.index]: target.chunk } }))]
+    const landed: NarrationParagraphResult[] = []
+    let over = false
+    const all = Promise.all(requests.map(request => {
+      const key = groupKey({ paragraphIndex: request.indexes[0], chunkIndex: request.fromChunks?.[request.indexes[0]] ?? 0 })
+      const answer = ensureIndexes(request.indexes, request.fromChunks).then((results) => {
+        landed.push(...results)
+        // Adopted on the same terms as the round's own end: unless a tuple change or stop aborted it.
+        if (!signal.aborted) {
+          applyPreparedNarration(results)
+          noteGroupFailures(results, request.fromChunks)
+          const progress = roundProgressRef.current
+          roundProgressRef.current = deferredSignal()
+          progress.resolve()
+        }
+      }).finally(() => {
+        if (groupsAskedRef.current.get(key)?.signal === signal) groupsAskedRef.current.delete(key)
+        // Later than its round: its place is free for the next group, and its recording is downloaded.
+        if (over && !signal.aborted) { downloadAheadRef.current(); lookAheadAgainRef.current() }
+      })
+      groupsAskedRef.current.set(key, { answer, signal })
+      return answer
+    }))
+    // Whoever asks next waits this long at most; a round nobody waits for in full reports no failure late.
+    all.catch(() => {})
+    const round = Promise.race([all, wait(NARRATION_ROUND_WAIT_MS)]).finally(() => { over = true })
     narrationRoundRef.current = round
+    round.finally(() => { if (narrationRoundRef.current === round) narrationRoundRef.current = null }).catch(() => {})
     try {
-      const results = await round
+      await (ahead ? round : all)
       if (signal.aborted) return { ok: false, reason: 'cancelled' }
-      applyPreparedNarration(results)
-      if (requests.length <= 1) noteGroupFailures(results, fromChunks)
+      const results = landed
       const first = results.find(item => item.paragraph === indexes[0])
-      if (!first) return { ok: false, reason: 'unavailable' }
+      if (!first) return { ok: false, reason: ahead ? 'pending' : 'unavailable' }
       // An answer about different words than the page shows is never used.
       if (!isNotReady(first) && first.textHash !== narrationHashesRef.current.get(indexes[0])) return { ok: false, reason: 'text_mismatch' }
       if (isNotReady(first)) {
@@ -930,8 +996,6 @@ export function useLabListen(options: UseLabListenOptions) {
       if ((error as Error)?.name === 'AbortError' || signal.aborted) return { ok: false, reason: 'cancelled' }
       if (error instanceof NarrationEnsureError && error.code === 'rate_limited') return { ok: false, reason: 'pending', retryAfterMs: 3000 }
       return { ok: false, reason: error instanceof NarrationEnsureError ? error.code : 'network' }
-    } finally {
-      if (narrationRoundRef.current === round) narrationRoundRef.current = null
     }
   }, [applyPreparedNarration])
 
@@ -1003,6 +1067,8 @@ export function useLabListen(options: UseLabListenOptions) {
       const audio = audioRef.current
       return Boolean(audio && isHoldSource(audio) && !audio.paused && playingRef.current)
     }
+    // A gap once the voice has been heard has one limit from its start, however often its sentence is asked for.
+    const rearm = () => armPendingDeadline(soundedRef.current ? Math.max(0, startedAt + NARRATION_GAP_CEILING_MS - waitClockMs()) : PENDING_DEADLINE_MS)
     // Each productive round lands one chunk; a chunk beyond the ready prefix
     // needs as many rounds as it is deep, plus a few spare. Waiting on a
     // group still being made does not use up rounds: it is bounded by time.
@@ -1020,27 +1086,32 @@ export function useLabListen(options: UseLabListenOptions) {
         () => chunkReady(target),
         { [target.paragraphIndex]: target.chunkIndex },
         following.length ? [{ index: target.paragraphIndex, chunk: target.chunkIndex }, ...following] : undefined,
+        false,
+        superseded,
       )
       if (superseded()) { reportWait('cancelled'); return }
       if (!outcome.ok) {
-        const ceiling = holding() ? NARRATION_HOLD_MAX_MS : NARRATION_PREPARE_CEILING_MS
+        const ceiling = holding() ? NARRATION_HOLD_MAX_MS : soundedRef.current ? NARRATION_GAP_CEILING_MS : NARRATION_PREPARE_CEILING_MS
         if (outcome.reason !== 'pending') {
           if (NARRATION_TEXT_REASONS.has(outcome.reason)) continue
-          if (!holding() || NARRATION_FINAL_REASONS.has(outcome.reason)) break
+          if (NARRATION_FINAL_REASONS.has(outcome.reason)) break
+          // In front of the reader only a request lost on the way is sent again: an answer that says no is shown.
+          if (!holding() && (outcome.reason !== 'network' || failures >= NARRATION_VISIBLE_RETRIES)) break
           const delay = narrationReloadDelayMs(failures)
           if (waitClockMs() - startedAt + delay > ceiling) break
           failures += 1
           polls += 1
-          armPendingDeadline()
+          rearm()
           await wait(delay)
           if (superseded()) { reportWait('cancelled'); return }
           continue
         }
+        failures = 0
         const delay = narrationPollDelayMs(polls, outcome.retryAfterMs)
         if (waitClockMs() - startedAt + delay > ceiling) break
         polls += 1
         // The server answered: this is a wait, not a stall.
-        armPendingDeadline()
+        rearm()
         if (polls === 1) setNarrationState({ status: 'loading', paragraphIndex: target.paragraphIndex, waiting: true })
         await wait(delay)
         if (superseded()) { reportWait('cancelled'); return }
@@ -1188,24 +1259,31 @@ export function useLabListen(options: UseLabListenOptions) {
         let buffered = 0
         const rate = audioRef.current?.playbackRate || 1
         const targetSeconds = (pageHidden() ? NARRATION_HIDDEN_BUFFER_TARGET_SECONDS : NARRATION_BUFFER_TARGET_SECONDS) * rate
-        const width = narrationSynthesisWidth(rate)
+        const width = NARRATION_SYNTHESIS_WIDTH - groupsOut().length - requestsElsewhere() - placesWaitingRef.current
+        if (width <= 0) return
         const targets: Array<{ index: number; chunk: number }> = []
         // Audio seconds up to each clip, counting groups still to make at their estimated length:
         // a group starting past the window is never asked for, so a stop wastes at most the window.
         let reach = 0
+        let failing = 0
         for (let position = clipIndexRef.current; position < clipsRef.current.length && buffered < targetSeconds && reach < targetSeconds; position += 1) {
           const clip = clipsRef.current[position]
           // The voice stops there: nothing after it is made before the reader asks again.
           if (passOverFrom(position) === null) break
+          // So it would, should the groups that have failed once fail again: they are tried before anything after them.
+          if (failing > NARRATION_PASS_OVER_RUN) break
+          failing = clip.kind === 'paragraph' && !clip.url && groupFailuresRef.current.has(groupKey({ paragraphIndex: clip.index, chunkIndex: clip.chunk?.index ?? 0 })) ? failing + 1 : 0
           if (clip.kind !== 'paragraph' || givenUp(clip)) continue
           const offset = position === clipIndexRef.current ? positionRef.current.time : 0
           if (clip.url && typeof clip.duration === 'number' && indexes.length === 0) {
-            buffered += Math.max(0, clip.duration - offset)
-            reach = buffered
+            const left = Math.max(0, clip.duration - offset)
+            buffered += left
+            reach += left
           } else if (clip.url && typeof clip.duration === 'number') {
             reach += clip.duration
           } else if (!clip.url) {
             reach += Math.max(0, estimatedGroupSeconds(clip) - offset)
+            if (askedGroup(groupKey({ paragraphIndex: clip.index, chunkIndex: clip.chunk?.index ?? 0 }))) continue
             if (!indexes.includes(clip.index)) {
               indexes.push(clip.index)
               fromChunks[clip.index] = clip.chunk?.index ?? 0
@@ -1216,7 +1294,7 @@ export function useLabListen(options: UseLabListenOptions) {
         }
         if (buffered >= targetSeconds || indexes.length === 0) return
         const before = indexes.map(index => narrationPreparedRef.current.get(index)?.chunks.filter(chunk => chunk.ready).length ?? 0).join(',')
-        const outcome = await ensureRound(indexes, () => indexes.every(paragraphComplete), fromChunks, width > 1 ? targets : undefined)
+        const outcome = await ensureRound(indexes, () => indexes.every(paragraphComplete), fromChunks, targets, true)
         if (!outcome.ok && outcome.reason === 'cancelled') return
         downloadAhead()
         const after = indexes.map(index => narrationPreparedRef.current.get(index)?.chunks.filter(chunk => chunk.ready).length ?? 0).join(',')
@@ -1233,6 +1311,7 @@ export function useLabListen(options: UseLabListenOptions) {
     }
     narrationLookAheadRef.current = loop().finally(() => { narrationLookAheadRef.current = null })
   }, [ensureRound, downloadAhead])
+  lookAheadAgainRef.current = () => { if (playingRef.current) scheduleNarrationLookAhead() }
 
   const retryNarration = useCallback(() => {
     const retry = narrationRetryRef.current
@@ -1817,7 +1896,8 @@ export function useLabListen(options: UseLabListenOptions) {
       try { audio.muted = primingMutedRef.current } catch { /* jsdom */ }
     }
     // `reload`: a stalled element loads the recording afresh (assigning src always reloads).
-    const sameSrc = !reload && sourcePlaysClip(audio.src, url)
+    // One whose load failed never plays again without it, whoever asks (Retry too).
+    const sameSrc = !reload && !audio.error && sourcePlaysClip(audio.src, url)
     // At an automatic boundary, pausing the ended element before assigning
     // the next source makes WebKit hand lock-screen ownership back to the
     // page. Preserve the active native media session and arm autoplay before
@@ -1880,6 +1960,8 @@ export function useLabListen(options: UseLabListenOptions) {
       () => requestIsCurrent(request) && playingRef.current,
     ).then(started => {
       if (!requestIsCurrent(request) || audio.src !== expectedSrc) return
+      // Its download failed and is on its way to being loaded again: not a refused start.
+      if (!started && reloadTimedRef.current === request) return
       switchingRef.current = false
       setPending(false)
       if (started) {
@@ -2077,34 +2159,40 @@ export function useLabListen(options: UseLabListenOptions) {
   /**
    * The playing recording failed to load (a car between cells). Load it again
    * from the same second, with back-off, holding the element with silence on
-   * a hidden page, for up to NARRATION_HOLD_MAX_MS. False leaves the ordinary
-   * visible error with Retry: a damaged file, a visible page's non-network
-   * error, a reader who paused, or a budget used up.
+   * a hidden page, for up to NARRATION_HOLD_MAX_MS; in front of the reader
+   * NARRATION_VISIBLE_RETRIES times. False leaves the ordinary visible error
+   * with Retry: a damaged file, a reader who paused, or a budget used up.
+   * WebKit reports a dropped or refused load as MEDIA_ERR_SRC_NOT_SUPPORTED,
+   * so that code is no verdict on the file.
    */
   reloadClipRef.current = (audio) => {
     if (!playingRef.current || userPausedRef.current || isNativeCapacitor()) return false
     const code = audio.error?.code
     // MEDIA_ERR_DECODE: the file itself is damaged; loading it again will not help.
     if (code === 3) return false
-    // WebKit also reports a dropped load as MEDIA_ERR_SRC_NOT_SUPPORTED; hidden, nobody can tap Retry.
-    if (code !== 2 && !pageHidden()) return false
     const index = clipIndexRef.current
     const clip = clipsRef.current[index]
     const url = clip?.kind === 'paragraph' ? clip.url : undefined
     if (!url) return false
     const now = waitClockMs()
     const prior = reloadRef.current?.url === url ? reloadRef.current : { url, attempts: 0, since: now }
-    if (now - prior.since > NARRATION_HOLD_MAX_MS) { reloadRef.current = null; return false }
+    const delay = narrationReloadDelayMs(prior.attempts)
+    const spent = pageHidden() ? now - prior.since > NARRATION_HOLD_MAX_MS : prior.attempts >= NARRATION_VISIBLE_RETRIES
+    if (spent) { reloadRef.current = null; return false }
     reloadRef.current = { ...prior, attempts: prior.attempts + 1 }
     const live = Number.isFinite(audio.currentTime) ? audio.currentTime : 0
     const time = live > 0 ? live : positionRef.current.clipIndex === index ? positionRef.current.time : 0
     positionRef.current = { clipIndex: index, time }
-    const delay = narrationReloadDelayMs(prior.attempts)
     const request = playRequestRef.current
     const run = () => { playClipRef.current(index, time, true) }
     if (pageHidden() && startHoldRef.current(audio)) {
       holdRef.current = { run, request, notBefore: now + delay }
     } else {
+      reloadTimedRef.current = request
+      // The failed load is over: a pause from here on is the phone's, and cancels the reload.
+      switchingRef.current = false
+      stallRef.current = null
+      setPending(true)
       setTimeout(() => {
         if (request === playRequestRef.current && playingRef.current && !userPausedRef.current) run()
       }, delay)
@@ -2224,6 +2312,7 @@ export function useLabListen(options: UseLabListenOptions) {
       stallRef.current = stall
       positionRef.current = { clipIndex: index, time: stall.time }
       setBufferingState(true)
+      setStalled(true)
     }
     stall.attempts += 1
     const at = { index, time: stall.time, request: playRequestRef.current, since: now }
@@ -2248,7 +2337,7 @@ export function useLabListen(options: UseLabListenOptions) {
     if (!audio.src || isUnlockSource(audio) || isHoldSource(audio) || bridgeRef.current || interruptionRef.current || audio.ended) return
     const index = clipIndexRef.current
     const clip = clipsRef.current[index]
-    if (!clip || waitingForNarration(clip, audio)) return
+    if (!clip || waitingForNarration(clip, audio) || reloadTimedRef.current === playRequestRef.current) return
     const now = waitClockMs()
     const progress = progressRef.current
     if (progress.src !== audio.src) { progressRef.current = { src: audio.src, time: audio.currentTime || 0, at: now }; return }
@@ -2268,6 +2357,7 @@ export function useLabListen(options: UseLabListenOptions) {
       // recovery below keeps sound (silence) on the element meanwhile.
       clearTimeout(bufferingTimerRef.current)
       setBufferingState(true)
+      setStalled(true)
       if (!pageHidden()) publishPlaybackState(false)
     }
     // Bytes still arriving for a recording the element streams: a slow load, not a wedge. Wait it out.
@@ -2561,6 +2651,8 @@ export function useLabListen(options: UseLabListenOptions) {
     userPausedRef.current = false
     systemPausedRef.current = false
     lastAutoResumeRef.current = null
+    // The reader asks again: a recording that failed before the pause has all its tries once more.
+    reloadRef.current = null
     // Paused during the rest between chapters (N-45): Play starts the next chapter at once.
     const rested = restPendingRef.current
     if (rested) {
@@ -3029,9 +3121,24 @@ export function useLabListen(options: UseLabListenOptions) {
     ? { kind: 'none' as const }
     : follow
 
+  // Silence once the voice has sounded: the next sentence group is still being made, or its recording has stalled.
+  const silent = playing && sounded && (pending || stalled)
+  const [waiting, setWaiting] = useState(false)
+  useEffect(() => {
+    if (!silent) { setWaiting(false); return }
+    const timer = setTimeout(() => setWaiting(true), NARRATION_WAIT_SHOW_MS)
+    return () => clearTimeout(timer)
+  }, [silent])
+
   return {
     pending,
     loading,
+    /** Playing, and silent for over a second: the transport keeps Pause, with a ring that says so. */
+    waiting: silent && waiting,
+    /** Sentence groups being asked for now; the next chapter's request waits while there are NARRATION_SYNTHESIS_WIDTH. */
+    requestsOut: () => groupsOut().length,
+    /** Places the reader waits at for a free request, which goes to them before the next chapter. */
+    placesWaiting: () => placesWaitingRef.current,
     /** Playing, but waiting for audio mid-recording: show the loading ring, keep Pause. */
     buffering: buffering && playing && !pending,
     /**

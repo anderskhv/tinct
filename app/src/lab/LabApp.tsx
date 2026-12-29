@@ -2122,12 +2122,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       paragraphs: [{ index: 0, text: bookTransition.text, fromChunk }], mode,
     }, { signal, authToken: token })
   }, [bookTransition, narrationVoice, authToken, listenSource.bookId, listenSource.chapterNumber, prefs.primaryEdition])
+  const nextChapterRequestsRef = useRef(0)
   const narrationOption = useMemo(
     () => ((narrationApplies || ownNarration) && narrationVoice ? {
       voice: narrationVoice, ensure: narrationEnsure, prepared: narrationPrepared,
       // Own books are cut as the own-book route cuts them (English rules).
       language: editionNarrationLanguage ?? 'en',
       endingCue: bookTransition ? { text: bookTransition.text, ensure: narrationEndingEnsure } : undefined,
+      nextChapterRequests: nextChapterRequestsRef,
     } : null),
     [narrationApplies, ownNarration, narrationVoice, narrationEnsure, narrationPrepared, bookTransition, narrationEndingEnsure, editionNarrationLanguage],
   )
@@ -2222,6 +2224,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       while (cache.size > 4) cache.delete(cache.keys().next().value!)
     },
     speed: listen.speed,
+    requestsOut: () => listen.requestsOut() + listen.placesWaiting(),
+    requestRef: nextChapterRequestsRef,
     authToken,
     readToken: readSupabaseAccessToken,
   })
@@ -11394,9 +11398,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     toggle={nrRibbonToggle}
     // Only a wait to start shows the spinner and Cancel (R-136). Once the voice has sounded, the gap between two
     // sentence groups, and the look-ahead's "next recording not here yet" (buffering), keep Pause: the button pauses
-    // then anyway (triage 11 Dec 2026, bug 16a: "Cancel" flashed at every group change).
+    // then anyway (triage 11 Dec 2026, bug 16a: "Cancel" flashed at every group change). A silence over a second is
+    // shown, on the disc alone: a ring round Pause (Anders, 28 Dec 2026: a minute of silence looked like playing).
     playing={listen.playing && !listen.starting}
     loading={listen.starting}
+    waiting={listen.waiting}
     narration={ui('nr.ribbon.aiNarration')}
     // The Bible names the chapter as the bar does ("Psalm 121", not "Psalms 121"; read-through 10 Dec 2026, bug 16).
     chapter={!privateBook && (book.bookId || 'bible') === 'bible' ? nrBibleLabel(nrNarratedTitle) : nr.runningHeadName(nrNarratedTitle)}

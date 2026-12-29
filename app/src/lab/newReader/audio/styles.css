@@ -133,6 +133,11 @@
 [data-new-reader="1"] .nr-ribbon-play > * { pointer-events: none; }
 /* Loading (F219, F221, F223): a ring on the disc, no fill. */
 [data-new-reader="1"] .nr-ribbon .nr-ribbon-play.is-loading { background: transparent; color: var(--nr-on-cloth); box-shadow: inset 0 0 0 1px var(--nr-on-cloth-3); }
+/* Silent between two sentences: the ring turns just outside the disc, which keeps its pause sign and its place. */
+[data-new-reader="1"] .nr-ribbon .nr-ribbon-play.is-waiting { position: relative; }
+[data-new-reader="1"] .nr-ribbon-play.is-waiting::before { content: ""; position: absolute; inset: -4px; box-sizing: border-box; border: 1.5px solid var(--nr-on-cloth); border-right-color: transparent; border-radius: 50%; pointer-events: none; animation: nr-ribbon-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .nr-ribbon-play.is-waiting::before { animation: none; } }
+[data-new-reader="1"][data-eink="true"] .nr-ribbon-play.is-waiting::before { animation: none; }
 [data-new-reader="1"] .nr-ribbon-spin { display: inline-grid; place-items: center; }
 [data-new-reader="1"] .nr-ribbon-spin svg { transform: rotate(40deg); animation: nr-ribbon-spin 1s linear infinite; }
 @keyframes nr-ribbon-spin { from { transform: rotate(40deg); } to { transform: rotate(400deg); } }
