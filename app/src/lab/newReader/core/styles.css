@@ -863,10 +863,13 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
 /* The same chapter laid out again for a new shape: no flash on a quick one, and nothing here takes a tap. */
 [data-new-reader="1"] .nr-loading-layer.is-relayout { pointer-events: none; animation: nr-phone-edition-delay 400ms step-end; }
 [data-new-reader="1"] .nr-loading-layer.is-single { grid-template-columns: 1fr; }
+/* The engraving stands on the left page beside the book's first: no bars run through it. */
+[data-new-reader="1"] .lab:has(:is(.nr-frontispiece, .nr-front.is-facing)) .nr-loading-layer.is-same:not(.is-single) > .nr-loading-leaf:first-child { visibility: hidden; }
 [data-new-reader="1"] .nr-loading-leaf { position: relative; overflow: hidden; }
 /* The outgoing chapter is not shown under the bars; the text replaces them with no motion when it arrives. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-page-wrap[data-nr-loading="true"] > .lab-passage { visibility: hidden; }
-[data-new-reader="1"] .nr-loading-bars { display: flex; flex-direction: column; }
+/* `clear`: Safari set every bar beside the square that stands for the initial, not only the first three. */
+[data-new-reader="1"] .nr-loading-bars { display: flex; flex-direction: column; clear: left; }
 [data-new-reader="1"] .nr-loading-bar {
   display: block;
   height: 9px;

@@ -204,23 +204,9 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes :is(.nr-margin-note, .nr-margin-number).is-covered { visibility: hidden; }
 /* An AI card's number is lit while its card is open, a new card's once its answer is saved (rule 5.5a, R-110; F095). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number.is-ai.is-open { color: var(--nr-note-ai-open); }
-/* Held sideways, an open AI card stands in the margin where its number was (Anders, 24 Dec 2026): the number gives way. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-margin-number.is-ai.is-open { display: none; }
-/* Held sideways, the number whose card is open is ringed (F027; reference .snum.on): a 22px circle in the accent on
-   the paper, the figure centred in it in the accent at 600. The ring is centred on the number's left edge, where F027
-   draws it (x 670); the closed figure stands a few px right of the reference's (F026 passes with it). */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-margin-number.is-open {
-  width: 22px;
-  height: 22px;
-  margin: calc((var(--nr-type-margin-number-line) - 22px) / 2) 0 0 -11px;
-  border-radius: 50%;
-  text-align: center;
-  line-height: 22px;
-  font-weight: 600;
-  color: var(--nr-accent);
-  background: var(--nr-paper);
-  box-shadow: 0 0 0 1.5px var(--nr-accent);
-}
+/* Held sideways, an open card stands in the margin where its number was, so the number gives way (Anders, 24 Dec 2026,
+   for AI cards; a note's ringed number lay over the card's own "Note"). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="sideways"] .nr-margin-number.is-open { display: none; }
 /* A hit area one line high and 44px wide, centred on the figure (designer default, measurements.md § 4). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number::before { content: ""; position: absolute; left: -7px; right: -7px; top: -8px; bottom: -8px; }
 

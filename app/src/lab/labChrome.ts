@@ -1273,7 +1273,9 @@ export function labShowPhoneBar(input: {
 export type LabPageTurnDirection = -1 | 1
 
 /** Keyboard page turns: the classic Reader's keys, so desktop readers keep their habits. */
-export function labKeyboardPageDirection(key: string): LabPageTurnDirection | null {
+export function labKeyboardPageDirection(key: string, shift = false): LabPageTurnDirection | null {
+  // Shift+Space goes back, as in a browser.
+  if (key === ' ' && shift) return -1
   if (key === 'ArrowRight' || key === 'PageDown' || key === ' ') return 1
   if (key === 'ArrowLeft' || key === 'PageUp') return -1
   return null

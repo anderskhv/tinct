@@ -40,6 +40,7 @@ const FALLBACK: Record<string, string> = {
   evaluate: '[data-testid="nr-selection-more"]',
   counterpoint: '[data-testid="nr-selection-more"]',
   define: '[data-testid="nr-selection-more"]',
+  quiz: '[data-testid="nr-selection-more"]',
   ask: '[data-testid="nr-slim-ask"] [data-button="send"]',
   'catch-up': '[data-testid="nr-header-t"]',
 }

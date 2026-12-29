@@ -69,7 +69,7 @@ try {
       if (!u.pathname.startsWith('/api/')) return route.continue()
       calls.push(`${request.method()} ${u.pathname}`)
       if (u.pathname === '/api/lab-position') return json(200, request.method() === 'GET' ? {} : { ok: true })
-      if (u.pathname === '/api/profile') return json(200, { enabled: true, available: true, profile: { handle: 'signoutcheck', name: 'Sign-out check', visibility: 'only_me', setUp: true, socialEnabled: false } })
+      if (u.pathname === '/api/profile') return json(200, { enabled: true, available: true, profile: { handle: 'signoutcheck', name: 'Sign-out check', picture: { kind: 'initial', value: null, url: null }, background: { kind: 'none', value: null, url: null }, visibility: 'only_me', setUp: true, socialEnabled: false } })
       if (u.pathname === '/api/events') return route.fulfill({ status: 204, body: '' })
       return json(404, { error: 'not offered by this check' })
     })
