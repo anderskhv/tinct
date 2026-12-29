@@ -19,6 +19,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { convertV4MiniflareOptions, Log, LogLevel, Miniflare } from 'miniflare'
 import { unstable_getMiniflareWorkerOptions } from 'wrangler'
+import chapterFiles from './lib/chapterFiles.cjs'
 import internalTraffic from './lib/internalTraffic.cjs'
 
 const HOST = 'tinct.app'
@@ -86,11 +87,24 @@ const site = new Miniflare(convertV4MiniflareOptions({
 }))
 await site.ready
 
-// The one recording the smoke test asks the Worker for. The real ones are in Cloudflare's storage: whether they are
-// there, only a release can show; here it is the Worker's way to them that is tested.
+// The recordings the checks ask the Worker for: the smoke test's first one, and the chapter check-reader-panels.mjs plays.
+// The real ones are in Cloudflare's storage: whether they are there, only a release can show; here a minute of silence
+// stands for each, and it is the Worker's way to them that is tested. Without the chapter the reader says at once that
+// the audio could not start, and the player was gone before the check had seen it (29 Dec 2026, on GitHub).
 const recordings = await site.getR2Bucket('AUDIO_BUCKET')
-await recordings.put('odyssey/original-en/ch1/manifest.json', '{"paragraphs":[]}')
-await recordings.put('odyssey/original-en/ch1/p0.mp3', 'ID3')
+const silence = Buffer.alloc(44 + 60 * 8000, 128)
+silence.write('RIFF', 0); silence.writeUInt32LE(silence.length - 8, 4); silence.write('WAVEfmt ', 8)
+silence.writeUInt32LE(16, 16); silence.writeUInt16LE(1, 20); silence.writeUInt16LE(1, 22); silence.writeUInt32LE(8000, 24)
+silence.writeUInt32LE(8000, 28); silence.writeUInt16LE(1, 32); silence.writeUInt16LE(8, 34); silence.write('data', 36); silence.writeUInt32LE(silence.length - 44, 40)
+for (const [edition, chapter] of [['odyssey/original-en', 1], ['antigone/modern-en', 8]]) {
+  const name = edition.replace('/', '-'), whole = `dist/data/editions/${name}.json`
+  const text = chapterFiles.readChapter('dist', name, chapter) || JSON.parse(fs.readFileSync(whole, 'utf8')).chapters.find(({ number }) => number === chapter)
+  const at = `${edition}/ch${chapter}/`
+  if (!text) throw new Error('No chapter ' + chapter + ' of ' + edition + ' in dist')
+  const paragraphs = text.paragraphs.map((_, paragraph) => ({ paragraph, duration: 60, file: `p${paragraph}.mp3` }))
+  await recordings.put(at + 'manifest.json', JSON.stringify({ chapter, title: text.title, paragraphs }))
+  for (const { file } of paragraphs) await recordings.put(at + file, silence)
+}
 
 const bundle = /\/assets\/index-[\w-]+\.js/.exec(fs.readFileSync('dist/app.html', 'utf8'))[0]
 const page = () => new Promise(resolve => https.get({ host: '127.0.0.1', port: 443, path: '/reader', servername: HOST, headers: internalTraffic.checkHeaders({ Host: HOST }), ca: fs.readFileSync(at('ca.pem')) }, response => {
