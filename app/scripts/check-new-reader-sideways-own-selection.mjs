@@ -30,7 +30,11 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
       handoff: { kind: 'open-reader', bookId: 'bible', primaryEditionKey: 'bsb-en', savedPlace: { bookId: 'bible', chapterNumber: 1181, paragraphIndex: 0, wordIndex: 0, page: 0 } },
       local: { 'tinct:selection-actions-used': '1' } } })
     if (surface.tablet) await context.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel' }); Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }) })
-    if (surface.ios) await context.route(/\.css(\?|$)/, async route => { const response = await route.fetch(); await route.fulfill({ response, body: (await response.text()).replace(/@supports\s*\(-webkit-touch-callout:\s*none\)/g, '@supports (display:block)') }) })
+    if (surface.ios) await context.route(/\.css(\?|$)/, async route => {
+      // A stylesheet still on its way when the surface's context is closed: its fetch fails (ECONNRESET), and unhandled
+      // that ended the whole check between surfaces (CI, 29 Dec 2026). Nothing is left to style then.
+      try { const response = await route.fetch(); await route.fulfill({ response, body: (await response.text()).replace(/@supports\s*\(-webkit-touch-callout:\s*none\)/g, '@supports (display:block)') }) } catch { await route.abort().catch(() => {}) }
+    })
     const page = await context.newPage()
     await page.goto(`${origin}/reader?sharedReader=1&newReader=1`)
     await readerReady(page); await page.waitForTimeout(2500)
