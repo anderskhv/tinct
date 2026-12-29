@@ -4817,6 +4817,9 @@ html[data-eink="true"] .lab-modern-ready { box-shadow: none; }
    and page measurement; the button is positioned against it. */
 .lab-footnote-anchor { display: inline-block; position: relative; width: 0; height: 0; overflow: visible; user-select: none; -webkit-user-select: none; }
 .lab-footnote-mark { position: absolute; left: 1px; bottom: .5em; min-width: 1.1em; padding: .35em .3em; margin: -.35em -.3em; border: 0; background: transparent; color: var(--lab-ink-muted); cursor: pointer; font: 600 .62em/1 'IBM Plex Mono', monospace; font-variant-numeric: lining-nums; text-align: center; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+/* An own book's number is in its text: the marker lies over it, wide enough for a finger, and takes no room of its own. */
+.lab-footnote-mark.is-in-text { left: auto; right: -.35em; bottom: -.1em; height: 1.5em; min-width: 0; margin: 0; padding: 0; font-size: 1em; }
+@media (pointer: coarse) { .lab-footnote-mark.is-in-text { right: -.5em; bottom: -.35em; height: 1.9em; } }
 .lab-footnote-mark:hover { color: var(--lab-ink); text-decoration: underline; }
 .lab-footnote-mark:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; border-radius: 3px; }
 .lab-footnote .lab-footnote-body p { margin: 0; font-size: 15px; line-height: 1.5; }

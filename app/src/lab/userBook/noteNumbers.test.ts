@@ -8,6 +8,9 @@ describe('footnote numbers on the page', () => {
     expect(set).toEqual(['They lived in freedom,¹ there were three:² a “truce without victors,”³ he said.⁴', 'It was politics⁵ rather than principle⁶, as in 1494.⁷ The army of 1096 had 300 men and 3.5 tons.'])
     set.forEach((text, i) => expect(text.split(/\s+/)).toHaveLength(chapter[i].split(/\s+/).length))
   })
+  it('are raised after dots that stand for words left out, not in a decimal', () => {
+    expect(withRaisedNoteNumbers(['It was so.80 Has it been the case ...?81 It has.82 Or the case …83 of .5 and ...', 'So.84'])).toEqual(['It was so.⁸⁰ Has it been the case ...?⁸¹ It has.⁸² Or the case …⁸³ of .5 and ...', 'So.⁸⁴'])
+  })
   it('follow numbers that begin again on each page', () => {
     expect(withRaisedNoteNumbers(['One.1 Two.2 A new page.1 Its second.2'])).toEqual(['One.¹ Two.² A new page.¹ Its second.²'])
   })

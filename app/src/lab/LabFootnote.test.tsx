@@ -31,6 +31,25 @@ function Harness({ withNotes }: { withNotes: boolean }) {
 const words = (root: HTMLElement) => [...root.querySelectorAll('[data-testid="lab-word"]')].map(el => [el.getAttribute('data-paragraph-index'), el.getAttribute('data-word-index'), el.textContent])
 
 describe('footnote marker', () => {
+  it('stands beside its number, never over it, where the touch styles place it too', () => {
+    const at = (y: number, showBelow: boolean) => {
+      const { unmount } = render(<LabFootnote open={{ note: { id: 'n', number: 1, paragraphIndex: 0, wordIndex: 0, text: 'A note.', inText: true }, x: 100, y, showBelow }} onClose={() => {}} />)
+      const { top, maxHeight } = screen.getByTestId('lab-footnote').style, touch = screen.getByTestId('lab-footnote').style.getPropertyValue('--anchored-popup-y')
+      unmount()
+      return { top, touch, maxHeight }
+    }
+    expect(at(200, true)).toEqual({ top: '200px', touch: '200px', maxHeight: `${window.innerHeight - 212}px` })
+    expect(at(600, false)).toEqual({ top: '600px', touch: '600px', maxHeight: '588px' })
+  })
+  it('lies over a number that is in the text already, and prints none', () => {
+    render(<LabPassage
+      chapterTitle="Four" paragraphs={['The lamps were lit.¹ So.']} compareParagraphs={[]} compare={false} mode="reading"
+      follow={{ kind: 'none' }} followParagraphs={[{ index: 0, text: 'The lamps were lit.¹ So.' }]} markedIndexes={new Set<number>()} chapterNumber={4}
+      readingPage={{ paragraphIndex: 0, from: 0, to: 5, segments: [{ paragraphIndex: 0, from: 0, to: 5 }] }}
+      footnotes={[{ id: 'own', number: 1, paragraphIndex: 0, wordIndex: 3, text: 'The council.', inText: true }]} />)
+    expect(screen.getByTestId('lab-footnote-mark').textContent).toBe('')
+    expect(screen.getByRole('button', { name: '1' })).toBe(screen.getByTestId('lab-footnote-mark'))
+  })
   it('paints a marker after its word and opens the note on click', () => {
     render(<Harness withNotes />)
     const marker = screen.getByTestId('lab-footnote-mark')

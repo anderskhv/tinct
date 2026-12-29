@@ -253,6 +253,7 @@ export function assembleOcrEdition(input: OcrAssembleInput): UserBookEdition {
       paragraphs: items.map(item => item.text),
       pages: items.map(item => item.page),
     }
+    if (unit.notes.length) chapter.notes = unit.items.length
     if (items.some(item => item.kind)) chapter.kinds = items.map(item => item.kind)
     const breaks = items.flatMap((item, at) => item.breaks.map(([word, page]) => [at, word, page] as [number, number, number]))
     if (breaks.length) chapter.pageBreaks = breaks

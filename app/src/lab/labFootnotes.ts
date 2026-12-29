@@ -27,6 +27,8 @@ export interface PlacedFootnote {
   /** The word the marker follows, in the reader's word indexes. */
   wordIndex: number
   text: string
+  /** The number stands in the text itself (an own book's, userBook/ownFootnotes.ts): the marker lies over it, and draws none. */
+  inText?: true
 }
 
 /**

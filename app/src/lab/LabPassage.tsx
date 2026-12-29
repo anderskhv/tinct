@@ -1500,7 +1500,7 @@ export function LabPassage({
                         </span>
                         {ownChapter && footnotesAt.get(`${paragraphIndex}:${absoluteWord}`)?.map(note => (
                           <span key={note.id} className="lab-footnote-anchor">
-                            <button type="button" className="lab-footnote-mark" data-testid="lab-footnote-mark" data-footnote-id={note.id} onClick={event => onFootnoteRef.current?.(note, event.currentTarget)}>{note.number}</button>
+                            <button type="button" className={`lab-footnote-mark${note.inText ? ' is-in-text' : ''}`} data-testid="lab-footnote-mark" data-footnote-id={note.id} aria-label={note.inText ? String(note.number) : undefined} style={note.inText ? { width: `${String(note.number).length * .5 + .7}em` } : undefined} onClick={event => onFootnoteRef.current?.(note, event.currentTarget)}>{note.inText ? null : note.number}</button>
                           </span>
                         ))}
                         </Fragment>

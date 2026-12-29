@@ -11,6 +11,8 @@ const MARKED = /^(\S*?[^\d\s])(\d{1,3})([.,;:!?)\]”’"']*)$/u
 const MARKED_YEAR = /^(\S*?\d{4}[.,;:!?”’"')\]]+)(\d{1,3})()$/u
 const AFTER_PUNCTUATION = /\p{L}[.,;!?”’"')\]…]+$/u
 const AFTER_WORD = /\p{Ll}{3}$/u
+/** Dots that stand for words left out: "the case …?81". */
+const AFTER_DOTS = /^(?:…|\.{3})[.?!]*[”’"')\]]*$/u
 /** "p.12", "vol.2", "No.5": the number belongs to the word. */
 const REFERENCE = /(?:^|[(["'“‘])(?:pp?|vv?|ll?|nn?|nos?|vols?|chs?|chap|figs?|secs?|sect|arts?|pts?|bks?|cols?|eqs?|pars?|paras?|tabs?|cf|ver|ed|app|op)\.$/iu
 /** How many numbers may be missing between two marks that follow each other. */
@@ -28,7 +30,7 @@ function marksOf(paragraphs: string[][]): Mark[] {
     const value = Number(digits)
     if (value === 0 || digits.startsWith('0') || REFERENCE.test(base)) return
     const strong = !after && AFTER_PUNCTUATION.test(base)
-    if (!strong && !AFTER_WORD.test(base) && !/\p{L}:[”’"']*$/u.test(base) && !/\d{4}[^\d]+$/u.test(base)) return
+    if (!strong && !AFTER_WORD.test(base) && !AFTER_DOTS.test(base) && !/\p{L}:[”’"']*$/u.test(base) && !/\d{4}[^\d]+$/u.test(base)) return
     found.push({ paragraph, word, base, after, value, strong })
   }))
   return found

@@ -99,7 +99,7 @@ function noteRuns(marks: Mark[]): Set<Mark> {
 }
 
 /** "m²", "10¹⁸", "mc²", "(x + y)²": a power, which is read. */
-function isPower(base: string, raised: string): boolean {
+export function isPower(base: string, raised: string): boolean {
   if (/\d$/u.test(base)) return !/(?:^|\D)(?:1[1-9]\d\d|20\d\d)$/u.test(base)
   const letters = /\p{L}+$/u.exec(base)?.[0]
   if (letters) return [...letters].length === 1 || /^[²³]$/u.test(raised) && /^(?:[ckmdnµμ]m|mc|ft|yd|mi|in|sec|kg|ms|Hz|d[txyrs]|log|ln|sin|cos|tan)$/u.test(letters)
