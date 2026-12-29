@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import {
   nrChapterFirstPages, nrChapterMarks, nrChapterPageLabel, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrDifficultyDots,
-  nrEditDistance, nrFrontPageLabel, nrRoman, nrChapterPlaces, nrPlaceName, nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
+  nrEditDistance, nrFrontPageLabel, nrRoman, nrChapterPlaces, nrPlaceName, nrPlacePage, nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
 } from './model'
 import { frontPhonePage, frontSpread } from '../opening/frontMatter'
 import { nrEditionName } from '../core/text'
@@ -34,6 +34,17 @@ describe('contents rows (DESIGN-RULES.md 10.1; N-04, N-14)', () => {
     expect(nrChapterPageLabel(3, pages, null)).toBe('21')
     expect(nrChapterPageLabel(3, pages, { chapterPages: { 3: 17 } })).toBe('17')
     expect(nrChapterPageLabel(9, pages, null)).toBe('')
+  })
+  it('numbers a mark by the page it stands on, not the first page of its chapter (AND-7)', () => {
+    const paragraphs = Array.from({ length: 10 }, () => Array(300).fill('word').join(' '))
+    const page = (paragraphIndex: number, wordIndex = 0, next: number | undefined = 31) => nrPlacePage({ first: 21, next, wordsPerPage: 300, paragraphs, paragraphIndex, wordIndex })
+    expect(page(0)).toBe(21)
+    expect(page(4)).toBe(25)
+    expect(page(4, 299)).toBe(25)
+    expect(page(9, 299)).toBe(30)
+    expect(nrPlacePage({ first: 21, wordsPerPage: 300, paragraphs, paragraphIndex: 9, wordIndex: 0 })).toBe(30)
+    expect(page(99, 0)).toBe(30)
+    expect(page(9, 0, 21)).toBe(21)
   })
   it('prints the front matter in roman numerals and the pin when it holds one', () => {
     expect(nrRoman(3)).toBe('iii')

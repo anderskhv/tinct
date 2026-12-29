@@ -1,3 +1,4 @@
+import { AccountDeletedError } from '../lib/deletedAccounts'
 import { estimateAiCostMicros, type ReserveGuestSpend } from '../lib/aiSpend'
 import type { CheckRateLimit } from '../lib/rateLimit'
 import { jsonResponse } from '../lib/responses'
@@ -649,7 +650,10 @@ export async function handleReportIssue(
   try {
     const user = await verifyUser(env, request)
     userId = user?.id || null
-  } catch { /* anonymous */ }
+  } catch (error) {
+    if (error instanceof AccountDeletedError) throw error
+    /* anonymous */
+  }
 
   const insertRes = await supabaseInsert(env, 'issue_reports', {
     user_id: userId,

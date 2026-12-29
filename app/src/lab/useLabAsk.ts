@@ -1388,6 +1388,8 @@ export function useLabAsk(options: UseLabAskOptions) {
      */
     intent?: 'define' | 'simplify' | 'factcheck' | 'counterpoint' | 'quiz' | 'quiz_check'
     quiz?: { question: string; expected: string; why?: string; answer: string; turns?: import('../companion/companionRequest').QuizTurn[] }
+    /** Quiz me: the questions asked before on the same words ("Try another quiz"), so this one asks new ones. */
+    asked?: import('../companion/marginPrompts').QuizAsked[]
     /** Define: the sentence the pressed word stands in, that use marked `[[word]]` (labDefineOccurrence.ts). */
     inSentence?: string
     /** The stream's status lines before the answer's first word (the new reader's wait line, M-28). Optional; today's reader passes none. */
@@ -1404,7 +1406,7 @@ export function useLabAsk(options: UseLabAskOptions) {
     const requestBookId = chatBookIdRef.current
     const requestChapter = input.chapterNumber ?? optionsRef.current.chapterNumber
     const inSentence = input.intent === 'define' ? input.inSentence?.trim() || undefined : undefined
-    const key = explanationKey({ viewerId, readingAngle: labReadingAngle(requestBookId), aiSettings: readAiSettings(), bookId: requestBookId, chapterNumber: requestChapter, editionKey: input.editionKey, paragraphIndex: input.paragraphIndex, text, intent: input.intent, quiz: input.quiz, inSentence })
+    const key = explanationKey({ viewerId, readingAngle: labReadingAngle(requestBookId), aiSettings: readAiSettings(), bookId: requestBookId, chapterNumber: requestChapter, editionKey: input.editionKey, paragraphIndex: input.paragraphIndex, text, intent: input.intent, quiz: input.quiz ?? input.asked, inSentence })
     const entries = explanationsRef.current
     for (const [held, entry] of entries) if (entry.settled && Date.now() - entry.time >= EXPLANATION_REUSE_MS) entries.delete(held)
     const cached = entries.get(key)
@@ -1483,7 +1485,7 @@ export function useLabAsk(options: UseLabAskOptions) {
           // The reader's AI settings ride with every request (labAiPrefs.ts), as the reading angle does in the context.
           companion: withAiPrefs(input.intent && input.intent !== 'define'
             // The margin's actions: the Worker builds each prompt from its intent (companionRequest.ts).
-            ? { intent: input.intent, context, ...(text && input.intent !== 'quiz_check' ? { selection: text } : {}), ...(input.intent === 'quiz_check' && input.quiz ? { quiz: input.quiz } : {}) }
+            ? { intent: input.intent, context, ...(text && input.intent !== 'quiz_check' ? { selection: text } : {}), ...(input.intent === 'quiz_check' && input.quiz ? { quiz: input.quiz } : {}), ...(input.intent === 'quiz' && input.asked?.length ? { asked: input.asked } : {}) }
             : { intent: input.intent === 'define' ? 'define' : 'explain', context, selection: text, ...(inSentence ? { inSentence } : {}), ...(input.speculative ? { speculative: true } : {}) } satisfies CompanionRequest),
         }),
         // A speculation nobody has opened is asked once: if it fails, the reader's tap asks again (one request, not
