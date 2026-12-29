@@ -1,4 +1,6 @@
 name: Shakespeare speaker acceptance
+# Pull requests only. After a merge the same check runs live in deploy.yml (checks, page-layout), where a failure
+# rolls production back; a second copy here held a runner for half an hour waiting for that release (27 Dec 2026).
 on:
   pull_request:
     paths:
@@ -6,20 +8,9 @@ on:
       - 'app/scripts/check-shakespeare-speakers.mjs'
       - 'app/scripts/check-reader-panels.mjs'
       - 'app/scripts/check-reader-spread.cjs'
-      - 'app/scripts/wait-for-release-smoke.mjs'
-      - '.github/workflows/shakespeare-speakers.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'app/src/lab/**'
-      - 'app/scripts/check-shakespeare-speakers.mjs'
-      - 'app/scripts/check-reader-panels.mjs'
-      - 'app/scripts/check-reader-spread.cjs'
-      - 'app/scripts/wait-for-release-smoke.mjs'
       - '.github/workflows/shakespeare-speakers.yml'
 permissions:
   contents: read
-  actions: read
 jobs:
   all-shakespeare:
     runs-on: ubuntu-24.04
@@ -40,14 +31,9 @@ jobs:
       - run: npm run build
       - run: npm run verify-bundle
       - run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources; npx playwright install --with-deps chromium webkit
-      - name: Wait for the matching release smoke check
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node scripts/wait-for-release-smoke.mjs
       - name: Verify all Shakespeare editions and the reported passage
         env:
-          SHAKESPEARE_LIVE: ${{ github.event_name == 'push' && '1' || '0' }}
+          SHAKESPEARE_LIVE: '0'
         run: node scripts/check-shakespeare-speakers.mjs
       - uses: actions/upload-artifact@v4
         continue-on-error: true
