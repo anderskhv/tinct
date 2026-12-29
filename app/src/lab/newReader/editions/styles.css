@@ -437,3 +437,6 @@ html[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-article="pdf"] .nr-c
     text-indent: 1em hanging;
   }
 }
+
+/* PLANTED serious fault (proof that it still fails, never merged): the desktop page number pushed below the window. */
+[data-new-reader="1"] .nr-foot.is-desktop { transform: translateY(400px); }
