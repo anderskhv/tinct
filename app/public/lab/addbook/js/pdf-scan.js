@@ -58,9 +58,61 @@
     perItem.sort((p, q) => p - q);
     return varied >= lines.length * 0.6 && perItem[Math.floor(perItem.length / 2)] <= 1;
   }
+  const itemSize = it => Math.hypot(it.transform[2], it.transform[3]) || it.height || 0;
+  function openingMarks(items) {
+    const out = [...items];
+    let opens = true;
+    items.forEach((it, i) => {
+      if (!it || typeof it.str !== 'string' || !it.transform) return;
+      const text = it.str.trim();
+      if (!text) { if (it.hasEOL) opens = true; return }
+      const first = opens;
+      opens = !!it.hasEOL;
+      if (!first || it.hasEOL || !/^(?:\d{1,3}|[*†‡§¶]{1,3})$/.test(text)) return;
+      const next = items.slice(i + 1, i + 4).find(q => q && typeof q.str === 'string' && q.transform && q.str.trim());
+      if (!next) return;
+      const size = itemSize(it), em = itemSize(next), rise = it.transform[5] - next.transform[5], gap = next.transform[4] - it.transform[4] - (it.width || 0);
+      if (size <= em * 0.87 && rise > em * 0.08 && rise < em * 0.75 && gap > -1 && gap < em * 2.5 && /^[\p{L}“"‘'(\[]/u.test(next.str.trim())) {
+        out[i] = { ...it, str: text + ' ', transform: [...next.transform.slice(0, 4), it.transform[4], next.transform[5]] };
+      }
+    });
+    return out;
+  }
   // `raise` (pdf-text.js converter 10): a raised number after a word stays on it as raised digits ("freedom,¹²", "m²").
   const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-  function textRows(items, { raise = false } = {}) {
+  // Old-style figures and small capitals in an older font's private codes (Adobe's "oneoldstyle" U+F731, "Asmall" U+F761).
+  const PRIVATE = /[\uF730-\uF739\uF761-\uF77A]/g;
+  const printed = s => s.replace(PRIVATE, c => String.fromCharCode(c.charCodeAt(0) - 0xF700));
+  // `marks` (converter 11): old-style figures are read, and a raised number opening a line ("¹ It follows that …", a footnote)
+  // stands on the line it opens instead of a row of its own, where it was taken for a page number.
+  // `whole` (converter 12): characters no font could name are left out ("Moby Dick \x18\x18"), a Symbol font's letters are read,
+  // "10th" keeps its raised letters, and a drop cap stands in the line it opens.
+  const UNNAMED = /[\x00-\x08\x0E-\x1F]/g;
+  // Symbol's own codes (U+F020 on). Alone at a line's start one is a bullet of Wingdings', which has the same codes.
+  const SYMBOL = 'αβχδεφγηιϕκλμνοπθρστυϖωξψζ', SYMBOL_CAPITALS = 'ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ';
+  const symbol = (c, i, s) => { const k = c.charCodeAt(0) - 0xF000;
+    if (k === 0x20) return ' ';
+    if (k >= 0x61 && k <= 0x7A) return s.trim().length === 1 && /[lnoqruvw]/.test(String.fromCharCode(k)) ? c : SYMBOL[k - 0x61];
+    if (k >= 0x41 && k <= 0x5A) return SYMBOL_CAPITALS[k - 0x41];
+    return k === 0x2D ? '−' : k > 0x20 && k < 0x40 ? String.fromCharCode(k) : c };
+  // A capital two lines high or more, with the text's first line starting at its right edge above its own baseline: set level
+  // with that line ("C" | "all me Ishmael").
+  function levelCaps(items) {
+    const out = items.slice();
+    items.forEach((cap, i) => {
+      if (!cap?.transform || !/^["“‘']?\p{Lu}$/u.test((cap.str || '').trim())) return;
+      const [, , , size, x, y] = cap.transform, right = x + (cap.width || 0);
+      const next = items.slice(i + 1, i + 6).find(it => it?.transform && it.str?.trim());
+      if (!next) return;
+      const small = next.transform[3], up = next.transform[5] - y;
+      if (size < small * 1.8 || !/^\s*\p{L}/u.test(next.str) || next.transform[4] < right - small * 0.3 || next.transform[4] > right + small || up < small * 0.8 || up > size) return;
+      out[i] = { ...cap, transform: [small, 0, 0, small, x, next.transform[5]], cap: true };
+    });
+    return out;
+  }
+  function textRows(items, { raise = false, marks = false, whole = false } = {}) {
+    if (whole) items = levelCaps((items || []).map(it => it && typeof it.str === 'string' && /[\x00-\x08\x0E-\x1F\uF020-\uF07E]/.test(it.str) ? { ...it, str: it.str.replace(UNNAMED, '').replace(/[\uF020-\uF07E]/g, symbol) } : it));
+    if (marks) items = openingMarks((items || []).map(it => it && typeof it.str === 'string' && it.str.search(PRIVATE) >= 0 ? { ...it, str: printed(it.str) } : it));
     const rows = [];
     // On a word-box OCR page a word joins the line of the word before it when it follows it in the text
     // stream, with no line end (hasEOL) between, to its right and roughly level: grouping by y alone split
@@ -86,7 +138,8 @@
       // A superscript sign ("Intel®", "™", "†") follows its word in the stream, smaller and raised less than
       // an em: it belongs to that word's line, not a row of its own between lines (Intel SDM, 30 Oct 2026).
       // A note number or an exponent ("itself¹", "10⁻⁹") is left out of the line as before.
-      if (raise && last && !eol && !wordBoxes && /^\d{1,3}(?:[,–-]\d{1,3})*$/.test(it.str.trim()) && size <= last.size * 0.85 && y - last.y > last.size * 0.08 && y - last.y < last.size * 0.75
+      const ordinal = whole && /^(?:st|nd|rd|th)$/.test(it.str.trim()) && /\d\s*$/.test(last?.part.s || '');
+      if (raise && last && !eol && !wordBoxes && (ordinal || /^\d{1,3}(?:[,–-]\d{1,3})*$/.test(it.str.trim())) && size <= last.size * 0.85 && y - last.y > last.size * 0.08 && y - last.y < last.size * 0.75
         && x >= last.end - 1 && x - last.end < last.size * 0.35 && /[\p{L}\p{N}.,;:!?”’"')\]]\s*$/u.test(last.part.s)) {
         last.part.s = last.part.s.trimEnd() + it.str.trim().replace(/\d/g, d => RAISED[d]);
         last.part.w = Math.max(last.part.w, x + (it.width || 0) - last.part.x);
@@ -100,7 +153,7 @@
       row ||= rows.find(r => Math.abs(r.y - y) < Math.max(2, size * 0.3));
       if (!row) { row = { y, parts: [] }; rows.push(row) }
       if (tall) row.y = y; // The line sits where its ordinary words do, not where the drop cap's box ends.
-      const part = { x, y, w: it.width || 0, s: it.str, size, font: it.fontName };
+      const part = { x, y, w: it.width || 0, s: it.str, size, font: it.fontName, ...(it.cap ? { cap: true } : {}) };
       row.parts.push(part);
       last = raised ? { ...last, end: x + (it.width || 0) } : { row, part, end: x + (it.width || 0), y, size, lineStart: eol };
       eol = !!it.hasEOL;
@@ -167,10 +220,10 @@
         for (const [k, n] of list) { seen += n; if (seen >= half) { size = k; break } }
       }
       let text = '';
-      parts.forEach((p, i) => { const prev = parts[i - 1]; if (prev && p.x - (prev.x + prev.w) > size * 0.12 && !/\s$/.test(text) && !/^\s/.test(p.s)) text += ' '; text += p.s });
+      parts.forEach((p, i) => { const prev = parts[i - 1]; if (prev && !prev.cap && p.x - (prev.x + prev.w) > size * 0.12 && !/\s$/.test(text) && !/^\s/.test(p.s)) text += ' '; text += p.s });
       text = text.replace(/\s+/g, ' ').replace(/\s+([,.:;!?)])/g, '$1').trim();
       const fonts = new Set(parts.filter(p => p.s.trim()).map(p => p.font));
-      return { y: r.y, x: parts[0].x, x2: parts.at(-1).x + parts.at(-1).w, size, fonts, font: fonts.size === 1 ? [...fonts][0] : null, chars: text.length, text, words: text.split(' ').length, ...(wordBoxes ? { ocr: true } : {}) };
+      return { y: r.y, x: parts[0].x, x2: parts.at(-1).x + parts.at(-1).w, size, fonts, font: fonts.size === 1 ? [...fonts][0] : null, chars: text.length, text, words: text.split(' ').length, ...(wordBoxes ? { ocr: true } : {}), ...(parts[0].cap ? { cap: true } : {}) };
     });
   }
   // rows: [{ parts }]. The x of a gutter between two columns, or null. Candidates are the gaps of
