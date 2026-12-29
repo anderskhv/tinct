@@ -46,8 +46,8 @@ const SLOW = 160
 const STEP = 40
 /** The desktop's own leaf (softLeaf.ts), once it is in and where it turns; else NrLeafCurl's. */
 const softLeaf = (layer: HTMLElement | null) => { const soft = (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf; return soft && layer && soft.wanted(layer) ? soft : null }
-/** The longest a held spread waits for its chapter (the reader gives up waiting for the chapter to settle after 1200 ms). */
-const HOLD_MS = 2000
+/** A held spread nobody turned or lifted goes by itself after this. The reader decides long before (NR_TURN_WAIT_MS). */
+const HOLD_MS = 10_000
 
 /** Safari draws the old pages once more before it draws the leaf cut from them, and the turn began later: there it is one task. */
 const WHOLE_AT_ONCE = typeof navigator !== 'undefined' && !!navigator.vendor?.startsWith('Apple')

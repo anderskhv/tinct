@@ -705,6 +705,8 @@ export function LabPassage({
     figure?: Element
     /** Listening: the word a short tap moves the audio to (never a lookup). */
     seek?: LabWordPlace
+    /** Held still long enough: the word is selected. */
+    press?: () => void
   } | null>(null)
   const edgeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const edgeDirectionRef = useRef<-1 | 1 | null>(null)
@@ -1157,7 +1159,7 @@ export function LabPassage({
     // Captured, a picture's press would click the page and not the picture.
     if (!onFigure) try { event.currentTarget.setPointerCapture(event.pointerId) } catch { /* jsdom */ }
     const touchSelection = event.pointerType === 'touch' && !!selectionPlace && !!onSelectRange
-    const drag = {
+    const drag: NonNullable<(typeof dragRef)['current']> = {
       start: selectionPlace,
       end: selectionPlace,
       startX: event.clientX,
@@ -1177,29 +1179,47 @@ export function LabPassage({
     measureSpreadText()
     edgeArmedRef.current = labSelectionEdgeArmedAt(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect(), !!desktopSpread, LAB_EDGE_ZONE_PX, spreadTextRef.current)
     if (touchSelection && selectionPlace) {
-      longPressRef.current = setTimeout(() => {
+      const press = drag.press = () => {
         if (dragRef.current !== drag) return
         drag.selecting = true
         const native = window.getSelection()
         if (native?.anchorNode && articleRef.current?.contains(native.anchorNode)) native.removeAllRanges()
         setLocalSelecting(buildHighlightRange(drag.comparison ? compareParagraphs : paragraphs, selectionPlace, selectionPlace))
-      }, labLongPressMs(touchScroll))
+      }
+      longPressRef.current = setTimeout(press, labLongPressMs(touchScroll))
     }
   }
 
   const onPointerMove = (event: React.PointerEvent) => {
     const drag = dragRef.current
     if (!drag) return
-    if (!drag.selecting) {
-      const distance = Math.max(Math.abs(event.clientX - drag.startX), Math.abs(event.clientY - drag.startY))
-      if (drag.touch && longPressRef.current
-        && labLongPressCancelledByMove({ touchScroll, distance, elapsedMs: event.timeStamp - drag.startedAt })) {
-        clearTimeout(longPressRef.current)
+    // The finger's own clock decides, not the page's: on a busy page a move made before the press was due is heard after
+    // the timer, and one move can stand for many.
+    if (drag.touch && drag.start && !(drag.selecting && touchScroll)) {
+      const heard = event.nativeEvent.getCoalescedEvents?.() ?? []
+      if ((heard.length ? heard : [event]).some(move => labLongPressCancelledByMove({
+        touchScroll, elapsedMs: move.timeStamp - drag.startedAt,
+        distance: Math.max(Math.abs(move.clientX - drag.startX), Math.abs(move.clientY - drag.startY)),
+      }))) {
+        if (longPressRef.current) clearTimeout(longPressRef.current)
         longPressRef.current = null
+        if (drag.selecting) { drag.selecting = false; setLocalSelecting(null) }
         drag.start = null
         drag.end = null
         return
       }
+    }
+    if (!drag.selecting) {
+      const distance = Math.max(Math.abs(event.clientX - drag.startX), Math.abs(event.clientY - drag.startY))
+      // First moved after the press was due, before the timer had its turn: the word is taken here, and drawn on.
+      if (drag.press && drag.start && !touchScroll && distance > 10 && event.timeStamp - drag.startedAt >= labLongPressMs(touchScroll)) {
+        if (longPressRef.current) clearTimeout(longPressRef.current)
+        longPressRef.current = null
+        drag.press()
+      }
+    }
+    if (!drag.selecting) {
+      const distance = Math.max(Math.abs(event.clientX - drag.startX), Math.abs(event.clientY - drag.startY))
       if (drag.touch || distance < 3 || !drag.start || !onSelectRange) return
       drag.selecting = true
       setLocalSelecting(buildHighlightRange(drag.comparison ? compareParagraphs : paragraphs, drag.start, drag.start))
@@ -1310,6 +1330,8 @@ export function LabPassage({
     const deltaX = event.clientX - drag.startX
     const deltaY = event.clientY - drag.startY
     const duration = Math.max(0, event.timeStamp - drag.startedAt)
+    // Held still long enough, though the page was too busy for the timer: a press all the same.
+    if (drag.press && drag.start && !drag.selecting && duration >= labLongPressMs(touchScroll) && Math.abs(deltaX) <= 10 && Math.abs(deltaY) <= 10) drag.press()
     // A touch on a neighbouring chapter's text inside a spread turns by the
     // spread's zones, measured on the whole spread; a mouse keeps this
     // passage's own zones ('none': its words define).
