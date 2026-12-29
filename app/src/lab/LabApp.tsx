@@ -9731,7 +9731,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const savedCard = saved?.card
     if (!saved || !savedCard?.anchor) return null
     // A quiz kept by the earlier reader: its questions and answers, as Notes & highlights shows them.
-    if (savedCard.kind === 'quiz') return <nrAi.NrAiCard key={`saved:${savedCard.id}`} kind="quiz" label={ui('nr.end.quiz' as ReaderCopyKey)} mark placement={nrAi.nrCardPlacement(nrLayout)}
+    if (savedCard.kind === 'quiz') return <nrAi.NrAiCard key={`saved:${savedCard.id}`} kind="quiz" label={ui('nr.end.quiz' as ReaderCopyKey)} mark placement={nrAi.nrCardPlacement(nrLayout, nrCentredScroll)}
       width={nrLayout === 'sideways' ? 300 : undefined} anchor={nrPassageAnchor(`saved:${savedCard.id}`, [{ chapterNumber: savedCard.anchor.chapterNumber, range: savedCard.anchor }])} account={nrAiAccount} onClose={() => setNrSavedCard(null)}
       onRemove={continuousReader ? () => nrRemoveAiCard(savedCard.id) : undefined}>
       {saved.messages.filter(message => message.role === 'assistant' && message.content?.trim()).map(message => <nrAi.NrAnswer key={message.id} text={message.content} streaming={false} />)}
