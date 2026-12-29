@@ -669,7 +669,7 @@ jobs:
       # The reader over the library (Anders, 25 Dec 2026): the flight in every frame, and Back, Forward, a reload, the place,
       # the Library button and links are what they are for a reader with a page of its own.
       - name: The reader opens over the library, and leaves it as a page would
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         run: node scripts/check-new-reader-frame.mjs --base http://127.0.0.1:3210
       # Anders, 26 Dec 2026: "Inferno all the sudden appears on a blank page on a page turn".
       - name: The page facing a book's first chapter never changes
@@ -1096,7 +1096,7 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-touch-selection.mjs
       - name: On a phone held sideways every card, list and panel is whole on the screen, closes, and keeps the place
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-sideways-cards.mjs
       - name: Share as image holds a long passage on every screen, with Close, Copy and Download in reach and readable
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
