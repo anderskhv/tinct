@@ -39,6 +39,8 @@ jobs:
       typeset: ${{ steps.suites.outputs.typeset }}
       margin: ${{ steps.suites.outputs.margin }}
       newreader: ${{ steps.suites.outputs.newreader }}
+      release: ${{ steps.suites.outputs.release }}
+      release_parts: ${{ steps.release.outputs.parts }}
       # The exact tree every job of this run tests (a pull request's merge commit, or the main commit).
       tree: ${{ steps.tree.outputs.tree }}
     steps:
@@ -57,6 +59,11 @@ jobs:
         run: |
           node scripts/ci-suites.mjs | tee -a "$GITHUB_OUTPUT"
           { echo '### Suites'; echo; node scripts/ci-suites.mjs | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: List the release's own checks
+        id: release
+        run: |
+          echo "parts=$(node scripts/release-checks.mjs --parts)" >> "$GITHUB_OUTPUT"
+          { echo '### After a release, and before this merge'; echo '```'; node scripts/release-checks.mjs --list; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       # The full Tinct treatment (books/TREATMENT.md): every book edition or content package this change touches.
       # No dependencies; HEAD^1..HEAD is the change (a pull request's merge commit, or the push to main).
       - name: Book treatment gate
@@ -90,7 +97,7 @@ jobs:
       - name: Test pinned audio normalisation and cloud plumbing
         run: python3 ../tools/audio-highlight/aligner/test_normalisation_v3.py
       - name: Test the CI suite rules and deploy's page-lane rules
-        run: node --test ../scripts/ci-suites.test.mjs ../scripts/release-lane.test.mjs ../scripts/ci-shards.test.mjs
+        run: node --test ../scripts/ci-suites.test.mjs ../scripts/release-lane.test.mjs ../scripts/ci-shards.test.mjs ../scripts/release-checks.test.mjs
       - run: npm test
       - run: npm run build
         env:
@@ -504,6 +511,49 @@ jobs:
           path: |
             app/artifacts/chapter-pages
             app/artifacts/lighthouse-publication
+
+  # What deploy.yml checks after a release, before the merge (Anders, 28 Dec 2026: "we need to correct that test so this
+  # doesn't happen again"; a check that had fallen behind an intended change rolled that evening's release back). Every
+  # pull request that changes more than writing runs deploy.yml's own list on its own build, built as the release builds it and served by the real
+  # Worker at https://tinct.app, which is this machine meanwhile. What waits for the release: AFTER_RELEASE in
+  # scripts/release-checks.mjs. On main the deploy runs them on the site itself.
+  release-checks:
+    needs: changes
+    if: ${{ github.event_name == 'pull_request' && needs.changes.outputs.release == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.changes.outputs.release_parts) }}
+    name: release-checks (${{ matrix.group }})
+    env:
+      VITE_SHARED_READER_DEFAULT: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepare
+      - name: Serve this build as tinct.app
+        working-directory: app
+        run: |
+          command -v certutil || sudo apt-get install -y -qq libnss3-tools
+          npm run serve:release-build > "$RUNNER_TEMP/release-build.log" 2>&1 &
+          for i in $(seq 1 90); do grep -q '^ready' "$RUNNER_TEMP/release-build.log" && exit 0; sleep 1; done
+          cat "$RUNNER_TEMP/release-build.log"
+          exit 1
+      - name: Run the release's checks of this group
+        run: node scripts/release-checks.mjs --group "${{ matrix.group }}"
+      - name: What the local Worker said
+        if: always()
+        run: tail -n 100 "$RUNNER_TEMP/release-build.log"
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        if: always()
+        with:
+          retention-days: 3
+          name: release-checks-${{ strategy.job-index }}
+          path: |
+            app/artifacts
+            !app/artifacts/margin
 
   # The one check to wait for (and to require, should main ever be protected): green only when the suite choice ran,
   # every suite that ran passed (every part of a split job: page-layout 1-3/3, margin-layout 1-4/4, new-reader 1-6/6;
@@ -1190,7 +1240,7 @@ jobs:
 
   ci-summary:
     if: ${{ always() }}
-    needs: [changes, app, reader-panels, library, profile-flow-sql, page-layout, margin-layout, reading-benchmark, audio-and-menu, publication, phone-webkit, new-reader]
+    needs: [changes, app, reader-panels, library, profile-flow-sql, page-layout, margin-layout, reading-benchmark, audio-and-menu, publication, release-checks, phone-webkit, new-reader]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -1202,11 +1252,14 @@ jobs:
           const needs = JSON.parse(process.env.NEEDS)
           const s = needs.changes.outputs || {}
           const on = (...names) => names.some(n => s[n] === 'true')
+          // A push to main is a release: its own deploy runs these on the site.
+          const released = process.env.GITHUB_EVENT_NAME === 'pull_request' && on('release')
           // Which suites a job carries: it may be skipped only when none of them was needed.
           const carries = { 'reader-panels': on('panels'), library: on('signin', 'library'), 'profile-flow-sql': on('signin', 'library'), 'page-layout': on('shakespeare', 'typeset'),
-            'margin-layout': on('margin'), 'audio-and-menu': on('audio', 'featured'), app: true, 'reading-benchmark': true, publication: true, 'phone-webkit': on('newreader'), 'new-reader': on('newreader') }
+            'margin-layout': on('margin'), 'audio-and-menu': on('audio', 'featured'), app: true, 'reading-benchmark': true, publication: true, 'release-checks': released, 'phone-webkit': on('newreader'), 'new-reader': on('newreader') }
           const problems = []
           if (needs.changes.result !== 'success') problems.push(`changes: ${needs.changes.result} (the suites could not be chosen, or the book treatment gate failed)`)
+          if (process.env.GITHUB_EVENT_NAME === 'pull_request' && !['true', 'false'].includes(s.release)) problems.push("changes: it did not say whether the release's own checks are needed")
           for (const [job, { result }] of Object.entries(needs)) {
             if (job === 'changes') continue
             const ok = result === 'success' || (result === 'skipped' && !carries[job])

@@ -247,8 +247,11 @@ else
   fail "/auth/google/callback answered HTTP ${CALLBACK_STATUS:-none} to '${CALLBACK_LOCATION:-no Location}' — Google sign-in is broken"
 fi
 
-# 11b. On tinct.app the www host still redirects to the apex with path and query (http and https).
-if [ "$HOST" = "tinct.app" ]; then
+# 11b. On tinct.app the www host still redirects to the apex with path and query (http and https). A rule of Cloudflare's
+#      own, in front of the Worker: only a release can prove it (scripts/release-checks.mjs sets SMOKE_BEFORE_MERGE).
+if [ "$HOST" = "tinct.app" ] && [ "${SMOKE_BEFORE_MERGE:-}" = 1 ]; then
+  echo "    www.tinct.app waits for the release: Cloudflare answers it, not this build"
+elif [ "$HOST" = "tinct.app" ]; then
   for WWW_SCHEME in https http; do
     WWW_HEADERS=$(curl -sI "$WWW_SCHEME://www.tinct.app/read/?smoke=1" 2>/dev/null | tr -d '\r')
     WWW_STATUS=$(printf '%s\n' "$WWW_HEADERS" | awk 'NR==1 { print $2 }')

@@ -471,9 +471,9 @@ jobs:
           echo "origin=$TINCT_ORIGIN" >> "$GITHUB_OUTPUT"
           # Direct: production is already live, so every group runs now. Staged: only the pre-promote groups.
           if [ "$STAGED" = true ]; then
-            echo 'groups=["reader-panels","page-layout","layout-and-source","publication","audio-smoke"]' >> "$GITHUB_OUTPUT"
+            echo 'groups=["reader-panels","page-layout","layout-and-source","publication","audio-smoke","new-reader"]' >> "$GITHUB_OUTPUT"
           else
-            echo 'groups=["reader-panels","page-layout","layout-and-source","publication","audio-smoke","library","production"]' >> "$GITHUB_OUTPUT"
+            echo 'groups=["reader-panels","page-layout","layout-and-source","publication","audio-smoke","new-reader","library","production"]' >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/upload-artifact@v4
         with:
@@ -536,6 +536,22 @@ jobs:
           READER_LIVE: '1'
           TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
         run: bash scripts/retry-once.sh node scripts/check-inline-audio-loading.mjs
+
+      # -- new-reader: the journey a reader makes, in the reader everyone gets (most other checks ask for the old one).
+      - name: Verify the library, a book, page turns, the kept place and an own book in the new reader (phone, iPad)
+        if: ${{ matrix.group == 'new-reader' }}
+        env:
+          READER_ENGINES: webkit
+          SHELF_SCREENS: phone,iPad upright,iPad sideways
+          SHELF_ONLY: bible,frankenstein,own
+        run: bash scripts/retry-once.sh node scripts/check-new-reader-shelf-place.mjs
+      - name: Verify the library, a book, page turns, the kept place and an own book in the new reader (desktop)
+        if: ${{ !cancelled() && matrix.group == 'new-reader' }}
+        env:
+          READER_ENGINES: chromium
+          SHELF_SCREENS: desktop
+          SHELF_ONLY: bible,frankenstein,own
+        run: bash scripts/retry-once.sh node scripts/check-new-reader-shelf-place.mjs
 
       # -- publication
       - name: Verify Omarchy commands and themes
