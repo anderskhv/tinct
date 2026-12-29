@@ -5,6 +5,7 @@
  * (rename, change the link, hide or show, reset the picture or background).
  * Site admins only: the API answers 403 to anyone else.
  */
+import { apiUrl } from '../utils/apiUrl'
 import { supabase } from '../services/supabase'
 import { pictureView, VISIBILITY_COPY, type Visibility } from './profileRules'
 import { paintAvatar, privateImageUrl } from './socialClient'
@@ -75,13 +76,13 @@ function shot(url: string, round: boolean): HTMLElement {
 }
 
 async function review(profile: AdminProfile, slot: 'picture' | 'background', decision: 'approve' | 'decline') {
-  const result = await api('/api/admin/social/review', { userId: profile.id, slot, decision })
+  const result = await api(apiUrl('/api/admin/social/review'), { userId: profile.id, slot, decision })
   say(result.ok ? `${decision === 'approve' ? 'Approved' : 'Declined'}: ${profile.name}'s ${slot}.` : 'That did not save.')
   await load()
 }
 
 async function update(profile: AdminProfile, patch: Record<string, unknown>, done: string) {
-  const result = await api<{ error?: string }>('/api/admin/social/profile', { userId: profile.id, ...patch })
+  const result = await api<{ error?: string }>(apiUrl('/api/admin/social/profile'), { userId: profile.id, ...patch })
   say(result.ok ? done : result.data?.error || 'That did not save.')
   await load()
 }
@@ -131,7 +132,7 @@ function reportCard(report: AdminData['reports'][number]): HTMLElement {
   if (report.profile) card.append(who(report.profile), profileActions(report.profile))
   else card.append(el('p', { className: 'empty' }, 'This profile no longer exists.'))
   card.append(el('div', { className: 'buttons' }, button('Done', async () => {
-    await api('/api/admin/social/report', { id: report.id, resolution: 'dismissed' })
+    await api(apiUrl('/api/admin/social/report'), { id: report.id, resolution: 'dismissed' })
     say('Report closed.')
     await load()
   })))
@@ -140,7 +141,7 @@ function reportCard(report: AdminData['reports'][number]): HTMLElement {
 
 async function load() {
   if (!main) return
-  const result = await api<AdminData>(`/api/admin/social${query ? `?q=${encodeURIComponent(query)}` : ''}`)
+  const result = await api<AdminData>(apiUrl(`/api/admin/social${query ? `?q=${encodeURIComponent(query)}` : ''}`))
   if (result.status === 403) { main.replaceChildren(el('p', { className: 'empty' }, 'Only Tinct admins can open this page.')); return }
   if (!result.ok || !result.data) { main.replaceChildren(el('p', { className: 'empty' }, 'Profiles are not available right now.')); return }
   const data = result.data

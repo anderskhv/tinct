@@ -5,7 +5,7 @@
 // the bundled reading engine) through window; nothing is written to storage.
 // Any failure means "none": the Worker still refuses the text itself, so failing
 // open only changes what the library shows.
-export const RESTRICTED_BOOKS_PATH = '/api/restricted-books';
+export const RESTRICTED_BOOKS_PATH = '/api/restricted-books'; // api-path-ok: signalUrl() adds tinct.app in the apps
 const SHARED = '__tinctRestrictedBooks';
 const ID = /^[a-z0-9-]{1,80}$/;
 let resolved = null;

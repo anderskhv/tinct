@@ -525,7 +525,7 @@ export function mergePublicBooks(catalogue, entries) {
 }
 
 /** The public books index: every book added so far, as catalogue entries. */
-export const PUBLIC_BOOKS_INDEX_URL = '/api/public-books'
+export const PUBLIC_BOOKS_INDEX_URL = '/api/public-books' // api-path-ok: route name; callers wrap it in apiUrl()
 /**
  * How pages read the index: revalidated, never from the browser's copy. The Worker allows
  * caching it for a minute, and a book added in that minute was missing from the copy: the

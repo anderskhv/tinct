@@ -784,7 +784,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
     if (!this.trusted()) return
     const token = await this.token()
     if (!token || !await this.currentGeneration(token)) return
-    const route = `/api/user-books/${name}/${this.hex}`
+    const route = apiUrl(`/api/user-books/${name}/${this.hex}`)
     const call = async (method: string, body?: object) => {
       const response = await this.fetchImpl(route, { method, cache: 'no-store', credentials: 'same-origin',
         headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) })

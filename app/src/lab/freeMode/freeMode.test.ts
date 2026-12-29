@@ -162,6 +162,10 @@ describe('free reading mode sends nothing to AI but the guest routes, nor to nar
   it('lets a guest’s selection actions reach the guest companion, by POST only', () => {
     expect(freeModeVerdict('/api/lab-chat', 'POST', ORIGIN)).toBe('guest-ai')
     expect(freeModeVerdict(`${ORIGIN}/api/lab-chat`, 'post', ORIGIN)).toBe('guest-ai')
+    // The native apps call tinct.app from a local page: the API origin counts as the app's own.
+    expect(freeModeVerdict('https://tinct.app/api/chat', 'POST', 'https://localhost', 'https://tinct.app')).toBe('ai')
+    expect(freeModeVerdict('https://tinct.app/api/lab-chat', 'POST', 'https://localhost', 'https://tinct.app')).toBe('guest-ai')
+    expect(freeModeVerdict('https://tinct.app/api/chat', 'POST', 'https://localhost')).toBe('pass')
     expect(freeModeVerdict('https://elsewhere.example/api/lab-chat', 'POST', ORIGIN)).toBe('pass')
     expect(freeModeVerdict('/api/lab-chat-history', 'POST', ORIGIN)).toBe('ai')
   })

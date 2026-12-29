@@ -28,7 +28,7 @@ export function reportTalkSeconds(input: { seconds: number; authToken?: string |
   if (!input.authToken || !(input.seconds >= 1)) return
   // A reader's own book (`userbook-…`) is reported without its id.
   const bookId = input.bookId && !input.bookId.startsWith('userbook-') ? input.bookId : null
-  post('/api/voice-usage', { seconds: Math.round(input.seconds), ...(bookId ? { bookId } : {}) }, input.authToken)
+  post(apiUrl('/api/voice-usage'), { seconds: Math.round(input.seconds), ...(bookId ? { bookId } : {}) }, input.authToken)
 }
 
 /**
@@ -54,7 +54,7 @@ export function createListenReporter(getToken: () => string | null | undefined) 
     // Never more than the Worker credits per report: a larger batch is split.
     while (seconds > 0) {
       const part = Math.min(seconds, LISTEN_REPORT_MAX_SECONDS)
-      post('/api/narration/listen', { bookId, seconds: part }, getToken())
+      post(apiUrl('/api/narration/listen'), { bookId, seconds: part }, getToken())
       seconds -= part
     }
   }

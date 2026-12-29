@@ -5,6 +5,7 @@
  * which intervals are on sale in /api/subscription-info `intervals`. A plan
  * the Worker does not list is not shown.
  */
+import { apiUrl } from '../utils/apiUrl'
 import { readAttributionPayload } from '../utils/attribution'
 import { checkoutReturnTo } from '../cards/paymentReturn'
 
@@ -47,7 +48,7 @@ type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 
 export async function fetchSubscriptionInfo(token: string, fetchImpl: FetchLike = fetch): Promise<SubscriptionInfo | null> {
   try {
-    const response = await fetchImpl('/api/subscription-info', { headers: { Authorization: `Bearer ${token}` } })
+    const response = await fetchImpl(apiUrl('/api/subscription-info'), { headers: { Authorization: `Bearer ${token}` } })
     if (!response.ok) return null
     return await response.json() as SubscriptionInfo
   } catch {
@@ -57,7 +58,7 @@ export async function fetchSubscriptionInfo(token: string, fetchImpl: FetchLike 
 
 /** Starts Stripe Checkout for the chosen interval; resolves to the Checkout URL. */
 export async function startPremiumCheckout(token: string, interval: PremiumInterval, fetchImpl: FetchLike = fetch): Promise<string> {
-  const response = await fetchImpl('/api/create-checkout', {
+  const response = await fetchImpl(apiUrl('/api/create-checkout'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ type: 'subscription', interval, attribution: readAttributionPayload(), return_to: checkoutReturnTo() }),

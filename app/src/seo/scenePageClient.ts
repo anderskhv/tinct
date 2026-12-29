@@ -125,8 +125,9 @@ function send(events: Array<{ name: string; props?: Record<string, string | numb
       attribution: readAttributionPayload(),
       events: events.map(event => internal ? { ...event, props: { ...event.props, internal: true } } : event),
     })
+    // api-path-ok: scene pages are website pages (served by the Worker), never in the apps.
     if (typeof navigator.sendBeacon === 'function' && navigator.sendBeacon('/api/events', new Blob([body], { type: 'text/plain;charset=UTF-8' }))) return
-    void fetch('/api/events', { method: 'POST', keepalive: true, body, headers: { 'Content-Type': 'text/plain;charset=UTF-8' } }).catch(() => {})
+    void fetch('/api/events', { method: 'POST', keepalive: true, body, headers: { 'Content-Type': 'text/plain;charset=UTF-8' } }).catch(() => {}) // api-path-ok: as above
   } catch { /* analytics never blocks the page */ }
 }
 

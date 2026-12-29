@@ -2,23 +2,7 @@
 // bucket can stay private. The Worker reads from the AUDIO_BUCKET binding and
 // applies the access/rate-limit policy at one origin.
 
-import { isNativeCapacitor } from './nativePlatform'
-
-function isCapacitor(): boolean {
-  return isNativeCapacitor()
-}
-
-/** Where worker endpoints live when running in Capacitor — must call the
- * deployed tinct.app worker, not the localhost SPA host. */
-function workerOrigin(): string {
-  if (typeof window !== 'undefined') {
-    const origin = window.location.origin
-    if (origin.startsWith('https://localhost') || origin.startsWith('capacitor://')) {
-      return 'https://tinct.app'
-    }
-  }
-  return ''
-}
+import { apiUrl } from './apiUrl'
 
 /**
  * Resolve a relative audio path (e.g. "antigone/original-en/ch1/p001.mp3") to a
@@ -29,9 +13,7 @@ function workerOrigin(): string {
  * JSON. Both endpoints are CORS-enabled so they work from any origin.
  */
 export function resolveAudioUrl(path: string, kind: 'file' | 'manifest' = 'file'): string {
-  const endpoint = kind === 'manifest' ? '/api/audio-manifest' : '/api/audio-file'
-  if (isCapacitor()) {
-    return `${workerOrigin()}${endpoint}?path=${encodeURIComponent(path)}`
-  }
+  // In the apps, apiUrl() sends it to tinct.app rather than the local app host.
+  const endpoint = kind === 'manifest' ? apiUrl('/api/audio-manifest') : apiUrl('/api/audio-file')
   return `${endpoint}?path=${encodeURIComponent(path)}`
 }

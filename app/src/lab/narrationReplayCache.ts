@@ -20,11 +20,13 @@ function playable(value: NarrationParagraphResult): value is NarrationParagraphS
   let end = 0
   return value.chunks.every((chunk, index) => {
     if (!chunk.ready || chunk.index !== index || chunk.wordFrom !== end || !Number.isInteger(chunk.wordTo)
+      // api-path-ok: checks the shape of a stored URL, not a call.
       || chunk.wordTo <= end || !chunk.url?.startsWith('/api/audio-file?')
       || !chunk.hash || !/^[a-f0-9]{64}$/.test(chunk.hash)
       || !Number.isFinite(chunk.duration) || chunk.duration! <= 0) return false
     try {
       const url = new URL(chunk.url, 'https://tinct.app')
+      // api-path-ok: checks the shape of a stored URL, not a call.
       if (url.origin !== 'https://tinct.app' || url.pathname !== '/api/audio-file'
         || url.searchParams.get('path') !== 'narration/grok/blob/' + chunk.hash + '.mp3') return false
     } catch { return false }

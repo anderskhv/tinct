@@ -26,6 +26,7 @@
  * Decided once per page, from the address and this device's session, before the app runs.
  */
 import { editionSource } from '../../data/editionSources'
+import { API_BASE } from '../../utils/apiUrl'
 import { readCachedSupabaseUser } from '../labLibraryBoot'
 import type { Book, Edition } from '../../types'
 // The extension is spelled out: the page builds bundle this module with esbuild, which otherwise takes
@@ -234,26 +235,28 @@ const AI_ROUTE = /^\/api\/(?:chat|lab-chat|lab-recap|lab-chapter-notes|lab-catch
  * - chapter notes: the t menu's Summarize this chapter (worker/routes/labChapterNotes.ts);
  * - catch-up: the t menu's Catch me up, one request per earlier part or chapter (worker/routes/labCatchUp.ts).
  */
+// api-path-ok: route names matched against a request's pathname, not called.
 const GUEST_AI_ROUTES: ReadonlySet<string> = new Set(['/api/lab-chat', '/api/lab-chapter-notes', '/api/lab-catch-up'])
 /** The anonymous funnel events (with no account attached): the page's `ref` is counted by them. */
-const EVENTS_ROUTE = '/api/events'
+const EVENTS_ROUTE = '/api/events' // api-path-ok: matched, not called
 
 export type FreeModeVerdict = 'ai' | 'guest-ai' | 'write' | 'events' | 'pass'
 
 /**
  * What free mode does with a request: `ai` is answered on the device (403), `write` is answered on the device (204),
  * `guest-ai` and `events` go out without an account, `pass` goes out as it is (reads of text, covers, the catalogue;
- * sign-in).
+ * sign-in). `apiOrigin`: in the native apps, where the API is tinct.app rather than the page's own
+ * origin (src/utils/apiUrl.ts); the website passes none.
  */
-export function freeModeVerdict(rawUrl: string, method: string, origin: string): FreeModeVerdict {
+export function freeModeVerdict(rawUrl: string, method: string, origin: string, apiOrigin?: string): FreeModeVerdict {
   let url: URL
   try { url = new URL(rawUrl, origin) } catch { return 'pass' }
   const write = !/^(?:GET|HEAD|OPTIONS)$/i.test(method || 'GET')
-  const sameOrigin = url.origin === origin
+  const sameOrigin = url.origin === origin || (!!apiOrigin && url.origin === apiOrigin)
   if (sameOrigin && GUEST_AI_ROUTES.has(url.pathname) && /^POST$/i.test(method || 'GET')) return 'guest-ai'
   if (sameOrigin && AI_ROUTE.test(url.pathname)) return 'ai'
   if (sameOrigin && url.pathname === EVENTS_ROUTE) return 'events'
-  if (sameOrigin && url.pathname.startsWith('/api/')) return write ? 'write' : 'pass'
+  if (sameOrigin && url.pathname.startsWith('/api/')) return write ? 'write' : 'pass' // api-path-ok: matched, not called
   // The database: reads pass; every write is answered here, except sign-in and token refresh (a refresh rotates the
   // session, which must reach the device's real store).
   if (/\.supabase\.co$/.test(url.hostname) && write && !url.pathname.startsWith('/auth/')) return 'write'
@@ -277,7 +280,7 @@ export function installFreeModeGuard(win: GuardWindow = window): void {
   win.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
     const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : (input as Request).url
     const method = init?.method || (typeof input === 'object' && 'method' in input ? (input as Request).method : 'GET')
-    const verdict = freeModeVerdict(raw, method, win.location.origin)
+    const verdict = freeModeVerdict(raw, method, win.location.origin, API_BASE || undefined)
     if (verdict === 'ai') {
       return Promise.resolve(new Response(JSON.stringify({ error: 'Not offered in free reading.' }), { status: 403, headers: { 'Content-Type': 'application/json' } }))
     }
@@ -295,7 +298,7 @@ export function installFreeModeGuard(win: GuardWindow = window): void {
       Object.defineProperty(win.navigator, 'sendBeacon', {
         configurable: true,
         value: (url: string | URL, data?: BodyInit | null) => {
-          const verdict = freeModeVerdict(String(url), 'POST', win.location.origin)
+          const verdict = freeModeVerdict(String(url), 'POST', win.location.origin, API_BASE || undefined)
           return verdict === 'events' || verdict === 'pass' ? beacon(url, data) : true
         },
       })

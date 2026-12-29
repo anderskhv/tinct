@@ -16,6 +16,7 @@
  * place read in Margin view (`epubPlaces`). `rememberJustRead`
  * names the book the viewer just read in this device's library snapshot (local only).
  */
+import { apiUrl } from './utils/apiUrl'
 import { supabase } from './services/supabase'
 import { readCachedSupabaseUser, readLabLibraryBootSnapshot, snapshotWithReaderPlace, writeLabLibraryBootSnapshot } from './lab/labLibraryBoot'
 import { ownShelfSavedAt, type OwnShelfBook } from './lab/userBook/ownShelf'
@@ -63,7 +64,7 @@ export async function importWork(workId: string, options: { onStage?: (stage: 'd
   const headers = { Authorization: `Bearer ${auth}` }
   try {
     options.onStage?.('download')
-    const prepared = await fetchImpl('/api/public-books/import', { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ workId }) })
+    const prepared = await fetchImpl(apiUrl('/api/public-books/import'), { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ workId }) })
     const step = await prepared.json().catch(() => ({})) as { status?: string; error?: string; bookId?: string; entry?: Record<string, unknown> & { id: string }; source?: string }
     if (!prepared.ok) {
       const reason = failureFor(prepared.status, step.error)
@@ -85,7 +86,7 @@ export async function importWork(workId: string, options: { onStage?: (stage: 'd
       return { ok: false, reason: 'unreadable' }
     }
     options.onStage?.('publish')
-    const committed = await fetchImpl(`/api/public-books/import/${encodeURIComponent(step.bookId)}/commit`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ chapters }) })
+    const committed = await fetchImpl(apiUrl(`/api/public-books/import/${encodeURIComponent(step.bookId)}/commit`), { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({ chapters }) })
     const done = await committed.json().catch(() => ({})) as { error?: string; bookId?: string; entry?: Record<string, unknown> & { id: string } }
     if (!committed.ok || !done.entry || !done.bookId) return { ok: false, reason: failureFor(committed.status, done.error) }
     return { ok: true, bookId: done.bookId, entry: done.entry, existed: committed.status === 200 }
@@ -106,7 +107,7 @@ export async function canAdd(fetchImpl: typeof fetch = fetch): Promise<boolean |
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 15_000)
   try {
-    const response = await fetchImpl('/api/public-books/import/access', { headers: { Authorization: `Bearer ${auth}` }, cache: 'no-store', signal: controller.signal })
+    const response = await fetchImpl(apiUrl('/api/public-books/import/access'), { headers: { Authorization: `Bearer ${auth}` }, cache: 'no-store', signal: controller.signal })
     if (!response.ok) return null
     const body = await response.json() as { canAdd?: unknown }
     return typeof body.canAdd === 'boolean' ? body.canAdd : null

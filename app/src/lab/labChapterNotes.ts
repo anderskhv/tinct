@@ -4,6 +4,7 @@
  * `tinct:` namespace (so sign-out wipes them) and never enter the chat feed;
  * they are stored so other surfaces can reuse them.
  */
+import { apiUrl } from '../utils/apiUrl'
 import { CHAPTER_NOTES_ROUTE, chapterNotesCacheKey, parseChapterNotesBeats, type ChapterNotesBeat, type ChapterNotesRequest } from '../chapterNotes'
 import { internalTrafficHeaders } from '../utils/internalTraffic'
 import { allowanceAuthHeaders, isAllowanceUsedResponse } from './labAiAllowance'
@@ -62,7 +63,7 @@ export async function fetchChapterNotes(request: ChapterNotesRequest, options: {
   try {
     // The session goes along so a signed-in reader's card draws on their own allowance, never the guest ceiling.
     const token = options.readToken ? await options.readToken().catch(() => null) : null
-    const ask = () => fetchImpl(CHAPTER_NOTES_ROUTE, { method: 'POST', headers: { 'Content-Type': 'application/json', ...allowanceAuthHeaders(token), ...internalTrafficHeaders() }, body: JSON.stringify(request) })
+    const ask = () => fetchImpl(apiUrl(CHAPTER_NOTES_ROUTE), { method: 'POST', headers: { 'Content-Type': 'application/json', ...allowanceAuthHeaders(token), ...internalTrafficHeaders() }, body: JSON.stringify(request) })
     const sleep = options.sleep ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)))
     let response = await ask()
     for (let tries = 0; response.status === 202 && tries < CHAPTER_NOTES_PENDING_TRIES; tries++) {

@@ -19,6 +19,8 @@ import {createQueue,prepareQueuedFile,isTextFile,QUEUE_COPY} from './own-queue.j
 import {ADD_TITLE,filesRoute,fileCard,RIGHTS_INTRO} from './add-choices.js?v=20261227front';
 import {seatOnFront} from './add-front.js?v=20261227front';
 import {addEntry} from './add-entry.js?v=20261227front';
+// In the native apps these pages are local files: API calls go to tinct.app (as src/utils/apiUrl.ts).
+const apiUrl=p=>{try{if(window.Capacitor?.isNativePlatform?.())return 'https://tinct.app'+p;}catch{/* web */}return p;};
 export {addEngine,loadFileEngine};
 
 /** The page's account state: boot.js sets the class from the signed-in cookie; the reading bridge keeps it in step with Supabase (library2:auth). */
@@ -94,11 +96,11 @@ export async function borrowFromCatalogue(books){
 /** The library catalogue with every added public book, where this device sees them. */
 export async function withPublicBooks(data){
  const linked=linkedPublicBook();let merged=data;
- if(enabled()){try{const response=await fetch(PUBLIC_BOOKS_INDEX_URL,PUBLIC_BOOKS_INDEX_FETCH);if(response.ok){const index=await response.json();merged=mergePublicBooks(data,index.books||[]);}}catch{/* the linked book below, or the plain catalogue */}}
+ if(enabled()){try{const response=await fetch(apiUrl(PUBLIC_BOOKS_INDEX_URL),PUBLIC_BOOKS_INDEX_FETCH);if(response.ok){const index=await response.json();merged=mergePublicBooks(data,index.books||[]);}}catch{/* the linked book below, or the plain catalogue */}}
  // The added book a link names (/library?book=pd-…, /read/pd-…) is in the catalogue for every visitor,
  // signed out too, and when an index from before the add left it out; otherwise the hero showed another book (QA 2026-10-09).
  if(!linked||merged?.books?.some(book=>book.id===linked))return merged;
- try{const response=await fetch(`${PUBLIC_BOOKS_INDEX_URL}/${encodeURIComponent(linked)}`,PUBLIC_BOOKS_INDEX_FETCH);if(!response.ok)return merged;const record=await response.json();return record?.entry?.id===linked?mergePublicBooks(merged,[record.entry]):merged;}catch{return merged;}
+ try{const response=await fetch(apiUrl(`${PUBLIC_BOOKS_INDEX_URL}/${encodeURIComponent(linked)}`),PUBLIC_BOOKS_INDEX_FETCH);if(!response.ok)return merged;const record=await response.json();return record?.entry?.id===linked?mergePublicBooks(merged,[record.entry]):merged;}catch{return merged;}
 }
 /** The added (pd-) book this page's link names: `?book=` or the shared `/read/<id>`; null otherwise. */
 export function linkedPublicBook(){

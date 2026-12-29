@@ -10,6 +10,7 @@
  * copy (`/api/user-books`, ownAccount.ts) is downloaded and kept here instead.
  * Sign-out deletes the database and every `tinct-addbook:` key (`clearLocalUserData`).
  */
+import { apiUrl } from '../../utils/apiUrl'
 import { ADD_BOOK_IDB_NAME } from '../../services/storage'
 import { readCachedSupabaseUser } from '../labLibraryBoot'
 import { adoptGuestPdf, guestPdfHex, GUEST_OWNER } from './guestPdf'
@@ -177,7 +178,7 @@ async function uploadPendingOwnedPdf(hex: string, owner: string, token: string, 
   const enc = (value: unknown) => encodeURIComponent(String(value || '').slice(0, 300))
   let rights: { v?: string; at?: string } = {}
   try { rights = JSON.parse(localStorage.getItem('tinct-addbook:rights:' + owner) || '{}') } catch { /* no invented attestation */ }
-  const response = await fetchImpl('/api/user-books', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
+  const response = await fetchImpl(apiUrl('/api/user-books'), { method: 'POST', credentials: 'same-origin', cache: 'no-store',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/pdf', 'X-Book-Name': enc(record.name),
       'X-Book-Title': enc(scan?.title || record.title), 'X-Book-Author': enc(scan?.author || record.author),
       ...(rights.v ? { 'X-Rights-Version': enc(rights.v), 'X-Rights-At': enc(rights.at) } : {}) }, body: record.bytes.slice(0) })
@@ -263,7 +264,7 @@ export async function loadOwnedPdfBytes(hex: string, owner: string, options: { t
   const book = account?.find(item => item.type === 'pdf' && item.sha256.slice(0, 24) === hex)
   if (!book || userBookOwner() !== owner) return null
   try {
-    const response = await fetchImpl(`/api/user-books/${encodeURIComponent(book.id)}`, { credentials: 'same-origin', cache: 'no-store', headers: { Authorization: `Bearer ${token}` } })
+    const response = await fetchImpl(apiUrl(`/api/user-books/${encodeURIComponent(book.id)}`), { credentials: 'same-origin', cache: 'no-store', headers: { Authorization: `Bearer ${token}` } })
     if (!response.ok) return null
     const bytes = await response.arrayBuffer()
     const hash = await crypto.subtle.digest('SHA-256', bytes)

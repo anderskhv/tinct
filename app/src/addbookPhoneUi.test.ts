@@ -250,8 +250,9 @@ describe('6. two devices writing cards at once (409)', () => {
     }
     const win = { TinctAI: { session: () => ({ token: 'tok' }) } }
     const M = (globalThis as unknown as { TinctMargin: { mergeMarks(...s: Card[][]): Card[]; sameMarks(a: Card[], b: Card[]): boolean } }).TinctMargin
-    const make = new Function('state', 'store', 'toast', 'TinctMargin', 'hexOf', 'strip', 'fetch', 'window', 'navigator', 'MARKS_SYNC_MS', 'CONFLICT_ROUNDS', source + '\nreturn setSync;')
-    const setSync = make(state, store, (m: string) => toasts.push(m), M, (k: string) => k.slice(4), null, fetchImpl, win, { onLine: true }, 1500, 4)
+    // apiUrl: reader.js's own helper, the path itself on the website (no Capacitor).
+    const make = new Function('state', 'store', 'toast', 'TinctMargin', 'hexOf', 'strip', 'fetch', 'window', 'navigator', 'MARKS_SYNC_MS', 'CONFLICT_ROUNDS', 'apiUrl', source + '\nreturn setSync;')
+    const setSync = make(state, store, (m: string) => toasts.push(m), M, (k: string) => k.slice(4), null, fetchImpl, win, { onLine: true }, 1500, 4, (path: string) => path)
     const sync = setSync({
       path: 'cards', field: 'cards', prefix: 'cards', failed: 'Your margin cards could not be saved to your account. They are kept on this device.',
       local: () => (store.get('cards:' + state.key) as Card[]) || [],

@@ -3,6 +3,8 @@
 // so a text or file is checked, kept, saved and opened the same way wherever it was chosen.
 // No page UI here: callers draw progress and messages.
 import {pasteEpub,importedArticle} from './paste-text.js?v=20261109add3';
+// In the native apps these pages are local files: API calls go to tinct.app (as src/utils/apiUrl.ts).
+const apiUrl=p=>{try{if(window.Capacitor?.isNativePlatform?.())return 'https://tinct.app'+p;}catch{/* web */}return p;};
 
 // Import and private shelf links bypass the catalogue opening animation. Carry
 // the active reader with them, including when a cover opens in a new tab.
@@ -64,7 +66,7 @@ const IMPORT_FAILED='Tinct could not import this page. Paste the article text in
 export async function importArticle(url,{fetchImpl=(...args)=>fetch(...args),token=globalThis.TinctAI?.session?.().token||''}={}){
  if(!token){const error=new Error('Your Tinct sign-in has expired. Sign in again, then try again.');error.code='signed_out';throw error;}
  let response;
- try{response=await fetchImpl('/api/import-article',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({url})});}
+ try{response=await fetchImpl(apiUrl('/api/import-article'),{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({url})});}
  catch{const error=new Error('No connection. Check your internet and try again.');error.code='offline';throw error;}
  let reply=null;try{reply=await response.json();}catch{/* below */}
  if(!response.ok||!reply||(reply.kind!=='html'&&reply.kind!=='text')){
@@ -93,7 +95,7 @@ const FILE_FAILED='Tinct could not open this file. Download it and add it instea
 export async function importFile(url,{fetchImpl=(...args)=>fetch(...args),token=globalThis.TinctAI?.session?.().token||''}={}){
  if(!token){const error=new Error('Your Tinct sign-in has expired. Sign in again, then try again.');error.code='signed_out';throw error;}
  let response;
- try{response=await fetchImpl('/api/import-file',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({url})});}
+ try{response=await fetchImpl(apiUrl('/api/import-file'),{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({url})});}
  catch{const error=new Error('No connection. Check your internet and try again.');error.code='offline';throw error;}
  const type=(response.headers.get('content-type')||'').split(';')[0].trim();
  if(!response.ok||(type!=='application/pdf'&&type!=='application/epub+zip')){

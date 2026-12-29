@@ -7,6 +7,7 @@
  * slow: the book keeps its text exactly as converted. The whole pass is bounded in
  * time so it never holds the book back for long.
  */
+import { apiUrl } from '../../utils/apiUrl'
 import {
   OWN_TEXT_REPAIR_BATCH,
   OWN_TEXT_REPAIR_MAX_PARAGRAPHS,
@@ -94,7 +95,7 @@ export async function repairOwnEdition(edition: UserBookEdition, options: {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), left)
     try {
-      const response = await fetchImpl(OWN_TEXT_REPAIR_ROUTE, {
+      const response = await fetchImpl(apiUrl(OWN_TEXT_REPAIR_ROUTE), {
         method: 'POST', cache: 'no-store', credentials: 'same-origin', signal: controller.signal,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${options.token}` },
         body: JSON.stringify({ book: options.book, items }),

@@ -39,7 +39,7 @@ import type { LabRecapRequest } from './recapSummary'
 import { contentsBooks } from './lab/labContents'
 import { replyLanguageKeyFor, type ReplyLanguageChoice } from './companion/replyLanguage'
 
-export const CATCH_UP_ROUTE = '/api/lab-catch-up'
+export const CATCH_UP_ROUTE = '/api/lab-catch-up' // api-path-ok: route name; callers wrap it in apiUrl()
 export const CATCH_UP_PROMPT_VERSION = 'catch-up-v5'
 /**
  * An entry's length (Anders, 4 Nov 2026: "this is too much text"): a chapter is one sentence of at most 25 words, a

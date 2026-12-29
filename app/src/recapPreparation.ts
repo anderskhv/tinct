@@ -1,6 +1,6 @@
 import { RECAP_PROMPT_VERSION, type LabRecapRequest, type LabRecapResponse } from './recapSummary'
 
-export const RECAP_PREPARATION_ROUTE = '/api/recap-preparation'
+export const RECAP_PREPARATION_ROUTE = '/api/recap-preparation' // api-path-ok: route name; callers wrap it in apiUrl()
 export const RECAP_PREPARATION_DELAY_MS = 5 * 60 * 1000
 // How long one presence call keeps a book "open". The reader renews it every
 // 4 min (RECAP_PRESENCE_HEARTBEAT_MS), so 5 min leaves a minute of slack; it

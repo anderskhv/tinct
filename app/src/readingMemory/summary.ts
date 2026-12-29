@@ -1,10 +1,11 @@
+import { apiUrl } from '../utils/apiUrl'
 import { textOfRange, cleanExcerpt } from './textRange'
 import type { RecapSummary } from './recap'
 import type { ReadingSession, StoredRecapSummary } from './types'
 import { internalTrafficHeaders } from '../utils/internalTraffic'
 
 export const RECAP_SUMMARY_PROMPT_VERSION = 'recap-summary-v1'
-export const RECAP_SUMMARY_ROUTE = '/api/chat'
+export const RECAP_SUMMARY_ROUTE = '/api/chat' // api-path-ok: route name; callers wrap it in apiUrl()
 /** A failed attempt is not retried automatically sooner than this. */
 export const SUMMARY_RETRY_AFTER_MS = 60 * 60 * 1000
 /** Total attempts per session, automatic and manual together. */
@@ -110,7 +111,7 @@ export async function requestRecapSummary(input: {
     `Location: ${where}. ${status}`,
   ].join('\n')
   try {
-    const response = await fetchImpl(`${input.apiBase ?? ''}${RECAP_SUMMARY_ROUTE}`, {
+    const response = await fetchImpl(input.apiBase !== undefined ? `${input.apiBase}${RECAP_SUMMARY_ROUTE}` : apiUrl(RECAP_SUMMARY_ROUTE), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

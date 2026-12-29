@@ -104,7 +104,7 @@ export function ensurePublicBook(bookId: string, fetchImpl: typeof fetch = fetch
 
 /** A cover served by the Worker (`/api/public-books/{id}/cover`) needs the API host in the Android app. */
 function coverUrl(src: string): string {
-  return src.startsWith('/api/') ? apiUrl(src) : src
+  return src.startsWith('/api/') ? apiUrl(src) : src // api-path-ok: routes it
 }
 
 /**

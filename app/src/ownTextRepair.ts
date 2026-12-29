@@ -11,7 +11,7 @@
  * else. Every returned paragraph must stay within a small edit distance of what was
  * sent, or it is dropped and the original kept: the model can never rewrite a book.
  */
-export const OWN_TEXT_REPAIR_ROUTE = '/api/own-text-repair'
+export const OWN_TEXT_REPAIR_ROUTE = '/api/own-text-repair' // api-path-ok: route name; callers wrap it in apiUrl()
 /** Paragraphs per request. */
 export const OWN_TEXT_REPAIR_BATCH = 12
 /** A paragraph longer than this is not sent (a scan's paragraph is rarely longer). */

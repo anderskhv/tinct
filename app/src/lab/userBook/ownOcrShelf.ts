@@ -6,6 +6,7 @@
  * shelfLine). Recognition switched off (the route answers 404), a job done or
  * never started, or an account that cannot be asked: nothing.
  */
+import { apiUrl } from '../../utils/apiUrl'
 import type { FetchLike } from './ownAccount'
 
 /** The approved copy. */
@@ -22,7 +23,7 @@ export async function ocrShelfLines(hexes: readonly string[], options: { token: 
   if (!token || !list.length) return out
   await Promise.all(list.map(async hex => {
     try {
-      const response = await fetchImpl(`/api/user-books/ocr/${hex}`, { cache: 'no-store', credentials: 'same-origin', headers: { Authorization: `Bearer ${token}` } })
+      const response = await fetchImpl(apiUrl(`/api/user-books/ocr/${hex}`), { cache: 'no-store', credentials: 'same-origin', headers: { Authorization: `Bearer ${token}` } })
       if (!response.ok) return
       const status = await response.json() as { state?: unknown } | null
       if (typeof status?.state === 'string' && UNDER_WAY.has(status.state)) out.set(hex, OCR_SHELF_LINE)

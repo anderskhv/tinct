@@ -10,6 +10,7 @@
  * Every call answers null when the account cannot be asked (signed out,
  * offline, a server error): callers keep what this device has.
  */
+import { apiUrl } from '../../utils/apiUrl'
 import { supabase } from '../../services/supabase'
 import { editionSource, usableUserEdition, type UserBookEdition } from './userEdition'
 
@@ -81,7 +82,7 @@ const authorized = (token: string, init: RequestInit = {}): RequestInit => ({
 export async function listAccountBooks(token: string | null, fetchImpl: FetchLike = fetch): Promise<AccountBook[] | null> {
   if (!token) return null
   try {
-    const response = await fetchImpl('/api/user-books', authorized(token))
+    const response = await fetchImpl(apiUrl('/api/user-books'), authorized(token))
     if (!response.ok) return null
     const data = await response.json() as { books?: unknown }
     if (!Array.isArray(data.books)) return null
@@ -96,6 +97,7 @@ export async function listAccountBooks(token: string | null, fetchImpl: FetchLik
 
 /** The list's cover URL when it is this book's own (`/api/user-books/covers/<hex>?v=…`), else null. */
 function accountCoverUrl(value: unknown, sha256: string): string | null {
+  // api-path-ok: validates the path the list gave; fetchAccountCover() calls it through apiUrl().
   return typeof value === 'string' && value.startsWith(`/api/user-books/covers/${sha256.slice(0, 24)}?v=`) && /^[\w/?=.-]+$/.test(value) ? value : null
 }
 
@@ -106,7 +108,7 @@ export const ACCOUNT_COVER_MAX_BYTES = 64 * 1024
 export async function putAccountCover(hex: string, image: Blob, token: string | null, fetchImpl: FetchLike = fetch): Promise<string | null> {
   if (!token || !/^[0-9a-f]{24}$/.test(hex) || image.size > ACCOUNT_COVER_MAX_BYTES || !/^image\/(jpeg|webp)$/.test(image.type)) return null
   try {
-    const response = await fetchImpl(`/api/user-books/covers/${hex}`, authorized(token, { method: 'PUT', headers: { 'Content-Type': image.type }, body: image }))
+    const response = await fetchImpl(apiUrl(`/api/user-books/covers/${hex}`), authorized(token, { method: 'PUT', headers: { 'Content-Type': image.type }, body: image }))
     if (!response.ok) return null
     const data = await response.json().catch(() => null) as { cover?: unknown } | null
     return accountCoverUrl(data?.cover, hex) ?? null
@@ -120,7 +122,7 @@ export async function fetchAccountCover(url: string, token: string | null, fetch
   if (!token || !/^\/api\/user-books\/covers\/[0-9a-f]{24}\?v=[0-9a-z]+$/.test(url)) return null
   try {
     // Kept on this device after the first read (ownCovers.ts), so the browser's own cache is not needed.
-    const response = await fetchImpl(url, authorized(token))
+    const response = await fetchImpl(apiUrl(url), authorized(token))
     if (!response.ok) return null
     const type = (response.headers.get('content-type') || '').split(';')[0].trim()
     if (type !== 'image/jpeg' && type !== 'image/webp') return null
@@ -168,7 +170,7 @@ export async function fetchAccountCopy(hex: string, token: string | null, fetchI
   // its public converter while the verified private file is still in flight.
   try { onEpub?.() } catch { /* warming cannot change the download result */ }
   try {
-    const response = await fetchImpl(`/api/user-books/${encodeURIComponent(book.id)}`, authorized(token))
+    const response = await fetchImpl(apiUrl(`/api/user-books/${encodeURIComponent(book.id)}`), authorized(token))
     if (response.status === 404) return { status: 'gone' }
     if (!response.ok) return { status: 'unavailable' }
     const bytes = await response.arrayBuffer()
@@ -189,7 +191,7 @@ export async function fetchAccountCopy(hex: string, token: string | null, fetchI
 export async function fetchOcrEdition(hex: string, token: string | null, fetchImpl: FetchLike = fetch): Promise<UserBookEdition | null> {
   if (!token || !/^[0-9a-f]{24}$/.test(hex)) return null
   try {
-    const response = await fetchImpl(`/api/user-books/ocr/${hex}/edition`, authorized(token))
+    const response = await fetchImpl(apiUrl(`/api/user-books/ocr/${hex}/edition`), authorized(token))
     if (!response.ok) return null
     const edition = await response.json() as unknown
     return usableUserEdition(edition, 'pdf') && editionSource(edition) === 'ocr' ? edition : null
@@ -230,7 +232,7 @@ function accountPagePlace(value: unknown): AccountPagePlace | null {
 export async function fetchAccountPlaceSets(token: string | null, fetchImpl: FetchLike = fetch): Promise<{ text: Record<string, AccountPlace>; pages: Record<string, AccountPagePlace> } | null> {
   if (!token) return null
   try {
-    const response = await fetchImpl('/api/user-books/places', authorized(token))
+    const response = await fetchImpl(apiUrl('/api/user-books/places'), authorized(token))
     if (!response.ok) return null
     const data = await response.json() as { places?: Record<string, unknown> }
     const text: Record<string, AccountPlace> = {}
@@ -295,7 +297,7 @@ async function putPlace<P>(
   if (!token) return { status: 'unavailable' }
   const fetchImpl = options.fetchImpl ?? fetch
   try {
-    const response = await fetchImpl(`/api/user-books/places/${encodeURIComponent(hex)}`, authorized(token, {
+    const response = await fetchImpl(apiUrl(`/api/user-books/places/${encodeURIComponent(hex)}`), authorized(token, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ place, rev }),

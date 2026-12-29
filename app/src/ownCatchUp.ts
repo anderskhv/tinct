@@ -13,7 +13,7 @@
  */
 import { sha256Hex } from './narration/narrationCore'
 
-export const OWN_CATCH_UP_ROUTE = '/api/own-catch-up'
+export const OWN_CATCH_UP_ROUTE = '/api/own-catch-up' // api-path-ok: route name; callers wrap it in apiUrl()
 /** Part of every stored key: a new prompt starts a new chain. */
 export const OWN_CATCH_UP_PROMPT_VERSION = 'own-catch-up-v2'
 /** One request carries one chapter, at most this many characters (sampled when longer). */

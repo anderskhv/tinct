@@ -9,7 +9,7 @@
 import { aiPrefsSignature, type AiRequestPrefs } from './aiSettings'
 import { replyLanguageKeyFor } from './companion/replyLanguage'
 
-export const CHAPTER_NOTES_ROUTE = '/api/lab-chapter-notes'
+export const CHAPTER_NOTES_ROUTE = '/api/lab-chapter-notes' // api-path-ok: route name; callers wrap it in apiUrl()
 export const CHAPTER_NOTES_CACHE_TTL_SECONDS = 30 * 24 * 60 * 60
 
 export type ChapterNotesKind = 'sofar' | 'end' | 'primer'

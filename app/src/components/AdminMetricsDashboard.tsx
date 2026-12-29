@@ -173,7 +173,7 @@ export function AdminMetricsDashboard({ session, onSignIn }: AdminMetricsDashboa
   async function exportAccount(row: AccountMetricsRow) {
     setAccountAction(`Exporting ${row.email}...`)
     try {
-      const { res, data } = await adminAccountRequest('/api/admin/export-user', { userId: row.userId })
+      const { res, data } = await adminAccountRequest(apiUrl('/api/admin/export-user'), { userId: row.userId })
       if (!res.ok) throw new Error(data?.error || `Export failed (${res.status})`)
       const link = document.createElement('a')
       link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
@@ -195,7 +195,7 @@ export function AdminMetricsDashboard({ session, onSignIn }: AdminMetricsDashboa
     }
     setAccountAction(`Deleting ${row.email}...`)
     try {
-      const { res, data } = await adminAccountRequest('/api/admin/delete-user', { userId: row.userId, confirmEmail: typed })
+      const { res, data } = await adminAccountRequest(apiUrl('/api/admin/delete-user'), { userId: row.userId, confirmEmail: typed })
       const steps = (data?.steps || []) as { step: string; status: string; detail?: string }[]
       const failed = steps.filter(step => step.status === 'failed').map(step => `${step.step}${step.detail ? ` (${step.detail})` : ''}`)
       if (res.ok && data?.ok) setAccountAction(`Deleted ${row.email} (${steps.length} steps ok).`)

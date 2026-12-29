@@ -16,7 +16,7 @@
  */
 import { replyLanguageKeyFor, type ReplyLanguageChoice } from './companion/replyLanguage'
 
-export const LAB_RECAP_ROUTE = '/api/lab-recap'
+export const LAB_RECAP_ROUTE = '/api/lab-recap' // api-path-ok: route name; callers wrap it in apiUrl()
 export const RECAP_PROMPT_VERSION = 'lab-recap-v1'
 export const RECAP_BUCKET_PARAGRAPHS = 5
 /** Chapters shorter than this keep the exact paragraph in the cache key. */

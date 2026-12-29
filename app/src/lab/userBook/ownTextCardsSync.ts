@@ -1,4 +1,5 @@
 /** Private source-word cards and ordinary Talk in one atomic owner-qualified local record. */
+import { apiUrl } from '../../utils/apiUrl'
 import type { ChatConversation, ChatMessage } from '../../types'
 import { LAB_CHAT_MAX_MESSAGES_PER_BOOK, mergeChatConversations, parseChatConversations } from '../labChatHistory'
 import { cardConversationId } from '../marginPreview/marginPreviewCards'
@@ -307,7 +308,7 @@ export class OwnTextCardsSync {
     if (!this.edition || !this.isTrusted()) return
     const token = await this.token()
     if (!token || !this.isTrusted()) return
-    const url = `/api/user-books/${editionSource(this.edition) === 'epub' ? 'cards' : 'text-cards'}/${this.hex}`
+    const url = apiUrl(`/api/user-books/${editionSource(this.edition) === 'epub' ? 'cards' : 'text-cards'}/${this.hex}`)
     const call = async (method: string, body?: object) => {
       const response = await this.fetchImpl(url, { method, credentials: 'same-origin', cache: 'no-store', headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) })
       return { status: response.status, data: await response.json().catch(() => ({})) as { cards?: OwnTextCardItem[]; rev?: number; fileId?: string; error?: string } }

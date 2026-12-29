@@ -1,4 +1,5 @@
 /** Owned EPUB text marks. One account/file controller, never the PDF page-mark set. */
+import { apiUrl } from '../../utils/apiUrl'
 import type { LabHighlight, LabNoteCardPlace } from '../labHighlights'
 import { readLabHighlights, validNoteCardPlace, writeLabHighlights } from '../labHighlights'
 import { ownBookToken, type FetchLike } from './ownAccount'
@@ -524,7 +525,7 @@ export class OwnTextMarksSync {
     this.lastToken = token
     // PDF Tinct text has source-word anchors, which must never enter the
     // original page-rectangle marks generation.
-    const url = `/api/user-books/${editionSource(this.edition) === 'epub' ? 'marks' : 'text-marks'}/${this.hex}`
+    const url = apiUrl(`/api/user-books/${editionSource(this.edition) === 'epub' ? 'marks' : 'text-marks'}/${this.hex}`)
     const call = async (method: string, body?: object) => {
       const response = await this.fetchImpl(url, { method, credentials: 'same-origin', cache: 'no-store', headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) })
       return { status: response.status, data: await response.json().catch(() => ({})) as { marks?: TextItem[]; rev?: number } }
@@ -561,7 +562,7 @@ export class OwnTextMarksSync {
     const token = await this.token()
     if (!token || !this.isTrusted()) return
     this.lastToken = token
-    const url = `/api/user-books/${editionSource(this.edition) === 'epub' ? 'marks' : 'text-marks'}/${this.hex}`
+    const url = apiUrl(`/api/user-books/${editionSource(this.edition) === 'epub' ? 'marks' : 'text-marks'}/${this.hex}`)
     const call = async (method: string, body?: object) => {
       const response = await this.fetchImpl(url, { method, credentials: 'same-origin', cache: 'no-store',
         headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
@@ -617,7 +618,7 @@ export class OwnTextMarksSync {
     // A browser refuses a longer one from a page being left.
     if (new Blob([body]).size > 60_000) return
     try {
-      void this.fetchImpl(`/api/user-books/${editionSource(this.edition) === 'epub' ? 'marks' : 'text-marks'}/${this.hex}`, { method: 'PUT', keepalive: true, credentials: 'same-origin', cache: 'no-store',
+      void this.fetchImpl(apiUrl(`/api/user-books/${editionSource(this.edition) === 'epub' ? 'marks' : 'text-marks'}/${this.hex}`), { method: 'PUT', keepalive: true, credentials: 'same-origin', cache: 'no-store',
         headers: { Authorization: `Bearer ${this.lastToken}`, 'Content-Type': 'application/json' }, body }).catch(() => {})
     } catch { /* kept here, sent on the next open */ }
   }

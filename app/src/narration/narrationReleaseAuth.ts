@@ -16,6 +16,7 @@ export async function verifyReleaseWarmRequest(request: Request, key: string | u
   const provided = request.headers.get('x-narration-release-signature') || ''
   if (!key || !/^\d{13}$/.test(timestamp) || !/^[a-f0-9]{64}$/.test(provided) || Math.abs(now-Number(timestamp))>300000) return false
   const url = new URL(request.url)
+  // api-path-ok: Worker-side check of an incoming request's path.
   if (!['/api/narration/warm','/api/narration/chapter','/api/narration/voices','/api/narration/usage'].includes(url.pathname)) return false
   const body = request.method === 'GET' ? '' : await request.clone().text()
   if (body.length > 16000) return false

@@ -3,6 +3,7 @@
  * which entries are fetched, and a per-tab memory of what came back so
  * reopening the sheet costs nothing. Nothing here touches the DOM.
  */
+import { apiUrl } from '../utils/apiUrl'
 import { CATCH_UP_BLOCK_LIMIT, CATCH_UP_CHAPTER_LIMIT, CATCH_UP_PROMPT_VERSION, CATCH_UP_ROUTE, catchUpBeforePlace, type CatchUpEntry, type CatchUpResponse, type CatchUpStoredResponse } from '../catchUp'
 import { isUsableRecapSummary } from '../recapSummary'
 import { requestLabRecapSummary } from '../preReader/recapSummaryClient'
@@ -118,7 +119,7 @@ export async function fetchCatchUpEntry(entry: CatchUpEntry, options: { token?: 
   const place = entry.request.placeChapter
   if (typeof place === 'number' && !catchUpBeforePlace(entry, place)) return { ok: false, status: 0, beyond: true }
   try {
-    const response = await fetchImpl(CATCH_UP_ROUTE, {
+    const response = await fetchImpl(apiUrl(CATCH_UP_ROUTE), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...allowanceAuthHeaders(options.token), ...internalTrafficHeaders() },
       body: JSON.stringify(ai ? { ...entry.request, ai } : entry.request),
@@ -155,7 +156,7 @@ export async function fetchStoredCatchUpEntries(entries: readonly CatchUpEntry[]
   const found: Record<string, string> = {}
   const { bookId, editionKey, bookTitle, placeChapter } = units[0].request
   try {
-    const response = await fetchImpl(CATCH_UP_ROUTE, {
+    const response = await fetchImpl(apiUrl(CATCH_UP_ROUTE), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...internalTrafficHeaders() },
       body: JSON.stringify({

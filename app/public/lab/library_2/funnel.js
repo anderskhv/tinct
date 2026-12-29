@@ -5,6 +5,8 @@
 // Off on localhost and in automated browsers so QA runs do not pollute the numbers.
 // Tinct's own testing (?internal=1, see ../internal-traffic.js) still sends, marked internal: true.
 import {isInternal} from '../internal-traffic.js';
+// In the native apps these pages are local files: API calls go to tinct.app (as src/utils/apiUrl.ts).
+const apiUrl=p=>{try{if(window.Capacitor?.isNativePlatform?.())return 'https://tinct.app'+p;}catch{/* web */}return p;};
 const DEVICE_KEY='tinct-lab-device-id',SESSION_KEY='tinct-funnel-session',ONCE_KEY='tinct:funnel-once';
 // Visible time goes up every 5 minutes and in full on hide/pagehide (one analytics row each).
 export const BEAT_MS=5*60_000;
@@ -64,7 +66,7 @@ function browserDeps(){
     sessionSeen:{has:n=>{try{return sessionStorage.getItem('tinct-funnel-seen-'+n)==='1'||seen.has(n);}catch{return seen.has(n);}},add:n=>{seen.add(n);try{sessionStorage.setItem('tinct-funnel-seen-'+n,'1');}catch{}}},
     once:{has:n=>{try{return JSON.parse(localStorage.getItem(ONCE_KEY)||'[]').includes(n);}catch{return memory.once.has(n);}},add:n=>{memory.once.add(n);try{const l=JSON.parse(localStorage.getItem(ONCE_KEY)||'[]');if(!l.includes(n))localStorage.setItem(ONCE_KEY,JSON.stringify([...l,n]));}catch{}}},
     send:body=>{
-      const url='/api/events';
+      const url=apiUrl('/api/events');
       if(typeof navigator.sendBeacon==='function'&&navigator.sendBeacon(url,new Blob([body],{type:'text/plain;charset=UTF-8'})))return;
       fetch(url,{method:'POST',keepalive:true,body,headers:{'Content-Type':'text/plain;charset=UTF-8'}}).catch(()=>{});
     },

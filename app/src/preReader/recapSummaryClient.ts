@@ -14,6 +14,7 @@
  * rule — both conditions, five minutes away and the return straight out of the
  * book's own reader — and the hero asks it before it asks the network.
  */
+import { apiUrl } from '../utils/apiUrl'
 import { LAB_RECAP_ROUTE, isUsableRecapSummary, type LabRecapRequest, type LabRecapResponse } from '../recapSummary'
 import { internalTrafficHeaders } from '../utils/internalTraffic'
 
@@ -206,7 +207,7 @@ export async function requestLabRecapSummary(input: {
   const fetchImpl = input.fetchImpl ?? (typeof fetch === 'function' ? (url: string, init: RequestInit) => fetch(url, init) : null)
   if (!fetchImpl) return { ok: false, error: 'fetch unavailable' }
   try {
-    const response = await fetchImpl(`${input.apiBase ?? ''}${LAB_RECAP_ROUTE}`, {
+    const response = await fetchImpl(input.apiBase !== undefined ? `${input.apiBase}${LAB_RECAP_ROUTE}` : apiUrl(LAB_RECAP_ROUTE), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

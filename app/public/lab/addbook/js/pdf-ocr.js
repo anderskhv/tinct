@@ -22,6 +22,8 @@
 // finds the printed lines inside it. A page recognised before boxes existed is laid out by its ink
 // alone, in reading order (columns left to right).
 (function (global) {
+  // In the native apps these pages are local files: API calls go to tinct.app (as src/utils/apiUrl.ts).
+  const apiUrl = p => { try { if (global.Capacitor?.isNativePlatform?.()) return 'https://tinct.app' + p } catch { /* web */ } return p };
   const RENDER_EDGE = 1600;
   const JPEG_QUALITY = 0.75;
   /** Below this share of ink a page is blank. */
@@ -488,7 +490,7 @@
    * signed out); pages() the recognised pages or null; the others throw ({ status, code }).
    */
   function api({ token, fetch: fetchImpl = (...a) => global.fetch(...a), sleep = ms => new Promise(r => setTimeout(r, ms)) }) {
-    const base = hex => '/api/user-books/ocr/' + encodeURIComponent(hex);
+    const base = hex => apiUrl('/api/user-books/ocr/' + encodeURIComponent(hex));
     const call = (path, init = {}) => {
       const t = token();
       if (!t) return Promise.reject(Object.assign(new Error('signed_out'), { code: 'signed_out' }));

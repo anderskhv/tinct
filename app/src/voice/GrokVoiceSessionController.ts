@@ -489,6 +489,7 @@ export class GrokVoiceSessionController {
     this.setupSocketFailed = false
     this.setupStage = 'setup_socket'
     // A guest's trial: the session runs through Tinct's relay, which ends it at max_seconds.
+    // api-path-ok: checks the relay path the Worker gave; openSocket() adds the API base.
     const relay = typeof data.relay === 'string' && data.relay.startsWith('/api/') ? data.relay : null
     if (relay && this.trialSeconds === null) this.callbacks.onGuestTrial?.('started')
     this.trialSeconds = relay && typeof data.max_seconds === 'number' && data.max_seconds > 0 ? data.max_seconds : null

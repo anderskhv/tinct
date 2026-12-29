@@ -26,8 +26,9 @@
 import { pageLocation } from './readerFrame'
 
 export const GOOGLE_CALLBACK_PATH = '/auth/google/callback'
+// api-path-ok: the website's own Google redirect (resolved against location.origin); the apps sign in natively first.
 export const GOOGLE_CONFIG_PATH = '/api/auth/google/config'
-export const GOOGLE_EXCHANGE_PATH = '/api/auth/google/exchange'
+export const GOOGLE_EXCHANGE_PATH = '/api/auth/google/exchange' // api-path-ok: as above
 export const GOOGLE_AUTHORIZE_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
 /** The sign-in page's marker for a return from Google through the Worker. */
 export const GOOGLE_RETURN_CALLBACK = 'google'

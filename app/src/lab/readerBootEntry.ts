@@ -164,6 +164,10 @@ try {
     if (navigator.onLine !== false && !query.has('userBook')) {
       const token = readerBootPositionToken(entries, Date.now() / 1000)
       if (token) {
+        // A head start on the website's own origin. In the apps this local request answers no record (the page is a
+        // local file) and the reader asks tinct.app through apiUrl() (labPositionStore.fetchLabPositionCloud).
+        // Skipping it there would cost about 20 bytes this script's budget (readerBootEntry.test.ts) does not have.
+        // api-path-ok: as above.
         const body = fetch('/api/lab-position', { method: 'GET', headers: { Authorization: `Bearer ${token}` } })
           .then(res => (res.ok ? res.json() : null))
           .catch(() => null)

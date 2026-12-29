@@ -1,3 +1,4 @@
+import { apiUrl } from '../utils/apiUrl'
 import { croppedPicture, type AvatarCropSize } from './avatarCrops'
 import { validReadingLanguages, type ReadingLanguage } from './readingLanguages'
 /**
@@ -91,7 +92,7 @@ async function readResult(res: Response): Promise<ProfileResult> {
 export async function fetchOwnProfile(token: string, bookHint: string | null = currentBookHint(), fetchImpl: FetchLike = fetch): Promise<ProfileResult> {
   try {
     const query = bookHint ? `?book=${encodeURIComponent(bookHint)}` : ''
-    return await readResult(await fetchImpl(`/api/profile${query}`, { headers: { ...auth(token), ...internalTrafficHeaders() }, cache: 'no-store' }))
+    return await readResult(await fetchImpl(apiUrl(`/api/profile${query}`), { headers: { ...auth(token), ...internalTrafficHeaders() }, cache: 'no-store' }))
   } catch {
     return { ok: false, reason: 'failed' }
   }
@@ -99,7 +100,7 @@ export async function fetchOwnProfile(token: string, bookHint: string | null = c
 
 export async function saveProfile(token: string, body: Record<string, unknown>, fetchImpl: FetchLike = fetch): Promise<ProfileResult> {
   try {
-    return await readResult(await fetchImpl('/api/profile', { method: 'POST', headers: { ...auth(token), ...internalTrafficHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }))
+    return await readResult(await fetchImpl(apiUrl('/api/profile'), { method: 'POST', headers: { ...auth(token), ...internalTrafficHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) }))
   } catch {
     return { ok: false, reason: 'failed' }
   }
@@ -107,7 +108,7 @@ export async function saveProfile(token: string, body: Record<string, unknown>, 
 
 export async function checkHandle(token: string, handle: string, fetchImpl: FetchLike = fetch): Promise<{ ok: boolean; message?: string }> {
   try {
-    const res = await fetchImpl(`/api/profile/handle?h=${encodeURIComponent(handle)}`, { headers: auth(token) })
+    const res = await fetchImpl(apiUrl(`/api/profile/handle?h=${encodeURIComponent(handle)}`), { headers: auth(token) })
     const data = await res.json() as { ok?: boolean; message?: string }
     return { ok: data.ok === true, message: data.message }
   } catch {
@@ -117,7 +118,7 @@ export async function checkHandle(token: string, handle: string, fetchImpl: Fetc
 
 export async function uploadProfileImage(token: string, slot: 'picture' | 'background', image: Blob, fetchImpl: FetchLike = fetch): Promise<ProfileResult> {
   try {
-    return await readResult(await fetchImpl(`/api/profile/image?slot=${slot}`, { method: 'POST', headers: { ...auth(token), 'Content-Type': 'image/jpeg' }, body: image }))
+    return await readResult(await fetchImpl(apiUrl(`/api/profile/image?slot=${slot}`), { method: 'POST', headers: { ...auth(token), 'Content-Type': 'image/jpeg' }, body: image }))
   } catch {
     return { ok: false, reason: 'failed' }
   }
@@ -125,7 +126,7 @@ export async function uploadProfileImage(token: string, slot: 'picture' | 'backg
 
 export async function chooseGooglePhoto(token: string, fetchImpl: FetchLike = fetch): Promise<ProfileResult> {
   try {
-    return await readResult(await fetchImpl('/api/profile/google-photo', { method: 'POST', headers: auth(token) }))
+    return await readResult(await fetchImpl(apiUrl('/api/profile/google-photo'), { method: 'POST', headers: auth(token) }))
   } catch {
     return { ok: false, reason: 'failed' }
   }
@@ -146,7 +147,7 @@ export function privateImageUrl(token: string, url: string): Promise<string | nu
   const timeout = new Promise<null>(resolve => {
     timer = setTimeout(() => { controller.abort(); resolve(null) }, 10000)
   })
-  const request = Promise.resolve().then(() => fetch(url, { headers: auth(token), signal: controller.signal }))
+  const request = Promise.resolve().then(() => fetch(apiUrl(url), { headers: auth(token), signal: controller.signal }))
     .then(async res => {
       if (!res.ok) return null
       const blob = await res.blob()

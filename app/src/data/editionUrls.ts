@@ -56,5 +56,6 @@ export function editionShardUrl(bookId: string, editionKey: string, path: string
 
 /** Same-origin API path; native builds prefix it with their API base. */
 export function editionPatchesPath(bookId: string, editionKey: string): string {
+  // api-path-ok: a path builder; editionLoader fetches it through apiUrl(), the boot preload is the website's own.
   return `/api/edition-patches?bookId=${encodeURIComponent(bookId)}&editionKey=${encodeURIComponent(editionKey)}`
 }

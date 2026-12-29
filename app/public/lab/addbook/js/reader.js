@@ -38,6 +38,9 @@ addEventListener('keydown', e => { if (!e.metaKey && !e.ctrlKey) document.docume
 addEventListener('keydown', e => { const v = e.key === 'Escape' && document.querySelector('.mr-figview'); if (v) { e.preventDefault(); e.stopImmediatePropagation(); v.close?.() } }, true);
 
 /* ---------- Layout: Tinct's phone/desktop classes ---------- */
+// In the native apps these pages are local files: API calls go to tinct.app (as src/utils/apiUrl.ts).
+const apiUrl = p => { try { if (window.Capacitor?.isNativePlatform?.()) return 'https://tinct.app' + p } catch { /* web */ } return p };
+
 function applyLayout() {
   const phone = innerWidth < 700;
   root.classList.toggle('is-phone', phone); root.classList.toggle('has-phone-chrome', phone); root.classList.toggle('has-reader-controls', phone);
@@ -2062,7 +2065,7 @@ function setSync({ path, field, prefix, local, apply, failed }) {
     async call(method, body, { keepalive = false } = {}) {
       const token = window.TinctAI?.session?.().token;
       if (!token) throw Object.assign(new Error('signed_out'), { status: 401 });
-      const r = await fetch(`/api/user-books/${path}/` + this.hex(), { method, keepalive, credentials: 'same-origin', cache: 'no-store', headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+      const r = await fetch(apiUrl(`/api/user-books/${path}/` + this.hex()), { method, keepalive, credentials: 'same-origin', cache: 'no-store', headers: { Authorization: 'Bearer ' + token, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
       const json = await r.json().catch(() => ({}));
       return { status: r.status, json };
     },
@@ -4091,7 +4094,7 @@ const dictation = {
       // A reader's own file sends no vocabulary hints: its names stay on the device (as the book reader's).
       const form = new FormData(); form.append('language', 'en'); form.append('bookId', 'userbook-' + hexOf(state.key)); form.append('audio', blob, 'dictation');
       const internal = (() => { try { return localStorage.getItem('tinct:internal') === '1' ? { 'x-tinct-check': '1' } : {} } catch { return {} } })();
-      const r = await fetch('/api/dictation', { method: 'POST', body: form, headers: { ...internal, Authorization: 'Bearer ' + token }, signal: c.abort.signal });
+      const r = await fetch(apiUrl('/api/dictation'), { method: 'POST', body: form, headers: { ...internal, Authorization: 'Bearer ' + token }, signal: c.abort.signal });
       const data = await r.json().catch(() => ({}));
       if (!current()) return;
       if (!r.ok || typeof data.text !== 'string') return fail(DICTATION_COPY.failed);
@@ -5978,7 +5981,7 @@ function reportCardError(e, phase, kind) {
     const random = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
     const deviceId = id(localStorage, 'tinct-lab-device-id') || random(), sessionId = id(sessionStorage, 'tinct-funnel-session') || random();
     const token = window.TinctAI?.session?.().token, internal = (() => { try { return localStorage.getItem('tinct:internal') === '1' } catch { return false } })();
-    fetch('/api/events', {
+    fetch(apiUrl('/api/events'), {
       method: 'POST', keepalive: true, credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(internal ? { 'x-tinct-check': '1' } : {}) },
       body: JSON.stringify({ deviceId, sessionId, surface: 'reader', path: location.pathname, events: [{ name: 'margin_card_failed', props }] }),
@@ -6408,7 +6411,7 @@ async function primerRemote(method, unit, content = null) {
   if (!primerUsable()) return null;
   const PP = await ppReady; if (!PP) return null;
   try {
-    const r = await fetch(`/api/user-books/primers/${hexOf(state.key)}?unit=${encodeURIComponent(unit.key)}`, {
+    const r = await fetch(apiUrl(`/api/user-books/primers/${hexOf(state.key)}?unit=${encodeURIComponent(unit.key)}`), {
       method, credentials: 'same-origin', cache: 'no-store',
       headers: { Authorization: 'Bearer ' + TinctAI.session().token, ...(content ? { 'Content-Type': 'application/json' } : {}) },
       // Its content only (a primer kept here before kinds has claims and keepInMind; the Worker reads both shapes).

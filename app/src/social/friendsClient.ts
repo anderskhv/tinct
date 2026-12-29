@@ -6,6 +6,7 @@
  * on it marks pages with <meta name="tinct-friends" content="1">. Without the
  * marker every function here is inert and no request is made.
  */
+import { apiUrl } from '../utils/apiUrl'
 import type { Relation } from './profileRules'
 import { paintAvatar } from './socialClient'
 import type { ProfilePageData, ProfilePicture } from './profilePageView'
@@ -80,13 +81,13 @@ async function postJson<T>(path: string, token: string, body: unknown, fetchImpl
 
 // `today` is this device's date, so your own row counts the same 7 days as Your reading (20 Oct 2026).
 /** `default`: the board the cards open on, chosen by the Worker (social.ts); the answer's `tab` says which. */
-export const fetchBoard = (token: string, tab: 'friends' | 'everyone' | 'default', fetchImpl?: FetchLike) => getJson<BoardData>(`/api/social/board?tab=${tab}&today=${localDay()}`, token, fetchImpl)
-export const fetchRank = (token: string, fetchImpl?: FetchLike) => getJson<{ rank: number | null; total: number; seconds: number }>(`/api/social/rank?today=${localDay()}`, token, fetchImpl)
-export const fetchFind = (token: string, fetchImpl?: FetchLike) => getJson<{ followingYou: FindRow[]; alsoReading: FindRow[]; link: string | null; everyoneOpen?: boolean }>('/api/social/find', token, fetchImpl)
+export const fetchBoard = (token: string, tab: 'friends' | 'everyone' | 'default', fetchImpl?: FetchLike) => getJson<BoardData>(apiUrl(`/api/social/board?tab=${tab}&today=${localDay()}`), token, fetchImpl)
+export const fetchRank = (token: string, fetchImpl?: FetchLike) => getJson<{ rank: number | null; total: number; seconds: number }>(apiUrl(`/api/social/rank?today=${localDay()}`), token, fetchImpl)
+export const fetchFind = (token: string, fetchImpl?: FetchLike) => getJson<{ followingYou: FindRow[]; alsoReading: FindRow[]; link: string | null; everyoneOpen?: boolean }>(apiUrl('/api/social/find'), token, fetchImpl)
 /** Following you alone, for the follow-request dot (no ledger reads on the Worker). */
-export const fetchFollowRequests = (token: string, fetchImpl?: FetchLike) => getJson<{ followingYou: FindRow[] }>('/api/social/find?only=following-you', token, fetchImpl)
-export const searchReaders = (token: string, q: string, fetchImpl?: FetchLike) => getJson<{ results: FindRow[] }>(`/api/social/find?q=${encodeURIComponent(q)}`, token, fetchImpl)
-export const fetchProfile = (token: string | null, handle: string, fetchImpl?: FetchLike) => getJson<{ profile: ProfilePageData }>(`/api/social/profile/${encodeURIComponent(handle)}`, token, fetchImpl)
+export const fetchFollowRequests = (token: string, fetchImpl?: FetchLike) => getJson<{ followingYou: FindRow[] }>(apiUrl('/api/social/find?only=following-you'), token, fetchImpl)
+export const searchReaders = (token: string, q: string, fetchImpl?: FetchLike) => getJson<{ results: FindRow[] }>(apiUrl(`/api/social/find?q=${encodeURIComponent(q)}`), token, fetchImpl)
+export const fetchProfile = (token: string | null, handle: string, fetchImpl?: FetchLike) => getJson<{ profile: ProfilePageData }>(apiUrl(`/api/social/profile/${encodeURIComponent(handle)}`), token, fetchImpl)
 
 export type SocialAction = 'follow' | 'unfollow' | 'remove-follower' | 'block'
 
@@ -96,12 +97,12 @@ export type SocialAction = 'follow' | 'unfollow' | 'remove-follower' | 'block'
  * the viewer, so this is how their card knows to offer Unblock.
  */
 export async function blockedReaderId(token: string, handle: string, fetchImpl?: FetchLike): Promise<string | null> {
-  const data = await getJson<{ blocked: Array<{ id: string; handle: string | null }> }>('/api/social/blocked', token, fetchImpl)
+  const data = await getJson<{ blocked: Array<{ id: string; handle: string | null }> }>(apiUrl('/api/social/blocked'), token, fetchImpl)
   return data?.blocked?.find(reader => reader.handle === handle)?.id ?? null
 }
 
 export async function unblockReader(token: string, id: string, fetchImpl?: FetchLike): Promise<boolean> {
-  return (await postJson('/api/social/unblock', token, { id }, fetchImpl)).ok
+  return (await postJson(apiUrl('/api/social/unblock'), token, { id }, fetchImpl)).ok
 }
 
 /** The relation a follow (true) or unfollow (false) leads to: what a Follow button shows while it waits. */
@@ -112,18 +113,18 @@ export function followingAfter(relation: Relation | null, follow: boolean): Rela
 }
 
 export async function socialAction(token: string, action: SocialAction, handle: string, fetchImpl?: FetchLike): Promise<{ ok: boolean; relation?: Relation; followsYou?: boolean }> {
-  const result = await postJson<{ relation?: Relation; followsYou?: boolean }>(`/api/social/${action}`, token, { handle }, fetchImpl)
+  const result = await postJson<{ relation?: Relation; followsYou?: boolean }>(apiUrl(`/api/social/${action}`), token, { handle }, fetchImpl)
   return { ok: result.ok, relation: result.data?.relation, followsYou: result.data?.followsYou }
 }
 
 export async function reportProfile(token: string, handle: string, reason: ReportReason, fetchImpl?: FetchLike): Promise<boolean> {
-  return (await postJson('/api/social/report', token, { handle, reason }, fetchImpl)).ok
+  return (await postJson(apiUrl('/api/social/report'), token, { handle, reason }, fetchImpl)).ok
 }
 
 /** The "Finished {book} · {hours}" card as a PNG, with the link it carries. */
 export async function finishedCard(token: string, bookId: string, fetchImpl: FetchLike = fetch): Promise<{ blob: Blob; link: string; line: string } | null> {
   try {
-    const res = await fetchImpl('/api/social/card', { method: 'POST', headers: { ...auth(token), 'Content-Type': 'application/json' }, body: JSON.stringify({ bookId }) })
+    const res = await fetchImpl(apiUrl('/api/social/card'), { method: 'POST', headers: { ...auth(token), 'Content-Type': 'application/json' }, body: JSON.stringify({ bookId }) })
     if (!res.ok) return null
     return { blob: await res.blob(), link: res.headers.get('X-Card-Link') || 'https://tinct.app', line: decodeURIComponent(res.headers.get('X-Card-Line') || '') }
   } catch {

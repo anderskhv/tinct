@@ -204,6 +204,7 @@ export function openNewReaderQuestions({ token, profile: first, signedIn, change
     if (uploaded) { const { view, image } = uploaded; list.push({ id: 'upload', label: NEW_READER_COPY.upload, view, blob: uploaded.blob, save: () => uploadProfileImage(token(), 'picture', image) }) }
     // A stored photo they already have (the questions came back after the first was answered).
     if (own.kind === 'upload' || own.kind === 'google') list.push({ id: 'own', label: NEW_READER_COPY.picture, view: pictureView(own.kind, own.value, name, own.url), save: () => null })
+    // api-path-ok: a private image; privateImageUrl() fetches it through apiUrl().
     else if (profile.googlePhoto) list.push({ id: 'google', label: NEW_READER_COPY.google, view: { kind: 'image', src: '/api/profile/google-photo', pos: '50% 50%', cover: false, private: true }, save: () => chooseGooglePhoto(token()) })
     if (name.trim()) list.push({ id: 'initial:', label: NEW_READER_COPY.initial, view: { kind: 'initial', initial: initialOf(name) }, save: savePicture('initial') })
     // The painting of the book they signed up in, when it is not among these.

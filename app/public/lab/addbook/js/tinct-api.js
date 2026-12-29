@@ -10,6 +10,8 @@
 // captions and labels; the server answers `images_unavailable` / `image_rejected` the same way.
 (function () {
   'use strict';
+  // In the native apps these pages are local files: API calls go to tinct.app (as src/utils/apiUrl.ts).
+  const apiUrl = p => { try { if (window.Capacitor?.isNativePlatform?.()) return 'https://tinct.app' + p } catch { /* web */ } return p };
   const PARAGRAPH = 19000;      // server limit 20,000 per paragraph
   const CONTEXT = 190000;       // server limit 200,000 in total
   const MESSAGE = 9500;         // server limit 10,000 per message
@@ -340,7 +342,7 @@
     let s = session();
     if (images.length && !s.token) throw err('images_unavailable', 'Sign in to send pictures to the companion.');
     const body = JSON.stringify(images.length ? await withImages(request, images) : request);
-    const attempt = async token => fetch(token ? '/api/chat' : '/api/lab-chat', {
+    const attempt = async token => fetch(apiUrl(token ? '/api/chat' : '/api/lab-chat'), {
       method: 'POST', signal: opts.signal, credentials: 'same-origin',
       headers: Object.assign({ 'Content-Type': 'application/json' }, internalHeaders(), token ? { Authorization: 'Bearer ' + token } : {}, retried ? { 'x-tinct-retry': '1' } : {}),
       body,
@@ -391,7 +393,7 @@
     const s = session();
     if (!s.token) throw err('signed_out');
     let r;
-    try { r = await fetch('/api/user-books' + path, Object.assign({}, init, { credentials: 'same-origin', cache: 'no-store', headers: Object.assign({ Authorization: 'Bearer ' + s.token }, init.headers || {}) })) }
+    try { r = await fetch(apiUrl('/api/user-books' + path), Object.assign({}, init, { credentials: 'same-origin', cache: 'no-store', headers: Object.assign({ Authorization: 'Bearer ' + s.token }, init.headers || {}) })) }
     catch { throw err('offline') }
     if (r.ok) return r;
     let detail = ''; try { detail = (await r.json())?.error || '' } catch {}
