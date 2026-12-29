@@ -32,13 +32,20 @@ runs:
       working-directory: app
       run: npm run verify-bundle
     # The Ubuntu mirror served the browsers' system packages at ~130 kB/s on 22 Oct 2026 (15+ min per
-    # job), so the downloaded .debs are cached and apt installs them from disk on later runs.
+    # job), so the downloaded .debs are cached and apt installs them from disk on later runs. A cache is never
+    # rewritten under its key: with a key that did not change, every job still fetched 113 MB of packages updated
+    # since 22 Oct (27 Dec 2026). The week in the key renews it; main's first run of a week saves the new one.
+    - name: The week, for the package cache
+      id: week
+      if: ${{ inputs.browsers != '' }}
+      shell: bash
+      run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
     - name: Restore browser system packages
       if: ${{ inputs.browsers != '' }}
       uses: actions/cache@v4
       with:
         path: ~/apt-archives
-        key: apt-browsers-${{ runner.os }}-${{ hashFiles('app/package-lock.json') }}-${{ inputs.browsers }}
+        key: apt-browsers-${{ runner.os }}-${{ steps.week.outputs.week }}-${{ hashFiles('app/package-lock.json') }}-${{ inputs.browsers }}
         restore-keys: |
           apt-browsers-${{ runner.os }}-
     - name: Install silent browsers
@@ -52,8 +59,7 @@ runs:
         mkdir -p "$HOME/apt-archives/partial"
         printf 'Dir::Cache::Archives "%s";\nAPT::Keep-Downloaded-Packages "true";\nBinary::apt::APT::Keep-Downloaded-Packages "true";\n' "$HOME/apt-archives" | sudo tee /etc/apt/apt.conf.d/99tinct-archives > /dev/null
         sudo rm -f /etc/apt/apt.conf.d/docker-clean
-        # One failed apt or browser download rolled a release back on 19 Nov 2026 before any check ran: try once more.
-        npx playwright install --with-deps ${{ inputs.browsers }} || { echo "::warning::browser install failed; retrying in 30 s"; sleep 30; sudo apt-get update -qq || true; npx playwright install --with-deps ${{ inputs.browsers }}; }
+        bash ../scripts/ci-install-browsers.sh ${{ inputs.browsers }}
         sudo chown -R "$(id -u):$(id -g)" "$HOME/apt-archives"
         rm -rf "$HOME/apt-archives/partial" "$HOME/apt-archives/lock"
         du -sh "$HOME/apt-archives"

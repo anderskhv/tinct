@@ -7,9 +7,9 @@
 // naming a part the matrix does not have would never run: both are errors here.
 //
 //   node scripts/ci-shards.mjs                    the parts and their steps; exit 1 on a problem
-//   node scripts/ci-shards.mjs --against <ref>    also proves, against the unsplit job in <ref>'s verify.yml, that
-//                                                 the steps are the same ones in the same order: each old step is
-//                                                 here once, unchanged but for its part, and nothing was added
+//   node scripts/ci-shards.mjs --against <ref>    also proves, against the job in <ref>'s verify.yml (split or not),
+//                                                 that the steps are the same ones in the same order: each old step
+//                                                 is here once, unchanged but for its part, and nothing was added
 //
 // No dependencies (the app job runs the test from the repository root's scripts/): the workflow is read as text.
 import fs from 'node:fs'
@@ -120,15 +120,15 @@ export function problems(text, job = JOB) {
 }
 
 /**
- * Against the unsplit job: the same steps in the same order. Every old step must be here once with the same lines
+ * Against another version of the job, split or not: the same steps in the same order. Every old step must be here once with the same lines
  * (the part aside), and nothing else may be here. The upload's artifact name is the one line allowed to differ.
  */
 export function differences(oldText, newText, job = JOB) {
   const strip = step => step.body.map(line => line.replace(/^(\s+name: new-reader-compare)-\$\{\{ matrix\.shard \}\}of\d+$/, '$1')).join('\n')
-  const before = readJob(oldText, job).steps.map(step => step.lines.join('\n'))
+  const before = readJob(oldText, job).steps.map(strip)
   const after = readJob(newText, job).steps.map(strip)
   const found = []
-  if (before.length !== after.length) found.push(`the unsplit job has ${before.length} steps, the split job ${after.length}`)
+  if (before.length !== after.length) found.push(`the other version has ${before.length} steps, this one ${after.length}`)
   for (let i = 0; i < Math.max(before.length, after.length); i++) {
     if (before[i] === after[i]) continue
     found.push(`step ${i + 1} differs:\n--- before\n${before[i] ?? '(none)'}\n--- after\n${after[i] ?? '(none)'}`)
