@@ -304,7 +304,11 @@ async function sourceParityNew(page, output, hex, savedQuiz) {
     const line = page.locator(`[data-testid="pdf-heading-actions"][data-unit-key="${await heading.getAttribute('data-pdf-heading')}"]`)
     await line.waitFor()
     await settlePaint(page)
-    assert.deepEqual(await line.getByRole('button').allTextContents(), ['Primer', 'Summary'], `${at}: a section has Primer and Summary`)
+    // The margin is set again for the new size: its line may be out of the accessibility tree for a moment after a resize
+    // (seen on CI at 1106x820; the page dumped just after held both buttons). Wait up to 10 s for it, then require both.
+    let shown = []
+    for (let i = 0; i < 100; i++) { shown = await line.getByRole('button').allTextContents(); if (shown.length) break; await page.waitForTimeout(100) }
+    assert.deepEqual(shown, ['Primer', 'Summary'], `${at}: a section has Primer and Summary`)
     for (const id of ['pdf-start-card', 'pdf-reading-angle', 'pdf-whole-summary']) assert.equal(await page.getByTestId(id).count(), 0, `${at}: no ${id}`)
     assert.equal(await page.getByText('Before you start', { exact: true }).count(), 0, `${at}: no "Before you start"`)
     const headingBox = await heading.boundingBox(), box = await line.boundingBox()

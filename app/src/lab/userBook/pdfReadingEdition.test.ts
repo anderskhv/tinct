@@ -48,3 +48,21 @@ it.each([
   stored.chapters[0].paragraphs = paragraphs
   expect(pdfReadingEdition(stored)).toBe(stored)
 })
+
+it('takes the author’s post under the name for the title’s in conversions before 9, and nothing else', () => {
+  const opens = (first: string, over: Partial<UserBookEdition> = {}) => {
+    const stored = { ...source(), converter: 8, ...over } as UserBookEdition
+    stored.chapters[0].paragraphs[0] = first
+    stored.chapters[0].kinds![0] = null
+    const read = pdfReadingEdition(stored).chapters[0]
+    expect(read.paragraphs).toBe(stored.chapters[0].paragraphs)
+    expect(stored.chapters[0].kinds?.[0]).toBeNull()
+    return read.kinds?.[0]
+  }
+  expect(opens('President, Example Capital')).toBe('byline')
+  expect(opens('Department of History, Example University')).toBe('byline')
+  expect(opens('The moon was rising')).toBeNull()
+  expect(opens('He sang the old song.')).toBeNull()
+  expect(opens('President, Example Capital', { converter: CURRENT_CONVERTER.pdf })).toBeNull()
+  expect(opens('President, Example Capital', { author: '' })).toBeNull()
+})

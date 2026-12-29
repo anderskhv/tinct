@@ -97,6 +97,7 @@ import { removedBookGate } from './worker/lib/removedBooks'
 import { withEdgeHtmlCache } from './worker/lib/edgeHtmlCache'
 import { withWorkersDevNoindex, workersDevRobotsResponse } from './worker/lib/workersDev'
 import { resetJwksCacheForTest, verifySupabaseJwtLocally } from './worker/lib/supabaseJwt'
+import { AccountDeletedError, refuseDeletedAccount, resetLivingAccountsForTest } from './worker/lib/deletedAccounts'
 
 
 interface Env {
@@ -227,7 +228,8 @@ function tokenExpiry(token: string): number | null {
 /**
  * Tokens of accounts deleted on this isolate, until their own expiry: local
  * verification would otherwise accept them until they lapse (about an hour).
- * Per isolate only, like the cache above.
+ * Per isolate only, like the cache above; every other device and isolate asks for the
+ * mark deletion leaves (lib/deletedAccounts.ts).
  */
 const revokedTokens = new Map<string, number>()
 
@@ -246,6 +248,7 @@ export function forgetVerifiedUser(request: Request, deleted = false): void {
 export function resetVerifiedUsersForTest(): void {
   verifiedUsers.clear()
   revokedTokens.clear()
+  resetLivingAccountsForTest()
   resetJwksCacheForTest()
 }
 
@@ -258,9 +261,12 @@ async function verifyUser(env: Env, request: Request): Promise<{ id: string; ema
   if (!authHeader?.startsWith('Bearer ') || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null
   const token = authHeader.slice(7)
   const revokedUntil = revokedTokens.get(token)
-  if (revokedUntil !== undefined && revokedUntil > Date.now()) return null
+  if (revokedUntil !== undefined && revokedUntil > Date.now()) throw new AccountDeletedError()
   const verdict = await verifySupabaseJwtLocally(env.SUPABASE_URL, token)
-  if (verdict.kind === 'user') return verdict.user
+  if (verdict.kind === 'user') {
+    await refuseDeletedAccount(env, request, verdict.user.id)
+    return verdict.user
+  }
   if (verdict.kind === 'invalid') return null
   return verifyUserRemote(env, request)
 }
@@ -273,7 +279,10 @@ async function verifyUserRemote(env: Env, request: Request): Promise<{ id: strin
   const key = `${env.SUPABASE_URL}|${token}`
   const now = Date.now()
   const known = verifiedUsers.get(key)
-  if (known && known.until > now) return known.user
+  if (known && known.until > now) {
+    await refuseDeletedAccount(env, request, known.user.id)
+    return known.user
+  }
   verifiedUsers.delete(key)
   // Only completed data may be shared across Worker invocations. A pending
   // fetch belongs to this request and must never block another request.
@@ -584,6 +593,11 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
     if (gated instanceof Response) return gated
     return await regionResponse(request, await worker.fetch(gated ?? removed ?? request, env, ctx))
   } catch (error) {
+    if (error instanceof AccountDeletedError) {
+      const response = jsonResponse({ error: 'Unauthorized', reason: 'account_deleted' }, 401, request)
+      response.headers.set('Cache-Control', 'no-store')
+      return response
+    }
     if (!(error instanceof AuthUnavailableError)) throw error
     console.warn(JSON.stringify({ event: 'auth_unavailable', reason: error.reason }))
     const response = jsonResponse({ error: error.message, reason: 'auth_unavailable' }, 503, request)

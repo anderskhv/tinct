@@ -13,10 +13,10 @@ import {paperCover,ownCoverImage} from '../book-cover.js?v=20261009owncover';
 import {shortTitle} from '../book-title.js?v=20261009owncover';
 import {addToTinctEnabled,isPublicBookId,modernEditionsEnabled,groupSearchResults,freeRow,importSource,personName,inTinct,mergePublicBooks,PUBLIC_BOOKS_INDEX_URL,PUBLIC_BOOKS_INDEX_FETCH,IMPORT_LANGUAGES,REGISTRY_GUTENBERG_IDS} from '../public-books.js?v=20261009rel10';
 import {sharedReaderEnabled} from '../shared-reader-activation.js?v=20261023activate';
-import {importedReaderHref,addEngine,loadFileEngine,pasteTooLong,pasteBook,savePastedText,keepOwnFile,noteAdded,draftFromLink,isFileLink,importFile} from './own-add.js?v=20261111link';
+import {importedReaderHref,addEngine,loadFileEngine,pasteTooLong,pasteBook,savePastedText,keepOwnFile,noteAdded,draftFromLink,isFileLink,importFile,linkedFile} from './own-add.js?v=20261111link';
 import {htmlText} from './paste-text.js?v=20261109add3';
 import {createQueue,prepareQueuedFile,isTextFile,QUEUE_COPY} from './own-queue.js?v=20261109add3';
-import {ADD_TITLE,filesRoute,fileCard} from './add-choices.js?v=20261227front';
+import {ADD_TITLE,filesRoute,fileCard,RIGHTS_INTRO} from './add-choices.js?v=20261227front';
 import {seatOnFront} from './add-front.js?v=20261227front';
 import {addEntry} from './add-entry.js?v=20261227front';
 export {addEngine,loadFileEngine};
@@ -225,7 +225,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
  // The rights confirmation, once per account (Add a book's wording; the engine records it).
  const confirmRights=(engineApi,name,several=false)=>new Promise(resolve=>{
   delete box.dataset.busy;
-  const intro=make('p','tui-dialog__body own-file-rights-intro',several?'Tinct opens these here and keeps private copies in your account, so you can open them on your other devices. They are never shared.':'Tinct opens this here and keeps a private copy in your account, so you can open it on your other devices. It is never shared.');
+  const intro=make('p','tui-dialog__body own-file-rights-intro',several?RIGHTS_INTRO.several:RIGHTS_INTRO.one);
   const label=make('label','tui-check own-file-rights');const check=make('input');check.type='checkbox';check.className='own-file-rights-box';label.append(check,make('span','',engineApi.RIGHTS_COPY));
   const ok=button('tui-btn tui-btn--primary own-file-continue',OWN_BOOK_COPY.keep);ok.disabled=true;
   const no=button('tui-btn tui-btn--secondary own-file-cancel',OWN_BOOK_COPY.cancel);
@@ -265,13 +265,21 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
   plainHead();
   progress(.05);
   let host='';try{host=new URL(url).hostname.replace(/^www\./,'');}catch{/* checked by the server */}
-  note(`Importing the article from ${host}…`);
+  // The rights question comes before the file is fetched (Anders, 28 Dec 2026): at once when the address names a
+  // file, else as soon as the server has found one there.
+  const linked=linkedFile(url);
+  const mayFetch=async()=>{const engineApi=await api();if(engineApi.rightsConfirmed())return true;if(!await confirmRights(engineApi,linked.name))return false;progress(.05);return true;};
+  if(linked.file){
+   try{if(!await mayFetch())return;}catch{again(OWN_BOOK_COPY.failed);return;}
+   note(`Downloading the file from ${host}…`);
+  }else note(`Importing the article from ${host}…`);
   let article;
   try{await api();article=await draftFromLink({url,title:linkDraft?.title||'',uid:linkDraft?.uid||''});}
   catch(error){
    // A link to a PDF or EPUB (Anders, 11 Nov 2026): the file is fetched once and added as a chosen file is,
    // the rights step included; on a failure the link step comes back with the reason.
    if(isFileLink(error)){
+    if(!await mayFetch())return;
     note(`Downloading the file from ${host}…`);
     let file;try{file=await importFile(url);}catch(failed){again(failed?.message||'Tinct could not open this file. Download it and add it instead.');return;}
     linking=false;
@@ -295,7 +303,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
   entry.paste.title.contentEditable='false';
   await addPasted({html:draft.html,title:draft.title||'Pasted text',author:draft.author,uid:pasteDraft?.uid||'',source:''},{fromHandoff:!!pasteDraft?.fromHandoff,retry:text=>pasteStep(text)});
  }
- async function addFile(file,{authorized=false}={}){
+ async function addFile(file,{authorized=false,done=null}={}){
   if(!authorized&&!await authorize()||!layer.isConnected)return;
   if (/\.txt$/i.test(file.name) || file.type === 'text/plain') {
    if (file.size > 50 * 1024 * 1024) { chooseStep('This text file exceeds the 50 MB limit.'); return; }
@@ -308,9 +316,14 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
    return;
   }
   plainHead();
-  progress(.08);
+  // The engine is mostly here already: the bar shows only when it is not, so the question comes first.
+  box.dataset.busy='1';const slow=setTimeout(()=>progress(.08),300);
   let engineApi;
-  try{engineApi=await api();}catch{chooseStep(OWN_BOOK_COPY.failed);return;}
+  try{engineApi=await api();}catch{chooseStep(OWN_BOOK_COPY.failed);return;}finally{clearTimeout(slow);}
+  // Asked before the file is read (Anders, 28 Dec 2026); a file of another kind is read first, and mostly refused.
+  const book=/\.(pdf|epub)$/i.test(file.name)||/^application\/(pdf|epub\+zip)$/.test(file.type);
+  if(book&&!engineApi.rightsConfirmed()&&!await confirmRights(engineApi,file.name))return;
+  progress(.08);
   const read=await engineApi.readFile(file);
   if(read.error){chooseStep(read.error);return;}
   if(!engineApi.rightsConfirmed()&&!await confirmRights(engineApi,file.name))return;
@@ -331,6 +344,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
    }
    // The original library can still open an unkept file in its viewer.
    if(!kept){note(OWN_BOOK_COPY.unkept);go(await keep(file)?fallback:MY_SHELF_URL);return;}
+   await done?.();
    noteAdded(read.key);
    // A PDF opens on its own pages (Anders, 26 Dec 2026). Only a phone, where a dense or scanned page is hard to
    // read, is offered Tinct text first (700px: the reader's own phone width, epubView.ts).
@@ -396,7 +410,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
   queueBar.hidden=batch.done;
   queueFine.textContent=batch.done?'':'You can close this. Each book goes to My shelf as soon as it is ready.';
  }
- async function addFiles(files,{rights=false}={}){
+ async function addFiles(files,{rights=false,done=null}={}){
   if(!await authorize()||!layer.isConnected)return;
   let engineApi;
   try{engineApi=await api();}catch{chooseStep(OWN_BOOK_COPY.failed);return;}
@@ -414,6 +428,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
    onChange:(_items,item)=>{if(item?.status==='ready'&&item.key)dispatchEvent(new CustomEvent('library2:own-added',{detail:{key:item.key}}));current.draw?.();},
    onSettled:items=>{
     current.done=true;
+    void done?.();
     showShelf();
     // All added: the pop-up goes and My shelf shows them. Otherwise the list stays (or comes back) with each reason.
     if(items.every(item=>item.status==='ready')){if(current.draw)closeFileDialog();if(batch===current)batch=null;return;}
@@ -428,7 +443,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
  layer.showReady=chooseStep;
  layer.addFile=addFile;
  // Several files (from /byob or the signed-out sheet via /preparing): `rights` when the line was shown there.
- layer.addFiles=(files,options)=>{const list=[...(files||[])].filter(Boolean);if(!list.length)return;return list.length===1?addFile(list[0]):addFiles(list,options);};
+ layer.addFiles=(files,options)=>{const list=[...(files||[])].filter(Boolean);if(!list.length)return;return list.length===1?addFile(list[0],options):addFiles(list,options);};
  // A kept text (from /byob or the signed-out sheet) shown again; a kept link in Insert link.
  layer.showPaste=(draft=null)=>{
   if(!pasteEnabled())return;

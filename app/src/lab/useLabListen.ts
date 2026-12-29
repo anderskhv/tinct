@@ -69,6 +69,8 @@ export const NARRATION_HOLD_MAX_MS = 10 * 60_000
 export function narrationReloadDelayMs(attempt: number): number {
   return Math.min(15_000, 1_000 * 2 ** Math.max(0, attempt))
 }
+/** In front of the reader, a recording or an answer that was lost on the way is asked for again this often (at 1, 3, 7, 15 and 30 seconds), then Retry shows. */
+export const NARRATION_VISIBLE_RETRIES = 5
 /** Failures no wait can fix: the reader has to act (sign in, reload) or there is nothing to play. */
 const NARRATION_FINAL_REASONS = new Set([
   'budget_exhausted', 'unauthenticated', 'not_configured', 'provider_auth', 'provider_payment',
@@ -144,6 +146,12 @@ export const NARRATION_POLL_MAX_MS = 5_000
 export const NARRATION_SLOW_START_SECONDS = 5
 /** Without any answer from the server for this long, a start is a real stall. */
 const PENDING_DEADLINE_MS = 45_000
+/**
+ * Both limits once the voice has been heard, at a sentence still being made: the Worker may take 80 seconds over one
+ * (three tries), and a sentence whose request was lost stays locked for two minutes. At 45 seconds the voice stopped
+ * for good at the one that took a minute (Danish Pinocchio 29, 28 Dec 2026).
+ */
+export const NARRATION_GAP_CEILING_MS = 120_000
 
 /** The n-th wait (0-based) for a group still being made: the server's hint, growing by half each time. */
 export function narrationPollDelayMs(poll: number, retryAfterMs?: number): number {
@@ -174,6 +182,8 @@ export function narrationSynthesisWidth(rate: number): number {
   if (!Number.isFinite(rate) || rate < 1.5) return 2
   return 3
 }
+/** Silence between two sentence groups shows as waiting after this long; shorter ones keep Pause as it is. */
+export const NARRATION_WAIT_SHOW_MS = 1_000
 
 /**
  * After iOS pauses the element by itself (a notification sound, Siri, a call),
@@ -440,8 +450,14 @@ function defaultCreateAudio(): HTMLAudioElement {
 function publishPlaybackState(playing: boolean): void {
   const session = readerMediaSession()
   if (!session) return
-  try { session.playbackState = playing ? 'playing' : 'paused' } catch { /* unsupported */ }
+  const next = playing ? 'playing' : 'paused'
+  try { if (session.playbackState !== next) session.playbackState = next } catch { /* unsupported */ }
 }
+
+/** The chapter clock moves by itself between statements; a drift under this many seconds is not a jump. */
+const NOW_PLAYING_DRIFT_S = 1
+/** Recordings replace estimated lengths as they arrive: a total that moves by less than this share keeps standing. */
+const NOW_PLAYING_LENGTH_SHARE = 0.01
 
 export function useLabListen(options: UseLabListenOptions) {
   const [playing, setPlayingState] = useState(false)
@@ -461,9 +477,15 @@ export function useLabListen(options: UseLabListenOptions) {
    * sentence group and the next: not a wait the reader should be offered to cancel (triage 11 Dec 2026, bug 16a).
    */
   const [sounded, setSounded] = useState(false)
+  /** The card's words and cover, kept as one object: a new one makes iOS load the cover and draw the card again. */
+  const metadataRef = useRef<{ key: string; value: MediaMetadata } | null>(null)
+  /** Restated since the voice last started. */
+  const metadataStatedRef = useRef(false)
+  const soundedRef = useRef(false)
+  soundedRef.current = sounded
   const setPlaying = useCallback((value: boolean) => {
     if (value) acquirePlaybackSession()
-    else { releasePlaybackSession(); setSounded(false) }
+    else { releasePlaybackSession(); setSounded(false); metadataStatedRef.current = false }
     setPlayingState(value)
     publishPlaybackState(value)
   }, [acquirePlaybackSession, releasePlaybackSession])
@@ -476,10 +498,12 @@ export function useLabListen(options: UseLabListenOptions) {
    * started, Pause still pauses, and no stall deadline runs.
    */
   const [buffering, setBufferingState] = useState(false)
+  /** The recording's clock stands still though it should run (the stall watchdog). */
+  const [stalled, setStalled] = useState(false)
   const bufferingTimerRef = useRef<ReturnType<typeof setTimeout>>()
   const setBuffering = useCallback((value: boolean) => {
     clearTimeout(bufferingTimerRef.current)
-    if (!value) { setBufferingState(false); return }
+    if (!value) { setBufferingState(false); setStalled(false); return }
     bufferingTimerRef.current = setTimeout(() => setBufferingState(true), BUFFERING_SHOW_AFTER_MS)
   }, [])
   const pendingRef = useRef(false)
@@ -495,8 +519,10 @@ export function useLabListen(options: UseLabListenOptions) {
   speedRef.current = speed
   const [followParagraphs, setFollowParagraphs] = useState<FollowParagraph[]>(options.followParagraphs)
   const [clips, setClips] = useState<LabAudioClip[]>([])
-  const publishPositionRef = useRef<() => void>(() => {})
-  const applyMetadataRef = useRef<() => void>(() => {})
+  const publishPositionRef = useRef<(restate?: boolean) => void>(() => {})
+  /** The chapter clock as last stated, and when; the system runs it on from there. */
+  const statedRef = useRef<{ chapter: string; duration: number; position: number; rate: number; running: boolean; at: number } | null>(null)
+  const applyMetadataRef = useRef<(sounding?: boolean) => void>(() => {})
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const clipsRef = useRef<LabAudioClip[]>([])
   const paragraphsRef = useRef<FollowParagraph[]>(options.followParagraphs)
@@ -543,6 +569,8 @@ export function useLabListen(options: UseLabListenOptions) {
   const systemPausedRef = useRef(false)
   /** Reloads of one clip after its audio failed to load: which URL, how many, since when. */
   const reloadRef = useRef<{ url: string; attempts: number; since: number } | null>(null)
+  /** The play request whose failed recording is loaded again on a timer (the page is visible). */
+  const reloadTimedRef = useRef<number | null>(null)
   const startHoldRef = useRef<(audio: HTMLAudioElement) => boolean>(() => false)
   const reloadClipRef = useRef<(audio: HTMLAudioElement) => boolean>(() => false)
   const runHoldRef = useRef<() => void>(() => {})
@@ -607,7 +635,7 @@ export function useLabListen(options: UseLabListenOptions) {
   // The deadline is a stall guard: it restarts whenever the server answers
   // "still being made", so only silence (a hung request) trips it; the
   // preparation loop enforces its own ceiling for long waits.
-  const armPendingDeadline = useCallback(() => {
+  const armPendingDeadline = useCallback((limit: number = PENDING_DEADLINE_MS) => {
     clearTimeout(loadingDeadlineRef.current)
     loadingDeadlineRef.current = setTimeout(function expire() {
       // Never stop on a timer while audio may still come: a hidden page that
@@ -631,7 +659,7 @@ export function useLabListen(options: UseLabListenOptions) {
       narrationRetryRef.current = () => retryPlaybackRef.current()
       setNarrationState({ status: 'error', paragraphIndex: clipsRef.current[clipIndexRef.current]?.kind === 'paragraph' ? (clipsRef.current[clipIndexRef.current] as Extract<LabAudioClip, { kind: 'paragraph' }>).index : 0,
         message: 'Audio took too long to start. Try again.', reason: 'timeout' })
-    }, PENDING_DEADLINE_MS)
+    }, limit)
   }, [])
 
   const setPending = useCallback((value: boolean) => {
@@ -642,7 +670,7 @@ export function useLabListen(options: UseLabListenOptions) {
     clearTimeout(loadingDeadlineRef.current)
     if (!value) { setLoading(false); return }
     loadingTimerRef.current = setTimeout(() => setLoading(true), 150)
-    armPendingDeadline()
+    armPendingDeadline(soundedRef.current ? NARRATION_GAP_CEILING_MS : PENDING_DEADLINE_MS)
   }, [armPendingDeadline])
 
   const audioChapter = () => optionsRef.current.chapterNumber ?? 1
@@ -991,6 +1019,8 @@ export function useLabListen(options: UseLabListenOptions) {
       const audio = audioRef.current
       return Boolean(audio && isHoldSource(audio) && !audio.paused && playingRef.current)
     }
+    // A gap once the voice has been heard has one limit from its start, however often its sentence is asked for.
+    const rearm = () => armPendingDeadline(soundedRef.current ? Math.max(0, startedAt + NARRATION_GAP_CEILING_MS - waitClockMs()) : PENDING_DEADLINE_MS)
     // Each productive round lands one chunk; a chunk beyond the ready prefix
     // needs as many rounds as it is deep, plus a few spare. Waiting on a
     // group still being made does not use up rounds: it is bounded by time.
@@ -1011,24 +1041,27 @@ export function useLabListen(options: UseLabListenOptions) {
       )
       if (superseded()) { reportWait('cancelled'); return }
       if (!outcome.ok) {
-        const ceiling = holding() ? NARRATION_HOLD_MAX_MS : NARRATION_PREPARE_CEILING_MS
+        const ceiling = holding() ? NARRATION_HOLD_MAX_MS : soundedRef.current ? NARRATION_GAP_CEILING_MS : NARRATION_PREPARE_CEILING_MS
         if (outcome.reason !== 'pending') {
           if (NARRATION_TEXT_REASONS.has(outcome.reason)) continue
-          if (!holding() || NARRATION_FINAL_REASONS.has(outcome.reason)) break
+          if (NARRATION_FINAL_REASONS.has(outcome.reason)) break
+          // In front of the reader only a request lost on the way is sent again: an answer that says no is shown.
+          if (!holding() && (outcome.reason !== 'network' || failures >= NARRATION_VISIBLE_RETRIES)) break
           const delay = narrationReloadDelayMs(failures)
           if (waitClockMs() - startedAt + delay > ceiling) break
           failures += 1
           polls += 1
-          armPendingDeadline()
+          rearm()
           await wait(delay)
           if (superseded()) { reportWait('cancelled'); return }
           continue
         }
+        failures = 0
         const delay = narrationPollDelayMs(polls, outcome.retryAfterMs)
         if (waitClockMs() - startedAt + delay > ceiling) break
         polls += 1
         // The server answered: this is a wait, not a stall.
-        armPendingDeadline()
+        rearm()
         if (polls === 1) setNarrationState({ status: 'loading', paragraphIndex: target.paragraphIndex, waiting: true })
         await wait(delay)
         if (superseded()) { reportWait('cancelled'); return }
@@ -1524,8 +1557,9 @@ export function useLabListen(options: UseLabListenOptions) {
       setPlaying(true)
       if (stallRef.current && !pageHidden()) publishPlaybackState(false)
       if (!waitingForNarration(clipsRef.current[clipIndexRef.current], audio)) { setPending(false); setSounded(true) }
-      // iOS can drop Now Playing details set before audio first played; restate them once it does.
-      applyMetadataRef.current()
+      // iOS can drop Now Playing details set before audio first played; restate them once it does, and only then: not
+      // at every sentence group.
+      applyMetadataRef.current(true)
     }
     // Invariant 5: the one speed is applied on every play event too.
     const handlePlay = () => {
@@ -1558,11 +1592,11 @@ export function useLabListen(options: UseLabListenOptions) {
     // always reading the live clip, never a captured position from another file.
     let restate: ReturnType<typeof setTimeout> | undefined
     const publishPosition = (event: Event) => {
-      publishPositionRef.current()
+      publishPositionRef.current(['durationchange', 'seeked', 'pause'].includes(event?.type) && !audio.ended)
       if (!event || event.type !== 'durationchange' && event.type !== 'loadedmetadata' && event.type !== 'playing') return
       clearTimeout(restate)
       restate = setTimeout(() => {
-        if (audioRef.current === audio && !primingRef.current && !isUnlockSource(audio)) publishPositionRef.current()
+        if (audioRef.current === audio && !primingRef.current && !isUnlockSource(audio)) publishPositionRef.current(true)
       }, 0)
     }
     // WebKit restates Now Playing from the element itself when its source, duration or state changes: each sentence
@@ -1804,7 +1838,8 @@ export function useLabListen(options: UseLabListenOptions) {
       try { audio.muted = primingMutedRef.current } catch { /* jsdom */ }
     }
     // `reload`: a stalled element loads the recording afresh (assigning src always reloads).
-    const sameSrc = !reload && sourcePlaysClip(audio.src, url)
+    // One whose load failed never plays again without it, whoever asks (Retry too).
+    const sameSrc = !reload && !audio.error && sourcePlaysClip(audio.src, url)
     // At an automatic boundary, pausing the ended element before assigning
     // the next source makes WebKit hand lock-screen ownership back to the
     // page. Preserve the active native media session and arm autoplay before
@@ -1867,6 +1902,8 @@ export function useLabListen(options: UseLabListenOptions) {
       () => requestIsCurrent(request) && playingRef.current,
     ).then(started => {
       if (!requestIsCurrent(request) || audio.src !== expectedSrc) return
+      // Its download failed and is on its way to being loaded again: not a refused start.
+      if (!started && reloadTimedRef.current === request) return
       switchingRef.current = false
       setPending(false)
       if (started) {
@@ -2064,34 +2101,40 @@ export function useLabListen(options: UseLabListenOptions) {
   /**
    * The playing recording failed to load (a car between cells). Load it again
    * from the same second, with back-off, holding the element with silence on
-   * a hidden page, for up to NARRATION_HOLD_MAX_MS. False leaves the ordinary
-   * visible error with Retry: a damaged file, a visible page's non-network
-   * error, a reader who paused, or a budget used up.
+   * a hidden page, for up to NARRATION_HOLD_MAX_MS; in front of the reader
+   * NARRATION_VISIBLE_RETRIES times. False leaves the ordinary visible error
+   * with Retry: a damaged file, a reader who paused, or a budget used up.
+   * WebKit reports a dropped or refused load as MEDIA_ERR_SRC_NOT_SUPPORTED,
+   * so that code is no verdict on the file.
    */
   reloadClipRef.current = (audio) => {
     if (!playingRef.current || userPausedRef.current || isNativeCapacitor()) return false
     const code = audio.error?.code
     // MEDIA_ERR_DECODE: the file itself is damaged; loading it again will not help.
     if (code === 3) return false
-    // WebKit also reports a dropped load as MEDIA_ERR_SRC_NOT_SUPPORTED; hidden, nobody can tap Retry.
-    if (code !== 2 && !pageHidden()) return false
     const index = clipIndexRef.current
     const clip = clipsRef.current[index]
     const url = clip?.kind === 'paragraph' ? clip.url : undefined
     if (!url) return false
     const now = waitClockMs()
     const prior = reloadRef.current?.url === url ? reloadRef.current : { url, attempts: 0, since: now }
-    if (now - prior.since > NARRATION_HOLD_MAX_MS) { reloadRef.current = null; return false }
+    const delay = narrationReloadDelayMs(prior.attempts)
+    const spent = pageHidden() ? now - prior.since > NARRATION_HOLD_MAX_MS : prior.attempts >= NARRATION_VISIBLE_RETRIES
+    if (spent) { reloadRef.current = null; return false }
     reloadRef.current = { ...prior, attempts: prior.attempts + 1 }
     const live = Number.isFinite(audio.currentTime) ? audio.currentTime : 0
     const time = live > 0 ? live : positionRef.current.clipIndex === index ? positionRef.current.time : 0
     positionRef.current = { clipIndex: index, time }
-    const delay = narrationReloadDelayMs(prior.attempts)
     const request = playRequestRef.current
     const run = () => { playClipRef.current(index, time, true) }
     if (pageHidden() && startHoldRef.current(audio)) {
       holdRef.current = { run, request, notBefore: now + delay }
     } else {
+      reloadTimedRef.current = request
+      // The failed load is over: a pause from here on is the phone's, and cancels the reload.
+      switchingRef.current = false
+      stallRef.current = null
+      setPending(true)
       setTimeout(() => {
         if (request === playRequestRef.current && playingRef.current && !userPausedRef.current) run()
       }, delay)
@@ -2211,6 +2254,7 @@ export function useLabListen(options: UseLabListenOptions) {
       stallRef.current = stall
       positionRef.current = { clipIndex: index, time: stall.time }
       setBufferingState(true)
+      setStalled(true)
     }
     stall.attempts += 1
     const at = { index, time: stall.time, request: playRequestRef.current, since: now }
@@ -2235,7 +2279,7 @@ export function useLabListen(options: UseLabListenOptions) {
     if (!audio.src || isUnlockSource(audio) || isHoldSource(audio) || bridgeRef.current || interruptionRef.current || audio.ended) return
     const index = clipIndexRef.current
     const clip = clipsRef.current[index]
-    if (!clip || waitingForNarration(clip, audio)) return
+    if (!clip || waitingForNarration(clip, audio) || reloadTimedRef.current === playRequestRef.current) return
     const now = waitClockMs()
     const progress = progressRef.current
     if (progress.src !== audio.src) { progressRef.current = { src: audio.src, time: audio.currentTime || 0, at: now }; return }
@@ -2255,6 +2299,7 @@ export function useLabListen(options: UseLabListenOptions) {
       // recovery below keeps sound (silence) on the element meanwhile.
       clearTimeout(bufferingTimerRef.current)
       setBufferingState(true)
+      setStalled(true)
       if (!pageHidden()) publishPlaybackState(false)
     }
     // Bytes still arriving for a recording the element streams: a slow load, not a wedge. Wait it out.
@@ -2548,6 +2593,8 @@ export function useLabListen(options: UseLabListenOptions) {
     userPausedRef.current = false
     systemPausedRef.current = false
     lastAutoResumeRef.current = null
+    // The reader asks again: a recording that failed before the pause has all its tries once more.
+    reloadRef.current = null
     // Paused during the rest between chapters (N-45): Play starts the next chapter at once.
     const rested = restPendingRef.current
     if (rested) {
@@ -2841,7 +2888,7 @@ export function useLabListen(options: UseLabListenOptions) {
     playPlace(all, { paragraphIndex: paragraphs[target], wordIndex: 0 }, playingRef.current, false)
   }
 
-  applyMetadataRef.current = () => {
+  applyMetadataRef.current = (sounding = false) => {
     const session = readerMediaSession()
     if (!session) return
     try {
@@ -2849,24 +2896,37 @@ export function useLabListen(options: UseLabListenOptions) {
       // author; the second line also names the voice as synthetic (AI Act art. 50).
       const book = options.bookTitle || options.bookId || 'Tinct audiobook'
       const chapter = options.chapterTitle || `Chapter ${options.chapterNumber ?? 1}`
-      session.metadata = readerMediaMetadata({
+      const details: MediaMetadataInit = {
         title: `${book} · ${chapter}`,
         artist: options.author ? `${options.author} · ${LAB_COPY.aiNarration}` : LAB_COPY.aiNarration,
         album: book,
         ...(options.coverSrc ? { artwork: [{ src: new URL(options.coverSrc, window.location.href).href, sizes: '540x810', type: 'image/webp' }] } : {}),
-      })
+      }
+      const key = JSON.stringify(details)
+      if (metadataRef.current?.key !== key) metadataRef.current = { key, value: readerMediaMetadata(details) }
+      const restate = sounding && !metadataStatedRef.current
+      if (sounding) metadataStatedRef.current = true
+      // Set only when the words or the cover change, when something else (Talk) took the card, or at the first sound.
+      if (restate || session.metadata !== metadataRef.current.value) session.metadata = metadataRef.current.value
     } catch { /* incomplete metadata */ }
   }
   useEffect(() => {
+    applyMetadataRef.current()
+  }, [options.bookId, options.bookTitle, options.author, options.chapterNumber, options.chapterTitle, options.coverSrc])
+  const actionsRef = useRef({ playFromMediaSession, pause, seek, seekChapter })
+  actionsRef.current = { playFromMediaSession, pause, seek, seekChapter }
+  useEffect(() => {
     const session = readerMediaSession()
     if (!session) return
-    applyMetadataRef.current()
+    // Registered once: these callbacks change with every second heard, and taking the buttons away and putting them back
+    // redraws the card (four times a second until 28 Dec 2026).
+    const act = actionsRef
     try {
-      session.setActionHandler('play', () => playFromMediaSession())
-      session.setActionHandler('pause', pause)
-      session.setActionHandler('seekbackward', details => seek(-(details.seekOffset || 15)))
-      session.setActionHandler('seekforward', details => seek(details.seekOffset || 30))
-      session.setActionHandler('seekto', details => { if (typeof details.seekTime === 'number') seekChapter(details.seekTime) })
+      session.setActionHandler('play', () => act.current.playFromMediaSession())
+      session.setActionHandler('pause', () => act.current.pause())
+      session.setActionHandler('seekbackward', details => act.current.seek(-(details.seekOffset || 15)))
+      session.setActionHandler('seekforward', details => act.current.seek(details.seekOffset || 30))
+      session.setActionHandler('seekto', details => { if (typeof details.seekTime === 'number') act.current.seekChapter(details.seekTime) })
     } catch { /* unsupported action or incomplete metadata */ }
     // Previous / next track (headphones, CarPlay, Control Center where it offers them): a paragraph back or on, within
     // the one chapter track. Previous more than 3 s into a paragraph goes to its start first, as a music player does.
@@ -2877,7 +2937,7 @@ export function useLabListen(options: UseLabListenOptions) {
       try { session.setActionHandler('play', null); session.setActionHandler('pause', null); session.setActionHandler('seekbackward', null); session.setActionHandler('seekforward', null); session.setActionHandler('seekto', null) } catch { /* unsupported */ }
       for (const action of ['previoustrack', 'nexttrack'] as const) { try { session.setActionHandler(action, null) } catch { /* unsupported */ } }
     }
-  }, [options.bookId, options.bookTitle, options.author, options.chapterNumber, options.chapterTitle, options.coverSrc, pause, playFromMediaSession, seek, seekChapter])
+  }, [])
 
   // When the page comes back (unlock, app switch, bfcache), the player says
   // what the element is doing, whatever events a suspended page missed.
@@ -2886,7 +2946,7 @@ export function useLabListen(options: UseLabListenOptions) {
     const reconcile = () => {
       const audio = audioRef.current
       if (!audio || primingRef.current || isUnlockSource(audio) || typeof audio.paused !== 'boolean') return
-      publishPositionRef.current()
+      publishPositionRef.current(true)
       if (interruptionRef.current) { attemptResumeRef.current(); return }
       if (playingRef.current && audio.paused && !audio.ended && audio.src
         && !pendingRef.current && !switchingRef.current && !bridgeRef.current) {
@@ -2905,7 +2965,7 @@ export function useLabListen(options: UseLabListenOptions) {
       const audio = audioRef.current
       if (!audio || !playingRef.current || userPausedRef.current || primingRef.current) return
       const current = clipsRef.current[clipIndexRef.current]
-      publishPositionRef.current()
+      publishPositionRef.current(true)
       // Locked while a recording is still being prepared: hold the element
       // now, while iOS still lets it play, rather than leave it idle.
       if (current?.kind === 'paragraph' && current.narration && waitingForNarration(current, audio) && !isHoldSource(audio) && !bridgeRef.current) {
@@ -2934,15 +2994,15 @@ export function useLabListen(options: UseLabListenOptions) {
   }, [scheduleNarrationLookAhead, setPlaying])
 
   useEffect(() => {
-    const session = readerMediaSession()
-    if (!session) return
-    try { session.playbackState = playing ? 'playing' : 'paused' } catch { /* unsupported */ }
+    publishPlaybackState(playing)
   }, [playing])
 
   // Each sentence group swaps the element's source, and a locked phone runs no
   // animation frames to re-render. Publish the chapter clock from the native
   // media events too, so the lock screen never falls back to the group's own.
-  publishPositionRef.current = () => {
+  // The system runs the clock on by itself: it is stated again when it would be wrong (a seek, a new speed, a wait) or
+  // when the element may have replaced it (`restate`), not at every tick.
+  publishPositionRef.current = (restate = false) => {
     const session = readerMediaSession()
     if (!session || bridgeRef.current) return
     const audio = audioRef.current
@@ -2958,12 +3018,20 @@ export function useLabListen(options: UseLabListenOptions) {
       duration += clipDuration
     })
     if (duration <= 0) return
+    const chapter = `${options.bookId}:${options.chapterNumber}:${options.audioEdition}`
+    const last = statedRef.current?.chapter === chapter ? statedRef.current : null
+    const length = last && Math.abs(duration - last.duration) < last.duration * NOW_PLAYING_LENGTH_SHARE ? last.duration : Math.max(0.001, duration)
+    const position = Math.max(0, Math.min(elapsed, length - 0.001))
+    const rate = audio?.playbackRate || speed
+    const running = playingRef.current && audio?.paused === false
+    const now = waitClockMs()
+    if (last && !restate && last.duration === length && last.rate === rate) {
+      const expected = last.position + (last.running ? (now - last.at) / 1000 * rate : 0)
+      if (Math.abs(position - expected) < NOW_PLAYING_DRIFT_S) return
+    }
+    statedRef.current = { chapter, duration: length, position, rate, running, at: now }
     try {
-      session.setPositionState({
-        duration: Math.max(0.001, duration),
-        playbackRate: audio?.playbackRate || speed,
-        position: Math.max(0, Math.min(elapsed, Math.max(0, duration - 0.001))),
-      })
+      session.setPositionState({ duration: length, playbackRate: rate, position })
     } catch { /* unsupported or incomplete metadata */ }
   }
 
@@ -2995,9 +3063,20 @@ export function useLabListen(options: UseLabListenOptions) {
     ? { kind: 'none' as const }
     : follow
 
+  // Silence once the voice has sounded: the next sentence group is still being made, or its recording has stalled.
+  const silent = playing && sounded && (pending || stalled)
+  const [waiting, setWaiting] = useState(false)
+  useEffect(() => {
+    if (!silent) { setWaiting(false); return }
+    const timer = setTimeout(() => setWaiting(true), NARRATION_WAIT_SHOW_MS)
+    return () => clearTimeout(timer)
+  }, [silent])
+
   return {
     pending,
     loading,
+    /** Playing, and silent for over a second: the transport keeps Pause, with a ring that says so. */
+    waiting: silent && waiting,
     /** Playing, but waiting for audio mid-recording: show the loading ring, keep Pause. */
     buffering: buffering && playing && !pending,
     /**

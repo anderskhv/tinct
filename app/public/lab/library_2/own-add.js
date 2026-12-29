@@ -107,6 +107,17 @@ export async function importFile(url,{fetchImpl=(...args)=>fetch(...args),token=
  return file;
 }
 
+/**
+ * A link that may be a file: its name as the address gives it, and whether the address says it is a PDF or EPUB
+ * (`file`). Such a link is asked about before anything is fetched; another only once the server has found a file there.
+ */
+export function linkedFile(url){
+ let at;try{at=new URL(url);}catch{return {name:String(url||''),file:false};}
+ let last=at.pathname.split('/').filter(Boolean).pop()||'';try{last=decodeURIComponent(last);}catch{/* as written */}
+ const arxiv=/^(www\.)?arxiv\.org$/.test(at.hostname)&&at.pathname.startsWith('/pdf/');
+ return {name:last||at.hostname.replace(/^www\./,''),file:arxiv||/\.(pdf|epub)$/i.test(last)};
+}
+
 /** Where a pasted text opens: the Tinct reader, as My shelf opens it. */
 export const pastedReaderHref=key=>'/reader?userBook='+encodeURIComponent(String(key).slice(String(key).indexOf(':')+1))+'&sharedReader=1';
 /**

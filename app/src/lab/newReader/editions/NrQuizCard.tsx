@@ -12,7 +12,8 @@
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import { parsePhoneQuiz, parsePhoneQuizMark, parsePhoneQuizPartial, PHONE_QUIZ_LENGTH } from '../../marginPhone/LabPhoneCards'
-import type { QuizTurn } from '../../../companion/companionRequest'
+import { QUIZ_ASKED_MAX, type QuizTurn } from '../../../companion/companionRequest'
+import type { QuizAsked } from '../../../companion/marginPrompts'
 
 type Question = NonNullable<ReturnType<typeof parsePhoneQuiz>>[number]
 type Verdict = 'right' | 'nearly' | 'not_yet' | 'shown'
@@ -20,7 +21,7 @@ interface Result { verdict: Verdict; feedback: string; answer?: string; turns?: 
 
 /** The parts of S4's card the quiz uses (ai/cards/NrAiCard.tsx, NrAskField.tsx; ai/states/NrWait.tsx). */
 export interface NrQuizCardParts {
-  Shell: ComponentType<{ kind: 'quiz'; hold?: boolean; placement: never; label: string; mark?: boolean; anchor?: never; width?: number; onClose: () => void;
+  Shell: ComponentType<{ kind: 'quiz'; hold?: boolean; placement: never; label: string; mark?: boolean; anchor?: never; width?: number; onClose: () => void; onShown?: () => void;
     children?: ReactNode; field?: ReactNode; busy?: boolean; account?: never }>
   Field: ComponentType<{ value: string; onChange: (value: string) => void; onSend: (value: string) => void; onMic?: () => void; micOn?: boolean; noTalk?: boolean;
     placeholder?: string; label?: string; disabled?: boolean }>
@@ -35,7 +36,10 @@ export interface NrQuizCardProps {
   account?: unknown
   width?: number
   onClose: () => void
-  request: (onDelta: (text: string) => void) => Promise<string>
+  /** The card is shown, its wait over (NrAiCard). */
+  onShown?: () => void
+  /** `asked`: the questions of the quizzes before this one on the same card, for new ones. */
+  request: (onDelta: (text: string) => void, asked?: QuizAsked[]) => Promise<string>
   mark: (question: Question, answer: string, turns?: QuizTurn[]) => Promise<string>
   draft: string
   setDraft: (text: string) => void
@@ -43,7 +47,7 @@ export interface NrQuizCardProps {
   micOn?: boolean
 }
 
-export function NrQuizCard({ parts, placement, anchor, account, width, onClose, request, mark, draft, setDraft, onMic, micOn }: NrQuizCardProps) {
+export function NrQuizCard({ parts, placement, anchor, account, width, onClose, onShown, request, mark, draft, setDraft, onMic, micOn }: NrQuizCardProps) {
   const t = useReaderText()
   const { Shell, Field, Wait } = parts
   const [questions, setQuestions] = useState<Question[] | null>(null)
@@ -56,6 +60,7 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
   const requestRef = useRef(request)
   requestRef.current = request
   const markingRef = useRef(false)
+  const askedRef = useRef<QuizAsked[]>([])
   useEffect(() => {
     let active = true
     let shown = 0
@@ -64,7 +69,7 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
       if (!active) return
       const partial = parsePhoneQuizPartial(text).slice(0, PHONE_QUIZ_LENGTH)
       if (partial.length > shown) { shown = partial.length; setQuestions(partial); setStatus(partial.length >= PHONE_QUIZ_LENGTH ? 'ready' : 'streaming') }
-    }).then(text => {
+    }, askedRef.current.length ? askedRef.current : undefined).then(text => {
       if (!active) return
       const parsed = (parsePhoneQuiz(text) ?? parsePhoneQuizPartial(text)).slice(0, PHONE_QUIZ_LENGTH)
       if (parsed.length) { setQuestions(parsed); setStatus('ready') } else setStatus('error')
@@ -97,6 +102,10 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
     }).catch(() => { setMarkError(true); setDraft(answer) }).finally(() => { markingRef.current = false; setMarking(false) })
   }
   const show = () => setResults(current => { const next = [...current]; next[at] = { verdict: 'shown', feedback: '', answer: current[at]?.answer }; return next })
+  const another = () => {
+    askedRef.current = [...askedRef.current, ...(questions ?? []).map((question, i) => ({ q: question.q, ...(results[i]?.verdict === 'right' ? {} : { missed: true }) }))].slice(-QUIZ_ASKED_MAX)
+    setAttempt(value => value + 1)
+  }
   const nextQuestion = () => { setIndex(value => value + 1); setDraft(''); setMarkError(false) }
 
   const verdictWord = (verdict: Verdict) => verdict === 'right' ? t('quiz.right') : verdict === 'nearly' ? t('quiz.nearly') : verdict === 'not_yet' ? t('quiz.notYet') : ''
@@ -104,7 +113,7 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
   if (status === 'loading' || waitingNext) body = <Wait line={t('quiz.writing')} />
   else if (status === 'error' || !questions) body = <p className="nr-quiz-quiet"><button type="button" className="nr-quiz-link" data-testid="nr-quiz-action" data-action="retry" onClick={() => setAttempt(value => value + 1)}>{t('card.tryAgain')}</button></p>
   else body = <div className="nr-quiz" data-testid="nr-quiz">
-    <p className="nr-quiz-count" data-testid="nr-quiz-count">{done
+    <p className="nr-quiz-count" data-testid="nr-quiz-count">{done && answered
       ? t('nr.quiz.score', { n: at + 1, total, right, answered })
       : t('quiz.count', { n: at + 1, total })}</p>
     {!done && <p className="nr-quiz-question" data-testid="nr-quiz-question">{questions[at].q}</p>}
@@ -121,14 +130,14 @@ export function NrQuizCard({ parts, placement, anchor, account, width, onClose, 
       {!done && !settled && result && !last && <span className="nr-sep" aria-hidden="true"> · </span>}
       {!done && result && !last && <button type="button" className="nr-quiz-link" data-testid="nr-quiz-action" data-action="next" onClick={nextQuestion}>{t('quiz.next')}</button>}
       {!done && !result && <button type="button" className="nr-quiz-link" data-testid="nr-quiz-action" data-action="show" onClick={show}>{t('quiz.showAnswer')}</button>}
-      {done && <button type="button" className="nr-quiz-link" data-testid="nr-quiz-action" data-action="again" onClick={() => setAttempt(value => value + 1)}>{t('quiz.another')}</button>}
+      {done && <button type="button" className="nr-quiz-link" data-testid="nr-quiz-action" data-action="again" onClick={another}>{t('quiz.another')}</button>}
     </p>}
   </div>
   const asking = !!questions && (status === 'ready' || writing) && at < questions.length && !done && !settled
   const field = asking ? <Field value={draft} onChange={setDraft} onSend={submit} onMic={onMic} micOn={micOn} noTalk
     placeholder={t('quiz.yourAnswer')} label={t('quiz.yourAnswer')} disabled={marking} /> : undefined
   return <Shell kind="quiz" placement={placement as never} anchor={anchor as never} account={account as never} label={t('nr.end.quiz')} mark width={width}
-    onClose={onClose} field={field} busy={status === 'loading' || marking}
+    onClose={onClose} onShown={onShown} field={field} busy={status === 'loading' || marking}
     // On a page the card stands once its questions are all written; elsewhere it stands at once, its wait inside it
     // (NrAiCard `hold`).
     hold={status === 'loading' || status === 'streaming'}>{body}</Shell>

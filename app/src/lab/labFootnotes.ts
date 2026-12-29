@@ -85,6 +85,12 @@ export function placeFootnotes(notes: readonly Footnote[], chapterNumber: number
 }
 
 const loads = new Map<string, Promise<Footnote[]>>()
+const arrived = new Map<string, Footnote[]>()
+/** Another chapter's footnotes, when the book's are already in. */
+export const footnotesInHand = (bookId: string, editionKey: string, chapterNumber: number, paragraphs: readonly string[]): PlacedFootnote[] | undefined => {
+  const notes = arrived.get(`${bookId}:${editionKey}`)
+  return notes?.length ? placeFootnotes(notes, chapterNumber, paragraphs) : undefined
+}
 export function loadFootnotes(bookId?: string, editionKey?: string): Promise<Footnote[]> {
   if (!bookId || !editionKey || !hasFootnotes(bookId, editionKey)) return Promise.resolve([])
   const key = `${bookId}:${editionKey}`
@@ -103,7 +109,7 @@ export function useChapterFootnotes(bookId: string | undefined, editionKey: stri
   const [loaded, setLoaded] = useState<{ key: string; notes: Footnote[] } | null>(null)
   useEffect(() => {
     let current = true
-    void loadFootnotes(bookId, editionKey).then(notes => { if (current) setLoaded({ key, notes }) })
+    void loadFootnotes(bookId, editionKey).then(notes => { arrived.set(key, notes); if (current) setLoaded({ key, notes }) })
     return () => { current = false }
   }, [key, bookId, editionKey])
   return useMemo(

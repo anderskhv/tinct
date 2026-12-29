@@ -21,7 +21,8 @@ import { LabV2Sheet } from './LabV2Sheet.tsx'
 import { LAB_V2_SHEET_TITLES } from './labV2Sheet.ts'
 import { freeModeMenuRows } from './freeMode/freeMode'
 import { DEFAULT_LAB_PREFS } from './labPrefs'
-import { DANISH, REPLY_LANGUAGE_MENU } from '../i18n/languages'
+import { DANISH } from '../i18n/languages'
+import { ReaderLanguageContext } from '../i18n/useReaderCopy'
 
 afterEach(() => { cleanup(); localStorage.clear() })
 
@@ -145,19 +146,21 @@ describe('the line under the chapter heading', () => {
 describe('Sprog in the t menu', () => {
   it('sits before the settings groups with a rule, its detail the current choice; absent without a language', () => {
     for (const phone of [true, false]) {
-      const rows = labSuperMenuRows({ phone, language: 'Følg bogen' })
-      const at = rows.findIndex(row => row.id === 'language')
-      expect(rows[at]).toEqual({ id: 'language', label: 'Sprog', chevron: true, detail: 'Følg bogen', ruleBefore: true })
-      expect(rows[at + 1].id).toBe('text')
+      for (const [lang, label, detail] of [['da', 'Sprog', 'Følg bogen'], ['en', 'Language', 'Follow the book']] as const) {
+        const rows = labSuperMenuRows({ phone, language: detail, lang })
+        const at = rows.findIndex(row => row.id === 'language')
+        expect(rows[at]).toEqual({ id: 'language', label, chevron: true, detail, ruleBefore: true })
+        expect(rows[at + 1].id).toBe('text')
+      }
       expect(labSuperMenuRows({ phone }).some(row => row.id === 'language')).toBe(false)
     }
-    expect(LAB_LANGUAGE_LABEL).toBe(REPLY_LANGUAGE_MENU.label)
-    expect(LAB_V2_SHEET_TITLES.language).toBe('Sprog')
+    expect(LAB_LANGUAGE_LABEL).toBe('Language')
+    expect(LAB_V2_SHEET_TITLES.language).toBe('Language')
   })
 
   it('free mode (the /nudansk door) keeps it after Catch me up, as the mockup has it', () => {
     expect(freeModeMenuRows('nudansk', 'Dansk').map(row => [row.id, row.label])).toEqual([
-      ['summarize', 'Summarize this chapter'], ['catchup', 'Catch me up'], ['language', 'Sprog'], ['text', 'Appearance'], ['editions', 'Book settings'],
+      ['summarize', 'Summarize this chapter'], ['catchup', 'Catch me up'], ['language', 'Language'], ['text', 'Appearance'], ['editions', 'Book settings'],
       ['library', 'Klassikere på nudansk'], ['account', 'Create profile'],
     ])
     expect(freeModeMenuRows('nudansk').some(row => row.id === 'language')).toBe(false)
@@ -166,7 +169,7 @@ describe('Sprog in the t menu', () => {
   it('the menu shows the row and its choice, and selecting it says so', () => {
     const onSelect = vi.fn()
     render(<LabSuperMenu open phone language="Dansk" onSelect={onSelect} onClose={() => {}} />)
-    expect(screen.getByTestId('lab-super-row-language').textContent).toContain('Sprog')
+    expect(screen.getByTestId('lab-super-row-language').textContent).toContain('Language')
     expect(screen.getByTestId('lab-super-row-language-detail').textContent).toBe('Dansk')
     fireEvent.click(screen.getByTestId('lab-super-row-language'))
     expect(onSelect).toHaveBeenCalledWith('language')
@@ -175,10 +178,10 @@ describe('Sprog in the t menu', () => {
   it('the Sprog sheet: Følg bogen, Dansk, English, one ✓, and a choice is reported', () => {
     const onChoose = vi.fn()
     const language = {
-      choice: 'book', note: REPLY_LANGUAGE_MENU.note, onChoose,
+      choice: 'book', note: 'Sproget, Tinct svarer på.', onChoose,
       choices: [{ value: 'book', label: 'Følg bogen', detail: 'Dansk' }, { value: 'da', label: 'Dansk' }, { value: 'en', label: 'English' }],
     }
-    render(<LabV2Sheet layer="language" onLayer={() => {}} onClose={() => {}} prefs={DEFAULT_LAB_PREFS} onPrefs={() => {}} editions={[]} language={language} />)
+    render(<ReaderLanguageContext.Provider value="da"><LabV2Sheet layer="language" onLayer={() => {}} onClose={() => {}} prefs={DEFAULT_LAB_PREFS} onPrefs={() => {}} editions={[]} language={language} /></ReaderLanguageContext.Provider>)
     expect(screen.getByRole('heading', { name: 'Sprog' })).toBeTruthy()
     expect(screen.getByText('Sproget, Tinct svarer på.')).toBeTruthy()
     const options = [...screen.getByTestId('lab-v2-language').querySelectorAll('button')]

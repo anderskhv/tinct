@@ -4,7 +4,7 @@
 // title. Both are read from this browser's handoff without taking them, so the Preparing page still adds
 // them after sign-in. A file also carries the rights line ("By continuing you confirm you may read this
 // file."). Anything else keeps "Sign in or join Tinct". (Since 9 Nov 2026 every title says "or join": a new reader gets an account the same way.)
-import { peekHandoffEntry, peekPasteHandoff } from '/lab/addbook/js/file-handoff.js';
+import { noteRightsGiven, peekHandoffEntry, peekPasteHandoff } from '/lab/addbook/js/file-handoff.js';
 import { paperCoverUrl } from '/lab/book-cover.js';
 
 const root = document.getElementById('tinct-lab-sign-in');
@@ -34,6 +34,18 @@ function showChip(name, coverUrl) {
   chip.hidden = false;
 }
 
+/**
+ * The line that says what adding confirms. It counts only once the reader signs in under it: a page that passes
+ * straight through (signed in elsewhere already) has shown nobody anything, and then the file's own question is asked.
+ */
+function sayRights(at, paste = false) {
+  if (!rights) return;
+  rights.hidden = false;
+  const given = () => { if (root.dataset.ready === 'true' && rights.getClientRects().length) void noteRightsGiven(at, paste) };
+  root.addEventListener('submit', given, true);
+  root.addEventListener('click', event => { if (event.target.closest?.('[data-oauth]')) given() }, true);
+}
+
 async function apply() {
   if (!root || !title || !copy) return;
   const own = ownFromReturnTo();
@@ -46,6 +58,14 @@ async function apply() {
     let host = '';
     try { host = draft?.url ? new URL(draft.url).hostname.replace(/^www\./, '') : '' } catch { host = '' }
     if (host) { title.textContent = 'Sign in or join to add this article'; copy.textContent = 'Tinct imports it and opens it as soon as you are in.' }
+    // A link to a PDF or EPUB: named and confirmed as a chosen file is.
+    if (draft?.file) {
+      title.textContent = 'Sign in or join to add your book';
+      copy.textContent = 'Your book opens as soon as you are in.';
+      sayRights(draft.at, true);
+      showChip(draft.file, paperCoverUrl(titleFromName(draft.file), '', /\.epub$/i.test(draft.file) ? 'EPUB' : 'PDF'));
+      return;
+    }
     const name = draft?.title || (host ? `Article from ${host}` : 'Pasted text');
     if (draft) showChip(name, paperCoverUrl(name, draft.author || '', ''));
     return;
@@ -58,6 +78,7 @@ async function apply() {
   const entry = await peekHandoffEntry();
   const file = entry?.file;
   if (!file) return;
+  sayRights(entry.at);
   const ext = (String(file.name).match(/\.([a-z0-9]{1,5})$/i)?.[1] || '').toUpperCase();
   // Several files kept together (bulk adding, 9 Nov 2026): they go to My shelf, the first named with the count.
   const more = (entry.files?.length || 1) - 1;

@@ -3,6 +3,7 @@
  * and the foot line. Pure functions; the words come from READER_COPY (i18n/readerCopy.ts) through `t`.
  */
 import type { ReaderText } from '../../../i18n/readerCopy'
+import { romanValue } from '../../../../public/lab/chapter-title.js'
 import type { NrDisplayPin } from '../nrDisplayPin'
 
 export interface NrEditionLike { key: string; label: string; style?: string; year?: number | null; language?: string; translator?: string | null }
@@ -92,16 +93,38 @@ export function localizedUnit(title: string, language: string): string {
     (_, prefix, word: string) => prefix + ({ chapter: 'Kapitel', book: 'Bog', part: 'Del', letter: 'Brev', act: 'Akt', scene: 'Scene' } as Record<string, string>)[word.toLowerCase()])
 }
 
+const NUMBERED = 'chapter|book|part|volume|act|scene|canto|letter|section|fitt|tablet|stave|episode|psalm|essay|sonnet|ode|fable'
+  + '|kapitel|bog|del|bind|akt|brev|sang|afsnit|tavle|episode|sonet|kapittel|bok|avsnitt|buch|teil|band|szene|chapitre|livre|partie|tome|scène|capítulo|capitulo|capitolo|libro|parte'
+const ORDINALS = ['første|first', 'anden|andet|second', 'tredje|third', 'fjerde|fourth', 'femte|fifth', 'sjette|sixth', 'syvende|seventh', 'ottende|eighth', 'niende|ninth', 'tiende|tenth', 'ellevte|eleventh', 'tolvte|twelfth']
+const ONLY_NUMBER = new RegExp(`^(?:(?:${NUMBERED})\\.?\\s+)?(\\d{1,4}|[ivxlc]+)\\.?$`, 'i')
+const ONLY_ORDINAL = new RegExp(`^(\\p{L}+)\\s+(?:${NUMBERED})\\.?$`, 'iu')
+
+/**
+ * Whether a title says no more than its chapter's number: "Section 4", "Tavle IV", "Fjerde Bog" or a bare "IV" as
+ * chapter 4. A number line over it said the same twice (Anders, 28 Dec 2026: The Manual's "CHAPTER 4." over
+ * "Section 4."). "Letter 4" as chapter 8, "May 4" and "Inferno, Canto 4" say something of their own.
+ */
+export function repeatsNumber(title: string, number: number | string): boolean {
+  const own = /^\d+$/.test(String(number)) ? Number(number) : romanValue(String(number))
+  const written = ONLY_NUMBER.exec(title.trim())?.[1]
+  const ordinal = ONLY_ORDINAL.exec(title.trim())?.[1].toLowerCase()
+  const value = written ? (/^\d/.test(written) ? Number(written) : romanValue(written))
+    : ordinal ? ORDINALS.findIndex(words => words.split('|').includes(ordinal)) + 1 : null
+  return !!value && value === own
+}
+
 /** "Chapter 1 — Loomings" → { unit: "Chapter 1", name: "Loomings" }; numbered chapters also use a full stop as separator. */
 export function chapterParts(title: string): { unit: string; name: string | null; number: string | null } {
   // Some editions put a sentence-length argument after "Chapter 1.".
   // Split only that prefix, never punctuation in the title itself.
   const numbered = /^((?:Chapter|Kapitel)\s+(\d+))\.\s+(.+)$/i.exec(title.trim())
+  if (numbered && repeatsNumber(numbered[3], numbered[2])) return { unit: numbered[3].replace(/\.$/, ''), number: null, name: null }
   if (numbered) return { unit: numbered[1], number: numbered[2], name: numbered[3] }
   const at = title.search(/\s+[—–]\s+/)
   const unit = (at >= 0 ? title.slice(0, at) : title).trim()
   const name = at >= 0 ? title.slice(at).replace(/^\s+[—–]\s+/, '').trim() : null
   const number = /^\s*(?:chapter|kapitel)\s+(\d+)\s*$/i.exec(unit)?.[1] ?? null
+  if (name && number && repeatsNumber(name, number)) return { unit: name.replace(/\.$/, ''), number: null, name: null }
   return { unit, name: name || null, number }
 }
 
@@ -117,7 +140,8 @@ export const ARGUMENT_CHARS = 64
 export function headerChapterLabel(title: string): string {
   const parts = chapterParts(title)
   if (parts.name && /^\s*(?:act|scene)\b/i.test(parts.unit)) return parts.unit
-  return parts.name && parts.name.length > ARGUMENT_CHARS ? parts.unit : title
+  // The title alone where a number line would say the same again (chapterParts).
+  return !parts.name || parts.name.length > ARGUMENT_CHARS ? parts.unit : title
 }
 
 /** The right-hand running head: the chapter's name, or its unit when the name is an argument (rule 16.3). */

@@ -42,7 +42,7 @@ export const RULES = [
   [/^app\/src\/worker\//, ['signin', 'panels', 'audio', 'shakespeare', 'typeset']],
   [/^app\/src\/worker\.[A-Za-z0-9]+\.test\.ts$/, ['signin', 'panels', 'audio', 'shakespeare', 'typeset']],
   // A check's own script: that check.
-  [/^app\/scripts\/check-sign-in\.mjs$/, ['signin']],
+  [/^app\/scripts\/check-sign-(in|out-clears-place)\.mjs$/, ['signin']],
   [/^app\/scripts\/check-reader-panels\.mjs$/, ['panels', 'featured']],
   [/^app\/scripts\/check-(reader-feedback|book-transition|follow-request-t-dot|free-mode-t-menu)\.mjs$/, ['panels']],
   [/^app\/scripts\/check-library-(public|shelf-remove)\.mjs$/, ['library']],
@@ -50,7 +50,7 @@ export const RULES = [
   [/^app\/scripts\/check-continue-after-turns\.mjs$/, ['library']],
   // /byob (the page about reading your own books) leads into the library's own-book pop-up.
   [/^app\/(public\/byob\.(html|js)|scripts\/check-byob-entry\.mjs)$/, ['library']],
-  [/^app\/scripts\/check-inline-audio-loading\.mjs$/, ['audio']],
+  [/^app\/scripts\/check-(inline-audio-loading|lock-screen-card)\.mjs$/, ['audio']],
   [/^app\/scripts\/check-shakespeare-layout\.mjs$/, ['shakespeare']],
   [/^app\/scripts\/check-(hyphenation-hardening|page-break-lines)\.mjs$/, ['typeset']],
   // The new reader (docs/design/reader-redesign/build/TESTS.md § 7): its switch and state-page checks, its state

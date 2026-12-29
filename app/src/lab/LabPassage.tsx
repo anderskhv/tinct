@@ -15,6 +15,7 @@ import { comparisonSegment } from './LabDesktopPaginator'
 import { buildVerseAlignment, needsVerseAlignment, verseGroups } from './labVerseAlignment'
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { LAB_COPY } from './labCopy'
+import { swallowClick } from './swallowClick'
 import type { PlacedFootnote } from './labFootnotes'
 import {
   buildHighlightRange,
@@ -700,8 +701,12 @@ export function LabPassage({
     comparison: boolean
     pointerType: string
     highlightId?: string
+    /** The picture the press began on: a swipe from it turns the page, a tap may open it. */
+    figure?: Element
     /** Listening: the word a short tap moves the audio to (never a lookup). */
     seek?: LabWordPlace
+    /** Held still long enough: the word is selected. */
+    press?: () => void
   } | null>(null)
   const edgeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const edgeDirectionRef = useRef<-1 | 1 | null>(null)
@@ -899,9 +904,11 @@ export function LabPassage({
   // The paragraphs of the mark whose card is open: they stay at full strength while the rest of the spread dims (rule 5.6).
   const nrOnMark = newReader?.openMarkId ? highlights.find(mark => mark.id === newReader.openMarkId && mark.chapterNumber === chapterNumber) : undefined
   const nrAddressCount = newReader?.addressLines?.(chapterNumber) ?? 0
+  const nrCredits = newReader?.creditLines?.(chapterNumber) ?? 0
   const nrParagraph = (paragraphIndex: number, resumed: boolean) => newReader
     ? { 'data-testid': 'nr-paragraph', 'data-paragraph': paragraphIndex, 'data-chapter': chapterNumber, 'data-anchor-id': `${chapterNumber}:${paragraphIndex}`,
       'data-nr-address-lines': nrAddressCount && paragraphIndex <= nrAddressCount ? nrAddressCount : undefined,
+      'data-nr-credit': paragraphIndex < nrCredits ? '' : undefined,
       'data-nr-resumed': resumed ? 'true' : undefined, 'data-nr-poetry': poetryLineKind(paragraphs, paragraphIndex) ?? undefined,
       'data-nr-on': (nrOnMark && paragraphIndex >= nrOnMark.paragraphIndex && paragraphIndex <= nrOnMark.endParagraphIndex)
         || (newReader.openAiPassage ?? []).some(part => part.chapterNumber === chapterNumber && paragraphIndex >= part.paragraphIndex && paragraphIndex <= part.endParagraphIndex) ? '' : undefined }
@@ -925,7 +932,7 @@ export function LabPassage({
   // to a mark (the pencil) changes it, with the same ranges; the marking module arriving after the first page (it draws
   // a note's underline) paints again too (!!nrMarking).
   const nrNotesKey = newReader ? highlights.map(mark => markSignature(mark, nrOpenMark)).join(',') : ''
-  useTextRangeHighlights(articleRef, layoutKey, [paragraphs, compareParagraphs, readingPage, marksKey, compareMarksKey, selectionPaintKey, appliedSelection, nrOpenMark, !!nrMarking, nrNotesKey], appliedSelection)
+  const repaintMarks = useTextRangeHighlights(articleRef, layoutKey, [paragraphs, compareParagraphs, readingPage, marksKey, compareMarksKey, selectionPaintKey, appliedSelection, nrOpenMark, !!nrMarking, nrNotesKey], appliedSelection)
   // New reader: a selection the system made (a touch screen's own handles, assistive technology) opens the same bar
   // as the reader's own drag (INTERACTION.md R-088). Production's drag is still in hand when this runs (dragRef).
   const nativeSelectRef = useRef<(() => void) | null>(null)
@@ -1049,6 +1056,8 @@ export function LabPassage({
   }, [paintedLinesKey, nextReadingPage, compare, Boolean(chapterEnd), layoutKey])
   useLayoutEffect(() => {
     markFullContinuedTails(articleRef.current)
+    // A picture of the page is copied before its next frame, when the live page's marks follow the lines moved here.
+    if (pictured && desktopSpread) repaintMarks()
   }, [paintedLinesKey, nextReadingPage, paintedBranch, compare, showHeadline, layoutKey, paragraphs])
   // `stableWords`: a line whose words did not change keeps its nodes when the chapter changes role, test ids included.
   // They are set here, so every word says what it is now; a line rendered again writes the same value.
@@ -1109,10 +1118,12 @@ export function LabPassage({
   const onPointerDown = (event: React.PointerEvent) => {
     if (dragRef.current) return
     if (event.button != null && event.button !== 0) return
-    if ((event.target as HTMLElement).closest('.lab-mark-btn, button, a, input, textarea, select')) return
+    // A picture opens when tapped, but a finger that swipes from one turns the page, as anywhere on it.
+    const onFigure = event.pointerType !== 'mouse' && !!onPageTurn && !!(event.target as HTMLElement).closest('.lab-figure')
+    if (!onFigure && (event.target as HTMLElement).closest('.lab-mark-btn, button, a, input, textarea, select')) return
     // Hearing still owns the same page surface. It must accept edge taps and
     // swipes even though text selection is intentionally reading-only.
-    let place = hearing ? null : wordPlaceFromTarget(event.target)
+    let place = hearing || onFigure ? null : wordPlaceFromTarget(event.target)
     // A one- or two-character word ("I", "a") is a few pixels wide, so a finger
     // aimed at it usually lands on the separator beside it or on the paragraph
     // itself — `place` came back null and the long-press timer below was never
@@ -1121,7 +1132,7 @@ export function LabPassage({
     // Scoped to a line element, so taps in the page margins stay null and the
     // edge tap zones keep turning pages.
     // Blank paper well clear of the words is a note's (newReader/marking/NrPaperNotes), or a turn's.
-    if (!place && !hearing && !(event.nativeEvent as { nrPaper?: boolean }).nrPaper) {
+    if (!place && !hearing && !onFigure && !(event.nativeEvent as { nrPaper?: boolean }).nrPaper) {
       const line = (event.target as Element)?.closest?.('.lab-hearing-line')
       if (line) place = nearestWordPlaceIn(line, event.clientX, event.clientY)
     }
@@ -1145,9 +1156,10 @@ export function LabPassage({
     // remains an edge page turn, while the long-press timer wins for selection.
     const selectionPlace = place
     if (selectionPlace && onSelectRange) event.preventDefault()
-    try { event.currentTarget.setPointerCapture(event.pointerId) } catch { /* jsdom */ }
+    // Captured, a picture's press would click the page and not the picture.
+    if (!onFigure) try { event.currentTarget.setPointerCapture(event.pointerId) } catch { /* jsdom */ }
     const touchSelection = event.pointerType === 'touch' && !!selectionPlace && !!onSelectRange
-    const drag = {
+    const drag: NonNullable<(typeof dragRef)['current']> = {
       start: selectionPlace,
       end: selectionPlace,
       startX: event.clientX,
@@ -1157,6 +1169,7 @@ export function LabPassage({
       touch: touchSelection,
       comparison: !!(event.target as Element).closest('.lab-book-col-compare'),
       pointerType: event.pointerType,
+      figure: onFigure ? (event.target as Element).closest('.lab-figure')! : undefined,
       highlightId: (event.target as Element).closest('[data-highlight-id]')?.getAttribute('data-highlight-id') || undefined,
       seek,
     }
@@ -1166,29 +1179,47 @@ export function LabPassage({
     measureSpreadText()
     edgeArmedRef.current = labSelectionEdgeArmedAt(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect(), !!desktopSpread, LAB_EDGE_ZONE_PX, spreadTextRef.current)
     if (touchSelection && selectionPlace) {
-      longPressRef.current = setTimeout(() => {
+      const press = drag.press = () => {
         if (dragRef.current !== drag) return
         drag.selecting = true
         const native = window.getSelection()
         if (native?.anchorNode && articleRef.current?.contains(native.anchorNode)) native.removeAllRanges()
         setLocalSelecting(buildHighlightRange(drag.comparison ? compareParagraphs : paragraphs, selectionPlace, selectionPlace))
-      }, labLongPressMs(touchScroll))
+      }
+      longPressRef.current = setTimeout(press, labLongPressMs(touchScroll))
     }
   }
 
   const onPointerMove = (event: React.PointerEvent) => {
     const drag = dragRef.current
     if (!drag) return
-    if (!drag.selecting) {
-      const distance = Math.max(Math.abs(event.clientX - drag.startX), Math.abs(event.clientY - drag.startY))
-      if (drag.touch && longPressRef.current
-        && labLongPressCancelledByMove({ touchScroll, distance, elapsedMs: event.timeStamp - drag.startedAt })) {
-        clearTimeout(longPressRef.current)
+    // The finger's own clock decides, not the page's: on a busy page a move made before the press was due is heard after
+    // the timer, and one move can stand for many.
+    if (drag.touch && drag.start && !(drag.selecting && touchScroll)) {
+      const heard = event.nativeEvent.getCoalescedEvents?.() ?? []
+      if ((heard.length ? heard : [event]).some(move => labLongPressCancelledByMove({
+        touchScroll, elapsedMs: move.timeStamp - drag.startedAt,
+        distance: Math.max(Math.abs(move.clientX - drag.startX), Math.abs(move.clientY - drag.startY)),
+      }))) {
+        if (longPressRef.current) clearTimeout(longPressRef.current)
         longPressRef.current = null
+        if (drag.selecting) { drag.selecting = false; setLocalSelecting(null) }
         drag.start = null
         drag.end = null
         return
       }
+    }
+    if (!drag.selecting) {
+      const distance = Math.max(Math.abs(event.clientX - drag.startX), Math.abs(event.clientY - drag.startY))
+      // First moved after the press was due, before the timer had its turn: the word is taken here, and drawn on.
+      if (drag.press && drag.start && !touchScroll && distance > 10 && event.timeStamp - drag.startedAt >= labLongPressMs(touchScroll)) {
+        if (longPressRef.current) clearTimeout(longPressRef.current)
+        longPressRef.current = null
+        drag.press()
+      }
+    }
+    if (!drag.selecting) {
+      const distance = Math.max(Math.abs(event.clientX - drag.startX), Math.abs(event.clientY - drag.startY))
       if (drag.touch || distance < 3 || !drag.start || !onSelectRange) return
       drag.selecting = true
       setLocalSelecting(buildHighlightRange(drag.comparison ? compareParagraphs : paragraphs, drag.start, drag.start))
@@ -1299,6 +1330,8 @@ export function LabPassage({
     const deltaX = event.clientX - drag.startX
     const deltaY = event.clientY - drag.startY
     const duration = Math.max(0, event.timeStamp - drag.startedAt)
+    // Held still long enough, though the page was too busy for the timer: a press all the same.
+    if (drag.press && drag.start && !drag.selecting && duration >= labLongPressMs(touchScroll) && Math.abs(deltaX) <= 10 && Math.abs(deltaY) <= 10) drag.press()
     // A touch on a neighbouring chapter's text inside a spread turns by the
     // spread's zones, measured on the whole spread; a mouse keeps this
     // passage's own zones ('none': its words define).
@@ -1337,7 +1370,9 @@ export function LabPassage({
     // turn the page and pop a card. Where the pointer has visible
     // previous/next buttons the zones are off (`tapZones` is 'none'), so a
     // mouse click on a word anywhere on the page still defines it.
+    // A picture fills the phone's column: its outer thirds turn, its middle opens it. On a wider page a tap opens it.
     const tap = onPageTurn
+      && (!drag.figure || newReader?.layout === 'phone' && drag.figure.matches('.is-inline'))
       && !savedHighlight
       && !savedAiPassage
       && labTapTurnAllowed(turnZones, drag.pointerType)
@@ -1369,6 +1404,7 @@ export function LabPassage({
     if (direction != null) {
       dragRef.current = null
       setLocalSelecting(null)
+      if (drag.figure) swallowClick()
       onPageTurn?.(direction)
       return
     }
@@ -1376,6 +1412,7 @@ export function LabPassage({
       dragRef.current = null
       setLocalSelecting(null)
       const centeredTap = !selectingRange
+        && !drag.figure
         && !!onToggleControls
         && Math.abs(deltaX) <= 10
         && Math.abs(deltaY) <= 10
@@ -1686,7 +1723,7 @@ export function LabPassage({
               data-page-turn-nonce={pageTurn?.nonce}
               ref={pageStageRef}
             >
-              {renderReadingLines(readingLines, inertWords, !inertWords, stableWords)}
+              {renderReadingLines(readingLines, inertWords, !inertWords || (pictured && desktopSpread), stableWords)}
             </div>
           )}
           {!compare && (!desktopSpread || !nextReadingPage) && chapterEnd}

@@ -20194,7 +20194,7 @@ Caption on the board: Malachi ends; Matthew begins
 **Fixture.**
 
 ```json
-{"id": "F290", "book": "bible", "chapter": 930, "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloth": {"top": "#4c1a19", "bottom": "#3f1516"}, "pagination": {"chapterPercent": 100, "folio": 1286}, "place": {"paragraph": 0}, "steps": [{"do": "key", "key": "ArrowLeft"}, {"do": "wait", "ms": 1500}]}}
+{"id": "F290", "book": "bible", "chapter": 928, "edition": "bsb-en", "layout": "spread", "theme": "book", "viewport": {"width": 1440, "height": 900, "scale": 1}, "state": {"cloth": {"top": "#4c1a19", "bottom": "#3f1516"}, "pagination": {"chapterPercent": 100, "folio": 1286}, "place": {"paragraph": 0}, "steps": [{"do": "key", "key": "ArrowRight"}, {"do": "wait", "ms": 1500}, {"do": "key", "key": "ArrowRight"}, {"do": "wait", "ms": 1500}]}}
 ```
 - `cloth` is the colour the frame was drawn with; the table in ../build/data/cloth/cloth.json is what the app uses (../build/DATA.md § 2).
 - The place is the last paragraph of the chapter (Revelation 22 has four paragraphs in this edition).

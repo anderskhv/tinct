@@ -1,3 +1,6 @@
+import type { ReaderHandoffIntent } from '../preReader/catalogue'
+import type { OpeningEntry } from './firstVisitHistory'
+
 /**
  * The reader inside the library's frame (public/lab/library_2/reader-frame.js, which owns the address and Back).
  *
@@ -11,6 +14,8 @@ export interface ReaderFrameHost {
   address(url: string, state: unknown): void
   title(text: string): void
   back(): boolean
+  /** The book the frame was opened with, for a frame that loads again (firstVisitHistory.ts). */
+  opening?: OpeningEntry & { intent?: ReaderHandoffIntent }
 }
 
 /** The library this reader stands in, or null: a page of its own. */

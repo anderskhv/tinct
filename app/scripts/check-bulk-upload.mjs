@@ -15,12 +15,13 @@
 // Every account call is answered here (in memory) and no AI, OCR or other provider is called: nothing leaves
 // the machine. Run after `npm run build`, from app/ or app/scripts: node scripts/check-bulk-upload.mjs.
 // BULK_ARTIFACTS=<dir> writes screenshots.
-import { chromium } from '@playwright/test'
+import { chromium, webkit } from '@playwright/test'
 import { createServer } from 'node:http'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -145,7 +146,10 @@ async function main() {
   if (ARTIFACTS) await fs.mkdir(ARTIFACTS, { recursive: true })
   const server = await serve(), origin = `http://127.0.0.1:${server.address().port}`
   const supabase = await supabaseHost()
-  const browser = await chromium.launch({ headless: true, args: ['--mute-audio'] })
+  // --webkit: a kept profile each time, as WebKit stores no files in a private one.
+  const browser = process.argv.includes('--webkit')
+    ? { newContext: async options => webkit.launchPersistentContext(await fs.mkdtemp(path.join(tmpdir(), 'tinct-webkit-')), options), close: async () => {} }
+    : await chromium.launch({ headless: true, args: ['--mute-audio'] })
   const failures = []
   const run = async (label, fn) => { try { await fn(); console.log(`ok   ${label}`) } catch (error) { failures.push(label); console.log(`FAIL ${label}\n     ${String(error.stack || error.message).split('\n').slice(0, 8).join('\n     ')}`) } }
   try {

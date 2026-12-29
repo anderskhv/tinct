@@ -59,12 +59,13 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
         const controls = [...document.querySelectorAll('[data-testid=nr-share-action], [data-testid=nr-share-option], .nr-share .nr-close')]
         well.scrollTop = well.scrollHeight
         const end = document.querySelector('[data-testid=nr-share-card-foot]').getBoundingClientRect(), frame = well.getBoundingClientRect()
-        return { box: [box.left, box.top, box.right, box.bottom].map(Math.round), whole: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight + 1, words: document.querySelector('[data-testid=nr-share-card-passage]').textContent.split(' ').length,
+        return { sheetLight: Math.round(lum(ground(document.querySelector('.nr-share'))) * 100) / 100, wellLight: Math.round(lum(ground(well)) * 100) / 100, box: [box.left, box.top, box.right, box.bottom].map(Math.round), whole: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight + 1, words: document.querySelector('[data-testid=nr-share-card-passage]').textContent.split(' ').length,
           controls: controls.length, unreached: controls.filter(e => !reach(e)).map(e => e.dataset.action ?? e.dataset.option ?? '×'), pale: [...controls, document.querySelector('.nr-share-title')].map(e => [e.dataset.action ?? e.dataset.option ?? e.textContent, contrast(e)]).filter(([, c]) => c < 4.5), end: end.bottom <= frame.bottom && end.top >= frame.top, room: Math.round(frame.height) }
       })
       say(sheet.whole, `${name}: the sheet is whole on the screen, ${sheet.words} words`, sheet)
       say(sheet.controls >= 6 && !sheet.unreached.length, `${name}: ×, the choices, Copy and Download can be tapped`, sheet)
       say(sheet.end && sheet.room >= 60, `${name}: the card scrolls to its end (${sheet.room} px)`, sheet)
+      say(theme === 'dark' ? sheet.sheetLight < .1 && sheet.wellLight < .1 : sheet.sheetLight > .7, `${name}: the sheet takes the theme`, [sheet.sheetLight, sheet.wellLight])
       say(!sheet.pale.length, `${name}: the controls are readable`, sheet.pale)
       await page.locator('.nr-share .nr-close').click(); await page.waitForTimeout(800)
       const after = await place()

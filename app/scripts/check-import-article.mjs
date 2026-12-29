@@ -14,18 +14,20 @@
 // 4. Pasted text behaves as before: no import request, the text in the reader.
 // 5. A link to a PDF (Anders, 11 Nov 2026: "when someone inserts a pdf link we shud just open it"): in the
 //    pop-up and via /byob, Tinct's server fetches the file once (/api/import-file, the real route) and it is
-//    added as a chosen file (the rights step, then the reader). Too large and not-a-PDF links say why.
+//    added as a chosen file. The rights question comes before the download, in the pop-up or on /preparing
+//    (signed out: sign-in's line), never back in the library. Too large and not-a-PDF links say why.
 //
 // /api/import-article is the real Worker route (src/worker/routes/importArticle.ts, loaded through Vite's
 // SSR loader), whose page fetch is answered from src/worker/__fixtures__/articles: nothing leaves the
 // machine. Every account call is answered here too. Run after `npm run build`, from app/ or app/scripts:
 // node scripts/check-import-article.mjs   (IMPORT_ARTIFACTS=<dir> also writes screenshots)
-import { chromium } from '@playwright/test'
+import { chromium, webkit } from '@playwright/test'
 import { createServer } from 'node:http'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
 import { createServer as createViteServer } from 'vite'
 import { makePdf } from '../../addbooks/web/test/make-pdf.mjs'
@@ -47,6 +49,7 @@ const WEB = {
   'https://review.example.org/census': 'paywall.html',
 }
 const PAPER = 'https://papers.example.org/files/variational-bayes.pdf'
+const UNNAMED = 'https://papers.example.org/download/17'
 const HUGE = 'https://papers.example.org/files/atlas.pdf'
 const NOT_PDF = 'https://papers.example.org/files/data.zip'
 const PAPER_BYTES = Buffer.from(makePdf({ pages: [
@@ -61,10 +64,10 @@ const { handleImportArticle } = await vite.ssrLoadModule('/src/worker/routes/imp
 const { handleImportFile } = await vite.ssrLoadModule('/src/worker/routes/importFile.ts')
 
 const account = { books: [], uploads: 0, imports: [], importHold: 0, siteFetches: [], fileImports: [] }
-/** The web's files: the paper, one over the 50 MB cap (its length only) and a ZIP. */
+/** The web's files: the paper (at its own name and at an address that names no file), one over the 50 MB cap (its length only) and a ZIP. */
 async function webFile(url) {
-  if ([PAPER, HUGE, NOT_PDF].includes(url)) account.siteFetches.push(url)
-  if (url === PAPER) return new Response(PAPER_BYTES, { headers: { 'content-type': 'application/pdf' } })
+  if ([PAPER, UNNAMED, HUGE, NOT_PDF].includes(url)) account.siteFetches.push(url)
+  if (url === PAPER || url === UNNAMED) return new Response(PAPER_BYTES, { headers: { 'content-type': 'application/pdf' } })
   if (url === HUGE) return new Response(PAPER_BYTES, { headers: { 'content-type': 'application/pdf', 'content-length': String(60 * 1024 * 1024) } })
   if (url === NOT_PDF) return new Response(Buffer.from([0x50, 0x4b, 0x03, 0x04, 0, 0, 0, 0]), { headers: { 'content-type': 'application/zip' } })
   return null
@@ -179,6 +182,8 @@ async function context(browser, origin, supabase, { signedIn, viewport }) {
   return c
 }
 
+// WebKit alone reports a request of this site cut off by leaving the page as an error.
+const leftEarly = message => process.argv.includes('--webkit') && /\/127\.0\.0\.1:\d+\/\S* due to access control checks\.$/.test(message)
 const DESKTOP = { width: 1440, height: 900 }, PHONE = { width: 390, height: 844 }
 const NO_TEXT = 'This page didn’t share its text. Paste the article text instead.'
 const shot = async (page, name) => { if (ARTIFACTS) await page.screenshot({ path: path.join(ARTIFACTS, `${name}.png`) }) }
@@ -227,7 +232,10 @@ async function main() {
   if (ARTIFACTS) await fs.mkdir(ARTIFACTS, { recursive: true })
   const server = await serve(), origin = `http://127.0.0.1:${server.address().port}`
   const supabase = await supabaseHost()
-  const browser = await chromium.launch({ args: ['--mute-audio'] })
+  // --webkit: a kept profile each time, as WebKit stores no files in a private one.
+  const browser = process.argv.includes('--webkit')
+    ? { newContext: async options => webkit.launchPersistentContext(await fs.mkdtemp(path.join(tmpdir(), 'tinct-webkit-')), options), close: async () => {} }
+    : await chromium.launch({ args: ['--mute-audio'] })
   const failures = []
   const run = async (label, fn) => { try { await fn(); console.log(`ok   ${label}`) } catch (error) { failures.push(label); console.log(`FAIL ${label}\n     ${error.message.split('\n').slice(0, 8).join('\n     ')}`) } }
   const reset = () => { account.books = []; account.uploads = 0; account.imports = []; account.siteFetches = []; account.fileImports = []; account.importHold = 0 }
@@ -260,7 +268,7 @@ async function main() {
       for (const via of ['a typed link', 'a pasted link']) await run(`library pop-up, ${name}, ${via}: the link -> importing -> the reader shows the article`, async () => {
         reset(); account.importHold = 1500
         const c = await context(browser, origin, supabase, { signedIn: true, viewport }), page = await c.newPage()
-        const errors = []; page.on('pageerror', e => errors.push(e.message))
+        const errors = []; page.on('pageerror', e => { if (!leftEarly(e.message)) errors.push(e.message) })
         const tag = via === 'a typed link' ? 'link' : 'pasted'
         if (via === 'a typed link') {
           await openLinkPopUp(page)
@@ -271,7 +279,7 @@ async function main() {
           assert.equal(await page.locator('.paste-dialog').getByText('Tinct imports the article', { exact: false }).count(), 0, 'no link line in the paste box')
           await pasteInto(page, '.paste-dialog .paste-box', NEWS, `<a href="${NEWS}">${NEWS}</a>`)
         }
-        assert.equal(await page.locator(LINK_FIELD).innerText(), NEWS, 'the line holds the link as it was given')
+        assert.equal(await page.locator(LINK_FIELD).innerText().then(t => t.trim()), NEWS, 'the line holds the link as it was given')
         assert.equal(await oneLine(page), 'one', 'a link keeps to one line')
         assert.equal(account.imports.length, 0, 'nothing is fetched until Add')
         assert(await noSideScroll(page))
@@ -299,7 +307,7 @@ async function main() {
         reset(); account.importHold = 2000
         const c = await context(browser, origin, supabase, { signedIn: false, viewport }), page = await c.newPage()
         const errors = [], refused = []
-        page.on('pageerror', e => errors.push(e.message))
+        page.on('pageerror', e => { if (!leftEarly(e.message)) errors.push(e.message) })
         page.on('console', m => { if (/Content Security Policy/i.test(m.text())) refused.push(m.text().slice(0, 160)) })
         await page.goto('/byob')
         assert.deepEqual(await page.locator('.drop .add-choice .add-choice__label').allInnerTexts(), ['Upload', 'Insert link', 'Paste text'])
@@ -355,7 +363,7 @@ async function main() {
         await page.getByRole('button', { name: 'Add', exact: true }).click()
         await page.locator('.own-file-dialog .own-paste-error', { hasText: NO_TEXT }).waitFor({ timeout: 20000 })
         assert.equal(await oneLine(page), 'one', 'back on the line')
-        assert.equal(await page.locator(LINK_FIELD).innerText(), 'https://app.example.org/read/1', 'the link is still in the field')
+        assert.equal(await page.locator(LINK_FIELD).innerText().then(t => t.trim()), 'https://app.example.org/read/1', 'the link is still in the field')
         assert.equal(account.uploads, 0, 'no book is made')
         assert(await page.getByRole('button', { name: 'Add', exact: true }).isEnabled(), 'the reader can try again or paste the text')
         assert(await noSideScroll(page))
@@ -388,13 +396,15 @@ async function main() {
       await run(`a PDF link in the pop-up, ${name}: downloaded once, the rights step, then the PDF opens`, async () => {
         reset()
         const c = await context(browser, origin, supabase, { signedIn: true, viewport }), page = await c.newPage()
-        const errors = []; page.on('pageerror', e => errors.push(e.message))
+        const errors = []; page.on('pageerror', e => { if (!leftEarly(e.message)) errors.push(e.message) })
         await openLinkPopUp(page)
         await page.locator(LINK_FIELD).fill(PAPER)
         await page.getByRole('button', { name: 'Add', exact: true }).click()
-        // The rights step a chosen file gets, naming the file by the server's answer.
+        // The rights step a chosen file gets, before anything is fetched (Anders, 28 Dec 2026).
         await page.locator('.own-file-dialog[data-step="rights"]').waitFor({ timeout: 20000 })
+        assert.deepEqual([account.imports, account.fileImports], [[], []], 'nothing is fetched before the question is answered')
         assert.equal(await page.locator('.own-file-card strong').innerText(), 'variational-bayes.pdf')
+        if (name === 'phone') assert.match(await page.locator('.own-file-layer').evaluate(e => getComputedStyle(e).backgroundColor), /0\.9/, 'the book does not show through the words')
         await shot(page, `11-pdf-link-rights-${name}`)
         await page.locator('.own-file-rights-box').check()
         await page.locator('.own-file-continue').click()
@@ -412,23 +422,23 @@ async function main() {
     await run('a PDF link via /byob, signed in: /preparing downloads it and adds it as a file', async () => {
       reset()
       const c = await context(browser, origin, supabase, { signedIn: true, viewport: DESKTOP }), page = await c.newPage()
-      const errors = []; page.on('pageerror', e => errors.push(e.message))
-      // The rights confirmation already given in this account (as for a returning reader).
-      await c.addInitScript(() => { try { for (const k of Object.keys(localStorage)) if (/^tinct:addbook:rights/.test(k)) return } catch {} })
+      const errors = []; page.on('pageerror', e => { if (!leftEarly(e.message)) errors.push(e.message) })
       await page.goto('/byob')
       await page.locator('#link').click()
       await page.locator('#link-area .add-link__input').fill(PAPER)
       await page.locator('#link-area .add-link__add').click()
-      await page.waitForURL(url => url.pathname === '/preparing' || url.pathname === '/library', { timeout: 30000 })
-      // With no rights confirmation yet, the library asks for it with the file kept; otherwise the reader opens.
-      await page.waitForURL(url => url.pathname === '/reader' || url.pathname === '/lab/addbook/' || url.pathname === '/library', { timeout: 60000 })
-      if (new URL(page.url()).pathname === '/library') {
-        await page.locator('.own-file-dialog[data-step="rights"]').waitFor({ timeout: 30000 })
-        await shot(page, '13-pdf-link-byob-rights')
-        await page.locator('.own-file-rights-box').check()
-        await page.locator('.own-file-continue').click()
-        await page.waitForURL(/\/(reader|lab\/addbook\/)\?userBook=[0-9a-f]{24}/, { timeout: 60000 })
-      }
+      // The question is on /preparing itself, before the download; the library is never passed (Anders, 28 Dec 2026).
+      const passed = []; page.on('framenavigated', f => { if (f === page.mainFrame()) passed.push(new URL(f.url()).pathname) })
+      await page.waitForURL(url => url.pathname === '/preparing', { timeout: 30000 })
+      await page.locator('#rights-box').waitFor({ timeout: 30000 })
+      assert.deepEqual([account.imports, account.fileImports, account.uploads], [[], [], 0], 'nothing is fetched or uploaded before the answer')
+      assert.equal(await page.locator('#rights-file').innerText(), 'variational-bayes.pdf')
+      assert(await page.locator('#rights-continue').isDisabled())
+      await shot(page, '13-pdf-link-byob-rights')
+      await page.locator('#rights-box').check()
+      await page.locator('#rights-continue').click()
+      await page.waitForURL(/\/(reader|lab\/addbook\/)\?userBook=[0-9a-f]{24}/, { timeout: 60000 })
+      assert(!passed.includes('/library'), `never back through the library: ${passed.join(' ')}`)
       await page.getByText('Variational Bayes', { exact: false }).first().waitFor({ timeout: 60000 })
       await shot(page, '14-pdf-link-byob-reader')
       assert.deepEqual(account.fileImports, [PAPER])
@@ -437,6 +447,98 @@ async function main() {
       await c.close()
     })
 
+    for (const [name, viewport] of [['desktop', DESKTOP], ['phone', PHONE]]) {
+      await run(`a PDF link from the library's sheet, signed out, ${name}: sign-in says what adding it confirms, then the PDF opens`, async () => {
+        reset()
+        const c = await context(browser, origin, supabase, { signedIn: false, viewport }), page = await c.newPage()
+        const errors = [], passed = []; page.on('pageerror', e => { if (!leftEarly(e.message)) errors.push(e.message) })
+        await page.goto('/library?sharedReader=1'); await libraryReady(page)
+        await page.locator('#hero-own').click()
+        await pasteInto(page, '[data-testid="own-start"] .paste-box', PAPER)
+        await page.getByRole('button', { name: 'Continue', exact: true }).click()
+        await page.waitForURL(/\/sign-in\?/); await signInReady(page)
+        await page.locator('[data-signin-rights]').waitFor()
+        assert.equal(await page.locator('[data-signin-rights]').innerText(), 'Adding it confirms you may read this file.')
+        assert.equal(await page.locator('[data-signin-file] b').innerText(), 'variational-bayes.pdf')
+        await shot(page, `17-pdf-link-sign-in-${name}`)
+        await page.locator('input[name=email]').fill('reader@example.com')
+        await page.getByRole('button', { name: 'Continue with email' }).click()
+        await page.waitForTimeout(300)
+        await signInHere(page, supabase)
+        page.on('framenavigated', f => { if (f === page.mainFrame()) passed.push(new URL(f.url()).pathname) })
+        await page.goto('/preparing?own=paste&sharedReader=1')
+        await page.waitForURL(/\/reader\?userBook=[0-9a-f]{24}/, { timeout: 60000 })
+        assert(!passed.includes('/library'), `never back through the library: ${passed.join(' ')}`)
+        assert.deepEqual(errors, [])
+        await c.close()
+      })
+      for (const kind of ['link', 'file']) await run(`signed in from another tab while the sheet is open, ${kind}, ${name}: sign-in passes straight through, so /preparing asks`, async () => {
+        reset()
+        const c = await context(browser, origin, supabase, { signedIn: false, viewport }), page = await c.newPage(), other = await c.newPage()
+        await page.goto('/library?sharedReader=1'); await libraryReady(page)
+        await page.locator('#hero-own').click()
+        await other.goto('/byob'); await signInHere(other, supabase)
+        if (kind === 'link') {
+          await pasteInto(page, '[data-testid="own-start"] .paste-box', PAPER)
+          await page.getByRole('button', { name: 'Continue', exact: true }).click()
+        } else {
+          await page.evaluate(() => localStorage.setItem('tinct-addbook:guest-pdf', '{"removed":true}')) // the one free PDF is used
+          await page.locator('[data-testid="own-start"] input[type=file]').setInputFiles({ name: 'variational-bayes.pdf', mimeType: 'application/pdf', buffer: PAPER_BYTES })
+        }
+        await page.locator('#rights-box').waitFor({ timeout: 30000 })
+        assert.deepEqual([account.imports, account.fileImports, account.uploads], [[], [], 0])
+        assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('tinct-addbook:rights:'))), [], 'nothing is confirmed for the reader')
+        await shot(page, `18-preparing-asks-${kind}-${name}`)
+        await page.locator('#rights-box').check(); await page.locator('#rights-continue').click()
+        await page.waitForURL(/\/(reader|lab\/addbook\/)\?userBook=[0-9a-f]{24}/, { timeout: 60000 })
+        await c.close()
+      })
+      await run(`another file kept in another tab while sign-in names the first, ${name}: signing in confirms only what was named`, async () => {
+        reset()
+        const c = await context(browser, origin, supabase, { signedIn: false, viewport }), page = await c.newPage(), other = await c.newPage()
+        const keep = (on, file) => on.evaluate(async name => {
+          localStorage.setItem('tinct-addbook:guest-pdf', '{"removed":true}')
+          await (await import('/lab/addbook/js/file-handoff.js')).putHandoff(new File(['%PDF-1.4'], name, { type: 'application/pdf' }))
+        }, file)
+        const given = () => page.evaluate(async () => { const entry = await (await import('/lab/addbook/js/file-handoff.js')).peekHandoffEntry(); return [entry.file.name, entry.rights === true] })
+        await other.goto('/byob')
+        for (const swapped of [true, false]) {
+          await keep(other, 'first.pdf')
+          await page.goto('/sign-in?returnTo=' + encodeURIComponent('/preparing?own=file&sharedReader=1')); await signInReady(page)
+          await page.locator('[data-signin-file] b', { hasText: 'first.pdf' }).waitFor()
+          if (swapped) await keep(other, 'second.pdf')
+          await page.locator('input[name=email]').fill('reader@example.com')
+          await page.getByRole('button', { name: 'Continue with email' }).click()
+          await page.waitForTimeout(500)
+          assert.deepEqual(await given(), swapped ? ['second.pdf', false] : ['first.pdf', true])
+        }
+        await c.close()
+      })
+      await run(`a link that turns out to be a PDF, /preparing, ${name}: asked there before the download; Cancel adds nothing`, async () => {
+        reset()
+        const c = await context(browser, origin, supabase, { signedIn: true, viewport }), page = await c.newPage()
+        for (const answer of ['cancel', 'yes']) {
+          await page.goto('/byob')
+          await page.locator('#link').click()
+          await page.locator('#link-area .add-link__input').fill(UNNAMED)
+          await page.locator('#link-area .add-link__add').click()
+          await page.locator('#rights-box').waitFor({ timeout: 30000 })
+          assert.deepEqual([account.fileImports, account.uploads], [[], 0], 'no download before the answer')
+          assert(await noSideScroll(page), 'no sideways scroll')
+          if (answer === 'cancel') {
+            await page.locator('#rights-cancel').click()
+            await page.waitForURL(url => url.pathname === '/library', { timeout: 30000 })
+            assert.deepEqual([account.fileImports, account.uploads], [[], 0], 'cancelled: nothing is added')
+            assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('tinct-addbook:rights:'))), [], 'nor is a confirmation kept')
+          } else {
+            await page.locator('#rights-box').check(); await page.locator('#rights-continue').click()
+            await page.waitForURL(/\/(reader|lab\/addbook\/)\?userBook=[0-9a-f]{24}/, { timeout: 60000 })
+          }
+        }
+        await c.close()
+      })
+    }
+
     for (const [url, reason] of [[HUGE, 'This file is larger than 50 MB, the limit for your own books.'], [NOT_PDF, 'This link is not a PDF or an EPUB.']]) {
       await run(`a linked file that cannot be added (${reason}): the reason, the link kept, no book`, async () => {
         reset()
@@ -444,8 +546,9 @@ async function main() {
         await openLinkPopUp(page)
         await page.locator(LINK_FIELD).fill(url)
         await page.getByRole('button', { name: 'Add', exact: true }).click()
+        await page.locator('.own-file-rights-box').check(); await page.locator('.own-file-continue').click()
         await page.locator('.own-file-dialog .own-paste-error', { hasText: reason }).waitFor({ timeout: 20000 })
-        assert.equal(await page.locator(LINK_FIELD).innerText(), url)
+        assert.equal(await page.locator(LINK_FIELD).innerText().then(t => t.trim()), url)
         assert.equal(account.uploads, 0)
         await shot(page, url === HUGE ? '15-pdf-link-too-large' : '16-link-not-a-pdf')
         await c.close()

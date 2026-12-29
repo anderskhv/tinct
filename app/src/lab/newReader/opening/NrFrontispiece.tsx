@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import './frontispiece.css'
 
+let drawn: typeof import('./titleEngravings') | null = null
+
 /** One stamp on the page, including in the turn's cloned strips. Load the catalogue only
  * for a visible opening. The large Moby-Dick plate has its own book-specific CSS mask. */
 export function NrFrontispiece({ bookId, phone = false }: { bookId: string; phone?: boolean }) {
@@ -10,15 +12,19 @@ export function NrFrontispiece({ bookId, phone = false }: { bookId: string; phon
     const node = ref.current
     if (!node || ship) return
     let disposed = false
-    void import('./titleEngravings').then(({ engraving }) => {
+    const draw = (engravings: typeof import('./titleEngravings')) => {
+      drawn = engravings
       if (disposed) return
-      const svg = engraving(bookId)
+      const svg = engravings.engraving(bookId)
       if (!svg) return
       const mask = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'
       node.style.maskImage = mask
       node.style.webkitMaskImage = mask
       node.dataset.ink = 'ready'
-    }).catch(() => { /* An offline book still opens at once. */ })
+    }
+    // Once in, at once: a page pictured under a pulled one is copied as soon as it is made.
+    if (drawn) draw(drawn)
+    else void import('./titleEngravings').then(draw).catch(() => { /* An offline book still opens at once. */ })
     return () => { disposed = true }
   }, [bookId, ship])
   return <span key={bookId} ref={ref} aria-hidden="true"

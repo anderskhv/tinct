@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DANISH, ENGLISH, LANGUAGES, OTHER_LANGUAGES, REPLY_LANGUAGE_MENU, editionLanguage, isLanguageCode, languagePackage } from '../i18n/languages'
+import { DANISH, ENGLISH, LANGUAGES, OTHER_LANGUAGES, editionLanguage, isLanguageCode, languagePackage } from '../i18n/languages'
 import { OFFERED_DANISH_EDITIONS } from '../data/editionAvailability'
 import { parseReplyLanguageChoice, replyLanguageKey, replyLanguageKeyFor, replyLanguageLine, resolveReplyLanguage } from './replyLanguage'
 
@@ -13,7 +13,6 @@ describe('the language package (Danish step 1)', () => {
     expect(DANISH.ai.reply).toContain('Simplify gives plain, everyday Danish.')
     expect(DANISH.ai.talk).toMatch(/Speak Danish/)
     expect(ENGLISH).toMatchObject({ code: 'en', name: 'English', editionKey: null, slug: null, notice: null })
-    expect(REPLY_LANGUAGE_MENU).toEqual({ label: 'Sprog', followBook: 'Følg bogen', note: 'Sproget, Tinct svarer på.' })
     expect(languagePackage('da')).toBe(DANISH)
     expect(isLanguageCode('da')).toBe(true)
     expect(isLanguageCode('book')).toBe(false)

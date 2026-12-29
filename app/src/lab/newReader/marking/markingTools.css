@@ -190,15 +190,12 @@
   [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share > .nr-share-actions { margin-top: 6px; }
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share .nr-close { height: auto; font: 400 17px var(--nr-font-ui); line-height: normal; color: #6a6256; }
-/* The sheet is cream in every theme, so in the dark one its own words take the light inks; the card keeps the theme's. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] :is(.nr-share-head, .nr-share-options, .nr-share-actions, .nr-share-status) {
-  --nr-ink: #14110d;
-  --nr-meta: #6a6256;
-  --nr-field-line: #cfc6b4;
-  --nr-chrome-open: #3d372e;
-  --nr-chrome-paper: #3d372e;
-  --nr-pill-on-fill: #1a1712;
-}
+/* In the dark theme the sheet is dark like every other; the well is a shade under it, so the card stands out. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-share { background: var(--nr-panel); box-shadow: 0 0 0 1px var(--nr-bar-line), 0 24px 60px rgba(0,0,0,.5); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-share .nr-share-well { background: #171717; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-share .nr-close { color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-share { --nr-field-line: rgba(255,255,255,.18); --nr-chrome-paper: var(--nr-ink); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] .nr-share .nr-share-action.is-primary { color: #171717; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-card-context,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-card-passage { font: 400 15.5px/1.5 var(--nr-font-book); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-share-card-context { color: var(--nr-placeholder); }
