@@ -4,11 +4,12 @@
  * ("from your pdf · Plato, Symposium") in the primer line's place. Pure; interface words through `t`.
  */
 import type { ReaderText } from '../../../i18n/readerCopy'
+import { repeatsNumber } from '../core/text'
 
 /** A section named "The Gathering" heads as "Chapter 1." with its name under it; a "Chapter 3 — …" title as any book's. */
 export function ownHeadLines(title: string, chapterNumber: number, bookTitle: string, t: ReaderText): { book: string; unit: string; name: string | null } | null {
   const name = title.trim()
-  if (!name || /^(chapter|kapitel|part|book|act|letter)\s+[\dIVXLC]+\b/i.test(name)) return null
+  if (!name || /^(chapter|kapitel|part|book|act|letter)\s+[\dIVXLC]+\b/i.test(name) || repeatsNumber(name, chapterNumber)) return null
   // A page range supplied by the PDF converter is not a chapter title.
   if (/^Pages \d+–\d+$/.test(name)) return { book: bookTitle, unit: name, name: null }
   void t

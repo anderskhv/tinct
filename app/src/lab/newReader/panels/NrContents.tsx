@@ -30,8 +30,9 @@ import { NrMarkCounts } from './NrMarkCounts'
 import { loadNewReaderLater, useNewReaderLater } from '../../newReaderSeam'
 import {
   NR_SEARCH_PASSAGE_ROWS, NR_SEARCH_TITLE_ROWS, nrChapterMarks, nrContentsFirstRow, nrContentsRows, nrCurrentPercent, nrFrontPageLabel,
-  nrChapterPlaces, nrPlaceName, nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
+  nrChapterPlaces, nrPlaceName, nrPlacePage, nrRowParts, nrSearchExcerpt, nrSearchSuggestion, nrWordCounts,
 } from './model'
+import { labPageFolio } from '../../labPrefs'
 
 type Tab = 'contents' | 'notes'
 type Scope = 'all' | 'book' | 'chats'
@@ -60,6 +61,9 @@ export interface NrContentsProps {
   finished: ReadonlySet<number>
   /** First page of every chapter (N-04), computed when the panel opens. */
   chapterPages: ReadonlyMap<number, number>
+  /** A place's printed page, from its chapter's own page map; null where none is laid out. Absent in Scroll, which prints no pages. */
+  placePage?: (chapter: number, paragraphIndex: number, wordIndex: number) => number | null
+  wordsPerPage?: number
   conversations: ChatConversation[]
   highlights: LabHighlight[]
   chapterNotes?: LabHighlight[]
@@ -102,6 +106,9 @@ function Marked({ text, query, find }: { text: string; query: string; find?: (te
 
 const isPointNote = (h: LabHighlight) => !isLabChapterNote(h) && !h.text && h.paragraphIndex === h.endParagraphIndex && h.fromWord === h.toWord
 const isNotebookNote = (h: LabHighlight) => isLabChapterNote(h) || highlightHasNote(h)
+
+const chatPlace = (chat: ChatConversation) => chat.card?.anchor ? { paragraphIndex: chat.card.anchor.paragraphIndex, wordIndex: chat.card.anchor.fromWord }
+  : chat.paragraphIndex != null ? { paragraphIndex: chat.paragraphIndex, wordIndex: 0 } : null
 
 export function NrContents(props: NrContentsProps) {
   const t = useReaderText()
@@ -159,9 +166,10 @@ export function NrContents(props: NrContentsProps) {
   const chapterNotes = useMemo(() => (props.chapterNotes ?? []).filter(h => h.bookId === bookId), [props.chapterNotes, bookId])
 
   // The edition's whole text, for search (production loads it the same way, LabContentsV2).
-  // Notes & highlights too, when a mark stored no words of its own: each highlight shows its first line (owner ruling
-  // 11 Dec 2026: "show the first line of the highlighted text").
-  const needsText = open && (searching || (tab === 'notes' && props.highlights.some(h => !h.text && !isLabChapterNote(h))))
+  // Notes & highlights too: a mark that stored no words shows its first line (owner ruling 11 Dec 2026: "show the first
+  // line of the highlighted text"), and in Scroll each entry's page is counted from it.
+  const needsText = open && (searching || (tab === 'notes' && (props.highlights.some(h => !h.text && !isLabChapterNote(h))
+    || (!phone && !props.placePage && !props.pdfOriginal && (highlights.length > 0 || chats.some(chat => chatPlace(chat)))))))
   useEffect(() => {
     if (!needsText || data) return
     let cancelled = false
@@ -226,12 +234,13 @@ export function NrContents(props: NrContentsProps) {
   const trimmed = query.trim()
   const historyLine = props.historyStatus === 'loading' ? t('contents.historyLoading') : props.historyStatus === 'unavailable' ? t('contents.historyLocal') : null
   // S7 (F132, F133): in the Bible a reference ("Prov 28") goes to its chapter.
-  const reference = bible && scope !== 'chats' ? later?.parseBibleReference(trimmed, props.sections) ?? null : null
+  const reference = useMemo(() => bible && scope !== 'chats' ? later?.parseBibleReference(trimmed, props.sections) ?? null : null, [bible, scope, later, trimmed, props.sections])
+  const openReference = useRef<(() => void) | null>(null)
   const searchBody = (): ReactNode => {
     if (!trimmed) return <p className="nr-c-quiet" data-testid="nr-search-status"><i>{t('contents.searchEmpty')}</i></p>
     if (reference && later) return <later.NrBibleSearch reference={reference} editionKey={editionKey} titles={new Map(chapters.map(chapter => [chapter.number, chapter.title]))}
       loaded={data?.chapters.find(chapter => chapter.number === reference.chapters[reference.at])?.paragraphs ?? null}
-      finished={props.finished} onSelectChapter={props.onSelectChapter} />
+      finished={props.finished} onSelectChapter={props.onSelectChapter} onOpenPassage={props.onOpenPassage} openChosen={openReference} />
     const lines: ReactNode[] = []
     // R-133: production's history line stands in the Chats scope (F131), not over the book's results (F313).
     if (scope === 'chats' && historyLine) lines.push(<p key="history" className="nr-c-quiet" data-testid="nr-search-status"><i>{historyLine}</i></p>)
@@ -307,6 +316,22 @@ export function NrContents(props: NrContentsProps) {
   const chapterTitle = (n: number) => chapters.find(chapter => chapter.number === n)?.title || 'Chapter ' + n
   function rowPage(chapter: number): string {
     return rows.find(row => row.chapter === chapter)?.page ?? ''
+  }
+  /** An entry's own page; its chapter's first page when it belongs to the whole chapter, and nothing until it is known. */
+  function entryPage(entry: { chapter: number; highlight: LabHighlight | null; chat: ChatConversation | null }): string {
+    const h = entry.highlight
+    const at = h ? isLabChapterNote(h) ? null : { paragraphIndex: h.paragraphIndex, wordIndex: h.fromWord } : chatPlace(entry.chat!)
+    const first = props.chapterPages.get(entry.chapter)
+    if (!at || first == null || props.pdfOriginal) return rowPage(entry.chapter)
+    // Where pages are printed, a share of the words can miss by a page or two: only a laid-out chapter says which it is.
+    if (props.placePage) {
+      const own = props.placePage(entry.chapter, at.paragraphIndex, at.wordIndex)
+      return own == null ? '' : labPageFolio(own)
+    }
+    const paragraphs = data?.chapters.find(chapter => chapter.number === entry.chapter)?.paragraphs
+    if (!paragraphs) return loadError ? rowPage(entry.chapter) : ''
+    const next = chapters[chapters.findIndex(chapter => chapter.number === entry.chapter) + 1]
+    return labPageFolio(nrPlacePage({ first, next: next && props.chapterPages.get(next.number), wordsPerPage: props.wordsPerPage ?? 300, paragraphs, ...at }))
   }
   const quote = (h: LabHighlight) => h.text || contentsQuote(h, data)
   const entries = useMemo(() => {
@@ -404,6 +429,7 @@ export function NrContents(props: NrContentsProps) {
   }
   const renderEntry = (entry: (typeof entries)[number]) => {
     const parts = entryParts(entry)
+    const page = nrMarking ? nrMarking.nrEntryPage(entry.highlight?.id ?? entry.chat?.card?.id, entryPage(entry)) : entryPage(entry)
     return <button type="button" key={entry.id} className="nr-c-entry" data-testid="nr-entry" data-kind={entry.kind}
       onClick={() => {
         if (entry.chat) props.onContinueConversation(entry.chat)
@@ -413,7 +439,7 @@ export function NrContents(props: NrContentsProps) {
       <span className={`nr-c-type${parts.note ? ' is-note' : ''}`} data-testid="nr-entry-type">
         {parts.ai && <span className="nr-c-ast" aria-hidden="true">⁂</span>}{parts.type}</span>
       <span className="nr-c-body">{parts.body}</span>
-      <span className="nr-c-go" data-testid="nr-entry-page">{t('nr.notes.page', { page: nrMarking ? nrMarking.nrEntryPage(entry.highlight?.id ?? entry.chat?.card?.id, rowPage(entry.chapter)) : rowPage(entry.chapter) })}</span>
+      {page && <span className="nr-c-go" data-testid="nr-entry-page">{t('nr.notes.page', { page })}</span>}
     </button>
   }
   const notesBody = (): ReactNode => {
@@ -487,7 +513,7 @@ export function NrContents(props: NrContentsProps) {
       <label className="nr-c-field"><SearchGlyph />
         <WritingLabel text="Search" />
         <input ref={inputRef} name="tc-reader-search" type="search" autoComplete="off" data-testid="nr-search-input" aria-label={bible ? t('nr.contents.search') : t('contents.searchField', { title: props.title })}
-          onKeyDown={event => { if (event.key === 'Enter' && reference) { event.preventDefault(); props.onSelectChapter(reference.chapters[reference.at]) } }}
+          onKeyDown={event => { if (event.key === 'Enter' && reference) { event.preventDefault(); openReference.current?.() } }}
           placeholder={t('contents.searchPlaceholder')} value={query} onChange={event => setQuery(event.target.value)} />
       </label>
       <button type="button" className="nr-c-icon is-close" data-testid={bible ? 'nr-close' : 'nr-panel-close'} aria-label={t('nr.contents.close')} onClick={onClose}><CloseGlyph /></button>

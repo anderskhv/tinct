@@ -128,6 +128,9 @@ button.tc-av { padding: 0; }
 .tc-r.is-bk .tc-lt { padding: 14px 0 0; }
 .tc-r.is-bk .tc-pr { margin-bottom: 14px; }
 .tc-v { color: var(--tc-sec); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* The free month's words are longer than a phone's row: they take a second line, and "Account" keeps its own. */
+.tc-r.is-plan .tc-l { flex: 1 0 auto; }
+.tc-r.is-plan .tc-v { min-width: 0; padding: 10px 0; white-space: normal; text-align: right; }
 .tc-v b { color: var(--tc-ink); font-weight: 600; }
 .tc-chev { width: 8px; height: 14px; flex: none; color: var(--tc-ter); margin-left: -2px; }
 .tc-chev svg { width: 8px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; display: block; }
