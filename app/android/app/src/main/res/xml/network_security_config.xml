@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Production (app.tinct.reader): HTTPS only. Every host the app loads
+     (tinct.app, Supabase, Stripe, Wikimedia) is HTTPS. The review build
+     replaces this file from src/debug to allow the emulator's 127.0.0.1. -->
+<network-security-config>
+  <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

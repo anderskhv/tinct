@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Review build (app.tinct.reader.review) only: replaces main's file of the
+     same name. Emulator acceptance serves synthetic book packs over adb reverse
+     on http://127.0.0.1 (NativeBooksPlugin.testOrigin, debug only). -->
 <network-security-config>
   <base-config cleartextTrafficPermitted="false" />
   <domain-config cleartextTrafficPermitted="true">

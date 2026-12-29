@@ -12,10 +12,9 @@ const config: CapacitorConfig = {
     // url: 'http://192.168.1.X:3001',
     androidScheme: 'https',
   },
-  android: {
-    // Allow mixed content for audio from R2 CDN
-    allowMixedContent: true,
-  },
+  // No android.allowMixedContent: audio, covers and books all load over HTTPS
+  // (audio through tinct.app/api/audio-file, see src/utils/audioUrl.ts), so the
+  // WebView keeps its default of blocking http subresources on the https page.
   plugins: {
     App: {
       // Handle back button on Android
