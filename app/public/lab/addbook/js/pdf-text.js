@@ -179,7 +179,7 @@
       });
       const left = columnLeft(ordered, body);
       const labels = stackedLabels(ordered, body, left);
-      const foot = rules >= 11 ? footNotes(ordered, ordered.some(r => fullSize(r, body)) || !local ? body : local, open, loose) : null;
+      const foot = rules >= 11 ? footNotes(ordered, ordered.some(r => fullSize(r, body)) || !local ? body : local, open, loose, scanned ? null : p) : null;
       let inFoot = false, caption = null, bodySeen = false;
       const start = out.length;
       for (let [i, r] of ordered.entries()) {
@@ -265,15 +265,21 @@
   // number on; and the lines above that one, or alone at the foot, that carry on a note of the page before. The number is a
   // note's when the page's text carries it raised, or when it follows the last note's (numbers may begin again at 1), so
   // "1990 and GNP" or "24 percent of …" opening a line of a note is no new note.
+  // A note ends at a gap of two lines without a number after it. Where little more than a title and its authors stand on a
+  // document's first page, the small lines under them are affiliations and the abstract: notes stand in its lowest quarter
+  // alone. So does a note 1 that is not raised in the text, and a "1" in a text without raised numbers. A note that ended with
+  // a full stop runs on over the page right above the next one, or at the text's margin down to the foot of the last notes.
   // `open`: the last note so far. -> index in `ordered` -> the note's number or sign, or null for a line running on.
   const fullSize = (r, body) => !r.figure && r.size > body.size * 0.93 && r.words >= 4;
-  const NOTE_OPENS = /^(\d{1,3}(?!\d)|[*†‡§¶]{1,3})[.)]?\s*(?=["“‘'(\[]*\p{L}|\d)/u;
+  const NOTE_OPENS = /^(\d{1,3}(?!\d)|[*†‡§¶]{1,3})(?:[.)]?\s*(?=["“‘'(\[]*\p{L})|[.)]?\s+(?=\d{2}))/u;
   const SCAN_NOTE = /^(?:[*†‡§¶^•»«]{1,2}|\d{1,3}[*'’"]?|\d?[*?])\s*(?=["“‘'(\[]*\p{Lu}|\d?[IVX]+,)/u;
   const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-  function footNotes(ordered, body, open, loose) {
+  function footNotes(ordered, body, open, loose, printed) {
     const out = new Map(), columns = new Map();
     ordered.forEach((r, i) => { const k = String(r.col); if (!columns.has(k)) columns.set(k, []); columns.get(k).push(i) });
     if (!ordered.some(r => fullSize(r, body))) { open.unfinished = false; return out }
+    const low = r => !printed || r.y - printed.y0 <= printed.h * 0.25;
+    const titled = printed?.n === 1 && ordered.filter(r => fullSize(r, body) && r.size < body.size * 1.07 && r.words >= 6).length < 4;
     const raised = new Set();
     for (const r of ordered) if (r.size > body.size * 0.93) {
       for (const m of r.text.matchAll(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g)) raised.add(Number(m[0].replace(/./g, c => RAISED.indexOf(c))));
@@ -290,7 +296,7 @@
         // mark ("'I have consulted …") only on a line set in from the others.
         const at = tail.map(i => ordered[i]), edge = Math.min(...at.filter(r => r.words >= 4).map(r => r.x));
         const opens = r => FOOTNOTE_MARK.test(r.text) || SCAN_NOTE.test(r.text) || (/^["'’]{1,2}\s?\p{Lu}/u.test(r.text) && r.x > edge + r.size * 0.5);
-        let first = at.findIndex(opens);
+        let first = at.findIndex(r => opens(r) && (low(r) || (!titled && !/^\d{1,3}(?:[.)]|\s)/.test(r.text))));
         if (first < 0) continue;
         any = true;
         const before = at.slice(0, first);
@@ -302,9 +308,9 @@
       let last = null;
       tail.forEach((i, k) => {
         const m = NOTE_OPENS.exec(ordered[i].text);
-        if (!m) return;
+        if (!m || (titled && !low(ordered[i]))) return;
         const sign = !/\d/.test(m[1]), value = sign ? m[1] : Number(m[1]);
-        const next = last === null ? (raised.has(value) || (!sign && (value === 1 || (open.last !== null && value > open.last && value <= open.last + 3))))
+        const next = last === null ? (raised.has(value) || (!sign && ((value === 1 && printed && low(ordered[i]) && !/^1[.)]/.test(ordered[i].text)) || (open.last !== null && value > open.last && value <= open.last + 3))))
           : sign ? raised.has(value) : typeof last !== 'number' || (value > last && (value <= last + 2 || raised.has(value)));
         if (next && value !== 0) { marks.set(k, value); last = value }
       });
@@ -316,13 +322,20 @@
         let k = start;
         while (k > 0 && same(tail[k - 1]) && (k === tail.length || gap(k) < size * 1.7)) k--;
         const opener = ordered[tail[k]], above = from + k > 0 ? ordered[list[from + k - 1]] : null;
-        if (k < start && (/^[\p{Ll}\d(]/u.test(opener.text) || open.broken || !above || above.y - opener.y > size * 1.7)) start = k;
+        // At the text's own margin, down to where the last page's notes ended: a quotation is set in, or ends higher.
+        const run = tail.slice(k, start).map(i => ordered[i]), margin = Math.min(...list.map(i => ordered[i]).filter(r => fullSize(r, body)).map(r => r.x));
+        const atFoot = start === tail.length && run.length > 0 && Math.abs(run.at(-1).y - open.foot) < size * 2 && Math.min(...run.map(r => r.x)) < margin + size * 0.5;
+        if (k < start && (open.broken || ((atFoot || (start < tail.length && gap(start) < size * 1.7)) && (/^[\p{Ll}\d(]/u.test(opener.text) || !above || above.y - opener.y > size * 1.7)))) start = k;
       }
       if (start >= tail.length) continue;
       any = true;
-      tail.slice(start).forEach((i, k) => out.set(i, marks.get(start + k) ?? null));
-      const end = ordered[tail.at(-1)];
-      Object.assign(open, { last: typeof last === 'number' ? last : open.last, size, broken: !TERMINAL.test(end.text) });
+      let inside = true, end = null;
+      for (let k = start; k < tail.length; k++) {
+        if (marks.has(k)) inside = true;
+        else if (k > start && gap(k) > ordered[tail[k]].size * 2) inside = false;
+        if (inside) { out.set(tail[k], marks.get(k) ?? null); end = ordered[tail[k]] }
+      }
+      Object.assign(open, { last: typeof last === 'number' ? last : open.last, size, foot: end.y, broken: !TERMINAL.test(end.text) });
     }
     open.unfinished = any;
     return out;

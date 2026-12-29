@@ -76,6 +76,32 @@ describe('footnotes at the foot of a page', () => {
     expect(notes.match(/Ibid/g)).toHaveLength(6)
     expect(notesOf(convert(pages, 10)).join(' ')).not.toContain('circle of the older men')
   })
+  const small = (texts: string[], top: number, x = 72) => texts.map((text, i) => at(text, x, top - i * 10, 8))
+  const rest = (n: number) => page(n, column(prose(40, n), 720))
+  const council = 'Minutes of the council, the second book.'
+  const noted = (n: number) => page(n, [...column(prose(30, n), 720), ...marked('and the lamps were lit.', '1', 325), ...note('1', council, 60)])
+  it('take no abstract, exercises, axis numbers or later paragraph with them', () => {
+    const named = (name: string, number: string, x: number) => { const item = at(name, x, 670); return [item, at(number, x + item.width, 673.5, 6)] }
+    const title = [at('Lamps of the outer harbour in winter', 150, 700, 16), ...named('A. Keeper', '1', 200), ...named('B. Warden', '2', 300),
+      at('1', 150, 653, 5), at('Department of Lamps, Harbour University', 156, 650, 8), at('2', 150, 641, 5), at('School of Oil, Southern College', 156, 638, 8), ...small(prose(12), 620, 90)]
+    expect(notesOf(convert([page(1, title), rest(2), rest(3)]))).toEqual([])
+    const exercises = page(1, [...column(prose(18), 720), ...small(['1. Show that the lamps burn as long as the oil lasts, and say what it cost.', '2. Find the cost of oil for a quarter when two of the lamps have failed.', '3. How many men are needed to tend them, if each may sleep?'], 440)])
+    expect(notesOf(convert([exercises, noted(2), rest(3)]))).toEqual([`1 ${council}`])
+    expect(notesOf(convert([exercises, rest(2), rest(3)]))).toEqual([])
+    expect(bodyOf(convert([exercises, noted(2), rest(3)])).join(' ')).toMatch(/1\. Show that.*2\. Find the cost.*3\. How many men/)
+    const axis = page(1, [...column(prose(18), 720), ...marked('and the lamps were lit.', '1', 480), ...small(['1.0 0.9 0.8 0.7 0.6 0.5', 'the price of oil in every quarter of the year as the clerk has entered it'], 160)])
+    expect(notesOf(convert([axis, noted(2), rest(3)]))).toEqual([`1 ${council}`])
+    const later = page(1, [...column(prose(10), 720), ...marked('and the lamps were lit.', '1', 580), ...note('1', council, 560), ...small(prose(30, 4), 500)])
+    expect(notesOf(convert([later, rest(2), rest(3)]))).toEqual([`1 ${council}`])
+  })
+  it('that ended run on over the page at its foot, and take no quotation there', () => {
+    const first = page(1, [...column(prose(30), 720), ...marked('and the lamps were lit.', '1', 325), ...note('1', council, 60)])
+    const next = (lines: Item[]) => notesOf(convert([first, page(2, [...column(prose(30, 2), 720), ...lines]), rest(3)]))
+    const said = ['The clerk copied them out fair in the spring, when the ships had come and there was time for it,', 'and gave them to the town.']
+    expect(next(small(said, 70))).toEqual([`1 ${council} ${said.join(' ')}`])
+    expect(next(small(said, 300))).toEqual([`1 ${council}`])
+    expect(next(small(said, 70, 96))).toEqual([`1 ${council}`])
+  })
 })
 
 describe('text of its own size', () => {
