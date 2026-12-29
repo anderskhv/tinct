@@ -52,7 +52,12 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
       return list
     }, hex)
     const shown = async () => (await reader(true)).evaluate(() => { const lab = document.querySelector('[data-testid="lab-root"]'); return `${lab.dataset.chapter}:${lab.dataset.place}` })
-    const turn = async times => { for (let i = 0; i < times; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1300) } }
+    // While the book still opens a key only ends the motion (MOTION.md 0.6): on a slow machine the first turns were lost to it.
+    const opened = async () => {
+      for (const end = Date.now() + 40000; Date.now() < end; await page.waitForTimeout(50)) if (await (await reader(true)).evaluate(() => !window.__tinctOpening).catch(() => false)) return
+      throw new Error('the opening never ended')
+    }
+    const turn = async times => { await opened(); for (let i = 0; i < times; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1300) } }
     const link = async (book, chapter) => { await page.goto(`${origin}/reader?sharedReader=1&newReader=1&book=${book}&chapter=${chapter}`); await reader(true); await page.waitForTimeout(2500) }
     const tap = async id => {
       const cover = id === 'own' ? page.locator('button:visible, a:visible').filter({ hasText: 'The Span of Accounts' }).or(page.locator('[aria-label*="The Span of Accounts"]:visible')).first() : page.locator(`#shelves canvas[data-book="${id}"]`).first()

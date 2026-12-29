@@ -190,12 +190,32 @@ Each step reports `ok`, `failed` or `skipped`. Every step is idempotent.
    no reporter: ON DELETE SET NULL) (all exported too;
    a not-yet-created table counts as empty). It runs **only if every earlier step succeeded**, so the
    account and its email check survive for a re-run.
-6. **Sweep and verify:** once sign-in is impossible, the Durable Object, KV
+6. **Mark** (step `mark:account-deleted`): the account's reader-position object
+   keeps one row, a date 8 days ahead, and nothing else. Until then the shared
+   sign-in check (`app/src/worker/lib/deletedAccounts.ts`) refuses the account's
+   old tokens on every route with 401 `reason: "account_deleted"`, and a device
+   that gets it signs itself out and wipes what it kept
+   (`app/src/services/accountDeleted.ts`). The row removes itself. If the check
+   cannot be made, the request is let in; the position object still refuses.
+7. **Sweep and verify:** once sign-in is impossible, the Durable Object, KV
    and R2 steps run again, catching anything a still-open tab or an in-flight alarm
    wrote meanwhile. Then every table is checked for leftover rows.
 
 A re-run after the account is gone returns `accountAlreadyDeleted: true` and
 only clears leftovers keyed by that id (no email check is possible then).
+
+Accounts deleted before the mark existed (28 Dec 2026) may have had a place
+saved again by another device. A re-run clears it. The account is no longer in
+the Accounts table, so run this in the browser console on `/admin/metrics`,
+signed in as an admin:
+
+```js
+const token = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => /^sb-.*-auth-token$/.test(k)))).access_token
+const result = await (await fetch('/api/admin/delete-user', { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: '<uuid>', confirmEmail: 'gone@tinct.app' }) })).json()
+console.log(result.ok, result.accountAlreadyDeleted, result.steps)
+```
+
+It must print `true true`.
 
 The email check applies to every account, admins included. There is no
 override.
@@ -220,7 +240,10 @@ override.
 - **Signed-out data:** anonymous AI usage rows are keyed by a hashed network
   key, not the account, and cannot be attributed to the reader.
 - **Data on the reader's own devices** (browser storage, the Android app):
-  stays until the reader signs out, clears site data or uninstalls. Say so in
+  another device wipes itself the first time it reaches Tinct with a token that
+  still works. One that stays closed until its token has expired (about an hour)
+  is only signed out: what it kept stays until the reader signs out, clears
+  site data or uninstalls. Say so in
   the confirmation reply.
 - **Backups:** Supabase point-in-time backups roll off on their own schedule.
 

@@ -281,8 +281,9 @@ function heroKicker(text){const k=$('hero-author');k.textContent=text;k.hidden=!
 function heroContinues(){return window.__library2Reading?.reading.some(b=>b.bookId===featured.id)||(newReaderOn()&&window.__tinctLibraryTwoReading?.hasReadingPlace?.(featured.id));}
 function updateHeroAction(){const continuing=heroContinues();$('read-featured').firstChild.textContent=continuing?'Continue':'Read';}
 async function openFeatured(){
- if(!heroContinues()){openBook(featured,$('hero-book').querySelector('canvas'));return;}
  const button=newReaderOn()?$('read-featured'):null;
+ // A first opening leaves this page a second or more after the tap: the button shows it was taken until the page goes, or the book could not open.
+ if(!heroContinues()){button?.setAttribute('aria-busy','true');await openBook(featured,$('hero-book').querySelector('canvas'));if(!newOpening&&!leaving)button?.removeAttribute('aria-busy');return;}
  if(button?.getAttribute('aria-busy')==='true')return;
  button?.setAttribute('aria-busy','true');
  try{
