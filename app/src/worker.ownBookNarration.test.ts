@@ -54,7 +54,8 @@ function coordinator() {
     getByName: (name: string) => {
       names.push(name)
       return {
-        claim: async (token: string) => { if (held.has(name)) return false; held.set(name, token); return true },
+        claim: async (token: string) => { if (held.has(name) && held.get(name) !== token) return false; held.set(name, token); return true },
+        renew: async (token: string) => held.get(name) === token,
         release: async (token: string) => { if (held.get(name) === token) held.delete(name) },
         reserve: async (day: string, bytes: number, daily: number, monthly: number) => {
           const map = rows(name)
@@ -348,6 +349,51 @@ describe('own-book narration: ceilings', () => {
     expect(res).toEqual({ status: 429, json: { error: 'Narration limit reached', reason: 'own_book_pool' } })
     expect(w.coord.total(`own-user:${A}`)).toBe(0)
     expect(w.providerCalls).toEqual([])
+  })
+})
+
+describe('own-book narration: one maker for a sentence group', () => {
+  it('never pays for a group another maker took during a long reservation, and gives the reservation back', async () => {
+    const w = setup()
+    const inner = w.coord.namespace.getByName
+    w.coord.namespace.getByName = name => ({ ...inner(name), renew: async () => false })
+    const res = await ensure(w, { mode: 'next', paragraphs: [{ index: 0, text: PARAGRAPHS[0] }] })
+    expect(w.providerCalls).toEqual([])
+    expect(w.coord.total(`own-user:${A}`)).toBe(0)
+    expect(w.coord.total('own-budget:2026-10')).toBe(0)
+    expect(res.json.paragraphs[0]).toMatchObject({ status: 'pending', retryAfterMs: 1000 })
+    expect(res.json.paragraphs[0].failure).toBeUndefined()
+  })
+
+  it.each([['a slow write', 46_000, 1], ['a coordinator that fails before paying', 0, 0]] as const)('%s: never paid for twice, and no reservation left behind', async (_what, writeMs, paid) => {
+    const w = setup()
+    const inner = w.env.NARRATION_COORDINATOR!
+    const debits: Record<string, number> = {}
+    let lease: { token: string; until: number } | null = null
+    w.env.NARRATION_COORDINATOR = { getByName: (name: string) => {
+      const reserve = async (_day: string, bytes: number) => { debits[name] = (debits[name] ?? 0) + bytes; return true }
+      return { ...inner.getByName(name), reserve, reserveMonth: reserve,
+        refund: async (_day: string, bytes: number) => { debits[name] -= bytes },
+        claim: async (token: string, ms: number) => { if (lease && lease.until > w.clock.now && lease.token !== token) return false; lease = { token, until: w.clock.now + ms }; return true },
+        renew: async (token: string, ms: number) => { if (!paid) throw new Error('unavailable'); if (lease?.token !== token) return false; lease.until = w.clock.now + ms; return true },
+        release: async (token: string) => { if (lease?.token === token) lease = null } }
+    } } as unknown as DurableObjectNamespace
+    const store = w.env.USER_BOOKS! as unknown as { put: (...args: unknown[]) => Promise<unknown> }
+    const put = store.put.bind(store)
+    let writing = false
+    store.put = async (...args) => {
+      if (!writing) {
+        // A second reader comes while the first one's recording is still being written.
+        writing = true
+        w.clock.now += writeMs
+        await ensure({ ...w, ctx: { ...w.ctx, waited: [] } } as typeof w, { mode: 'next', paragraphs: [{ index: 0, text: PARAGRAPHS[0] }] })
+      }
+      return put(...args)
+    }
+    const answer = await ensure(w, { mode: 'next', paragraphs: [{ index: 0, text: PARAGRAPHS[0] }] })
+    expect(w.providerCalls).toHaveLength(paid)
+    expect(answer.json.paragraphs[0].status).toBe(paid ? 'ready' : 'pending')
+    if (!paid) expect(Object.values(debits)).toEqual([0, 0])
   })
 })
 

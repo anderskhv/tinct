@@ -60,6 +60,72 @@ describe('useNarrationPrefetch', () => {
     await waitFor(() => expect(h.calls.filter(call => call.chapter === 2).length).toBeGreaterThan(0))
   })
 
+  it('goes on past the opening as the chapter heard runs out: both together never over the window', async () => {
+    vi.useFakeTimers()
+    try {
+      const made = new Set<number>()
+      const onPrepared = vi.fn()
+      const ensureImpl = vi.fn(async (request: { paragraphs: Array<{ index: number }> }) => {
+        // Forty paragraphs of 8 seconds, one made a round.
+        const next = request.paragraphs.find(p => p.index < 40 && !made.has(p.index))
+        if (next) made.add(next.index)
+        return request.paragraphs.map(({ index }) => index >= 40 ? { paragraph: index, status: 'failed', textHash: '', reason: 'unknown_paragraph' } : {
+          paragraph: index, status: made.has(index) ? 'ready' : 'pending', textHash: `h${index}`, chunkCount: 1, readyChunks: made.has(index) ? 1 : 0,
+          chunks: [{ index: 0, wordFrom: 0, wordTo: 5, ready: made.has(index), duration: 8 }],
+        }) as NarrationParagraphResult[]
+      })
+      const h = harness({ currentParagraph: 31, remainingSeconds: 100, ensureImpl: ensureImpl as never, onPrepared })
+      await vi.advanceTimersByTimeAsync(10_000)
+      // The opening as before, and no more while the chapter heard fills the window by itself.
+      expect([...made]).toEqual([0, 1, 2])
+      for (const remainingSeconds of [60, 40, 20, 5]) {
+        h.rerender({ ...h.base, remainingSeconds })
+        await vi.advanceTimersByTimeAsync(5_000)
+        expect(remainingSeconds + (made.size - 1) * 8).toBeLessThan(90)
+        expect(remainingSeconds + made.size * 8).toBeGreaterThanOrEqual(90)
+      }
+      expect([...made]).toEqual([...made].sort((a, b) => a - b))
+      expect((onPrepared.mock.calls.at(-1)![1] as NarrationParagraphResult[]).filter(result => result.status === 'ready')).toHaveLength(made.size)
+      // A pause makes nothing; Play goes on from there, and the opening is not asked for again.
+      const paused = made.size
+      h.rerender({ ...h.base, active: false, remainingSeconds: 5 })
+      await vi.advanceTimersByTimeAsync(5_000)
+      expect(made.size).toBe(paused)
+      const before = ensureImpl.mock.calls.length
+      h.rerender({ ...h.base, active: true, remainingSeconds: 0 })
+      await vi.advanceTimersByTimeAsync(5_000)
+      expect(made.size * 8).toBeGreaterThanOrEqual(90)
+      expect((made.size - 1) * 8).toBeLessThan(90)
+      expect(ensureImpl.mock.calls.slice(before).every(([request]) => request.paragraphs[0].index >= paused)).toBe(true)
+      // The reader stops: nothing more is made.
+      const size = made.size
+      h.rerender({ ...h.base, active: false, remainingSeconds: 0 })
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(made.size).toBe(size)
+    } finally { vi.useRealTimers() }
+  })
+
+  it('waits while the player has three requests out, and counts as one itself', async () => {
+    vi.useFakeTimers()
+    try {
+      let out = 3
+      const requestRef = { current: 0 }
+      let answer = () => {}
+      const ensureImpl = vi.fn(async () => { await new Promise<void>(resolve => { answer = resolve }); return [ready(0, 2), ready(1, 2), ready(2, 2)] })
+      const h = harness({ currentParagraph: 31, ensureImpl: ensureImpl as never, requestsOut: () => out, requestRef })
+      await vi.advanceTimersByTimeAsync(5_000)
+      expect(ensureImpl).not.toHaveBeenCalled()
+      out = 2
+      await vi.advanceTimersByTimeAsync(500)
+      expect(ensureImpl).toHaveBeenCalledTimes(1)
+      expect(requestRef.current).toBe(1)
+      answer()
+      await vi.advanceTimersByTimeAsync(100)
+      expect(requestRef.current).toBe(0)
+      h.unmount()
+    } finally { vi.useRealTimers() }
+  })
+
   it('does nothing when the pilot is off or no voice is known', async () => {
     const off = harness({ active: false })
     await new Promise(resolve => setTimeout(resolve, 20))

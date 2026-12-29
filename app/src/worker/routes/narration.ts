@@ -3,6 +3,7 @@ import { CHECK_GUEST_KEY, WARM_GUEST_KEY, ledgerGuestKey, narrationCostUsd, reco
 import { bibleBookTransition } from '../../narration/bookTransition'
 import { editionHold, TEMPORARY_HOLD_NOTICE } from '../../data/editionAvailability'
 import { isEditionWithheld } from '../../data/withheldEditions'
+import { keepMaking, NARRATION_LEASE_MS, NARRATION_WRITE_LEASE_MS } from '../lib/narrationLease'
 import { verifyReleaseWarmRequest } from '../../narration/narrationReleaseAuth'
 import { grokWordSegments, type GrokTimingEnvelope } from '../../narration/grokTimestamps'
 import { estimatedNarrationSeconds, listenTrialSlot, returnListenTrial, takeListenTrial, LISTEN_TRIAL_USED_CODE, type ListenTrialSlot } from '../lib/listenTrial'
@@ -259,7 +260,7 @@ async function routeNarration(request: Request, env: NarrationEnv, ctx: Executio
   switch (sub) {
     case 'voices': return handleVoices(request, env)
     case 'chapter': return handleChapter(request, env, deps)
-    case 'ensure': return handleEnsure(request, env, ctx, deps, 'reader')
+    case 'ensure': return keepMaking(ctx, hold => handleEnsure(request, env, ctx, deps, 'reader', hold))
     case 'prepare': return new Response(null, { status: 204 }) // Opening/browsing must never synthesize.
     case 'warm': return handleEnsure(request, env, ctx, deps, 'warm')
     case 'listen': return handleListen(request, env, ctx, deps)
@@ -807,7 +808,7 @@ export interface NarrationSynthesisResult {
 }
 
 export class NarrationProviderError extends Error {
-  constructor(message: string, readonly code: 'provider_auth' | 'provider_payment' | 'provider_unavailable' | 'provider_rejected' | 'provider_empty' | 'storage_failed' | 'budget_exhausted', readonly status?: number) {
+  constructor(message: string, readonly code: 'provider_auth' | 'provider_payment' | 'provider_unavailable' | 'provider_rejected' | 'provider_empty' | 'storage_failed' | 'budget_exhausted' | 'lease_lost', readonly status?: number) {
     super(message)
   }
 }
@@ -1086,7 +1087,7 @@ type EnsureParagraphResult =
   | { paragraph: number; status: 'text_mismatch'; textHash: string }
   | { paragraph: number; status: 'failed'; textHash: string; reason: string; retryAfterMs?: number; detail?: string }
 
-async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionContext, deps: NarrationDeps, caller: 'reader' | 'prepare' | 'warm'): Promise<Response> {
+async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionContext, deps: NarrationDeps, caller: 'reader' | 'prepare' | 'warm', hold?: () => void): Promise<Response> {
   const handlerStartedAt = Date.now()
   if (request.method !== 'POST') return jsonResponse({ error: 'Method not allowed' }, 405, request)
   if (caller === 'warm' && !deps.warmAuthorized) return jsonResponse({ error: 'Forbidden' }, 403, request)
@@ -1344,7 +1345,8 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
       const lockToken = `${now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
       if (config.provider === 'grok') {
         // Strongly consistent per-identity lease: fail closed, never pay twice.
-        const claimed = await env.NARRATION_COORDINATOR!.getByName('chunk:' + identity.hash).claim(lockToken)
+        hold?.()
+        const claimed = await env.NARRATION_COORDINATOR!.getByName('chunk:' + identity.hash).claim(lockToken, NARRATION_LEASE_MS)
         if (!claimed) { await giveBackGuest(); extra.retryAfterMs = 1000; break }
         // A previous holder may have published between our probe and claim.
         const arrived = await readReadyChunk(bucket, config.provider, chunk.index, chunk, identity.hash, textHash)
@@ -1370,9 +1372,15 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
               // The pool's own day first, then the shared month; a refused month gives the day back.
               const poolDay = coordinator.getByName(`budget-${pool}-day:${today.slice(0, 7)}`)
               if (!await poolDay.reserve(today, textBytes, dailyLimit, Number.MAX_SAFE_INTEGER)) return false
-              if (await coordinator.getByName('budget:' + today.slice(0, 7)).reserve(today, textBytes, config.monthlyBytes, config.monthlyBytes)) return true
-              await poolDay.refund(today, textBytes)
-              return false
+              const month = coordinator.getByName('budget:' + today.slice(0, 7))
+              if (!await month.reserve(today, textBytes, config.monthlyBytes, config.monthlyBytes)) {
+                await poolDay.refund(today, textBytes)
+                return false
+              }
+              // Last before paying: a reservation that took long may have outlived the lease.
+              if (await coordinator.getByName('chunk:' + identity.hash).renew(lockToken, NARRATION_LEASE_MS).catch(() => false)) return true
+              await Promise.all([poolDay.refund(today, textBytes), month.refund(today, textBytes)])
+              throw new NarrationProviderError('Another maker has this group', 'lease_lost')
             },
           })
           : config.provider === 'google'
@@ -1388,6 +1396,7 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
           })
         // The provider has billed these characters whether or not validation passes.
         if (config.provider === 'grok') {
+          await env.NARRATION_COORDINATOR!.getByName('chunk:' + identity.hash).renew(lockToken, NARRATION_WRITE_LEASE_MS).catch(() => false)
           recordAiUsage(env as LedgerEnv, ctx, ledger, {
             feature: 'narration_generate', provider: 'xai', model: config.model, chars: chunk.text.length,
             cache_hit: false, book_id: bookId, cost_usd: narrationCostUsd(chunk.text.length),
@@ -1473,6 +1482,8 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
         const fail = error instanceof NarrationProviderError ? error : new NarrationProviderError(String((error as Error)?.message || error), 'storage_failed')
         // Nothing was made for the guest: the reserved seconds go back.
         await giveBackGuest()
+        // Another maker has it: its recording is waited for, as when the claim is refused.
+        if (fail.code === 'lease_lost') { extra.retryAfterMs = 1000; break }
         // Only the provider being down (network failure, 5xx) counts toward
         // the breaker; our own storage errors, rejections and 429s do not.
         const providerDown = fail.code === 'provider_unavailable' && (fail.status === undefined || fail.status >= 500)
