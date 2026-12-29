@@ -4,6 +4,7 @@
  * the book's list of notes; nothing of the text, its words or its places changes.
  */
 import type { PlacedFootnote } from '../labFootnotes'
+import { isPower } from './noteMarks'
 import type { UserBookChapter } from './userEdition'
 
 type NotedChapter = Pick<UserBookChapter, 'number' | 'paragraphs' | 'pages' | 'pageBreaks' | 'notes'>
@@ -12,17 +13,23 @@ interface Note { number: number; page: number; text: string }
 const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 /** A word that ends in one raised number: after a mark of print, or on a word of two letters or more ("m²" is a power). */
 const MARKED = /(?:\p{L}{2}|\d{4}|[.,;:!?…)\]”’"'»])([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,3})[.,;:!?…)\]”’"'»—]*$/u
-/** A measure or a function to the second or third power ("50 cm²", "sin²"), or a plain figure ("1000²"): no note. */
-const POWER = /(?:(?:^|[^\p{L}])(?:[kcdmnµμ]m|ft|in|yd|mi|sec|sin|cos|tan|log|ln)|\d)[²³][.,;:!?…)\]”’"'»—]*$/iu
+/** "50 cm²", "E = mc²", "(x + y)²", and any plain figure to the second or third ("1000²"): no note. */
+const power = (word: string, raised: string): boolean => {
+  const base = word.slice(0, word.lastIndexOf(raised))
+  return isPower(base, raised) || (/^[²³]$/.test(raised) && /\d$/.test(base))
+}
 /** "12. Locke", "12) Locke", "12 Locke", "12Locke", and "12, Locke" where the point was misread; not "1958 was", "1.5 m" or "10-fold". */
 const NOTE = /^(\d{1,3})(?!\d)(?:[.)](?!\d)\s*|,\s+(?=\D)|\s+|(?=[\p{Lu}“‘"'(\[]))(?=\S)/u
 /** A note whose number was read as letters: "V7. Strauss". */
 const UNREAD = /^\S{1,3}[.,]\s+(?=\S)/
 const HEADING = /^(?:end|foot)?notes\W*$/i
 
+/** The page a paragraph ends on. */
+const endPage = (chapter: NotedChapter, paragraph: number): number | undefined =>
+  (chapter.pageBreaks ?? []).reduce((page, [at, , next]) => at === paragraph ? next : page, chapter.pages?.[paragraph])
 /** The notes begin on a page the text runs on past: gathered from the pages' feet (a text read from page images, ocrEdition.ts), not a list printed at the end. */
 const turnsBack = (chapter: NotedChapter, at: number): boolean => {
-  const first = chapter.pages?.[at + 1], last = chapter.pages?.[at - 1]
+  const first = chapter.pages?.[at + 1], last = endPage(chapter, at - 1)
   return first !== undefined && last !== undefined && first < last
 }
 /** Where a chapter's notes begin: as the conversion recorded, or under the heading of a list. Its length: none. */
@@ -35,7 +42,7 @@ const fromFeet = (chapter: NotedChapter): boolean => chapter.notes === undefined
 /** A text read from page images before its notes' beginning was recorded: notes that begin on the text's last page may be that page's own or a list. */
 const unsure = (chapter: NotedChapter): boolean => {
   const at = notesFrom(chapter)
-  return chapter.notes === undefined && at < chapter.paragraphs.length && !turnsBack(chapter, at) && chapter.pages?.[at + 1] === chapter.pages?.[at - 1]
+  return chapter.notes === undefined && at < chapter.paragraphs.length && !turnsBack(chapter, at) && chapter.pages?.[at + 1] === endPage(chapter, at - 1)
 }
 
 function notesOf(chapter: NotedChapter): Note[] {
@@ -66,7 +73,7 @@ function marksOf(chapter: NotedChapter): Array<{ number: number; paragraphIndex:
   return chapter.paragraphs.slice(0, notesFrom(chapter)).flatMap((text, paragraphIndex) => !/[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(text) ? [] :
     text.split(/\s+/).filter(Boolean).flatMap((word, wordIndex) => {
       const mark = MARKED.exec(word)
-      return mark && !POWER.test(word) ? [{ number: Number(mark[1].replace(/./g, digit => String(RAISED.indexOf(digit)))), paragraphIndex, wordIndex }] : []
+      return mark && !power(word, mark[1]) ? [{ number: Number(mark[1].replace(/./g, digit => String(RAISED.indexOf(digit)))), paragraphIndex, wordIndex }] : []
     }))
 }
 
