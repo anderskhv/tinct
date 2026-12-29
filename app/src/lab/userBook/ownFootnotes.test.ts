@@ -59,8 +59,7 @@ describe('an own PDF\'s note numbers', () => {
     const wrapped = { number: 1, paragraphs: ['The lamps were lit.\u00b9 The town slept on until the day.\u00b2', 'Notes', '1. The council\u2019s book.', '2. Ibid.', '3. The clerk\u2019s letter.'], pages: [1, 2, 2, 2, 2], pageBreaks: [[0, 6, 2]] as Array<[number, number, number]> }
     expect(placeOwnFootnotes([wrapped], 1, true)).toEqual([])
   })
-  it('are no square centimetres, functions or plain figures', () => {
-    const chapter = { number: 1, notes: 1, paragraphs: ['Area 50 cm\u00b2, 3 km\u00b2. Then sin\u00b2 and 1000\u00b2 and kg/cm\u00b2, E=mc\u00b2 and (x+y)\u00b2.', 'Notes', '2 The council\u2019s book.'], pages: [1, 1, 1] }
-    expect(opened([chapter])).toEqual([])
+  it.each(['cm\u00b2', 'km\u00b2.', 'KM\u00b2.', 'CM\u00b2', 'sin\u00b2', 'SIN\u00b2', '1000\u00b2', 'kg/cm\u00b2', 'E=mc\u00b2', '(x+y)\u00b2'])('are no power: %s', word => {
+    expect(opened([{ number: 1, notes: 1, paragraphs: [`It is 50 ${word}`, 'Notes', '2 The council\u2019s book.'], pages: [1, 1, 1] }])).toEqual([])
   })
 })

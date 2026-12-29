@@ -13,10 +13,10 @@ interface Note { number: number; page: number; text: string }
 const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 /** A word that ends in one raised number: after a mark of print, or on a word of two letters or more ("m²" is a power). */
 const MARKED = /(?:\p{L}{2}|\d{4}|[.,;:!?…)\]”’"'»])([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,3})[.,;:!?…)\]”’"'»—]*$/u
-/** "50 cm²", "E = mc²", "(x + y)²", and any plain figure to the second or third ("1000²"): no note. */
+/** "50 cm²", "AREA 30 KM²", "E = mc²", "(x + y)²", and any plain figure to the second or third ("1000²"): no note. */
 const power = (word: string, raised: string): boolean => {
   const base = word.slice(0, word.lastIndexOf(raised))
-  return isPower(base, raised) || (/^[²³]$/.test(raised) && /\d$/.test(base))
+  return isPower(base, raised) || isPower(base.toLowerCase(), raised) || (/^[²³]$/.test(raised) && /\d$/.test(base))
 }
 /** "12. Locke", "12) Locke", "12 Locke", "12Locke", and "12, Locke" where the point was misread; not "1958 was", "1.5 m" or "10-fold". */
 const NOTE = /^(\d{1,3})(?!\d)(?:[.)](?!\d)\s*|,\s+(?=\D)|\s+|(?=[\p{Lu}“‘"'(\[]))(?=\S)/u
