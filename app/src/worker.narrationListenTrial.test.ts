@@ -94,7 +94,7 @@ function setup(options: { usage?: boolean; env?: Partial<NarrationEnv>; reserve?
     AI_LEDGER_SALT: 'salt',
     AUDIO_BUCKET: new FakeR2() as unknown as R2Bucket,
     RATE_LIMIT: new FakeKV() as unknown as KVNamespace,
-    NARRATION_COORDINATOR: { getByName: () => ({ claim: async () => true, release: async () => {}, reserve: async () => options.reserve !== false, refund: async () => {}, usage: async () => [] }) } as unknown as NarrationEnv['NARRATION_COORDINATOR'],
+    NARRATION_COORDINATOR: { getByName: () => ({ claim: async () => true, renew: async () => true, release: async () => {}, reserve: async () => options.reserve !== false, refund: async () => {}, usage: async () => [] }) } as unknown as NarrationEnv['NARRATION_COORDINATOR'],
     ...(options.usage === false ? {} : { USAGE_COORDINATOR: usage as unknown as NarrationEnv['USAGE_COORDINATOR'] }),
     ASSETS: {
       fetch: async (request: Request) => new URL(request.url).pathname === '/data/editions/odyssey-original-en.json'

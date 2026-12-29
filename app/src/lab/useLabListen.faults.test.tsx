@@ -97,7 +97,9 @@ function player(paragraphs: string[], voice: Voice, more: Partial<UseLabListenOp
   const made = new Set<string>()
   const ensure = vi.fn(async (indexes: number[], _signal: AbortSignal, _mode?: 'next' | 'all', from?: Record<number, number>): Promise<NarrationParagraphResult[]> => {
     let generated = false
-    return Promise.all(indexes.map(async index => {
+    // One after another, as the Worker does: the first one missing is the one made.
+    const results: unknown[] = []
+    for (const index of indexes) results.push(await (async () => {
       const tokens = narrationTextForParagraph(paragraphs[index]).split(' ')
       const textHash = await sha256Hex(tokens.join(' '))
       const chunks = chunkNarrationText(paragraphs[index])
@@ -119,7 +121,8 @@ function player(paragraphs: string[], voice: Voice, more: Partial<UseLabListenOp
           : { ...chunk, ready: false }),
         ...(failure ? { failure } : {}),
       }
-    })) as Promise<NarrationParagraphResult[]>
+    })())
+    return results as NarrationParagraphResult[]
   })
   const onChapterComplete = vi.fn(() => false)
   const followed = new Map<string[], Array<{ index: number; text: string }>>()
@@ -270,6 +273,23 @@ describe('a recording\'s link', () => {
     await p.at({ paragraphIndex: 0 })
     await p.hears('s=new')
   })
+})
+
+it('a group still being made counts toward the window: nothing past it is asked for while it is out', async () => {
+  // Groups of ten seconds, as long as the estimate: ninety seconds is the one playing and the eight after it.
+  const p = player(Array.from({ length: 14 }, (_, i) => `This is a paragraph numbered ${i} which should last as long as the sound saved for it is set to last in seconds of sound in the human voice today.`), { asked: [] })
+  const answers = p.ensure.getMockImplementation()!
+  let release = () => {}
+  const stuck = new Promise<void>(resolve => { release = resolve })
+  p.ensure.mockImplementation(async (indexes, ...rest) => { if (indexes[0] === 1) await stuck; return answers(indexes, ...rest) })
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  await p.at({ paragraphIndex: 0 })
+  await p.hears('p0-c0')
+  await act(async () => { await vi.advanceTimersByTimeAsync(40_000) })
+  const asked = p.ensure.mock.calls.map(call => call[0][0])
+  expect(new Set(asked).size).toBe(asked.length)
+  expect(Math.max(...asked)).toBe(8)
+  release()
 })
 
 describe('a request for the voice that is lost on the way while the page is in front of the reader', () => {

@@ -3,6 +3,8 @@ import { DEFAULT_LAB_PREFS } from './labPrefs'
 import {
   applyNarrationPilotFlag,
   ensureNarration,
+  ensureOwnNarration,
+  NARRATION_ENSURE_TIMEOUT_MS,
   fetchNarrationPilotInfo,
   narrationFailureMessage,
   narrationPilotApplies,
@@ -196,4 +198,41 @@ it('finishes voice configuration when the response stalls, without leaving loadi
     expect((await pending).loading).not.toBe(true)
     expect(vi.getTimerCount()).toBe(0)
   } finally { vi.useRealTimers() }
+})
+
+describe.each([['library', ensureNarration], ['own book', ensureOwnNarration]] as const)('one request, start to end (%s)', (_name, ask) => {
+  afterEach(() => { vi.useRealTimers() })
+  const request = { bookId: 'pinocchio', editionKey: 'modern-da', chapter: 29, bookHex: '0'.repeat(24), voice: 'f', paragraphs: [{ index: 0, text: 'A group of words.' }] }
+  /** The headers come at once, the answer itself never does. */
+  const stuckBody = () => vi.fn(async (_url: unknown, _init?: RequestInit) => ({ status: 200, ok: true, json: () => new Promise(() => {}) }))
+  const send = (fetchImpl: ReturnType<typeof stuckBody>, signal?: AbortSignal) => ask(request as never, { authToken: 'token', signal, fetchImpl: fetchImpl as never })
+  it('cancelled already: never sent', async () => {
+    const fetchImpl = stuckBody()
+    await expect(send(fetchImpl, AbortSignal.abort())).rejects.toMatchObject({ name: 'AbortError' })
+    expect(fetchImpl).not.toHaveBeenCalled()
+  })
+  it('cancelled while the answer is being read: ends, and so does the request', async () => {
+    const fetchImpl = stuckBody(), reader = new AbortController()
+    const answer = send(fetchImpl, reader.signal)
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalled())
+    reader.abort()
+    await expect(answer).rejects.toMatchObject({ name: 'AbortError' })
+    expect(fetchImpl.mock.calls[0][1]!.signal!.aborted).toBe(true)
+  })
+  it('the deadline holds while the answer is being read', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const fetchImpl = stuckBody()
+    const answer = send(fetchImpl).catch((error: unknown) => error)
+    while (!fetchImpl.mock.calls.length) await new Promise(setImmediate)
+    await vi.advanceTimersByTimeAsync(NARRATION_ENSURE_TIMEOUT_MS)
+    expect(await answer).toMatchObject({ code: 'network', message: 'timeout' })
+    expect(fetchImpl.mock.calls[0][1]!.signal!.aborted).toBe(true)
+  })
+})
+it('cancelled while its words are being hashed: never sent', async () => {
+  const fetchImpl = vi.fn(), reader = new AbortController()
+  const answer = ensureNarration({ bookId: 'pinocchio', editionKey: 'modern-da', chapter: 29, voice: 'f', paragraphs: [{ index: 0, text: 'A group of words.' }] }, { signal: reader.signal, fetchImpl: fetchImpl as never })
+  reader.abort()
+  await expect(answer).rejects.toMatchObject({ name: 'AbortError' })
+  expect(fetchImpl).not.toHaveBeenCalled()
 })
