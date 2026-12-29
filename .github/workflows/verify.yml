@@ -167,6 +167,10 @@ jobs:
       - name: Verify sign-in completion without real accounts
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.signin == 'true' }}
         run: node scripts/check-sign-in.mjs
+      # The privacy notice's promise: signing out clears the reader's places from the browser.
+      - name: Verify sign-out leaves no place or name behind, in both readers on desktop and phone
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.signin == 'true' }}
+        run: node scripts/check-sign-out-clears-place.mjs
       - name: Verify approved profile flow with synthetic accounts
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.signin == 'true' }}
         run: node scripts/check-profile-flow.mjs

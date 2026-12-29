@@ -6881,7 +6881,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (keyboardPageTurnsBlocked || (desktopAskOpen && !dockedAskAllowsKeys) || callOpen || bookSwitcherOpen || superMenuOpen || superSheet !== null || accountPrompt !== null) return
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || document.documentElement.dataset.tinctCommandsOpen === 'true') return
-      const direction = labKeyboardPageDirection(event.key)
+      const direction = labKeyboardPageDirection(event.key, event.shiftKey)
       if (direction == null) return
       const target = event.target as HTMLElement | null
       if (target instanceof HTMLElement && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.closest('[role=slider]') || target.isContentEditable)) return
@@ -7691,10 +7691,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // A chapter already read here is laid out again for the page's new shape (a tablet or phone turned, the type changed):
   // its text is hidden until the whole chapter is, seconds for a long one, and the book stood empty meanwhile. The bars
   // of a chapter on its way stand in for it (N-11, with its 400 ms). Only a picture: the pages and the place are not touched.
+  // So does the book's next chapter on the spread, once its text is here: a jump from Contents to a far chapter showed two
+  // empty pages for seconds (28 Dec 2026). The phone holds its old page instead.
   const nrLaidOutChapter = useRef<string | null>(null)
   const nrChapterShown = `${book.bookId || 'bible'}:${book.chapterNumber}`
   useLayoutEffect(() => { if (nrPageLaidOut && !initialResolving) nrLaidOutChapter.current = nrChapterShown }, [nrPageLaidOut, initialResolving, nrChapterShown])
-  const nrRelayoutWait = !!nr && measuredPaging && !nrPageLaidOut && nrLaidOutChapter.current === nrChapterShown
+  const nrChapterLaying = desktopPaging && nrLaidOutChapter.current !== nrChapterShown && !!nrLaidOutChapter.current?.startsWith(`${book.bookId || 'bible'}:`)
+  const nrRelayoutWait = !!nr && measuredPaging && !nrPageLaidOut && (nrChapterLaying || nrLaidOutChapter.current === nrChapterShown)
     && !initialResolving && !chapterCoverTitle && !modern.wait && !readerLoadError && !nrPhoneEditionWait
   const nrPhonePaged = !!nr && showPhoneChrome && measuredPaging && !desktopPaging && !mobileCompareActive
     && !chapterCoverTitle && !readerLoadError && !initialResolving && !modern.wait
@@ -8314,8 +8317,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
   }
   /** One of the companion's actions on a passage, on the routes Explain uses (useLabAsk.explainSelection). */
-  const phoneCompanion = (passage: PhonePassage, intent: 'define' | 'simplify' | 'factcheck' | 'counterpoint' | 'quiz' | 'quiz_check' | undefined, onDelta: (text: string) => void, quiz?: { question: string; expected: string; why?: string; answer: string; turns?: import('../companion/companionRequest').QuizTurn[] }, inSentence?: string) => ask.explainSelection({
-    text: passage.text, intent, quiz, inSentence,
+  const phoneCompanion = (passage: PhonePassage, intent: 'define' | 'simplify' | 'factcheck' | 'counterpoint' | 'quiz' | 'quiz_check' | undefined, onDelta: (text: string) => void, quiz?: { question: string; expected: string; why?: string; answer: string; turns?: import('../companion/companionRequest').QuizTurn[] }, inSentence?: string, asked?: import('../companion/marginPrompts').QuizAsked[]) => ask.explainSelection({
+    text: passage.text, intent, quiz, inSentence, asked,
     editionKey: passage.editionKey, editionLabel: editionLabelFor(passage.editionKey, allBookEditions),
     paragraphs: passage.paragraphs, chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel,
     paragraphIndex: passage.paragraphIndex,
@@ -8424,7 +8427,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (phoneAskOpen) { dictation.stop(); closePhoneAsk() }
     if (callOpen) endCall()
     const nrWaits = nrCardsWaitWhole && !!selectionPopup && 'openedAt' in card
-      && card.kind !== 'ask' && !!nrPassageKindOf(card) && !nrImmediateSheet(card)
+      && card.kind !== 'ask' && (nrQuizNew(card) ? nrAi!.nrCardPlacement(nrLayout) === 'page' : !!nrPassageKindOf(card) && !nrImmediateSheet(card))
     nrWaitSelectionRef.current = nrWaits && 'openedAt' in card ? card.openedAt : null
     if (!nrWaits) setSelectionPopup(null)
     phoneAnswerRef.current = null
@@ -9518,8 +9521,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return <WithDraft key={`quiz:${card.openedAt}`} store={draftStore}>{draft => <nrAi.NrQuizCard parts={{ Shell: nrAi.NrAiCard as never, Field: nrAi.NrAskField as never, Wait: nrAi.NrWait as never }}
       placement={nrAi.nrCardPlacement(nrLayout)} account={nrAiAccount}
       anchor={nrPassageAnchor(`quiz:${card.openedAt}`, passage.ranges ?? [])}
-      onClose={closePhoneCard}
-      request={onDelta => phoneCompanion(passage, 'quiz', onDelta)}
+      onClose={closePhoneCard} onShown={nrCardShown(card.openedAt)}
+      request={(onDelta, asked) => phoneCompanion(passage, 'quiz', onDelta, undefined, undefined, asked)}
       mark={(question, answer, turns) => phoneCompanion({ ...passage, text: '' }, 'quiz_check', () => {}, { question: question.q, expected: question.answer, why: question.why, answer, turns })}
       draft={draft} setDraft={setDraft} onMic={handleMic} micOn={dictation.state !== 'idle'} />}</WithDraft>
   }
@@ -9717,6 +9720,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const madeInKey = stored?.card?.anchor?.editionKey && stored.card.anchor.editionKey !== readerEditionKey ? stored.card.anchor.editionKey : null
     const savedCard = saved?.card
     if (!saved || !savedCard?.anchor) return null
+    // A quiz kept by the earlier reader: its questions and answers, as Notes & highlights shows them.
+    if (savedCard.kind === 'quiz') return <nrAi.NrAiCard key={`saved:${savedCard.id}`} kind="quiz" label={ui('nr.end.quiz' as ReaderCopyKey)} mark placement={nrAi.nrCardPlacement(nrLayout)}
+      width={nrLayout === 'sideways' ? 300 : undefined} anchor={nrPassageAnchor(`saved:${savedCard.id}`, [{ chapterNumber: savedCard.anchor.chapterNumber, range: savedCard.anchor }])} account={nrAiAccount} onClose={() => setNrSavedCard(null)}
+      onRemove={continuousReader ? () => nrRemoveAiCard(savedCard.id) : undefined}>
+      {saved.messages.filter(message => message.role === 'assistant' && message.content?.trim()).map(message => <nrAi.NrAnswer key={message.id} text={message.content} streaming={false} />)}
+      {madeInKey ? <p className="nr-card-made-in" data-testid="nr-card-made-in">{nrMadeIn(madeInKey)}</p> : null}
+    </nrAi.NrAiCard>
     const kind = savedCard.kind === 'factcheck' ? 'evaluate'
       : savedCard.kind === 'recap' ? 'summary'
       : (['explain', 'simplify', 'counterpoint', 'ask', 'primer', 'summary'] as const).find(name => name === savedCard.kind)
@@ -12011,7 +12021,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         />
       )}
       {figureCard && (
-        <LabFigureCard figure={figureCard} onClose={() => setFigureCard(null)}
+        <LabFigureCard figure={figureCard} {...(nr ? { aiSign: '⁂' } : {})} onClose={() => setFigureCard(null)}
           onExplain={explainFigure} onAsk={askAboutFigure}
           onShowPage={ownPdf && figureCard.chapterNumber != null && figureCard.paragraphIndex != null
             ? figure => openPdfPages({ chapterNumber: figure.chapterNumber!, paragraphIndex: figure.paragraphIndex!, wordIndex: 0 })
@@ -12231,8 +12241,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           </div>}
           {nr && nrRelayoutWait && !nrLoadingChapter && (showPhoneChrome
             ? <div className="nr-phone-edition-wait"><nr.NrLoadingLeaf title={book.chapterTitle} withHead={false} lines={48} /></div>
-            : <div className={`nr-loading-layer is-relayout${nrSingle ? ' is-single' : ''}`}>
-              <nr.NrLoadingLeaf title={book.chapterTitle} withHead={false} lines={nrSingle ? 48 : 24} />
+            : <div className={`nr-loading-layer is-relayout${nrSingle ? ' is-single' : ''}${nrChapterLaying ? '' : ' is-same'}`}>
+              <nr.NrLoadingLeaf title={book.chapterTitle} withHead={nrChapterLaying} lines={nrSingle ? 48 : 24} />
               {!nrSingle && <nr.NrLoadingLeaf title={book.chapterTitle} withHead={false} lines={24} />}
             </div>)}
           {nrSpreadLeaves && nr && nrLoadingChapter && <div className="nr-loading-layer">
@@ -13015,6 +13025,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         currentPercent={continuousReader ? continuousPercent : chapterProgress.percent}
         finished={finishedChapters}
         chapterPages={nrChapterPages}
+        wordsPerPage={continuousReader ? 300 : measuredWordsPerPage}
+        placePage={continuousReader ? undefined : (chapter, paragraphIndex, wordIndex) => {
+          const first = nrChapterPages.get(chapter)
+          if (first == null || chapter !== book.chapterNumber || !readingPages.length) return null
+          const index = pageIndexForPlace(readingPages, paragraphIndex, wordIndex)
+          const facing = desktopSpread && !desktopCompareActive && nrFacingFirstLeft != null && index >= nrFacingFirstLeft
+          return first + index + (facing ? 1 - nrFacingFirstLeft : 0)
+        }}
         conversations={ask.conversations}
         historyStatus={ask.historyStatus}
         highlights={nrMarking ? highlightsApi.allHighlights.filter(mark => mark.kind !== 'chapter') : highlightsApi.highlights}

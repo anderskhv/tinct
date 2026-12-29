@@ -42,7 +42,7 @@ export const RULES = [
   [/^app\/src\/worker\//, ['signin', 'panels', 'audio', 'shakespeare', 'typeset']],
   [/^app\/src\/worker\.[A-Za-z0-9]+\.test\.ts$/, ['signin', 'panels', 'audio', 'shakespeare', 'typeset']],
   // A check's own script: that check.
-  [/^app\/scripts\/check-sign-in\.mjs$/, ['signin']],
+  [/^app\/scripts\/check-sign-(in|out-clears-place)\.mjs$/, ['signin']],
   [/^app\/scripts\/check-reader-panels\.mjs$/, ['panels', 'featured']],
   [/^app\/scripts\/check-(reader-feedback|book-transition|follow-request-t-dot|free-mode-t-menu)\.mjs$/, ['panels']],
   [/^app\/scripts\/check-library-(public|shelf-remove)\.mjs$/, ['library']],
