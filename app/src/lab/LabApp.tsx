@@ -12072,7 +12072,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         completed={finishedChapters.has(book.chapterNumber)}
         paragraphs={readerParagraphs}
         form={getLibraryMeta(book.bookId || 'bible')?.form ?? null}
-        chapterPercent={nr?.nrDisplayPin()?.chapterPercent ?? (continuousReader ? continuousPercent : undefined) ?? chapterProgress.percent}
+        chapterPercent={nr?.nrDisplayPin()?.chapterPercent ?? (nrCentredScroll ? continuousPercent : undefined) ?? chapterProgress.percent}
         own={userBook ? { hex: userBook.hex, chapters: userBook.edition.chapters, title: OWN_CATCH_UP_ENTRY_TITLE } : undefined}
         readToken={userBook ? ownCatchUpToken : readSupabaseAccessToken}
         onClose={() => setSuperSheet(null)}
