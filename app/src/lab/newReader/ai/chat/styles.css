@@ -210,8 +210,8 @@
    on one line and is cut with an ellipsis (in the 280 px docked column "Ask about Chapter 1 — Loomings…" wrapped to
    two lines and the field stood 58 px high). The phone's field is not changed. */
 [data-new-reader="1"] .nr-chat.is-desktop .nr-chat-field .nr-chat-field-input {
-  min-height: 30px;
-  height: 30px;
+  min-height: 32px; /* PLANTED small fault (proof of report-only, never merged) */
+  height: 32px;
   padding: 4px 78px 4px 12px;
   font-size: 15px;
   line-height: 20px;

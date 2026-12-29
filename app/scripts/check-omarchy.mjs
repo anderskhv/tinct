@@ -147,6 +147,7 @@ for(const engine of [chromium,webkit])for(const design of ['new','earlier']) {
     await page.keyboard.press('Escape')
     await page.locator('#header').click({position:{x:5,y:5}})
     await page.keyboard.press('c')
+    await page.locator('#librarian-live .library-chat-form').waitFor() // PLANTED: the outdated check of 28 Dec
     if(isNew){
       // The new design has no librarian (Anders, 11 Dec 2026, DESIGN-RULES.md section 14): C and T do nothing in the
       // library, and the commands offer neither.
