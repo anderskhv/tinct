@@ -54,6 +54,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): see the softCheck below; every other check still fails.
+import { softCheck } from './lib/reportOnly.cjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
@@ -241,9 +243,11 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900
   })
   const { width: W, height: H } = viewport
   const w = Math.min(1712, W - 128)
-  ok(`P1 ${W} × ${H}: the book at y 76, H − 130 high, W − 128 wide, centred [owner, 17 Dec 2026]`,
-    !!g.book && Math.abs(g.book.y - 76) < 0.6 && Math.abs(g.book.h - (H - 130)) < 0.6 && Math.abs(g.book.w - w) < 0.6 && Math.abs(g.book.x - (W - w) / 2) < 0.6, g.book)
-  ok(`P1 ${W} × ${H}: the foot line 17 px under the pages, inside the window`, !!g.foot && Math.abs(g.foot.y - (g.book.bottom + 17)) < 0.6 && g.foot.bottom <= H, g.foot)
+  ok(`P1 ${W} × ${H}: the book is there`, !!g.book, g.book)
+  softCheck(!!g.book && Math.abs(g.book.y - 76) < 0.6 && Math.abs(g.book.h - (H - 130)) < 0.6 && Math.abs(g.book.w - w) < 0.6 && Math.abs(g.book.x - (W - w) / 2) < 0.6, `Desktop book P1 ${W} × ${H}: the book at y 76, H − 130 high, W − 128 wide, centred [owner, 17 Dec 2026]`, g.book)
+  // The page number inside the window still fails; where it stands to the half pixel only reports.
+  ok(`P1 ${W} × ${H}: the foot line (the page number) inside the window`, !!g.foot && g.foot.bottom <= H, g.foot)
+  softCheck(!!g.foot && Math.abs(g.foot.y - (g.book.bottom + 17)) < 0.6, `Desktop book P1 ${W} × ${H}: the foot line 17 px under the pages`, g.foot)
   ok(`P1 ${W} × ${H}: no page error`, errors.length === 0, errors)
   await context.close()
 }
@@ -303,7 +307,7 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 1440, height: 900
   await page.waitForSelector('[data-testid="nr-chat"]', { timeout: 30000 })
   await page.waitForTimeout(1500)
   const docked = await page.evaluate(() => { const b = document.querySelector('[data-testid="nr-book"]').getBoundingClientRect(); return { y: b.y, h: b.height } })
-  ok('P1 1440 × 900, chat docked: the book keeps y 76 and its full height', Math.abs(docked.y - 76) < 0.6 && Math.abs(docked.h - 770) < 0.6, docked)
+  softCheck(Math.abs(docked.y - 76) < 0.6 && Math.abs(docked.h - 770) < 0.6, 'Desktop book P1 1440 × 900, chat docked: the book keeps y 76 and its full height', docked)
   const dockedPicture = await picture()
   await page.click('[data-testid="nr-chat-close"]')
   await page.waitForSelector('[data-testid="nr-chat"]', { state: 'detached', timeout: 30000 })

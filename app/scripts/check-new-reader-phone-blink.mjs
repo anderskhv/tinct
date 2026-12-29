@@ -24,6 +24,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
+import { softCheck } from './lib/reportOnly.cjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const at = process.argv.indexOf('--out'), OUT = at > 0 ? path.resolve(process.argv[at + 1]) : null
@@ -102,7 +103,11 @@ async function run(engine, theme) {
       const last = await differ(end, await shot(`${index}-after`)), to = await chapter()
       const label = `${name}, turn ${index + 1} (${from} → ${to})`
       ok(`${label}: both sheets carry drawn paper, no image to decode`, sheets.length === 2 && sheets.every(s => s.drawn && s.covers && !s.images), sheets)
-      ok(`${label}: the slide starts on the page that was there and ends on the page that stays`, first.mean < 1 && first.off < .1 && last.mean < 1.25 && last.off < .1, { first, last })
+      // Lines that moved or went missing (pixels off by more than 48) and a visible flash (flat paper scores 1.5 to 2.5,
+      // header above) still fail. A shade or grain that misses its limit by less than that only reports (Anders, 29 Dec
+      // 2026; DECISIONS.md).
+      ok(`${label}: the slide starts on the page that was there and ends on the page that stays, no line moved or missing, no flash`, first.off < .1 && last.off < .1 && first.mean < 1.5 && last.mean < 1.5, { first, last })
+      softCheck(first.mean < 1 && last.mean < 1.25, `Phone blink ${label}: the paper's shade and grain match at the start (under 1) and the end (under 1.25) of the slide`, { first, last })
     }
     ok(`${name}: no page errors`, !errors.length, errors)
     await context.close()

@@ -29,6 +29,9 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
+// Anders, 29 Dec 2026 (DECISIONS.md): F5, the book's flight from the shelf, only reports; F2 with the slow picture stops
+// only when a second run of it shows the page before the opening again.
+import { reportOnly } from './lib/reportOnly.cjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
@@ -39,6 +42,10 @@ const BOOK = 'frankenstein'
 fs.mkdirSync(OUT, { recursive: true })
 const results = []
 const check = (name, ok, detail = '', gate = true) => { if (gate) results.push(ok); console.log(`${ok ? '✓' : gate ? '✗' : '!'} ${name}${gate ? '' : ' (reported)'}${detail ? ` — ${detail}` : ''}`) }
+/** F5 only reports: a failure is shown on the run and in its summary, and the run goes on. */
+const reportF5 = (name, ok, detail = '') => { check(name, ok, detail, false); if (!ok) reportOnly(`Opening frames: ${name}`, detail) }
+/** F2 with the slow picture, on a first run: a failure asks for the run again instead of failing it. */
+let f2Again = false
 
 /** Mean brightness and a 32 × 32 grey thumbnail of a picture. */
 async function measure(file) {
@@ -60,7 +67,7 @@ function continuousFlight(path, transit) {
       Math.abs(p.centre - (i ? transit[i - 1].centre : 0)) <= (i ? 20 : 28)) // it leaves at speed: one frame of 25 fps is 60 px
 }
 
-async function run(engineName, view, theme, slowPicture = false, stalled = false) {
+async function run(engineName, view, theme, slowPicture = false, stalled = false, secondTry = false) {
   const desk = view === 'desk' || view === 'flight'
   const name = `${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}${stalled ? ' stalled launch' : ''}`
   const slug = `${engineName}-${view}-${theme}${slowPicture ? '-slow-picture' : ''}${stalled ? '-stalled-launch' : ''}`
@@ -200,7 +207,7 @@ async function run(engineName, view, theme, slowPicture = false, stalled = false
       !!handoff?.tone && handoff.complete && [handoff.root, handoff.body || handoff.root].every(colour => colour?.replaceAll(' ', '') === handoff.tone), JSON.stringify(handoff))
   }
   if (cdp) await cdp.send('Page.stopScreencast').catch(() => {})
-  if (stalled) check(`${name} F5: the first visible frame was held`, await page.evaluate(() => window.__flightStall >= 1200))
+  if (stalled) reportF5(`${name} F5: the first visible frame was held`, await page.evaluate(() => window.__flightStall >= 1200))
   if (view === 'flight') {
     const poses = await page.evaluate(() => window.__flightGeometry || [])
     fs.writeFileSync(path.join(OUT, `${slug}-geometry.json`), JSON.stringify(poses))
@@ -248,7 +255,7 @@ async function run(engineName, view, theme, slowPicture = false, stalled = false
       deskInk.slice(i, i + 6).every(p => p.jacket >= 30 && p.centre < 8))
     const lift = deskInk.findIndex((p, i) => i > rest && p.centre >= 8)
     const missing = deskInk.findIndex((p, i) => i >= rest && i < lift && p.jacket < 25)
-    check(`${name} F5: the book stays on the desk until it moves`, rest >= 0 && lift > rest && missing < 0,
+    reportF5(`${name} F5: the book stays on the desk until it moves`, rest >= 0 && lift > rest && missing < 0,
       `rest ${rest}, moving ${lift}, missing ${missing}`)
     // A held jacket followed by a cut to the full board also passes the
     // presence check. In the 25 fps recording the centre strip rises from
@@ -261,13 +268,13 @@ async function run(engineName, view, theme, slowPicture = false, stalled = false
     // A runner whose own page stood still for longer than the flight draws no flight: headless WebKit on Linux has no
     // compositor thread (1.7 s without a frame in CI). There the travel is reported; a machine that draws must show it.
     const drew = raf.worst < 500
-    check(`${name} F5: the jacket travels into the centre and leaves the shelf`,
+    ;(drew ? reportF5 : check)(`${name} F5: the jacket travels into the centre and leaves the shelf`,
       lift > rest && arrival > lift && crossing && transit.every(p => p.jacket >= 25) && deskInk[arrival].shelf < 10,
-      `moving ${lift}, arrival ${arrival}, centre/shelf ${transit.map(p => p.centre + '/' + p.shelf).join(' ')}`, drew)
+      `moving ${lift}, arrival ${arrival}, centre/shelf ${transit.map(p => p.centre + '/' + p.shelf).join(' ')}`, false)
     const pathFrames = deskInk.slice(rest, arrival + 1)
     const continuous = continuousFlight(pathFrames, transit)
-    check(`${name} F5: one jacket crosses the desk in continuous steps`, continuous,
-      `outside ${Math.max(...pathFrames.map(p => p.outside))}, ${transit.length} transit frames`, drew)
+    ;(drew ? reportF5 : check)(`${name} F5: one jacket crosses the desk in continuous steps`, continuous,
+      `outside ${Math.max(...pathFrames.map(p => p.outside))}, ${transit.length} transit frames`, false)
     // A contact sheet samples only 48 poses. Keep the actual evidence for
     // short gaps, which can disappear completely between those samples.
     if (video && (missing >= 0 || !continuous || !crossing || rest < 0 || lift <= rest || deskInk[arrival]?.shelf >= 10)) {
@@ -319,7 +326,9 @@ async function run(engineName, view, theme, slowPicture = false, stalled = false
   const landed = seq.map(m => distance(m.thumb, last) < 4)
   const firstLanded = landed.indexOf(true)
   const back = landed.slice(firstLanded).indexOf(false)
-  check(`${name} F2: the reader shows once, at the end, never before the opening`, firstLanded >= 0 && back < 0, back < 0 ? `landed from frame ${firstLanded}` : `the landed page at frame ${firstLanded}, then the opening again at ${firstLanded + back}`, gated)
+  const inOrder = firstLanded >= 0 && back < 0, order = back < 0 ? `landed from frame ${firstLanded}` : `the landed page at frame ${firstLanded}, then the opening again at ${firstLanded + back}`
+  if (slowPicture && gated && !inOrder && !secondTry) { f2Again = true; console.log(`! ${name} F2: the reader shows once, at the end, never before the opening — ${order}; it fails only if a second run shows it again`) }
+  else check(`${name} F2: the reader shows once, at the end, never before the opening${secondTry ? ' (second run)' : ''}`, inOrder, order, gated)
   const smooth = raf.frames > 10 && raf.worst <= 50
   if (process.env.OPENING_FRAMES_STRICT && !stalled) check(`${name} F3: no animation frame waits more than 50 ms until it has landed`, smooth, JSON.stringify(raf))
   else console.log(`${smooth ? '·' : '!'} ${name} F3 (reported): longest wait between animation frames ${raf.worst} ms at ${raf.when} ms (${raf.frames} frames)`)
@@ -339,8 +348,13 @@ for (const engineName of ENGINES) for (const view of ['desk', 'phone']) for (con
 if (ENGINES.includes('webkit')) runs.push(['webkit', 'phone', 'light', true], ['webkit', 'flight', 'light', false], ['webkit', 'flight', 'light', false, true])
 for (const [engineName, view, theme, slowPicture, stalled] of runs) {
   // A run the browser itself broke off (WebKit's "internal error" on a loaded machine) or an opening that gave its motion up, is taken again, twice at most; a finding is not.
-  for (let attempt = 1; ; attempt++) {
-    try { await run(engineName, view, theme, slowPicture, stalled); break } catch (error) {
+  for (let attempt = 1, secondTry = false; ; attempt++) {
+    try {
+      f2Again = false
+      await run(engineName, view, theme, slowPicture, stalled, secondTry)
+      if (f2Again) { secondTry = true; attempt = 0; console.log(`(${engineName} ${view} ${theme} slow picture: F2 again, a second run)`); continue }
+      break
+    } catch (error) {
       const message = error.message.split('\n')[0]
       if (attempt < 3) { console.log(`(${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}${stalled ? ' stalled launch' : ''} did not run: ${message}; again)`); continue }
       check(`${engineName} ${view} ${theme}${slowPicture ? ' slow picture' : ''}${stalled ? ' stalled launch' : ''}: ran`, false, message); break

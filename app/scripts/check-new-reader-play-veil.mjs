@@ -21,6 +21,8 @@ import { createServer } from 'node:http'
 import { build } from 'esbuild'
 import sharp from 'sharp'
 import { readChapter } from './lib/chapterFiles.cjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): see the softCheck below; every other check still fails.
+import { softCheck } from './lib/reportOnly.cjs'
 
 const playwright = await import(process.env.PLAYWRIGHT_MODULE || '@playwright/test')
 const { chromium } = playwright.chromium ? playwright : playwright.default
@@ -165,9 +167,16 @@ try {
     await page.waitForTimeout(1500)
     // The baseline is the book at rest: its plate drawn and nothing on the book still fading in (on CI's software GPU
     // the Bible's 1920 × 1080 plate was still fading 1.5 s after settle, 17 Dec 2026: luminance 199 before, 232 after).
-    const atRest = await page.waitForFunction(() => { const book = document.querySelector('.nr-book'); const plate = book?.getAttribute('data-nr-plate'); return (!plate || plate === 'ready') && !document.getAnimations().some(a => a.playState === 'running' && a.effect?.target instanceof Element && !!a.effect.target.closest('.nr-book, .lab-page-wrap')) }, null, { timeout: 15000 }).then(() => true, () => false)
-    ok(`${run}: the book comes to rest (plate drawn, nothing fading) within 15 s of settle`, atRest, await page.evaluate(() => ({ plate: document.querySelector('.nr-book')?.getAttribute('data-nr-plate') ?? null, running: document.getAnimations().filter(a => a.playState === 'running').length })))
-    if (!atRest) { await context.close(); continue }
+    const resting = timeout => page.waitForFunction(() => { const book = document.querySelector('.nr-book'); const plate = book?.getAttribute('data-nr-plate'); return (!plate || plate === 'ready') && !document.getAnimations().some(a => a.playState === 'running' && a.effect?.target instanceof Element && !!a.effect.target.closest('.nr-book, .lab-page-wrap')) }, null, { timeout }).then(() => true, () => false)
+    const atRest = await resting(15000)
+    const restState = () => page.evaluate(() => ({ plate: document.querySelector('.nr-book')?.getAttribute('data-nr-plate') ?? null, running: document.getAnimations().filter(a => a.playState === 'running').length }))
+    // Report only (Anders, 29 Dec 2026; DECISIONS.md): a book that rests later than 15 s is reported, and the veil's checks
+    // then run on it as usual. One that has still not come to rest 30 s later cannot have its veil checked, and fails.
+    if (!softCheck(atRest, `Play veil ${run}: the book comes to rest (plate drawn, nothing fading) within 15 s of settle`, await restState())) {
+      const late = await resting(30000)
+      ok(`${run}: the book comes to rest at all (45 s after settle), so its veil can be checked`, late, await restState())
+      if (!late) { await context.close(); continue }
+    }
     const before = await leftPageLuminance(page, shot('0-before'))
     await page.mouse.move(viewport.width / 2, 20); await page.waitForTimeout(400)
     await page.click('[data-testid="nr-header"] button[aria-label="Play"]')

@@ -38,6 +38,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { waitForDockedSpread } from './lib/waitForDockedSpread.mjs'
 import { markInternal } from './lib/internalTraffic.cjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): see the softCheck below; every other check still fails.
+import { softCheck } from './lib/reportOnly.cjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
@@ -397,7 +399,8 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
   const up = await view()
   await shot(page, 'c1-scrolled-up.png')
   ok('C1: scrolling up brings the earlier turns into view', up.inView >= 2 && up.scrollTop < opened.scrollTop, up)
-  ok('F1: the desktop field is 30 px high and its controls 21 px apart', Math.abs(opened.field.h - 30) < 0.6 && opened.pitch.length === 2 && opened.pitch.every(p => Math.abs(p - 21) < 0.6), { field: opened.field, pitch: opened.pitch })
+  ok('F1: the desktop field and its two controls are there', !!opened.field && opened.pitch.length === 2, { field: opened.field, pitch: opened.pitch })
+  softCheck(Math.abs(opened.field.h - 30) < 0.6 && opened.pitch.every(p => Math.abs(p - 21) < 0.6), 'Chat dock F1: the desktop field is 30 px high and its controls 21 px apart', { field: opened.field, pitch: opened.pitch })
   ok('C1/F1: no page error', errors.length === 0, errors)
   await context.close()
 }

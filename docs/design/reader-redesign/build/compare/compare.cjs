@@ -117,6 +117,7 @@ function parseArgs(argv) {
     else if (k === '--allow-network') a.allowNetwork = true
     else if (k === '--png') a.png = true
     else if (k === '--audit') a.audit = true
+    else if (k === '--pictures-report-only') a.picturesReportOnly = true
     else if (k === '-h' || k === '--help') a.help = true
     else throw new Error(`unknown argument ${k}`)
   }
@@ -156,6 +157,10 @@ const HELP = `node compare.cjs [options]
   --errata <file>       the errata table (default: ../../ERRATA.md)
   --state-page <file>   the file whose § 6 lists the parts that lie over the page (default: ../STATE-PAGE.md)
   --allow-network       do not block requests to other hosts (never use against production with real accounts)
+  --pictures-report-only
+                        the picture measures (pixels, blocks, largest patch) report instead of failing a frame: a
+                        warning on the run and a line in its summary (Anders, 29 Dec 2026; DECISIONS.md). Assertions
+                        (missing buttons or text), text regions, page errors and every other reason still fail
   --audit               no picture comparison: check each state for parts clipped by their container or by the
                         window and for text lying on text (COMPARE.md § 9). Needs --base.
   --audit-all           the three audit runs of COMPARE.md § 9 in one command: Dark theme, largest text, smallest
@@ -1186,9 +1191,15 @@ async function runFrame(ctx, frame) {
       if (metrics.maskedPct > thresholds.acceptMaxAreaPct) result.reasons.push(`accepted and ignored regions cover ${metrics.maskedPct.toFixed(1)}% of the frame (max ${thresholds.acceptMaxAreaPct}%)`)
       if (metrics.anchoredPct > thresholds.anchoredMaxAreaPct) result.reasons.push(`line-anchored parts that moved cover ${metrics.anchoredPct.toFixed(1)}% of the frame (max ${thresholds.anchoredMaxAreaPct}%)`)
       if (metrics.sizeMismatch) result.reasons.push(`screenshot is ${metrics.builtSize.join('×')}, design is ${metrics.width}×${metrics.height}: set the fixture viewport`)
-      if (metrics.strictPct > thresholds.strictMaxPct) result.reasons.push(`pixels ${metrics.strictPct.toFixed(2)}% > ${thresholds.strictMaxPct}%`)
-      if (metrics.coarsePct > thresholds.coarseMaxPct) result.reasons.push(`blocks ${metrics.coarsePct.toFixed(2)}% > ${thresholds.coarseMaxPct}%`)
-      if (metrics.largestCluster > thresholds.clusterMaxCells) result.reasons.push(`one differing patch of ${metrics.largestCluster} blocks > ${thresholds.clusterMaxCells}`)
+      // The picture measures. With --pictures-report-only they are reported, and the frame is judged on the rest.
+      const picture = args.picturesReportOnly ? (result.reported = []) : result.reasons
+      if (metrics.strictPct > thresholds.strictMaxPct) picture.push(`pixels ${metrics.strictPct.toFixed(2)}% > ${thresholds.strictMaxPct}%`)
+      if (metrics.coarsePct > thresholds.coarseMaxPct) picture.push(`blocks ${metrics.coarsePct.toFixed(2)}% > ${thresholds.coarseMaxPct}%`)
+      if (metrics.largestCluster > thresholds.clusterMaxCells) picture.push(`one differing patch of ${metrics.largestCluster} blocks > ${thresholds.clusterMaxCells}`)
+      if (args.picturesReportOnly && result.reported.length) {
+        require('../../../../../app/scripts/lib/reportOnly.cjs').reportOnly(`Compare ${frame.id}: the picture differs from the design`,
+          `${result.reported.join('; ')}; pictures: ${[designFile, result.builtPng, result.diffPng].map(file => path.relative(process.cwd(), file)).join(', ')}`)
+      }
       metrics.flow.forEach((f, i) => { if (!f.ok) result.reasons.push(`text region ${i + 1} mean colour off by ${f.meanDelta} > ${thresholds.flowMeanDelta}`) })
     }
     const failed = result.assertions.filter(a => !a.ok)
@@ -1239,6 +1250,7 @@ function writeReport(args, results, thresholds, mode, extra = {}) {
 <li>text regions <b>${m ? m.flow.length : 0}</b>, ${pct(r.flowAreaPct)} of the frame</li>${r.overText && r.overText.length ? `<li>over book text, judged to the pixel: ${esc(r.overText.join(', '))}, ${pct(r.overTextAreaPct)}</li>` : ''}<li>accepted or ignored ${pct(r.acceptedAreaPct)}</li><li>anchored parts moved <b>${r.anchored || 0}</b>, ${pct(r.anchoredAreaPct)}</li><li>assertions <b>${r.assertions.length - failed.length}/${r.assertions.length}</b></li></ul>
 ${r.fixtureChanged ? `<ul class="why"><li>fixture changed since the handover: ${esc(r.fixtureChanged)}</li></ul>` : ''}
 ${r.reasons.length ? `<ul class="why">${r.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+${r.reported && r.reported.length ? `<ul class="why">${r.reported.map(x => `<li>report only: ${esc(x)}</li>`).join('')}</ul>` : ''}
 ${failed.length ? `<ul class="why a">${failed.map(a => `<li><b>${esc(a.name)}</b>: ${esc(a.message)}</li>`).join('')}</ul>` : ''}
 ${r.errata.length ? `<ul class="acc">${r.errata.map(x => `<li>erratum (build the ruling, not the picture): ${esc(x)}</li>`).join('')}</ul>` : ''}
 ${r.accepted.length ? `<ul class="acc">${r.accepted.map(a => `<li>accepted [${a.rect.join(', ')}]: ${esc(a.reason)}</li>`).join('')}</ul>` : ''}
