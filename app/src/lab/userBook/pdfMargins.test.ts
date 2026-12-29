@@ -40,6 +40,15 @@ describe('the page numbers of the book an edition was set from', () => {
   it('are only figures that count up through the book', async () => {
     expect(await text(numbered(n => n * n * 3 % 97))).toMatch(/ came\. 27 /)
   })
+  it('are not the numbers a judgment gives its own paragraphs, which its text refers to', async () => {
+    let n = 0
+    const judged = Array.from({ length: 12 }, (_, k) => prose(k + 1).flatMap((item, i) => {
+      const heads = (k % 4 === 0 ? [0, 6, 12, 18] : [0, 12]).includes(i)
+      return heads ? [{ ...item, transform: [10, 0, 0, 10, 92, item.transform[5]] }, at(String(++n + 14), 540, item.transform[5])] : [item]
+    }))
+    const out = await text(judged)
+    for (let value = 15; value < n + 15; value++) expect(out).toMatch(new RegExp(`\\b${value}\\b`))
+  })
   it('stay where an older conversion had them', async () => {
     expect(await text(numbered(n => n + 20), 11)).toMatch(/and \| they burned until ember came\. 25 /)
   })
@@ -114,6 +123,27 @@ describe('verse', () => {
   it('is not made of prose whose lines happen to open on capitals', async () => {
     const lines = ['The council of the harbour, which had met above the chandlery since the first lamps of the town', 'Harbour were lit, was asked by the keepers of the lamps to say what oil might be bought for', 'Ember and Fjord, and the clerk of the council, whose name was Osprey, wrote to the merchants of', 'Larch and Juniper, who sold the best oil that was to be had along that coast in those years, and']
     expect((await paragraphs([[...lines.map((line, i) => at(line, 72, 720 - i * 14)), ...prose(1).slice(4)], prose(2)])).join('')).not.toContain('\n')
+  })
+  it('is not made of names, thanks or references, though their lines open on capitals', async () => {
+    const lists = {
+      broken: ['Ember, Fjord and Heron, and all the keepers of Larch and Osprey harbours, from the part-', 'Ners of the council, Norway; ASGC (Tai-', 'Wan), Juniper House and the Sedge Foundation, and the men of', 'Umber, Vetch and Willow, who gave their oil'],
+      above: ['whose keepers wrote the letters that this account is made from, and we thank', 'Ember of the harbour, Fjord of the lamps and Heron', 'Larch of the council, Osprey and Plover', 'Quartz and Sedge, who read the letters', 'Umber and Vetch, who kept the accounts of'],
+      dated: ['A. Ember, B. Fjord, and C. Heron, Harbour Lamps,', 'Oil Trade 12 (1998) 45;', 'D. Larch, E. Osprey, and F. Plover,', 'Lamp Keepers and Their Pay, 1204 (2003)', 'G. Quartz, H. Sedge, Letters 8 (2007)'],
+    }
+    for (const lines of Object.values(lists)) {
+      const list = lines.map((line, i) => at(line, 72, 640 - i * 14))
+      const out = await paragraphs([[...prose(1).slice(0, 4), ...list, ...prose(1).slice(12)], prose(2)])
+      expect(out.join('')).not.toContain('\n')
+    }
+  })
+  it('is known line by line in a play, whose prose runs on', async () => {
+    const speech = (n: number) => [`Ember, the council sat until the ${WORDS[n]} bell had rung and then went down to the`, `Harbour wall where the ${WORDS[n]} keepers stood, and that was`, `the end of it for the ${WORDS[n]} year, as every one of them had said that it would be`]
+    const sung = (n: number, y: number) => POEM.map((line, i) => at(line.replace(/\w+(?=\W*$)/, WORDS[(n * 6 + i) % 25]), 90, y - i * 14))
+    const page = (n: number) => [...sung(n, 720), ...sung(n + 1, 620), ...speech(n).map((line, i) => at(line, 90, 520 - i * 14)), ...sung(n + 2, 460), ...sung(n + 3, 360)]
+    const out = await paragraphs([page(0), page(4), page(8)])
+    expect(out.filter(paragraph => paragraph.includes('\n')).flatMap(paragraph => paragraph.split('\n'))).toHaveLength(72)
+    expect(out.filter(paragraph => paragraph.includes('\n')).join('\n')).not.toMatch(/council|keepers stood|the end of it/)
+    expect(out.filter(paragraph => /to the Harbour wall where the \w+ keepers stood, and that was the end/.test(paragraph))).toHaveLength(3)
   })
 })
 

@@ -120,6 +120,7 @@
   const oldFigures = s => s.replace(/[\uF730-\uF739]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xF700)).trim();
   function sidePages(pages) {
     const found = [];
+    let crowded = 0;
     for (const p of pages) {
       const set = p.items.filter(it => typeof it?.str === 'string' && it.transform && it.str.trim());
       const prose = set.filter(it => /\p{L}{3}/u.test(it.str) && it.width > 20);
@@ -128,12 +129,19 @@
       const x0 = lefts[Math.floor(lefts.length * 0.05)], x1 = rights[Math.floor(rights.length * 0.95)];
       const outside = set.filter(it => /^\d{1,4}$/.test(oldFigures(it.str)) && (it.transform[4] > x1 + 3 || it.transform[4] + it.width < x0 - 3))
         .sort((a, b) => b.transform[5] - a.transform[5]);
-      if (outside.length > 2) continue;
-      for (const it of outside) found.push({ it, value: Number(oldFigures(it.str)), set });
+      if (outside.length > 2) { crowded++; continue }
+      // The line it stands level with begins a paragraph where the one above stops short, stands apart, or is not there.
+      const rows = [];
+      for (const it of [...prose].sort((a, b) => b.transform[5] - a.transform[5])) { const row = rows.at(-1), y = it.transform[5]; if (row && row.y - y < Math.abs(it.transform[3]) * 0.4) { row.x = Math.min(row.x, it.transform[4]); row.x2 = Math.max(row.x2, it.transform[4] + it.width) } else rows.push({ y, x: it.transform[4], x2: it.transform[4] + it.width }) }
+      const pitch = rows.slice(1).map((r, i) => rows[i].y - r.y).sort((a, b) => a - b)[Math.floor(rows.length / 2)] || 0;
+      const begins = it => { const size = Math.abs(it.transform[3]), at = rows.findIndex(r => Math.abs(r.y - it.transform[5]) < size * 0.6); return at >= 0 && (at === 0 || rows[at - 1].x2 < x1 - size * 2 || rows[at - 1].y - rows[at].y > pitch * 1.3 || rows[at].x > x0 + size * 0.8) };
+      for (const it of outside) found.push({ it, value: Number(oldFigures(it.str)), set, begins: begins(it) });
     }
     const counts = found.filter((f, i) => found[i - 1]?.value === f.value - 1 || found[i + 1]?.value === f.value + 1);
     const out = new Set();
     if (counts.length < 10 || counts.length < found.length * 0.8) return out;
+    // A paragraph's own number ("see para. 164 below"), always at a paragraph's head and several to a page, is text.
+    if (crowded > new Set(found.map(f => f.set)).size * 0.2 || counts.filter(f => f.begins).length > counts.length * 0.7) return out;
     for (const { it, set } of counts) {
       out.add(it);
       // The stroke stands in the number's own line, or, where the page began at a line's end, in the one above.
@@ -281,7 +289,7 @@
     const body = lines.filter(l => l.kind === 'body' && l.words >= 3), widths = body.map(l => l.x2 - l.x).sort((a, b) => a - b);
     if (body.length < 4) return;
     const full = widths[Math.floor(widths.length * 0.95)] * 0.97;
-    const runs = [];
+    const runs = [], place = new Map(lines.map((l, i) => [l, i]));
     lines.forEach((l, i) => {
       if (l.kind !== 'body' || l.citation || !OPENS_LINE.test(l.text) || l.words > 16 || /[.…]{4,}|(?:\. ){3,}/.test(l.text)) return;
       const prev = lines[i - 1], run = runs.at(-1);
@@ -290,9 +298,21 @@
     const runsOn = run => run.slice(0, -1).filter(l => !/[.!?:”"’)\]\d]$/.test(l.text)).length;
     const verse = run => run.filter(l => l.x2 - l.x >= full).length <= run.length * 0.3 && runsOn(run) >= (run.length - 1) / 3
       && run.reduce((sum, l) => sum + l.words, 0) >= run.length * 3;
+    // Never verse: a run with a word broken at a line's end; one that a longer line opening small stands close above or below,
+    // for its lines only happen to open on capitals; justified lines, which end level; a list of references, with its initials
+    // and years.
+    const near = (a, b) => a && b && a.kind === 'body' && b.kind === 'body' && a.n === b.n && a.col === b.col && Math.abs(a.size - b.size) < 0.6 && a.y - b.y < a.size * 1.7;
+    const small = l => l.words >= 4 && /^[“"(\[—]*\p{Ll}/u.test(l.text);
+    const prose = run => {
+      const at = place.get(run[0]), held = run.slice(0, -1), level = held.filter(l => held.filter(q => Math.abs(q.x2 - l.x2) < l.size * 0.12).length >= held.length * 0.7).length;
+      return run.some(l => /\p{L}-$/u.test(l.text)) || (near(run.at(-1), lines[at + run.length]) && small(lines[at + run.length])) || (near(lines[at - 1], run[0]) && small(lines[at - 1]))
+        || (held.length >= 3 && level >= held.length * 0.7) || run.filter(l => /\b\p{Lu}\. ?(?:\p{Lu}\.|,|&)|\b(?:1[5-9]|20)\d\d[a-z]?[),.;]/u.test(l.text)).length >= Math.max(2, run.length * 0.3);
+    };
+    const stanzas = run => run.reduce((out, l, i) => { if (i && near(run[i - 1], l)) out.at(-1).push(l); else out.push([l]); return out }, []);
     let set = runs.filter(run => run.length >= 4 && verse(run));
     if (set.reduce((sum, run) => sum + run.length, 0) >= body.length * 0.5) set.push(...runs.filter(run => run.length < 4));
     else set = set.filter(run => run.every(l => l.x2 - l.x < full * 0.9));
+    set = set.flatMap(stanzas).filter(run => !prose(run));
     for (const run of set) for (const l of run) l.verse = true;
   }
   // A scan's list of notes at the end: OCR drops numbers ("Manent, The City, 27." for 3.) and misreads them ("50." for 56.,
