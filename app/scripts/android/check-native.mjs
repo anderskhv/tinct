@@ -231,10 +231,22 @@ try {
  await fs.writeFile(output+'/native-failure.txt',String(error)+'\n'+(page?await page.locator('body').innerText().catch(()=> 'unavailable'):'no webview'))
  throw error
 } finally {
- await fs.writeFile(output+'/native-stages.json',JSON.stringify(stages,null,2))
- const nativeLog=execFileSync('adb',['logcat','-d','-v','threadtime'],{maxBuffer:32*1024*1024}).toString()
- await fs.writeFile(output+'/native-logcat.txt',nativeLog)
- const signals=nativeLog.split('\n').filter(line=>/Capacitor|AppPlugin|appUrlOpen|Failed to load|TypeError|ReferenceError/.test(line)).slice(-70).map(line=>line.replace(/https?:\/\/[^\s"']+|app\.tinct\.reader(?:\.review)?:\/\/[^\s"']+/g,'[redacted URL]'))
- console.log(JSON.stringify({nativeBridgeSignals:signals}))
- await device.close()
+ // Every step here is on its own, and none may keep the run alive: from Oct to Dec 2026 a failed run hung here until
+ // the job's 40-minute limit, after native-stages.json and before native-logcat.txt (runs 47581082960, 48286404454,
+ // 48721873406): the logcat dump had no time limit (and a 32 MB buffer whose overflow would also have skipped
+ // device.close()). The log now streams into its file within a minute, and the device is always closed.
+ await fs.writeFile(output+'/native-stages.json',JSON.stringify(stages,null,2)).catch(()=>{})
+ try {
+  const log=await fs.open(output+'/native-logcat.txt','w')
+  try { execFileSync('adb',['logcat','-d','-v','threadtime'],{stdio:['ignore',log.fd,'ignore'],timeout:60000}) }
+  finally { await log.close() }
+  const nativeLog=await fs.readFile(output+'/native-logcat.txt','utf8')
+  const signals=nativeLog.split('\n').filter(line=>/Capacitor|AppPlugin|appUrlOpen|Failed to load|TypeError|ReferenceError|TinctBooks|FATAL EXCEPTION|AndroidRuntime|has died|Process .*app\.tinct|chromium.*crash/.test(line)).slice(-90).map(line=>line.replace(/https?:\/\/[^\s"']+|app\.tinct\.reader(?:\.review)?:\/\/[^\s"']+/g,'[redacted URL]'))
+  console.log(JSON.stringify({nativeBridgeSignals:signals}))
+ } catch(logError) {
+  console.log(JSON.stringify({nativeLogcatUnavailable:String(logError).slice(0,300)}))
+ }
+ await Promise.race([device.close(),new Promise(resolve=>setTimeout(resolve,15000).unref())]).catch(()=>{})
+ // Whatever else is still open (an adb socket, a WebView connection), the run ends now with its result.
+ setTimeout(()=>process.exit(process.exitCode??(acceptanceFailures.length?1:0)),5000).unref()
 }

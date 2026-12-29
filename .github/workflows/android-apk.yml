@@ -43,9 +43,10 @@ jobs:
         run: npm run build:android
         env:
           CI: true
+          # Review APKs only: native sign-in diagnostics.
           VITE_NATIVE_AUTH_DIAGNOSTICS: '1'
-          # Review APKs only: the new reader on by default (docs/design/reader-redesign/build/FLAG.md § 4).
-          # The signed Play build (android-release.yml) never gets these.
+          # The reader the website serves (docs/design/reader-redesign/build/FLAG.md § 4). android-release.yml builds
+          # with the same two settings; app/src/androidWorkflows.test.ts fails if they differ.
           VITE_NEW_READER_DEFAULT: '1'
           VITE_SHARED_READER_DEFAULT: '1'
       - run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources; npx playwright install --with-deps chromium
