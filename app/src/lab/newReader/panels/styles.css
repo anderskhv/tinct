@@ -648,3 +648,13 @@
   width: 100%;
   & kbd { font: inherit; margin-left: auto; opacity: .7; }
 }
+
+/* ── A picture opened from the page: the tools' sheet, on the reader's own paper ───────────────────────────────── */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-chrome-version] .lab-v2-sheet.lab-figure-card[data-layer="figure"] { border: 0; color: var(--nr-ink); background: var(--nr-sheet); backdrop-filter: none; -webkit-backdrop-filter: none; border-radius: var(--nr-r-sheet-tool) var(--nr-r-sheet-tool) 0 0; box-shadow: var(--nr-sh-sheet); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-chrome-version] .lab-figure-layer .lab-super-scrim { background: var(--nr-scrim-sheet); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-chrome-version] .lab-figure-card .lab-v2-title { font: 400 17px var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-chrome-version] .lab-figure-card .lab-v2-dismiss { background: none; color: var(--nr-meta); font: 400 22px/1 var(--nr-font-ui); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-chrome-version] .lab-figure-card-foot { gap: 28px; border-top-color: var(--nr-panel-line); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-chrome-version] .lab-figure-card-foot .lab-catch-up-discuss { flex: none; height: 44px; padding: 0 6px; border-radius: 8px; background: none; color: var(--nr-ink); font: 400 15px var(--nr-font-ui); letter-spacing: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-chrome-version]:not(.is-desktop) .lab-v2-sheet.lab-figure-card[data-layer="figure"] { height: auto; max-height: 86%; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-chrome-version].is-desktop .lab-v2-sheet.lab-figure-card[data-layer="figure"] { border-radius: 16px; }

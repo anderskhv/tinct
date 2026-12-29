@@ -32,6 +32,18 @@ export function nrChapterFirstPages(chapters: readonly LabBookPageWeight[], word
   return pages
 }
 
+/**
+ * The page a mark stands on: its chapter's first page and the chapter's own pages, shared out by the words before it.
+ * The pages are those up to the next chapter's first (`next`); the last chapter's come from `wordsPerPage`.
+ */
+export function nrPlacePage(input: { first: number; next?: number; wordsPerPage: number; paragraphs: readonly string[]; paragraphIndex: number; wordIndex: number }): number {
+  const counts = input.paragraphs.map(paragraph => paragraph.split(/\s+/).length)
+  const total = counts.reduce((sum, count) => sum + count, 0)
+  const before = counts.slice(0, input.paragraphIndex).reduce((sum, count) => sum + count, 0) + Math.min(input.wordIndex, counts[input.paragraphIndex] ?? 0)
+  const pages = Math.max(1, input.next != null ? input.next - input.first : Math.ceil(total / Math.max(1, input.wordsPerPage)))
+  return input.first + Math.min(pages - 1, Math.floor(before / Math.max(1, total) * pages))
+}
+
 /** The page printed at the end of a chapter row: the display pin's when it holds one (STATE-PAGE.md § 2), else ours. */
 export function nrChapterPageLabel(chapter: number, own: ReadonlyMap<number, number>, pin: NrDisplayPin | null): string {
   const pinned = pin?.chapterPages?.[String(chapter)]

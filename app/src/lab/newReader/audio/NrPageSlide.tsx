@@ -1,6 +1,7 @@
 import { quietPageCopy as quiet } from '../core/quietPageCopy'
 import { Component, type ReactNode } from 'react'
 import { createPortal, flushSync } from 'react-dom'
+import { swallowClick } from '../../swallowClick'
 import { handSpeed, LAB_PAGE_LONG_PRESS_MS, labSwipePageDirection, labTapPageDirection, type TrailPoint } from '../../labChrome'
 import { buildFold, drawFold, foldTurns, foldUnder, FOLD_START, settleFold, type FoldAt, type FoldParts } from './pageFold'
 import type { NrPaperPress } from '../marking/NrPaperNotes'
@@ -286,8 +287,8 @@ export class NrPageSlide extends Component<SlideProps> {
     const target = event.target instanceof Element ? event.target : null
     if (!target || !this.surface?.contains(target)) return
     const edge = !!target.closest('.nr-header.is-phone, .nr-foot.is-phone') && !document.documentElement.hasAttribute('data-nr-open')
-    // The chapter end's links are the page's own words: a tap is theirs, a swipe that starts on one folds.
-    const link = !edge && !!target.closest('.lab-passage .nr-end button')
+    // The chapter end's links and a picture are the page's own: a tap is theirs, a swipe that starts on one folds.
+    const link = !edge && !!target.closest('.lab-passage :is(.nr-end button, .lab-figure)')
     // So are the pills and links of the title pages; a list that opens of its own keeps its press.
     const front = !!target.closest('.nr-front.is-page') && !target.closest('select, input, textarea')
     const margin = edge || target === this.surface || target.matches('.lab-body, .lab-page-wrap, .nr-room')
@@ -340,12 +341,8 @@ export class NrPageSlide extends Component<SlideProps> {
       && Math.max(Math.abs(event.clientX - press.x), Math.abs(event.clientY - press.y)) <= 10) {
       press.target?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: event.clientX, clientY: event.clientY }))
     }
-    // A swipe that began on a button of the bar, or on a chapter end's link, is not a press of it.
-    if ((press.edge || press.link) && this.fold && event.type === 'pointerup') {
-      const swallow = (click: Event) => { click.preventDefault(); click.stopPropagation() }
-      document.addEventListener('click', swallow, { capture: true, once: true })
-      window.setTimeout(() => document.removeEventListener('click', swallow, true), 350)
-    }
+    // A swipe that began on a button of the bar, or on a chapter end's link or a picture, is not a press of it.
+    if ((press.edge || press.link) && this.fold && event.type === 'pointerup') swallowClick()
     const speed = handSpeed(press.trail, { at: event.timeStamp, x: event.clientX }, 90)
     this.letGo(!!this.fold && event.type === 'pointerup' && foldTurns(this.fold.direction, event.clientX - press.x, speed))
   }

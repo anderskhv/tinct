@@ -149,6 +149,7 @@ function world(options: { stripeCustomer?: boolean; failIssueDelete?: boolean; r
       return {
         exportState: vi.fn(async () => doState[name]),
         purge: vi.fn(async () => { log.push(`do:purge:${name}`); doState[name] = {} }),
+        markAccountDeleted: vi.fn(async () => {}),
       }
     }),
   })
