@@ -490,7 +490,7 @@ function pdfWorker() { if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerS
  * this device's copy, else the account's, each checked against the book's key. -> the pdf.js document, or throws.
  */
 async function loadPdf(bytes, key, token) {
-  const open = data => pdfjsLib.getDocument({ data, isEvalSupported: false }).promise;
+  const open = data => pdfjsLib.getDocument({ data, isEvalSupported: false, isOffscreenCanvasSupported: false }).promise;
   try { return await open(bytes) }
   catch (e) {
     if (e?.name === 'PasswordException' || token !== state.token) throw e;

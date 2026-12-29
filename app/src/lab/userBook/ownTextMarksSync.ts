@@ -5,7 +5,9 @@ import { ownBookToken, type FetchLike } from './ownAccount'
 import { userBookId } from './userBookId'
 import { userBookOwner } from './userBookStore'
 import type { UserBookEdition } from './userEdition'
-import { editionSource } from './userEdition'
+import { EDITION_CONVERTERS, editionSource } from './userEdition'
+import { madeIn, noteMadeIn, readMadeIn } from './madeInText'
+import { converterOf, longPassage, movedChapter, movedRange, standsAt, textCanMove } from './movedText'
 
 type Anchor = { editionKey: string; converter: number; chapterNumber: number } & (
   | { kind: 'chapter' }
@@ -99,9 +101,37 @@ export function textMarkOf(highlight: LabHighlight, hex: string, edition: UserBo
     ...(validNoteCardPlace(highlight.cardPlace) ? { cardPlace: validNoteCardPlace(highlight.cardPlace)! } : {}) }
 }
 
+/**
+ * The mark's anchor in the text that is open. A PDF's text can be replaced under its marks (movedText.ts): one made
+ * in the earlier text, or saved with that text's numbers under the new one's name, is found by its passage. Null:
+ * not found for certain, so it stays stored and is not drawn.
+ */
+function anchorIn(item: TextMark, edition: UserBookEdition): Anchor | null {
+  const a = item.anchor
+  if (!textCanMove(edition)) return a.converter === edition.converter ? a : null
+  if (a.kind === 'chapter') {
+    if (a.converter === edition.converter) return a
+    const chapterNumber = movedChapter(edition, a.converter, a.chapterNumber)
+    return chapterNumber === null ? null : { ...a, converter: edition.converter, chapterNumber }
+  }
+  const same = a.converter === edition.converter
+  if (same && standsAt(edition, a, item.text)) return a
+  const point = item.text === '' && a.paragraphIndex === a.endParagraphIndex && a.toWord === a.fromWord + 1
+  // Saved with an earlier text's numbers under this one's name: found from that text, or not drawn on other words.
+  const moved = movedRange(edition, same ? { ...a, converter: converterOf(edition, a, item.text) ?? a.converter } : a, item.text, point)
+  if (!moved) return same && editionSource(edition) !== 'ocr' ? a : null
+  return { ...a, ...moved, toWord: point ? moved.fromWord + 1 : moved.toWord, converter: edition.converter }
+}
+/** Made in another text of this PDF and not found in this one: kept for that text, never drawn on this one's words. */
+const unplacedIn = (item: TextItem, edition: UserBookEdition) => !('gone' in item) && item.v === 'text-v1' && textCanMove(edition)
+  && !anchorIn(item, edition)
+/** Shown in this text, so its absence from the reader's list is a deletion. */
+const shownIn = (item: TextItem, edition: UserBookEdition): item is TextMark => !('gone' in item) && item.v === 'text-v1' && !!anchorIn(item, edition)
+
 function labMarkOf(item: TextMark | EpubPageMark, hex: string, edition: UserBookEdition): LabHighlight | null {
   if (item.v !== 'text-v1') return null
-  const a = item.anchor
+  const a = anchorIn(item, edition)
+  if (!a) return null
   if (a.converter !== edition.converter || !edition.chapters.some(c => c.number === a.chapterNumber)) return null
   const point = a.kind === 'range' && item.text === '' && a.paragraphIndex === a.endParagraphIndex && a.toWord === a.fromWord + 1
   return { id: item.id, bookId: userBookId(hex), editionKey: a.editionKey, chapterNumber: a.chapterNumber,
@@ -127,7 +157,7 @@ function applyToLocal(items: TextItem[], hex: string, edition: UserBookEdition, 
   const next = readLabHighlights().filter(mark => {
     if (mark.bookId !== bookId) return true
     const item = known.get(mark.id)
-    return !item || !('gone' in item) && !labMarkOf(item, hex, edition)
+    return !item || !('gone' in item) && !labMarkOf(item, hex, edition) && !unplacedIn(item, edition)
   })
   for (const item of items) if (!('gone' in item)) {
     const mark = labMarkOf(item, hex, edition)
@@ -216,6 +246,11 @@ export function readOwnedTextMarks(hex: string, owner: string | null): LabHighli
   return controller?.fileId && controller.isTrusted() ? controller.read() : []
 }
 
+/** The same marks, for drawing them again: reading them so does not say that the reader's list has them. */
+export function recordedOwnTextMarks(hex: string, owner: string | null): LabHighlight[] {
+  return (owner ? controllers.get(owner + ':' + hex) : null)?.onlyHere() ?? []
+}
+
 /** Import a verified older mark without letting the owner backup and React projection diverge. */
 export function importOwnTextMarks(hex: string, owner: string, marks: LabHighlight[]): boolean {
   const controller = controllers.get(owner + ':' + hex)
@@ -293,22 +328,48 @@ export function listenOwnTextMarks(bookId: string, receive: (items: TextItem[], 
   return () => window.removeEventListener(EVENT, listener)
 }
 
-export function mergeIncomingLabMarks(current: LabHighlight[], items: TextItem[], hex: string, edition: UserBookEdition): LabHighlight[] {
-  // An edit the account cannot take (a note grown too long) is only here: the account's older version never replaces it.
-  const keepsOwn = (mark: LabHighlight, item: TextItem) => !textMarkOf(mark, hex, edition) && (mark.updatedAt ?? 0) > stamp(item)
+/** An edit the account cannot take (a note grown too long) is only on this device: the account's older version, or an older deletion, never replaces it. */
+const onlyHere = (mark: LabHighlight, item: TextItem | undefined, hex: string, edition: UserBookEdition) =>
+  !textMarkOf(mark, hex, edition) && (!item || (mark.updatedAt ?? 0) > stamp(item))
+/**
+ * Such a mark in the text that is open, or null: not found in it, so kept and not drawn. `converter`: the text its
+ * numbers are of; not known, only its own words say where it stands.
+ */
+function placedHere(mark: LabHighlight, converter: number | null, edition: UserBookEdition): LabHighlight | null {
+  if (!textCanMove(edition)) return mark
+  const { chapterNumber, paragraphIndex, fromWord, endParagraphIndex, toWord, editionKey } = mark, text = mark.text ?? ''
+  const point = paragraphIndex === endParagraphIndex && fromWord === toWord
+  if (converter === null && (!longPassage(text) || mark.kind)) return null
+  const range = { chapterNumber, paragraphIndex, fromWord, endParagraphIndex, toWord: point ? fromWord + 1 : toWord }
+  const a = anchorIn({ v: 'text-v1', id: mark.id, color: mark.color, at: 1, text, anchor: mark.kind
+    ? { editionKey: editionKey!, converter: converter!, chapterNumber, kind: 'chapter' }
+    : { editionKey: editionKey!, converter: converter ?? converterOf(edition, range, text) ?? edition.converter, kind: 'range', ...range } } as TextMark, edition)
+  if (!a) return null
+  if (a.kind === 'chapter') return { ...mark, chapterNumber: a.chapterNumber }
+  if (converter === null && !standsAt(edition, a, text)) return null
+  return { ...mark, chapterNumber: a.chapterNumber, paragraphIndex: a.paragraphIndex, fromWord: a.fromWord, endParagraphIndex: a.endParagraphIndex, toWord: point ? a.fromWord : a.toWord }
+}
+
+/** `current`: the reader's list, in the open text's numbers. `here`: the marks only on this device, as they stand in the open text. */
+export function mergeIncomingLabMarks(current: LabHighlight[], items: TextItem[], hex: string, edition: UserBookEdition, here: LabHighlight[] = []): LabHighlight[] {
   const known = new Map(items.map(item => [item.id, item]))
   const next = current.filter(mark => {
     if (mark.bookId !== userBookId(hex)) return true
     const item = known.get(mark.id)
-    return !item || !('gone' in item) && (!labMarkOf(item, hex, edition) || keepsOwn(mark, item))
+    // The reader's newer edit, not written down yet (a full device, or this very moment), stays.
+    return !item || (mark.updatedAt ?? 0) > stamp(item) || !('gone' in item) && !labMarkOf(item, hex, edition) && !unplacedIn(item, edition)
   })
   const kept = new Set(next.filter(mark => mark.bookId === userBookId(hex)).map(mark => mark.id))
+  for (const mark of here) if (!kept.has(mark.id)) { next.push(mark); kept.add(mark.id) }
   for (const item of items) if (!('gone' in item) && !kept.has(item.id)) {
     const mark = labMarkOf(item, hex, edition)
     if (mark) next.push(mark)
   }
   return next
 }
+
+/** Something the reader saved in an earlier text of this PDF whose words are not found in the open one. */
+export interface UnplacedNote { id: string; kind: 'highlight' | 'note' | 'ai'; text: string; note?: string }
 
 export class OwnTextMarksSync {
   private items: TextItem[] = []
@@ -322,8 +383,8 @@ export class OwnTextMarksSync {
   private invalidGeneration = false
   private refusedSeen = new Set<string>()
   private lastToken: string | null = null
-  /** Come from the account and not in any list of the reader's since: missing from a list, they are not deleted, only not in it yet. */
-  private arriving = new Set<string>()
+  /** Marks the reader's own list has had while they were drawn: only these can be deleted by being gone from it. */
+  private listed = new Set<string>()
   constructor(readonly hex: string, readonly owner: string, readonly edition: UserBookEdition,
     private readonly token: () => Promise<string | null> = ownBookToken, private readonly fetchImpl: FetchLike = fetch,
     readonly fileId?: string | null) {
@@ -364,11 +425,72 @@ export class OwnTextMarksSync {
       localStorage.setItem(UNASSIGNED_PREFIX + this.hex, JSON.stringify([...archived, ...scoped.filter(mark => !known.has(JSON.stringify(mark)))]))
     } catch { /* original global data is left intact */ }
   }
+  private get beside() { return `marks:${this.owner}:${this.hex}:${this.fileId}` }
+  /** The record's marks that the account does not have, or has an older version of. */
+  private kept(marks: LabHighlight[], items: TextItem[]): Array<{ mark: LabHighlight; converter: number | null; here: LabHighlight | null }> {
+    const known = new Map(items.map(item => [item.id, item])), made = readMadeIn(this.beside)
+    return marks.filter(mark => !known.has(mark.id) || onlyHere(mark, known.get(mark.id), this.hex, this.edition)).map(mark => {
+      const item = known.get(mark.id), a = item && !('gone' in item) && item.v === 'text-v1' ? item.anchor : null
+      // Not moved since the account had it: the account's version says which text it was made in.
+      const same = a && a.chapterNumber === mark.chapterNumber && (a.kind === 'chapter' ? !!mark.kind : a.paragraphIndex === mark.paragraphIndex && a.fromWord === mark.fromWord
+        && a.endParagraphIndex === mark.endParagraphIndex && a.toWord === (mark.toWord === mark.fromWord && mark.paragraphIndex === mark.endParagraphIndex ? mark.fromWord + 1 : mark.toWord))
+      const converter = madeIn(made, mark.id, mark) ?? (same ? a.converter : null)
+      // Not found from its own numbers: the account's older version is the same passage, and says where that stands.
+      const there = !a || (item as TextMark).text !== (mark.text ?? '') || (a.kind === 'chapter') !== !!mark.kind ? null : placedHere({ ...mark, chapterNumber: a.chapterNumber,
+        ...(a.kind === 'chapter' ? {} : { paragraphIndex: a.paragraphIndex, fromWord: a.fromWord, endParagraphIndex: a.endParagraphIndex, toWord: mark.toWord === mark.fromWord && mark.paragraphIndex === mark.endParagraphIndex ? a.fromWord : a.toWord }) }, a.converter, this.edition)
+      return { mark, converter, here: placedHere(mark, converter, this.edition) ?? there }
+    })
+  }
+  /** The record on the open text, worked out each time: the numbers it was saved with are never taken for this text's. */
+  private drawn(marks: LabHighlight[], items: TextItem[]): LabHighlight[] {
+    const kept = this.kept(marks, items), ids = new Set(kept.map(item => item.mark.id))
+    return mergeIncomingLabMarks([], items.filter(item => !ids.has(item.id)), this.hex, this.edition, kept.flatMap(item => item.here ?? []))
+  }
+  /** The account's items a list may take: not the older version of a mark this device has a newer one of and cannot place, or saving the list would put the older one in its stead. */
+  forList(): TextItem[] {
+    const { marks, items } = this.canonical!
+    if (!textCanMove(this.edition)) return items
+    const waiting = new Set(this.kept(marks, items).filter(item => !item.here).map(item => item.mark.id))
+    return waiting.size ? items.filter(item => !waiting.has(item.id)) : items
+  }
+  /** One no longer drawn is not deleted by a list without it, nor when it is drawn again. */
+  private unlist(): void {
+    const here = new Set(this.read().map(mark => mark.id))
+    for (const id of this.listed) if (!here.has(id)) this.listed.delete(id)
+  }
+  /** The converters of marks made in a text of this PDF that is not at hand, and not found without it. One only on this device does not say which it was: any of them. */
+  unplaced(): number[] {
+    if (!this.isTrusted()) return []
+    const { marks, items } = this.canonical!
+    const made = items.flatMap(item => unplacedIn(item, this.edition) ? [(item as TextMark).anchor.converter] : [])
+    // One that names this text and does not stand in it was made in some earlier one.
+    return [...new Set([...made.filter(converter => converter !== this.edition.converter),
+      ...(made.includes(this.edition.converter) || this.kept(marks, items).some(item => !item.here) ? [...EDITION_CONVERTERS.pdf].reverse().filter(converter => converter !== this.edition.converter) : [])])]
+  }
+  /** Those marks, for the reader's notes list: kept, and shown there by their words, not on the page. */
+  unplacedMarks(): UnplacedNote[] {
+    if (!this.isTrusted()) return []
+    const { marks, items } = this.canonical!, here = this.kept(marks, items).filter(item => !item.here).map(item => item.mark), ids = new Set(here.map(mark => mark.id))
+    return [...here, ...items.filter((item): item is TextMark => unplacedIn(item, this.edition) && !ids.has(item.id))]
+      .map(({ id, text, note }) => ({ id, kind: note?.trim() || !text ? 'note' : 'highlight', text: text ?? '', ...(note?.trim() ? { note } : {}) }))
+  }
+  /** The earlier text is at hand now (movedText.ts knowEarlierText): marks waiting for it are drawn. */
+  earlierTextKnown(): void {
+    if (!this.isTrusted()) return
+    this.unlist()
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENT, { detail: { bookId: userBookId(this.hex), items: this.forList(), edition: this.edition } }))
+  }
   isTrusted(): boolean {
     if (!this.live || this.invalidGeneration || userBookOwner() !== this.owner || !this.fileId || !this.canonical) return false
     try { return localStorage.getItem(canonicalKey(this.hex, this.owner, this.fileId)) === JSON.stringify(this.canonical) } catch { return false }
   }
-  read(): LabHighlight[] { return this.isTrusted() ? this.canonical!.marks : [] }
+  read(): LabHighlight[] {
+    if (!this.isTrusted()) return []
+    const { marks, items } = this.canonical!
+    return textCanMove(this.edition) ? this.drawn(marks, items) : marks
+  }
+  /** Those only on this device, as they stand in the open text. */
+  onlyHere(): LabHighlight[] { return this.isTrusted() && textCanMove(this.edition) ? this.kept(this.canonical!.marks, this.canonical!.items).flatMap(item => item.here ?? []) : [] }
   pageMarks(): EpubPageMark[] { return this.isTrusted() && editionSource(this.edition) === 'epub'
     ? this.canonical!.items.filter((item): item is EpubPageMark => !('gone' in item) && item.v === 'epub-page-v1') : [] }
   private commitCanonical(next: CanonicalMarks): boolean {
@@ -400,6 +522,7 @@ export class OwnTextMarksSync {
     })
     if (scoped.some(mark => !textMarkOf(mark, this.hex, this.edition))) return false
     if (!this.localCanonical([...before, ...scoped], false)) return false
+    for (const mark of scoped) this.listed.add(mark.id)
     return marks.every(mark => this.canonical!.items.some(item => item.id === mark.id && !('gone' in item) && item.v === 'text-v1'))
   }
   importPageMarks(marks: EpubPageMark[]): boolean {
@@ -418,22 +541,28 @@ export class OwnTextMarksSync {
     // One mark never holds up the others (28 Dec 2026: a note with a field unknown here stopped every later mark
     // from being saved). A broken one is kept beside the record; one the account cannot hold (a note too long) stays
     // in the record, on this device. The rest are saved and sent.
-    const marks = all.filter(mark => validRecordedMark(mark, this.hex))
-    this.keepRefused(all)
-    const valid = marks.map(mark => textMarkOf(mark, this.hex, this.edition)).filter(mark => mark !== null)
     const ids = new Set(all.map(mark => mark.id))
-    // Deleted: this device's record had it as drawn, the reader's list has had it, and now it is gone from the list. A
-    // mark that has only just come, or that a full device could not write down, is not (28 Dec 2026).
-    for (const id of ids) this.arriving.delete(id)
-    const drawn = new Set(current.marks.map(mark => mark.id))
-    const removed: Gone[] = trackRemovals ? current.items.filter((item): item is TextMark => !('gone' in item) && item.v === 'text-v1' && item.anchor.converter === this.edition.converter && !ids.has(item.id) && drawn.has(item.id) && !this.arriving.has(item.id))
+    // One the list has never had (it has only just come or been found, or a full device could not write it down), or
+    // that waits for its words, is not deleted: it is not in the list yet (28 Dec 2026).
+    const before = this.kept(current.marks, current.items), hidden = new Set(before.filter(item => !item.here).map(item => item.mark.id))
+    const listed = (id: string) => !trackRemovals || this.listed.has(id)
+    const marks = [...all.filter(mark => validRecordedMark(mark, this.hex)), ...current.marks.filter(mark => !ids.has(mark.id) && (!listed(mark.id) || hidden.has(mark.id)))]
+    this.keepRefused(all)
+    // Only the list's own marks are in this text's numbers.
+    const valid = marks.filter(mark => ids.has(mark.id)).map(mark => textMarkOf(mark, this.hex, this.edition)).filter(mark => mark !== null)
+    const removed: Gone[] = trackRemovals ? current.items.filter((item): item is TextMark => shownIn(item, this.edition) && !ids.has(item.id) && listed(item.id))
       .map(item => ({ id: item.id, gone: true, u: Math.max(Date.now(), stamp(item) + 1) })) : []
-    if (trackRemovals) marks.push(...current.marks.filter(mark => this.arriving.has(mark.id)))
+    if (trackRemovals) for (const id of ids) this.listed.add(id)
     const items = mergeTextItems(current.items, [...valid, ...removed])
     const changed = JSON.stringify(items) !== JSON.stringify(current.items)
-    if (!changed && JSON.stringify(marks) === JSON.stringify(current.marks)) return true
+    const same = !changed && JSON.stringify(marks) === JSON.stringify(current.marks)
     const next = { ...current, marks, items, dirty: current.dirty || changed }
-    if (!this.commitCanonical(next)) return false
+    if (!same && !this.commitCanonical(next)) return false
+    if (textCanMove(this.edition)) {
+      const was = new Map(before.map(item => [item.mark.id, item.converter]))
+      noteMadeIn(this.beside, this.kept(marks, items).map(({ mark }) => ({ id: mark.id, at: mark, converter: ids.has(mark.id) ? this.edition.converter : was.get(mark.id) ?? null })))
+    }
+    if (same) return true
     if (next.dirty) this.scheduleCanonical()
     return true
   }
@@ -570,12 +699,13 @@ export class OwnTextMarksSync {
     }
     const integrate = (remote: TextItem[], rev: number): boolean => {
       const old = this.canonical!, items = mergeTextItems(old.items, remote)
-      const marks = mergeIncomingLabMarks(old.marks, items, this.hex, this.edition).filter(mark => mark.bookId === userBookId(this.hex))
+      // Kept as they stand on the open text, for an earlier version of the app; those only on this device as they were made.
+      const only = textCanMove(this.edition) ? this.kept(old.marks, items).map(item => item.mark) : [], ids = new Set(only.map(mark => mark.id))
+      const marks = [...(textCanMove(this.edition) ? this.drawn(old.marks, items) : mergeIncomingLabMarks(old.marks, items, this.hex, this.edition)).filter(mark => mark.bookId === userBookId(this.hex) && !ids.has(mark.id)), ...only]
       const next = { marks, items, rev, dirty: old.dirty || JSON.stringify(items) !== JSON.stringify(remote) }
       if (!this.commitCanonical(next)) return false
-      const had = new Set(old.marks.map(mark => mark.id))
-      for (const mark of marks) if (!had.has(mark.id)) this.arriving.add(mark.id)
-      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENT, { detail: { bookId: userBookId(this.hex), items, edition: this.edition } }))
+      this.unlist()
+      if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(EVENT, { detail: { bookId: userBookId(this.hex), items: this.forList(), edition: this.edition } }))
       return true
     }
     try {

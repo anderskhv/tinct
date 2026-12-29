@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-import { isFullPageImage, isImageScan, recogniseScan, samplePages, type PdfOps, type ScanOcrApi } from './scanRecognition'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { isFullPageImage, isImageScan, pageReadingState, recogniseScan, samplePages, startPageReading, waitForPageText, type PdfOps, type ScanOcrApi } from './scanRecognition'
 import type { UserBookEdition } from './userEdition'
 
 /**
@@ -84,5 +84,79 @@ describe('recognising a scan, once its kind is known', () => {
     // Premium back after it had lapsed: the paused job goes on.
     const back = deps({ state: 'paused', tier: 'premium', reason: 'premium_required' })
     expect(await recogniseScan('ab', back)).toBe('kept')
+  })
+
+  it('goes on with a book the account holds no text of: every page was taken for blank, and is drawn again', async () => {
+    const d = deps({ state: 'failed', tier: 'premium', reason: 'no_text' })
+    expect(await recogniseScan('ab', d)).toBe('kept')
+    expect(d.run).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('a reading that others wait for', () => {
+  const text = { source: 'ocr', converter: 2, chapters: [] } as unknown as UserBookEdition
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.useRealTimers() })
+  type Attempt = Parameters<typeof startPageReading>[0]['attempt']
+  const never = () => new Promise<never>(() => {})
+  const wait = async (attempt: Attempt, seconds: number, visible = () => true) => {
+    const reading = startPageReading({ delay: 4000, attempt }), seen: string[] = []
+    let answer: UserBookEdition | null | undefined
+    reading.hurry()
+    void waitForPageText(reading, { visible, onProgress: s => seen.push(`${s.phase} ${s.done}/${s.total}`) }).then(value => { answer = value })
+    await vi.advanceTimersByTimeAsync(seconds * 1000)
+    return { reading, seen, answer: () => answer }
+  }
+
+  it('gives Convert the page-read text, with its progress', async () => {
+    const w = await wait(async report => {
+      for (let done = 0; done <= 30; done += 10) { report({ phase: 'reading', done, total: 30 }); await new Promise(r => setTimeout(r, 5000)) }
+      return { outcome: 'kept', edition: text }
+    }, 25)
+    expect(w.answer()).toBe(text)
+    expect(w.seen).toEqual(['reading 0/30', 'reading 10/30', 'reading 20/30', 'reading 30/30'])
+  })
+  it('goes on at once without the plan, with the switch off, past the month, and offline', async () => {
+    for (const outcome of ['free', 'off', 'paused', 'unavailable'] as const) expect((await wait(async () => ({ outcome, edition: null }), 2)).answer()).toBeNull()
+    expect((await wait(async () => { throw new Error('offline') }, 2)).answer()).toBeNull()
+  })
+  it('never waits without an end: no answer, no account copy, a stand-still, too slow', async () => {
+    const silent = await wait(never, 11)
+    expect(silent.answer()).toBeUndefined()
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(silent.answer()).toBeNull()
+    expect((await wait(async () => ({ outcome: 'not-stored', edition: null }), 22)).answer()).toBeNull()
+    expect((await wait(async report => { report({ phase: 'reading', done: 3, total: 30 }); return never() }, 47)).answer()).toBeNull()
+    const slow = await wait(async report => { for (let done = 0; done < 600; done++) { report({ phase: 'reading', done, total: 600 }); await new Promise(r => setTimeout(r, 1000)) } return never() }, 25)
+    expect(slow.answer()).toBeNull()
+  })
+  it('stops the clock while the page is behind another', async () => {
+    let front = false
+    const w = await wait(async report => { report({ phase: 'reading', done: 3, total: 30 }); return never() }, 600, () => front)
+    expect(w.answer()).toBeUndefined()
+    front = true
+    await vi.advanceTimersByTimeAsync(47_000)
+    expect(w.answer()).toBeNull()
+  })
+  it('tries again by itself once the account has the book, and at once when Convert asks', async () => {
+    let stored = false
+    const attempt = vi.fn(async () => stored ? { outcome: 'kept' as const, edition: text } : { outcome: 'not-stored' as const, edition: null })
+    const reading = startPageReading({ delay: 4000, attempt })
+    await vi.advanceTimersByTimeAsync(4000)
+    expect([attempt.mock.calls.length, reading.state.phase]).toEqual([1, 'storing'])
+    stored = true
+    reading.hurry()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(await reading.text).toBe(text)
+    const alone = startPageReading({ delay: 0, attempt: vi.fn().mockResolvedValueOnce({ outcome: 'unavailable', edition: null }).mockResolvedValue({ outcome: 'kept', edition: text }) })
+    await vi.advanceTimersByTimeAsync(5001)
+    expect(await alone.text).toBe(text)
+  })
+  it('reads the job’s status as pages sent, then pages read', () => {
+    expect(pageReadingState({ pages: 30, missing: [9] }, { prepared: 8 })).toEqual({ phase: 'preparing', done: 8, total: 30 })
+    expect(pageReadingState({ pages: 30, uploaded: 29, blank: 1, done: 11 }, { prepared: 30 })).toEqual({ phase: 'reading', done: 12, total: 30 })
+  })
+  it('a plan that could not be read is asked again, not taken for the free plan', async () => {
+    expect(await recogniseScan('ab', { api: { status: async () => ({ state: 'none', tier: null }), edition: async () => null }, run: async () => null, keep: async () => {} })).toBe('unavailable')
   })
 })

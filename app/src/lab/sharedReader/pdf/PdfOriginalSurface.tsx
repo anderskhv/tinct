@@ -118,7 +118,7 @@ export async function openPdfOriginalBytes(bytes: ArrayBuffer, pdfjs: {
   renderTextLayer?: (options: { textContentSource: { items: TextItem[] }; container: HTMLElement; viewport: unknown; textDivs: HTMLElement[] }) => { promise: Promise<void>; cancel?: () => void }
 }): Promise<PdfOriginalDocument> {
   // pdf.js detaches the supplied buffer; keep the IndexedDB/account bytes intact.
-  const task = pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, verbosity: 0 })
+  const task = pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, isOffscreenCanvasSupported: false, verbosity: 0 })
   const pdf = await task.promise as PdfOriginalDocument
   return {
     numPages: pdf.numPages,

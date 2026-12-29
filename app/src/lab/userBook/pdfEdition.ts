@@ -36,7 +36,7 @@ export function addbookScriptTag(doc: Pick<Document, 'querySelector'> | null = t
 }
 const BASE = '/lab/addbook/'
 
-export type PdfConversionProgress = { stage: 'loading' | 'scanning' | 'text' | 'images' | 'saving'; done?: number; total?: number }
+export type PdfConversionProgress = { stage: 'loading' | 'scanning' | 'preparing' | 'reading' | 'text' | 'images' | 'saving'; done?: number; total?: number }
 
 export interface PdfLayout { default: PdfLayoutDefault; score: number; signals: Record<string, boolean> }
 export interface PdfScan {
@@ -162,6 +162,7 @@ export interface PdfOcrJob {
     hex: string; pages: number; api: unknown; local: { get(): Record<string, unknown>; set(patch: Record<string, unknown>): void }
     live: () => boolean; waitVisible: () => Promise<void>; sleep?: (ms: number) => Promise<void>
     render: (n: number) => Promise<{ blank: boolean; blob?: Blob }>
+    onStatus?: (status: unknown, local: Record<string, unknown>) => void
     onEdition: (edition: UserBookEdition) => void | Promise<void>
   }) => Promise<unknown>
 }
@@ -225,7 +226,7 @@ export async function convertPdf(bytes: ArrayBuffer, options: { rules?: number; 
   options.onProgress?.({ stage: 'loading' })
   const engine = await (options.engine ?? loadPdfEngine)()
   // pdf.js takes over (detaches) the buffer it is given: it reads a copy.
-  const pdf = await engine.pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, verbosity: 0 }).promise
+  const pdf = await engine.pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, isOffscreenCanvasSupported: false, verbosity: 0 }).promise
   try {
     const kept = engine.scan.current(options.stored) && (options.stored as PdfScan).layout ? options.stored as PdfScan : null
     options.onProgress?.({ stage: 'scanning' })

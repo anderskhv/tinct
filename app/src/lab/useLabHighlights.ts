@@ -8,7 +8,7 @@ import { highlightOffCurrentText } from './labHighlightContentMigration'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isUserBookId, userBookHex } from './userBook/userBookId'
 import { keepInkedHere } from './newReaderInks'
-import { importOwnTextMarks, listenOwnTextMarks, mergeIncomingLabMarks, noteOwnTextMarks, ownTextMarksBelongTo, ownTextMarksGuarded, ownTextMarksCanonical, readOwnedTextMarks } from './userBook/ownTextMarksSync'
+import { recordedOwnTextMarks, importOwnTextMarks, listenOwnTextMarks, mergeIncomingLabMarks, noteOwnTextMarks, ownTextMarksBelongTo, ownTextMarksGuarded, ownTextMarksCanonical, readOwnedTextMarks } from './userBook/ownTextMarksSync'
 import { userBookOwner } from './userBook/userBookStore'
 import {
   createLabChapterNote,
@@ -178,7 +178,7 @@ export function useLabHighlights(chapterNumber: number, scope?: {
     if (!hex) return
     return listenOwnTextMarks(bookId, (items, edition) => {
       setHighlights(current => !ownTextMarksBelongTo(hex, userBookOwner())
-        ? current.filter(mark => mark.bookId !== bookId) : mergeIncomingLabMarks(current, items, hex, edition))
+        ? current.filter(mark => mark.bookId !== bookId) : mergeIncomingLabMarks(current, items, hex, edition, ownTextMarksCanonical(hex) ? recordedOwnTextMarks(hex, userBookOwner()) : undefined))
     })
   }, [bookId])
 

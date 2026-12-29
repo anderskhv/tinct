@@ -4,9 +4,12 @@ import { LAB_CHAT_MAX_MESSAGES_PER_BOOK, mergeChatConversations, parseChatConver
 import { cardConversationId } from '../marginPreview/marginPreviewCards'
 import { ownTextCardDraft, type OwnTextCardDraft, type SharedReaderCard } from '../sharedReader/sharedReaderCards'
 import { ownBookToken, type FetchLike } from './ownAccount'
+import { madeIn, noteMadeIn, readMadeIn } from './madeInText'
+import type { UnplacedNote } from './ownTextMarksSync'
 import { userBookId } from './userBookId'
 import { userBookOwner } from './userBookStore'
-import { editionSource, type UserBookEdition } from './userEdition'
+import { EDITION_CONVERTERS, editionSource, type UserBookEdition } from './userEdition'
+import { converterOf, longPassage, movedChapter, movedRange, standsAt, textCanMove } from './movedText'
 
 type Gone = { id: string; gone: true; u: number }
 export type EpubPageCard = { v: 'epub-page-v1'; id: string; page: number; text: string; kind: OwnTextCardDraft['kind']; turns: OwnTextCardDraft['turns']; at: number; u?: number;
@@ -154,16 +157,47 @@ function cardOf(row: ChatConversation, hex: string, edition: UserBookEdition): O
     data: c.data, at: c.at, u: c.u })
 }
 
+/** The card on the open text: as it is, or found again when the PDF's text was replaced under it (ownTextMarksSync.ts anchorIn). Null: not in this text. */
+function cardIn(item: OwnTextCardDraft, edition: UserBookEdition): OwnTextCardDraft | null {
+  const a = item.anchor, same = a.converter === edition.converter
+  if (!textCanMove(edition)) return same ? item : null
+  if (a.kind === 'chapter') {
+    const chapterNumber = same ? a.chapterNumber : movedChapter(edition, a.converter, a.chapterNumber)
+    return chapterNumber === null ? null : same ? item : { ...item, anchor: { ...a, converter: edition.converter, chapterNumber } }
+  }
+  if (same && standsAt(edition, a, item.text)) return item
+  const moved = movedRange(edition, same ? { ...a, converter: converterOf(edition, a, item.text) ?? a.converter } : a, item.text)
+  return moved ? { ...item, anchor: { ...a, ...moved, converter: edition.converter } } : same && editionSource(edition) !== 'ocr' ? item : null
+}
+const unplacedIn = (item: OwnTextCardItem, edition: UserBookEdition) => !('gone' in item) && item.v === 'text-v1' && textCanMove(edition)
+  && !cardIn(item, edition)
+
+/** A card kept only on this device, on the open text, or null: not found in it. `converter`: the text its numbers are of; not known, only its own words say where it stands. */
+function cardHere(row: ChatConversation, converter: number | null, edition: UserBookEdition): ChatConversation | null {
+  const card = row.card!, a = card.anchor, text = card.text ?? ''
+  if (!a) {
+    const chapterNumber = converter === null ? null : converter === edition.converter ? card.chapterNumber : movedChapter(edition, converter, card.chapterNumber)
+    return chapterNumber === null ? null : { ...row, chapterNumber, card: { ...card, chapterNumber } }
+  }
+  if (converter === null && !longPassage(text)) return null
+  const range = { chapterNumber: a.chapterNumber, paragraphIndex: a.paragraphIndex, fromWord: a.fromWord, endParagraphIndex: a.endParagraphIndex, toWord: a.toWord }
+  const found = cardIn({ text, anchor: { kind: 'range', editionKey: a.editionKey, converter: converter ?? converterOf(edition, range, text) ?? edition.converter, ...range } } as OwnTextCardDraft, edition)
+  if (!found || found.anchor.kind !== 'range' || converter === null && !standsAt(edition, found.anchor, text)) return null
+  const { chapterNumber, paragraphIndex, fromWord, endParagraphIndex, toWord } = found.anchor
+  return { ...row, chapterNumber, paragraphIndex, messages: row.messages.map(message => ({ ...message, chapterNumber, paragraphIndex })),
+    card: { ...card, chapterNumber, anchor: { ...a, chapterNumber, paragraphIndex, fromWord, endParagraphIndex, toWord } } }
+}
+
 /** A remote correction replaces only matching cards; ordinary Talk and unprojectable cards remain local. */
 function project(items: OwnTextCardItem[], hex: string, edition: UserBookEdition, local: ChatConversation[]): ChatConversation[] {
   const known = new Map(items.map(item => [item.id, item]))
   const next = local.filter(row => {
     if (!row.card) return true
     const item = known.get(row.card.id)
-    return !item || !('gone' in item) && (item.v !== 'text-v1' || item.anchor.converter !== edition.converter || !item.turns.length)
+    return !item || !('gone' in item) && (item.v !== 'text-v1' || !cardIn(item, edition) || !item.turns.length) && !unplacedIn(item, edition)
   })
-  for (const item of items) if (!('gone' in item) && item.v === 'text-v1' && item.anchor.converter === edition.converter) {
-    const rendered = conversationOf(item, hex)
+  for (const item of items) if (!('gone' in item) && item.v === 'text-v1') {
+    const here = cardIn(item, edition), rendered = here && conversationOf(here, hex)
     if (rendered) next.push(rendered)
   }
   return next
@@ -196,11 +230,53 @@ export class OwnTextCardsSync {
     }
     this.state = state
   }
+  private get beside() { return `cards:${this.owner}:${this.hex}:${this.fileId ?? ''}` }
+  /** The record's cards that the account does not have, or has an older version of (one it cannot hold keeps back every card saved with it). */
+  private kept(rows: ChatConversation[], items: OwnTextCardItem[]): Array<{ row: ChatConversation; converter: number | null; here: ChatConversation | null }> {
+    const edition = this.edition
+    if (!edition || !textCanMove(edition)) return []
+    const known = new Map(items.map(item => [item.id, item])), made = readMadeIn(this.beside)
+    return rows.filter(row => row.card && (!known.has(row.card.id) || row.card.u > stamp(known.get(row.card.id)!))).map(row => {
+      const card = row.card!, converter = madeIn(made, card.id, card.anchor ?? { chapterNumber: card.chapterNumber })
+      return { row, converter, here: cardHere(row, converter, edition) }
+    })
+  }
+  /** The record on the open text, worked out each time: the numbers it was saved with are never taken for this text's. */
+  private drawn(rows: ChatConversation[], items: OwnTextCardItem[]): ChatConversation[] {
+    const edition = this.edition
+    if (!edition || !textCanMove(edition)) return rows
+    const kept = this.kept(rows, items), ids = new Set(kept.map(item => item.row.card!.id))
+    return [...project(items.filter(item => !ids.has(item.id)), this.hex, edition, rows.filter(row => !row.card)), ...kept.flatMap(item => item.here ?? [])]
+  }
+  /** What is written down: the cards as drawn, for an earlier version of the app, and those only on this device as they were made. */
+  private written(rows: ChatConversation[], items: OwnTextCardItem[]): ChatConversation[] {
+    const edition = this.edition!
+    if (!textCanMove(edition)) return project(items, this.hex, edition, rows)
+    const only = this.kept(rows, items).map(item => item.row), ids = new Set(only.map(row => row.id))
+    return [...this.drawn(rows, items).filter(row => !ids.has(row.id)), ...only]
+  }
+  unplaced(): number[] {
+    const edition = this.edition
+    if (!edition || !this.isTrusted()) return []
+    const made = this.state.items.flatMap(item => unplacedIn(item, edition) ? [(item as OwnTextCardDraft).anchor.converter] : [])
+    return [...new Set([...made.filter(converter => converter !== edition.converter),
+      ...(made.includes(edition.converter) || this.kept(this.state.conversations, this.state.items).some(item => !item.here) ? [...EDITION_CONVERTERS.pdf].reverse().filter(converter => converter !== edition.converter) : [])])]
+  }
+  /** Cards kept whose passage is not found in the open text (ownTextMarksSync.ts unplacedMarks). */
+  unplacedCards(): UnplacedNote[] {
+    const edition = this.edition
+    if (!edition || !this.isTrusted()) return []
+    const kept = this.kept(this.state.conversations, this.state.items), ids = new Set(kept.map(item => item.row.card!.id))
+    return [...kept.filter(item => !item.here).map(({ row }): UnplacedNote => ({ id: row.card!.id, kind: 'ai', text: row.card!.text ?? '', note: row.messages[row.messages.length - 1]?.content })),
+      ...this.state.items.filter((item): item is OwnTextCardDraft => unplacedIn(item, edition) && !ids.has(item.id) && !!(item as OwnTextCardDraft).turns.length)
+        .map((item): UnplacedNote => ({ id: item.id, kind: 'ai', text: item.text, note: item.turns[item.turns.length - 1].content }))]
+  }
+  earlierTextKnown(): void { if (this.isTrusted()) { const rows = this.read(); for (const subscriber of this.subscribers) subscriber(rows) } }
   isTrusted(): boolean {
     if (!this.live || this.invalidGeneration || userBookOwner() !== this.owner) return false
     try { return localStorage.getItem(key(this.hex, this.owner, this.fileId)) === JSON.stringify(this.state) } catch { return false }
   }
-  readAll(): ChatConversation[] { return this.isTrusted() ? parseChatConversations(stored(this.hex, this.owner, this.fileId)!.conversations, userBookId(this.hex)) : [] }
+  readAll(): ChatConversation[] { return this.isTrusted() ? parseChatConversations(this.drawn(stored(this.hex, this.owner, this.fileId)!.conversations, this.state.items), userBookId(this.hex)) : [] }
   read(): ChatConversation[] {
     const all = this.readAll()
     return !this.edition ? all.filter(originalTalk)
@@ -217,13 +293,14 @@ export class OwnTextCardsSync {
   pageCards(): EpubPageCard[] { return this.isTrusted() && this.edition && editionSource(this.edition) === 'epub'
     ? this.state.items.filter((item): item is EpubPageCard => !('gone' in item) && item.v === 'epub-page-v1') : [] }
   subscribe(fn: (rows: ChatConversation[]) => void): () => void { this.subscribers.add(fn); return () => { this.subscribers.delete(fn) } }
-  private commit(next: Canonical): boolean {
+  private commit(next: Canonical, then: () => void = () => {}): boolean {
     if (!this.isTrusted() || !parseCanonical(next, this.hex)) return false
     try {
       const raw = JSON.stringify(next)
       localStorage.setItem(key(this.hex, this.owner, this.fileId), raw)
       if (localStorage.getItem(key(this.hex, this.owner, this.fileId)) !== raw) return false
       this.state = next
+      then()
       const rows = this.read()
       for (const subscriber of this.subscribers) subscriber(rows)
       return true
@@ -240,14 +317,20 @@ export class OwnTextCardsSync {
       return this.commit({ ...this.state, conversations })
     }
     if (editionSource(edition) === 'pdf' && rows.some(originalTalk)) return false
-    const conversations = editionSource(edition) === 'pdf'
-      ? [...this.state.conversations.filter(originalTalk), ...rows] : rows
+    const given = new Set(rows.map(row => row.id)), before = this.kept(this.state.conversations, this.state.items)
+    // Not in the rows, because it is not drawn: kept as it was made.
+    const hidden = before.filter(item => !item.here && !given.has(item.row.id)).map(item => item.row)
+    const conversations = [...(editionSource(edition) === 'pdf' ? this.state.conversations.filter(originalTalk) : []), ...rows, ...hidden]
     if (conversations.reduce((sum, row) => sum + row.messages.length, 0) > LAB_CHAT_MAX_MESSAGES_PER_BOOK) return false
     const cards = rows.filter(row => row.card), valid = cards.map(row => cardOf(row, this.hex, edition))
     const blocked = valid.some(item => !item)
     const items = blocked ? this.state.items : mergeOwnTextCards(this.state.items, valid as OwnTextCardDraft[])
     const next = { ...this.state, conversations, items, dirty: this.state.dirty || JSON.stringify(items) !== JSON.stringify(this.state.items), blocked }
-    if (!this.commit(next)) return false
+    if (textCanMove(edition)) {
+      const was = new Map(before.map(item => [item.row.id, item.converter])), after = this.kept(conversations, items)
+      if (!this.commit(next, () => noteMadeIn(this.beside, after.map(({ row }) => ({ id: row.card!.id, at: row.card!.anchor ?? { chapterNumber: row.card!.chapterNumber },
+        converter: given.has(row.id) ? edition.converter : was.get(row.id) ?? null }))))) return false
+    } else if (!this.commit(next)) return false
     if (next.dirty && !next.blocked) this.schedule()
     return true
   }
@@ -276,7 +359,7 @@ export class OwnTextCardsSync {
     const before = this.read(), prior = before.find(row => row.id === conversationId && row.card && !row.card.gone)
     if (!prior?.card) return null
     const gone: Gone = { id: prior.card.id, gone: true, u: Math.max(Date.now(), prior.card.u + 1) }
-    const next = { ...this.state, conversations: before.filter(row => row.id !== conversationId),
+    const next = { ...this.state, conversations: this.written(this.state.conversations, this.state.items).filter(row => row.id !== conversationId),
       items: mergeOwnTextCards(this.state.items, [gone]), dirty: true }
     if (!this.commit(next)) return null
     this.schedule()
@@ -320,7 +403,7 @@ export class OwnTextCardsSync {
       const merged = mergeOwnTextCards(this.state.items, initial.data.cards)
       const next = { ...this.state, rev: initial.data.rev!, items: merged,
         dirty: this.state.dirty || JSON.stringify(merged) !== JSON.stringify(initial.data.cards),
-        conversations: project(merged, this.hex, this.edition, this.state.conversations) }
+        conversations: this.written(this.state.conversations, merged) }
       if (!this.commit(next) || next.blocked) return
       for (let i = 0; i < 3 && this.state.dirty && this.isTrusted(); i++) {
         const sent = JSON.stringify(this.state.items)
@@ -335,7 +418,7 @@ export class OwnTextCardsSync {
         if (response.status !== 409 || !Array.isArray(response.data.cards) || !Number.isInteger(response.data.rev)) return
         const items = mergeOwnTextCards(this.state.items, response.data.cards)
         if (!this.commit({ ...this.state, rev: response.data.rev!, items,
-          conversations: project(items, this.hex, this.edition, this.state.conversations), dirty: true })) return
+          conversations: this.written(this.state.conversations, items), dirty: true })) return
       }
     } catch { /* offline: atomic local record remains */ }
   }

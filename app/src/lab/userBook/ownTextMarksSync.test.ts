@@ -362,6 +362,26 @@ describe('owned EPUB text marks', () => {
     expect(sync.read().map(item => [item.id, item.note])).toEqual([[mark().id, note]])
     sync.dispose()
   })
+  it('a mark that came as the reader undid a deletion is not deleted by the list they had', async () => {
+    const other = mark('hl-1904-elsewhere'), account = accountOf('e'.repeat(32), [mark()]), sync = account.open()
+    await sync.open(); sync.changed(sync.read()); sync.changed([])
+    account.add(other); await sync.sync()
+    const back = { ...mark(), updatedAt: Date.now() + 1000 }
+    expect(sync.importMarks([back])).toBe(true)
+    sync.changed([back]); await sync.sync()
+    expect(account.gone()).toEqual([])
+    sync.dispose()
+  })
+  for (const length of [4000, 4001]) it(`a note edited to ${length} characters after another device deleted it keeps the edit`, async () => {
+    const account = accountOf('e'.repeat(32), [mark()]), sync = account.open()
+    await sync.open(); sync.changed(sync.read())
+    account.state.marks = [{ id: mark().id, gone: true, u: 3000 }]; account.state.rev++
+    const edited = { ...mark(), note: 'x'.repeat(length), updatedAt: 5000 }
+    expect(sync.changed([edited])).toBe(true); await sync.sync()
+    expect(sync.read().map(item => item.note?.length)).toEqual([length])
+    expect(mergeIncomingLabMarks([edited], account.state.marks, HEX, edition).map(item => item.note?.length)).toEqual([length])
+    sync.dispose()
+  })
   it('a mark a full device could not write down is not deleted from the account', async () => {
     const fileId = 'e'.repeat(32), other = mark('hl-1901-full'), account = accountOf(fileId, [mark(), other])
     const elsewhere = new OwnTextMarksSync(HEX, OWNER, { ...edition, converter: 99 }, async () => 'token', account.fetchImpl, fileId)

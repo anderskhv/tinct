@@ -9,7 +9,7 @@ export type PdfReadability = {recommend:boolean;reason:'scan'|'small-text'|'no-t
  * still offers explicit conversion; scans and small type alone cannot endorse it. */
 export async function assessPdfReadability(bytes:ArrayBuffer, load:()=>Promise<Engine>=loadPdfEngine as unknown as ()=>Promise<Engine>):Promise<PdfReadability> {
  const engine=await load()
- const pdf=await engine.pdfjs.getDocument({data:new Uint8Array(bytes.slice(0)),isEvalSupported:false,verbosity:0}).promise
+ const pdf=await engine.pdfjs.getDocument({data:new Uint8Array(bytes.slice(0)),isEvalSupported:false,isOffscreenCanvasSupported:false,verbosity:0}).promise
  try {
   const sample=[...new Set([1,Math.min(8,pdf.numPages),Math.ceil(pdf.numPages/2)])]
   let textPages=0,small=0,scanned=0

@@ -135,6 +135,7 @@ import {
   labAppearanceDeviceInput,
 } from './labChrome'
 import { LabContentsV2, type LegacyOwnEpubNotebookItem } from './LabContentsV2'
+import type { UnplacedNote } from './userBook/ownTextMarksSync'
 import { readAloudText } from './userBook/noteMarks'
 import type { OwnTextCardsSync } from './userBook/ownTextCardsSync'
 import { userBookEditionKey as ownSourceEditionKey } from './userBook/userBookSource'
@@ -581,6 +582,8 @@ export interface LabAppProps {
   /** Owner-gated, unresolved original EPUB page marks, read-only in Notebook. */
   legacyOwnEpubItems?: LegacyOwnEpubNotebookItem[]
   ownNotebookRecovery?: ReactNode
+  /** An own PDF's marks and cards whose words are not in the open text: listed with the notes, not on the page. */
+  unplacedNotes?: readonly UnplacedNote[]
   /** Preopened, owner-gated private text cards and Talk history. */
   ownCardController?: OwnTextCardsSync | null
 }
@@ -651,7 +654,7 @@ const NR_COMPARE_IDLE_TIMEOUT_MS = 2000
 /** The new reader: how long a ribbon line with no link stays (NEW-BEHAVIOUR.md N-47, designer default). */
 const NR_LINE_LEAVES_MS = 6000
 
-export function LabApp({ pathname, search, online, source, authToken, userBook, marginPhone: marginPhoneRequested = false, sharedReader = false, newReader = false, legacyOwnEpubItems, ownNotebookRecovery, ownCardController }: LabAppProps) {
+export function LabApp({ pathname, search, online, source, authToken, userBook, marginPhone: marginPhoneRequested = false, sharedReader = false, newReader = false, legacyOwnEpubItems, ownNotebookRecovery, unplacedNotes, ownCardController }: LabAppProps) {
   const path = pathname ?? (typeof window !== 'undefined' ? window.location.pathname : '/reader')
   const layoutOverride = labLayoutOverride(path, search ?? (typeof window !== 'undefined' ? window.location.search : ''))
   const voiceVersion = 'v2'
@@ -13037,6 +13040,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         historyStatus={ask.historyStatus}
         highlights={nrMarking ? highlightsApi.allHighlights.filter(mark => mark.kind !== 'chapter') : highlightsApi.highlights}
         chapterNotes={highlightsApi.chapterNotes}
+        unplacedNotes={unplacedNotes}
         notebook={contentsNotebook}
         search={contentsSearch}
         touch={showPhoneChrome || handheldMargin}
@@ -13093,7 +13097,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         onWarmChapter={warmChapterTexts}
         notebook={contentsNotebook}
         search={contentsSearch}
-        notebookRecovery={ownNotebookRecovery}
+        notebookRecovery={<>{ownNotebookRecovery}{!!unplacedNotes?.length && <><p className="status">{ui('nr.notes.unplaced')}</p>
+          {unplacedNotes.map(item => <article className="result" key={item.kind + item.id}>{item.text && <p>“{item.text}”</p>}{item.note && <p>{item.note}</p>}</article>)}</>}</>}
         sharedNotebook={sharedReader}
         onPrint={notebookPrint}
         legacyOwnEpubItems={sharedReader && userBook && userBook.kind !== 'pdf' ? legacyOwnEpubItems : undefined}

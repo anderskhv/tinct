@@ -21,9 +21,9 @@ function withAffiliation(edition: UserBookEdition): UserBookEdition {
   return { ...edition, chapters: [{ ...opening, kinds: ['byline', ...opening.kinds.slice(1)] }, ...edition.chapters.slice(1)] }
 }
 
-/** Footnote numbers raised, in every conversion so far: the chapter's own notes, where they are listed, keep theirs. */
+/** Footnote numbers raised, in every conversion so far and in the text read from page images, which has them as plain figures ("power.16"): the chapter's own notes, where they are listed, keep theirs. */
 function withNoteNumbers(edition: UserBookEdition): UserBookEdition {
-  if (edition.source !== 'pdf') return edition
+  if (edition.source !== 'pdf' && edition.source !== 'ocr') return edition
   let changed = false
   const chapters = edition.chapters.map(chapter => {
     const paragraphs = withRaisedNoteNumbers(chapter.paragraphs)

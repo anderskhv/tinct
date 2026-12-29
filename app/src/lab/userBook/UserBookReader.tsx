@@ -25,14 +25,16 @@ import { LabApp } from '../LabApp'
 import { ownBookFrameUrl, USER_BOOKS_SHELF_URL } from './userBookId'
 import { MARGIN_PREVIEW_KEY, MARGIN_PREVIEW_PARAM } from '../marginPreview/marginPreviewFlag'
 import { pdfReadingEdition } from './pdfReadingEdition'
+import { knowEarlierText, textCanMove } from './movedText'
+import { editionSource } from './userEdition'
 import { registerUserBook } from './userBookSource'
-import { hasOwnedPdfText, loadOwnedPdfBytes, openUserBook, readOwnedBookMetadata, readOwnedBookFileId, readOwnedPdfScanEntries, type LoadedUserBook, type UserBookOpenResult } from './userBookStore'
+import { earlierPdfText, hasOwnedPdfText, loadOwnedPdfBytes, openUserBook, readOwnedBookMetadata, readOwnedBookFileId, readOwnedPdfScanEntries, textOfPlace, type LoadedUserBook, type UserBookOpenResult } from './userBookStore'
 import { reconcileOpenPlace, reconcilePdfPlace } from './ownSync'
-import { PDF_EDITION_PREFIX, readPdfTextPlace } from './pdfEditions'
+import { PDF_EDITION_PREFIX, pdfPlaceConverter, readPdfTextPlace } from './pdfEditions'
 import { epubViewHere, readEpubPlace, type EpubView } from './epubView'
 import { registerFigureAssets } from '../labFigures'
 import { readLabHighlights } from '../labHighlights'
-import { adoptUnassignedOwnTextMarks, guardOwnTextMarks, listenOwnTextMarks, releaseOwnTextMarksGuard, startOwnTextMarksSync, unassignedOwnTextMarkCount, type OwnTextMarksSync } from './ownTextMarksSync'
+import { adoptUnassignedOwnTextMarks, guardOwnTextMarks, listenOwnTextMarks, releaseOwnTextMarksGuard, startOwnTextMarksSync, unassignedOwnTextMarkCount, type OwnTextMarksSync, type UnplacedNote } from './ownTextMarksSync'
 import { currentOwnBookMetadata, withOwnBookMetadata } from './ownBookMetadata'
 import { adoptUnassignedOwnTextCards, OwnTextCardsSync, unassignedOwnTextCardCount } from './ownTextCardsSync'
 import { allLegacyEpubNotebookItems, claimLegacyEpubAnnotations, migrateVerifiedLegacyEpubMarks, syncClaimedLegacyEpubPages, unclaimedLegacyEpubCount, type LegacyOwnEpubItem } from './legacyEpubMarks'
@@ -128,6 +130,20 @@ function pageParam(): number | null {
   } catch { return null }
 }
 
+/**
+ * Convert was pressed and has not ended: "text" is already the choice (openPdfBook reads it), so a page closed or
+ * reloaded meanwhile would open the scanner's text without waiting. It opens on the PDF's pages again instead.
+ */
+const CONVERTING_PREFIX = 'tinct-addbook:converting:'
+const converting = new Set<string>()
+function endCutShortConversion(hex: string): void {
+  try {
+    if (converting.has(hex) || !localStorage.getItem(CONVERTING_PREFIX + hex)) return
+    localStorage.removeItem(CONVERTING_PREFIX + hex)
+    localStorage.setItem(PDF_EDITION_PREFIX + hex, JSON.stringify('pages'))
+  } catch { /* blocked storage: nothing was chosen either */ }
+}
+
 export function UserBookReader({ hex, owner, phone = false, sharedReader = false, newReader = false, open = openUserBook, forward = replaceLocation, reconcile = reconcilePlace }: {
   hex: string
   owner?: string | null
@@ -158,6 +174,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   const [marginPhone] = useState(() => phone && (sharedReader || typeof window !== 'undefined' && ownMarginPhone(window.location.search)))
   const [marginSearch, setMarginSearch] = useState(() => typeof window === 'undefined' ? '' : window.location.search)
   const [recoverableMarks, setRecoverableMarks] = useState(0)
+  const [unplaced, setUnplaced] = useState<UnplacedNote[]>([])
   const [recoverableCards, setRecoverableCards] = useState(0)
   const [unclaimedEpubMarks, setUnclaimedEpubMarks] = useState(0)
   const [legacyEpubItems, setLegacyEpubItems] = useState<LegacyOwnEpubItem[]>([])
@@ -177,7 +194,10 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   const pdfServices = usePdfOriginalServices(hex, owner ?? null, sharedReader && matches && state.status === 'original',
     matches && state.status === 'original' ? { title: state.title, author: state.author } : undefined, setPdfServiceStatus, pdfServiceRetry, setAccountFor, primeListen)
   useEffect(() => {
+    endCutShortConversion(hex)
     let live = true
+    setUnplaced([])
+    const offEarlier: Array<() => void> = []
     let marks: OwnTextMarksSync | null = null
     let cards: OwnTextCardsSync | null = null
     let legacyImport: ReturnType<typeof setTimeout> | null = null
@@ -247,6 +267,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       // 20 Oct 2026, mockup 2b: never the Tinct reader there), which takes the same place from its pages or text.
       if (!sharedReader && !phone && result.book.kind === 'pdf') { toMargin(); return }
       // A place read later on another device of the account opens here.
+      const readUnder = pdfPlaceConverter(hex)
       await reconcile(hex, result.book, owner).catch(() => {})
       if (!live) return
       const metadataQuick = await openingDetail(metadata)
@@ -262,7 +283,10 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       let fileId = /^[0-9a-f]{32}$/.test(metadataRecord?.id ?? '') ? metadataRecord!.id
         : localId?.ready ? localId.value : null
       const sourceBook = withOwnBookMetadata(result.book, metadataRecord)
-      const book = { ...sourceBook, place: (sourceBook.kind === 'pdf' ? readPdfTextPlace(hex, sourceBook.edition, { page }) : readEpubPlace(hex, sourceBook.edition, undefined, { requireUniqueQuote: sharedReader })) ?? sourceBook.place }
+      // The place that came with it may have been read in a text this device has not made.
+      const earlier = sourceBook.kind === 'pdf' && pdfPlaceConverter(hex) !== readUnder ? await textOfPlace(hex, sourceBook.edition, sourceBook.earlier ?? null, converter => earlierPdfText(hex, owner ?? '', converter)) : sourceBook.earlier ?? null
+      if (!live) return
+      const book = { ...sourceBook, ...(earlier ? { earlier } : {}), place: (sourceBook.kind === 'pdf' ? readPdfTextPlace(hex, sourceBook.edition, { page, previous: earlier, near: editionSource(sourceBook.edition) === 'ocr' }) : readEpubPlace(hex, sourceBook.edition, undefined, { requireUniqueQuote: sharedReader })) ?? sourceBook.place }
       if (sharedReader && owner) guardOwnTextMarks(hex)
       const openAnnotations = async (generation: string | null) => {
         if (!sharedReader || !owner || !live) return
@@ -270,6 +294,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         // account requests are independent. Start each even while the other waits.
         const marksOpening = (async () => {
           try {
+            knowEarlierText(book.edition, book.earlier)
             if (generation) marks = startOwnTextMarksSync(hex, owner, book.edition, generation)
             // A later response is still delivered to the mounted reader.
             if (marks) await Promise.race([marks.open(), new Promise<void>(resolve => setTimeout(resolve, 2500))])
@@ -283,6 +308,30 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         })()
         await Promise.all([marksOpening, cardsOpening])
         if (!live) return
+        // Marks and cards of texts this device no longer has (movedText.ts): each is converted again in the background,
+        // once, and they are drawn. The account can bring them long after the book has opened.
+        const asked = new Set<number>(book.earlier ? [book.earlier.converter] : [])
+        let queue: Promise<void> = Promise.resolve()
+        const wanted = () => new Set([...(marks?.unplaced() ?? []), ...(cards?.unplaced() ?? [])])
+        const seek = () => {
+          if (!live || !textCanMove(book.edition)) return
+          const kept = [...(marks?.unplacedMarks() ?? []), ...(cards?.unplacedCards() ?? [])]
+          setUnplaced(before => JSON.stringify(before) === JSON.stringify(kept) ? before : kept)
+          for (const converter of wanted()) {
+            if (asked.has(converter)) continue
+            asked.add(converter)
+            queue = queue.then(() => live && wanted().has(converter) ? earlierPdfText(hex, owner, converter) : null).then(earlier => {
+              if (!live || !earlier) return
+              knowEarlierText(book.edition, earlier)
+              marks?.earlierTextKnown(); cards?.earlierTextKnown()
+              seek()
+            }).catch(() => {})
+          }
+        }
+        if (textCanMove(book.edition)) {
+          offEarlier.push(listenOwnTextMarks(book.bookId, seek), cards?.subscribe(seek) ?? (() => {}))
+          seek()
+        }
         setRecoverableMarks(unassignedOwnTextMarkCount(hex, owner))
         setRecoverableCards(cards ? unassignedOwnTextCardCount(hex, owner, generation) : 0)
         if (book.kind !== 'pdf') {
@@ -358,7 +407,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     const visible = () => { if (document.visibilityState === 'visible') refresh() }
     window.addEventListener('online', refresh)
     document.addEventListener('visibilitychange', visible)
-    return () => { live = false; if (legacyImport !== null) clearTimeout(legacyImport); window.removeEventListener('online', refresh); document.removeEventListener('visibilitychange', visible); marks?.dispose(); cards?.dispose(); if (sharedReader) releaseOwnTextMarksGuard(hex) }
+    return () => { live = false; for (const off of offEarlier) off(); if (legacyImport !== null) clearTimeout(legacyImport); window.removeEventListener('online', refresh); document.removeEventListener('visibilitychange', visible); marks?.dispose(); cards?.dispose(); if (sharedReader) releaseOwnTextMarksGuard(hex) }
   }, [hex, open, owner, phone, sharedReader, newReader, forward, reconcile])
 
   useEffect(() => {
@@ -399,7 +448,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     return () => registerFigureAssets(null)
   }, [images])
 
-  if (matches && state.status === 'ready') return <LabApp userBook={state.book} marginPhone={marginPhone || undefined} sharedReader={sharedReader || undefined} newReader={newReader || undefined} legacyOwnEpubItems={legacyEpubItems} ownCardController={state.cards} ownNotebookRecovery={sharedReader && owner && (recoverableCards + unclaimedEpubMarks + recoverableMarks > 0) ? <details className="lab-own-notebook-recovery"><summary>Review older saved entries</summary>
+  if (matches && state.status === 'ready') return <LabApp userBook={state.book} unplacedNotes={unplaced} marginPhone={marginPhone || undefined} sharedReader={sharedReader || undefined} newReader={newReader || undefined} legacyOwnEpubItems={legacyEpubItems} ownCardController={state.cards} ownNotebookRecovery={sharedReader && owner && (recoverableCards + unclaimedEpubMarks + recoverableMarks > 0) ? <details className="lab-own-notebook-recovery"><summary>Review older saved entries</summary>
     {sharedReader && owner && recoverableCards > 0 && <div role="status" className="lab-own-cards-recovery">
       <p>{recoverableCards} older {recoverableCards === 1 ? 'conversation is' : 'conversations are'} not yet linked to an account. If {recoverableCards === 1 ? 'it is' : 'they are'} yours, attach {recoverableCards === 1 ? 'it' : 'them'} to this account.</p>
       <button type="button" onClick={() => { if (adoptUnassignedOwnTextCards(hex, owner, state.fileId)) pageLocation().reload() }}>Attach older conversations</button>
@@ -435,6 +484,8 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         // Commit the visible source spot before conversion; its fresh timestamp wins
         // over an older text position even when the PDF has not moved this session.
         notePdfOriginalPlace(hex,owner,place,pdfPages,true)
+        converting.add(hex)
+        localStorage.setItem(CONVERTING_PREFIX + hex, '1')
         localStorage.setItem(PDF_EDITION_PREFIX + hex, JSON.stringify('text'))
         localStorage.removeItem('tinct-addbook:desk-edition:' + hex)
         localStorage.removeItem('tinct-addbook:phone-edition:' + hex)
@@ -442,14 +493,16 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         if (!stillHere()) return
         if (!converted.ok) {
           localStorage.setItem(PDF_EDITION_PREFIX+hex,JSON.stringify('pages'))
-          setTextRetry(converted.reason!=='pages_only')
-          setTextError(converted.reason==='pages_only' ? 'This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages.' : 'The Tinct book could not be prepared. Your original pages and reading place are safe; please try again.')
+          const noText=converted.reason==='pages_only' && !converted.failed
+          setTextRetry(!noText)
+          setTextError(noText ? 'This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages.' : 'The Tinct book could not be prepared. Your original pages and reading place are safe; please try again.')
           return
         }
+        localStorage.setItem(PDF_EDITION_PREFIX + hex, JSON.stringify('text'))
         forward(pdfReaderViewUrl(hex,'text',place,window.location.search,!!newReader))
       } catch {
         if (stillHere()) { try { localStorage.setItem(PDF_EDITION_PREFIX+hex,JSON.stringify('pages')) } catch { /* keep the source open */ }; setTextError('The Tinct book could not be prepared. Your original pages are still open; please try again.') }
-      } finally { if (stillHere()) setTextBusy(false) }
+      } finally { converting.delete(hex); try { localStorage.removeItem(CONVERTING_PREFIX + hex) } catch { /* the next opening sees to it */ }; if (stillHere()) setTextBusy(false) }
     }} />
     {guest && <LabAccountSheet open={!!accountFor} action={accountFor ?? 'chat'} returnTo={`/reader?userBook=${hex}&sharedReader=1`} onClose={() => setAccountFor(null)} desktop={!phone} bookTitle={state.title} />}
   </>

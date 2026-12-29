@@ -16,7 +16,7 @@ import { adoptGuestPdf, guestPdfHex, GUEST_OWNER } from './guestPdf'
 import { userBookId } from './userBookId'
 import { readUserBookPlace, storedPlaceConverter, type UserBookPlace } from './userBookPlace'
 import { CURRENT_CONVERTER, EDITION_CONVERTERS, LEGACY_EDITION_CONVERTER, USER_EDITION_FORMAT, editionSource, usableUserEdition, type UserBookEdition, type UserEditionSource } from './userEdition'
-import { adoptOcrEditionChoice, applyPhoneOpenRule, keptPdfPrimerKind, pdfEditionChoice, pdfEditionUntold, phoneNow, readPdfTextPlace } from './pdfEditions'
+import { adoptOcrEditionChoice, applyPhoneOpenRule, keptPdfPrimerKind, pdfEditionChoice, pdfEditionUntold, pdfPlaceConverter, phoneNow, readPdfTextPlace } from './pdfEditions'
 import type { EpubView } from './epubView'
 import { ocrDefaultEdition } from './ocrEdition'
 import type { ConvertedPdf, PdfScan, PdfConversionProgress } from './pdfEdition'
@@ -27,7 +27,7 @@ import type { UserBookImage } from './epubEdition'
 import { fetchAccountCopy, fetchOcrEdition, listAccountBooks, ownBookToken, type AccountCopy, type FetchLike } from './ownAccount'
 import { cachedStoredCover, offerCoverToAccount } from './ownCovers'
 import { isPastedEpub } from './pastedText'
-import { isImageScan, recogniseScan, type PdfOps } from './scanRecognition'
+import { isImageScan, pageReadingState, recogniseScan, startPageReading, waitForPageText, READING_PATIENCE, type PageReading, type PdfOps, type ScanRecognitionOutcome } from './scanRecognition'
 
 const STORE = 'books'
 
@@ -48,6 +48,8 @@ interface UserBookRecord {
   figureData?: Record<string, UserBookImage>
   /** Converter 4 and earlier kept Blobs here; such a record converts again. */
   figureImages?: unknown
+  /** The converted text that recognised text replaced: the reader's place, highlights and notes made in it are found by it (movedText.ts). */
+  previousEdition?: UserBookEdition
   /** The book's cover as a JPEG data: URL (Add a book or the reader draws it from the file). */
   cover?: unknown
   /** Below OWN_COVER_VERSION the cover was a 180 px thumbnail (or never drawn): it is drawn again. */
@@ -71,6 +73,8 @@ export interface LoadedUserBook {
   images: Map<string, Blob>
   /** Saved place, already checked against the edition; null opens the first chapter. */
   place: UserBookPlace | null
+  /** The text this one replaced, when this device has it (movedText.ts). */
+  earlier?: UserBookEdition
   /** The book's own cover (a data: URL kept on this device), or null. */
   cover?: string | null
   /** Without one here: the account's stored copy of it, as this device kept it (ownCovers.ts), or null. */
@@ -85,7 +89,9 @@ export type UserBookOpenResult =
    * 'pages_only': a PDF without text to reflow (a scan), read in its pages;
    * 'pages': a PDF the reader reads in Original pages. Both go on to the viewer.
    */
-  | { ok: false; reason: 'signed_out' | 'missing' | 'unreadable' | 'storage' | 'pages_only' | 'pages' | 'margin'; message: string }
+  | { ok: false; reason: 'signed_out' | 'missing' | 'unreadable' | 'storage' | 'pages_only' | 'pages' | 'margin'; message: string
+    /** 'pages_only' though the PDF may well have text: another try can work. */
+    failed?: boolean }
 
 /** The account the files on this device are tagged with, as Add a book reads it; a signed-out reader's one PDF is the guest's (guestPdf.ts). */
 export function userBookOwner(): string | null {
@@ -255,7 +261,7 @@ export async function hasOwnedPdfText(hex: string, owner: string): Promise<boole
 export async function loadOwnedPdfBytes(hex: string, owner: string, options: { token?: string | null; fetchImpl?: FetchLike } = {}): Promise<ArrayBuffer | null> {
   if (userBookOwner() !== owner) return null
   const local = await readRecord('pdf:' + hex, owner).catch(() => null)
-  if (local?.kind === 'pdf' && local.bytes instanceof ArrayBuffer) return local.bytes.slice(0)
+  if (local?.kind === 'pdf' && local.bytes instanceof ArrayBuffer) { readPagesInBackground('pdf:' + hex, owner, hex, local); return local.bytes.slice(0) }
   const token = options.token !== undefined ? options.token : await ownBookToken()
   if (!token || userBookOwner() !== owner) return null
   const fetchImpl = options.fetchImpl ?? fetch
@@ -269,8 +275,9 @@ export async function loadOwnedPdfBytes(hex: string, owner: string, options: { t
     const hash = await crypto.subtle.digest('SHA-256', bytes)
     const prefix = [...new Uint8Array(hash)].map(n => n.toString(16).padStart(2, '0')).join('').slice(0, 24)
     if (prefix !== hex || userBookOwner() !== owner) return null
-    await putRecord({ key: 'pdf:' + hex, kind: 'pdf', owner, cloudId: book.id, name: book.name, title: book.title, author: book.author,
-      ...(book.metadataRev ? { metadataRev: book.metadataRev } : {}), bytes }).catch(() => {})
+    const record = { key: 'pdf:' + hex, kind: 'pdf', owner, cloudId: book.id, name: book.name, title: book.title, author: book.author,
+      ...(book.metadataRev ? { metadataRev: book.metadataRev } : {}), bytes }
+    await putRecord(record).then(() => readPagesInBackground(record.key, owner, hex, record)).catch(() => {})
     return bytes.slice(0)
   } catch { return null }
 }
@@ -293,7 +300,12 @@ async function keepFields(key: string, owner: string, fields: Record<string, unk
         if (!record || record.owner !== owner) return
         const rest: Record<string, unknown> = { ...record }
         for (const field of drop) delete rest[field]
-        store.put({ ...rest, ...fields })
+        const replaced = record.edition
+        const recognised = !!fields.edition && editionSource(fields.edition as UserBookEdition) === 'ocr'
+        // Text read from the page images is never replaced by the scanner's text layer (28 Dec 2026: a conversion
+        // that ended after the pages were read wrote over them).
+        if (fields.edition && !recognised && replaced && editionSource(replaced) === 'ocr') fields = Object.fromEntries(Object.entries(fields).filter(([name]) => !['edition', 'figureData', 'layout'].includes(name)))
+        store.put({ ...rest, ...(recognised && replaced && editionSource(replaced) === 'pdf' ? { previousEdition: replaced } : {}), ...fields })
       }
       tx.oncomplete = () => resolve()
       tx.onerror = () => reject(tx.error)
@@ -561,73 +573,91 @@ function repairStoredInBackground(key: string, owner: string, hex: string, editi
 /**
  * A scanned PDF's text read from its page images by the account, started by itself (scanRecognition.ts):
  * in the background after the book opens, in whichever view. Its text replaces the text layer's
- * conversion on the record when ready; the next open reads it at the same page.
+ * conversion on the record when ready; Convert waits for it, a book already open as text reads it at the next open.
  */
 const SCAN_RECOGNITION_DELAY_MS = 4000
 const OCR_LOCAL_PREFIX = 'tinct-addbook:ocr:'
-const recognisingScans = new Set<string>()
-function recogniseScanInBackground(key: string, owner: string, hex: string, record: UserBookRecord): void {
+const pageReadings = new Map<string, PageReading>()
+/** The book's page reading, started if it is not going; null when there is nothing to read (a PDF with text of its own, read already, no account). */
+function readPagesInBackground(key: string, owner: string, hex: string, record: UserBookRecord): PageReading | null {
+  const running = pageReadings.get(key)
+  if (running) return running
   const textPages = (record.scan as { textPages?: unknown } | null | undefined)?.textPages
   const bytes = record.bytes
-  if (typeof document === 'undefined' || recognisingScans.has(key) || !(bytes instanceof ArrayBuffer)) return
-  if (editionSource(record.edition as UserBookEdition | undefined) === 'ocr') return
+  if (typeof document === 'undefined' || owner === GUEST_OWNER || !(bytes instanceof ArrayBuffer)) return null
+  if (editionSource(record.edition as UserBookEdition | undefined) === 'ocr') return null
   // A PDF with text of its own was found not to be a scan. Not scanned yet (a book just added, read as its
   // pages): its page images decide, as for a scan with a text layer.
   const noTextLayer = textPages === 0
-  if (!noTextLayer && record.imageScan === false) return
-  recognisingScans.add(key)
-  setTimeout(() => {
-    void (async () => {
-      const token = await ownBookToken()
-      if (!token) return
-      const { loadPdfEngine, loadPdfOcr } = await import('./pdfEdition')
-      const [engine, job] = await Promise.all([loadPdfEngine(), loadPdfOcr()])
-      const pdfjs = engine.pdfjs as typeof engine.pdfjs & { OPS: PdfOps }
-      const pdf = await pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, verbosity: 0 }).promise as unknown as { numPages: number; destroy(): Promise<void> }
-      try {
-        if (!noTextLayer && record.imageScan !== true) {
-          const image = await isImageScan(pdf as never, pdfjs.OPS)
-          await keepFields(key, owner, { imageScan: image }).catch(() => {})
-          if (!image) return
-        }
-        const api = job.api({ token: () => token })
-        const local = {
-          get: (): Record<string, unknown> => { try { return JSON.parse(localStorage.getItem(OCR_LOCAL_PREFIX + hex) || '{}') || {} } catch { return {} } },
-          set(patch: Record<string, unknown>) { try { localStorage.setItem(OCR_LOCAL_PREFIX + hex, JSON.stringify({ ...this.get(), ...patch })) } catch { /* full or private */ } },
-        }
-        const waitVisible = () => document.visibilityState !== 'hidden' ? Promise.resolve() : new Promise<void>(resolve => {
-          const on = () => { if (document.visibilityState !== 'hidden') { document.removeEventListener('visibilitychange', on); resolve() } }
-          document.addEventListener('visibilitychange', on)
-        })
-        await recogniseScan(hex, {
-          api,
-          run: async () => {
-            let recognised: UserBookEdition | null = null
-            await job.run({
-              hex, pages: pdf.numPages, api, local, live: () => true, waitVisible,
-              sleep: ms => new Promise<void>(resolve => setTimeout(resolve, ms)).then(waitVisible),
-              render: n => job.renderPage(pdf, n),
-              onEdition: edition => { recognised = edition },
-            })
-            return recognised
-          },
-          keep: async edition => {
-            // The text layer's crops belong to its conversion: the recognised text names none of them.
-            await keepFields(key, owner, { edition }, ['figureData'])
-            // A scan without a text layer opened as its pages: from now on, the recognised text's own default.
-            // A phone only: elsewhere a PDF keeps opening on its own pages until the reader picks Tinct text (Anders, 26 Dec 2026).
-            if (noTextLayer && phoneNow()) adoptOcrEditionChoice(hex, ocrDefaultEdition(edition))
-          },
-        })
-      } finally { await pdf.destroy().catch(() => {}) }
-    })().catch(() => {}).finally(() => recognisingScans.delete(key))
-  }, SCAN_RECOGNITION_DELAY_MS)
+  if (!noTextLayer && record.imageScan === false) return null
+  let imageScan = record.imageScan === true
+  const attempt: Parameters<typeof startPageReading>[0]['attempt'] = async report => {
+    const none = (outcome: ScanRecognitionOutcome) => ({ outcome, edition: null })
+    const token = await ownBookToken()
+    if (!token || userBookOwner() !== owner) return none('off')
+    const { loadPdfEngine, loadPdfOcr } = await import('./pdfEdition')
+    const [engine, job] = await Promise.all([loadPdfEngine(), loadPdfOcr()])
+    const pdfjs = engine.pdfjs as typeof engine.pdfjs & { OPS: PdfOps }
+    // Safari's engine drew a scan's pages white from images its worker made, and every page was taken for blank
+    // (28 Dec 2026): the images come as plain pixels.
+    const pdf = await pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, isOffscreenCanvasSupported: false, verbosity: 0 }).promise as unknown as { numPages: number; destroy(): Promise<void> }
+    try {
+      if (!noTextLayer && !imageScan) {
+        imageScan = await isImageScan(pdf as never, pdfjs.OPS)
+        await keepFields(key, owner, { imageScan }).catch(() => {})
+        if (!imageScan) return none('off')
+      }
+      const api = job.api({ token: () => token })
+      const local = {
+        get: (): Record<string, unknown> => { try { return JSON.parse(localStorage.getItem(OCR_LOCAL_PREFIX + hex) || '{}') || {} } catch { return {} } },
+        set(patch: Record<string, unknown>) { try { localStorage.setItem(OCR_LOCAL_PREFIX + hex, JSON.stringify({ ...this.get(), ...patch })) } catch { /* full or private */ } },
+      }
+      const waitVisible = () => document.visibilityState !== 'hidden' ? Promise.resolve() : new Promise<void>(resolve => {
+        const on = () => { if (document.visibilityState !== 'hidden') { document.removeEventListener('visibilitychange', on); resolve() } }
+        document.addEventListener('visibilitychange', on)
+      })
+      let kept: UserBookEdition | null = null
+      const outcome = await recogniseScan(hex, {
+        api,
+        run: async () => {
+          let recognised: UserBookEdition | null = null
+          await job.run({
+            hex, pages: pdf.numPages, api, local, live: () => userBookOwner() === owner, waitVisible,
+            sleep: ms => new Promise<void>(resolve => setTimeout(resolve, ms)).then(waitVisible),
+            render: n => job.renderPage(pdf, n),
+            onStatus: (status, here) => report(pageReadingState(status, here)),
+            onEdition: edition => { recognised = edition },
+          })
+          return recognised
+        },
+        keep: async edition => {
+          // The text layer's crops belong to its conversion: the recognised text names none of them.
+          await keepFields(key, owner, { edition }, ['figureData'])
+          kept = edition
+          // A scan without a text layer opened as its pages: from now on, the recognised text's own default.
+          // A phone only: elsewhere a PDF keeps opening on its own pages until the reader picks Tinct text (Anders, 26 Dec 2026).
+          if (noTextLayer && phoneNow()) adoptOcrEditionChoice(hex, ocrDefaultEdition(edition))
+        },
+      })
+      return { outcome, edition: kept }
+    } catch (error) {
+      // Refused (no plan, too many pages) is an answer; anything else is tried again.
+      // Every page drawn blank: an empty book, or a device that cannot draw it. Tried again at the next opening.
+      if ((error as { code?: string } | null)?.code === 'all_blank') return none('off')
+      const status = (error as { status?: number } | null)?.status
+      return none(typeof status === 'number' && status >= 400 && status < 500 && status !== 429 ? 'off' : 'unavailable')
+    } finally { await pdf.destroy().catch(() => {}) }
+  }
+  const reading = startPageReading({ delay: SCAN_RECOGNITION_DELAY_MS, attempt })
+  pageReadings.set(key, reading)
+  void reading.text.catch(() => null).finally(() => { if (pageReadings.get(key) === reading) pageReadings.delete(key) })
+  return reading
 }
 
 async function openPdfBook(hex: string, owner: string, record: UserBookRecord, options: { onProgress?: (progress: PdfConversionProgress) => void; convert?: PdfConverter; ocr?: OcrEditionLoader; page?: number | null; desktop?: boolean; sharedReader?: boolean } = {}): Promise<UserBookOpenResult> {
   const key = 'pdf:' + hex
   const scan = record.scan as { v?: unknown; layout?: { default?: string }; textPages?: unknown; pages?: unknown } | null | undefined
-  recogniseScanInBackground(key, owner, hex, record)
+  const reading = readPagesInBackground(key, owner, hex, record)
   let layout = (record.layout as { default?: string } | undefined)?.default ?? scan?.layout?.default ?? null
   // The desktop reads every PDF in the margin reader (its pages, or its Tinct text beside the margin, made there when
   // the reader picks it): on to it at once, nothing converted here (D's trace, 22 Oct 2026: the whole PDF was
@@ -647,15 +677,29 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
   const previous = !edition && record.edition && typeof record.edition === 'object' && Array.isArray(record.edition.chapters) ? record.edition : null
   let pageCount: unknown = [record.pages, scan?.pages].find(n => Number.isInteger(n) && (n as number) > 0)
   const ocr = options.ocr ?? loadOcrEdition
+  // Convert, over the open pages: the text read from them, when the account reads them (scanRecognition.ts).
+  let waited = false
+  const readFromPages = async (): Promise<UserBookEdition | null> => {
+    if (!reading || !options.onProgress || waited) return null
+    waited = true
+    reading.hurry()
+    options.onProgress({ stage: 'loading' })
+    return waitForPageText(reading, {
+      visible: () => document.visibilityState !== 'hidden',
+      onProgress: ({ phase, done, total }) => options.onProgress?.(phase === 'reading' ? { stage: 'reading', done, total } : phase === 'preparing' ? { stage: 'preparing', done, total } : { stage: 'loading' }),
+    })
+  }
+  // Waited for and not ready: another try can bring it, so the PDF is not said to have no text.
+  const stillReading = () => waited && reading?.state.phase !== 'ended'
   const recognised = async (): Promise<UserBookEdition | null> => {
-    const found = await ocr(hex).catch(() => null)
+    const found = await Promise.race([ocr(hex).catch(() => null), new Promise<null>(resolve => setTimeout(() => resolve(null), READING_PATIENCE.answer * 1000))]) ?? await readFromPages()
     if (found) adoptOcrEditionChoice(hex, ocrDefaultEdition(found))
     return found
   }
   // A scan: its text, if the account has recognised it.
   if (!edition && (scan?.textPages === 0 || layout === 'pages-only')) {
     edition = await recognised()
-    if (!edition) return { ok: false, reason: 'pages_only', message: PAGES_ONLY_MESSAGE }
+    if (!edition) return { ok: false, reason: 'pages_only', ...(stillReading() ? { failed: true as const } : {}), message: PAGES_ONLY_MESSAGE }
     edition = await repairScanErrors(hex, edition)
     await keepFields(key, owner, { edition }).catch(() => {})
   }
@@ -664,6 +708,7 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
   const beforeOpen = { phone, desktopPages: false }
   // Not told yet on a phone: converted here, and the phone's rule told with it (below), rather than in the viewer.
   if (!edition && (pdfEditionChoice(hex, layout, undefined, beforeOpen) === 'pages' || (!phone && pdfEditionUntold(hex, layout, undefined, beforeOpen)))) return { ok: false, reason: 'pages', message: PAGES_ONLY_MESSAGE }
+  if (!edition) edition = await readFromPages()
   if (!edition) {
     if (!record.bytes) return { ok: false, reason: 'missing', message: MISSING_MESSAGE }
     let made: ConvertedPdf | null = null
@@ -672,13 +717,13 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
     const tell = phone && pdfEditionUntold(hex, layout ?? 'text', undefined, sourceOptions) ? { phoneKind: { primer: (kinds: readonly string[]) => keptPdfPrimerKind(hex, kinds) } } : {}
     try { made = await (options.convert ?? convertPdfBytes)(record.bytes, { rules: conversionRules(record.edition, storedPlaceConverter(hex), 'pdf'), fileName: record.name, stored: record.scan, ...tell, ...(options.onProgress ? { onProgress: options.onProgress } : {}) }) } catch { made = null }
     // Its pages still open in the viewer, which says what it can of a damaged file.
-    if (!made) return { ok: false, reason: 'pages_only', message: PAGES_ONLY_MESSAGE }
+    if (!made) return { ok: false, reason: 'pages_only', failed: true, message: PAGES_ONLY_MESSAGE }
     layout = made.scan.layout?.default ?? layout
     pageCount ??= made.scan.pages
     edition = made.edition ?? (made.scan.textPages === 0 ? await recognised() : null)
     if (!edition) {
       if (made.fresh) await keepFields(key, owner, { scan: made.scan, layout: made.scan.layout, pages: made.scan.pages }).catch(() => {})
-      return { ok: false, reason: 'pages_only', message: PAGES_ONLY_MESSAGE }
+      return { ok: false, reason: 'pages_only', ...(stillReading() ? { failed: true as const } : {}), message: PAGES_ONLY_MESSAGE }
     }
     options.onProgress?.({ stage: 'saving' })
     edition = await repairScanErrors(hex, edition)
@@ -686,6 +731,9 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
     // Its crops (formulas, figures, tables drawn from its pages) are kept beside it, as an EPUB's pictures are: on this device, for this owner.
     figureData = made.images ?? new Map()
     await keepFields(key, owner, { edition, layout: made.scan.layout, figureData: Object.fromEntries(figureData), ...(made.fresh ? { scan: made.scan, pages: made.scan.pages } : {}) }).catch(() => {})
+    // The pages were read while the text layer was converted: theirs is the book's text.
+    const now = await readRecord(key, owner).catch(() => null)
+    if (now?.edition && editionSource(now.edition) === 'ocr' && usableUserEdition(now.edition, 'pdf')) { edition = now.edition; figureData = new Map() }
     // The phone's open rule, as the viewer applies it (reader.js phoneKind, openKind): its pages go on to the viewer.
     if (made.phone && editionSource(edition) !== 'ocr' && phone && pdfEditionUntold(hex, layout, undefined, sourceOptions)) applyPhoneOpenRule(hex, made.phone)
   }
@@ -697,9 +745,44 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
   const pages = Number.isInteger(pageCount) && (pageCount as number) > 0 ? pageCount as number : undefined
   const cover = typeof record.cover === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(record.cover) ? record.cover : null
   const images = new Map<string, Blob>([...figureData].map(([id, image]) => [id, new Blob([image.data], { type: image.type })]))
-  const place = readPdfTextPlace(hex, edition, { page: options.page, previous })
+  // Recognised text took the place of the text this reader read, marked and noted in.
+  const earlier = await textOfPlace(hex, edition, previous ?? record.previousEdition ?? null, converter => earlierPdfText(hex, owner, converter, options.convert))
+  const place = readPdfTextPlace(hex, edition, { page: options.page, previous: earlier, near: editionSource(edition) === 'ocr' })
   repairStoredInBackground(key, owner, hex, edition, place)
-  return { ok: true, book: { hex, bookId: userBookId(hex), kind: 'pdf', ...(pages ? { pdfPages: pages } : {}), edition, images, place, cover } }
+  return { ok: true, book: { hex, bookId: userBookId(hex), kind: 'pdf', ...(pages ? { pdfPages: pages } : {}), edition, images, place, cover, ...(earlier ? { earlier } : {}) } }
+}
+
+/** The longest an opening waits for the earlier text its place was read in. */
+const EARLIER_TEXT_MS = 20_000
+/** The earlier text the newest place was read in, when recognised text replaced it: `known` when that is it, or nothing better comes in time. */
+export async function textOfPlace(hex: string, edition: UserBookEdition, known: UserBookEdition | null, find: (converter: number) => Promise<UserBookEdition | null>): Promise<UserBookEdition | null> {
+  const readUnder = pdfPlaceConverter(hex)
+  if (editionSource(edition) !== 'ocr' || typeof readUnder !== 'number' || readUnder === edition.converter || known?.converter === readUnder) return known
+  return await Promise.race([find(readUnder), new Promise<null>(resolve => setTimeout(() => resolve(null), EARLIER_TEXT_MS))]) ?? known
+}
+const convertingEarlier = new Map<string, Promise<UserBookEdition | null>>()
+/**
+ * A PDF's text under the rules a place, highlight or note was made in, when recognised text has replaced it: kept
+ * beside the edition since then, else converted from the file once more (a book replaced before it was kept, or on
+ * another device) and kept.
+ */
+export function earlierPdfText(hex: string, owner: string, converter: number, convert: PdfConverter = convertPdfBytes): Promise<UserBookEdition | null> {
+  const key = 'pdf:' + hex, id = `${owner}:${hex}:${converter}`
+  const running = convertingEarlier.get(id)
+  if (running) return running
+  const work = (async () => {
+    const record = await readRecord(key, owner)
+    if (!record) return null
+    if (record.previousEdition?.converter === converter) return record.previousEdition
+    if (!(record.bytes instanceof ArrayBuffer) || !EDITION_CONVERTERS.pdf.includes(converter)) return null
+    const { edition } = await convert(record.bytes, { rules: converter, fileName: record.name, stored: record.scan })
+    if (edition?.converter !== converter || editionSource(edition) !== 'pdf') return null
+    // One is kept: the one the reader read in last stays.
+    if (!record.previousEdition) await keepFields(key, owner, { previousEdition: edition }).catch(() => {})
+    return edition
+  })().catch(() => null).finally(() => convertingEarlier.delete(id))
+  convertingEarlier.set(id, work)
+  return work
 }
 
 const COVER_HEAL_DELAY_MS = 1500

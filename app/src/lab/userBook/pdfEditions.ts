@@ -27,7 +27,8 @@
  * reader.js openKind).
  */
 import { pageOfTextPlace, textPlaceOfPage, type PdfTextPlace } from './pdfAnchors'
-import { readUserBookPlace, storedPlaceConverter, writeUserBookPlace, type UserBookPlace } from './userBookPlace'
+import { movedPlace } from './movedText'
+import { readUserBookPlace, storedPlaceConverter, storedPlaceTime, writeUserBookPlace, type UserBookPlace } from './userBookPlace'
 import type { UserBookChapter, UserBookEdition } from './userEdition'
 import { PHONE_MAX_WIDTH } from './epubView'
 
@@ -181,27 +182,43 @@ function inEdition(edition: UserBookEdition, place: PdfTextPlace): PdfTextPlace 
   return { chapterNumber: chapter.number, paragraphIndex: place.paragraphIndex, wordIndex: Math.min(place.wordIndex, Math.max(0, words - 1)) }
 }
 
+/** The rules of the text the newest place of a PDF was read in, its own or the shared one; undefined when none says. */
+export function pdfPlaceConverter(hex: string): number | null | undefined {
+  const pos = readPos(hex)
+  return pos && typeof pos.at === 'number' && pos.at > storedPlaceTime(hex) && whole(pos.chapterNumber, 1) && typeof pos.converter === 'number' ? pos.converter : storedPlaceConverter(hex)
+}
+
 /**
  * Where the Tinct text of a PDF opens: the reader's own place, or the shared
  * place when it is newer (read in Original pages, here or on another device):
  * its spot in the text when it carries one under these rules, else the text
  * at its page. `page` (a link's `&page=`) wins when the place is on another
- * page. The place chosen is kept as the reader's own.
+ * page. The place chosen is kept as the reader's own. `previous`: the text the
+ * place was read in, when the book's text was replaced; `near`: that text cannot
+ * be had, so a place without a page keeps its numbers rather than being lost.
  */
-export function readPdfTextPlace(hex: string, edition: UserBookEdition, options: { page?: number | null; read?: Read; previous?: UserBookEdition | null } = {}): UserBookPlace | null {
+export function readPdfTextPlace(hex: string, edition: UserBookEdition, options: { page?: number | null; read?: Read; previous?: UserBookEdition | null; near?: boolean } = {}): UserBookPlace | null {
   let own = readUserBookPlace(hex, edition)
+  // The page of the PDF it was read on, kept with every place read here.
+  const nearPlace = (pos: ReturnType<typeof readPos>) => {
+    const at = pos && whole(pos.page, 1) ? textPlaceOfPage(edition.chapters, pos.page as number, typeof pos.frac === 'number' && Number.isFinite(pos.frac) ? Math.max(0, Math.min(1, pos.frac)) : 0) : null
+    return at && { ...at, updatedAt: storedPlaceTime(hex) }
+  }
   // A place read under other rules (a conversion made before this one) names other paragraphs:
   // it moves to the same spot on its PDF page, found in the conversion it was read in when that
   // is at hand, else the shared place's page decides (below).
   let moved = false
+  // Only the numbers of a text that is not at hand: opened there for want of better, never kept, so that the next
+  // opening can still find the words it was read at.
+  let guessed = false
   const rules = storedPlaceConverter(hex)
   if (typeof rules === 'number' && rules !== edition.converter) {
     const previous = options.previous && options.previous.converter === rules ? options.previous : null
     const before = previous ? readUserBookPlace(hex, previous) : null
-    const at = before && previous ? pageOfTextPlace(previous.chapters, before) : null
-    const spot = at ? textPlaceOfPage(edition.chapters, at.page, at.frac) : null
-    own = spot && before ? { ...spot, updatedAt: before.updatedAt, converter: edition.converter } : null
+    const spot = before && previous ? movedPlace(edition, previous, before) : options.near ? nearPlace(readPos(hex, options.read)) ?? own : null
+    own = spot ? { chapterNumber: spot.chapterNumber, paragraphIndex: spot.paragraphIndex, wordIndex: spot.wordIndex, updatedAt: (before ?? own)?.updatedAt ?? storedPlaceTime(hex), converter: edition.converter } : null
     moved = true
+    guessed = !previous && !!own
   }
   const pos = readPos(hex, options.read)
   let place: UserBookPlace | null = own
@@ -211,15 +228,20 @@ export function readPdfTextPlace(hex: string, edition: UserBookEdition, options:
       ? inEdition(edition, { chapterNumber: pos.chapterNumber as number, paragraphIndex: pos.paragraphIndex as number, wordIndex: pos.wordIndex as number })
       : null
     const frac = typeof pos.frac === 'number' && Number.isFinite(pos.frac) ? Math.max(0, Math.min(1, pos.frac)) : 0
-    const spot = carried ?? textPlaceOfPage(edition.chapters, pos.page as number, frac)
-    if (spot) place = { ...spot, updatedAt: posAt, converter: edition.converter }
+    const earlier = !carried && options.previous && pos.converter === options.previous.converter && whole(pos.chapterNumber, 1)
+      ? inEdition(options.previous, { chapterNumber: pos.chapterNumber as number, paragraphIndex: pos.paragraphIndex as number, wordIndex: pos.wordIndex as number }) : null
+    const spot = carried ?? (earlier ? movedPlace(edition, options.previous!, earlier) : null) ?? textPlaceOfPage(edition.chapters, pos.page as number, frac)
+    if (spot) {
+      place = { ...spot, updatedAt: posAt, converter: edition.converter }
+      guessed = !!options.near && !carried && !earlier && whole(pos.chapterNumber, 1) && typeof pos.converter === 'number'
+    }
   }
   const page = options.page
   if (whole(page, 1) && (!place || pageOfTextPlace(edition.chapters, place)?.page !== page)) {
     const spot = textPlaceOfPage(edition.chapters, page)
     if (spot) place = { ...spot, updatedAt: place?.updatedAt ?? 0, converter: edition.converter }
   }
-  if (place && (place !== own || moved)) writeUserBookPlace(hex, place)
+  if (place && !guessed && (place !== own || moved)) writeUserBookPlace(hex, place)
   return place
 }
 

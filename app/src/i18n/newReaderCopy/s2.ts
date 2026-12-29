@@ -42,6 +42,8 @@ export const NR_COPY_S2 = {
   'nr.notes.emptyNotes': { en: 'No notes saved for this edition.', da: 'Ingen noter gemt i denne udgave.' },
   'nr.notes.emptyAi': { en: 'No saved conversations.', da: 'Ingen gemte samtaler.' },
   'nr.notes.emptyHint': { en: 'select a passage to highlight it, or click the margin to write a note', da: 'markér et tekststykke for at fremhæve det, eller klik i margenen for at skrive en note' },
+  // An own PDF read again from its pages: what was saved in its earlier text and is not found in the new one.
+  'nr.notes.unplaced': { en: 'Saved, but not found in the updated text', da: 'Gemt, men ikke fundet i den opdaterede tekst' },
   'nr.notes.showMore': { en: 'show more · {n} remaining', da: 'vis flere · {n} tilbage' },
   'nr.notes.page': { en: 'p. {page}', da: 's. {page}' },
   // What each notes & highlights entry is, in sentence case (owner ruling 10 Dec 2026, option A); the contents row's

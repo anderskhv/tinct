@@ -429,13 +429,15 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     if (!nr) setPane('reading')
     void onOpenText(place)
   }, [autoConvert, onOpenText, place, nr])
-  const conversionStage = textProgress?.stage === 'text' ? `Preparing pages ${textProgress.done ?? 0} of ${textProgress.total ?? pages}` : ({ loading: 'Opening the PDF…', scanning: 'Checking the text and chapters…', images: 'Preparing illustrations…', saving: 'Saving your Tinct book…' }[textProgress?.stage ?? 'loading'])
+  const stage: string = textProgress?.stage ?? 'loading', done = textProgress?.done ?? 0, counted = stage === 'preparing' || stage === 'reading' || stage === 'text'
+  const conversionStage = counted ? `${stage === 'reading' ? 'Reading' : 'Preparing'} pages ${done} of ${textProgress?.total ?? pages}`
+    : ({ loading: 'Opening the PDF…', scanning: 'Checking the text and chapters…', images: 'Preparing illustrations…', saving: 'Saving your Tinct book…' } as Record<string, string>)[stage]
   // Keep the stage (and counts where available) readable beside the title
   // on a narrow phone. The live region and settings retain the full wording.
-  const headerStage = !phone ? conversionStage : textProgress?.stage === 'text'
-    ? `Pages ${textProgress.done ?? 0} / ${textProgress.total ?? pages}`
-    : ({ loading: 'Opening PDF…', scanning: 'Checking text…', images: 'Illustrations…', saving: 'Saving…' }[textProgress?.stage ?? 'loading'])
-  const conversionProgress = <progress aria-label="Conversion progress" {...(textProgress?.stage === 'text' && textProgress.total ? { max: textProgress.total, value: textProgress.done ?? 0 } : {})} />
+  const headerStage = !phone ? conversionStage : counted
+    ? `Pages ${done} / ${textProgress?.total ?? pages}`
+    : ({ loading: 'Opening PDF…', scanning: 'Checking text…', images: 'Illustrations…', saving: 'Saving…' } as Record<string, string>)[stage]
+  const conversionProgress = <progress aria-label="Conversion progress" {...(counted && textProgress?.total ? { max: textProgress.total, value: textProgress.done ?? 0 } : {})} />
   const conversionStatus = textBusy && <div className="pdf-original-reader__conversion" role="status"><p>{conversionStage}</p>{conversionProgress}</div>
   // Conversion stays in view however it started (Anders, 6 Nov 2026): accepting the offer, or a pane closed while it
   // runs, left nothing on screen until the Tinct book opened. The offer's bar shows the progress, then any failure.

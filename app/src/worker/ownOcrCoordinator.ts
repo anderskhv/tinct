@@ -219,8 +219,17 @@ export class OwnOcrCoordinator extends DurableObject<OwnOcrEnv> {
     } else {
       // The owner asked with Premium: a pause for lapsed Premium is over.
       this.ctx.storage.sql.exec("UPDATE job SET tier = ?, tier_at = ?, updated_at = ?, abandoned = 0, paused = CASE WHEN paused = 'premium_required' THEN NULL ELSE paused END WHERE id = 1", input.tier, now, now)
+      const blank = new Set(input.blank ?? [])
+      // Every page of a book given as blank is a device that could not draw them (Safari's engine, 28 Dec 2026), not an
+      // empty book: nothing was sent or charged, so it is read now, unless this device draws them all blank as well.
+      if (job.finished === 'no_text' && job.pages > 1 && blank.size < job.pages
+        && this.ctx.storage.sql.exec<{ c: number }>("SELECT COUNT(*) AS c FROM page WHERE state = 'blank'").one().c === job.pages) {
+        this.ctx.storage.sql.exec("UPDATE page SET state = 'missing'")
+        this.ctx.storage.sql.exec('UPDATE job SET finished = NULL, completed_at = NULL WHERE id = 1')
+        await this.writeJobFile(this.job()!, 'running')
+      }
       // Blank pages found since the start: only a page still missing becomes blank.
-      for (const n of new Set(input.blank ?? [])) {
+      for (const n of blank) {
         if (Number.isInteger(n) && n >= 1 && n <= job.pages) this.ctx.storage.sql.exec("UPDATE page SET state = 'blank' WHERE n = ? AND state = 'missing'", n)
       }
       if (input.rerun === 'failed') {
