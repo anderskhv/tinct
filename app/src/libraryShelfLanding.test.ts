@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { JUST_FINISHED_KEY, noteJustFinished } from './lab/justFinished'
 import {
-  JUST_FINISHED_KEY as LIBRARY_KEY, JUST_FINISHED_MAX_AGE_MS, readJustFinished, forgetJustFinished, stagedTable, finishedLine, scrollFor,
+  JUST_FINISHED_KEY as LIBRARY_KEY, JUST_FINISHED_MAX_AGE_MS, readJustFinished, forgetJustFinished, stagedTable, finishedLine, scrollFor, addFinishedOn,
 } from '../public/lab/library_2/shelf-landing.js'
 
 // Anders, 29 Dec 2026: after Finis, "Back to the library" shows the book land among Finished on My shelf, once.
@@ -89,5 +89,39 @@ describe('the quiet date and the page following the book', () => {
     expect(scrollFor({ top: 1200, bottom: 1400 }, { top: 1150 }, view)).toBe(1400 - (844 - 24))
     expect(scrollFor({ top: 3000, bottom: 3200 }, null, view)).toBe(2000)
     expect(scrollFor({ top: -400, bottom: -200 }, { top: -450 }, { ...view, scrollY: 1000 })).toBe(1000 - 450 - 84)
+  })
+})
+
+describe('every Finished card shows its day (Anders, 29 Dec 2026)', () => {
+  afterEach(() => { vi.unstubAllGlobals() })
+  // A card just big enough for addFinishedOn: what it holds and what it appends.
+  const fakeCard = () => {
+    const children: Array<{ className: string; textContent: string }> = []
+    return { children, append: (node: { className: string; textContent: string }) => { children.push(node) },
+      querySelector: (selector: string) => children.find(node => selector === '.' + node.className) ?? null }
+  }
+  const stubDocument = () => vi.stubGlobal('document', { createElement: () => ({ className: '', textContent: '' }) })
+
+  it('adds "Finished <day>" once, and nothing without a known day', () => {
+    stubDocument()
+    const card = fakeCard()
+    const at = new Date(new Date().getFullYear(), 0, 4).getTime()
+    const line = addFinishedOn(card as unknown as Element, at)
+    expect(card.children.map(node => [node.className, node.textContent])).toEqual([['finished-on', 'Finished 4 January']])
+    expect(addFinishedOn(card as unknown as Element, at)).toBe(line)
+    expect(card.children).toHaveLength(1)
+    const undated = fakeCard()
+    expect(addFinishedOn(undated as unknown as Element, null as unknown as number)).toBeNull()
+    expect(addFinishedOn(undated as unknown as Element, 0)).toBeNull()
+    expect(undated.children).toHaveLength(0)
+    expect(addFinishedOn(null as unknown as Element, at)).toBeNull()
+  })
+
+  it('My shelf dates every Finished card from the table\'s own finishedAt: Tinct\'s books, unlisted ones and own books', () => {
+    const app = readFileSync(resolve(__dirname, '../public/lab/library_2/app.js'), 'utf8')
+    const finishedCard = app.slice(app.indexOf('function finishedCard(row){'), app.indexOf('function readingRowCard('))
+    expect(finishedCard.match(/addFinishedOn\(card,row\.finishedAt\)/g)).toHaveLength(2)
+    expect(finishedCard).toContain('return {book,finishedAt:row.finishedAt}')
+    expect(app).toContain("if(kind==='finished')addFinishedOn(card,item.finishedAt)")
   })
 })

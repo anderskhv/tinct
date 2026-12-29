@@ -10,6 +10,8 @@
 //  2. The note is consumed: a reload opens the library as usual (no My shelf, no replay) and Candide is under Finished.
 //  3. Reduced motion: no movement; My shelf opens with Candide first under Finished, dated and briefly marked.
 //  4. A note for a book the records do not list as finished moves nothing: the book stays under Currently reading.
+//  6. Every Finished card shows "Finished <day>" from the records' own finish time (Pride and Prejudice, 40 days ago),
+//     and a book that is not finished shows none.
 //  5. The library never writes a reading position.
 //
 // Run after `npm run build` from app/: node scripts/check-shelf-landing.mjs
@@ -116,6 +118,7 @@ function finish(page, owner, now, { note = 'candide', record = true } = {}) {
 const ready = page => page.waitForFunction(() => window.__library2Reading && document.documentElement.classList.contains('library-ready'), null, { timeout: 60000 })
 const group = (page, id) => page.evaluate(id => [...document.querySelectorAll('#collection-books > article.collection-card')].filter(n => (n.dataset.book || n.dataset.rowBook) === id).map(n => n.dataset.shelfGroup), id)
 const finishedFirst = page => page.evaluate(() => { const cards = [...document.querySelectorAll('#collection-books > article.collection-card[data-shelf-group="finished"]')]; return cards[0]?.dataset.book || cards[0]?.dataset.rowBook || null })
+const dayOf = (page, id) => page.evaluate(id => [...document.querySelectorAll('#collection-books > article.collection-card')].find(n => (n.dataset.book || n.dataset.rowBook) === id)?.querySelector('.finished-on')?.textContent || '', id)
 const onMyShelf = page => page.evaluate(() => !document.getElementById('collection').hidden && document.getElementById('collection-title').textContent === 'My shelf')
 
 async function scenario(browser, origin, supabase, { label, signedIn, viewport, reduced = false, frames = false, film = false, note, record }) {
@@ -161,9 +164,11 @@ async function scenario(browser, origin, supabase, { label, signedIn, viewport, 
       const day = await page.evaluate(() => document.querySelector('#collection-books > article.collection-card[data-shelf-group="finished"] .finished-on')?.textContent || '')
       assert.match(day, /^Finished \d{1,2} [A-Z][a-z]+/, `${label}: the day it was finished shows under it`)
       assert.deepEqual(await group(page, 'frankenstein'), ['reading'], `${label}: the other books stay where they are`)
+      assert.match(await dayOf(page, 'pride-and-prejudice'), /^Finished \d{1,2} [A-Z][a-z]+/, `${label}: every Finished book shows its day`)
     } else {
       assert.deepEqual(await group(page, 'candide'), ['reading'], `${label}: a note alone moves nothing`)
-      assert.equal(await page.locator('.finished-on').count(), 0, `${label}: no date without a finish`)
+      assert.equal(await dayOf(page, 'candide'), '', `${label}: no date without a finish`)
+      assert.match(await dayOf(page, 'pride-and-prejudice'), /^Finished \d{1,2} [A-Z][a-z]+/, `${label}: the books finished before show their day`)
     }
     assert.equal(await page.evaluate(() => sessionStorage.getItem('tinct:just-finished')), null, `${label}: the note is consumed`)
     if (ARTIFACTS && !frames) await page.screenshot({ path: path.join(ARTIFACTS, `${label}-settled.png`) })

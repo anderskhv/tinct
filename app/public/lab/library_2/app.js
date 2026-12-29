@@ -70,7 +70,7 @@ if (newReaderOn() && 'onpagereveal' in window && !matchMedia('(prefers-reduced-m
 import {openOwnStart} from './own-start.js?v=20261227front';
 import {librarySearch} from './library-search.js?v=20261113dasearch';
 import {recordRects,playFlip,fadeOut,markGone} from './shelf-motion.js?v=20261009cover';
-import {readJustFinished,forgetJustFinished,stagedTable,playLanding,markLanding,MOVE_MS as LANDING_MOVE_MS} from './shelf-landing.js?v=20261229land';
+import {readJustFinished,forgetJustFinished,stagedTable,playLanding,markLanding,addFinishedOn,MOVE_MS as LANDING_MOVE_MS} from './shelf-landing.js?v=20261229land';
 import {catalogueArt,coverSources} from './cover-assets.js?v=20261009owncover';
 import {shortTitle} from '../book-title.js?v=20261009owncover';
 import {bookCoverSrc} from '../book-cover.js?v=20261009owncover';
@@ -1282,9 +1282,10 @@ function editOwnBook(book,from){
  * War and Peace: discoveryAvailable false) used to be dropped here, so Finished showed fewer books
  * than the reader had finished (Anders, 2026-10-20).
  */
+// Every Finished card shows "Finished <day>" when the table knows the day (shelf-landing.js addFinishedOn; Anders, 29 Dec 2026).
 function finishedCard(row){
- if(row.own){if(!row.ownKey||!row.href||!addEnabled())return null;const card=ownBookCard({key:row.ownKey,kind:row.kind||(row.ownKey.startsWith('pdf:')?'pdf':'epub'),title:row.title||'',author:row.author||'',cover:row.cover||ownShelf?.find(own=>own.key===row.ownKey)?.cover||null,href:row.href},el,{onDelete:(own,from)=>void deleteOwnBook(own,from),onEdit:editOwnBook});card.dataset.shelfGroup='finished';return card;}
- const book=bookById(row.bookId);return book?{book}:readingRowCard(row,'finished');
+ if(row.own){if(!row.ownKey||!row.href||!addEnabled())return null;const card=ownBookCard({key:row.ownKey,kind:row.kind||(row.ownKey.startsWith('pdf:')?'pdf':'epub'),title:row.title||'',author:row.author||'',cover:row.cover||ownShelf?.find(own=>own.key===row.ownKey)?.cover||null,href:row.href},el,{onDelete:(own,from)=>void deleteOwnBook(own,from),onEdit:editOwnBook});card.dataset.shelfGroup='finished';addFinishedOn(card,row.finishedAt);return card;}
+ const book=bookById(row.bookId);if(book)return {book,finishedAt:row.finishedAt};const card=readingRowCard(row,'finished');addFinishedOn(card,row.finishedAt);return card;
 }
 function readingRowCard(row,group='reading'){
  const card=el('article','collection-card');card.dataset.shelfGroup=group;card.dataset.rowBook=row.bookId;
@@ -1368,7 +1369,7 @@ function drawMyBooks(){
     const b=open.querySelector?.('.cover-button')||open;b.onclick=null;
     b.addEventListener('click',e=>{if(e.target.closest('.save-toggle'))return;if(b.href&&!plainClick(e))return;e.preventDefault();e.stopImmediatePropagation();void openInReader(book);},{capture:true});
    }
-   card.append(open,el('h2','',shortTitle(book.title)),el('p','',book.author));grid.append(card);
+   card.append(open,el('h2','',shortTitle(book.title)),el('p','',book.author));if(kind==='finished')addFinishedOn(card,item.finishedAt);grid.append(card);
   });
  });
  // My private uploads: this account's PDFs and EPUBs. Adding one is the + beside My shelf's heading.

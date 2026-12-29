@@ -52,9 +52,17 @@ export function scrollFor(rect, head, { scrollY, innerHeight, maxScroll, top = 9
   return Math.max(0, Math.min(maxScroll, Math.round(scrollY + want)));
 }
 
-function addDay(card, at) {
+/**
+ * "Finished <day>" under a Finished card (Anders, 29 Dec 2026: every Finished book shows its day). The day is the
+ * account's own finish time as the table already carries it; without one, no line. Returns the line (an existing
+ * one too), or null.
+ */
+export function addFinishedOn(card, at) {
+  if (!card) return null;
+  const existing = card.querySelector('.finished-on');
+  if (existing) return existing;
   const text = finishedLine(at);
-  if (!card || !text || card.querySelector('.finished-on')) return null;
+  if (!text) return null;
   const line = document.createElement('p');
   line.className = 'finished-on';
   line.textContent = text;
@@ -78,7 +86,7 @@ export async function playLanding({ nodes, draw, keyOf, from, to, flip, finished
   for (const node of nodes()) before.set(keyOf(node) === from ? to : keyOf(node), node.getBoundingClientRect());
   const cards = draw(), card = [...cards].find(node => keyOf(node) === to);
   if (!card || !before.has(to)) return false;
-  const line = addDay(card, finishedAt);
+  const line = addFinishedOn(card, finishedAt);
   if (line) line.style.opacity = '0';
   card.style.position = 'relative'; card.style.zIndex = '1';
   const target = goal(card, head()), start = scrollY, began = performance.now();
@@ -98,7 +106,7 @@ export async function playLanding({ nodes, draw, keyOf, from, to, flip, finished
 /** The still version: Finished in view, the book first with its date, marked for a moment. */
 export function markLanding({ card, finishedAt, head }) {
   if (!card) return false;
-  addDay(card, finishedAt);
+  addFinishedOn(card, finishedAt);
   const target = goal(card, head);
   if (target != null) scrollTo({ top: target, behavior: 'instant' });
   card.classList.add('just-finished');
