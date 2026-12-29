@@ -53,11 +53,16 @@ describe('chapterAnnouncementText', () => {
     expect(say('Chapter 5 — Breakfast', { firstParagraph: 'Breakfasts at the inn were long.' })).toBe('Chapter 5. Breakfast.')
   })
 
-  it('says only "Chapter N." in the Bible, so "Next book: Exodus." is followed by "Chapter 1."', () => {
+  it('says the Bible chapter’s own title, and only "Chapter 1." right after "Next book: Exodus."', () => {
     const chapters = [{ number: 50, title: 'Genesis 50' }, { number: 51, title: 'Exodus 1' }, { number: 52, title: 'Exodus 2' }]
-    expect(chapterAnnouncementText({ bookId: 'bible', chapters, chapter: 51 })).toBe('Chapter 1.')
-    expect(chapterAnnouncementText({ bookId: 'bible', chapters, chapter: 52 })).toBe('Chapter 2.')
-    expect(chapterAnnouncementText({ bookId: 'bible', chapters: [{ number: 1, title: '1 Kings 3' }], chapter: 1 })).toBe('Chapter 3.')
+    // Jumped to straight: the title.
+    expect(chapterAnnouncementText({ bookId: 'bible', chapters, chapter: 51 })).toBe('Exodus 1.')
+    expect(chapterAnnouncementText({ bookId: 'bible', chapters, chapter: 52 })).toBe('Exodus 2.')
+    expect(chapterAnnouncementText({ bookId: 'bible', chapters: [{ number: 1, title: '1 Kings 3' }], chapter: 1 })).toBe('1 Kings 3.')
+    // After the between-books line.
+    expect(chapterAnnouncementText({ bookId: 'bible', chapters, chapter: 51, afterBookTransition: true })).toBe('Chapter 1.')
+    // No such line leads into a chapter inside a book: the title stays.
+    expect(chapterAnnouncementText({ bookId: 'bible', chapters, chapter: 52, afterBookTransition: true })).toBe('Exodus 2.')
   })
 
   it('says only the number in The Manual', () => {

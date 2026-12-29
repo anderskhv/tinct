@@ -2129,6 +2129,20 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     while (cache.size > 8) cache.delete(cache.keys().next().value!)
   }, [])
   const announcesChapters = ownNarration || narrationInfo?.provider === 'grok'
+  /** The chapter the voice went on into by itself (the chapter before ran out), until the reader goes elsewhere. */
+  const arrivedByVoiceRef = useRef<number | null>(null)
+  /**
+   * The Bible's between-books line ("Next book: Exodus.") was just heard before `chapter`: its announcement is then only
+   * "Chapter 1." (Anders, 29 Dec 2026); jumped to straight, it is "Exodus 1.". The server checks the line exists.
+   */
+  const afterBookTransition = (chapter: number, byVoice: boolean) => {
+    if (!byVoice || privateBook || listenSource.bookId !== 'bible') return false
+    const at = listenSource.chapters.findIndex(item => item.number === chapter)
+    const previous = at > 0 ? listenSource.chapters[at - 1].number : undefined
+    return previous != null && bibleBookTransition('bible', listenSource.chapters, previous)?.nextChapter === chapter
+  }
+  const announcementKey = (bookId: string, edition: string, chapter: number, voice: string | null, after: boolean) =>
+    `${warmedNarrationKey(bookId, edition, chapter, voice)}${after ? '|after-book-transition' : ''}`
   const narrationOpeningEnsure = useCallback(async (signal: AbortSignal) => {
     const context = narrationContextRef.current
     if (!context.voice) return []
@@ -2143,22 +2157,28 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         announce: { number: context.chapter, title, opening: (context.paragraphs[0] ?? '').slice(0, 600) },
       }, { signal, authToken: token })
     }
+    const after = afterBookTransition(context.chapter, arrivedByVoiceRef.current === context.chapter)
     return ensureNarration({
       kind: 'chapter-announcement', bookId: context.bookId, editionKey: context.editionKey,
       chapter: context.chapter, voice: context.voice, paragraphs: [{ index: 0 }], mode: 'next',
+      ...(after ? { after: 'book-transition' as const } : {}),
     }, { signal, authToken: token })
-  }, [authToken, privateBook, listenSource.chapters, listenSource.chapterNumber])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authToken, privateBook, listenSource.bookId, listenSource.chapters, listenSource.chapterNumber])
   const openingCue = useMemo(() => (announcesChapters ? {
     ensure: narrationOpeningEnsure,
     prepared: () => {
       const c = narrationContextRef.current
-      return announcementsRef.current.get(warmedNarrationKey(c.bookId, c.editionKey, c.chapter, c.voice)) ?? null
+      const after = afterBookTransition(c.chapter, arrivedByVoiceRef.current === c.chapter)
+      return announcementsRef.current.get(announcementKey(c.bookId, c.editionKey, c.chapter, c.voice, after)) ?? null
     },
     onResult: (results: NarrationParagraphResult[]) => {
       const c = narrationContextRef.current
-      keepAnnouncement(warmedNarrationKey(c.bookId, c.editionKey, c.chapter, c.voice), results)
+      const after = afterBookTransition(c.chapter, arrivedByVoiceRef.current === c.chapter)
+      keepAnnouncement(announcementKey(c.bookId, c.editionKey, c.chapter, c.voice, after), results)
     },
-  } : undefined), [announcesChapters, narrationOpeningEnsure, keepAnnouncement])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  } : undefined), [announcesChapters, narrationOpeningEnsure, keepAnnouncement, listenSource.bookId, listenSource.chapters])
   const narrationOption = useMemo(
     () => ((narrationApplies || ownNarration) && narrationVoice ? {
       voice: narrationVoice, ensure: narrationEnsure, prepared: narrationPrepared,
@@ -2261,11 +2281,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       while (cache.size > 4) cache.delete(cache.keys().next().value!)
     },
     // The next chapter's announcement is asked for with its first sentences, and kept for its start.
+    // Warmed only for the voice going on into it: after a between-books line, "Chapter 1.".
     announce: announcesChapters && narrationVoice ? async (target, signal, token) => ensureNarration({
       kind: 'chapter-announcement', bookId: listenSource.bookId, editionKey: prefs.primaryEdition,
       chapter: target, voice: narrationVoice, paragraphs: [{ index: 0 }], mode: 'next',
+      ...(afterBookTransition(target, true) ? { after: 'book-transition' as const } : {}),
     }, { signal, authToken: token }) : undefined,
-    onAnnouncement: (target, results) => keepAnnouncement(warmedNarrationKey(listenSource.bookId, prefs.primaryEdition, target, narrationVoice), results),
+    onAnnouncement: (target, results) => keepAnnouncement(announcementKey(listenSource.bookId, prefs.primaryEdition, target, narrationVoice, afterBookTransition(target, true)), results),
     speed: listen.speed,
     requestsOut: () => listen.requestsOut() + listen.placesWaiting(),
     requestRef: nextChapterRequestsRef,
@@ -6450,6 +6472,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [book.bookId, bookEditions, cancelNrChapterTurn, dismissFailedChapter, enterChapter, holdContinuousPlace, listen.playing, tocOpen, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
 
   const goToChapter = useCallback(async (number: number, landing: 'start' | 'end', preserveAudioSession = false, continuation?: { paragraphIndex: number; wordIndex: number }, scrolledInto = false, onEntered?: () => void) => {
+    // A chapter the reader chose is not one the voice went on into.
+    if (!preserveAudioSession) arrivedByVoiceRef.current = null
     // The old text's scroll is not a chosen chapter.
     if (scrolledInto && movingToNewerPlaceRef.current()) return
     cancelNrChapterTurn()
@@ -6575,7 +6599,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     ]
     const urls = narrationBridgeUrls(results)
     // Its announcement first, when it is made already (the opening then plays as the chapter itself would start).
-    const announced = openingCue ? announcementsRef.current.get(warmedNarrationKey(scope.bookId, scope.editionKey, next, scope.voice)) : undefined
+    const announced = openingCue ? announcementsRef.current.get(announcementKey(scope.bookId, scope.editionKey, next, scope.voice, afterBookTransition(next, true))) : undefined
     const cue = announced ? openingCueOutcome(announced) : null
     if (urls.length === 0) return null
     return cue?.status === 'ready' ? { chapterNumber: next, urls: [cue.url, ...urls], announced: true } : { chapterNumber: next, urls }
@@ -6604,6 +6628,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onNote={pill => openChapterNoteRef.current(endedChapter, pill)} />,
       })
     } else setCarriedEnding(null)
+    arrivedByVoiceRef.current = next
     void goToChapter(next, 'start', true)
     return true
   }

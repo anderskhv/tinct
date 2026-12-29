@@ -10,6 +10,7 @@
  * builds them; a request names a chapter, never words.
  */
 import { normalizeTitleList, romanValue } from '../../public/lab/chapter-title.js'
+import { bibleBookTransition } from './bookTransition'
 
 export interface AnnouncedChapter { number?: number; title?: string }
 
@@ -21,6 +22,11 @@ export interface ChapterAnnouncementInput {
   language?: string | null
   /** The chapter's first paragraph: where it already begins with the title, only the number is said. */
   firstParagraph?: string | null
+  /**
+   * The Bible's between-books line ("You have completed Genesis. Next book: Exodus.") has just been said: the new
+   * book's first chapter is then only "Chapter 1.". Honoured only where such a line leads into this chapter.
+   */
+  afterBookTransition?: boolean
   /** The list's titles in house style (houseStyleTitles), when the caller keeps them: reading a long list again costs. */
   houseTitles?: Array<string | null>
 }
@@ -77,10 +83,14 @@ export function chapterAnnouncementText(input: ChapterAnnouncementInput): string
   if (index < 0) return null
   const raw = input.chapters[index].title
   if (typeof raw !== 'string' || !raw.trim() || raw.length > 400) return null
-  // The Bible: "Genesis 2" is "Chapter 2."; after "Next book: Exodus." that is all that follows.
+  // The Bible says the chapter's own title ("Exodus 1.", "Psalms 23."); right after "Next book: Exodus." only
+  // "Chapter 1." follows (Anders, 29 Dec 2026).
   if (input.bookId === 'bible') {
-    const match = raw.trim().match(/^(.+\S)\s+([1-9]\d*)$/)
-    return match ? `${BARE_LABEL[language]} ${match[2]}.` : null
+    const previous = input.chapters[index - 1]
+    const transition = input.afterBookTransition && typeof previous?.number === 'number'
+      ? bibleBookTransition(input.bookId, input.chapters, previous.number) : null
+    if (transition?.nextChapter === input.chapter) return `${BARE_LABEL[language]} 1.`
+    return sentence(raw)
   }
 
   // The house style reads the whole list (a heading's boilerplate shared across the book is left out), as the page does.

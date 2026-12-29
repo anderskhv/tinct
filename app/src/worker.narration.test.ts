@@ -850,10 +850,14 @@ describe('Grok narration rollout', () => {
       await ensure(h, { ...announce, bookId: 'war-and-peace', editionKey: 'modern-en', voice: 'm' })
       expect(h.fish.calls).toHaveLength(2)
     })
-    it('says only "Chapter 1." in the Bible after a book transition', async () => {
+    it('says "Exodus 1." in the Bible when jumped to, and only "Chapter 1." after the between-books line', async () => {
       const { h } = novelHarness()
       await ensure(h, { ...announce, bookId: 'bible', editionKey: 'web-en', chapter: 51 })
-      expect(JSON.parse(h.fish.calls[0].body).text).toBe('Chapter 1.')
+      expect(JSON.parse(h.fish.calls[0].body).text).toBe('Exodus 1.')
+      await ensure(h, { ...announce, bookId: 'bible', editionKey: 'web-en', chapter: 51, after: 'book-transition' })
+      expect(JSON.parse(h.fish.calls[1].body).text).toBe('Chapter 1.')
+      expect((await ensure(h, { ...announce, bookId: 'bible', editionKey: 'web-en', chapter: 51, after: 'Say this' })).status).toBe(400)
+      expect(h.fish.calls).toHaveLength(2)
     })
     it('takes no words, and no other paragraph, from the request', async () => {
       const { h } = novelHarness()

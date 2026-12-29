@@ -170,6 +170,8 @@ export interface NarrationEnsureRequest {
    * paragraph 0 only, the words said before `chapter` ("Chapter 1. Loomings.").
    */
   kind?: 'book-transition' | 'chapter-announcement'
+  /** 'chapter-announcement' only: the Bible's between-books line has just been said. */
+  after?: 'book-transition'
   nextChapter?: number
   bookId: string
   editionKey: string
@@ -236,7 +238,7 @@ export async function ensureNarration(
     const response = await fetchImpl(apiUrl('/api/narration/ensure'), {
       method: 'POST',
       headers,
-      body: JSON.stringify({ kind: request.kind, nextChapter: request.nextChapter, bookId: request.bookId, editionKey: request.editionKey, chapter: request.chapter, voice: request.voice, paragraphs, mode: request.mode ?? 'next' }),
+      body: JSON.stringify({ kind: request.kind, after: request.after, nextChapter: request.nextChapter, bookId: request.bookId, editionKey: request.editionKey, chapter: request.chapter, voice: request.voice, paragraphs, mode: request.mode ?? 'next' }),
       signal,
     })
     if (response.status === 401) {

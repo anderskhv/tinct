@@ -360,18 +360,18 @@ function keptHouseTitles(key: string, chapters: AnnouncedChapter[], language: st
 }
 
 /** The words announcing `chapter`, built from the book's own chapter list (never from the request). */
-function announcementParagraphs(bookId: string, editionKey: string, chapters: Array<AnnouncedChapter & { paragraphs?: unknown }>, chapter: number, listKey: string | null): ChapterText | null {
+function announcementParagraphs(bookId: string, editionKey: string, chapters: Array<AnnouncedChapter & { paragraphs?: unknown }>, chapter: number, listKey: string | null, afterBookTransition = false): ChapterText | null {
   const language = narrationLanguage(bookId, editionKey) ?? 'en'
   const entry = chapters.find(item => item.number === chapter)
   const first = Array.isArray(entry?.paragraphs) && typeof entry.paragraphs[0] === 'string' ? entry.paragraphs[0] : ''
   const text = chapterAnnouncementText({
-    bookId, chapters, chapter, language, firstParagraph: first,
+    bookId, chapters, chapter, language, firstParagraph: first, afterBookTransition,
     houseTitles: listKey ? keptHouseTitles(`${listKey}/${language}`, chapters, language) : undefined,
   })
   return text ? { paragraphs: [text] } : null
 }
 
-async function loadChapterParagraphs(request: Request, env: NarrationEnv, bookId: string, editionKey: string, chapter: number, transitionTo?: number, announcement = false): Promise<ChapterText | null> {
+async function loadChapterParagraphs(request: Request, env: NarrationEnv, bookId: string, editionKey: string, chapter: number, transitionTo?: number, announcement: false | { afterBookTransition: boolean } = false): Promise<ChapterText | null> {
   let entry: { paragraphs?: unknown } | null
   if (isPublicBookId(bookId)) {
     // Book transitions are biblical-book cues; an added book has none.
@@ -389,7 +389,7 @@ async function loadChapterParagraphs(request: Request, env: NarrationEnv, bookId
     let data: { chapters?: Array<{ number?: number; title?: string; paragraphs?: string[] }> }
     try { data = await asset.json() as typeof data } catch { return null }
     const chapters = data.chapters || []
-    if (announcement) return announcementParagraphs(bookId, editionKey, chapters, chapter, `${bookId}/${editionKey}`)
+    if (announcement) return announcementParagraphs(bookId, editionKey, chapters, chapter, `${bookId}/${editionKey}`, announcement.afterBookTransition)
     if (transitionTo !== undefined) {
       const cue = bibleBookTransition(bookId, chapters, chapter)
       return cue && cue.nextChapter === transitionTo ? { paragraphs: [cue.text] } : null
@@ -1105,6 +1105,8 @@ interface EnsureRequestBody {
    * spoken navigation, built here from the book's own chapter list.
    */
   kind?: 'book-transition' | 'chapter-announcement'
+  /** 'chapter-announcement' only: the Bible's between-books line has just been said ("Chapter 1." then follows). */
+  after?: 'book-transition'
   nextChapter?: number
   bookId?: string
   editionKey?: string
@@ -1163,7 +1165,8 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
     return jsonResponse({ error: 'Invalid book transition' }, 400, request)
   }
   // One recording, the announcement itself (paragraph 0), asked for by the reader while it listens.
-  if (announcement && (caller !== 'reader' || config.provider !== 'grok' || !Array.isArray(body.paragraphs) || body.paragraphs.length !== 1 || body.paragraphs[0]?.index !== 0)) {
+  if (announcement && (caller !== 'reader' || config.provider !== 'grok' || !Array.isArray(body.paragraphs) || body.paragraphs.length !== 1 || body.paragraphs[0]?.index !== 0
+    || (body.after !== undefined && body.after !== 'book-transition'))) {
     return jsonResponse({ error: 'Invalid chapter announcement' }, 400, request)
   }
   const bookId = typeof body.bookId === 'string' ? body.bookId : ''
@@ -1202,7 +1205,7 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
   }
 
   const textStartedAt = Date.now()
-  const text = await loadChapterParagraphs(request, env, bookId, editionKey, chapter, bookTransition ? body.nextChapter : undefined, announcement)
+  const text = await loadChapterParagraphs(request, env, bookId, editionKey, chapter, bookTransition ? body.nextChapter : undefined, announcement && { afterBookTransition: body.after === 'book-transition' })
   const textMs = Date.now() - textStartedAt
   // Only a plan that was read refuses: an unreadable one never stops a paying reader's book.
   if (await premium === false) return jsonResponse({ error: 'Premium required', reason: 'premium_required' }, 402, request)
