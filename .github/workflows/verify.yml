@@ -1185,6 +1185,9 @@ jobs:
       - name: A book tapped on the shelf opens as that book when its page loads twice (Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: node scripts/check-new-reader-opening-cut-short.mjs
+      - name: A direct link loaded again before its first place is saved opens the link again (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        run: node scripts/check-link-reloaded-at-once.mjs
       - name: 'Print: notes beside their words in both designs, and the reader keeps its place'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: |
