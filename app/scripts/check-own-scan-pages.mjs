@@ -90,7 +90,7 @@ for (const engine of engines) {
       return ink / (data.length / 4)
     }))
     for (const at of [1, 7]) {
-      await page.goto(`${origin}/reader?userBook=${hex}&page=${at}`)
+      await page.goto(`${origin}/reader?userBook=${hex}&page=${at}&sharedReader=1&pages=1`)
       await page.locator('.pdf-original__page[data-ready="true"] canvas').first().waitFor()
       await page.waitForTimeout(3000)
       const shares = await drawn(), white = shares.filter(share => share < 0.02).length
