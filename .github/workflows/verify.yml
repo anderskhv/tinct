@@ -788,6 +788,11 @@ jobs:
       - name: S1 accessibility and speed (A1, A2, A4, A6, A9, A10, V2, V3, V4, V9)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         run: node scripts/check-new-reader-s1.mjs
+      - name: The two-page book is never empty while a chapter is laid out, and no page turns over it (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        run: |
+          node scripts/check-new-reader-empty-pages.mjs
+          node scripts/check-new-reader-empty-pages.mjs --webkit
       - name: A page turn into another chapter turns like any other page on the spread (rules 5.3, 5.7)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: |
@@ -1108,6 +1113,9 @@ jobs:
       - name: A long press takes the word under the finger, and the bar covers none of it (phone and iPad, opened and turned)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-press-word.mjs
+      - name: A swipe that begins slowly turns the page, a held press selects (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-new-reader-swipe-not-press.mjs
       - name: On a phone held sideways the browser selects none of the book's words, so iOS lays no menu over the bar
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-sideways-own-selection.mjs

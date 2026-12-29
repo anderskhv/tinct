@@ -1492,13 +1492,15 @@ export function labPassageBlocksNativeTouch(input: {
 }
 
 /**
- * A touch that moved before its long press fired is not a press. On a page
- * only a quick flick cancels it (a slow drag still selects when the timer
- * fires); in a scroller any movement past the slop is a scroll.
+ * A touch that moved before its long press was due is not a press. On a page a
+ * quick flick cancels it, and so does a finger that rested first and is on its
+ * way by then (28 Dec 2026: one that rested a tenth of a second before it
+ * swept selected a word and the page stayed); one that has only crept still
+ * selects when the timer fires. In a scroller any movement past the slop is a scroll.
  */
 export function labLongPressCancelledByMove(input: { touchScroll: boolean, distance: number, elapsedMs: number }): boolean {
   if (input.distance <= 10) return false
-  return input.touchScroll || input.elapsedMs < 100
+  return input.touchScroll || input.elapsedMs < 100 || (input.elapsedMs < LAB_PAGE_LONG_PRESS_MS && input.distance > 30)
 }
 
 /** Short taps in the outer thirds turn pages; the centre remains selection-safe. */

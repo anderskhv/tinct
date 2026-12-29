@@ -363,6 +363,8 @@ const LAB_FIRST_REVEAL_MS = 400
 const LISTEN_PILLS_SETTLE_MS = 500
 /** Longest a page turn waits for the rest of a head-first chapter map before using the one it has. */
 const LAB_HEAD_FIRST_HOLD_MS = 3000
+/** The longest the old spread is held for a chapter to be laid out, ms; then the bars of a chapter on its way take its place. */
+const NR_TURN_WAIT_MS = 2000
 /** How often a held page turn asks the paginator whether the page it wants is laid out yet. */
 const LAB_HEAD_FIRST_POLL_MS = 60
 /** Whether the map on screen is a head-first map whose rest is still being laid out (LabNativePaginator `headFirst`). */
@@ -1287,8 +1289,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // (`nrTurnHold`, NrLeafTurn) until the chapter it goes to has arrived and settled, then turns it like any other page
   // (owner, 10 Dec 2026). The ref names the chapter awaited; nothing here touches the place. Null with the switch off.
   const [nrTurnHold, setNrTurnHold] = useState<{ direction: 'next' | 'previous'; nonce: number } | null>(null)
-  const nrChapterTurnRef = useRef<{ chapter: number; direction: 'next' | 'previous' } | null>(null)
+  const nrChapterTurnRef = useRef<{ chapter: number; direction: 'next' | 'previous'; asked: number } | null>(null)
   const nrChapterTurnOnRef = useRef(false)
+  /** The chapter the reader has waited for already, behind bars or a held spread: its bars stand on until its pages do. */
+  const nrLateChapter = useRef<number | null>(null)
   /** The turn under way was made by hand (NrLeafTurn): its leaf is already down. */
   const nrPulledOver = useRef(false)
   // The phone's turn into another chapter: which way the held page leaves (NrPageSlide `chapterTurn`). A jump sets none.
@@ -1313,10 +1317,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [releaseNrHeldChrome])
   const requestNrChapterTurn = useCallback((chapter: number, direction: 'next' | 'previous') => {
     if (!nrChapterTurnOnRef.current) return
-    nrChapterTurnRef.current = { chapter, direction }
+    nrChapterTurnRef.current = { chapter, direction, asked: performance.now() }
+    nrLateChapter.current = null
     nrPulledOver.current = false
     setNrHeldChrome(current => current ?? nrShownChromeRef.current)
-    // At the latest when NrLeafTurn lifts a hold no turn followed (its HOLD_MS), the bar names the chapter shown.
+    // At the latest a moment after a hold is given up (NR_TURN_WAIT_MS), the bar names the chapter shown.
     window.clearTimeout(nrHeldChromeTimer.current)
     nrHeldChromeTimer.current = window.setTimeout(() => setNrHeldChrome(null), 2600)
     setNrTurnHold(current => ({ direction, nonce: (current?.nonce ?? 0) + 1 }))
@@ -7693,9 +7698,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // of a chapter on its way stand in for it (N-11, with its 400 ms). Only a picture: the pages and the place are not touched.
   // So does the book's next chapter on the spread, once its text is here: a jump from Contents to a far chapter showed two
   // empty pages for seconds (28 Dec 2026). The phone holds its old page instead.
+  // Where the old text has gone already (another chapter, or Scroll turned to the two pages) the bars stand after 180 ms,
+  // so that a quick one shows none; the browser may time them itself while laying out keeps this page from drawing. A
+  // tablet turned on its side, whose whole screen changes, shows them at once, and so does a chapter waited for already.
   const nrLaidOutChapter = useRef<string | null>(null)
+  const nrLaidOutInScroll = useRef(continuousReader ? window.innerWidth : 0)
   const nrChapterShown = `${book.bookId || 'bible'}:${book.chapterNumber}`
-  useLayoutEffect(() => { if (nrPageLaidOut && !initialResolving) nrLaidOutChapter.current = nrChapterShown }, [nrPageLaidOut, initialResolving, nrChapterShown])
+  useLayoutEffect(() => { if (nrPageLaidOut && !initialResolving) { nrLaidOutChapter.current = nrChapterShown; nrLaidOutInScroll.current = continuousReader ? window.innerWidth : 0; nrLateChapter.current = null } }, [nrPageLaidOut, initialResolving, nrChapterShown, continuousReader])
+  if (nrLoadingChapter) nrLateChapter.current = nrLoadingChapter.number
   const nrChapterLaying = desktopPaging && nrLaidOutChapter.current !== nrChapterShown && !!nrLaidOutChapter.current?.startsWith(`${book.bookId || 'bible'}:`)
   const nrRelayoutWait = !!nr && measuredPaging && !nrPageLaidOut && (nrChapterLaying || nrLaidOutChapter.current === nrChapterShown)
     && !initialResolving && !chapterCoverTitle && !modern.wait && !readerLoadError && !nrPhoneEditionWait
@@ -10755,11 +10765,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   useEffect(() => {
     const pending = nrChapterTurnRef.current
     if (!pending || pending.chapter !== book.chapterNumber) return
-    const start = performance.now()
     let frame = 0
     const tick = () => {
       if (nrChapterTurnRef.current !== pending) return
-      if (!pagesStableRef.current && performance.now() - start < 1200) { frame = requestAnimationFrame(tick); return }
+      if (!pagesStableRef.current) {
+        // Never turned over pages not laid out: they showed a few words of the chapter, or none (28 Dec 2026).
+        if (performance.now() - pending.asked < NR_TURN_WAIT_MS) frame = requestAnimationFrame(tick)
+        else { nrLateChapter.current = pending.chapter; cancelNrChapterTurn() }
+        return
+      }
       nrChapterTurnRef.current = null
       const pulledOver = nrPulledOver.current
       setNrTurnHold(null)
@@ -10770,7 +10784,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [book.chapterNumber, readingPages, readingPageIndex])
+  }, [book.chapterNumber, readingPages, readingPageIndex, cancelNrChapterTurn])
   const nrLiveFootNumbers = nr ? {
     mode: readerProgressMode,
     page: chapterProgress.currentPage,
@@ -12241,9 +12255,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           </div>}
           {nr && nrRelayoutWait && !nrLoadingChapter && (showPhoneChrome
             ? <div className="nr-phone-edition-wait"><nr.NrLoadingLeaf title={book.chapterTitle} withHead={false} lines={48} /></div>
-            : <div className={`nr-loading-layer is-relayout${nrSingle ? ' is-single' : ''}${nrChapterLaying ? '' : ' is-same'}`}>
+            : <div className={`nr-loading-layer is-relayout${nrSingle ? ' is-single' : ''}${nrChapterLaying && !nrSpreadLeaves?.left.blank ? '' : ' is-same'}${nrChapterLaying || nrLaidOutInScroll.current ? ' is-soon' : ''}${nrLaidOutInScroll.current && nrLaidOutInScroll.current !== window.innerWidth ? ' is-turned' : ''}${nrLateChapter.current === book.chapterNumber ? ' is-late' : ''}`}>
               <nr.NrLoadingLeaf title={book.chapterTitle} withHead={nrChapterLaying} lines={nrSingle ? 48 : 24} />
-              {!nrSingle && <nr.NrLoadingLeaf title={book.chapterTitle} withHead={false} lines={24} />}
+              {/* The book's first chapter stands on the right, across from the engraving. */}
+              {!nrSingle && <nr.NrLoadingLeaf title={book.chapterTitle} withHead={nrChapterLaying && !!nrSpreadLeaves?.left.blank} lines={24} />}
             </div>)}
           {nrSpreadLeaves && nr && nrLoadingChapter && <div className="nr-loading-layer">
             <nr.NrLoadingLeaf title={nrLoadingChapter.title} withHead lines={24} />
