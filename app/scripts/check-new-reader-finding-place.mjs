@@ -101,8 +101,8 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
     })
     if (name === 'voice') {
       await context.addInitScript(silentPlayer)
-      await context.route(url => url.origin === origin && url.pathname.startsWith('/api/narration/'), route => route.fulfill({ json: route.request().url().endsWith('/voices')
-        ? { enabled: true, provider: 'grok', model: 'mock', voices: [{ key: 'f', label: 'Ara', persona: 'female' }, { key: 'm', label: 'Helios', persona: 'male' }] } : narration(route.request().postDataJSON() ?? {}) }))
+      await context.route(url => url.origin === origin && url.pathname.startsWith('/api/narration/'), route => /\/(voices|ensure)$/.test(new URL(route.request().url()).pathname) ? route.fulfill({ json: route.request().url().endsWith('/voices')
+        ? { enabled: true, provider: 'grok', model: 'mock', voices: [{ key: 'f', label: 'Ara', persona: 'female' }, { key: 'm', label: 'Helios', persona: 'male' }] } : narration(route.request().postDataJSON() ?? {}) }) : route.fulfill({ status: 404, json: {} }))
     }
     const page = await context.newPage(), errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -163,7 +163,10 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
           await context.route(url => url.origin === origin && /frankenstein-modern-en(?:\.json|\/p0012\.json)/.test(url.pathname), async route => { await own; await route.fallback().catch(() => {}) })
           await sleep(2500); await tab.mouse.move(710, 4); await tab.click('[data-testid="nr-header-chapter"]'); await tab.click('[data-testid="nr-contents-row"][data-chapter="12"]')
           await tab.waitForSelector('[data-nr-loading="true"]', { timeout: 5000 })
-          await newerInTab(); await sleep(3000); arrived(); await sleep(2500)
+          await newerInTab()
+          // Heard of once the reader is back on this tab: only then is the chapter chosen here let in, or that newer choice rightly wins.
+          for (let i = 0; i < 20 && !(await look(tab)).shown.startsWith('23:'); i++) { await tab.evaluate(() => window.dispatchEvent(new Event('focus'))); await sleep(500) }
+          arrived(); await sleep(2500)
           const opened = await look(tab), loading = await tab.locator('[data-nr-loading="true"]').count()
           await tab.keyboard.press('ArrowRight'); await sleep(2500); const on = await look(tab)
           say(opened.shown === '23:3:2' && !loading && on.shown !== opened.shown && on.saved === on.shown && !on.finding && !errors.length, `${label}: the place is shown, read on and saved`, { opened, loading, on, errors })
