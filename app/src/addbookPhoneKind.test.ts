@@ -262,7 +262,7 @@ describe('the reader\'s choice wins (TinctPdfText.choice with ownChoice)', () =>
     expect(open({ phone: false, stored: 'pages', kind: 'narrative', layout: PROSE })).toBe('pages')
     expect(open({ phone: false, pos: { page: 3, edition: 't' }, kind: 'narrative', layout: PROSE })).toBe('pages')
   })
-  it('a desktop default kept as Tinct text under the prose rule of 16 Oct is no choice: the desktop opens its pages; Convert to Tinct book (no mark) keeps Tinct text', () => {
+  it('a desktop default kept as Tinct text under the prose rule of 16 Oct is no choice: the desktop opens its pages; Convert to Tinct typeset (no mark) keeps Tinct text', () => {
     for (const kind of L.KINDS) expect(open({ phone: false, stored: 'text', desk: { edition: 'text' }, kind, layout: PROSE })).toBe('pages')
     const read = (marks: Record<string, unknown>) => (k: string) => k in marks ? JSON.stringify(marks[k]) : null
     const HEX = 'cd'.repeat(12)
@@ -309,7 +309,7 @@ describe('a PDF\'s view is chosen per device; only the place syncs', () => {
   // Read on this device in `edition` (savePlaceNow writes 'p', the Tinct reader 't'); the account takes it.
   const readOn = (d: Device, page: number, edition: 't' | 'p') => set(d, 'pos:pdf', { page, frac: 0.3, at: Date.now(), edition })
   const sync = (from: Device, to: Device) => to.store.set(key('pos:pdf'), from.store.get(key('pos:pdf'))!)
-  // "Convert to Tinct book" (reader.js readAsText) and "Original pages" (pdfEditions.ts choosePdfPageAt): this device's own choice.
+  // "Convert to Tinct typeset" (reader.js readAsText) and "Original pages" (pdfEditions.ts choosePdfPageAt): this device's own choice.
   const chooseOn = (d: Device, edition: 'text' | 'pages') => { set(d, 'edition', edition); d.store.delete(key('phone-edition')); d.store.delete(key('desk-edition')) }
 
   const textbookFile = existsSync(NIGHT + 'anders-test-1016.pdf') ? NIGHT + 'anders-test-1016.pdf' : null
@@ -340,7 +340,7 @@ describe('a PDF\'s view is chosen per device; only the place syncs', () => {
     const desk = device(false), phone = device(true)
     // With nothing chosen, the textbook keeps its pages on the phone.
     expect(openOn(phone, textbook!)).toBe('pages')
-    // Convert to Tinct book, chosen on the phone, and read there: the place says 't'.
+    // Convert to Tinct typeset, chosen on the phone, and read there: the place says 't'.
     chooseOn(phone, 'text')
     readOn(phone, 12, 't')
     expect(openOn(phone, textbook!)).toBe('text')
@@ -411,7 +411,7 @@ describe('reader.js: the kind is told at open, before the Tinct text is forwarde
     expect(body).toContain('if (ownEdition()) return;')
     expect(body).not.toMatch(/pos\??\.edition|companion|fetch\(|TinctAI/)
   })
-  it('a choice of the reader\'s (Convert to Tinct book, a recognised scan\'s pages) drops the phone\'s mark', () => {
+  it('a choice of the reader\'s (Convert to Tinct typeset, a recognised scan\'s pages) drops the phone\'s mark', () => {
     expect(READER).toContain("store.set('edition:' + hexOf(state.key), 'text'); store.del('phone-edition:' + hexOf(state.key)); store.del('desk-edition:' + hexOf(state.key));")
     expect(READER).toContain("store.set('edition:' + hex, 'pages'); store.del('phone-edition:' + hex); store.del('desk-edition:' + hex);")
   })

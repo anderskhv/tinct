@@ -162,12 +162,12 @@ it('held upright, a PDF not converted yet offers it there: the button, then its 
   const openText = vi.fn()
   const shell = (props: object = {}) => <PdfOriginalReaderShell newReader title="Paper" bytes={async () => new ArrayBuffer(4)} initialPlace={{ page: 4, frac: 0 }} onVisiblePlace={vi.fn()} onOpenText={openText} {...props} />
   const { rerender } = render(shell())
-  fireEvent.click(screen.getByRole('button', { name: 'Convert to Tinct book' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Convert to Tinct typeset' }))
   expect(openText).toHaveBeenCalledWith({ page: 4, frac: 0 })
   expect(screen.getByTestId('choice').dataset.resting).toBe('true')
   rerender(shell({ textBusy: true, textProgress: { stage: 'text', done: 3, total: 9 } }))
   expect(screen.getByTestId('nr-pdf-converting').textContent).toBe('Converting page 3 of 9')
-  expect(screen.queryByRole('button', { name: 'Convert to Tinct book' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Convert to Tinct typeset' })).toBeNull()
   const share = () => Number(screen.getByRole('progressbar').getAttribute('aria-valuenow'))
   expect(share()).toBe(33)
   // A scan's pages are read first; a stage that begins again never takes the bar back.

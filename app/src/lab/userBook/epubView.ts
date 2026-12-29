@@ -3,7 +3,7 @@
  * Add a book's margin reader (`/lab/addbook/?userBook=<hex>`, "Margin view":
  * its text flowing, with the margin's cards and the Notebook); on a phone, in
  * the Tinct reader (`/reader?userBook=<hex>`), as before. The reader's own
- * choice on this device wins on the desktop: "Convert to Tinct book" there
+ * choice on this device wins on the desktop: "Convert to Tinct typeset" there
  * keeps 'text', "Margin view" in the Tinct reader's editions keeps 'margin'
  * (`tinct-addbook:epub-view:<hex>`, this device only, never synced).
  * The same rule as TinctReaderLayout.epubView (public/lab/addbook/js/reader-layout.js).

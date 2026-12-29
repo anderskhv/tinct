@@ -254,7 +254,7 @@ async function statePage(id, query, device = {}) {
     status.stages === 1 && status.stage === 'Checking the text and chapters…' && !status.sheet && !status.boot, status)
   await page.goto(`${STATE_BASE}/reader?state=F334`, { waitUntil: 'domcontentloaded' })
   await page.getByTestId('nr-pdf-rotate').waitFor()
-  // Convert to Tinct book stands above the line that asks for the phone on its side: the two are centred together.
+  // Convert to Tinct typeset stands above the line that asks for the phone on its side: the two are centred together.
   const offer = await page.getByTestId('nr-pdf-choice').boundingBox(), hint = await page.locator('.nr-pdf-rotate').boundingBox()
   ok('D6 Convert and the rotate hint stay near the middle of a short screen, apart and whole', offer && hint && Math.abs((offer.y + hint.y + hint.height) / 2 - 284) < 40 && offer.y >= 92 && offer.y + offer.height <= hint.y && hint.y + hint.height <= 568, { offer, hint })
   await page.setViewportSize({ width: 568, height: 320 })

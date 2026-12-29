@@ -14,7 +14,7 @@
  * Which edition a PDF opens in belongs to the device (Anders, 19 Oct 2026: "a
  * PDF's view is chosen per device; only the place syncs"): the edition kept on
  * this device (`tinct-addbook:edition:<hex>`, 'text' | 'pages': the reader's own
- * choice, "Convert to Tinct book" or "Original pages", else the default the
+ * choice, "Convert to Tinct typeset" or "Original pages", else the default the
  * viewer told for this device, reader.js phoneKind / deskKind); else the scan's
  * default. The place's `edition` (where it was last read, here or on another
  * device) never decides.
@@ -285,7 +285,7 @@ export function choosePdfPages(hex: string, chapters: readonly UserBookChapter[]
 /** As choosePdfPages, with how far down the page the spot stands (`frac`, for the viewer's `&frac=`). */
 export function choosePdfPageAt(hex: string, chapters: readonly UserBookChapter[], place: UserBookPlace, pages?: number): { page: number; frac: number } {
   writePdfEditionChoice(hex, 'pages')
-  // The reader's choice on this device, not a default (reader.js ownEdition), as "Convert to Tinct book" does.
+  // The reader's choice on this device, not a default (reader.js ownEdition), as "Convert to Tinct typeset" does.
   for (const prefix of DEVICE_DEFAULT_PREFIXES) { try { localStorage.removeItem(prefix + hex) } catch { /* private */ } }
   const kept = keepPdfTextPlace(hex, chapters, { ...place, updatedAt: Date.now() }, { edition: 'p', pages })
   return kept ?? { page: 1, frac: 0 }

@@ -56,11 +56,11 @@ describe('EPUBs', () => {
     expect(L.options('epub').some(o => /margin/i.test(o.label))).toBe(false)
     expect(L.layoutOf({ layout: 'focus' }, 'epub')).toBe('margin')
   })
-  it('PDFs offer Margin view (default) and Focus view, and Convert to Tinct book when the PDF has a Tinct text', () => {
+  it('PDFs offer Margin view (default) and Focus view, and Convert to Tinct typeset when the PDF has a Tinct text', () => {
     expect(L.options('pdf').map(o => o.label)).toEqual(['Margin view (default)', 'Focus view'])
     expect(L.options('pdf', { layout: 'focus' }).filter(o => o.on).map(o => o.id)).toEqual(['focus'])
     const withText = L.options('pdf', { hasText: true })
-    expect(withText.map(o => o.label)).toEqual(['Margin view (default)', 'Focus view', 'Convert to Tinct book'])
+    expect(withText.map(o => o.label)).toEqual(['Margin view (default)', 'Focus view', 'Convert to Tinct typeset'])
     expect(withText[2]).toMatchObject({ id: 'text', on: false, leaves: true })
     // The one switch that moves it to its own row instead.
     expect(L.TINCT_TEXT).toBe('layout')

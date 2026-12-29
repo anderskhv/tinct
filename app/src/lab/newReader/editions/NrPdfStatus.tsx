@@ -16,7 +16,7 @@ export type NrPdfStage = 'loading' | 'scanning' | 'images' | 'saving' | 'text'
 const STAGES: Array<{ stage: NrPdfStage; line: string }> = [
   { stage: 'loading', line: 'Opening the PDF…' },
   { stage: 'scanning', line: 'Checking the text and chapters…' },
-  { stage: 'saving', line: 'Saving your Tinct book…' },
+  { stage: 'saving', line: 'Saving the Tinct typeset…' },
 ]
 
 export function NrPdfStatus({ title, pages, stage, error, theme, onOpenPages, booksHref }: {

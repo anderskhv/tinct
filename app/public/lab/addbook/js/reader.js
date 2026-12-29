@@ -1502,7 +1502,7 @@ async function phoneKind(scan, token) {
 }
 /* The desktop opens every PDF as its pages, in Margin view (Anders, 19 Oct 2026: Margin view is the main
    desktop experience; TinctReaderLayout.desktopEdition), running prose too; Tinct text only by the reader's
-   own choice on this device ("Convert to Tinct book"). Told as on a phone (the kind from a kept primer or a few
+   own choice on this device ("Convert to Tinct typeset"). Told as on a phone (the kind from a kept primer or a few
    pages' text, no AI call), only when the reader has chosen nothing for the book, and kept as this
    device's edition marked as the desktop's (desk-edition:<hex>), so the library and the Tinct reader
    open it the same way and a choice of the reader's replaces it.
@@ -1772,7 +1772,7 @@ function textHighlightsOn(p) {
   }
   return out;
 }
-// The Tinct text is offered in Book settings (openBookSettings) as "Convert to Tinct book": under Layout, or as its own row (TinctReaderLayout.TINCT_TEXT).
+// The Tinct text is offered in Book settings (openBookSettings) as "Convert to Tinct typeset": under Layout, or as its own row (TinctReaderLayout.TINCT_TEXT).
 // A PDF's text known after the panel opened (the scan, a recognised scan) shows there at once.
 function showEditions() { drawLayoutChoices() }
 
@@ -2416,7 +2416,7 @@ function aiSettingsHost() {
     return p.own?.openAiSettings ? p.own : null;
   } catch { return null }
 }
-/** Book settings has something to offer: a layout to choose (Margin view, Focus view, Convert to Tinct book; a Tinct text's
+/** Book settings has something to offer: a layout to choose (Margin view, Focus view, Convert to Tinct typeset; a Tinct text's
     Original pages; a preview's views) or a Tinct book's editions. An EPUB on a phone has none. */
 const bookSettingsApply = () => !!state.preview || layoutOptions().length > 0 || (RL.TINCT_TEXT === 'row' && hasText());
 /** Audio settings has something to offer: read aloud's voice and speed (a reader's own PDF or EPUB), or a Tinct book's
@@ -2587,7 +2587,7 @@ $('pageBtn').onclick = () => { if (!previewNav('contents')) openContents() };
    Aa: how the text looks, from the top bar's Aa on the desktop and the t menu on the phone: the reader's themes, the
    page or text size, page-margin trim, full screen and the passage mark (the Aa panel of 15 Oct 2026, its Layout gone
    to Book settings). The theme is the reader's own setting (applyTheme).
-   Book settings (the t menu): Layout (a PDF: Margin view or Focus view, and Convert to Tinct book, its Tinct text, which
+   Book settings (the t menu): Layout (a PDF: Margin view or Focus view, and Convert to Tinct typeset, its Tinct text, which
    leaves for the Tinct reader; a Tinct text: its Original pages; a preview: its views) and a Tinct book's Main version
    and Compare version.
    Audio settings (the t menu): read aloud's voice and speed, or a Tinct book's narration's.
@@ -2710,7 +2710,7 @@ function settingsPanel(kind, title, body) {
 }
 /** Wire a select row: its value shown beside its label as it changes. */
 function syncSelect(layer, sel, fn) { const el = layer.querySelector('#' + sel); if (!el) return; el.onchange = e => { fn(e.target.value); const v = layer.querySelector(`[data-value="${sel}"]`); if (v) v.textContent = e.target.selectedOptions[0]?.textContent || '' } }
-/* Book settings (the t menu): Layout (Margin view or Focus view, Convert to Tinct book; a Tinct text's Original pages; a
+/* Book settings (the t menu): Layout (Margin view or Focus view, Convert to Tinct typeset; a Tinct text's Original pages; a
    preview's views) and a Tinct book's preview's Main version and Compare version (the framing page's, previewHost). */
 async function openBookSettings() {
   const host = previewHost();
@@ -2725,7 +2725,7 @@ async function openBookSettings() {
   const layer = settingsPanel('book', MENU_LABEL.book, `
         <div class="byob-layout" data-bs="layout" role="group" aria-labelledby="bsLayoutLabel"><p class="lab-v2-group-label" id="bsLayoutLabel">Layout</p><div class="lab-v2-edition-choices"></div></div>
         ${rows.length ? `<div class="lab-v2-rows">${rows.join('')}</div>` : ''}
-        <div class="lab-v2-rows" data-bs-text hidden><button type="button" class="lab-v2-row is-link"><span class="lab-v2-row-label">Convert to Tinct book</span><span class="lab-v2-value-chevron" aria-hidden="true">›</span></button></div>
+        <div class="lab-v2-rows" data-bs-text hidden><button type="button" class="lab-v2-row is-link"><span class="lab-v2-row-label">Convert to Tinct typeset</span><span class="lab-v2-value-chevron" aria-hidden="true">›</span></button></div>
         ${!state.preview && imgNote ? `<p class="lab-v2-note">${esc(imgNote)}</p>` : ''}`);
   const close = () => layer.close();
   layer.querySelector('[data-bs="layout"]').addEventListener('click', e => {
@@ -2770,7 +2770,7 @@ function zoomRowHtml() {
   return `<div class="byob-zoom" role="group" aria-labelledby="aaZoomLabel"><span class="lab-v2-row-label byob-zoom-label" id="aaZoomLabel">Zoom</span>`
     + `<button type="button" class="byob-zoom-step" data-z="-" aria-label="Zoom out">−</button><output class="byob-zoom-pct" aria-live="polite"></output><button type="button" class="byob-zoom-step" data-z="+" aria-label="Zoom in">+</button>`
     + `<button type="button" class="byob-zoom-fit" data-z="fit" aria-pressed="false">Fit width</button></div>`
-    + (hasText() ? `<p class="lab-v2-note byob-zoom-note">For larger text that reflows, use <button type="button" data-convert>Convert to Tinct book</button>.</p>` : '');
+    + (hasText() ? `<p class="lab-v2-note byob-zoom-note">For larger text that reflows, use <button type="button" data-convert>Convert to Tinct typeset</button>.</p>` : '');
 }
 /*
  * Text size and Line width (Anders, 20 Oct 2026): an EPUB on the desktop in Margin view, this device's (prefs.textSize,
@@ -8227,7 +8227,7 @@ function blobToDataUrl(blob) { return new Promise(res => { const r = new FileRea
 
 /* ---------- EPUBs on the desktop: Margin view, the place by paragraph and word (Anders, 19 Oct 2026) ----------
    An EPUB opens here in Margin view on the desktop (TinctReaderLayout.epubView), its text flowing, with the margin's
-   cards and the Notebook; "Convert to Tinct book" (the Aa panel) reads it in the Tinct reader from then on, on this
+   cards and the Notebook; "Convert to Tinct typeset" (the Aa panel) reads it in the Tinct reader from then on, on this
    device (epub-view:<hex>), and the Tinct reader's "Margin view" comes back. A phone reads it in the Tinct reader,
    as before. Its place here is kept by paragraph and word (pos:<key>: `para`, `word`, and the words there, `quote`),
    so a change of width or text size never moves it; the place crosses to the Tinct reader and back by those words
@@ -8453,7 +8453,7 @@ function epubShare() {
   const prev = store.get('place:' + hexOf(state.key)) || {};
   store.set('place:' + hexOf(state.key), { chapterNumber: ed.chapters[hit.chapter].number, paragraphIndex: hit.para, wordIndex: hit.word, updatedAt: pos.at || Date.now(), ...(typeof ed.converter === 'number' ? { converter: ed.converter } : {}), ...(Number.isInteger(prev.rev) ? { rev: prev.rev } : {}) });
 }
-/** "Convert to Tinct book": this device reads the EPUB in the Tinct reader from now on, at this place. */
+/** "Convert to Tinct typeset": this device reads the EPUB in the Tinct reader from now on, at this place. */
 async function epubToTinct() {
   const hex = hexOf(state.key);
   savePlaceNow();

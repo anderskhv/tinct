@@ -374,7 +374,7 @@ describe('where an own book opens', () => {
     for (const hex of [switched, chosen]) localStorage.setItem(`tinct-addbook:pos:pdf:${hex}`, JSON.stringify({ page: 2, frac: 0, at: 9, edition: 't' }))
     // Opened in the viewer on this device under the current open rule (reader.js openKind).
     for (const hex of [prose, switched]) localStorage.setItem(`tinct-addbook:open-rule:${hex}`, '2')
-    // Convert to Tinct book, chosen on this device.
+    // Convert to Tinct typeset, chosen on this device.
     localStorage.setItem(`tinct-addbook:edition:${chosen}`, '"text"')
     const hrefs = Object.fromEntries((await readOwnShelf('me')).map(book => [book.hex, book.href]))
     // One address for every own book since 22 Oct 2026 ("One Tinct"): the reader there opens the view below.
@@ -421,7 +421,7 @@ describe('where an own book opens', () => {
     withRecords([pdf(prose, 'text'), pdf(read, 'text'), pdf(chosen, 'text')])
     // Read as Tinct text when the desktop sent every PDF scoring under 3.5 there (MacKay's extract): no choice kept.
     localStorage.setItem(`tinct-addbook:pos:pdf:${read}`, JSON.stringify({ page: 5, frac: 0.2, at: 9, edition: 't' }))
-    // The reader chose Tinct text on this device (Convert to Tinct book): that wins at once.
+    // The reader chose Tinct text on this device (Convert to Tinct typeset): that wins at once.
     localStorage.setItem(`tinct-addbook:pos:pdf:${chosen}`, JSON.stringify({ page: 5, frac: 0.2, at: 9, edition: 't' }))
     localStorage.setItem(`tinct-addbook:edition:${chosen}`, JSON.stringify('text'))
     const hrefs = Object.fromEntries((await readOwnShelf('me')).map(book => [book.hex, book.href]))

@@ -422,7 +422,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const offerKey = `tinct-addbook:text-offer-dismissed:${bookId}`
   const [offerDismissed, setOfferDismissed] = useState(() => { try { return localStorage.getItem(offerKey) === '1' } catch { return false } })
   const dismissOffer = () => { setOfferDismissed(true); try { localStorage.setItem(offerKey, '1') } catch { /* private mode */ } }
-  const openTextLabel = textBusy ? 'Converting…' : nr ? (textAvailable ? 'Tinct book' : 'Convert to Tinct book') : textAvailable ? 'Read as EPUB' : 'Convert to EPUB'
+  const openTextLabel = textBusy ? 'Converting…' : nr ? (textAvailable ? 'Tinct typeset' : 'Convert to Tinct typeset') : textAvailable ? 'Read as EPUB' : 'Convert to EPUB'
   const conversionRequested = useRef(false)
   useEffect(() => {
     if (!autoConvert || conversionRequested.current || !onOpenText) return
@@ -441,7 +441,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const counted = !!NR_COUNTED[nrStage]
   const conversionStage = nr && NR_COUNTED[nrStage] ? `${NR_COUNTED[nrStage]} page ${Math.max(1, nrDone)} of ${nrTotal}`
     : counted ? `${nrStage === 'reading' ? 'Reading' : 'Preparing'} pages ${nrDone} of ${textProgress?.total ?? pages}`
-      : ({ loading: 'Opening the PDF…', scanning: 'Checking the text and chapters…', images: 'Preparing illustrations…', saving: 'Saving your Tinct book…' } as Record<string, string>)[nrStage]
+      : ({ loading: 'Opening the PDF…', scanning: 'Checking the text and chapters…', images: 'Preparing illustrations…', saving: 'Saving the Tinct typeset…' } as Record<string, string>)[nrStage]
   // Keep the stage (and counts where available) readable beside the title
   // on a narrow phone. The live region and settings retain the full wording.
   const headerStage = !phone ? conversionStage : counted
@@ -1238,14 +1238,14 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       </div>
     </panels.NrPanelFrame>}
     {conversionBar ? <div className="pdf-original-reader__text-offer" role="status" data-testid="pdf-text-offer" data-state={textBusy ? 'converting' : 'failed'}>
-      {textBusy ? <><span>Preparing the Tinct book.</span><span className="pdf-original-reader__text-offer-stage">{conversionStage}</span>{conversionProgress}</> : <>
+      {textBusy ? <><span>Preparing the Tinct typeset.</span><span className="pdf-original-reader__text-offer-stage">{conversionStage}</span>{conversionProgress}</> : <>
         <span>{textError}</span>
         {textRetry && <button type="button" className="is-primary" onClick={openText}>Try again</button>}
         <button type="button" onClick={() => setConversionFollowed(false)}>Keep pages</button>
       </>}
     </div> : textOffer && onOpenText && !offerDismissed && !phone && !textBusy && <div className="pdf-original-reader__text-offer" role="status" data-testid="pdf-text-offer">
       <span>You last read this as a Tinct book.</span>
-      <button type="button" className="is-primary" onClick={() => { dismissOffer(); openText() }}>Read as Tinct book</button>
+      <button type="button" className="is-primary" onClick={() => { dismissOffer(); openText() }}>Read as Tinct typeset</button>
       <button type="button" onClick={dismissOffer}>Keep pages</button>
     </div>}
     {nrUpright && nr ? <nr.NrPdfRotate convert={!textAvailable && convert} resting={!textBusy && !textError} /> : <main className="lab-body" {...(nr ? { 'data-testid': 'nr-pdf-pages' } : {})}><div className="lab-page-wrap"><PdfContinuousSurface headingActionsInMargin={!phone} sections={units.flatMap(entry => entry.frac === undefined ? [] : [{ key: entry.key, title: entry.title, page: entry.start, frac: entry.frac }])} bytes={bytes} initialPlace={place} requestedPlace={requestedPlace} onScrollHost={setScrollHost} onRegionCapture={services?.setPdfRegionCapture} onFigureAction={(action, source) => { if (action === 'highlight') { services?.saveHighlight(source, 'gold'); setRevision(n => n + 1) } else if (services?.cards.some(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))) { const existing = services.cards.find(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))!; openSavedCard(existing) } else if (action === 'ask') { setSelection(null); setQuestion(''); setCard({ kind: 'ask-compose', selection: source, text: '' }) } else void run('explain', source) }} headingActions={headingActions} activeCardId={card?.id} onWord={services ? word => void run('define', word) : undefined} onSourceActivate={source => { if (source.kind === 'card') { const item = services?.cards.find(item => item.id === source.id); if (item) openSavedCard(item) } else { const item = services?.marks.find(item => item.id === source.id); if (item) openSavedMark(item) } }} highlights={withCardSource(services?.marks, card ?? (askingSelection && selection ? { selection } : null))} cards={services?.cards} follow={services?.follow} phone={phone} initialZoom={surfaceZoom} requestedZoom={surfaceZoom} onZoom={value => { if (!marginLayout) chooseZoom(sideways ? value * PDF_CARDS_ZOOM : value) }} onZoomRequest={marginLayout ? chooseZoom : undefined} zoomBase={marginLayout ? pageZoom : undefined} onVisiblePlace={next => { if (visiblePage.current !== next.page) { setTurnPage(next.page); if (phone) cancelPending(); setEndPage(null); setSelection(null); setBarState('menu'); setCard(current => current?.kind === 'talk' ? null : phone && !current?.saved ? null : current) }; visiblePage.current = next.page; setPlace(next); onVisiblePlace(next) }} onDocument={count => { pageCount.current = count; setPages(count); onDocument?.(count) }} onOutline={setOutline} onPageEnd={(page, atEnd) => setEndPage(current => atEnd ? page : current === page ? null : current)} onPageText={(page, text) => { setPageText(current => current[page] === text ? current : { ...current, [page]: text }); services?.setPdfPageText?.(page, text, pageCount.current) }} onSelection={next => { const selected = window.getSelection(); const range = selected?.rangeCount ? selected.getRangeAt(0) : null; const rect = range && typeof range.getBoundingClientRect === 'function' ? range.getBoundingClientRect() : null; if (rect?.width) setSelectionPoint({ x: rect.left, y: rect.top }); setSelection(next); setBarState('menu'); onSelection?.(next); setStatus('') }} /></div></main>}

@@ -1018,7 +1018,7 @@ describe('Your own book pop-up (top bar +, My shelf +, the search field +, "Add 
     choose(new File(['%PDF'], 'scan.pdf'))
     await vi.waitFor(()=>expect(dialog()?.textContent).toContain('This PDF uses scanned pages.'))
     expect(go).not.toHaveBeenCalled()
-    const convert=Array.from(dialog()!.querySelectorAll('button')).find(b=>b.textContent==='Convert to Tinct')!
+    const convert=Array.from(dialog()!.querySelectorAll('button')).find(b=>b.textContent==='Convert to Tinct typeset')!
     convert.click()
     expect(go).toHaveBeenCalledWith('/reader?userBook=abc&sharedReader=1&convert=1')
     vi.unstubAllGlobals()

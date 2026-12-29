@@ -83,7 +83,7 @@ export const LAB_COPY = {
   accountBody: 'Keep asking, and use all of Tinct’s AI features. Your first month of AI is free. You can also keep reading without an account.',
   accountBodyAudio: 'Listen on, and use all of Tinct’s AI features. Your first month of Premium is free, no card. You can also keep reading without an account.',
   /** A guest's one PDF (userBook/guestPdf.ts): reading it as a Tinct book needs an account. */
-  accountTitleKeep: 'Create a free account to read it as a Tinct book',
+  accountTitleKeep: 'Create a free account to convert it to Tinct typeset',
   accountBodyKeep: 'Your PDF, your place and your notes come with you, on all your devices. Your first month of Premium is free, no card. You can also keep reading without an account.',
   accountKeepReading: 'Keep reading',
   accountCreate: 'Create free account',

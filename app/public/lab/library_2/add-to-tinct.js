@@ -358,7 +358,7 @@ export function openFileDialog({from=null,onSearch=null,checking=false,authorize
     if(left||!layer.isConnected)return;
     if(assessment?.recommend){
      message.textContent=assessment.reason==='scan'?'This PDF uses scanned pages. A Tinct text version may be easier to read. Your original PDF will stay available.':'This PDF has small or dense text. A Tinct text version lets the words fit your screen. Your original PDF will stay available.';
-     const convert=button('tui-btn tui-btn--primary','Convert to Tinct');
+     const convert=button('tui-btn tui-btn--primary','Convert to Tinct typeset');
      convert.onclick=()=>{if(left)return;left=true;go(importedReaderHref('/reader?userBook='+encodeURIComponent(read.key.slice(4))+'&sharedReader=1&convert=1'));};
      choices.prepend(convert);return;
     }

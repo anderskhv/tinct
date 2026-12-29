@@ -504,7 +504,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
           localStorage.setItem(PDF_EDITION_PREFIX+hex,JSON.stringify('pages'))
           const noText=converted.reason==='pages_only' && !converted.failed
           setTextRetry(!noText)
-          setTextError(noText ? 'This PDF needs recognised text before it can become a Tinct book. You can keep reading the original PDF.' : PDF_CONVERT_FAILED)
+          setTextError(noText ? 'This PDF needs recognised text before it can be converted to Tinct typeset. You can keep reading the original PDF.' : PDF_CONVERT_FAILED)
           return
         }
         localStorage.setItem(PDF_EDITION_PREFIX + hex, JSON.stringify('text'))

@@ -383,7 +383,7 @@ async function conversionParity(page,hex,success,output,documentUrls) {
   await settlePaint(page)
   await page.getByTestId('lab-header-aa').click()
   const formats=page.getByRole('group',{name:'Book format'})
-  await formats.getByText('Tinct book',{exact:true}).waitFor()
+  await formats.getByText('Tinct typeset',{exact:true}).waitFor()
   const textPlace=await readPlace()
   assert.equal(textPlace.page,before.page,'converted text lands on the same original page')
   assert(Math.abs(textPlace.frac-before.frac)<.06,'converted text lands at the corresponding source words')

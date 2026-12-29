@@ -601,7 +601,7 @@ it('offers Original pages directly in shared Tinct-book Appearance and preserves
   render(<LabApp pathname="/reader" search={window.location.search} authToken={null} userBook={pdfBook({chapterNumber:2,paragraphIndex:1,wordIndex:0})} sharedReader />)
   fireEvent.click(await screen.findByTestId('lab-header-aa'))
   const original=await screen.findByTestId('lab-v2-original-pages')
-  expect(screen.getByRole('group',{name:'Book format'}).textContent).toContain('Tinct book')
+  expect(screen.getByRole('group',{name:'Book format'}).textContent).toContain('Tinct typeset')
   fireEvent.click(original)
   expect(assign).toHaveBeenCalledTimes(1)
   const destination=new URL(assign.mock.calls[0][0],'http://localhost')

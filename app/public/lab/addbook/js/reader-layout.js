@@ -13,7 +13,7 @@
   const LAYOUTS = { margin: 'Margin view (default)', focus: 'Focus view' };
   const DEFAULT = 'margin';
   // Where a text PDF's Tinct text (its reflowed edition, read in the Tinct reader) is offered in the Aa
-  // panel, as "Convert to Tinct book" (Anders, 15 Oct 2026): 'layout', a third choice under Layout;
+  // panel, as "Convert to Tinct typeset" (Anders, 15 Oct 2026): 'layout', a third choice under Layout;
   // 'row', its own row below the size. Moving it is this one switch.
   const TINCT_TEXT = 'layout';
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -32,7 +32,7 @@
     return next;
   }
   /**
-   * The Layout choices in the Aa panel. A PDF: Margin view and Focus view, then Convert to Tinct book (its Tinct text) when the
+   * The Layout choices in the Aa panel. A PDF: Margin view and Focus view, then Convert to Tinct typeset (its Tinct text) when the
    * PDF has a Tinct text and TINCT_TEXT is 'layout' (it leaves for the Tinct reader, so it is never
    * the current one here). An EPUB: none (it has one way to read here; no Two page or Compare yet).
    * -> [{ id, label, on, leaves? }]
@@ -40,11 +40,11 @@
   function options(kind, { layout = DEFAULT, hasText = false, tinctText = TINCT_TEXT, epubMargin = false, pdfText = false } = {}) {
     // A PDF's Tinct text read here (the desktop, reader.js openPdfText): that view, and its Original pages.
     if (kind === 'epub' && pdfText) return [{ id: 'margin', label: 'Tinct text', on: true }, { id: 'pages', label: 'Original PDF', on: false }];
-    // An EPUB read here in Margin view (the desktop, epubView): that view, and Convert to Tinct book (the Tinct reader).
-    if (kind === 'epub' && epubMargin) return [{ id: 'margin', label: LAYOUTS.margin, on: true }, { id: 'text', label: 'Convert to Tinct book', on: false, leaves: true }];
+    // An EPUB read here in Margin view (the desktop, epubView): that view, and Convert to Tinct typeset (the Tinct reader).
+    if (kind === 'epub' && epubMargin) return [{ id: 'margin', label: LAYOUTS.margin, on: true }, { id: 'text', label: 'Convert to Tinct typeset', on: false, leaves: true }];
     if (kind !== 'pdf') return [];
     const out = Object.entries(LAYOUTS).map(([id, label]) => ({ id, label, on: id === layout }));
-    if (hasText && tinctText === 'layout') out.push({ id: 'text', label: 'Convert to Tinct book', on: false, leaves: true });
+    if (hasText && tinctText === 'layout') out.push({ id: 'text', label: 'Convert to Tinct typeset', on: false, leaves: true });
     return out;
   }
   /**
@@ -304,7 +304,7 @@
    * The edition a PDF opens in on the desktop (Anders, 19 Oct 2026: Margin view is the main desktop
    * experience): its original pages, in Margin view, whatever its kind. The prose exception of 16 Oct
    * (a narrative, or running prose such as Deutsch's "Constructor Theory", as its Tinct text) is gone;
-   * Tinct text on the desktop is the reader's own choice on that device ("Convert to Tinct book").
+   * Tinct text on the desktop is the reader's own choice on that device ("Convert to Tinct typeset").
    */
   function desktopEdition(kind, layout = null) {
     return 'pages';

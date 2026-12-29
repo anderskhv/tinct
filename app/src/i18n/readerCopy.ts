@@ -100,7 +100,7 @@ export const READER_COPY = {
   'sheet.themeEink': { en: 'E-ink', da: 'E-ink' },
   'sheet.textSize': { en: 'Text size', da: 'Tekststørrelse' },
   'sheet.bookFormat': { en: 'Book format', da: 'Bogformat' },
-  'sheet.tinctBook': { en: 'Tinct book', da: 'Tinct-bog' },
+  'sheet.tinctBook': { en: 'Tinct typeset', da: 'Tinct-sats' },
   'sheet.originalPages': { en: 'Original PDF', da: 'Original PDF' },
   'sheet.originalPagesHint': { en: 'Return to the PDF at this reading place.', da: 'Tilbage til PDF’en på dette sted.' },
   'sheet.inAiSettings': { en: 'In AI settings', da: 'Under AI-indstillinger' },

@@ -27,7 +27,7 @@ const openFixture = async (context, errors, search = '') => {
   await page.locator('.pdf-original__text').getByText('Original selectable words').waitFor({ timeout: 30000 })
   return page
 }
-// Read as Tinct book (Anders, 6 Nov 2026): accepting the offer kept nothing on screen while the PDF converted.
+// Read as Tinct typeset (Anders, 6 Nov 2026): accepting the offer kept nothing on screen while the PDF converted.
 // The bar stays and shows the conversion, a failure offers Try again or Keep pages, success opens at the same place.
 const offerCheck = async (browser, name, errors) => {
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
@@ -43,7 +43,7 @@ const offerCheck = async (browser, name, errors) => {
     await bar.getByText('You last read this as a Tinct book.').waitFor()
     await shoot(page, `${name}-offer-1-offered.png`)
     const place = await page.evaluate(() => window.__pdfPlace)
-    await bar.getByRole('button', { name: 'Read as Tinct book' }).click()
+    await bar.getByRole('button', { name: 'Read as Tinct typeset' }).click()
     await page.waitForFunction(() => !!window.__conversion)
     await page.evaluate(() => window.__conversion.progress({ stage: 'text', done: 1, total: 2 }))
     await page.waitForTimeout(100)

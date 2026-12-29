@@ -1022,7 +1022,7 @@ it('offers the Tinct book on the desktop when another device last read it so, un
   const onOpenText = vi.fn()
   const { unmount } = render(<PdfOriginalReaderShell title="Own PDF" bookId="offer-book" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={() => {}} unitRules={margin} onOpenText={onOpenText} textAvailable textOffer />)
   expect(screen.getByTestId('pdf-text-offer').textContent).toContain('You last read this as a Tinct book.')
-  fireEvent.click(screen.getByRole('button', { name: 'Read as Tinct book' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Read as Tinct typeset' }))
   expect(onOpenText).toHaveBeenCalledOnce()
   expect(screen.queryByTestId('pdf-text-offer')).toBeNull()
   unmount()
@@ -1032,16 +1032,16 @@ it('offers the Tinct book on the desktop when another device last read it so, un
   localStorage.removeItem('tinct-addbook:text-offer-dismissed:offer-book')
 })
 
-it('keeps the offer bar in place as the conversion\'s progress, then its failure, after Read as Tinct book (6 Nov 2026)', () => {
+it('keeps the offer bar in place as the conversion\'s progress, then its failure, after Read as Tinct typeset (6 Nov 2026)', () => {
   localStorage.removeItem('tinct-addbook:text-offer-dismissed:offer-progress')
   const onOpenText = vi.fn()
   const props = { title: 'Own PDF', bookId: 'offer-progress', bytes: async () => new ArrayBuffer(4), onVisiblePlace: () => {}, unitRules: margin, onOpenText, textOffer: true }
   const view = render(<PdfOriginalReaderShell {...props} />)
-  fireEvent.click(screen.getByRole('button', { name: 'Read as Tinct book' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Read as Tinct typeset' }))
   expect(onOpenText).toHaveBeenCalledOnce()
   view.rerender(<PdfOriginalReaderShell {...props} textBusy textProgress={{ stage: 'text', done: 3, total: 10 }} />)
   const bar = screen.getByTestId('pdf-text-offer')
-  expect(bar.textContent).toContain('Preparing the Tinct book.')
+  expect(bar.textContent).toContain('Preparing the Tinct typeset.')
   expect(bar.textContent).toContain('Preparing pages 3 of 10')
   expect(bar.querySelector('progress')?.getAttribute('value')).toBe('3')
   expect(bar.querySelector('progress')?.getAttribute('max')).toBe('10')

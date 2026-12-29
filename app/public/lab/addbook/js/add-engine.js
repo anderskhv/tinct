@@ -491,7 +491,7 @@
   /**
    * Where a kept EPUB opens (Anders, 19 Oct 2026): on the desktop, Add a book's margin reader
    * (/lab/addbook/?userBook=<hex>, Margin view), unless the reader chose the Tinct reader on this device
-   * ("Convert to Tinct book", epub-view:<hex>); on a phone, the Tinct reader (/reader?userBook=<hex>).
+   * ("Convert to Tinct typeset", epub-view:<hex>); on a phone, the Tinct reader (/reader?userBook=<hex>).
    * The rule of TinctReaderLayout.epubView (reader-layout.js) and app/src/lab/userBook/epubView.ts.
    */
   const epubHref = key => {

@@ -266,7 +266,7 @@ describe('Show page: a look at the PDF’s own page at a paragraph', () => {
     const edition = fromPages(pagesWith({}), scan)!
     const chapter = edition.chapters.find(item => item.title === '2. Motivations')!
     const paragraphIndex = chapter.paragraphs.findIndex(text => text.startsWith('Implicitly, defining such media'))
-    // Read as Tinct text on this desktop: the reader's own choice (Convert to Tinct book; the desktop's default is its pages since 19 Oct 2026).
+    // Read as Tinct text on this desktop: the reader's own choice (Convert to Tinct typeset; the desktop's default is its pages since 19 Oct 2026).
     store.set('tinct-addbook:edition:' + hex, '"text"')
     const at = showPdfPageAt(hex, edition.chapters, { chapterNumber: chapter.number, paragraphIndex, wordIndex: 0, updatedAt: 1_000, converter: edition.converter })
     expect(at.page).toBe(14)

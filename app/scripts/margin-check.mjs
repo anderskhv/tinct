@@ -495,7 +495,7 @@ function start(port) {
 const SESSION = { access_token: 'test-token', refresh_token: 'x', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 36000, user: { id: '00000000-0000-4000-8000-000000000001', email: 'reader@example.com', user_metadata: {} } }
 // `at`: open the PDF at that page (the reader's ?page= link), for a book whose first pages carry little text.
 /* The settings groups (22 Oct 2026): Aa is the top bar's button on the desktop and a t menu row on the phone; Book
-   settings (the Layout choices, Convert to Tinct book, Original pages) and Audio settings are t menu rows. */
+   settings (the Layout choices, Convert to Tinct typeset, Original pages) and Audio settings are t menu rows. */
 async function openAa(page) {
   if (await page.evaluate(() => (document.getElementById('aaBtn')?.getBoundingClientRect().width || 0) > 0)) return page.click('#aaBtn')
   await page.click('#superBtn'); await page.waitForSelector('.lab-super-row[data-row="aa"]'); await page.click('.lab-super-row[data-row="aa"]')
@@ -3152,9 +3152,9 @@ async function phoneKindCheck(browser, origin) {
   // A desktop whose old default (16 Oct) kept running prose as Tinct text: a default, no choice; its pages now.
   const oldDefault = await open(prose, { width: 1440, height: 900, seed: { ['edition:' + prose]: 'text', ['desk-edition:' + prose]: { edition: 'text', kind: 'narrative', by: 'text', v: 1 }, ['open-rule:' + prose]: 2 } })
   ok('desk-pages: a desktop default kept as Tinct text under the rule of 16 Oct opens as its pages', oldDefault.where === `/lab/addbook/?userBook=${prose}` && oldDefault.kept.edition === 'pages' && oldDefault.kept.desk?.edition === 'pages', oldDefault)
-  // Convert to Tinct book, the reader's choice on this desktop: its Tinct text here, in Margin view (item s, 20 Oct 2026), not the Tinct reader.
+  // Convert to Tinct typeset, the reader's choice on this desktop: its Tinct text here, in Margin view (item s, 20 Oct 2026), not the Tinct reader.
   const converted = await open(prose, { width: 1440, height: 900, seed: { ['edition:' + prose]: 'text' } })
-  ok('desk-pages: the reader\'s choice of Tinct text on the desktop (Convert to Tinct book) opens its Tinct text in Margin view', converted.where === `/lab/addbook/?userBook=${prose}` && converted.textView && !converted.kept.desk, converted)
+  ok('desk-pages: the reader\'s choice of Tinct text on the desktop (Convert to Tinct typeset) opens its Tinct text in Margin view', converted.where === `/lab/addbook/?userBook=${prose}` && converted.textView && !converted.kept.desk, converted)
   // Read as Tinct text under the old default (a place in Tinct text from before the rule, nothing chosen): its pages now, at the same spot.
   const OLD = Date.UTC(2026, 9, 16, 9), NEW = Date.UTC(2026, 9, 17, 9)
   const legacy = await open(mackay, { width: 1440, height: 900, seed: { ['pos:pdf:' + mackay]: { page: 1, frac: 0.3, at: OLD, edition: 't', chapterNumber: 1, paragraphIndex: 2, wordIndex: 0 } } })
@@ -4469,7 +4469,7 @@ async function highlightLeave(browser, origin) {
 }
 
 /* zoom-panel (19 Oct 2026, evening, item 6): a PDF's Aa panel on the desktop has Zoom (−, the percentage, +, Fit width,
-   100% by default) instead of the A—A slider, and a line pointing to Convert to Tinct book; the page never grows past
+   100% by default) instead of the A—A slider, and a line pointing to Convert to Tinct typeset; the page never grows past
    its room (never under the margin column, no sideways scroll), by the buttons, the keys or a pinch; "Full width" is
    gone (measured: in Margin view it changed nothing up to about 1600 px; + reaches what it gave). Phones and Tinct
    text (an EPUB) keep the size slider. */
@@ -4486,7 +4486,7 @@ async function zoomPanel(browser, origin) {
     await openAa(a); await a.waitForSelector('.byob-aa-panel', { timeout: 4000 }).catch(() => {})
     const panel = await a.evaluate(() => { const p = document.querySelector('.byob-aa-panel'); return p && { zoom: !!p.querySelector('.byob-zoom'), label: p.querySelector('.byob-zoom-label')?.textContent, slider: !!p.querySelector('[data-testid="lab-v2-size"]'), full: [...p.querySelectorAll('.lab-v2-row-label')].some(l => /Full width/.test(l.textContent)), fit: p.querySelector('[data-z="fit"]')?.getAttribute('aria-pressed'), note: p.querySelector('.byob-zoom-note')?.textContent.trim() || null, pct: p.querySelector('.byob-zoom-pct')?.textContent } })
     ok(`${tag}: 6. Zoom (−, 100%, +, Fit width pressed) replaces the size slider; no "Full width"`, panel && panel.zoom && panel.label === 'Zoom' && !panel.slider && !panel.full && panel.fit === 'true' && panel.pct === '100%', panel)
-    ok(`${tag}: 6. one line points to Convert to Tinct book for larger text that reflows`, panel?.note === 'For larger text that reflows, use Convert to Tinct book.', panel?.note)
+    ok(`${tag}: 6. one line points to Convert to Tinct typeset for larger text that reflows`, panel?.note === 'For larger text that reflows, use Convert to Tinct typeset.', panel?.note)
     if (width === 1440 && layout === 'margin') await shot(a, 'zoom-panel-1440x900')
     // + until it stops: the page never past its room.
     for (let k = 0; k < 30 && !(await a.evaluate(() => document.querySelector('[data-z="+"]')?.disabled)); k++) { await a.click('[data-z="+"]'); await a.waitForTimeout(60) }
@@ -5216,10 +5216,10 @@ async function epubViewCheck(browser, origin) {
     await epubSettled(e); await e.waitForFunction(() => col.mode != null, null, { timeout: 10000 }).catch(() => {})
     const opened = await e.evaluate(() => ({ url: location.pathname + location.search, kind: state.kind, margin: marginOn(), mode: col.mode, dock: !!document.querySelector('.byob-dock'), nb: getComputedStyle(document.getElementById('notebookBtn')).display !== 'none' }))
     ok(`${tag}: the EPUB opens here, in Margin view (its column), at its own address, with the Notebook`, opened.url === `/lab/addbook/?userBook=${hex}` && opened.kind === 'epub' && opened.margin && opened.mode === 'column' && !opened.dock && opened.nb, opened)
-    // Book settings: Margin view, and Convert to Tinct book.
+    // Book settings: Margin view, and Convert to Tinct typeset.
     await openBookPanel(e)
     const aa = await e.evaluate(() => [...document.querySelectorAll('.byob-book-settings [data-layout]')].map(b => [b.dataset.layout, b.textContent.trim(), b.getAttribute('aria-pressed')]))
-    ok(`${tag}: Book settings offers Margin view (chosen) and Convert to Tinct book`, JSON.stringify(aa) === JSON.stringify([['margin', 'Margin view (default)✓', 'true'], ['text', 'Convert to Tinct book', 'false']]), aa)
+    ok(`${tag}: Book settings offers Margin view (chosen) and Convert to Tinct typeset`, JSON.stringify(aa) === JSON.stringify([['margin', 'Margin view (default)✓', 'true'], ['text', 'Convert to Tinct typeset', 'false']]), aa)
     await e.keyboard.press('Escape')
     // A place: chapter 3's third paragraph, some way in.
     await e.evaluate(() => { const p = state.pages[2], el = epubParas(p)[3]; goTo({ page: 3, frac: 0 }); return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => { const s = document.getElementById('scroll'), b = el.getBoundingClientRect(); s.scrollTop += b.top - s.getBoundingClientRect().top + b.height * 0.4; r() }))) })
@@ -5242,13 +5242,13 @@ async function epubViewCheck(browser, origin) {
     await shot(e, `${tag}-card`)
     await e.keyboard.press('Escape'); await e.evaluate(() => { openCard(null) })
     await epubPlaceRows(e, ok, tag, here, width, height)
-    // The view switch: Convert to Tinct book leaves for the Tinct reader at this place, and is this device's choice.
+    // The view switch: Convert to Tinct typeset leaves for the Tinct reader at this place, and is this device's choice.
     await e.evaluate(p => { epubGoSpot(p.page, p.para, p.word) }, here); await e.waitForTimeout(600); await epubSettled(e)
     await e.route('**/reader?userBook=*', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Tinct reader</title>' }))
     await openBookPanel(e, '[data-layout="text"]')
     await Promise.all([e.waitForURL(`**/reader?userBook=${hex}`), e.click('.byob-book-settings [data-layout="text"]')])
     const left = await e.evaluate(([k, h]) => ({ view: JSON.parse(localStorage.getItem('tinct-addbook:epub-view:' + h)), pos: JSON.parse(localStorage.getItem('tinct-addbook:pos:' + k)) }), [key, hex])
-    ok(`${tag}: Convert to Tinct book opens the Tinct reader, kept as this device's choice, the place sent by its words`, left.view === 'text' && left.pos.quote === here.quote && left.pos.para === here.para, left)
+    ok(`${tag}: Convert to Tinct typeset opens the Tinct reader, kept as this device's choice, the place sent by its words`, left.view === 'text' && left.pos.quote === here.quote && left.pos.para === here.para, left)
     // With that choice, this address goes on to the Tinct reader; the Tinct reader's "Margin view" comes back to the same words.
     await e.goto(`${origin}/lab/addbook/?userBook=${hex}`).catch(() => {})
     await e.waitForURL(`**/reader?userBook=${hex}`, { timeout: 20000 }).catch(() => {})
@@ -6104,7 +6104,7 @@ async function settingsCheck(browser, origin) {
     ok(`${tag}: no page errors`, !R.problems.length, R.problems)
     await R.ctx.close()
   }
-  // A reader's own EPUB on the desktop: Book settings holds Margin view and Convert to Tinct book. Its Audio settings are the
+  // A reader's own EPUB on the desktop: Book settings holds Margin view and Convert to Tinct typeset. Its Audio settings are the
   // framing page's player's (Tinct's narration, 22 Oct 2026), checked there (check-margin-listen-own.mjs): this page on its
   // own has none. (A phone opens an EPUB in the Tinct reader, whose groups are labSuperMenu.ts's.)
   const ehex = addEpub()
@@ -6122,7 +6122,7 @@ async function settingsCheck(browser, origin) {
       const before = await e.evaluate(spotNow)
       await e.click('.lab-super-row[data-row="book"]'); await e.waitForSelector('.byob-book-settings .lab-v2-sheet'); await e.waitForTimeout(250)
       const p = await panelState(e, '.byob-book-settings')
-      ok(`${tag}: Book settings holds Margin view and Convert to Tinct book`, JSON.stringify(p?.layout) === '["margin","text"]', p)
+      ok(`${tag}: Book settings holds Margin view and Convert to Tinct typeset`, JSON.stringify(p?.layout) === '["margin","text"]', p)
       await e.keyboard.press('Escape'); await e.waitForTimeout(250)
       const after = await e.evaluate(spotNow)
       ok(`${tag}: opening and closing Book settings keeps the paragraph and word at the top`, after.page === before.page && after.para === before.para && after.word === before.word, { before, after })

@@ -135,7 +135,7 @@ describe('openUserBook: a PDF as its Tinct text', () => {
     expect(records.get(`pdf:${HEX}`)).toMatchObject({ edition: { source: 'pdf' } })
     localStorage.setItem(`tinct-addbook:open-rule:${HEX}`, '2')
     expect(await openUserBook(HEX, { owner: OWNER, convert })).toMatchObject({ ok: false, reason: 'pages' })
-    // Convert to Tinct book, chosen on this device: it opens here.
+    // Convert to Tinct typeset, chosen on this device: it opens here.
     localStorage.setItem(`tinct-addbook:edition:${HEX}`, '"text"')
     const result = await openUserBook(HEX, { owner: OWNER, convert })
     expect(result.ok).toBe(true)

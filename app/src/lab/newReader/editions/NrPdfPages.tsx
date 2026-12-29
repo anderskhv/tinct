@@ -8,7 +8,7 @@
 import type { ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 
-/** `convert`: Convert to Tinct book, its progress or its failure; `resting`: nothing has been pressed yet. */
+/** `convert`: Convert to Tinct typeset, its progress or its failure; `resting`: nothing has been pressed yet. */
 export function NrPdfRotate({ convert, resting }: { convert?: ReactNode; resting?: boolean }) {
   const t = useReaderText()
   return <main className="nr-pdf-rotate-room" data-testid="nr-text" data-compare="flow">

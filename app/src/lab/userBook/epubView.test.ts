@@ -68,8 +68,8 @@ describe('where an EPUB opens (epubView)', () => {
     expect(engine).toContain("return { title: meta.title, author, href: epubHref(key) };")
   })
 
-  it('the Aa panel of an EPUB in Margin view: that view, and Convert to Tinct book; none without the margin', () => {
-    expect(RL.options('epub', { epubMargin: true })).toEqual([{ id: 'margin', label: 'Margin view (default)', on: true }, { id: 'text', label: 'Convert to Tinct book', on: false, leaves: true }])
+  it('the Aa panel of an EPUB in Margin view: that view, and Convert to Tinct typeset; none without the margin', () => {
+    expect(RL.options('epub', { epubMargin: true })).toEqual([{ id: 'margin', label: 'Margin view (default)', on: true }, { id: 'text', label: 'Convert to Tinct typeset', on: false, leaves: true }])
     expect(RL.options('epub')).toEqual([])
   })
 })
