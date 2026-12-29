@@ -1,6 +1,6 @@
 # CMO memory: Tinct marketing state
 
-**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 10 Dec 2026.
+**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 29 Dec 2026.
 
 ## How Anders likes to work
 - **Plain language, short answers,** a clear recommendation rather than a survey of options. "Explain like I'm 13" when he asks.
@@ -45,6 +45,7 @@
 - **First reading group** ("Hamlet in 4 weeks" or "Odyssey in 6 weeks"); 3–5 book clubs; teachers and homeschool groups; LinkedIn.
 - **Launch video: posted** (Anders, 30 Nov; channels, date and results not yet recorded here). Still open: a 20–25s cut for Reddit.
 - **New-design showcase video (23 Dec 2026, made, not posted):** 1080p, about 1.5 min, no captions, Orion reads, *Frankenstein* Letter 1 from the opening page to a night-time storm. Direction from Anders: a design showcase, not marketing; few things at a time, every click visible, no echo on the voice. Recommendation: post when the new design is live for everyone, plus a 30-second cut for X. Files are with Anders, not in the repo.
+- **Bible video (29 Dec 2026, first cut made, not posted):** 36 s, square 1080 × 1080, 30 fps, large burned-in captions, works on mute. One page of Luke 10: King James, then Berean Standard beside it, then two questions about the text. Anders's rule for social clips: square, short (45 s at most), captions on; viewers do not read everything. Keep contested theology out of the answers shown. The new design is live (Anders, 29 Dec), so the showcase video can be posted.
 - **Personal "2026 in books" video (23 Dec 2026, made, not posted):** 44 s, for Anders's own channel. Show only the cover of *Bold Conjectures*, never quotes from it (copyright). A version for every active reader is an idea, not a decision.
 - **"Why I left" X post:** drafts in `docs/x-post-ideas.md`.
 - **SEO tooling:** the OpenSEO method is adapted in `docs/seo-method.md`. Claude SEO plugin (free) suggested for Anders's Mac. DataForSEO only as a $1 test.
