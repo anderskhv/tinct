@@ -43,6 +43,7 @@
  * not AI use: narration is in NEVER_CHARGED_AI_FEATURES (lib/aiAllowance.ts).
  * Logs carry no book text and no book id.
  */
+import { NARRATION_LEASE_MS, NARRATION_WRITE_LEASE_MS } from '../lib/narrationLease'
 import { ledgerGuestKey, narrationCostUsd, recordAiUsage, AI_PRICING, type LedgerEnv } from '../lib/aiUsage'
 import { corsHeaders, jsonResponse } from '../lib/responses'
 import { fetchEntitlementProfile, hasPremiumAccess, type AllowanceProfile } from '../lib/aiAllowance'
@@ -61,6 +62,7 @@ import {
   type NarrationChunk,
   type TokenAlignmentStats,
 } from '../../narration/narrationCore'
+import { chapterAnnouncementText } from '../../narration/chapterAnnouncement'
 import { parseByteRange } from './audio'
 import { ownedBookHex, ownNarrationPrefix } from './userBooks'
 import { NarrationProviderError, narrationConfig, ownBookNarrationAvailable, ownNarrationUrlSecret as urlSecret, synthesizeWithGrok, type NarrationDeps, type NarrationEnv } from './narration'
@@ -215,7 +217,22 @@ interface OwnEnsureBody {
   voice?: unknown
   mode?: unknown
   paragraphs?: unknown
+  /**
+   * 'chapter-announcement': "Chapter 1. Loomings." before a chapter, instead of
+   * `paragraphs`. The words are built here, by the same rule as for Tinct's
+   * books, from the chapter's number and title in the reader's own copy (the
+   * server holds no own-book text) and its first words (`opening`), which say
+   * whether the text already begins with the title. Paid and kept like any
+   * own-book recording.
+   */
+  kind?: unknown
+  chapter?: unknown
+  opening?: unknown
 }
+
+/** Longest own-book chapter title, and opening, an announcement is built from. */
+export const OWN_BOOK_ANNOUNCEMENT_TITLE_CHARS = 400
+export const OWN_BOOK_ANNOUNCEMENT_OPENING_CHARS = 600
 
 async function readCappedText(request: Request, limit: number): Promise<string | null> {
   const declared = Number(request.headers.get('content-length') || '0')
@@ -266,7 +283,7 @@ async function premiumAccess(env: OwnBookNarrationEnv, userId: string, now: numb
 function monthOf(now: number): string { return new Date(now).toISOString().slice(0, 7) }
 function dayOf(now: number): string { return new Date(now).toISOString().slice(0, 10) }
 
-export async function handleOwnEnsure(request: Request, env: OwnBookNarrationEnv, ctx: ExecutionContext, deps: NarrationDeps): Promise<Response> {
+export async function handleOwnEnsure(request: Request, env: OwnBookNarrationEnv, ctx: ExecutionContext, deps: NarrationDeps, hold?: () => void): Promise<Response> {
   if (request.method !== 'POST') return jsonResponse({ error: 'Method not allowed' }, 405, request)
   if (!ownBookNarrationAvailable(env)) return outsideScope(request)
   const user = await deps.verifyUser(env, request)
@@ -284,7 +301,20 @@ export async function handleOwnEnsure(request: Request, env: OwnBookNarrationEnv
   const voiceKey = typeof body.voice === 'string' ? body.voice : ''
   const mode: 'next' | 'all' = body.mode === 'all' ? 'all' : 'next'
   if (!/^[0-9a-f]{24,64}$/.test(hex)) return jsonResponse({ error: 'Invalid book' }, 400, request)
-  const requested = Array.isArray(body.paragraphs) ? body.paragraphs as Array<{ index?: unknown; text?: unknown; fromChunk?: unknown }> : []
+  let requested = Array.isArray(body.paragraphs) ? body.paragraphs as Array<{ index?: unknown; text?: unknown; fromChunk?: unknown }> : []
+  if (body.kind !== undefined && body.kind !== 'chapter-announcement') return jsonResponse({ error: 'Unknown narration kind' }, 400, request)
+  if (body.kind === 'chapter-announcement') {
+    const chapter = body.chapter as { number?: unknown; title?: unknown } | null
+    const number = Number(chapter?.number)
+    const title = typeof chapter?.title === 'string' ? chapter.title : ''
+    const opening = typeof body.opening === 'string' ? body.opening : ''
+    if (!Number.isInteger(number) || number < 1 || !title || title.length > OWN_BOOK_ANNOUNCEMENT_TITLE_CHARS || opening.length > OWN_BOOK_ANNOUNCEMENT_OPENING_CHARS) {
+      return jsonResponse({ error: 'Invalid chapter announcement' }, 400, request)
+    }
+    const text = chapterAnnouncementText({ bookId: 'userbook', chapters: [{ number, title }], chapter: number, language: 'en', firstParagraph: opening })
+    if (!text) return jsonResponse({ error: 'Nothing to announce', reason: 'no_announcement' }, 404, request)
+    requested = [{ index: 0, text }]
+  }
   if (requested.length === 0 || requested.length > NARRATION_MAX_PARAGRAPHS_PER_REQUEST) {
     return jsonResponse({ error: `Request 1–${NARRATION_MAX_PARAGRAPHS_PER_REQUEST} paragraphs` }, 400, request)
   }
@@ -343,7 +373,8 @@ export async function handleOwnEnsure(request: Request, env: OwnBookNarrationEnv
       // Lease per (account, book, recording); the name carries no ids in the clear.
       const lease = coordinator.getByName('own-chunk:' + await sha256Hex(`${user.id}\n${bookHex}\n${hash}`))
       const token = `${now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
-      if (!await lease.claim(token)) { extra.retryAfterMs = 1000; break }
+      hold?.()
+      if (!await lease.claim(token, NARRATION_LEASE_MS)) { extra.retryAfterMs = 1000; break }
       try {
         const arrived = await readChunk(bucket, keys, hash, chunk)
         if (arrived) { await adopt(chunk, arrived); continue }
@@ -356,15 +387,20 @@ export async function handleOwnEnsure(request: Request, env: OwnBookNarrationEnv
             const at = now()
             const day = dayOf(at)
             const account = coordinator.getByName('own-user:' + user.id)
+            const pool = coordinator.getByName('own-budget:' + monthOf(at))
             if (!await account.reserveMonth(day, textBytes, limits.accountBytes)) { blocked = 'own_book_cap'; return false }
-            if (!await coordinator.getByName('own-budget:' + monthOf(at)).reserve(day, textBytes, limits.globalBytes, limits.globalBytes)) {
+            if (!await pool.reserve(day, textBytes, limits.globalBytes, limits.globalBytes)) {
               await account.refund(day, textBytes)
               blocked = 'own_book_pool'
               return false
             }
-            return true
+            // Last before paying: a reservation that took long may have outlived the lease.
+            if (await lease.renew(token, NARRATION_LEASE_MS).catch(() => false)) return true
+            await Promise.all([account.refund(day, textBytes), pool.refund(day, textBytes)])
+            throw new NarrationProviderError('Another maker has this group', 'lease_lost')
           },
         })
+        await lease.renew(token, NARRATION_WRITE_LEASE_MS).catch(() => false)
         // The provider has billed these characters whether or not validation passes.
         recordAiUsage(env as LedgerEnv, ctx, { userId: user.id, guest: ledgerGuestKey(request) }, {
           feature: 'narration_generate', provider: 'xai', model: config.model, chars: chunk.text.length,
@@ -385,6 +421,8 @@ export async function handleOwnEnsure(request: Request, env: OwnBookNarrationEnv
         if (mode === 'next') generationDone = true
       } catch (error) {
         const fail = error instanceof NarrationProviderError ? error : new NarrationProviderError('storage', 'storage_failed')
+        // Another maker has it: its recording is waited for, as when the claim is refused.
+        if (fail.code === 'lease_lost') { extra.retryAfterMs = 1000; break }
         if (fail.code === 'budget_exhausted') {
           failure = { reason: blocked ?? 'own_book_cap' }
           generationDone = true

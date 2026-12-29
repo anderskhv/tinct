@@ -321,6 +321,10 @@ async function splitRestoreAcceptance(name, viewport) {
   const audio = name === 'desktop'
     ? await exerciseAudioAcrossSplit(page, split)
     : { service: 'production audio API', actual: false, limit: 'shared audio-follow path exercised on desktop', sequence: [] }
+  // Here every POST is aborted, which the reader takes as a request lost on the way: it is sent again after 1, 2, 4, 8
+  // and 15 s before "Audio couldn't start" and Retry (DECISIONS.md, 28 Dec 2026). The failed start is judged once
+  // those tries are over, so give it up to 45 s to release its space.
+  if (name === 'desktop' && !audio.actual) await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.transport === 'closed', null, { timeout: 45000 }).catch(() => {})
   const afterAudio = await pageState(page)
   const splitAgain = await turn(page, 'ArrowLeft')
   const splitReturn = { name, split, before, next, forward, reloaded, afterAudio, audio, splitAgain }

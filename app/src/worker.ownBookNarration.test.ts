@@ -54,7 +54,8 @@ function coordinator() {
     getByName: (name: string) => {
       names.push(name)
       return {
-        claim: async (token: string) => { if (held.has(name)) return false; held.set(name, token); return true },
+        claim: async (token: string) => { if (held.has(name) && held.get(name) !== token) return false; held.set(name, token); return true },
+        renew: async (token: string) => held.get(name) === token,
         release: async (token: string) => { if (held.get(name) === token) held.delete(name) },
         reserve: async (day: string, bytes: number, daily: number, monthly: number) => {
           const map = rows(name)
@@ -351,6 +352,51 @@ describe('own-book narration: ceilings', () => {
   })
 })
 
+describe('own-book narration: one maker for a sentence group', () => {
+  it('never pays for a group another maker took during a long reservation, and gives the reservation back', async () => {
+    const w = setup()
+    const inner = w.coord.namespace.getByName
+    w.coord.namespace.getByName = name => ({ ...inner(name), renew: async () => false })
+    const res = await ensure(w, { mode: 'next', paragraphs: [{ index: 0, text: PARAGRAPHS[0] }] })
+    expect(w.providerCalls).toEqual([])
+    expect(w.coord.total(`own-user:${A}`)).toBe(0)
+    expect(w.coord.total('own-budget:2026-10')).toBe(0)
+    expect(res.json.paragraphs[0]).toMatchObject({ status: 'pending', retryAfterMs: 1000 })
+    expect(res.json.paragraphs[0].failure).toBeUndefined()
+  })
+
+  it.each([['a slow write', 46_000, 1], ['a coordinator that fails before paying', 0, 0]] as const)('%s: never paid for twice, and no reservation left behind', async (_what, writeMs, paid) => {
+    const w = setup()
+    const inner = w.env.NARRATION_COORDINATOR!
+    const debits: Record<string, number> = {}
+    let lease: { token: string; until: number } | null = null
+    w.env.NARRATION_COORDINATOR = { getByName: (name: string) => {
+      const reserve = async (_day: string, bytes: number) => { debits[name] = (debits[name] ?? 0) + bytes; return true }
+      return { ...inner.getByName(name), reserve, reserveMonth: reserve,
+        refund: async (_day: string, bytes: number) => { debits[name] -= bytes },
+        claim: async (token: string, ms: number) => { if (lease && lease.until > w.clock.now && lease.token !== token) return false; lease = { token, until: w.clock.now + ms }; return true },
+        renew: async (token: string, ms: number) => { if (!paid) throw new Error('unavailable'); if (lease?.token !== token) return false; lease.until = w.clock.now + ms; return true },
+        release: async (token: string) => { if (lease?.token === token) lease = null } }
+    } } as unknown as DurableObjectNamespace
+    const store = w.env.USER_BOOKS! as unknown as { put: (...args: unknown[]) => Promise<unknown> }
+    const put = store.put.bind(store)
+    let writing = false
+    store.put = async (...args) => {
+      if (!writing) {
+        // A second reader comes while the first one's recording is still being written.
+        writing = true
+        w.clock.now += writeMs
+        await ensure({ ...w, ctx: { ...w.ctx, waited: [] } } as typeof w, { mode: 'next', paragraphs: [{ index: 0, text: PARAGRAPHS[0] }] })
+      }
+      return put(...args)
+    }
+    const answer = await ensure(w, { mode: 'next', paragraphs: [{ index: 0, text: PARAGRAPHS[0] }] })
+    expect(w.providerCalls).toHaveLength(paid)
+    expect(answer.json.paragraphs[0].status).toBe(paid ? 'ready' : 'pending')
+    if (!paid) expect(Object.values(debits)).toEqual([0, 0])
+  })
+})
+
 describe('own-book narration: deletion', () => {
   it('deleting a book deletes its narration, and only its narration', async () => {
     const w = setup()
@@ -376,5 +422,37 @@ describe('own-book narration: deletion', () => {
     const res = await handleUserBooks(new Request('https://tinct.app/api/user-books', { headers: { Authorization: 'Bearer token-a' } }), { USER_BOOKS: w.userBooks.bucket }, { verifyUser, checkRateLimit: async () => true })
     const body = await res.json() as { books: Array<{ id: string }> }
     expect(body.books.map(book => book.id).sort()).toEqual(['a'.repeat(32), 'c'.repeat(32)])
+  })
+})
+
+describe('own-book narration: chapter announcements', () => {
+  const announce = (chapter: Record<string, unknown>, opening = 'It was a cold morning.') =>
+    ({ kind: 'chapter-announcement', chapter, opening, paragraphs: undefined, mode: 'next' })
+  it('builds the words on the server from the chapter’s number and title, and keeps them private like any own recording', async () => {
+    const w = setup()
+    const res = await ensure(w, announce({ number: 3, title: 'CHAPTER III. THE STORM' }))
+    expect(res.status).toBe(200)
+    expect(res.json.paragraphs[0]).toMatchObject({ paragraph: 0, status: 'ready', chunkCount: 1 })
+    expect(w.providerCalls).toEqual(['Chapter 3. The Storm.'])
+    expect(w.audio.writes).toEqual([])
+    expect([...w.userBooks.objects.keys()].some(key => key.startsWith(`u/${A}/narration/`))).toBe(true)
+    // The text already gives the title: only the number.
+    await ensure(w, announce({ number: 4, title: 'Chapter 4 — The Calm' }, 'THE CALM\nThe sea lay flat.'))
+    expect(w.providerCalls[1]).toBe('Chapter 4.')
+  })
+  it('counts against the reader’s own monthly limit', async () => {
+    const w = setup({ env: { OWN_BOOK_NARRATION_MONTHLY_USD: '0.0001' } })
+    const res = await ensure(w, announce({ number: 1, title: 'Chapter 1 — Loomings' }))
+    expect(res).toEqual({ status: 429, json: { error: 'Narration limit reached', reason: 'own_book_cap' } })
+    expect(w.providerCalls).toEqual([])
+  })
+  it('refuses a malformed request before any provider call', async () => {
+    const w = setup()
+    expect((await ensure(w, announce({ number: 0, title: 'Chapter' }))).status).toBe(400)
+    expect((await ensure(w, announce({ number: 1, title: 'x'.repeat(401) }))).status).toBe(400)
+    expect((await ensure(w, announce({ number: 1, title: 'Chapter 1' }, 'x'.repeat(601)))).status).toBe(400)
+    expect((await ensure(w, { kind: 'anything' })).status).toBe(400)
+    expect((await ensure(w, announce({ number: 1, title: 'Prologue' }, 'PROLOGUE. The stage is dark.'))).status).toBe(404)
+    expect(w.providerCalls).toEqual([])
   })
 })

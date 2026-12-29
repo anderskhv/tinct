@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readNarrationReplay, storeNarrationReplay } from './narrationReplayCache'
-import { NARRATION_PREPARE_CEILING_MS, narrationLookAheadWidth, narrationSynthesisWidth, useLabListen, type LabNarrationOption } from './useLabListen'
+import { NARRATION_PREPARE_CEILING_MS, narrationLookAheadWidth, NARRATION_ROUND_WAIT_MS, NARRATION_SYNTHESIS_WIDTH, useLabListen, type LabNarrationOption } from './useLabListen'
 import { NarrationEnsureError, type NarrationParagraphResult, type NarrationParagraphState } from './labNarration'
 import { chunkNarrationText, narrationTextForParagraph, sha256Hex } from '../narration/narrationCore'
 
@@ -62,7 +62,7 @@ async function state(index: number, ready: number, options: { words?: boolean; d
 
 interface EnsureCall { fromChunks?: Record<number, number>; indexes: number[]; mode?: string; signal: AbortSignal; resolve: (results: NarrationParagraphResult[]) => void; reject: (error: Error) => void }
 
-function harness(options: { voice?: string; speed?: number; prepared?: () => NarrationParagraphResult[]; endingCue?: LabNarrationOption['endingCue']; onChapterComplete?: () => boolean } = {}) {
+function harness(options: { nextChapterRequests?: { current: number }; voice?: string; speed?: number; prepared?: () => NarrationParagraphResult[]; endingCue?: LabNarrationOption['endingCue']; onChapterComplete?: () => boolean } = {}) {
   const pending: Array<{ resolve: () => void; reject: (error: Error) => void }> = []
   const audio = new EventTarget() as HTMLAudioElement
   Object.assign(audio, {
@@ -102,7 +102,7 @@ function harness(options: { voice?: string; speed?: number; prepared?: () => Nar
       followParagraphs: props.paragraphs ? followedFor(props.paragraphs) : followed,
       createAudio: () => audio,
       onChapterComplete: options.onChapterComplete,
-      narration: props.narrationOn ? { voice: props.voice, ensure, prepared: options.prepared, endingCue: options.endingCue } : null,
+      narration: props.narrationOn ? { voice: props.voice, ensure, nextChapterRequests: options.nextChapterRequests, prepared: options.prepared, endingCue: options.endingCue } : null,
     }),
     { initialProps: { voice: options.voice ?? 'a', narrationOn: true, edition: 'original-en' } as Props },
   )
@@ -168,8 +168,8 @@ describe('useLabListen narration pilot (sentence groups)', () => {
     await act(async () => { await h.answer(h.calls[0], { 0: 1 }) })
     await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(1))
     await act(async () => h.pending[0].resolve())
-    // The look-ahead asks for paragraphs 1 and 2 side by side.
-    await waitFor(() => expect(h.calls.length).toBe(3))
+    // The look-ahead asks for three groups side by side: paragraph 1 and the first two of paragraph 2.
+    await waitFor(() => expect(h.calls.length).toBe(4))
     Object.assign(h.audio, { ended: true, currentTime: 4 })
     vi.mocked(h.audio.pause).mockClear()
     const previous = h.audio.src
@@ -230,10 +230,10 @@ describe('useLabListen narration pilot (sentence groups)', () => {
     expect(chunkClips[1]).toMatchObject({ url: undefined, narration: { ready: false } })
     await act(async () => h.pending[0].resolve())
 
-    // The look-ahead asks for the next two groups side by side, in playing order: the
-    // ordinary request (paragraphs 2..3 reported, group 2:1 made) and one naming group 2:2.
-    await waitFor(() => expect(h.calls.length).toBe(3))
-    expect(h.calls.slice(1).map(call => [call.indexes, call.fromChunks])).toEqual([[[2, 3], { 2: 1, 3: 0 }], [[2], { 2: 2 }]])
+    // The look-ahead asks for the next three groups side by side, in playing order: the
+    // ordinary request (paragraphs 2..3 reported, group 2:1 made) and one naming each of the others.
+    await waitFor(() => expect(h.calls.length).toBe(4))
+    expect(h.calls.slice(1, 3).map(call => [call.indexes, call.fromChunks])).toEqual([[[2, 3], { 2: 1, 3: 0 }], [[2], { 2: 2 }]])
     // The nearer one lands first and is adopted at once, without waiting for the other.
     await act(async () => { await h.answer(h.calls[1], { 2: 2, 3: 0 }) })
     const second = h.result.current.clips.filter(clip => clip.kind === 'paragraph' && clip.index === 2)[1]
@@ -312,8 +312,8 @@ describe('useLabListen narration pilot (sentence groups)', () => {
     expect(ahead.map(call => call.fromChunks)).not.toContainEqual({ 2: 2 })
   })
 
-  it('at normal speed asks for the next two groups at a time, never more (Anders, 20 Oct 2026: one at a time fell behind)', async () => {
-    expect([1, 1.25, 1.5, 1.75, 2, 3].map(narrationSynthesisWidth)).toEqual([2, 2, 3, 3, 3, 3])
+  it('at normal speed asks for the next three groups at a time, never more (Anders, 20 Oct 2026: one at a time fell behind; 28 Dec 2026: three)', async () => {
+    expect(NARRATION_SYNTHESIS_WIDTH).toBe(3)
     const h = harness()
     await act(async () => { void h.result.current.startAtPlace({ paragraphIndex: 2, wordIndex: 0 }) })
     // Play itself waits on exactly one group at 1x.
@@ -321,10 +321,10 @@ describe('useLabListen narration pilot (sentence groups)', () => {
     await act(async () => { await h.answer(h.calls[0], { 2: 1 }) })
     await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(1))
     await act(async () => h.pending[0].resolve())
-    await waitFor(() => expect(h.calls.length).toBe(3))
+    await waitFor(() => expect(h.calls.length).toBe(4))
     await new Promise(resolve => setTimeout(resolve, 50))
-    expect(h.calls.length).toBe(3)
-    expect(h.calls.slice(1).map(call => call.fromChunks)).toEqual([{ 2: 1, 3: 0 }, { 2: 2 }])
+    expect(h.calls.length).toBe(4)
+    expect(h.calls.slice(1, 3).map(call => call.fromChunks)).toEqual([{ 2: 1, 3: 0 }, { 2: 2 }])
   })
 
   it('keeps the chapter clock moving forward across sentence-group boundaries', async () => {
@@ -334,7 +334,7 @@ describe('useLabListen narration pilot (sentence groups)', () => {
     await act(async () => { await h.answer(h.calls[0], { 2: 1 }) })
     await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(1))
     await act(async () => h.pending[0].resolve())
-    await waitFor(() => expect(h.calls.length).toBe(3))
+    await waitFor(() => expect(h.calls.length).toBe(4))
     await act(async () => { await h.answer(h.calls[1], { 2: 2, 3: 0 }) })
     h.audio.currentTime = 3
     act(() => h.audio.dispatchEvent(new Event('timeupdate')))
@@ -537,10 +537,10 @@ describe('useLabListen narration pilot (sentence groups)', () => {
     await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(1))
     await act(async () => h.pending[0].resolve())
     act(() => h.result.current.pause())
-    await waitFor(() => expect(h.calls.length).toBe(3)) // look-ahead round: two groups side by side
+    await waitFor(() => expect(h.calls.length).toBe(4)) // look-ahead round: three groups side by side
     act(() => { h.result.current.seek(30) })
     await act(async () => { await Promise.resolve() })
-    expect(h.calls.length).toBe(3) // Seeking while paused cannot synthesize.
+    expect(h.calls.length).toBe(4) // Seeking while paused cannot synthesize.
     expect(h.result.current.narration).toEqual({ status: 'idle' })
     expect(h.audio.play).toHaveBeenCalledTimes(1)
     expect(h.result.current.playing).toBe(false)
@@ -556,7 +556,7 @@ describe('useLabListen narration pilot (sentence groups)', () => {
     await act(async () => h.pending[0].resolve())
     act(() => h.audio.dispatchEvent(new Event('playing')))
     expect(h.result.current.playing).toBe(true)
-    await waitFor(() => expect(h.calls.length).toBe(3)) // look-ahead: paragraphs 1 and 2, side by side
+    await waitFor(() => expect(h.calls.length).toBe(4)) // look-ahead: paragraph 1 and two groups of paragraph 2, side by side
     const pauses = (h.audio.pause as ReturnType<typeof vi.fn>).mock.calls.length
 
     act(() => h.result.current.seekToPlace(3, 0))
@@ -573,10 +573,11 @@ describe('useLabListen narration pilot (sentence groups)', () => {
     await act(async () => {
       await h.answer(h.calls[1], { 1: 1 })
       await h.answer(h.calls[2], { 2: 1 })
+      await h.answer(h.calls[3], { 2: 2 })
     })
-    await waitFor(() => expect(h.calls.length).toBe(4))
-    expect(h.calls[3].indexes).toEqual([3])
-    await act(async () => { await h.answer(h.calls[3], { 3: 1 }) })
+    await waitFor(() => expect(h.calls.length).toBe(5))
+    expect(h.calls[4].indexes).toEqual([3])
+    await act(async () => { await h.answer(h.calls[4], { 3: 1 }) })
     await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(2))
     expect(h.audio.src).toContain('hash-3-0.mp3')
     expect(h.result.current.clipIndex).toBe(h.result.current.clips.findIndex(clip => clip.kind === 'paragraph' && clip.index === 3))
@@ -589,7 +590,7 @@ describe('useLabListen narration pilot (sentence groups)', () => {
     await act(async () => { await h.answer(h.calls[0], { 0: 1 }) })
     await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(1))
     await act(async () => h.pending[0].resolve())
-    await waitFor(() => expect(h.calls.length).toBe(3))
+    await waitFor(() => expect(h.calls.length).toBe(4))
     // Paragraph 1 is not ready yet; playback reaches it.
     act(() => h.audio.dispatchEvent(new Event('ended')))
     await waitFor(() => expect(h.result.current.narration).toEqual({ status: 'loading', paragraphIndex: 1 }))
@@ -599,12 +600,112 @@ describe('useLabListen narration pilot (sentence groups)', () => {
     expect(h.result.current.narration).toEqual({ status: 'idle' })
     // Play again: the shell sees a src and resumes; the hook prepares the target instead of replaying chunk 0.
     act(() => { h.result.current.resume() })
-    await waitFor(() => expect(h.calls.length).toBe(4))
+    await waitFor(() => expect(h.calls.length).toBe(5))
     await waitFor(() => expect(h.result.current.narration).toEqual({ status: 'loading', paragraphIndex: 1 }))
     expect(h.audio.play).toHaveBeenCalledTimes(1)
-    await act(async () => { await h.answer(h.calls[3], { 1: 1, 2: 0 }) })
+    await act(async () => { await h.answer(h.calls[4], { 1: 1, 2: 0 }) })
     await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(2))
     expect(h.audio.src).toContain('hash-1-0.mp3')
+  })
+
+  it('a group that takes a minute holds up none after it, is asked for once, and is played in its place', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const h = harness()
+      const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+      await act(async () => { void h.result.current.startAtPlace({ paragraphIndex: 0, wordIndex: 0 }) })
+      await waitFor(() => expect(h.calls.length).toBe(1))
+      await act(async () => { await h.answer(h.calls[0], { 0: 1 }) })
+      await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(1))
+      await act(async () => h.pending[0].resolve())
+      await waitFor(() => expect(h.calls.length).toBe(4))
+      const asked = () => h.calls.map(call => `${call.indexes[0]}:${call.fromChunks?.[call.indexes[0]] ?? 0}`)
+      expect(asked()).toEqual(['0:0', '1:0', '2:0', '2:1'])
+      // Paragraph 1 is stuck; the two after it have landed.
+      await act(async () => { await h.answer(h.calls[2], { 2: 1 }); await h.answer(h.calls[3], { 2: 2 }) })
+      for (let ms = 0; ms < NARRATION_ROUND_WAIT_MS + 500; ms += 500) { h.audio.currentTime += 0.3; await pass(500) }
+      expect(asked().slice(4)).toContain('2:2')
+      expect(asked().filter(group => group === '1:0')).toHaveLength(1)
+      expect(h.calls.filter(call => call.indexes.includes(1))).toHaveLength(1)
+      // The voice reaches it: Pause stays, and the wait shows after a second, not before.
+      act(() => h.audio.dispatchEvent(new Event('ended')))
+      const plays = vi.mocked(h.audio.play).mock.calls.length
+      await pass(600)
+      expect(h.result.current).toMatchObject({ playing: true, starting: false, waiting: false })
+      await pass(600)
+      expect(h.result.current).toMatchObject({ playing: true, starting: false, waiting: true })
+      await pass(70_000)
+      expect(h.result.current).toMatchObject({ playing: true, waiting: true })
+      expect(h.audio.play).toHaveBeenCalledTimes(plays)
+      expect(asked().filter(group => group === '1:0')).toHaveLength(1)
+      await act(async () => { await h.answer(h.calls[1], { 1: 1 }) })
+      await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(plays + 1))
+      expect(h.audio.src).toContain('hash-1-0.mp3')
+      await act(async () => h.pending[plays].resolve())
+      expect(h.result.current.waiting).toBe(false)
+    } finally { vi.useRealTimers() }
+  })
+
+  it('skipping about while three are being made never makes a fourth request, and the place chosen last is next', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const h = harness()
+      const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+      await act(async () => { void h.result.current.startAtPlace({ paragraphIndex: 0, wordIndex: 0 }) })
+      await waitFor(() => expect(h.calls.length).toBe(1))
+      await act(async () => { await h.answer(h.calls[0], { 0: 1 }) })
+      await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(1))
+      await act(async () => h.pending[0].resolve())
+      await waitFor(() => expect(h.calls.length).toBe(4))
+      const asked = () => h.calls.map(call => `${call.indexes[0]}:${call.fromChunks?.[call.indexes[0]] ?? 0}`)
+      await act(async () => { void h.result.current.startAtPlace({ paragraphIndex: 3, wordIndex: 0 }) })
+      await pass(NARRATION_ROUND_WAIT_MS + 1000)
+      await act(async () => { void h.result.current.startAtPlace({ paragraphIndex: 2, wordIndex: chunkNarrationText(LONG)[2].wordFrom + 1 }) })
+      await pass(NARRATION_ROUND_WAIT_MS * 2)
+      expect(asked().slice(1)).toEqual(['1:0', '2:0', '2:1'])
+      await act(async () => { await h.answer(h.calls[1], { 1: 1 }) })
+      await waitFor(() => expect(h.calls).toHaveLength(5))
+      expect(asked()[4]).toBe('2:2')
+    } finally { vi.useRealTimers() }
+  })
+
+  it.each([['a sentence', 500], ['a sentence', 6000], ['the next chapter', 500], ['the next chapter', 8000]] as const)('a jump takes the request %s frees after %i ms, and the last of two jumps wins', async (freed, after) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const nextChapterRequests = { current: freed === 'the next chapter' ? 1 : 0 }
+      const h = harness({ nextChapterRequests })
+      const pass = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms) })
+      await act(async () => { void h.result.current.startAtPlace({ paragraphIndex: 0, wordIndex: 0 }) })
+      await waitFor(() => expect(h.calls.length).toBe(1))
+      await act(async () => { await h.answer(h.calls[0], { 0: 1 }) })
+      await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(1))
+      await act(async () => h.pending[0].resolve())
+      await waitFor(() => expect(h.calls.length + nextChapterRequests.current).toBe(4))
+      const before = h.calls.length
+      act(() => { h.result.current.seekToPlace(3, 0) })
+      await pass(100)
+      act(() => { h.result.current.seekToPlace(2, chunkNarrationText(LONG)[2].wordFrom + 1) })
+      await pass(after)
+      expect(h.calls).toHaveLength(before)
+      expect(h.result.current.placesWaiting()).toBe(1)
+      if (freed === 'a sentence') await act(async () => { await h.answer(h.calls[1], { 1: 1 }) })
+      else nextChapterRequests.current = 0
+      await pass(600)
+      expect(h.calls.slice(before).map(call => [call.indexes[0], call.fromChunks?.[call.indexes[0]]])).toEqual([[2, 2]])
+      expect(h.result.current.placesWaiting()).toBe(0)
+    } finally { vi.useRealTimers() }
+  })
+
+  it('a pause lets go of a group still being made: Play asks for it again at once', async () => {
+    const h = harness()
+    await act(async () => { void h.result.current.startAtPlace({ paragraphIndex: 0, wordIndex: 0 }) })
+    await waitFor(() => expect(h.calls.length).toBe(1))
+    act(() => h.result.current.pause())
+    expect(h.calls[0].signal.aborted).toBe(true)
+    await act(async () => { void h.result.current.startAtPlace({ paragraphIndex: 0, wordIndex: 0 }) })
+    await waitFor(() => expect(h.calls.length).toBe(2))
+    await act(async () => { await h.answer(h.calls[1], { 0: 1 }) })
+    await waitFor(() => expect(h.audio.play).toHaveBeenCalledTimes(1))
   })
 
   it('treats a rate limit as a short wait, not a failure', async () => {
@@ -692,7 +793,7 @@ describe('cancellable inline playback loading', () => {
     const h = harness()
     await act(async () => { void h.result.current.startAtPlace({ paragraphIndex: 1 }) })
     await waitFor(() => expect(h.calls).toHaveLength(1))
-    await act(async () => h.calls[0].reject(new Error('network')))
+    await act(async () => h.calls[0].reject(new NarrationEnsureError('HTTP 500', 'http', 500)))
     expect(h.result.current.pending).toBe(false)
     expect(h.result.current.loading).toBe(false)
     expect(h.result.current.narration.status).toBe('error')

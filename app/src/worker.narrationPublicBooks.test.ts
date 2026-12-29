@@ -86,7 +86,8 @@ function setup(options: { reserve?: boolean } = {}): Setup {
     PUBLIC_BOOKS: books,
     RATE_LIMIT: new FakeKV(),
     NARRATION_COORDINATOR: { getByName: (name: string) => ({
-      claim: async (token: string) => { if (held.has(name)) return false; held.set(name, token); return true },
+      claim: async (token: string) => { if (held.has(name) && held.get(name) !== token) return false; held.set(name, token); return true },
+      renew: async (token: string) => held.get(name) === token,
       release: async (token: string) => { if (held.get(name) === token) held.delete(name) },
       // Counts the shared month's reservation, one per chunk (each pool's own day is reserved alongside it).
       reserve: async (_day: string, bytes: number) => { if (name.startsWith('budget:')) reservations.push(bytes); return options.reserve !== false },
