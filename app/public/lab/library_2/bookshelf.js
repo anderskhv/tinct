@@ -80,7 +80,8 @@ export function mountBookshelf({hero,enabled,openBook,prepareCover,onSaved,notic
   if(showReturning)show();else{html.classList.remove('returning');root.hidden=true;hero.querySelectorAll('.reading-table').forEach(t=>t.classList.contains('is-placeholder')?t.remove():t.setAttribute('hidden',''));settle();if(!cached&&!conjecture&&readVisit()?.mode!=='discovery')rememberVisit({mode:'discovery',auto:true});}
   window.__library2Reading=table;
   dispatchEvent(new Event('resize'));
-  dispatchEvent(new CustomEvent('library2:reading',{detail:{...table,mode:showReturning?'returning':'new'}}));
+  // `fresh`: the account's table as just read (or changed here), not the device's snapshot painted before it.
+  dispatchEvent(new CustomEvent('library2:reading',{detail:{...table,mode:showReturning?'returning':'new',fresh:!cached}}));
  }
  // Hold a cached desk that cannot show the linked book yet; the full load follows.
  // The device's snapshot paints only until the account's table has been shown: a later reload
@@ -136,6 +137,6 @@ export function mountBookshelf({hero,enabled,openBook,prepareCover,onSaved,notic
  document.addEventListener('visibilitychange',refreshForeground);
  if(params.has('preview')||sample||(override&&!conjecture)){const nav=document.createElement('nav');nav.className='preview-modes';nav.setAttribute('aria-label','Preview experiences');[['Your library','?preview=1'],['Shelf concept','?preview=1&view=shelf'],['New reader','?preview=1&view=new'],['Sample returning reader','?preview=1&demo=reading'],['Leave preview','?preview=0']].forEach(([label,href])=>{const a=document.createElement('a');a.href=href;a.textContent=label;nav.append(a);});hero.after(nav);}
  ready=load();
- return {show:()=>{if(view||api){show(table.reading.length?'reading':saved.length?'later':'finished');(shelfStudy?root:hero).scrollIntoView({block:'start'});}else ready=load();}};
+ return {refresh:()=>{if(!sample)ready=load(true);},show:()=>{if(view||api){show(table.reading.length?'reading':saved.length?'later':'finished');(shelfStudy?root:hero).scrollIntoView({block:'start'});}else ready=load();}};
 }
 function staleReload(){try{const now=Date.now(),key='tinct:stale-reload',recent=JSON.parse(sessionStorage.getItem(key)||'[]').filter(at=>now-at<120000);if(recent.length>=2)return false;sessionStorage.setItem(key,JSON.stringify([...recent,now]));return true;}catch{return false;}}

@@ -669,3 +669,6 @@ html[data-library-bleed] #library #scene-above { display: block; position: absol
 html[data-library-bleed] #library #scene-above[data-painted] { opacity: 1; filter: brightness(.6); }
 html[data-library-bleed].returning-scene-pending #library #scene-above { opacity: 0; transition: none; }
 html[data-library-bleed][data-scene="pride-and-prejudice"] #library #scene-above[data-painted] { filter: brightness(.18); }
+/* A book just finished, landed among Finished on My shelf (shelf-landing.js): the day under it; the still version's brief mark. */
+.collection-card .finished-on{margin:-8px 0 12px;font-variant-numeric:tabular-nums}
+.collection-card.just-finished .cover{outline:1px solid var(--cream);outline-offset:4px}

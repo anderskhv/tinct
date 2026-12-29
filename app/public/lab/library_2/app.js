@@ -6,7 +6,7 @@ import '/lab/display-profile.js';
 import {registerCommands,openCommands,commandsEnabled} from '/omarchy/experience.js?v=20261005h1';
 import {readVisit,rememberVisit} from './visit.js?v=20261001visit';
 import {mountHeroNavigation} from './hero-navigation.js?v=20260928covers';
-import {mountBookshelf} from './bookshelf.js?v=20261226room';
+import {mountBookshelf} from './bookshelf.js?v=20261229land';
 import {authorPortrait,loadAuthorFlap,renderAuthorFlap,renderImageCredits,authorImageFor} from './authors.js?v=20261009rel10';
 import {readingRoom,sceneAsset,tableCrop} from './reading-room.js?v=20260928covers';
 import {books} from './books.js?v=20260928covers';
@@ -70,6 +70,7 @@ if (newReaderOn() && 'onpagereveal' in window && !matchMedia('(prefers-reduced-m
 import {openOwnStart} from './own-start.js?v=20261227front';
 import {librarySearch} from './library-search.js?v=20261113dasearch';
 import {recordRects,playFlip,fadeOut,markGone} from './shelf-motion.js?v=20261009cover';
+import {readJustFinished,forgetJustFinished,stagedTable,playLanding,markLanding,MOVE_MS as LANDING_MOVE_MS} from './shelf-landing.js?v=20261229land';
 import {catalogueArt,coverSources} from './cover-assets.js?v=20261009owncover';
 import {shortTitle} from '../book-title.js?v=20261009owncover';
 import {bookCoverSrc} from '../book-cover.js?v=20261009owncover';
@@ -1338,7 +1339,8 @@ function renderMyBooks(){
 }
 function drawMyBooks(){
  $('collection-title').textContent='My shelf';const grid=$('collection-books');grid.classList.remove('has-collection-reels');grid.replaceChildren();
- const table=window.__library2Reading||{reading:[],finished:[]},byId=id=>books.find(b=>b.id===id);
+ // While a just-finished book waits to land (shelf-landing.js), My shelf is drawn with it where it stood.
+ const table=landing?.stage||window.__library2Reading||{reading:[],finished:[]},byId=id=>books.find(b=>b.id===id);
  // Desk membership defines Currently reading, including older cached snapshots.
  const reading=table.reading;
  const present=new Set([...reading,...table.finished].map(row=>row.bookId));
@@ -1378,7 +1380,8 @@ function drawMyBooks(){
   const covers=new Map(reading.filter(r=>r.own&&r.cover).map(r=>[r.bookId,r.cover]));
   total+=appendOwnShelf(grid,ownShelf||[],el,{covers,currentlyReading:false,onDelete:(book,from)=>void deleteOwnBook(book,from),onEdit:editOwnBook});
  }
- $('collection-empty').hidden=total>0;$('collection-empty').textContent='Books you are reading, and books you add with ＋, appear here.';
+ // Not "no books" while a finished book's shelf is still on its way (shelf-landing.js).
+ $('collection-empty').hidden=total>0||!!landing;$('collection-empty').textContent='Books you are reading, and books you add with ＋, appear here.';
  for(const node of grid.children){
   node.dataset.flipKey=node.classList.contains('my-books-head')?'head:'+node.textContent:`${node.dataset.shelfGroup}:${node.dataset.book||node.dataset.rowBook||node.dataset.ownKey||''}`;
   if(leavingShelf.has(node.dataset.flipKey))markGone(node);
@@ -1388,11 +1391,56 @@ function drawMyBooks(){
 // itself once the queue is done, unless a book's introduction is open over the page.
 addEventListener('library2:own-added',()=>{if(addEnabled())refreshOwnShelf();});
 addEventListener('library2:my-shelf',()=>{if(activeBook||searchOpen)return;if(collectionChoice!=='saved')selectCollection('saved');else refreshOwnShelf();});
+// A book just finished lands among Finished (shelf-landing.js; Anders, 29 Dec 2026). The reader's note opens My shelf;
+// the account's own table, once read fresh, decides: listed under Finished, the book is drawn where it stood among
+// Currently reading and glides to Finished (still, with reduced motion or e-ink: Finished in view, the book marked);
+// otherwise My shelf simply shows the books where they are. The note is read once, so it plays once.
+var landing=null;
+const shelfHead=kind=>[...$('collection-books').querySelectorAll(':scope > .my-books-head')].find(head=>head.textContent===({reading:'Currently reading',finished:'Finished'})[kind])||null;
+function startLanding(){
+ if(landing)return;
+ const note=readJustFinished(sessionStorage);if(!note)return;
+ const index=window.__library2Reading?.reading?.findIndex(row=>row.bookId===note.bookId);
+ landing={...note,index:index>=0?index:null,tries:0,stage:null,playing:false,timer:setTimeout(()=>endLanding(),8000)};
+ if(collectionChoice!=='saved')selectCollection('saved');
+}
+function endLanding(){if(!landing)return;clearTimeout(landing.timer);forgetJustFinished(sessionStorage);landing=null;if(collectionChoice==='saved')renderMyBooks();}
+addEventListener('library2:reading',event=>{
+ if(!landing||landing.playing)return;
+ const table=event.detail||{},id=landing.bookId;
+ // A snapshot painted before the account's table arrives: where the book stood among Currently reading.
+ if(!table.fresh){const at=(table.reading||[]).findIndex(row=>row.bookId===id);if(at>=0&&landing.index==null)landing.index=at;return;}
+ const row=(table.finished||[]).find(book=>book.bookId===id);
+ if(!row){
+  // The finish may still be on its way to the account: read once more, then show My shelf as it is.
+  if(landing.tries++<1){setTimeout(()=>{if(landing&&!landing.playing)bookshelf.refresh();},1200);return;}
+  endLanding();return;
+ }
+ forgetJustFinished(sessionStorage);clearTimeout(landing.timer);
+ if(collectionChoice!=='saved'||$('collection').hidden){landing=null;return;}
+ const key='finished:'+(row.own?row.ownKey:id),from=(row.own?'own-reading:'+row.ownKey:'reading:'+id);
+ if(reduced.matches){
+  landing=null;
+  // The shelf's own redraw (the listener after this one) draws the account's table first.
+  requestAnimationFrame(()=>markLanding({card:[...shelfNodes()].find(node=>shelfKey(node)===key),finishedAt:row.finishedAt,head:shelfHead('finished')}));
+  return;
+ }
+ landing.stage=stagedTable(table,id,landing.index??0);landing.playing=true;
+ const current=landing;
+ // Drawn by the redraw below; played once its covers are on the page.
+ requestAnimationFrame(()=>void playLanding({
+  nodes:shelfNodes,keyOf:shelfKey,from,to:key,finishedAt:row.finishedAt,head:()=>shelfHead('finished'),
+  draw:()=>{current.stage=null;drawMyBooks();return shelfNodes();},
+  flip:(nodes,before)=>playFlip(nodes,before,shelfKey,{duration:LANDING_MOVE_MS,reduced:false}),
+ }).finally(()=>{if(landing===current)landing=null;if(current.stage){current.stage=null;if(collectionChoice==='saved')renderMyBooks();}}));
+});
 addEventListener('library2:reading',()=>{if(collectionChoice==='saved')renderMyBooks();persistSaved();if(addEnabled())refreshOwnShelf();});
 // Back from a book (the page restored as it was left): its cover or place may have changed since.
 // Back to the library always lands on the reading table, never on My shelf as the page was left
 // (Anders, 2026-10-12: the back gesture from a book opened from My shelf restored My shelf).
 addEventListener('pageshow',event=>{if(event.persisted){ownShelf=null;ownShelfLoading=null;if(collectionChoice!=='home'&&location.hash!=='#my-shelf')selectCollection('home');}});
+// Back from a finished book in the frame over this page (reader-frame.js), or from the back/forward cache: its landing.
+addEventListener('pageshow',event=>{if(event.persisted)startLanding();});
 // Signed in or out on this page (the reading bridge's library2:auth): Add to Tinct appears or goes without a reload.
 addEventListener('library2:auth',event=>{if(newReaderOn()&&event.detail?.signedIn===false)forgetSearch();syncAccountButton();resetAddAccess();syncSearchAddFile($('search-add-file'));syncLibraryAdd($('library-add'));ownShelf=null;ownShelfLoading=null;if(searchOpen&&!openedFromSearch)renderResults();if(collectionChoice==='saved')renderMyBooks();});
 function collectionCard(book){
@@ -1578,6 +1626,7 @@ const commandsButton=document.createElement('button');commandsButton.type='butto
 // /library#my-shelf (the reader's way back to your own books, and Add a book's old links): My shelf.
 function openMyShelfFromHash(){if(location.hash!=='#my-shelf')return;try{history.replaceState(history.state,'',location.pathname+location.search);}catch{}if(collectionChoice!=='saved')selectCollection('saved');}
 openMyShelfFromHash();addEventListener('hashchange',openMyShelfFromHash);
+startLanding();
 openOwnEntryFromParam();
 // A shelf row scrolls sideways with its scrollbar hidden: with a mouse, previous and next arrows show
 // on hover, each hidden at its row's end, and step about one screen of covers. Touch keeps its swipe

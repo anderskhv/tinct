@@ -17,6 +17,7 @@ import { fetchReadingTime, readPending, withPending } from '../../labReadingTime
 import type { LedgerRow } from '../../../readingTime/model'
 import { endDate, endFigures, type EndFigures } from './frontMatter'
 import { NrCased } from './NrQuietLine'
+import { noteJustFinished } from '../../justFinished'
 
 type ClosingView = typeof import('./NrFinished').default
 type ClosingFigures = EndFigures & { minutes: number; days: number }
@@ -91,6 +92,8 @@ export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibr
     })
   }
   useEffect(() => { setView(current => current?.key === key ? current : null) }, [key])
+  // Leaving a finished book for the library: My shelf shows it land among Finished (justFinished.ts).
+  const toLibrary = () => { noteJustFinished(source.bookId); onLibrary() }
   const closeLabel = t(surface === 'sheet' ? 'nr.end.closeScroll' : 'nr.end.closeBook')
   const number = (value: number) => readerNumber(lang, value)
   const dates: Array<{ template: string; date: string }> = []
@@ -117,7 +120,7 @@ export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibr
     </button>
     {active?.failed && <span role="alert">{t('nr.end.closeFailed')}</span>}
     {Finished && <Finished key={key} source={source} title={fullTitle} scroll={surface === 'sheet'} figures={figures}
-      actions={finish} ledger={ledger} pending={pending} onLeave={onLibrary} onDismiss={() => setView(null)} />}
+      actions={finish} ledger={ledger} pending={pending} onLeave={toLibrary} onDismiss={() => setView(null)} />}
     {dates.length > 0 && <div className="nr-end-dates" data-testid="nr-end-dates">
       {dates.map((part, index) => <span key={index}>{index > 0 && <span className="nr-sep"> · </span>}<NrCased template={part.template} vars={{ date: part.date }} /></span>)}
     </div>}
@@ -130,7 +133,7 @@ export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibr
       {share && <><button type="button" className="nr-end-action" data-testid="nr-end-action" data-action="share" disabled={share.busy} onClick={share.onShare}>
         <NrCased template={t('nr.end.share', { title: '{title}' })} vars={{ title: share.title }} />
       </button><span className="nr-sep" aria-hidden="true"> · </span></>}
-      <button type="button" className="nr-end-action" data-testid="nr-end-action" data-action="library" onClick={onLibrary}>{t('nr.end.backToLibrary')}</button>
+      <button type="button" className="nr-end-action" data-testid="nr-end-action" data-action="library" onClick={toLibrary}>{t('nr.end.backToLibrary')}</button>
     </div>
   </section>
 }
