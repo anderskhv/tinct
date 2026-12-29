@@ -64,3 +64,44 @@ describe('narration coordinator: own-book account ceiling', () => {
     expect(c.reserve('2026-10-02', 600, 1_000, 2_000)).toBe(false)
   })
 })
+
+describe('narration coordinator: one maker for a sentence group', () => {
+  it('holds it for the time asked, longer when the maker asks again, and never for two at once', () => {
+    vi.useFakeTimers()
+    try {
+      const c = coordinator()
+      expect(c.claim('a', 45_000)).toBe(true)
+      vi.advanceTimersByTime(30_000)
+      expect(c.claim('b', 45_000)).toBe(false)
+      expect(c.claim('a', 45_000)).toBe(true)
+      vi.advanceTimersByTime(30_000)
+      expect(c.claim('b', 45_000)).toBe(false)
+      // Its maker is gone: the next reader has it after 45 seconds, not two minutes.
+      vi.advanceTimersByTime(15_000)
+      expect(c.claim('b', 45_000)).toBe(true)
+      c.release('b')
+      expect(c.claim('c')).toBe(true)
+    } finally { vi.useRealTimers() }
+  })
+  it('is held on to only by the maker who still has it, not after another one had it in between', () => {
+    vi.useFakeTimers()
+    try {
+      const c = coordinator()
+      c.claim('a', 45_000)
+      vi.advanceTimersByTime(44_000)
+      expect(c.renew('a', 45_000)).toBe(true)
+      vi.advanceTimersByTime(44_000)
+      expect(c.claim('b', 45_000)).toBe(false)
+      // Run out, but nobody else came: still its own.
+      vi.advanceTimersByTime(10_000)
+      expect(c.renew('a', 45_000)).toBe(true)
+      vi.advanceTimersByTime(46_000)
+      expect(c.claim('b', 45_000)).toBe(true)
+      expect(c.renew('a', 45_000)).toBe(false)
+      expect(c.renew('b', 45_000)).toBe(true)
+      // The other one has made it and let go: making it again would be paid for twice.
+      c.release('b')
+      expect(c.renew('a', 45_000)).toBe(false)
+    } finally { vi.useRealTimers() }
+  })
+})

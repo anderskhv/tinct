@@ -43,6 +43,7 @@
  * not AI use: narration is in NEVER_CHARGED_AI_FEATURES (lib/aiAllowance.ts).
  * Logs carry no book text and no book id.
  */
+import { NARRATION_LEASE_MS, NARRATION_WRITE_LEASE_MS } from '../lib/narrationLease'
 import { ledgerGuestKey, narrationCostUsd, recordAiUsage, AI_PRICING, type LedgerEnv } from '../lib/aiUsage'
 import { corsHeaders, jsonResponse } from '../lib/responses'
 import { fetchEntitlementProfile, hasPremiumAccess, type AllowanceProfile } from '../lib/aiAllowance'
@@ -266,7 +267,7 @@ async function premiumAccess(env: OwnBookNarrationEnv, userId: string, now: numb
 function monthOf(now: number): string { return new Date(now).toISOString().slice(0, 7) }
 function dayOf(now: number): string { return new Date(now).toISOString().slice(0, 10) }
 
-export async function handleOwnEnsure(request: Request, env: OwnBookNarrationEnv, ctx: ExecutionContext, deps: NarrationDeps): Promise<Response> {
+export async function handleOwnEnsure(request: Request, env: OwnBookNarrationEnv, ctx: ExecutionContext, deps: NarrationDeps, hold?: () => void): Promise<Response> {
   if (request.method !== 'POST') return jsonResponse({ error: 'Method not allowed' }, 405, request)
   if (!ownBookNarrationAvailable(env)) return outsideScope(request)
   const user = await deps.verifyUser(env, request)
@@ -343,7 +344,8 @@ export async function handleOwnEnsure(request: Request, env: OwnBookNarrationEnv
       // Lease per (account, book, recording); the name carries no ids in the clear.
       const lease = coordinator.getByName('own-chunk:' + await sha256Hex(`${user.id}\n${bookHex}\n${hash}`))
       const token = `${now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
-      if (!await lease.claim(token)) { extra.retryAfterMs = 1000; break }
+      hold?.()
+      if (!await lease.claim(token, NARRATION_LEASE_MS)) { extra.retryAfterMs = 1000; break }
       try {
         const arrived = await readChunk(bucket, keys, hash, chunk)
         if (arrived) { await adopt(chunk, arrived); continue }
@@ -356,15 +358,20 @@ export async function handleOwnEnsure(request: Request, env: OwnBookNarrationEnv
             const at = now()
             const day = dayOf(at)
             const account = coordinator.getByName('own-user:' + user.id)
+            const pool = coordinator.getByName('own-budget:' + monthOf(at))
             if (!await account.reserveMonth(day, textBytes, limits.accountBytes)) { blocked = 'own_book_cap'; return false }
-            if (!await coordinator.getByName('own-budget:' + monthOf(at)).reserve(day, textBytes, limits.globalBytes, limits.globalBytes)) {
+            if (!await pool.reserve(day, textBytes, limits.globalBytes, limits.globalBytes)) {
               await account.refund(day, textBytes)
               blocked = 'own_book_pool'
               return false
             }
-            return true
+            // Last before paying: a reservation that took long may have outlived the lease.
+            if (await lease.renew(token, NARRATION_LEASE_MS).catch(() => false)) return true
+            await Promise.all([account.refund(day, textBytes), pool.refund(day, textBytes)])
+            throw new NarrationProviderError('Another maker has this group', 'lease_lost')
           },
         })
+        await lease.renew(token, NARRATION_WRITE_LEASE_MS).catch(() => false)
         // The provider has billed these characters whether or not validation passes.
         recordAiUsage(env as LedgerEnv, ctx, { userId: user.id, guest: ledgerGuestKey(request) }, {
           feature: 'narration_generate', provider: 'xai', model: config.model, chars: chunk.text.length,
@@ -385,6 +392,8 @@ export async function handleOwnEnsure(request: Request, env: OwnBookNarrationEnv
         if (mode === 'next') generationDone = true
       } catch (error) {
         const fail = error instanceof NarrationProviderError ? error : new NarrationProviderError('storage', 'storage_failed')
+        // Another maker has it: its recording is waited for, as when the claim is refused.
+        if (fail.code === 'lease_lost') { extra.retryAfterMs = 1000; break }
         if (fail.code === 'budget_exhausted') {
           failure = { reason: blocked ?? 'own_book_cap' }
           generationDone = true

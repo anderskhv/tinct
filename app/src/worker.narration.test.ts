@@ -1,3 +1,4 @@
+import { NARRATION_LEASE_MS, NARRATION_WRITE_LEASE_MS } from './worker/lib/narrationLease'
 import { createRateLimiter } from './worker/lib/rateLimit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { narrationCostUsd } from './worker/lib/aiUsage'
@@ -735,7 +736,8 @@ describe('Grok narration rollout', () => {
     const reservations: number[] = []
     const h = makeHarness({ NARRATION_PROVIDER: 'grok', XAI_API_KEY: 'grok-test',
       NARRATION_COORDINATOR: { getByName: (name: string) => ({
-        claim: async (token: string) => { if (held.has(name)) return false; held.set(name, token); return true },
+        claim: async (token: string) => { if (held.has(name) && held.get(name) !== token) return false; held.set(name, token); return true },
+        renew: async (token: string) => held.get(name) === token,
         release: async (token: string) => { if (held.get(name) === token) held.delete(name) },
         // One reservation per chunk against the shared month (each pool's own day is reserved alongside it).
         reserve: async (_day: string, bytes: number) => { if (name.startsWith('budget:')) reservations.push(bytes); return true },
@@ -1039,6 +1041,102 @@ describe('Grok narration rollout', () => {
     expect((await ensure(h, {bookId:'bible',editionKey:'modern-en',voice:'f',paragraphs:[{index:0}]})).status).toBe(403)
     expect(h.fish.calls).toHaveLength(0)
   })
+  it('finishes and keeps a recording whose reader has gone, and holds its group no longer than one try needs', async () => {
+    const { h } = grokHarness()
+    const claims: unknown[][] = []
+    const inner = h.env.NARRATION_COORDINATOR!
+    h.env.NARRATION_COORDINATOR = { getByName: (name: string) => {
+      const one = inner.getByName(name) as unknown as Record<'claim' | 'renew', (token: string) => Promise<boolean>>
+      return { ...one,
+        claim: (...args: [string, number]) => { claims.push(args); return one.claim(args[0]) },
+        renew: (...args: [string, number]) => { claims.push(args); return one.renew(args[0]) } }
+    } } as unknown as DurableObjectNamespace
+    const answer = ensure(h, { voice: 'f', paragraphs: [{ index: 0 }] })
+    // Cloudflare stops a request whose client is gone unless it is waited for: so before anything is paid for.
+    const paidWhenHeld: number[] = []
+    const waitUntil = h.ctx.waitUntil.bind(h.ctx)
+    h.ctx.waitUntil = promise => { paidWhenHeld.push(h.fish.calls.length); waitUntil(promise) }
+    await vi.waitFor(() => expect(paidWhenHeld[0]).toBe(0))
+    await h.ctx.waited[0]
+    expect(h.fish.calls).toHaveLength(1)
+    expect([...h.env.AUDIO_BUCKET.store.keys()].some(key => key.endsWith('.mp3'))).toBe(true)
+    // Once to hold it, once more before the try, and once paid for long enough to write it.
+    expect(claims.map(args => args[1])).toEqual([NARRATION_LEASE_MS, NARRATION_LEASE_MS, NARRATION_WRITE_LEASE_MS])
+    expect(new Set(claims.map(args => args[0])).size).toBe(1)
+    expect((await answer).status).toBe(200)
+  })
+  it('never pays for a group another maker took during a long reservation, and gives the reservation back', async () => {
+    const { h, reservations } = grokHarness()
+    const refunds: string[] = []
+    const inner = h.env.NARRATION_COORDINATOR!
+    h.env.NARRATION_COORDINATOR = { getByName: (name: string) => ({ ...inner.getByName(name),
+      renew: async () => false, refund: async () => { refunds.push(name.split(':')[0]) } }) } as unknown as DurableObjectNamespace
+    const answer = await ensure(h, { voice: 'f', paragraphs: [{ index: 0 }] })
+    expect(h.fish.calls).toHaveLength(0)
+    expect(reservations).toHaveLength(1)
+    expect(refunds.sort()).toEqual(['budget', 'budget-reader-day'])
+    // The reader waits for the other maker's recording: no failure is shown.
+    expect(answer.json.paragraphs[0]).toMatchObject({ status: 'pending', retryAfterMs: 1000 })
+    expect(answer.json.paragraphs[0].failure).toBeUndefined()
+  })
+  it.each(['still making it', 'done and gone'])('pays once when a second maker takes the group before the first has paid (%s)', async (second) => {
+    const { h, reservations } = grokHarness()
+    const refunded: number[] = []
+    const inner = h.env.NARRATION_COORDINATOR!
+    let holder: string | null = null
+    let late = true
+    h.env.NARRATION_COORDINATOR = { getByName: (name: string) => name.startsWith('chunk:') ? {
+      claim: async (token: string) => { if (holder !== null && holder !== token) return false; holder = token; return true },
+      renew: async (token: string) => {
+        if (late) {
+          // The first maker's reservation outlived its lease: a second one came, made the recording and paid.
+          late = false
+          holder = null
+          await ensure({ ...h, ctx: { ...h.ctx, waited: [] } }, { voice: 'f', paragraphs: [{ index: 0 }] })
+          if (second === 'still making it') holder = 'second'
+        }
+        return holder === token
+      },
+      release: async (token: string) => { if (holder === token) holder = null },
+    } : { ...inner.getByName(name), refund: async (_day: string, bytes: number) => { if (name.startsWith('budget:')) refunded.push(bytes) } } } as unknown as DurableObjectNamespace
+    await ensure(h, { voice: 'f', paragraphs: [{ index: 0 }] })
+    expect(h.fish.calls).toHaveLength(1)
+    expect(reservations).toHaveLength(2)
+    expect(refunded).toEqual([reservations[0]])
+    const again = await ensure(h, { voice: 'f', paragraphs: [{ index: 0 }] })
+    expect(again.json.paragraphs[0].status).toBe('ready')
+    expect(h.fish.calls).toHaveLength(1)
+  })
+  it.each([['a slow write', 46_000, 1], ['a coordinator that fails before paying', 0, 0]] as const)('%s: never paid for twice, and no reservation left behind', async (_what, writeMs, paid) => {
+    const { h: w } = grokHarness()
+    const inner = w.env.NARRATION_COORDINATOR!
+    const debits: Record<string, number> = {}
+    let lease: { token: string; until: number } | null = null
+    w.env.NARRATION_COORDINATOR = { getByName: (name: string) => {
+      const reserve = async (_day: string, bytes: number) => { debits[name] = (debits[name] ?? 0) + bytes; return true }
+      return { ...inner.getByName(name), reserve, reserveMonth: reserve,
+        refund: async (_day: string, bytes: number) => { debits[name] -= bytes },
+        claim: async (token: string, ms: number) => { if (lease && lease.until > w.clock.now && lease.token !== token) return false; lease = { token, until: w.clock.now + ms }; return true },
+        renew: async (token: string, ms: number) => { if (!paid) throw new Error('unavailable'); if (lease?.token !== token) return false; lease.until = w.clock.now + ms; return true },
+        release: async (token: string) => { if (lease?.token === token) lease = null } }
+    } } as unknown as DurableObjectNamespace
+    const store = w.env.AUDIO_BUCKET as unknown as { put: (...args: unknown[]) => Promise<unknown> }
+    const put = store.put.bind(store)
+    let writing = false
+    store.put = async (...args) => {
+      if (!writing) {
+        // A second reader comes while the first one's recording is still being written.
+        writing = true
+        w.clock.now += writeMs
+        await ensure({ ...w, ctx: { ...w.ctx, waited: [] } } as typeof w, { voice: 'f', paragraphs: [{ index: 0 }] })
+      }
+      return put(...args)
+    }
+    const answer = await ensure(w, { voice: 'f', paragraphs: [{ index: 0 }] })
+    expect(w.fish.calls).toHaveLength(paid)
+    expect(answer.json.paragraphs[0].status).toBe(paid ? 'ready' : 'pending')
+    if (!paid) expect(Object.values(debits)).toEqual([0, 0])
+  })
   it('fails closed without the coordinator and never spends', async () => {
     const { h } = grokHarness(); h.env.NARRATION_COORDINATOR = undefined
     const res = await ensure(h, {voice:'f',paragraphs:[{index:0}]})
@@ -1177,7 +1275,7 @@ describe('recordings made before the dash rules keep playing', () => {
 
   it('lets a signed-out reader play the pre-rules recording (cache-only)', async () => {
     const h = makeHarness({ NARRATION_PROVIDER: 'grok', XAI_API_KEY: 'grok-test',
-      NARRATION_COORDINATOR: { getByName: () => ({ claim: async () => true, release: async () => {}, reserve: async () => true, usage: async () => [] }) } as unknown as DurableObjectNamespace,
+      NARRATION_COORDINATOR: { getByName: () => ({ claim: async () => true, renew: async () => true, release: async () => {}, reserve: async () => true, usage: async () => [] }) } as unknown as DurableObjectNamespace,
     })
     h.fish.respond = (({ body }: { body: string }) => {
       const chars = Array.from(JSON.parse(body).text as string)
