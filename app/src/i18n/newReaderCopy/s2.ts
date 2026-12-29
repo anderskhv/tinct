@@ -54,7 +54,7 @@ export const NR_COPY_S2 = {
   'nr.notes.type.explain': { en: 'Explain', da: 'Forklar' },
   'nr.notes.type.simplify': { en: 'Simplify', da: 'Forenkl' },
   'nr.notes.type.define': { en: 'Define', da: 'Definér' },
-  'nr.notes.type.evaluate': { en: 'Evaluate', da: 'Vurdér' },
+  'nr.notes.type.evaluate': { en: 'Fact check', da: 'Faktatjek' },
   'nr.notes.type.counterpoint': { en: 'Counterpoint', da: 'Modargument' },
   'nr.notes.type.quiz': { en: 'Quiz', da: 'Quiz' },
   'nr.notes.type.ask': { en: 'Ask', da: 'Spørg' },

@@ -39,6 +39,25 @@ describe('owned EPUB text marks', () => {
     expect(methods).toContain('PUT')
     controller.dispose()
   })
+  it('sends a mark made just before the page is left, in a request that outlives it', async () => {
+    for (const fileId of ['f'.repeat(32), undefined]) {
+      const calls: Array<{ method: string; keepalive?: boolean; body?: { rev: number; marks: TextItem[]; expectedFileId?: string } }> = []
+      const fetchImpl = async (_url: RequestInfo | URL, init?: RequestInit) => {
+        calls.push({ method: init?.method ?? 'GET', keepalive: init?.keepalive, ...(init?.body ? { body: JSON.parse(String(init.body)) } : {}) })
+        return init?.method === 'PUT' ? json({ rev: 5, fileId }) : json({ marks: [], rev: 4, fileId })
+      }
+      const controller = new OwnTextMarksSync(HEX, OWNER, edition, async () => 'token', fetchImpl as typeof fetch, fileId)
+      await controller.open()
+      controller.leaving()
+      expect(calls.filter(call => call.method === 'PUT')).toEqual([])
+      expect(controller.changed([mark()])).toBe(true)
+      controller.leaving()
+      expect(calls.filter(call => call.method === 'PUT')).toEqual([{ method: 'PUT', keepalive: true, body: { marks: [expect.objectContaining({ id: mark().id })], rev: 4, ...(fileId ? { expectedFileId: fileId } : {}) } }])
+      await controller.sync()
+      expect(calls[calls.length - 1]).toMatchObject({ method: 'PUT', body: { rev: 4 } })
+      controller.dispose()
+    }
+  })
   it('hides hash-only marks when the owner file generation is missing', () => {
     writeLabHighlights([mark()]); trust()
     guardOwnTextMarks(HEX)

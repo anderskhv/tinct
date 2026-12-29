@@ -226,7 +226,7 @@ async function submitAuth(event: SubmitEvent) {
   try {
     const values = credentials()
     if (mode === 'signin') {
-      if (!looksLikeEmail(values.email)) throw new Error('Please enter your email address.')
+      if (!looksLikeEmail(values.email)) throw new Error(values.email ? 'Please check your email address.' : 'Please enter your email address.')
       trackFunnel('signup_started', { method: 'email_code' })
       rememberSignupConsent(emailOptIn?.checked === true)
       await sendCode(values.email, 'code')

@@ -584,6 +584,8 @@ describe('labKeyboardPageDirection', () => {
     expect(labKeyboardPageDirection('ArrowRight')).toBe(1)
     expect(labKeyboardPageDirection('PageDown')).toBe(1)
     expect(labKeyboardPageDirection(' ')).toBe(1)
+    expect(labKeyboardPageDirection(' ', true)).toBe(-1)
+    expect(labKeyboardPageDirection('ArrowRight', true)).toBe(1)
     expect(labKeyboardPageDirection('ArrowLeft')).toBe(-1)
     expect(labKeyboardPageDirection('PageUp')).toBe(-1)
     expect(labKeyboardPageDirection('Enter')).toBeNull()

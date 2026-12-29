@@ -42,7 +42,8 @@ export function emailCodeErrorMessage(error: unknown): string | null {
   if (message.includes('error sending magic link email') || message.includes('error sending confirmation email')) {
     return 'We couldn’t send your code. Try again later or continue with Google.'
   }
-  if (code === 'otp_expired' || message.includes('expired')) return 'That code has expired. Send a new one.'
+  // Supabase gives one answer for a mistyped code and an old one.
+  if (code === 'otp_expired' || message.includes('expired')) return 'That code did not work, or it has expired. Check it, or send a new one.'
   if (code === 'otp_disabled' || message.includes('signups not allowed for otp')) return 'We could not send a code to that address. Check it, or continue with Google.'
   if (message.includes('token') && (message.includes('invalid') || message.includes('not found'))) return 'That code did not work. Check it, or send a new one.'
   if (code === 'validation_failed' || message.includes('invalid format') || message.includes('unable to validate email')) return 'Please check your email address.'
