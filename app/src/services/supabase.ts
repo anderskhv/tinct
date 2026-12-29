@@ -6,6 +6,7 @@ import { createClient, navigatorLock, type SupabaseClient } from '@supabase/supa
 import { createBrowserAuthStorage } from './browserAuthStorage'
 import { serializeBrowserAuthLock } from './browserAuthLock'
 import { leavingAwareFetch } from './leavingFetch'
+import { watchForDeletedAccount } from './accountDeleted'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || ''
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
@@ -31,6 +32,7 @@ function createSupabaseClient(): SupabaseClient | null {
 }
 
 export const supabase = createSupabaseClient()
+if (supabase && typeof window !== 'undefined') watchForDeletedAccount(window)
 // The native root immediately redirects to the bundled library. Starting an
 // async callback handler on that outgoing document creates competing redirects
 // with the library/account page that is already loading.

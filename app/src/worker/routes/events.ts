@@ -19,6 +19,7 @@
  * `x-tinct-check: 1` (automated checks) gets `internal: true` on every row, so
  * metrics can leave it out while checks can still see their events land.
  */
+import { AccountDeletedError } from '../lib/deletedAccounts'
 import { REQUESTABLE_LANGUAGES } from '../../social/readingLanguages'
 import { corsHeaders, jsonResponse } from '../lib/responses'
 import { isValidUUID } from '../lib/security'
@@ -252,7 +253,11 @@ export async function handleEvents(
       try {
         const user = await verifyUser(env, request)
         userId = user && isValidUUID(user.id) ? user.id : null
-      } catch { userId = null }
+      } catch (error) {
+        // Kept without its name, a deleted account's event would still carry its device.
+        if (error instanceof AccountDeletedError) return
+        userId = null
+      }
     }
     const rows = buildAnalyticsRows(parsed, ua, userId, { internal, social: env.SOCIAL_FRIENDS === '1' && env.SOCIAL_PROFILES === '1' })
     if (rows) await writeAnalyticsRows(env, rows)

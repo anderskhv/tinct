@@ -18,6 +18,7 @@
  *
  * Every call resolves (never throws).
  */
+import { tellOtherTabs } from '../services/accountDeleted'
 import { LAB_CATALOGUE_URL } from '../../public/lab/library-model.js'
 import { accountLabPositionRecord, type LabPositionState } from '../lab/labPosition'
 import { fetchLabPositionCloud, readLabPositionLocal } from '../lab/labPositionStore'
@@ -176,7 +177,9 @@ export async function deleteOwnAccount(token: string, userId: string, fetchImpl:
       body: JSON.stringify({ confirm: ACCOUNT_DELETE_CONFIRM, userId }),
     })
     const data = await res.json().catch(() => ({})) as { deleted?: unknown }
-    return res.ok && data.deleted === true
+    if (!res.ok || data.deleted !== true) return false
+    tellOtherTabs(userId)
+    return true
   } catch {
     return false
   }
