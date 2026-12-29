@@ -133,7 +133,7 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
         // A busy machine writes later: up to four seconds more, with no hand on the page.
         // Nor is a page still turning read: its words are covered, and its place is the one before.
         const settling = () => (step.saved !== step.at && !/^1:0:0$/.test(step.at)) || step.words <= 10 || step.at === steps.at(-1).at
-        for (let wait = 0; wait < 20 && settling(); wait++) { await page.waitForTimeout(200); step = { ...await look(reader, id), waited: (wait + 1) * 200 } }
+        for (let wait = 0; wait < 20 && settling(); wait++) { await page.waitForTimeout(200); step = { ...await look(reader, id).catch(async () => { reader = await readerOf(page); return look(reader, id) }), waited: (wait + 1) * 200 } }
         steps.push(step)
         if (!/^1:0:0$/.test(step.at)) { text++; read.push(step); if (step.saved !== step.at) late++ }
       }
@@ -145,7 +145,7 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
       const last = steps.at(-1), url = reader.url()
       await page.goto(url); await readerReady(page); await page.waitForTimeout(2000)
       let again = await look(page, id)
-      for (let wait = 0; wait < 40 && again.words <= 10; wait++) { await page.waitForTimeout(200); again = await look(page, id) }
+      for (let wait = 0; wait < 40 && again.words <= 10; wait++) { await page.waitForTimeout(200); again = await look(page, id).catch(() => again) }
       say(again.at === last.at && again.words > 10, `${tag}: reopened where it was`, { last, again })
       say(!errors.length, `${tag}: no page errors`, errors)
     } catch (error) { say(false, `${tag}: ran to its end`, [String(error).slice(0, 300), page.url()]); if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `${tag.replace(/[ ,]+/g, '-')}.png`) }).catch(() => {}) }
