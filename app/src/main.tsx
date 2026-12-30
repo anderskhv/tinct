@@ -29,6 +29,7 @@ import { hasOpeningEntry } from './lab/firstVisitHistory'
 import { linkCutShort } from './lab/linkCutShort'
 import { lastBookTakenOffShelf, readerNamesNoBookToOpen } from './lab/removedLastBook'
 import { continueLatestDestination } from './lab/continueLatest'
+import { phoneOwnStartDestination } from './lab/phoneOwnStart'
 import './index.css'
 import { loadDesktopExperience } from './desktopCommands'
 import { installStaleChunkRecovery } from './utils/staleChunkRecovery'
@@ -155,11 +156,16 @@ async function begin() {
   const libraryReader = Root === LabApp && !userBookHex
   // Free reading mode (lab/freeMode/freeMode.ts) is the shared reader as a guest, never the margin preview.
   const sharedEntry = (sharedReader || FREE_MODE) && libraryReader
-  // Desktop /reader with no book: an own PDF/EPUB read later than the registered
-  // book opens instead, decided before anything paints (lab/continueLatest.ts).
-  // Phones and the native app keep today's reader.
-  const latestWait = libraryReader && !isCapacitor && !(newReader && hasOpeningEntry()) && !linkCutShort()
-    ? continueLatestDestination({ pathname, search: sharedReader ? sharedReaderContinueSearch(window.location.search) : window.location.search }).catch(() => null)
+  // /reader with no book: an own PDF/EPUB read later than the registered book
+  // opens instead, decided before anything paints. Desktop asks this device and
+  // the account (lab/continueLatest.ts); phones and the native app ask only this
+  // device, and a newer place from another device is offered once the reader is
+  // open (lab/phoneOwnStart.ts; Anders, 30 Dec 2026).
+  const latestSearch = sharedReader ? sharedReaderContinueSearch(window.location.search) : window.location.search
+  const latestWait = libraryReader && !(newReader && hasOpeningEntry()) && !linkCutShort()
+    ? (isCapacitor || phoneSurface()
+      ? phoneOwnStartDestination({ pathname, search: latestSearch })
+      : continueLatestDestination({ pathname, search: latestSearch })).catch(() => null)
     : null
   // Books readers added (pd-…) are registered before the reader reads the registry; bounded wait.
   const publicBooksWait = libraryReader ? preparePublicBooksForReader() : null

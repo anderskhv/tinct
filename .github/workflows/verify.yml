@@ -1196,6 +1196,12 @@ jobs:
       - name: A recording whose download fails is loaded again, and the voice goes on (Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-narration-download-fails.mjs
+      # 29 Dec 2026 (Anders): the voice says a chapter's number and name before its first sentence, made on request.
+      # Mid-chapter Play unannounced; on into the next chapter, Play at a chapter's start and after a jump: announcement,
+      # rest, first sentence; a failed announcement never stops the book.
+      - name: A chapter's announcement before its first sentence, never mid-chapter, never in the way (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-chapter-announcement.mjs
       # Same day: "my first book opening on phone was rather choppy, my second one was smooth", and the same asked for the
       # desktop. Behind ?opening=2, a first opening in a fresh profile and a later one, on the phone and in the desktop's
       # Book and Scroll modes: the book does not move before the reader is laid out, and under the motion nothing comes
@@ -1230,12 +1236,18 @@ jobs:
       - name: A book taken off the shelf opens as a new book from the library and links, /reader does not continue it; Contents and Notebook keep what was read (Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-removed-book-starts-fresh.mjs
+      - name: On a phone the own book read last opens first; one read on another device is offered, never jumped to (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-own-book-first-phone.mjs
       - name: Refresh keeps the title and first two turns on phone and desktop
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-first-refresh.mjs
       - name: '"Finding your place" always ends and keeps the newer place (Chromium, WebKit)'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-finding-place.mjs
+      - name: Read aloud never saves over a newer place another tab stored (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        run: node scripts/check-voice-newer-place.mjs
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') && matrix.shard == 6 }}
         working-directory: .

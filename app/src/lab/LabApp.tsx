@@ -72,6 +72,7 @@ import { useSwipeDownClose } from './useSwipeDownClose'
 import { flushSync } from 'react-dom'
 import { readerPreviewSearch } from '../../public/lab/library-model.js'
 import { sharedReaderDestination } from './sharedReader/sharedReaderFlag'
+import { phoneOwnElsewhere } from './phoneOwnStart'
 import { ContinuousReader } from './sharedReader/ContinuousReader'
 import { BookScrollReader, type BookScrollControl } from './sharedReader/BookScrollReader'
 import { BOOK_SCROLL_DEVICE_KEY, bookScrollSwitch, bookScrollUnit } from './sharedReader/bookScroll'
@@ -287,7 +288,7 @@ import { LabSavePlaceWelcome, SavePlaceContext, type SavePlaceReader } from './L
 import { markWelcomeBackSeen, previousReadingAtThisLoad, readSavePlace, welcomeBackDue } from './labSavePlace'
 import { isGuestAiUsedUpNotice } from './labCompanion'
 import { clearLabAiActionCount, labCurrentPath, labSignInHref, type LabAccountPromptRequest } from './labAccountPrompt'
-import { narrationBridgeUrls, useLabListen, type NextChapterAudio } from './useLabListen'
+import { narrationBridgeUrls, openingCueOutcome, useLabListen, type NextChapterAudio } from './useLabListen'
 import { labComparePassagePages, mapLabCompareAnchor, mapLabCompareEnd, type LabCompareAnchor } from './labCompare'
 import { buildVerseAlignment, needsVerseAlignment } from './labVerseAlignment'
 import {
@@ -1208,6 +1209,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // "Continue from chapter 5": another device moved this book back a chapter or more; the place this device had
   // read to is offered on the page the reader lands on, until they read on from there (labFurtherPlace.ts).
   const [furtherPlace, setFurtherPlace] = useState<FurtherPlace | null>(null)
+  // An own book read on another device after the place this phone opened (phoneOwnStart.ts): offered as one quiet
+  // line, never followed. Only its address is held; it goes nowhere but the page opened from the line.
+  const [ownElsewhere, setOwnElsewhere] = useState<string | null>(null)
+  useEffect(() => {
+    const check = source || userBook ? null : phoneOwnElsewhere()
+    if (!check) return
+    let live = true
+    void check.then(found => { if (live && found) setOwnElsewhere(found.href) })
+    return () => { live = false }
+    // Asked once, for the page this phone opened at its start.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const furtherPlaceSeenRef = useRef(false)
   // "Back to reading" after a Notebook jump: an offer made right after the jump.
   // It leaves when tapped, when the reader goes somewhere else on purpose
@@ -2123,15 +2136,77 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }, { signal, authToken: token })
   }, [bookTransition, narrationVoice, authToken, listenSource.bookId, listenSource.chapterNumber, prefs.primaryEdition])
   const nextChapterRequestsRef = useRef(0)
+  // The spoken chapter announcement ("Chapter 1. Loomings."): asked for by chapter, never by words; the server builds
+  // them from the book's chapter list (an own book's from its number and title on this device). Answers are kept here
+  // beside the warmed openings, so a chapter warmed as the one before ran out starts with it at once.
+  const announcementsRef = useRef(new Map<string, NarrationParagraphResult[]>())
+  const keepAnnouncement = useCallback((key: string, results: NarrationParagraphResult[]) => {
+    const cache = announcementsRef.current
+    cache.delete(key)
+    cache.set(key, results)
+    while (cache.size > 8) cache.delete(cache.keys().next().value!)
+  }, [])
+  const announcesChapters = ownNarration || narrationInfo?.provider === 'grok'
+  /** The chapter the voice went on into by itself (the chapter before ran out), until the reader goes elsewhere. */
+  const arrivedByVoiceRef = useRef<number | null>(null)
+  /**
+   * The Bible's between-books line ("Next book: Exodus.") was just heard before `chapter`: its announcement is then only
+   * "Chapter 1." (Anders, 29 Dec 2026); jumped to straight, it is "Exodus 1.". The server checks the line exists.
+   */
+  const afterBookTransition = (chapter: number, byVoice: boolean) => {
+    if (!byVoice || privateBook || listenSource.bookId !== 'bible') return false
+    const at = listenSource.chapters.findIndex(item => item.number === chapter)
+    const previous = at > 0 ? listenSource.chapters[at - 1].number : undefined
+    return previous != null && bibleBookTransition('bible', listenSource.chapters, previous)?.nextChapter === chapter
+  }
+  const announcementKey = (bookId: string, edition: string, chapter: number, voice: string | null, after: boolean) =>
+    `${warmedNarrationKey(bookId, edition, chapter, voice)}${after ? '|after-book-transition' : ''}`
+  const narrationOpeningEnsure = useCallback(async (signal: AbortSignal) => {
+    const context = narrationContextRef.current
+    if (!context.voice) return []
+    const token = authToken ?? await readSupabaseAccessToken()
+    if (signal.aborted) return []
+    if (privateBook) {
+      const bookHex = userBookHex(context.bookId)
+      const title = listenSource.chapters.find(chapter => chapter.number === context.chapter)?.title
+      if (!bookHex || !title || listenSource.chapterNumber !== context.chapter) return []
+      return ensureOwnNarration({
+        bookHex, voice: context.voice, paragraphs: [],
+        announce: { number: context.chapter, title, opening: (context.paragraphs[0] ?? '').slice(0, 600) },
+      }, { signal, authToken: token })
+    }
+    const after = afterBookTransition(context.chapter, arrivedByVoiceRef.current === context.chapter)
+    return ensureNarration({
+      kind: 'chapter-announcement', bookId: context.bookId, editionKey: context.editionKey,
+      chapter: context.chapter, voice: context.voice, paragraphs: [{ index: 0 }], mode: 'next',
+      ...(after ? { after: 'book-transition' as const } : {}),
+    }, { signal, authToken: token })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authToken, privateBook, listenSource.bookId, listenSource.chapters, listenSource.chapterNumber])
+  const openingCue = useMemo(() => (announcesChapters ? {
+    ensure: narrationOpeningEnsure,
+    prepared: () => {
+      const c = narrationContextRef.current
+      const after = afterBookTransition(c.chapter, arrivedByVoiceRef.current === c.chapter)
+      return announcementsRef.current.get(announcementKey(c.bookId, c.editionKey, c.chapter, c.voice, after)) ?? null
+    },
+    onResult: (results: NarrationParagraphResult[]) => {
+      const c = narrationContextRef.current
+      const after = afterBookTransition(c.chapter, arrivedByVoiceRef.current === c.chapter)
+      keepAnnouncement(announcementKey(c.bookId, c.editionKey, c.chapter, c.voice, after), results)
+    },
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  } : undefined), [announcesChapters, narrationOpeningEnsure, keepAnnouncement, listenSource.bookId, listenSource.chapters])
   const narrationOption = useMemo(
     () => ((narrationApplies || ownNarration) && narrationVoice ? {
       voice: narrationVoice, ensure: narrationEnsure, prepared: narrationPrepared,
       // Own books are cut as the own-book route cuts them (English rules).
       language: editionNarrationLanguage ?? 'en',
       endingCue: bookTransition ? { text: bookTransition.text, ensure: narrationEndingEnsure } : undefined,
+      openingCue,
       nextChapterRequests: nextChapterRequestsRef,
     } : null),
-    [narrationApplies, ownNarration, narrationVoice, narrationEnsure, narrationPrepared, bookTransition, narrationEndingEnsure, editionNarrationLanguage],
+    [narrationApplies, ownNarration, narrationVoice, narrationEnsure, narrationPrepared, bookTransition, narrationEndingEnsure, editionNarrationLanguage, openingCue],
   )
   /** Nothing can be heard here: the player refuses to start, and Listen from here's gutter ▶ is never offered. */
   const listenPlaybackUnavailable = (privateBook && !ownNarration) || Boolean(temporaryHold) || (narrationInfo?.provider === 'grok' && streamedNarrationEdition ? !narrationOption : narrationOption || retainedBella ? false : audioUnavailable)
@@ -2223,6 +2298,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       cache.set(key, results)
       while (cache.size > 4) cache.delete(cache.keys().next().value!)
     },
+    // The next chapter's announcement is asked for with its first sentences, and kept for its start.
+    // Warmed only for the voice going on into it: after a between-books line, "Chapter 1.".
+    announce: announcesChapters && narrationVoice ? async (target, signal, token) => ensureNarration({
+      kind: 'chapter-announcement', bookId: listenSource.bookId, editionKey: prefs.primaryEdition,
+      chapter: target, voice: narrationVoice, paragraphs: [{ index: 0 }], mode: 'next',
+      ...(afterBookTransition(target, true) ? { after: 'book-transition' as const } : {}),
+    }, { signal, authToken: token }) : undefined,
+    onAnnouncement: (target, results) => keepAnnouncement(announcementKey(listenSource.bookId, prefs.primaryEdition, target, narrationVoice, afterBookTransition(target, true)), results),
     speed: listen.speed,
     requestsOut: () => listen.requestsOut() + listen.placesWaiting(),
     requestRef: nextChapterRequestsRef,
@@ -2451,6 +2534,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     },
   })
   const { initialPositionResolved, biblicalBook, readPositionState } = positionSync
+  // Before the reader moves on to another chapter by itself (the voice reading on, a turn past the last page, the book
+  // scroll reaching a chapter): a newer place is on its way, or another tab on this device stored one in this book that
+  // this tab has not taken in yet. The latter is taken and shown now. Either way the reader does not move on: moving on
+  // is written as a chapter entered and would outrank that newer place (30 Dec 2026). A chapter chosen from Contents,
+  // or a book opened, is still the reader's own choice and is written as it is.
+  const newerPlaceFirstRef = useRef<() => boolean>(() => false)
+  newerPlaceFirstRef.current = () => movingToNewerPlaceRef.current() || (!userBook && positionSync.followNewerStoredPlace())
   // A user book's place: the same tuple, kept on this device under the same
   // suspensions, and saved a moment later to the reader's private copy in
   // their account (userBook/ownSync.ts: never the shared position stores),
@@ -2741,6 +2831,26 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userBook, positionSync.markChapterFinished])
   const initialResolving = !initialPositionResolved || remoteResumePending
+  const ownElsewhereShown = !!ownElsewhere && !initialResolving && !readerLoadError && !contentsTarget && !tocOpen && !listen.playing
+  // The old reader's button withdraws as the new reader's line does (R-151): once the reader turns on from the page
+  // it appeared on. The page settling on its restored place is not the reader's move (interactionCountRef).
+  const ownElsewhereSeenRef = useRef<{ key: string; interactions: number } | null>(null)
+  useEffect(() => {
+    if (nr || !ownElsewhereShown) return
+    const key = `${book.bookId || 'bible'}:${book.chapterNumber}:${readingPageIndex}`
+    const seen = ownElsewhereSeenRef.current
+    if (!seen) { ownElsewhereSeenRef.current = { key, interactions: interactionCountRef.current }; return }
+    if (seen.key === key) return
+    if (interactionCountRef.current === seen.interactions) { seen.key = key; return }
+    setOwnElsewhere(null)
+  })
+  const openOwnElsewhere = () => {
+    const href = ownElsewhere
+    if (!href) return
+    setOwnElsewhere(null)
+    notePlace('hide')
+    pageLocation().assign(sharedReader ? sharedReaderDestination(href) : href)
+  }
   // The place on screen for the new reader's late-move offer (nrNoteLateMove): kept only once the page has settled.
   useEffect(() => {
     if (!newReader) return
@@ -6425,8 +6535,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [book.bookId, bookEditions, cancelNrChapterTurn, dismissFailedChapter, enterChapter, holdContinuousPlace, listen.playing, tocOpen, prefs.compareEdition, prefs.compareOpen, prefs.primaryEdition, audioEditionKey])
 
   const goToChapter = useCallback(async (number: number, landing: 'start' | 'end', preserveAudioSession = false, continuation?: { paragraphIndex: number; wordIndex: number }, scrolledInto = false, onEntered?: () => void) => {
+    // A chapter the reader chose is not one the voice went on into.
+    if (!preserveAudioSession) arrivedByVoiceRef.current = null
     // The old text's scroll is not a chosen chapter.
-    if (scrolledInto && movingToNewerPlaceRef.current()) return
+    if (scrolledInto && newerPlaceFirstRef.current()) return
     cancelNrChapterTurn()
     dismissFailedChapter()
     if (!scrolledInto) holdContinuousPlace()
@@ -6549,19 +6661,24 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       ...(warmedNarrationRef.current.get(warmedNarrationKey(scope.bookId, scope.editionKey, next, scope.voice)) ?? []),
     ]
     const urls = narrationBridgeUrls(results)
-    return urls.length > 0 ? { chapterNumber: next, urls } : null
+    // Its announcement first, when it is made already (the opening then plays as the chapter itself would start).
+    const announced = openingCue ? announcementsRef.current.get(announcementKey(scope.bookId, scope.editionKey, next, scope.voice, afterBookTransition(next, true))) : undefined
+    const cue = announced ? openingCueOutcome(announced) : null
+    if (urls.length === 0) return null
+    return cue?.status === 'ready' ? { chapterNumber: next, urls: [cue.url, ...urls], announced: true } : { chapterNumber: next, urls }
   }
 
   audioChapterCompleteRef.current = () => {
     const next = nextLabChapter(book.chapters, book.chapterNumber)
+    // The voice reading on is not a chosen chapter: it ends here, and the newer place opens when its text comes. Asked
+    // first, so the chapter finished below is saved with the newer place taken in, never with the page left behind.
+    const newerFirst = next != null && newerPlaceFirstRef.current()
     // Hearing a chapter out is finishing it, same as turning past the last
     // page — on the book's final chapter too, where there is nothing to open.
     if (!temporaryHold) markChapterFinished(book.chapterNumber)
     // The new reader: the last word of the book has been read; the ribbon says so (N-46).
     if (next == null && newReader) setNrBookEnded(true)
-    if (next == null) return false
-    // The voice reading on is not a chosen chapter: it ends here, and the newer place opens when its text comes.
-    if (movingToNewerPlaceRef.current()) return false
+    if (next == null || newerFirst) return false
     if (nextChapterOpening?.chapterNumber === next && readingPage) {
       const endedChapter = book.chapterNumber
       setCarriedEnding({
@@ -6575,6 +6692,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onNote={pill => openChapterNoteRef.current(endedChapter, pill)} />,
       })
     } else setCarriedEnding(null)
+    arrivedByVoiceRef.current = next
     void goToChapter(next, 'start', true)
     return true
   }
@@ -6709,8 +6827,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (continuousReader && !chapterCoverTitle) {
       countContinueTurn()
       const next = nextLabChapter(book.chapters, book.chapterNumber)
+      const newerFirst = next != null && newerPlaceFirstRef.current()
       if (!temporaryHold) markChapterFinished(book.chapterNumber)
-      if (next != null) void goToChapter(next, 'start')
+      if (next != null && !newerFirst) void goToChapter(next, 'start')
       return
     }
     // A head-first map on screen: the page turned to must be laid out exactly. The paginator's pages closed so far
@@ -6775,10 +6894,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     trackFunnelOnce('first_page_turn', { book_id: book.bookId || 'bible' }, book.bookId || 'bible')
     const next = nextLabChapter(book.chapters, book.chapterNumber)
+    // A turn past the last page of a page another tab has since read beyond: that newer place is shown instead.
+    const newerFirst = next != null && newerPlaceFirstRef.current()
     // Turning past the last page finishes the chapter — on the book's final
     // chapter too, so the library can show the book as finished without
     // depending on a reading-memory session that may since have been pruned.
     if (!temporaryHold) markChapterFinished(book.chapterNumber)
+    if (newerFirst) return
     if (next != null) {
       // Only consume text actually painted on the outgoing right leaf.
       // The target is a source-word anchor, never a guessed page offset.
@@ -11200,6 +11322,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       }
       return { id: `further:${furtherPlace.fromChapter}`, kind: 'further-place' as const, statement: nrPhone ? [] : [ui('nr.place.further')], action: nrContinueAction(name, go) }
     })(),
+    ownElsewhereShown && !notebookCard && !mobileCompareActive && { id: 'own-book', kind: 'own-book' as const, statement: [ui('nr.place.ownElsewhere')],
+      action: { template: ui('nr.place.continueOwn'), onAct: openOwnElsewhere } },
     nrRecentShown && recentChapterReturn && { id: `recent:${book.chapterNumber}`, kind: 'last-position', statement: [],
       action: { template: ui('nr.place.lastPosition'), onAct: () => openContentsPassage({ chapterNumber: book.chapterNumber, paragraphIndex: recentChapterReturn.paragraphIndex, wordIndex: recentChapterReturn.wordIndex }) } },
     nrNotebookShown && notebookReturn && { id: `notebook:${notebookReturn.chapterNumber}:${notebookReturn.paragraphIndex}`, kind: 'back-to-reading', statement: [],
@@ -11228,6 +11352,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (nrNotice.kind === 'checkout-cancelled') setCheckoutCancelled(false)
     else if (nrNotice.kind === 'late-place') setNrLate(null)
     else if (nrNotice.kind === 'further-place') setFurtherPlace(null)
+    else if (nrNotice.kind === 'own-book') setOwnElsewhere(null)
     else if (nrNotice.kind === 'welcome-back') closeWelcomeBack()
     else if (nrNotice.kind === 'back-to-reading') setNotebookReturn(null)
   })
@@ -12764,6 +12889,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           openContentsPassage(notebookReturn)
           setNotebookReturn(null)
         }}>Back to reading</button>
+      )}
+      {!nr && ownElsewhereShown && (
+        <button type="button" className="lab-back-to-audio" data-testid="lab-continue-own" onClick={openOwnElsewhere}>Continue your book</button>
       )}
       {!nr && furtherPlaceShown && furtherPlace && (
         <button type="button" className="lab-back-to-audio" data-testid="lab-continue-further" onClick={() => {

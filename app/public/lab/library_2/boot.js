@@ -286,6 +286,48 @@ try {
     }
   }
 } catch { document.documentElement.style.visibility = ''; }
+// On a phone, the reader's own book read last opens first (Anders, 30 Dec 2026; src/lab/phoneOwnStart.ts): when this
+// device kept an own-book place in the last three days, later than the registered book's, home goes to /reader, which
+// opens that book after checking it is this account's (an own book's id never goes into the URL from here). Sign-out
+// clears every own-book place (clearLocalUserData), so the places here are the signed-in reader's; the reader checks
+// again. Desktop keeps the shortcut above as it was.
+try {
+  const params = new URLSearchParams(location.search);
+  const home = location.pathname === '/' || location.pathname === '/index.html';
+  const nav = typeof navigator === 'undefined' ? null : navigator;
+  const phone = (!!nav && /iPhone|iPod|Android.+Mobile/i.test(nav.userAgent || '')) || (typeof innerWidth === 'number' && innerWidth <= 430)
+    || (typeof matchMedia === 'function' && matchMedia('(max-width: 899px), ((max-width: 1024px) and (orientation: portrait))').matches);
+  if (home && phone && !['book','view','demo','preview'].some(key => params.has(key))) {
+    const userId = signedInUser();
+    if (userId) {
+      const position = JSON.parse(localStorage.getItem('tinct-lab-position') || 'null');
+      const place = position?.owner === userId ? position?.books?.[position.lastSettledBookId] : null;
+      const registered = place ? Math.max(position?.lastSettledAt || 0, place.updatedAt || 0) : 0;
+      let own = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i) || '';
+        const match = /^tinct-addbook:(place|pos:pdf|pos:epub):([0-9a-f]{8,64})$/.exec(key);
+        if (!match) continue;
+        const kept = JSON.parse(localStorage.getItem(key) || 'null');
+        const at = match[1] === 'place' ? kept?.updatedAt : kept?.at;
+        const hidden = Number(localStorage.getItem('tinct-addbook:table-hidden:' + match[2]));
+        if (typeof at === 'number' && Number.isFinite(at) && !(hidden > 0 && hidden >= at)) own = Math.max(own, at);
+      }
+      const now = Date.now();
+      if (own > registered && own <= now && now - own <= 3 * 24 * 60 * 60 * 1000) {
+        document.documentElement.style.visibility = 'hidden';
+        const resume = new URLSearchParams();
+        for (const key of ['newReader', 'sharedReader']) {
+          const value = params.get(key);
+          if (value === '1' || value === '0') resume.set(key, value);
+        }
+        const query = resume.toString();
+        location.replace('/reader' + (query ? '?' + query : ''));
+        return;
+      }
+    }
+  }
+} catch { document.documentElement.style.visibility = ''; }
 const d=document.documentElement;
 // A linked book may have a server-rendered, unbound painting. Reserve its footprint
 // until the bound canvas is ready. This hint never changes reader activation.
