@@ -344,6 +344,26 @@ For non-trivial bugs:
 4. Build and verify before reporting done.
 5. If two attempts fail, stop and instrument instead of trying a third guess.
 
+## Smooth releases (Anders, 2026-12-30)
+
+"I want smooth releases." On 30 Dec 2026 two releases rolled back for reasons that had nothing to do with their code: R3 hit the 60/min narration rate limit, and R4 ran out of the daily listening allowance for Tinct's own checks (12 h). The next deploys would have waited hours for a reset. A release must never be stopped by our own caps, our own runners or our own test bookkeeping.
+
+**1. Pre-flight before every merge to `main`.** The release owner writes, in the bundle PR, the headroom each production check will need, for one full acceptance (every check group, both browsers):
+- every rate limit and per-day pool that check traffic (`x-tinct-check: 1`) touches: narration ensure per minute, the check listening pool (`rl:listen-trial:<day>:check`), guest/check AI budgets, email and lifecycle limits, and any new one in `src/worker`;
+- today's usage so far, from deploy runs already made today.
+
+If any lacks headroom, fix it **in the same bundle**. Never merge into a known wall, and never wait for a daily reset.
+
+**2. Our checks are never throttled by product caps.** Check-only pools are sized for a heavy release day (at least 6 full acceptances plus scheduled audits). Any new cap, rate limit or budget in the Worker must say how check traffic is treated: exempt, or its own pool sized as above. It needs a unit test. Raising a *check-only* pool is a release-plumbing fix, not a threshold change. Reader- and guest-facing limits still need Anders.
+
+**3. One bundle, not a queue.** When Anders says ship, everything with green CI goes out in one bundle: one merge, one deploy, one acceptance. Split a bundle only for a stated risk, such as a migration, a payment or email change, or a reading-position change. Serial deploys multiply runner waits, pool usage and rollback chances.
+
+**4. Runners first.** Before merging, cancel queued PR `verify` runs that aren't part of the bundle, so acceptance gets runners at once. Each bundle's own CI covers them later. Push once; no speculative pushes while a release is in flight.
+
+**5. Rollbacks not caused by code get fixed, not waited out.** If a rollback's cause is a cap, a runner or test bookkeeping, fix that cause and re-release the same bundle at once. Never re-run acceptance jobs on a rolled-back run: production serves the previous version, so they would test the wrong release. Start a fresh deploy.
+
+**6. Known local-load timing tests** (e.g. the epub "converts in reasonable time" test) are judged by running them alone on the same head. A pass alone plus a pass on `main` is the evidence; the threshold is never changed.
+
 ## Tests this changes (approved by Anders 2026-12-30)
 
 Part of every code change and every release. It exists because release 5 (spoken chapter names, 30 Dec 2026) was rolled back twice: the change made a chapter name play before the text, and an audio acceptance check still assumed the first request was text. Nobody asked which checks the change would break until production did.
