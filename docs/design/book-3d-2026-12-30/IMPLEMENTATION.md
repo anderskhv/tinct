@@ -42,3 +42,19 @@ Not built. Example: today is Genesis 1-3, then Psalm 46, and you see where you a
 - The book already moves over for chat, in Book and Scroll: the 3D page follows `--nr-book-x` and `--nr-book-w`, whatever sets them. A left dock sets the same two values from the other side.
 - To decide then: which one gives way when chat is open too and the window is narrow.
 - Phone and narrow iPad: a sheet from the plan's own button, not a column.
+
+## Other releases (checked 30 Dec, 23:25 UTC)
+- The next production bundle, [R7](https://github.com/anderskhv/tinct/pull/1266), shares no files with this work and merges cleanly. It raises our own daily listening allowance, which caused the last rollback. Let it go live first, then merge main in.
+- [#1183](https://github.com/anderskhv/tinct/pull/1183) and [#1184](https://github.com/anderskhv/tinct/pull/1184) (the flat book's page lift) touch the same reader area and already conflict with main. If they are to ship, do them after this.
+
+## State at 23:25 UTC
+| Area | Result |
+|---|---|
+| Unit tests on merged main | 11,683 passed |
+| Build, bundle check | pass |
+| Release checks with 3D off: s1, off, omarchy, panels, panel-shell, chat-dock, soft-leaf, audio, marking | pass (Chromium) |
+| margin-feedback, touch, desktop-book, opening, picture comparison | running |
+| Controls against today's reader, Book and Scroll | same, plus the light slider |
+| iPad, phone | five faults fixed on a side branch, being verified |
+| Load time, failure paths, rollback rehearsal | running |
+| Safari, a real iPad | not possible here |
