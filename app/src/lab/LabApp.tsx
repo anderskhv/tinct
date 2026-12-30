@@ -11160,6 +11160,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     action: { template: ui('nr.title.createOne'), href: nrSignInHref() },
   } : null
   nrPhoneReturnRef.current = nr && showPhoneChrome && !privateBook && !FREE_MODE ? (book.bookId || null) : null
+  // The End's way out (NrEndPage libraryIsDestination): free mode leaves for its own home, never the library.
   const nrLeave = () => {
     if (FREE_MODE) { notePlace('hide'); pageLocation().assign(FREE_MODE_HOME); return }
     handleSuperMenuSelect('library')
@@ -11253,7 +11254,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       token: signedIn && authUser && auth.session?.user.id === authUser.id ? auth.session.access_token : null }}
     onSummary={() => nrOpenBookCard('summary')}
     share={finishedCard ? { title: nrBookTitle, busy: finishedCard.busy, onShare: finishedCard.onShare } : null}
-    onLibrary={nrLeave} /> : null
+    onLibrary={nrLeave} libraryIsDestination={!FREE_MODE} /> : null
 
   // While the narration's ribbon stands at the book's end it is the end (F237, S5); The End's sheet follows once it is down.
   nrEndExtraRef.current = chapterNumber => nrEndSheetChapter != null && chapterNumber === nrEndSheetChapter && nrOpening && !nrRibbonUpRef.current ? <nrOpening.NrEndPage
@@ -11262,7 +11263,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       token: signedIn && authUser && auth.session?.user.id === authUser.id ? auth.session.access_token : null }}
     onSummary={() => nrOpenBookCard('summary')}
     share={finishedCard ? { title: nrBookTitle, busy: finishedCard.busy, onShare: finishedCard.onShare } : null}
-    onLibrary={nrLeave} /> : null
+    onLibrary={nrLeave} libraryIsDestination={!FREE_MODE} /> : null
 
   // The one quiet line under the book (rule 15.8, 12.2; R-146–R-154; N-51–N-53). Each line's own condition is
   // production's (the buttons it replaces below); R-154 picks one.
