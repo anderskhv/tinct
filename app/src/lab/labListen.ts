@@ -27,6 +27,12 @@ export interface LabAudioTitleClip {
   kind: 'title'
   file: string
   duration?: number
+  /**
+   * The spoken chapter announcement ("Chapter 1. Loomings.", chapterAnnouncement.ts), recorded on request: its
+   * absolute URL. Never a source word, a highlight, a reading place, or part of the chapter's progress or length.
+   */
+  url?: string
+  announcement?: boolean
 }
 
 export interface LabAudioParagraphClip {
