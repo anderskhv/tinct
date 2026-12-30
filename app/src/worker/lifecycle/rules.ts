@@ -5,6 +5,7 @@
  */
 
 import { PREMIUM_EXTENDED_UNTIL, PREMIUM_EXTENSION_FROM, TRIAL_RESET_AT, trialEndsAt as premiumTrialEndsAt } from '../lib/aiAllowance'
+import { FREE_PREMIUM_ENDING_DAYS } from '../../freePremiumNotice'
 
 export const HOUR = 3600 * 1000
 export const DAY = 24 * HOUR
@@ -21,11 +22,12 @@ export const KEEP_READING_MAX_IGNORED = 2
 /** The ended notice: day 30 from real sign-up. */
 export const TRIAL_DAYS = 30
 /**
- * The ending notice goes 4 days before free Premium really ends (Anders, 24 Dec
- * 2026: "a few days before"). Held by the 3-day rule or quiet hours it waits,
- * but never into the last 12 hours.
+ * The ending notice goes 3 days before free Premium really ends (Anders, 30 Dec
+ * 2026: first warnings on 2 January for 5 January; it was 4 days), the same
+ * window as the in-app note (src/freePremiumNotice.ts). Held by the 3-day rule
+ * or quiet hours it waits, but never into the last 12 hours.
  */
-export const FREE_PREMIUM_ENDING_MS = 4 * DAY
+export const FREE_PREMIUM_ENDING_MS = FREE_PREMIUM_ENDING_DAYS * DAY
 export const FREE_PREMIUM_ENDING_LAST_MS = 12 * HOUR
 /** A notice blocked by the 3-day rule waits, but not past this day. */
 export const TRIAL_ENDED_LAST_DAY = 36
@@ -147,7 +149,7 @@ export function trialResetAccount(facts: Pick<ReaderFacts, 'createdAt'>, now: nu
 
 /**
  * The Premium extension (lib/aiAllowance.ts PREMIUM_EXTENDED_UNTIL, 9 Nov 2026):
- * an account whose 30-day trial ends before 4 Jan 2027 keeps Premium until then,
+ * an account whose 30-day trial ends before 5 Jan 2027 10:00 UTC keeps Premium until then,
  * so the sign-up schedule of the ended notice would be wrong and it gets none,
  * as the reset's accounts. The ending notice reaches both groups: it counts back
  * from the real end (Anders, 24 Dec 2026).

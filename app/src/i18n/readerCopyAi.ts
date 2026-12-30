@@ -78,7 +78,7 @@ export const READER_COPY_AI = {
   'ai.planGotIt': { en: 'Got it', da: 'Forstået' },
   'ai.planEnding': { en: 'Free Premium ends on {date}', da: 'Gratis Premium slutter {date}' },
   'ai.planEndingBody': { en: 'Books and your notes stay free. Audiobooks, Ask, Talk and your own books are $5\u00a0a\u00a0month.', da: 'Bøger og dine noter er fortsat gratis. Lydbøger, Spørg, Tal og dine egne bøger koster $5\u00a0om\u00a0måneden.' },
-  'ai.planStayFree': { en: 'Continue on Free', da: 'Fortsæt gratis' },
+  'ai.planStayFree': { en: 'Stay on Free', da: 'Bliv på Gratis' },
   'ai.planKeepPremium': { en: 'Keep Premium', da: 'Behold Premium' },
   'ai.planEnded': { en: 'You are now on Free', da: 'Du er nu på Gratis' },
   'ai.planEndedBody': { en: 'Your books, place and notes are all here.', da: 'Dine bøger, din plads og dine noter er her alle sammen.' },
