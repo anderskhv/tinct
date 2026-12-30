@@ -6,7 +6,7 @@
 // 1. The panel is a surface: an opaque background of its own, and nothing of the library shows through it.
 // 2. The reason and Cancel lie inside the panel's box, readable, and touch no cover and no heading behind it.
 // 3. With the keyboard up (a smaller visualViewport, as iOS reports it), the panel, the reason and Cancel stay in
-//    the part of the screen that is still showing.
+//    the part of the screen that is still showing, also once the page has moved under the layer as iOS moves it.
 // Every /api call is answered here and nothing leaves the machine. Run after `npm run build`, from app/:
 //   node scripts/check-add-own-phone-error.mjs   (ADD_OWN_PHONE_SHOTS=<dir> writes screenshots)
 import { chromium, webkit } from '@playwright/test'
@@ -76,11 +76,13 @@ async function context(browser, origin, supabase, { engine }) {
   await c.addInitScript(() => {
     const real = window.visualViewport
     const fake = new EventTarget()
-    let height = null
-    for (const key of ['width', 'offsetLeft', 'offsetTop', 'pageLeft', 'pageTop', 'scale']) Object.defineProperty(fake, key, { get: () => real ? real[key] : (key === 'scale' ? 1 : key === 'width' ? innerWidth : 0) })
+    let height = null, pan = 0
+    Object.defineProperty(fake, 'offsetTop', { get: () => pan })
+    for (const key of ['width', 'offsetLeft', 'pageLeft', 'pageTop', 'scale']) Object.defineProperty(fake, key, { get: () => real ? real[key] : (key === 'scale' ? 1 : key === 'width' ? innerWidth : 0) })
     Object.defineProperty(fake, 'height', { get: () => height ?? (real ? real.height : innerHeight) })
     Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => fake })
-    window.__keyboard = h => { height = h == null ? null : innerHeight - h; fake.dispatchEvent(new Event('resize')) }
+    // `h`: the keyboard's height; `by`: how far iOS has panned the visible part down the layout viewport.
+    window.__keyboard = (h, by = 0) => { height = h == null ? null : innerHeight - h; pan = h == null ? 0 : by; fake.dispatchEvent(new Event('resize')); fake.dispatchEvent(new Event('scroll')) }
   })
   return c
 }
@@ -89,9 +91,10 @@ const inside = (a, b) => a.x >= b.x - 0.5 && a.r <= b.r + 0.5 && a.y >= b.y - 0.
 const fmt = r => `[${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.w)}x${Math.round(r.h)}]`
 
 /** Covers and headings of the library still on the screen, with what is drawn at the centre of each. */
-const behind = page => page.evaluate(() => [...document.querySelectorAll('#shelves h2, #shelves h3, .book-card img, .book-cover, #shelves img')]
-  .map(el => { const r = el.getBoundingClientRect(); return { name: `${el.tagName.toLowerCase()}.${String(el.className || '').split(' ')[0]} "${(el.textContent || el.alt || '').trim().slice(0, 20)}"`, x: r.x, y: r.y, r: r.right, b: r.bottom, w: r.width, h: r.height } })
-  .filter(r => r.w > 4 && r.h > 4 && r.b > 0 && r.y < innerHeight))
+// Only the part of each still showing counts: the visual viewport, above the keyboard if it is up.
+const behind = page => page.evaluate(() => [...document.querySelectorAll('#shelves h2, #shelves .card-wrap')]
+  .map(el => { const r = el.getBoundingClientRect(), y = Math.max(r.y, visualViewport.offsetTop), b = Math.min(r.bottom, visualViewport.offsetTop + visualViewport.height); return { name: `${el.tagName.toLowerCase()}.${String(el.className || '').split(' ')[0]} "${(el.textContent || '').trim().slice(0, 20)}"`, x: r.x, y, r: r.right, b, w: r.width, h: b - y } })
+  .filter(r => r.w > 4 && r.h > 4))
 const overlaps = (a, b) => a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b
 
 async function check(page, engine, phase) {
@@ -115,8 +118,10 @@ async function check(page, engine, phase) {
     const hit = await page.evaluate(({ x, y }) => { const el = document.elementFromPoint(x, y); return el ? !!el.closest('.own-file-dialog') : false }, { x: r.x + Math.min(8, r.w / 2), y: r.y + r.h / 2 })
     assert(hit, `${engine} ${phase}: ${what} is the panel's, not the library's, at its own place`)
   }
+  // A cover or heading hidden under the panel's own opaque ground is not behind the words; any other one, dimmed by
+  // the layer or not, must keep clear of them.
   for (const item of await behind(page)) {
-    const covered = await page.evaluate(({ x, y }) => { const el = document.elementFromPoint(x, y); return !!el?.closest('.own-file-layer') }, { x: Math.min(Math.max(item.x + item.w / 2, 1), PHONE.width - 1), y: Math.min(Math.max(item.y + item.h / 2, 1), PHONE.height - 1) })
+    const covered = ground?.own && await page.evaluate(({ x, y }) => { const el = document.elementFromPoint(x, y); return !!el?.closest('.own-file-dialog') }, { x: Math.min(Math.max(item.x + item.w / 2, 1), PHONE.width - 1), y: item.y + item.h / 2 })
     if (covered) continue
     assert(!overlaps(error, item) && !overlaps(cancel, item), `${engine} ${phase}: the reason ${fmt(error)} and Cancel ${fmt(cancel)} keep clear of ${item.name} ${fmt(item)}`)
   }
@@ -157,16 +162,20 @@ async function main() {
           await page.waitForTimeout(300)
           if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `phone-error-${engine}.png`) })
           await check(page, engine, 'after the refusal')
-          // The keyboard comes up (the reader taps the line to paste the text instead).
+          // The keyboard comes up (the reader taps the line to paste the text instead). First as a smaller visual
+          // viewport alone; then as iOS also does it, the visible part panned down and the page moved under the fixed
+          // layer (the owner's screenshot: "Featured" and the covers under the reason).
           const keyboard = 336
-          await page.evaluate(h => window.__keyboard(h), keyboard)
-          await page.waitForTimeout(200)
-          if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `phone-error-keyboard-${engine}.png`) })
-          const panel = await check(page, engine, 'with the keyboard up')
-          const showing = PHONE.height - keyboard
-          const error = await box(dialog.locator('.own-paste-error')), cancel = await box(dialog.locator('.own-file-close')), line = await box(dialog.locator('.add-entry__bar'))
-          assert(line.b <= showing && error.b <= showing && cancel.b <= showing, `${engine} with the keyboard up: the line ${fmt(line)}, the reason ${fmt(error)} and Cancel ${fmt(cancel)} above the keyboard at ${showing}`)
-          assert(panel.y >= 0, `${engine} with the keyboard up: the panel starts on the screen ${fmt(panel)}`)
+          for (const [phase, pan, scroll] of [['with the keyboard up', 0, 0], ['with the keyboard up and the page moved', keyboard, 200]]) {
+            await page.evaluate(([h, by, top]) => { document.scrollingElement.scrollTop = top; window.__keyboard(h, by) }, [keyboard, pan, scroll])
+            await page.waitForTimeout(200)
+            if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `phone-error-keyboard${pan ? '-panned' : ''}-${engine}.png`) })
+            const panel = await check(page, engine, phase)
+            const top = pan, bottom = pan + PHONE.height - keyboard
+            const error = await box(dialog.locator('.own-paste-error')), cancel = await box(dialog.locator('.own-file-close')), line = await box(dialog.locator('.add-entry__bar'))
+            assert([line, error, cancel].every(r => r.y >= top && r.b <= bottom), `${engine} ${phase}: the line ${fmt(line)}, the reason ${fmt(error)} and Cancel ${fmt(cancel)} in the part still showing (${top}-${bottom})`)
+            assert(panel.y >= top && panel.b <= bottom + 0.5, `${engine} ${phase}: the panel ${fmt(panel)} in the part still showing (${top}-${bottom})`)
+          }
           await page.evaluate(() => window.__keyboard(null))
           assert.deepEqual(errors, [], `${engine}: no page errors`)
           console.log(`ok   ${engine}: the failed link stays in its panel on a phone`)
