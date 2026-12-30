@@ -46,7 +46,7 @@ Retrieved 30 December 2026. Hashes are SHA-256 of the downloaded files.
 6. A missing-text check against each scan's djvu.txt (word alignment of the whole book) reports no remaining lost lines apart from running heads and illustration noise.
 7. Removed from the reading flow: Garnett's two translator's footnotes — Part One ch. 5, "An ogre-like character in many Russian fairy-tales" (on a name Sobakevitch uses), and ch. 8, "Pronounced by Russians 'Deitch' so that it rhymes with Andreitch" (on "Sprechen Sie Deutsch, Ivan Andreitch"). The modern editions may carry the sense inline where the joke needs it.
 
-Candidate before proofreading: 16 chapters, 2,226 paragraphs, 154,330 words; sha256 `3a0673fb5a0327ce9c28d4d9e307786eb31bdbe9f3850d220b1bee7d084dd607`. The scratch tools used for steps 1–6 are not part of the package (the workflow forbids code in content folders); the method is described here so it can be repeated.
+Candidate before proofreading: 16 chapters, 2,226 paragraphs, 154,330 words; sha256 `3a0673fb5a0327ce9c28d4d9e307786eb31bdbe9f3850d220b1bee7d084dd607`. After proofreading (parts/w1–w9/NOTES.md: every OCR correction with its evidence, and an old-to-new paragraph map where false OCR breaks were merged or lost breaks restored, each checked on the page image) and two fixes from the reviews (`review/original-en-fixes.json`): `editions/dead-souls-original-en.json`, 16 chapters, 2,114 paragraphs, 154,421 words. Readings the proofreaders could not settle are listed in their NOTES.md; none affects sense. The scratch tools used for steps 1–6 are not part of the package (the workflow forbids code in content folders); the method is described here so it can be repeated.
 
 ## Structure
 
