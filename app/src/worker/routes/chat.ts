@@ -779,20 +779,65 @@ function openingSink(sink: ClientSink): ClientSink {
   }
 }
 
+/** A sentence's softening opening: "please", "ok, can you", "just go ahead and", "pls". */
+const ASKING_LEAD = String.raw`^\s*(?:(?:ok(?:ay)?|so|and|but|then|just|please|pls|plz|maybe|now|can|could|would|will|you|u|go|ahead|yes|yeah|sure)[\s,]+){0,6}`
+/** "online", "on the web", "the internet", ended there or by "for", "about", "please" …, never "the web of alliances". */
+const ON_THE_WEB = String.raw`(?:online|on\s+the\s+(?:web|internet|net)|the\s+(?:web|internet))(?=\s*(?:$|[,:]|(?:for|about|to|and|please|pls|plz|now|again|too|then|if|whether)\b))`
+/**
+ * A sentence that asks for a search: it starts with the request and the verb acts on sources or on the web itself
+ * ("check specific sources", "look online pls", "can you search the web for this", "please look it up online",
+ * "google it", "do a web search"), never on the book ("look at the scene where they go online"). Danish:
+ * "søg på nettet", "kan du kigge online", "slå det op på nettet".
+ */
+const SEARCH_REQUESTS: readonly RegExp[] = [
+  new RegExp(`${ASKING_LEAD}(?:check|search|look\\s+up|consult)\\b[^,;:]{0,80}\\bsources?\\b`, 'i'),
+  new RegExp(`${ASKING_LEAD}(?:look|search|check|google|browse)(?:\\s+(?:it|this|that|them))?(?:\\s+up)?\\s+${ON_THE_WEB}`, 'i'),
+  new RegExp(`${ASKING_LEAD}(?:google\\s+(?:it|this|that)|(?:do|run)\\s+an?\\s+(?:quick\\s+)?web[\\s-]?search)\\b`, 'i'),
+  /^\s*(?:(?:ok|så|og|men|bare|venligst|kan|vil|du|lige)[\s,]+){0,4}(?:søg|kig|kigge|tjek|tjekke|slå)(?:\s+(?:det|efter))?(?:\s+op)?\s+(?:online|på\s+(?:inter)?nettet)(?=\s*(?:$|[,:]|(?:efter|om|for|og|tak|lige|venligst|nu|igen)(?![\p{L}])))/iu,
+]
+/** Never a request: "don't search the web", "no need to look online", "without searching". */
+const NOT_ASKING = /\b(?:don['’]?t|do\s+not|doesn['’]?t|no\s+need|without|never|not)\b|(?:^|[^\p{L}])(?:ikke|uden|aldrig)(?![\p{L}])/iu
+
 /**
  * A reader who explicitly asks to check sources has already made the routing
  * decision. Keep this deliberately narrow: ambiguous questions still go
- * through the model's normal book/source tool selection.
+ * through the model's normal book/source tool selection. Asking to look
+ * online ("look online", "search the web", "check online", "google it") is the
+ * same request (30 Dec 2026): a reader who wrote "look online pls" got an
+ * answer that had never searched.
  */
-function explicitlyRequestsSourceSearch(messages: SafeMessage[]): boolean {
+export function explicitlyRequestsSourceSearch(messages: SafeMessage[]): boolean {
   const latestMessage = [...messages].reverse().find(message => message.role === 'user')
-  const latest = latestMessage ? messageText(latestMessage.content).trim() : ''
-  return /\b(?:check|search|look\s+up|consult)\b[^.!?\n]{0,80}\b(?:specific\s+)?sources?\b/i.test(latest)
-    || /\b(?:specific\s+)?sources?\b[^.!?\n]{0,80}\b(?:check|search|look\s+up|consult)\b/i.test(latest)
+  const latest = latestMessage ? readerWords(messageText(latestMessage.content)) : ''
+  return latest.split(/[.!?;\n]+/).some(sentence => !NOT_ASKING.test(sentence) && SEARCH_REQUESTS.some(pattern => pattern.test(sentence)))
 }
 
+/**
+ * What the reader wrote in a turn, without the book reader's own wrappers (useLabAsk.ts, labAsk.ts askedContent):
+ * where the reader was, the passage they highlighted and the note they wrote on it. None of it is their question,
+ * so none of it is read as a request or sent to the source search.
+ */
+function readerWords(text: string): string {
+  return text
+    .replace(/^\s*\[Current reading location for this question:[\s\S]*?Historical messages do not change this location\.\]\s*/, '')
+    .replace(/^\s*\[The reader highlighted this passage:\n[\s\S]*?\]\n\n/, '')
+    .replace(/^\s*\[The reader wrote this note on (?:that passage|the page), in their own words:\n[\s\S]*?\]\n\n/, '')
+    .replace(/\s*\[Historical message location, not the current reading position: chapter \d+\.\]\s*$/, '')
+    .trim()
+}
+
+/** The text of the latest user turn as sent (a string, or the text blocks of an array), or '' when the last turn is not the reader's. */
+function rawLatestUserText(raw: unknown[]): string {
+  const last = raw[raw.length - 1] as { role?: unknown; content?: unknown } | undefined
+  if (!last || last.role !== 'user') return ''
+  if (typeof last.content === 'string') return last.content.slice(0, MAX_MESSAGE_LENGTH)
+  if (!Array.isArray(last.content)) return ''
+  return last.content.flatMap(block => block && typeof block === 'object' && (block as { type?: unknown }).type === 'text' && typeof (block as { text?: unknown }).text === 'string' ? [(block as { text: string }).text] : []).join('\n').slice(0, MAX_MESSAGE_LENGTH)
+}
+
+/** The search's query: the book (a registered one only) and the reader's last three questions, as they wrote them. */
 function focusedSourceQuery(messages: SafeMessage[], book?: BookRef): string {
-  const userTurns = messages.filter(message => message.role === 'user').slice(-3).map(message => messageText(message.content).trim()).filter(Boolean)
+  const userTurns = messages.filter(message => message.role === 'user').slice(-3).map(message => readerWords(messageText(message.content))).filter(Boolean)
   const subject = book?.bookId.replace(/-/g, ' ')
   const prefix = subject ? `${subject}\n` : ''
   return `${prefix}${userTurns.join('\n').slice(-(1000 - prefix.length))}`
@@ -1302,7 +1347,13 @@ export async function handleChat(
       }
       // Fact-check searches public sources only for a signed-in reader with
       // the search key; otherwise it answers without, saying "Can't check."
-      const sourceSearch = Boolean(companion && companionUsesSourceSearch(companion) && userId && env.OPENAI_API_KEY)
+      // A question on a text with no registered book behind it (a reader's own book in the book reader) that asks to
+      // look online or check sources takes the same search (30 Dec 2026); a registered book's question has it in its
+      // book-grounded tool loop already.
+      const askedToSearch = Boolean(companion?.intent === 'ask' && !companion.pdf
+        && !(parseBookRef(companionBookRef(companion)) && env.ASSETS)
+        && explicitlyRequestsSourceSearch([{ role: 'user', content: rawLatestUserText(rawMessages) }]))
+      const sourceSearch = Boolean(companion && (companionUsesSourceSearch(companion) || askedToSearch) && userId && env.OPENAI_API_KEY)
       const buildExtras: CompanionBuildExtras = {
         image: companion?.intent === 'ask' ? latestImage : passageImages.length > 0,
         sourceSearch,
