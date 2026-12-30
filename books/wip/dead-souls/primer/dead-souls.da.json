@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "workId": "dead-souls",
+  "language": "da",
+  "revision": 1,
+  "origin": "claude-content-package",
+  "authoredOn": "2026-12-30",
+  "structure": [
+    {
+      "title": "Første del, kapitel 1 · En herre i byen N.",
+      "text": "Tjitjikov ankommer, tager et værelse på kroen, udspørger opvarteren om hver eneste embedsmand og godsejer i distriktet og aflægger visit hos dem alle. Inden der er gået en uge, har byen besluttet, at han er en overordentlig behagelig mand."
+    },
+    {
+      "title": "Første del, kapitel 2–6 · Fem godser",
+      "text": "Han kører ud til Manilov, farer vild og havner hos Korobotjka, falder i kløerne på Nozdrjov, købslår med Sobakevitj og finder Pljusjkin. Hvert kapitel er én godsejer, ét hus, ét måltid og én forhandling om de døde."
+    },
+    {
+      "title": "Første del, kapitel 7–11 · Byen beslutter, hvem han er",
+      "text": "Skøderne bliver underskrevet og fejret, og byen ser en millionær. Så sætter et bal, en uforsigtig bemærkning og en enkes besøg rygter i gang, som embedsmændene ikke kan styre. Det sidste kapitel fortæller heltens liv fra begyndelsen og slutter på landevejen."
+    },
+    {
+      "title": "Anden del · De bevarede kapitler",
+      "text": "Tjitjikov rejser videre gennem godserne i et andet guvernement og møder dagdrivere, særlinge, en mønstergodsejer og en from millionær. Det er udkast, Gogol efterlod ufærdige, med noter i parentes, hvor sider mangler."
+    }
+  ],
+  "people": [
+    {
+      "name": "Tjitjikov",
+      "role": "Køberen",
+      "text": "Han er høflig mod alle og finder sig til rette i enhver samtale; hver godsejer får at høre det, han gerne vil høre. Fortælleren lover at forklare ham og udsætter det igen og igen."
+    },
+    {
+      "name": "De fem godsejere",
+      "role": "Manilov, Korobotjka, Nozdrjov, Sobakevitj, Pljusjkin",
+      "text": "Hver af dem har et kapitel for sig selv og en måde at leve på et gods på. Deres svar på det samme mærkelige spørgsmål fortæller, hvem de er."
+    },
+    {
+      "name": "Fortælleren",
+      "role": "Forfatterens stemme",
+      "text": "Han kommenterer, går ud ad sidespor, diskuterer med læsere og kritikere og taler af og til direkte til Rusland. Han fylder lige så meget i bogen som nogen af personerne."
+    }
+  ],
+  "context": [
+    {
+      "title": "Sjæle på papiret",
+      "text": "Russiske godsejere talte deres rigdom i »sjæle«, de mandlige livegne, der blev indført i mandtalslisten ved hver folketælling. Mellem to tællinger stod de døde stadig på listen, og ejeren blev ved med at betale skat af dem. Det hul mellem registeret og de levende er handlingens forudsætning.",
+      "level": "recommended"
+    },
+    {
+      "title": "Et ufærdigt poem",
+      "text": "Gogol kaldte bogen et poem og planlagde den i tre dele. Første del udkom i 1842. Han brændte manuskriptet til anden del i februar 1852, kort før sin død; kapitlerne her er bevaret i tidligere udkast og blev udgivet i 1855.",
+      "level": "recommended"
+    }
+  ],
+  "notice": [
+    {
+      "text": "Læg mærke til tingene.",
+      "why": "Gogol bygger hver godsejer op af ting: en bog, der har ligget åben på samme side i to år, kister fulde af penge, en lirekasse, møbler lige så tunge som deres ejer, en bunke skrammel i et hjørne. Stuerne fortæller det, samtalerne skjuler."
+    },
+    {
+      "text": "Lyt til, hvordan folk taler til rang.",
+      "why": "Fortælleren bemærker, at russere taler anderledes til en mand med to hundrede sjæle end til en med tre hundrede. Tjitjikovs succes hviler på, at han ved præcis, hvilken tone hver enkelt venter."
+    }
+  ],
+  "opening": "Tjitjikov vil købe døde livegne. På mandtalslisten er de stadig ejendom, og ejerne betaler stadig skat af dem, så en godsejer kan være glad for at sælge noget, der ikke længere findes. Gogol sender sin høflige, buttede, uanselige helt fra gods til gods, hver ejer et komisk portræt i et hus, der ligner ham, og lader derefter provinsbyen prøve at finde ud af, hvad slags mand der køber de døde. I slutningen af første del bliver komedien til en betragtning over Rusland selv.",
+  "prerequisites": [
+    {
+      "title": "Cervantes' Don Quijote",
+      "text": "Gogol skrev, at Pusjkin opfordrede ham til at gå i gang med et stort værk og pegede på Cervantes, hvis roman følger en vandringsmand ad landevejen gennem et helt samfund. Døde sjæle låner den form: en rejsende, en tjener, en vej og et land, mødt ét møde ad gangen.",
+      "bookId": "don-quixote"
+    },
+    {
+      "title": "Dantes Den guddommelige komedie",
+      "text": "Gogol kaldte Døde sjæle et poem og planlagde det i tre dele, en plan, der ofte sammenlignes med Helvede, Skærsilden og Paradis. Første del er nedstigningen; de bevarede kapitler af anden del begynder opstigningen.",
+      "bookId": "divine-comedy"
+    }
+  ]
+}
