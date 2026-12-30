@@ -5,6 +5,9 @@
  * putting it back on the shelf ends it too. Nothing is deleted: the saved place, finished chapters, highlights and
  * notes stay, so Contents and the Notebook still show what was read.
  *
+ * The viewer is the account the device's records belong to; a signed-in reader whose local position record has no owner
+ * yet reads the guest shelf and resumes as before (the safe side).
+ *
  * The membership is the one this device holds (libraryTwoSaved.ts; the library syncs it with the account, so a
  * removal made on another device counts once the library has run here).
  */
@@ -18,6 +21,8 @@ export function takenOffShelfSinceRead(
   membership?: ShelfMembership | null,
   now: number = Date.now(),
 ): boolean {
+  // Never the Bible: its places are kept per biblical book, and it has no title page to start from.
+  if (bookId === 'bible') return false
   let held = membership
   if (held === undefined) {
     try { held = readShelfMembership(viewer) } catch { held = null }

@@ -31,6 +31,10 @@ describe('the one rule (shelfFreshStart)', () => {
     expect(takenOffShelfSinceRead('frankenstein', readAt, owner, membership(now + 60_000), now)).toBe(false)
     expect(takenOffShelfSinceRead('frankenstein', readAt, owner, { removed: [], tableHidden: [] }, now)).toBe(false)
   })
+
+  it('never the Bible, from any way in (its places are per biblical book, and it has no title page)', () => {
+    expect(takenOffShelfSinceRead('bible', readAt, owner, { removed: ['bible'], tableHidden: [], removedAt: { bible: now - 1000 } }, now)).toBe(false)
+  })
 })
 
 describe('a link to the book (/reader?book=…, the emails, the end page\'s suggestion)', () => {

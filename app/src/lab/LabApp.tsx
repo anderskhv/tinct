@@ -2353,8 +2353,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Every tap, key, wheel or touch anywhere in the document: a reader action
   // after a saved-place restore was set owns the place from then on.
   const interactionCountRef = useRef(0)
-  // A fresh start (readerHandoff.startFresh) holds every place write until the reader's first interaction.
-  const freshStartHoldRef = useRef<number | null>(readerHandoff?.startFresh ? 0 : null)
+  // A fresh start (readerHandoff.startFresh) holds every place write, and the reading memory, until the reader reads
+  // in that book (the notePlace wrapper below). Tied to the book: another book opened in this page is not held.
+  const freshStartHoldRef = useRef<{ bookId: string } | null>(readerHandoff?.startFresh ? { bookId: readerHandoff.bookId } : null)
+  const [freshStartHeld, setFreshStartHeld] = useState(() => !!readerHandoff?.startFresh)
+  // When the reader last touched the page (performance.now()): a page turn ends the hold only right after their input.
+  const lastInteractionAtRef = useRef(-Infinity)
   // The account's place being restored (labRestoreTarget.ts): no place is
   // written until the settled page on screen holds it or the reader acts.
   const restoreWatchRef = useRef<LabRestoreWatch | null>(null)
@@ -2591,9 +2595,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       if (freshStartHoldRef.current !== null && reason !== 'hide') {
         // Released only by reading: a page turn, a chapter chosen, the voice, after the reader's own input. Opening the
         // book, a layout or edition change, a turned device or a tap on Contents write nothing yet (second review).
-        const reading = reason === 'page-turn' || reason === 'chapter-jump' || reason === 'play' || reason === 'pause' || reason === 'word'
-        if (!reading || interactionCountRef.current === freshStartHoldRef.current) return
-        freshStartHoldRef.current = null
+        // A page turn counts only within moments of the reader's input: a reflow after a type-size change also reports
+        // a page turn, with no reading (second review of the widening).
+        // Another book opened in this page (the switcher, the end page) is not held; the hold stays with its book.
+        if (freshStartHoldRef.current.bookId === (shownBookRef.current.bookId || 'bible')) {
+          const recentInput = performance.now() - lastInteractionAtRef.current < 1500
+          const reading = (reason === 'page-turn' && recentInput) || reason === 'chapter-jump' || reason === 'play' || reason === 'pause' || reason === 'word'
+          if (!reading || interactionCountRef.current === 0) return
+          freshStartHoldRef.current = null
+          setFreshStartHeld(false)
+        }
       }
       // A Bible place that names no word of the text on screen (another edition's numbering: read-through bug 4,
       // 10 Dec 2026) would sync a place no device can open. It is not written; the next place the reader shows is.
@@ -3216,7 +3227,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
   }, [])
   useEffect(() => {
-    const count = () => { interactionCountRef.current += 1 }
+    const count = () => { interactionCountRef.current += 1; lastInteractionAtRef.current = performance.now() }
     const options: AddEventListenerOptions = { capture: true, passive: true }
     const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const
     for (const name of events) document.addEventListener(name, count, options)
@@ -5519,6 +5530,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [callOpen, book.bookId, book.bookTitle, book.chapterTitle, privateBook])
   // Durable reading memory: a read-only observer of the rendered tuple. It
   // records sessions for the library recap and never touches position logic.
+  const freshHoldsBook = freshStartHeld && (book.bookId || 'bible') === readerHandoff?.bookId
   useLabReadingMemory({
     bookId: book.bookId || 'bible',
     editionKey: readerEditionKey,
@@ -5529,14 +5541,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     pages: readingPages,
     pagesSettled: measuredPaging ? nativePagesRevision > 0 : settleIndex === null,
     // A user book is not recorded in the reading memory (it syncs to the account).
-    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && !tocOpen,
+    // Nor a book opened as new (startFresh) before the reader reads in it: an opening alone is not reading again.
+    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && !tocOpen && !freshHoldsBook,
     pageTurnDirection: pageTurn?.direction ?? null,
     finishedChapters,
   })
   useRecapPreparation({
     playing: listen.playing,
     userId: authUser?.id ?? null,
-    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && initialPositionResolved,
+    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && initialPositionResolved && !freshHoldsBook,
     request: {
       bookId: book.bookId || 'bible', editionKey: readerEditionKey,
       chapterNumber: book.chapterNumber, paragraphIndex: Math.max(0, placeRef.current.paragraphIndex),

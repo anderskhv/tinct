@@ -12,6 +12,7 @@
  *   link     removed, opened from a link (/reader?book=frankenstein: the emails, the end page's suggestion): as removed
  *   bare     removed, and /reader opened with no book (the app's start, a reload): the library shows, nothing is saved
  *   bare-kept  still on the shelf, /reader with no book: the reader continues it at chapter 5, as before
+ *   again    removed, opened from the shelf and left without reading, then opened again: still a new book, nothing saved
  * A phone and a desktop window; Chromium and WebKit. Nothing leaves the machine, no sound plays.
  *   READER_ENGINES=chromium,webkit NEW_READER_DIST=<dir> FRESH_ONLY=removed FRESH_DELAY_MS=300 node scripts/check-removed-book-starts-fresh.mjs
  */
@@ -26,7 +27,7 @@ const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', '
 const { origin, close } = await serveDist(dist)
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
 const SCREENS = [{ name: 'phone', agent: IPHONE, size: [390, 844] }, { name: 'desktop', size: [1440, 900] }]
-const CASES = (process.env.FRESH_ONLY || 'removed,kept,link,bare,bare-kept').split(',')
+const CASES = (process.env.FRESH_ONLY || 'removed,kept,link,bare,bare-kept,again').split(',')
 const SAVED = '5:3:2'
 let failed = 0
 const say = (ok, text, detail) => { if (!ok) failed += 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}${ok ? '' : ' ' + JSON.stringify(detail).slice(0, 600)}`) }
@@ -64,7 +65,7 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
         localStorage.setItem('tinct-lab-highlights-tap-cleanup-v1', '1')
         // "Remove from shelf" ten minutes ago, as the library keeps it on this device (libraryTwoSaved.ts).
         if (removed) localStorage.setItem('tinct:library-2-saved:guest', JSON.stringify({ items: { frankenstein: { saved: false, at: Date.now() - 10 * 60_000 } }, pending: {} }))
-      }, { removed: name === 'removed' || name === 'link' || name === 'bare' })
+      }, { removed: name !== 'kept' && name !== 'bare-kept' })
       if (name === 'bare') {
         await page.goto(`${origin}/reader?newReader=1&sharedReader=1`)
         await page.waitForURL(url => url.pathname === '/library', { timeout: 15000 }).catch(() => {})
@@ -78,10 +79,20 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
       if (name === 'link' || name === 'bare-kept') {
         await page.goto(`${origin}/reader?${name === 'link' ? 'book=frankenstein&' : ''}newReader=1&sharedReader=1`)
       } else {
-        await page.goto(`${origin}/library?newReader=1&sharedReader=1`)
-        const cover = page.locator('#shelves canvas[data-book="frankenstein"]').first()
-        await cover.waitFor({ state: 'attached' }); await cover.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200)
-        if (screen.agent) await cover.tap(); else await cover.click()
+        const fromShelf = async () => {
+          await page.goto(`${origin}/library?newReader=1&sharedReader=1`)
+          const cover = page.locator('#shelves canvas[data-book="frankenstein"]').first()
+          await cover.waitFor({ state: 'attached' }); await cover.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200)
+          if (screen.agent) await cover.tap(); else await cover.click()
+        }
+        await fromShelf()
+        if (name === 'again') {
+          // Opened, looked at, left without reading: an opening alone is not reading the book again.
+          const first = await readerOf(page); await page.waitForTimeout(4000)
+          const seen = await look(first)
+          say(seen.at === '1:0:0' && seen.saved === SAVED, `${tag}: the first opening is a new book and saves nothing`, seen)
+          await fromShelf()
+        }
       }
       let reader = await readerOf(page); await page.waitForTimeout(4000)
       const opened = await look(reader).catch(async () => { reader = await readerOf(page); return look(reader) })
