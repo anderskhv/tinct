@@ -19,6 +19,8 @@
  *   C. The window's height changing as Safari's bars do (852 → 760 → 940 → 852): no page turn, the same place, the card
  *      still standing on the window's foot.
  *   D. The card dragged down by its grab closes, and the page does not turn (watched for 1.5 s), the place unchanged.
+ *   E. A short answer that cannot scroll: a move up in it is cancelled; pulled down from the answer itself, the card
+ *      closes, and neither the document nor the page moves.
  * Fingers: in Chromium, real touches through the DevTools protocol; in WebKit, the page's own touch and pointer events.
  *
  * What headless cannot prove: neither engine here scrolls a document under a finger the way iOS Safari does (Chromium
@@ -42,6 +44,8 @@ let failed = 0
 const ok = (label, pass, detail) => { if (!pass) failed++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${label}${!pass && detail !== undefined ? ' ' + JSON.stringify(detail).slice(0, 700) : ''}`) }
 
 const ANSWER = Array.from({ length: 14 }, (_, i) => `Part ${i + 1}. The elders and the living creatures answer the voice from the throne with the old liturgical word, and the scene widens from the court of heaven to every servant of God, small and great alike.`).join('\n\n')
+const SHORT = 'Faith here is the ground of what is hoped for.'
+let answer = ANSWER
 const sse = text => `data: ${JSON.stringify({ type: 'content_block_delta', delta: { type: 'text_delta', text } })}\n\ndata: {"type":"message_stop"}\n\n`
 
 /** In the page: the reader's page now, as its first word. */
@@ -111,7 +115,7 @@ async function open(browser, name) {
   await context.route('**/*', route => {
     const url = new URL(route.request().url())
     if (url.origin === origin && /^\/api\/(?:lab-chat|chat)$/.test(url.pathname)) {
-      return route.request().method() === 'POST' ? route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse(ANSWER) }) : route.fulfill({ status: 404, body: '' })
+      return route.request().method() === 'POST' ? route.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse(answer) }) : route.fulfill({ status: 404, body: '' })
     }
     if (url.origin === origin) return route.continue()
     if (url.hostname.endsWith('.supabase.co')) return route.fulfill(url.pathname === '/auth/v1/user' ? { status: 401, json: {} } : { json: url.pathname.startsWith('/rest/v1/') ? [] : {} })
@@ -174,18 +178,24 @@ for (const [name, engine] of engines) {
     for (let i = 1; i <= n; i++) steps.push(['move', x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n], gap)
     return [...steps, ['up', x1, y1], 60]
   }
-  // Select a few lines in the middle of the page and Explain them.
-  const words = await page.evaluate(pageWords)
-  const a = words[Math.floor(words.length * .3)], b = words[Math.floor(words.length * .45)]
-  for (const step of [['pointerdown', a.x, a.y], 450, ['pointermove', a.x + 3, a.y + 1], 80, ['pointermove', b.x, b.y], 80, ['pointermove', b.x + 1, b.y], 120, ['pointerup', b.x + 1, b.y]]) {
-    if (typeof step === 'number') await page.waitForTimeout(step); else await page.evaluate(press, step)
+  /** Select a few lines in the middle of the page and Explain them; the card answers with `text`. */
+  const explain = async (text, last, [from, to] = [.3, .45]) => {
+    answer = text
+    const words = await page.evaluate(pageWords)
+    const a = words[Math.floor(words.length * from)], b = words[Math.floor(words.length * to)]
+    for (const step of [['pointerdown', a.x, a.y], 450, ['pointermove', a.x + 3, a.y + 1], 80, ['pointermove', b.x, b.y], 80, ['pointermove', b.x + 1, b.y], 120, ['pointerup', b.x + 1, b.y]]) {
+      if (typeof step === 'number') await page.waitForTimeout(step); else await page.evaluate(press, step)
+    }
+    const bar = await page.getByTestId('nr-selection-bar').waitFor({ timeout: 5000 }).then(() => true, () => false)
+    ok(`${name}: a selection opens the bar`, bar)
+    if (!bar) return false
+    await page.getByTestId('nr-selection-explain').click()
+    const answered = await page.waitForFunction(last => [...document.querySelectorAll('[data-testid="nr-card"]')].some(el => el.textContent.includes(last)), last, { timeout: 15000 }).then(() => true, () => false)
+    await page.waitForTimeout(1200)
+    return answered
   }
-  const bar = await page.getByTestId('nr-selection-bar').waitFor({ timeout: 5000 }).then(() => true, () => false)
-  ok(`${name}: a selection opens the bar`, bar)
-  if (!bar) { await context.close(); await browser.close(); continue }
-  await page.getByTestId('nr-selection-explain').click()
-  const answered = await page.waitForFunction(() => [...document.querySelectorAll('[data-testid="nr-card"]')].some(el => el.textContent.includes('Part 14')), null, { timeout: 15000 }).then(() => true, () => false)
-  await page.waitForTimeout(1200)
+  const answered = await explain(ANSWER, 'Part 14')
+  if (!answered) { ok(`${name}: Explain answers`, false); await context.close(); await browser.close(); continue }
   const box0 = await cardBox(page)
   ok(`${name}: Explain answers in a card whose answer scrolls`, answered && !!box0 && box0.scrollMax > 40, box0)
   if (!box0) { await context.close(); await browser.close(); continue }
@@ -271,6 +281,29 @@ for (const [name, engine] of engines) {
     ok(`${name}: D … and the page behind does not turn`, now === before, { before, now })
     const doc = await documentMoves(page)
     ok(`${name}: D … nor does the document scroll`, doc.moves.length === 0, doc)
+  }
+  ok(`${name}: D the saved place is unchanged`, (await place(page)) === saved)
+
+  // E. A short answer, which cannot scroll: nothing in the card can take a move up, so it is cancelled; pulled down
+  // from the answer itself (not the grab) the card closes, and neither the document nor the page moves.
+  // Another passage: the first one's answer is kept and would come back.
+  const shortAnswered = await explain(SHORT, SHORT.slice(0, 24), [.6, .7])
+  ok(`${name}: E Explain answers another passage with a short answer`, shortAnswered)
+  if (shortAnswered) {
+    const box = await cardBox(page)
+    ok(`${name}: E the short answer does not scroll`, !!box && box.scrollMax <= 1, box)
+    if (box) {
+      const x = (box.left + box.right) / 2, y = Math.max(box.cardTop + 60, (box.top + box.bottom) / 2)
+      const up = await page.evaluate(probe, { x, y, dy: -24 })
+      ok(`${name}: E finger up on an answer that cannot scroll: cancelled`, up.cancelled === true, up)
+      await documentMoves(page)
+      await finger(swipe(x, y, x + 4, y + 300, 10, 16))
+      await page.waitForTimeout(1500)
+      ok(`${name}: E pulled down from the answer itself, the card closes`, !(await cardBox(page)))
+      ok(`${name}: E … the page behind does not turn`, (await page.evaluate(pageHead)) === before)
+      const doc = await documentMoves(page)
+      ok(`${name}: E … nor does the document scroll`, doc.moves.length === 0, doc)
+    }
   }
   ok(`${name}: the saved place is unchanged`, (await place(page)) === saved)
   await context.close()
