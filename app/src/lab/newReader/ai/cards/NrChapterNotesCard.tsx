@@ -137,7 +137,7 @@ export function NrChapterNotesCard({ request, kind, placement, anchor, onClose, 
   else if (result.state === 'ok') failed.current = null
   // The margin reader's card and the phone's sheet stand at once, their wait inside them as Ask's is (Anders, 24 and 25
   // Dec 2026); Try again waits there too. On a page the wait shows on what was pressed.
-  const standing = placement === 'column' || placement === 'sheet'
+  const standing = placement === 'column' || placement === 'sheet' || placement === 'scroll-page'
   const shown: NrChapterNotesState = result.state === 'loading' && failed.current && !standing ? failed.current : result
   const noRetry = shown !== result
   return <NrAiCard answerSheet={placement === 'sheet' && shown.state !== 'error'} kind={kind} placement={placement} label={`${scopeLabel ? `${scopeLabel} · ` : ''}${t(kind === 'primer' ? 'card.primer' : 'card.summary')}`} mark

@@ -955,6 +955,11 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   --nr-measure-base: min(744px, max(620px, calc(var(--nr-sheet-avail) - 192px)));
   --nr-measure: var(--nr-measure-base);
 }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"][data-margin-room="tablet-portrait"] {
+  --nr-sheet-width: min(750px, 100vw - 60px);
+  --nr-sheet-left: calc((100vw - var(--nr-sheet-width)) / 2);
+  --nr-measure: 620px;
+}
 /* Scroll mode (leather book step 5, Anders 16 Dec 2026; delight.js scrollGeo): the sheet at x 117, min(946 px,
    window − 494 px) wide; the measure as above, so a wider sheet only deepens its side margins. Set from the first render
    (LabApp's inline --nr-sheet-left and --nr-sheet-width, with data-nr-scroll-sheet), so the text is laid out once. With "Continue into the next chapter" off the chapter's

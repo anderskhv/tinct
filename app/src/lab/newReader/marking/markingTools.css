@@ -232,7 +232,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-more.is-sheet:focus { outline: none; }
 
 /* Bookplate D. Keep the inscription centred independently of the close control. */
-[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"][data-nr-layout="spread"] .nr-card:is(.is-page,.nr-note-card.is-spread) {
+[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-margin-room="tablet-portrait"]) .nr-card:is(.is-page,.nr-note-card.is-spread) {
   --nr-card: var(--nr-paper-lift, var(--nr-paper));
   --nr-slip: var(--nr-card);
   --nr-slip-edge: color-mix(in srgb, var(--nr-ink) 28%, transparent);
@@ -270,6 +270,7 @@
     &::before, &::after { content: ''; display: inline-block; width: 2em; height: 1px; vertical-align: middle; background: var(--nr-slip-edge); margin: 0 .65em; }
   }
   & .nr-card-tools, & .nr-card-head > .nr-card-close { position: absolute; right: -8px; top: -3px; }
+  & .nr-card-head > .nr-card-remove { position: absolute; left: -8px; top: -3px; }
   & :is(.nr-card-answer,.nr-note-input,.nr-card-body) { font: 18px/1.35 'EB Garamond', Georgia, serif; letter-spacing: 0; color: var(--nr-ink); }
   & .nr-card-answer { font-size: 16px; line-height: 1.4; }
   & .nr-note-input { min-height: 55px; }

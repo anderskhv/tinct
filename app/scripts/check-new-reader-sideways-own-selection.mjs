@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * A phone held sideways: the book's words cannot be selected by the browser, so iOS adds no blue selection and no Copy
+ * A phone held sideways, or an iPad in Scroll: the book's words cannot be selected by the browser, so iOS adds no blue selection and no Copy
  * menu over Tinct's mark and bar (Anders's iPhone, 28 Dec 2026). Tinct's own selection still takes the words, paints
  * them and brings its bar; a saved highlight is still drawn; Ask, a note and an answer are still selectable; the
- * upright phone, an iPad in Scroll and every other system keep what they had.
+ * upright phone and every other system keep what they had.
  * The rule holds on iOS alone (`@supports (-webkit-touch-callout: none)`), which no engine here is: the check opens that
  * condition in the stylesheets it serves. iOS's own menu is drawn by the phone, and is not seen here.
  *   READER_ENGINES=chromium,webkit NEW_READER_DIST=<dir> node scripts/check-new-reader-sideways-own-selection.mjs
@@ -18,7 +18,9 @@ const SURFACES = [
   { name: 'phone sideways, iOS', agent: IPHONE, ios: true, size: [874, 290], layout: 'sideways', own: true },
   { name: 'phone sideways, not iOS', agent: IPHONE, ios: false, size: [874, 290], layout: 'sideways', own: false },
   { name: 'phone upright, iOS', agent: IPHONE, ios: true, size: [402, 714], layout: 'phone', own: false },
-  { name: 'iPad upright in Scroll, iOS', agent: IPAD, ios: true, size: [834, 1112], layout: 'margin', own: false, tablet: true },
+  { name: 'iPad upright in Scroll, iOS', agent: IPAD, ios: true, size: [834, 1112], layout: 'margin', own: true, tablet: true },
+  { name: 'iPad sideways in Scroll, iOS', agent: IPAD, ios: true, size: [1194, 752], layout: 'margin', own: true, tablet: true, scroll: true },
+  { name: 'iPad upright in Scroll, not iOS', agent: IPAD, ios: false, size: [834, 1112], layout: 'margin', own: false, tablet: true },
 ]
 let failed = 0
 for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(',')) {
@@ -28,7 +30,7 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
     const [width, height] = surface.size
     const context = await readerContext(browser, origin, { phone: true, scale: 1, userAgent: surface.agent, viewport: { width, height }, init: {
       handoff: { kind: 'open-reader', bookId: 'bible', primaryEditionKey: 'bsb-en', savedPlace: { bookId: 'bible', chapterNumber: 1181, paragraphIndex: 0, wordIndex: 0, page: 0 } },
-      local: { 'tinct:selection-actions-used': '1' } } })
+      local: { 'tinct:selection-actions-used': '1', ...(surface.scroll ? { 'tinct:reader-desktop-layout': JSON.stringify({ bible: 'margin' }) } : {}) } } })
     if (surface.tablet) await context.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel' }); Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 5 }) })
     if (surface.ios) await context.route(/\.css(\?|$)/, async route => {
       // A stylesheet still on its way when the surface's context is closed: its fetch fails (ECONNRESET), and unhandled
