@@ -245,6 +245,28 @@ describe('catch me up is a timeline ending at "you are here"', () => {
     expect(blocks(entries[0])).toBe('You are here Chapter 1 — Loomings, at the start')
   })
 
+  it('recaps a converted book privately, only through the paragraph being read', async () => {
+    const hex = 'ab'.repeat(12)
+    const chapters = [
+      { number: 1, title: 'One', paragraphs: ['The harbour.'] },
+      { number: 2, title: 'Two', paragraphs: ['A ship.', 'It leaves.', 'The ending.'] },
+    ]
+    const requests: string[] = []
+    const posts: unknown[] = []
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+      requests.push(url)
+      if (init.method === 'GET') return Response.json({ steps: [], current: null })
+      posts.push(JSON.parse(String(init.body)))
+      return Response.json({ recap: posts.length === 1 ? 'At the harbour.' : 'The ship left the harbour.' })
+    })
+    render(<NrCatchUp bookId={`userbook-${hex}`} editionKey="own-en" chapters={chapters} chapterNumber={2} chapterTitle="Two"
+      own={{ hex, chapters, title: 'So far' }} readToken={async () => 'test'} paragraphIndex={1} completed={false} chapterPercent={50} placement="panel" />)
+    await screen.findByText('The ship left the harbour.')
+    expect(requests).toEqual([`/api/own-catch-up?book=${hex}&through=2`, '/api/own-catch-up', '/api/own-catch-up'])
+    expect(posts[1]).toMatchObject({ book: hex, chapter: 2, text: 'A ship.\n\nIt leaves.', through: 1, previous: 'At the harbour.' })
+    expect(screen.getAllByTestId('nr-catch-up-entry').map(blocks)).toEqual(['So far The ship left the harbour.', 'You are here Two, 50% in'])
+  })
+
   it('in chapter 4 asks production’s route for each earlier chapter and folds all but the latest on the spread (F187)', async () => {
     const asked: number[][] = []
     const summaries: Record<number, string> = { 1: 'Ishmael goes to sea.', 2: 'He reaches New Bedford.', 3: 'At the Spouter-Inn he meets Queequeg.' }
