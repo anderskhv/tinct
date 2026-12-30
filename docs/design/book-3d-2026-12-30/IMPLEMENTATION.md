@@ -40,5 +40,5 @@ Not built. Example: today is Genesis 1-3, then Psalm 46, and you see where you a
 
 - It mirrors chat: a glass sheet, 268 px wide, 14 px from the left edge, top 56, bottom 11.
 - The book already moves over for chat, in Book and Scroll: the 3D page follows `--nr-book-x` and `--nr-book-w`, whatever sets them. A left dock sets the same two values from the other side.
-- With both open under about 1,300 px, one gives way, as chat does today.
+- To decide then: which one gives way when chat is open too and the window is narrow.
 - Phone and narrow iPad: a sheet from the plan's own button, not a column.
