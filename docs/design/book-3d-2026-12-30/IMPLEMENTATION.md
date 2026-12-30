@@ -1,0 +1,44 @@
+# Shipping the 3D reader
+
+DRAFT, overnight 30-31 Dec 2026. Numbers and results are filled in as the checks finish. Nothing here is merged or deployed.
+
+## In one line
+Release it switched off, try it on tinct.app with `?book3d=1`, then switch it on for everyone in a second, separate release.
+
+Off first because the production checks open the ordinary reader: with 3D off they cannot fail because of it. On by default, about ten existing checks describe the flat book and must be pointed at it first.
+
+## What Anders decides
+1. The new dependency, three.js (MIT licence), loaded only with the switch on.
+2. The merge, which is also the deploy.
+3. Before "on for everyone": a small remote off switch.
+4. The extras below: keep or drop.
+
+## From "go" to live
+| Minutes | Step |
+|---|---|
+| 0-30 | The last tweaks, and the short local check list |
+| 30-75 | Push once; the PR's checks run (42-59 min measured on 30 Dec) |
+| 75-80 | Second review, merge |
+| 80-85 | Gate and deploy (4-5) |
+| 85-100 | Production checks (10-12) |
+
+Under two hours only if the PR was already green before the tweaks, and nobody else merges between its green run and our merge (another merge means about 45 more minutes).
+
+## Extras: more than a new look
+Each can be dropped without touching the rest.
+
+| Extra | Where |
+|---|---|
+| Table, light, where the light comes from | Aa, `NrBook3dRows.tsx` |
+| Book tilt, both ways; pinch zooms the book | Aa Advanced, `attach.ts` `hands()` |
+| A click at the page's edge turns it | `attach.ts` `edges()`, `edgeAt` |
+| Double click selects the paragraph, triple the chapter; Define waits 260 ms for it | `LabPassage.tsx`, two lines under `book3dOn()` |
+| The bar and progress line show only when the pointer is near | `book3d.css` |
+
+## Later: a reading plan on the left of the table
+Not built. Example: today is Genesis 1-3, then Psalm 46, and you see where you are.
+
+- It mirrors chat: a glass sheet, 268 px wide, 14 px from the left edge, top 56, bottom 11.
+- The book already moves over for chat, in Book and Scroll: the 3D page follows `--nr-book-x` and `--nr-book-w`, whatever sets them. A left dock sets the same two values from the other side.
+- With both open under about 1,300 px, one gives way, as chat does today.
+- Phone and narrow iPad: a sheet from the plan's own button, not a column.

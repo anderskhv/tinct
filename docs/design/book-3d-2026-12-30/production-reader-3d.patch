@@ -147,6 +147,28 @@ index 0565e2be6..ad2983505 100644
      "@vitejs/plugin-react": "^4.2.1",
      "jsdom": "^29.1.0",
      "typescript": "^5.2.2",
+diff --git a/app/scripts/readerWarmList.ts b/app/scripts/readerWarmList.ts
+index 53964d156..583c8bf14 100644
+--- a/app/scripts/readerWarmList.ts
++++ b/app/scripts/readerWarmList.ts
+@@ -23,6 +23,8 @@ export interface WarmChunk {
+ export interface ReaderWarmList { files: string[]; newReader: string[] }
+ 
+ const NEW_READER_MODULE = /[\\/]src[\\/]lab[\\/]newReader[\\/]/
++/** The 3D book is off unless a device asked for it (src/lab/book3dSeam.ts): nobody else downloads it ahead. */
++const BOOK_3D_MODULE = /[\\/]src[\\/]lab[\\/]newReader[\\/]book3d[\\/]/
+ 
+ export function readerWarmList(bundle: Record<string, WarmChunk | { type: 'asset'; fileName: string }>, indexHtml: string): ReaderWarmList {
+   const chunks = new Map(Object.values(bundle).filter((item): item is WarmChunk => item.type === 'chunk').map(chunk => [chunk.fileName, chunk]))
+@@ -54,7 +56,7 @@ export function readerWarmList(bundle: Record<string, WarmChunk | { type: 'asset
+     looked.add(chunk.fileName)
+     for (const name of chunk.dynamicImports ?? []) {
+       const next = chunks.get(name)
+-      if (!next || looked.has(name)) continue
++      if (!next || looked.has(name) || (next.moduleIds ?? []).some(id => BOOK_3D_MODULE.test(id))) continue
+       if ((next.moduleIds ?? []).some(id => NEW_READER_MODULE.test(id))) { newReader.push(next); queue.push(next) }
+     }
+   }
 diff --git a/app/src/lab/LabPassage.tsx b/app/src/lab/LabPassage.tsx
 index 5d3b5954e..a102a3483 100644
 --- a/app/src/lab/LabPassage.tsx
@@ -221,16 +243,20 @@ index 5d3b5954e..a102a3483 100644
      cancelEdge()
 diff --git a/app/src/lab/book3dSeam.ts b/app/src/lab/book3dSeam.ts
 new file mode 100644
-index 000000000..7e328b5df
+index 000000000..e545d4119
 --- /dev/null
 +++ b/app/src/lab/book3dSeam.ts
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,28 @@
 +/**
 + * The 3D book's switch: `?book3d=1` turns it on for this device, `?book3d=0` off again. Off unless asked for, and then
 + * nothing of it is fetched: the reader is exactly what it was.
 + */
 +const KEY = 'tinct:book3d-on'
 +let page: boolean | null = null
++/** Asked for in this address itself: then it is shown on any machine, however slow it draws. */
++export const book3dForced = () => new URLSearchParams(window.location.search).get('book3d') === '1'
++/** This machine cannot draw it: the reader is what it was, for this visit. */
++export function book3dGivesUp() { page = false; delete document.documentElement.dataset.book3d }
 +export function book3dOn(): boolean {
 +  if (page !== null) return page
 +  if (typeof window === 'undefined') return false
@@ -276,9 +302,81 @@ index edd813e5a..aedba80d5 100644
    paint()
    let frame = 0
    const observer = typeof MutationObserver === 'function' ? new MutationObserver(records => {
+diff --git a/app/src/lab/newReader/audio/NrRibbon.tsx b/app/src/lab/newReader/audio/NrRibbon.tsx
+index 6c7005f59..9f91924d0 100644
+--- a/app/src/lab/newReader/audio/NrRibbon.tsx
++++ b/app/src/lab/newReader/audio/NrRibbon.tsx
+@@ -14,6 +14,7 @@
+  * in narration's ribbon, ▶ in Talk's; LabApp's handlers keep production's hand-over (narration pauses while Talk runs
+  * and resumes after).
+  */
++import { book3dOn } from '../../book3dSeam'
+ import { useEffect, useRef, type ReactNode } from 'react'
+ import { useReaderText } from '../../../i18n/useReaderCopy'
+ import type { NrLayout } from '../core/seam'
+@@ -127,6 +128,9 @@ function ArrowIcon({ up }: { up: boolean }) {
+   </svg>
+ }
+ 
++/** With the 3D book the row's parts are pieces of glass of their own; without it the row is as it was. */
++const part = (kind: 'keys' | 'line' | 'set', children: ReactNode) => book3dOn() ? <span className={`nr-ribbon-group is-${kind}`}>{children}</span> : children
++
+ export function NrRibbon(props: NrRibbonProps) {
+   const t = useReaderText()
+   // Only a listener needs the panel on the first click. A failed warmup
+@@ -216,9 +220,7 @@ export function NrRibbon(props: NrRibbonProps) {
+       aria-label={`${t('sheet.speed')} ${speedLabel(props.speed)}`} onClick={props.onSpeed}>{speedLabel(props.speed)}</button>
+   </span>
+ 
+-  return <div ref={ref} className={`nr-ribbon is-${props.layout}${hasLine ? ' has-line' : ''}${end ? ' is-end' : ''}${props.loading ? ' is-loading' : ''}`}
+-    data-testid="nr-ribbon" role="region" aria-label={t('nr.ribbon.aiNarration')} style={place}>
+-    <div className="nr-ribbon-row">
++  const keys = <>
+       {/* The phone's end of the book has no skips (F247): the line needs the room. */}
+       {!(phone && end) && <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-back" aria-label={t('nr.ribbon.skipBack')} onClick={props.onBack}>
+         <SkipIcon direction="back" seconds={skip} size={phone ? 26 : 24} />
+@@ -231,23 +233,33 @@ export function NrRibbon(props: NrRibbonProps) {
+       {!(phone && end) && <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-forward" aria-label={t('nr.ribbon.skipForward')} onClick={props.onForward}>
+         <SkipIcon direction="forward" seconds={skip} size={phone ? 26 : 24} />
+       </button>}
++  </>
++  const settings = <button type="button" className="nr-ribbon-settings" data-testid="nr-ribbon-settings" aria-label={t('menu.audioSettings')} onClick={props.onSettings}>
++        <SettingsIcon size={phone ? 22 : 20} />
++      </button>
++
++  return <div ref={ref} className={`nr-ribbon is-${props.layout}${hasLine ? ' has-line' : ''}${end ? ' is-end' : ''}${props.loading ? ' is-loading' : ''}`}
++    data-testid="nr-ribbon" role="region" aria-label={t('nr.ribbon.aiNarration')} style={place}>
++    <div className="nr-ribbon-row">
+       {phone ? <>
++        {keys}
+         <span className="nr-ribbon-mid">
+           {props.loading && !hasLine
+             ? <button type="button" className="nr-ribbon-cancel" data-testid="nr-ribbon-cancel" aria-label={t('top.cancelAudio')} onClick={props.onCancel}>{t('nr.ribbon.cancel')}</button>
+             : hasLine ? line : <>{label}{track}{time}</>}
+         </span>
+         {chip}
++        {settings}
+       </> : <>
++        {part('keys', <>
++        {keys}
+         {props.loading && !hasLine && <button type="button" className="nr-ribbon-cancel" data-testid="nr-ribbon-cancel" aria-label={t('top.cancelAudio')} onClick={props.onCancel}>{t('nr.ribbon.cancel')}</button>}
++        </>)}
+         <span className="nr-ribbon-sep" aria-hidden="true" />
+-        {hasLine ? line : <>{label}{track}{time}</>}
++        {part('line', hasLine ? line : <>{label}{track}{time}</>)}
+         <span className="nr-ribbon-sep" aria-hidden="true" />
+-        {chip}
++        {part('set', <>{chip}{settings}</>)}
+       </>}
+-      <button type="button" className="nr-ribbon-settings" data-testid="nr-ribbon-settings" aria-label={t('menu.audioSettings')} onClick={props.onSettings}>
+-        <SettingsIcon size={phone ? 22 : 20} />
+-      </button>
+       {toggle}
+     </div>
+   </div>
 diff --git a/app/src/lab/newReader/book3d/NrBook3dRows.tsx b/app/src/lab/newReader/book3d/NrBook3dRows.tsx
 new file mode 100644
-index 000000000..9f66b9885
+index 000000000..5b6208a82
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/NrBook3dRows.tsx
 @@ -0,0 +1,41 @@
@@ -300,8 +398,8 @@ index 000000000..9f66b9885
 +export function NrBook3dLook() {
 +  const { table, light, side } = useBook3d()
 +  return <>
-+    <Label>Scene</Label>
-+    <div className="nr-b3-tables" role="radiogroup" aria-label="Scene">
++    <Label>Table</Label>
++    <div className="nr-b3-tables" role="radiogroup" aria-label="Table">
 +      {BOOK_TABLES.map(({ id, name, swatch }) => <button type="button" key={id} role="radio" aria-checked={table === id} className={`nr-b3-table${table === id ? ' is-on' : ''}`} onClick={() => setBook3d({ table: id })}>
 +        <i style={{ background: swatch }} aria-hidden="true" /><span>{name}</span>
 +      </button>)}
@@ -325,10 +423,10 @@ index 000000000..9f66b9885
 +}
 diff --git a/app/src/lab/newReader/book3d/attach.ts b/app/src/lab/newReader/book3d/attach.ts
 new file mode 100644
-index 000000000..a0ca304a0
+index 000000000..22b5c3193
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/attach.ts
-@@ -0,0 +1,504 @@
+@@ -0,0 +1,514 @@
 +/**
 + * Puts the 3D book (stage.ts) under the reader's Book mode in place of the photographed one. The reader itself is not
 + * changed: its pages are laid out, turned, marked, read aloud and saved by the same code, on the same elements. Here
@@ -349,7 +447,7 @@ index 000000000..a0ca304a0
 +import type { CurlParts } from '../core/NrLeafCurl'
 +import { NrLeafTurn } from '../core/NrLeafTurn'
 +import { leatherFor } from './leather'
-+import { setFlatPage } from '../../book3dSeam'
++import { book3dForced, book3dGivesUp, setFlatPage } from '../../book3dSeam'
 +import { paintPage, type PageBox } from './print'
 +import { book3dSettings, onBook3d, setBook3d } from './settings'
 +import { createStage, MAX_ZOOM, TILT, TURN, type Stage } from './stage'
@@ -540,7 +638,7 @@ index 000000000..a0ca304a0
 +  const far = 400, top = one[0].getBoundingClientRect().top + axis, foot = one[one.length - 1].getBoundingClientRect().bottom - cut
 +  const grain = [`${Math.round(top - window_.top)}px`, `${Math.round(window_.bottom - foot)}px`].join()
 +  if (grain !== grained) { grained = grain; const [a, b] = grain.split(','); root!.style.setProperty('--nr-b3-sheet-top', a); root!.style.setProperty('--nr-b3-sheet-foot', b) }
-+  stage.unroll({ left: window_.left, right: window_.right, top: Math.max(-far, top), bottom: Math.min(innerHeight + far, foot), flatTop: top > -far, flatFoot: foot < innerHeight + far })
++  stage.unroll({ left: window_.left, right: window_.right, top: Math.max(-far, top), bottom: Math.min(innerHeight + far, foot), flatTop: top > -far })
 +}
 +let sheeting = 0, grained = ''
 +const onScroll = () => { if (rolled && !sheeting) sheeting = requestAnimationFrame(() => { sheeting = 0; if (rolled) laySheet() }) }
@@ -562,13 +660,14 @@ index 000000000..a0ca304a0
 +function open() {
 +  try {
 +    canvas = document.createElement('canvas'); canvas.className = 'nr-b3-stage'; canvas.setAttribute('aria-hidden', 'true'); root!.prepend(canvas)
-+    stage = createStage(canvas, { moved: look, calm: CALM, lost: () => { dead = true; leave() } })
++    stage = createStage(canvas, { moved: look, calm: CALM, anyway: book3dForced(), lost: () => { giveUp(); leave() } })
 +    fitButton = Object.assign(document.createElement('button'), { className: 'nr-b3-fit', type: 'button', textContent: 'Whole book', hidden: true })
 +    fitButton.onclick = () => zoomTo(1, innerWidth / 2, innerHeight / 2)
 +    root!.append(fitButton)
 +    return true
-+  } catch (error) { console.warn('book3d: no WebGL', error); dead = true; canvas?.remove(); return false }
++  } catch (error) { console.info('book3d: this machine does not draw it', error); giveUp(); canvas?.remove(); return false }
 +}
++function giveUp() { dead = true; book3dGivesUp(); window.dispatchEvent(new Event('resize')) }
 +/** Back to the reader as it was. */
 +function leave() {
 +  if (!on && !stage) return
@@ -688,7 +787,7 @@ index 000000000..a0ca304a0
 +  if ((e.target as Element).closest('button:not(.lab-page-turn-btn), a, .nr-margin-number') || document.documentElement.hasAttribute('data-nr-pulling') || root!.querySelector('.nr-card, .nr-selbar, .nr-panel, .lab-highlight-stroke[data-highlight-id="nr-first-pass"]')) return null
 +  const way = e.clientX > innerWidth / 2 ? 1 : -1, sd = way > 0 ? 1 : 0, [rim, top] = stage!.seenAt(sd, sd, 0), [low, foot] = stage!.seenAt(sd, sd, 1)
 +  const out = (e.clientX - (way > 0 ? Math.min(rim, low) : Math.max(rim, low))) * way
-+  if (out < -40 || out > 190 || e.clientY < top || e.clientY > foot) return null
++  if (out < -6 || out > 64 || e.clientY < top || e.clientY > foot) return null
 +  const button = root!.querySelector<HTMLButtonElement>(way > 0 ? '.lab-page-next' : '.lab-page-prev')
 +  return button && !button.disabled && button.getAttribute('aria-disabled') !== 'true' ? { way, y: 1 - 2 * (e.clientY - top) / (foot - top) } : null
 +}
@@ -827,6 +926,15 @@ index 000000000..a0ca304a0
 +  // A link or control in the page shows that it is pointed at by its ink.
 +  for (const type of ['mouseover', 'mouseout'] as const) root.addEventListener(type, e => { if (on && e.target instanceof Element && e.target.closest('.lab-passage :is(a, button)')) window.setTimeout(() => { for (const p of pictures) p.print = ''; later() }, 170) })
 +  onBook3d(() => choose())
++  // What opens from the bar hangs from its own pill (book3d.css): where that pill stands is told before the press does its work.
++  root.addEventListener('click', e => {
++    if (!(e.target instanceof Element) || !e.target.closest('.nr-header')) return
++    const icons = root!.querySelector<HTMLElement>('.nr-header-icons'), line = root!.querySelector<HTMLElement>('.nr-header-line')?.getBoundingClientRect()
++    if (root!.querySelector('.nr-panel.is-desktop:not([data-panel="chat"])')) return // a pill already opened out
++    if (icons) root!.style.setProperty('--nr-b3-icons', `${icons.offsetWidth}px`)
++    if (line) root!.style.setProperty('--nr-b3-line', `${line.width}px`)
++    if (line) root!.style.setProperty('--nr-b3-mid', `${line.left + line.width / 2}px`)
++  }, true)
 +  root.addEventListener('scroll', onScroll, { capture: true, passive: true })
 +  later()
 +}
@@ -835,10 +943,10 @@ index 000000000..a0ca304a0
 +Object.assign(window, { __book3d: { get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, get placed() { return placed }, get boxes() { return boxes }, flatly, set: setBook3d } })
 diff --git a/app/src/lab/newReader/book3d/book3d.css b/app/src/lab/newReader/book3d/book3d.css
 new file mode 100644
-index 000000000..d63c9532d
+index 000000000..fb4382fb4
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/book3d.css
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,139 @@
 +/* The 3D book under the reader's own page. The page's words, marks and places stay the reader's; only their ink is drawn by the book. */
 +.nr-b3-stage { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 +.lab[data-nr-b3] .nr-b3-stage { opacity: 1; }
@@ -853,8 +961,6 @@ index 000000000..d63c9532d
 +.lab[data-nr-b3] .nr-margin-number { scale: var(--nr-b3-zoom, 1); transform-origin: 50% 50%; }
 +.nr-b3-fit { position: fixed; z-index: 58; left: 50%; bottom: 14px; translate: -50% 0; padding: 8px 14px; border: 0; border-radius: 99px; background: var(--nr-bar, #f4f1ea); color: var(--nr-ink, #14110d); font: 500 12.5px/1 system-ui, sans-serif; box-shadow: 0 4px 18px rgb(0 0 0 / 28%); cursor: pointer; }
 +.nr-b3-fit[hidden] { display: none; }
-+/* The player is printed on the board's leather in the photographed book; this one's rim is too thin for it, so it has a strip of the same leather. */
-+.lab[data-nr-b3] .nr-ribbon.is-spread .nr-ribbon-row { border-radius: 7px; background: linear-gradient(rgb(255 255 255 / 7%), rgb(0 0 0 / 12%)), var(--nr-b3-cover, #252423); box-shadow: 0 1px 1px rgb(255 255 255 / 12%) inset, 0 5px 14px rgb(0 0 0 / 34%); }
 +.lab[data-nr-b3] .lab-desktop-page-footers { visibility: hidden !important; }
 +/* Selected words are not inked a second time: neither by the browser's own selection nor by the reader's selections and marks, named highlights whose ink is set apart. */
 +.lab[data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage::selection, .lab[data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage *::selection { -webkit-text-fill-color: transparent !important; color: transparent !important; }
@@ -870,25 +976,57 @@ index 000000000..d63c9532d
 +.lab[data-nr-b3="light"] :is(.nr-foot, .nr-foot *) { color: #2b231a !important; opacity: 1 !important; }
 +.lab[data-nr-b3-near] .nr-foot { visibility: hidden; }
 +
-+/* The bar: one leaf of glass in the theme's own colour, let down from the window's top edge when the pointer goes up there.
-+   Never a solid band across the whole window: Chromium leaves out the canvas's rows under one, and can leave out the same rows at the foot, which then are black. */
-+.lab[data-nr-b3] { --nr-b3-bar: min(1120px, 100vw - 28px); --nr-b3-glass: color-mix(in srgb, var(--nr-bar) 80%, transparent); --nr-b3-glass-edge: 0 0 0 .5px rgb(0 0 0 / 14%), 0 6px 22px rgb(0 0 0 / 20%); }
-+.lab[data-nr-b3][data-theme="dark"] { --nr-b3-glass-edge: 0 0 0 .5px rgb(255 255 255 / 12%), 0 6px 22px rgb(0 0 0 / 42%); }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-desktop { left: 50% !important; right: auto !important; width: var(--nr-b3-bar) !important; translate: -50% 0; transform: none !important; opacity: 1; background: var(--nr-b3-glass) !important; -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); border: 0; border-radius: 0 0 14px 14px; box-shadow: var(--nr-b3-glass-edge) !important; color: var(--nr-ink); transition: translate .24s cubic-bezier(.2, .7, .2, 1), opacity .16s ease !important; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-desktop.is-quiet { translate: -50% -100%; opacity: 0; pointer-events: none; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-desktop :is(.nr-header-title, .nr-header-chapter, .nr-header-edition) { opacity: 1; }
++/* The bar: three pieces of glass in the theme's own colour and ink, over whatever table. They come when the pointer goes up to them. */
++.lab[data-nr-b3] { --nr-b3-glass: color-mix(in srgb, var(--nr-bar) 72%, transparent); --nr-b3-glass-edge: 0 0 0 .5px rgb(0 0 0 / 14%), 0 6px 20px rgb(0 0 0 / 20%), inset 0 .5px 0 rgb(255 255 255 / 45%); }
++.lab[data-nr-b3][data-theme="dark"] { --nr-b3-glass-edge: 0 0 0 .5px rgb(255 255 255 / 12%), 0 6px 20px rgb(0 0 0 / 42%); }
++/* Never a solid band across the window: Chromium leaves out the canvas's rows under one, and can leave out the same rows at the foot, which then are black. */
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-desktop { background: none !important; box-shadow: none !important; color: var(--nr-ink); }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop :is(.nr-header-back, .nr-header-line, .nr-header-icons) { box-sizing: border-box; top: 9px; height: 38px; border-radius: 19px; background: var(--nr-b3-glass); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--nr-b3-glass-edge); translate: 0 0; transition: opacity .16s ease, translate .22s cubic-bezier(.2, .7, .2, 1); }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop .nr-header-back { left: 14px; width: 44px; line-height: 38px; text-align: center; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop .nr-header-line { position: relative; top: 0; padding: 0 20px; --nr-header-reserve: 268px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop .nr-header-icons { right: 14px; padding: 0 20px; gap: 26px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-quiet :is(.nr-header-back, .nr-header-line, .nr-header-icons) { opacity: 0; translate: 0 -8px; pointer-events: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop :is(.nr-header-title, .nr-header-chapter, .nr-header-edition) { opacity: 1; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header button:focus-visible { outline: 1.5px solid var(--nr-focus-ring, currentColor); outline-offset: 5px; border-radius: 5px; background: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header button[aria-expanded="true"] { outline: none; }
 +/* No pointer to go up with: a touch at the top brings it, and does only that. */
 +@media (hover: none) { [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-quiet { pointer-events: auto; } }
-+/* What opens from the bar is a sheet of the same glass, standing free of it. */
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel.is-desktop { --nr-panel: transparent; background: color-mix(in srgb, var(--nr-bar) 90%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); border: 0; border-radius: 18px; box-shadow: var(--nr-b3-glass-edge); clip-path: none; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel.is-desktop.is-flush-right { translate: calc((var(--nr-b3-bar) - 100vw) / 2) 0; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel.is-desktop.is-flush-left { translate: calc((100vw - var(--nr-b3-bar)) / 2) 0; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel-join { display: none; }
++/* What opens from a pill is that pill opened out: it widens to its menu's width and the menu comes down from its foot, one piece of
++   glass in one colour. The pill's place and width are told by attach.ts at the press (--nr-b3-icons, --nr-b3-line, --nr-b3-mid). */
++.lab[data-nr-b3] { --nr-b3-menu: color-mix(in srgb, var(--nr-bar) 95%, transparent); --nr-b3-w: 336px; }
++.lab[data-nr-b3]:has(.nr-panel.is-desktop:is([data-panel="t"], [data-panel="edition"])) { --nr-b3-w: max(240px, var(--nr-b3-icons, 246px)); }
++.lab[data-nr-b3]:has(.nr-panel.is-desktop[data-panel="main-version"]) { --nr-b3-w: 352px; }
++.lab[data-nr-b3]:has(.nr-panel.is-desktop[data-panel="audio-settings"]) { --nr-b3-w: 400px; }
++.lab[data-nr-b3]:has(.nr-panel.is-desktop[data-panel="catch-up"]) { --nr-b3-w: 450px; }
++.lab[data-nr-b3]:has(.nr-panel.is-desktop:is([data-panel="contents"], [data-panel="notes"], [data-panel="search"], [data-panel="reading-now"])) { --nr-b3-w: max(440px, var(--nr-b3-line, 186px)); }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-panel.nr-panel.is-desktop:not([data-panel="chat"]) { --nr-panel: transparent; top: 47px; left: auto !important; right: 14px; width: max(var(--nr-b3-w), var(--nr-b3-icons, 246px)) !important; border: 0; border-radius: 0 0 18px 18px; background: var(--nr-b3-menu); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: 0 0 0 .5px rgb(0 0 0 / 12%), 0 12px 28px rgb(0 0 0 / 22%); clip-path: inset(0 -60px -60px -60px); animation: nr-b3-down 220ms cubic-bezier(.2, .8, .3, 1); }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-panel.nr-panel.is-desktop:not([data-panel="chat"]):is([data-panel="contents"], [data-panel="notes"], [data-panel="search"], [data-panel="reading-now"]) { left: var(--nr-b3-mid, 50%) !important; right: auto; width: var(--nr-b3-w) !important; translate: -50% 0; }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-panel.nr-panel.is-desktop:not([data-panel="chat"]) > .nr-panel-join { display: none; }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:has(.nr-panel.is-desktop:not([data-panel="chat"]):not(:is([data-panel="contents"], [data-panel="notes"], [data-panel="search"], [data-panel="reading-now"]))) .nr-header.nr-header.is-desktop .nr-header-icons, [data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:has(.nr-panel.is-desktop:not([data-panel="chat"]):is([data-panel="contents"], [data-panel="notes"], [data-panel="search"], [data-panel="reading-now"])) .nr-header.nr-header.is-desktop .nr-header-line { min-width: var(--nr-b3-w); border-radius: 19px 19px 0 0; background: var(--nr-b3-menu); clip-path: inset(-30px -30px 0 -30px); animation: nr-b3-wide 220ms cubic-bezier(.2, .8, .3, 1); }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-header.nr-header.is-desktop .nr-header-line { justify-content: center; }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-header.nr-header.is-desktop .nr-header-edition { margin-right: auto; }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-header.nr-header.is-desktop .nr-header-icons { justify-content: flex-end; }
++@keyframes nr-b3-wide { from { min-width: var(--nr-b3-icons, 246px); } }
++@keyframes nr-b3-down { from { clip-path: inset(0 -60px 100% -60px); } }
++@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-panel.nr-panel.is-desktop:not([data-panel="chat"]), [data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-header.nr-header.is-desktop :is(.nr-header-icons, .nr-header-line) { animation: none !important; } }
++/* In Scroll too all three pills come together. */
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-scroll="1"] .nr-header.is-desktop { --nr-sb-modes: var(--nr-sb-bar, 1) !important; }
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop:not(.is-quiet) :is(.nr-header-back, .nr-header-title, .nr-header-chapter, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t) { color: var(--nr-ink) !important; opacity: .9 !important; }
 +/* Nothing dims the book while a sheet is open: the glass stands out by itself. */
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-scrim:not(.is-more, .is-share, .is-audio) { background: transparent !important; }
-+/* The same holds for a solid column beside the book. */
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-chat-dock] .nr-panel.is-desktop { opacity: .999; }
++/* Chat is a sheet of the same glass, standing free under the bar and beside the book or the scroll. */
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-b3][data-theme="dark"] { --nr-bar-docked: #232323; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-panel.is-desktop.is-docked[data-panel="chat"] { --nr-panel: transparent; top: 56px; bottom: 11px; left: auto !important; right: 14px; width: 268px !important; border: 0; border-radius: 18px; background: color-mix(in srgb, var(--nr-bar) 88%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: var(--nr-b3-glass-edge); clip-path: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-chat-margin { top: 56px; bottom: 11px; border-radius: 18px; background: color-mix(in srgb, var(--nr-bar) 88%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: var(--nr-b3-glass-edge); pointer-events: auto; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-chat { background: transparent; }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-chat-margin { margin-left: 10px; }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-margin { padding: 8px 14px 12px; }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-margin .nr-chat-head { padding-left: 0; }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-margin.is-desktop .nr-chat-foot { padding: 12px 0 0; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-desktop .nr-chat-foot { padding: 12px 12px 12px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-desktop .nr-chat-field .nr-chat-field-input { min-height: 36px; padding-block: 7px; border: 0; border-radius: 18px; background: color-mix(in srgb, var(--nr-ink) 7%, transparent); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--nr-ink) 20%, transparent); }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-desktop .nr-chat-field .nr-chat-field-input:focus { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nr-ink) 46%, transparent); }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-desktop .nr-chat-field .nr-dictation-status { top: 8px; }
 +/* The player tells the time itself, where the progress line stands. */
 +.lab[data-nr-b3][data-nr-ribbon="spread"] .nr-foot { visibility: hidden; }
 +
@@ -906,19 +1044,54 @@ index 000000000..d63c9532d
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:is(*, #b3)::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -4px; right: -2px; width: auto; top: var(--nr-b3-sheet-top, 0px); bottom: var(--nr-b3-sheet-foot, 0px); border-radius: 0; box-shadow: none; mask-image: none; background: var(--nr-b3-paper-tile, none) 0 0 / 418px 418px !important; }
 +.lab[data-nr-b3][data-nr-layout="margin"][data-theme="dark"] .continuous-reader-window::before { opacity: .3; }
 +/* A note or an answer beside the sheet is a slip of the same paper: words lie on paper, never on the table. */
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) :is(.nr-card.is-column, .nr-card.is-margin, .nr-margin-notes .nr-margin-note:not(.is-open)) { --nr-field-line: transparent; background: var(--nr-b3-paper-tile, none) 0 0 / 418px 418px, var(--nr-paper) !important; border-radius: 3px; box-shadow: 0 0 0 .5px rgb(0 0 0 / 8%), 0 1px 2px rgb(30 18 6 / 26%), 3px 7px 16px rgb(30 18 6 / 26%) !important; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) :is(.nr-card.is-column, .nr-card.is-margin) { padding: 13px 16px 12px !important; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-body .nr-ask, [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-body .nr-ask::after { background: var(--nr-paper); }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) :is(.nr-note-card.is-column, .nr-note-card.is-margin, .nr-margin-notes .nr-margin-note:not(.is-open)) { --nr-field-line: transparent; background: var(--nr-b3-paper-tile, none) 0 0 / 418px 418px, var(--nr-paper) !important; border-radius: 3px; box-shadow: 0 0 0 .5px rgb(0 0 0 / 8%), 0 1px 2px rgb(30 18 6 / 26%), 3px 7px 16px rgb(30 18 6 / 26%) !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) :is(.nr-note-card.is-column, .nr-note-card.is-margin) { padding: 13px 16px 12px !important; }
 +.lab[data-nr-b3="dark"] .nr-scroll-progress { color: #efe6d6; }
 +.lab[data-nr-b3="light"] .nr-scroll-progress { color: #2b231a; }
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] .nr-margin-notes .nr-margin-note:not(.is-open) { padding-block: 7px !important; margin-top: -7px; }
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"] .nr-end-page.is-sheet, [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"] .nr-end-page.is-sheet::after { background: none !important; box-shadow: none !important; }
++
++.nr-ribbon-group { display: contents; }
++/* The player and Talk: pieces of the bar's glass at the window's foot, one for each thing they do. */
++.lab[data-nr-b3][data-nr-scroll="1"] .nr-ribbon { --nr-b3-glass: color-mix(in srgb, var(--nr-bar) 90%, transparent); }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) { --nr-on-cloth: var(--nr-ink); --nr-on-cloth-2: color-mix(in srgb, var(--nr-ink) 68%, transparent); --nr-on-cloth-3: color-mix(in srgb, var(--nr-ink) 22%, transparent); --nr-cloth-mid: var(--nr-bar); top: auto !important; bottom: 11px; height: 40px; background: none !important; box-shadow: none !important; pointer-events: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-ribbon-row { inset: 0; padding: 0; gap: 9px; justify-content: center; background: none; box-shadow: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) :is(.nr-ribbon-group, .nr-talk-orb, .nr-talk-words, .nr-talk-controls, .nr-ribbon-row > .nr-ribbon-toggle) { box-sizing: border-box; display: flex; align-items: center; flex: none; height: 40px; margin: 0; border-radius: 20px; background: var(--nr-b3-glass); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--nr-b3-glass-edge); pointer-events: auto; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-ribbon-sep { display: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-ribbon-group.is-keys { gap: 14px; padding: 0 14px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-ribbon-group.is-line { flex: 0 1 auto; min-width: 0; gap: 16px; padding: 0 20px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-ribbon-group.is-line:has(.nr-ribbon-track) { flex-basis: 600px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-ribbon-group.is-set { gap: 12px; padding: 0 14px 0 8px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-ribbon-group .nr-ribbon-settings { margin: 0; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-ribbon-group .nr-ribbon-speed { box-shadow: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-ribbon-row > .nr-ribbon-toggle { width: 40px; justify-content: center; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-talk { display: flex; flex: 0 1 auto; min-width: 0; gap: 9px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-talk-orb { width: 40px !important; height: 40px !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-talk-orb > .lab-voice-orb { left: 5px; top: 5px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-talk-words { flex: 0 1 auto; max-width: 640px; padding: 0 20px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-talk-controls { gap: 8px; padding: 0 6px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-talk-disc { width: 28px; height: 28px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-talk-disc.is-wide { width: auto; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-margin) .nr-speed-tray { right: auto !important; left: 50% !important; bottom: calc(100% + 16px) !important; translate: -50% 0; border-radius: 20px; background: color-mix(in srgb, var(--nr-bar) 94%, transparent); box-shadow: var(--nr-b3-glass-edge); }
++.lab[data-nr-b3][data-nr-ribbon] .nr-b3-fit { bottom: 62px; }
++
++/* What Tinct says stands on the same glass as its menus and chat; what the reader writes stays on paper. */
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:not([data-eink="true"]) :is(.nr-card.is-page, .nr-card.is-column, .nr-card.is-margin):not(.nr-note-card) { --nr-card: transparent; --nr-slip: transparent; --nr-slip-edge: transparent; --nr-b3-say: color-mix(in srgb, var(--nr-bar) 93%, transparent); padding: 15px 18px 13px !important; border: 0; border-radius: 18px !important; background: var(--nr-b3-say) !important; -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: var(--nr-b3-glass-edge) !important; }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:not([data-eink="true"]) :is(.nr-card.is-page, .nr-card.is-column, .nr-card.is-margin):not(.nr-note-card) { isolation: auto; filter: none; }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:not([data-eink="true"]) :is(.nr-card.is-page, .nr-card.is-column, .nr-card.is-margin):not(.nr-note-card) > .nr-card-arrow.nr-card-arrow { left: calc(var(--nr-arrow-x, 40px) - 4px); right: auto; top: -10px; bottom: auto; z-index: 0; width: 20px; height: 10px; border: 0; background: var(--nr-b3-say) !important; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:not([data-eink="true"]) :is(.nr-card.is-page, .nr-card.is-column, .nr-card.is-margin):not(.nr-note-card):is(.is-above, [data-side="above"]) > .nr-card-arrow.nr-card-arrow { top: auto; bottom: -10px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:not([data-eink="true"]) :is(.nr-card.is-page, .nr-card.is-column, .nr-card.is-margin):not(.nr-note-card) .nr-card-body .nr-ask { background: var(--nr-bar) !important; border-radius: 18px; box-shadow: 0 -10px 8px -4px var(--nr-bar) !important; }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:not([data-eink="true"]) :is(.nr-card.is-page, .nr-card.is-column, .nr-card.is-margin):not(.nr-note-card) .nr-card-body .nr-ask::after { background: none !important; }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:not([data-eink="true"]) :is(.nr-card.is-page, .nr-card.is-column, .nr-card.is-margin):not(.nr-note-card) textarea.nr-ask-input { min-height: 34px; padding: 6px 78px 6px 14px !important; border: 0 !important; border-radius: 17px !important; background: color-mix(in srgb, var(--nr-ink) 7%, transparent) !important; box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--nr-ink) 20%, transparent); }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:not([data-eink="true"]) :is(.nr-card.is-page, .nr-card.is-column, .nr-card.is-margin):not(.nr-note-card) .nr-ask:not(.is-big) .nr-ask-buttons { top: 6px; right: 8px; }
++/* The bar over a selection is a pill as well. */
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:not([data-eink="true"]) [data-testid="nr-selection-bar"] { border: 0; border-radius: 21px; background: color-mix(in srgb, var(--nr-bar) 93%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--nr-b3-glass-edge); }
 diff --git a/app/src/lab/newReader/book3d/glsl.ts b/app/src/lab/newReader/book3d/glsl.ts
 new file mode 100644
-index 000000000..341326b08
+index 000000000..f199ead21
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/glsl.ts
-@@ -0,0 +1,202 @@
+@@ -0,0 +1,180 @@
 +// One set of light for everything drawn: a soft room, and one real lamp or window with size, whose shadows are sharp
 +// where things touch and soften with distance.
 +export const VERT = /* glsl */ `
@@ -933,7 +1106,7 @@ index 000000000..341326b08
 +uniform float uFade; uniform sampler2D uMap, uWas, uBack, uGrain, uShadow, uSheet; uniform vec4 uLeaf; // this leaf's own part of the paper, and the page's width and height in cm
 +uniform mat4 uSun; uniform vec3 uLamp, uKey, uSky, uTint, uEye, uAim;
 +uniform float uSize, uNear, uFar, uTan, uPane, uSway, uFall, uThrough, uGilt, uFlick, uPitch, uRecto, uFlip;
-+uniform vec2 uView; uniform vec3 uBook; // half width, half height, gap under it
++uniform vec3 uBook; // half width, half height, gap under it
 +uniform vec2 uMid; uniform float uTile, uMean, uTooth;
 +uniform vec3 uTableA, uTrail; uniform float uTable, uNight;
 +uniform vec4 uRead, uFrom; uniform float uSaid; // what the voice has read: from (x, line top, line foot), to the same
@@ -988,29 +1161,7 @@ index 000000000..341326b08
 +vec3 show(vec3 c){ float m = max(c.r,max(c.g,c.b)); if(m>.72){ float k = .72+.26*(1.-exp(-(m-.72)/.26)); c = mix(c*(k/m), vec3(k), .10*smoothstep(.9,1.8,m)); } c = mix(c*12.92, 1.055*pow(max(c,0.),vec3(1./2.4))-.055, step(.0031308,c));
 +  return c + (hash(gl_FragCoord.xy)-.5)/255.; }
 +
-+// A lake some way off behind the book, out of focus as it is when you read: hills, their light on the water, a bank below.
-+vec3 lake(vec2 q){
-+  float dusk = clamp((uFall-.34)/.66,0.,1.), as = uView.x/uView.y; vec2 p = vec2((q.x-.5)*as, q.y); float hz = .60;
-+  vec3 up = mix(vec3(.30,.46,.66),vec3(.115,.15,.28),dusk), low = mix(vec3(.86,.84,.76),vec3(.98,.50,.25),dusk);
-+  float wy = p.y < hz ? 1. : 0., shore = smoothstep(.012,-.012,p.y-hz); float rip = wy*(noise(vec2(p.x*7.,(hz-p.y)*90.+uSway*.6))-.5)*.05*smoothstep(0.,.3,hz-p.y);
-+  float y = abs(p.y-hz) + rip; // the water shows it all again, upside down
-+  vec3 c = mix(low, up, pow(clamp(y/.46,0.,1.),.62)); float sun = length(vec2(p.x+as*.27, (y-.17)*1.15));
-+  c += mix(vec3(.55,.48,.34),vec3(1.05,.50,.16),dusk)*(exp(-sun*sun*26.)*.75 + exp(-sun*4.2)*.32);
-+  c = mix(c, mix(vec3(.95),vec3(.92,.46,.34),dusk), .34*smoothstep(.45,.75,fbm(vec2(p.x*1.5+4.,y*6.5)))*smoothstep(.10,.30,y));
-+  float soft = .016;
-+  for(int i=0;i<3;i++){ float k = float(i); float h = .185-.048*k + (.13-.03*k)*(fbm(vec2(p.x*(1.25+.8*k)+k*11.3,k*3.7))-.45)*1.6;
-+    vec3 hill = mix(mix(vec3(.50,.58,.66),vec3(.15,.23,.17),k*.5), mix(vec3(.45,.30,.36),vec3(.075,.075,.10),k*.5), dusk);
-+    c = mix(c, hill, smoothstep(h+soft,h-soft,y)); }
-+  if(wy>.5){ float dn = hz-p.y; c = mix(c*mix(vec3(1.),vec3(.80,.86,.90),shore), mix(vec3(.10,.19,.22),vec3(.05,.06,.12),dusk), .28*smoothstep(0.,.03,dn)+.45*smoothstep(0.,.6,dn));
-+    float gl = smoothstep(.66,.95,noise(vec2(p.x*15.,dn*70.+uSway*.8)))*exp(-abs(p.x+as*.27)*(3.6-2.6*smoothstep(0.,.6,dn))); c += low*gl*(.50+.5*dusk);
-+    float bank = .115+.05*fbm(vec2(p.x*2.2,1.))+.035*noise(vec2(p.x*17.,2.)); vec3 grass = mix(vec3(.13,.17,.07),vec3(.045,.045,.04),dusk)*(.7+.7*fbm(p*vec2(9.,5.)));
-+    c = mix(c, grass, smoothstep(bank+.06,bank-.06,p.y)); }
-+  return c*(1.-.22*pow(length((q-.5)*1.25),2.))*mix(1.,.30,uNight);
-+}
 +void main(){
-+#ifdef TABLE
-+  if(uTable > 4.5){ gl_FragColor = vec4(show(lake(gl_FragCoord.xy/uView)),1.); return; }
-+#endif
 +  vec3 N = normalize(vN);
 +#ifdef PAPER
 +  if(uFlip > .5) N = -N;
@@ -1349,11 +1500,11 @@ index 000000000..eaa8ae97a
 +}
 diff --git a/app/src/lab/newReader/book3d/rows.css b/app/src/lab/newReader/book3d/rows.css
 new file mode 100644
-index 000000000..0c22f903a
+index 000000000..49b068047
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/rows.css
 @@ -0,0 +1,8 @@
-+.nr-b3-tables { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
++.nr-b3-tables { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 6px; }
 +.nr-b3-table { display: grid; gap: 5px; justify-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 11px; cursor: pointer; }
 +.nr-b3-table i { width: 100%; height: 30px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%); }
 +.nr-b3-table.is-on i { box-shadow: 0 0 0 1.5px var(--nr-bar, #fff), 0 0 0 3px var(--nr-accent, #1f4a5c); }
@@ -1363,17 +1514,16 @@ index 000000000..0c22f903a
 +:is(.nr-b3-table, .nr-b3-light):focus-visible { outline: 2px solid var(--nr-accent, #1f4a5c); outline-offset: 2px; }
 diff --git a/app/src/lab/newReader/book3d/settings.ts b/app/src/lab/newReader/book3d/settings.ts
 new file mode 100644
-index 000000000..905591486
+index 000000000..0ca87b41b
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/settings.ts
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,35 @@
 +/** What a reader chooses about the 3D book: kept on this device, changed in Aa. */
 +import { useSyncExternalStore } from 'react'
 +
 +export const BOOK_TABLES = [
 +  { id: 'linen', name: 'Linen', swatch: '#d3ccbf' }, { id: 'oak', name: 'Oak', swatch: '#c9a878' }, { id: 'walnut', name: 'Walnut', swatch: '#5b3621' },
 +  { id: 'marble', name: 'Marble', swatch: '#dedcd8' }, { id: 'slate', name: 'Slate', swatch: '#3f444a' },
-+  { id: 'lake', name: 'Lake', swatch: 'linear-gradient(#9db4c8, #d8d3c2 46%, #5d6f66 50%, #6f8d97 60%, #3c4a2c)' },
 +] as const
 +export const BOOK_LIGHTS = [{ id: 'window', name: 'Window' }, { id: 'lamp', name: 'Evening lamp' }] as const
 +export type BookTable = typeof BOOK_TABLES[number]['id']
@@ -1512,10 +1662,10 @@ index 000000000..e29d8ff08
 +}
 diff --git a/app/src/lab/newReader/book3d/stage.ts b/app/src/lab/newReader/book3d/stage.ts
 new file mode 100644
-index 000000000..f149748d6
+index 000000000..5705b12a1
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/stage.ts
-@@ -0,0 +1,482 @@
+@@ -0,0 +1,502 @@
 +/**
 + * The book on the table, drawn in three dimensions (Anders, 30 Dec 2026). It knows nothing of the reader: it is given
 + * pictures of the pages and where the book is to stand, and says where a spot of a page is seen (`glass`).
@@ -1535,7 +1685,7 @@ index 000000000..f149748d6
 +import warmGrain from '../realism/paper-grain-warm.webp'
 +import leatherGrain from '../realism/leather-grain.webp'
 +
-+export const TABLES = ['linen', 'oak', 'walnut', 'marble', 'slate', 'lake'] as const
++export const TABLES = ['linen', 'oak', 'walnut', 'marble', 'slate'] as const
 +export type Table = typeof TABLES[number]
 +export type Light = 'window' | 'lamp'
 +/** Degrees: below 0 the head of the book leans away from you, above it comes toward you. */
@@ -1570,10 +1720,13 @@ index 000000000..f149748d6
 +
 +export type Stage = ReturnType<typeof createStage>
 +
-+export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void; lost: () => void; calm: boolean }) {
++export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void; lost: () => void; calm: boolean; anyway: boolean }) {
 +  // The table fills the window, so nothing behind it shows: an opaque canvas (three.js always asks for a see-through one).
-+  const context = canvas.getContext('webgl2', { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance' })
++  const context = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: !tell.anyway, alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance' })
 +  if (!context) throw new Error('no WebGL 2')
++  // Drawn by the processor, a page takes a second: such a machine keeps the flat book.
++  const card = context.getExtension('WEBGL_debug_renderer_info')
++  if (!tell.anyway && card && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(context.getParameter(card.UNMASKED_RENDERER_WEBGL)))) throw new Error('drawn in software')
 +  const gl = new WebGLRenderer({ canvas, context })
 +  gl.outputColorSpace = LinearSRGBColorSpace // The shader does it, with the print's own soft shoulder.
 +  const DPR = Math.min(window.devicePixelRatio || 1, 2)
@@ -1594,7 +1747,7 @@ index 000000000..f149748d6
 +    uSheet: u<Texture>(sheet),
 +    uGrain: u<Texture>(paperTile), uTile: u(1), uMean: u(0.982), uTooth: u(7.5), uShadow: u<Texture>(shadow.depthTexture!), uSun: u(new Matrix4()), uLamp: u(new Vector3()), uKey: u(new Vector3()), uSky: u(new Vector3()), uTint: u(new Vector3(1, 1, 1)),
 +    uTrail: u(new Vector3()), uEye: u(cam.position), uAim: u(new Vector3(0, 0, 1.2)), uSize: u(5), uNear: u(1), uFar: u(200), uTan: u(0.3), uPane: u(0), uSway: u(0), uFall: u(0), uGilt: u(0), uFlick: u(1),
-+    uBook: u(new Vector3()), uMid: u({ x: 0, y: 0 }), uPitch: u(0), uTable: u(0), uNight: u(0), uView: u({ x: 1, y: 1 }),
++    uBook: u(new Vector3()), uMid: u({ x: 0, y: 0 }), uPitch: u(0), uTable: u(0), uNight: u(0),
 +  }
 +  const mat = (kind: string, own: Record<string, IUniform> = {}, side: Side = FrontSide) => new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { [kind]: 1 }, side,
 +    uniforms: { ...share, uMap: u(white), uWas: u(white), uFade: u(0), uBack: u(white), uTableA: u(new Vector3(1, 1, 1)), uThrough: u(0), uSaid: u(0), uRead: u(new Vector4()), uFrom: u(new Vector4()), uRecto: u(1), uFlip: u(0), uLeaf: u(new Vector4()), ...own } })
@@ -1647,7 +1800,7 @@ index 000000000..f149748d6
 +  let vw = 1, vh = 1
 +  const now = { pitch: 0, yaw: 0, read: 0.5, zoom: 1, ox: 0, oy: 0, side: 0, dim: 1 }, goal = { ...now }
 +  const edge = { v: 0, to: 0, side: 1, skew: 0, y: 0 } // the page the pointer has come to the edge of
-+  let long: (Box & { flatTop: boolean; flatFoot: boolean }) | null = null, longKey = ''
++  let long: (Box & { flatTop: boolean }) | null = null, longKey = ''
 +  let light: Light = 'window', from = structured('window'), to = from, passing = 1, cur = from
 +  function structured(k: Light): Lit { const l = LIGHTS[k]; return { lamp: [...l.lamp], key: [...l.key], sky: [...l.sky], size: l.size, pane: l.pane, fall: l.fall } }
 +  let air: Leaf[] = []
@@ -1788,7 +1941,7 @@ index 000000000..f149748d6
 +    if (key === longKey) return false
 +    longKey = key
 +    const x0 = (l.left - vw / 2) / SCALE, x1 = (l.right - vw / 2) / SCALE, y1 = (vh / 2 - l.top) / SCALE, y0 = (vh / 2 - l.bottom) / SCALE, half = vh / 2 / SCALE
-+    const upAt = (y: number) => { const q = clamp((Math.abs(y) / half - 0.62) / 0.42, 0, 1.25); return (y > 0 ? l.flatTop : l.flatFoot) ? 0 : 1.5 * q ** 2.6 }
++    const upAt = (y: number) => y <= 0 || l.flatTop ? 0 : 0.9 * clamp((y / half - 0.68) / 0.36, 0, 1.2) ** 2.4 // it rises a little toward its upper end, and lies flat below
 +    const sideAt = (s: number) => 0.34 * Math.max(0, 1 - Math.min(s, x1 - x0 - s) / 1.5) ** 2.4
 +    const zAt = (x: number, y: number) => 0.1 + upAt(y) + sideAt(x - x0), { position: p, normal: n, uv, aO } = roll.geometry.attributes
 +    for (let i = 0; i < SX; i++) for (let j = 0; j < SY; j++) {
@@ -1801,19 +1954,25 @@ index 000000000..f149748d6
 +  }
 +
 +  // ---- One frame
-+  let last = 0, running = false, awakeTo = 0, quality = 1, slow = 0, crisp = true, sway = 0, stirred = -1e9, alive = 0, frames = 0
-+  function wake(ms = 0) { awakeTo = Math.max(awakeTo, performance.now() + ms); if (!running && ready) { running = true; last = performance.now(); requestAnimationFrame(frame) } }
-+  const stir = () => { stirred = performance.now(); wake(50) }
++  let last = 0, running = false, awakeTo = 0, quality = 1, slow = 0, crisp = true, sway = 0, stirred = -1e9, alive = 0, frames = 0, tired = 0
++  let resting = false, stands = '', dressedAs = ''
++  const heard = ['', '']
++  function wake(ms = 0) { resting = false; awakeTo = Math.max(awakeTo, performance.now() + ms); if (!running && ready) { running = true; last = performance.now(); requestAnimationFrame(frame) } }
++  const stir = () => { if (tired > 3) return; stirred = performance.now(); if (!running) wake() }
 +  /** A new size wipes the canvas, so it is only ever set in a frame, just before it is drawn. */
 +  let sized = ''
-+  function res(k: number) { const size = `${vw} ${vh} ${k}`; if (size === sized) return; sized = size; share.uView.value.x = vw * DPR * k; share.uView.value.y = vh * DPR * k; gl.setPixelRatio(DPR * k); gl.setSize(vw, vh, false); crisp = k === 1 }
++  function res(k: number) { const size = `${vw} ${vh} ${k}`; if (size === sized) return; sized = size; gl.setPixelRatio(DPR * k); gl.setSize(vw, vh, false); crisp = k === 1 }
 +  function follow(k: keyof typeof now, dt: number, rate: number, e: number) {
 +    if (Math.abs(now[k] - goal[k]) < e || tell.calm) { const same = now[k] === goal[k]; now[k] = goal[k]; return !same }
 +    now[k] += (goal[k] - now[k]) * (1 - Math.exp(-dt * rate)); return true
 +  }
 +  function frame(ts: number) {
 +    if (!ready) { running = false; return }
-+    const gap = ts - last, dt = clamp(gap / 1000, 0.001, 0.05); last = ts
++    const gap = ts - last
++    // With nothing but the light moving, a picture 25 times a second is enough; where even those come late, the light stands still.
++    if (resting && gap < 38 && ts >= awakeTo) { requestAnimationFrame(frame); return }
++    if (resting && gap > 110 && gap < 5000 && ++tired > 3) stirred = -1e9, alive = 0
++    const dt = clamp(gap / 1000, 0.001, air.length ? 0.05 : 0.3); last = ts // where frames come slowly, what eases is over in a few of them
 +    let busy = ts < awakeTo
 +    if (passing < 1) {
 +      passing = Math.min(1, passing + dt / (tell.calm ? 0.01 : 0.9)); const k = ease(passing), m = (a: number, b: number) => mix(a, b, k), v = (a: number[], b: number[]) => a.map((x, i) => m(x, b[i]))
@@ -1832,12 +1991,14 @@ index 000000000..f149748d6
 +    if (follow('dim', dt, 6, 2e-3)) busy = true
 +    if (seen) busy = true
 +    pages.forEach(({ material: { uniforms: { uFade, uWas } } }, sd) => { if (uFade.value > 0) { uFade.value = Math.max(0, uFade.value - dt / 0.28); busy = true } else if (was[sd] !== white) uWas.value = was[sd] = white })
-+    alive = clamp(alive + (ts < stirred + 6000 && !tell.calm ? dt * 2 : -Math.min(gap / 1000, 1) * 0.6)); if (alive > 0) busy = true
++    const other = busy
++    alive = tired > 3 ? 0 : clamp(alive + (ts < stirred + 4000 && !tell.calm ? dt * 2 : -Math.min(gap / 1000, 1) * 0.6)); if (alive > 0) busy = true
 +    for (const o of [...pages, spine, ...bands, ...boards, ...blocks.flatMap(b => [b.head, b.tail, b.fore])]) o.visible = !long
 +    roll.visible = !!long
 +    // An edge that comes up moves none of the words: only a turn, or the book itself, does.
 +    if (long) { for (const { f, b } of pool) f.visible = b.visible = false; if (layLong()) busy = true } else if (shape() && (leaves || air.length || read !== now.read || edge.v < 0.003)) seen = true
 +    dress(); look()
++    resting = !other && !seen && !leaves && !air.length && passing >= 1
 +    // Light
 +    const L = share.uLamp.value.set(cur.lamp[0] + now.side * LIGHTS[light].span, cur.lamp[1], cur.lamp[2]), t = ts / 1000, fl = Math.max(0, cur.fall - 0.34) * 1.5 * alive
 +    share.uFlick.value = 1 + fl * (0.014 * Math.sin(t * 9.1) + 0.011 * Math.sin(t * 13.7 + 1) + 0.013 * Math.sin(t * 5.3 + 2)); L.x += fl * 0.09 * Math.sin(t * 7.3); L.y += fl * 0.07 * Math.sin(t * 6.1 + 1)
@@ -1904,6 +2065,9 @@ index 000000000..f149748d6
 +    wake, stir,
 +    /** The book's room on the screen, its page's size in reading pixels, and how far into it you are. */
 +    place(at: Box, page: { width: number; height: number }, progress: number, first: boolean) {
++      const as = [at.left, at.right, at.top, at.bottom, page.width, page.height, progress, window.innerWidth, window.innerHeight].join()
++      if (!first && ready && !long && as === stands) return // nothing of it has moved: drawing it again would only have the reader measure again
++      stands = as
 +      long = null; vw = window.innerWidth; vh = window.innerHeight; room = at; read = clamp(progress); goal.read = read
 +      const w = (H * page.width) / page.height
 +      if (Math.abs(w - W) > 1e-3 || !boards.length) { W = w; sec = new Section(W, TOTAL); sectionKey = ''; makeBoards() }
@@ -1911,7 +2075,7 @@ index 000000000..f149748d6
 +      ready = true; quality = 1; shape(); look(); tell.moved(); wake()
 +    },
 +    /** Scroll: the sheet's place in the window, moved with the reader's own. */
-+    unroll(at: Box & { flatTop: boolean; flatFoot: boolean }) {
++    unroll(at: Box & { flatTop: boolean }) {
 +      if (long && ready && vw === window.innerWidth && vh === window.innerHeight && (Object.keys(at) as (keyof typeof at)[]).every(k => at[k] === long![k])) return // scrolled along: nothing of it has moved
 +      vw = window.innerWidth; vh = window.innerHeight; long = at
 +      if (!boards.length) { sec = new Section(W, TOTAL); makeBoards() }
@@ -1944,6 +2108,9 @@ index 000000000..f149748d6
 +    clear(forward: boolean) { if (air.length >= AIRBORNE || air.some(l => l.forward !== forward || !l.ends())) settle() },
 +    /** The voice: what it has read of a page, in shares of the page. */
 +    said(sd: number, to: number[] | null, start: number[] | null) {
++      const as = `${to}|${start}`
++      if (as === heard[sd]) return
++      heard[sd] = as
 +      const q = pages[sd].material.uniforms
 +      q.uSaid.value = to ? 1 : 0
 +      if (to) { q.uRead.value.fromArray([...to, 0]); q.uFrom.value.fromArray([...(start ?? [0, -1, -1]), 0]) }
@@ -1957,6 +2124,9 @@ index 000000000..f149748d6
 +    table(name: Table) { share.uTable.value = TABLES.indexOf(name); wake() },
 +    /** `tile`: how much of the page, in cm, the paper's tile covers. */
 +    paper({ tint, warm, tile, trail, night, cover }: { tint: string; warm: boolean; tile: number; trail: string; night: boolean; cover: string }) {
++      const as = [tint, warm, tile, trail, night, cover].join()
++      if (as === dressedAs) return
++      dressedAs = as
 +      share.uGrain.value = warm ? (warmTile ??= grainOf(warmGrain)) : paperTile; share.uTile.value = 1 / tile; share.uMean.value = warm ? 0.965 : 0.982; share.uTooth.value = warm ? 1.4 : 1.8
 +      share.uTint.value.copy(linear(tint)); share.uTrail.value.copy(linear(trail)); share.uNight.value = night ? 1 : 0; leather.uniforms.uTableA.value.copy(linear(cover)); goal.dim = night ? 0.72 : 1; wake()
 +    },
@@ -2189,10 +2359,10 @@ index 99399347d..420441085 100644
    mounted.layers.splice(0).forEach(layer => layer.remove())
    if (!root.isConnected || !mounted.runs.length) return
 diff --git a/app/src/main.tsx b/app/src/main.tsx
-index 372682d69..8253a84c1 100644
+index df2f911c3..e22038541 100644
 --- a/app/src/main.tsx
 +++ b/app/src/main.tsx
-@@ -36,6 +36,7 @@ import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnable
+@@ -37,6 +37,7 @@ import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnable
  import { FREE_MODE } from './lab/freeMode/freeMode'
  import { installReaderFrame, pageLocation } from './lab/readerFrame'
  import { applyNewReaderFromUrl, newReaderEnabled } from './lab/newReader/newReaderFlag'
@@ -2200,7 +2370,7 @@ index 372682d69..8253a84c1 100644
  import { loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
  installStaleChunkRecovery(window, readerRecoveryCount)
  // Before anything reads or writes the address (lab/readerFrame.ts).
-@@ -78,6 +79,11 @@ const sharedReader = pathname === '/reader' && sharedReaderEnabled(window.locati
+@@ -79,6 +80,11 @@ const sharedReader = pathname === '/reader' && sharedReaderEnabled(window.locati
  // Off unless this device turned it on (?newReader=1); it needs the shared reader.
  if (pathname === '/reader') applyNewReaderFromUrl()
  const newReader = sharedReader && newReaderEnabled((() => { try { return window.localStorage } catch { return null } })())
@@ -2212,3 +2382,18 @@ index 372682d69..8253a84c1 100644
  // The head script marks <html> before the first paint; the native app has no head script.
  if (newReader) document.documentElement.setAttribute('data-new-reader', '1')
  // Its face (newReaderSeam.ts), requested at once and awaited before the first render, so today's face never paints first.
+diff --git a/app/src/services/storage.ts b/app/src/services/storage.ts
+index 6f2b455b4..b2a88c94d 100644
+--- a/app/src/services/storage.ts
++++ b/app/src/services/storage.ts
+@@ -105,6 +105,10 @@ const PRESERVED_KEYS: ReadonlySet<string> = new Set([
+   // a property of the device, not of the reader, so signing out keeps it.
+   // Added 2026-12-08 (docs/design/reader-redesign/build/FLAG.md).
+   'tinct:new-reader',
++  // The 3D book's switch and its table, light and tilt (`?book3d=1`, lab/book3dSeam.ts, newReader/book3d/settings.ts):
++  // properties of the device, not of the reader, so signing out keeps them. Added 2026-12-31.
++  'tinct:book3d-on',
++  'tinct:book3d',
+ ])
+ 
+ /**
