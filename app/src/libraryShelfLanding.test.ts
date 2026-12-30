@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { JUST_FINISHED_KEY, leaveFinishedBook, noteJustFinished } from './lab/justFinished'
 import {
-  JUST_FINISHED_KEY as LIBRARY_KEY, JUST_FINISHED_MAX_AGE_MS, readJustFinished, forgetJustFinished, stagedTable, finishedLine, scrollFor, addFinishedOn, coversPending, LIFT_SCALE,
+  JUST_FINISHED_KEY as LIBRARY_KEY, JUST_FINISHED_MAX_AGE_MS, readJustFinished, forgetJustFinished, stagedTable, finishedLine, scrollFor, addFinishedOn, coversPending, coversReady, LIFT_SCALE,
 } from '../public/lab/library_2/shelf-landing.js'
 
 // Anders, 29 Dec 2026: after Finis, "Back to the library" shows the book land among Finished on My shelf, once.
@@ -155,6 +155,23 @@ describe('the landing waits for the covers on screen (30 Dec 2026)', () => {
     expect(coversPending(cards as unknown as Element[], view)).toEqual([unpainted, loading])
     expect(coversPending([card(painted, loaded)] as unknown as Element[], view)).toEqual([])
     expect(coversPending([{}] as unknown as Element[], view)).toEqual([])
+  })
+
+  it('asks for the cards every frame, so a redraw\'s new covers are waited for too', async () => {
+    vi.stubGlobal('innerHeight', 844); vi.stubGlobal('innerWidth', 390)
+    vi.stubGlobal('requestAnimationFrame', (step: (now: number) => void) => setTimeout(() => step(performance.now()), 0))
+    try {
+      // The first cards, then a redraw's (still unpainted), then the redraw's painted.
+      const shown = [[card(canvas(300, false))], [card(canvas(300, false))], [card(canvas(300, false))], [card(canvas(300, true))]]
+      let asked = 0
+      await coversReady(() => shown[Math.min(asked++, shown.length - 1)] as unknown as Element[], 5000)
+      expect(asked).toBe(4)
+      // Never longer than its limit, even with no frames at all (a tab in the background).
+      vi.stubGlobal('requestAnimationFrame', () => 0)
+      const began = Date.now()
+      await coversReady(() => [card(canvas(300, false))] as unknown as Element[], 60)
+      expect(Date.now() - began).toBeLessThan(1000)
+    } finally { vi.unstubAllGlobals() }
   })
 
   it('lifts and lands inside the book\'s own place: it shrinks, it never travels', () => {

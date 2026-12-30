@@ -104,19 +104,23 @@ export function coversPending(cards, view = { innerHeight, innerWidth }) {
   return pending;
 }
 
-/** Resolves once the covers on screen are in (looked at every frame), or after `ms`. */
+/**
+ * Resolves once the covers on screen are in (looked at every frame), or after `ms`. `cards()` is asked every time: a
+ * redraw meanwhile (the account's table read again) puts new cards, with their own covers, in place of the old.
+ */
 export function coversReady(cards, ms = COVER_WAIT_MS) {
-  if (!coversPending(cards).length) return Promise.resolve();
-  const began = performance.now();
+  if (!coversPending(cards()).length) return Promise.resolve();
   return new Promise(resolve => {
-    const look = now => { if (now - began >= ms || !coversPending(cards).length) resolve(); else requestAnimationFrame(look); };
+    // The limit is a timer, not a frame count: a tab in the background draws no frames, and must not wait for ever.
+    const limit = setTimeout(resolve, ms);
+    const look = () => { if (!coversPending(cards()).length) { clearTimeout(limit); resolve(); } else requestAnimationFrame(look); };
     requestAnimationFrame(look);
   });
 }
 
-/** One animation of `el`, settled when it ends or is cancelled; never throws. */
+/** One animation of `el`, settled when it ends or is cancelled (or a little after its time, in a tab drawing no frames); never throws. */
 function play(el, frames, options) {
-  try { return el.animate(frames, options).finished.then(() => {}, () => {}); } catch { return Promise.resolve(); }
+  try { return Promise.race([el.animate(frames, options).finished.then(() => {}, () => {}), wait(options.duration + 100)]); } catch { return Promise.resolve(); }
 }
 
 /** The page's scroll from where it is to `target`, eased in and out over `ms`. */
@@ -124,10 +128,15 @@ function glideScroll(target, ms) {
   const start = scrollY, began = performance.now();
   if (target == null || Math.abs(target - start) < 1) return Promise.resolve();
   return new Promise(resolve => {
+    let over = false;
+    const end = () => { if (over) return; over = true; scrollTo({ top: target, behavior: 'instant' }); resolve(); };
+    // A tab drawing no frames still arrives.
+    const late = setTimeout(end, ms + 100);
     const step = now => {
+      if (over) return;
       const t = Math.min(1, (now - began) / ms), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       scrollTo({ top: start + (target - start) * e, behavior: 'instant' });
-      if (t < 1) requestAnimationFrame(step); else resolve();
+      if (t < 1) requestAnimationFrame(step); else { clearTimeout(late); end(); }
     };
     requestAnimationFrame(step);
   });
@@ -140,7 +149,7 @@ function glideScroll(target, ms) {
  * view; then the book lands in its new place (`to`). Never throws; a missing card just leaves My shelf as drawn.
  */
 export async function playLanding({ nodes, draw, keyOf, from, to, flip, finishedAt, head }) {
-  await coversReady([...nodes()]);
+  await coversReady(() => [...nodes()]);
   await wait(HOLD_MS);
   const old = [...nodes()].find(node => keyOf(node) === from);
   if (!old) return false;
