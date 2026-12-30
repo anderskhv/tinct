@@ -775,9 +775,11 @@ jobs:
           test -x "$CHROME"
           echo "PW_CHROMIUM=$CHROME" >> "$GITHUB_ENV"
       # One step per finished slice ("Compare S1", …) joins here.
+      # The slices' picture measures only report (--pictures-report-only; Anders, 29 Dec 2026, DECISIONS.md): their
+      # assertions (missing buttons or text), text regions and page errors still fail the step.
       - name: Compare S1 (core reading)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
-        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --slice S1 --out artifacts/new-reader/S1
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --pictures-report-only --slice S1 --out artifacts/new-reader/S1
       - name: S1 initials are the generator's
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         working-directory: app/scripts/initials
@@ -819,7 +821,7 @@ jobs:
         run: node scripts/check-new-reader-panel-shell.mjs
       - name: Compare S2 (panels)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
-        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --slice S2 --out artifacts/new-reader/S2
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --pictures-report-only --slice S2 --out artifacts/new-reader/S2
       - name: S2 every panel's joins, one colour with the bar, and closing (rules 9.2b, 9.2c)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-new-reader-panels.mjs
@@ -827,7 +829,7 @@ jobs:
       # "--slice S7" once the frames waiting on S2, S3 and S4 are in.
       - name: Compare S7 (frames built so far)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
-        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F032,F033,F034,F035,F117,F118,F119,F120,F121,F122,F123,F124,F125,F126,F127,F132,F133,F177,F273,F274,F287,F288,F289,F290,F291,F292,F293,F294,F295,F296,F297,F298,F299,F300,F304,F305,F306,F307,F308,F309,F310,F323,F324,F325,F326,F327,F328,F329,F330,F331,F332,F333,F334,F335,F336,F337,F338,F339,F340,F341,F342,F343,F344,F345 --out artifacts/new-reader/S7
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --pictures-report-only --only F032,F033,F034,F035,F117,F118,F119,F120,F121,F122,F123,F124,F125,F126,F127,F132,F133,F177,F273,F274,F287,F288,F289,F290,F291,F292,F293,F294,F295,F296,F297,F298,F299,F300,F304,F305,F306,F307,F308,F309,F310,F323,F324,F325,F326,F327,F328,F329,F330,F331,F332,F333,F334,F335,F336,F337,F338,F339,F340,F341,F342,F343,F344,F345 --out artifacts/new-reader/S7
       - name: S7 place checks (P4 edition change, P2c Compare, P7)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-place-s7.mjs
@@ -896,7 +898,7 @@ jobs:
         run: node scripts/check-new-reader-compare-flow.mjs
       - name: Compare S3 (selecting, highlights, notes, cards, share)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
-        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --slice S3 --out artifacts/new-reader/S3
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --pictures-report-only --slice S3 --out artifacts/new-reader/S3
       - name: S3 marking (select, highlight, note, remove, undo, reload; three layouts; a note from the spread's margin)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-marking.mjs
@@ -962,6 +964,12 @@ jobs:
       - name: A card's long answer scrolls to its last line (one-shot O1; page, notes column, sheet)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-card-scroll.mjs
+      # Anders, 30 Dec 2026, iPhone Safari (Hebrews 11): scrolling the phone's AI card folded Safari's bars and the page
+      # behind jumped. A move the answer cannot take is cancelled before the document scrolls; the dimmed layer pans
+      # nothing; swipes, a window changing height as the bars do, and dragging the card shut leave the page and place.
+      - name: 'The phone AI card holds its gestures: the document never scrolls, the page behind never moves (Chromium, WebKit)'
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        run: node scripts/check-new-reader-phone-sheet-holds-page.mjs
       # Wait, then rise (Anders, 18 Dec 2026: "not a fan of the load icon at the bottom of cards and then the cards
       # springing up"): with every AI answer held back 2.5 s, no card stands on the phone or the spread while it waits,
       # the wait shows on what was pressed, the card then has one height in every frame of its first second, calling it
@@ -1025,7 +1033,7 @@ jobs:
       # and F064, F079, F081, F104 after the owner's rulings of 10 Dec 2026); the rest are listed there with what differs.
       - name: Compare S4 (AI cards, chat, Talk, settings, allowance)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
-        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --only F018,F021,F022,F025,F026,F027,F028,F029,F030,F031,F036,F055,F056,F057,F059,F060,F062,F063,F064,F067,F069,F070,F077,F078,F079,F080,F081,F082,F083,F085,F086,F087,F088,F089,F090,F091,F092,F093,F094,F095,F096,F097,F102,F103,F104,F105,F106,F107,F108,F109,F110,F134,F135,F136,F171,F172,F173,F174,F175,F176,F178,F179,F180,F181,F182,F183,F184,F185,F186,F187,F188,F189,F190,F191,F192,F193,F194,F195,F196,F197,F198,F199,F200,F201,F202,F203,F204,F205,F206,F207,F208,F209,F210,F211,F212,F252,F253,F254,F255,F256,F257,F258,F259,F260,F261,F268,F269,F275,F276,F277,F278,F279,F280,F281,F282,F283,F284,F285,F286,F315,F316,F317,F318,F319,F320 --out artifacts/new-reader/S4
+        run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --pictures-report-only --only F018,F021,F022,F025,F026,F027,F028,F029,F030,F031,F036,F055,F056,F057,F059,F060,F062,F063,F064,F067,F069,F070,F077,F078,F079,F080,F081,F082,F083,F085,F086,F087,F088,F089,F090,F091,F092,F093,F094,F095,F096,F097,F102,F103,F104,F105,F106,F107,F108,F109,F110,F134,F135,F136,F171,F172,F173,F174,F175,F176,F178,F179,F180,F181,F182,F183,F184,F185,F186,F187,F188,F189,F190,F191,F192,F193,F194,F195,F196,F197,F198,F199,F200,F201,F202,F203,F204,F205,F206,F207,F208,F209,F210,F211,F212,F252,F253,F254,F255,F256,F257,F258,F259,F260,F261,F268,F269,F275,F276,F277,F278,F279,F280,F281,F282,F283,F284,F285,F286,F315,F316,F317,F318,F319,F320 --out artifacts/new-reader/S4
       # S5: listening is reading (P10), the ribbon's panels move no page (P5), the guest's five minutes (T1), and the
       # ribbon's "AI narration · chapter" kept inside its room, and the voice over saved highlights (H1: no paragraph
       # backdrop, the deeper pass inside a highlight). The job installs Chromium only: the phone cases run in Chromium
@@ -1068,11 +1076,25 @@ jobs:
       # page that stays, nothing under the page is another shade.
       - name: The phone's last lines stay through a turn; the foot is the page's paper
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        # WebKit too (29 Dec 2026): the last-line slips reach Anders on Safari, and this ran Chromium alone.
+        env:
+          TINCT_PHONE_WEBKIT: '1'
         run: node scripts/check-new-reader-phone-lastline.mjs
+      # Anders, 29 Dec 2026, iPhone, Tinct from the Home Screen only: a turning page showed two lines more than the page
+      # that stood still. As a web app the bottom safe-area inset is 34 px and every earlier phone check had it 0. Real
+      # insets (DevTools in Chromium, the built CSS's env() written out in WebKit), 393/430/375 wide and Safari itself;
+      # a novel, Genesis and a made-up converted PDF: the leaf is the page, nothing cut or clipped, no word lost or twice.
+      - name: The phone's last lines stay through a turn as a Home Screen web app (Chromium and WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: node scripts/check-new-reader-phone-standalone.mjs --out artifacts/new-reader/phone-standalone
       # Owner, 11 Dec 2026, on a real iPhone: "you can't highlight across a page boundary" (DESIGN-RULES.md 11.4a).
       - name: A phone highlight runs across a page boundary as one range (11.4a)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-cross-page-highlight.mjs
+      # Owner, 30 Dec 2026, iPhone, Revelation 19: "When you do an explain across page the pop up takes you back to the previous page".
+      - name: A phone selection carried over a page turn stays on the page it was let go on, whole, and Explain takes all of it (Chromium and WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        run: node scripts/check-new-reader-cross-page-explain.mjs
       # Owner, 16 Dec 2026, Philippians 2 on the desktop spread: "I can't highlight across a page in two page spread".
       - name: A spread highlight runs on to the next spread and back, by drag, Shift+Arrow and Shift+click (11.4a)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
@@ -1119,6 +1141,12 @@ jobs:
       - name: On a phone held sideways the browser selects none of the book's words, so iOS lays no menu over the bar
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-sideways-own-selection.mjs
+      # Owner, Anders, 28 Dec 2026 ("agree to (3) being the right one"): on an upright iPad in Scroll a library or
+      # converted book's page stands centred; notes are numbers beside the text, cards open over it and the text never
+      # rewraps; Summary's field stays over the keyboard; Catch me up opens its card. Chromium and WebKit, iPad profile.
+      - name: An upright iPad centres the Scroll page, with note numbers beside it and cards over it
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        run: node scripts/check-new-reader-ipad-scroll.mjs
       # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
       # From...' and then more space for chapter". At 390, 360, 340 and 308 px, lit and quiet, the chapter reads whole and the title
       # gives way, nothing overlaps and nothing moves between lit and quiet (DESIGN-RULES.md 7.1).

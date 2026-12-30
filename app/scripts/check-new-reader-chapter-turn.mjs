@@ -22,6 +22,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): see the softCheck below; every other check still fails.
+import { softCheck } from './lib/reportOnly.cjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
@@ -109,7 +111,7 @@ function judgeMotion(label, frames, from, to, { fade = false } = {}) {
   if (fade) ok(`${label} T5: the chapter turn cross-fades (an animation, no transform)`, turning.length > 0 && !turning.some(f => f.transform), { frames: turning.length, span: Math.round(span) })
   else {
     const midway = frames.some(f => f.scales.some(s => s > 0.05 && s < 0.95))
-    ok(`${label} T1: the turn's motion runs (leaves turning ≥ 300 ms, a leaf part-way)`, span >= 300 && midway, { frames: turning.length, span: Math.round(span), midway })
+    softCheck(span >= 300 && midway, `Chapter turn ${label} T1: the turn's motion runs (leaves turning ≥ 300 ms, a leaf part-way)`, { frames: turning.length, span: Math.round(span), midway })
   }
   const bare = frames.filter(f => f.t < start && f.chapter === to && f.leaves === 0)
   ok(`${label} T2: no cut, the old spread stays over the book until the turn (chapter ${from} → ${to})`, turning.length > 0 && bare.length === 0 && frames.some(f => f.chapter === to), { bare: bare.length, firstNew: Math.round(frames.find(f => f.chapter === to)?.t ?? -1), turnStarts: Math.round(start) })

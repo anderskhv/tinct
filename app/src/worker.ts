@@ -54,7 +54,7 @@ import { handleEditionPatches } from './worker/routes/editionPatches'
 import { handleScheduled, sendEmail } from './worker/routes/emails'
 import { handleEmailLink, isEmailLinkRequest } from './worker/routes/emailLinks'
 import { handleAdminAnnounceEmail } from './worker/routes/adminAnnounce'
-import { runLifecycleCron } from './worker/lifecycle/runtime'
+import { announceSwitchesOn, runAnnouncementCron, runLifecycleCron } from './worker/lifecycle/runtime'
 import { RETENTION_CRON, runRetentionCleanup } from './worker/routes/retention'
 import {
   changedSegment,
@@ -140,6 +140,12 @@ interface Env {
   EMAIL_LINK_SECRET?: string
   /** Optional Reply-To for lifecycle emails (Anders's inbox). */
   LIFECYCLE_REPLY_TO?: string
+  /** Templates that may reach real readers, comma-separated (routes/emails.ts lifecycleTemplateAllowed). Empty by default. */
+  LIFECYCLE_ALLOWED_TEMPLATES?: string
+  /** An announcement campaign to send to every account (lifecycle/runtime.ts runAnnouncementCron). Empty by default. */
+  LIFECYCLE_ANNOUNCE?: string
+  /** Campaigns to send once to the owner (the single site admin) only, as a test. Empty by default. */
+  LIFECYCLE_OWNER_TEST?: string
   /** Fish Audio narration pilot (docs/fish-audio-pilot-2026-09-18.md). Secret; never sent to clients. */
   FISH_AUDIO_API_KEY?: string
   NARRATION_PILOT?: string
@@ -577,6 +583,9 @@ const worker = {
       // Lifecycle emails: welcome every run, reading/trial emails hourly
       // (no-op unless LIFECYCLE_EMAILS=1; only the test aliases while gated).
       if (env.LIFECYCLE_EMAILS === '1') ctx.waitUntil(runLifecycleCron(env, event.scheduledTime).catch(error => console.error('[lifecycle]', error)))
+      // Announcements: the owner's test and the real send (no-op unless LIFECYCLE_OWNER_TEST or
+      // LIFECYCLE_ANNOUNCE is set; the real send also needs the template in LIFECYCLE_ALLOWED_TEMPLATES).
+      if (announceSwitchesOn(env)) ctx.waitUntil(runAnnouncementCron(env).catch(error => console.error('[lifecycle]', error)))
       // The 7-day leaderboard, rebuilt hourly (no-op unless SOCIAL_FRIENDS and SOCIAL_PROFILES are on).
       if (socialFriendsOn(env)) ctx.waitUntil(runLeaderboardCron(env, event.scheduledTime).catch(() => false))
     }

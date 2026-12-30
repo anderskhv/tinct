@@ -130,6 +130,11 @@ Standing commitments (changing any of these is Anders's decision):
 - Optional email goes only to `profiles.email_opt_in = true`; the sign-up
   checkbox stays unticked by default. Service emails (password reset,
   issue-report replies) are exempt.
+  News about Tinct (announcement campaigns such as `new-design-2026-12`)
+  goes to every account holder except the unsubscribed (`email_opt_out_at`)
+  and test accounts, one per address, always with a personal unsubscribe
+  link and the one-click headers (Anders, 30 Dec 2026). Which templates may
+  reach readers at all is `LIFECYCLE_ALLOWED_TEMPLATES` (empty by default).
 - Sign-out clears reader data and the device id from the browser
   (`clearLocalUserData`).
 - Every per-user store is covered by account export and deletion
@@ -338,6 +343,26 @@ For non-trivial bugs:
 3. Add or update a regression test when practical.
 4. Build and verify before reporting done.
 5. If two attempts fail, stop and instrument instead of trying a third guess.
+
+## Tests this changes (approved by Anders 2026-12-30)
+
+Part of every code change and every release. It exists because release 5 (spoken chapter names, 30 Dec 2026) was rolled back twice: the change made a chapter name play before the text, and an audio acceptance check still assumed the first request was text. Nobody asked which checks the change would break until production did.
+
+**Before writing code**, fill in the PR's "Tests this changes" section (`.github/pull_request_template.md`):
+
+1. What will a reader notice that is different?
+2. Which existing checks assert the old behaviour? Search the checks for the screens, timings, requests and text the change touches.
+3. For each: will it change, and what still protects the reader afterwards (usually a moved or new check)?
+
+**When a check fails**, write the answer to "is the test wrong or the code?" on the PR, with evidence, before changing anything:
+
+- Code wrong: fix the code.
+- Test wrong: say why its assumption is out of date and show the reader is still protected. Never edit a check only to get green. Never loosen a threshold, timeout or assertion to pass. Reading-position tests still need Anders's yes.
+- "Flake" is not an answer; find the timing or state that differs.
+
+**Timing:** run touched checks locally with realistic delays (slow responses), not only instant local loads, whenever a change adds or reorders requests.
+
+**Review:** the second review checks this section and rejects a PR whose checks were edited without an explanation in it.
 
 ## Product And UX Notes
 

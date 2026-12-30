@@ -19,6 +19,8 @@ import type { Section } from '../../../../types'
 import { catchUpBeforePlace, catchUpPlan, catchUpSeparateWorks, catchUpUnits, type CatchUpEntry } from '../../../../catchUp'
 import { AI_ALLOWANCE_ENFORCED } from '../../../../aiAllowanceSwitch'
 import type { LabChapter } from '../../../labSource'
+import { buildOwnCatchUp, ownCatchUpPlan, type OwnCatchUpPlanStep } from '../../../userBook/ownCatchUp'
+import type { UserBookChapter } from '../../../userBook/userEdition'
 import {
   CATCH_UP_COOLDOWN_MS,
   CATCH_UP_INITIAL_WANTED,
@@ -28,6 +30,7 @@ import {
   fetchCatchUpEntry,
   nextCatchUpKeys,
   rememberedCatchUp,
+  type CatchUpEntryResult,
   type CatchUpLoadState,
 } from '../../../labCatchUp'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
@@ -55,6 +58,7 @@ export interface NrCatchUpProps {
   /** The foot line's percentage of the chapter (rule 5.8: one figure for one measure; ERRATA F186, F192). */
   chapterPercent: number
   readToken?: () => Promise<string | null>
+  own?: { hex: string; chapters: readonly UserBookChapter[]; title: string }
   placement: NrCatchUpPlacement
   /** Hears what the timeline shows (`catchUpContextText`), for the follow-up field, as production's Chat button does. */
   onShown?: (text: string) => void
@@ -69,12 +73,18 @@ export interface NrCatchUpProps {
 
 export interface NrCatchUpEntryState { state: CatchUpLoadState; summary?: string; allowanceUsed?: true; resting?: true; status?: number }
 type EntryState = NrCatchUpEntryState
+type Entry = CatchUpEntry | { kind: 'own'; key: string; title: string; bookHex: string; steps: OwnCatchUpPlanStep[] }
 
 export function NrCatchUp(props: NrCatchUpProps) {
   const { bookId, editionKey, bookTitle, chapters, sections, chapterNumber, paragraphIndex, completed, paragraphs, form, readToken, placement } = props
   const t = useReaderText()
   // The place is read once, when the card opens (production's sheet does the same).
-  const [entries] = useState<CatchUpEntry[]>(() => {
+  const [entries] = useState<Entry[]>(() => {
+    if (props.own) {
+      const { hex, chapters, title } = props.own
+      const steps = ownCatchUpPlan({ chapters, chapterNumber, paragraphIndex, completed })
+      return steps.length ? [{ kind: 'own', key: hex, bookHex: hex, title, steps }] : []
+    }
     const units = catchUpUnits({ title: bookTitle || bookId, chapters, sections, bible: bookId === 'bible' })
     return catchUpPlan({
       bookId, editionKey, bookTitle, units, chapters, chapterNumber, paragraphIndex, completed,
@@ -89,7 +99,7 @@ export function NrCatchUp(props: NrCatchUpProps) {
   const [states, setStates] = useState<Record<string, EntryState>>(() => {
     const initial: Record<string, EntryState> = {}
     for (const entry of entries) {
-      const summary = rememberedCatchUp(entry)
+      const summary = entry.kind === 'own' ? null : rememberedCatchUp(entry)
       const held = props.seed?.[entry.key]
       if (summary) initial[entry.key] = { state: 'ok', summary }
       else if (held && (held.state === 'ok' || held.state === 'error' || held.state === 'empty')) initial[entry.key] = held
@@ -122,22 +132,28 @@ export function NrCatchUp(props: NrCatchUpProps) {
   }, [keys])
 
   const inflight = useRef(new Set<string>())
-  const load = useCallback((entry: CatchUpEntry) => {
+  const load = useCallback((entry: Entry) => {
     if (inflight.current.has(entry.key)) return
     inflight.current.add(entry.key)
     setStates(prev => ({ ...prev, [entry.key]: { state: 'loading' } }))
     void (async () => {
       let token: string | null = null
-      if ((entry.kind === 'current' || AI_ALLOWANCE_ENFORCED) && readToken) {
+      if ((entry.kind === 'own' || entry.kind === 'current' || AI_ALLOWANCE_ENFORCED) && readToken) {
         tokenRef.current ??= readToken().catch(() => null)
         token = await tokenRef.current
       }
-      let result = await fetchCatchUpEntry(entry, { token })
-      // One more try, unseen, after a timeout or a server failure (it was after a 502 only; owner, 18 Dec 2026): never
-      // after a refusal, a limit, an allowance at zero or an entry with nothing to say.
-      if (!result.ok && !result.empty && !result.beyond && !result.allowanceUsed && !result.resting && (result.status === 0 || result.status >= 500) && mounted.current) {
-        await new Promise(resolve => setTimeout(resolve, CATCH_UP_RETRY_MS))
-        if (mounted.current) result = await fetchCatchUpEntry(entry, { token })
+      let result: CatchUpEntryResult
+      if (entry.kind === 'own') {
+        const own = await buildOwnCatchUp({ bookHex: entry.bookHex, bookTitle, steps: entry.steps, token, cancelled: () => !mounted.current })
+        result = own.ok ? { ok: true, summary: own.recap } : own
+      } else {
+        result = await fetchCatchUpEntry(entry, { token })
+        // One more try, unseen, after a timeout or a server failure (it was after a 502 only; owner, 18 Dec 2026): never
+        // after a refusal, a limit, an allowance at zero or an entry with nothing to say.
+        if (!result.ok && !result.empty && !result.beyond && !result.allowanceUsed && !result.resting && (result.status === 0 || result.status >= 500) && mounted.current) {
+          await new Promise(resolve => setTimeout(resolve, CATCH_UP_RETRY_MS))
+          if (mounted.current) result = await fetchCatchUpEntry(entry, { token })
+        }
       }
       inflight.current.delete(entry.key)
       if (!mounted.current) return
@@ -148,7 +164,7 @@ export function NrCatchUp(props: NrCatchUpProps) {
           : result.allowanceUsed ? { state: 'error', allowanceUsed: true } : result.resting ? { state: 'error', resting: true } : { state: 'error', status: result.status },
       }))
     })()
-  }, [readToken])
+  }, [bookTitle, readToken])
 
   useEffect(() => {
     const wait = coolUntil - Date.now()

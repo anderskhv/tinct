@@ -33,6 +33,39 @@ const report = { live, delay: delayMode, cases: [], generated: 0, note: live
   ? 'Delayed real cached responses from the deployed Worker exercise preparation without new synthesis; native playback is not mocked.'
   : 'The built reader against a local ensure (chunks from the edition text, local WAV clips); native playback is not mocked.' }
 
+// Pacing (30 Dec 2026). Production allows /api/narration/ensure 60 times a minute per IP (fixed 60 s window,
+// routes/narration.ts NARRATION_ENSURE_RATE_PER_MINUTE); these cases from one runner, and retry-once.sh's second
+// run 20 s later, went over it (deploy run 52761242472: "Rate limit exceeded"). Every ensure call is timed, across
+// the retry too (the times are kept in the artifacts folder), and a case starts only when the last 60 s leave room
+// for a whole case (about 6 calls; ENSURE_CASE_RESERVE kept free), so no 60 s ever holds more than ENSURE_PACE_MAX.
+// Only the gap between cases changes; nothing inside a case waits.
+const ENSURE_PACE_MAX = 45
+const ENSURE_CASE_RESERVE = 15
+const ensureTimesFile = output + '/ensure-times.json'
+const ensureTimes = await fs.readFile(ensureTimesFile, 'utf8').then(text => JSON.parse(text).filter(at => Date.now() - at < 60_000)).catch(() => [])
+const ensuresInLastMinute = (now = Date.now()) => ensureTimes.filter(at => now - at < 60_000).length
+function noteEnsure() {
+  ensureTimes.push(Date.now())
+  fs.writeFile(ensureTimesFile, JSON.stringify(ensureTimes.slice(-200))).catch(() => {})
+}
+async function paceEnsures(label) {
+  const started = Date.now()
+  while (ensuresInLastMinute() + ENSURE_CASE_RESERVE > ENSURE_PACE_MAX) {
+    const now = Date.now(), window = ensureTimes.filter(at => now - at < 60_000).sort((a, b) => a - b)
+    await new Promise(resolve => setTimeout(resolve, Math.max(250, window[window.length - (ENSURE_PACE_MAX - ENSURE_CASE_RESERVE)] + 60_000 - now + 250)))
+  }
+  console.log(JSON.stringify({ event: 'ensure_pace', label, ensuresInLastMinute: ensuresInLastMinute(), waitedMs: Date.now() - started }))
+}
+// The busiest 60 s of this run (and the retry's first run): a later failure shows at once whether it was the limit.
+function ensureRateSummary() {
+  const sorted = [...ensureTimes].sort((a, b) => a - b)
+  let busiest = 0
+  for (let i = 0, j = 0; i < sorted.length; i++) { while (sorted[i] - sorted[j] >= 60_000) j++; busiest = Math.max(busiest, i - j + 1) }
+  const first = sorted[0] ?? 0, perMinute = []
+  for (const at of sorted) { const minute = Math.floor((at - first) / 60_000); perMinute[minute] = (perMinute[minute] ?? 0) + 1 }
+  return { event: 'ensure_rate', total: sorted.length, busiest60s: busiest, perMinute: Array.from(perMinute, n => n ?? 0), limit: 60, paceMax: ENSURE_PACE_MAX }
+}
+
 // Before a deploy (PR CI, local runs) this checks the built client, not a Worker: forwarding its ensure
 // calls to production tested the previous release's Worker and made the check as slow as production's
 // cached ensure (over 15 s at times, 20 Oct 2026). So the ensure is answered here, the way the Worker
@@ -92,6 +125,7 @@ async function localEnsure(body) {
 async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f', stored = voice, reducedMotion = false, start = 'mid', fail = null } = {}) {
   const label = [engine, phone ? 'phone' : 'desktop', theme, stored === voice ? voice : stored + '-as-' + voice, reducedMotion ? 'reduced' : 'motion',
     start === 'mid' ? 'mid-chapter' : 'chapter-start-' + fail + '-fails', 'delay-' + delayMode].join('-')
+  await paceEnsures(label)
   const context = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, hasTouch: phone, serviceWorkers: 'block', reducedMotion: reducedMotion ? 'reduce' : 'no-preference' })
   await context.tracing.start({ screenshots: true, snapshots: true })
   const page = await context.newPage()
@@ -113,6 +147,7 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
       assert.equal(body.voice, voice)
       assert(calls.length < 80, 'Bounded cached acceptance')
       const call = { body, at: Date.now() }; calls.push(call)
+      noteEnsure()
       if (failNext?.(body)) { failNext = null; call.injectedFailure = true; return route.fulfill({ status: 503, json: { error: 'unavailable' } }).catch(() => {}) }
       if (!live) {
         const json = await localEnsure(body)
@@ -358,4 +393,7 @@ for (const [engine, type] of [['chromium', chromium], ['webkit', webkit]]) {
     }
   } finally { await browser.close() }
 }
+report.ensureRate = ensureRateSummary()
+await fs.writeFile(output + '/report.json', JSON.stringify(report, null, 2))
+console.log(JSON.stringify(report.ensureRate))
 assert(report.cases.every(item => item.passed), 'Inline audio acceptance failed; inspect report and trace')

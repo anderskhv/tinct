@@ -18,6 +18,9 @@ import { enforceReaderBundle, openFoldedCardInPlace } from './lib/readerParityAs
 import { chromium, webkit, devices } from '@playwright/test'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { trackPending, probeStalled } from './lib/bootStallProbe.mjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): the header's colour at rest and on hover, Notebook just left of Play,
+// the column's width (608 to 840 px) and the faint lines in the map. Questions, notes and the place still fail.
+import { softly, softCheck } from './lib/reportOnly.cjs'
 const dist = path.resolve(process.env.TINCT_DIST || 'dist')
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || '/', 'http://127.0.0.1')
@@ -86,19 +89,23 @@ try {
       const box = node.getBoundingClientRect(), css = getComputedStyle(node)
       return { left: box.left, right: box.right, width: box.width, measure: box.width - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) }
     })
-    assert(geometry.measure > 608, `reading measure exceeds previous 38rem: ${JSON.stringify(geometry)}`)
-    assert(geometry.measure <= 840 && width - geometry.right >= 300, 'reading measure stays bounded with room for margin notes')
+    softCheck(geometry.measure > 608, `Margin ${width} ${theme}: reading measure exceeds previous 38rem`, geometry)
+    softCheck(geometry.measure <= 840, `Margin ${width} ${theme}: reading measure stays at most 840 px`, geometry)
+    assert(width - geometry.right >= 300, 'reading measure leaves room for margin notes')
     const notebook = page.getByTestId('lab-header-notebook')
     const notebookBox = await notebook.boundingBox(), playBox = await page.locator('.lab-header .lab-v2-play').boundingBox()
-    assert(notebookBox && playBox && notebookBox.x + notebookBox.width <= playBox.x + 1, 'Notebook sits immediately left of Play')
+    assert(notebookBox && playBox, 'Notebook and Play are in the header')
+    softCheck(notebookBox.x + notebookBox.width <= playBox.x + 1, `Margin ${width} ${theme}: Notebook sits immediately left of Play`, { notebookBox, playBox })
     assert.equal(await notebook.locator('svg').count(), 1, 'Notebook uses shared icon')
     assert.equal((await notebook.innerText()).trim(), '', 'Notebook has no visible text label')
     const readColors = () => page.locator('.lab-header-book').evaluate(node => ({ actual: getComputedStyle(node).color, ink: getComputedStyle(node.closest('.lab')).getPropertyValue('--lab-ink').trim() }))
     const idle = await readColors()
+    let scrolling = null
+    await softly(`Margin ${width} ${theme}: the header's colour at rest, while scrolling, on hover and on keyboard focus`, async () => {
     await page.mouse.move(geometry.left + 160, 400)
     await page.mouse.wheel(0, 400)
     await page.waitForFunction(() => document.querySelector('.lab')?.dataset.readingScroll === 'true')
-    const scrolling = await readColors()
+    scrolling = await readColors()
     assert.equal(scrolling.actual, idle.actual, 'header stays quietly muted while scrolling')
     await page.waitForFunction(() => !document.querySelector('.lab')?.dataset.readingScroll)
     await page.waitForFunction(color => getComputedStyle(document.querySelector('.lab-header-book')).color === color, idle.actual)
@@ -114,9 +121,13 @@ try {
     assert.notEqual((await readColors()).actual, idle.actual, 'header gains ink for keyboard focus')
     await notebook.evaluate(node => node.blur())
     await page.waitForFunction(color => getComputedStyle(document.querySelector('.lab-header-book')).color === color, idle.actual)
+    })
+    await notebook.evaluate(node => node.blur())
+    await page.mouse.move(geometry.left + 160, 400)
+    await page.waitForFunction(() => !document.querySelector('.lab')?.dataset.readingScroll)
     assert.equal(await page.locator('.source-minimap circle').count(), 0, 'no unexplained minimap dots')
     const opacity = await page.locator('.source-minimap-line').first().evaluate(node => +getComputedStyle(node).opacity)
-    assert(opacity >= .5, 'minimap lines remain visible')
+    softCheck(opacity >= .5, `Margin ${width} ${theme}: minimap lines remain visible (opacity at least .5)`, { opacity })
     if (width === 1440 && theme === 'book') {
       await host.evaluate(node => { node.scrollTop = 0; node.dispatchEvent(new Event('scroll')) })
       let selectionIndex = 0
@@ -342,7 +353,7 @@ try {
     await notebook.click()
     await page.getByRole('region', { name: 'Notebook', exact: true }).waitFor()
     assert.deepEqual(errors, [])
-    results.push({ width, theme, geometry, idle: idle.actual, scrolling: scrolling.actual, opacity })
+    results.push({ width, theme, geometry, idle: idle.actual, scrolling: scrolling?.actual ?? null, opacity })
     await context.close()
   }
   results.push(...await touchMargin())

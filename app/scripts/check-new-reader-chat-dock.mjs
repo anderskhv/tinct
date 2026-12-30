@@ -38,6 +38,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { waitForDockedSpread } from './lib/waitForDockedSpread.mjs'
 import { markInternal } from './lib/internalTraffic.cjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): see the softCheck below; every other check still fails.
+import { softCheck } from './lib/reportOnly.cjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
@@ -397,7 +399,8 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
   const up = await view()
   await shot(page, 'c1-scrolled-up.png')
   ok('C1: scrolling up brings the earlier turns into view', up.inView >= 2 && up.scrollTop < opened.scrollTop, up)
-  ok('F1: the desktop field is 30 px high and its controls 21 px apart', Math.abs(opened.field.h - 30) < 0.6 && opened.pitch.length === 2 && opened.pitch.every(p => Math.abs(p - 21) < 0.6), { field: opened.field, pitch: opened.pitch })
+  ok('F1: the desktop field and its two controls are there', !!opened.field && opened.pitch.length === 2, { field: opened.field, pitch: opened.pitch })
+  softCheck(Math.abs(opened.field.h - 30) < 0.6 && opened.pitch.every(p => Math.abs(p - 21) < 0.6), 'Chat dock F1: the desktop field is 30 px high and its controls 21 px apart', { field: opened.field, pitch: opened.pitch })
   ok('C1/F1: no page error', errors.length === 0, errors)
   await context.close()
 }
@@ -430,7 +433,7 @@ for (const [state, name] of [['F184', 'docked column'], ['F179', 'margin column'
   const { context, page, errors } = await open('F315')
   await openChat(page)
   const h = await page.evaluate(() => document.querySelector('[data-testid="nr-chat"] .nr-chat-field-input').getBoundingClientRect().height)
-  ok('F1: the empty docked chat\'s field is one line, 30 px high (its placeholder wrapped it to 58 px)', Math.abs(h - 30) < 0.6, { h })
+  softCheck(Math.abs(h - 30) < 0.6, 'Chat dock F1: the empty docked chat\'s field is one line, 30 px high (its placeholder wrapped it to 58 px)', { h })
   ok('F1: no page error', errors.length === 0, errors)
   await context.close()
 }

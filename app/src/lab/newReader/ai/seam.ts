@@ -12,10 +12,11 @@ import type { NrLayout } from '../core/seam'
 export type NrCardKind = 'ask' | 'explain' | 'simplify' | 'evaluate' | 'counterpoint' | 'define' | 'primer' | 'summary' | 'catch-up' | 'note' | 'quiz' | 'character'
 
 /** Where a card stands (INTERACTION.md R-101–R-104): under or over its line on a page, in the notes column, a bottom card. */
-export type NrCardPlacement = 'page' | 'column' | 'sheet' | 'panel'
+export type NrCardPlacement = 'page' | 'scroll-page' | 'column' | 'sheet' | 'panel'
 
-export function nrCardPlacement(layout: NrLayout): NrCardPlacement {
+export function nrCardPlacement(layout: NrLayout, centredScroll = false): NrCardPlacement {
   if (layout === 'phone') return 'sheet'
+  if (layout === 'margin' && centredScroll) return 'scroll-page'
   // A phone held sideways reads the margin reader too: over the text a card had room for one line (Anders, 24 Dec 2026).
   if (layout === 'margin' || layout === 'sideways') return 'column'
   return 'page'

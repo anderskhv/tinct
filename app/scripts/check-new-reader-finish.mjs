@@ -49,7 +49,15 @@ try {
       await closeBook.click()
       const dialog = page.locator('dialog.nr-finished[open]')
       await dialog.waitFor()
-      assert.deepEqual(await dialog.locator('dd').allTextContents(), ['1h 7m', '2'])
+      // Reading time, days and the one question asked, each a figure over its name; no separate count line.
+      assert.deepEqual(await dialog.locator('dd').allTextContents(), ['1h 7m', '2', '1'])
+      assert.deepEqual(await dialog.locator('dt').allTextContents(), ['reading', 'days of reading', 'question'])
+      assert.equal(await dialog.locator('.nr-finish-total').count(), 0)
+      // A focus ring only once the keyboard is used: not for the focus placed on open.
+      const ring = () => page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle)
+      assert.equal(await ring(), 'none', 'no ring on the focus placed on open')
+      await page.keyboard.press('Tab')
+      assert.equal(await ring(), 'solid', 'a ring for keyboard focus')
       assert.doesNotMatch(await dialog.innerText(), /Walton|reply|preview/)
       await dialog.getByRole('button', { name: 'Revisit my reading' }).click()
       await dialog.locator('.nr-finish-recap').waitFor()

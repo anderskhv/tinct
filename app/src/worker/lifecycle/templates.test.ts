@@ -10,6 +10,8 @@ const docs = path.resolve(__dirname, '../../../../docs/lifecycle-emails')
 const sample = JSON.parse(fs.readFileSync(path.join(docs, 'sample-data.json'), 'utf8')) as Record<string, Record<string, string>>
 const names = Object.keys(EMAIL_TEMPLATES) as EmailTemplateName[]
 const OPT_IN = new Set(['keep-reading', 'keep-reading-with-question', 'next-book', 'next-book-classic-lead'])
+/** Announcements with their own unsubscribe line (Anders, 30 Dec 2026). */
+const UNSUBSCRIBE_ANNOUNCEMENTS = new Set(['new-design-2026-12'])
 
 function sampleVars(name: string): Record<string, string> {
   return { ...sample._common, ...sample[name] }
@@ -36,7 +38,7 @@ describe('lifecycle templates', () => {
       expect(EMAIL_TEMPLATES[name].html).toBe(fs.readFileSync(path.join(docs, 'templates', `${name}.html`), 'utf8'))
       expect(EMAIL_TEMPLATES[name].text).toBe(fs.readFileSync(path.join(docs, 'templates', `${name}.txt`), 'utf8'))
     }
-    expect(names.sort()).toEqual(['announce', 'keep-reading', 'keep-reading-with-question', 'next-book', 'next-book-classic-lead', 'trial-ended', 'trial-ending', 'welcome', 'welcome-google'])
+    expect(names.sort()).toEqual(['announce', 'keep-reading', 'keep-reading-with-question', 'new-design-2026-12', 'next-book', 'next-book-classic-lead', 'trial-ended', 'trial-ending', 'welcome', 'welcome-google'])
   })
 
   it.each(names)('%s fills from the sample data with no {{…}} left, in HTML and text', name => {
@@ -50,6 +52,9 @@ describe('lifecycle templates', () => {
     if (OPT_IN.has(name)) {
       expect(email.html).toContain('Stop reading emails')
       expect(email.text).toContain(`Stop reading emails: ${sample._common.unsubscribe_url}`)
+    } else if (UNSUBSCRIBE_ANNOUNCEMENTS.has(name)) {
+      expect(email.html).toContain(`<a href="${sample._common.unsubscribe_url}"`)
+      expect(email.text).toContain(`open this link and I won’t send any more: ${sample._common.unsubscribe_url}`)
     } else {
       expect(email.text).toContain("You're getting this because you have a Tinct account.")
     }
@@ -109,6 +114,33 @@ describe('lifecycle templates', () => {
     expect(email.text).toContain('- Better search.')
     expect(email.html).toContain('Better search.')
     expect(email.text).toContain('If you make a profile, you control it')
+  })
+})
+
+describe('new-design-2026-12', () => {
+  it('is Anders\'s wording, plain, with the hosted picture linked to the demo and no postal address', () => {
+    const email = renderEmail('new-design-2026-12', sampleVars('new-design-2026-12'))
+    expect(email.subject).toBe('Tinct has a brand new design')
+    for (const line of [
+      'Hi, Anders from Tinct here.',
+      'Hope you had a merry Christmas!',
+      'Thanks for being amongst our very first readers. Since September, we’ve read for 259 hours on Tinct. That is so cool!',
+      'A new design just launched – it’s night and day compared to what you’ve already seen. Take a look at the demo below, or just go to tinct.app to try it directly.',
+      'Also, in case you missed it: you can add your own articles, EPUBs or PDFs by clicking the + icon in the top right-hand corner of the library (it’s part of Premium).',
+      'Next up: a Tinct book club – more on that soon. After that: apps (iPhone, Mac, Android and Omarchy), including a version for Android e-ink devices.',
+      'Thanks again for reading with us – and a very happy New Year!',
+      'Best,\nAnders',
+      'Watch the demo: https://www.youtube.com/watch?v=MCfX_Wh6-Wo',
+      'P.S. If you’d rather not get emails like this, open this link and I won’t send any more: https://tinct.app/unsubscribe?t=EXAMPLE',
+    ]) expect(email.text).toContain(line)
+    expect(email.html).toContain('<a href="https://www.youtube.com/watch?v=MCfX_Wh6-Wo" style="text-decoration:none;"><img src="https://tinct.app/email/new-design-2026-12.jpg" width="600" alt="')
+    // An early project, not a business (Anders, 30 Dec 2026): the unsubscribe link is a personal P.S., no footer.
+    expect(email.html).toContain('P.S. If you&rsquo;d rather not get emails like this, <a href="https://tinct.app/unsubscribe?t=EXAMPLE" style="color:#1b1814;">tell me here</a> and I won&rsquo;t send any more.')
+    expect(`${email.html}\n${email.text}`).not.toMatch(/Unsubscribe|You're getting this|Don’t want these emails|\n--\n/)
+    expect(`${email.html}\n${email.text}`).not.toContain('Copenhagen')
+    const bytes = fs.readFileSync(path.resolve(__dirname, '../../../public/email/new-design-2026-12.jpg'))
+    expect(bytes.length).toBeLessThanOrEqual(150 * 1024)
+    expect(jpegSize(bytes)?.width).toBe(1200)
   })
 })
 

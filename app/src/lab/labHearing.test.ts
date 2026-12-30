@@ -28,6 +28,7 @@ import {
   LAB_ORPHAN_PAGE_WORDS,
   labChapterProgress,
   labChapterPageStartPercent,
+  labChapterPercentAtPlace,
   labNavPageList,
   labVerseMarkerDisplay,
   hearingFollowPaintActive,
@@ -1023,5 +1024,23 @@ describe('labChapterPageStartPercent (the new reader\'s "% of chapter": the shar
   it('reads 100 % on a spread that holds the last page, and 0 % with no pages yet', () => {
     expect(labChapterPageStartPercent({ paragraphs, pages, pageIndex: 1, reachesEnd: true })).toBe(100)
     expect(labChapterPageStartPercent({ paragraphs, pages: [], pageIndex: 0, reachesEnd: false })).toBe(0)
+  })
+})
+
+describe('labChapterPercentAtPlace (Catch me up on the upright iPad counts from the word at the top of the screen)', () => {
+  // 10 words: 4 + 6.
+  const paragraphs = ['One two three four.', 'Five six seven eight nine ten.']
+  it('reads 0 % at the chapter\'s first word, so the place line says "at the start"', () => {
+    expect(labChapterPercentAtPlace(paragraphs, { paragraphIndex: 0, wordIndex: 0 })).toBe(0)
+  })
+  it('counts the words before the place, not through it (Scroll\'s last-word figure counts one more)', () => {
+    expect(labChapterPercentAtPlace(paragraphs, { paragraphIndex: 1, wordIndex: 0 })).toBe(40)
+    expect(labChapterPercentAtPlace(paragraphs, { paragraphIndex: 0, wordIndex: 3 })).toBe(30)
+    expect(labChapterProgress({ paragraphs, pages: [], pageIndex: 0, paragraphIndex: 0, wordIndex: 3 + 1 }).percent).toBe(40)
+  })
+  it('stays within 0–100 for places outside the chapter and an empty chapter', () => {
+    expect(labChapterPercentAtPlace(paragraphs, { paragraphIndex: 5, wordIndex: 0 })).toBe(100)
+    expect(labChapterPercentAtPlace(paragraphs, { paragraphIndex: -1, wordIndex: 0 })).toBe(0)
+    expect(labChapterPercentAtPlace([], { paragraphIndex: 0, wordIndex: 0 })).toBe(0)
   })
 })

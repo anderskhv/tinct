@@ -21,6 +21,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { serveDist } from './lib/newReaderDist.mjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): see the softCheck below; every other check still fails.
+import { softCheck } from './lib/reportOnly.cjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
@@ -160,7 +162,8 @@ for (const engine of ENGINES) {
         })
         const first = await look()
         const shot = await page.screenshot({ path: path.join(OUT, `${engine}-${theme}-2-narration-asked.png`) })
-        check(`${tag}: the ribbon is up within 300 ms of the tap`, first.ribbon && up !== null && up <= 300, `${up} ms`)
+        check(`${tag}: the ribbon comes up after the tap (within 2 s)`, first.ribbon && up !== null, `${up} ms`)
+        softCheck(up === null || up <= 300, `Audio wait ${tag}: the ribbon is up within 300 ms of the tap`, `${up} ms`)
         check(`${tag}: its disc holds the turning ring`, first.loading && first.busy === 'true' && first.spin && first.animation === 'nr-ribbon-spin' && !!first.arc && first.arc.w >= 12, JSON.stringify(first))
         const seen = first.colour && first.ground ? contrast(rgbOf(first.colour), rgbOf(first.ground)) : 0
         check(`${tag}: the ring is in the ribbon's ink (contrast ≥ 3:1 against the ribbon)`, seen >= 3, `${first.colour} on ${first.ground}: ${seen.toFixed(2)}`)

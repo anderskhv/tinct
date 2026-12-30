@@ -492,7 +492,8 @@ jobs:
   checks:
     needs: deploy
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # 45: a check whose page did not load in time twice is tried once more some minutes later (scripts/retry-once.sh).
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -766,7 +767,7 @@ jobs:
     needs: [deploy, confirm-promote]
     if: ${{ needs.deploy.outputs.staged == 'true' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:

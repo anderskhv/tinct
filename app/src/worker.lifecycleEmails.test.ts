@@ -4,7 +4,7 @@ import { handleScheduled, sendEmail } from './worker/routes/emails'
 import { handleEmailLink, isEmailLinkRequest } from './worker/routes/emailLinks'
 import { handleAdminAnnounceEmail } from './worker/routes/adminAnnounce'
 import { confirmUrl, signLink, unsubscribeHeaders, unsubscribeUrl } from './worker/lifecycle/links'
-import { runLifecycleCron } from './worker/lifecycle/runtime'
+import { announceSwitchesOn, runAnnouncementCron, runLifecycleCron } from './worker/lifecycle/runtime'
 
 const SECRET = 'link-secret'
 const UID = '55555555-5555-4555-8555-555555555555'
@@ -36,7 +36,7 @@ describe('one-click unsubscribe', () => {
     const url = await unsubscribeUrl(SECRET, UID)
     const response = await handleEmailLink(new Request(url, { method: 'POST', body: 'List-Unsubscribe=One-Click', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }), { ...BASE, EMAIL_LINK_SECRET: SECRET })
     expect(response.status).toBe(200)
-    expect(await response.text()).toContain('Reading emails are off')
+    expect(await response.text()).toContain('You’re unsubscribed')
     expect(calls).toHaveLength(1)
     expect(calls[0].url).toBe(`https://db.example/rest/v1/profiles?id=eq.${UID}`)
     expect(calls[0].init?.method).toBe('PATCH')
@@ -180,5 +180,117 @@ describe('LIFECYCLE_EMAILS switch', () => {
     const response = await worker.fetch(new Request('https://tinct.app/unsubscribe?t=abc'), { ASSETS: { fetch: async (request: Request) => { seen.push(new URL(request.url).pathname); return new Response('asset', { status: 404 }) } } } as never, ctx)
     expect(response.headers.get('X-Robots-Tag') ?? '').not.toContain('nofollow')
     expect(seen.length).toBeGreaterThan(0)
+  })
+})
+
+describe('announcement switches (new-design-2026-12)', () => {
+  const NOW_DEC = Date.parse('2026-12-30T14:00:00Z')
+  const OWNER = '11111111-1111-4111-8111-111111111111'
+  const READER = '22222222-2222-4222-8222-222222222222'
+  const ownerRow = { id: OWNER, email: 'owner@inbox.dk', created_at: '2026-09-01T00:00:00Z' }
+  const readerRow = { id: READER, email: 'reader@inbox.dk', created_at: '2026-10-01T00:00:00Z' }
+  const ENV = { ...BASE, EMAIL_LINK_SECRET: SECRET }
+
+  /** A fake Supabase + Brevo: site_admins, profiles, an email_log that remembers, and an outbox. */
+  function fakeBackend(admins: string[], profiles: Array<Record<string, unknown>>) {
+    const outbox: Array<Record<string, unknown>> = []
+    const log: Array<Record<string, unknown>> = []
+    const urls: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
+      const url = String(input)
+      urls.push(url)
+      if (url.startsWith('https://api.brevo.com/')) { outbox.push(JSON.parse(String(init?.body))); return json({ messageId: 'x' }, 201) }
+      if (url.includes('/rest/v1/site_admins')) return json(admins.map(user_id => ({ user_id })))
+      if (url.includes('/rest/v1/profiles?id=eq.')) return json(profiles.filter(p => url.includes(`id=eq.${p.id}`)))
+      if (url.includes('/rest/v1/profiles?')) return json(profiles)
+      if (url.includes('/rest/v1/email_log?user_id=eq.')) return json(log.filter(row => url.includes(`user_id=eq.${row.user_id}`)))
+      if (url.includes('/rest/v1/email_log?dedupe_key=eq.')) return json(log.filter(row => url.includes(`dedupe_key=eq.${encodeURIComponent(String(row.dedupe_key))}`)).map(row => ({ user_id: row.user_id })))
+      if (url.includes('/rest/v1/email_log?on_conflict')) {
+        const row = JSON.parse(String(init?.body))
+        if (log.some(entry => entry.user_id === row.user_id && entry.dedupe_key === row.dedupe_key)) return json([])
+        log.push({ ...row, sent_at: new Date(NOW_DEC).toISOString() })
+        return json([row])
+      }
+      return json([])
+    }))
+    return { outbox, log, urls }
+  }
+
+  it('are off by default: nothing is read or sent', async () => {
+    const { urls } = fakeBackend([OWNER], [ownerRow, readerRow])
+    expect(announceSwitchesOn({})).toBe(false)
+    await runAnnouncementCron(ENV, () => NOW_DEC)
+    expect(urls).toEqual([])
+  })
+
+  it('owner test: one email, to the single site admin only, through Brevo with the unsubscribe link, Reply-To and headers; once', async () => {
+    const { outbox, urls } = fakeBackend([OWNER], [ownerRow, readerRow])
+    const env = { ...ENV, LIFECYCLE_OWNER_TEST: 'new-design-2026-12' }
+    await runAnnouncementCron(env, () => NOW_DEC)
+    await runAnnouncementCron(env, () => NOW_DEC)
+    expect(outbox).toHaveLength(1)
+    const sent = outbox[0] as { to: Array<{ email: string }>; sender: { name: string; email: string }; replyTo: { email: string }; subject: string; htmlContent: string; textContent: string; headers: Record<string, string> }
+    expect(sent.to).toEqual([{ email: 'owner@inbox.dk' }])
+    expect(sent.sender).toEqual({ name: 'Anders Hvelplund', email: 'contact@tinct.app' })
+    expect(sent.replyTo).toEqual({ email: 'owner@inbox.dk' })
+    expect(sent.subject).toBe('Tinct has a brand new design')
+    expect(sent.htmlContent).toContain('https://tinct.app/email/new-design-2026-12.jpg')
+    expect(sent.textContent).toMatch(/I won’t send any more: https:\/\/tinct\.app\/unsubscribe\?t=/)
+    expect(sent.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click')
+    // The owner test never reads every profile.
+    expect(urls.some(url => url.includes('/rest/v1/profiles?select='))).toBe(false)
+  })
+
+  it('owner test: with no or several site admins nothing is sent (it can never fan out)', async () => {
+    for (const admins of [[], [OWNER, READER]]) {
+      const { outbox } = fakeBackend(admins, [ownerRow, readerRow])
+      await runAnnouncementCron({ ...ENV, LIFECYCLE_OWNER_TEST: 'new-design-2026-12' }, () => NOW_DEC)
+      expect(outbox).toEqual([])
+    }
+  })
+
+  it('real send: nothing unless the template is also allowlisted; then every account once, the owner\'s test counting as theirs', async () => {
+    let backend = fakeBackend([OWNER], [ownerRow, readerRow])
+    await runAnnouncementCron({ ...ENV, LIFECYCLE_ANNOUNCE: 'new-design-2026-12' }, () => NOW_DEC)
+    expect(backend.outbox).toEqual([])
+    expect(backend.urls.some(url => url.includes('/rest/v1/profiles?select='))).toBe(false)
+
+    backend = fakeBackend([OWNER], [ownerRow, readerRow, { id: '33333333-3333-4333-8333-333333333333', email: 'gone@inbox.dk', created_at: '2026-10-02T00:00:00Z', email_opt_out_at: '2026-11-01T00:00:00Z' }])
+    const env = { ...ENV, LIFECYCLE_OWNER_TEST: 'new-design-2026-12' }
+    await runAnnouncementCron(env, () => NOW_DEC)
+    expect(backend.outbox).toHaveLength(1)
+    await runAnnouncementCron({ ...env, LIFECYCLE_ANNOUNCE: 'new-design-2026-12', LIFECYCLE_ALLOWED_TEMPLATES: 'new-design-2026-12,trial-ending' }, () => NOW_DEC)
+    expect(backend.outbox.map(mail => (mail.to as Array<{ email: string }>)[0].email)).toEqual(['owner@inbox.dk', 'reader@inbox.dk'])
+  })
+
+  it('end to end: the emailed unsubscribe link, opened in the Worker, writes nothing on GET; the one click unsubscribes and the next send skips the reader', async () => {
+    const backend = fakeBackend([OWNER], [ownerRow, readerRow])
+    const env = { ...ENV, LIFECYCLE_OWNER_TEST: 'new-design-2026-12' }
+    await runAnnouncementCron(env, () => NOW_DEC)
+    const link = /https:\/\/tinct\.app\/unsubscribe\?t=[A-Za-z0-9_.-]+/.exec(String(backend.outbox[0].textContent))![0]
+    expect((backend.outbox[0].headers as Record<string, string>)['List-Unsubscribe']).toContain(`<${link}>`)
+    const calls = (method: string) => (vi.mocked(fetch).mock.calls as Array<[string, RequestInit?]>).filter(([url, init]) => String(url).includes('/rest/v1/profiles?id=eq.') && (init?.method ?? 'GET') === method)
+    const assets = { ASSETS: { fetch: async () => new Response('nf', { status: 404 }) } }
+    const get = await worker.fetch(new Request(link), { ...env, ...assets } as never, ctx)
+    expect(get.status).toBe(200)
+    expect(await get.text()).toContain('<form method="post"')
+    expect(calls('PATCH')).toHaveLength(0)
+    const post = await worker.fetch(new Request(link, { method: 'POST', body: 'List-Unsubscribe=One-Click', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }), { ...env, ...assets } as never, ctx)
+    expect(post.status).toBe(200)
+    expect(await post.text()).toContain('You’re unsubscribed')
+    const [[url, init]] = calls('PATCH')
+    expect(url).toContain(`id=eq.${OWNER}`)
+    const patch = JSON.parse(String(init!.body))
+    expect(patch.email_opt_in).toBe(false)
+    // The profile now carries the opt-out: the real send leaves this reader out.
+    const { announcementRecipients } = await import('./worker/lifecycle/engine')
+    expect(announcementRecipients([{ ...ownerRow, ...patch }]).excluded).toEqual({ unsubscribed: 1 })
+  })
+
+  it('the legacy 09:00 trial-day emails never reach a real reader through the allowlist', async () => {
+    const { lifecycleTemplateAllowed, LEGACY_TRIAL_TEMPLATE } = await import('./worker/routes/emails')
+    expect(lifecycleTemplateAllowed({ LIFECYCLE_ALLOWED_TEMPLATES: 'new-design-2026-12,trial-ending' }, LEGACY_TRIAL_TEMPLATE, 'reader@inbox.dk')).toBe(false)
+    expect(lifecycleTemplateAllowed({}, 'welcome', 'reader@inbox.dk')).toBe(false)
+    expect(lifecycleTemplateAllowed({}, 'welcome', 'tinct3@fastmail.com')).toBe(true)
   })
 })

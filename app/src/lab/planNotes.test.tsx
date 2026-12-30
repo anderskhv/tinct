@@ -5,9 +5,11 @@ import PlanNoteView, { PLAN_NOTE_SEEN_MS } from './PlanNoteView'
 import { loadPlanNote, markPlanNoteSeen, planLimitNote, planNoteDue, readPlanNotes } from './planNotes'
 import './planLimit'
 import type { PlanNote } from './planLimit'
+import { FREE_PREMIUM_ENDING_MS } from '../worker/lifecycle/rules'
+import { PREMIUM_EXTENDED_UNTIL } from '../worker/lib/aiAllowance'
 
 const DAY = 86_400_000
-const END = '2027-01-04T00:00:00.000Z'
+const END = '2027-01-05T10:00:00.000Z' // PREMIUM_EXTENDED_UNTIL (Anders, 30 Dec 2026)
 const end = Date.parse(END)
 const info = { premium: true, lifetime: false, first_month_free_until: END, first_month_ended_at: null }
 
@@ -23,17 +25,28 @@ beforeEach(() => localStorage.clear())
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
 
 describe('which plan note is due (Anders, 24 Dec 2026)', () => {
-  it('welcome just after sign-up only, ending from four days before, ended for thirty days after', () => {
+  it('welcome just after sign-up only, ending from three days before, ended for thirty days after', () => {
     const due = (now: number, extra = {}, seen: Parameters<typeof planNoteDue>[0]['seen'] = [], createdAt = '2026-12-01T00:00:00Z') => planNoteDue({ info: { ...info, ...extra }, createdAt, seen, now })?.kind ?? null
     expect(due(end - 11 * DAY, {}, [], new Date(end - 11 * DAY - 60_000).toISOString())).toBe('welcome')
     expect(due(end - 11 * DAY)).toBeNull()
-    expect(due(end - 4 * DAY - 1)).toBeNull()
-    expect(due(end - 4 * DAY)).toBe('ending')
+    expect(due(end - 3 * DAY - 1)).toBeNull()
+    expect(due(end - 3 * DAY)).toBe('ending')
     expect(due(end - DAY, {}, ['ending'])).toBeNull()
     const over = { premium: false, first_month_free_until: null, first_month_ended_at: END }
     expect(due(end + 1, over)).toBe('ended')
     expect(due(end + 1, over, ['ended'])).toBeNull()
     expect(due(end + 31 * DAY, over)).toBeNull()
+  })
+
+  it('ending from 2 January 10:00 UTC for free Premium ending on 5 January, the same moment as the email', () => {
+    expect(END).toBe(PREMIUM_EXTENDED_UNTIL.toISOString())
+    const at = (iso: string) => planNoteDue({ info, createdAt: '2026-10-01T00:00:00Z', seen: [], now: Date.parse(iso) })
+    expect(at('2026-12-31T08:00:00Z')).toBeNull()
+    expect(at('2027-01-01T10:00:00Z')).toBeNull()
+    expect(at('2027-01-02T09:59:59Z')).toBeNull()
+    expect(at('2027-01-02T10:00:00Z')).toEqual({ kind: 'ending', date: END })
+    expect(at('2027-01-05T09:59:59Z')).toEqual({ kind: 'ending', date: END })
+    expect(end - Date.parse('2027-01-02T10:00:00Z')).toBe(FREE_PREMIUM_ENDING_MS)
   })
 
   it('none for a plan, or for Premium for life', () => {
@@ -89,15 +102,15 @@ describe('the note', () => {
 
   it('ending: both choices, Free first and nothing to do; seen after two seconds', () => {
     vi.useFakeTimers()
-    const calls = view({ kind: 'ending', date: '2027-01-04T12:00:00Z' })
-    expect(screen.getByRole('heading').textContent).toBe('Free Premium ends on 4 January')
+    const calls = view({ kind: 'ending', date: END })
+    expect(screen.getByRole('heading').textContent).toBe('Free Premium ends on 5 January')
     expect(screen.getByText('Books and your notes stay free. Audiobooks, Ask, Talk and your own books are $5 a month.')).toBeTruthy()
-    expect(buttons()).toEqual([['Continue on Free', false], ['Keep Premium', true]])
+    expect(buttons()).toEqual([['Stay on Free', false], ['Keep Premium', true]])
     act(() => { vi.advanceTimersByTime(PLAN_NOTE_SEEN_MS - 1) })
     expect(calls.onSeen).not.toHaveBeenCalled()
     act(() => { vi.advanceTimersByTime(1) })
     expect(calls.onSeen).toHaveBeenCalledTimes(1)
-    fireEvent.click(screen.getByText('Continue on Free'))
+    fireEvent.click(screen.getByText('Stay on Free'))
     expect(calls.onClose).toHaveBeenCalledTimes(1)
     expect(calls.onPlans).not.toHaveBeenCalled()
   })

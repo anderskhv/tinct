@@ -606,6 +606,18 @@ export function labChapterProgress(input: {
 }
 
 /**
+ * The share of the chapter read BEFORE a reading place (a word), as a whole percent: the chapter's first word reads 0 %.
+ * Catch me up on the upright iPad's centred Scroll counts from the reading place, the word at the top of the screen,
+ * so a chapter's top reads "at the start" as on the computer (Anders, 30 Dec 2026). Scroll's own progress figure keeps
+ * the last word in view (labChapterProgress with that word + 1).
+ */
+export function labChapterPercentAtPlace(paragraphs: string[], place: { paragraphIndex: number; wordIndex: number }): number {
+  const total = chapterWordCount(paragraphs)
+  if (total <= 0) return 0
+  return Math.max(0, Math.min(100, Math.round((wordsBeforePlace(paragraphs, place.paragraphIndex, place.wordIndex) / total) * 100)))
+}
+
+/**
  * The new reader's "% of chapter" (owner brief, 16 Dec 2026, from the books audit): the share of the chapter read BEFORE
  * the visible page, so page 1 of any chapter reads 0 % (it read 79 % on desktop and 92 % on the phone on a short chapter,
  * because the whole of the visible page counted as read). The share is taken over the words before the LAST page's

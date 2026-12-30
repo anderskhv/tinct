@@ -7,6 +7,9 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { pause, steadyBox, until } from './lib/waits.mjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): 11.5 px between the header and the menu, square corners, and where a
+// focus outline is drawn. Missing highlights, a lost place and covered text still fail.
+import { softCheck } from './lib/reportOnly.cjs'
 
 const live = process.env.READER_LIVE === '1'
 const expected = process.env.TINCT_EXPECTED_BUNDLE || ''
@@ -44,7 +47,7 @@ async function checkLibraryRow(page, name) {
     return {font:s.fontFamily,size:s.fontSize,weight:s.fontWeight,titleFont:t.fontFamily,titleSize:t.fontSize,titleWeight:t.fontWeight,radius:s.borderRadius,left:r.left,right:r.right,panelLeft:p.left,panelRight:p.right,height:r.height};
   });
   assert.equal(layout.font,layout.titleFont);assert.equal(layout.size,layout.titleSize);assert.equal(layout.weight,layout.titleWeight);
-  assert.equal(layout.radius,'0px');assert(layout.height>=44);
+  softCheck(layout.radius==='0px',`Panels ${name}: the library row has square corners`,{radius:layout.radius});assert(layout.height>=44);
   assert(layout.left>=layout.panelLeft&&layout.right<=layout.panelRight,'library row stays inside the panel');
   // A pointer-opened menu does not imply keyboard modality in WebKit.
   // macOS Safari's default Tab policy skips buttons; Option+Tab visits all controls.
@@ -53,7 +56,8 @@ async function checkLibraryRow(page, name) {
   await row.focus();await page.keyboard.press(backTab);await page.keyboard.press(tab);
   const focus=await row.evaluate(n=>{const s=getComputedStyle(n);return {active:document.activeElement===n,visible:n.matches(':focus-visible'),width:s.outlineWidth,offset:s.outlineOffset}});
   assert(focus.active&&focus.visible,'Library is reachable by keyboard: '+JSON.stringify(focus));
-  assert(Number.parseFloat(focus.width)>0&&Number.parseFloat(focus.width)+Number.parseFloat(focus.offset)<=0,'keyboard focus stays inside the panel: '+JSON.stringify(focus));
+  assert(Number.parseFloat(focus.width)>0,'keyboard focus is drawn: '+JSON.stringify(focus));
+  softCheck(Number.parseFloat(focus.width)+Number.parseFloat(focus.offset)<=0,`Panels ${name}: the keyboard focus outline is drawn inside the panel`,focus);
   const screenshot=await page.locator('.lab-book-switcher').screenshot({path:output+'/'+name+'-switcher.jpg',type:'jpeg',quality:80});
   console.log('REVIEW_BEGIN '+name+'-switcher');const encoded=screenshot.toString('base64');for(let i=0;i<encoded.length;i+=12000)console.log('REVIEW_CHUNK '+encoded.slice(i,i+12000));console.log('REVIEW_END');
 }
@@ -846,7 +850,8 @@ async function mobileChromeRegression(engine,name){
       await page.getByTestId('lab-super').click()
       const panel=await page.getByTestId('lab-super-menu').boundingBox()
       const header=await page.locator('.lab-header').boundingBox()
-      assert(panel.y-(header.y+header.height)>=11.5,'menu needs a gap below the whole header')
+      assert(panel.y>=header.y+header.height,'menu below the whole header')
+      softCheck(panel.y-(header.y+header.height)>=11.5,`Panels ${name} ${theme}: the menu leaves 11.5 px below the header`,{gap:panel.y-(header.y+header.height)})
       await page.screenshot({path:output+'/'+name+'-phone-menu-'+theme+'.png'})
       await page.keyboard.press('Escape')
       await page.getByTestId('lab-header-book').click()
@@ -856,7 +861,8 @@ async function mobileChromeRegression(engine,name){
         const style=getComputedStyle(node),list=node.closest('.lab-book-switcher-list').getBoundingClientRect(),row=node.getBoundingClientRect()
         return {offset:parseFloat(style.outlineOffset),width:parseFloat(style.outlineWidth),visible:node.matches(':focus-visible'),top:row.top,listTop:list.top}
       })
-      assert(focus.visible&&focus.offset+focus.width<=0,'first row focus stays inside its box: '+JSON.stringify(focus))
+      assert(focus.visible,'first row focus is shown: '+JSON.stringify(focus))
+      softCheck(focus.offset+focus.width<=0,`Panels ${name} ${theme}: the first row's focus outline is drawn inside its box`,focus)
       assert(focus.top>=focus.listTop)
       await checkLibraryRow(page,name+'-phone-'+theme)
       await page.screenshot({path:output+'/'+name+'-phone-switcher-'+theme+'.png'})
