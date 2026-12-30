@@ -273,3 +273,68 @@ GATE PASS
 ```
 
 Read again against Garnett after the gate: the first three and last three paragraphs of each chapter, and the middle stretches 3:93–3:120 and 4:140–4:170.
+
+Correction to the step-1 commit message: it says “24 false paragraph breaks merged”; the correct count is 29 merged (19 in ch. 3, 10 in ch. 4), plus 6 missing breaks restored and 1 stray fragment deleted, as the tables above show.
+
+## Step 3: modern Danish
+
+`modern-da.json`: one Danish paragraph per modern-en paragraph (185 + 291), translated from the accepted modern-en in the conversation; Garnett and the Russian (Academy text, az.lib.ru `text_0140`) consulted only to settle address and distances. Speech `»…«`, inner speech `›…‹`, spaced em dash ` — ` as in Tinct's published Danish editions (Anna Karenina, Brothers Karamazov), straight apostrophe, no sentence over 60 words (checked with a read-only count).
+
+### Checker
+
+`python3 -I books/tools/check-modern-da.py parts/w2/modern-en.json parts/w2/modern-da.json`:
+
+```
+ch 3: ok
+ch 4: ok
+```
+
+### Address (du/De)
+
+- **Tjitjikov ↔ Nozdrjov: du both ways.** This departs from the glossary default (“De with every landowner”) because the text requires it: in the Russian, Tchitchikov answers Nozdryov's ты with ты throughout ch. 4 (“Я уже сказал тебе, брат, что не играю”; “Нет, брат, я все ходы считал”; “Нет, брат, дело кончено, я с тобою не стану играть”), and Garnett has him say “my boy”, “my friend”, “my dear fellow”. Proposed for HARMONISE.md so later chapters (Nozdryov in ch. 6–10) match.
+- Nozdrjov ↔ Misjujev: du. Nozdrjov → Porfirij, the tavern woman: du. Misjujev → the tavern woman: De.
+- Tjitjikov ↔ Korobotjka: De. Korobotjka → Fetinja, Pelageja: du. Tjitjikov → Selifan: du; Selifan → Tjitjikov: De (“herre”, “Deres nåde”). Selifan ↔ Pelageja: du. The servant woman at the gate → Tjitjikov: De. Tjitjikov ↔ the tavern woman: De. Police-captain ↔ Nozdrjov: De.
+- Forms of address: ma'am = «frue»; my good sir = «min gode herre»; my good woman = «min gode kone»; your honour = «Deres nåde»; Nozdryov's “my boy / old man / old boy” = «gamle dreng / gamle ven / gamle»; Mizhuev's “my boy” = «gamle dreng»; “my dear soul” = «min kære sjæl».
+
+### Distances
+
+Garnett's miles are round figures here, so they are converted (DANISH.md): “some forty miles” = «en otte-ni mil» (Russian: sixty versts, about 64 km); “two miles from the town” = «knap en halv mil uden for byen» (three versts); “only three miles” = «kun godt en halv mil» (five versts); “for miles around” = «i milevid omkreds». Pood = «pud».
+
+### Period language
+
+“what Jewish instincts you have” (Garnett “Jewish propensities”, Russian “жидовское”) = «hvilke jødiske tilbøjeligheder du har», kept as the text has it; DANISH.md's rule on period words covers only words for Black people, so this is left for the native Danish read.
+
+### Glossary additions (English → Danish)
+
+| English (modern-en) | Danish |
+|---|---|
+| Porfiry | Porfirij |
+| Pavlushka | Pavlusjka |
+| Pelageya | Pelageja |
+| Kuvshinnikov | Kuvsjinnikov |
+| Potsyeluev | Potselujev |
+| Ponomarev | Ponomarjov |
+| Hvostyrev | Khvostyrev |
+| Maximov | Maksimov |
+| Father Kirill; Protopopov | fader Kirill; Protopopov |
+| Bobrov, Svinyin, Kanapatyev, Harpakin, Trepakin, Plyeshakov | Bobrov, Svinjin, Kanapatjev, Kharpakin, Trepakin, Pljesjakov |
+| Blohin, Potchitaev, Mylnoy, Tcheprakov | Blokhin, Potjitajev, Mylnoj, Tjeprakov |
+| Pyotr Savelyev Ne-uvazhay-Koryto (Never mind the Trough) | Pjotr Saveljev Ne-uvazjaj-Koryto (Bryd-dig-ikke-om-truget) |
+| Korovy-Kirpitch (Cow's Brick) | Korovij-Kirpitj (Komursten) |
+| Ivan Koleso (Wheel) | Ivan Koleso (Hjul) |
+| Savely Sibiryakov | Savelij Sibirjakov |
+| Ivan Petrovitch | Ivan Petrovitj |
+| Opodeldoc Ivanitch | Opodeldok Ivanytj |
+| Fenardi; Kutuzov; Suvorov; Paul I | Fenardi; Kutuzov; Suvorov; Paul 1. |
+| Carlsbad; the Caucasus | Karlsbad; Kaukasus |
+| St. Philip's fast | Filipsfasten |
+| Cyprus wine; Bon-bon; Cliquot-Matradura | cypernvin; Bon-bon; Cliquot-Matradura |
+| chibouk | tjubuk |
+| borzoi | mynde |
+| draughts; a king (draughts) | dam; en dam |
+| a game of bank | en omgang bank |
+| barrel-organ; hurdy-gurdy | lirekasse (Nozdrjov: «et orgel») |
+| horse collar | kumte |
+| stamped paper | stemplet papir |
+| government contracts | statsleverancer |
+| the dogs' names (Shoot-away, Growl-away, Dash-away, Fire, Cross-eye, Pointer, Bakewell, Scorcher, Swallow, Hasty, Treasure, Caretaker) | Skyd-løs, Brum-løs, Styrt-af, Ild, Skeløje, Peger, Bakewell, Brænder, Svale, Hastig, Skat, Opsynsmand |

@@ -21,7 +21,7 @@ Content stage (books/BOOK-TASK-WORKFLOW.md). Requested by Anders on 30 Dec 2026,
 
 - `editions/dead-souls-original-en.json` `f65894f8209839047902df151d8056edc8e57e496f77c44fa5ddf1577d140467`
 - `editions/dead-souls-modern-en.json` `4250a42ee9bd2fa7b50403aed353ed09692370d673ba0a4a15e80de7baaa784f`
-- `editions/dead-souls-modern-da.json`: see INTEGRATION.md (recorded at the Danish commit)
+- `editions/dead-souls-modern-da.json` `8a25a31d86d42993efc83100ed746cf9a344d91651ac82f4e18c42feb29ffa48`
 
 ## Open questions for Anders
 

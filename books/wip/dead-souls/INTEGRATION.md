@@ -54,11 +54,20 @@ export const DEAD_SOULS: Book = {
 | Characters | `characters/dead-souls.proposal.json` | character asset build (edition-bound anchors) |
 
 - Acclaim: only the entries verified by the independent fact-check (`factcheck/acclaim.json`, merged into the onboarding files).
-- Danish search titles (`danishTitles.ts`): see STATUS.md for the title evidence; leave out any title that is not certain.
+- Danish search titles (`danishTitles.ts`): «Døde sjæle» is the title used in the Danish edition and onboarding, but its use by published Danish translations was not confirmed here (STATUS.md, open question 1). Add it only once confirmed.
+- Danish edition: `aligned: true` (one Danish paragraph per modern-en paragraph, checked); `check-book-publication.cjs` `NARRATED_EDITIONS` entry `['modern-en','original-en','modern-da']` per DANISH.md step 5. A native Danish read is still pending; say so in the release PR.
 
 ## Cover
 
 A painted cover in the series system is required before publication (BOOK-TASK-WORKFLOW.md "Every new book gets a painted cover"; `app/scripts/make-book-cover.mjs`, about $0.04 per painting). Suggested brief: a small sprung chaise with three horses on a muddy autumn road between bare birches, a low grey sky, a village of grey huts far off; neighbours on the Russians shelf must not share its layout or face.
+
+## Accepted content hashes (sha256)
+
+- original-en `f65894f8209839047902df151d8056edc8e57e496f77c44fa5ddf1577d140467`
+- modern-en `4250a42ee9bd2fa7b50403aed353ed09692370d673ba0a4a15e80de7baaa784f`
+- modern-da `8a25a31d86d42993efc83100ed746cf9a344d91651ac82f4e18c42feb29ffa48`
+
+These are new editions: there are no changed-paragraph coordinates, old-to-new maps or existing character mentions to migrate. Narration caches start empty.
 
 ## Checks to run at integration
 
