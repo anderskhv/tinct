@@ -1,0 +1,1685 @@
+diff --git a/app/package-lock.json b/app/package-lock.json
+index 6098fe34e..fd1ef7a99 100644
+--- a/app/package-lock.json
++++ b/app/package-lock.json
+@@ -19,7 +19,8 @@
+         "hyphenation.en-us": "^0.2.1",
+         "hypher": "^0.2.5",
+         "react": "^18.2.0",
+-        "react-dom": "^18.2.0"
++        "react-dom": "^18.2.0",
++        "three": "^0.170.0"
+       },
+       "devDependencies": {
+         "@playwright/test": "^1.50.0",
+@@ -27,6 +28,7 @@
+         "@testing-library/react": "^16.3.2",
+         "@types/react": "^18.2.43",
+         "@types/react-dom": "^18.2.17",
++        "@types/three": "^0.170.0",
+         "@vitejs/plugin-react": "^4.2.1",
+         "jsdom": "^29.1.0",
+         "typescript": "^5.2.2",
+@@ -2900,6 +2902,13 @@
+         }
+       }
+     },
++    "node_modules/@tweenjs/tween.js": {
++      "version": "23.1.3",
++      "resolved": "https://registry.npmjs.org/@tweenjs/tween.js/-/tween.js-23.1.3.tgz",
++      "integrity": "sha512-vJmvvwFxYuGnF2axRtPYocag6Clbb5YS7kLL+SO/TeVFzHqDIWrNKYtcsPMibjDx9O+bu+psAy9NKfWklassUA==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/@tybys/wasm-util": {
+       "version": "0.10.1",
+       "resolved": "https://registry.npmjs.org/@tybys/wasm-util/-/wasm-util-0.10.1.tgz",
+@@ -3041,6 +3050,35 @@
+       "integrity": "sha512-+OpjSaq85gvlZAYINyzKpLeiFkSC4EsC6IIiT6v6TLSU5k5U83fHGj9Lel8oKEXM0HqgrMVCjXPDPVICtxF7EQ==",
+       "license": "MIT"
+     },
++    "node_modules/@types/stats.js": {
++      "version": "0.17.4",
++      "resolved": "https://registry.npmjs.org/@types/stats.js/-/stats.js-0.17.4.tgz",
++      "integrity": "sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/@types/three": {
++      "version": "0.170.0",
++      "resolved": "https://registry.npmjs.org/@types/three/-/three-0.170.0.tgz",
++      "integrity": "sha512-CUm2uckq+zkCY7ZbFpviRttY+6f9fvwm6YqSqPfA5K22s9w7R4VnA3rzJse8kHVvuzLcTx+CjNCs2NYe0QFAyg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@tweenjs/tween.js": "~23.1.3",
++        "@types/stats.js": "*",
++        "@types/webxr": "*",
++        "@webgpu/types": "*",
++        "fflate": "~0.8.2",
++        "meshoptimizer": "~0.18.1"
++      }
++    },
++    "node_modules/@types/webxr": {
++      "version": "0.5.24",
++      "resolved": "https://registry.npmjs.org/@types/webxr/-/webxr-0.5.24.tgz",
++      "integrity": "sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/@types/ws": {
+       "version": "8.18.1",
+       "resolved": "https://registry.npmjs.org/@types/ws/-/ws-8.18.1.tgz",
+@@ -3157,6 +3195,13 @@
+         "url": "https://opencollective.com/vitest"
+       }
+     },
++    "node_modules/@webgpu/types": {
++      "version": "0.1.74",
++      "resolved": "https://registry.npmjs.org/@webgpu/types/-/types-0.1.74.tgz",
++      "integrity": "sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA==",
++      "dev": true,
++      "license": "BSD-3-Clause"
++    },
+     "node_modules/@xmldom/xmldom": {
+       "version": "0.8.12",
+       "resolved": "https://registry.npmjs.org/@xmldom/xmldom/-/xmldom-0.8.12.tgz",
+@@ -3728,6 +3773,13 @@
+         }
+       }
+     },
++    "node_modules/fflate": {
++      "version": "0.8.4",
++      "resolved": "https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz",
++      "integrity": "sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/fs-extra": {
+       "version": "11.3.4",
+       "resolved": "https://registry.npmjs.org/fs-extra/-/fs-extra-11.3.4.tgz",
+@@ -4323,6 +4375,13 @@
+       "dev": true,
+       "license": "CC0-1.0"
+     },
++    "node_modules/meshoptimizer": {
++      "version": "0.18.1",
++      "resolved": "https://registry.npmjs.org/meshoptimizer/-/meshoptimizer-0.18.1.tgz",
++      "integrity": "sha512-ZhoIoL7TNV4s5B6+rx5mC//fw8/POGyNxS/DZyCJeiZ12ScLfVwRE/GfsxwiTkMYYD5DmK2/JXnEVXqL4rF+Sw==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/min-indent": {
+       "version": "1.0.1",
+       "resolved": "https://registry.npmjs.org/min-indent/-/min-indent-1.0.1.tgz",
+@@ -5187,6 +5246,12 @@
+         "node": ">=18"
+       }
+     },
++    "node_modules/three": {
++      "version": "0.170.0",
++      "resolved": "https://registry.npmjs.org/three/-/three-0.170.0.tgz",
++      "integrity": "sha512-FQK+LEpYc0fBD+J8g6oSEyyNzjp+Q7Ks1C568WWaoMRLW+TkNNWmenWeGgJjV105Gd+p/2ql1ZcjYvNiPZBhuQ==",
++      "license": "MIT"
++    },
+     "node_modules/through2": {
+       "version": "4.0.2",
+       "resolved": "https://registry.npmjs.org/through2/-/through2-4.0.2.tgz",
+diff --git a/app/package.json b/app/package.json
+index 0565e2be6..ad2983505 100644
+--- a/app/package.json
++++ b/app/package.json
+@@ -39,7 +39,8 @@
+     "hyphenation.en-us": "^0.2.1",
+     "hypher": "^0.2.5",
+     "react": "^18.2.0",
+-    "react-dom": "^18.2.0"
++    "react-dom": "^18.2.0",
++    "three": "^0.170.0"
+   },
+   "devDependencies": {
+     "@playwright/test": "^1.50.0",
+@@ -47,6 +48,7 @@
+     "@testing-library/react": "^16.3.2",
+     "@types/react": "^18.2.43",
+     "@types/react-dom": "^18.2.17",
++    "@types/three": "^0.170.0",
+     "@vitejs/plugin-react": "^4.2.1",
+     "jsdom": "^29.1.0",
+     "typescript": "^5.2.2",
+diff --git a/app/src/lab/book3dSeam.ts b/app/src/lab/book3dSeam.ts
+new file mode 100644
+index 000000000..7e328b5df
+--- /dev/null
++++ b/app/src/lab/book3dSeam.ts
+@@ -0,0 +1,24 @@
++/**
++ * The 3D book's switch: `?book3d=1` turns it on for this device, `?book3d=0` off again. Off unless asked for, and then
++ * nothing of it is fetched: the reader is exactly what it was.
++ */
++const KEY = 'tinct:book3d-on'
++let page: boolean | null = null
++export function book3dOn(): boolean {
++  if (page !== null) return page
++  if (typeof window === 'undefined') return false
++  const asked = new URLSearchParams(window.location.search).get('book3d')
++  try {
++    if (asked === '1' || asked === '0') window.localStorage.setItem(KEY, asked)
++    page = (asked ?? window.localStorage.getItem(KEY)) === '1'
++  } catch { page = asked === '1' }
++  return page
++}
++/**
++ * With the 3D book, the page's words stand where the leaning page is seen (attach.ts), so that cards, notes and the
++ * voice find them. What is laid out *in* the page (a highlight's stroke, a title's size, the leaf's copies) must be
++ * measured on the page lying flat: `onFlatPage` measures it so. Without the 3D book it only calls `measure`.
++ */
++let flatten: (<T>(measure: () => T) => T) | null = null
++export const setFlatPage = (run: typeof flatten) => { flatten = run }
++export const onFlatPage = <T>(measure: () => T): T => flatten ? flatten(measure) : measure()
+diff --git a/app/src/lab/newReader/book3d/NrBook3dRows.tsx b/app/src/lab/newReader/book3d/NrBook3dRows.tsx
+new file mode 100644
+index 000000000..cc817b925
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/NrBook3dRows.tsx
+@@ -0,0 +1,40 @@
++/** The 3D book's rows in Aa, drawn with Aa's own parts: the table and the light under Theme, the rest in Advanced. */
++import type { ReactNode } from 'react'
++import { BOOK_LIGHTS, BOOK_TABLES, setBook3d, useBook3d } from './settings'
++import './rows.css'
++
++const Label = ({ children }: { children: string }) => <p className="nr-s-label" data-testid="nr-settings-label">{children}</p>
++function Slider({ label, value, min, max, step, shown, start, onChange }: { label: string; value: number; min: number; max: number; step: number; shown: string; start: ReactNode; onChange: (value: number) => void }) {
++  return <div className="nr-s-slider" data-testid="nr-slider">
++    <span className="nr-s-icon">{start}</span>
++    <input type="range" className="nr-s-range" aria-label={label} min={min} max={max} step={step} value={value} style={{ ['--nr-f' as string]: String((value - min) / (max - min)) }} onChange={event => onChange(Number(event.target.value))} />
++    <span className="nr-s-value"><span data-testid="nr-slider-value">{shown}</span></span>
++  </div>
++}
++const icon = (d: string) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={d} /></svg>
++
++export function NrBook3dLook() {
++  const { table, light } = useBook3d()
++  return <>
++    <Label>Table</Label>
++    <div className="nr-b3-tables" role="radiogroup" aria-label="Table">
++      {BOOK_TABLES.map(({ id, name, swatch }) => <button type="button" key={id} role="radio" aria-checked={table === id} className={`nr-b3-table${table === id ? ' is-on' : ''}`} onClick={() => setBook3d({ table: id })}>
++        <i style={{ background: swatch }} aria-hidden="true" /><span>{name}</span>
++      </button>)}
++    </div>
++    <Label>Light</Label>
++    <div className="nr-b3-lights" role="radiogroup" aria-label="Light">
++      {BOOK_LIGHTS.map(({ id, name }) => <button type="button" key={id} role="radio" aria-checked={light === id} className={`nr-b3-light${light === id ? ' is-on' : ''}`} onClick={() => setBook3d({ light: id, side: 0 })}>{name}</button>)}
++    </div>
++  </>
++}
++export function NrBook3dAdvanced() {
++  const { tilt, side } = useBook3d()
++  const lean = Math.round(tilt)
++  return <>
++    <Label>Book tilt</Label>
++    <Slider label="Book tilt" value={tilt} min={-24} max={16} step={0.5} shown={lean ? `${lean > 0 ? '' : '−'}${Math.abs(lean)}°` : 'Flat'} start={icon('M4 17h16M5 13 19 7')} onChange={value => setBook3d({ tilt: Math.abs(value) < 1 ? 0 : value })} />
++    <Label>Light from</Label>
++    <Slider label="Light from" value={side} min={-1} max={1.6} step={0.02} shown={side < 0.15 ? 'Left' : side > 0.75 ? 'Right' : 'Middle'} start={icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1')} onChange={value => setBook3d({ side: value })} />
++  </>
++}
+diff --git a/app/src/lab/newReader/book3d/attach.ts b/app/src/lab/newReader/book3d/attach.ts
+new file mode 100644
+index 000000000..4443d2f75
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/attach.ts
+@@ -0,0 +1,404 @@
++/**
++ * Puts the 3D book (stage.ts) under the reader's Book mode in place of the photographed one. The reader itself is not
++ * changed: its pages are laid out, turned, marked, read aloud and saved by the same code, on the same elements. Here
++ *
++ *  - each page's print is read off the reader's page and drawn on the book's (print.ts); the page's own words stay, unseen;
++ *  - those words are laid where the leaning page is seen, so a selection, a card, a note and the voice land on the print;
++ *  - the leaf NrLeafTurn turns or holds in the hand is the book's own: it asks for one through `window.nrSoftLeaf`, as it
++ *    does the flat one (core/softLeaf.ts), and decides everything about the turn as before;
++ *  - two fingers zoom in on the book, or tilt it.
++ *
++ * Any other layout, e-ink, or a machine without WebGL has the reader as it was.
++ */
++import { CanvasTexture, LinearMipmapLinearFilter, SRGBColorSpace, type Texture } from 'three'
++import type { SoftLeaf } from '../core/softLeaf'
++import type { CurlParts } from '../core/NrLeafCurl'
++import { NrLeafTurn } from '../core/NrLeafTurn'
++import { leatherFor } from './leather'
++import { setFlatPage } from '../../book3dSeam'
++import { paintPage, type PageBox } from './print'
++import { book3dSettings, onBook3d, setBook3d } from './settings'
++import { createStage, MAX_ZOOM, TILT, type Stage } from './stage'
++import './book3d.css'
++
++const TURN_MS = 780
++type Side = 0 | 1
++const NAMES = ['left', 'right'] as const
++interface Picture { canvas: HTMLCanvasElement; texture: CanvasTexture; print: string; k: number; at: number; again: (() => void) | null }
++
++const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches
++let root: HTMLElement | null = null, canvas: HTMLCanvasElement | null = null, stage: Stage | null = null, on = false, dead = false
++let fitButton: HTMLButtonElement | null = null
++const wrapOf = () => root?.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface="spread"]') ?? null
++const layerOf = () => wrapOf()?.querySelector<HTMLElement>(':scope > .nr-leaf-layer') ?? null
++const pageOf = (sd: Side) => wrapOf()?.querySelector<HTMLElement>(`:scope > .nr-book > .nr-page.is-${NAMES[sd]}`) ?? null
++
++// ---- The page lying flat, and as it is seen ---------------------------------------------------------------------------
++let placed: { el: HTMLElement; sd: Side; x: number; y: number }[] = [], boxes: [PageBox, PageBox] | null = null, flat = 0
++const seen = new Map<HTMLElement, string>()
++function flatly<T>(measure: () => T): T {
++  if (!flat++) for (const { el } of placed) el.style.transform = ''
++  try { return measure() } finally { if (!--flat) lay() }
++}
++const lay = () => { if (flat || !on) return; for (const { el } of placed) el.style.transform = seen.get(el) ?? '' }
++/** Flat until the code now running is done. */
++let resting = false
++function flatForNow() {
++  if (!on || resting) return
++  resting = true
++  if (!flat++) for (const { el } of placed) el.style.transform = ''
++  queueMicrotask(() => { resting = false; if (!--flat) lay() })
++}
++/** What of the reader's page lies on which leaf, and where on it. */
++function survey() {
++  const wrap = wrapOf(), pages = [pageOf(0), pageOf(1)]
++  if (!wrap || !pages[0] || !pages[1]) return false
++  for (const { el } of placed) el.style.transform = ''
++  const at = pages.map(page => page!.getBoundingClientRect())
++  if (at.some(box => box.width < 80 || box.height < 80)) return false
++  boxes = at.map(({ left, top, width, height }) => ({ left, top, width, height })) as [PageBox, PageBox]
++  const middle = at[1].left
++  const others = [...wrap.querySelectorAll<HTMLElement>(':scope > .lab-passage > .lab-book-columns > *, :scope > :is(.nr-half-title, .nr-part-title)')]
++  placed = [...pages as HTMLElement[], ...others].flatMap(el => {
++    const box = el.getBoundingClientRect()
++    if (!box.width) return []
++    el.style.transformOrigin = '0 0'
++    return [{ el, sd: (box.left + box.width / 2 < middle ? 0 : 1) as Side, x: box.left, y: box.top }]
++  })
++  return true
++}
++function look() {
++  if (!stage || !boxes) return
++  const views = [stage.glass(0, boxes[0]), stage.glass(1, boxes[1])]
++  seen.clear()
++  for (const { el, sd, x, y } of placed) seen.set(el, matrixFor(views[sd], x, y, x - boxes[sd].left, y - boxes[sd].top))
++  lay()
++  root!.style.setProperty('--nr-b3-zoom', (1 + (stage.zoom - 1) * .85).toFixed(3))
++  if (fitButton) fitButton.hidden = stage.zoom < 1.03
++  root!.toggleAttribute('data-nr-b3-near', stage.zoom >= 1.03)
++  window.clearTimeout(movedTimer)
++  movedTimer = window.setTimeout(tellMoved, 60)
++}
++let movedTimer = 0
++/** The words are seen elsewhere now: what stands beside them looks again. */
++function tellMoved() {
++  window.dispatchEvent(new Event('nr-book-moved'))
++  wrapOf()?.dispatchEvent(new Event('scroll', { bubbles: false }))
++}
++/** `view` maps the page's pixels to the window's; the element is at (x, y) in the window and (px, py) on the page. */
++function matrixFor(view: number[], x: number, y: number, px: number, py: number) {
++  const m = view.slice()
++  for (let r = 0; r < 4; r++) m[12 + r] += m[r] * px + m[4 + r] * py
++  for (let c = 0; c < 4; c++) { m[c * 4] -= x * m[c * 4 + 3]; m[c * 4 + 1] -= y * m[c * 4 + 3] }
++  const w = m[15]
++  for (let i = 0; i < 16; i++) m[i] = i % 4 === 2 || (i >= 8 && i < 12) ? (i === 10 ? 1 : 0) : m[i] / w
++  return `matrix3d(${m.map(v => +v.toFixed(9)).join()})`
++}
++
++// ---- Pictures of pages ------------------------------------------------------------------------------------------------
++const pictures: Picture[] = [], flying = new Set<Texture>()
++let clock = 0
++const ofTexture = (t: Texture) => pictures.find(p => p.texture === t)
++const used = (p: Picture) => flying.has(p.texture) || stage!.showing(0) === p.texture || stage!.showing(1) === p.texture || stage!.was(0) === p.texture || stage!.was(1) === p.texture
++/** Pictures of a zoomed page are large: only those in use are kept, and one or two of the ordinary size to draw the next on. */
++function trim() {
++  let spare = 2
++  for (const p of [...pictures].sort((a, b) => b.at - a.at)) {
++    if (used(p) || (p.k < 3.2 && spare-- > 0)) continue
++    p.texture.dispose(); p.canvas.width = p.canvas.height = 0; pictures.splice(pictures.indexOf(p), 1)
++  }
++}
++function free(): Picture {
++  let p = pictures.filter(q => !used(q)).sort((a, b) => a.at - b.at)[0]
++  if (!p || pictures.length < 5) {
++    const canvas = document.createElement('canvas'), texture = new CanvasTexture(canvas)
++    texture.colorSpace = SRGBColorSpace; texture.anisotropy = Math.min(16, stage!.anisotropy); texture.minFilter = LinearMipmapLinearFilter
++    p = { canvas, texture, print: '', k: 0, at: 0, again: null }; pictures.push(p)
++  }
++  p.at = ++clock
++  return p
++}
++const night = () => root?.dataset.theme === 'dark'
++const scale = () => { const box = boxes![1], fill = (window.innerHeight / box.height) * .95; return Math.min(Math.max(2, stage!.DPR) * Math.max(1, fill) * Math.min(stage!.zoom, 3) * 1.12, stage!.maxTexture / Math.max(box.height, box.width)) }
++function paint(p: Picture, roots: Element[], box: PageBox, k: number, print: string) {
++  const draw = () => {
++    const size = [p.canvas.width, p.canvas.height]
++    paintPage(p.canvas, roots, box, k, { night: night(), ground: token('--nr-paper'), whisper: .055, late: () => { if (p.again) { p.print = ''; p.again() } } })
++    if (p.canvas.width !== size[0] || p.canvas.height !== size[1]) p.texture.dispose()
++    p.texture.needsUpdate = true; p.k = k; p.print = print
++    stage?.wake()
++  }
++  p.again = () => { if (roots.every(el => el.isConnected)) flatly(draw); else later() }
++  draw()
++  stage!.texture(p.texture)
++  return p
++}
++const token = (name: string) => getComputedStyle(root!).getPropertyValue(name).trim() || '#f7f7f5'
++const VOICE = / is-(?:spoken|current|upcoming|line)\b/g
++/** The reader's page on this side, as it stands. */
++function live(sd: Side): { roots: Element[]; print: string } {
++  const roots = placed.filter(p => p.sd === sd && p.el.isConnected).map(p => p.el)
++  return { roots, print: roots.map(el => el.outerHTML).join('').replace(VOICE, '').replace(/ style="[^"]*matrix3d[^"]*"/g, '') + token('--nr-paper') + boxes![sd].width }
++}
++function pictureOf(sd: Side): Picture {
++  const { roots, print } = live(sd)
++  const known = ofTexture(stage!.showing(sd))
++  if (known && known.print === print && Math.abs(known.k / scale() - 1) < .12) return known
++  return paint(free(), roots, boxes![sd], scale(), print)
++}
++
++// ---- The two pages lying open -------------------------------------------------------------------------------------------
++const stood = ['', '']
++const textOf = (sd: Side) => placed.filter(p => p.sd === sd).map(p => p.el.textContent).join('')
++let asked = 0
++const later = () => { if (!asked) asked = requestAnimationFrame(() => { asked = 0; refresh() }) }
++const turning = () => !!stage?.airborne || !!layerOf()?.childElementCount
++function refresh() {
++  if (!eligible()) { leave(); return }
++  if (!stage && !open()) return
++  if (turning()) return
++  const first = !on
++  flat++
++  const stands = survey()
++  if (stands) {
++    const wrap = wrapOf()!.getBoundingClientRect(), W = window.innerWidth, Hh = window.innerHeight
++    const beside = wrap.right > W - 140 ? 48 : 12 // a docked chat keeps its room
++    const room = { left: Math.max(12, wrap.left - 48), right: Math.min(W - 12, wrap.right + beside), top: Math.max(46, wrap.top - 28), bottom: root!.dataset.nrRibbon === 'spread' ? wrap.bottom - 14 : Math.min(Hh - 28, wrap.bottom + 26) } // the player lies below the book
++    const progress = parseFloat(wrapOf()!.querySelector<HTMLElement>(':scope > .nr-book')?.style.getPropertyValue('--nr-book-progress') || '0')
++    stage!.place(room, boxes![1], progress, first)
++    for (const sd of [0, 1] as const) { const words = textOf(sd), same = !first && words === stood[sd]; stood[sd] = words; stage!.show(sd, pictureOf(sd).texture, same) }
++    dressed()
++  }
++  flat--
++  if (!stands) return
++  if (first) { on = true; choose(true); requestAnimationFrame(() => requestAnimationFrame(() => { if (on) { mood(); look() } })) }
++  look(); voice()
++  window.clearTimeout(trimming); trimming = window.setTimeout(() => { if (stage && !turning()) trim() }, 900)
++}
++let trimming = 0
++function eligible() {
++  if (dead || !root?.isConnected || root.dataset.nrLayout !== 'spread' || root.dataset.nrSettled !== 'true' || document.documentElement.dataset.eink === 'true') return false
++  const front = root.querySelector<HTMLElement>('.nr-front')
++  return !!wrapOf() && !(front && front.getClientRects().length)
++}
++function open() {
++  try {
++    canvas = document.createElement('canvas'); canvas.className = 'nr-b3-stage'; canvas.setAttribute('aria-hidden', 'true'); root!.prepend(canvas)
++    stage = createStage(canvas, { moved: look, calm: CALM, lost: () => { dead = true; leave() } })
++    fitButton = Object.assign(document.createElement('button'), { className: 'nr-b3-fit', type: 'button', textContent: 'Whole book', hidden: true })
++    fitButton.onclick = () => zoomTo(1, innerWidth / 2, innerHeight / 2)
++    root!.append(fitButton)
++    return true
++  } catch (error) { console.warn('book3d: no WebGL', error); dead = true; canvas?.remove(); return false }
++}
++/** Back to the reader as it was. */
++function leave() {
++  if (!on && !stage) return
++  on = false; seen.clear()
++  if (root) { delete root.dataset.nrB3; root.removeAttribute('data-nr-b3-near') }
++  for (const { el } of placed) { el.style.transform = ''; el.style.transformOrigin = '' }
++  placed = []; fitButton?.remove(); stage?.dispose(); canvas?.remove(); stage = null; canvas = null
++  for (const p of pictures) p.texture.dispose()
++  pictures.length = 0; flying.clear()
++  tellMoved()
++}
++function dressed() {
++  const id = root!.dataset.bookId ?? ''
++  root!.style.setProperty('--nr-b3-cover', leatherFor(id))
++  stage!.paper({ tint: night() ? '#ffffff' : token('--nr-paper'), trail: token('--nr-audio-trail'), night: night(), cover: leatherFor(id) })
++}
++const mood = () => { const { table } = book3dSettings(); if (root && on) root.dataset.nrB3 = table === 'walnut' || table === 'slate' || night() ? 'dark' : 'light' }
++function choose(instant = false) {
++  if (!stage) return
++  const s = book3dSettings()
++  stage.table(s.table); stage.light(s.light, s.side, instant); stage.tiltTo(s.tilt, instant)
++  if (root?.dataset.nrB3) mood()
++}
++
++// ---- The voice ------------------------------------------------------------------------------------------------------------
++let voiced = 0
++const hear = () => { if (!voiced) voiced = requestAnimationFrame(() => { voiced = 0; if (on && !turning()) voice() }) }
++function voice() {
++  if (!stage || !boxes) return
++  flatly(() => {
++    for (const sd of [0, 1] as const) {
++      const words = placed.filter(p => p.sd === sd).flatMap(p => [...p.el.querySelectorAll<HTMLElement>('.lab-passage:is(.is-hearing, .is-inline-hearing) .lab-hearing-word.is-spoken')])
++      if (!words.length) { stage!.said(sd, null, null); continue }
++      const box = boxes![sd], spot = (el: HTMLElement, end: boolean) => { const all = el.getClientRects(), r = all[end ? all.length - 1 : 0]; return r ? [((end ? r.right : r.left) - box.left) / box.width, (r.top - box.top) / box.height, (r.bottom - box.top) / box.height] : null }
++      stage!.said(sd, spot(words[words.length - 1], true), spot(words[0], false))
++    }
++  })
++}
++
++// ---- The leaf ---------------------------------------------------------------------------------------------------------------
++type Mount = SoftLeaf['mount']
++const active = () => on && !!stage && !!boxes
++let mounted: { forward: boolean } | null = null
++const mountLeaf = (layer: HTMLElement, { folding, held, unfolding, forward }: CurlParts, grip: number): (() => Animation[]) => {
++  const S = stage!, foldSide: Side = forward ? 1 : 0, heldSide: Side = forward ? 0 : 1, pulled = layer.querySelector<HTMLElement>(':scope > .is-under')
++  mounted = { forward }
++  const front = S.showing(foldSide)
++  const from = (copy: HTMLElement, sd: Side) => { const { width, height } = boxes![sd], at = copy.getBoundingClientRect(); return paint(free(), [copy], { left: at.left, top: at.top, width, height }, scale(), '') }
++  let under: Picture, back: Picture
++  flying.add(front)
++  if (pulled) {
++    layer.append(held, folding, unfolding)
++    under = from(pulled, foldSide); flying.add(under.texture)
++    back = from(unfolding, heldSide)
++  } else {
++    layer.append(held, folding, unfolding)
++    const both = flatly(() => { survey(); return [foldSide, heldSide].map(sd => { const { roots, print } = live(sd as Side), p = paint(free(), roots, boxes![sd], scale(), print); flying.add(p.texture); return p }) })
++    ;[under, back] = both
++  }
++  flying.add(back.texture)
++  const timer = document.createElement('i')
++  layer.append(timer)
++  S.show(foldSide, under.texture); S.said(0, null, null); S.said(1, null, null)
++  let track: Animation | null = null, last = 0
++  S.fly({
++    front, back: back.texture, forward, skew: grip,
++    share: () => {
++      if (!track) return { p: 0, held: !!pulled }
++      if (track.playState !== 'idle') { last = track.effect?.getComputedTiming().progress ?? (track.playState === 'finished' ? 1 : last); return { p: last, held: !!pulled } }
++      if (last > .97) return 'over'
++      return pulled || last < .02 ? 'back' : null
++    },
++    landed: over => {
++      if (over) for (const sd of [0, 1] as const) stood[sd] = textOf(sd)
++      flying.delete(front); flying.delete(under.texture); flying.delete(back.texture)
++      if (over) S.show(heldSide, back.texture); else if (S.showing(foldSide) === under.texture) S.show(foldSide, front)
++      later()
++    },
++  })
++  return () => [track = timer.animate([{ opacity: 0 }, { opacity: 0 }], { duration: TURN_MS, fill: 'both', easing: 'linear' })]
++}
++const nothing = () => {}
++const leaf = {
++  wanted: () => active(), survey: nothing, shows: () => true, whole: nothing, tooSlow: () => false, ready: nothing, near: nothing, shaded: () => true,
++  restroke: () => later(),
++  gripAt: (height: number, y: number) => Math.max(-1, Math.min(1, 1 - (2 * y) / height)),
++  mount: ((layer: HTMLElement, parts: CurlParts, _tools: unknown, grip: number = .35) => mountLeaf(layer, parts, parts.forward ? grip : -grip)) as unknown as Mount,
++  /** How much of its turn a leaf has made when the hand has drawn its edge this far in. */
++  followEdge: () => {
++    const { forward } = mounted!, start = stage!.edgeAt(0, forward), way = forward ? -1 : 1
++    return (distance: number) => { let a = 0, b = 1; for (let i = 0; i < 14; i++) { const t = (a + b) / 2; if ((stage!.edgeAt(t, forward) - start) * way < distance) a = t; else b = t } return (a + b) / 2 }
++  },
++}
++/** NrLeafTurn and what it loads ask for their leaf here: the book's own while it stands, the flat one otherwise. */
++function lendLeaf() {
++  let flatLeaf = (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf
++  Object.defineProperty(window, 'nrSoftLeaf', { configurable: true, get: () => { if (!active()) return flatLeaf; flatForNow(); return leaf }, set: value => { flatLeaf = value } })
++  const turn = NrLeafTurn.prototype as unknown as Record<'getSnapshotBeforeUpdate' | 'componentDidUpdate', (...args: unknown[]) => unknown>
++  for (const name of ['getSnapshotBeforeUpdate', 'componentDidUpdate'] as const) {
++    const own = turn[name]
++    turn[name] = function (this: unknown, ...args: unknown[]) { return active() ? flatly(() => own.apply(this, args)) : own.apply(this, args) }
++  }
++}
++
++// ---- Two fingers --------------------------------------------------------------------------------------------------------------
++const onBook = (target: EventTarget | null) => target instanceof Element && !target.closest('.nr-header, .nr-foot, [role="dialog"], .nr-card, .nr-b3-fit, textarea, input, select')
++  && (!!target.closest('.lab-page-wrap, .nr-margin-numbers, .lab-page-turn, .nr-room') || target.matches('.lab, .lab-body, .lab-bottom-chrome, body, html'))
++let sharpening = 0
++function zoomTo(z: number, x: number, y: number, instant = false) {
++  if (!stage) return
++  stage.zoomTo(z < 1.02 ? 1 : z, x, y, instant)
++  window.clearTimeout(sharpening); sharpening = window.setTimeout(later, 260) // the print is drawn again for the size it is now seen at
++}
++/** Flat has a little hold, so it is easy to find again. */
++let leaning = 0
++function tiltBy(v: number) { leaning = Math.max(TILT[0], Math.min(TILT[1], leaning + v)); setBook3d({ tilt: Math.abs(leaning) < 1.2 ? 0 : leaning }) }
++const turnPage = (d: number) => root?.querySelector<HTMLButtonElement>(d > 0 ? '.lab-page-next' : '.lab-page-prev')?.click()
++function hands() {
++  let roll: { t: number; x: number; y: number; kind: '' | 'turn' | 'tilt' | 'wheel'; done: boolean; at: number; push: number } | null = null
++  window.addEventListener('wheel', e => {
++    if (!active() || !onBook(e.target)) return
++    e.preventDefault(); e.stopPropagation()
++    const unit = e.deltaMode === 1 ? 32 : 1, dx = e.deltaX * unit, dy = e.deltaY * unit, t = e.timeStamp
++    if (e.ctrlKey || e.metaKey) { zoomTo(Math.min(MAX_ZOOM, stage!.zoom * Math.exp(-Math.max(-60, Math.min(60, dy)) * .0095)), e.clientX, e.clientY, true); return }
++    if (stage!.zoom > 1.001) { stage!.panBy(-dx, -dy, true); return }
++    if (!roll || t - roll.t > 170) { roll = { t, x: 0, y: 0, kind: e.deltaMode === 1 || (!dx && Math.abs(dy) >= 80 && Number.isInteger(e.deltaY)) ? 'wheel' : '', done: false, at: 0, push: 0 }; leaning = book3dSettings().tilt }
++    const q = roll, push = Math.abs(dx); q.t = t; q.x += dx; q.y += dy
++    // A new swipe while the last one still glides pushes harder than the glide did.
++    if (q.done && q.kind === 'turn' && t - q.at > 160 && push > q.push * 1.5 + 5) { q.done = false; q.x = dx }
++    q.push = push
++    if (!q.kind && Math.hypot(q.x, q.y) > 6) q.kind = Math.abs(q.x) > Math.abs(q.y) ? 'turn' : 'tilt'
++    if (q.kind === 'tilt') tiltBy(-dy * .035)
++    else if (!q.done && (q.kind === 'wheel' || Math.abs(q.x) > 45)) { q.done = true; q.at = t; turnPage(q.kind === 'wheel' ? dy : q.x) }
++  }, { capture: true, passive: false })
++  // Safari tells of a trackpad's pinch in its own way.
++  let from = 1
++  for (const type of ['gesturestart', 'gesturechange', 'gestureend']) window.addEventListener(type, event => {
++    const e = event as Event & { scale: number; clientX: number; clientY: number }
++    if (!active() || !onBook(e.target)) return
++    e.preventDefault()
++    if (fingers.size) return
++    if (type === 'gesturestart') from = stage!.zoom; else if (type === 'gesturechange') zoomTo(Math.min(MAX_ZOOM, from * e.scale), e.clientX, e.clientY, true)
++  }, { passive: false })
++  // On glass: two fingers apart or together zoom, up or down together tilt. Zoomed in, one finger moves the book.
++  const fingers = new Map<number, { x: number; y: number; x0: number; y0: number; target: Element }>()
++  let grip: { d: number; mx: number; my: number; z: number; tilt: number; kind: '' | 'zoom' | 'tilt' } | null = null, taken = false, panning = false
++  const letReaderGo = () => { taken = true; for (const [pointerId, f] of fingers) f.target.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, cancelable: true, pointerId, pointerType: 'touch', clientX: f.x, clientY: f.y })); window.getSelection()?.removeAllRanges() }
++  const both = () => { const [a, b] = [...fingers.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 } }
++  const own = (e: Event) => { e.preventDefault(); e.stopImmediatePropagation() }
++  window.addEventListener('pointerdown', e => {
++    if (e.pointerType !== 'touch' || !e.isTrusted && !e.isPrimary && !fingers.size || !active() || !onBook(e.target)) return
++    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, target: e.target as Element })
++    if (fingers.size === 2) { if (!taken) letReaderGo(); panning = false; grip = { ...both(), z: stage!.zoom, tilt: book3dSettings().tilt, kind: stage!.zoom > 1.02 ? 'zoom' : '' } }
++    if (taken) own(e)
++  }, true)
++  window.addEventListener('pointermove', e => {
++    const f = fingers.get(e.pointerId)
++    if (!f || !active()) return
++    const dx = e.clientX - f.x, dy = e.clientY - f.y
++    f.x = e.clientX; f.y = e.clientY
++    if (grip && fingers.size >= 2) {
++      const now = both()
++      if (!grip.kind) { if (Math.abs(now.d / grip.d - 1) > .07) { grip.kind = 'zoom'; Object.assign(grip, now) } else if (Math.abs(now.my - grip.my) > 14) { grip.kind = 'tilt'; grip.my = now.my } }
++      if (grip.kind === 'zoom') { stage!.panBy(now.mx - grip.mx, now.my - grip.my, true); grip.mx = now.mx; grip.my = now.my; zoomTo(Math.min(MAX_ZOOM, grip.z * now.d / grip.d), now.mx, now.my, true) }
++      else if (grip.kind === 'tilt') { const v = Math.max(TILT[0], Math.min(TILT[1], grip.tilt + (now.my - grip.my) * .08)); setBook3d({ tilt: Math.abs(v) < 1.2 ? 0 : v }) }
++    } else if (stage!.zoom > 1.02 && !taken && Math.hypot(f.x - f.x0, f.y - f.y0) > 8 && !root!.querySelector('.lab-highlight-stroke[data-highlight-id="nr-first-pass"]')) { letReaderGo(); panning = true }
++    else if (panning) stage!.panBy(dx, dy, true)
++    if (taken) own(e)
++  }, true)
++  const up = (e: PointerEvent) => {
++    if (!e.isTrusted && e.type === 'pointercancel' && taken) return
++    if (!fingers.delete(e.pointerId)) return
++    if (taken) own(e)
++    grip = null
++    if (!fingers.size) { taken = panning = false }
++  }
++  window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true)
++  for (const type of ['touchstart', 'touchmove', 'touchend'] as const) window.addEventListener(type, e => { if (taken || (active() && e.touches.length > 1 && onBook(e.target))) { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation() } }, { capture: true, passive: false })
++}
++
++// ---- Start ---------------------------------------------------------------------------------------------------------------------
++const inWord = (node: Node) => (node instanceof Element ? node : node.parentElement)?.closest('.lab-hearing-word')
++function watch() {
++  const found = document.querySelector<HTMLElement>('.lab[data-new-reader="1"]')
++  if (!found) { window.setTimeout(watch, 120); return }
++  root = found
++  new MutationObserver(records => {
++    let page = false, word = false
++    for (const r of records) {
++      const el = r.target as Element
++      if (el === root) { if (r.attributeName === 'data-theme' || r.attributeName === 'data-nr-layout' || r.attributeName === 'data-nr-settled' || r.attributeName === 'data-nr-ribbon') page = true; continue }
++      if (r.attributeName === 'style' && placed.some(p => p.el === el)) continue
++      const wrap = el instanceof Element ? el.closest('.lab-page-wrap') : r.target.parentElement?.closest('.lab-page-wrap')
++      if (!wrap) continue
++      if (r.type === 'attributes' && (r.attributeName === 'class' || r.attributeName === 'data-testid') && inWord(r.target)) { word = true; continue }
++      if (r.type === 'childList' && inWord(r.target)) { word = true; continue }
++      page = true
++    }
++    if (page) later()
++    if (word) hear()
++  }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'src', 'data-theme', 'data-nr-layout', 'data-nr-settled', 'data-nr-ribbon', 'data-nr-surface', 'data-tail-full', 'data-testid', 'data-print'] })
++  window.addEventListener('resize', () => { stage?.settle(); later(); window.setTimeout(later, 250) })
++  document.fonts?.addEventListener?.('loadingdone', () => { for (const p of pictures) p.print = ''; later() })
++  // A link or control in the page shows that it is pointed at by its ink.
++  for (const type of ['mouseover', 'mouseout'] as const) root.addEventListener(type, e => { if (on && e.target instanceof Element && e.target.closest('.lab-passage :is(a, button)')) window.setTimeout(() => { for (const p of pictures) p.print = ''; later() }, 170) })
++  onBook3d(() => choose())
++  later()
++}
++setFlatPage(measure => active() ? flatly(measure) : measure())
++lendLeaf(); hands(); watch()
++Object.assign(window, { __book3d: { get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, get placed() { return placed }, get boxes() { return boxes }, flatly, set: setBook3d } })
+diff --git a/app/src/lab/newReader/book3d/book3d.css b/app/src/lab/newReader/book3d/book3d.css
+new file mode 100644
+index 000000000..82a1787ab
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/book3d.css
+@@ -0,0 +1,27 @@
++/* The 3D book under the reader's own page. The page's words, marks and places stay the reader's; only their ink is drawn by the book. */
++.nr-b3-stage { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
++.lab[data-nr-b3] .nr-b3-stage { opacity: 1; }
++.lab[data-nr-b3] .nr-book-plate-host, .lab[data-nr-b3] .nr-pull-hint { visibility: hidden !important; }
++.lab[data-nr-b3] .lab-page-wrap > :is(.nr-book, .nr-leaf-layer, .nr-half-title, .nr-part-title) { opacity: 0 !important; }
++/* What the reader lays over the words (a selection, the spoken word) falls on the lit paper. */
++.lab[data-nr-b3] .lab-page-wrap { mix-blend-mode: multiply; }
++.lab[data-nr-b3][data-theme="dark"] .lab-page-wrap { mix-blend-mode: screen; }
++.lab[data-nr-b3] .lab-page-wrap > .lab-passage, .lab[data-nr-b3] .lab-page-wrap > .lab-passage * { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }
++.lab[data-nr-b3] .lab-page-wrap > .lab-passage :is(img, hr, .nr-end-rule, .lab-highlight-stroke:not([data-highlight-id="nr-first-pass"])) { opacity: 0 !important; }
++.lab[data-nr-b3] .lab-page-wrap { touch-action: none !important; }
++/* The bar and the foot lie on the table. */
++.lab[data-nr-b3="dark"] :is(.nr-header.is-quiet, .nr-foot) { --nr-chrome-paper: #efe6d6; --nr-ink: #efe6d6; color: #efe6d6 !important; }
++.lab[data-nr-b3="dark"] :is(.nr-header.is-quiet, .nr-foot) * { color: #efe6d6 !important; }
++.lab[data-nr-b3] .nr-margin-number { scale: var(--nr-b3-zoom, 1); transform-origin: 50% 50%; }
++.nr-b3-fit { position: fixed; z-index: 58; left: 50%; bottom: 14px; translate: -50% 0; padding: 8px 14px; border: 0; border-radius: 99px; background: var(--nr-bar, #f4f1ea); color: var(--nr-ink, #14110d); font: 500 12.5px/1 system-ui, sans-serif; box-shadow: 0 4px 18px rgb(0 0 0 / 28%); cursor: pointer; }
++.nr-b3-fit[hidden] { display: none; }
++/* Zoomed in, the page runs under the bar and the foot: what they say at rest steps aside. */
++.lab[data-nr-b3-near] :is(.nr-header.is-quiet, .nr-foot) { visibility: hidden; opacity: 0 !important; }
++.lab[data-nr-b3-near] .nr-header:not(.is-quiet) { background: color-mix(in srgb, var(--nr-paper, #f7f7f5) 95%, transparent) !important; }
++/* The player is printed on the board's leather in the photographed book; this one's rim is too thin for it, so it has a strip of the same leather. */
++.lab[data-nr-b3] .nr-ribbon.is-spread .nr-ribbon-row { border-radius: 7px; background: linear-gradient(rgb(255 255 255 / 7%), rgb(0 0 0 / 12%)), var(--nr-b3-cover, #252423); box-shadow: 0 1px 1px rgb(255 255 255 / 12%) inset, 0 5px 14px rgb(0 0 0 / 34%); }
++.lab[data-nr-b3] .lab-desktop-page-footers { visibility: hidden !important; }
++/* Under a wholly opaque bar Chromium leaves out the canvas's rows it covers, and can leave out the same rows at the other end. */
++.lab[data-nr-b3] .nr-header:not(.is-quiet) { opacity: .999; }
++/* Selected words are not inked a second time. */
++.lab[data-nr-b3] .lab-page-wrap > .lab-passage::selection, .lab[data-nr-b3] .lab-page-wrap > .lab-passage *::selection { -webkit-text-fill-color: transparent !important; color: transparent !important; }
+diff --git a/app/src/lab/newReader/book3d/glsl.ts b/app/src/lab/newReader/book3d/glsl.ts
+new file mode 100644
+index 000000000..530747c49
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/glsl.ts
+@@ -0,0 +1,159 @@
++// One set of light for everything drawn: a soft room, and one real lamp or window with size, whose shadows are sharp
++// where things touch and soften with distance.
++export const VERT = /* glsl */ `
++attribute float aO;
++varying vec3 vP; varying vec3 vN; varying vec2 vU; varying float vO; varying vec3 vB;
++void main(){ vec4 w = modelMatrix * vec4(position,1.); vP = w.xyz; vN = mat3(modelMatrix) * normal; vU = uv; vO = aO; vB = position;
++  gl_Position = projectionMatrix * viewMatrix * w; }`
++
++export const FRAG = /* glsl */ `
++precision highp float;
++varying vec3 vP; varying vec3 vN; varying vec2 vU; varying float vO; varying vec3 vB;
++uniform float uFade; uniform sampler2D uMap, uWas, uBack, uGrain, uShadow;
++uniform mat4 uSun; uniform vec3 uLamp, uKey, uSky, uTint, uEye, uAim;
++uniform float uSize, uNear, uFar, uTan, uPane, uSway, uFall, uThrough, uGilt, uFlick, uPitch, uRecto, uFlip;
++uniform vec3 uBook; // half width, half height, gap under it
++uniform vec2 uMid;
++uniform vec3 uTableA, uTrail; uniform float uTable, uNight;
++uniform vec4 uRead, uFrom; uniform float uSaid; // what the voice has read: from (x, line top, line foot), to the same
++#define PI 3.14159265
++#ifdef EDGE
++#define OFF .22
++#else
++#define OFF .05
++#endif
++float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
++float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
++  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
++float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*noise(p); p=p*2.03+7.1; a*=.5; } return s; }
++float dist(vec2 uv){ float d = texture2D(uShadow, uv).r; float z = d*2.-1.; return 2.*uNear*uFar/(uFar+uNear-z*(uFar-uNear)); }
++
++// the lamp has a size: first how far above here the thing in the way is, then a blur as wide as that makes it
++float lampSeen(vec3 P, vec3 N, out vec2 pane){
++  vec4 q = uSun * vec4(P + N*OFF, 1.); vec2 uv = q.xy/q.w*.5+.5; float dR = q.w; pane = uv;
++  if(uv.x<.002||uv.y<.002||uv.x>.998||uv.y>.998) return 1.;
++  vec3 L = normalize(uLamp-P); float nl = max(dot(N,L),.12); float slope = min(sqrt(1.-nl*nl)/nl, 3.);
++  float w = 2.*uTan*dR, bias = .035 + .03*slope;
++  float turn = 6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))));
++  float R = uSize*.34, sum=0., cnt=0.;
++  for(int i=0;i<16;i++){ float r=sqrt((float(i)+.5)/16.), a=float(i)*2.3999632+turn; vec2 o=vec2(cos(a),sin(a))*r*R;
++    float d=dist(uv+o/w); if(d < dR-bias-slope*r*R*.55){ sum+=d; cnt+=1.; } }
++  if(cnt<.5) return 1.;
++  float dB=sum/cnt, pen=clamp(uSize*(dR-dB)/dB, .03, R*1.5), lit=0.;
++  for(int i=0;i<28;i++){ float r=sqrt((float(i)+.5)/28.), a=float(i)*2.3999632+turn*1.7; vec2 o=vec2(cos(a),sin(a))*r*pen;
++    lit += dist(uv+o/w) < dR-bias-slope*r*pen*.6 ? 0. : 1.; }
++  return lit/28.;
++}
++// a sash window and the leaves outside it, thrown across the room
++float window(vec3 P){
++  if(uPane<.001) return 1.;
++  vec3 L = normalize(uLamp-uAim); vec2 g = (P.xy - uAim.xy) - L.xy/L.z*(P.z-uAim.z);
++  g = mat2(.94,-.34,.34,.94)*g; g.x += g.y*.12;
++  vec2 c = abs(fract(g/vec2(15.,19.)+vec2(.5,.42))-.5)*vec2(15.,19.);
++  float bars = smoothstep(.35,1.75,min(7.5-c.x, 9.5-c.y));
++  vec2 o = vec2(sin(uSway*.7),cos(uSway*.53))*.55; float lf = fbm(g*.17+o*.25+3.);
++  float leaves = smoothstep(.36,.62,lf + .1*noise(g*.6+o));
++  float edge = smoothstep(27.,17.,abs(g.x+2.))*smoothstep(33.,20.,abs(g.y));
++  return mix(1., mix(.3,1.,bars)*mix(.5,1.,leaves)*mix(.5,1.,edge), uPane);
++}
++float ggx(vec3 N, vec3 V, vec3 L, float r, float f0){ vec3 H=normalize(V+L); float a=r*r, nh=max(dot(N,H),0.), nl=max(dot(N,L),0.), nv=max(dot(N,V),.05);
++  float d=nh*nh*(a*a-1.)+1.; float D=a*a/(PI*d*d); float k=a*.5; float G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k)); float F=f0+(1.-f0)*pow(1.-max(dot(H,V),0.),5.); return min(D*G*F*.25*nl,6.); }
++vec3 bump(vec3 N, sampler2D t, vec2 uv, float k){ vec2 e = vec2(1./560.,0.); float h=texture2D(t,uv).g, hx=texture2D(t,uv+e.xy).g, hy=texture2D(t,uv+e.yx).g;
++  vec3 T=normalize(cross(vec3(0,1,0),N)+1e-4), B=cross(N,T); return normalize(N - k*(T*(hx-h)+B*(hy-h))); }
++vec3 show(vec3 c){ float m = max(c.r,max(c.g,c.b)); if(m>.72){ float k = .72+.26*(1.-exp(-(m-.72)/.26)); c = mix(c*(k/m), vec3(k), .10*smoothstep(.9,1.8,m)); } c = mix(c*12.92, 1.055*pow(max(c,0.),vec3(1./2.4))-.055, step(.0031308,c));
++  return c + (hash(gl_FragCoord.xy)-.5)/255.; }
++
++void main(){
++  vec3 N = normalize(vN);
++#ifdef PAPER
++  if(uFlip > .5) N = -N;
++#else
++  if(!gl_FrontFacing) N = -N;
++#endif
++  vec3 V = normalize(uEye-vP), Lv = uLamp-vP; float d2 = dot(Lv,Lv); vec3 L = Lv/sqrt(d2);
++  vec3 a0 = uLamp-uAim; float fall = mix(1., dot(a0,a0)/d2, uFall);
++  vec3 alb = vec3(.8); float ao = 1., rough=.6, f0=0., thru=0.; vec3 specC = vec3(1.); vec3 G = N;
++#ifdef PAPER
++  vec2 uv = uFlip > .5 ? vec2(1.-vU.x, vU.y) : vU; vec3 ink = texture2D(uMap, uv, -.7).rgb; if(uFade > .004) ink = mix(ink, texture2D(uWas, uv, -.7).rgb, uFade); if(uNight < .5) ink = pow(ink, vec3(1.3)); vec3 back = texture2D(uBack, vec2(1.-uv.x, uv.y), .9).rgb;
++  if(uSaid > .5){ // read aloud: its ink goes to the trail's colour
++    float to = step(1.-uv.y, uRead.y) + step(uRead.y, 1.-uv.y)*step(1.-uv.y, uRead.z)*step(uv.x, uRead.x);
++    float from = step(uFrom.z, 1.-uv.y) + step(uFrom.y, 1.-uv.y)*step(1.-uv.y, uFrom.z)*step(uFrom.x, uv.x);
++    ink = uNight > .5 ? ink : mix(ink, mix(uTrail, vec3(1.), ink), clamp(to,0.,1.)*clamp(from,0.,1.)); }
++  float g = texture2D(uGrain, vB.xy*.075).g; float cl = fbm(vB.xy*.9);
++  vec3 sheet = uTint*(1. - .022*(cl-.5))*(.985+.03*(g-.5));
++  thru = uThrough;
++  alb = uNight > .5 ? ink*(.96+.08*(g-.5)) : sheet*ink*(1.-(1.-back)*(.155+.14*thru));
++  N = bump(N, uGrain, vB.xy*.11, .16);
++  ao = pow(vO, 1.35); f0 = 0.;
++#endif
++#ifdef EDGE
++  float nl_ = 58.; float t = vU.y*nl_; float fw = clamp(1.-fwidth(t)*.75,0.,1.);
++  float ln = hash(vec2(floor(t),3.)); float gap = smoothstep(.0,.35,abs(fract(t)-.5));
++  float wav = fbm(vec2(vU.x*9.,t*.35));
++  vec3 pap = uTint*vec3(1.,.975,.93)*mix(.86, .74+.26*ln*gap+.06*wav, max(fw,.25));
++  vec3 gold = vec3(1.,.70,.27)*(.75+.5*mix(.5,ln,fw)+.12*wav);
++  alb = mix(pap, gold*.62, uGilt); f0 = .55*uGilt; rough = .34+.2*ln; specC = mix(vec3(1.),vec3(1.,.74,.34),uGilt); ao = vO;
++#endif
++#ifdef LEATHER
++  float h = texture2D(uGrain, vB.xy*.16+vB.z*.1).g;
++  alb = uTableA*(.72+.56*h); N = bump(N, uGrain, vB.xy*.16+vB.z*.1, 1.5); f0=.045; rough=.44; ao = vO;
++#endif
++#ifdef BAND
++  float st = step(.5,fract(vU.x*13.)); alb = mix(vec3(.30,.035,.04),vec3(.72,.62,.42),st)*(.8+.2*sin(vU.x*13.*6.2831)); ao = vO; f0=.04; rough=.5;
++#endif
++#ifdef RIBBON
++  float th = .9+.1*sin(vU.x*70.); alb = vec3(.20,.022,.03)*th; f0=.05; rough=.5; ao = vO;
++#endif
++#ifdef TABLE
++  vec2 p = vP.xy; vec3 bn = vec3(0.); f0 = 0.; rough = .5;
++  if(uTable < .5){ // linen
++    float weave = noise(p*vec2(16.,2.6))*.5+noise(p*vec2(2.6,16.)+9.)*.5;
++    alb = vec3(.62,.565,.475)*(.965+.05*fbm(p*.35)+.035*(weave-.5));
++  } else if(uTable < 2.5){ // oak, walnut
++    float dk = step(1.5,uTable); float wide = mix(9.4,11.7,dk);
++    vec2 q = p*vec2(.055,.6); float plank = floor(p.y/wide); float r = fbm(q*vec2(1.,.55)+plank*13.7+fbm(q*.8+plank)*1.4);
++    float vein = fbm(vec2(p.x*mix(.11,.32,dk)+plank*5., p.y*mix(9.,7.,dk))); float ring = .5+.5*sin(r*24.+vein*2.2); float pore = smoothstep(.55,.95,noise(vec2(p.x*.35+plank*3.,p.y*30.)))*.7;
++    float fy = fract(p.y/wide)*wide; float seam = smoothstep(0.,.09,fy)*smoothstep(0.,.09,wide-fy);
++    vec3 oak = mix(vec3(.47,.315,.175),vec3(.60,.43,.26),.30*ring+.70*vein)*(1.-.25*pore);
++    vec3 nut = vec3(.105,.037,.0135)*(.42+.5*ring*.6+.5*vein);
++    alb = mix(oak,nut,dk)*(.88+.24*hash(vec2(plank,2.)))*mix(.4,1.,seam);
++    f0 = mix(.03,.05,dk); rough = .36+.22*vein; bn = vec3((vein-.5)*.05,(ring-.5)*.03,0.);
++  } else if(uTable < 3.5){ // marble: veins where a warped field crosses zero
++    vec2 q = p*.052; vec2 wp = vec2(fbm(q*1.3+3.),fbm(q*1.3+17.)); float n1 = fbm(q*1.6+wp*2.2), n2 = fbm(q*3.4+wp*3.1+9.);
++    float v1 = pow(1.-abs(2.*n1-.98),18.), v2 = pow(1.-abs(2.*n2-.96),26.)*.5; float cloud = fbm(q*2.+wp);
++    alb = mix(vec3(.76,.755,.74),vec3(.60,.605,.61),smoothstep(.35,.75,cloud)*.6); alb = mix(alb,vec3(.23,.245,.26),clamp((v1*.55+v2*.35)*smoothstep(.3,.7,fbm(q*.9+5.)),0.,.7));
++    f0 = .05; rough = .2;
++  } else { // slate
++    float c1 = fbm(p*.22), c2 = fbm(p*vec2(1.6,2.6)+c1*3.), e = .16; float c3 = fbm((p+vec2(e,0.))*vec2(1.6,2.6)+c1*3.), c4 = fbm((p+vec2(0.,e))*vec2(1.6,2.6)+c1*3.);
++    alb = mix(vec3(.036,.041,.047),vec3(.070,.076,.082),c1*.6+c2*.4)*(.94+.12*noise(p*14.));
++    f0 = .045; rough = .42; bn = vec3((c2-c3)*.55,(c2-c4)*.55,0.);
++  }
++  N = normalize(N + bn);
++  // the room the book takes from the table under and round it: tight where it touches, wide where it is off it
++  float gap_ = uBook.z + max(0.,(p.y-uMid.y)*sin(uPitch)) ; float sg = .55 + gap_*1.15;
++  vec2 dd = (abs(p-uMid)-uBook.xy)/sg; vec2 cv = .5-.5*tanh(dd*1.15+.1);
++  ao = 1. - (.80/(1.+gap_*.20))*cv.x*cv.y*(1.); 
++#endif
++  vec2 pn; float nl = dot(N,L); float gl = dot(normalize(G),L);
++  float seen = lampSeen(gl>0. ? vP : vP + L*.5, gl>0. ? normalize(G) : -normalize(G), pn);
++#ifdef PAPER
++  seen = mix(.20,1.,seen); // one leaf in the way still lets some through
++#endif
++  float w = window(vP)*fall*uFlick;
++  float lit = max(nl,0.)*smoothstep(-.02,.1,gl);
++  vec3 key = uKey*w*seen;
++  vec3 c = alb*(uSky*ao + key*lit);
++#ifdef EDGE
++  if(uNight > .5) c *= .3; // a dark page's block is dark too
++  c += (uNight > .5 ? .3 : 1.)*alb*vec3(1.,.93,.82)*(uKey*.16 + uSky*.35)*ao; // the table and the board throw light back at the edges
++#endif
++#ifdef PAPER
++  c += alb*uTint*uSky*(1.-ao)*.40;                      // light the pages throw at each other
++  c += sheet*uTint*ink*mix(vec3(1.),back,uNight > .5 ? 0. : .72)*key*max(-gl,0.)*.62*(.35+thru); // light through a lifted leaf, and the print on its other side
++  if(uNight > .5) c = alb*(uSky*mix(.6,1.,ao)*1.6 + key*lit*1.25);
++  c *= mix(vec3(1.), vec3(1.,.965,.91), (1.-ao)*.75);
++  c *= mix(vec3(.50,.45,.40), vec3(1.), smoothstep(-.012,.04, uRecto > .5 ? uv.x : 1.-uv.x)); // the crease itself
++#endif
++  if(f0>0.) c += specC*key*ggx(N,V,L,rough,f0) + specC*uSky*f0*ao*.5*pow(1.-max(dot(N,V),0.),2.);
++  gl_FragColor = vec4(show(c),1.);
++}`
+diff --git a/app/src/lab/newReader/book3d/leather.ts b/app/src/lab/newReader/book3d/leather.ts
+new file mode 100644
+index 000000000..75226bcbd
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/leather.ts
+@@ -0,0 +1,7 @@
++/** The board's leather: the same six and the same map as the photographed book (realism/covers.json, cover-map.json). */
++import leathers from '../realism/covers.json'
++import books from '../realism/cover-map.json'
++export function leatherFor(bookId: string): string {
++  const id = (books.books as Record<string, string>)[bookId] ?? 'forest'
++  return leathers.covers.find(cover => cover.id === id)?.top ?? '#2a3a2f'
++}
+diff --git a/app/src/lab/newReader/book3d/print.ts b/app/src/lab/newReader/book3d/print.ts
+new file mode 100644
+index 000000000..28b826045
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/print.ts
+@@ -0,0 +1,138 @@
++/**
++ * A page of the reader as a picture for the 3D book: what stands on it is read off the reader's own page as the browser
++ * laid it out (every word where it is, in its own face and ink), so nothing here decides where anything goes.
++ */
++export interface PageBox { left: number; top: number; width: number; height: number }
++
++const strokes = new Map<string, HTMLImageElement>()
++/** A highlight or underline is the reader's own drawing (careHighlight.ts, marks.ts): drawn as it is, once decoded. */
++function strokeOf(svg: SVGElement, late: () => void): HTMLImageElement | null {
++  const markup = svg.outerHTML
++  let img = strokes.get(markup)
++  if (!img) {
++    if (strokes.size > 400) strokes.clear()
++    img = new Image()
++    img.addEventListener('load', late, { once: true })
++    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup.includes('xmlns=') ? markup : markup.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'))}`
++    strokes.set(markup, img)
++  }
++  return img.complete && img.naturalWidth > 0 ? img : null
++}
++
++const SKIP = 'script, style, .lab-visually-hidden, .lab-page-measure'
++const range = document.createRange()
++
++/** Paints what stands under `roots` on the page `box` at `k` device pixels to the pixel. `late`: a drawing came in after. */
++export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], box: PageBox, k: number, { night, ground, whisper, late }: { night: boolean; ground: string; whisper: number; late: () => void }) {
++  canvas.width = Math.round(box.width * k); canvas.height = Math.round(box.height * k)
++  const x = canvas.getContext('2d', { alpha: false })!
++  x.setTransform(canvas.width / box.width, 0, 0, canvas.height / box.height, 0, 0)
++  x.fillStyle = night ? ground : '#fff'; x.fillRect(0, 0, box.width, box.height)
++  x.textBaseline = 'alphabetic'
++  const metrics = new Map<string, [number, number]>()
++
++  const marks = (el: Element) => {
++    for (const layer of el.querySelectorAll<HTMLElement>('.lab-highlight-stroke, .lab-highlight-fill, .lab-highlight-seam')) {
++      if (layer.dataset.highlightId === 'nr-first-pass') continue
++      const at = layer.getBoundingClientRect(), svg = layer.querySelector('svg')
++      if (!svg) { x.fillStyle = getComputedStyle(layer).backgroundColor; x.fillRect(at.left - box.left, at.top - box.top, at.width, at.height); continue }
++      const img = strokeOf(svg, late), s = svg.getBoundingClientRect()
++      if (!img || !s.width) continue
++      const cut = getComputedStyle(layer).clipPath.match(/inset\(0(?:px)? ([\d.]+)px/)
++      x.save()
++      if (cut) { x.beginPath(); x.rect(s.left - box.left + Number(cut[1]), s.top - box.top - 4, s.width - 2 * Number(cut[1]), s.height + 8); x.clip() }
++      x.globalAlpha = Number(getComputedStyle(layer).opacity) || 1
++      x.drawImage(img, s.left - box.left, s.top - box.top, s.width, s.height)
++      x.restore()
++    }
++  }
++  const faceOf = (style: CSSStyleDeclaration) => {
++    x.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
++    x.fontVariantCaps = (style.fontVariantCaps || 'normal') as CanvasFontVariantCaps
++    x.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing
++    let m = metrics.get(x.font)
++    if (!m) { const t = x.measureText('x'); m = [t.fontBoundingBoxAscent, t.fontBoundingBoxDescent]; metrics.set(x.font, m) }
++    return m
++  }
++  const put = (text: string, at: DOMRect, [up, down]: [number, number]) => {
++    if (!text) return
++    // A head may be scaled to its line (NrChapterHead): its box says by how much.
++    const by = at.height / (up + down), left = at.left - box.left, foot = at.top - box.top + at.height * up / (up + down)
++    if (Math.abs(by - 1) < .06) { x.fillText(text, left, foot); return }
++    x.save(); x.translate(left, foot); x.scale(by, by); x.fillText(text, 0, 0); x.restore()
++  }
++  const print = (node: Text, style: CSSStyleDeclaration, alpha: number) => {
++    const data = node.data
++    if (!data.trim()) return
++    let face = faceOf(style)
++    x.fillStyle = style.color; x.globalAlpha = alpha
++    const shown = (s: string) => { const t = s.replace(/\u00ad/g, ''); return style.textTransform === 'uppercase' ? t.toUpperCase() : style.textTransform === 'lowercase' ? t.toLowerCase() : t }
++    // A chapter's drawn initial is styled by ::first-letter alone.
++    const block = node.parentElement!.closest('p, h1, h2, h3, div'), first = block && /drop|initial|first/.test(block.className) ? getComputedStyle(block, '::first-letter') : null
++    const initial = first && first.fontSize !== style.fontSize && block!.textContent!.trimStart().startsWith(data.trimStart().slice(0, 1)) && !drawn.has(block!) ? first : null
++    let skip = 0
++    if (initial) {
++      drawn.add(block!)
++      const lead = data.search(/\S/), end = lead + (data.slice(lead).match(/^[\p{P}]*\p{L}/u)?.[0].length ?? 1)
++      range.setStart(node, lead); range.setEnd(node, end)
++      const at = range.getBoundingClientRect(), f = faceOf(initial)
++      x.fillStyle = initial.color; put(shown(data.slice(lead, end)), at, f)
++      face = faceOf(style); x.fillStyle = style.color; skip = end
++    }
++    for (const m of data.matchAll(/\S+/g)) {
++      let s = m.index!, e = s + m[0].length
++      if (e <= skip) continue
++      s = Math.max(s, skip)
++      range.setStart(node, s); range.setEnd(node, e)
++      const rects = range.getClientRects()
++      if (!rects.length) continue
++      const tops = new Set([...rects].map(r => Math.round(r.top)))
++      if (tops.size === 1) { put(shown(data.slice(s, e)), range.getBoundingClientRect(), face); continue }
++      // Broken over two lines: each part where it stands, with the hyphen the browser drew.
++      let from = s, top = NaN, box0: DOMRect | null = null
++      for (let i = s; i <= e; i++) {
++        let at: DOMRect | undefined
++        if (i < e) { range.setStart(node, i); range.setEnd(node, i + 1); const all = range.getClientRects(); at = all[all.length - 1]; if (!at?.width) continue }
++        if (box0 && (!at || Math.abs(at.top - top) > 4)) { const part = data.slice(from, i); put(shown(part) + (at && /[\p{L}\u00ad]$/u.test(part) ? '-' : ''), box0, face); box0 = null }
++        if (at && !box0) { from = i; top = at.top; box0 = at }
++      }
++    }
++    if (style.textDecorationLine.includes('underline')) { range.selectNodeContents(node); for (const r of range.getClientRects()) x.fillRect(r.left - box.left, r.top - box.top + r.height * .86, r.width, 1) }
++  }
++  const drawn = new WeakSet<Element>()
++  const walk = (el: Element, alpha: number) => {
++    if (el.matches(SKIP) || el instanceof SVGElement) return
++    const style = getComputedStyle(el)
++    if (style.display === 'none' || style.visibility === 'hidden') return
++    if (el.matches('.lab-highlight-stroke, .lab-highlight-fill, .lab-highlight-seam')) return
++    if (el instanceof HTMLImageElement || el instanceof HTMLCanvasElement) {
++      if (el instanceof HTMLImageElement ? !el.complete || !el.naturalWidth : !el.width) return
++      const at = el.getBoundingClientRect()
++      x.globalAlpha = el.classList.contains('nr-ghost') ? (night ? 0 : whisper) : alpha * Number(style.opacity)
++      try { x.drawImage(el, at.left - box.left, at.top - box.top, at.width, at.height) } catch { /* not loaded */ }
++      return
++    }
++    const mine = alpha * Number(style.opacity)
++    if (mine < .01) return
++    const at = el.childNodes.length ? null : el.getBoundingClientRect()
++    // A rule is an empty box with a ground or an edge.
++    if (at && at.width > 0 && at.height <= 40) {
++      x.globalAlpha = mine
++      if (at.height <= 6 && !/rgba\(0, 0, 0, 0\)|transparent/.test(style.backgroundColor)) { x.fillStyle = style.backgroundColor; x.fillRect(at.left - box.left, at.top - box.top, at.width, at.height) }
++      if (parseFloat(style.borderTopWidth)) { x.fillStyle = style.borderTopColor; x.fillRect(at.left - box.left, at.top - box.top, at.width, parseFloat(style.borderTopWidth)) }
++    }
++    for (const child of el.childNodes) {
++      if (child instanceof Text) print(child, style, mine)
++      else if (child instanceof Element) walk(child, mine)
++    }
++    if (el.matches('.lab-word-fragment, .lab-syl')) {
++      const own = el.getClientRects(), last = own[own.length - 1]
++      let after = getComputedStyle(el, '::after').content.match(/^"(.+)"$/)?.[1]
++      // A planned break's soft hyphen is seen only where the line does break there.
++      if (after === '\u00ad') { const next = el.nextSibling; if (next) range.selectNodeContents(next); const then = next ? range.getClientRects()[0] : null; after = then && last && then.top > last.top + 4 ? '-' : undefined }
++      if (after && last) { const face = faceOf(style), wide = x.measureText(after).width; x.fillStyle = style.color; x.globalAlpha = mine; put(after, new DOMRect(last.right - wide, last.top, wide, last.height), face) }
++    }
++  }
++  for (const root of roots) marks(root)
++  for (const root of roots) walk(root, 1)
++}
+diff --git a/app/src/lab/newReader/book3d/rows.css b/app/src/lab/newReader/book3d/rows.css
+new file mode 100644
+index 000000000..49b068047
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/rows.css
+@@ -0,0 +1,8 @@
++.nr-b3-tables { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 6px; }
++.nr-b3-table { display: grid; gap: 5px; justify-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 11px; cursor: pointer; }
++.nr-b3-table i { width: 100%; height: 30px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%); }
++.nr-b3-table.is-on i { box-shadow: 0 0 0 1.5px var(--nr-bar, #fff), 0 0 0 3px var(--nr-accent, #1f4a5c); }
++.nr-b3-lights { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
++.nr-b3-light { text-align: center; padding: 7px 0; border: 1px solid rgb(127 127 127 / 35%); border-radius: 6px; background: none; justify-content: center; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
++.nr-b3-light.is-on { border-color: var(--nr-accent, #1f4a5c); box-shadow: inset 0 0 0 .5px var(--nr-accent, #1f4a5c); }
++:is(.nr-b3-table, .nr-b3-light):focus-visible { outline: 2px solid var(--nr-accent, #1f4a5c); outline-offset: 2px; }
+diff --git a/app/src/lab/newReader/book3d/settings.ts b/app/src/lab/newReader/book3d/settings.ts
+new file mode 100644
+index 000000000..6efeaf826
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/settings.ts
+@@ -0,0 +1,35 @@
++/** What a reader chooses about the 3D book: kept on this device, changed in Aa. */
++import { useSyncExternalStore } from 'react'
++
++export const BOOK_TABLES = [
++  { id: 'linen', name: 'Linen', swatch: '#d3ccbf' }, { id: 'oak', name: 'Oak', swatch: '#c9a878' }, { id: 'walnut', name: 'Walnut', swatch: '#5b3621' },
++  { id: 'marble', name: 'Marble', swatch: '#dedcd8' }, { id: 'slate', name: 'Slate', swatch: '#3f444a' },
++] as const
++export const BOOK_LIGHTS = [{ id: 'window', name: 'Window' }, { id: 'lamp', name: 'Evening lamp' }] as const
++export type BookTable = typeof BOOK_TABLES[number]['id']
++export type BookLight = typeof BOOK_LIGHTS[number]['id']
++/** tilt: degrees, below 0 leaning away. side: −1…1, where the light stands from its usual place. */
++export interface Book3dSettings { table: BookTable; light: BookLight; side: number; tilt: number }
++export const BOOK3D_DEFAULTS: Book3dSettings = { table: 'oak', light: 'window', side: 0, tilt: 3 }
++
++const KEY = 'tinct:book3d'
++const read = (): Book3dSettings => {
++  try {
++    const kept = JSON.parse(window.localStorage.getItem(KEY) ?? '{}') as Partial<Book3dSettings>
++    return {
++      table: BOOK_TABLES.some(t => t.id === kept.table) ? kept.table! : BOOK3D_DEFAULTS.table, light: BOOK_LIGHTS.some(l => l.id === kept.light) ? kept.light! : BOOK3D_DEFAULTS.light,
++      side: Number.isFinite(kept.side) ? kept.side! : BOOK3D_DEFAULTS.side, tilt: Number.isFinite(kept.tilt) ? kept.tilt! : BOOK3D_DEFAULTS.tilt,
++    }
++  } catch { return BOOK3D_DEFAULTS }
++}
++let now: Book3dSettings | null = null, saving = 0
++const told = new Set<() => void>()
++export const book3dSettings = (): Book3dSettings => now ??= read()
++export function setBook3d(change: Partial<Book3dSettings>) {
++  now = { ...book3dSettings(), ...change }
++  for (const tell of told) tell()
++  window.clearTimeout(saving)
++  saving = window.setTimeout(() => { try { window.localStorage.setItem(KEY, JSON.stringify(now)) } catch { /* this page only */ } }, 250)
++}
++export const onBook3d = (tell: () => void) => { told.add(tell); return () => { told.delete(tell) } }
++export const useBook3d = () => useSyncExternalStore(onBook3d, book3dSettings)
+diff --git a/app/src/lab/newReader/book3d/shape.ts b/app/src/lab/newReader/book3d/shape.ts
+new file mode 100644
+index 000000000..b89457b9b
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/shape.ts
+@@ -0,0 +1,101 @@
++// The open book as one cross-section. x runs across, the gutter at 0; z comes off the table, the boards' inner face
++// at 0; y is up the page. Everything that is paper follows it: the two open pages, the edges of the block, a leaf on its way.
++export const NS = 45 // stations along a page
++export const LAY = 7 // layers shown up the block's edge
++export const S: number[] = Array.from({ length: NS }, (_, i) => { const t = i / (NS - 1); return 0.55 * t * t + 0.45 * t ** 1.15 }) // closer together near the gutter
++
++/** How far the foot of the pile stands out past its top, for each cm of thickness: what lets you see the edges from above. */
++export const FAN = 0.46
++
++/** A page over a pile `T` thick, as points at S along its own length. k: how far up the pile (1 the top). */
++type Point = [number, number]
++export type Line = Point[]
++
++function profile(W: number, T: number, zg: number, k: number, out: Line): Line {
++  const N = 200, reach = W * 1.02, lam = W * (0.034 + 0.018 * k)
++  const hump = (0.16 + 0.1 * T) * k, z0 = zg * k
++  const f = (x: number) => z0 + (T * k - z0 + hump * Math.exp(-((x / (W * 0.62)) ** 2))) * (1 - Math.exp(-x / lam))
++  let len = 0, px = 0, pz = f(0), j = 0
++  out.length = 0; out.push([0, pz])
++  for (let i = 1; i <= N * 1.2 && out.length < NS; i++) {
++    const x = (i / N) ** 1.5 * reach, z = f(x), d = Math.hypot(x - px, z - pz)
++    while (out.length < NS && S[out.length] * W <= len + d) { const t = (S[out.length] * W - len) / d; out.push([px + (x - px) * t, pz + (z - pz) * t]) }
++    len += d; px = x; pz = z
++  }
++  // the block fans out toward the bottom, as a rounded spine makes it
++  const fan = (1 - k) * T * FAN
++  for (j = 0; j < out.length; j++) out[j][0] += fan * S[j]
++  return out
++}
++
++/** The boards reach this far past the foot of the pile: a thin rim of leather. */
++export class Section {
++  readonly side: Line[][] = [0, 1].map(() => Array.from({ length: LAY }, () => []))
++  private readonly flat: Line[][] = [0, 1].map(() => Array.from({ length: LAY }, () => []))
++  private run: { a: number[]; d: number[]; o: Point }[] = []
++  T: Point = [1, 1]
++  slide: Point = [0, 0]
++  constructor(readonly W: number, readonly total: number) {}
++
++  /** read: 0…1 of the book behind you. Even at the first page a few leaves lie on the left. */
++  set(read: number): this {
++    const { W, total } = this, r = 0.13 + 0.74 * read
++    this.T = [total * r, total * (1 - r)]
++    const zg = 0.04 + 0.12 * Math.min(...this.T)
++    // The boards slide out with the pile, so the leather always shows beyond it.
++    this.slide = this.T.map(t => t * FAN) as Point
++    for (const sd of [0, 1]) for (let l = 0; l < LAY; l++) this.side[sd][l] = profile(W, this.T[sd], zg, l / (LAY - 1), this.flat[sd][l]).map(([x, z]) => this.put(sd, x, z))
++    // The way each open page runs, for the leaves that go from one to the other.
++    this.run = [0, 1].map(sd => {
++      const p = this.side[sd][LAY - 1], a: number[] = [], d: number[] = []
++      for (let i = 1; i < NS; i++) {
++        let t = Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0])
++        if (!sd && t < -Math.PI / 2 + 0.01) t += 2 * Math.PI
++        a.push(t); d.push(Math.hypot(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]))
++      }
++      return { a, d, o: p[0] }
++    })
++    return this
++  }
++
++  /** A point of one half, x measured outward from the gutter. */
++  put(sd: number, x: number, z: number): Point { return [sd ? x : -x, z] }
++
++  /** A leaf at t (0 lying right … 1 lying left). lead > 0: its free edge goes ahead of it. */
++  leaf(t: number, lead: number, out: Line): Line {
++    const [L, R] = this.run, b = Math.sin(Math.PI * t)
++    let x = R.o[0] + (L.o[0] - R.o[0]) * t, z = R.o[1] + (L.o[1] - R.o[1]) * t
++    out[0][0] = x; out[0][1] = z
++    for (let i = 1; i < NS; i++) {
++      const s = S[i], T = Math.max(0, Math.min(1, t + lead * b * (s ** 1.4 - 0.36)))
++      const a = R.a[i - 1] + (L.a[i - 1] - R.a[i - 1]) * T, d = R.d[i - 1] + (L.d[i - 1] - R.d[i - 1]) * T
++      x += Math.cos(a) * d; z += Math.sin(a) * d
++      out[i][0] = x; out[i][1] = z
++    }
++    return out
++  }
++}
++
++/**
++ * How much of the room each point sees. For a point with its normal, everything on its left hides the sky from the left
++ * horizon up, everything on its right from the right; what is left open between them is its light.
++ * pts, nrm: [x, z]; left, right: lists of point lists.
++ */
++export function openSky(p: Point, n: Point, left: Line[], right: Line[]): number {
++  const na = Math.atan2(n[1], n[0])
++  let lo = na - Math.PI / 2, hi = na + Math.PI / 2
++  for (const L of left) for (let i = 1; i < L.length; i += 2) {
++    const dx = L[i][0] - p[0], dz = L[i][1] - p[1]
++    if (dx * dx + dz * dz < 0.02) continue
++    let a = Math.atan2(dz, dx); if (a < -Math.PI / 2) a += 2 * Math.PI
++    if (a < hi) hi = a
++  }
++  for (const L of right) for (let i = 1; i < L.length; i += 2) {
++    const dx = L[i][0] - p[0], dz = L[i][1] - p[1]
++    if (dx * dx + dz * dz < 0.02) continue
++    let a = Math.atan2(dz, dx); if (a < -Math.PI / 2) a += 2 * Math.PI
++    if (a > lo) lo = a
++  }
++  if (hi <= lo) return 0
++  return Math.max(0, (Math.sin(hi - na) - Math.sin(lo - na)) / 2)
++}
+diff --git a/app/src/lab/newReader/book3d/stage.ts b/app/src/lab/newReader/book3d/stage.ts
+new file mode 100644
+index 000000000..5c82b8adf
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/stage.ts
+@@ -0,0 +1,401 @@
++/**
++ * The book on the table, drawn in three dimensions (Anders, 30 Dec 2026). It knows nothing of the reader: it is given
++ * pictures of the pages and where the book is to stand, and says where a spot of a page is seen (`glass`).
++ *
++ * One cross-section (shape.ts) shapes the pages, the block and a leaf on its way; one lamp or window with a size lights
++ * them (glsl.ts). Tilting moves the eye, not the book, which stays on its table. Nothing is drawn while nothing moves.
++ */
++import {
++  BufferAttribute, BufferGeometry, Color, DataTexture, DepthTexture, DoubleSide, DynamicDrawUsage, ExtrudeGeometry, BackSide, FrontSide, LinearSRGBColorSpace,
++  Matrix4, Mesh, MeshBasicMaterial, NearestFilter, PerspectiveCamera, PlaneGeometry, RepeatWrapping, Scene, ShaderMaterial, Shape, Sphere, Texture, TextureLoader,
++  UnsignedIntType, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer, type IUniform, type Side,
++} from 'three'
++import { FRAG, VERT } from './glsl'
++import { LAY, NS, S, Section, openSky, type Line } from './shape'
++import paperGrain from '../realism/paper-grain-white.webp'
++import leatherGrain from '../realism/leather-grain.webp'
++
++export const TABLES = ['linen', 'oak', 'walnut', 'marble', 'slate'] as const
++export type Table = typeof TABLES[number]
++export type Light = 'window' | 'lamp'
++/** Degrees: below 0 the head of the book leans away from you, above it comes toward you. */
++export const TILT = [-24, 16] as const
++export const MAX_ZOOM = 4
++
++export interface Box { left: number; top: number; right: number; bottom: number }
++/** A leaf on its way. `share`: 0…1 of its turn, asked for every frame; null once nobody holds it any more. */
++export interface Flight { front: Texture; back: Texture; forward: boolean; skew: number; share: () => { p: number; held: boolean } | 'over' | 'back' | null; landed: (over: boolean) => void }
++interface Leaf extends Flight { t: number; lead: number; lv: number; free: number | null; p: number }
++
++interface Lit { lamp: number[]; key: number[]; sky: number[]; size: number; pane: number; fall: number }
++const LIGHTS: Record<Light, Lit & { span: number }> = {
++  window: { lamp: [-56, 42, 72], key: [0.755, 0.715, 0.645], sky: [0.345, 0.35, 0.36], size: 7, pane: 0.36, fall: 0, span: 62 },
++  lamp: { lamp: [-19, 17, 34], key: [0.92, 0.75, 0.54], sky: [0.15, 0.125, 0.108], size: 3.8, pane: 0, fall: 1, span: 30 },
++}
++const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
++const mix = (a: number, b: number, t: number) => a + (b - a) * t
++export const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
++const linear = (color: string) => { const c = new Color(color); return new Vector3(c.r, c.g, c.b) }
++
++const FOV = 25, TANF = Math.tan((FOV * Math.PI) / 360)
++/** The page's height, in the book's own cm. */
++const H = 22
++const BOARD = 0.24, RIM = 0.2, JOINT = 0.55, TOTAL = 2.1
++const VS = [0, 0.05, 0.16, 0.5, 0.84, 0.95, 1], VL = [0, 0.1, 0.24, 0.4, 0.5, 0.6, 0.76, 0.9, 1]
++const AIRBORNE = 4
++
++export type Stage = ReturnType<typeof createStage>
++
++export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void; lost: () => void; calm: boolean }) {
++  // The table fills the window, so nothing behind it shows: an opaque canvas (three.js always asks for a see-through one).
++  const context = canvas.getContext('webgl2', { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance' })
++  if (!context) throw new Error('no WebGL 2')
++  const gl = new WebGLRenderer({ canvas, context })
++  gl.outputColorSpace = LinearSRGBColorSpace // The shader does it, with the print's own soft shoulder.
++  const DPR = Math.min(window.devicePixelRatio || 1, 2)
++  const scene = new Scene(), cam = new PerspectiveCamera(FOV, 1, 4, 600), sun = new PerspectiveCamera(30, 1, 1, 260)
++  const SH = Math.min(gl.capabilities.maxTextureSize, 2048)
++  const shadow = new WebGLRenderTarget(SH, SH, { depthTexture: new DepthTexture(SH, SH, UnsignedIntType) })
++  shadow.depthTexture!.minFilter = shadow.depthTexture!.magFilter = NearestFilter
++  const depthOnly = new MeshBasicMaterial({ side: DoubleSide, colorWrite: false })
++  const u = <T>(value: T): IUniform<T> => ({ value })
++  const white = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true
++  const loader = new TextureLoader()
++  const grainOf = (src: string) => { const t = loader.load(src, () => wake()); t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; return t }
++  const share = {
++    uGrain: u<Texture>(grainOf(paperGrain)), uShadow: u<Texture>(shadow.depthTexture!), uSun: u(new Matrix4()), uLamp: u(new Vector3()), uKey: u(new Vector3()), uSky: u(new Vector3()), uTint: u(new Vector3(1, 1, 1)),
++    uTrail: u(new Vector3()), uEye: u(cam.position), uAim: u(new Vector3(0, 0, 1.2)), uSize: u(5), uNear: u(1), uFar: u(200), uTan: u(0.3), uPane: u(0), uSway: u(0), uFall: u(0), uGilt: u(0), uFlick: u(1),
++    uBook: u(new Vector3()), uMid: u({ x: 0, y: 0 }), uPitch: u(0), uTable: u(0), uNight: u(0),
++  }
++  const mat = (kind: string, own: Record<string, IUniform> = {}, side: Side = FrontSide) => new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { [kind]: 1 }, side,
++    uniforms: { ...share, uMap: u(white), uWas: u(white), uFade: u(0), uBack: u(white), uTableA: u(new Vector3(1, 1, 1)), uThrough: u(0), uSaid: u(0), uRead: u(new Vector4()), uFrom: u(new Vector4()), uRecto: u(1), uFlip: u(0), ...own } })
++
++  // ---- Geometry that follows the section
++  function grid(a: number, b: number, flip = false) {
++    const g = new BufferGeometry(), n = a * b, idx: number[] = []
++    for (const [k, s] of [['position', 3], ['normal', 3], ['uv', 2], ['aO', 1]] as const) g.setAttribute(k, new BufferAttribute(new Float32Array(n * s).fill(k === 'aO' ? 1 : 0), s).setUsage(DynamicDrawUsage))
++    for (let i = 0; i < a - 1; i++) for (let j = 0; j < b - 1; j++) { const p = i * b + j, q = p + b; idx.push(...(flip ? [p, p + 1, q, p + 1, q + 1, q] : [p, q, p + 1, p + 1, q, q + 1])) }
++    g.setIndex(idx); g.boundingSphere = new Sphere(new Vector3(), 80)
++    return g
++  }
++  const mesh = (g: BufferGeometry, m: ShaderMaterial) => { const o = new Mesh(g, m); o.frustumCulled = false; scene.add(o); return o }
++  const pages = [0, 1].map(sd => mesh(grid(NS, VS.length, !sd), mat('PAPER', { uRecto: u(sd) })))
++  const edgeM = mat('EDGE', {}, DoubleSide), leather = mat('LEATHER', { uGrain: u(grainOf(leatherGrain)) }, DoubleSide)
++  // A face seen exactly side-on can poke through the page above it: these always give way.
++  for (const m of [edgeM, leather]) { m.polygonOffset = true; m.polygonOffsetFactor = 1.5; m.polygonOffsetUnits = 4 }
++  const blocks = [0, 1].map(() => ({ head: mesh(grid(NS, LAY), edgeM), tail: mesh(grid(NS, LAY), edgeM), fore: mesh(grid(LAY, 2), edgeM) }))
++  const spine = mesh(grid(15, 2), leather)
++  const bands = [0, 1].map(() => mesh(grid(13, 7), mat('BAND', {}, DoubleSide)))
++  const pool = Array.from({ length: AIRBORNE }, () => {
++    const g = grid(NS, VL.length), f = mesh(g, mat('PAPER')), b = mesh(g, mat('PAPER', { uRecto: u(0), uFlip: u(1) }, BackSide))
++    f.visible = b.visible = false
++    return { g, f, b, rows: VL.map((): Line => S.map(() => [0, 0])) }
++  })
++  const table = mesh(new PlaneGeometry(900, 900), mat('TABLE'))
++  table.geometry.setAttribute('aO', new BufferAttribute(new Float32Array(4).fill(1), 1))
++  table.position.z = -BOARD - 0.01
++  let boards: Mesh[] = []
++  function makeBoards() {
++    for (const b of boards) { scene.remove(b); b.geometry.dispose() }
++    const w = W + RIM - JOINT, h = H + 2 * RIM, r = 0.24, bv = 0.085, sh = new Shape(), X1 = w - bv, Y = h / 2 - bv
++    sh.moveTo(bv, -Y); sh.lineTo(X1 - r, -Y); sh.quadraticCurveTo(X1, -Y, X1, -Y + r); sh.lineTo(X1, Y - r); sh.quadraticCurveTo(X1, Y, X1 - r, Y); sh.lineTo(bv, Y); sh.closePath()
++    boards = [0, 1].map(sd => {
++      const g = new ExtrudeGeometry(sh, { depth: BOARD - 2 * bv, bevelThickness: bv, bevelSize: bv, bevelSegments: 5, curveSegments: 8 })
++      g.translate(JOINT, 0, -BOARD + bv)
++      if (!sd) { g.rotateY(Math.PI); g.translate(0, 0, -BOARD) }
++      g.setAttribute('aO', new BufferAttribute(new Float32Array(g.attributes.position.count).fill(0.85), 1))
++      return mesh(g, leather)
++    })
++  }
++  const P3 = (a: { array: ArrayLike<number> }, i: number, x: number, y: number, z: number) => { const v = a.array as Float32Array; v[i * 3] = x; v[i * 3 + 1] = y; v[i * 3 + 2] = z }
++  const touch = (g: BufferGeometry) => { for (const k of ['position', 'normal', 'uv', 'aO']) g.attributes[k].needsUpdate = true }
++
++  // ---- What is asked of it
++  let W = 18, sec = new Section(W, TOTAL), room: Box = { left: 0, top: 0, right: 1, bottom: 1 }, read = 0.5, ready = false
++  let vw = 1, vh = 1
++  const now = { pitch: 0, read: 0.5, zoom: 1, ox: 0, oy: 0, side: 0, dim: 1 }, goal = { ...now }
++  let light: Light = 'window', from = structured('window'), to = from, passing = 1, cur = from
++  function structured(k: Light): Lit { const l = LIGHTS[k]; return { lamp: [...l.lamp], key: [...l.key], sky: [...l.sky], size: l.size, pane: l.pane, fall: l.fall } }
++  let air: Leaf[] = []
++  const rest: Texture[] = [white, white], was: Texture[] = [white, white]
++
++  // ---- The section made into triangles
++  let sectionKey = ''
++  function shape() {
++    const key = [now.read.toFixed(5), W, air.map(l => l.t.toFixed(5) + l.lead.toFixed(4) + l.skew.toFixed(3)).join()].join('|')
++    if (key === sectionKey) return false
++    sectionKey = key
++    sec.set(now.read)
++    const top = [sec.side[0][LAY - 1], sec.side[1][LAY - 1]]
++    pool.forEach((p, k) => {
++      const l = air[k]
++      p.f.visible = p.b.visible = !!l
++      if (!l) return
++      const b = Math.sin(Math.PI * l.t)
++      VL.forEach((v, r) => { const d = (v - 0.5) * 2 * l.skew; sec.leaf(clamp(l.t + d * 0.05 * b), l.lead + d * 0.55, p.rows[r]) })
++    })
++    // Leaves lie on one another, not in one another.
++    air.forEach((l, k) => {
++      const up = 0.022 * ((1 - l.t) * (air.length - k) - l.t * (k + 1))
++      for (const row of pool[k].rows) {
++        let [px, pz] = row[0]
++        for (let i = 1; i < NS; i++) { const dx = row[i][0] - px, dz = row[i][1] - pz, q = up * Math.min(1, S[i] * 14) / (Math.hypot(dx, dz) || 1); [px, pz] = row[i]; row[i][0] -= dz * q; row[i][1] += dx * q }
++      }
++    })
++    const lines = air.map((_, k) => pool[k].rows[4])
++    for (const sd of [0, 1]) {
++      const g = pages[sd].geometry, { position: p, normal: n, uv, aO } = g.attributes, L = top[sd], O = top[1 - sd]
++      for (let i = 0; i < NS; i++) {
++        const a = L[Math.max(0, i - 1)], c = L[Math.min(NS - 1, i + 1)], tx = c[0] - a[0], tz = c[1] - a[1], q = Math.hypot(tx, tz) || 1
++        const nx = (sd ? -tz : tz) / q, nz = (sd ? tx : -tx) / q, others = [O, ...lines]
++        const o = openSky(L[i], [nx, nz], sd ? others : [L.slice(i)], sd ? [L.slice(i)] : others)
++        VS.forEach((v, j) => {
++          const m = i * VS.length + j, end = Math.max(0, 1 - Math.min(v, 1 - v) / 0.16)
++          P3(p, m, L[i][0], (v - 0.5) * H, L[i][1]); P3(n, m, nx, 0, nz)
++          uv.setXY(m, sd ? S[i] : 1 - S[i], v); aO.setX(m, o + (1 - o) * 0.28 * end)
++        })
++      }
++      touch(g)
++      const B = blocks[sd], T = sec.T[sd]
++      for (const [q, y, ny] of [[B.head, H / 2 - 0.02, 1], [B.tail, -H / 2 + 0.02, -1]] as const) {
++        const A = q.geometry.attributes
++        for (let i = 0; i < NS; i++) for (let k = 0; k < LAY; k++) { const m = i * LAY + k, P = sec.side[sd][k][i]; P3(A.position, m, P[0], y, P[1]); P3(A.normal, m, 0, ny, 0); A.uv.setXY(m, S[i], ((k / (LAY - 1)) * T) / 2.4); A.aO.setX(m, (0.62 + (0.36 * k) / (LAY - 1)) * (0.6 + 0.45 * Math.min(1, S[i] * 9))) }
++        touch(q.geometry)
++      }
++      const A = B.fore.geometry.attributes
++      for (let k = 0; k < LAY; k++) for (let j = 0; j < 2; j++) { const m = k * 2 + j, P = sec.side[sd][k][NS - 1], under = k === LAY - 1 ? 0.018 : 0; P3(A.position, m, P[0] + (sd ? -under : under), (j - 0.5) * (H - 0.04), P[1] - under); P3(A.normal, m, sd ? 1 : -1, 0, 0); A.uv.setXY(m, j * 1.4, ((k / (LAY - 1)) * T) / 2.4); A.aO.setX(m, 0.62 + (0.36 * k) / (LAY - 1)) }
++      touch(B.fore.geometry)
++      boards[sd].position.x = (sd ? 1 : -1) * sec.slide[sd]
++    }
++    air.forEach((l, k) => {
++      const pl = pool[k], { position: p, normal: n, uv, aO } = pl.g.attributes, M = VL.length, seesFront = l.t < 0.5, L = pl.rows[4]
++      for (let r = 0; r < M; r++) for (let i = 0; i < NS; i++) { const m = i * M + r, P = pl.rows[r][i]; P3(p, m, P[0], (VL[r] - 0.5) * H, P[1]); uv.setXY(m, S[i], VL[r]) }
++      for (let i = 0; i < NS; i++) {
++        const a = L[Math.max(0, i - 1)], c = L[Math.min(NS - 1, i + 1)], q = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / q, nz = (c[0] - a[0]) / q, mine = L.slice(i)
++        // Light is worked out for the side of it that you see more of.
++        const o = seesFront ? openSky(L[i], [nx, nz], [top[0], ...lines.slice(0, k)], [mine]) : openSky(L[i], [-nx, -nz], [mine], [top[1], ...lines.slice(k + 1)])
++        for (let r = 0; r < M; r++) {
++          const m = i * M + r, A = pl.rows[r][Math.max(0, i - 1)], C = pl.rows[r][Math.min(NS - 1, i + 1)], D = pl.rows[Math.max(0, r - 1)][i], U = pl.rows[Math.min(M - 1, r + 1)][i]
++          const ux = C[0] - A[0], uz = C[1] - A[1], vx = U[0] - D[0], vz = U[1] - D[1], vy = (VL[Math.min(M - 1, r + 1)] - VL[Math.max(0, r - 1)]) * H
++          const X = -uz * vy, Y = uz * vx - ux * vz, Z = ux * vy, s = Math.hypot(X, Y, Z) || 1, end = Math.max(0, 1 - Math.min(VL[r], 1 - VL[r]) / 0.16)
++          P3(n, m, X / s, Y / s, Z / s); aO.setX(m, Math.max(0.12, o + (1 - o) * 0.28 * end))
++        }
++      }
++      touch(pl.g)
++      pl.f.material.uniforms.uThrough.value = pl.b.material.uniforms.uThrough.value = ease(clamp(Math.sin(Math.PI * l.t) * 1.6))
++    })
++    { // The spine, from board to board.
++      const k = 0.3, a = sec.put(0, JOINT + 0.06 + sec.slide[0], -BOARD), d = sec.put(1, JOINT + 0.06 + sec.slide[1], -BOARD), b = sec.put(0, JOINT - k, -BOARD), c = sec.put(1, JOINT - k, -BOARD), A = spine.geometry.attributes
++      for (let i = 0; i < 15; i++) {
++        const t = i / 14, q = 1 - t, w = [q * q * q, 3 * q * q * t, 3 * q * t * t, t * t * t]
++        for (let j = 0; j < 2; j++) { P3(A.position, i * 2 + j, w[0] * a[0] + w[1] * b[0] + w[2] * c[0] + w[3] * d[0], (j - 0.5) * (H + 2 * RIM), -BOARD * 0.6); P3(A.normal, i * 2 + j, 0, 0, 1); A.aO.setX(i * 2 + j, 0.6) }
++      }
++      touch(spine.geometry)
++    }
++    bands.forEach((q, e) => { // The sewn bands at head and tail, between the two halves of the block.
++      const A = q.geometry.attributes, a = sec.put(0, 0.62, Math.min(0.5, sec.T[0] * 0.5)), b = sec.put(1, 0.62, Math.min(0.5, sec.T[1] * 0.5)), s = e ? -1 : 1
++      for (let i = 0; i < 13; i++) {
++        const t = i / 12, x = mix(a[0], b[0], t), z = mix(a[1], b[1], t) - 0.2 * Math.sin(Math.PI * t)
++        for (let j = 0; j < 7; j++) { const m = i * 7 + j, an = (j / 6) * Math.PI * 1.1; P3(A.position, m, x, s * (H / 2 - 0.1 + 0.08 * Math.sin(an)), z - 0.1 + 0.08 * Math.cos(an)); P3(A.normal, m, 0, s * Math.sin(an), Math.cos(an)); A.uv.setXY(m, t, j / 6); A.aO.setX(m, 0.7) }
++      }
++      touch(q.geometry)
++    })
++    return true
++  }
++  function dress() {
++    pages.forEach((p, sd) => { p.material.uniforms.uMap.value = rest[sd] })
++    air.forEach((l, k) => { const { f, b } = pool[k]; f.material.uniforms.uMap.value = b.material.uniforms.uBack.value = l.front; b.material.uniforms.uMap.value = f.material.uniforms.uBack.value = l.back })
++  }
++
++  // ---- The eye
++  /** How far back it stands for the whole book to fill its room. */
++  function fit(pitch: number) {
++    const cp = Math.cos(pitch), sp = Math.sin(pitch), hh = H / 2 + RIM, X = [W + RIM + sec.slide[0], W + RIM + sec.slide[1]], pts: number[][] = []
++    for (const x of [-X[0], X[1]]) for (const y of [-hh, hh]) for (const z of [-BOARD, TOTAL * 0.4]) pts.push([x, y * cp - z * sp, y * sp + z * cp])
++    const rw = room.right - room.left, rh = room.bottom - room.top
++    let d = 60, cx = 0, cy = 0
++    for (let i = 0; i < 12; i++) {
++      let a = 1e9, b = -1e9, lo = 1e9, hi = -1e9
++      for (const [x, y, z] of pts) { const q = 1 / (d - z), px = (x - cx) * q, py = (y - cy) * q; a = Math.min(a, px); b = Math.max(b, px); lo = Math.min(lo, py); hi = Math.max(hi, py) }
++      d *= Math.max((b - a) / ((2 * TANF * rw) / vh), (hi - lo) / ((2 * TANF * rh) / vh))
++      cx += ((a + b) / 2) * d; cy += ((lo + hi) / 2) * d
++    }
++    return { x: cx, y: cy, d }
++  }
++  const shift = () => [(room.left + room.right - vw) / 2, (room.top + room.bottom - vh) / 2]
++  /** The pan that keeps the book in its room at this zoom. */
++  function kept(z: number, o: number, lo: number, hi: number) { const a = hi - z * hi, b = lo - z * lo; return clamp(o, Math.min(a, b), Math.max(a, b)) }
++  function look() {
++    const pitch = (now.pitch * Math.PI) / 180, f = fit(pitch), cp = Math.cos(pitch), sp = Math.sin(pitch), [sx, sy] = shift()
++    // From above the head of the book its head comes nearer.
++    const C = new Vector3(f.x, f.y * cp, -f.y * sp)
++    cam.position.set(C.x, C.y + sp * f.d, C.z + cp * f.d); cam.up.set(0, cp, -sp); cam.lookAt(C)
++    cam.aspect = vw / vh
++    cam.setViewOffset(vw, vh, -(sx + now.ox / now.zoom), -(sy + now.oy / now.zoom), vw / now.zoom, vh / now.zoom)
++    cam.updateMatrixWorld()
++  }
++
++  // ---- One frame
++  let last = 0, running = false, awakeTo = 0, quality = 1, slow = 0, crisp = true, sway = 0, stirred = -1e9, alive = 0, frames = 0
++  function wake(ms = 0) { awakeTo = Math.max(awakeTo, performance.now() + ms); if (!running && ready) { running = true; last = performance.now(); requestAnimationFrame(frame) } }
++  const stir = () => { stirred = performance.now(); wake(50) }
++  function res(k: number) { gl.setPixelRatio(DPR * k); gl.setSize(vw, vh, false); crisp = k === 1 }
++  function follow(k: keyof typeof now, dt: number, rate: number, e: number) {
++    if (Math.abs(now[k] - goal[k]) < e || tell.calm) { const same = now[k] === goal[k]; now[k] = goal[k]; return !same }
++    now[k] += (goal[k] - now[k]) * (1 - Math.exp(-dt * rate)); return true
++  }
++  function frame(ts: number) {
++    if (!ready) { running = false; return }
++    const gap = ts - last, dt = clamp(gap / 1000, 0.001, 0.05); last = ts
++    let busy = ts < awakeTo
++    if (passing < 1) {
++      passing = Math.min(1, passing + dt / (tell.calm ? 0.01 : 0.9)); const k = ease(passing), m = (a: number, b: number) => mix(a, b, k), v = (a: number[], b: number[]) => a.map((x, i) => m(x, b[i]))
++      cur = { lamp: v(from.lamp, to.lamp), key: v(from.key, to.key), sky: v(from.sky, to.sky), size: m(from.size, to.size), pane: m(from.pane, to.pane), fall: m(from.fall, to.fall) }; busy = true
++    }
++    const leaves = air.length > 0
++    if (stepLeaves(dt, ts)) busy = true
++    let seen = follow('pitch', dt, 16, 4e-3)
++    if (follow('read', dt, 4, 1e-4)) seen = true
++    for (const k of ['zoom', 'ox', 'oy'] as const) if (follow(k, dt, 22, k === 'zoom' ? 1e-3 : 0.1)) seen = true
++    if (follow('side', dt, 12, 2e-3)) busy = true
++    if (follow('dim', dt, 6, 2e-3)) busy = true
++    if (seen) busy = true
++    pages.forEach(({ material: { uniforms: { uFade, uWas } } }, sd) => { if (uFade.value > 0) { uFade.value = Math.max(0, uFade.value - dt / 0.28); busy = true } else if (was[sd] !== white) uWas.value = was[sd] = white })
++    alive = clamp(alive + (ts < stirred + 6000 && !tell.calm ? dt * 2 : -Math.min(gap / 1000, 1) * 0.6)); if (alive > 0) busy = true
++    if (shape()) seen = true
++    dress(); look()
++    // Light
++    const L = share.uLamp.value.set(cur.lamp[0] + now.side * LIGHTS[light].span, cur.lamp[1], cur.lamp[2]), t = ts / 1000, fl = cur.fall * alive
++    share.uFlick.value = 1 + fl * (0.014 * Math.sin(t * 9.1) + 0.011 * Math.sin(t * 13.7 + 1) + 0.013 * Math.sin(t * 5.3 + 2)); L.x += fl * 0.09 * Math.sin(t * 7.3); L.y += fl * 0.07 * Math.sin(t * 6.1 + 1)
++    sway += dt * alive * cur.pane; share.uSway.value = sway
++    const aim = share.uAim.value, dist = L.distanceTo(aim), reach = Math.max(W, H / 2) + 4
++    sun.position.copy(L); sun.up.set(0, 1, 0); sun.lookAt(aim); sun.near = Math.max(1, dist - reach * 1.25); sun.far = dist + reach * 1.6
++    const tn = Math.min(1.7, reach / Math.max(4, dist - 7)); sun.fov = (Math.atan(tn) * 360) / Math.PI; sun.updateProjectionMatrix(); sun.updateMatrixWorld()
++    share.uSun.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); share.uTan.value = tn; share.uNear.value = sun.near; share.uFar.value = sun.far
++    share.uKey.value.set(cur.key[0], cur.key[1], cur.key[2]).multiplyScalar(now.dim / Math.max(0.35, L.clone().sub(aim).normalize().z) ** (cur.fall ? 0.8 : 1)); share.uSky.value.set(cur.sky[0], cur.sky[1], cur.sky[2]).multiplyScalar(now.dim)
++    share.uSize.value = cur.size; share.uPane.value = cur.pane; share.uFall.value = cur.fall
++    const l = -W - RIM - sec.slide[0], r = W + RIM + sec.slide[1]; share.uBook.value.set((r - l) / 2, H / 2 + RIM, 0); share.uMid.value.x = (l + r) / 2
++    // Draw
++    table.visible = false; scene.overrideMaterial = depthOnly; gl.setRenderTarget(shadow); gl.clear(); gl.render(scene, sun)
++    table.visible = true; scene.overrideMaterial = null; gl.setRenderTarget(null)
++    const moving = leaves || passing < 1 || seen
++    if (moving && gap > 27 && gap < 400) { if (++slow > 4 && quality !== 0.5) { quality = quality === 1 ? 0.72 : 0.5; slow = 0 } } else if (gap < 20) slow = Math.max(0, slow - 1)
++    const want = moving ? quality : 1
++    if (gl.getPixelRatio() !== DPR * want) res(want)
++    gl.render(scene, cam); frames++
++    if (seen || leaves) tell.moved()
++    if (busy) requestAnimationFrame(frame)
++    else { running = false; if (!crisp) { res(1); gl.render(scene, cam) } }
++  }
++
++  // ---- Leaves
++  /** Forward the first is the lowest; each keeps its picture until it lies. */
++  function stepLeaves(dt: number, ts: number) {
++    if (!air.length) return false
++    for (const l of [...air]) {
++      const now = l.free === null ? l.share() : null
++      if (now === 'over' || now === 'back') { drop(l, now === 'over'); continue }
++      if (now) {
++        l.p = now.p
++        const t = now.held ? now.p : ease2(now.p), aimed = now.held ? 0.42 : mix(0.46, -0.3, ease(clamp(now.p / 0.66)))
++        l.t = l.forward ? t : 1 - t
++        l.lv += (((l.forward ? 1 : -1) * aimed - l.lead) * 190 - l.lv * 19) * dt; l.lead += l.lv * dt
++      } else {
++        // Nobody holds it: a newer turn has begun. It goes on by itself.
++        if (l.free === null) l.free = l.p
++        l.free = Math.min(1, l.free + dt * 2.2 * (1.15 - l.free * 0.5))
++        const t = ease2(l.free); l.t = l.forward ? t : 1 - t; l.lead *= Math.exp(-dt * 6)
++        if (l.free >= 1) drop(l, true)
++      }
++    }
++    void ts
++    return true
++  }
++  function drop(l: Leaf, over: boolean) { const at = air.indexOf(l); if (at < 0) return; air.splice(at, 1); sectionKey = ''; l.landed(over) }
++
++  canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); ready = false; tell.lost() })
++  const _m = new Matrix4(), _s = new Matrix4(), _l = new Matrix4(), _v = new Vector3(), scratch: Line = S.map(() => [0, 0])
++  const px = (v: Vector3) => { v.project(cam); return [((v.x + 1) / 2) * vw, ((1 - v.y) / 2) * vh] as const }
++
++  return {
++    get frames() { return frames }, get still() { return !running }, get zoom() { return goal.zoom }, get tilt() { return goal.pitch }, get airborne() { return air.length }, now, goal, cam,
++    wake, stir,
++    /** The book's room on the screen, its page's size in reading pixels, and how far into it you are. */
++    place(at: Box, page: { width: number; height: number }, progress: number, first: boolean) {
++      vw = window.innerWidth; vh = window.innerHeight; room = at; read = clamp(progress); goal.read = read
++      const w = (H * page.width) / page.height
++      if (Math.abs(w - W) > 1e-3 || !boards.length) { W = w; sec = new Section(W, TOTAL); sectionKey = ''; makeBoards() }
++      if (first) now.read = read
++      ready = true; quality = 1; res(1); shape(); look(); tell.moved(); wake()
++    },
++    /** `softly`: the same page, drawn again (a mark, the print from behind): it comes in over the old one. */
++    show(sd: number, t: Texture, softly = false) {
++      if (rest[sd] === t) return
++      const q = pages[sd].material.uniforms
++      was[sd] = rest[sd]; q.uWas.value = rest[sd]; q.uFade.value = softly ? 1 : 0; rest[sd] = t; wake()
++    },
++    was: (sd: number) => was[sd],
++    showing: (sd: number) => rest[sd],
++    fly(flight: Flight) {
++      // Leaves going the other way come down first: they never pass through one another.
++      if (air.length && (air[air.length - 1].forward !== flight.forward || air.length >= AIRBORNE)) for (const l of [...air]) drop(l, true)
++      const l: Leaf = { ...flight, t: flight.forward ? 0 : 1, lead: 0, lv: 0, free: null, p: 0 }
++      if (flight.forward) air.push(l); else air.unshift(l)
++      sectionKey = ''; stir()
++      return { over: (over: boolean) => drop(l, over) }
++    },
++    settle() { for (const l of [...air]) drop(l, true) },
++    /** The voice: what it has read of a page, in shares of the page. */
++    said(sd: number, to: number[] | null, start: number[] | null) {
++      const q = pages[sd].material.uniforms
++      q.uSaid.value = to ? 1 : 0
++      if (to) { q.uRead.value.fromArray([...to, 0]); q.uFrom.value.fromArray([...(start ?? [0, -1, -1]), 0]) }
++      wake()
++    },
++    light(kind: Light, at: number, instant = false) {
++      goal.side = at
++      if (kind !== light || instant) { from = cur; light = kind; to = structured(kind); passing = instant ? 1 : 0; if (instant) { cur = to; now.side = at } }
++      stir()
++    },
++    table(name: Table) { share.uTable.value = TABLES.indexOf(name); wake() },
++    paper({ tint, trail, night, cover }: { tint: string; trail: string; night: boolean; cover: string }) {
++      share.uTint.value.copy(linear(tint)); share.uTrail.value.copy(linear(trail)); share.uNight.value = night ? 1 : 0; leather.uniforms.uTableA.value.copy(linear(cover)); goal.dim = night ? 0.72 : 1; wake()
++    },
++    tiltTo(v: number, instant = false) { goal.pitch = clamp(v, ...TILT); if (instant) now.pitch = goal.pitch; stir() },
++    /** The spot under (x, y) stays under it. */
++    zoomTo(z: number, x: number, y: number, instant = false) {
++      z = clamp(z, 1, MAX_ZOOM); const k = z / goal.zoom
++      goal.ox = kept(z, x - (x - goal.ox) * k, room.left, room.right); goal.oy = kept(z, y - (y - goal.oy) * k, room.top, room.bottom); goal.zoom = z
++      if (instant) Object.assign(now, { zoom: goal.zoom, ox: goal.ox, oy: goal.oy })
++      stir()
++    },
++    panBy(dx: number, dy: number, instant = false) {
++      goal.ox = kept(goal.zoom, goal.ox + dx, room.left, room.right); goal.oy = kept(goal.zoom, goal.oy + dy, room.top, room.bottom)
++      if (instant) { now.ox = goal.ox; now.oy = goal.oy }
++      wake()
++    },
++    /**
++     * The eye's own view of an open page, as a matrix for page pixels: real, unseen words laid on the page with it stand
++     * where the printed ones are seen, so whatever measures the words on the screen goes on working. The page is taken
++     * as the plane that best fits the part of it that carries print.
++     */
++    glass(sd: number, page: { width: number; height: number }) {
++      const L = sec.side[sd][LAY - 1]; let n = 0, su = 0, sx = 0, sz = 0, uu = 0, ux = 0, uz = 0
++      for (let k = 0; k <= 20; k++) { const q = 0.1 + (0.8 * k) / 20, [x, z] = onLine(L, q); n++; su += q; sx += x; sz += z; uu += q * q; ux += q * x; uz += q * z }
++      const d = n * uu - su * su, bx = (n * ux - su * sx) / d, bz = (n * uz - su * sz) / d, ax = (sx - bx * su) / n, az = (sz - bz * su) / n, g = (sd ? 1 : -1) / page.width, o = sd ? 0 : 1
++      _l.set(bx * g, 0, 0, ax + bx * o, 0, -H / page.height, 0, H / 2, bz * g, 0, 1, az + bz * o, 0, 0, 0, 1)
++      _s.set(vw / 2, 0, 0, vw / 2, 0, -vh / 2, 0, vh / 2, 0, 0, 1, 0, 0, 0, 0, 1)
++      return _m.copy(_s).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse).multiply(_l).elements.slice()
++    },
++    /** Where a spot of a page (in shares of it) is really seen, by the curved page itself. */
++    seenAt(sd: number, x: number, y: number) { const [X, Z] = onLine(sec.side[sd][LAY - 1], sd ? x : 1 - x); return px(_v.set(X, H / 2 - y * H, Z)) },
++    /** Where the free edge of a leaf in the hand is seen when it has turned by t. */
++    edgeAt(t: number, forward: boolean) { sec.leaf(forward ? t : 1 - t, forward ? 0.42 : -0.42, scratch); return px(_v.set(scratch[NS - 1][0], 0, scratch[NS - 1][1]))[0] },
++    texture(t: Texture) { gl.initTexture(t) },
++    maxTexture: Math.min(gl.capabilities.maxTextureSize, 4096), anisotropy: gl.capabilities.getMaxAnisotropy(), DPR,
++    dispose() { ready = false; for (const l of [...air]) drop(l, true); scene.traverse(o => { const m = o as Mesh; m.geometry?.dispose() }); shadow.dispose(); gl.dispose() },
++  }
++}
++/** Lifted, carried over, let down. */
++const ease2 = (p: number) => { const e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2; return mix(p, e, 0.62) }
++function onLine(L: Line, q: number) { const at = clamp(q), i = Math.max(1, S.findIndex(s => s >= at)), f = (at - S[i - 1]) / (S[i] - S[i - 1]); return [mix(L[i - 1][0], L[i][0], f), mix(L[i - 1][1], L[i][1], f)] as const }
+diff --git a/app/src/lab/newReader/marking/NrMarginNumbers.tsx b/app/src/lab/newReader/marking/NrMarginNumbers.tsx
+index 9b100e66a..9c6d36b8c 100644
+--- a/app/src/lab/newReader/marking/NrMarginNumbers.tsx
++++ b/app/src/lab/newReader/marking/NrMarginNumbers.tsx
+@@ -135,10 +135,11 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
+     // Fonts, the page turn and the text arriving move the lines.
+     const late = window.setTimeout(schedule, 120)
+     window.addEventListener('resize', schedule)
++    window.addEventListener('nr-book-moved', schedule) // the 3D book leans or is nearer (book3d/)
+     document.fonts?.addEventListener?.('loadingdone', schedule)
+     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null
+     root.querySelectorAll('[data-testid="nr-text"]').forEach(column => observer?.observe(column))
+-    return () => { cancelAnimationFrame(frame); window.clearTimeout(late); window.removeEventListener('resize', schedule); document.fonts?.removeEventListener?.('loadingdone', schedule); observer?.disconnect() }
++    return () => { cancelAnimationFrame(frame); window.clearTimeout(late); window.removeEventListener('resize', schedule); window.removeEventListener('nr-book-moved', schedule); document.fonts?.removeEventListener?.('loadingdone', schedule); observer?.disconnect() }
+   // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [host, key, layoutKey, chapterNumber])
+   // Every render of the reader may have moved or replaced the pages (a turn, a chapter arriving): measure again after
+diff --git a/app/src/lab/newReader/panels/NrSettings.tsx b/app/src/lab/newReader/panels/NrSettings.tsx
+index 932a6cafc..ef1392eeb 100644
+--- a/app/src/lab/newReader/panels/NrSettings.tsx
++++ b/app/src/lab/newReader/panels/NrSettings.tsx
+@@ -5,7 +5,7 @@
+  * its preferences and every handler: this takes the same props and draws them in the paper strip at the window's right
+  * edge (desktop) or as a bottom card (phone). Every change applies at once and keeps the place (production's onPrefs).
+  */
+-import { useEffect, useRef, useState, type ReactNode } from 'react'
++import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+ import { readEinkProfile, setEinkProfile } from '../../../../public/lab/display-profile.js'
+ import { editionDifficulty } from '../../editionDifficulty'
+ import { bibleEditionHasChapter, bibleVerseNumbersCorrespond } from '../../../data/bibleEditionChapters'
+@@ -32,6 +32,11 @@ import { nrDifficultyDots } from './model'
+ // S7's Bible translations and Compare's picker load after the first page (editions/later.ts).
+ import { nrComparePartners, nrEditionTitle } from '../editions/comparePartners'
+ import { loadNewReaderLater, useNewReaderLater } from '../../newReaderSeam'
++import { book3dOn } from '../../book3dSeam'
++import { BOOK3D_DEFAULTS, setBook3d } from '../book3d/settings'
++
++const Book3dLook = lazy(() => import('../book3d/NrBook3dRows').then(rows => ({ default: rows.NrBook3dLook })))
++const Book3dAdvanced = lazy(() => import('../book3d/NrBook3dRows').then(rows => ({ default: rows.NrBook3dAdvanced })))
+ 
+ export interface NrSettingsProps extends LabV2SheetProps {
+   fullscreenControl?: ReactNode
+@@ -143,6 +148,8 @@ export function NrSettings(props: NrSettingsProps) {
+   // 9 Dec 2026 (item 11; Q-S7-43) a pair whose paragraphs do not line up is never offered, and a stored one falls back
+   // to None (LabApp), so there is no greyed row for it.
+   const compareBlocked = props.compareUnavailable
++  const book3d = !phone && props.readerLayout?.active === 'two-page' && book3dOn()
++  const restore = () => { if (book3d) setBook3d(BOOK3D_DEFAULTS); onPrefs(restoreLabAppearance(prefs)) }
+   // ── Appearance ─────────────────────────────────────────────────────────────────────────────────────────────────
+   const appearance = <>
+     {props.readerLayout && !phone && <>
+@@ -180,6 +187,7 @@ export function NrSettings(props: NrSettingsProps) {
+         <i><span data-testid="nr-option-face">Aa</span></i><span data-testid="nr-option-name">{t('sheet.themeEink')}</span>
+       </button>}
+     </div>
++    {book3d && <Suspense fallback={null}><Book3dLook /></Suspense>}
+     <Label id="text-size">{t('sheet.textSize')}</Label>
+     <Slider setting="text-size" label={t('sheet.textSize')} value={prefs.fontSize} min={LAB_MIN_FONT_SIZE} max={LAB_MAX_FONT_SIZE} step={0.1}
+       start={<span className="nr-s-aa" aria-hidden="true">A</span>} end={<span className="nr-s-aa is-big" aria-hidden="true">A</span>}
+@@ -196,7 +204,7 @@ export function NrSettings(props: NrSettingsProps) {
+     <button type="button" className="nr-s-row is-link" data-testid="nr-aa-row" data-row="advanced" onClick={() => onLayer('advanced')}>
+       <span data-testid="nr-row-label">{t('sheet.advanced')}</span><span className="nr-s-chev" aria-hidden="true">›</span>
+     </button>
+-    <button type="button" className="nr-s-restore" data-testid="nr-restore-defaults" onClick={() => onPrefs(restoreLabAppearance(prefs))}>{t('sheet.restore')}</button>
++    <button type="button" className="nr-s-restore" data-testid="nr-restore-defaults" onClick={restore}>{t('sheet.restore')}</button>
+     {props.readerLayout && !phone && compareBlocked && <p className="nr-s-note" data-testid="nr-setting-note">
+       {compareBlocked === 'verses' ? t('sheet.compareNoVerses') : compareBlocked === 'chapter' ? t('sheet.compareNoChapter', { edition: editionName(prefs.compareEdition) })
+         : compareBlocked === 'numbering' ? t('sheet.compareNumbering') : t('sheet.compareNoParagraphs')}</p>}
+@@ -204,6 +212,7 @@ export function NrSettings(props: NrSettingsProps) {
+ 
+   // ── Advanced ───────────────────────────────────────────────────────────────────────────────────────────────────
+   const advanced = <>
++    {book3d && <Suspense fallback={null}><Book3dAdvanced /></Suspense>}
+     <Label id="text">{t('sheet.text')}</Label>
+     <button type="button" className="nr-s-row" data-testid="nr-aa-row" data-row="font" onClick={() => onLayer('font')}>
+       <span data-testid="nr-row-label">{t('sheet.font')}</span>
+@@ -239,7 +248,7 @@ export function NrSettings(props: NrSettingsProps) {
+     <Label id="margins">{t('sheet.margins')}</Label>
+     <Slider setting="margins" label={t('sheet.margins')} value={labMarginScale(prefs.margins)} min={.7} max={1.45} step={.01}
+       shown={plain(labMarginScale(prefs.margins))} start={<span className="nr-s-icon">{MARGIN_ICON}</span>} onChange={value => onPrefs({ ...prefs, margins: value })} />
+-    <button type="button" className="nr-s-restore" data-testid="nr-restore-defaults" onClick={() => onPrefs(restoreLabAppearance(prefs))}>{t('sheet.restore')}</button>
++    <button type="button" className="nr-s-restore" data-testid="nr-restore-defaults" onClick={restore}>{t('sheet.restore')}</button>
+   </>
+ 
+   // ── Font ───────────────────────────────────────────────────────────────────────────────────────────────────────
+diff --git a/app/src/lab/useTextRangeHighlights.ts b/app/src/lab/useTextRangeHighlights.ts
+index 99399347d..420441085 100644
+--- a/app/src/lab/useTextRangeHighlights.ts
++++ b/app/src/lab/useTextRangeHighlights.ts
+@@ -1,3 +1,4 @@
++import { onFlatPage } from './book3dSeam'
+ import { lexicalWords } from './labLookupWord'
+ import { CARE_INKS, CARE_INKS_NIGHT, careSeed, careStroke, careStrokeBox } from './careHighlight'
+ import { useId, useLayoutEffect, useRef, type RefObject } from 'react'
+@@ -380,7 +381,9 @@ export function drawsCarefulHand(root: Element): boolean {
+ 
+ type PaintRow = { left: number; top: number; width: number; height: number; seam: boolean }
+ 
+-function paintRanges(mounted: Mounted): void {
++const paintRanges = (mounted: Mounted): void => onFlatPage(() => paintFlatRanges(mounted))
++
++function paintFlatRanges(mounted: Mounted): void {
+   const { root } = mounted
+   mounted.layers.splice(0).forEach(layer => layer.remove())
+   if (!root.isConnected || !mounted.runs.length) return
+diff --git a/app/src/main.tsx b/app/src/main.tsx
+index 372682d69..64a977181 100644
+--- a/app/src/main.tsx
++++ b/app/src/main.tsx
+@@ -36,6 +36,7 @@ import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnable
+ import { FREE_MODE } from './lab/freeMode/freeMode'
+ import { installReaderFrame, pageLocation } from './lab/readerFrame'
+ import { applyNewReaderFromUrl, newReaderEnabled } from './lab/newReader/newReaderFlag'
++import { book3dOn } from './lab/book3dSeam'
+ import { loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
+ installStaleChunkRecovery(window, readerRecoveryCount)
+ // Before anything reads or writes the address (lab/readerFrame.ts).
+@@ -78,6 +79,8 @@ const sharedReader = pathname === '/reader' && sharedReaderEnabled(window.locati
+ // Off unless this device turned it on (?newReader=1); it needs the shared reader.
+ if (pathname === '/reader') applyNewReaderFromUrl()
+ const newReader = sharedReader && newReaderEnabled((() => { try { return window.localStorage } catch { return null } })())
++// The 3D book (newReader/book3d/): only where it was asked for.
++if (newReader && book3dOn()) void import('./lab/newReader/book3d/attach').catch(error => console.warn('book3d', error))
+ // The head script marks <html> before the first paint; the native app has no head script.
+ if (newReader) document.documentElement.setAttribute('data-new-reader', '1')
+ // Its face (newReaderSeam.ts), requested at once and awaited before the first render, so today's face never paints first.

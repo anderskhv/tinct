@@ -37,3 +37,20 @@ All the code in `js/`. Folio's source was read to understand it; it carries no l
 
 ## Tested
 Headless Chromium with software drawing: mouse, trackpad and touch gestures, selection, cards, notes, highlights, narration with page turns, Aa, resize, reduced motion, at 1440 x 900, 1000 x 640, 1180 x 820, 1024 x 700 and 390 x 844. Not tested: a real phone, iPad, trackpad or Safari, and speed on any of them.
+
+## Round 3: the production reader on a 3D book
+
+Try page: https://claude.ai/artifact/2DbempvJoVzaUVB9YN4MCg (private). It is the real reader build on Meditations, Book 2, with stand-ins for the servers, and a button to compare with today's book.
+
+`production-reader-3d.patch` holds the code, against main at `d0aacecec`. It is not merged and not on any app branch.
+
+- **Switch:** `?book3d=1` on, `?book3d=0` off. Off by default; with it off nothing 3D is fetched.
+- **Principle:** the 3D layer only reads from production. Layout, page breaks, page turns, selection, cards, notes, audio and saved place stay production's. Production's words stay in the page, with clear ink, laid over the drawn ones.
+- **Production files touched:** `main.tsx`, `useTextRangeHighlights.ts`, `NrMarginNumbers.tsx`, `NrSettings.tsx`, and `package.json` with its lock file. New code is in `newReader/book3d/` and `book3dSeam.ts`.
+- **New dependency:** three.js 0.170, loaded only with the switch on. Needs approval before a merge.
+- **Falls back to today's book:** narrow windows, e-ink, no WebGL 2, and any layout but the two-page spread.
+- **Controls:** pinch or Ctrl + wheel zooms the book, type size unchanged. Two fingers tilt it, both ways. Table and Light are in Aa under Theme; Book tilt and Light from are in Advanced.
+- **Checked:** full test suite (11,623 passed), page breaks identical with the switch on and off, page turns by key, swipe and hand, chapter change, resize, touch pinch, tilt and pan, Explain, selection, narration, chat panel, Paper and Dark.
+- **Not checked:** Safari, a real iPad or trackpad, speed on a real graphics chip, verse books, title pages, Summary and Primer pages, writing a note, Compare.
+- **Known:** at steep tilts the selection box can sit up to 9 px off the drawn word near the inner curve; 3 px or less at the default tilt. On pale tables under the lamp the end of the progress line falls in the book's shadow.
+- **Later:** the Scroll reader, as its own task.
