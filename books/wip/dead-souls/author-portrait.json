@@ -1,0 +1,21 @@
+{
+  "status": "pending: Commons file and sha256 to be confirmed (Wikimedia API rate-limited from this environment)",
+  "authorName": "Nikolai Gogol",
+  "bookId": "dead-souls",
+  "existingImageId": null,
+  "candidate": {
+    "work": "Portrait of Nikolai Gogol, oil on canvas, c. 1840–41, by Fyodor Antonovich Moller (1812–1875), State Tretyakov Gallery, Moscow",
+    "rights": "Painter died 1875: public domain worldwide (life + 70 / pre-1931 publication). A faithful photographic reproduction of a two-dimensional public-domain painting is itself public domain on Wikimedia Commons (PD-Art).",
+    "licence": "Public domain",
+    "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "rightsType": "public_domain",
+    "attributionRequired": false,
+    "creditLine": "Fyodor Moller, Portrait of Nikolai Gogol (c. 1840), State Tretyakov Gallery. Public domain, via Wikimedia Commons.",
+    "alt": "Nikolai Gogol, a young man with long brown hair parted at the side, a thin moustache and a dark coat, in a portrait by Fyodor Moller."
+  },
+  "toDoAtIntegration": [
+    "Identify the exact Wikimedia Commons file page of the Moller portrait and confirm its PD-Art licence template.",
+    "Download it to app/public/lab/library_2/assets/author-flaps/nikolai-gogol.jpg, record sha256, sourcePage, assetUrl, originalUrl in author-images.json (id 'nikolai-gogol') and a books row {bookId:'dead-souls', authorLabel:'Nikolai Gogol', imageIds:['nikolai-gogol'], displayKind:'author_portrait'}.",
+    "Add the credit line to assets/author-flaps/ATTRIBUTION.md."
+  ]
+}
