@@ -1,3 +1,4 @@
+import { NARRATION_LEASE_MS, NARRATION_WRITE_LEASE_MS } from './worker/lib/narrationLease'
 import { createRateLimiter } from './worker/lib/rateLimit'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { narrationCostUsd } from './worker/lib/aiUsage'
@@ -735,7 +736,8 @@ describe('Grok narration rollout', () => {
     const reservations: number[] = []
     const h = makeHarness({ NARRATION_PROVIDER: 'grok', XAI_API_KEY: 'grok-test',
       NARRATION_COORDINATOR: { getByName: (name: string) => ({
-        claim: async (token: string) => { if (held.has(name)) return false; held.set(name, token); return true },
+        claim: async (token: string) => { if (held.has(name) && held.get(name) !== token) return false; held.set(name, token); return true },
+        renew: async (token: string) => held.get(name) === token,
         release: async (token: string) => { if (held.get(name) === token) held.delete(name) },
         // One reservation per chunk against the shared month (each pool's own day is reserved alongside it).
         reserve: async (_day: string, bytes: number) => { if (name.startsWith('budget:')) reservations.push(bytes); return true },
@@ -804,6 +806,67 @@ describe('Grok narration rollout', () => {
     h.deps.verifyUser = async () => null
     expect((await ensure(h, catholic)).status).toBe(200)
     expect(h.fish.calls).toHaveLength(1)
+  })
+  describe('chapter announcements', () => {
+    function novelHarness() {
+      const result = grokHarness()
+      result.h.env.ASSETS = { fetch: async (request: Request) => {
+        const path = new URL(request.url).pathname
+        if (path === '/data/editions/moby-dick-original-en.json') {
+          return Response.json({ chapters: [
+            { number: 1, title: 'CHAPTER I. LOOMINGS.', paragraphs: ['Call me Ishmael.'] },
+            { number: 2, title: 'Chapter 2 — The Carpet-Bag', paragraphs: ['THE CARPET-BAG. I stuffed a shirt or two into my old carpet-bag.'] },
+          ] })
+        }
+        if (path === '/data/editions/anna-karenina-modern-en.json' || path === '/data/editions/war-and-peace-modern-en.json') {
+          return Response.json({ chapters: [{ number: 1, title: 'Chapter 1', paragraphs: ['Happy families are all alike.'] }] })
+        }
+        if (path === '/data/editions/bible-web-en.json') {
+          return Response.json({ chapters: [{ number: 50, title: 'Genesis 50', paragraphs: ['End.'] }, { number: 51, title: 'Exodus 1', paragraphs: ['Now these are the names.'] }] })
+        }
+        return new Response('Not found', { status: 404 })
+      } }
+      return result
+    }
+    const announce = { bookId: 'moby-dick', editionKey: 'original-en', chapter: 1, voice: 'f', mode: 'next', kind: 'chapter-announcement', paragraphs: [{ index: 0 }] }
+    it('builds its words on the server from the chapter list, and keeps them out of the chapter’s own maps', async () => {
+      const { h } = novelHarness()
+      const result = await ensure(h, { ...announce, text: 'Say something else' })
+      expect(result.status).toBe(200)
+      expect(result.json.paragraphs[0]).toMatchObject({ paragraph: 0, status: 'ready', chunkCount: 1 })
+      expect(JSON.parse(h.fish.calls[0].body).text).toBe('Chapter 1. Loomings.')
+      expect(h.env.AUDIO_BUCKET.store.has(narrationMapKey('moby-dick', 'original-en', 1, 'f', 0, 'grok'))).toBe(false)
+      expect([...h.env.AUDIO_BUCKET.store.keys()].some(key => key.startsWith('narration/grok/announcements/chapter/v1/en/f/'))).toBe(true)
+      // The text already says the title: only the number.
+      await ensure(h, { ...announce, chapter: 2 })
+      expect(JSON.parse(h.fish.calls[1].body).text).toBe('Chapter 2.')
+    })
+    it('makes identical words once per language and voice, whichever book', async () => {
+      const { h, reservations } = novelHarness()
+      expect((await ensure(h, { ...announce, bookId: 'anna-karenina', editionKey: 'modern-en' })).json.paragraphs[0].status).toBe('ready')
+      expect((await ensure(h, { ...announce, bookId: 'war-and-peace', editionKey: 'modern-en' })).json.paragraphs[0].status).toBe('ready')
+      expect(h.fish.calls).toHaveLength(1)
+      expect(reservations).toHaveLength(1)
+      await ensure(h, { ...announce, bookId: 'war-and-peace', editionKey: 'modern-en', voice: 'm' })
+      expect(h.fish.calls).toHaveLength(2)
+    })
+    it('says "Exodus 1." in the Bible when jumped to, and only "Chapter 1." after the between-books line', async () => {
+      const { h } = novelHarness()
+      await ensure(h, { ...announce, bookId: 'bible', editionKey: 'web-en', chapter: 51 })
+      expect(JSON.parse(h.fish.calls[0].body).text).toBe('Exodus 1.')
+      await ensure(h, { ...announce, bookId: 'bible', editionKey: 'web-en', chapter: 51, after: 'book-transition' })
+      expect(JSON.parse(h.fish.calls[1].body).text).toBe('Chapter 1.')
+      expect((await ensure(h, { ...announce, bookId: 'bible', editionKey: 'web-en', chapter: 51, after: 'Say this' })).status).toBe(400)
+      expect(h.fish.calls).toHaveLength(2)
+    })
+    it('takes no words, and no other paragraph, from the request', async () => {
+      const { h } = novelHarness()
+      expect((await ensure(h, { ...announce, paragraphs: [{ index: 1 }] })).status).toBe(400)
+      expect((await ensure(h, { ...announce, paragraphs: [{ index: 0 }, { index: 1 }] })).status).toBe(400)
+      expect((await ensure(h, { ...announce, chapter: 9 })).status).toBe(404)
+      expect((await ensure(h, { ...announce, kind: 'free-text' })).status).toBe(400)
+      expect(h.fish.calls).toHaveLength(0)
+    })
   })
   // Design change (Anders, 2026-11-06, after a Grok sample in Danish): the offered
   // Danish editions are narrated in Danish. Until then they were text-only and
@@ -1039,6 +1102,102 @@ describe('Grok narration rollout', () => {
     expect((await ensure(h, {bookId:'bible',editionKey:'modern-en',voice:'f',paragraphs:[{index:0}]})).status).toBe(403)
     expect(h.fish.calls).toHaveLength(0)
   })
+  it('finishes and keeps a recording whose reader has gone, and holds its group no longer than one try needs', async () => {
+    const { h } = grokHarness()
+    const claims: unknown[][] = []
+    const inner = h.env.NARRATION_COORDINATOR!
+    h.env.NARRATION_COORDINATOR = { getByName: (name: string) => {
+      const one = inner.getByName(name) as unknown as Record<'claim' | 'renew', (token: string) => Promise<boolean>>
+      return { ...one,
+        claim: (...args: [string, number]) => { claims.push(args); return one.claim(args[0]) },
+        renew: (...args: [string, number]) => { claims.push(args); return one.renew(args[0]) } }
+    } } as unknown as DurableObjectNamespace
+    const answer = ensure(h, { voice: 'f', paragraphs: [{ index: 0 }] })
+    // Cloudflare stops a request whose client is gone unless it is waited for: so before anything is paid for.
+    const paidWhenHeld: number[] = []
+    const waitUntil = h.ctx.waitUntil.bind(h.ctx)
+    h.ctx.waitUntil = promise => { paidWhenHeld.push(h.fish.calls.length); waitUntil(promise) }
+    await vi.waitFor(() => expect(paidWhenHeld[0]).toBe(0))
+    await h.ctx.waited[0]
+    expect(h.fish.calls).toHaveLength(1)
+    expect([...h.env.AUDIO_BUCKET.store.keys()].some(key => key.endsWith('.mp3'))).toBe(true)
+    // Once to hold it, once more before the try, and once paid for long enough to write it.
+    expect(claims.map(args => args[1])).toEqual([NARRATION_LEASE_MS, NARRATION_LEASE_MS, NARRATION_WRITE_LEASE_MS])
+    expect(new Set(claims.map(args => args[0])).size).toBe(1)
+    expect((await answer).status).toBe(200)
+  })
+  it('never pays for a group another maker took during a long reservation, and gives the reservation back', async () => {
+    const { h, reservations } = grokHarness()
+    const refunds: string[] = []
+    const inner = h.env.NARRATION_COORDINATOR!
+    h.env.NARRATION_COORDINATOR = { getByName: (name: string) => ({ ...inner.getByName(name),
+      renew: async () => false, refund: async () => { refunds.push(name.split(':')[0]) } }) } as unknown as DurableObjectNamespace
+    const answer = await ensure(h, { voice: 'f', paragraphs: [{ index: 0 }] })
+    expect(h.fish.calls).toHaveLength(0)
+    expect(reservations).toHaveLength(1)
+    expect(refunds.sort()).toEqual(['budget', 'budget-reader-day'])
+    // The reader waits for the other maker's recording: no failure is shown.
+    expect(answer.json.paragraphs[0]).toMatchObject({ status: 'pending', retryAfterMs: 1000 })
+    expect(answer.json.paragraphs[0].failure).toBeUndefined()
+  })
+  it.each(['still making it', 'done and gone'])('pays once when a second maker takes the group before the first has paid (%s)', async (second) => {
+    const { h, reservations } = grokHarness()
+    const refunded: number[] = []
+    const inner = h.env.NARRATION_COORDINATOR!
+    let holder: string | null = null
+    let late = true
+    h.env.NARRATION_COORDINATOR = { getByName: (name: string) => name.startsWith('chunk:') ? {
+      claim: async (token: string) => { if (holder !== null && holder !== token) return false; holder = token; return true },
+      renew: async (token: string) => {
+        if (late) {
+          // The first maker's reservation outlived its lease: a second one came, made the recording and paid.
+          late = false
+          holder = null
+          await ensure({ ...h, ctx: { ...h.ctx, waited: [] } }, { voice: 'f', paragraphs: [{ index: 0 }] })
+          if (second === 'still making it') holder = 'second'
+        }
+        return holder === token
+      },
+      release: async (token: string) => { if (holder === token) holder = null },
+    } : { ...inner.getByName(name), refund: async (_day: string, bytes: number) => { if (name.startsWith('budget:')) refunded.push(bytes) } } } as unknown as DurableObjectNamespace
+    await ensure(h, { voice: 'f', paragraphs: [{ index: 0 }] })
+    expect(h.fish.calls).toHaveLength(1)
+    expect(reservations).toHaveLength(2)
+    expect(refunded).toEqual([reservations[0]])
+    const again = await ensure(h, { voice: 'f', paragraphs: [{ index: 0 }] })
+    expect(again.json.paragraphs[0].status).toBe('ready')
+    expect(h.fish.calls).toHaveLength(1)
+  })
+  it.each([['a slow write', 46_000, 1], ['a coordinator that fails before paying', 0, 0]] as const)('%s: never paid for twice, and no reservation left behind', async (_what, writeMs, paid) => {
+    const { h: w } = grokHarness()
+    const inner = w.env.NARRATION_COORDINATOR!
+    const debits: Record<string, number> = {}
+    let lease: { token: string; until: number } | null = null
+    w.env.NARRATION_COORDINATOR = { getByName: (name: string) => {
+      const reserve = async (_day: string, bytes: number) => { debits[name] = (debits[name] ?? 0) + bytes; return true }
+      return { ...inner.getByName(name), reserve, reserveMonth: reserve,
+        refund: async (_day: string, bytes: number) => { debits[name] -= bytes },
+        claim: async (token: string, ms: number) => { if (lease && lease.until > w.clock.now && lease.token !== token) return false; lease = { token, until: w.clock.now + ms }; return true },
+        renew: async (token: string, ms: number) => { if (!paid) throw new Error('unavailable'); if (lease?.token !== token) return false; lease.until = w.clock.now + ms; return true },
+        release: async (token: string) => { if (lease?.token === token) lease = null } }
+    } } as unknown as DurableObjectNamespace
+    const store = w.env.AUDIO_BUCKET as unknown as { put: (...args: unknown[]) => Promise<unknown> }
+    const put = store.put.bind(store)
+    let writing = false
+    store.put = async (...args) => {
+      if (!writing) {
+        // A second reader comes while the first one's recording is still being written.
+        writing = true
+        w.clock.now += writeMs
+        await ensure({ ...w, ctx: { ...w.ctx, waited: [] } } as typeof w, { voice: 'f', paragraphs: [{ index: 0 }] })
+      }
+      return put(...args)
+    }
+    const answer = await ensure(w, { voice: 'f', paragraphs: [{ index: 0 }] })
+    expect(w.fish.calls).toHaveLength(paid)
+    expect(answer.json.paragraphs[0].status).toBe(paid ? 'ready' : 'pending')
+    if (!paid) expect(Object.values(debits)).toEqual([0, 0])
+  })
   it('fails closed without the coordinator and never spends', async () => {
     const { h } = grokHarness(); h.env.NARRATION_COORDINATOR = undefined
     const res = await ensure(h, {voice:'f',paragraphs:[{index:0}]})
@@ -1177,7 +1336,7 @@ describe('recordings made before the dash rules keep playing', () => {
 
   it('lets a signed-out reader play the pre-rules recording (cache-only)', async () => {
     const h = makeHarness({ NARRATION_PROVIDER: 'grok', XAI_API_KEY: 'grok-test',
-      NARRATION_COORDINATOR: { getByName: () => ({ claim: async () => true, release: async () => {}, reserve: async () => true, usage: async () => [] }) } as unknown as DurableObjectNamespace,
+      NARRATION_COORDINATOR: { getByName: () => ({ claim: async () => true, renew: async () => true, release: async () => {}, reserve: async () => true, usage: async () => [] }) } as unknown as DurableObjectNamespace,
     })
     h.fish.respond = (({ body }: { body: string }) => {
       const chars = Array.from(JSON.parse(body).text as string)

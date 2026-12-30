@@ -165,8 +165,13 @@ export interface NarrationParagraphNotReady {
 export type NarrationParagraphResult = NarrationParagraphState | NarrationParagraphNotReady
 
 export interface NarrationEnsureRequest {
-  /** Trusted book-boundary UI; the server derives its words from edition metadata. */
-  kind?: 'book-transition'
+  /**
+   * Trusted navigation UI; the server derives its words from edition metadata. 'chapter-announcement' asks for
+   * paragraph 0 only, the words said before `chapter` ("Chapter 1. Loomings.").
+   */
+  kind?: 'book-transition' | 'chapter-announcement'
+  /** 'chapter-announcement' only: the Bible's between-books line has just been said. */
+  after?: 'book-transition'
   nextChapter?: number
   bookId: string
   editionKey: string
@@ -178,11 +183,36 @@ export interface NarrationEnsureRequest {
   mode?: 'next' | 'all'
 }
 
+/** The Worker may wait up to ~55 s on a busy provider; past this the request is abandoned here rather than left hanging. */
 export const NARRATION_ENSURE_TIMEOUT_MS = 70_000
 
 export class NarrationEnsureError extends Error {
   constructor(message: string, readonly code: 'unauthenticated' | 'not_configured' | 'rate_limited' | 'modern_pending' | 'network' | 'http' | 'own_book_limit' | 'own_book_unavailable' | 'own_book_premium', readonly status?: number) {
     super(message)
+  }
+}
+
+/**
+ * One ensure request from start to end: the reader's cancellation and the deadline hold until the answer has been read,
+ * not only until its headers are here. A request cancelled before it is sent is not sent.
+ */
+async function ensureExchange<T>(outer: AbortSignal | undefined, exchange: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const cancelled = () => new DOMException('The request was cancelled', 'AbortError')
+  if (outer?.aborted) throw cancelled()
+  const deadline = new AbortController()
+  const timer = setTimeout(() => deadline.abort(), NARRATION_ENSURE_TIMEOUT_MS)
+  const onCancel = () => deadline.abort()
+  outer?.addEventListener('abort', onCancel, { once: true })
+  const ended = new Promise<never>((_resolve, reject) => { deadline.signal.addEventListener('abort', () => reject(cancelled()), { once: true }) })
+  try {
+    return await Promise.race([exchange(deadline.signal), ended])
+  } catch (error) {
+    if (outer?.aborted) throw cancelled()
+    if (error instanceof NarrationEnsureError) throw error
+    throw new NarrationEnsureError((error as Error)?.name === 'AbortError' ? 'timeout' : 'network', 'network')
+  } finally {
+    clearTimeout(timer)
+    outer?.removeEventListener('abort', onCancel)
   }
 }
 
@@ -196,57 +226,44 @@ export async function ensureNarration(
   options: { signal?: AbortSignal; authToken?: string | null; fetchImpl?: typeof fetch } = {},
 ): Promise<NarrationParagraphResult[]> {
   const fetchImpl = options.fetchImpl || fetch
-  const paragraphs = await Promise.all(request.paragraphs.map(async item => (
-    typeof item.text === 'string'
-      ? { index: item.index, fromChunk: item.fromChunk, textHash: await sha256Hex(narrationTextForParagraph(item.text)) }
-      : { index: item.index, fromChunk: item.fromChunk }
-  )))
   const headers: Record<string, string> = { 'Content-Type': 'application/json', ...internalTrafficHeaders() }
   if (options.authToken) headers.Authorization = `Bearer ${options.authToken}`
-  // The Worker may wait up to ~55 s on a busy provider; past that the
-  // request is abandoned client-side rather than left hanging.
-  const deadline = new AbortController()
-  const timer = setTimeout(() => deadline.abort(), NARRATION_ENSURE_TIMEOUT_MS)
-  const onCancel = () => deadline.abort()
-  options.signal?.addEventListener('abort', onCancel, { once: true })
-  let response: Response
-  try {
-    response = await fetchImpl(apiUrl('/api/narration/ensure'), {
+  return ensureExchange(options.signal, async (signal) => {
+    const paragraphs = await Promise.all(request.paragraphs.map(async item => (
+      typeof item.text === 'string'
+        ? { index: item.index, fromChunk: item.fromChunk, textHash: await sha256Hex(narrationTextForParagraph(item.text)) }
+        : { index: item.index, fromChunk: item.fromChunk }
+    )))
+    if (signal.aborted) throw new DOMException('The request was cancelled', 'AbortError')
+    const response = await fetchImpl(apiUrl('/api/narration/ensure'), {
       method: 'POST',
       headers,
-      body: JSON.stringify({ kind: request.kind, nextChapter: request.nextChapter, bookId: request.bookId, editionKey: request.editionKey, chapter: request.chapter, voice: request.voice, paragraphs, mode: request.mode ?? 'next' }),
-      signal: deadline.signal,
+      body: JSON.stringify({ kind: request.kind, after: request.after, nextChapter: request.nextChapter, bookId: request.bookId, editionKey: request.editionKey, chapter: request.chapter, voice: request.voice, paragraphs, mode: request.mode ?? 'next' }),
+      signal,
     })
-  } catch (error) {
-    if (options.signal?.aborted) throw error
-    if ((error as Error)?.name === 'AbortError') throw new NarrationEnsureError('timeout', 'network')
-    throw new NarrationEnsureError('network', 'network')
-  } finally {
-    clearTimeout(timer)
-    options.signal?.removeEventListener('abort', onCancel)
-  }
-  if (response.status === 401) {
-    // Today's listening trial is used: this device's mark says so too, so the next Play opens the sheet at once.
-    const code = await Promise.resolve().then(() => response.json()).then((body: { code?: unknown }) => body?.code, () => undefined)
-    if (code === LISTEN_TRIAL_USED_CODE) markListenTrialUsed()
-    throw new NarrationEnsureError('Sign in to prepare narration', 'unauthenticated', 401)
-  }
-  // Audiobooks are Premium (Anders, 24 Dec 2026): as for an own book, the reader says so.
-  if (response.status === 402) throw new NarrationEnsureError('Premium required', 'own_book_premium', 402)
-  if (response.status === 503) {
-    const reason = await response.json().then((body: { reason?: unknown }) => body?.reason, () => undefined)
-    if (reason === 'rate_limit_unavailable') throw new NarrationEnsureError('Narration temporarily unavailable', 'http', 503)
-    throw new NarrationEnsureError('Narration pilot is not configured', 'not_configured', 503)
-  }
-  if (response.status === 429) throw new NarrationEnsureError('Too many requests', 'rate_limited', 429)
-  if (response.status === 409) {
-    // A Modern English chapter still shown in its original text: its words are about to be replaced.
-    const reason = await response.json().then((body: { reason?: unknown }) => body?.reason, () => undefined)
-    if (reason === 'modern_pending') throw new NarrationEnsureError('Modern English text not ready', 'modern_pending', 409)
-  }
-  if (!response.ok) throw new NarrationEnsureError(`HTTP ${response.status}`, 'http', response.status)
-  const json = await response.json() as { paragraphs?: NarrationParagraphResult[] }
-  return Array.isArray(json.paragraphs) ? json.paragraphs : []
+    if (response.status === 401) {
+      // Today's listening trial is used: this device's mark says so too, so the next Play opens the sheet at once.
+      const code = await Promise.resolve().then(() => response.json()).then((body: { code?: unknown }) => body?.code, () => undefined)
+      if (code === LISTEN_TRIAL_USED_CODE) markListenTrialUsed()
+      throw new NarrationEnsureError('Sign in to prepare narration', 'unauthenticated', 401)
+    }
+    // Audiobooks are Premium (Anders, 24 Dec 2026): as for an own book, the reader says so.
+    if (response.status === 402) throw new NarrationEnsureError('Premium required', 'own_book_premium', 402)
+    if (response.status === 503) {
+      const reason = await response.json().then((body: { reason?: unknown }) => body?.reason, () => undefined)
+      if (reason === 'rate_limit_unavailable') throw new NarrationEnsureError('Narration temporarily unavailable', 'http', 503)
+      throw new NarrationEnsureError('Narration pilot is not configured', 'not_configured', 503)
+    }
+    if (response.status === 429) throw new NarrationEnsureError('Too many requests', 'rate_limited', 429)
+    if (response.status === 409) {
+      // A Modern English chapter still shown in its original text: its words are about to be replaced.
+      const reason = await response.json().then((body: { reason?: unknown }) => body?.reason, () => undefined)
+      if (reason === 'modern_pending') throw new NarrationEnsureError('Modern English text not ready', 'modern_pending', 409)
+    }
+    if (!response.ok) throw new NarrationEnsureError(`HTTP ${response.status}`, 'http', response.status)
+    const json = await response.json() as { paragraphs?: NarrationParagraphResult[] }
+    return Array.isArray(json.paragraphs) ? json.paragraphs : []
+  })
 }
 
 export interface OwnNarrationEnsureRequest {
@@ -256,6 +273,11 @@ export interface OwnNarrationEnsureRequest {
   /** The chapter's paragraphs as this device converted them: the server has no copy of the text. */
   paragraphs: Array<{ index: number; text: string; fromChunk?: number }>
   mode?: 'next' | 'all'
+  /**
+   * Instead of `paragraphs`: the announcement before this chapter. The server builds its words from the chapter's
+   * number and title, and says only the number where the chapter's opening words already give the title.
+   */
+  announce?: { number: number; title: string; opening: string }
 }
 
 /**
@@ -270,39 +292,29 @@ export async function ensureOwnNarration(
   const fetchImpl = options.fetchImpl || fetch
   if (!options.authToken) throw new NarrationEnsureError('Sign in to prepare narration', 'unauthenticated', 401)
   const headers: Record<string, string> = { 'Content-Type': 'application/json', Authorization: `Bearer ${options.authToken}`, ...internalTrafficHeaders() }
-  const deadline = new AbortController()
-  const timer = setTimeout(() => deadline.abort(), NARRATION_ENSURE_TIMEOUT_MS)
-  const onCancel = () => deadline.abort()
-  options.signal?.addEventListener('abort', onCancel, { once: true })
-  let response: Response
-  try {
-    response = await fetchImpl(apiUrl('/api/narration/own/ensure'), {
+  return ensureExchange(options.signal, async (signal) => {
+    const response = await fetchImpl(apiUrl('/api/narration/own/ensure'), {
       method: 'POST',
       headers,
-      body: JSON.stringify({ book: request.bookHex, voice: request.voice, paragraphs: request.paragraphs, mode: request.mode ?? 'next' }),
-      signal: deadline.signal,
+      body: JSON.stringify(request.announce
+        ? { book: request.bookHex, voice: request.voice, kind: 'chapter-announcement', chapter: { number: request.announce.number, title: request.announce.title }, opening: request.announce.opening, mode: request.mode ?? 'next' }
+        : { book: request.bookHex, voice: request.voice, paragraphs: request.paragraphs, mode: request.mode ?? 'next' }),
+      signal,
     })
-  } catch (error) {
-    if (options.signal?.aborted) throw error
-    if ((error as Error)?.name === 'AbortError') throw new NarrationEnsureError('timeout', 'network')
-    throw new NarrationEnsureError('network', 'network')
-  } finally {
-    clearTimeout(timer)
-    options.signal?.removeEventListener('abort', onCancel)
-  }
-  if (response.status === 401) throw new NarrationEnsureError('Sign in to prepare narration', 'unauthenticated', 401)
-  if (response.status === 429) {
-    const reason = await response.json().then((body: { reason?: unknown }) => body?.reason, () => undefined)
-    if (reason === 'own_book_cap' || reason === 'own_book_pool') throw new NarrationEnsureError('Narration limit reached', 'own_book_limit', 429)
-    throw new NarrationEnsureError('Too many requests', 'rate_limited', 429)
-  }
-  // Audiobooks are Premium (trial included): the reader opens the account sheet with its Premium offer.
-  if (response.status === 402) throw new NarrationEnsureError('Premium required', 'own_book_premium', 402)
-  if (response.status === 403 || response.status === 404) throw new NarrationEnsureError('Narration unavailable for this book', 'own_book_unavailable', response.status)
-  if (response.status === 503) throw new NarrationEnsureError('Narration pilot is not configured', 'not_configured', 503)
-  if (!response.ok) throw new NarrationEnsureError(`HTTP ${response.status}`, 'http', response.status)
-  const json = await response.json() as { paragraphs?: NarrationParagraphResult[] }
-  return Array.isArray(json.paragraphs) ? json.paragraphs : []
+    if (response.status === 401) throw new NarrationEnsureError('Sign in to prepare narration', 'unauthenticated', 401)
+    if (response.status === 429) {
+      const reason = await response.json().then((body: { reason?: unknown }) => body?.reason, () => undefined)
+      if (reason === 'own_book_cap' || reason === 'own_book_pool') throw new NarrationEnsureError('Narration limit reached', 'own_book_limit', 429)
+      throw new NarrationEnsureError('Too many requests', 'rate_limited', 429)
+    }
+    // Audiobooks are Premium (trial included): the reader opens the account sheet with its Premium offer.
+    if (response.status === 402) throw new NarrationEnsureError('Premium required', 'own_book_premium', 402)
+    if (response.status === 403 || response.status === 404) throw new NarrationEnsureError('Narration unavailable for this book', 'own_book_unavailable', response.status)
+    if (response.status === 503) throw new NarrationEnsureError('Narration pilot is not configured', 'not_configured', 503)
+    if (!response.ok) throw new NarrationEnsureError(`HTTP ${response.status}`, 'http', response.status)
+    const json = await response.json() as { paragraphs?: NarrationParagraphResult[] }
+    return Array.isArray(json.paragraphs) ? json.paragraphs : []
+  })
 }
 
 /** The existing narration-unavailable copy, reused for an own book over its limit or not in the account. */

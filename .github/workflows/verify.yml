@@ -1178,6 +1178,12 @@ jobs:
       - name: A recording whose download fails is loaded again, and the voice goes on (Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-narration-download-fails.mjs
+      # 29 Dec 2026 (Anders): the voice says a chapter's number and name before its first sentence, made on request.
+      # Mid-chapter Play unannounced; on into the next chapter, Play at a chapter's start and after a jump: announcement,
+      # rest, first sentence; a failed announcement never stops the book.
+      - name: A chapter's announcement before its first sentence, never mid-chapter, never in the way (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        run: node scripts/check-chapter-announcement.mjs
       # Same day: "my first book opening on phone was rather choppy, my second one was smooth", and the same asked for the
       # desktop. Behind ?opening=2, a first opening in a fresh profile and a later one, on the phone and in the desktop's
       # Book and Scroll modes: the book does not move before the reader is laid out, and under the motion nothing comes
