@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { bibleChapterLabel, bibleHeadLines, bibleTitleParts, BIBLE_SHORT_NAMES } from './bible'
-import { ownHeadLines, ownPdfSource } from './own'
+import { ownHeadLines, ownHeadNumber, ownPdfSource } from './own'
 import { difficultyDots } from './NrEditionPanel'
 import { bibleBookOf, bibleFullTitle, opensBibleBook } from './halfTitle'
 import { ownPhoneTitle } from './NrPdfPages'
@@ -100,6 +100,24 @@ describe('a reader\'s own PDF (N-63)', () => {
     expect(ownHeadLines('Pages 1–20', 1, 'Essay', en)).toEqual({ book: 'Essay', unit: 'Pages 1–20', name: null })
     expect(ownHeadLines('The Gathering', 1, 'Symposium', en)).toEqual({ book: 'Symposium', unit: 'Chapter 1.', name: 'The Gathering.' })
     expect(ownHeadLines('Chapter 3 — The Spouter-Inn', 3, 'X', en)).toBeNull()
+  })
+  it('a title that is only the unit\'s word ("Chapter", a contents read without its numbers) is no subtitle', () => {
+    expect(ownHeadLines('Chapter', 2, 'Novel', en)).toEqual({ book: 'Novel', unit: 'Chapter 2.', name: null })
+    expect(ownHeadLines('Chapter.', 7, 'Novel', en)).toEqual({ book: 'Novel', unit: 'Chapter 7.', name: null })
+    expect(ownHeadLines('PART', 3, 'Novel', en)).toEqual({ book: 'Novel', unit: 'Part 3.', name: null })
+    // A name that begins with the word is a name.
+    expect(ownHeadLines('Chapterhouse', 2, 'Novel', en)).toEqual({ book: 'Novel', unit: 'Chapter 2.', name: 'Chapterhouse.' })
+  })
+  it('front and back matter ("Dedication", "Preface", "Epilogue") is named alone, without a number', () => {
+    expect(ownHeadLines('Dedication', 2, 'Novel', en)).toEqual({ book: 'Novel', unit: 'Dedication.', name: null })
+    expect(ownHeadLines('Preface', 1, 'Novel', en)).toEqual({ book: 'Novel', unit: 'Preface.', name: null })
+    expect(ownHeadLines('About the e-Book', 58, 'Novel', en)).toEqual({ book: 'Novel', unit: 'About the e-Book.', name: null })
+    expect(ownHeadLines('A Preface to Gardens', 1, 'Novel', en)).toEqual({ book: 'Novel', unit: 'Chapter 1.', name: 'A Preface to Gardens.' })
+  })
+  it('chapters are numbered among those that are not front matter: the one after a dedication is chapter 1', () => {
+    const chapters = [{ number: 1, title: 'Dedication' }, { number: 2, title: 'The Gathering' }, { number: 3, title: 'Preface' }, { number: 4, title: 'The Feast' }]
+    expect(chapters.map(chapter => ownHeadNumber(chapters, chapter.number))).toEqual([1, 1, 2, 2])
+    expect(ownHeadNumber([{ number: 1, title: 'One' }, { number: 2, title: 'Two' }], 2)).toBe(2)
   })
   it('names its source in the primer line\'s place, in the reader\'s language', () => {
     expect(ownPdfSource({ title: 'Symposium', author: 'Plato' }, en)).toBe('From your PDF · Plato, Symposium')

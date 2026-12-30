@@ -1397,3 +1397,7 @@ html[data-nr-switch-book="waiting"]::view-transition-new(root) { animation-play-
 [data-new-reader="1"] [data-nr-keyboard] {
   box-shadow: 0 100px 0 0 var(--nr-kb-fill), 0 200px 0 0 var(--nr-kb-fill), 0 300px 0 0 var(--nr-kb-fill), 0 400px 0 0 var(--nr-kb-fill), 0 500px 0 0 var(--nr-kb-fill), var(--nr-sh-sheet) !important;
 }
+
+/* A reader's own book: the part a chapter opens under ("Part One"), centred above the head as the head is set. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head .nr-chapter-dividers { margin: 0 0 .6rem; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-chapter-head .nr-chapter-dividers p { text-align: center; }

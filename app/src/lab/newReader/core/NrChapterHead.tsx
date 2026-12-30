@@ -21,6 +21,7 @@ import { NrChapterArgument, isArgument } from '../editions/NrChapterArgument'
 import { NrFrontispiece, openingFit } from '../opening/NrFrontispiece'
 import { NrHeadTwin } from '../editions/NrHeadTwin'
 import { initialIsWord, initialLetter, initialMotif, initialSvg, initialsLoaded, loadInitials, printedChapterNumber } from './initials'
+import { chapterDividers } from '../../labParagraphStyle'
 
 /** Reads the first paragraph painted after the head, for a chapter whose text the seam does not hold. */
 function paintedFirstParagraph(head: HTMLElement | null): string | undefined {
@@ -48,6 +49,9 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   const measuring = inMeasure
   const chapter = useMemo(() => seam?.chapters.find(entry => entry.title === title), [seam?.chapters, title])
   const chapterNumber = chapter?.number ?? seam?.liveChapter ?? 1
+  // A reader's own book: the parts this chapter opens under ("Part One", conversion rules 13 and PDF converter 11), as a
+  // small line above its head, as today's reader draws them (LabChapterHeading).
+  const dividers = chapterDividers(title)
   // S7: a book that sets its head its own way (the Bible), else the head is built from the title.
   const ownLines = seam?.headLines?.(title, chapterNumber) ?? null
   const raw = ownLines ?? chapterHeadLines(title)
@@ -199,6 +203,12 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     data-nr-credits={credits ? aidLines : undefined}
   >
     {seam?.headBefore?.(chapterNumber, measuring)}
+    {dividers && <div className="lab-chapter-dividers nr-chapter-dividers" data-testid={measuring ? undefined : 'nr-chapter-dividers'}>
+      {dividers.map((divider, index) => <div key={index} className="lab-chapter-divider">
+        <p className="lab-chapter-divider-title">{divider.title}</p>
+        {divider.lines?.map((line, at) => <p key={at} className="lab-chapter-divider-line">{line}</p>)}
+      </div>)}
+    </div>}
     <h1 className="lab-passage-headline nr-head-chapter" data-testid={measuring ? undefined : 'nr-head-chapter'}>{opening ? <span>{lines.unit}</span> : lines.unit}</h1>
     {lines.name && (isArgument(lines.name)
       ? <NrChapterArgument text={lines.name} measuring={measuring} />

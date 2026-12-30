@@ -10516,10 +10516,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // S7: the Bible's head, "JOHN" over the rule and "CHAPTER 3." (NEW-BEHAVIOUR.md N-57).
     headLines: !privateBook && (book.bookId || 'bible') === 'bible' ? title => nr.bibleHeadLines(title, ui)
       // S7: a reader's own book whose sections have names only: "CHAPTER 1." over the name (F332; N-63).
-      : (pastedSections || ownPdf) ? (title, chapterNumber) => chapterNumber === book.chapters[0]?.number && (pastedSections || /^Pages \d+[-–]\d+$/i.test(title) || title === nrBookTitle)
-        ? { book: nrBookTitle, unit: nrBookTitle, name: null }
-        : nr.ownHeadLines(title, chapterNumber, nrBookTitle, ui)
-      : privateBook ? (title, chapterNumber) => nr.ownHeadLines(title, chapterNumber, nrBookTitle, ui)
+      // Numbered among the chapters that are not front matter: the chapter after a "Dedication" is "Chapter 1" (ownHeadNumber).
+      : (pastedSections || ownPdf) ? (title, chapterNumber) => {
+        const number = nr.ownHeadNumber(book.chapters, chapterNumber)
+        return (pastedSections ? chapterNumber === book.chapters[0]?.number : number === nr.ownHeadNumber(book.chapters, book.chapters[0]?.number ?? 1) && (/^Pages \d+[-–]\d+$/i.test(title) || title === nrBookTitle))
+          ? { book: nrBookTitle, unit: nrBookTitle, name: null }
+          : nr.ownHeadLines(title, number, nrBookTitle, ui)
+      }
+      : privateBook ? (title, chapterNumber) => nr.ownHeadLines(title, nr.ownHeadNumber(book.chapters, chapterNumber), nrBookTitle, ui)
       // S7b: a chapter titled "I. Name" or by its name alone gets its unit line (F341, F342).
       : (title, chapterNumber) => nr.edgeHeadLines(title, chapterNumber, nrBookTitle),
     // S7 (N-58): on the phone and in the margin reader a biblical book's half-title is the top of its first page or
