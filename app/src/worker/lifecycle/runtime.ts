@@ -133,6 +133,7 @@ export function createLifecycleDeps(env: LifecycleEnv, now: () => number = Date.
     linkSecret: env.EMAIL_LINK_SECRET || null,
     replyTo: env.LIFECYCLE_REPLY_TO || null,
     trialNotices: trialNoticesOn(env),
+    testGate: LIFECYCLE_TEST_GATE,
     isRecipientAllowed: isLifecycleTestRecipient,
     templateAllowed: (template, email) => lifecycleTemplateAllowed(env, template, email),
     catalogue() {

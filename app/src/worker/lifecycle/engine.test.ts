@@ -3,7 +3,7 @@ import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { emptyLabPositionState, type LabPositionState } from '../../lab/labPosition'
 import { isLifecycleTestRecipient, lifecycleTemplateAllowed } from '../routes/emails'
-import { announcementRecipients, announceCampaignOpen, profileUnsubscribed, runAnnouncement, runLifecycleSweep, runWelcomeSweep, type CatalogueEntry, type LifecycleDeps, type OutgoingEmail, type Profile } from './engine'
+import { announcementRecipients, announceCampaignOpen, profileUnsubscribed, runAnnouncement, trialNoticeExcluded, runLifecycleSweep, runWelcomeSweep, type CatalogueEntry, type LifecycleDeps, type OutgoingEmail, type Profile } from './engine'
 import { verifyLink } from './links'
 import { DAY } from './rules'
 
@@ -257,6 +257,29 @@ describe('lifecycle sweep', () => {
       { subscription_status: 'canceled', subscription_period_end: '2027-01-20T00:00:00Z' },
       { premium_grant: 'launch-2026-11', premium_granted_at: '2026-11-26T10:00:00Z' },
     ]) expect(await run(january(bought)), JSON.stringify(bought)).toHaveLength(0)
+  })
+
+  it('with the test gate off, test accounts get no trial notice (the announcement\'s rule); real readers do', async () => {
+    const at = Date.parse('2027-01-02T10:00:00Z')
+    const reader = (id: string, over: Partial<Profile>) => profile({ id: `22222222-2222-4222-8222-${id.padStart(12, '0')}`, created_at: '2026-09-01T10:00:00Z', email_opt_in: false, ...over })
+    const tests = [
+      reader('1', { email: 'someone@inbox.dk', is_test: true }), // profiles.is_test
+      reader('2', { email: 'qa-trial-x1@test.tinct.app' }), // a reserved test domain
+      reader('3', { email: 'Tinct3@Fastmail.com' }), // a numbered test alias
+    ]
+    const real = reader('4', { email: 'reader@inbox.dk', is_test: false })
+    const off = harness({ trialNotices: true, now: () => at, testGate: false, isRecipientAllowed: () => true })
+    const result = await runLifecycleSweep(off.deps, [...tests, real])
+    expect(off.outbox.map(email => email.to)).toEqual(['reader@inbox.dk'])
+    expect(off.log.map(row => row.dedupe_key)).toEqual(['trial-ending:-'])
+    expect(result.skipped['test-account']).toBe(3)
+    // While the gate is on, a test alias still gets the notice (that is how it is tested).
+    const on = harness({ trialNotices: true, now: () => at, testGate: true })
+    await runLifecycleSweep(on.deps, [tests[2]])
+    expect(on.outbox.map(email => email.to)).toEqual(['Tinct3@Fastmail.com'])
+    for (const test of tests) expect(trialNoticeExcluded(test, false)).toBe(true)
+    for (const test of tests) expect(trialNoticeExcluded(test, true)).toBe(false)
+    expect(trialNoticeExcluded(real, false)).toBe(false)
   })
 
   it('the test gate blocks every address that is not a test alias', async () => {

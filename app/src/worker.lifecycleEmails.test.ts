@@ -1,6 +1,7 @@
+import fs from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import worker from './worker'
-import { handleScheduled, sendEmail } from './worker/routes/emails'
+import { handleScheduled, LIFECYCLE_TEST_GATE, sendEmail } from './worker/routes/emails'
 import { handleEmailLink, isEmailLinkRequest } from './worker/routes/emailLinks'
 import { handleAdminAnnounceEmail } from './worker/routes/adminAnnounce'
 import { confirmUrl, signLink, unsubscribeHeaders, unsubscribeUrl } from './worker/lifecycle/links'
@@ -393,8 +394,40 @@ describe('owner test of the trial-ending notice', () => {
     const mail = outbox[0] as { to: Array<{ email: string }>; subject: string; textContent: string; replyTo: { email: string } }
     expect(mail.to).toEqual([{ email: 'owner@inbox.dk' }])
     expect(mail.replyTo).toEqual({ email: 'owner@inbox.dk' })
-    expect(mail.subject).toMatch(/^Your free Premium ends on \d+ January$/)
+    expect(mail.subject).toBe('Your free Premium ends on 5 January')
     expect(mail.textContent).toMatch(/Stay on Free: https:\/\/tinct\.app\/stay-free\?t=/)
     expect(log.map(row => row.dedupe_key)).toEqual(['owner-test:trial-ending'])
+  })
+
+  it('with the production switches (wrangler.jsonc), sends exactly one email: trial-ending to the single admin; the logged new-design test and every reader get nothing', async () => {
+    const wrangler = fs.readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8')
+    const vars = Object.fromEntries([...wrangler.matchAll(/"(LIFECYCLE_[A-Z_]+)": "([^"]*)"/g)].map(m => [m[1], m[2]]))
+    expect(vars).toMatchObject({ LIFECYCLE_EMAILS: '0', LIFECYCLE_TRIAL_NOTICES: '0', LIFECYCLE_ALLOWED_TEMPLATES: '', LIFECYCLE_ANNOUNCE: '' })
+    expect(vars.LIFECYCLE_OWNER_TEST.split(',').map((v: string) => v.trim())).toContain('trial-ending')
+    expect(LIFECYCLE_TEST_GATE).toBe(true)
+    const OWNER = '11111111-1111-4111-8111-111111111111'
+    const at = Date.parse('2026-12-30T17:00:00Z')
+    const outbox: Array<{ to: Array<{ email: string }>; subject: string }> = []
+    // The owner's new-design test went out earlier, so its key is already logged.
+    const log: Array<Record<string, unknown>> = [{ user_id: OWNER, template: 'new-design-2026-12', book_id: null, dedupe_key: 'announce:new-design-2026-12', sent_at: '2026-12-30T12:00:00Z', meta: {} }]
+    const urls: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
+      const url = String(input)
+      urls.push(url)
+      if (url.startsWith('https://api.brevo.com/')) { outbox.push(JSON.parse(String(init?.body))); return json({}, 201) }
+      if (url.includes('/rest/v1/site_admins')) return json([{ user_id: OWNER }])
+      if (url.includes('/rest/v1/profiles?id=eq.')) return json([{ id: OWNER, email: 'owner@inbox.dk', created_at: '2026-09-01T10:00:00Z' }])
+      if (url.includes('/rest/v1/email_log?dedupe_key=eq.')) { const key = decodeURIComponent(/dedupe_key=eq\.([^&]+)/.exec(url)![1]); return json(log.filter(r => r.dedupe_key === key).map(r => ({ user_id: r.user_id }))) }
+      if (url.includes('/rest/v1/email_log?user_id=eq.')) return json(log)
+      if (url.includes('/rest/v1/email_log?on_conflict')) { const row = JSON.parse(String(init?.body)); if (log.some(r => r.dedupe_key === row.dedupe_key)) return json([]); log.push(row); return json([row]) }
+      return json([])
+    }))
+    const env = { ...BASE, ...vars, EMAIL_LINK_SECRET: SECRET }
+    for (let run = 0; run < 3; run++) await runAnnouncementCron(env, () => at + run * 10 * 60_000)
+    expect(outbox).toHaveLength(1)
+    expect(outbox[0].to).toEqual([{ email: 'owner@inbox.dk' }])
+    expect(outbox[0].subject).toBe('Your free Premium ends on 5 January')
+    // Nobody else's profile is read: only the single admin's row.
+    expect(urls.filter(url => url.includes('/rest/v1/profiles')).every(url => url.includes(`profiles?id=eq.${OWNER}`))).toBe(true)
   })
 })
