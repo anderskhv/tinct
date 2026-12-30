@@ -250,5 +250,7 @@ describe('privacy: news about Tinct', () => {
     expect(text).toContain('To tell you about Tinct: now and then, Anders may email account holders news about Tinct, such as a new design. Every such email has a personal unsubscribe link; unsubscribing, or switching emails off in Settings, stops this news and the reading emails at once. We never send it to anyone who has unsubscribed.')
     expect(text).toContain('occasional news about Tinct to account holders on our legitimate interest')
     expect(text).toContain('issue-report notices and replies, occasional news about Tinct, and the emails you agreed to.')
+    expect(text).toContain('We send reading emails only to readers who agreed and confirmed their address.')
+    expect(text).not.toContain('We email only readers who agreed')
   })
 })

@@ -13,6 +13,7 @@ import { isBookFinished } from '../../preReader/bookFinished'
 import { hasLifetimeGrant } from '../lib/aiAllowance'
 import { finishedChaptersFor, libraryBookIdForPlace, libraryResumePlace, type LabPositionState } from '../../lab/labPosition'
 import { isReservedTestEmail } from '../../social/socialRules'
+import { isLifecycleTestAddress } from '../routes/emails'
 import { EMAIL_ART_BOOK_IDS } from './emailArt.generated'
 import { chooseNextBook, type Acclaim, type CatalogueBook } from './nextBook'
 import { renderEmail, TemplateFillError, type EmailVars, type RenderedEmail } from './render'
@@ -85,6 +86,12 @@ export interface LifecycleDeps {
   readingTime(userId: string, sinceDay: string): Promise<Array<{ book_id: string; read_seconds: number; listen_seconds: number }> | null>
   /** The reader's send log, or null when email_log is missing (then nothing is sent). */
   log(userId: string): Promise<LogRow[] | null>
+  /**
+   * The users who already have this dedupe key (an announcement's
+   * `announce:<campaign>`), read once per run; null when it cannot be read.
+   * Optional: without it each reader's own log is read.
+   */
+  sentKey?(dedupeKey: string): Promise<ReadonlySet<string> | null>
   /** Inserts the log row; false when the key exists already (or the insert failed). */
   reserve(userId: string, row: { template: string; book_id: string | null; dedupe_key: string; meta: Record<string, unknown> }): Promise<boolean>
   release(userId: string, dedupeKey: string): Promise<void>
@@ -491,9 +498,13 @@ export function profileUnsubscribed(profile: Profile): boolean {
   return !profileOptedIn(profile)
 }
 
-/** Tinct's own test accounts (profiles.is_test, or a reserved test domain such as qa-…@test.tinct.app). */
+/**
+ * Tinct's own test accounts: profiles.is_test, a reserved test domain such as
+ * qa-…@test.tinct.app, or one of the test addresses (the tinct{n}@fastmail.com
+ * aliases and the owner's own, who gets the owner test instead).
+ */
 export function profileIsTest(profile: Profile): boolean {
-  return profile.is_test === true || isReservedTestEmail(profile.email)
+  return profile.is_test === true || isReservedTestEmail(profile.email) || (typeof profile.email === 'string' && isLifecycleTestAddress(profile.email))
 }
 
 const PLAUSIBLE_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
@@ -503,19 +514,29 @@ export type AnnouncementExclusion = 'no-email' | 'invalid-email' | 'test-account
 /**
  * Who an announcement goes to (Anders, 30 Dec 2026): every account with an
  * email address, without test accounts and anyone who unsubscribed, one email
- * per address (case-insensitive; the first account in the given order keeps it).
+ * per address (case-insensitive; the first account in the given order keeps
+ * it). An address is left out entirely when any of its accounts unsubscribed
+ * or is a test account.
  */
 export function announcementRecipients(profiles: Profile[]): { recipients: Profile[]; excluded: Partial<Record<AnnouncementExclusion, number>> } {
   const recipients: Profile[] = []
   const excluded: Partial<Record<AnnouncementExclusion, number>> = {}
   const skip = (reason: AnnouncementExclusion) => { excluded[reason] = (excluded[reason] ?? 0) + 1 }
+  const normalized = (profile: Profile) => (profile.email ?? '').trim().toLowerCase()
+  const blocked = new Map<string, AnnouncementExclusion>()
+  for (const profile of profiles) {
+    const email = normalized(profile)
+    if (!email) continue
+    if (profileIsTest(profile)) blocked.set(email, 'test-account')
+    else if (profileUnsubscribed(profile) && !blocked.has(email)) blocked.set(email, 'unsubscribed')
+  }
   const seen = new Set<string>()
   for (const profile of profiles) {
-    const email = (profile.email ?? '').trim().toLowerCase()
+    const email = normalized(profile)
     if (!email) { skip('no-email'); continue }
     if (!PLAUSIBLE_EMAIL.test(email)) { skip('invalid-email'); continue }
-    if (profileIsTest(profile)) { skip('test-account'); continue }
-    if (profileUnsubscribed(profile)) { skip('unsubscribed'); continue }
+    const reason = blocked.get(email)
+    if (reason) { skip(reason); continue }
     if (seen.has(email)) { skip('duplicate-email'); continue }
     seen.add(email)
     recipients.push(profile)
@@ -523,30 +544,57 @@ export function announcementRecipients(profiles: Profile[]): { recipients: Profi
   return { recipients, excluded }
 }
 
+/** A run stops after this many failed sends in a row (Brevo down or its daily limit reached). */
+export const ANNOUNCE_MAX_FAILURES_IN_A_ROW = 3
+
 /**
  * A one-off announcement: admin-triggered (routes/adminAnnounce.ts) or by the
  * LIFECYCLE_ANNOUNCE / LIFECYCLE_OWNER_TEST switches (runtime.ts), once per
  * reader per campaign, logged. Exempt from the reading-email rules, never
- * past the test gate or the template allowlist, and never to anyone who
- * unsubscribed (announcementRecipients). `limit` caps the sends of one run;
- * the next run continues where it stopped (the log skips the sent).
+ * past the test gate or the template allowlist.
+ *
+ * A campaign with an unsubscribe link (new-design-2026-12) goes to
+ * announcementRecipients: never to anyone who unsubscribed, a test account or
+ * the same address twice. The old `announce` service notice (a privacy
+ * update) keeps its rule: every account the gate lets through.
+ * `ownerTest`: the given profiles as they are (the owner's own test).
+ * `limit` caps the sends tried in one run; the next run continues where it
+ * stopped (the log skips the sent).
  */
-export async function runAnnouncement(deps: LifecycleDeps, profiles: Profile[], campaign: string, omitFeatures: string[], options: { limit?: number } = {}): Promise<SweepResult> {
+export async function runAnnouncement(deps: LifecycleDeps, profiles: Profile[], campaign: string, omitFeatures: string[], options: { limit?: number; ownerTest?: boolean } = {}): Promise<SweepResult> {
   const result: SweepResult = { considered: 0, sent: [], skipped: {} }
   if (!announceCampaignOpen(campaign, deps.now())) { count(result, 'campaign-closed'); return result }
   const { template, vars, unsubscribe, senderName } = announcementCampaign(campaign)
-  const { recipients, excluded } = announcementRecipients(profiles)
-  for (const [reason, n] of Object.entries(excluded)) result.skipped[reason] = n
+  let recipients = profiles.filter(profile => profile.email)
+  if (unsubscribe && !options.ownerTest) {
+    const chosen = announcementRecipients(profiles)
+    recipients = chosen.recipients
+    for (const [reason, n] of Object.entries(chosen.excluded)) result.skipped[reason] = n
+  }
+  const key = `announce:${campaign}`
+  let sentBefore: ReadonlySet<string> | null = null
+  if (deps.sentKey) {
+    sentBefore = await deps.sentKey(key)
+    if (sentBefore === null) { count(result, 'no-log-table'); return result }
+  }
+  let tried = 0
+  let failuresInARow = 0
   for (const profile of recipients) {
-    if (options.limit !== undefined && result.sent.length >= options.limit) { count(result, 'next-run'); continue }
     if (!deps.isRecipientAllowed(profile.email!)) { count(result, 'test-gate'); continue }
     if (!deps.templateAllowed(template, profile.email!)) { count(result, 'template-off'); continue }
+    if (sentBefore?.has(profile.id)) { count(result, 'already-sent'); continue }
+    if (options.limit !== undefined && tried >= options.limit) { count(result, 'next-run'); continue }
+    if (failuresInARow >= ANNOUNCE_MAX_FAILURES_IN_A_ROW) { count(result, 'stopped-after-failures'); continue }
     result.considered++
-    const log = await deps.log(profile.id)
-    if (log === null) { count(result, 'no-log-table'); return result }
-    const key = `announce:${campaign}`
-    if (log.some(row => row.dedupe_key === key)) { count(result, 'already-sent'); continue }
-    await deliver(deps, { userId: profile.id, email: profile.email! }, template, { ...vars }, { book_id: null, dedupe_key: key, meta: { campaign, omitted: omitFeatures } }, result, { omitFeatures, unsubscribe, senderName })
+    if (!sentBefore) {
+      const log = await deps.log(profile.id)
+      if (log === null) { count(result, 'no-log-table'); return result }
+      if (log.some(row => row.dedupe_key === key)) { count(result, 'already-sent'); continue }
+    }
+    tried++
+    const before = result.skipped['send-failed'] ?? 0
+    const ok = await deliver(deps, { userId: profile.id, email: profile.email! }, template, { ...vars }, { book_id: null, dedupe_key: key, meta: { campaign, omitted: omitFeatures } }, result, { omitFeatures, unsubscribe, senderName })
+    failuresInARow = ok ? 0 : (result.skipped['send-failed'] ?? 0) > before ? failuresInARow + 1 : failuresInARow
   }
   return result
 }

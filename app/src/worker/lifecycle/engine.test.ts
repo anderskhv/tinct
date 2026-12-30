@@ -440,10 +440,13 @@ describe('new-design announcement (new-design-2026-12)', () => {
       reader(9, { email: ' Reader1@Inbox.DK ' }), // the same address as reader 1
       reader(10, { email: null }),
       reader(11, { email: 'not an address' }),
+      reader(12, { email: 'tinct4@fastmail.com' }), // a test alias
+      reader(13, { email: 'shared@inbox.dk' }),
+      reader(14, { email: 'Shared@Inbox.dk', email_opt_out_at: optOut }), // the same address unsubscribed on another account
     ]
     const { recipients, excluded } = announcementRecipients(people)
     expect(recipients.map(p => p.id)).toEqual([id(1), id(2), id(5)])
-    expect(excluded).toEqual({ 'unsubscribed': 2, 'test-account': 3, 'duplicate-email': 1, 'no-email': 1, 'invalid-email': 1 })
+    expect(excluded).toEqual({ 'unsubscribed': 4, 'test-account': 4, 'duplicate-email': 1, 'no-email': 1, 'invalid-email': 1 })
     expect(profileUnsubscribed(reader(3, { email_opt_out_at: optOut }))).toBe(true)
     expect(profileUnsubscribed(reader(1))).toBe(false)
   })
@@ -483,12 +486,14 @@ describe('new-design announcement (new-design-2026-12)', () => {
   })
 
   it('reaches a reader only when the allowlist names the template; test addresses always', async () => {
-    for (const [list, expected] of [['', ['tinct7@fastmail.com']], ['trial-ending', ['tinct7@fastmail.com']], ['trial-ending, new-design-2026-12', ['reader1@inbox.dk', 'tinct7@fastmail.com']]] as const) {
+    for (const [list, expected] of [['', []], ['trial-ending', []], ['trial-ending, new-design-2026-12', ['reader1@inbox.dk']]] as const) {
       const env = { LIFECYCLE_ALLOWED_TEMPLATES: list }
       const { deps, outbox } = harness({ now: () => NOW_DEC, isRecipientAllowed: () => true, templateAllowed: (template, email) => lifecycleTemplateAllowed(env, template, email) })
       const result = await runAnnouncement(deps, [reader(1), profile({ id: id(2) })], 'new-design-2026-12', [])
       expect(outbox.map(email => email.to)).toEqual(expected)
-      if (expected.length === 1) expect(result.skipped['template-off']).toBe(1)
+      // The test alias is a test account: never in the real send.
+      expect(result.skipped['test-account']).toBe(1)
+      if (expected.length === 0) expect(result.skipped['template-off']).toBe(1)
     }
   })
 
@@ -501,11 +506,40 @@ describe('new-design announcement (new-design-2026-12)', () => {
     expect(outbox.map(email => email.to)).toEqual([1, 2, 3, 4, 5].map(n => `reader${n}@inbox.dk`))
   })
 
-  it('the old announce campaign also skips the unsubscribed and keeps its service footer', async () => {
+  it('the old announce service notice (a privacy update) keeps its rule: it is not held back by unsubscribing', async () => {
     const { deps, outbox } = harness()
-    const result = await runAnnouncement(deps, [profile({ email_opt_in: false, email_opt_out_at: new Date(NOW - DAY).toISOString() })], 'add-any-book-2026-10', [])
-    expect(result.skipped.unsubscribed).toBe(1)
+    await runAnnouncement(deps, [profile({ email_opt_in: false, email_opt_out_at: new Date(NOW - DAY).toISOString() })], 'add-any-book-2026-10', [])
+    expect(outbox).toHaveLength(1)
+    expect(outbox[0].headers).toBeUndefined()
+  })
+
+  it('the owner test goes to the given owner even if they are a test address or unsubscribed', async () => {
+    const { deps, outbox } = harness({ now: () => NOW_DEC })
+    const result = await runAnnouncement(deps, [profile({ email_opt_out_at: new Date(NOW_DEC - DAY).toISOString(), email_opt_in: false })], 'new-design-2026-12', [], { ownerTest: true })
+    expect(result.sent).toHaveLength(1)
+    expect(outbox[0].to).toBe('tinct7@fastmail.com')
+  })
+
+  it('reads who already has it once (sentKey) instead of every reader\'s log, and stops after 3 failed sends in a row', async () => {
+    const logRead = vi.fn(async () => [])
+    let attempts = 0
+    const { deps, outbox } = harness({
+      now: () => NOW_DEC,
+      isRecipientAllowed: () => true,
+      sentKey: async key => key === 'announce:new-design-2026-12' ? new Set([id(1)]) : new Set(),
+      log: logRead,
+      send: async () => { attempts++; return false },
+    })
+    const result = await runAnnouncement(deps, [1, 2, 3, 4, 5, 6].map(n => reader(n)), 'new-design-2026-12', [], { limit: 60 })
+    expect(logRead).not.toHaveBeenCalled()
+    expect(result.skipped['already-sent']).toBe(1)
+    expect(attempts).toBe(3)
+    expect(result.skipped['send-failed']).toBe(3)
+    expect(result.skipped['stopped-after-failures']).toBe(2)
     expect(outbox).toEqual([])
+    const unreadable = harness({ now: () => NOW_DEC, isRecipientAllowed: () => true, sentKey: async () => null })
+    expect((await runAnnouncement(unreadable.deps, [reader(1)], 'new-design-2026-12', [])).skipped['no-log-table']).toBe(1)
+    expect(unreadable.outbox).toEqual([])
   })
 
   it('the template allowlist also holds back the sweeps\' emails (welcome) for a real reader', async () => {

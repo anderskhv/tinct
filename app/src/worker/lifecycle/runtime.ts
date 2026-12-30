@@ -203,6 +203,15 @@ export function createLifecycleDeps(env: LifecycleEnv, now: () => number = Date.
         return null
       }
     },
+    async sentKey(dedupeKey) {
+      try {
+        const res = await rest(env, `email_log?dedupe_key=eq.${encodeURIComponent(dedupeKey)}&select=user_id&limit=10000`)
+        if (!res.ok) { console.error('[lifecycle] email_log read failed', res.status); return null }
+        return new Set((await res.json() as Array<{ user_id: string }>).map(row => row.user_id))
+      } catch {
+        return null
+      }
+    },
     async reserve(userId, row) {
       try {
         const res = await rest(env, 'email_log?on_conflict=user_id,dedupe_key', {
@@ -269,7 +278,7 @@ export async function runAnnouncementCron(env: LifecycleEnv, now: () => number =
     // Only the owner can receive it, so it needs no allowlist entry.
     const ownerEmail = owner.email!.trim().toLowerCase()
     const deps = { ...createLifecycleDeps(env, now), replyTo, isRecipientAllowed: (email: string) => email.trim().toLowerCase() === ownerEmail, templateAllowed: () => true }
-    const result = await runAnnouncement(deps, [owner], campaign, [])
+    const result = await runAnnouncement(deps, [owner], campaign, [], { ownerTest: true })
     console.log(JSON.stringify({ event: 'lifecycle_owner_test', campaign, sent: result.sent.length, at: result.sent.length ? new Date(now()).toISOString() : undefined, skipped: result.skipped }))
   }
   for (const campaign of campaignList(env.LIFECYCLE_ANNOUNCE)) {

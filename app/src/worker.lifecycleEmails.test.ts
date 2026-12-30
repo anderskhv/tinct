@@ -204,6 +204,7 @@ describe('announcement switches (new-design-2026-12)', () => {
       if (url.includes('/rest/v1/profiles?id=eq.')) return json(profiles.filter(p => url.includes(`id=eq.${p.id}`)))
       if (url.includes('/rest/v1/profiles?')) return json(profiles)
       if (url.includes('/rest/v1/email_log?user_id=eq.')) return json(log.filter(row => url.includes(`user_id=eq.${row.user_id}`)))
+      if (url.includes('/rest/v1/email_log?dedupe_key=eq.')) return json(log.filter(row => url.includes(`dedupe_key=eq.${encodeURIComponent(String(row.dedupe_key))}`)).map(row => ({ user_id: row.user_id })))
       if (url.includes('/rest/v1/email_log?on_conflict')) {
         const row = JSON.parse(String(init?.body))
         if (log.some(entry => entry.user_id === row.user_id && entry.dedupe_key === row.dedupe_key)) return json([])
