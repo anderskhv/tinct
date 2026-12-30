@@ -399,6 +399,21 @@
   overflow-wrap: anywhere;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-ask-inline .nr-ask { margin-top: 8px; }
+/* On the upright iPad's centred page the card is held under the room over the keyboard (NrNoteCard sets its max-height):
+   a column in which the note and the Ask thread give way and scroll, so the head, the tools row and the Ask field stay
+   whole inside it and nothing spills out under the keyboard (second review of #1227). Not by scrolling the card: its
+   point and paper are drawn by .nr-card-arrow and would be cut. The inline Ask's own box steps aside so its thread and
+   field are the column's own items; its rule is drawn by its ::before, at the same place. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread { display: flex; flex-direction: column; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > :is(.nr-card-head, .nr-note-tools) { flex-shrink: 0; }
+/* A column keeps margins apart: the head's 4 px (the slip's, markingTools.css), which the note's 26 px took in before,
+   is dropped so nothing moves. */
+[data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-card.nr-note-card.is-spread > .nr-card-head.nr-card-head { margin-bottom: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > .nr-note-body { flex: 0 1 auto; min-height: 0; overscroll-behavior: contain; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > .nr-note-ask-inline { display: contents; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > .nr-note-ask-inline > * { flex-shrink: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > .nr-note-ask-inline::before { content: ""; display: block; flex-shrink: 0; margin: 10px 0; border-top: 1px solid var(--nr-label-line); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > .nr-note-ask-inline > .nr-note-turns { flex: 0 1 auto; min-height: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-margin .nr-card-arrow,
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card.is-phone .nr-card-arrow { display: none; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-phone {

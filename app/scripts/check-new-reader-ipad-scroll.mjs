@@ -93,6 +93,86 @@ async function checkNewNote(browser) {
   await context.close()
 }
 
+// A note taller than the room over the keyboard (a long note with its inline Ask open and answered, the visual viewport
+// 430 px high): the card stays within the room, nothing spills out of it under the keyboard, the Ask field and the
+// tools row are whole and uncovered, and every part of the card can be scrolled to (second review of #1227).
+async function checkTallNote(browser) {
+  const context = await readerContext(browser, server.origin, {
+    phone: true, viewport, scale: 1, userAgent: devices['iPad Pro 11'].userAgent,
+    init: { handoff: handoffAt('moby-dick', 1, 3) },
+  })
+  const answer = 'The narrator turns to the sea whenever the land grows grim. '.repeat(30)
+  const stream = `data: ${JSON.stringify({ type: 'content_block_delta', delta: { type: 'text_delta', text: answer } })}\n\ndata: ${JSON.stringify({ type: 'message_stop' })}\n\n`
+  await context.route(/\/api\/(lab-)?chat(\?|$)/, route => route.fulfill({ status: 200, contentType: 'text/event-stream', body: stream }))
+  const page = await context.newPage()
+  await page.goto(`${server.origin}/reader?view=margin&newReader=1&sharedReader=1`)
+  await readerReady(page)
+  await page.evaluate(() => document.fonts.ready)
+  await page.waitForSelector('.lab[data-place="3:0"]')
+  await page.evaluate(async () => {
+    const words = [...document.querySelectorAll('.continuous-reader [data-testid="lab-word"]')]
+      .map(word => word.getClientRects()[0]).filter(box => box && box.width > 8 && box.y > innerHeight * .4 && box.bottom < innerHeight - 50)
+    const target = document.elementFromPoint(words[0].left + 4, words[0].top + 8)
+    const press = (type, box) => target.dispatchEvent(new PointerEvent('pointer' + type, {
+      bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true,
+      clientX: box.left + 4, clientY: box.top + 8, button: type === 'move' ? -1 : 0, buttons: type === 'up' ? 0 : 1,
+    }))
+    press('down', words[0])
+    await new Promise(resolve => setTimeout(resolve, 720))
+    press('move', words[4])
+    await new Promise(resolve => setTimeout(resolve, 100))
+    press('up', words[4])
+  })
+  await page.getByTestId('nr-selection-note').tap()
+  const card = page.locator('.nr-note-card')
+  await card.locator('.nr-note-input').fill('Why does the narrator go to sea, and what does the water promise him? '.repeat(24))
+  await page.evaluate(() => {
+    Object.defineProperty(visualViewport, 'height', { value: 430, configurable: true })
+    visualViewport.dispatchEvent(new Event('resize'))
+  })
+  await card.locator('[data-testid="nr-note-tool"][data-tool="ask"]').tap()
+  const field = card.locator('.nr-note-ask-inline .nr-ask-input')
+  await field.fill('What does the sea stand for here?')
+  await field.press('Enter')
+  await card.locator('.nr-note-turns').getByText(/turns to the sea/).first().waitFor({ timeout: 8000 })
+  await page.waitForTimeout(800)
+  const fits = () => page.evaluate(() => {
+    const card = document.querySelector('.nr-note-card')
+    const room = { top: (document.querySelector('[data-testid="nr-header"]')?.getBoundingClientRect().bottom ?? 0), bottom: visualViewport.height }
+    const box = card.getBoundingClientRect()
+    const whole = selector => {
+      const el = card.querySelector(selector), r = el.getBoundingClientRect()
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      return r.height > 0 && r.top >= box.top - .5 && r.bottom <= box.bottom + .5 && r.top >= room.top && r.bottom <= room.bottom && !!hit && el.contains(hit)
+    }
+    const scrolls = el => /auto|scroll/.test(getComputedStyle(el).overflowY)
+    // Everything inside the card is in its box, or in a scrolling part of it that is itself in the box.
+    const regions = [card, ...card.querySelectorAll('*')].filter(el => scrolls(el) && el.scrollHeight > el.clientHeight + 1)
+    // Nothing outside those parts stands past the card's edges (its point, drawn by .nr-card-arrow, is meant to).
+    const spills = [...card.querySelectorAll('*')]
+      .filter(el => !el.closest('.nr-card-arrow') && !regions.some(region => region !== el && region.contains(el)))
+      .some(el => { const r = el.getBoundingClientRect(); return r.height > 0 && (r.top < box.top - .5 || r.bottom > box.bottom + .5) })
+    const reach = regions.map(el => {
+      const r = el.getBoundingClientRect(), inside = r.top >= box.top - .5 && r.bottom <= box.bottom + .5
+      const top = el.scrollTop; el.scrollTop = el.scrollHeight
+      const end = el.scrollTop + el.clientHeight >= el.scrollHeight - 1
+      el.scrollTop = 0; const start = el.scrollTop === 0; el.scrollTop = top
+      // A part that gives way still shows a few lines of itself, not a sliver.
+      return { cls: el.className, inside, end, start, shown: el.clientHeight >= 40 }
+    })
+    return { box: { top: Math.round(box.top), bottom: Math.round(box.bottom) }, room, spills, field: whole('.nr-note-ask-inline .nr-ask'), tools: whole('.nr-note-tools'),
+      head: whole('.nr-card-head'), reach, ok: box.top >= room.top && box.bottom <= room.bottom + .5 && !spills && reach.every(item => item.inside && item.end && item.start && item.shown) }
+  })
+  const got = await fits()
+  assert(got.ok, `the tall note stays in the room over the keyboard, and every part of it can be scrolled to: ${JSON.stringify(got)}`)
+  assert(got.field && got.tools && got.head, `the Ask field, the tools row and the head are whole above the keyboard: ${JSON.stringify(got)}`)
+  await page.evaluate(() => {
+    delete visualViewport.height
+    visualViewport.dispatchEvent(new Event('resize'))
+  })
+  await context.close()
+}
+
 async function checkRestoredWord(browser) {
   const context = await readerContext(browser, server.origin, {
     phone: true, viewport, scale: 1, userAgent: devices['iPad Pro 11'].userAgent,
@@ -227,6 +307,6 @@ async function check(browser) {
 try {
   for (const engine of [chromium, webkit]) {
     const browser = await engine.launch({ headless: true, args: engine === chromium ? ['--mute-audio'] : [] })
-    try { await checkSummaryField(browser); await checkNewNote(browser); await checkRestoredWord(browser); await check(browser) } finally { await browser.close() }
+    try { await checkSummaryField(browser); await checkNewNote(browser); await checkTallNote(browser); await checkRestoredWord(browser); await check(browser) } finally { await browser.close() }
   }
 } finally { server.close() }
