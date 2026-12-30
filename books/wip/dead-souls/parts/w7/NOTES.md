@@ -169,3 +169,58 @@ GATE PASS
 ```
 
 The first full draft scored 0.770 (FAIL); the ten longest paragraphs of ch 12 and ten of ch 13 were rewritten more freely (same content, new sentences) and the gate re-run. Re-read after the gate: first three, a middle stretch (12:38–44, 13:40–51) and last three paragraphs of each chapter against Garnett.
+
+## modern-da
+
+Translated paragraph by paragraph from the accepted modern-en above (gate PASS); Garnett for tone; the Russian early redaction (az.lib.ru text_0145, cp1251) consulted for forms of address. Chapter titles «Anden del, kapitel 1/2», section «Anden del» (to harmonise with the other workers' Part Two titles).
+
+### Address (du/De)
+
+- Tjitjikov ↔ Tentetnikov, Tjitjikov → the general, Tjitjikov → Ulinka («Deres Excellence», as Garnett's "your Excellency"): De throughout.
+- The general → Tjitjikov: De until the dinner invitation (13:63), then **du** from 13:67 («Du tillader vel, at jeg klæder om …»), following the Russian («Ты мне позволишь одеваться при тебе?», later «Ну, брат, извини», «тебе мертвых душ»). The switch is Gogol's irony after the "thou" quarrel; keep it.
+- The general's "thou" to Tentetnikov (12:44, 12:59–68): rendered «du» / «sagde du til ham»; Tentetnikov's reply to the general in De.
+- Uncle Onufrij → nephew: du; nephew → uncle: De (12:31–33).
+- Peasants, the old nurse and the husbands → the master: du (Russian folk «ты»; 12:36, 12:38). Officials → the German steward: du; the steward → the officials: «de herrer»; the steward → officials as a group (his invitation): I.
+- Grigorij ↔ Perfiljevna: du. Ulinka ↔ her father: du. The general → his valet: du.
+
+### Glossary additions (English → Danish)
+
+| modern-en | modern-da |
+|---|---|
+| Mihailo | Mikhajlo |
+| Grigory | Grigorij |
+| Perfilyevna | Perfiljevna |
+| Alexandr Petrovitch | Aleksandr Petrovitj |
+| Fyodor Ivanovitch ("Fedka, the Bun") | Fjodor Ivanovitj («Fedka, Bollen») |
+| Onufry Ivanovitch | Onufrij Ivanovitj |
+| Fyodor Fyodorovitch Lyenitsyn | Fjodor Fjodorovitj Lenitsyn |
+| Countess Boldyrev; Princess Yuzyakin | grevinde Boldyrev; fyrstinde Jusjakin |
+| Uncle Pimen; the "Akulka" tavern | onkel Pimen; kroen »Akulka« |
+| Assessor (the bay trace horse); "the rascally horse" | Assessoren; »det skurkagtige øg« |
+| Kostroma, Yaroslavl, Nizhni | Kostroma, Jaroslavl, Nizjnij |
+| Prince Gukzovsky; Count Trehmetyev | fyrst Gukzovskij; grev Trekhmetjev |
+| collegiate secretary | kollegiesekretær |
+| actual civil councillor (Onufry) | virkelig statsråd (glossary) |
+| civil councillor (Tchitchikov's dream rank) | statsråd (glossary "state councillor") |
+| cantonist | kantonist |
+| "Love us dirty, for anyone will love us clean" | »Elsk os beskidte, for rene vil enhver elske os« |
+| "Forward!" | »Fremad!« |
+| your Excellency / his Excellency | Deres Excellence / hans Excellence |
+| police captain | politikaptajnen (glossary) |
+| eau-de-Cologne | eau de Cologne |
+| miles (eight, eight hundred, twenty thousand) | mil (loose distances, per glossary) |
+
+### Checker
+
+```
+$ python3 -I books/tools/check-modern-da.py parts/w7/modern-en.json parts/w7/modern-da.json
+ch 12: ok
+ch 13: ok
+```
+
+A read-only sentence-length count found three sentences over 60 words (12:41, 12:61, 13:0); each was split; none remains.
+
+### Open questions for the Danish review
+
+- 12:39 "martin" (Garnett; kept in modern-en): Danish «svale» follows modern-en. The Russian has «мартын», a gull («måge»); the reviewer may prefer «måge» on the Russian's authority, and modern-en "martin" may then want a harmonising note.
+- 12:36 «Vores døde herre»: follows the printed "dead master" (see original-en notes); if the integration step decides "dead" is a misprint for "dear", both modern editions change («kære herre»).
