@@ -1247,6 +1247,9 @@ jobs:
       - name: A book tapped on the shelf saves the place from the first page read, and reopens there (Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-shelf-place.mjs
+      - name: A book taken off the shelf opens as a new book from the library and links, /reader does not continue it; Contents and Notebook keep what was read (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-removed-book-starts-fresh.mjs
       - name: On a phone the own book read last opens first; one read on another device is offered, never jumped to (Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-own-book-first-phone.mjs

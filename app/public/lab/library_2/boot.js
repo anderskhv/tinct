@@ -260,7 +260,16 @@ try {
     const place = position?.books?.[position.lastSettledBookId];
     const at = Math.max(position?.lastSettledAt || 0, place?.updatedAt || 0), now = Date.now();
     const recent = Number.isFinite(at) && at > 0 && at <= now && now - at <= 3 * 24 * 60 * 60 * 1000;
-    if (userId && position?.owner === userId && typeof place?.bookId === 'string' && place.bookId && recent) {
+    // A book taken off My shelf since it was read is not continued: the library shows (src/preReader/shelfFreshStart.ts,
+    // the same rule: a removal with a known time, not ahead of this clock, at least as new as the reading).
+    let removed = false;
+    try {
+      const shelf = JSON.parse(localStorage.getItem('tinct:library-2-saved:' + userId) || 'null');
+      const item = shelf && shelf.items && typeof place?.bookId === 'string' ? shelf.items[place.bookId] : null;
+      const off = item && item.saved === false ? Number(item.at) || 0 : 0;
+      removed = off > 0 && off <= now && off >= at;
+    } catch {}
+    if (userId && position?.owner === userId && typeof place?.bookId === 'string' && place.bookId && recent && !removed) {
       try { sessionStorage.setItem('tinct:lab-reader-origin', JSON.stringify({v:1,bookId:place.bookId,at:now})); } catch {}
       document.documentElement.style.visibility = 'hidden';
       // Home resumes before the library applies the device switch. Forward explicit
