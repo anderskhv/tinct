@@ -1,8 +1,11 @@
 /**
  * Continue opens the latest thing read on any device: a Tinct book or the
- * reader's own PDF/EPUB (Anders, option A, 19 Oct 2026). Desktop only for now
- * ("wait with phone in general"): on a phone this module decides nothing and
- * reads nothing, so the phone's /reader stays exactly as it was.
+ * reader's own PDF/EPUB (Anders, option A, 19 Oct 2026). This module decides
+ * for the desktop; on a phone it decides nothing and reads nothing. Phones and
+ * the native app open the own book read last on this device since 30 Dec 2026
+ * (Anders: "yes, lets also open personal books first on phones", reversing
+ * "wait with phone in general" for this behaviour), and only offer one read on
+ * another device: lab/phoneOwnStart.ts, which reuses the choice below.
  *
  * `/reader` with no book resumes the registered book the account settled in
  * last (useLabPositionSync bootLabReading merges this device's record with the

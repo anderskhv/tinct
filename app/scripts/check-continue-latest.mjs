@@ -8,7 +8,8 @@
 //   2. goes to the library: the PDF leads from the first paint and Continue opens it;
 //      "Also reading" names the registered book beside Continue;
 //   3. opens /reader with no book: the PDF's viewer opens instead, before the reader paints;
-//   4. on a phone (390×844) the same /reader stays the reader, as today.
+//   4. on a phone (390×844) the same /reader opens the PDF too, decided on the phone's own records (owner ruling,
+//      30 Dec 2026); with the registered book read later it stays the reader and asks the account in the background.
 // Cross-device (bug in #492): the Bible read on the phone five minutes ago (the account's
 // /api/lab-position, mocked), the PDF twenty minutes ago and the registered book here thirty:
 //   5. /reader with no book stays the reader and lands on the phone's chapter, paragraph and
@@ -203,22 +204,37 @@ const check = (name, ok, detail = '') => { results.push({ name, ok }); console.l
   }
 }
 
-// ---- Phone: today's behaviour ----
-{
+// ---- Phone: the own book read last opens first (owner ruling, 30 Dec 2026: "yes, lets also open personal books
+// first on phones"; lab/phoneOwnStart.ts). Only this phone's records decide, so the page opens the own book before any
+// request for the account's own-book places; when the registered book was read later, the reader opens as before and
+// the account's own places are asked for in the background (a newer one from another device is only offered). ----
+for (const ownLater of [true, false]) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block' })
   const log = []
   await serve(context, log)
   const page = await context.newPage()
+  page.on('framenavigated', frame => { if (frame === page.mainFrame()) log.push(`NAV ${new URL(frame.url()).pathname}${new URL(frame.url()).search}`) })
   await seed(page, Date.now() - 10 * 60 * 1000)
-  // The PDF read just now on this phone (its place is newer than the registered book's).
-  await page.evaluate(hex => localStorage.setItem('tinct-addbook:pos:pdf:' + hex, JSON.stringify({ page: 2, frac: 0.2, pages: 3, at: Date.now() })), HEX)
+  // The PDF read on this phone: just now (newer than the registered book), or an hour ago (older).
+  await page.evaluate(({ hex, at }) => localStorage.setItem('tinct-addbook:pos:pdf:' + hex, JSON.stringify({ page: 2, frac: 0.2, pages: 3, at })), { hex: HEX, at: ownLater ? Date.now() : Date.now() - 60 * 60 * 1000 })
+  log.length = 0
   await page.goto(`${origin}/reader`, { waitUntil: 'domcontentloaded' })
-  await page.waitForSelector('[data-testid="lab-root"]', { timeout: 45000 })
-  await page.waitForTimeout(2500)
-  const at = new URL(page.url())
-  check('phone: /reader stays the reader', at.pathname === '/reader' && !at.searchParams.has('userBook'), page.url().replace(origin, ''))
-  check('phone: the account is not asked for own-book places at boot', !log.includes('GET /api/user-books/places'))
-  if (shots) await page.screenshot({ path: path.join(shots, 'phone-reader.png') })
+  if (ownLater) {
+    await page.waitForURL(url => url.searchParams.get('userBook') === HEX, { timeout: 20000 }).catch(() => {})
+    const at = new URL(page.url())
+    check('phone: /reader opens the own PDF read after the registered book', at.pathname === '/reader' && at.searchParams.get('userBook') === HEX, page.url().replace(origin, ''))
+    const opened = log.findIndex(entry => entry.startsWith('NAV ') && entry.includes(`userBook=${HEX}`))
+    const asked = log.indexOf('GET /api/user-books/places')
+    check('phone: decided before any request for the account\'s own-book places', opened >= 0 && (asked < 0 || asked > opened), JSON.stringify(log.slice(0, 12)))
+    if (shots) await page.screenshot({ path: path.join(shots, 'phone-own-book.png') })
+  } else {
+    await page.waitForSelector('[data-testid="lab-root"]', { timeout: 45000 })
+    await page.waitForTimeout(2500)
+    const at = new URL(page.url())
+    check('phone: the registered book read later keeps /reader the reader', at.pathname === '/reader' && !at.searchParams.has('userBook'), page.url().replace(origin, ''))
+    check('phone: the account\'s own-book places are asked for in the background', log.includes('GET /api/user-books/places'), JSON.stringify(log.slice(0, 12)))
+    if (shots) await page.screenshot({ path: path.join(shots, 'phone-reader.png') })
+  }
   await context.close()
 }
 

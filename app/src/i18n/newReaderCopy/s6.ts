@@ -28,6 +28,9 @@ export const NR_COPY_S6 = {
   'nr.place.continueFrom': { en: 'Continue from {place}', da: 'Fortsæt fra {place}' },
   'nr.place.chapter': { en: 'chapter {n}', da: 'kapitel {n}' },
   'nr.place.further': { en: 'Further on this device', da: 'Længere fremme på denne enhed' },
+  // An own book read on another device after this one's place (lab/phoneOwnStart.ts, 30 Dec 2026): offered, never followed.
+  'nr.place.ownElsewhere': { en: 'Newer on another device', da: 'Nyere på en anden enhed' },
+  'nr.place.continueOwn': { en: 'Continue your book', da: 'Fortsæt din bog' },
   'nr.place.lastPosition': { en: 'Continue from last position', da: 'Fortsæt fra seneste sted' },
   'nr.place.backToReading': { en: 'Back to reading', da: 'Tilbage til læsningen' },
   'nr.place.welcomeBack': { en: 'Welcome back', da: 'Velkommen tilbage' },
