@@ -29,29 +29,17 @@ describe('edition reading guidance', () => {
 })
 
 // Anders, 30 Dec 2026: "what's not AI written is normally also difficulty tagged … lets make sure it all is". Every
-// registered edition resolves to a rating; Tinct's AI editions by Modern English's. These have no rating anywhere in
-// the repository (no review in editionDifficulty.ts, no book-level value, no original-en to borrow from), so they are
-// named here rather than guessed. The list must only shrink: a new unrated edition, or a gap that gains a rating and
-// stays listed, fails.
-const UNRATED: readonly string[] = [
-  'to-the-lighthouse:original-en', 'bible:bsb-en', 'bible:webc-en', 'alice-in-wonderland:original-en',
-  'wuthering-heights:original-en', 'middlemarch:original-en', 'sense-and-sensibility:original-en',
-  'the-sovereign-child:original-en', 'lords-of-the-cosmos:original-en', 'bold-conjectures-volume-1:original-en',
-  'bold-conjectures-volume-2:original-en', 'the-farthest-reaches:original-en', 'grimms-fairy-tales:original-en',
-  'arabian-nights:original-en', 'odyssey-for-boys-and-girls:original-en', 'iliad-for-boys-and-girls:original-en',
-  'merry-adventures-of-robin-hood:original-en', 'wonder-book-and-tanglewood-tales:original-en',
-  'beautiful-stories-from-shakespeare:original-en', 'wind-in-the-willows:original-en',
-  'story-of-king-arthur-and-his-knights:original-en', 'the-secret-garden:original-en',
-]
+// registered edition resolves to a rating; Tinct's AI editions by Modern English's. The last 22 gaps were reviewed the
+// same day (editionDifficulty.ts), so there are no exceptions: a new edition without a rating fails here.
 describe('every registered edition is rated', () => {
-  it('rates every edition in every language, originals and AI editions alike, except the named gaps', () => {
+  it('rates every edition in every language, originals and AI editions alike, with no exceptions', () => {
     const unrated: string[] = []
     for (const book of BOOKS) for (const each of book.editions) {
       const rating = editionDifficulty(book.id, each)
       if (!rating) unrated.push(book.id + ':' + each.key)
       if (each.style === 'modern') expect(rating, book.id + ':' + each.key).toBe(editionDifficulty(book.id, edition('modern-en')))
     }
-    expect(unrated).toEqual(UNRATED)
+    expect(unrated).toEqual([])
   })
   it('rates the originals in other languages from their own review', () => {
     for (const book of BOOKS) for (const each of book.editions) {
