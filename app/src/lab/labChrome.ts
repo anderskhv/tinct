@@ -1416,7 +1416,11 @@ export function labSelectionEdgeDirection(
     if (clientX < middle && clientY < Math.max(bounds.top + zonePx, text.top)) return -1
     return null
   }
-  return clientY >= bounds.bottom - zonePx ? 1 : clientY <= bounds.top + zonePx ? -1 : null
+  // A single page turns at its foot and head, but never over its lines: with `text`, only past the last line or above
+  // the first (owner, 30 Dec 2026: a selection let go on the first line of the page it had been carried to turned back).
+  if (clientY >= Math.max(bounds.bottom - zonePx, text ? text.bottom : -Infinity)) return 1
+  if (clientY <= Math.min(bounds.top + zonePx, text ? text.top : Infinity)) return -1
+  return null
 }
 
 /**

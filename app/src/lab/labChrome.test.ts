@@ -230,6 +230,22 @@ describe('selection drags never turn the page by accident', () => {
     expect(labSelectionEdgeDirection(900, 800, spread, true, 32)).toBeNull()
     expect(labSelectionEdgeArmedAt(900, 780, spread, true, 32, text)).toBe(true)
   })
+  it('turns a single page only above its first line and below its last, never over the lines', () => {
+    // Owner, 30 Dec 2026, iPhone, Revelation 19: a selection carried onto the next page and let go on its first line
+    // turned the page back.
+    const text = { top: 101, bottom: 770 }
+    expect(labSelectionEdgeDirection(200, 110, page, false, 32, text)).toBeNull()
+    expect(labSelectionEdgeDirection(200, 100, page, false, 32, text)).toBe(-1)
+    expect(labSelectionEdgeDirection(200, 60, page, false, 32, text)).toBe(-1)
+    expect(labSelectionEdgeDirection(200, 790, page, false, 32, text)).toBe(1)
+    expect(labSelectionEdgeDirection(200, 840, page, false, 32, text)).toBe(1)
+    // A page whose last line runs into the foot: only below it.
+    expect(labSelectionEdgeDirection(200, 790, page, false, 32, { top: 101, bottom: 795 })).toBeNull()
+    expect(labSelectionEdgeDirection(200, 796, page, false, 32, { top: 101, bottom: 795 })).toBe(1)
+    // A chapter's first page: the heading above the first line still turns back, as before.
+    expect(labSelectionEdgeDirection(200, 120, page, false, 32, { top: 240, bottom: 770 })).toBe(-1)
+    expect(labSelectionEdgeArmedAt(80, 110, page, false, 32, text)).toBe(true)
+  })
   it('does not arm the edge hold for a selection that starts inside a page-turn zone', () => {
     // Esther 10, 2026-10-07: long-press on the page's first word, drag right.
     expect(labSelectionEdgeArmedAt(80, 110, page, false, 32)).toBe(false)
