@@ -807,67 +807,6 @@ describe('Grok narration rollout', () => {
     expect((await ensure(h, catholic)).status).toBe(200)
     expect(h.fish.calls).toHaveLength(1)
   })
-  describe('chapter announcements', () => {
-    function novelHarness() {
-      const result = grokHarness()
-      result.h.env.ASSETS = { fetch: async (request: Request) => {
-        const path = new URL(request.url).pathname
-        if (path === '/data/editions/moby-dick-original-en.json') {
-          return Response.json({ chapters: [
-            { number: 1, title: 'CHAPTER I. LOOMINGS.', paragraphs: ['Call me Ishmael.'] },
-            { number: 2, title: 'Chapter 2 — The Carpet-Bag', paragraphs: ['THE CARPET-BAG. I stuffed a shirt or two into my old carpet-bag.'] },
-          ] })
-        }
-        if (path === '/data/editions/anna-karenina-modern-en.json' || path === '/data/editions/war-and-peace-modern-en.json') {
-          return Response.json({ chapters: [{ number: 1, title: 'Chapter 1', paragraphs: ['Happy families are all alike.'] }] })
-        }
-        if (path === '/data/editions/bible-web-en.json') {
-          return Response.json({ chapters: [{ number: 50, title: 'Genesis 50', paragraphs: ['End.'] }, { number: 51, title: 'Exodus 1', paragraphs: ['Now these are the names.'] }] })
-        }
-        return new Response('Not found', { status: 404 })
-      } }
-      return result
-    }
-    const announce = { bookId: 'moby-dick', editionKey: 'original-en', chapter: 1, voice: 'f', mode: 'next', kind: 'chapter-announcement', paragraphs: [{ index: 0 }] }
-    it('builds its words on the server from the chapter list, and keeps them out of the chapter’s own maps', async () => {
-      const { h } = novelHarness()
-      const result = await ensure(h, { ...announce, text: 'Say something else' })
-      expect(result.status).toBe(200)
-      expect(result.json.paragraphs[0]).toMatchObject({ paragraph: 0, status: 'ready', chunkCount: 1 })
-      expect(JSON.parse(h.fish.calls[0].body).text).toBe('Chapter 1. Loomings.')
-      expect(h.env.AUDIO_BUCKET.store.has(narrationMapKey('moby-dick', 'original-en', 1, 'f', 0, 'grok'))).toBe(false)
-      expect([...h.env.AUDIO_BUCKET.store.keys()].some(key => key.startsWith('narration/grok/announcements/chapter/v1/en/f/'))).toBe(true)
-      // The text already says the title: only the number.
-      await ensure(h, { ...announce, chapter: 2 })
-      expect(JSON.parse(h.fish.calls[1].body).text).toBe('Chapter 2.')
-    })
-    it('makes identical words once per language and voice, whichever book', async () => {
-      const { h, reservations } = novelHarness()
-      expect((await ensure(h, { ...announce, bookId: 'anna-karenina', editionKey: 'modern-en' })).json.paragraphs[0].status).toBe('ready')
-      expect((await ensure(h, { ...announce, bookId: 'war-and-peace', editionKey: 'modern-en' })).json.paragraphs[0].status).toBe('ready')
-      expect(h.fish.calls).toHaveLength(1)
-      expect(reservations).toHaveLength(1)
-      await ensure(h, { ...announce, bookId: 'war-and-peace', editionKey: 'modern-en', voice: 'm' })
-      expect(h.fish.calls).toHaveLength(2)
-    })
-    it('says "Exodus 1." in the Bible when jumped to, and only "Chapter 1." after the between-books line', async () => {
-      const { h } = novelHarness()
-      await ensure(h, { ...announce, bookId: 'bible', editionKey: 'web-en', chapter: 51 })
-      expect(JSON.parse(h.fish.calls[0].body).text).toBe('Exodus 1.')
-      await ensure(h, { ...announce, bookId: 'bible', editionKey: 'web-en', chapter: 51, after: 'book-transition' })
-      expect(JSON.parse(h.fish.calls[1].body).text).toBe('Chapter 1.')
-      expect((await ensure(h, { ...announce, bookId: 'bible', editionKey: 'web-en', chapter: 51, after: 'Say this' })).status).toBe(400)
-      expect(h.fish.calls).toHaveLength(2)
-    })
-    it('takes no words, and no other paragraph, from the request', async () => {
-      const { h } = novelHarness()
-      expect((await ensure(h, { ...announce, paragraphs: [{ index: 1 }] })).status).toBe(400)
-      expect((await ensure(h, { ...announce, paragraphs: [{ index: 0 }, { index: 1 }] })).status).toBe(400)
-      expect((await ensure(h, { ...announce, chapter: 9 })).status).toBe(404)
-      expect((await ensure(h, { ...announce, kind: 'free-text' })).status).toBe(400)
-      expect(h.fish.calls).toHaveLength(0)
-    })
-  })
   // Design change (Anders, 2026-11-06, after a Grok sample in Danish): the offered
   // Danish editions are narrated in Danish. Until then they were text-only and
   // the Worker refused them; these pin the new contract instead.

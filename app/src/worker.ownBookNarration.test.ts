@@ -424,35 +424,3 @@ describe('own-book narration: deletion', () => {
     expect(body.books.map(book => book.id).sort()).toEqual(['a'.repeat(32), 'c'.repeat(32)])
   })
 })
-
-describe('own-book narration: chapter announcements', () => {
-  const announce = (chapter: Record<string, unknown>, opening = 'It was a cold morning.') =>
-    ({ kind: 'chapter-announcement', chapter, opening, paragraphs: undefined, mode: 'next' })
-  it('builds the words on the server from the chapter’s number and title, and keeps them private like any own recording', async () => {
-    const w = setup()
-    const res = await ensure(w, announce({ number: 3, title: 'CHAPTER III. THE STORM' }))
-    expect(res.status).toBe(200)
-    expect(res.json.paragraphs[0]).toMatchObject({ paragraph: 0, status: 'ready', chunkCount: 1 })
-    expect(w.providerCalls).toEqual(['Chapter 3. The Storm.'])
-    expect(w.audio.writes).toEqual([])
-    expect([...w.userBooks.objects.keys()].some(key => key.startsWith(`u/${A}/narration/`))).toBe(true)
-    // The text already gives the title: only the number.
-    await ensure(w, announce({ number: 4, title: 'Chapter 4 — The Calm' }, 'THE CALM\nThe sea lay flat.'))
-    expect(w.providerCalls[1]).toBe('Chapter 4.')
-  })
-  it('counts against the reader’s own monthly limit', async () => {
-    const w = setup({ env: { OWN_BOOK_NARRATION_MONTHLY_USD: '0.0001' } })
-    const res = await ensure(w, announce({ number: 1, title: 'Chapter 1 — Loomings' }))
-    expect(res).toEqual({ status: 429, json: { error: 'Narration limit reached', reason: 'own_book_cap' } })
-    expect(w.providerCalls).toEqual([])
-  })
-  it('refuses a malformed request before any provider call', async () => {
-    const w = setup()
-    expect((await ensure(w, announce({ number: 0, title: 'Chapter' }))).status).toBe(400)
-    expect((await ensure(w, announce({ number: 1, title: 'x'.repeat(401) }))).status).toBe(400)
-    expect((await ensure(w, announce({ number: 1, title: 'Chapter 1' }, 'x'.repeat(601)))).status).toBe(400)
-    expect((await ensure(w, { kind: 'anything' })).status).toBe(400)
-    expect((await ensure(w, announce({ number: 1, title: 'Prologue' }, 'PROLOGUE. The stage is dark.'))).status).toBe(404)
-    expect(w.providerCalls).toEqual([])
-  })
-})

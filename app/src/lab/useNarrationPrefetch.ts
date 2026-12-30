@@ -47,12 +47,6 @@ export interface NarrationPrefetchInput {
   requestRef?: { current: number }
   /** Test seam. */
   ensureImpl?: typeof ensureNarration
-  /**
-   * The next chapter's spoken announcement ("Chapter 2. The Carpet-Bag."), asked for once, right after its first
-   * sentences' first answer, in the same request slot. A failure is not asked again; the chapter starts without it.
-   */
-  announce?: (chapter: number, signal: AbortSignal, token: string) => Promise<NarrationParagraphResult[]>
-  onAnnouncement?: (chapter: number, results: NarrationParagraphResult[]) => void
 }
 
 function readySecondsOf(results: Iterable<NarrationParagraphResult>): number {
@@ -82,8 +76,6 @@ function complete(results: NarrationParagraphResult[], indexes: number[]): boole
  */
 export function useNarrationPrefetch(input: NarrationPrefetchInput): void {
   const doneRef = useRef<Set<string>>(new Set())
-  /** Chapters whose announcement has been asked for (answered or failed). */
-  const announcedRef = useRef<Set<string>>(new Set())
   /** The next chapter whose opening is ready, and what is made of it: a pause does not end the rest. */
   const openedRef = useRef<{ key: string; known: Map<number, NarrationParagraphResult> } | null>(null)
   const inputRef = useRef(input)
@@ -152,21 +144,6 @@ export function useNarrationPrefetch(input: NarrationPrefetchInput): void {
         if (cancelled) return
         for (const result of results) known.set(result.paragraph, result)
         current.onPrepared?.(target, [...known.values()])
-        const announce = inputRef.current.announce
-        if (announce && !announcedRef.current.has(key)) {
-          announcedRef.current.add(key)
-          if (mark) mark.current = 1
-          try {
-            const cue = await announce(target, controller.signal, token)
-            if (!cancelled) inputRef.current.onAnnouncement?.(target, cue)
-          } catch (error) {
-            // Cut off by a tuple change: asked again with the chapter. Any other failure: the chapter starts without it.
-            if (cancelled) announcedRef.current.delete(key)
-            // Nothing to say for that chapter: known, so its start does not ask again.
-            else if ((error as { status?: number })?.status === 404) inputRef.current.onAnnouncement?.(target, [])
-          } finally { if (mark && !cancelled) mark.current = 0 }
-          if (cancelled) return
-        }
         // Generation alone does not warm the device's HTTP audio cache.
         // Download only the first two playable clips, without delaying rounds.
         const urls = results.flatMap(result => 'chunks' in result ? result.chunks : [])

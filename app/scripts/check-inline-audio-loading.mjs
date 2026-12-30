@@ -77,9 +77,7 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
       assert.equal(body.voice, voice)
       assert(calls.length < 80, 'Bounded cached acceptance')
       const call = { body, at: Date.now() }; calls.push(call)
-      // The failure is the chapter's own text failing: the words said before a chapter (kind
-      // 'chapter-announcement') are their own request, and a failed announcement never stops the book or shows Retry.
-      if (failNext && body.kind !== 'chapter-announcement') { failNext = false; call.injectedFailure = true; return route.fulfill({ status: 503, json: { error: 'unavailable' } }).catch(() => {}) }
+      if (failNext) { failNext = false; call.injectedFailure = true; return route.fulfill({ status: 503, json: { error: 'unavailable' } }).catch(() => {}) }
       if (!live) {
         const json = await localEnsure(body)
         call.status = 200; call.generated = 0
