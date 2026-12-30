@@ -26,9 +26,6 @@ Read every Danish paragraph against modern-en, with GLOSSARY.md and the worker's
 
 Commit (`review(dead-souls): rN modern-en and modern-da ch X–Y`) with the footer
 
-```
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01MT1m8mq3NtYNBEbe7tz8nU
-```
+(the attribution lines given in the session's own instructions)
 
 and push to `claude/book-dead-souls-dec30-rN`. No PR, merge or deploy. No model names in repository files.

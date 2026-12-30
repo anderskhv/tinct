@@ -71,9 +71,6 @@ The independent Danish review is a separate run; do not review your own Danish a
 
 ## Commit footer (every commit)
 
-```
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01MT1m8mq3NtYNBEbe7tz8nU
-```
+Use the attribution lines given in the session's own instructions)
 
 No model names anywhere in repository files. Do not open a PR. When done, end your session with a ten-line summary: chapters, OCR fixes made, paragraph-structure changes, unresolved readings (ch:¶), gate result, Danish checker result, commits pushed.
