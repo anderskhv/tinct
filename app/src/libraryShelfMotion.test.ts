@@ -196,7 +196,7 @@ describe('every removal path uses the motion', () => {
     // The home page's crawlable footer (20261201foot), the year and reading time under the author (20261201meta), and
     // the home h1, cover links and footer book list (20261210seo) changed styles.css.
     expect(lib('index.html')).toContain('styles.css?v=20261227front')
-    expect(lib('index.html')).toContain('boot.js?v=20261223binding')
+    expect(lib('index.html')).toContain('boot.js?v=20261230removed')
     // The one-sentence author bios (20261112bios) changed the intro-data tag in reviewed-introductions.js, so every
     // module importing it, and their importers in turn: catalogue.js, reading-table.js, bookshelf-view.js, bookshelf.js.
     const bios = '20261112bios'

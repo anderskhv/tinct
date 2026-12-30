@@ -7,6 +7,7 @@ import { getBook } from '../data/bookRegistry'
 import { defaultCompareEditionKey, defaultPrimaryEditionKey, modernPrimaryEditionKey } from '../data/editionDefaults'
 import { effectiveNewBooksOpenIn } from '../social/socialClient'
 import { createReaderHandoffIntent, PRE_READER_CATALOGUE, type ReaderHandoffIntent } from '../preReader/catalogue'
+import { takenOffShelfSinceRead } from '../preReader/shelfFreshStart'
 import { clearPendingPurchase, markPendingPurchase, modernReturnFromParams, pendingPurchase, type ModernReturn } from './labModernEditionApi'
 import type { LabPrefs } from './labPrefs'
 import { syncLabAudioEdition } from './labPrefs'
@@ -106,6 +107,17 @@ export function modernReturnHandoff(bookId: string, linkedEdition?: string | nul
   // signed in), like the library's own hand-off; else the first chapter. The Bible's
   // places are kept per biblical book (genesis, psalms), never under `bible`.
   const saved = localPlace(bookId)
+  const entry = PRE_READER_CATALOGUE.booksById.get(bookId) as { readingStructure?: { chapters?: Array<{ number?: number }> } } | undefined
+  const first = entry?.readingStructure?.chapters?.[0]?.number
+  const chapterNumber = Number.isInteger(first) && (first as number) >= 1 ? first as number : 1
+  const start = { bookId, chapterNumber, paragraphIndex: 0, wordIndex: 0, page: 0 }
+  // A book taken off My shelf since it was read opens as a new book, in the edition it was read in; its saved place
+  // stays as it was (preReader/shelfFreshStart.ts).
+  if (saved && removedFromShelfSinceRead(bookId, saved)) {
+    const kept = saved.primaryEditionKey && book.editions.some(edition => edition.key === saved.primaryEditionKey) ? saved.primaryEditionKey : null
+    return (kept ? createReaderHandoffIntent({ bookId, primaryEditionKey: kept, startFresh: true, savedPlace: start }) : null)
+      ?? createReaderHandoffIntent({ bookId, primaryEditionKey, startFresh: true, savedPlace: start })
+  }
   if (saved) {
     const place = { bookId, chapterNumber: saved.sequentialChapter, paragraphIndex: saved.paragraphIndex, wordIndex: saved.wordIndex, page: saved.pageIndex ?? 0 }
     const edition = saved.primaryEditionKey && saved.primaryEditionKey !== primaryEditionKey
@@ -113,10 +125,6 @@ export function modernReturnHandoff(bookId: string, linkedEdition?: string | nul
       : null
     return edition ?? createReaderHandoffIntent({ bookId, primaryEditionKey, resumeLatest: true, savedPlace: place })
   }
-  const entry = PRE_READER_CATALOGUE.booksById.get(bookId) as { readingStructure?: { chapters?: Array<{ number?: number }> } } | undefined
-  const first = entry?.readingStructure?.chapters?.[0]?.number
-  const chapterNumber = Number.isInteger(first) && (first as number) >= 1 ? first as number : 1
-  const start = { bookId, chapterNumber, paragraphIndex: 0, wordIndex: 0, page: 0 }
   return (linked ? createReaderHandoffIntent({ bookId, primaryEditionKey: linked, resumeLatest: true, savedPlace: start }) : null)
     ?? createReaderHandoffIntent({ bookId, primaryEditionKey, resumeLatest: true, savedPlace: start })
 }
@@ -134,12 +142,15 @@ export function freeModeHandoff(bookId: string): ReaderHandoffIntent | null {
   if (!primaryEditionKey) return modernReturnHandoff(bookId)
   const entry = PRE_READER_CATALOGUE.booksById.get(bookId) as { readingStructure?: { chapters?: Array<{ number?: number }> } } | undefined
   const first = entry?.readingStructure?.chapters?.[0]?.number
-  const savedPlace = saved
+  // A book taken off the shelf since it was read opens at its start, as a new book (preReader/shelfFreshStart.ts).
+  const fresh = !!saved && removedFromShelfSinceRead(bookId, saved)
+  const savedPlace = saved && !fresh
     ? { bookId, chapterNumber: saved.sequentialChapter, paragraphIndex: saved.paragraphIndex, wordIndex: saved.wordIndex, page: saved.pageIndex ?? 0 }
     : { bookId, chapterNumber: Number.isInteger(first) && (first as number) >= 1 ? first as number : 1, paragraphIndex: 0, wordIndex: 0, page: 0 }
   const compareEditionKey = otherFreeModeEdition(primaryEditionKey)
-  return createReaderHandoffIntent({ bookId, primaryEditionKey, compareEditionKey, compareChosen: true, resumeLatest: true, savedPlace })
-    ?? createReaderHandoffIntent({ bookId, primaryEditionKey, resumeLatest: true, savedPlace })
+  const how = fresh ? { startFresh: true } : { resumeLatest: true }
+  return createReaderHandoffIntent({ bookId, primaryEditionKey, compareEditionKey, compareChosen: true, ...how, savedPlace })
+    ?? createReaderHandoffIntent({ bookId, primaryEditionKey, ...how, savedPlace })
 }
 
 /**
@@ -150,6 +161,22 @@ export function freeModeHandoff(bookId: string): ReaderHandoffIntent | null {
 function newBookPrimaryEdition(bookId: string, editions: Parameters<typeof defaultPrimaryEditionKey>[1]): string | undefined {
   return (effectiveNewBooksOpenIn() === 'modern' ? modernPrimaryEditionKey(bookId, editions) : undefined)
     ?? defaultPrimaryEditionKey(bookId, editions)
+}
+
+/**
+ * Whether the reader took this book off My shelf since last reading it on this device (preReader/shelfFreshStart.ts):
+ * the latest of the place that would open and the book's newest record here. Never the Bible, whose places are kept
+ * per biblical book and which has no title page to start from.
+ */
+function removedFromShelfSinceRead(bookId: string, saved: LabBookPlace): boolean {
+  if (bookId === 'bible') return false
+  try {
+    const state = readLabPositionLocal()
+    const readAt = Math.max(saved.updatedAt ?? 0, state.books[bookId]?.updatedAt ?? 0)
+    return takenOffShelfSinceRead(bookId, readAt, state.owner ?? null)
+  } catch {
+    return false
+  }
 }
 
 function localPlace(bookId: string): LabBookPlace | null {
@@ -375,6 +402,10 @@ export function consumeLabReaderHandoffForPage(): ReaderHandoffIntent | null {
       : pageModernReturn
         ? handoffForModernReturn(pageModernReturn, consumeLabReaderHandoff())
         : openingEntry((chosen = consumeLabReaderHandoff()) ?? readerHandoffFromUrlParams(params), params)
+    // A link (`/reader?book=…`) to a book taken off the shelf since it was read opens as a new book: its title page
+    // too, as from the library (consumeLabReaderHandoff sets the same for the library's hand-off).
+    const freshStart = pageHandoff?.startFresh === true ? pageHandoff.savedPlace : null
+    if (!chosen && freshStart && freshStart.paragraphIndex === 0 && freshStart.wordIndex === 0 && (freshStart.page ?? 0) === 0 && freshStart.chapterNumber <= 1) pageFirstOpening = true
     if ((pageModernReturn || heldBook) && hasOpeningEntry()) {
       try { forgetOpeningEntry() } catch { /* Best effort only. */ }
     }

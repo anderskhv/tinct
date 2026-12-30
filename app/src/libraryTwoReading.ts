@@ -38,7 +38,8 @@ import { LAB_CATALOGUE_URL, readReaderOrigin, writeReaderOrigin } from '../publi
 import { forgetLabLibraryBootBook, readLabLibraryBootSnapshot } from './lab/labLibraryBoot'
 import { wholeBookProgress } from '../public/lab/library-2-model.js'
 import { catalogueBookIdForPlace, positionPlacesByBook, heroHeadline, libraryModeFor, type LibraryBookInfo, type LibraryMode, type ReadingListRow } from './preReader/libraryRecap'
-import { mergeReadingNow, readingNowList, removedSince, type ShelfMembership } from './preReader/readingNow'
+import { mergeReadingNow, readingNowList, type ShelfMembership } from './preReader/readingNow'
+import { takenOffShelfSinceRead } from './preReader/shelfFreshStart'
 import { bookCoverSrc } from '../public/lab/book-cover.js'
 import { pendingRestrictedBookIds, restrictedBookIdsNow } from '../public/lab/restricted-books.js'
 import { conciseChapterLabel } from './preReader/recapPosition'
@@ -325,22 +326,18 @@ async function placeFor(bookId: string): Promise<Place | null> {
  * into your last place"). The same rule as the shelf's own (readingNow.ts removedSince): reading the book again ends
  * it. The membership is the one the library last synced with the account, so a removal on another device counts.
  */
-function takenOffShelfSinceRead(bookId: string, place: Place, viewer: string | null): boolean {
+function removedSinceRead(bookId: string, place: Place, viewer: string | null): boolean {
   // The shelf as it stands now on this device (every shelf action writes it at once; the library syncs it with the
   // account); the reading table's copy where the shelf store cannot be read.
   let membership: ShelfMembership | null = null
   try { membership = readShelfMembership(viewer) } catch { membership = lastMembership }
   if (!membership?.removed.includes(bookId)) return false
-  const removedAt = membership.removedAt?.[bookId] ?? 0
-  // Only a removal with a known time, not dated ahead of this clock: an undated removal (or one dated after a place
-  // stamped ahead) could never be ended by reading again, and every opening would then start over (second review).
-  if (!(removedAt > 0) || removedAt > Date.now()) return false
   // The latest reading of the book that this page can know of, read now: the reading table's row may be older than a
   // place written since (the reader opened, read, and came back to this page without reloading it).
   let stored = 0
   try { stored = readLabPositionLocal(LIBRARY_POSITION_DEVICE_ID).books[bookId]?.updatedAt ?? 0 } catch { stored = 0 }
   const readAt = Math.max(lastRows.get(bookId)?.lastActiveAt ?? 0, place.updatedAt ?? 0, stored)
-  return removedSince(membership.removedAt, membership.removed, bookId, readAt)
+  return takenOffShelfSinceRead(bookId, readAt, viewer, membership)
 }
 
 /**
@@ -450,7 +447,7 @@ export async function readerDestination(
   const compare = choice?.compareExplicit ? picked : savedCompareEdition(bookId, place, edition, readable) ?? picked
   // Taken off the shelf since it was read: it opens as a new book, at its start, and its saved place is kept, not
   // resumed. The Contents and Notebook still show what was read (the record is untouched).
-  const fresh = !!place && takenOffShelfSinceRead(bookId, place, (await readAuth()).userId)
+  const fresh = !!place && removedSinceRead(bookId, place, (await readAuth()).userId)
   const intent = {
     kind: 'open-reader',
     ...(fresh ? { startFresh: true } : { resumeLatest: true }),

@@ -8,8 +8,12 @@
  *            5 until the reader reads, Contents still ticks chapters 1–4 and Notebook still lists the note; reading on
  *            saves the new place
  *   kept     still on the shelf: the reader opens at chapter 5, as before
+ * Removed everywhere (Anders, 30 Dec 2026: "if you remove it from your shelf, you have removed it everywhere"):
+ *   link     removed, opened from a link (/reader?book=frankenstein: the emails, the end page's suggestion): as removed
+ *   bare     removed, and /reader opened with no book (the app's start, a reload): the library shows, nothing is saved
+ *   bare-kept  still on the shelf, /reader with no book: the reader continues it at chapter 5, as before
  * A phone and a desktop window; Chromium and WebKit. Nothing leaves the machine, no sound plays.
- *   READER_ENGINES=chromium,webkit NEW_READER_DIST=<dir> FRESH_ONLY=removed node scripts/check-removed-book-starts-fresh.mjs
+ *   READER_ENGINES=chromium,webkit NEW_READER_DIST=<dir> FRESH_ONLY=removed FRESH_DELAY_MS=300 node scripts/check-removed-book-starts-fresh.mjs
  */
 import * as playwright from '@playwright/test'
 import fs from 'node:fs'
@@ -22,7 +26,7 @@ const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', '
 const { origin, close } = await serveDist(dist)
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
 const SCREENS = [{ name: 'phone', agent: IPHONE, size: [390, 844] }, { name: 'desktop', size: [1440, 900] }]
-const CASES = (process.env.FRESH_ONLY || 'removed,kept').split(',')
+const CASES = (process.env.FRESH_ONLY || 'removed,kept,link,bare,bare-kept').split(',')
 const SAVED = '5:3:2'
 let failed = 0
 const say = (ok, text, detail) => { if (!ok) failed += 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}${ok ? '' : ' ' + JSON.stringify(detail).slice(0, 600)}`) }
@@ -45,6 +49,9 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
     const context = await readerContext(browser, origin, { phone: !!screen.agent, scale: 1, ...(screen.agent ? { userAgent: screen.agent } : {}), viewport: { width, height } })
     await context.route(url => url.origin === origin && url.pathname === '/library', route => route.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(dist, 'lab/library_2/index.html'), 'utf8') }))
     await context.route(url => url.origin === origin && url.pathname === '/fixture', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>fixture</title>' }))
+    // A slow network (FRESH_DELAY_MS): every request from the page waits before it is answered.
+    const delay = Number(process.env.FRESH_DELAY_MS) || 0
+    if (delay) await context.route(url => url.origin === origin, async route => { await new Promise(resolve => setTimeout(resolve, delay)); await route.fallback() })
     const page = await context.newPage(), errors = []
     page.on('pageerror', error => { if (!/due to access control checks/.test(error.message)) errors.push(error.message) })
     try {
@@ -57,20 +64,34 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
         localStorage.setItem('tinct-lab-highlights-tap-cleanup-v1', '1')
         // "Remove from shelf" ten minutes ago, as the library keeps it on this device (libraryTwoSaved.ts).
         if (removed) localStorage.setItem('tinct:library-2-saved:guest', JSON.stringify({ items: { frankenstein: { saved: false, at: Date.now() - 10 * 60_000 } }, pending: {} }))
-      }, { removed: name === 'removed' })
-      await page.goto(`${origin}/library?newReader=1&sharedReader=1`)
-      const cover = page.locator('#shelves canvas[data-book="frankenstein"]').first()
-      await cover.waitFor({ state: 'attached' }); await cover.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200)
-      if (screen.agent) await cover.tap(); else await cover.click()
+      }, { removed: name === 'removed' || name === 'link' || name === 'bare' })
+      if (name === 'bare') {
+        await page.goto(`${origin}/reader?newReader=1&sharedReader=1`)
+        await page.waitForURL(url => url.pathname === '/library', { timeout: 15000 }).catch(() => {})
+        await page.waitForTimeout(1500)
+        const left = await page.evaluate(() => ({ path: location.pathname, record: JSON.parse(localStorage.getItem('tinct-lab-position') || 'null') }))
+        const at = left.record?.books?.frankenstein
+        say(left.path === '/library' && at && `${at.sequentialChapter}:${at.paragraphIndex}:${at.wordIndex}` === SAVED && left.record.finished.frankenstein.join() === '1,2,3,4' && !errors.length,
+          `${tag}: /reader with no book does not continue a removed book; the library shows and nothing saved changes`, { left: left.path, at, errors })
+        await context.close(); continue
+      }
+      if (name === 'link' || name === 'bare-kept') {
+        await page.goto(`${origin}/reader?${name === 'link' ? 'book=frankenstein&' : ''}newReader=1&sharedReader=1`)
+      } else {
+        await page.goto(`${origin}/library?newReader=1&sharedReader=1`)
+        const cover = page.locator('#shelves canvas[data-book="frankenstein"]').first()
+        await cover.waitFor({ state: 'attached' }); await cover.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200)
+        if (screen.agent) await cover.tap(); else await cover.click()
+      }
       let reader = await readerOf(page); await page.waitForTimeout(4000)
       const opened = await look(reader).catch(async () => { reader = await readerOf(page); return look(reader) })
-      if (name === 'kept') {
+      if (name === 'kept' || name === 'bare-kept') {
         say(/^5:/.test(opened.at) && opened.saved === SAVED && !errors.length, `${tag}: still on the shelf, it opens at its saved place`, { opened, errors })
         await context.close(); continue
       }
       say(/^1:0:0$/.test(opened.at), `${tag}: removed, it opens at the book's start`, opened)
       say(opened.saved === SAVED && opened.finished.join() === '1,2,3,4', `${tag}: opened and not yet read, the saved place and finished chapters are kept`, opened)
-      if (!screen.agent) {
+      if (!screen.agent && name === 'removed') {
         // Contents and Notebook still show what was read.
         await page.mouse.move(width / 2, 4); await page.waitForTimeout(400)
         await reader.click('[data-testid="nr-header-chapter"]')
