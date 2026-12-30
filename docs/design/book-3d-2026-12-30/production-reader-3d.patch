@@ -226,11 +226,11 @@ index edd813e5a..aedba80d5 100644
    const observer = typeof MutationObserver === 'function' ? new MutationObserver(records => {
 diff --git a/app/src/lab/newReader/book3d/NrBook3dRows.tsx b/app/src/lab/newReader/book3d/NrBook3dRows.tsx
 new file mode 100644
-index 000000000..cc817b925
+index 000000000..7d57fbd00
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/NrBook3dRows.tsx
 @@ -0,0 +1,40 @@
-+/** The 3D book's rows in Aa, drawn with Aa's own parts: the table and the light under Theme, the rest in Advanced. */
++/** The 3D book's rows in Aa, drawn with Aa's own parts: the table, the light and where it comes from under Theme, the tilt in Advanced. */
 +import type { ReactNode } from 'react'
 +import { BOOK_LIGHTS, BOOK_TABLES, setBook3d, useBook3d } from './settings'
 +import './rows.css'
@@ -246,7 +246,7 @@ index 000000000..cc817b925
 +const icon = (d: string) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={d} /></svg>
 +
 +export function NrBook3dLook() {
-+  const { table, light } = useBook3d()
++  const { table, light, side } = useBook3d()
 +  return <>
 +    <Label>Table</Label>
 +    <div className="nr-b3-tables" role="radiogroup" aria-label="Table">
@@ -258,24 +258,24 @@ index 000000000..cc817b925
 +    <div className="nr-b3-lights" role="radiogroup" aria-label="Light">
 +      {BOOK_LIGHTS.map(({ id, name }) => <button type="button" key={id} role="radio" aria-checked={light === id} className={`nr-b3-light${light === id ? ' is-on' : ''}`} onClick={() => setBook3d({ light: id, side: 0 })}>{name}</button>)}
 +    </div>
-+  </>
-+}
-+export function NrBook3dAdvanced() {
-+  const { tilt, side } = useBook3d()
-+  const lean = Math.round(tilt)
-+  return <>
-+    <Label>Book tilt</Label>
-+    <Slider label="Book tilt" value={tilt} min={-24} max={16} step={0.5} shown={lean ? `${lean > 0 ? '' : '−'}${Math.abs(lean)}°` : 'Flat'} start={icon('M4 17h16M5 13 19 7')} onChange={value => setBook3d({ tilt: Math.abs(value) < 1 ? 0 : value })} />
 +    <Label>Light from</Label>
 +    <Slider label="Light from" value={side} min={-1} max={1.6} step={0.02} shown={side < 0.15 ? 'Left' : side > 0.75 ? 'Right' : 'Middle'} start={icon('M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1')} onChange={value => setBook3d({ side: value })} />
 +  </>
 +}
++export function NrBook3dAdvanced() {
++  const { tilt } = useBook3d()
++  const lean = Math.round(tilt)
++  return <>
++    <Label>Book tilt</Label>
++    <Slider label="Book tilt" value={tilt} min={-24} max={16} step={0.5} shown={lean ? `${lean > 0 ? '' : '−'}${Math.abs(lean)}°` : 'Flat'} start={icon('M4 17h16M5 13 19 7')} onChange={value => setBook3d({ tilt: Math.abs(value) < 1 ? 0 : value })} />
++  </>
++}
 diff --git a/app/src/lab/newReader/book3d/attach.ts b/app/src/lab/newReader/book3d/attach.ts
 new file mode 100644
-index 000000000..52f4a56e3
+index 000000000..05c274baa
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/attach.ts
-@@ -0,0 +1,427 @@
+@@ -0,0 +1,440 @@
 +/**
 + * Puts the 3D book (stage.ts) under the reader's Book mode in place of the photographed one. The reader itself is not
 + * changed: its pages are laid out, turned, marked, read aloud and saved by the same code, on the same elements. Here
@@ -374,7 +374,10 @@ index 000000000..52f4a56e3
 +}
 +
 +// ---- Pictures of pages ------------------------------------------------------------------------------------------------
-+const pictures: Picture[] = [], flying = new Set<Texture>()
++const pictures: Picture[] = []
++/** The pictures leaves in the air are using, and how many of them use each: two leaves share the page between them. */
++const uses = new Map<Texture, number>()
++const flying = { has: (t: Texture) => uses.has(t), add: (t: Texture) => uses.set(t, (uses.get(t) ?? 0) + 1), delete: (t: Texture) => { const n = (uses.get(t) ?? 1) - 1; if (n > 0) uses.set(t, n); else uses.delete(t) }, clear: () => uses.clear() }
 +let clock = 0
 +const ofTexture = (t: Texture) => pictures.find(p => p.texture === t)
 +const used = (p: Picture) => flying.has(p.texture) || stage!.showing(0) === p.texture || stage!.showing(1) === p.texture || stage!.was(0) === p.texture || stage!.was(1) === p.texture
@@ -406,10 +409,16 @@ index 000000000..52f4a56e3
 +    p.texture.needsUpdate = true; p.k = k; p.print = print
 +    stage?.wake()
 +  }
++  p.texture.userData.leaf = leafOf(roots)
 +  p.again = () => { if (roots.every(el => el.isConnected)) flatly(draw); else later() }
 +  draw()
 +  stage!.texture(p.texture)
 +  return p
++}
++/** The leaf these are a side of, by its page number: 27 and 28 are one leaf. */
++function leafOf(roots: Element[]) {
++  for (const r of roots) { const n = parseInt([...r.querySelectorAll('[data-testid^="nr-folio"], .nr-folio')].map(e => e.textContent ?? '').find(t => /\d/.test(t))?.replace(/\D/g, '') ?? '', 10); if (n) return (n + 1) >> 1 }
++  return (roots.map(r => r.textContent ?? '').join('').length % 97) + 1
 +}
 +const token = (name: string) => getComputedStyle(root!).getPropertyValue(name).trim() || '#f7f7f5'
 +const VOICE = / is-(?:spoken|current|upcoming|line)\b/g
@@ -442,7 +451,8 @@ index 000000000..52f4a56e3
 +    const wrap = wrapOf()!.getBoundingClientRect(), W = window.innerWidth, Hh = window.innerHeight
 +    const foot = root!.querySelector('.nr-foot.is-desktop')?.getBoundingClientRect() // the progress line stands clear of the book
 +    const beside = wrap.right > W - 140 ? 48 : 12 // a docked chat keeps its room
-+    const room = { left: Math.max(12, wrap.left - 48), right: Math.min(W - 12, wrap.right + beside), top: Math.max(46, wrap.top - 28), bottom: root!.dataset.nrRibbon === 'spread' ? wrap.bottom - 14 : Math.min((foot ? foot.top : Hh - 28) - 9, wrap.bottom + 26) } // the player lies below the book
++    const chat = root!.hasAttribute('data-nr-chat-dock') // its bar stays: the book stands under it
++    const room = { left: Math.max(12, wrap.left - 48), right: Math.min(W - 12, wrap.right + beside), top: chat ? 54 : 12, bottom: root!.dataset.nrRibbon === 'spread' ? wrap.bottom - 14 : Math.min((foot ? foot.top : Hh - 28) - 9, wrap.bottom + 26) } // the player lies below the book
 +    const progress = parseFloat(wrapOf()!.querySelector<HTMLElement>(':scope > .nr-book')?.style.getPropertyValue('--nr-book-progress') || '0')
 +    stage!.place(room, boxes![1], progress, first)
 +    for (const sd of [0, 1] as const) { const words = textOf(sd), same = !first && words === stood[sd]; stood[sd] = words; stage!.show(sd, pictureOf(sd).texture, same) }
@@ -505,7 +515,7 @@ index 000000000..52f4a56e3
 +/** The light's button stands in the bar, before the edition. */
 +function besideIcons() {
 +  const icons = root?.querySelector<HTMLElement>('.nr-header.is-desktop .nr-header-icons')?.getBoundingClientRect()
-+  if (lightButton && icons?.width) lightButton.style.right = `${Math.round(innerWidth - icons.left + 14)}px`
++  if (lightButton && icons?.width) lightButton.style.right = `${Math.round(innerWidth - icons.left - 46)}px`
 +}
 +function choose(instant = false) {
 +  if (!stage) return
@@ -535,6 +545,7 @@ index 000000000..52f4a56e3
 +let mounted: { forward: boolean } | null = null
 +const mountLeaf = (layer: HTMLElement, { folding, held, unfolding, forward }: CurlParts, grip: number): (() => Animation[]) => {
 +  const S = stage!, foldSide: Side = forward ? 1 : 0, heldSide: Side = forward ? 0 : 1, pulled = layer.querySelector<HTMLElement>(':scope > .is-under')
++  S.clear(forward)
 +  mounted = { forward }; root!.setAttribute('data-nr-b3-turn', '')
 +  const front = S.showing(foldSide)
 +  const from = (copy: HTMLElement, sd: Side) => { const { width, height } = boxes![sd], at = copy.getBoundingClientRect(); return paint(free(), [copy], { left: at.left, top: at.top, width, height }, scale(), '') }
@@ -553,15 +564,17 @@ index 000000000..52f4a56e3
 +  const timer = document.createElement('i')
 +  layer.append(timer)
 +  S.show(foldSide, under.texture); S.said(0, null, null); S.said(1, null, null)
-+  let track: Animation | null = null, last = 0
++  let track: Animation | null = null, last = 0, onward = !pulled // a pulled leaf goes over only once it is let go that way
 +  S.fly({
 +    front: forward ? front : back.texture, back: forward ? back.texture : front, forward, skew: grip, // the leaf's own two sides, whichever way it goes
 +    share: () => {
 +      if (!track) return { p: 0, held: !!pulled }
++      if (pulled && track.playState !== 'idle') onward = track.playState !== 'paused' && track.playbackRate > 0
 +      if (track.playState !== 'idle') { last = track.effect?.getComputedTiming().progress ?? (track.playState === 'finished' ? 1 : last); return { p: last, held: !!pulled } }
 +      if (last > .97) return 'over'
-+      return pulled || last < .02 ? 'back' : null
++      return onward ? null : 'back' // broken off by the next turn, however early: the reader has moved on, so the leaf goes over
 +    },
++    ends: () => pulled ? onward || last > .97 : true,
 +    landed: over => {
 +      if (over) for (const sd of [0, 1] as const) stood[sd] = textOf(sd)
 +      flying.delete(front); flying.delete(under.texture); flying.delete(back.texture)
@@ -705,10 +718,10 @@ index 000000000..52f4a56e3
 +Object.assign(window, { __book3d: { get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, get placed() { return placed }, get boxes() { return boxes }, flatly, set: setBook3d } })
 diff --git a/app/src/lab/newReader/book3d/book3d.css b/app/src/lab/newReader/book3d/book3d.css
 new file mode 100644
-index 000000000..fc06a0ef7
+index 000000000..c782d67b8
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/book3d.css
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,57 @@
 +/* The 3D book under the reader's own page. The page's words, marks and places stay the reader's; only their ink is drawn by the book. */
 +.nr-b3-stage { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 +.lab[data-nr-b3] .nr-b3-stage { opacity: 1; }
@@ -720,46 +733,58 @@ index 000000000..fc06a0ef7
 +.lab[data-nr-b3] .lab-page-wrap > .lab-passage, .lab[data-nr-b3] .lab-page-wrap > .lab-passage * { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }
 +.lab[data-nr-b3] .lab-page-wrap > .lab-passage :is(img, hr, .nr-end-rule, .lab-highlight-stroke:not([data-highlight-id="nr-first-pass"])) { opacity: 0 !important; }
 +.lab[data-nr-b3] .lab-page-wrap { touch-action: none !important; }
-+/* The bar and the foot lie on the table. */
-+.lab[data-nr-b3="dark"] :is(.nr-header, .nr-foot, .nr-b3-lamp) { --nr-chrome-paper: #efe6d6; --nr-ink: #efe6d6; color: #efe6d6 !important; }
-+.lab[data-nr-b3="dark"] :is(.nr-header, .nr-foot) * { color: #efe6d6 !important; }
 +.lab[data-nr-b3] .nr-margin-number { scale: var(--nr-b3-zoom, 1); transform-origin: 50% 50%; }
 +.nr-b3-fit { position: fixed; z-index: 58; left: 50%; bottom: 14px; translate: -50% 0; padding: 8px 14px; border: 0; border-radius: 99px; background: var(--nr-bar, #f4f1ea); color: var(--nr-ink, #14110d); font: 500 12.5px/1 system-ui, sans-serif; box-shadow: 0 4px 18px rgb(0 0 0 / 28%); cursor: pointer; }
 +.nr-b3-fit[hidden] { display: none; }
-+/* Zoomed in, the page runs under the bar and the foot: what they say at rest steps aside. */
-+.lab[data-nr-b3-near] :is(.nr-header.is-quiet, .nr-foot) { visibility: hidden; opacity: 0 !important; }
-+.lab[data-nr-b3-near] .nr-header:not(.is-quiet) { background: var(--nr-b3-wood) !important; }
 +/* The player is printed on the board's leather in the photographed book; this one's rim is too thin for it, so it has a strip of the same leather. */
 +.lab[data-nr-b3] .nr-ribbon.is-spread .nr-ribbon-row { border-radius: 7px; background: linear-gradient(rgb(255 255 255 / 7%), rgb(0 0 0 / 12%)), var(--nr-b3-cover, #252423); box-shadow: 0 1px 1px rgb(255 255 255 / 12%) inset, 0 5px 14px rgb(0 0 0 / 34%); }
 +.lab[data-nr-b3] .lab-desktop-page-footers { visibility: hidden !important; }
-+/* Under a wholly opaque bar Chromium leaves out the canvas's rows it covers, and can leave out the same rows at the other end. */
-+.lab[data-nr-b3] .nr-header:not(.is-quiet) { opacity: .999; }
 +/* Selected words are not inked a second time. */
 +.lab[data-nr-b3] .lab-page-wrap > .lab-passage::selection, .lab[data-nr-b3] .lab-page-wrap > .lab-passage *::selection { -webkit-text-fill-color: transparent !important; color: transparent !important; }
-+/* The bar is the table itself, whatever is open and whichever table it is. */
-+.lab[data-nr-b3-table="linen"] { --nr-b3-wood: #cbc1ae; } .lab[data-nr-b3-table="oak"] { --nr-b3-wood: #c4a276; } .lab[data-nr-b3-table="walnut"] { --nr-b3-wood: #45281a; }
-+.lab[data-nr-b3-table="marble"] { --nr-b3-wood: #d5d3cf; } .lab[data-nr-b3-table="slate"] { --nr-b3-wood: #34383d; }
-+.lab[data-nr-b3]:not([data-nr-b3-near]) .nr-header { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
-+/* A leaf in the air passes over the bar and the foot. */
-+.lab[data-nr-b3] :is(.nr-foot, .nr-header-line) { transition: opacity .16s ease !important; }
-+.lab[data-nr-b3-turn] :is(.nr-foot, .nr-header.is-quiet .nr-header-line) { opacity: 0 !important; }
-+/* The light, one press away. */
-+.nr-b3-lamp { position: fixed; z-index: 61; top: 6px; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; background: none; color: var(--nr-ink, #14110d); cursor: pointer; transition: opacity .14s ease; }
-+.nr-b3-lamp:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; border-radius: 8px; }
-+.nr-header.is-quiet + .nr-b3-lamp:not(:focus-visible) { opacity: 0; pointer-events: none; }
 +/* A card lies in the same light as the page under it. */
 +.lab[data-nr-b3-light="lamp"]:not([data-theme="dark"]) .nr-card { --nr-paper-lift: #fbead0; --nr-paper: #f6e4c8; }
-+/* On a pale table the bar and the foot need the full ink. */
++/* The progress line lies on the table, in the ink that table takes. */
++.lab[data-nr-b3="dark"] :is(.nr-foot, .nr-foot *) { color: #efe6d6 !important; }
 +.lab[data-nr-b3="light"] :is(.nr-foot, .nr-foot *) { color: #2b231a !important; opacity: 1 !important; }
-+.lab[data-nr-b3="light"]:is([data-nr-b3-turn], [data-nr-b3-near]) .nr-foot { opacity: 0 !important; }
-+.lab[data-nr-b3="light"] .nr-header.is-desktop:not(.is-quiet) :is(.nr-header-back, .nr-header-title, .nr-header-dot, .nr-header-chapter, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t) { color: #1c1610 !important; opacity: .86 !important; }
-+.lab[data-nr-b3="light"] .nr-b3-lamp { color: #1c1610; }
++.lab[data-nr-b3-near] .nr-foot { visibility: hidden; }
++
++/* The bar: three pieces of glass in the theme's own colour and ink, over whatever table. They come when the pointer goes up to them. */
++.lab[data-nr-b3] { --nr-b3-glass: color-mix(in srgb, var(--nr-bar) 72%, transparent); --nr-b3-glass-edge: 0 0 0 .5px rgb(0 0 0 / 14%), 0 6px 20px rgb(0 0 0 / 20%), inset 0 .5px 0 rgb(255 255 255 / 45%); }
++.lab[data-nr-b3][data-theme="dark"] { --nr-b3-glass-edge: 0 0 0 .5px rgb(255 255 255 / 12%), 0 6px 20px rgb(0 0 0 / 42%); }
++/* Never a solid band across the window: Chromium leaves out the canvas's rows under one, and can leave out the same rows at the foot, which then are black. */
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-desktop { background: none !important; box-shadow: none !important; color: var(--nr-ink); }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop :is(.nr-header-back, .nr-header-line, .nr-header-icons) { box-sizing: border-box; top: 9px; height: 38px; border-radius: 19px; background: var(--nr-b3-glass); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--nr-b3-glass-edge); translate: 0 0; transition: opacity .16s ease, translate .22s cubic-bezier(.2, .7, .2, 1); }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop .nr-header-back { left: 14px; width: 44px; line-height: 38px; text-align: center; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop .nr-header-line { padding: 0 20px; --nr-header-reserve: 306px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop .nr-header-icons { right: 14px; padding: 0 20px 0 58px; gap: 26px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-quiet :is(.nr-header-back, .nr-header-line, .nr-header-icons) { opacity: 0; translate: 0 -8px; pointer-events: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop :is(.nr-header-title, .nr-header-chapter, .nr-header-edition) { opacity: 1; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header button:focus-visible { outline: 1.5px solid var(--nr-focus-ring, currentColor); outline-offset: 5px; border-radius: 5px; background: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header button[aria-expanded="true"] { outline: none; }
++/* No pointer to go up with: a touch at the top brings it, and does only that. */
++@media (hover: none) { [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-quiet { pointer-events: auto; } }
++/* The light, one press away, in the same piece of glass as the rest. */
++.nr-b3-lamp { position: fixed; z-index: 62; top: 9px; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; background: none; color: var(--nr-ink, #14110d); cursor: pointer; transition: opacity .16s ease; }
++.nr-b3-lamp:focus-visible { outline: 1.5px solid var(--nr-focus-ring, currentColor); outline-offset: -5px; border-radius: 9px; }
++.nr-header.is-quiet + .nr-b3-lamp:not(:focus-visible) { opacity: 0; pointer-events: none; }
++/* What opens from the bar is a sheet of the same glass, standing free of it. */
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel.is-desktop { --nr-panel: transparent; background: color-mix(in srgb, var(--nr-bar) 90%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); border: 0; border-radius: 18px; box-shadow: var(--nr-b3-glass-edge); clip-path: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel.is-desktop.is-flush-right { translate: -14px 0; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel.is-desktop.is-flush-left { translate: 14px 0; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel-join { display: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop:not(.is-quiet) :is(.nr-header-back, .nr-header-title, .nr-header-chapter, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t) { color: var(--nr-ink) !important; opacity: .9 !important; }
++/* Nothing dims the book while a sheet is open: the glass stands out by itself. */
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-scrim:not(.is-more, .is-share, .is-audio) { background: transparent !important; }
++/* The same holds for a solid column beside the book. */
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-chat-dock] .nr-panel.is-desktop { opacity: .999; }
++/* The player tells the time itself, where the progress line stands. */
++.lab[data-nr-b3][data-nr-ribbon="spread"] .nr-foot { visibility: hidden; }
 diff --git a/app/src/lab/newReader/book3d/glsl.ts b/app/src/lab/newReader/book3d/glsl.ts
 new file mode 100644
-index 000000000..5fc784141
+index 000000000..1a9a5ba39
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/glsl.ts
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,177 @@
 +// One set of light for everything drawn: a soft room, and one real lamp or window with size, whose shadows are sharp
 +// where things touch and soften with distance.
 +export const VERT = /* glsl */ `
@@ -771,7 +796,7 @@ index 000000000..5fc784141
 +export const FRAG = /* glsl */ `
 +precision highp float;
 +varying vec3 vP; varying vec3 vN; varying vec2 vU; varying float vO; varying vec3 vB;
-+uniform float uFade; uniform sampler2D uMap, uWas, uBack, uGrain, uShadow;
++uniform float uFade; uniform sampler2D uMap, uWas, uBack, uGrain, uShadow, uSheet; uniform vec4 uLeaf; // this leaf's own part of the paper, and the page's width and height in cm
 +uniform mat4 uSun; uniform vec3 uLamp, uKey, uSky, uTint, uEye, uAim;
 +uniform float uSize, uNear, uFar, uTan, uPane, uSway, uFall, uThrough, uGilt, uFlick, uPitch, uRecto, uFlip;
 +uniform vec3 uBook; // half width, half height, gap under it
@@ -779,6 +804,8 @@ index 000000000..5fc784141
 +uniform vec3 uTableA, uTrail; uniform float uTable, uNight;
 +uniform vec4 uRead, uFrom; uniform float uSaid; // what the voice has read: from (x, line top, line foot), to the same
 +#define PI 3.14159265
++#define SHEET 11.
++#define RELIEF .04
 +#ifdef EDGE
 +#define OFF .22
 +#else
@@ -790,12 +817,14 @@ index 000000000..5fc784141
 +float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*noise(p); p=p*2.03+7.1; a*=.5; } return s; }
 +float dist(vec2 uv){ float d = texture2D(uShadow, uv).r; float z = d*2.-1.; return 2.*uNear*uFar/(uFar+uNear-z*(uFar-uNear)); }
 +
++// the print, its edge a little spread as ink is by paper
++vec3 print(sampler2D t, vec2 uv){ vec2 a = dFdx(uv)*.42, b = dFdy(uv)*.42; return .36*texture2D(t, uv, -.4).rgb + .16*(texture2D(t, uv+a, -.4).rgb + texture2D(t, uv-a, -.4).rgb + texture2D(t, uv+b, -.4).rgb + texture2D(t, uv-b, -.4).rgb); }
 +// the lamp has a size: first how far above here the thing in the way is, then a blur as wide as that makes it
-+float lampSeen(vec3 P, vec3 N, out vec2 pane){
++float lampSeen(vec3 P, vec3 N, float deep, out vec2 pane){
 +  vec4 q = uSun * vec4(P + N*OFF, 1.); vec2 uv = q.xy/q.w*.5+.5; float dR = q.w; pane = uv;
 +  if(uv.x<.002||uv.y<.002||uv.x>.998||uv.y>.998) return 1.;
 +  vec3 L = normalize(uLamp-P); float nl = max(dot(N,L),.12); float slope = min(sqrt(1.-nl*nl)/nl, 3.);
-+  float w = 2.*uTan*dR, bias = .035 + .03*slope;
++  float w = 2.*uTan*dR, bias = .035 + .03*slope + deep;
 +  float turn = 6.2831853*fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056,.00583715))));
 +  float R = uSize*.34, sum=0., cnt=0.;
 +  for(int i=0;i<16;i++){ float r=sqrt((float(i)+.5)/16.), a=float(i)*2.3999632+turn; vec2 o=vec2(cos(a),sin(a))*r*R;
@@ -834,20 +863,28 @@ index 000000000..5fc784141
 +#endif
 +  vec3 V = normalize(uEye-vP), Lv = uLamp-vP; float d2 = dot(Lv,Lv); vec3 L = Lv/sqrt(d2);
 +  vec3 a0 = uLamp-uAim; float fall = mix(1., dot(a0,a0)/d2, uFall);
-+  vec3 alb = vec3(.8); float ao = 1., rough=.6, f0=0., thru=0.; vec3 specC = vec3(1.); vec3 G = N;
++  float deep = 0.; vec3 alb = vec3(.8); float ao = 1., rough=.6, f0=0., thru=0.; vec3 specC = vec3(1.); vec3 G = N;
 +#ifdef PAPER
-+  vec2 uv = uFlip > .5 ? vec2(1.-vU.x, vU.y) : vU; vec3 ink = texture2D(uMap, uv, -.7).rgb; if(uFade > .004) ink = mix(ink, texture2D(uWas, uv, -.7).rgb, uFade); if(uNight < .5) ink = pow(ink, vec3(1.3)); vec3 back = texture2D(uBack, vec2(1.-uv.x, uv.y), .9).rgb;
++  vec2 uv = uFlip > .5 ? vec2(1.-vU.x, vU.y) : vU; vec3 ink = print(uMap, uv); if(uFade > .004) ink = mix(ink, print(uWas, uv), uFade);
++  // Along the sheet: s from the fold out, t up. What is in the paper bends and turns with it, and both its sides are the same sheet.
++  float s = uRecto > .5 ? uv.x : 1.-uv.x; vec2 st = vec2(s, uv.y)*uLeaf.zw, pq = st/SHEET + uLeaf.xy;
++  vec4 fib = texture2D(uSheet, pq); float e = max(1./1024., .6*max(fwidth(pq.x), fwidth(pq.y)));
++  vec2 slope = vec2(texture2D(uSheet, pq+vec2(e,0.)).g - texture2D(uSheet, pq-vec2(e,0.)).g, texture2D(uSheet, pq+vec2(0.,e)).g - texture2D(uSheet, pq-vec2(0.,e)).g)/(2.*e*SHEET); vec3 back = texture2D(uBack, vec2(1.-uv.x, uv.y), .9).rgb;
 +  if(uSaid > .5){ // read aloud: its ink goes to the trail's colour
 +    float to = step(1.-uv.y, uRead.y) + step(uRead.y, 1.-uv.y)*step(1.-uv.y, uRead.z)*step(uv.x, uRead.x);
 +    float from = step(uFrom.z, 1.-uv.y) + step(uFrom.y, 1.-uv.y)*step(1.-uv.y, uFrom.z)*step(uFrom.x, uv.x);
 +    ink = uNight > .5 ? ink : mix(ink, mix(uTrail, vec3(1.), ink), clamp(to,0.,1.)*clamp(from,0.,1.)); }
 +  // The reader's own paper, at the size and strength it has on the flat page (the light's soft shoulder takes some of it back).
-+  float g = texture2D(uGrain, vB.xy*uTile, -.6).g/uMean;
-+  vec3 sheet = uTint*pow(g, uTooth);
++  float g = texture2D(uGrain, st*uTile + uLeaf.xy).g/uMean;
++  vec3 sheet = uTint*pow(g, uTooth)*(1. + .55*(fib.r-.502)*vec3(.86,1.,1.18));
++  if(uNight < .5){ // ink in paper: never black, a little brown, thinner where the sheet stands low or the forme was dry
++    float dry = noise(st*2.3 + uLeaf.xy*40.), low = clamp((fib.g-.5)*2.6, -1., 1.);
++    ink = pow(ink, vec3(1.55)); ink = mix(vec3(.022,.018,.015)*(.6 + .9*dry - .3*low), vec3(1.), ink); }
 +  thru = uThrough;
 +  alb = uNight > .5 ? ink*(.92+.08*g) : sheet*ink*(1.-(1.-back)*(.155+.14*thru));
-+  N = bump(N, uGrain, vB.xy*uTile, .5);
-+  ao = pow(vO, 1.35); f0 = 0.;
++  N = normalize(N - (uRecto > .5 ? 1. : -1.)*normalize(vec3(N.z,0.,-N.x))*slope.x*RELIEF - vec3(0.,1.,0.)*slope.y*RELIEF);
++  deep = .7*(1.-smoothstep(.05,.16,s)); // the roll into the fold is shaded by the way it faces, not by a shadow of itself
++  ao = pow(vO, 1.1); f0 = 0.;
 +#endif
 +#ifdef EDGE
 +  float nl_ = 58.; float t = vU.y*nl_; float fw = clamp(1.-fwidth(t)*.75,0.,1.);
@@ -898,7 +935,7 @@ index 000000000..5fc784141
 +  ao = 1. - (.80/(1.+gap_*.20))*cv.x*cv.y*(1.); 
 +#endif
 +  vec2 pn; float nl = dot(N,L); float gl = dot(normalize(G),L);
-+  float seen = lampSeen(gl>0. ? vP : vP + L*.5, gl>0. ? normalize(G) : -normalize(G), pn);
++  float seen = lampSeen(gl>0. ? vP : vP + L*.5, gl>0. ? normalize(G) : -normalize(G), deep, pn);
 +#ifdef PAPER
 +  seen = mix(.20,1.,seen); // one leaf in the way still lets some through
 +#endif
@@ -920,7 +957,7 @@ index 000000000..5fc784141
 +  c += sheet*uTint*ink*mix(vec3(1.),back,uNight > .5 ? 0. : .72)*key*max(-gl,0.)*.62*(.35+thru); // light through a lifted leaf, and the print on its other side
 +  if(uNight > .5) c = alb*(uSky*mix(.6,1.,ao)*1.6 + key*lit*1.25);
 +  c *= mix(vec3(1.), vec3(1.,.965,.91), (1.-ao)*.75);
-+  c *= mix(vec3(.50,.45,.40), vec3(1.), smoothstep(-.012,.04, uRecto > .5 ? uv.x : 1.-uv.x)); // the crease itself
++  c *= mix(vec3(.46,.41,.36), vec3(1.), smoothstep(-.001,.0065,s)); // the fold itself: a line
 +#endif
 +  if(f0>0.) c += specC*key*ggx(N,V,L,rough,f0) + specC*uSky*f0*ao*.5*pow(1.-max(dot(N,V),0.),2.);
 +  gl_FragColor = vec4(show(c),1.);
@@ -938,12 +975,65 @@ index 000000000..75226bcbd
 +  const id = (books.books as Record<string, string>)[bookId] ?? 'forest'
 +  return leathers.covers.find(cover => cover.id === id)?.top ?? '#2a3a2f'
 +}
+diff --git a/app/src/lab/newReader/book3d/paper.ts b/app/src/lab/newReader/book3d/paper.ts
+new file mode 100644
+index 000000000..0f17e2501
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/paper.ts
+@@ -0,0 +1,47 @@
++/**
++ * A sheet of book paper, made once: how high it stands at each spot (green), and what lies in it (red: fibres and the
++ * odd fleck, grey where there is nothing). It repeats without a seam. The shader lays it along the sheet itself, a
++ * different part of it on each leaf, and lets the lamp find the relief.
++ */
++const N = 1024
++/** What one tile covers, in the book's cm. */
++export const SHEET_CM = 11
++export function paperSheet(): HTMLCanvasElement {
++  let seed = 20261230
++  const rnd = () => { seed = (Math.imul(seed ^ (seed >>> 15), 0x2c1b3c6d) + 0x9e3779b9) | 0; return ((seed ^ (seed >>> 13)) >>> 0) / 4294967296 }
++  const height = new Float32Array(N * N)
++  for (const [cells, strength] of [[9, 0.5], [23, 0.55], [61, 0.75], [139, 0.8], [311, 0.6]] as const) {
++    const g = Float32Array.from({ length: cells * cells }, rnd), stretch = cells // felt runs a little along the sheet
++    for (let y = 0; y < N; y++) {
++      const v = (y / N) * stretch, j = Math.floor(v), fy = v - j, wy = fy * fy * (3 - 2 * fy), a = (j % cells) * cells, b = ((j + 1) % cells) * cells
++      for (let x = 0; x < N; x++) {
++        const u = (x / N) * cells, i = Math.floor(u), fx = u - i, wx = fx * fx * (3 - 2 * fx), i0 = i % cells, i1 = (i + 1) % cells
++        const top = g[a + i0] + (g[a + i1] - g[a + i0]) * wx, foot = g[b + i0] + (g[b + i1] - g[b + i0]) * wx
++        height[y * N + x] += (top + (foot - top) * wy - 0.5) * strength
++      }
++    }
++  }
++  const strands = (count: number, long: number, wide: number, ink: () => string, ground: string) => {
++    const c = document.createElement('canvas'); c.width = c.height = N
++    const x = c.getContext('2d', { willReadFrequently: true })!
++    x.fillStyle = ground; x.fillRect(0, 0, N, N); x.lineCap = 'round'
++    for (let k = 0; k < count; k++) {
++      const px = rnd() * N, py = rnd() * N, a = rnd() * 6.283, l = long * (0.3 + rnd()), bend = (rnd() - 0.5) * l * 0.9
++      x.strokeStyle = ink(); x.lineWidth = wide * (0.6 + rnd() * 0.8)
++      for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) {
++        const sx = px + ox, sy = py + oy
++        if (sx < -l || sy < -l || sx > N + l || sy > N + l) continue
++        const ex = sx + Math.cos(a) * l, ey = sy + Math.sin(a) * l
++        x.beginPath(); x.moveTo(sx, sy); x.quadraticCurveTo((sx + ex) / 2 - Math.sin(a) * bend, (sy + ey) / 2 + Math.cos(a) * bend, ex, ey); x.stroke()
++      }
++    }
++    return x
++  }
++  const felt = strands(5200, 34, 2.2, () => (rnd() < 0.5 ? 'rgb(255 255 255 / 13%)' : 'rgb(0 0 0 / 13%)'), '#808080').getImageData(0, 0, N, N).data
++  const inIt = strands(150, 26, 1.1, () => `rgb(${rnd() < 0.7 ? '70 52 34' : '255 255 255'} / ${10 + rnd() * 20}%)`, '#808080')
++  for (let k = 0; k < 190; k++) { inIt.fillStyle = `rgb(60 44 28 / ${12 + rnd() * 26}%)`; inIt.beginPath(); inIt.ellipse(4 + rnd() * (N - 8), 4 + rnd() * (N - 8), 0.7 + rnd() * 1.2, 0.6 + rnd() * 0.8, rnd() * 3, 0, 7); inIt.fill() }
++  const out = inIt.getImageData(0, 0, N, N), d = out.data
++  for (let i = 0; i < N * N; i++) d[i * 4 + 1] = Math.max(0, Math.min(255, 128 + height[i] * 62 + (felt[i * 4] - 128) * 0.85))
++  inIt.putImageData(out, 0, 0)
++  return inIt.canvas
++}
 diff --git a/app/src/lab/newReader/book3d/print.ts b/app/src/lab/newReader/book3d/print.ts
 new file mode 100644
-index 000000000..28b826045
+index 000000000..eaa8ae97a
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/print.ts
-@@ -0,0 +1,138 @@
+@@ -0,0 +1,140 @@
 +/**
 + * A page of the reader as a picture for the 3D book: what stands on it is read off the reader's own page as the browser
 + * laid it out (every word where it is, in its own face and ink), so nothing here decides where anything goes.
@@ -1000,8 +1090,10 @@ index 000000000..28b826045
 +    if (!m) { const t = x.measureText('x'); m = [t.fontBoundingBoxAscent, t.fontBoundingBoxDescent]; metrics.set(x.font, m) }
 +    return m
 +  }
++  // While the reader is still moving lines on to the next page they run past the foot: nothing is printed below the page's number.
++  const number = roots.map(el => el.querySelector('.nr-folio')?.getBoundingClientRect()).find(at => at?.height), end = number ? number.bottom + 1 : Infinity
 +  const put = (text: string, at: DOMRect, [up, down]: [number, number]) => {
-+    if (!text) return
++    if (!text || at.bottom > end) return
 +    // A head may be scaled to its line (NrChapterHead): its box says by how much.
 +    const by = at.height / (up + down), left = at.left - box.left, foot = at.top - box.top + at.height * up / (up + down)
 +    if (Math.abs(by - 1) < .06) { x.fillText(text, left, foot); return }
@@ -1139,7 +1231,7 @@ index 000000000..6efeaf826
 +export const useBook3d = () => useSyncExternalStore(onBook3d, book3dSettings)
 diff --git a/app/src/lab/newReader/book3d/shape.ts b/app/src/lab/newReader/book3d/shape.ts
 new file mode 100644
-index 000000000..b89457b9b
+index 000000000..e29d8ff08
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/shape.ts
 @@ -0,0 +1,101 @@
@@ -1157,7 +1249,7 @@ index 000000000..b89457b9b
 +export type Line = Point[]
 +
 +function profile(W: number, T: number, zg: number, k: number, out: Line): Line {
-+  const N = 200, reach = W * 1.02, lam = W * (0.034 + 0.018 * k)
++  const N = 200, reach = W * 1.02, lam = W * (0.034 + 0.044 * k)
 +  const hump = (0.16 + 0.1 * T) * k, z0 = zg * k
 +  const f = (x: number) => z0 + (T * k - z0 + hump * Math.exp(-((x / (W * 0.62)) ** 2))) * (1 - Math.exp(-x / lam))
 +  let len = 0, px = 0, pz = f(0), j = 0
@@ -1246,10 +1338,10 @@ index 000000000..b89457b9b
 +}
 diff --git a/app/src/lab/newReader/book3d/stage.ts b/app/src/lab/newReader/book3d/stage.ts
 new file mode 100644
-index 000000000..a6098129a
+index 000000000..355ba156f
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/stage.ts
-@@ -0,0 +1,405 @@
+@@ -0,0 +1,418 @@
 +/**
 + * The book on the table, drawn in three dimensions (Anders, 30 Dec 2026). It knows nothing of the reader: it is given
 + * pictures of the pages and where the book is to stand, and says where a spot of a page is seen (`glass`).
@@ -1258,11 +1350,12 @@ index 000000000..a6098129a
 + * them (glsl.ts). Tilting moves the eye, not the book, which stays on its table. Nothing is drawn while nothing moves.
 + */
 +import {
-+  BufferAttribute, BufferGeometry, Color, DataTexture, DepthTexture, DoubleSide, DynamicDrawUsage, ExtrudeGeometry, BackSide, FrontSide, LinearSRGBColorSpace,
++  BufferAttribute, BufferGeometry, Color, DataTexture, DepthTexture, DoubleSide, DynamicDrawUsage, ExtrudeGeometry, BackSide, CanvasTexture, FrontSide, LinearMipmapLinearFilter, LinearSRGBColorSpace,
 +  Matrix4, Mesh, MeshBasicMaterial, NearestFilter, PerspectiveCamera, PlaneGeometry, RepeatWrapping, Scene, ShaderMaterial, Shape, Sphere, Texture, TextureLoader,
 +  UnsignedIntType, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer, type IUniform, type Side,
 +} from 'three'
 +import { FRAG, VERT } from './glsl'
++import { paperSheet } from './paper'
 +import { LAY, NS, S, Section, openSky, type Line } from './shape'
 +import paperGrain from '../realism/paper-grain-white.webp'
 +import warmGrain from '../realism/paper-grain-warm.webp'
@@ -1277,12 +1370,12 @@ index 000000000..a6098129a
 +
 +export interface Box { left: number; top: number; right: number; bottom: number }
 +/** A leaf on its way. `share`: 0…1 of its turn, asked for every frame; null once nobody holds it any more. */
-+export interface Flight { front: Texture; back: Texture; forward: boolean; skew: number; share: () => { p: number; held: boolean } | 'over' | 'back' | null; landed: (over: boolean) => void }
++export interface Flight { front: Texture; back: Texture; forward: boolean; skew: number; share: () => { p: number; held: boolean } | 'over' | 'back' | null; /** Whether it ends turned over: a leaf let go may be on its way back. */ ends: () => boolean; landed: (over: boolean) => void }
 +interface Leaf extends Flight { t: number; lead: number; lv: number; free: number | null; p: number }
 +
 +interface Lit { lamp: number[]; key: number[]; sky: number[]; size: number; pane: number; fall: number }
 +const LIGHTS: Record<Light, Lit & { span: number }> = {
-+  window: { lamp: [-56, 42, 72], key: [0.752, 0.734, 0.700], sky: [0.350, 0.353, 0.360], size: 7, pane: 0.36, fall: 0, span: 62 },
++  window: { lamp: [-56, 42, 72], key: [0.752, 0.734, 0.700], sky: [0.350, 0.353, 0.360], size: 7, pane: 0.36, fall: 0.34, span: 62 },
 +  lamp: { lamp: [-19, 17, 34], key: [0.92, 0.75, 0.54], sky: [0.15, 0.125, 0.108], size: 3.8, pane: 0, fall: 1, span: 30 },
 +}
 +const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -1316,13 +1409,17 @@ index 000000000..a6098129a
 +  const loader = new TextureLoader()
 +  const grainOf = (src: string) => { const t = loader.load(src, () => wake()); t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; return t }
 +  const paperTile = grainOf(paperGrain); let warmTile: Texture | null = null
++  const sheet = new CanvasTexture(paperSheet()); sheet.wrapS = sheet.wrapT = RepeatWrapping; sheet.anisotropy = 8; sheet.minFilter = LinearMipmapLinearFilter
++  /** Each leaf is its own part of the paper; its picture says which (`userData.leaf`). */
++  const partOf = (v: Vector4, t: Texture) => { const n = (t.userData.leaf as number | undefined) ?? 0; v.set((n * 0.6180339) % 1, (n * 0.7548777) % 1, W, H) }
 +  const share = {
++    uSheet: u<Texture>(sheet),
 +    uGrain: u<Texture>(paperTile), uTile: u(1), uMean: u(0.982), uTooth: u(7.5), uShadow: u<Texture>(shadow.depthTexture!), uSun: u(new Matrix4()), uLamp: u(new Vector3()), uKey: u(new Vector3()), uSky: u(new Vector3()), uTint: u(new Vector3(1, 1, 1)),
 +    uTrail: u(new Vector3()), uEye: u(cam.position), uAim: u(new Vector3(0, 0, 1.2)), uSize: u(5), uNear: u(1), uFar: u(200), uTan: u(0.3), uPane: u(0), uSway: u(0), uFall: u(0), uGilt: u(0), uFlick: u(1),
 +    uBook: u(new Vector3()), uMid: u({ x: 0, y: 0 }), uPitch: u(0), uTable: u(0), uNight: u(0),
 +  }
 +  const mat = (kind: string, own: Record<string, IUniform> = {}, side: Side = FrontSide) => new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { [kind]: 1 }, side,
-+    uniforms: { ...share, uMap: u(white), uWas: u(white), uFade: u(0), uBack: u(white), uTableA: u(new Vector3(1, 1, 1)), uThrough: u(0), uSaid: u(0), uRead: u(new Vector4()), uFrom: u(new Vector4()), uRecto: u(1), uFlip: u(0), ...own } })
++    uniforms: { ...share, uMap: u(white), uWas: u(white), uFade: u(0), uBack: u(white), uTableA: u(new Vector3(1, 1, 1)), uThrough: u(0), uSaid: u(0), uRead: u(new Vector4()), uFrom: u(new Vector4()), uRecto: u(1), uFlip: u(0), uLeaf: u(new Vector4()), ...own } })
 +
 +  // ---- Geometry that follows the section
 +  function grid(a: number, b: number, flip = false) {
@@ -1457,8 +1554,8 @@ index 000000000..a6098129a
 +    return true
 +  }
 +  function dress() {
-+    pages.forEach((p, sd) => { p.material.uniforms.uMap.value = rest[sd] })
-+    air.forEach((l, k) => { const { f, b } = pool[k]; f.material.uniforms.uMap.value = b.material.uniforms.uBack.value = l.front; b.material.uniforms.uMap.value = f.material.uniforms.uBack.value = l.back })
++    pages.forEach((p, sd) => { p.material.uniforms.uMap.value = rest[sd]; partOf(p.material.uniforms.uLeaf.value, rest[sd]) })
++    air.forEach((l, k) => { const { f, b } = pool[k]; f.material.uniforms.uMap.value = b.material.uniforms.uBack.value = l.front; b.material.uniforms.uMap.value = f.material.uniforms.uBack.value = l.back; partOf(f.material.uniforms.uLeaf.value, l.front); partOf(b.material.uniforms.uLeaf.value, l.front) })
 +  }
 +
 +  // ---- The eye
@@ -1493,7 +1590,9 @@ index 000000000..a6098129a
 +  let last = 0, running = false, awakeTo = 0, quality = 1, slow = 0, crisp = true, sway = 0, stirred = -1e9, alive = 0, frames = 0
 +  function wake(ms = 0) { awakeTo = Math.max(awakeTo, performance.now() + ms); if (!running && ready) { running = true; last = performance.now(); requestAnimationFrame(frame) } }
 +  const stir = () => { stirred = performance.now(); wake(50) }
-+  function res(k: number) { gl.setPixelRatio(DPR * k); gl.setSize(vw, vh, false); crisp = k === 1 }
++  /** A new size wipes the canvas, so it is only ever set in a frame, just before it is drawn. */
++  let sized = ''
++  function res(k: number) { const size = `${vw} ${vh} ${k}`; if (size === sized) return; sized = size; gl.setPixelRatio(DPR * k); gl.setSize(vw, vh, false); crisp = k === 1 }
 +  function follow(k: keyof typeof now, dt: number, rate: number, e: number) {
 +    if (Math.abs(now[k] - goal[k]) < e || tell.calm) { const same = now[k] === goal[k]; now[k] = goal[k]; return !same }
 +    now[k] += (goal[k] - now[k]) * (1 - Math.exp(-dt * rate)); return true
@@ -1519,14 +1618,14 @@ index 000000000..a6098129a
 +    if (shape()) seen = true
 +    dress(); look()
 +    // Light
-+    const L = share.uLamp.value.set(cur.lamp[0] + now.side * LIGHTS[light].span, cur.lamp[1], cur.lamp[2]), t = ts / 1000, fl = cur.fall * alive
++    const L = share.uLamp.value.set(cur.lamp[0] + now.side * LIGHTS[light].span, cur.lamp[1], cur.lamp[2]), t = ts / 1000, fl = Math.max(0, cur.fall - 0.34) * 1.5 * alive
 +    share.uFlick.value = 1 + fl * (0.014 * Math.sin(t * 9.1) + 0.011 * Math.sin(t * 13.7 + 1) + 0.013 * Math.sin(t * 5.3 + 2)); L.x += fl * 0.09 * Math.sin(t * 7.3); L.y += fl * 0.07 * Math.sin(t * 6.1 + 1)
 +    sway += dt * alive * cur.pane; share.uSway.value = sway
 +    const aim = share.uAim.value, dist = L.distanceTo(aim), reach = Math.max(W, H / 2) + 4
 +    sun.position.copy(L); sun.up.set(0, 1, 0); sun.lookAt(aim); sun.near = Math.max(1, dist - reach * 1.25); sun.far = dist + reach * 1.6
 +    const tn = Math.min(1.7, reach / Math.max(4, dist - 7)); sun.fov = (Math.atan(tn) * 360) / Math.PI; sun.updateProjectionMatrix(); sun.updateMatrixWorld()
 +    share.uSun.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); share.uTan.value = tn; share.uNear.value = sun.near; share.uFar.value = sun.far
-+    share.uKey.value.set(cur.key[0], cur.key[1], cur.key[2]).multiplyScalar(now.dim / Math.max(0.35, L.clone().sub(aim).normalize().z) ** (cur.fall ? 0.8 : 1)); share.uSky.value.set(cur.sky[0], cur.sky[1], cur.sky[2]).multiplyScalar(now.dim)
++    share.uKey.value.set(cur.key[0], cur.key[1], cur.key[2]).multiplyScalar(now.dim / Math.max(0.35, L.clone().sub(aim).normalize().z) ** mix(1, 0.8, cur.fall)); share.uSky.value.set(cur.sky[0], cur.sky[1], cur.sky[2]).multiplyScalar(now.dim)
 +    share.uSize.value = cur.size; share.uPane.value = cur.pane; share.uFall.value = cur.fall
 +    const l = -W - RIM - sec.slide[0], r = W + RIM + sec.slide[1]; share.uBook.value.set((r - l) / 2, H / 2 + RIM, 0); share.uMid.value.x = (l + r) / 2
 +    // Draw
@@ -1535,7 +1634,7 @@ index 000000000..a6098129a
 +    const moving = leaves || passing < 1 || seen
 +    if (moving && gap > 27 && gap < 400) { if (++slow > 4 && quality !== 0.5) { quality = quality === 1 ? 0.72 : 0.5; slow = 0 } } else if (gap < 20) slow = Math.max(0, slow - 1)
 +    const want = moving ? quality : 1
-+    if (gl.getPixelRatio() !== DPR * want) res(want)
++    res(want)
 +    gl.render(scene, cam); frames++
 +    if (seen || leaves) tell.moved()
 +    if (busy) requestAnimationFrame(frame)
@@ -1565,7 +1664,13 @@ index 000000000..a6098129a
 +    void ts
 +    return true
 +  }
-+  function drop(l: Leaf, over: boolean) { const at = air.indexOf(l); if (at < 0) return; air.splice(at, 1); sectionKey = ''; l.landed(over) }
++  /** Leaves land in the order they left: one that lifted later never lies under one still in the air. */
++  function drop(l: Leaf, over: boolean) {
++    const at = air.indexOf(l); if (at < 0) return
++    if (over) for (const o of l.forward ? air.slice(0, at) : air.slice(at + 1).reverse()) drop(o, o.ends())
++    air.splice(air.indexOf(l), 1); sectionKey = ''; l.landed(over)
++  }
++  const settle = () => { for (const l of air[0]?.forward ? [...air] : [...air].reverse()) drop(l, l.ends()) }
 +
 +  canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); ready = false; tell.lost() })
 +  const _m = new Matrix4(), _s = new Matrix4(), _l = new Matrix4(), _v = new Vector3(), scratch: Line = S.map(() => [0, 0])
@@ -1580,7 +1685,7 @@ index 000000000..a6098129a
 +      const w = (H * page.width) / page.height
 +      if (Math.abs(w - W) > 1e-3 || !boards.length) { W = w; sec = new Section(W, TOTAL); sectionKey = ''; makeBoards() }
 +      if (first) now.read = read
-+      ready = true; quality = 1; res(1); shape(); look(); tell.moved(); wake()
++      ready = true; quality = 1; shape(); look(); tell.moved(); wake()
 +    },
 +    /** `softly`: the same page, drawn again (a mark, the print from behind): it comes in over the old one. */
 +    show(sd: number, t: Texture, softly = false) {
@@ -1591,14 +1696,14 @@ index 000000000..a6098129a
 +    was: (sd: number) => was[sd],
 +    showing: (sd: number) => rest[sd],
 +    fly(flight: Flight) {
-+      // Leaves going the other way come down first: they never pass through one another.
-+      if (air.length && (air[air.length - 1].forward !== flight.forward || air.length >= AIRBORNE)) for (const l of [...air]) drop(l, true)
 +      const l: Leaf = { ...flight, t: flight.forward ? 0 : 1, lead: 0, lv: 0, free: null, p: 0 }
 +      if (flight.forward) air.push(l); else air.unshift(l)
 +      sectionKey = ''; stir()
 +      return { over: (over: boolean) => drop(l, over) }
 +    },
-+    settle() { for (const l of [...air]) drop(l, true) },
++    settle,
++    /** Before a leaf is taken up: those going the other way, or falling back, come down first, so it is the page you see that lifts. */
++    clear(forward: boolean) { if (air.length >= AIRBORNE || air.some(l => l.forward !== forward || !l.ends())) settle() },
 +    /** The voice: what it has read of a page, in shares of the page. */
 +    said(sd: number, to: number[] | null, start: number[] | null) {
 +      const q = pages[sd].material.uniforms
@@ -1614,7 +1719,7 @@ index 000000000..a6098129a
 +    table(name: Table) { share.uTable.value = TABLES.indexOf(name); wake() },
 +    /** `tile`: how much of the page, in cm, the paper's tile covers. */
 +    paper({ tint, warm, tile, trail, night, cover }: { tint: string; warm: boolean; tile: number; trail: string; night: boolean; cover: string }) {
-+      share.uGrain.value = warm ? (warmTile ??= grainOf(warmGrain)) : paperTile; share.uTile.value = 1 / tile; share.uMean.value = warm ? 0.965 : 0.982; share.uTooth.value = warm ? 3.6 : 7.5
++      share.uGrain.value = warm ? (warmTile ??= grainOf(warmGrain)) : paperTile; share.uTile.value = 1 / tile; share.uMean.value = warm ? 0.965 : 0.982; share.uTooth.value = warm ? 1.4 : 1.8
 +      share.uTint.value.copy(linear(tint)); share.uTrail.value.copy(linear(trail)); share.uNight.value = night ? 1 : 0; leather.uniforms.uTableA.value.copy(linear(cover)); goal.dim = night ? 0.72 : 1; wake()
 +    },
 +    tiltTo(v: number, instant = false) { goal.pitch = clamp(v, ...TILT); if (instant) now.pitch = goal.pitch; stir() },
@@ -1649,12 +1754,65 @@ index 000000000..a6098129a
 +    edgeAt(t: number, forward: boolean) { sec.leaf(forward ? t : 1 - t, forward ? 0.42 : -0.42, scratch); return px(_v.set(scratch[NS - 1][0], 0, scratch[NS - 1][1]))[0] },
 +    texture(t: Texture) { gl.initTexture(t) },
 +    maxTexture: Math.min(gl.capabilities.maxTextureSize, 4096), anisotropy: gl.capabilities.getMaxAnisotropy(), DPR,
-+    dispose() { ready = false; for (const l of [...air]) drop(l, true); scene.traverse(o => { const m = o as Mesh; m.geometry?.dispose() }); shadow.dispose(); gl.dispose() },
++    dispose() { ready = false; settle(); scene.traverse(o => { const m = o as Mesh; m.geometry?.dispose() }); shadow.dispose(); sheet.dispose(); gl.dispose() },
 +  }
 +}
 +/** Lifted, carried over, let down. */
 +const ease2 = (p: number) => { const e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2; return mix(p, e, 0.62) }
 +function onLine(L: Line, q: number) { const at = clamp(q), i = Math.max(1, S.findIndex(s => s >= at)), f = (at - S[i - 1]) / (S[i] - S[i - 1]); return [mix(L[i - 1][0], L[i][0], f), mix(L[i - 1][1], L[i][1], f)] as const }
+diff --git a/app/src/lab/newReader/core/NrHeader.tsx b/app/src/lab/newReader/core/NrHeader.tsx
+index e406c297e..cb1e57958 100644
+--- a/app/src/lab/newReader/core/NrHeader.tsx
++++ b/app/src/lab/newReader/core/NrHeader.tsx
+@@ -16,6 +16,7 @@
+  */
+ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+ import { useReaderText } from '../../../i18n/useReaderCopy'
++import { book3dOn } from '../../book3dSeam'
+ import type { NrLayout } from './seam'
+ import { phonePillLabel } from './text'
+ 
+@@ -153,16 +154,18 @@ export function NrHeader(props: NrHeaderProps) {
+       if (!idleQuiets) return
+       timer = window.setTimeout(() => { if (canQuiet()) setQuiet(true) }, QUIET_AFTER_IDLE_MS)
+     }
++    const onTable = layout === 'spread' && book3dOn() // the 3D book: the bar is there only while the pointer is up at it
+     let lastX = -1, lastY = -1
+     const move = (event: PointerEvent) => {
+       if (event.pointerType === 'touch') return
+       if (Math.abs(event.clientX - lastX) < POINTER_MOVE_PX && Math.abs(event.clientY - lastY) < POINTER_MOVE_PX) return
+       lastX = event.clientX; lastY = event.clientY
+-      pointerTop.current = event.clientY <= TOP_ZONE_PX
++      pointerTop.current = event.clientY <= TOP_ZONE_PX + (onTable && pointerTop.current ? 20 : 0)
+       if (pointerTop.current) setQuiet(false)
++      else if (onTable && canQuiet()) setQuiet(true)
+       arm()
+     }
+-    const leave = () => { pointerTop.current = false }
++    const leave = () => { pointerTop.current = false; if (onTable && canQuiet()) setQuiet(true) }
+     window.addEventListener('pointermove', move, { passive: true })
+     document.documentElement.addEventListener('pointerleave', leave)
+     return () => {
+diff --git a/app/src/lab/newReader/core/styles.css b/app/src/lab/newReader/core/styles.css
+index 7212e9b06..3fd0ce7b3 100644
+--- a/app/src/lab/newReader/core/styles.css
++++ b/app/src/lab/newReader/core/styles.css
+@@ -376,6 +376,15 @@ html[data-new-reader="1"]:has(.lab[data-new-reader="1"][data-nr-layout="phone"]:
+   --nr-page-pad-top: calc(clamp(32px, calc((var(--nr-book-h) + 6px) * .068), 58px) - 3px);
+   --nr-page-pad-bottom: calc(clamp(30px, calc((var(--nr-book-h) + 6px) * .060), 52px) - 3px);
+ }
++/* The 3D book (?book3d=1 only; book3dSeam.ts): its bar comes over the table, so the book takes that room, and its pages
++   are taller than they are wide. */
++[data-book3d][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:not([data-nr-pane]):not(.is-fullscreen), [data-book3d][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:not([data-nr-pane]):not(.is-fullscreen) .nr-front.is-spread { --nr-book-h: calc(100dvh - 72px); --nr-book-y: 18px; }
++@media (min-width: 1070px) {
++  [data-book3d][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:not([data-nr-pane]):not(.is-fullscreen):not([data-nr-chat-dock]), [data-book3d][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:not([data-nr-pane]):not(.is-fullscreen):not([data-nr-chat-dock]) .nr-front.is-spread {
++    --nr-book-w: min(1712px, 100vw - 128px, 1.8 * var(--nr-book-h));
++    --nr-margin-outer: 64px; --nr-margin-inner: 48px;
++  }
++}
+ @media (min-height: 860px) {
+   [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
+   [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-window-scale: 1.1; }
 diff --git a/app/src/lab/newReader/marking/NrMarginNumbers.tsx b/app/src/lab/newReader/marking/NrMarginNumbers.tsx
 index 9b100e66a..9c6d36b8c 100644
 --- a/app/src/lab/newReader/marking/NrMarginNumbers.tsx
@@ -1761,7 +1919,7 @@ index 99399347d..420441085 100644
    mounted.layers.splice(0).forEach(layer => layer.remove())
    if (!root.isConnected || !mounted.runs.length) return
 diff --git a/app/src/main.tsx b/app/src/main.tsx
-index 372682d69..64a977181 100644
+index 372682d69..8253a84c1 100644
 --- a/app/src/main.tsx
 +++ b/app/src/main.tsx
 @@ -36,6 +36,7 @@ import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnable
@@ -1772,12 +1930,15 @@ index 372682d69..64a977181 100644
  import { loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
  installStaleChunkRecovery(window, readerRecoveryCount)
  // Before anything reads or writes the address (lab/readerFrame.ts).
-@@ -78,6 +79,8 @@ const sharedReader = pathname === '/reader' && sharedReaderEnabled(window.locati
+@@ -78,6 +79,11 @@ const sharedReader = pathname === '/reader' && sharedReaderEnabled(window.locati
  // Off unless this device turned it on (?newReader=1); it needs the shared reader.
  if (pathname === '/reader') applyNewReaderFromUrl()
  const newReader = sharedReader && newReaderEnabled((() => { try { return window.localStorage } catch { return null } })())
 +// The 3D book (newReader/book3d/): only where it was asked for.
-+if (newReader && book3dOn()) void import('./lab/newReader/book3d/attach').catch(error => console.warn('book3d', error))
++if (newReader && book3dOn()) {
++  document.documentElement.dataset.book3d = ''
++  void import('./lab/newReader/book3d/attach').catch(error => console.warn('book3d', error))
++}
  // The head script marks <html> before the first paint; the native app has no head script.
  if (newReader) document.documentElement.setAttribute('data-new-reader', '1')
  // Its face (newReaderSeam.ts), requested at once and awaited before the first render, so today's face never paints first.

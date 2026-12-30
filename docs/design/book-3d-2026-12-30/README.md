@@ -46,7 +46,7 @@ Try page: https://claude.ai/artifact/2DbempvJoVzaUVB9YN4MCg (private). It is the
 
 - **Switch:** `?book3d=1` on, `?book3d=0` off. Off by default; with it off nothing 3D is fetched.
 - **Principle:** the 3D layer only reads from production. Layout, page breaks, page turns, selection, cards, notes, audio and saved place stay production's. Production's words stay in the page, with clear ink, laid over the drawn ones.
-- **Production files touched:** `main.tsx`, `useTextRangeHighlights.ts`, `NrMarginNumbers.tsx`, `NrSettings.tsx`, `phoneCardPassage.ts`, `LabPassage.tsx`, and `package.json` with its lock file. New code is in `newReader/book3d/` and `book3dSeam.ts`.
+- **Production files touched:** `main.tsx`, `useTextRangeHighlights.ts`, `NrMarginNumbers.tsx`, `NrSettings.tsx`, `phoneCardPassage.ts`, `LabPassage.tsx`, `NrHeader.tsx`, `core/styles.css`, and `package.json` with its lock file. New code is in `newReader/book3d/` and `book3dSeam.ts`.
 - **New dependency:** three.js 0.170, loaded only with the switch on. Needs approval before a merge.
 - **Falls back to today's book:** narrow windows, e-ink, no WebGL 2, and any layout but the two-page spread.
 - **Controls:** pinch or Ctrl + wheel zooms the book, type size unchanged. Two fingers tilt it, both ways. Table and Light are in Aa under Theme; Book tilt and Light from are in Advanced.
@@ -62,3 +62,12 @@ Try page: https://claude.ai/artifact/2DbempvJoVzaUVB9YN4MCg (private). It is the
 - **Turning back:** the leaf carried its two pages the wrong way round, so the text changed as it landed. Fixed.
 - **Bar:** it is the table, whatever panel is open. **Progress line:** the book stops above it, and it steps aside while a leaf passes over.
 - **Light:** a button in the bar switches window and lamp. Table, tilt and the light's side stay in Aa.
+
+### Round 4: realism, stable pages, glass bar (30 Dec 2026)
+
+- **Paper and print** (`paper.ts`, `glsl.ts`): the paper's relief and fibres lie along the sheet, a different part of it on each leaf, and the light finds them; they bend and turn with the page. Ink spreads a little and thins with the paper. The fold is the turn of the page and a thin line, not a painted shadow.
+- **Turning:** a leaf taken up during a reversed, dropped or just-begun turn could carry the wrong page. Leaves now land in the order they left, and any going the other way land first. Checked on every frame: left page, each leaf's two sides, right page are always consecutive numbers.
+- **Black frames:** the canvas was resized (so wiped) outside a frame. Now only just before it is drawn. A solid full-width bar or a solid column over the canvas can make Chromium leave part of it black, so neither is ever fully solid.
+- **Shape:** `[data-book3d]` in `core/styles.css`: H − 72 px tall, at most 1.8 × as wide as tall for the two pages. Page breaks therefore differ from the reader without the 3D book.
+- **Bar:** three pieces of glass in the theme's colour and ink. There only while the pointer is at the top (a touch at the top brings it). Panels are sheets of the same glass and nothing dims the book.
+- **Light from** is in Aa's first level, under Light.
