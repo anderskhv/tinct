@@ -852,10 +852,10 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
           details[side] = await furniture(page)
           files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
         }
-        // The words alone, as on the desktop: every surface stripped, the phone's paper flat, and the running head and the
-        // rule under a chapter head hidden on both sides (the furniture the full picture compares), so a lost, cut or moved
-        // line still fails.
-        await page.addStyleTag({ content: `${STRIP}\n${flatPhone}\n${noHeads}\n${noRule}` })
+        // The words alone, as on the desktop: every surface stripped and the phone's paper flat on both sides. The base
+        // side already hides its running head and head rule (its own CSS above); this build's are kept, so a head or rule
+        // over a line of text, or a lost, cut or moved line, still fails.
+        await page.addStyleTag({ content: `${STRIP}\n${flatPhone}` })
         await atRest(page)
         files[`${side}Strip`] = await shoot(page, path.join(shots, `${name}-${side}-stripped.png`))
         await context.close()
