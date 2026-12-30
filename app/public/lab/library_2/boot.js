@@ -328,6 +328,11 @@ try {
   if(flag!=='0' && args.get('sharedReader')!=='0' && d.dataset.eink!=='true'){
     d.dataset.awaitBinding='1';
     setTimeout(()=>{delete d.dataset.awaitBinding;},4000);
+    // The binding (leather-book.js and its grain) is asked for now, with the page, not once app.js has run and
+    // imported it: the covers wait for it up to 500 ms (app.js bindingReady), and it came after that wait, so the
+    // shelves painted unbound and then again bound (2026-12-30). Same URLs as app.js's: one download each.
+    const binding=document.createElement('link');binding.rel='modulepreload';binding.href='./leather-book.js?v=20261223size';document.head.append(binding);
+    const grain=new Image();grain.fetchPriority='high';grain.src='assets/leather-grain.webp';
   }
 } catch {}
 
