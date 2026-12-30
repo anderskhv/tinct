@@ -987,6 +987,12 @@ jobs:
       - name: 'The phone AI card holds its gestures: the document never scrolls, the page behind never moves (Chromium, WebKit)'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-phone-sheet-holds-page.mjs
+      # Anders, 30 Dec 2026, iPhone: after a follow-up in an Explain sheet the field stood mid-sheet, answer text under it
+      # (the sheet's foot, 24px plus the home-bar safe area, was covered only 24px deep). The field stays at the foot and
+      # nothing is drawn under it while the follow-up streams, after it, scrolled either way and with the keyboard up.
+      - name: 'The phone AI sheet keeps its follow-up field at its foot, nothing drawn under it (Explain, follow-up streaming)'
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        run: node scripts/check-new-reader-sheet-ask-pinned.mjs
       # Wait, then rise (Anders, 18 Dec 2026: "not a fan of the load icon at the bottom of cards and then the cards
       # springing up"): with every AI answer held back 2.5 s, no card stands on the phone or the spread while it waits,
       # the wait shows on what was pressed, the card then has one height in every frame of its first second, calling it
