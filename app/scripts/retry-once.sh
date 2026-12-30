@@ -11,10 +11,11 @@
 # a fault it finds still fails. Any other failure, and a third failure of any kind, fails the job exactly as before.
 set -u
 LATE_SECONDS="${RETRY_LATE_SECONDS:-240}"
-# What a page that did not load in time looks like in a check's output: a Playwright navigation that timed out, any
-# Playwright wait of 15 s or more that timed out (the checks give a page 15 to 60 s to load; their other waits are
-# shorter), and the checks' own words for a reader or library that never opened.
-LOAD_TIMEOUT='(page|frame)\.(goto|reload|goBack|goForward|waitForURL|waitForLoadState|waitForNavigation): Timeout [0-9]+ms exceeded|Timeout ([1-9][0-9]{5,}|1[5-9][0-9]{3}|[2-9][0-9]{4})ms exceeded|Reader boot failed|the reader never opened|LIBRARY_STALL|BOOK_OPEN_STALL'
+# What a page that did not load in time looks like in a check's output, and nothing else: a Playwright navigation that
+# timed out, the reader's and the library's own boot waits by name (the checks' "Reader boot failed", "the reader never
+# opened", LIBRARY_STALL, BOOK_OPEN_STALL, "The library never finished loading", and Playwright's call log for the
+# library's first controls), never a wait in general: an assertion that also waited 15 s or more fails after two tries.
+LOAD_TIMEOUT="(page|frame)\\.(goto|reload|goBack|goForward|waitForURL|waitForLoadState|waitForNavigation): Timeout [0-9]+ms exceeded|Reader boot failed|the reader never opened|LIBRARY_STALL|BOOK_OPEN_STALL|The library never finished loading|waiting for locator\\('#(read-featured|search-toggle)'\\)"
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 attempt() { set -o pipefail; "$@" 2>&1 | tee "$log"; }

@@ -159,7 +159,9 @@ const HELP = `node compare.cjs [options]
   --allow-network       do not block requests to other hosts (never use against production with real accounts)
   --pictures-report-only
                         the picture measures (pixels, blocks, largest patch) report instead of failing a frame: a
-                        warning on the run and a line in its summary (Anders, 29 Dec 2026; DECISIONS.md). Assertions
+                        warning on the run and a line in its summary (Anders, 29 Dec 2026; DECISIONS.md). A part that
+                        lies over book text is still judged: the same measures and limits, counting only its own
+                        differences, still fail the frame. Assertions
                         (missing buttons or text), text regions, page errors and every other reason still fail
   --audit               no picture comparison: check each state for parts clipped by their container or by the
                         window and for text lying on text (COMPARE.md § 9). Needs --base.
@@ -689,12 +691,15 @@ async function pageDiff({ design, built, flow, masked, anchored, T, scale, lossl
   // A book-text region is zone 1 except where a part lies over it (its cuts): those pixels are judged like the rest
   // of the screen. A region inside such a part (a passage quoted in a card) is painted by its own entry.
   const inside = (cuts, x, y) => { for (const [cx, cy, cw, ch] of cuts) if (x >= cx && x < cx + cw && y >= cy && y < cy + ch) return true; return false }
+  // Pixels of a part that lies over book text (inside a cut): counted on their own as well, so a panel, card or ribbon
+  // over the text is judged even when the picture measures only report (--pictures-report-only).
+  const overCut = new Uint8Array(W * H)
   for (const f of flow) {
     const [x, y, w, h] = f.rect
     const x0 = Math.max(0, Math.floor(x)), y0 = Math.max(0, Math.floor(y)), x1 = Math.min(W, Math.ceil(x + w)), y1 = Math.min(H, Math.ceil(y + h))
     // A cut is rounded outwards, so a pixel half under a part is judged.
     const cuts = (f.cuts || []).map(([cx, cy, cw, ch]) => [Math.floor(cx), Math.floor(cy), Math.ceil(cx + cw) - Math.floor(cx), Math.ceil(cy + ch) - Math.floor(cy)])
-    for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) if (!cuts.length || !inside(cuts, xx, yy)) zone[yy * W + xx] = 1
+    for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) if (!cuts.length || !inside(cuts, xx, yy)) zone[yy * W + xx] = 1; else overCut[yy * W + xx] = 1
   }
   paint(anchored || [], 3); paint(masked, 2)
   const maxDelta = 35215 * T.pixelDelta * T.pixelDelta
@@ -724,7 +729,7 @@ async function pageDiff({ design, built, flow, masked, anchored, T, scale, lossl
   const out = document.createElement('canvas'); out.width = W; out.height = H
   const ctx = out.getContext('2d')
   const img = ctx.createImageData(W, H), D = img.data
-  let strictTotal = 0, strictDiff = 0
+  let strictTotal = 0, strictDiff = 0, overTextDiff = 0
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const p = y * W + x, i = p * 4, z = zone[p]
     // Backdrop: the built screen, washed out, so the marks read.
@@ -732,7 +737,7 @@ async function pageDiff({ design, built, flow, masked, anchored, T, scale, lossl
     D[i] = D[i + 1] = D[i + 2] = 255 - (255 - grey) * 0.28; D[i + 3] = 255
     if (z >= 2) { D[i] *= 0.82; D[i + 1] *= 0.82; D[i + 2] *= 0.82; continue }
     const bad = differs(x, y)
-    if (z === 0) { strictTotal++; if (bad) { strictDiff++; D[i] = 214; D[i + 1] = 28; D[i + 2] = 132 } }
+    if (z === 0) { strictTotal++; if (bad) { strictDiff++; if (overCut[p]) overTextDiff++; D[i] = 214; D[i + 1] = 28; D[i + 2] = 132 } }
     else if (bad) { D[i] = 120; D[i + 1] = 150; D[i + 2] = 235 } // reflowed text: shown, not counted
   }
   // Coarse cells over the strict area. Like the pixel test it forgives a shift of T.neighbour px: a design cell
@@ -745,14 +750,16 @@ async function pageDiff({ design, built, flow, masked, anchored, T, scale, lossl
     for (let y = y0; y < y1; y++) { const yy = Math.min(H - 1, Math.max(0, y + dy)); for (let x = x0; x < x1; x++) { const xx = Math.min(W - 1, Math.max(0, x + dx)); const i = (yy * W + xx) * 4; n++; r += S[i]; g += S[i + 1]; bl += S[i + 2] } }
     return [r / n, g / n, bl / n]
   }
-  let cells = 0, cellsBad = 0
+  let cells = 0, cellsBad = 0, overTextCellsBad = 0
   const badCells = []
+  const cellOver = new Uint8Array(cols * rowsN) // a judged cell with a pixel on a part that lies over book text
   for (let gy = 0; gy < rowsN; gy++) for (let gx = 0; gx < cols; gx++) {
     const cx = gx * cell, cy = gy * cell, x1 = Math.min(W, cx + cell), y1 = Math.min(H, cy + cell)
     let skip = false
     for (let y = cy; y < y1 && !skip; y++) for (let x = cx; x < x1; x++) if (zone[y * W + x] !== 0) { skip = true; break }
     if (skip) continue
     cells++
+    for (let y = cy; y < y1 && !cellOver[gy * cols + gx]; y++) for (let x = cx; x < x1; x++) if (overCut[y * W + x]) { cellOver[gy * cols + gx] = 1; break }
     const ma = meanAt(A, cx, cy, x1, y1, 0, 0)
     let best = Infinity
     for (let dy = -N; dy <= N && best > T.cellDelta; dy++) for (let dx = -N; dx <= N; dx++) {
@@ -760,7 +767,7 @@ async function pageDiff({ design, built, flow, masked, anchored, T, scale, lossl
       best = Math.min(best, Math.max(Math.abs(ma[0] - mb[0]), Math.abs(ma[1] - mb[1]), Math.abs(ma[2] - mb[2])))
       if (best <= T.cellDelta) break
     }
-    if (best > T.cellDelta) { grid[gy * cols + gx] = 2; cellsBad++; if (badCells.length < 4000) badCells.push([cx, cy, x1 - cx, y1 - cy]) } else grid[gy * cols + gx] = 1
+    if (best > T.cellDelta) { grid[gy * cols + gx] = 2; cellsBad++; if (cellOver[gy * cols + gx]) overTextCellsBad++; if (badCells.length < 4000) badCells.push([cx, cy, x1 - cx, y1 - cy]) } else grid[gy * cols + gx] = 1
   }
   // The largest patch of touching differing cells: one wrong element is caught even when the page-wide share is tiny.
   let largestCluster = 0
@@ -778,6 +785,23 @@ async function pageDiff({ design, built, flow, masked, anchored, T, scale, lossl
       }
     }
     if (size > largestCluster) largestCluster = size
+  }
+  // The same, through the cells on a part that lies over book text only.
+  let overTextCluster = 0
+  const seenOver = new Uint8Array(cols * rowsN)
+  for (let start = 0; start < grid.length; start++) {
+    if (grid[start] !== 2 || !cellOver[start] || seenOver[start]) continue
+    let size = 0; const stack = [start]; seenOver[start] = 1
+    while (stack.length) {
+      const at = stack.pop(); size++
+      const gx = at % cols, gy = (at - gx) / cols
+      for (const [nx, ny] of [[gx - 1, gy], [gx + 1, gy], [gx, gy - 1], [gx, gy + 1]]) {
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rowsN) continue
+        const to = ny * cols + nx
+        if (grid[to] === 2 && cellOver[to] && !seenOver[to]) { seenOver[to] = 1; stack.push(to) }
+      }
+    }
+    if (size > overTextCluster) overTextCluster = size
   }
   // Flow regions: the whole region's mean colour (paper + ink density), never the glyph positions.
   const flowResults = flow.map(({ rect: [x, y, w, h] }) => {
@@ -807,6 +831,7 @@ async function pageDiff({ design, built, flow, masked, anchored, T, scale, lossl
   return {
     width: W, height: H, sizeMismatch, builtSize: [b.naturalWidth, b.naturalHeight],
     strictPct: strictTotal ? (strictDiff / strictTotal) * 100 : 0, strictDiff, strictTotal,
+    overText: { strictPct: strictTotal ? (overTextDiff / strictTotal) * 100 : 0, coarsePct: cells ? (overTextCellsBad / cells) * 100 : 0, largestCluster: overTextCluster },
     coarsePct: cells ? (cellsBad / cells) * 100 : 0, cellsBad, cells, largestCluster,
     flow: flowResults, maskedPct: (maskedPx / (W * H)) * 100, flowPct: (flowPx / (W * H)) * 100, anchoredPct: (anchoredPx / (W * H)) * 100,
     overTextPct: Math.min(100, (overPx / (W * H)) * 100),
@@ -1196,6 +1221,14 @@ async function runFrame(ctx, frame) {
       if (metrics.strictPct > thresholds.strictMaxPct) picture.push(`pixels ${metrics.strictPct.toFixed(2)}% > ${thresholds.strictMaxPct}%`)
       if (metrics.coarsePct > thresholds.coarseMaxPct) picture.push(`blocks ${metrics.coarsePct.toFixed(2)}% > ${thresholds.coarseMaxPct}%`)
       if (metrics.largestCluster > thresholds.clusterMaxCells) picture.push(`one differing patch of ${metrics.largestCluster} blocks > ${thresholds.clusterMaxCells}`)
+      // A part that lies over book text (a panel, card or ribbon) is still judged, flag or not (COMPARE.md § 5): the same
+      // three measures and limits, counting only the differences on such parts, still fail the frame.
+      if (args.picturesReportOnly) {
+        const o = metrics.overText, on = `on a part that lies over book text (${result.overText.join(', ')})`
+        if (o.strictPct > thresholds.strictMaxPct) result.reasons.push(`pixels ${o.strictPct.toFixed(2)}% > ${thresholds.strictMaxPct}% ${on}`)
+        if (o.coarsePct > thresholds.coarseMaxPct) result.reasons.push(`blocks ${o.coarsePct.toFixed(2)}% > ${thresholds.coarseMaxPct}% ${on}`)
+        if (o.largestCluster > thresholds.clusterMaxCells) result.reasons.push(`one differing patch of ${o.largestCluster} blocks > ${thresholds.clusterMaxCells} ${on}`)
+      }
       if (args.picturesReportOnly && result.reported.length) {
         require('../../../../../app/scripts/lib/reportOnly.cjs').reportOnly(`Compare ${frame.id}: the picture differs from the design`,
           `${result.reported.join('; ')}; pictures: ${[designFile, result.builtPng, result.diffPng].map(file => path.relative(process.cwd(), file)).join(', ')}`)

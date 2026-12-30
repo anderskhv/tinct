@@ -50,7 +50,9 @@ const results = []
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`) }
 // Report only (Anders, 29 Dec 2026; DECISIONS.md): a turn's frame times against the base build, and the pictures against
 // the base build outside the book's words. A failure is shown on the run and in its summary, with both pictures named,
-// and the run goes on. The words themselves (the stripped diff: every glyph on its pixel) still fail.
+// and the run goes on. The words themselves still fail: the stripped diff (every glyph on its pixel) on the desktop and,
+// since the full picture of a phone, a phone held sideways and a tablet lying flat only reports, on those too.
+// "Identical outside the book's surfaces" reports; the page number stays guarded by check-new-reader-page-foot.mjs.
 const report = (name, ok, detail = '', pictures = []) => {
   console.log(`${ok ? '✓' : '!'} ${name}${ok ? '' : ' (report only)'}${detail ? ` — ${detail}` : ''}`)
   if (!ok) reportOnly(`Leather: ${name}`, `${detail}${pictures.length ? `${detail ? '; ' : ''}pictures: ${pictures.join(', ')}` : ''}`)
@@ -834,25 +836,39 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         // the text, instead of regenerating the reference from the candidate.
         // 24 Dec: recaptured on CI for the foot alone (y 1608-1636), which is the page number since Anders's ruling of
         // 23 Dec (ERRATA F297, F306); every other pixel was the same.
-        if (side === 'before' && ['phone-book', 'phone-white', 'phone-dark', 'phone-eink'].includes(name)) {
+        // The fixed capture serves the full diff only: the words are still compared with the base build itself, stripped.
+        const fixed = side === 'before' && ['phone-book', 'phone-white', 'phone-dark', 'phone-eink'].includes(name)
+        if (fixed) {
           const ref = new URL(`../../docs/design/reader-redesign/build/compare/leather/${name}.png`, import.meta.url)
           files.before = path.join(shots, `${name}-before.png`)
           fs.copyFileSync(fileURLToPath(ref), files.before)
-          continue
         }
         // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
         const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' && !ownReference(name) ? `${noHeads}\n${noRule}\n${noAiLine}\n${hand.layout === 'phone-sideways' ? sidewaysSheet : ''}\n${await themeOf(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: flatPhone })}` : flatPhone, motion: STILL })
         if (side === 'before' && hand.layout === 'phone-sideways') await setReferenceHeads(page)
         // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.
         if (hand.layout === 'tablet-flat') await lightBar(page)
-        details[side] = await furniture(page)
-        files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
+        if (!fixed) {
+          details[side] = await furniture(page)
+          files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
+        }
+        // The words alone, as on the desktop: every surface stripped, the phone's paper flat, and the running head and the
+        // rule under a chapter head hidden on both sides (the furniture the full picture compares), so a lost, cut or moved
+        // line still fails.
+        await page.addStyleTag({ content: `${STRIP}\n${flatPhone}\n${noHeads}\n${noRule}` })
+        await atRest(page)
+        files[`${side}Strip`] = await shoot(page, path.join(shots, `${name}-${side}-stripped.png`))
         await context.close()
       }
       const ink = changedInk(name, details.before, details.after)
       if (hand.layout === 'tablet-flat' && !details.before.full && details.after.full) await movedControls(name, files, details)
       const full = await diff(files.before, files.after, ink)
-      rows.push({ name, full })
+      const stripped = await diff(files.beforeStrip, files.afterStrip, ink)
+      rows.push({ name, full, stripped })
+      // The words still fail (Anders, 29 Dec 2026: missing, clipped or covered text is never report only); the full
+      // picture only reports.
+      check(`${name}: identical with the surfaces stripped (${ink.length ? 'every unchanged glyph' : 'every glyph'} on the same pixel)`, stripped.differ === 0, `${stripped.differ} px differ${stripped.box ? ` in ${stripped.box}` : ''}${stripped.differ ? `; pictures: ${files.beforeStrip}, ${files.afterStrip}` : ''}`)
+      if (process.env.CI && stripped.differ === 0) for (const key of ['beforeStrip', 'afterStrip']) fs.rmSync(files[key])
       if (process.env.CI && full.differ === 0) for (const key of ['before', 'after']) fs.rmSync(files[key])
       report(`${name}: identical in full${ink.length ? ' outside the verified glyph changes' : ''}`, full.differ === 0, `${full.differ} px differ${full.box ? ` in ${full.box}` : ''}`, [files.before, files.after])
     }
