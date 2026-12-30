@@ -202,6 +202,21 @@ jobs:
           done
           echo "::error::verify on $GITHUB_SHA did not finish within 45 minutes; not deploying. Dispatch deploy by hand once it passes."
           exit 1
+      # Pre-flight (Anders, 30 Dec 2026, "smooth releases"): one full acceptance (every group, both browsers) must fit
+      # in what is left today of every cap check traffic runs into, before anything deploys. Limits from this checkout,
+      # today's counters from production (GET /api/release/check-pools, release-signed). A cap without headroom stops
+      # here and names itself (app/scripts/check-headroom.mjs); fix it in the bundle, never wait for the daily reset.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+      - name: 'Pre-flight: one full acceptance fits in today''s check caps'
+        env:
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          voice=()
+          case "$HEAD_COMMIT_MESSAGE" in *'[reader-voice-qa]'*) voice=(--voice-qa) ;; esac
+          node app/scripts/check-headroom.mjs --origin https://tinct.app "${voice[@]}"
 
   deploy:
     needs: gate
