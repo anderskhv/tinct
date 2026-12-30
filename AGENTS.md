@@ -339,6 +339,26 @@ For non-trivial bugs:
 4. Build and verify before reporting done.
 5. If two attempts fail, stop and instrument instead of trying a third guess.
 
+## Tests this changes (approved by Anders 2026-12-30)
+
+Part of every code change and every release. It exists because release 5 (spoken chapter names, 30 Dec 2026) was rolled back twice: the change made a chapter name play before the text, and an audio acceptance check still assumed the first request was text. Nobody asked which checks the change would break until production did.
+
+**Before writing code**, fill in the PR's "Tests this changes" section (`.github/pull_request_template.md`):
+
+1. What will a reader notice that is different?
+2. Which existing checks assert the old behaviour? Search the checks for the screens, timings, requests and text the change touches.
+3. For each: will it change, and what still protects the reader afterwards (usually a moved or new check)?
+
+**When a check fails**, write the answer to "is the test wrong or the code?" on the PR, with evidence, before changing anything:
+
+- Code wrong: fix the code.
+- Test wrong: say why its assumption is out of date and show the reader is still protected. Never edit a check only to get green. Never loosen a threshold, timeout or assertion to pass. Reading-position tests still need Anders's yes.
+- "Flake" is not an answer; find the timing or state that differs.
+
+**Timing:** run touched checks locally with realistic delays (slow responses), not only instant local loads, whenever a change adds or reorders requests.
+
+**Review:** the second review checks this section and rejects a PR whose checks were edited without an explanation in it.
+
 ## Product And UX Notes
 
 - **Own books: same experience as the library (Anders, 11 Nov 2026).** PDFs, EPUBs and pasted text must feel the same to the reader as Tinct library books: same primer structure, chapter pills, cards, t menu, settings and gestures. A feature built for one is built for the other in the same change, or the gap is named in the report. Expected differences only: library books carry extra editions (Modern English, translations, narration); a PDF opens as its original pages by default. A separate own-book variant of a feature (a different primer, a different card) is a bug to remove, not a design.

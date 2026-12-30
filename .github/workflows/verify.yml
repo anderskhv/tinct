@@ -1070,7 +1070,17 @@ jobs:
       # page that stays, nothing under the page is another shade.
       - name: The phone's last lines stay through a turn; the foot is the page's paper
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        # WebKit too (29 Dec 2026): the last-line slips reach Anders on Safari, and this ran Chromium alone.
+        env:
+          TINCT_PHONE_WEBKIT: '1'
         run: node scripts/check-new-reader-phone-lastline.mjs
+      # Anders, 29 Dec 2026, iPhone, Tinct from the Home Screen only: a turning page showed two lines more than the page
+      # that stood still. As a web app the bottom safe-area inset is 34 px and every earlier phone check had it 0. Real
+      # insets (DevTools in Chromium, the built CSS's env() written out in WebKit), 393/430/375 wide and Safari itself;
+      # a novel, Genesis and a made-up converted PDF: the leaf is the page, nothing cut or clipped, no word lost or twice.
+      - name: The phone's last lines stay through a turn as a Home Screen web app (Chromium and WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: node scripts/check-new-reader-phone-standalone.mjs --out artifacts/new-reader/phone-standalone
       # Owner, 11 Dec 2026, on a real iPhone: "you can't highlight across a page boundary" (DESIGN-RULES.md 11.4a).
       - name: A phone highlight runs across a page boundary as one range (11.4a)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}

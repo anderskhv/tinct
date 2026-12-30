@@ -23,8 +23,11 @@ export interface NrTMenuProps {
   libraryLabel?: string
   /** Due follow requests (production's followRequests.due count): the red detail on Profile (F160). */
   followRequests: number
-  /** The answers' language as chosen (production's Sprog row), for a reader who reads a language besides English. */
-  language?: string | null
+  /**
+   * Production's Sprog row, for a reader who reads a language besides English. Named only, no value: the choice is in
+   * its own menu (Anders, 29 Dec 2026).
+   */
+  language?: boolean
   onSelect: (id: LabSuperMenuId) => void
   onClose: () => void
 }
@@ -56,7 +59,7 @@ export function NrTMenu({ phone, privateBook, ownPdf, pdfActions, libraryLabel, 
   ]
   const actions: Row[] = [{ id: 'catch-me-up', menu: 'catchup', label: t('menu.catchUp'), icon: ICONS.ast, chevron: false, ai: true }]
   const settings: Row[] = [
-    ...(language ? [{ id: 'language', menu: 'language' as const, label: t('menu.language'), icon: ICONS.language, chevron: true, value: language }] : []),
+    ...(language ? [{ id: 'language', menu: 'language' as const, label: t('menu.language'), icon: ICONS.language, chevron: true }] : []),
     { id: 'appearance', menu: 'text', label: t('menu.appearance'), icon: ICONS.aa, chevron: true },
     ...(!privateBook || ownPdf ? [{ id: 'book-settings', menu: 'editions' as const, label: t('menu.bookSettings'), icon: ICONS.book, chevron: true }] : []),
     { id: 'audio-settings', menu: 'audio', label: t('menu.audioSettings'), icon: ICONS.audio, chevron: true },

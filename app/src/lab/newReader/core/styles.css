@@ -1169,6 +1169,15 @@ html[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"]:is([data-n
   background: none;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] .lab-book-col { height: var(--nr-phone-block); }
+/* The foot the after-paint check measures (.lab-bottom-chrome, LabApp `paint-shrink`) is the page's own foot: the
+   page number's line at H − 43, which does not move with the bottom safe-area inset, and neither does the page box
+   above it (--nr-phone-bottom). lab.css sizes that foot 20px + max(5.6px, inset): 25.6px in Safari, whose toolbar
+   leaves the inset 0, but 54px as a Home Screen web app (inset 34px), so the check cut every page a line or two short
+   as it landed, after the slide had shown it whole, and the next page started earlier (Anders, 29 Dec 2026, iPhone,
+   Home Screen app only; scripts/check-new-reader-phone-standalone.mjs). With the transport up the foot is the
+   transport's, inset included, as before. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-chrome-version="v2"]:not([data-transport="open"]):not([data-free-mode="true"]):not(.has-phone-ask) .lab-bottom-chrome { height: calc(1.25rem + 0.35rem); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-chrome-version="v2"]:not([data-transport="open"]):not([data-free-mode="true"]):not(.has-phone-ask) .lab-body { padding-bottom: calc(1.25rem + 0.35rem); }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .lab-page-wrap[data-nr-surface] > .lab-passage .lab-hearing-stage { padding: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .lab-body { background: none; }
 

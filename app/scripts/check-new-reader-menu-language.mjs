@@ -4,6 +4,8 @@
  * English had an English menu with "Sprog · Følg bogen" in it). One reader opens The Jungle Book in Danish, then The
  * Manual in English, then the Danish book again, then chooses Dansk and English by name: the row, its page and the rest
  * of the menu are in one language each time. "Dansk" and "English" keep their own names. Phone, iPad, computer.
+ * The row names only "Language" / "Sprog", never the choice (Anders, 29 Dec 2026: "Follow the book" wrapped on a phone);
+ * the choice is ticked on its page.
  *   READER_ENGINES=chromium,webkit NEW_READER_DIST=<dir> node scripts/check-new-reader-menu-language.mjs [--out <dir>]
  */
 import * as playwright from '@playwright/test'
@@ -41,11 +43,16 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
       await press(page.locator('[data-testid="nr-header-t"]')); await row.waitFor({ timeout: 5000 }); await page.waitForTimeout(500)
       const menu = await page.locator('.nr-panel').first().innerText(), text = await row.innerText()
       if (out) await page.screenshot({ path: `${out}/${engine}-${surface.name}-${what.replace(/\W+/g, '-')}.png` })
-      say(menu.includes(words.beside) && text.includes(words.row) && text.includes(chosen ?? words.follow) && !text.includes(other.row) && !text.includes(other.follow), `${label}: the row is in the menu's language`, text)
+      const name = await row.locator('[data-testid="nr-row-label"]').innerText(), values = await row.locator('[data-testid="nr-row-value"]').count()
+      say(menu.includes(words.beside) && name === words.row && values === 0 && ![words.follow, other.row, other.follow, 'Dansk', 'English'].some(word => text.includes(word)), `${label}: the row is in the menu's language and names no choice`, text)
+      const line = await row.locator('[data-testid="nr-row-label"]').boundingBox()
+      say(!!line && line.height < 30, `${label}: the row is one line`, line)
       await press(row); await page.getByText(words.follow).first().waitFor({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(500)
       const sheet = await page.locator('.nr-panel').last().innerText()
       if (out) await page.screenshot({ path: `${out}/${engine}-${surface.name}-${what.replace(/\W+/g, '-')}-page.png` })
       say([words.row, words.follow, words.note, 'Dansk', 'English'].every(word => sheet.includes(word)) && ![other.row, other.follow, other.note].some(word => sheet.includes(word)), `${label}: and so is its page`, sheet)
+      const ticked = await page.locator('[data-testid="nr-option"][aria-checked="true"] [data-testid="nr-option-name"]').allInnerTexts()
+      say(ticked.length === 1 && ticked[0] === (chosen ?? words.follow), `${label}: the page ticks the choice`, ticked)
     }
     const choose = async lang => {
       await press(page.locator(`[data-testid="nr-option"][data-option="${lang}"]`)); await page.waitForTimeout(900)
