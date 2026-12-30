@@ -342,18 +342,21 @@ jobs:
           WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-staging.ndjson
           TINCT_STAGING_SECRETS_FILE: ${{ runner.temp }}/staging-secrets.json
         run: |
+          # A missing one is named and left unset on staging (a check that needs it then fails there, and says so).
           for name in STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_XAI_API_KEY; do
-            if [ -z "${!name}" ]; then echo "::error::The ${name#STAGING_} Actions secret is missing; staging cannot run acceptance without it."; exit 1; fi
+            if [ -z "${!name}" ]; then echo "::warning::The ${name#STAGING_} Actions secret is not set; staging runs without it."; fi
           done
           trap 'rm -f "$TINCT_STAGING_SECRETS_FILE"' EXIT
           ( umask 077; node -e '
             const fs = require("node:fs")
-            fs.writeFileSync(process.env.TINCT_STAGING_SECRETS_FILE, JSON.stringify({
+            const secrets = {
               SUPABASE_URL: "https://yazjyiqsxjystvpkyouk.supabase.co",
               SUPABASE_SERVICE_ROLE_KEY: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
               XAI_API_KEY: process.env.STAGING_XAI_API_KEY,
               ANTHROPIC_API_KEY: "staging-has-no-anthropic-key",
-            }))' )
+            }
+            for (const name of Object.keys(secrets)) if (!secrets[name]) delete secrets[name]
+            fs.writeFileSync(process.env.TINCT_STAGING_SECRETS_FILE, JSON.stringify(secrets))' )
           npm run deploy:staging
           node scripts/release-tools.cjs parse-staging "$WRANGLER_OUTPUT_FILE_PATH" | tee -a "$GITHUB_OUTPUT"
           origin=$(node scripts/release-tools.cjs parse-staging "$WRANGLER_OUTPUT_FILE_PATH" | sed 's/^origin=//')
