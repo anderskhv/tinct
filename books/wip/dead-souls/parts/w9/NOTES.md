@@ -311,3 +311,56 @@ GATE PASS
 ```
 
 A first draft stayed too close to Garnett (weighted similarity 0.813, GATE FAIL); the highest-scoring paragraphs were then rewritten from Garnett more freely before the pass above. First three, middle and last three paragraphs of each chapter re-read against Garnett after the pass.
+
+## Step 3: modern Danish (`modern-da.json`)
+
+Translated paragraph by paragraph in this conversation from the accepted `modern-en` (above), with Garnett and, for the three readings listed under Step 2, the Russian early redaction for sense. 151 + 227 paragraphs. Chapter titles «Del to, kapitel 4» and «Del to, kapitel 5», section «Del to» (the English edition's numbers kept); harmonise with the other workers' Danish titles if they chose differently.
+
+Checker (`python3 -I books/tools/check-modern-da.py parts/w9/modern-en.json parts/w9/modern-da.json`):
+
+```
+ch 15: ok
+ch 16: ok
+```
+
+No sentence over 60 words (four long Gogol sentences in 16:0, 16:27, 16:129 and 16:219 were split). Ellipses are written «…»; dashes as in modern-en. Straight apostrophe only («abc'en»).
+
+### Address (du/De) used here
+
+- De: Tjitjikov with Khlobujev, Platonov, Vasilij, Skudronzjoglo, Lenitsyn and his wife, the lawyer, the shopkeeper, Visjnepokromov, Murazov, the prince, Samosvistov; Khlobujev with Platonov and Murazov; Murazov with the prince and with Tjitjikov; the prince with Tjitjikov; the gendarme to Tjitjikov; Selifan to his master; the generic «Kom igen i morgen, min gode mand» (15:67).
+- I/jer (plural): Khlobujev to his two guests together (15:2, 15:6, 15:10, 15:89); the prince to the assembled officials (16:219–226).
+- du: the Platonov brothers to each other; Khlobujev to Kirjusjka; Tjitjikov to Selifan and Petrusjka (16:214, «mine gode drenge»); Samosvistov to the sentry (16:168–175, officer to soldier), the sentry answering «Deres Velbårenhed»; Tjitjikov's unspoken thought about Visjnepokromov (16:59).
+
+### Glossary additions (not in GLOSSARY.md; English beside)
+
+| English (modern-en) | Danish | Note |
+|---|---|---|
+| Yarb; Azor | Jarb; Azor | dogs |
+| Kiryushka | Kirjusjka | Khlobujev's servant |
+| Pyetuh (Pyetuh's groom) | Petukh | as GLOSSARY Pjotr Petrovitj Petukh |
+| Vassily (Vassily Mihailovitch Platonov) | Vasilij (Vasilij Mikhajlovitj) | Platonov's brother |
+| Alexandra Ivanovna Hanasarov | Aleksandra Ivanovna Khanasarov | Khlobujev's aunt; surname kept masculine as GLOSSARY does for fru Manilov |
+| Alexey Ivanovitch Lyenitsyn, «his Excellency» | Aleksej Ivanovitj Lenitsyn, «Hans Excellence» | |
+| Madame Lyenitsyn | fru Lenitsyn | |
+| General Betrishtchev | general Betrisjtjev | as GLOSSARY |
+| Havanov; Burmilov | Khavanov; Burmilov | witnesses |
+| Krasnonosovs; Samosvitovs | Krasnonosovs; Samosvistovs | Khlobujev's plurals |
+| Ivan Potapitch | Ivan Potapitj | |
+| Marya Yeremyevna | Marja Jeremejevna | |
+| Kisloyedov | Kislojedov | |
+| Derpennikov; Voronov-Dryanov | Derpennikov; Voronov-Drjanov | |
+| the town of Tfooslavl | byen Tfuslavl | |
+| the Red Hill / “Red Hill” (festival) | Den Røde Bakke / ›Den Røde Bakke‹ | Krasnaja gorka |
+| Trishka's coat | Trisjkas kaftan | Krylov's fable |
+| provincial secretary | guvernementssekretær | rank |
+| titular councillor | titulærråd | rank |
+| court martial | standret | |
+| protégées | plejedøtre | the old lady's two wards |
+| your honour (soldier to officer) | Deres Velbårenhed | |
+| tailcoat (Garnett «dress-coat») | kjole | the Navarino coat |
+| the smoke and flame / flame and smoke of Navarino | Navarinos røg og flammer / Navarinos flammer og røg | order follows Garnett each time; 16:42 «røgen og flammerne ved Navarino» |
+| eau-de-cologne | eau de cologne | |
+| twelve miles; ten miles across | tolv engelske mil; ti engelske mil på tværs | exact figures kept; «engelske» because a Danish mil is 7.5 km |
+| four yards (of cloth) | fire yards | exact quantity kept; Gogol probably has arshins, but modern-en follows Garnett |
+| the arshin measure | arsjinmålet | as GLOSSARY |
+| a Jew (16:207) | en jøde | period wording kept, as in modern-en |
