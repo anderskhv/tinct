@@ -2743,6 +2743,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [userBook, positionSync.markChapterFinished])
   const initialResolving = !initialPositionResolved || remoteResumePending
   const ownElsewhereShown = !!ownElsewhere && !initialResolving && !readerLoadError && !contentsTarget && !tocOpen && !listen.playing
+  // The old reader's button withdraws as the new reader's line does (R-151): once the reader turns on from the page
+  // it appeared on. The page settling on its restored place is not the reader's move (interactionCountRef).
+  const ownElsewhereSeenRef = useRef<{ key: string; interactions: number } | null>(null)
+  useEffect(() => {
+    if (nr || !ownElsewhereShown) return
+    const key = `${book.bookId || 'bible'}:${book.chapterNumber}:${readingPageIndex}`
+    const seen = ownElsewhereSeenRef.current
+    if (!seen) { ownElsewhereSeenRef.current = { key, interactions: interactionCountRef.current }; return }
+    if (seen.key === key) return
+    if (interactionCountRef.current === seen.interactions) { seen.key = key; return }
+    setOwnElsewhere(null)
+  })
   const openOwnElsewhere = () => {
     const href = ownElsewhere
     if (!href) return

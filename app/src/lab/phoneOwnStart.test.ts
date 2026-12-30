@@ -82,6 +82,13 @@ describe('a phone opens the book read last on this device', () => {
     expect(readLocal).not.toHaveBeenCalled()
   })
 
+  it('the reader\'s preview switches home forwards (newReader, sharedReader) name no book: still decided', async () => {
+    stubOwnBooks([epubRecord(OWNER)])
+    keepRegistered(NOW - 30 * 60_000)
+    keepEpubPlace(NOW - 5 * 60_000)
+    expect(await start({ search: '?newReader=1&sharedReader=1' })).toBe(userBookReaderUrl(EPUB))
+  })
+
   it('a page that names a book decides nothing', async () => {
     const readLocal = vi.fn(async () => [])
     expect(await start({ search: '?userBook=' + EPUB, readLocal })).toBeNull()
@@ -142,6 +149,17 @@ describe('a newer own place from another device is offered, never followed', () 
     keepEpubPlace(NOW - 30 * 60_000)
     const readAccount = async (): Promise<AccountOwnPlaces> => ({ text: { [EPUB]: { updatedAt: NOW - 30 * 60_000 } }, pages: {} })
     expect(await start({ online: true, readAccount, readAccountPosition: async () => null })).toBeNull()
+    expect(await phoneOwnElsewhere()).toBeNull()
+  })
+
+  it('a slow device store that missed the first paint does not make this device\'s own place look like another device\'s', async () => {
+    keepRegistered(NOW - 30 * 60_000)
+    const at = NOW - 5 * 60_000
+    const book = { key: `epub:${EPUB}`, kind: 'epub' as const, hex: EPUB, title: 'Mine', author: '', cover: null, at: 1, href: userBookReaderUrl(EPUB),
+      reading: { bookId: `userbook-${EPUB}`, chapterNumber: 2, chapterLabel: '', headline: '', percent: null, wordCount: null, lastActiveAt: at } }
+    const readLocal = () => new Promise<typeof book[]>(resolve => setTimeout(() => resolve([book]), 30))
+    const readAccount = async (): Promise<AccountOwnPlaces> => ({ text: { [EPUB]: { updatedAt: at } }, pages: {} })
+    expect(await start({ online: true, readLocal, localWaitMs: 1, readAccount, readAccountPosition: async () => null })).toBeNull()
     expect(await phoneOwnElsewhere()).toBeNull()
   })
 

@@ -78,8 +78,17 @@ export function resetPhoneOwnElsewhere(): void {
  * the answer is null, the check for a newer own place from another device starts in the background
  * (phoneOwnElsewhere).
  */
+/** The reader's own preview switches name no book: home forwards them (library_2/boot.js). */
+function withoutReaderSwitches(search: string): string {
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search)
+  params.delete('newReader')
+  params.delete('sharedReader')
+  const rest = params.toString()
+  return rest ? `?${rest}` : ''
+}
+
 export async function phoneOwnStartDestination(options: PhoneOwnStartOptions): Promise<string | null> {
-  if (!readerNamesNoBook(options.pathname, options.search, options.session !== undefined ? options.session : browserSession())) return null
+  if (!readerNamesNoBook(options.pathname, withoutReaderSwitches(options.search), options.session !== undefined ? options.session : browserSession())) return null
   const owner = options.owner !== undefined ? options.owner : readCachedSupabaseUser()?.id ?? null
   // Own books belong to an account (readOwnShelf): signed out, there are none.
   if (!owner) return null
@@ -96,11 +105,17 @@ export async function phoneOwnStartDestination(options: PhoneOwnStartOptions): P
     const account = (options.readAccount ?? (async () => { const t = await token; return t ? fetchAccountPlaceSets(t) : null }))()
     const position = (options.readAccountPosition ?? (async () => fetchAccountLabPosition(await token)))()
     const wait = options.accountWaitMs ?? PHONE_OWN_ACCOUNT_WAIT_MS
-    elsewhere = Promise.all([within(account, wait, null), within(position, wait, null)]).then(([places, accountPosition]) => {
-      if (!places) return null
-      const newest = newestOwnBook(local, places, savedAt)
-      // Only a place read elsewhere: this device's own newest did not lead when the page opened.
-      if (!newest || (here && newest.hex === here.hex && newest.at === here.at)) return null
+    // This device's books read in full this time: a slow store that missed the first paint must not make this
+    // device's own place look like another device's.
+    const allHere = within((options.readLocal ?? readOwnShelf)(owner), wait, null)
+    elsewhere = Promise.all([within(account, wait, null), within(position, wait, null), allHere]).then(([places, accountPosition, books]) => {
+      if (!places || !books) return null
+      const mine = newestOwnBook(books, null, savedAt)
+      const newest = newestOwnBook(books, places, savedAt)
+      // Only a place read elsewhere: newer than this device's own place in that book.
+      if (!newest) return null
+      const localAt = books.find(book => book.hex === newest.hex)?.reading?.lastActiveAt ?? 0
+      if (newest.at <= localAt || (mine && newest.hex === mine.hex && newest.at <= mine.at)) return null
       return continueChoice(Math.max(registered, registeredReadAt(accountPosition)), newest)
     }).catch(() => null)
   }
