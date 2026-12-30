@@ -583,8 +583,28 @@ export function NrAiCard({ answerSheet = false, kind, placement: surface, label,
     const card = ref.current
     if (!card) return
     let drag: { y: number; dy: number; at: number; live: boolean } | null = null
+    let last: number | null = null
+    /** A finger in the sheet scrolls what it is on, and nothing else: the document never. In Safari on an iPhone the
+     *  document can scroll (realism/NrPaperBleed.tsx), and a swipe the answer could not take there, at its top or foot or
+     *  in an answer too short to scroll, went on to it: Safari's bars folded away and back, the window changed height
+     *  and the page and the sheet jumped with it (Anders's recording, 30 Dec 2026: "it goes a bit erratic at the top or
+     *  bottom"). Safari does not keep it in with overscroll-behavior alone; a move that nothing in the sheet can take
+     *  is cancelled before it scrolls (a scroll already under way is not, and does not chain). */
+    const keepInCard = (event: TouchEvent, step: number) => {
+      if (!event.cancelable || event.touches.length !== 1 || !step) return
+      for (let node = event.target instanceof Element ? event.target : null; node; node = node.parentElement) {
+        if (node === card || node instanceof HTMLTextAreaElement || /(auto|scroll)/.test(getComputedStyle(node).overflowY)) {
+          // A finger moving down shows what is above: room above is scrollTop; below, what is left under the view.
+          const room = step > 0 ? node.scrollTop : node.scrollHeight - node.clientHeight - node.scrollTop
+          if (room > .5) return
+        }
+        if (node === card) break
+      }
+      event.preventDefault()
+    }
     const start = (event: TouchEvent) => {
       for (const animation of growing.current.splice(0)) animation.cancel()
+      last = event.touches.length === 1 ? event.touches[0].clientY : null
       if (event.touches.length !== 1) { drag = null; return }
       const target = event.target as Element | null
       // From the top of its scroll, or from its grab and head: otherwise the finger scrolls the answer. A field keeps
@@ -594,10 +614,13 @@ export function NrAiCard({ answerSheet = false, kind, placement: surface, label,
       drag = { y: event.touches[0].clientY, dy: 0, at: performance.now(), live: fromHead || card.scrollTop <= 0 }
     }
     const move = (event: TouchEvent) => {
-      if (!drag?.live) return
+      const y = event.touches[0]?.clientY
+      const step = y == null || last == null ? 0 : y - last
+      if (y != null) last = y
+      if (!drag?.live) { keepInCard(event, step); return }
       const dy = event.touches[0].clientY - drag.y
       // Up first: the answer scrolls, this is no swipe.
-      if (dy < 0 && drag.dy === 0) { drag.live = false; return }
+      if (dy < 0 && drag.dy === 0) { drag.live = false; keepInCard(event, step); return }
       if (event.cancelable) event.preventDefault()
       drag.dy = Math.max(0, dy)
       card.style.transition = 'none'
