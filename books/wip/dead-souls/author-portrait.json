@@ -1,17 +1,19 @@
 {
-  "status": "pending: Commons file and sha256 to be confirmed (Wikimedia API rate-limited from this environment)",
+  "status": "Commons file identified by the independent fact-check (factcheck/portrait.json); file bytes and sha256 to be recorded at integration (upload.wikimedia.org rate-limited here)",
   "authorName": "Nikolai Gogol",
   "bookId": "dead-souls",
   "existingImageId": null,
   "candidate": {
-    "work": "Portrait of Nikolai Gogol, oil on canvas, c. 1840–41, by Fyodor Antonovich Moller (1812–1875), State Tretyakov Gallery, Moscow",
-    "rights": "Painter died 1875: public domain worldwide (life + 70 / pre-1931 publication). A faithful photographic reproduction of a two-dimensional public-domain painting is itself public domain on Wikimedia Commons (PD-Art).",
+    "work": "Portrait of Nikolai Gogol, oil on canvas, early 1840s, by Fyodor Antonovich Moller (1812–1874), State Tretyakov Gallery, Moscow (the painter's replica of the 1841 Rome portrait)",
+    "rights": "Painter died 1874: public domain. Commons licence PD-Art (PD-old-100-expired).",
     "licence": "Public domain",
     "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
     "rightsType": "public_domain",
     "attributionRequired": false,
-    "creditLine": "Fyodor Moller, Portrait of Nikolai Gogol (c. 1840), State Tretyakov Gallery. Public domain, via Wikimedia Commons.",
-    "alt": "Nikolai Gogol, a young man with long brown hair parted at the side, a thin moustache and a dark coat, in a portrait by Fyodor Moller."
+    "creditLine": "Fyodor Moller, Portrait of Nikolai Gogol (early 1840s), State Tretyakov Gallery, Moscow. Public domain, via Wikimedia Commons.",
+    "alt": "Nikolai Gogol, a young man with long brown hair parted at the side, a thin moustache and a dark coat, in a portrait by Fyodor Moller.",
+    "sourcePage": "https://commons.wikimedia.org/wiki/File:N.Gogol_by_F.Moller_(1840,_Tretyakov_gallery).jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b2/N.Gogol_by_F.Moller_%281840%2C_Tretyakov_gallery%29.jpg"
   },
   "toDoAtIntegration": [
     "Identify the exact Wikimedia Commons file page of the Moller portrait and confirm its PD-Art licence template.",

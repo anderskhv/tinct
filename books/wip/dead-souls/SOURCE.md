@@ -1,6 +1,6 @@
 # Dead Souls: sources, rights and the choice of translation
 
-Work: Nikolai Vasilyevich Gogol (1809–1852), *Мёртвые души* (*Dead Souls*), "a poem". Part One published Moscow 1842 (second edition 1846). Part Two survives only in drafts: Gogol burned the fair copy in February 1852, days before his death; the surviving chapters were published posthumously in 1855.
+Work: Nikolai Vasilyevich Gogol (1809–1852), *Мёртвые души* (*Dead Souls*), "a poem". Part One published Moscow 1842 (second edition 1846). Part Two survives only in drafts: Gogol burned his manuscript of it on the night of 11–12 February 1852 (Old Style), nine days before his death (whether deliberately or by mistake for other papers is disputed); the surviving chapters were published posthumously in 1855. He had burned an earlier version of Part Two in 1845.
 
 Retrieved 30 December 2026. Hashes are SHA-256 of the downloaded files.
 
@@ -18,6 +18,7 @@ Retrieved 30 December 2026. Hashes are SHA-256 of the downloaded files.
   - **EU / Denmark / UK:** public domain. Constance Garnett died 17 December 1946; life + 70 years expired on 31 December 2016. Gogol died 1852.
   - **Excluded:** Clifford Odets's introduction (Odets d. 1963; © 1936) and the publisher's front matter are not used. Garnett's own "Translator's Preface" (pp. [7]–8 of this printing) is not part of the reading text and is not used.
 - Contents: Part One complete (11 chapters); Part Two as Gogol's surviving early-redaction chapters 1–4 plus "one of the last chapters" (Garnett's chapter 5), with Garnett's bracketed notes where the manuscript has gaps.
+- Which redaction: Garnett's Part Two names the model landowner Skudronzhoglo. In the Russian texts, the early-redaction chapters 1–4 of the 2009 edition (az.lib.ru `text_0145`) use Скудронжогло (50 occurrences in the file), while the later redaction (Academy vol. 7, az.lib.ru `text_0150`) uses Костанжогло (54 against 2). Garnett's chapter lengths match the early-redaction chapters (Part Two ch. 2 is the short chapter that breaks off at a manuscript gap). The independent fact-check flagged this point as needing a check (factcheck/FACTCHECK.md); this is the check.
 - Why chosen: fidelity, completeness and readability. Garnett translates the whole text, including the Postmaster's *Tale of Captain Kopeykin* in his own garrulous voice, and keeps close to Gogol's sentence order. The 1915 Hogarth version (below) was criticised in print for additions and errors "on every page" and abridges the Kopeykin tale by the translator's own admission.
 - Cost of the choice: no clean transcription exists. The text was rebuilt from the three OCR scans (see "How the Garnett text was rebuilt"), and every chapter is proofread against the scans and page images by the chapter workers (`parts/w1`–`w9/NOTES.md`).
 
@@ -53,3 +54,7 @@ Candidate before proofreading: 16 chapters, 2,226 paragraphs, 154,330 words; sha
 - Chapter titles "Part One, Chapter N" / "Part Two, Chapter N" (Garnett gives no chapter names).
 - Part Two's manuscript-gap notes stay in the text as Garnett prints them.
 - The book has no epigraph or dedication. Gogol's preface to the second edition ("To the Reader from the Author", 1846) is not in Garnett's edition and is not included.
+
+## Independent fact-check
+
+`factcheck/FACTCHECK.md` (separate session, 30 Dec 2026) verified four acclaim quotes from primary sources (`factcheck/acclaim.json`, now in the onboarding), checked the front matter claim by claim, and identified the Commons portrait (`factcheck/portrait.json`). Corrections applied: the Kopeykin tale was banned and then printed in a rewritten form (not simply cut); the censor put "The Adventures of Tchitchikov" in front of the title; "plyushkin" is dictionary Russian for a miser; Skudronzhoglo is "of southern origin"; Murazov is Garnett's "government contractor"; Part Two's province is not named; Moller died 1874.
