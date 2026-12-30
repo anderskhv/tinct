@@ -62,7 +62,6 @@ import {
   type NarrationChunk,
   type TokenAlignmentStats,
 } from '../../narration/narrationCore'
-import { chapterAnnouncementText } from '../../narration/chapterAnnouncement'
 import { parseByteRange } from './audio'
 import { ownedBookHex, ownNarrationPrefix } from './userBooks'
 import { NarrationProviderError, narrationConfig, ownBookNarrationAvailable, ownNarrationUrlSecret as urlSecret, synthesizeWithGrok, type NarrationDeps, type NarrationEnv } from './narration'
@@ -217,22 +216,7 @@ interface OwnEnsureBody {
   voice?: unknown
   mode?: unknown
   paragraphs?: unknown
-  /**
-   * 'chapter-announcement': "Chapter 1. Loomings." before a chapter, instead of
-   * `paragraphs`. The words are built here, by the same rule as for Tinct's
-   * books, from the chapter's number and title in the reader's own copy (the
-   * server holds no own-book text) and its first words (`opening`), which say
-   * whether the text already begins with the title. Paid and kept like any
-   * own-book recording.
-   */
-  kind?: unknown
-  chapter?: unknown
-  opening?: unknown
 }
-
-/** Longest own-book chapter title, and opening, an announcement is built from. */
-export const OWN_BOOK_ANNOUNCEMENT_TITLE_CHARS = 400
-export const OWN_BOOK_ANNOUNCEMENT_OPENING_CHARS = 600
 
 async function readCappedText(request: Request, limit: number): Promise<string | null> {
   const declared = Number(request.headers.get('content-length') || '0')
@@ -301,20 +285,7 @@ export async function handleOwnEnsure(request: Request, env: OwnBookNarrationEnv
   const voiceKey = typeof body.voice === 'string' ? body.voice : ''
   const mode: 'next' | 'all' = body.mode === 'all' ? 'all' : 'next'
   if (!/^[0-9a-f]{24,64}$/.test(hex)) return jsonResponse({ error: 'Invalid book' }, 400, request)
-  let requested = Array.isArray(body.paragraphs) ? body.paragraphs as Array<{ index?: unknown; text?: unknown; fromChunk?: unknown }> : []
-  if (body.kind !== undefined && body.kind !== 'chapter-announcement') return jsonResponse({ error: 'Unknown narration kind' }, 400, request)
-  if (body.kind === 'chapter-announcement') {
-    const chapter = body.chapter as { number?: unknown; title?: unknown } | null
-    const number = Number(chapter?.number)
-    const title = typeof chapter?.title === 'string' ? chapter.title : ''
-    const opening = typeof body.opening === 'string' ? body.opening : ''
-    if (!Number.isInteger(number) || number < 1 || !title || title.length > OWN_BOOK_ANNOUNCEMENT_TITLE_CHARS || opening.length > OWN_BOOK_ANNOUNCEMENT_OPENING_CHARS) {
-      return jsonResponse({ error: 'Invalid chapter announcement' }, 400, request)
-    }
-    const text = chapterAnnouncementText({ bookId: 'userbook', chapters: [{ number, title }], chapter: number, language: 'en', firstParagraph: opening })
-    if (!text) return jsonResponse({ error: 'Nothing to announce', reason: 'no_announcement' }, 404, request)
-    requested = [{ index: 0, text }]
-  }
+  const requested = Array.isArray(body.paragraphs) ? body.paragraphs as Array<{ index?: unknown; text?: unknown; fromChunk?: unknown }> : []
   if (requested.length === 0 || requested.length > NARRATION_MAX_PARAGRAPHS_PER_REQUEST) {
     return jsonResponse({ error: `Request 1–${NARRATION_MAX_PARAGRAPHS_PER_REQUEST} paragraphs` }, 400, request)
   }
