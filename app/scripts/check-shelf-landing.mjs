@@ -15,6 +15,11 @@
 //  6. Every Finished card shows "Finished <day>" from the records' own finish time (Pride and Prejudice, 40 days ago),
 //     and a book that is not finished shows none.
 //  5. The library never writes a reading position.
+//  8. In every animation frame (sampled with requestAnimationFrame from the first paint), the finished book's card, while
+//     it can be seen, never overlaps a heading (My shelf, Currently reading, Finished) or another book's title, author
+//     or date; when it moves, it starts only once the covers on screen are in; and the page never scrolls while the
+//     moving book can be seen (Anders's recording, 30 Dec 2026: it crossed the Finished heading and Frankenstein's
+//     title, and the page scrolled under it).
 //
 // Run after `npm run build` from app/: node scripts/check-shelf-landing.mjs
 // SHELF_LANDING_ARTIFACTS=<dir> also writes frames (deviceScaleFactor 2, signed in) and a WebM (signed out, not slowed
@@ -139,6 +144,42 @@ async function scenario(browser, origin, supabase, { label, signedIn, viewport, 
       }
     }).observe(document, { subtree: true, childList: true })
   })
+  // Every frame: where the finished book's card stands against the headings and the other cards' words (8).
+  await page.addInitScript(book => {
+    const frames = window.__landingFrames = { count: 0, overlaps: [], motionAt: null, coversPendingAtMotion: null, scrolledWhileSeen: [], lastScroll: null }
+    const box = r => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })
+    const hit = (a, b) => a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5
+    const textBox = node => { const range = document.createRange(); range.selectNodeContents(node); return box(range.getBoundingClientRect()) }
+    const sample = () => {
+      requestAnimationFrame(sample)
+      const section = document.getElementById('collection'), grid = document.getElementById('collection-books')
+      if (!section || section.hidden || !grid || frames.count > 3000) return
+      frames.count++
+      const cards = [...grid.querySelectorAll(':scope > article.collection-card')]
+      const mine = cards.filter(n => (n.dataset.book || n.dataset.rowBook) === book)
+      const seen = mine.filter(n => parseFloat(getComputedStyle(n).opacity) > 0.02 && n.getClientRects().length)
+      const moving = mine.some(n => n.getAnimations().length || parseFloat(getComputedStyle(n).opacity) < 0.99)
+      if (moving && frames.motionAt == null) {
+        frames.motionAt = performance.now()
+        // A Tinct cover is a canvas the library paints once its picture is in (data-painted); an own book's, an image (a
+        // broken one is in: it will never load).
+        frames.coversPendingAtMotion = [...grid.querySelectorAll('article.collection-card :is(canvas.cover[data-book], img.cover)')].filter(cover => {
+          const r = cover.getBoundingClientRect()
+          return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && (cover.tagName === 'CANVAS' ? !cover.hasAttribute('data-painted') : !cover.complete)
+        }).map(img => img.closest('article')?.dataset.book || img.closest('article')?.dataset.rowBook || '?')
+      }
+      if (frames.lastScroll != null && Math.abs(scrollY - frames.lastScroll) >= 1 && seen.length && frames.motionAt != null) frames.scrolledWhileSeen.push(Math.round(scrollY))
+      frames.lastScroll = scrollY
+      const words = [document.getElementById('collection-title'), ...grid.querySelectorAll(':scope > .my-books-head'),
+        ...cards.filter(n => !mine.includes(n)).flatMap(n => [...n.querySelectorAll(':scope > h2, :scope > p')])]
+        .filter(node => node && node.textContent.trim() && node.getClientRects().length)
+      for (const card of seen) {
+        const at = box(card.getBoundingClientRect())
+        for (const node of words) if (hit(at, textBox(node)) && frames.overlaps.length < 20) frames.overlaps.push(`${card.dataset.shelfGroup}:${book} over "${node.textContent.trim().slice(0, 30)}"`)
+      }
+    }
+    requestAnimationFrame(sample)
+  }, note || 'candide')
   const now = Date.now()
   try {
     await page.goto('/robots.txt')
@@ -188,6 +229,14 @@ async function scenario(browser, origin, supabase, { label, signedIn, viewport, 
       assert.match(await dayOf(page, 'pride-and-prejudice'), /^Finished \d{1,2} [A-Z][a-z]+/, `${label}: the books finished before show their day`)
     }
     if (never) assert.deepEqual(await page.evaluate(() => window.__shelfGroups['pride-and-prejudice']), ['finished'], `${label}: a book finished long ago never shows as being read`)
+    const sampled = await page.evaluate(() => window.__landingFrames)
+    assert(sampled.count > 10, `${label}: frames were sampled (${sampled.count})`)
+    assert.deepEqual(sampled.overlaps, [], `${label}: the finished book never lies over a heading or another book's words`)
+    if (record && !reduced) {
+      assert(sampled.motionAt != null, `${label}: the finished book lifts and lands`)
+      assert.deepEqual(sampled.coversPendingAtMotion, [], `${label}: nothing moves before the covers on screen are in`)
+      assert.deepEqual(sampled.scrolledWhileSeen, [], `${label}: the page never scrolls while the moving book can be seen`)
+    }
     assert.equal(await page.evaluate(() => sessionStorage.getItem('tinct:just-finished')), null, `${label}: the note is consumed`)
     if (ARTIFACTS && !frames) await page.screenshot({ path: path.join(ARTIFACTS, `${label}-settled.png`) })
     // Plays once: a reload is an ordinary visit, the data as it is.

@@ -185,8 +185,9 @@ describe('every removal path uses the motion', () => {
     expect(lib('index.html')).toContain(`taxonomy.js?v=${young}`)
     expect(lib('index.html')).toContain(`browse-groups.js?v=${young}`)
     // Shelf covers as links (20261210seo) changed app.js alone.
-    // A just-finished book landing on My shelf (20261229land) changed app.js, bookshelf.js and styles.css.
-    expect(lib('index.html')).toContain('app.js?v=20261229land')
+    // A just-finished book landing on My shelf (20261229land) changed app.js, bookshelf.js and styles.css; its landing
+    // without crossing headings or titles (20261230lift) changed shelf-landing.js, and so app.js.
+    expect(lib('index.html')).toContain('app.js?v=20261230lift')
     expect(lib('app.js')).toContain(`taxonomy.js?v=${young}`)
     expect(lib('app.js')).toContain(`browse-groups.js?v=${young}`)
     expect(lib('book-metadata.js')).toContain(`taxonomy.js?v=${young}`)
@@ -203,7 +204,7 @@ describe('every removal path uses the motion', () => {
     const bios = '20261112bios'
     // The saved catalogue without its editions, so Safari has room for the opening (20261226room): bookshelf.js, app.js.
     expect(lib('app.js')).toContain('bookshelf.js?v=20261229land')
-    expect(lib('app.js')).toContain('shelf-landing.js?v=20261229land')
+    expect(lib('app.js')).toContain('shelf-landing.js?v=20261230lift')
     expect(lib('app.js')).toContain(`catalogue.js?v=${young}`)
     expect(lib('app.js')).toContain('add-to-tinct.js?v=20261227front')
     expect(lib('app.js')).toContain(`shelf-motion.js?v=${motion}`)

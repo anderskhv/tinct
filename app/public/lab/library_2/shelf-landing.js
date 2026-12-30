@@ -2,8 +2,12 @@
 // 'my shelf' menu to see it land in finished books"; "really simple.. nothing too fancy"). The reader leaves its
 // closing pages with a note in this tab's sessionStorage (src/lab/justFinished.ts); the library reads it once,
 // opens My shelf and, when the account's own table lists the book under Finished, draws it for a moment where
-// it stood among Currently reading, then lets it glide to the first place in Finished (the shelf's own glide,
-// shelf-motion.js) while the page follows it there; the day it was finished shows quietly under it.
+// it stood among Currently reading, then lifts it from there, lets the other books close up (the shelf's own glide,
+// shelf-motion.js) while the page scrolls, gently and only when it must, to its new place, and sets it down first
+// in Finished; the day it was finished shows quietly under it. The book never travels across the page: on its way
+// it would pass over the Finished heading and the other books' titles (Anders's recording, 30 Dec 2026). It moves
+// only inside its own place, shrinking a little as it lifts and growing back as it lands. Nothing moves before
+// the covers on screen are in (or COVER_WAIT_MS has passed): no book glides past grey placeholders.
 //
 // The data is the truth: the first picture is only a drawing, the account's table is never changed, and any
 // redraw of My shelf (a refresh, a removal, a reload) shows the books where they are. The note is consumed as
@@ -16,7 +20,14 @@ export const JUST_FINISHED_KEY = 'tinct:just-finished';
 /** A note older than this was never read by a library (a closed tab, a failed load) and lapses. */
 export const JUST_FINISHED_MAX_AGE_MS = 30 * 60 * 1000;
 export const HOLD_MS = 350;
-export const MOVE_MS = 700;
+/** The book lifting from Currently reading, the others closing up (and the page scrolling), the book landing. */
+export const LIFT_MS = 220;
+export const MOVE_MS = 560;
+export const LAND_MS = 380;
+/** The longest the landing waits for the covers on screen. */
+export const COVER_WAIT_MS = 1500;
+/** How much a lifted or landing book shrinks, about its own centre: it stays inside its own place. */
+export const LIFT_SCALE = 0.94;
 export const MARK_MS = 2600;
 
 /** The note, if there is a fresh one: `{bookId, at}`, else null. Reading does not consume it. */
@@ -77,30 +88,76 @@ function goal(card, head) {
     { scrollY, innerHeight, maxScroll: document.documentElement.scrollHeight - innerHeight, top: innerWidth < 700 ? 84 : 104 });
 }
 
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
 /**
- * With My shelf showing the first picture: after a pause, `draw()` draws the account's table and returns its
- * nodes; every book glides from where it was (`flip`, shelf-motion.js playFlip), the finished book from its old
- * place (`from`) to its new one (`to`). Never throws; a missing card just leaves My shelf as drawn.
+ * The covers of these cards that stand on screen and are not in yet: a Tinct cover is a canvas the library paints
+ * when its picture has come (`data-painted`), an own book's an image (decoded, or broken: a broken one is no wait).
  */
-export async function playLanding({ nodes, draw, keyOf, from, to, flip, finishedAt, head }) {
-  await new Promise(resolve => setTimeout(resolve, HOLD_MS));
-  const before = new Map();
-  for (const node of nodes()) before.set(keyOf(node) === from ? to : keyOf(node), node.getBoundingClientRect());
-  const cards = draw(), card = [...cards].find(node => keyOf(node) === to);
-  if (!card || !before.has(to)) return false;
-  const line = addFinishedOn(card, finishedAt);
-  if (line) line.style.opacity = '0';
-  card.style.position = 'relative'; card.style.zIndex = '1';
-  const target = goal(card, head()), start = scrollY, began = performance.now();
-  const { done } = flip(cards, before);
-  // The page follows the book, on the glide's own clock.
-  if (target != null) await new Promise(resolve => {
-    const step = now => { const t = Math.min(1, (now - began) / MOVE_MS), e = 1 - Math.pow(1 - t, 3);
-      scrollTo({ top: start + (target - start) * e, behavior: 'instant' }); if (t < 1) requestAnimationFrame(step); else resolve(); };
+export function coversPending(cards, view = { innerHeight, innerWidth }) {
+  const pending = [];
+  for (const card of cards) for (const cover of card.querySelectorAll?.('canvas.cover[data-book], img.cover') || []) {
+    const box = cover.getBoundingClientRect();
+    if (box.bottom <= 0 || box.top >= view.innerHeight || box.right <= 0 || box.left >= view.innerWidth) continue;
+    if (cover.tagName === 'CANVAS' ? !cover.hasAttribute('data-painted') : !cover.complete) pending.push(cover);
+  }
+  return pending;
+}
+
+/** Resolves once the covers on screen are in (looked at every frame), or after `ms`. */
+export function coversReady(cards, ms = COVER_WAIT_MS) {
+  if (!coversPending(cards).length) return Promise.resolve();
+  const began = performance.now();
+  return new Promise(resolve => {
+    const look = now => { if (now - began >= ms || !coversPending(cards).length) resolve(); else requestAnimationFrame(look); };
+    requestAnimationFrame(look);
+  });
+}
+
+/** One animation of `el`, settled when it ends or is cancelled; never throws. */
+function play(el, frames, options) {
+  try { return el.animate(frames, options).finished.then(() => {}, () => {}); } catch { return Promise.resolve(); }
+}
+
+/** The page's scroll from where it is to `target`, eased in and out over `ms`. */
+function glideScroll(target, ms) {
+  const start = scrollY, began = performance.now();
+  if (target == null || Math.abs(target - start) < 1) return Promise.resolve();
+  return new Promise(resolve => {
+    const step = now => {
+      const t = Math.min(1, (now - began) / ms), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      scrollTo({ top: start + (target - start) * e, behavior: 'instant' });
+      if (t < 1) requestAnimationFrame(step); else resolve();
+    };
     requestAnimationFrame(step);
   });
-  await done;
-  card.style.position = ''; card.style.zIndex = '';
+}
+
+/**
+ * With My shelf showing the first picture: once its covers are in and after a pause, the finished book lifts from its
+ * old place (`from`) and fades; `draw()` draws the account's table and returns its nodes; the other books glide from
+ * where they were (`flip`, shelf-motion.js playFlip) while the page scrolls, if it must, so the book's new place is in
+ * view; then the book lands in its new place (`to`). Never throws; a missing card just leaves My shelf as drawn.
+ */
+export async function playLanding({ nodes, draw, keyOf, from, to, flip, finishedAt, head }) {
+  await coversReady([...nodes()]);
+  await wait(HOLD_MS);
+  const old = [...nodes()].find(node => keyOf(node) === from);
+  if (!old) return false;
+  await play(old, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `scale(${LIFT_SCALE})` }], { duration: LIFT_MS, easing: 'ease-in', fill: 'forwards' });
+  const before = new Map();
+  for (const node of nodes()) if (keyOf(node) !== from) before.set(keyOf(node), node.getBoundingClientRect());
+  const cards = draw(), card = [...cards].find(node => keyOf(node) === to);
+  if (!card) return false;
+  const line = addFinishedOn(card, finishedAt);
+  if (line) line.style.opacity = '0';
+  // Out of sight while the others make room; it has no earlier place here, so the glide leaves it where it is.
+  card.style.opacity = '0';
+  const target = goal(card, head());
+  const { done } = flip(cards, before);
+  await Promise.all([done, glideScroll(target, Math.max(MOVE_MS, Math.min(900, Math.abs((target ?? scrollY) - scrollY) * 2)))]);
+  card.style.opacity = '';
+  await play(card, [{ opacity: 0, transform: `scale(${LIFT_SCALE})` }, { opacity: 1, transform: 'none' }], { duration: LAND_MS, easing: 'cubic-bezier(.2,.7,.2,1)' });
   if (line) { line.style.transition = 'opacity .3s ease-out'; line.style.opacity = ''; }
   return true;
 }

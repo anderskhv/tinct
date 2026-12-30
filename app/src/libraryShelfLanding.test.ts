@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { JUST_FINISHED_KEY, leaveFinishedBook, noteJustFinished } from './lab/justFinished'
 import {
-  JUST_FINISHED_KEY as LIBRARY_KEY, JUST_FINISHED_MAX_AGE_MS, readJustFinished, forgetJustFinished, stagedTable, finishedLine, scrollFor, addFinishedOn,
+  JUST_FINISHED_KEY as LIBRARY_KEY, JUST_FINISHED_MAX_AGE_MS, readJustFinished, forgetJustFinished, stagedTable, finishedLine, scrollFor, addFinishedOn, coversPending, LIFT_SCALE,
 } from '../public/lab/library_2/shelf-landing.js'
 
 // Anders, 29 Dec 2026: after Finis, "Back to the library" shows the book land among Finished on My shelf, once.
@@ -137,5 +137,32 @@ describe('every Finished card shows its day (Anders, 29 Dec 2026)', () => {
     expect(finishedCard.match(/addFinishedOn\(card,row\.finishedAt\)/g)).toHaveLength(2)
     expect(finishedCard).toContain('return {book,finishedAt:row.finishedAt}')
     expect(app).toContain("if(kind==='finished')addFinishedOn(card,item.finishedAt)")
+  })
+})
+
+describe('the landing waits for the covers on screen (30 Dec 2026)', () => {
+  const at = (top: number) => () => ({ top, bottom: top + 200, left: 20, right: 140 })
+  const img = (top: number, complete: boolean) => ({ tagName: 'IMG', complete, getBoundingClientRect: at(top) })
+  const canvas = (top: number, painted: boolean) => ({ tagName: 'CANVAS', hasAttribute: (name: string) => name === 'data-painted' && painted, getBoundingClientRect: at(top) })
+  type Cover = ReturnType<typeof img> | ReturnType<typeof canvas>
+  const card = (...covers: Cover[]) => ({ querySelectorAll: (selector: string) => selector === 'canvas.cover[data-book], img.cover' ? covers : [] })
+  const view = { innerHeight: 844, innerWidth: 390 }
+
+  it('names only covers on screen that are not in yet: an unpainted Tinct cover, an own book\'s image still loading', () => {
+    const unpainted = canvas(300, false), painted = canvas(100, true), loading = img(500, false), loaded = img(600, true)
+    const below = canvas(1200, false), above = img(-400, false)
+    const cards = [card(unpainted, painted), card(loading), card(loaded), card(below), card(above)]
+    expect(coversPending(cards as unknown as Element[], view)).toEqual([unpainted, loading])
+    expect(coversPending([card(painted, loaded)] as unknown as Element[], view)).toEqual([])
+    expect(coversPending([{}] as unknown as Element[], view)).toEqual([])
+  })
+
+  it('lifts and lands inside the book\'s own place: it shrinks, it never travels', () => {
+    expect(LIFT_SCALE).toBeLessThan(1)
+    expect(LIFT_SCALE).toBeGreaterThan(0.8)
+    const landing = readFileSync(resolve(__dirname, '../public/lab/library_2/shelf-landing.js'), 'utf8')
+    const play = landing.slice(landing.indexOf('export async function playLanding('), landing.indexOf('/**\n * The still version'))
+    expect(play).not.toMatch(/translate/)
+    expect(play.indexOf('coversReady(')).toBeLessThan(play.indexOf('wait(HOLD_MS)'))
   })
 })

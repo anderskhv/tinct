@@ -70,7 +70,7 @@ if (newReaderOn() && 'onpagereveal' in window && !matchMedia('(prefers-reduced-m
 import {openOwnStart} from './own-start.js?v=20261227front';
 import {librarySearch} from './library-search.js?v=20261113dasearch';
 import {recordRects,playFlip,fadeOut,markGone} from './shelf-motion.js?v=20261009cover';
-import {readJustFinished,forgetJustFinished,stagedTable,playLanding,markLanding,addFinishedOn,MOVE_MS as LANDING_MOVE_MS} from './shelf-landing.js?v=20261229land';
+import {readJustFinished,forgetJustFinished,stagedTable,playLanding,markLanding,addFinishedOn,MOVE_MS as LANDING_MOVE_MS,MARK_MS as LANDING_MARK_MS} from './shelf-landing.js?v=20261230lift';
 import {catalogueArt,coverSources} from './cover-assets.js?v=20261009owncover';
 import {shortTitle} from '../book-title.js?v=20261009owncover';
 import {bookCoverSrc} from '../book-cover.js?v=20261009owncover';
@@ -1386,6 +1386,8 @@ function drawMyBooks(){
  for(const node of grid.children){
   node.dataset.flipKey=node.classList.contains('my-books-head')?'head:'+node.textContent:`${node.dataset.shelfGroup}:${node.dataset.book||node.dataset.rowBook||node.dataset.ownKey||''}`;
   if(leavingShelf.has(node.dataset.flipKey))markGone(node);
+  // A redraw while a landed book is marked (signed in, the account's later refresh) keeps the mark for the rest of its time.
+  if(landingMark&&node.dataset.flipKey===landingMark.key){const left=landingMark.until-performance.now();if(left>0){node.classList.add('just-finished');setTimeout(()=>node.classList.remove('just-finished'),left);}else landingMark=null;}
  }
 }
 // Several files added at once (add-to-tinct.js queue): each book on My shelf as it is ready, then My shelf
@@ -1394,9 +1396,9 @@ addEventListener('library2:own-added',()=>{if(addEnabled())refreshOwnShelf();});
 addEventListener('library2:my-shelf',()=>{if(activeBook||searchOpen)return;if(collectionChoice!=='saved')selectCollection('saved');else refreshOwnShelf();});
 // A book just finished lands among Finished (shelf-landing.js; Anders, 29 Dec 2026). The reader's note opens My shelf;
 // the account's own table, once read fresh, decides: listed under Finished, the book is drawn where it stood among
-// Currently reading and glides to Finished (still, with reduced motion or e-ink: Finished in view, the book marked);
+// Currently reading, lifts from there and lands first in Finished (still, with reduced motion or e-ink: Finished in view, the book marked);
 // otherwise My shelf simply shows the books where they are. The note is read once, so it plays once.
-var landing=null;
+var landing=null,landingMark=null;
 const shelfHead=kind=>[...$('collection-books').querySelectorAll(':scope > .my-books-head')].find(head=>head.textContent===({reading:'Currently reading',finished:'Finished'})[kind])||null;
 function startLanding(){
  if(landing)return;
@@ -1426,7 +1428,7 @@ addEventListener('library2:reading',event=>{
  if(reduced.matches||landing.index==null){
   const fade=!reduced.matches;landing=null;
   // The shelf's own redraw (the listener after this one) draws the account's table first.
-  requestAnimationFrame(()=>markLanding({card:[...shelfNodes()].find(node=>shelfKey(node)===key),finishedAt:row.finishedAt,head:shelfHead('finished'),fade}));
+  requestAnimationFrame(()=>{if(markLanding({card:[...shelfNodes()].find(node=>shelfKey(node)===key),finishedAt:row.finishedAt,head:shelfHead('finished'),fade}))landingMark={key,until:performance.now()+LANDING_MARK_MS};});
   return;
  }
  landing.stage=stagedTable(table,id,landing.index);landing.playing=true;
