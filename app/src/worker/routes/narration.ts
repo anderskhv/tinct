@@ -1,6 +1,7 @@
 import { RateLimitUnavailableError } from '../lib/rateLimit'
 import { CHECK_GUEST_KEY, WARM_GUEST_KEY, ledgerGuestKey, narrationCostUsd, recordAiUsage, requestGuestKey, type AiIdentity, type LedgerEnv } from '../lib/aiUsage'
 import { bibleBookTransition } from '../../narration/bookTransition'
+import { chapterAnnouncementText, houseStyleTitles, type AnnouncedChapter } from '../../narration/chapterAnnouncement'
 import { editionHold, TEMPORARY_HOLD_NOTICE } from '../../data/editionAvailability'
 import { isEditionWithheld } from '../../data/withheldEditions'
 import { keepMaking, NARRATION_LEASE_MS, NARRATION_WRITE_LEASE_MS } from '../lib/narrationLease'
@@ -344,7 +345,33 @@ interface ChapterText {
  * come from static assets; added public-domain books (`pd-*`) from the
  * public-books store that `/data/editions/pd-…` serves the reader from.
  */
-async function loadChapterParagraphs(request: Request, env: NarrationEnv, bookId: string, editionKey: string, chapter: number, transitionTo?: number): Promise<ChapterText | null> {
+/**
+ * A book's chapter titles in house style, kept for the isolate's life: a long
+ * list (The Histories, 1,525 chapters) takes tens of milliseconds to read.
+ */
+const houseTitlesKept = new Map<string, Array<string | null>>()
+function keptHouseTitles(key: string, chapters: AnnouncedChapter[], language: string): Array<string | null> {
+  const kept = houseTitlesKept.get(key)
+  if (kept && kept.length === chapters.length) return kept
+  const titles = houseStyleTitles(chapters, language)
+  houseTitlesKept.set(key, titles)
+  while (houseTitlesKept.size > 16) houseTitlesKept.delete(houseTitlesKept.keys().next().value!)
+  return titles
+}
+
+/** The words announcing `chapter`, built from the book's own chapter list (never from the request). */
+function announcementParagraphs(bookId: string, editionKey: string, chapters: Array<AnnouncedChapter & { paragraphs?: unknown }>, chapter: number, listKey: string | null, afterBookTransition = false): ChapterText | null {
+  const language = narrationLanguage(bookId, editionKey) ?? 'en'
+  const entry = chapters.find(item => item.number === chapter)
+  const first = Array.isArray(entry?.paragraphs) && typeof entry.paragraphs[0] === 'string' ? entry.paragraphs[0] : ''
+  const text = chapterAnnouncementText({
+    bookId, chapters, chapter, language, firstParagraph: first, afterBookTransition,
+    houseTitles: listKey ? keptHouseTitles(`${listKey}/${language}`, chapters, language) : undefined,
+  })
+  return text ? { paragraphs: [text] } : null
+}
+
+async function loadChapterParagraphs(request: Request, env: NarrationEnv, bookId: string, editionKey: string, chapter: number, transitionTo?: number, announcement: false | { afterBookTransition: boolean } = false): Promise<ChapterText | null> {
   let entry: { paragraphs?: unknown } | null
   if (isPublicBookId(bookId)) {
     // Book transitions are biblical-book cues; an added book has none.
@@ -352,6 +379,8 @@ async function loadChapterParagraphs(request: Request, env: NarrationEnv, bookId
     const added = await publicEditionChapter(env, bookId, editionKey, chapter)
     if (!added) return null
     if (added.modernPending) return { paragraphs: [], modernPending: true }
+    // An added book's chapter is read alone: its own title, in house style.
+    if (announcement) return announcementParagraphs(bookId, editionKey, [added], chapter, null)
     entry = added
   } else {
     if (!env.ASSETS) return null
@@ -360,6 +389,7 @@ async function loadChapterParagraphs(request: Request, env: NarrationEnv, bookId
     let data: { chapters?: Array<{ number?: number; title?: string; paragraphs?: string[] }> }
     try { data = await asset.json() as typeof data } catch { return null }
     const chapters = data.chapters || []
+    if (announcement) return announcementParagraphs(bookId, editionKey, chapters, chapter, `${bookId}/${editionKey}`, announcement.afterBookTransition)
     if (transitionTo !== undefined) {
       const cue = bibleBookTransition(bookId, chapters, chapter)
       return cue && cue.nextChapter === transitionTo ? { paragraphs: [cue.text] } : null
@@ -1069,7 +1099,14 @@ export async function synthesizeWithGrok(input: {
 // ===== POST /api/narration/ensure (and /warm) =====
 
 interface EnsureRequestBody {
-  kind?: 'book-transition'
+  /**
+   * 'book-transition': the Bible's "You have completed …" line after `chapter`.
+   * 'chapter-announcement': "Chapter 1. Loomings." before `chapter`. Both are
+   * spoken navigation, built here from the book's own chapter list.
+   */
+  kind?: 'book-transition' | 'chapter-announcement'
+  /** 'chapter-announcement' only: the Bible's between-books line has just been said ("Chapter 1." then follows). */
+  after?: 'book-transition'
   nextChapter?: number
   bookId?: string
   editionKey?: string
@@ -1122,9 +1159,15 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
   let body: EnsureRequestBody
   try { body = await request.json() as EnsureRequestBody } catch { return jsonResponse({ error: 'Invalid JSON' }, 400, request) }
   const bookTransition = body.kind === 'book-transition'
-  if (body.kind !== undefined && !bookTransition) return jsonResponse({ error: 'Unknown narration kind' }, 400, request)
+  const announcement = body.kind === 'chapter-announcement'
+  if (body.kind !== undefined && !bookTransition && !announcement) return jsonResponse({ error: 'Unknown narration kind' }, 400, request)
   if (bookTransition && (caller !== 'reader' || config.provider !== 'grok' || !Number.isInteger(body.nextChapter) || Number(body.nextChapter) < 1)) {
     return jsonResponse({ error: 'Invalid book transition' }, 400, request)
+  }
+  // One recording, the announcement itself (paragraph 0), asked for by the reader while it listens.
+  if (announcement && (caller !== 'reader' || config.provider !== 'grok' || !Array.isArray(body.paragraphs) || body.paragraphs.length !== 1 || body.paragraphs[0]?.index !== 0
+    || (body.after !== undefined && body.after !== 'book-transition'))) {
+    return jsonResponse({ error: 'Invalid chapter announcement' }, 400, request)
   }
   const bookId = typeof body.bookId === 'string' ? body.bookId : ''
   const editionKey = typeof body.editionKey === 'string' ? body.editionKey : ''
@@ -1162,11 +1205,11 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
   }
 
   const textStartedAt = Date.now()
-  const text = await loadChapterParagraphs(request, env, bookId, editionKey, chapter, bookTransition ? body.nextChapter : undefined)
+  const text = await loadChapterParagraphs(request, env, bookId, editionKey, chapter, bookTransition ? body.nextChapter : undefined, announcement && { afterBookTransition: body.after === 'book-transition' })
   const textMs = Date.now() - textStartedAt
   // Only a plan that was read refuses: an unreadable one never stops a paying reader's book.
   if (await premium === false) return jsonResponse({ error: 'Premium required', reason: 'premium_required' }, 402, request)
-  if (!text) return jsonResponse({ error: bookTransition ? 'Book transition unavailable' : 'Chapter text unavailable' }, 404, request)
+  if (!text) return jsonResponse({ error: bookTransition ? 'Book transition unavailable' : announcement ? 'Nothing to announce' : 'Chapter text unavailable', ...(announcement ? { reason: 'no_announcement' } : {}) }, 404, request)
   if (text.modernPending) return modernPendingResponse(request)
 
   const now = deps.now || Date.now
@@ -1211,9 +1254,12 @@ async function handleEnsure(request: Request, env: NarrationEnv, ctx: ExecutionC
       return { result: { paragraph: index, status: 'failed', textHash, reason: 'empty_paragraph' } as EnsureParagraphResult }
     }
     // Announcements must never replace a source paragraph's map or appear in its listing.
+    // A chapter announcement is listed by its words: "Chapter 1." is one recording per language and voice, whichever book.
     const mapKey = bookTransition
       ? `narration/grok/announcements/v1/${bookId}/${editionKey}/ch${chapter}/${voice.key}/to${body.nextChapter}.json`
-      : narrationMapKey(bookId, editionKey, chapter, voice.key, index, config.provider)
+      : announcement
+        ? `narration/grok/announcements/chapter/v1/${language}/${voice.key}/${textHash}.json`
+        : narrationMapKey(bookId, editionKey, chapter, voice.key, index, config.provider)
     const identities = await chunkIdentities(chunks, config.provider, config.model, voice.id, config.settings, language)
     const state = await readParagraphState(bucket, config.provider, mapKey, textHash, chunks, voice.id, config.model, config.settings, language, identities)
     return { index, chunks, textHash, fromChunk, mapKey, identities, state }

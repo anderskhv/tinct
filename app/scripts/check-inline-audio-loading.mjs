@@ -10,7 +10,26 @@ const live = process.env.READER_LIVE === '1'
 const origin = (process.env.TINCT_ORIGIN || 'https://tinct.app').replace(/\/+$/, '')
 const output = 'artifacts/inline-audio-loading'
 await fs.mkdir(output, { recursive: true })
-const report = { live, cases: [], generated: 0, note: live
+// INLINE_AUDIO_DELAY (local runs only) holds each answer back the way production's answers arrive, so production's
+// timing is reproduced here: 'announce' holds the chapter announcement (kind 'chapter-announcement'), 'text' the
+// chapter's text, 'all' both, each answer by 300–1500 ms. Seeded, so a run is the same every time
+// (INLINE_AUDIO_DELAY_SEED). Instant local answers hid a race production showed (release 5, 30 Dec 2026: a short
+// announcement answered before the chapter's text, so the text was already in hand when the Retry case failed the
+// next request): every case runs with each mode and without.
+const delayMode = live ? 'off' : (process.env.INLINE_AUDIO_DELAY || 'off')
+assert(['off', 'announce', 'text', 'all'].includes(delayMode), 'INLINE_AUDIO_DELAY is off, announce, text or all')
+let delaySeed = Number(process.env.INLINE_AUDIO_DELAY_SEED || 1) >>> 0
+function nextDelayMs() {
+  delaySeed = (delaySeed + 0x6D2B79F5) >>> 0
+  let t = delaySeed
+  t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+  return 300 + Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * 1201)
+}
+/** The words said before a chapter ("Letter 1."): their own request, asked for only where the voice starts at a chapter's first word. */
+const isAnnouncement = body => body?.kind === 'chapter-announcement'
+/** Where the Retry case starts: well into Letter 1 (no announcement there), in paragraphs production has cached for both guest voices. */
+const MID_PARAGRAPH = 4
+const report = { live, delay: delayMode, cases: [], generated: 0, note: live
   ? 'Delayed real cached responses from the deployed Worker exercise preparation without new synthesis; native playback is not mocked.'
   : 'The built reader against a local ensure (chunks from the edition text, local WAV clips); native playback is not mocked.' }
 
@@ -67,6 +86,15 @@ function silentWav(seconds, rate = 8000) {
 async function localEnsure(body) {
   const chapter = frankenstein.chapters.find(c => c.number === body.chapter)
   assert(chapter, 'Known chapter ' + body.chapter)
+  // The announcement, as the Worker answers it: paragraph 0 only, one short recording of the chapter's heading.
+  if (isAnnouncement(body)) {
+    assert.deepEqual(body.paragraphs.map(p => p.index), [0], 'An announcement asks for paragraph 0 only')
+    const duration = 1.5, words = [{ text: 'Letter', start: 0, end: 0.75 }, { text: '1.', start: 0.75, end: 1.5 }]
+    const chunk = { index: 0, wordFrom: 0, wordTo: 2, ready: true, hash: `fixture-${body.voice}-${body.chapter}-announce`,
+      url: `/api/audio-file?fixture=inline-audio&clip=announce-${body.voice}-${body.chapter}&seconds=${duration}`, duration, words, timingsUsable: true }
+    const paragraph = { paragraph: 0, status: 'ready', textHash: await sha256Hex('Letter 1.'), chunkCount: 1, readyChunks: 1, chunks: [chunk], duration, words, timingsUsable: true, source: 'cache' }
+    return { bookId: body.bookId, editionKey: body.editionKey, chapter: body.chapter, voice: body.voice, model: 'fixture', mode: body.mode, paragraphs: [paragraph], generated: 0 }
+  }
   const paragraphs = await Promise.all(body.paragraphs.map(async item => {
     const text = chapter.paragraphs[item.index]
     if (typeof text !== 'string') return { paragraph: item.index, status: 'failed', reason: 'unknown_paragraph' }
@@ -89,15 +117,23 @@ async function localEnsure(body) {
 
 // `voice` is what the guest is narrated with: signed out, only Ara ('f') and Helios ('m') play.
 // `stored` is the voice in the reader's prefs; a stored Orion or Eve plays as the matching guest voice.
-async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f', stored = voice, reducedMotion = false } = {}) {
-  const label = [engine, phone ? 'phone' : 'desktop', theme, stored === voice ? voice : stored + '-as-' + voice, reducedMotion ? 'reduced' : 'motion'].join('-')
+// `start` is where the reader opens and Play begins:
+// - 'mid' (MID_PARAGRAPH): no announcement is said there, so the next request after Play is the text the voice waits
+//   for. Loading, cancel, Retry, highlight and pause/resume are checked there.
+// - 'chapter' (Letter 1's first word): the announcement is asked for beside the first sentences. `fail` names the
+//   request that fails: 'announcement' (the voice goes on into the chapter, no Retry) or 'text' (Retry).
+async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f', stored = voice, reducedMotion = false, start = 'mid', fail = null } = {}) {
+  const label = [engine, phone ? 'phone' : 'desktop', theme, stored === voice ? voice : stored + '-as-' + voice, reducedMotion ? 'reduced' : 'motion',
+    start === 'mid' ? 'mid-chapter' : 'chapter-start-' + fail + '-fails', 'delay-' + delayMode].join('-')
   await paceEnsures(label)
   const context = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, hasTouch: phone, serviceWorkers: 'block', reducedMotion: reducedMotion ? 'reduce' : 'no-preference' })
   await context.tracing.start({ screenshots: true, snapshots: true })
   const page = await context.newPage()
   page.setDefaultTimeout(15000)
   const errors = [], calls = []
-  let gateRelease, gate = new Promise(resolve => { gateRelease = resolve }), delayNext = true, failNext = false
+  // `failNext`: the next ensure it matches is answered 503 (once). The first Play's first request waits on `gate`
+  // (mid-chapter only, where the cancel is checked).
+  let gateRelease, gate = new Promise(resolve => { gateRelease = resolve }), delayNext = start === 'mid', failNext = null
   const result = { label, calls, errors, passed: false }
   page.on('pageerror', e => errors.push(e.message))
   await page.route('**/*', async route => {
@@ -112,22 +148,27 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
       assert(calls.length < 80, 'Bounded cached acceptance')
       const call = { body, at: Date.now() }; calls.push(call)
       noteEnsure()
-      if (failNext) { failNext = false; call.injectedFailure = true; return route.fulfill({ status: 503, json: { error: 'unavailable' } }).catch(() => {}) }
+      if (failNext?.(body)) { failNext = null; call.injectedFailure = true; return route.fulfill({ status: 503, json: { error: 'unavailable' } }).catch(() => {}) }
       if (!live) {
         const json = await localEnsure(body)
         call.status = 200; call.generated = 0
         assert(json.paragraphs.every(p => p.status === 'ready'), JSON.stringify({ response: json.paragraphs.map(p => ({ paragraph: p.paragraph, status: p.status })), request: body }))
+        if (delayMode === 'all' || (delayMode === 'announce' && isAnnouncement(body)) || (delayMode === 'text' && !isAnnouncement(body))) { call.heldMs = nextDelayMs(); await new Promise(resolve => setTimeout(resolve, call.heldMs)) }
         if (delayNext) { delayNext = false; call.delayed = true; await gate }
+        call.urls = json.paragraphs.flatMap(p => (p.chunks || []).map(c => c.url).filter(Boolean))
         return route.fulfill({ json }).catch(() => {})
       }
-      // Labelled as Tinct's own check so its cached narration is not counted as a visitor's.
-      const response = await route.fetch({ headers: { ...req.headers(), 'x-tinct-check': '1' }, timeout: 15000, maxRetries: 1 })
+      // Labelled as Tinct's own check so its cached narration is not counted as a visitor's. An announcement is
+      // only ever read from the cache here ('cache' mode): acceptance never pays for a new recording.
+      const postData = isAnnouncement(body) ? JSON.stringify({ ...body, mode: 'cache' }) : undefined
+      const response = await route.fetch({ headers: { ...req.headers(), 'x-tinct-check': '1' }, ...(postData ? { postData } : {}), timeout: 15000, maxRetries: 1 })
       const json = await response.json()
       call.status = response.status(); call.generated = json.generated || 0
       assert.equal(response.status(), 200, JSON.stringify({ response: json, request: body }))
       assert.equal(call.generated, 0, 'Acceptance must reuse cache')
       report.generated += call.generated
       if (delayNext) { delayNext = false; call.delayed = true; await gate }
+      call.urls = (json.paragraphs || []).flatMap(p => (p.chunks || []).map(c => c.url).filter(Boolean))
       return route.fulfill({ response, json }).catch(() => {})
     }
     if (req.method() !== 'GET') return route.abort()
@@ -147,9 +188,9 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
       await route.abort().catch(() => {})
     }
   })
-  await page.addInitScript(({ theme, stored }) => {
+  await page.addInitScript(({ theme, stored, paragraphIndex }) => {
     localStorage.setItem('tinct-lab-prefs', JSON.stringify({ theme, primaryEdition: 'original-en', voicePersona: stored === 'm' ? 'male' : 'female', voicePersonaChosen: true, audiobookVoice: ['orion', 'eve'].includes(stored) ? stored : null }))
-    sessionStorage.setItem('tinct:lab-reader-handoff', JSON.stringify({ kind: 'open-reader', bookId: 'frankenstein', primaryEditionKey: 'original-en', savedPlace: { bookId: 'frankenstein', chapterNumber: 1, paragraphIndex: 0, wordIndex: 0, page: 0 } }))
+    sessionStorage.setItem('tinct:lab-reader-handoff', JSON.stringify({ kind: 'open-reader', bookId: 'frankenstein', primaryEditionKey: 'original-en', savedPlace: { bookId: 'frankenstein', chapterNumber: 1, paragraphIndex, wordIndex: 0, page: 0 } }))
     window.__audio = null; window.__audioEvents = []
     const seen = new WeakSet()
     function observe(audio) {
@@ -165,7 +206,7 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
     const nativePlay = HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play = function () { observe(this); return nativePlay.call(this) }
     Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: true, value: async () => { throw Error('Microphone disabled') } })
-  }, { theme, stored })
+  }, { theme, stored, paragraphIndex: start === 'mid' ? MID_PARAGRAPH : 0 })
   try {
     // The desktop case asserts the existing paged inline-audio geometry;
     // explicitly choose Classic under a default-ON shared reader. Phone is
@@ -181,7 +222,12 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
       .map(el => { const r = el.getBoundingClientRect(); return {word: el.textContent, p: el.dataset.paragraphIndex, w: el.dataset.wordIndex, x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height)} }))
     const beforeWords = await wordGeometry()
     assert(beforeWords.length > 0, 'Capture actual reader words before Play')
+    // The page the reader opened on is where the case says it starts: the chapter's first words, or well into it.
+    if (start === 'mid') assert(beforeWords.some(w => Number(w.p) === MID_PARAGRAPH) && !beforeWords.some(w => Number(w.p) === 0), 'Opens well into the chapter, past its first words')
+    else assert(beforeWords.some(w => Number(w.p) === 0 && Number(w.w) === 0), 'Opens at the chapter\'s first word')
     const header = page.getByTestId('lab-v2-play')
+    const playingCount = () => page.evaluate(() => window.__audioEvents.filter(e => e.type === 'playing').length)
+    if (start === 'mid') {
     const before = await header.boundingBox()
     await header.click()
     await page.waitForFunction(() => document.querySelector('[data-testid="lab-audio-spinner"]'))
@@ -201,11 +247,30 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
     gateRelease()
     await page.waitForTimeout(650)
     assert.equal(calls.length, cancelledCalls, 'Cancellation stops new preparation')
-    assert.equal(await page.evaluate(() => window.__audioEvents.filter(e => e.type === 'playing').length), 0, 'Late preparation must not start audio')
+    assert.equal(await playingCount(), 0, 'Late preparation must not start audio')
     result.cancelled = true
 
-    failNext = true
+    failNext = () => true
     await header.click()
+    } else if (fail === 'announcement') {
+      // The announcement fails: nothing is said for it, and the voice goes on into the chapter's own words.
+      failNext = isAnnouncement
+      await header.click()
+      await page.waitForFunction(() => window.__audioEvents.some(e => e.type === 'playing'), null, { timeout: 30000 })
+      const injected = calls.find(call => call.injectedFailure)
+      assert(injected && isAnnouncement(injected.body), 'Play at the chapter\'s start asked for its announcement, and that request failed')
+      await assertNarrationGoesOn(page, calls, 'after the failed announcement')
+      result.announcementFailed = true
+      await page.screenshot({ path: output + '/' + label + '-playing.png' })
+      result.events = await page.evaluate(() => window.__audioEvents)
+      assert.deepEqual(errors, [])
+      result.passed = true
+      return
+    } else {
+      // The chapter's first sentences fail: the reader is told and offered Retry, whatever the announcement does.
+      failNext = body => !isAnnouncement(body)
+      await header.click()
+    }
     await page.getByTestId('lab-narration-error').waitFor()
     assert.equal(await page.getByTestId('lab-audio-spinner').count(), 0)
     assert.notEqual(await page.getByTestId('lab-narration-error').evaluate(el => getComputedStyle(el).position), 'fixed')
@@ -214,23 +279,31 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
       const transportBox = await page.getByTestId('lab-phone-bar').boundingBox()
       assert(errorBox.y + errorBox.height <= transportBox.y + 2, 'Inline error clears transport')
     }
+    const injected = calls.find(call => call.injectedFailure)
+    assert(injected && !isAnnouncement(injected.body), 'Retry answers the failed chapter text')
+    if (start === 'chapter') assert(injected.body.paragraphs.some(p => p.index === 0), 'The failed request is the chapter\'s first sentences')
     await page.screenshot({ path: output + '/' + label + '-retry.png' })
-    const start = await page.evaluate(() => performance.now())
+    const playedBeforeRetry = await playingCount()
+    const start_ = await page.evaluate(() => performance.now())
     await page.getByTestId('lab-narration-retry').click()
-    await page.waitForFunction(() => window.__audioEvents.some(e => e.type === 'playing'), null, { timeout: 30000 })
-    result.retryStartMs = await page.evaluate(start => Math.round(window.__audioEvents.find(e => e.type === 'playing').time - start), start)
+    await page.waitForFunction(count => window.__audioEvents.filter(e => e.type === 'playing').length > count, playedBeforeRetry, { timeout: 30000 })
+    result.retryStartMs = await page.evaluate(({ start, count }) => Math.round(window.__audioEvents.filter(e => e.type === 'playing')[count].time - start), { start: start_, count: playedBeforeRetry })
     await page.waitForFunction(() => !document.querySelector('[data-testid="lab-audio-spinner"]'))
     assert.equal(await page.getByTestId('lab-narration-error').count(), 0)
     result.retry = true
     await page.waitForFunction(() => document.querySelector('.lab-hearing-word.is-current, [data-testid="lab-word"].is-current'), null, { timeout: 15000 })
     assert.deepEqual(await wordGeometry(), beforeWords, 'Active narration paints the existing words without reflow')
     result.highlight = true
+    if (start === 'mid') {
     await header.click()
     await page.waitForFunction(() => window.__audio?.paused)
-    const playingBefore = await page.evaluate(() => window.__audioEvents.filter(e => e.type === 'playing').length)
+    const playingBefore = await playingCount()
     await header.click()
     await page.waitForFunction(count => window.__audioEvents.filter(e => e.type === 'playing').length > count, playingBefore, { timeout: 30000 })
     result.pauseResume = true
+    // No words are said before a place well into a chapter.
+    assert(!calls.some(call => isAnnouncement(call.body)), 'Play well into a chapter asks for no announcement')
+    }
     await page.screenshot({ path: output + '/' + label + '-playing.png' })
     result.events = await page.evaluate(() => window.__audioEvents)
     assert.deepEqual(errors, [])
@@ -242,10 +315,10 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
       playLabel: document.querySelector('[data-testid="lab-v2-play"]')?.getAttribute('aria-label'),
       notice: document.querySelector('[data-testid="lab-narration-error"]')?.textContent,
       loading: !!document.querySelector('[data-testid="lab-audio-spinner"]'),
-      audio: window.__audio && { paused: window.__audio.paused, readyState: window.__audio.readyState, networkState: window.__audio.networkState, currentTime: window.__audio.currentTime, errorCode: window.__audio.error?.code },
-      events: window.__audioEvents?.map(({ type, time, currentTime }) => ({ type, time, currentTime })),
+      audio: window.__audio && { paused: window.__audio.paused, readyState: window.__audio.readyState, networkState: window.__audio.networkState, currentTime: window.__audio.currentTime, errorCode: window.__audio.error?.code, src: window.__audio.currentSrc },
+      events: window.__audioEvents?.map(({ type, time, currentTime, src }) => ({ type, time, currentTime, src })),
     })).catch(() => null)
-    console.log('INLINE_AUDIO_FAILURE ' + JSON.stringify({ label, errors, calls: calls.map(({ at, status, generated, delayed, injectedFailure, body }) => ({ at, status, generated, delayed, injectedFailure, ...(status !== 200 && !injectedFailure ? { body } : {}) })), state: result.failureState }))
+    console.log('INLINE_AUDIO_FAILURE ' + JSON.stringify({ label, errors, calls: calls.map(({ at, status, generated, delayed, heldMs, injectedFailure, body }) => ({ at, status, generated, delayed, heldMs, injectedFailure, kind: body.kind, paragraphs: body.paragraphs.map(p => p.index), ...(status !== 200 && !injectedFailure ? { body } : {}) })), state: result.failureState }))
     await page.screenshot({ path: output + '/' + label + '-failure.png' }).catch(() => {})
     await context.tracing.stop({ path: output + '/' + label + '-trace.zip' }).catch(() => {})
   } finally {
@@ -280,10 +353,35 @@ async function run(browser, engine, { phone = true, theme = 'dark', voice = 'f',
     console.log(JSON.stringify({ label, passed: result.passed, error: result.error, retryStartMs: result.retryStartMs }))
   }
 }
+
+/**
+ * What the listener hears after a failed announcement: the chapter's own words, going on. Over two seconds the
+ * player keeps sounding (at least one second of its recordings plays: the clock moves on, across clips too), the
+ * button still offers Pause, only the chapter's recordings play, a word is lit, and no Retry or spinner is shown.
+ */
+async function assertNarrationGoesOn(page, calls, when) {
+  const sample = () => page.evaluate(() => ({ label: document.querySelector('[data-testid="lab-v2-play"]')?.getAttribute('aria-label'),
+    paused: window.__audio?.paused ?? true, src: window.__audio?.currentSrc || '', time: window.__audio?.currentTime ?? 0 }))
+  const samples = [await sample()]
+  for (let i = 0; i < 20; i += 1) { await page.waitForTimeout(100); samples.push(await sample()) }
+  let played = 0
+  for (let i = 1; i < samples.length; i += 1) played += samples[i].src === samples[i - 1].src ? Math.max(0, samples[i].time - samples[i - 1].time) : samples[i].time
+  const summary = JSON.stringify({ played, first: samples[0], last: samples.at(-1) })
+  assert(played >= 1, 'The voice moves on, never stalls, ' + when + ': ' + summary)
+  assert.equal(samples.at(-1).label, 'Pause', 'Still playing ' + when + ': ' + summary)
+  const announcementUrls = calls.filter(call => isAnnouncement(call.body)).flatMap(call => call.urls || [])
+  assert(!samples.some(item => announcementUrls.some(url => item.src.includes(url))), 'What plays ' + when + ' is the chapter, not its announcement')
+  await page.waitForFunction(() => document.querySelector('.lab-hearing-word.is-current, [data-testid="lab-word"].is-current'), null, { timeout: 15000 })
+  await page.waitForFunction(() => !document.querySelector('[data-testid="lab-audio-spinner"]'))
+  assert.equal(await page.getByTestId('lab-narration-error').count(), 0, 'No Retry ' + when)
+}
+
 for (const [engine, type] of [['chromium', chromium], ['webkit', webkit]]) {
   const browser = await markInternal(await type.launch({ headless: true, ...(engine === 'chromium' ? { args: ['--mute-audio'] } : {}) }))
   try {
     for (const theme of ['dark', 'light']) await run(browser, engine, { theme })
+    // At a chapter's first word the announcement comes first: its failure never stops the book; the text's shows Retry.
+    for (const fail of ['announcement', 'text']) await run(browser, engine, { start: 'chapter', fail })
     if (engine === 'chromium') {
       await run(browser, engine, { phone: false })
       await run(browser, engine, { phone: false, theme: 'light', reducedMotion: true })
@@ -291,6 +389,7 @@ for (const [engine, type] of [['chromium', chromium], ['webkit', webkit]]) {
       // Signed out, a stored Orion or Eve is narrated by Helios or Ara.
       await run(browser, engine, { voice: 'm', stored: 'orion' })
       await run(browser, engine, { voice: 'f', stored: 'eve' })
+      for (const fail of ['announcement', 'text']) await run(browser, engine, { phone: false, voice: 'm', start: 'chapter', fail })
     }
   } finally { await browser.close() }
 }

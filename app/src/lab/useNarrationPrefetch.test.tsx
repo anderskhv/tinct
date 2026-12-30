@@ -52,6 +52,21 @@ describe('useNarrationPrefetch', () => {
     expect(h.calls.filter(call => call.chapter === 2).length).toBe(6)
   })
 
+  it('asks for the next chapter’s announcement once, after its first sentences’ first answer, and keeps it', async () => {
+    const answer = [{ paragraph: 0, status: 'ready', textHash: 'cue', chunkCount: 1, readyChunks: 1, chunks: [] }] as unknown as NarrationParagraphResult[]
+    let callsBefore = -1
+    const h = harness({ currentParagraph: 30 })
+    const announce = vi.fn(async () => { callsBefore = h.calls.length; return answer })
+    const onAnnouncement = vi.fn()
+    h.rerender({ ...h.base, nextChapter: 3, currentParagraph: 30, announce, onAnnouncement } as never)
+    await waitFor(() => expect(onAnnouncement).toHaveBeenCalledWith(3, answer))
+    // Right after the first answer for the chapter's opening, before any further round.
+    expect(callsBefore).toBe(h.calls.filter(call => call.chapter === 2).length + 1)
+    await waitFor(() => expect(h.calls.filter(call => call.chapter === 3).length).toBeGreaterThan(2))
+    expect(announce).toHaveBeenCalledTimes(1)
+    expect(announce).toHaveBeenCalledWith(3, expect.any(AbortSignal), 'tok')
+  })
+
   it('warms the next chapter earlier at speed: at 3x it starts three times as far from the end', async () => {
     const h = harness({ currentParagraph: 22, speed: 3 })
     await new Promise(resolve => setTimeout(resolve, 20))
