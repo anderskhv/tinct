@@ -196,7 +196,7 @@ html[data-new-reader="1"]:not([data-eink="true"]) .lab.pdf-original-reader[data-
   [data-new-reader="1"] .lab.pdf-original-reader[data-new-reader="1"] .source-margin-item.is-links .nr-head-link { min-height: 44px; }
 }
 
-/* Convert to Tinct book, its progress and its failure, under the edition being read (Anders, 27 Dec 2026): a button that
+/* Convert to Tinct typeset, its progress and its failure, under the edition being read (Anders, 27 Dec 2026): a button that
    looks like one, then one line and one bar in its place, all in the menu's own type. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-pdf-convert {
   display: block; width: 100%; min-height: 36px; margin: 10px 0 2px; padding: 0 16px; border: 0; border-radius: 999px;

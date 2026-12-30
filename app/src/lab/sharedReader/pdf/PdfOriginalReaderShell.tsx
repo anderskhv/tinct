@@ -422,7 +422,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const offerKey = `tinct-addbook:text-offer-dismissed:${bookId}`
   const [offerDismissed, setOfferDismissed] = useState(() => { try { return localStorage.getItem(offerKey) === '1' } catch { return false } })
   const dismissOffer = () => { setOfferDismissed(true); try { localStorage.setItem(offerKey, '1') } catch { /* private mode */ } }
-  const openTextLabel = textBusy ? 'Converting…' : nr ? (textAvailable ? 'Tinct book' : 'Convert to Tinct book') : textAvailable ? 'Read as EPUB' : 'Convert to EPUB'
+  const openTextLabel = textBusy ? 'Converting…' : nr ? (textAvailable ? 'Tinct book' : 'Convert to Tinct typeset') : textAvailable ? 'Read as EPUB' : 'Convert to EPUB'
   const conversionRequested = useRef(false)
   useEffect(() => {
     if (!autoConvert || conversionRequested.current || !onOpenText) return
