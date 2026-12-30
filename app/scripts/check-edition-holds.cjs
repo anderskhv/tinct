@@ -1,5 +1,5 @@
 require('./lib/oldReader.cjs')
-const { markInternal } = require('./lib/internalTraffic.cjs')
+const { markInternal, checkHeaders } = require('./lib/internalTraffic.cjs')
 const { chromium, webkit } = require('playwright')
 const fs = require('node:fs')
 const path = require('node:path')
@@ -9,6 +9,12 @@ const manifest = require('../src/data/editionAvailability.json')
 // editionAvailability.ts HOLD_READER_LINE, the hold panel's one neutral line.
 const HOLD_READER_LINE = 'This edition isn’t available to read right now.'
 const { offeredDanish } = require('./lib/offeredDanish.cjs')
+// The reader's own line for an edition that failed to load (NrLoadError, 'nr.error.edition'), in every language it has.
+const editionErrorLines = (() => {
+  const line = fs.readFileSync(path.resolve(__dirname, '../src/i18n/newReaderCopy/s7.ts'), 'utf8').match(/'nr\.error\.edition': \{([^}]*)\}/)
+  if (!line) throw new Error("Cannot read 'nr.error.edition'")
+  return [...line[1].matchAll(/[a-z]{2}: '([^']+)'/g)].map(match => match[1])
+})()
 const dir = process.env.ARTIFACT_DIR || 'artifacts/edition-holds'
 fs.mkdirSync(dir, { recursive: true })
 const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:5197'
@@ -128,8 +134,53 @@ if (!process.env.TEST_ORIGIN) {
     await context.close()
    }
   }
-  // Positive case: every offered Danish edition (OFFERED_DANISH_EDITIONS) is not held and opens.
+  // Books the Worker does not serve to this runner's country (regionGate.ts, #847; GET /api/restricted-books answers for
+  // the asking request's country, from the same BOOK_COUNTRY_RESTRICTIONS the gate uses). Production only: GitHub's
+  // runners reach Cloudflare from the US, where The Master and Margarita is restricted. A local or PR build has no
+  // country, so the gate fails open and every offered edition must open there. In production a restricted book's
+  // offered editions must be refused on purpose instead: 451 for the edition's text and the reader's unavailable line.
+  let restrictedHere = []
+  if (process.env.TEST_ORIGIN) {
+   const response = await fetch(origin+'/api/restricted-books',{headers:checkHeaders({'User-Agent':'Tinct-availability-verification'}),signal:AbortSignal.timeout(60_000)})
+   assert.equal(response.status,200,'/api/restricted-books')
+   restrictedHere = (await response.json()).restrictedBookIds
+   assert.ok(Array.isArray(restrictedHere),'/api/restricted-books lists book ids')
+   console.log('EDITION_HOLDS_COUNTRY', JSON.stringify({ restrictedBookIds: restrictedHere, source: origin+'/api/restricted-books' }))
+  }
+  // Positive case: every offered Danish edition (OFFERED_DANISH_EDITIONS) is not held and opens, except where this
+  // runner's country is restricted for the book (above): there it is held by country, and that refusal is asserted.
   for (const [bookId,editionKey,width] of offeredDanish.map(key=>key.split('/')).flatMap(([b,k])=>[390,1440].map(w=>[b,k,w]))) {
+   if (restrictedHere.includes(bookId)) {
+    const direct = await fetch(origin+'/data/editions/'+bookId+'-'+editionKey+'.json',{headers:checkHeaders({'User-Agent':'Tinct-availability-verification'}),signal:AbortSignal.timeout(60_000)})
+    assert.equal(direct.status,451,bookId+'/'+editionKey+' text refused for this country')
+    const context=await newContext(width,{serviceWorkers:'block',viewport:{width,height:900},isMobile:width<900,hasTouch:width<900})
+    const page=await context.newPage(),errors=[],editionResponses=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    const editionText=new RegExp('/data/editions(?:-chapters)?/'+bookId+'-'+editionKey+'(?:\\.json|/)')
+    page.on('response',r=>{ if (editionText.test(new URL(r.url()).pathname+'/')) editionResponses.push(r.status()) })
+    await page.route('**/api/**',r=>r.fulfill({status:404,body:'{}'}))
+    await page.route('**/*.supabase.co/**',r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}))
+    await page.addInitScript(({bookId,editionKey})=>{
+      if(sessionStorage.getItem('offered-test-seeded'))return
+      sessionStorage.setItem('offered-test-seeded','1')
+      sessionStorage.setItem('tinct:lab-reader-handoff',JSON.stringify({kind:'open-reader',bookId,primaryEditionKey:editionKey,savedPlace:{bookId,chapterNumber:1,paragraphIndex:0,wordIndex:0,page:0}}))
+    },{bookId,editionKey})
+    await page.goto(origin+'/reader'+(width<900?'?layout=phone':''))
+    // Both of the reader's edition-failure panels carry this test id (LabApp's own line, and the new reader's
+    // NrLoadError); each opens with the 'nr.error.edition' sentence.
+    await page.getByTestId('lab-reader-load-error').waitFor({timeout:30000})
+    const line=(await page.getByTestId('lab-reader-load-error').innerText()).trim()
+    assert.ok(editionErrorLines.some(sentence=>line.includes(sentence)),bookId+'/'+editionKey+' reader says the edition is unavailable: '+line)
+    assert.equal(await page.getByTestId('edition-hold').count(),0,bookId+'/'+editionKey+' not an edition hold')
+    assert.equal(await page.locator('.lab-page-wrap [data-testid="lab-word"]').count(),0,bookId+'/'+editionKey+' no text shown')
+    assert.ok(editionResponses.length>0&&editionResponses.every(status=>status===451),bookId+'/'+editionKey+' every edition text request answered 451: '+editionResponses.join(','))
+    assert.deepEqual(errors,[])
+    await page.screenshot({path:dir+'/'+bookId+'-'+editionKey+'-held-by-country-'+width+'.png'})
+    console.log('EDITION_HELD_BY_COUNTRY', JSON.stringify({ bookId, editionKey, width, why: 'restricted for this runner\'s country (GET /api/restricted-books, regionGate.ts)', textStatus: 451, readerLine: line.split('\n')[0] }))
+    results.push({bookId,editionKey,width,offered:true,heldByCountry:true,status:451})
+    await context.close()
+    continue
+   }
    const context=await newContext(width,{serviceWorkers:'block',viewport:{width,height:900},isMobile:width<900,hasTouch:width<900})
    const page=await context.newPage(),errors=[]
    page.on('pageerror',e=>errors.push(e.message))
@@ -147,6 +198,7 @@ if (!process.env.TEST_ORIGIN) {
    await page.locator('.lab-page-wrap [data-testid="lab-word"]').first().waitFor()
    assert.deepEqual(errors,[])
    await page.screenshot({path:dir+'/'+bookId+'-'+editionKey+'-offered-'+width+'.png'})
+   console.log('EDITION_OPENS', JSON.stringify({ bookId, editionKey, width }))
    results.push({bookId,editionKey,width,offered:true,opens:true})
    await context.close()
   }
