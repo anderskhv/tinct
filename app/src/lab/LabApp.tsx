@@ -2270,6 +2270,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Every tap, key, wheel or touch anywhere in the document: a reader action
   // after a saved-place restore was set owns the place from then on.
   const interactionCountRef = useRef(0)
+  // A fresh start (readerHandoff.startFresh) holds every place write until the reader's first interaction.
+  const freshStartHoldRef = useRef<number | null>(readerHandoff?.startFresh ? 0 : null)
   // The account's place being restored (labRestoreTarget.ts): no place is
   // written until the settled page on screen holds it or the reader acts.
   const restoreWatchRef = useRef<LabRestoreWatch | null>(null)
@@ -2493,6 +2495,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       }
     }
     if (!userBook) {
+      // A book taken off the shelf since it was read opens as a new book (startFresh, Anders 30 Dec 2026). Its saved
+      // place is kept: nothing is written over it until the reader acts on the page (a tap, key, wheel or touch).
+      // From then on the new place saves as any other.
+      if (freshStartHoldRef.current !== null && reason !== 'hide') {
+        // Released only by reading: a page turn, a chapter chosen, the voice, after the reader's own input. Opening the
+        // book, a layout or edition change, a turned device or a tap on Contents write nothing yet (second review).
+        const reading = reason === 'page-turn' || reason === 'chapter-jump' || reason === 'play' || reason === 'pause' || reason === 'word'
+        if (!reading || interactionCountRef.current === freshStartHoldRef.current) return
+        freshStartHoldRef.current = null
+      }
       // A Bible place that names no word of the text on screen (another edition's numbering: read-through bug 4,
       // 10 Dec 2026) would sync a place no device can open. It is not written; the next place the reader shows is.
       const shown = shownBookRef.current

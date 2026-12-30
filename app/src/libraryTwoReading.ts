@@ -1,7 +1,7 @@
 import { isNativeCapacitor } from './utils/nativePlatform'
 import { addToTinctEnabled, isPublicBookId, mergePublicBooks, PUBLIC_BOOKS_INDEX_FETCH, PUBLIC_BOOKS_INDEX_URL } from '../public/lab/public-books.js'
 import { prepareShelfRecaps } from './preReader/recapPreparationClient'
-import { loadSavedBooks, setSavedBook, loadShelfMembership } from './libraryTwoSaved'
+import { loadSavedBooks, setSavedBook, loadShelfMembership, readShelfMembership } from './libraryTwoSaved'
 import { editionHold, isBookRemoved, isEditionLanguageOffered } from './data/editionAvailability'
 /**
  * Returning-reader data for the library_2 design (public/lab/library_2).
@@ -38,7 +38,7 @@ import { LAB_CATALOGUE_URL, readReaderOrigin, writeReaderOrigin } from '../publi
 import { forgetLabLibraryBootBook, readLabLibraryBootSnapshot } from './lab/labLibraryBoot'
 import { wholeBookProgress } from '../public/lab/library-2-model.js'
 import { catalogueBookIdForPlace, positionPlacesByBook, heroHeadline, libraryModeFor, type LibraryBookInfo, type LibraryMode, type ReadingListRow } from './preReader/libraryRecap'
-import { mergeReadingNow, readingNowList } from './preReader/readingNow'
+import { mergeReadingNow, readingNowList, removedSince, type ShelfMembership } from './preReader/readingNow'
 import { bookCoverSrc } from '../public/lab/book-cover.js'
 import { pendingRestrictedBookIds, restrictedBookIdsNow } from '../public/lab/restricted-books.js'
 import { conciseChapterLabel } from './preReader/recapPosition'
@@ -169,6 +169,8 @@ const LIBRARY_POSITION_DEVICE_ID = 'lab-library'
 
 let catalogue: Map<string, CatalogueBook> | null = null
 let lastRows = new Map<string, ReadingListRow>()
+/** The shelf membership the last reading table was built from (synced with the account then). */
+let lastMembership: ShelfMembership | null = null
 /** Every finished book of the last read, removed ones included (introductionProgress). */
 let lastFinished = new Set<string>()
 let lastPositions: LabPositionState | null = null
@@ -302,7 +304,7 @@ function defaultEditionKey(book: CatalogueBook | undefined, savedPlaceWithoutEdi
 
 const READER_HANDOFF_KEY = 'tinct:lab-reader-handoff'
 
-interface Place { chapterNumber: number; pageIndex?: number; paragraphIndex: number; wordIndex: number; editionKey: string | null; compareEditionKey?: string | null }
+interface Place { chapterNumber: number; pageIndex?: number; paragraphIndex: number; wordIndex: number; editionKey: string | null; compareEditionKey?: string | null; updatedAt?: number }
 
 /** The reader's true place in a book: the reading-list target, else the merged position record. */
 async function placeFor(bookId: string): Promise<Place | null> {
@@ -314,7 +316,31 @@ async function placeFor(bookId: string): Promise<Place | null> {
   // ids, so resolve the catalogue id exactly as the visible reading list does.
   const place = positionPlacesByBook(lastPositions, books, books.get('bible')?.readingStructure?.chapters).get(bookId)
   if (!place) return null
-  return { chapterNumber: place.sequentialChapter, pageIndex: place.pageIndex, paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex, editionKey: place.primaryEditionKey ?? null, compareEditionKey: place.primaryEditionKey ? place.compareEditionKey ?? null : null }
+  return { chapterNumber: place.sequentialChapter, pageIndex: place.pageIndex, paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex, editionKey: place.primaryEditionKey ?? null, compareEditionKey: place.primaryEditionKey ? place.compareEditionKey ?? null : null, updatedAt: place.updatedAt }
+}
+
+/**
+ * The reader took this book off their shelf entirely ("Remove from shelf", not Read later) since they last read it
+ * (Anders, 30 Dec 2026: "if a book is entirely removed from shelf, it should open as a new book, not directly port you
+ * into your last place"). The same rule as the shelf's own (readingNow.ts removedSince): reading the book again ends
+ * it. The membership is the one the library last synced with the account, so a removal on another device counts.
+ */
+function takenOffShelfSinceRead(bookId: string, place: Place, viewer: string | null): boolean {
+  // The shelf as it stands now on this device (every shelf action writes it at once; the library syncs it with the
+  // account); the reading table's copy where the shelf store cannot be read.
+  let membership: ShelfMembership | null = null
+  try { membership = readShelfMembership(viewer) } catch { membership = lastMembership }
+  if (!membership?.removed.includes(bookId)) return false
+  const removedAt = membership.removedAt?.[bookId] ?? 0
+  // Only a removal with a known time, not dated ahead of this clock: an undated removal (or one dated after a place
+  // stamped ahead) could never be ended by reading again, and every opening would then start over (second review).
+  if (!(removedAt > 0) || removedAt > Date.now()) return false
+  // The latest reading of the book that this page can know of, read now: the reading table's row may be older than a
+  // place written since (the reader opened, read, and came back to this page without reloading it).
+  let stored = 0
+  try { stored = readLabPositionLocal(LIBRARY_POSITION_DEVICE_ID).books[bookId]?.updatedAt ?? 0 } catch { stored = 0 }
+  const readAt = Math.max(lastRows.get(bookId)?.lastActiveAt ?? 0, place.updatedAt ?? 0, stored)
+  return removedSince(membership.removedAt, membership.removed, bookId, readAt)
 }
 
 /**
@@ -422,9 +448,12 @@ export async function readerDestination(
   // The reader's own pick on the book's page (an edition, or None) wins; else the edition they left beside this
   // one; else the page's default pair.
   const compare = choice?.compareExplicit ? picked : savedCompareEdition(bookId, place, edition, readable) ?? picked
+  // Taken off the shelf since it was read: it opens as a new book, at its start, and its saved place is kept, not
+  // resumed. The Contents and Notebook still show what was read (the record is untouched).
+  const fresh = !!place && takenOffShelfSinceRead(bookId, place, (await readAuth()).userId)
   const intent = {
     kind: 'open-reader',
-    resumeLatest: true,
+    ...(fresh ? { startFresh: true } : { resumeLatest: true }),
     bookId,
     primaryEditionKey: edition,
     ...(compare ? { compareEditionKey: compare } : {}),
@@ -433,7 +462,7 @@ export async function readerDestination(
     ...(choice?.compareExplicit ? { compareChosen: true } : {}),
     // A new reader has already met the book in the library's introduction, so
     // they start on page one rather than on the reader's own cover page.
-    savedPlace: place
+    savedPlace: place && !fresh
       ? { bookId, chapterNumber: place.chapterNumber, page: place.pageIndex ?? 0, paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
       : { bookId, chapterNumber: book.readingStructure?.chapters?.[0]?.number ?? 1, page: 0, paragraphIndex: 0, wordIndex: 0 },
   }
@@ -547,8 +576,10 @@ export async function loadReadingTable(options: ReadingTableLoadOptions = {}): P
     membership,
     continued: readContinueGate(auth.userId),
   })
-  // Removed books still resume at their place (placeFor).
+  // Removed books keep their place (placeFor); one taken off the shelf since it was read opens at its start
+  // (takenOffShelfSinceRead).
   lastRows = new Map(list.inProgress.map(row => [row.bookId, row]))
+  lastMembership = membership ?? null
   lastFinished = new Set((list.allFinished ?? list.finished).map(row => row.bookId))
   const table: ReadingTable = {
     mode: libraryModeFor(list),

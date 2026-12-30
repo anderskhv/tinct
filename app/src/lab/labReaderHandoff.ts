@@ -220,7 +220,8 @@ export function consumeLabReaderHandoff(storage?: HandoffStorage | null): Reader
     // word (readerDestination), and asks for the account's latest place (resumeLatest). Only that start, with the account
     // consulted, counts as a first opening: a locked hand-off never shows the title page (Q-S6-21).
     const start = intent?.savedPlace
-    pageFirstOpening = !!intent && candidate.firstOpening === true && intent.resumeLatest === true && !!start
+    // A book taken off the shelf since it was read opens as a new book (startFresh): its title page too.
+    pageFirstOpening = !!intent && candidate.firstOpening === true && (intent.resumeLatest === true || intent.startFresh === true) && !!start
       && start.paragraphIndex === 0 && start.wordIndex === 0 && (start.page ?? 0) === 0 && start.chapterNumber <= 1
     return intent
   } catch {
