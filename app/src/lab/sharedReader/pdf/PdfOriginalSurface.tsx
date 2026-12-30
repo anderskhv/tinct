@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadPdfEngine } from '../../userBook/pdfEdition'
 import type { PdfRegionImage } from './pdfOriginalFigures'
+import { fitPdfScanRect } from './pdfScanInk'
 import { paintPdfOriginalSelection, readPdfOriginalSelection } from './pdfOriginalSelection'
 import './pdfOriginal.css'
 
@@ -9,7 +10,8 @@ export type PdfSelectionRect = [page: number, x: number, y: number, width: numbe
 /** `word`: the rendered word the selection begins at on `page` (pdfOriginalFollowRect's count), for Listen from here. */
 export type PdfOriginalSelection = { page: number; text: string; rects: PdfSelectionRect[]; word?: number; pages?: Array<{ n: number; text: string }>; region?: { kind: 'figure' | 'table' | 'equation'; label: string; caption: string; identity?: object; image: () => Promise<PdfRegionImage | null> } }
 export type PdfOriginalHighlight = { id: string; page: number; rects: number[][]; color: string; box?: boolean; text?: string }
-export type PdfOriginalFollow = { page: number; wordIndex: number; text: string }
+/** `tails`: the pieces of the second half of a word broken at a line's end. */
+export type PdfOriginalFollow = { page: number; wordIndex: number; tails?: readonly number[]; text: string }
 export type PdfOriginalOutlineEntry = { title: string; page: number | null; items: PdfOriginalOutlineEntry[] }
 type PdfOutlineItem = { title?: string; dest?: unknown; items?: PdfOutlineItem[] }
 
@@ -18,6 +20,7 @@ export interface PdfOriginalPage {
   getViewport(options: { scale: number }): { width: number; height: number; scale: number; transform: number[] }
   render(options: { canvasContext: CanvasRenderingContext2D; viewport: unknown }): { promise: Promise<void>; cancel?: () => void }
   getTextContent(): Promise<{ items: TextItem[] }>
+  cleanup?(): unknown
 }
 export interface PdfOriginalDocument {
   numPages: number
@@ -58,10 +61,11 @@ const highlightColors: Record<string, string> = {
 }
 
 /** Paint only finite, positive page-local fractions; stored geometry may predate this renderer. */
-export function visiblePdfHighlightRects(highlights: PdfOriginalHighlight[], page: number) {
-  return highlights.flatMap(mark => mark.page !== page ? [] : mark.rects.flatMap((rect, index) => {
+export function visiblePdfHighlightRects(highlights: PdfOriginalHighlight[], page: number, sheet?: Element | null) {
+  return highlights.flatMap(mark => mark.page !== page ? [] : mark.rects.flatMap((saved, index) => {
     // PDF marks carry four coordinates; cards carry the separate five-number page tuple.
-    if (rect.length !== 4 || !rect.every(Number.isFinite) || rect[2] <= 0 || rect[3] <= 0) return []
+    if (saved.length !== 4 || !saved.every(Number.isFinite) || saved[2] <= 0 || saved[3] <= 0) return []
+    const rect = mark.box ? saved : fitPdfScanRect(sheet, saved)
     const left = clamp(rect[0], 0, 1), top = clamp(rect[1], 0, 1)
     const right = clamp(rect[0] + rect[2], 0, 1), bottom = clamp(rect[1] + rect[3], 0, 1)
     if (right <= left || bottom <= top) return []
