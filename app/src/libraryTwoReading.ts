@@ -40,6 +40,7 @@ import { wholeBookProgress } from '../public/lab/library-2-model.js'
 import { catalogueBookIdForPlace, positionPlacesByBook, heroHeadline, libraryModeFor, type LibraryBookInfo, type LibraryMode, type ReadingListRow } from './preReader/libraryRecap'
 import { mergeReadingNow, readingNowList, type ShelfMembership } from './preReader/readingNow'
 import { takenOffShelfSinceRead } from './preReader/shelfFreshStart'
+import { libraryBookReadAt } from './lab/removedLastBook'
 import { bookCoverSrc } from '../public/lab/book-cover.js'
 import { pendingRestrictedBookIds, restrictedBookIdsNow } from '../public/lab/restricted-books.js'
 import { conciseChapterLabel } from './preReader/recapPosition'
@@ -335,7 +336,8 @@ function removedSinceRead(bookId: string, place: Place, viewer: string | null): 
   // The latest reading of the book that this page can know of, read now: the reading table's row may be older than a
   // place written since (the reader opened, read, and came back to this page without reloading it).
   let stored = 0
-  try { stored = readLabPositionLocal(LIBRARY_POSITION_DEVICE_ID).books[bookId]?.updatedAt ?? 0 } catch { stored = 0 }
+  // For the Bible, every biblical book's place (genesis, psalms) counts.
+  try { stored = libraryBookReadAt(readLabPositionLocal(LIBRARY_POSITION_DEVICE_ID), bookId) } catch { stored = 0 }
   const readAt = Math.max(lastRows.get(bookId)?.lastActiveAt ?? 0, place.updatedAt ?? 0, stored)
   return takenOffShelfSinceRead(bookId, readAt, viewer, membership)
 }

@@ -6,19 +6,33 @@
  */
 import { getBook } from '../data/bookRegistry'
 import { takenOffShelfSinceRead } from '../preReader/shelfFreshStart'
-import { resumePlace, type LabPositionState } from './labPosition'
+import { libraryBookIdForPlace, resumePlace, type LabPositionState } from './labPosition'
 import { readLabPositionLocal } from './labPositionStore'
 
-/** The book `/reader` would resume when the reader has taken it off the shelf since reading it, else null. */
+/**
+ * When the reader last read a library book on this device: its newest place, and the time they last settled in it.
+ * The Bible's places are kept per biblical book (genesis, psalms): every one of them counts for the Bible.
+ */
+export function libraryBookReadAt(state: LabPositionState, libraryBookId: string): number {
+  const library = (placeBookId: string) => libraryBookIdForPlace(placeBookId, id => getBook(id)?.id)
+  let at = 0
+  for (const [key, place] of Object.entries(state.books)) {
+    if (library(place?.bookId || key) === libraryBookId) at = Math.max(at, place?.updatedAt ?? 0)
+  }
+  if (state.lastSettledBookId && library(state.lastSettledBookId) === libraryBookId) at = Math.max(at, state.lastSettledAt ?? 0)
+  return at
+}
+
+/** The library book `/reader` would resume when the reader has taken it off the shelf since reading it, else null. */
 export function lastBookTakenOffShelf(state: LabPositionState | null = null): string | null {
   try {
     const held = state ?? readLabPositionLocal()
     const place = resumePlace(held)
-    // Biblical places (genesis, psalms) are not shelf books; an added book not registered yet is left to the reader.
-    if (!place || place.bookId === 'bible' || !getBook(place.bookId)) return null
-    const settled = held.lastSettledBookId === place.bookId ? held.lastSettledAt : 0
-    const readAt = Math.max(place.updatedAt ?? 0, settled ?? 0)
-    return takenOffShelfSinceRead(place.bookId, readAt, held.owner ?? null) ? place.bookId : null
+    if (!place) return null
+    // A biblical place (genesis, psalms) is the Bible's; an added book not registered yet is left to the reader.
+    const bookId = libraryBookIdForPlace(place.bookId, id => getBook(id)?.id)
+    if (!bookId) return null
+    return takenOffShelfSinceRead(bookId, libraryBookReadAt(held, bookId), held.owner ?? null) ? bookId : null
   } catch {
     return null
   }

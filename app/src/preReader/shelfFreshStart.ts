@@ -21,8 +21,6 @@ export function takenOffShelfSinceRead(
   membership?: ShelfMembership | null,
   now: number = Date.now(),
 ): boolean {
-  // Never the Bible: its places are kept per biblical book, and it has no title page to start from.
-  if (bookId === 'bible') return false
   let held = membership
   if (held === undefined) {
     try { held = readShelfMembership(viewer) } catch { held = null }

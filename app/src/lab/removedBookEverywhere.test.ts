@@ -32,8 +32,8 @@ describe('the one rule (shelfFreshStart)', () => {
     expect(takenOffShelfSinceRead('frankenstein', readAt, owner, { removed: [], tableHidden: [] }, now)).toBe(false)
   })
 
-  it('never the Bible, from any way in (its places are per biblical book, and it has no title page)', () => {
-    expect(takenOffShelfSinceRead('bible', readAt, owner, { removed: ['bible'], tableHidden: [], removedAt: { bible: now - 1000 } }, now)).toBe(false)
+  it('the Bible follows the same rule (a removal of the Bible, its places kept per biblical book)', () => {
+    expect(takenOffShelfSinceRead('bible', readAt, owner, { removed: ['bible'], tableHidden: [], removedAt: { bible: now - 1000 } }, now)).toBe(true)
   })
 })
 
@@ -98,5 +98,29 @@ describe('/reader with no book (the home page\'s shortcut, the app\'s start, a r
     expect(readerNamesNoBookToOpen('?book=frankenstein', empty, 'k')).toBe(false)
     expect(readerNamesNoBookToOpen('?userBook=ab12', empty, 'k')).toBe(false)
     expect(readerNamesNoBookToOpen('', { getItem: (key: string) => key === 'k' ? '{}' : null }, 'k')).toBe(false)
+  })
+})
+
+describe('the Bible, taken off the shelf since it was read (its places are per biblical book)', () => {
+  const pin = (bookId: string, headerBook: string, sequentialChapter: number, updatedAt: number) =>
+    ({ bookId, headerBook, chapterNumber: 3, sequentialChapter, paragraphIndex: 4, wordIndex: 1, primaryEditionKey: 'kjv-en', updatedAt, deviceId: 'd', rev: 1 })
+  function storeBible(removedAt: number, psalmsAt = readAt, genesisAt = readAt - 60 * 60 * 1000) {
+    localStorage.setItem(LAB_POSITION_STORAGE_KEY, JSON.stringify({ owner, books: { psalms: pin('psalms', 'Psalms', 480, psalmsAt), genesis: pin('genesis', 'Genesis', 3, genesisAt) },
+      finished: {}, lastSettledBookId: 'psalms', lastSettledAt: psalmsAt }))
+    localStorage.setItem(`tinct:library-2-saved:${owner}`, JSON.stringify({ items: { bible: { saved: false, at: removedAt } }, pending: {} }))
+  }
+
+  it('a link opens it anew at its first chapter; /reader with no book does not continue it; nothing saved changes', () => {
+    storeBible(now - 1000)
+    const before = saved()
+    expect(readerHandoffFromUrlParams(new URLSearchParams('book=bible'))).toMatchObject({ bookId: 'bible', startFresh: true, savedPlace: { chapterNumber: 1, paragraphIndex: 0, wordIndex: 0 } })
+    expect(lastBookTakenOffShelf()).toBe('bible')
+    expect(saved()).toBe(before)
+  })
+
+  it('read in any biblical book since the removal (Genesis here, though Psalms was settled last): resumes as before', () => {
+    storeBible(now - 1000, readAt, now - 500)
+    expect(readerHandoffFromUrlParams(new URLSearchParams('book=bible'))).toMatchObject({ resumeLatest: true })
+    expect(lastBookTakenOffShelf()).toBeNull()
   })
 })

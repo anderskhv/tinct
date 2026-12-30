@@ -8,6 +8,7 @@ import { defaultCompareEditionKey, defaultPrimaryEditionKey, modernPrimaryEditio
 import { effectiveNewBooksOpenIn } from '../social/socialClient'
 import { createReaderHandoffIntent, PRE_READER_CATALOGUE, type ReaderHandoffIntent } from '../preReader/catalogue'
 import { takenOffShelfSinceRead } from '../preReader/shelfFreshStart'
+import { libraryBookReadAt } from './removedLastBook'
 import { clearPendingPurchase, markPendingPurchase, modernReturnFromParams, pendingPurchase, type ModernReturn } from './labModernEditionApi'
 import type { LabPrefs } from './labPrefs'
 import { syncLabAudioEdition } from './labPrefs'
@@ -165,14 +166,12 @@ function newBookPrimaryEdition(bookId: string, editions: Parameters<typeof defau
 
 /**
  * Whether the reader took this book off My shelf since last reading it on this device (preReader/shelfFreshStart.ts):
- * the latest of the place that would open and the book's newest record here. Never the Bible, whose places are kept
- * per biblical book and which has no title page to start from.
+ * the latest of the place that would open and the book's newest records here (for the Bible, all its biblical books').
  */
 function removedFromShelfSinceRead(bookId: string, saved: LabBookPlace): boolean {
-  if (bookId === 'bible') return false
   try {
     const state = readLabPositionLocal()
-    const readAt = Math.max(saved.updatedAt ?? 0, state.books[bookId]?.updatedAt ?? 0)
+    const readAt = Math.max(saved.updatedAt ?? 0, libraryBookReadAt(state, bookId))
     return takenOffShelfSinceRead(bookId, readAt, state.owner ?? null)
   } catch {
     return false

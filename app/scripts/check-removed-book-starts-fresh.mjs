@@ -13,6 +13,7 @@
  *   bare     removed, and /reader opened with no book (the app's start, a reload): the library shows, nothing is saved
  *   bare-kept  still on the shelf, /reader with no book: the reader continues it at chapter 5, as before
  *   again    removed, opened from the shelf and left without reading, then opened again: still a new book, nothing saved
+ *   bible    the Bible (read in Psalms) removed, opened from a link: opens at its first chapter, the Psalms place kept
  * A phone and a desktop window; Chromium and WebKit. Nothing leaves the machine, no sound plays.
  *   READER_ENGINES=chromium,webkit NEW_READER_DIST=<dir> FRESH_ONLY=removed FRESH_DELAY_MS=300 node scripts/check-removed-book-starts-fresh.mjs
  */
@@ -27,7 +28,7 @@ const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', '
 const { origin, close } = await serveDist(dist)
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
 const SCREENS = [{ name: 'phone', agent: IPHONE, size: [390, 844] }, { name: 'desktop', size: [1440, 900] }]
-const CASES = (process.env.FRESH_ONLY || 'removed,kept,link,bare,bare-kept,again').split(',')
+const CASES = (process.env.FRESH_ONLY || 'removed,kept,link,bare,bare-kept,again,bible').split(',')
 const SAVED = '5:3:2'
 let failed = 0
 const say = (ok, text, detail) => { if (!ok) failed += 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${text}${ok ? '' : ' ' + JSON.stringify(detail).slice(0, 600)}`) }
@@ -66,6 +67,32 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
         // "Remove from shelf" ten minutes ago, as the library keeps it on this device (libraryTwoSaved.ts).
         if (removed) localStorage.setItem('tinct:library-2-saved:guest', JSON.stringify({ items: { frankenstein: { saved: false, at: Date.now() - 10 * 60_000 } }, pending: {} }))
       }, { removed: name !== 'kept' && name !== 'bare-kept' })
+      if (name === 'bible') {
+        await page.evaluate(() => {
+          const hour = Date.now() - 60 * 60_000
+          const psalms = { bookId: 'psalms', headerBook: 'Psalms', chapterNumber: 23, sequentialChapter: 501, paragraphIndex: 2, wordIndex: 0, pageIndex: 0, primaryEditionKey: 'kjv-en', readerMode: 'read', updatedAt: hour, deviceId: 'here', rev: 2 }
+          localStorage.setItem('tinct-lab-position', JSON.stringify({ books: { psalms }, recentChapters: {}, finished: {}, hidden: {}, owner: null, lastSettledBookId: 'psalms', lastSettledAt: hour, updatedAt: hour, deviceId: 'here' }))
+          localStorage.setItem('tinct:library-2-saved:guest', JSON.stringify({ items: { bible: { saved: false, at: Date.now() - 10 * 60_000 } }, pending: {} }))
+        })
+        await page.goto(`${origin}/reader?book=bible&newReader=1&sharedReader=1`)
+        const reader = await readerOf(page); await page.waitForTimeout(4000)
+        const bible = () => reader.evaluate(() => {
+          const lab = document.querySelector('[data-testid="lab-root"]'), record = JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')
+          const at = record?.books?.psalms
+          return { at: `${lab.dataset.chapter}:${lab.dataset.place}`, psalms: at ? `${at.chapterNumber}:${at.paragraphIndex}` : null, books: Object.keys(record?.books || {}) }
+        })
+        const opened = await bible()
+        say(/^1:0:0$/.test(opened.at) && opened.psalms === '23:2' && opened.books.join() === 'psalms', `${tag}: a removed Bible opens anew at its first chapter; the Psalms place is kept`, opened)
+        let step = opened
+        for (let i = 0; i < 6 && !step.books.includes('genesis'); i++) {
+          if (screen.agent) await page.touchscreen.tap(width - 40, height * .7)
+          else await page.keyboard.press('ArrowRight')
+          await page.waitForTimeout(1500)
+          step = await bible()
+        }
+        say(step.books.includes('genesis') && step.psalms === '23:2' && !errors.length, `${tag}: reading on in the Bible saves the new place, beside the Psalms one`, { step, errors })
+        await context.close(); continue
+      }
       if (name === 'bare') {
         await page.goto(`${origin}/reader?newReader=1&sharedReader=1`)
         await page.waitForURL(url => url.pathname === '/library', { timeout: 15000 }).catch(() => {})
