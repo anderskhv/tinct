@@ -165,8 +165,13 @@ export interface NarrationParagraphNotReady {
 export type NarrationParagraphResult = NarrationParagraphState | NarrationParagraphNotReady
 
 export interface NarrationEnsureRequest {
-  /** Trusted book-boundary UI; the server derives its words from edition metadata. */
-  kind?: 'book-transition'
+  /**
+   * Trusted navigation UI; the server derives its words from edition metadata. 'chapter-announcement' asks for
+   * paragraph 0 only, the words said before `chapter` ("Chapter 1. Loomings.").
+   */
+  kind?: 'book-transition' | 'chapter-announcement'
+  /** 'chapter-announcement' only: the Bible's between-books line has just been said. */
+  after?: 'book-transition'
   nextChapter?: number
   bookId: string
   editionKey: string
@@ -233,7 +238,7 @@ export async function ensureNarration(
     const response = await fetchImpl(apiUrl('/api/narration/ensure'), {
       method: 'POST',
       headers,
-      body: JSON.stringify({ kind: request.kind, nextChapter: request.nextChapter, bookId: request.bookId, editionKey: request.editionKey, chapter: request.chapter, voice: request.voice, paragraphs, mode: request.mode ?? 'next' }),
+      body: JSON.stringify({ kind: request.kind, after: request.after, nextChapter: request.nextChapter, bookId: request.bookId, editionKey: request.editionKey, chapter: request.chapter, voice: request.voice, paragraphs, mode: request.mode ?? 'next' }),
       signal,
     })
     if (response.status === 401) {
@@ -268,6 +273,11 @@ export interface OwnNarrationEnsureRequest {
   /** The chapter's paragraphs as this device converted them: the server has no copy of the text. */
   paragraphs: Array<{ index: number; text: string; fromChunk?: number }>
   mode?: 'next' | 'all'
+  /**
+   * Instead of `paragraphs`: the announcement before this chapter. The server builds its words from the chapter's
+   * number and title, and says only the number where the chapter's opening words already give the title.
+   */
+  announce?: { number: number; title: string; opening: string }
 }
 
 /**
@@ -286,7 +296,9 @@ export async function ensureOwnNarration(
     const response = await fetchImpl(apiUrl('/api/narration/own/ensure'), {
       method: 'POST',
       headers,
-      body: JSON.stringify({ book: request.bookHex, voice: request.voice, paragraphs: request.paragraphs, mode: request.mode ?? 'next' }),
+      body: JSON.stringify(request.announce
+        ? { book: request.bookHex, voice: request.voice, kind: 'chapter-announcement', chapter: { number: request.announce.number, title: request.announce.title }, opening: request.announce.opening, mode: request.mode ?? 'next' }
+        : { book: request.bookHex, voice: request.voice, paragraphs: request.paragraphs, mode: request.mode ?? 'next' }),
       signal,
     })
     if (response.status === 401) throw new NarrationEnsureError('Sign in to prepare narration', 'unauthenticated', 401)

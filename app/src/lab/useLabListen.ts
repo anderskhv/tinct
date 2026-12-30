@@ -124,6 +124,38 @@ export const NARRATION_HIDDEN_STREAM_AFTER_MS = 20_000
 const NARRATION_STALL_CHECK_MS = 500
 /** The new reader's rest between a chapter's last word and the next chapter (NEW-BEHAVIOUR.md N-45, MOTION.md M-25). */
 export const NARRATION_CHAPTER_REST_MS = 2000
+/** The rest after the chapter announcement, before the chapter's first sentence. */
+export const CHAPTER_ANNOUNCEMENT_PAUSE_MS = 700
+/** At the chapter's start, how long the first sentence (ready) waits for an announcement still being made. */
+export const CHAPTER_ANNOUNCEMENT_GRACE_MS = 1200
+
+/** The announcement's state for one chapter tuple (book, edition, chapter, voice). */
+interface OpeningCueState {
+  key: string
+  status: 'idle' | 'loading' | 'ready' | 'none'
+  url?: string
+  duration?: number
+  promise: Promise<void> | null
+  abort: AbortController | null
+  /** The start at the chapter's first word has waited for it once already. */
+  waited: boolean
+}
+
+/** The announcement clip, if any: a title clip that carries its recording. */
+export const isAnnouncementClip = (clip: LabAudioClip | undefined): clip is LabAudioTitleClip & { announcement: true } =>
+  clip?.kind === 'title' && clip.announcement === true
+
+/** What one answer says of the announcement: ready (its recording), none (nothing to say, or it failed), or ask later. */
+export function openingCueOutcome(results: NarrationParagraphResult[]): { status: 'ready'; url: string; duration?: number } | { status: 'none' | 'idle' } {
+  const result = results.find(item => item.paragraph === 0)
+  if (!result) return { status: 'none' }
+  if (isNotReady(result)) return { status: 'none' }
+  const chunk = result.chunks.length === 1 ? result.chunks[0] : undefined
+  if (chunk?.ready && chunk.url) return { status: 'ready', url: chunk.url, duration: chunk.duration }
+  // Longer than one recording (never built so), or failed: nothing is said. Still being made elsewhere: ask again later.
+  if (result.chunks.length !== 1 || result.failure) return { status: 'none' }
+  return { status: 'idle' }
+}
 const STALL_EVENTS = ['waiting', 'stalled', 'suspend', 'emptied', 'error'] as const
 /** A clip still not sounding this long after it was started reads as paused on the lock screen. */
 const NARRATION_SILENT_START_MS = 1_000
@@ -232,6 +264,8 @@ export interface NextChapterAudio {
   chapterNumber: number
   /** Ready recordings of the next chapter's opening, in playing order. */
   urls: string[]
+  /** The first URL is the chapter's announcement: the short rest follows it. */
+  announced?: boolean
 }
 
 export interface UseLabListenOptions {
@@ -289,6 +323,20 @@ export interface LabNarrationOption {
   endingCue?: {
     text: string
     ensure: (signal: AbortSignal, mode?: NarrationEnsureRequest['mode'], fromChunk?: number) => Promise<NarrationParagraphResult[]>
+  }
+  /**
+   * The spoken announcement before this chapter's first sentence ("Chapter 1. Loomings.", chapterAnnouncement.ts):
+   * one short recording, asked for with the chapter's first sentences and played only when it is there in time. It
+   * plays where the voice starts at the chapter's very first word (going on into it, jumping to its start, Play
+   * there), never mid-chapter, after a pause, or on a step back. A failure never stops the book.
+   */
+  openingCue?: {
+    /** The server's answer for the announcement (paragraph 0), or [] when there is none. */
+    ensure: (signal: AbortSignal) => Promise<NarrationParagraphResult[]>
+    /** Already made for this chapter (with its first sentences, as the chapter before ran out), else null. */
+    prepared?: () => NarrationParagraphResult[] | null
+    /** Each answer, for the reader to keep beside its warmed openings. */
+    onResult?: (results: NarrationParagraphResult[]) => void
   }
   voice: string
   /** One call generates at most one missing sentence group (`mode: 'next'`) and reports every requested paragraph's state. */
@@ -553,7 +601,7 @@ export function useLabListen(options: UseLabListenOptions) {
    * chapter. `position` is the URL on the element; `drained` once the last
    * one ended before the chapter was adopted.
    */
-  const bridgeRef = useRef<{ chapterNumber: number; urls: string[]; position: number; drained: boolean } | null>(null)
+  const bridgeRef = useRef<{ chapterNumber: number; urls: string[]; position: number; drained: boolean; announced?: boolean } | null>(null)
   const startBridgeRef = useRef<(audio: HTMLAudioElement, bridge: NextChapterAudio) => void>(() => {})
   const advanceBridgeRef = useRef<(audio: HTMLAudioElement) => void>(() => {})
   const beginInterruptionRef = useRef<(audio: HTMLAudioElement) => void>(() => {})
@@ -599,6 +647,9 @@ export function useLabListen(options: UseLabListenOptions) {
   const narrationRoundRef = useRef<Promise<unknown> | null>(null)
   /** Sentence groups asked for and not answered yet, by groupKey. */
   const groupsAskedRef = useRef<Map<string, { answer: Promise<unknown>; signal: AbortSignal }>>(new Map())
+  /** The chapter announcement for the chapter playing (openingCue), and its request while out. */
+  const openingCueRef = useRef<OpeningCueState | null>(null)
+  const cueRequestsRef = useRef(0)
   const lookAheadAgainRef = useRef<() => void>(() => {})
   /** Places the reader waits at that no request is out for yet: a free request goes to them first. */
   const placesWaitingRef = useRef(0)
@@ -691,7 +742,7 @@ export function useLabListen(options: UseLabListenOptions) {
   const audioBook = () => optionsRef.current.bookId || 'bible'
   /** Where a clip's recording is fetched from: narration's own URL, or the Kokoro file's. */
   const clipSourceUrl = (clip: LabAudioClip): string | null => (
-    clip.kind === 'paragraph' && clip.narration
+    (clip.kind === 'paragraph' && clip.narration) || isAnnouncementClip(clip)
       ? clip.url ?? null
       : labAudioFileUrl(clip.file, audioChapter(), audioEdition(), audioBook())
   )
@@ -731,8 +782,8 @@ export function useLabListen(options: UseLabListenOptions) {
     return asked && !asked.signal.aborted ? asked : null
   }
   const groupsOut = () => [...groupsAskedRef.current.values()].filter(asked => !asked.signal.aborted)
-  /** The next chapter's request (useNarrationPrefetch), which counts among the NARRATION_SYNTHESIS_WIDTH. */
-  const requestsElsewhere = () => optionsRef.current.narration?.nextChapterRequests?.current ?? 0
+  /** The next chapter's request (useNarrationPrefetch) and the announcement's, which count among the NARRATION_SYNTHESIS_WIDTH. */
+  const requestsElsewhere = () => (optionsRef.current.narration?.nextChapterRequests?.current ?? 0) + cueRequestsRef.current
   /** This clip's words could not be recorded in NARRATION_GROUP_TRIES tries. */
   const givenUp = (clip: LabAudioClip | undefined): boolean => clip?.kind === 'paragraph' && !!clip.narration && !clip.url
     && (groupFailuresRef.current.get(groupKey({ paragraphIndex: clip.index, chunkIndex: clip.chunk?.index ?? 0 }))?.tries ?? 0) >= NARRATION_GROUP_TRIES
@@ -797,6 +848,11 @@ export function useLabListen(options: UseLabListenOptions) {
         })
       }
     }
+    // The chapter announcement goes first, once it is recorded; it never holds up a clip list without it.
+    const cue = currentOpeningCue()
+    if (cue?.status === 'ready' && cue.url && clips.length > 0) {
+      clips.unshift({ kind: 'title', announcement: true, file: 'narration-announcement.mp3', url: cue.url, duration: cue.duration })
+    }
     clipsRef.current = clips
     setClips(clips)
     if (identity) {
@@ -809,6 +865,72 @@ export function useLabListen(options: UseLabListenOptions) {
       return { index: paragraph.index, text: paragraph.text, duration: entry.duration, words: entry.words }
     }))
   }, [commitFollowParagraphs])
+
+  /** The announcement's tuple: the chapter playing, in this edition and voice. Null when there is none to ask for. */
+  const openingCueKey = (): string | null => {
+    const narration = optionsRef.current.narration
+    return narration?.openingCue ? JSON.stringify([audioBook(), audioEdition(), audioChapter(), narration.voice]) : null
+  }
+  /** The announcement's state for the chapter playing, begun afresh (from what is already made) on a new tuple. */
+  function currentOpeningCue(): OpeningCueState | null {
+    const key = openingCueKey()
+    if (!key) return null
+    const held = openingCueRef.current
+    if (held?.key === key) return held
+    held?.abort?.abort()
+    const state: OpeningCueState = { key, status: 'idle', promise: null, abort: null, waited: false }
+    // Known already: its recording, or nothing to say ([]).
+    const prepared = optionsRef.current.narration?.openingCue?.prepared?.()
+    if (prepared) {
+      const outcome = openingCueOutcome(prepared)
+      if (outcome.status !== 'idle') Object.assign(state, outcome)
+    }
+    openingCueRef.current = state
+    return state
+  }
+  /**
+   * Ask for the announcement, beside the chapter's first sentences; it lands on its own (a clip list rebuilt with it
+   * first). Asked for once per chapter tuple: a failure, or nothing to say, is never asked again for it.
+   */
+  const askOpeningCue = () => {
+    const cue = currentOpeningCue()
+    const narration = optionsRef.current.narration
+    if (!cue || cue.status !== 'idle' || !narration?.openingCue) return
+    const abort = new AbortController()
+    cue.status = 'loading'
+    cue.abort = abort
+    cueRequestsRef.current += 1
+    cue.promise = Promise.resolve()
+      .then(() => narration.openingCue!.ensure(abort.signal))
+      .then((results) => {
+        if (abort.signal.aborted || openingCueRef.current !== cue) return
+        const outcome = openingCueOutcome(results)
+        Object.assign(cue, outcome)
+        optionsRef.current.narration?.openingCue?.onResult?.(results)
+        if (outcome.status === 'ready' && clipsRef.current.length > 0) rebuildNarrationClips()
+      })
+      .catch((error) => {
+        if (openingCueRef.current !== cue || cue.status !== 'loading') return
+        cue.status = 'none'
+        // Nothing to say for this chapter: kept, so it is not asked again.
+        if (!abort.signal.aborted && error instanceof NarrationEnsureError && error.status === 404) optionsRef.current.narration?.openingCue?.onResult?.([])
+      })
+      .finally(() => {
+        cueRequestsRef.current = Math.max(0, cueRequestsRef.current - 1)
+        if (cue.status === 'loading') cue.status = abort.signal.aborted ? 'idle' : 'none'
+        cue.abort = null
+      })
+  }
+  /** The announcement could not be played: it is dropped for this chapter and the voice goes on with the first sentence. */
+  const skipAnnouncementRef = useRef<() => void>(() => {})
+  skipAnnouncementRef.current = () => {
+    const cue = openingCueRef.current
+    if (cue) { cue.status = 'none'; cue.url = undefined }
+    if (isAnnouncementClip(clipsRef.current[0])) rebuildNarrationClips()
+    const first = clipsRef.current.findIndex(clip => clip.kind === 'paragraph')
+    if (first >= 0) playClipRef.current(first, 0)
+    else completeChapterRef.current()
+  }
 
   /** Adopt paragraph states whose text hash still matches the text on the page. */
   const applyPreparedNarration = useCallback((results: NarrationParagraphResult[]) => {
@@ -1253,7 +1375,7 @@ export function useLabListen(options: UseLabListenOptions) {
       for (let round = 0; round < 60; round += 1) {
         if (!playingRef.current) return
         const current = clipsRef.current[clipIndexRef.current]
-        if (!current || current.kind !== 'paragraph') return
+        if (!current || (current.kind !== 'paragraph' && !isAnnouncementClip(current))) return
         const indexes: number[] = []
         const fromChunks: Record<number, number> = {}
         let buffered = 0
@@ -1352,6 +1474,8 @@ export function useLabListen(options: UseLabListenOptions) {
     }
     narrationPreparedRef.current = new Map()
     narrationHashesRef.current = new Map()
+    openingCueRef.current?.abort?.abort()
+    openingCueRef.current = null
     groupFailuresRef.current = new Map()
     renewedLinksRef.current = new Set()
     narrationRoundRef.current = null
@@ -1515,6 +1639,20 @@ export function useLabListen(options: UseLabListenOptions) {
       const following = clipIndexRef.current + 1
       const next = passOverFrom(following) ?? following
       if (!clipsRef.current[next]) { completeChapterRef.current(); return }
+      if (isAnnouncementClip(clipsRef.current[clipIndexRef.current])) {
+        // A short rest after the announcement, still playing; then the chapter's first sentence. Hidden (a locked
+        // phone), silence holds the element and the sentence starts from its event, as after a failed load.
+        const request = playRequestRef.current
+        const run = () => { playClipRef.current(next, 0) }
+        if (pageHidden() && startHoldRef.current(audio)) {
+          holdRef.current = { run, request, notBefore: waitClockMs() + CHAPTER_ANNOUNCEMENT_PAUSE_MS }
+          return
+        }
+        window.setTimeout(() => {
+          if (request === playRequestRef.current && playingRef.current && !userPausedRef.current) run()
+        }, CHAPTER_ANNOUNCEMENT_PAUSE_MS)
+        return
+      }
       playClipRef.current(next, 0)
     }
     const handleError = () => {
@@ -1537,6 +1675,12 @@ export function useLabListen(options: UseLabListenOptions) {
         return
       }
       const failing = clipsRef.current[clipIndexRef.current]
+      // The announcement would not load: it is left out, and the chapter's first sentence plays (never a stop).
+      if (isAnnouncementClip(failing) && playingRef.current && !userPausedRef.current && !bridgeRef.current
+        && failing.url && (audio.error || !switchingRef.current) && sourcePlaysClip(audio.src, failing.url)) {
+        skipAnnouncementRef.current()
+        return
+      }
       // The current recording failed to load (switchingRef only screens out
       // the previous source's stale events, which carry no error of their own).
       const ownError = Boolean(audio.error) && failing?.kind === 'paragraph' && !!failing.narration && !!failing.url && sourcePlaysClip(audio.src, failing.url)
@@ -1864,7 +2008,7 @@ export function useLabListen(options: UseLabListenOptions) {
       })
       return true
     }
-    const url = clip.kind === 'paragraph' && clip.url
+    const url = (clip.kind === 'paragraph' || isAnnouncementClip(clip)) && clip.url
       ? clip.url
       : labAudioFileUrl(clip.file, audioChapter(), audioEdition(), audioBook())
     if (andPlay && !inHoldEventRef.current && isHoldSource(audio) && !audio.paused) {
@@ -1952,7 +2096,8 @@ export function useLabListen(options: UseLabListenOptions) {
     setTimeout(() => {
       if (requestIsCurrent(request) && playingRef.current && pendingRef.current && audio.src === expectedSrc && !audio.ended && !pageHidden()) publishPlaybackState(false)
     }, NARRATION_SILENT_START_MS)
-    if (clip.kind === 'paragraph' && clip.narration) scheduleNarrationLookAhead()
+    // The announcement too: the chapter's first sentences go on being made while it plays.
+    if ((clip.kind === 'paragraph' && clip.narration) || isAnnouncementClip(clip)) scheduleNarrationLookAhead()
     downloadAhead()
     void playReaderAudioTransition(
       audio,
@@ -1996,14 +2141,16 @@ export function useLabListen(options: UseLabListenOptions) {
     let paragraphIndex = place?.paragraphIndex ?? 0
     let wordIndex = place?.wordIndex ?? 0
     if (chooseNotes(paragraphIndex) && optionsRef.current.narration) { rebuildNarrationClips(); clips = clipsRef.current }
-    const titleIndex = clips.findIndex(clip => clip.kind === 'title')
-    let index = includeTitleAtChapterStart && paragraphIndex === 0 && wordIndex === 0 && titleIndex >= 0
+    const titleIndex = clips.findIndex(clip => clip.kind === 'title' && !isAnnouncementClip(clip))
+    const atChapterStart = includeTitleAtChapterStart && paragraphIndex === 0 && wordIndex === 0
+    let index = atChapterStart && titleIndex >= 0
       ? titleIndex
       : clips.findIndex(clip => clip.kind === 'paragraph' && clip.index === paragraphIndex)
     // A paragraph with nothing to say (a line of stars) has no clip: go on from the next one that has, or the last.
     if (index < 0) {
       index = clips.findIndex(clip => clip.kind === 'paragraph' && clip.index > paragraphIndex)
-      if (index < 0 && andPlay && clips[0]?.kind === 'paragraph' && clips[0].narration) { chapterOver(); return true }
+      const firstParagraph = clips.find(clip => clip.kind === 'paragraph')
+      if (index < 0 && andPlay && firstParagraph?.kind === 'paragraph' && firstParagraph.narration) { chapterOver(); return true }
       if (index < 0) index = Math.max(0, clips.length - 1)
       const next = clips[index]
       if (next?.kind === 'paragraph') { paragraphIndex = next.index; wordIndex = 0 }
@@ -2014,6 +2161,24 @@ export function useLabListen(options: UseLabListenOptions) {
       const owner = clips.findIndex(item => item.kind === 'paragraph' && item.index === paragraphIndex && !!item.chunk
         && item.chunk.wordFrom <= wordIndex && (wordIndex < item.chunk.wordTo || item.chunk.index === item.chunk.count - 1))
       if (owner >= 0) { index = owner; clip = clips[owner] }
+    }
+    // The chapter's very first word, in narration: its announcement first, asked for beside the first sentence and
+    // played only when it is there by the time that sentence is (or within a short grace after). Never waited for long.
+    if (atChapterStart && optionsRef.current.narration && clip?.kind === 'paragraph') {
+      const cue = currentOpeningCue()
+      if (cue?.status === 'idle') askOpeningCue()
+      const firstReady = !(clip.narration && !clip.url)
+      if (firstReady && andPlay && cue?.status === 'loading' && cue.promise && !cue.waited) {
+        cue.waited = true
+        const request = playRequestRef.current
+        pendingPlaceRef.current = { paragraphIndex, wordIndex }
+        void Promise.race([cue.promise, wait(CHAPTER_ANNOUNCEMENT_GRACE_MS)]).then(() => {
+          if (request === playRequestRef.current) playPlaceRef.current(clipsRef.current, place, andPlay, includeTitleAtChapterStart)
+        })
+        return true
+      }
+      const announcement = clips.findIndex(isAnnouncementClip)
+      if (firstReady && cue?.status === 'ready' && announcement >= 0) { index = announcement; clip = clips[announcement] }
     }
     if (clip?.kind === 'paragraph' && clip.narration && !clip.url) {
       const target: ChunkTarget = { paragraphIndex: clip.index, chunkIndex: clip.chunk?.index ?? 0 }
@@ -2053,15 +2218,29 @@ export function useLabListen(options: UseLabListenOptions) {
       .then((started) => { if (started) applyRate(audio, speedRef.current) })
   }
   startBridgeRef.current = (audio, bridge) => {
-    bridgeRef.current = { chapterNumber: bridge.chapterNumber, urls: bridge.urls, position: 0, drained: false }
+    bridgeRef.current = { chapterNumber: bridge.chapterNumber, urls: bridge.urls, position: 0, drained: false, announced: bridge.announced && bridge.urls.length > 1 }
     playBridgeUrl(audio, bridge.urls[0])
   }
   advanceBridgeRef.current = (audio) => {
     const bridge = bridgeRef.current
     if (!bridge) return
     if (bridge.position + 1 < bridge.urls.length) {
-      bridge.position += 1
-      playBridgeUrl(audio, bridge.urls[bridge.position])
+      const next = () => {
+        if (bridgeRef.current !== bridge || !playingRef.current || userPausedRef.current) return
+        bridge.position += 1
+        playBridgeUrl(audio, bridge.urls[bridge.position])
+      }
+      if (bridge.announced && bridge.position === 0) {
+        // The rest after the announcement, as when the chapter itself plays it. Hidden: silence holds the element.
+        const request = playRequestRef.current
+        if (pageHidden() && startHoldRef.current(audio)) {
+          holdRef.current = { run: next, request, notBefore: waitClockMs() + CHAPTER_ANNOUNCEMENT_PAUSE_MS }
+          return
+        }
+        window.setTimeout(next, CHAPTER_ANNOUNCEMENT_PAUSE_MS)
+        return
+      }
+      next()
     } else {
       bridge.drained = true
     }
@@ -2079,9 +2258,26 @@ export function useLabListen(options: UseLabListenOptions) {
     if (!audio || !audio.src || bridge.chapterNumber !== audioChapter()) return false
     const urlOf = clipSourceUrl
     const index = clips.findIndex(clip => sourcePlaysClip(audio.src, urlOf(clip)))
+    const listening = playingRef.current && !userPausedRef.current
+    if (index < 0 && bridge.announced && bridge.position === 0) {
+      // The announcement has been said (the element rests after it, or its clip is not in this list): the chapter
+      // goes on from its first sentence, never announced twice.
+      const first = clips.findIndex(clip => clip.kind === 'paragraph')
+      if (first < 0) return false
+      chapterHandoffRef.current = false
+      pendingPlaceRef.current = null
+      holdRef.current = null
+      clipIndexRef.current = first
+      if (listening) return playClipRef.current(first, 0)
+      setClipIndex(first)
+      positionRef.current = { clipIndex: first, time: 0 }
+      setPending(false)
+      playingRef.current = false
+      setPlaying(false)
+      return true
+    }
     if (index < 0) return false
     const clip = clips[index]
-    const listening = playingRef.current && !userPausedRef.current
     chapterHandoffRef.current = false
     pendingPlaceRef.current = null
     if (listening && audio.ended) {
@@ -2345,6 +2541,8 @@ export function useLabListen(options: UseLabListenOptions) {
     // `timeupdate` it owes, and a clock that moved is never a stall.
     noteProgressRef.current(audio)
     if (now - progressRef.current.at < NARRATION_STALL_MS) return
+    // A stalled announcement is not waited out: the chapter's first sentence plays instead.
+    if (isAnnouncementClip(clip)) { stallRef.current = null; skipAnnouncementRef.current(); return }
     let stall = stallRef.current
     if (!stall || stall.index !== index) {
       const live = Number.isFinite(audio.currentTime) ? audio.currentTime : 0
@@ -2578,7 +2776,8 @@ export function useLabListen(options: UseLabListenOptions) {
       if (clips.length === 0 && nothingToSay()) { chapterOver(); return true }
       if (clips.length === 0) throw new Error('No audio available')
       if (adoptBridgeRef.current(clips)) return true
-      return playPlace(clips, place, true, false)
+      // In narration a start at the chapter's first word is a start from its start: the announcement may come first.
+      return playPlace(clips, place, true, Boolean(optionsRef.current.narration))
     } catch {
       if (request !== playRequestRef.current) return false
       setPending(false)
@@ -2613,6 +2812,15 @@ export function useLabListen(options: UseLabListenOptions) {
     const current = clipsRef.current[clipIndexRef.current]
     if (paused?.src && !bridgeRef.current && !isUnlockSource(paused) && !waitingForNarration(current, paused) && Number.isFinite(paused.currentTime)) {
       positionRef.current = { clipIndex: clipIndexRef.current, time: paused.currentTime || 0 }
+    }
+    // Paused during the announcement (or the rest after it): Play goes on from the chapter's first sentence, unannounced.
+    if (isAnnouncementClip(current) && !bridgeRef.current) {
+      const first = clipsRef.current.findIndex(clip => clip.kind === 'paragraph')
+      if (first >= 0) {
+        clipIndexRef.current = first
+        setClipIndex(first)
+        positionRef.current = { clipIndex: first, time: 0 }
+      }
     }
     setPending(false)
     chapterHandoffRef.current = false
@@ -2830,13 +3038,18 @@ export function useLabListen(options: UseLabListenOptions) {
     const audio = ensureAudio()
     const preparing = waitingForNarration(clipsRef.current[clipIndexRef.current], audio)
     const live = preparing ? positionRef.current.time : playbackTimeSeconds(audio.currentTime || 0, positionRef.current.time || currentTime)
-    const point = seekAcrossClips({
+    let point = seekAcrossClips({
       clips: clipsRef.current,
       clipIndex: clipIndexRef.current,
       currentTime: live,
       deltaSeconds,
       knownDuration: !preparing && Number.isFinite(audio.duration) ? audio.duration : undefined,
     })
+    // Back past the chapter's first word is its first word, never the announcement again.
+    if (isAnnouncementClip(clipsRef.current[point.clipIndex])) {
+      const first = clipsRef.current.findIndex(clip => clip.kind === 'paragraph')
+      if (first >= 0) point = { ...point, clipIndex: first, offsetSeconds: 0 }
+    }
     positionRef.current = { clipIndex: point.clipIndex, time: point.offsetSeconds }
     const sameClip = !preparing && point.clipIndex === clipIndexRef.current && audio.src
     if (sameClip) {
@@ -2878,6 +3091,8 @@ export function useLabListen(options: UseLabListenOptions) {
   const chapterPaceRef = useRef(chapterPace)
   chapterPaceRef.current = chapterPace
   const estimatedClipDuration = useCallback((clip: LabAudioClip): number => {
+    // The announcement is no part of the chapter's length or progress (here and on the lock screen).
+    if (isAnnouncementClip(clip)) return 0
     if (typeof clip.duration === 'number' && clip.duration > 0) return clip.duration
     if (clip.kind === 'title') return 0
     const text = narrationParagraphs().find(paragraph => paragraph.index === clip.index)?.text || ''
@@ -2904,6 +3119,8 @@ export function useLabListen(options: UseLabListenOptions) {
     let cursor = 0
     for (let index = 0; index < all.length; index += 1) {
       const clip = all[index]
+      // A seek never lands on the announcement: the chapter's time starts at its first word.
+      if (isAnnouncementClip(clip)) continue
       const duration = estimatedClipDuration(clip)
       if (seconds > cursor + duration && index < all.length - 1) { cursor += duration; continue }
       const local = Math.max(0, Math.min(duration, seconds - cursor))
@@ -3136,7 +3353,7 @@ export function useLabListen(options: UseLabListenOptions) {
     /** Playing, and silent for over a second: the transport keeps Pause, with a ring that says so. */
     waiting: silent && waiting,
     /** Sentence groups being asked for now; the next chapter's request waits while there are NARRATION_SYNTHESIS_WIDTH. */
-    requestsOut: () => groupsOut().length,
+    requestsOut: () => groupsOut().length + cueRequestsRef.current,
     /** Places the reader waits at for a free request, which goes to them before the next chapter. */
     placesWaiting: () => placesWaitingRef.current,
     /** Playing, but waiting for audio mid-recording: show the loading ring, keep Pause. */
