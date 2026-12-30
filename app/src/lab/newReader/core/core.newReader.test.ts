@@ -11,7 +11,7 @@ import cloth from '../cloth.json'
 import { clothFor, DEFAULT_CLOTH } from './cloth'
 import { initialIsWord, initialLetter, initialMotif, initialSvg, loadInitials, printedChapterNumber } from './initials'
 import {
-  ARGUMENT_CHARS, chapterHeadLines, chapterParts, localizedUnit, desktopFootText, headerChapterLabel, nrEditionLabel, nrEditionName, phoneFootText,
+  ARGUMENT_CHARS, chapterHeadLines, chapterParts, localizedUnit, desktopFootText, headerChapterLabel, nrEditionLabel, nrEditionName, nrHeaderEditionName, phoneFootText,
   phonePillLabel, pinnedFoot, runningHeadName, type NrFootNumbers,
 } from './text'
 import { nrDisplayPin } from '../nrDisplayPin'
@@ -106,6 +106,21 @@ describe('the bar, the head and the pill (rules 9.1, 7.1a, 16.3)', () => {
     expect(nrEditionName({ key: 'modern-en', label: 'Modern English' }, en)).toBe(en('nr.editionModern'))
   })
 
+  it('marks Moderne dansk as AI, as Modern English is, and never an original (Anders, 30 Dec 2026)', () => {
+    const modernDa = { key: 'modern-da', label: 'Moderne Dansk', language: 'da', style: 'modern' }
+    const originalDa = { key: 'original-da', label: 'Original (1843)', language: 'da', style: 'original' }
+    expect(nrEditionLabel({ key: 'modern-en', label: 'Modern English', style: 'modern' }, en)).toBe('Modern English · AI')
+    expect(nrEditionName(modernDa, en)).toBe('Moderne dansk · AI')
+    expect(nrEditionLabel(modernDa, en)).toBe('Moderne dansk · AI')
+    expect(nrEditionLabel(modernDa, da)).toBe('Moderne dansk · AI')
+    expect(nrEditionLabel({ key: 'modern-da', label: 'Moderne dansk' })).toBe('Moderne dansk · AI')
+    // The header names both without the mark.
+    expect(nrHeaderEditionName(modernDa, en)).toBe('Moderne dansk')
+    expect(nrEditionLabel(originalDa, en)).toBe('Original · 1843 · Dansk')
+    expect(nrEditionLabel(originalDa, en)).not.toMatch(/\bAI\b/)
+    expect(nrHeaderEditionName(originalDa, en)).not.toMatch(/\bAI\b/)
+  })
+
   it('names an added book\'s edition from its record, old and corrected (16 Dec 2026)', () => {
     // Corrected records (books/wip/added-books-new-design-20261216/content/edition-credits.json, the `pill` column).
     expect(nrEditionName({ key: 'original-en', label: 'Hapgood (1887)', translator: 'Isabel F. Hapgood', year: 1887 })).toBe('Hapgood · 1887')
@@ -137,7 +152,11 @@ describe('the bar, the head and the pill (rules 9.1, 7.1a, 16.3)', () => {
   it('names every registry edition by its label: a name as spelled, a common word in lower case', () => {
     // The record fallbacks apply to "Translated by …" and a bare "Original" only; no curated label is either.
     for (const book of BOOKS) for (const edition of book.editions) {
-      if (edition.key === 'modern-en') continue
+      // Tinct's AI modernisations carry the AI mark instead (Anders, 30 Dec 2026: Moderne dansk as Modern English).
+      if (edition.style === 'modern') {
+        expect(nrEditionName(edition, en), `${book.id} ${edition.key}`).toMatch(/ · AI$/)
+        continue
+      }
       const label = edition.label.trim()
       const first = label.split(/[\s(,]+/)[0]
       const word = /^(the|a|an|il|lo|la|le|les|el|der|die|das)$/i.test(first) ? edition.style : first
