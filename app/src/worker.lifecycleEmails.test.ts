@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import worker from './worker'
-import { handleScheduled, LIFECYCLE_TEST_GATE, sendEmail } from './worker/routes/emails'
+import { handleScheduled, legacyTrialRecipient, LIFECYCLE_TEST_GATE, sendEmail } from './worker/routes/emails'
 import { handleEmailLink, isEmailLinkRequest } from './worker/routes/emailLinks'
 import { handleAdminAnnounceEmail } from './worker/routes/adminAnnounce'
 import { confirmUrl, signLink, unsubscribeHeaders, unsubscribeUrl } from './worker/lifecycle/links'
@@ -369,6 +369,19 @@ describe('Stay on Free (/stay-free, from the trial-ending notice)', () => {
       expect(await paid.text()).toContain('You have Premium')
       expect(writes).toEqual([])
     }
+  })
+})
+
+describe('legacy 09:00 trial-day emails', () => {
+  it('while gated reach test addresses only; with the gate off never a test account, and a reader only if listed (nobody lists it)', () => {
+    const env = { LIFECYCLE_ALLOWED_TEMPLATES: 'new-design-2026-12,trial-ending' }
+    const tests = [{ email: 'tinct3@fastmail.com' }, { email: 'qa-x-1@test.tinct.app' }, { email: 'someone@inbox.dk', is_test: true }]
+    const reader = { email: 'reader@inbox.dk', is_test: false }
+    expect(legacyTrialRecipient(env, tests[0], true)).toBe(true)
+    expect(legacyTrialRecipient(env, reader, true)).toBe(false)
+    for (const test of tests) expect(legacyTrialRecipient(env, test, false)).toBe(false)
+    expect(legacyTrialRecipient(env, reader, false)).toBe(false)
+    expect(legacyTrialRecipient({ LIFECYCLE_ALLOWED_TEMPLATES: 'legacy-trial-day' }, reader, false)).toBe(true)
   })
 })
 

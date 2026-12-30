@@ -253,10 +253,15 @@ export function configured(env: LifecycleEnv): boolean {
 export async function runLifecycleCron(env: LifecycleEnv, scheduledTime: number, now: () => number = Date.now): Promise<void> {
   if (!lifecycleEmailsOn(env) || !configured(env)) return
   const deps = createLifecycleDeps(env, now)
-  // Replies to the trial notices reach Anders (Reply-To; LIFECYCLE_REPLY_TO is not set in production).
-  if (!deps.replyTo && deps.trialNotices) {
-    deps.replyTo = (await ownerProfile(env))?.email ?? null
-    if (!deps.replyTo) console.error('[lifecycle] no Reply-To: set LIFECYCLE_REPLY_TO, or keep exactly one site admin')
+  if (deps.trialNotices) {
+    const owner = await ownerProfile(env)
+    // The owner (the single site admin) gets the owner test, never a real trial notice, whatever their address.
+    deps.ownerId = owner?.id ?? null
+    // Replies to the trial notices reach Anders (Reply-To; LIFECYCLE_REPLY_TO is not set in production).
+    if (!deps.replyTo) {
+      deps.replyTo = owner?.email ?? null
+      if (!deps.replyTo) console.error('[lifecycle] no Reply-To: set LIFECYCLE_REPLY_TO, or keep exactly one site admin')
+    }
   }
   const welcome = await runWelcomeSweep(deps, await lifecycleProfiles(env, { createdSince: new Date(now() - WELCOME_WINDOW_MS).toISOString() }))
   console.log(JSON.stringify({ event: 'lifecycle_welcome', sent: welcome.sent.length, skipped: welcome.skipped }))

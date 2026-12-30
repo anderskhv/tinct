@@ -12,8 +12,7 @@
 import { isBookFinished } from '../../preReader/bookFinished'
 import { hasLifetimeGrant } from '../lib/aiAllowance'
 import { finishedChaptersFor, libraryBookIdForPlace, libraryResumePlace, type LabPositionState } from '../../lab/labPosition'
-import { isReservedTestEmail } from '../../social/socialRules'
-import { isLifecycleTestAddress, LIFECYCLE_TEST_GATE } from '../routes/emails'
+import { isOwnTestAccount, LIFECYCLE_TEST_GATE } from '../routes/emails'
 import { EMAIL_ART_BOOK_IDS } from './emailArt.generated'
 import { chooseNextBook, type Acclaim, type CatalogueBook } from './nextBook'
 import { renderEmail, TemplateFillError, type EmailVars, type RenderedEmail } from './render'
@@ -79,6 +78,8 @@ export interface LifecycleDeps {
    * test accounts get no trial notice (profileIsTest, as the announcement).
    */
   testGate?: boolean
+  /** The owner's (the single site admin's) user id: no real trial notice once the gate is off; they get the owner test. */
+  ownerId?: string | null
   isRecipientAllowed(email: string): boolean
   /** The per-template allowlist (routes/emails.ts lifecycleTemplateAllowed), checked at the last moment like the test gate. */
   templateAllowed(template: string, email: string): boolean
@@ -419,7 +420,7 @@ export async function runLifecycleSweep(deps: LifecycleDeps, profiles: Profile[]
     const plan = planLifecycle(facts, now, { trialNotices: deps.trialNotices })
     if (plan.kind === 'skip') { count(result, plan.reason); continue }
     if (plan.kind === 'trial') {
-      if (trialNoticeExcluded(profile, deps.testGate ?? LIFECYCLE_TEST_GATE)) { count(result, 'test-account'); continue }
+      if (trialNoticeExcluded(profile, deps.testGate ?? LIFECYCLE_TEST_GATE, deps.ownerId)) { count(result, 'test-account'); continue }
       await sendTrialNotice(deps, facts, plan.plan.template, plan.plan.dedupeKey, catalogue, result)
       continue
     }
@@ -537,18 +538,18 @@ export function profileUnsubscribed(profile: Profile): boolean {
  * aliases and the owner's own, who gets the owner test instead).
  */
 export function profileIsTest(profile: Profile): boolean {
-  return profile.is_test === true || isReservedTestEmail(profile.email) || (typeof profile.email === 'string' && isLifecycleTestAddress(profile.email))
+  return isOwnTestAccount(profile)
 }
 
 /**
  * Trial notices (Anders, 30 Dec 2026): with the test gate off, Tinct's own test
- * accounts and the owner's account get none (the owner gets the owner test,
+ * accounts and the owner's account (by address, or as the single site admin) get none (the owner gets the owner test,
  * LIFECYCLE_OWNER_TEST "trial-ending", instead). The same rule as the
  * announcement's test-account exclusion. While the gate is on only test
  * addresses are read at all, and they may get one, to test it.
  */
-export function trialNoticeExcluded(profile: Profile, testGate: boolean): boolean {
-  return !testGate && profileIsTest(profile)
+export function trialNoticeExcluded(profile: Profile, testGate: boolean, ownerId: string | null = null): boolean {
+  return !testGate && (profileIsTest(profile) || (ownerId !== null && profile.id === ownerId))
 }
 
 const PLAUSIBLE_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/

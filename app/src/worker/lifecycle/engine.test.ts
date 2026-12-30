@@ -268,11 +268,15 @@ describe('lifecycle sweep', () => {
       reader('3', { email: 'Tinct3@Fastmail.com' }), // a numbered test alias
     ]
     const real = reader('4', { email: 'reader@inbox.dk', is_test: false })
-    const off = harness({ trialNotices: true, now: () => at, testGate: false, isRecipientAllowed: () => true })
-    const result = await runLifecycleSweep(off.deps, [...tests, real])
+    // The owner, as the single site admin, whatever their address (they get the owner test instead).
+    const owner = reader('5', { email: 'admin@inbox.dk' })
+    const off = harness({ trialNotices: true, now: () => at, testGate: false, isRecipientAllowed: () => true, ownerId: owner.id })
+    const result = await runLifecycleSweep(off.deps, [...tests, owner, real])
     expect(off.outbox.map(email => email.to)).toEqual(['reader@inbox.dk'])
     expect(off.log.map(row => row.dedupe_key)).toEqual(['trial-ending:-'])
-    expect(result.skipped['test-account']).toBe(3)
+    expect(result.skipped['test-account']).toBe(4)
+    expect(trialNoticeExcluded(owner, false, owner.id)).toBe(true)
+    expect(trialNoticeExcluded(owner, false, null)).toBe(false)
     // While the gate is on, a test alias still gets the notice (that is how it is tested).
     const on = harness({ trialNotices: true, now: () => at, testGate: true })
     await runLifecycleSweep(on.deps, [tests[2]])

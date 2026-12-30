@@ -1,5 +1,6 @@
 import { AI_ALLOWANCE_ENFORCED } from '../../aiAllowanceSwitch'
 import { hasLifetimeGrant, TRIAL_RESET_AT } from '../lib/aiAllowance'
+import { isReservedTestEmail } from '../../social/socialRules'
 
 export type EmailEnv = {
   SUPABASE_URL?: string
@@ -85,6 +86,26 @@ export function isLifecycleTestRecipient(email: string): boolean {
 export function isLifecycleTestAddress(email: string): boolean {
   const normalized = email.trim().toLowerCase()
   return normalized === 'ahvelplund@fastmail.com' || /^tinct\d+@fastmail\.com$/.test(normalized)
+}
+
+/**
+ * Tinct's own test accounts: profiles.is_test, a reserved test domain such as
+ * qa-…@test.tinct.app, or one of the test addresses (the tinct{n}@fastmail.com
+ * aliases and the owner's own). lifecycle/engine.ts profileIsTest is this.
+ */
+export function isOwnTestAccount(profile: { email?: string | null; is_test?: unknown }): boolean {
+  return profile.is_test === true || isReservedTestEmail(profile.email) || (typeof profile.email === 'string' && isLifecycleTestAddress(profile.email))
+}
+
+/**
+ * Who may get a legacy 09:00 trial-day email: the test gate and the allowlist
+ * (nobody lists legacy-trial-day), and, once the gate is off, never Tinct's own
+ * test accounts (as the lifecycle trial notices, engine.ts trialNoticeExcluded).
+ */
+export function legacyTrialRecipient(env: { LIFECYCLE_ALLOWED_TEMPLATES?: string }, user: { email?: string | null; is_test?: unknown }, testGate: boolean = LIFECYCLE_TEST_GATE): boolean {
+  if (!user.email) return false
+  if (testGate ? !isLifecycleTestAddress(user.email) : isOwnTestAccount(user)) return false
+  return lifecycleTemplateAllowed(env, LEGACY_TRIAL_TEMPLATE, user.email)
 }
 
 /**
@@ -192,7 +213,7 @@ async function usersAgedDays(env: EmailEnv, daysAgo: number, notBefore?: Date): 
   return rows.filter(row => !hasLifetimeGrant(row)).map(row => ({ id: row.id, email: row.email }))
 }
 
-type AgedProfile = { id: string; email: string; premium_grant?: unknown; premium_granted_at?: unknown }
+type AgedProfile = { id: string; email: string; is_test?: unknown; premium_grant?: unknown; premium_granted_at?: unknown }
 
 async function profilesAgedDays(env: EmailEnv, daysAgo: number, notBefore?: Date): Promise<AgedProfile[]> {
   const now = Date.now()
@@ -265,7 +286,7 @@ async function sendLegacyTrialEmails(env: EmailEnv): Promise<void> {
     let skipped = 0
     for (const user of users) {
       if (!user.email) continue
-      if (!isLifecycleTestRecipient(user.email) || !lifecycleTemplateAllowed(env, LEGACY_TRIAL_TEMPLATE, user.email)) {
+      if (!legacyTrialRecipient(env, user)) {
         skipped++
         continue
       }
