@@ -33,14 +33,6 @@ for (const [engine, type] of [['chromium', chromium], ['webkit', webkit]]) {
      const body = req.postDataJSON(); calls.push(body)
      assert.equal(body.bookId, 'bible'); assert.equal(body.editionKey, 'web-en')
      assert(calls.length < 100, 'bounded mocked preparation')
-     // 29 Dec 2026 (Anders): after "Next book: Nehemiah." the voice says "Chapter 1." before the incoming chapter's first
-     // sentence, asked for by chapter (never words) and marked as following the between-books line.
-     if (body.kind === 'chapter-announcement') {
-      assert.equal(body.chapter, incoming.number); assert.equal(body.after, 'book-transition'); assert(!('text' in body))
-      assert.deepEqual(body.paragraphs.map(item => item.index), [0])
-      return route.fulfill({ json: { paragraphs: [{ paragraph: 0, status: 'ready', textHash: 'announcement', chunkCount: 1, readyChunks: 1, duration: 2,
-       chunks: [{ index: 0, ready: true, duration: 2, url: '/api/audio-file?fixture=announce-' + body.chapter, words: null }] }], generated: 0 } })
-     }
      if (body.kind) { assert.equal(body.kind, 'book-transition'); assert.equal(body.chapter, outgoing.number); assert.equal(body.nextChapter, incoming.number) }
      const chapter = edition.chapters.find(c => c.number === body.chapter)
      const paragraphs = await Promise.all(body.paragraphs.map(async item => {
@@ -105,14 +97,7 @@ for (const [engine, type] of [['chromium', chromium], ['webkit', webkit]]) {
    assert(Number(during.split(':')[0]) < outgoing.paragraphs.length, 'No synthetic reading position')
    await page.screenshot({ path: output + '/' + label + '-cue.png' })
    await page.evaluate(() => window.__finish())
-   // The incoming chapter's announcement plays next, then its first sentence.
-   await page.waitForFunction(ch => window.__audio?.src.includes('fixture=announce-' + ch), incoming.number, { timeout: 30000 })
-   assert(calls.some(body => body.kind === 'chapter-announcement'), 'The incoming chapter is announced')
-   await page.evaluate(() => window.__finish())
    await page.waitForFunction(ch => document.querySelector('.lab')?.dataset.chapter === String(ch) && window.__audio?.src.includes('fixture=' + ch + '-'), incoming.number, { timeout: 30000 })
-   const played = await page.evaluate(() => window.__played.map(src => new URL(src, location.href).searchParams.get('fixture')))
-   const cueAt = played.indexOf('cue-0')
-   assert.deepEqual(played.slice(cueAt, cueAt + 3), ['cue-0', 'announce-' + incoming.number, incoming.number + '-0-0'], 'cue, then "Chapter 1.", then the first sentence')
    assert.equal(await page.getByTestId('lab-chapter-cover').count(), 0, 'Incoming book text is visible while listening')
    assert.equal(await page.evaluate(() => window.__audioCreates), 1)
    assert.deepEqual(errors, [])

@@ -85,8 +85,7 @@ for (const engine of ENGINES) {
           return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ enabled: true, provider: 'grok', model: 'mock', voices: [{ key: 'f', label: 'Ara', persona: 'female' }, { key: 'm', label: 'Helios', persona: 'male' }] }) }).catch(() => {})
         }
         if (pathname === '/api/narration/ensure') {
-          // The words said before a chapter (kind 'chapter-announcement') are their own request; the chapter's text counts.
-          if (JSON.parse(route.request().postData() || '{}').kind !== 'chapter-announcement') narrationAsked++
+          narrationAsked++
           await wait(NARRATION_MS)
           return route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }).catch(() => {})
         }
