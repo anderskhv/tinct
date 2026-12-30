@@ -235,7 +235,7 @@ describe('announcement switches (new-design-2026-12)', () => {
     expect(sent.replyTo).toEqual({ email: 'owner@inbox.dk' })
     expect(sent.subject).toBe('Tinct has a brand new design')
     expect(sent.htmlContent).toContain('https://tinct.app/email/new-design-2026-12.jpg')
-    expect(sent.textContent).toMatch(/Unsubscribe: https:\/\/tinct\.app\/unsubscribe\?t=/)
+    expect(sent.textContent).toMatch(/I won’t send any more: https:\/\/tinct\.app\/unsubscribe\?t=/)
     expect(sent.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click')
     // The owner test never reads every profile.
     expect(urls.some(url => url.includes('/rest/v1/profiles?select='))).toBe(false)

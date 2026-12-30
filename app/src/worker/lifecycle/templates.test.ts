@@ -54,7 +54,7 @@ describe('lifecycle templates', () => {
       expect(email.text).toContain(`Stop reading emails: ${sample._common.unsubscribe_url}`)
     } else if (UNSUBSCRIBE_ANNOUNCEMENTS.has(name)) {
       expect(email.html).toContain(`<a href="${sample._common.unsubscribe_url}"`)
-      expect(email.text).toContain(`Unsubscribe: ${sample._common.unsubscribe_url}`)
+      expect(email.text).toContain(`open this link and I won’t send any more: ${sample._common.unsubscribe_url}`)
     } else {
       expect(email.text).toContain("You're getting this because you have a Tinct account.")
     }
@@ -131,10 +131,12 @@ describe('new-design-2026-12', () => {
       'Thanks again for reading with us – and a very happy New Year!',
       'Best,\nAnders',
       'Watch the demo: https://www.youtube.com/watch?v=MCfX_Wh6-Wo',
-      'Don’t want these emails? Unsubscribe: https://tinct.app/unsubscribe?t=EXAMPLE',
+      'P.S. If you’d rather not get emails like this, open this link and I won’t send any more: https://tinct.app/unsubscribe?t=EXAMPLE',
     ]) expect(email.text).toContain(line)
     expect(email.html).toContain('<a href="https://www.youtube.com/watch?v=MCfX_Wh6-Wo" style="text-decoration:none;"><img src="https://tinct.app/email/new-design-2026-12.jpg" width="600" alt="')
-    expect(email.html).toContain('Don&rsquo;t want these emails? <a href="https://tinct.app/unsubscribe?t=EXAMPLE"')
+    // An early project, not a business (Anders, 30 Dec 2026): the unsubscribe link is a personal P.S., no footer.
+    expect(email.html).toContain('P.S. If you&rsquo;d rather not get emails like this, <a href="https://tinct.app/unsubscribe?t=EXAMPLE" style="color:#1b1814;">tell me here</a> and I won&rsquo;t send any more.')
+    expect(`${email.html}\n${email.text}`).not.toMatch(/Unsubscribe|You're getting this|Don’t want these emails|\n--\n/)
     expect(`${email.html}\n${email.text}`).not.toContain('Copenhagen')
     const bytes = fs.readFileSync(path.resolve(__dirname, '../../../public/email/new-design-2026-12.jpg'))
     expect(bytes.length).toBeLessThanOrEqual(150 * 1024)
