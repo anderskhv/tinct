@@ -49,8 +49,9 @@
   max-height: calc(100% - var(--nr-phone-top-h));
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 22px 24px;
-  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  /* Its foot: the follow-up field's cover reaches down through it (answers.css). */
+  --nr-sheet-pb: calc(24px + env(safe-area-inset-bottom, 0px));
+  padding: 0 22px var(--nr-sheet-pb);
   border-radius: var(--nr-r-sheet-answer) var(--nr-r-sheet-answer) 0 0;
   background: var(--nr-sheet);
   box-shadow: var(--nr-sh-sheet);
@@ -62,7 +63,7 @@
 [data-new-reader="1"] .nr-card.is-sheet[data-nr-keyboard] {
   bottom: var(--nr-kb-inset, 0px);
   max-height: calc(var(--nr-kb-room, 100%) - clamp(12px, var(--nr-kb-room, 100%) - 200px, 112px));
-  padding-bottom: 12px;
+  --nr-sheet-pb: 12px;
 }
 /* Catch me up is a tool sheet, not an answer: 22px corners (D-142; F191, F192). */
 [data-new-reader="1"] .nr-card.is-sheet[data-kind="catch-up"] { border-top-left-radius: var(--nr-r-sheet-tool); border-top-right-radius: var(--nr-r-sheet-tool); }
