@@ -36,6 +36,9 @@
   z-index: 329;
   background: var(--nr-scrim-sheet);
   animation: nr-card-dim 220ms ease-out both;
+  /* A finger on the dimmed page pans nothing (pinch zoom stays): in Safari the document behind can scroll, and its bars
+     folded away and back under the sheet (Anders's recording, 30 Dec 2026). */
+  touch-action: pinch-zoom;
 }
 [data-new-reader="1"] .nr-card.is-sheet {
   left: 0;
