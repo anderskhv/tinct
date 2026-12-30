@@ -1250,6 +1250,12 @@ jobs:
       - name: On a phone the own book read last opens first; one read on another device is offered, never jumped to (Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-own-book-first-phone.mjs
+      # Anders, 30 Dec 2026, on the desktop: "the bible also doesnt open on the edition picker but straight on genesis 1".
+      # The Bible tapped on the shelf lands on its title page with the version picker after Book mode's board swings open,
+      # as Frankenstein does; a returning reader reopens the place read. 1440 × 900, Chromium and WebKit.
+      - name: The Bible opens from the shelf on its title page with the version picker, as every book does (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-new-reader-bible-opening.mjs
       - name: Refresh keeps the title and first two turns on phone and desktop
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-first-refresh.mjs

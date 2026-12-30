@@ -496,8 +496,8 @@ for (const reduced of [false, true]) {
   await close()
 }
 
-// 6. Triage of 11 Dec 2026. Bug 14: the Bible has no landing, so the opening must leave at once instead of waiting for
-//    its 6 s give-up (OPENING_GIVE_UP_MS) on a page that was ready in under a second. And the return after a glance:
+// 6. Triage of 11 Dec 2026. Bug 14: the Bible had no landing, so the opening waited for its 6 s give-up (OPENING_GIVE_UP_MS)
+//    on a page that was ready in under a second; it now lands on its title page and must hand over on the reader's ready. And the return after a glance:
 //    a book opened from the library and left without a turn comes back on the page that was seen, not the one after it
 //    (the Bible came back at Genesis 1:9, Frankenstein a page into its letter).
 /** A book's cover on the library's shelves, scrolled into view and clicked; resolves once the reader's URL commits. */
@@ -533,13 +533,12 @@ for (const book of ['bible', BOOK]) {
     await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 30000 }).catch(() => {})
     const trace = await page.evaluate(() => { const t = window.__tinctOpeningLast; return t ? { mode: t.mode, ready: t.ready != null, settled: t.settled ?? null, overlayMs: t.end != null && t.t0 != null ? Math.round(t.end - t.t0) : null } : null })
     if (book === 'bible') {
-      // The give-up is 6 s; a reader that is ready in about a second must not be hidden behind it (triage bug 14).
-      // (Under 1 s on a desktop; the bound leaves a slow runner room and still sits far below the give-up.)
-      // Book mode (Anders, 16 Dec 2026): the library's flight (S.fromlib, 500 → 1520 ms of the design's clock, 1020 ms)
-      // comes before the navigation, so the bound from the tap carries it; the overlay's own bound is unchanged.
-      const flight = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches) ? 1020 : 0
-      check(`${name}: the opening leaves without waiting for its 6 s give-up; text on screen in ${shownAfter} ms (< ${4000 + flight} ms, the library's flight ${flight} ms included)`,
-        shownAfter < 4000 + flight && !!trace && trace.overlayMs !== null && trace.overlayMs < 4000, JSON.stringify({ shownAfter, trace }))
+      // Triage bug 14 (11 Dec 2026) was a Bible with no landing: the opening waited for a "ready" that never came, until
+      // its 6 s give-up. Since 30 Dec 2026 (Anders: "the bible also doesnt open on the edition picker but straight on
+      // genesis 1") the Bible lands on its title page as every library book does (check-new-reader-bible-opening.mjs),
+      // so the overlay must leave because the reader said ready, never because it gave up.
+      check(`${name}: the opening hands over on the reader's ready, not its 6 s give-up; text on screen in ${shownAfter} ms`,
+        !!trace && trace.ready && trace.overlayMs !== null, JSON.stringify({ shownAfter, trace }))
     } else {
       console.log(`  ${name}: text on screen ${shownAfter} ms after the tap (control, report only) ${JSON.stringify(trace)}`)
     }

@@ -665,10 +665,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // with the title page facing it on the spread ('land'; `fresh` until the first turn: no place is written, R-048).
   // 'open': the title page (phone) and the introduction in front, one turn back from there; on a layout with no landing
   // spread (the margin reader, Compare, and since the owner ruling of 10 Dec 2026 the phone and one pane) the first
-  // opening lands on them instead (`first`). Null with the switch off, and for the Bible, which opens on its text: it has no
-  // title page to turn from, so a place held back for one was never saved (28 Dec 2026).
+  // opening lands on them instead (`first`). Null with the switch off. The Bible lands on its own title page like every
+  // library book (its version picker, Primer · Summary; Anders, 30 Dec 2026: "the bible also doesnt open on the edition
+  // picker but straight on genesis 1"), so its place is held back there and saved from the first turn, as Frankenstein's.
   const [nrFront, setNrFront] = useState<{ mode: 'open'; startAtEnd: boolean; first?: boolean; revisit?: boolean } | { mode: 'land'; fresh: boolean } | null>(
-    () => newReader && !source && !userBook && !FREE_MODE && !TRY_DEMO && readerHandoff?.bookId !== 'bible' && firstOpeningForPage() ? { mode: 'land', fresh: true } : null)
+    () => newReader && !source && !userBook && !FREE_MODE && !TRY_DEMO && firstOpeningForPage() ? { mode: 'land', fresh: true } : null)
   useEffect(() => {
     if (newReader && readerHandoff && firstOpeningForPage() && (!nrFront || (nrFront.mode === 'land' && !nrFront.fresh))) {
       markOpeningEntered(readerHandoff.bookId)
@@ -10956,7 +10957,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // ── The new reader's opening, returning and end (newReader/opening, slice S6) ───────────────────────────────────
   // Read-outs of this reader's state and production's own conditions; the only writes are production's handlers.
   const nrOpening = nr ? newReaderOpening() : null
-  const nrNoFrontBook = privateBook || FREE_MODE || TRY_DEMO || (book.bookId || 'bible') === 'bible'
+  const nrNoFrontBook = privateBook || FREE_MODE || TRY_DEMO
   const nrLibraryBook = !!nrOpening && !nrNoFrontBook
   // A reader who sees the text has no title page in front of it: this book has none, or its code never came. The place is
   // held back only while one is shown (nrHoldsPlace).
@@ -11092,8 +11093,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // Book mode: the library's picture goes once the reader's closed book is drawn where the flight left it.
     if (nrLandingReady && nrOpening && !nrDelight) nrOpening.openingReady(nrFirstFront ? nrFrontSurface : nrLandingLeaf ? 'spread' : 'page')
   }, [nrLandingReady, nrOpening, nrFirstFront, nrFrontSurface, nrLandingLeaf, nrDelight])
-  // The same book condition as the landing itself (`nrLibraryBook`): the Bible has no landing, so its opening must leave
-  // at once rather than wait for a "ready" that never comes (its 6 s give-up; triage 11 Dec 2026, bug 14).
+  // The same book condition as the landing itself (`nrLibraryBook`): a book with no landing (a private book, free mode)
+  // must have its opening leave at once rather than wait for a "ready" that never comes (its 6 s give-up; triage 11 Dec
+  // 2026, bug 14).
   const nrOpeningLands = nrFrontLand || nrFirstFront
   // Book mode (leather book, 16 Dec 2026): the opening's state machine is a lazy chunk (newReader/opening/flyTrigger.ts,
   // delight/flyController.ts), which reads the reader's state from the root's attributes after each render.
