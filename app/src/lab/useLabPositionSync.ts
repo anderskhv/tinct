@@ -627,17 +627,19 @@ export function useLabPositionSync(args: {
     return newer
   }, [])
 
-  /** Show an adopted place: in this chapter without a reload, else load its chapter. */
-  const showAdoptedPlace = useCallback((place: LabBookPlace) => {
+  /** Show an adopted place: in this chapter without a reload, else load its chapter. False when its chapter is not in this book's list (nothing shown). */
+  const showAdoptedPlace = useCallback((place: LabBookPlace): boolean => {
     const current = bookRef.current
     const bookId = current.bookId && current.bookId !== 'bible' ? current.bookId : biblicalBookId(current.headerBook)
     if (!placeRestoresInView(place, { bookId, chapterNumber: current.chapterNumber, primaryEditionKey: latestArgsRef.current.readerStateRef?.current.primaryEditionKey })
       || !current.chapters.some(chapter => chapter.number === place.sequentialChapter)) {
-      if (current.chapters.some(chapter => chapter.number === place.sequentialChapter)) onRemoteResumeRef.current?.(place)
-      return
+      if (!current.chapters.some(chapter => chapter.number === place.sequentialChapter)) return false
+      onRemoteResumeRef.current?.(place)
+      return true
     }
     latestArgsRef.current.placeRef.current = { paragraphIndex: place.paragraphIndex, wordIndex: place.wordIndex }
     onResolvedPlaceRef.current?.(place)
+    return true
   }, [])
 
   const notePlace = useCallback((reason: LabPlaceReason, at?: { sequentialChapter?: number; paragraphIndex?: number; wordIndex?: number }) => {
@@ -695,8 +697,8 @@ export function useLabPositionSync(args: {
   const followNewerStoredPlace = useCallback((): boolean => {
     if (latestArgsRef.current.writesSuspended) { storedCheckDeferredRef.current = true; return false }
     const adopted = adoptNewerStoredPlace()
-    if (adopted) showAdoptedPlace(adopted)
-    return Boolean(adopted)
+    // True only when the place is shown: a reader left on its page (no such chapter here) moves on as before.
+    return adopted ? showAdoptedPlace(adopted) : false
   }, [adoptNewerStoredPlace, showAdoptedPlace])
   useEffect(() => {
     const onVisibility = () => { if (document.visibilityState !== 'hidden') followNewerStoredPlace() }

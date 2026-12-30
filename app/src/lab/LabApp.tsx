@@ -6697,9 +6697,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (modernBlocksNextRef.current) return
     setNotebookReturn(null)
     if (continuousReader && !chapterCoverTitle) {
+      countContinueTurn()
       const next = nextLabChapter(book.chapters, book.chapterNumber)
       const newerFirst = next != null && newerPlaceFirstRef.current()
-      if (!newerFirst) countContinueTurn()
       if (!temporaryHold) markChapterFinished(book.chapterNumber)
       if (next != null && !newerFirst) void goToChapter(next, 'start')
       return

@@ -1102,6 +1102,17 @@ describe('a stale reader on the same device (12 Nov 2026, two tabs on one iPhone
     expect(onRemoteResume).toHaveBeenCalledWith(expect.objectContaining({ sequentialChapter: 646, paragraphIndex: 1 }))
   })
 
+  it('a newer place in a chapter this book does not list is not shown: the reader moves on as before', async () => {
+    const onResolvedPlace = vi.fn(), onRemoteResume = vi.fn()
+    await mountCurrent({ onResolvedPlace, onRemoteResume })
+    storeFromOtherTab({ sequentialChapter: 99_999, chapterNumber: 99_999 })
+    let took = true
+    act(() => { took = harness.followNewerStoredPlace!() })
+    expect(took).toBe(false)
+    expect(onResolvedPlace).not.toHaveBeenCalled()
+    expect(onRemoteResume).not.toHaveBeenCalled()
+  })
+
   it('a current reader moves on: nothing newer is stored, so nothing is taken', async () => {
     const onResolvedPlace = vi.fn(), onRemoteResume = vi.fn()
     await mountCurrent({ onResolvedPlace, onRemoteResume })
