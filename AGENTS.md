@@ -130,6 +130,11 @@ Standing commitments (changing any of these is Anders's decision):
 - Optional email goes only to `profiles.email_opt_in = true`; the sign-up
   checkbox stays unticked by default. Service emails (password reset,
   issue-report replies) are exempt.
+  News about Tinct (announcement campaigns such as `new-design-2026-12`)
+  goes to every account holder except the unsubscribed (`email_opt_out_at`)
+  and test accounts, one per address, always with a personal unsubscribe
+  link and the one-click headers (Anders, 30 Dec 2026). Which templates may
+  reach readers at all is `LIFECYCLE_ALLOWED_TEMPLATES` (empty by default).
 - Sign-out clears reader data and the device id from the browser
   (`clearLocalUserData`).
 - Every per-user store is covered by account export and deletion

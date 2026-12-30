@@ -2,8 +2,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { emptyLabPositionState, type LabPositionState } from '../../lab/labPosition'
-import { isLifecycleTestRecipient } from '../routes/emails'
-import { announceCampaignOpen, runAnnouncement, runLifecycleSweep, runWelcomeSweep, type CatalogueEntry, type LifecycleDeps, type OutgoingEmail, type Profile } from './engine'
+import { isLifecycleTestRecipient, lifecycleTemplateAllowed } from '../routes/emails'
+import { announcementRecipients, announceCampaignOpen, profileUnsubscribed, runAnnouncement, runLifecycleSweep, runWelcomeSweep, type CatalogueEntry, type LifecycleDeps, type OutgoingEmail, type Profile } from './engine'
 import { verifyLink } from './links'
 import { DAY } from './rules'
 
@@ -79,6 +79,7 @@ function harness(over: Partial<LifecycleDeps> & { positions?: Record<string, Lab
     replyTo: 'reply@example.com',
     trialNotices: false,
     isRecipientAllowed: isLifecycleTestRecipient,
+    templateAllowed: () => true,
     catalogue: async () => CATALOGUE,
     hook: async id => (json(`lab/library_2/intro-data/${id}.json`) as { hook?: { text?: string } } | null)?.hook?.text ?? null,
     acclaim: async id => (json(`data/onboarding/${id}.json`) as { acclaim?: never[] } | null)?.acclaim ?? null,
@@ -417,6 +418,142 @@ describe('announcement', () => {
     expect(closed.skipped['campaign-closed']).toBe(1)
     expect(outbox).toEqual([])
     expect(log).toEqual([])
+  })
+})
+
+describe('new-design announcement (new-design-2026-12)', () => {
+  const NOW_DEC = Date.parse('2026-12-30T14:00:00Z')
+  const id = (n: number) => `${String(n).padStart(8, '0')}-0000-4000-8000-000000000000`
+  const reader = (n: number, over: Partial<Profile> = {}) => profile({ id: id(n), email: `reader${n}@inbox.dk`, email_opt_in: false, email_opt_in_at: undefined, email_confirmed_at: undefined, ...over })
+
+  it('goes to every account, without test accounts, the unsubscribed and duplicate addresses', () => {
+    const optOut = new Date(NOW_DEC - 5 * DAY).toISOString()
+    const people = [
+      reader(1), // never ticked the box: still an account holder, gets it
+      reader(2, { email_opt_in: true, email_opt_in_at: new Date(NOW_DEC - 9 * DAY).toISOString() }),
+      reader(3, { email_opt_out_at: optOut }), // unsubscribed
+      reader(4, { email_opt_in: true, email_opt_in_at: new Date(NOW_DEC - 9 * DAY).toISOString(), email_opt_out_at: optOut }), // opted in, then out
+      reader(5, { email_opt_in: true, email_opt_in_at: new Date(NOW_DEC - 1 * DAY).toISOString(), email_opt_out_at: optOut }), // out, then in again
+      reader(6, { email: 'qa-flow-abc123@test.tinct.app' }),
+      reader(7, { is_test: true }),
+      reader(8, { email: 'someone@example.com' }),
+      reader(9, { email: ' Reader1@Inbox.DK ' }), // the same address as reader 1
+      reader(10, { email: null }),
+      reader(11, { email: 'not an address' }),
+      reader(12, { email: 'tinct4@fastmail.com' }), // a test alias
+      reader(13, { email: 'shared@inbox.dk' }),
+      reader(14, { email: 'Shared@Inbox.dk', email_opt_out_at: optOut }), // the same address unsubscribed on another account
+    ]
+    const { recipients, excluded } = announcementRecipients(people)
+    expect(recipients.map(p => p.id)).toEqual([id(1), id(2), id(5)])
+    expect(excluded).toEqual({ 'unsubscribed': 4, 'test-account': 4, 'duplicate-email': 1, 'no-email': 1, 'invalid-email': 1 })
+    expect(profileUnsubscribed(reader(3, { email_opt_out_at: optOut }))).toBe(true)
+    expect(profileUnsubscribed(reader(1))).toBe(false)
+  })
+
+  it('is from Anders with Reply-To, a personal working unsubscribe link and the one-click headers; once per reader', async () => {
+    const { deps, outbox, log } = harness({ now: () => NOW_DEC, isRecipientAllowed: () => true })
+    const people = [reader(1), reader(3, { email_opt_out_at: new Date(NOW_DEC - DAY).toISOString() })]
+    const first = await runAnnouncement(deps, people, 'new-design-2026-12', [])
+    const again = await runAnnouncement(deps, people, 'new-design-2026-12', [])
+    expect(first.sent).toHaveLength(1)
+    expect(first.skipped.unsubscribed).toBe(1)
+    expect(again.sent).toHaveLength(0)
+    expect(again.skipped['already-sent']).toBe(1)
+    expect(outbox).toHaveLength(1)
+    const email = outbox[0]
+    expect(email.to).toBe('reader1@inbox.dk')
+    expect(email.subject).toBe('Tinct has a brand new design')
+    expect(email.senderName).toBe('Anders Hvelplund')
+    expect(email.replyTo).toBe('reply@example.com')
+    const link = /https:\/\/tinct\.app\/unsubscribe\?t=([A-Za-z0-9_.-]+)/.exec(email.text)
+    expect(link).not.toBeNull()
+    expect(await verifyLink(SECRET, link![1], 'u')).toEqual({ p: 'u', u: id(1) })
+    expect(email.html).toContain(`href="${link![0]}"`)
+    expect(email.headers).toEqual({
+      'List-Unsubscribe': `<${link![0]}>, <mailto:contact@tinct.app?subject=unsubscribe>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    })
+    expect(log).toEqual([expect.objectContaining({ user_id: id(1), template: 'new-design-2026-12', dedupe_key: 'announce:new-design-2026-12' })])
+  })
+
+  it('sends nothing without the link secret (no email without a working unsubscribe link)', async () => {
+    const { deps, outbox, log } = harness({ now: () => NOW_DEC, isRecipientAllowed: () => true, linkSecret: null })
+    const result = await runAnnouncement(deps, [reader(1)], 'new-design-2026-12', [])
+    expect(result.skipped['no-link-secret']).toBe(1)
+    expect(outbox).toEqual([])
+    expect(log).toEqual([])
+  })
+
+  it('reaches a reader only when the allowlist names the template; test addresses always', async () => {
+    for (const [list, expected] of [['', []], ['trial-ending', []], ['trial-ending, new-design-2026-12', ['reader1@inbox.dk']]] as const) {
+      const env = { LIFECYCLE_ALLOWED_TEMPLATES: list }
+      const { deps, outbox } = harness({ now: () => NOW_DEC, isRecipientAllowed: () => true, templateAllowed: (template, email) => lifecycleTemplateAllowed(env, template, email) })
+      const result = await runAnnouncement(deps, [reader(1), profile({ id: id(2) })], 'new-design-2026-12', [])
+      expect(outbox.map(email => email.to)).toEqual(expected)
+      // The test alias is a test account: never in the real send.
+      expect(result.skipped['test-account']).toBe(1)
+      if (expected.length === 0) expect(result.skipped['template-off']).toBe(1)
+    }
+  })
+
+  it('a run sends at most `limit`; the next run continues and never repeats', async () => {
+    const { deps, outbox } = harness({ now: () => NOW_DEC, isRecipientAllowed: () => true })
+    const people = [1, 2, 3, 4, 5].map(n => reader(n))
+    expect((await runAnnouncement(deps, people, 'new-design-2026-12', [], { limit: 2 })).sent).toHaveLength(2)
+    expect((await runAnnouncement(deps, people, 'new-design-2026-12', [], { limit: 2 })).sent).toHaveLength(2)
+    expect((await runAnnouncement(deps, people, 'new-design-2026-12', [], { limit: 2 })).sent).toHaveLength(1)
+    expect(outbox.map(email => email.to)).toEqual([1, 2, 3, 4, 5].map(n => `reader${n}@inbox.dk`))
+  })
+
+  it('the old announce service notice (a privacy update) keeps its rule: it is not held back by unsubscribing', async () => {
+    const { deps, outbox } = harness()
+    await runAnnouncement(deps, [profile({ email_opt_in: false, email_opt_out_at: new Date(NOW - DAY).toISOString() })], 'add-any-book-2026-10', [])
+    expect(outbox).toHaveLength(1)
+    expect(outbox[0].headers).toBeUndefined()
+  })
+
+  it('the owner test goes to the given owner even if they are a test address or unsubscribed', async () => {
+    const { deps, outbox } = harness({ now: () => NOW_DEC })
+    const result = await runAnnouncement(deps, [profile({ email_opt_out_at: new Date(NOW_DEC - DAY).toISOString(), email_opt_in: false })], 'new-design-2026-12', [], { ownerTest: true })
+    expect(result.sent).toHaveLength(1)
+    expect(outbox[0].to).toBe('tinct7@fastmail.com')
+  })
+
+  it('reads who already has it once (sentKey) instead of every reader\'s log, and stops after 3 failed sends in a row', async () => {
+    const logRead = vi.fn(async () => [])
+    let attempts = 0
+    const { deps, outbox } = harness({
+      now: () => NOW_DEC,
+      isRecipientAllowed: () => true,
+      sentKey: async key => key === 'announce:new-design-2026-12' ? new Set([id(1)]) : new Set(),
+      log: logRead,
+      send: async () => { attempts++; return false },
+    })
+    const result = await runAnnouncement(deps, [1, 2, 3, 4, 5, 6].map(n => reader(n)), 'new-design-2026-12', [], { limit: 60 })
+    expect(logRead).not.toHaveBeenCalled()
+    expect(result.skipped['already-sent']).toBe(1)
+    expect(attempts).toBe(3)
+    expect(result.skipped['send-failed']).toBe(3)
+    expect(result.skipped['stopped-after-failures']).toBe(2)
+    expect(outbox).toEqual([])
+    const unreadable = harness({ now: () => NOW_DEC, isRecipientAllowed: () => true, sentKey: async () => null })
+    expect((await runAnnouncement(unreadable.deps, [reader(1)], 'new-design-2026-12', [])).skipped['no-log-table']).toBe(1)
+    expect(unreadable.outbox).toEqual([])
+  })
+
+  it('the template allowlist also holds back the sweeps\' emails (welcome) for a real reader', async () => {
+    const env = { LIFECYCLE_ALLOWED_TEMPLATES: 'new-design-2026-12,trial-ending' }
+    const { deps, outbox } = harness({
+      now: () => NOW_DEC,
+      isRecipientAllowed: () => true,
+      templateAllowed: (template, email) => lifecycleTemplateAllowed(env, template, email),
+      authUser: async () => ({ provider: 'google', firstName: 'Ada' }),
+    })
+    const fresh = reader(1, { created_at: new Date(NOW_DEC - 3600 * 1000).toISOString() })
+    const result = await runWelcomeSweep(deps, [fresh])
+    expect(outbox).toEqual([])
+    expect(result.skipped['template-off']).toBe(1)
   })
 })
 

@@ -9,13 +9,15 @@
  *   months after it, inside the send log's 24 months (announceCampaignOpen).
  * - omitFeatures: feature rows not live at send time, from ANNOUNCE_FEATURES
  *   (their row, and their privacy sentence, are dropped from both parts).
- * - dryRun: returns the rendered email and the recipient count; sends nothing.
+ * - dryRun: returns the rendered email, the count of every account the
+ *   campaign would reach with the test gate off (engine.ts
+ *   announcementRecipients) and why the others are left out; sends nothing.
  *
  * Off (404) unless LIFECYCLE_EMAILS is on; while the test gate is on only the
  * tinct{n}@fastmail.com aliases (and Anders's own account) can receive it.
  */
 import { jsonResponse } from '../lib/responses'
-import { ANNOUNCE_DEFAULTS, ANNOUNCE_FEATURES, announceCampaignOpen, LIBRARY_ART, runAnnouncement, SENDER_ADDRESS } from '../lifecycle/engine'
+import { ANNOUNCE_FEATURES, announceCampaignOpen, announcementCampaign, announcementRecipients, runAnnouncement, SENDER_ADDRESS } from '../lifecycle/engine'
 import { renderEmail } from '../lifecycle/render'
 import { configured, createLifecycleDeps, lifecycleEmailsOn, lifecycleProfiles, type LifecycleEnv } from '../lifecycle/runtime'
 
@@ -43,8 +45,10 @@ export async function handleAdminAnnounceEmail(request: Request, env: LifecycleE
   const profiles = await lifecycleProfiles(env)
 
   if (body.dryRun === true) {
-    const preview = renderEmail('announce', { ...ANNOUNCE_DEFAULTS, ...LIBRARY_ART, sender_address: SENDER_ADDRESS }, { omitFeatures })
-    return jsonResponse({ dryRun: true, campaign, recipients: profiles.length, ...preview }, 200, request)
+    const { template, vars, unsubscribe } = announcementCampaign(campaign)
+    const preview = renderEmail(template, { sender_address: SENDER_ADDRESS, ...(unsubscribe ? { unsubscribe_url: 'https://tinct.app/unsubscribe?t=PREVIEW' } : {}), ...vars }, { omitFeatures })
+    const everyone = announcementRecipients(await lifecycleProfiles(env, { everyAccount: true }))
+    return jsonResponse({ dryRun: true, campaign, template, recipients: profiles.length, recipientsWithoutTestGate: everyone.recipients.length, excluded: everyone.excluded, ...preview }, 200, request)
   }
   const result = await runAnnouncement(createLifecycleDeps(env), profiles, campaign, omitFeatures)
   console.log(JSON.stringify({ event: 'lifecycle_announce', campaign, sent: result.sent.length, skipped: result.skipped }))

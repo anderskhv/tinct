@@ -1,9 +1,11 @@
 /**
  * Signed links from lifecycle emails (src/worker/lifecycle/links.ts):
  *
- * - /unsubscribe?t=…  One-click "Stop reading emails". POST (the mail
- *   client's List-Unsubscribe-Post one-click, or the page's own form) switches
- *   reading emails off at once: profiles.email_opt_in = false and
+ * - /unsubscribe?t=…  One-click unsubscribe from the reading emails and the
+ *   announcements (new-design-2026-12). POST (the mail client's
+ *   List-Unsubscribe-Post one-click, or the page's own form) switches them
+ *   off at once (announcements skip anyone unsubscribed, engine.ts
+ *   profileUnsubscribed): profiles.email_opt_in = false and
  *   email_opt_out_at = now(). GET answers with a page whose form posts itself
  *   on load, so a reader needs one click while link scanners that only fetch
  *   (and run no script) cannot unsubscribe anyone.
@@ -73,16 +75,16 @@ export async function handleEmailLink(request: Request, env: EmailLinksEnv): Pro
 
   if (url.pathname === '/unsubscribe') {
     const payload = await verifyLink(secret, token, 'u')
-    if (!payload) return page('This link does not work', p('It may have been copied incompletely. Reply to the email and we will switch reading emails off for you.'), 400)
+    if (!payload) return page('This link does not work', p('It may have been copied incompletely. Reply to the email and we will unsubscribe you.'), 400)
     if (request.method === 'POST') {
       const res = await patchProfile(env, `id=eq.${payload.u}`, { email_opt_in: false, email_opt_out_at: new Date().toISOString() })
-      if (!res.ok) return page('Something went wrong', p('Please try again later, or reply to the email and we will switch reading emails off for you.'), 503)
+      if (!res.ok) return page('Something went wrong', p('Please try again later, or reply to the email and we will unsubscribe you.'), 503)
       // RFC 8058: the mail client's one-click POST needs only a 200.
-      return page('Reading emails are off', p('We won&rsquo;t send you reading emails any more. Account emails, such as the welcome and trial notices, still arrive.') + p('You can switch reading emails back on in your account settings.') + LIBRARY)
+      return page('You’re unsubscribed', p('We won&rsquo;t send you reading emails or news about Tinct any more. Account emails, such as sign-in codes and notices about your free Premium, still arrive.') + p('You can switch reading emails back on in your account settings.') + LIBRARY)
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 })
     const action = escapeHtml(`/unsubscribe?t=${encodeURIComponent(token!)}`)
-    return page('Stop reading emails', `<form method="post" action="${action}" id="stop">${p('One click switches off emails about your reading progress and what to read next.')}<button type="submit" style="${BUTTON}">Stop reading emails</button></form>`
+    return page('Unsubscribe', `<form method="post" action="${action}" id="stop">${p('One click stops emails about your reading and news about Tinct.')}<button type="submit" style="${BUTTON}">Unsubscribe</button></form>`
       + `<script>document.getElementById('stop').submit()</script>`)
   }
 

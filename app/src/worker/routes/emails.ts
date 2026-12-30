@@ -7,6 +7,8 @@ export type EmailEnv = {
   BREVO_API_KEY?: string
   /** "1": the lifecycle engine replaces the legacy trial-day emails (src/worker/lifecycle/runtime.ts). */
   LIFECYCLE_EMAILS?: string
+  /** Templates that may reach real readers (comma list); see lifecycleTemplateAllowed. */
+  LIFECYCLE_ALLOWED_TEMPLATES?: string
 }
 // ===== Email: Send via Brevo =====
 
@@ -76,9 +78,34 @@ function wrapEmail(inner: string): string {
 export const LIFECYCLE_TEST_GATE = true
 export function isLifecycleTestRecipient(email: string): boolean {
   if (!LIFECYCLE_TEST_GATE) return true
+  return isLifecycleTestAddress(email)
+}
+
+/** Anders's own account and the numbered test aliases, whatever the gate says. */
+export function isLifecycleTestAddress(email: string): boolean {
   const normalized = email.trim().toLowerCase()
   return normalized === 'ahvelplund@fastmail.com' || /^tinct\d+@fastmail\.com$/.test(normalized)
 }
+
+/**
+ * The per-template allowlist (Anders, 30 Dec 2026): a lifecycle email reaches a
+ * real reader only when its template is listed in the LIFECYCLE_ALLOWED_TEMPLATES
+ * var (comma-separated, default empty). The test addresses may receive any
+ * template, so testing never needs the list. This holds whatever
+ * LIFECYCLE_TEST_GATE, LIFECYCLE_EMAILS and LIFECYCLE_TRIAL_NOTICES say, so
+ * turning the gate off never starts an email nobody listed (welcome, the
+ * reading emails, trial-ended, the legacy trial-day emails).
+ */
+export function lifecycleAllowedTemplates(env: { LIFECYCLE_ALLOWED_TEMPLATES?: string }): Set<string> {
+  return new Set((env.LIFECYCLE_ALLOWED_TEMPLATES ?? '').split(',').map(name => name.trim()).filter(Boolean))
+}
+
+export function lifecycleTemplateAllowed(env: { LIFECYCLE_ALLOWED_TEMPLATES?: string }, template: string, email: string): boolean {
+  return isLifecycleTestAddress(email) || lifecycleAllowedTemplates(env).has(template)
+}
+
+/** The legacy 09:00 trial-day emails' name in the allowlist; nobody lists it, so they reach test addresses only. */
+export const LEGACY_TRIAL_TEMPLATE = 'legacy-trial-day'
 
 // With the AI allowance on (src/aiAllowanceSwitch.ts), Premium is AI use plus
 // audiobooks and adding any book (Anders, 2026-10-07; narration is never
@@ -238,7 +265,7 @@ async function sendLegacyTrialEmails(env: EmailEnv): Promise<void> {
     let skipped = 0
     for (const user of users) {
       if (!user.email) continue
-      if (!isLifecycleTestRecipient(user.email)) {
+      if (!isLifecycleTestRecipient(user.email) || !lifecycleTemplateAllowed(env, LEGACY_TRIAL_TEMPLATE, user.email)) {
         skipped++
         continue
       }
