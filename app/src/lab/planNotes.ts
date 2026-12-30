@@ -1,5 +1,5 @@
 /**
- * The plan notes in a book (Anders, 24 Dec 2026): once after sign-up, once four days before free Premium ends, once
+ * The plan notes in a book (Anders, 24 Dec 2026): once after sign-up, once three days before free Premium ends, once
  * after it has ended, and when a reader on Free tries something that is part of Premium. Quiet, and never moving the
  * reader's place (PlanNoteView.tsx). Loaded only for a signed-in reader, after the page is up.
  *
@@ -10,6 +10,7 @@ import { supabase } from '../services/supabase'
 import { fetchAiAllowance } from './labAiAllowance'
 import { fetchSubscriptionInfo, type SubscriptionInfo } from './labPremiumOffer'
 import type { PlanLimitDetail, PlanNote } from './planLimit'
+import { FREE_PREMIUM_ENDING_DAYS } from '../freePremiumNotice'
 
 export const PLAN_NOTES_KEY = 'tinct:plan-notes'
 export const ACCOUNT_PLAN_NOTES_FIELD = 'planNotesSeen'
@@ -17,7 +18,8 @@ type TimedNote = Exclude<PlanNote['kind'], 'limit'>
 const NOTES: readonly TimedNote[] = ['welcome', 'ending', 'ended']
 
 const DAY_MS = 86_400_000
-export const PLAN_ENDING_DAYS = 4
+/** The same window as the trial-ending email (src/freePremiumNotice.ts). */
+export const PLAN_ENDING_DAYS = FREE_PREMIUM_ENDING_DAYS
 /** An account this new has just signed up; an older one is not welcomed. */
 export const PLAN_WELCOME_DAYS = 3
 /** Longer ago than this, "You are now on Free" is no news. */

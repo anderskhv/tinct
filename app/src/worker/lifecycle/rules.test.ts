@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   DAY,
+  FREE_PREMIUM_ENDING_MS,
   HOUR,
   inQuietHours,
   LOG_HORIZON_MS,
@@ -90,7 +91,7 @@ describe('frequency and the trial-ending notice (Anders, 30 Dec 2026)', () => {
 
 describe('quiet readers: nothing but welcome and trial notices within 48 h of reading', () => {
   it('skips reading emails for someone who read 47 h ago, but not trial notices', () => {
-    const reader = facts({ lastReadAt: NOW - 47 * HOUR, createdAt: NOW - 26.2 * DAY })
+    const reader = facts({ lastReadAt: NOW - 47 * HOUR, createdAt: NOW - 27.2 * DAY })
     expect(planLifecycle(reader, NOW, { trialNotices: false })).toEqual({ kind: 'skip', reason: 'read-recently' })
     expect(planLifecycle(reader, NOW, { trialNotices: true })).toEqual({ kind: 'trial', plan: { template: 'trial-ending', dedupeKey: 'trial-ending:-' } })
   })
@@ -107,26 +108,27 @@ describe('consent: opt-in emails need the box ticked and a confirmed email', () 
 })
 
 describe('trial notices', () => {
-  it('trial-ending four days before the end, trial-ended from day 30, once each, never to subscribers', () => {
-    expect(planTrialNotice(facts({ createdAt: NOW - 25.9 * DAY }), NOW)).toBeNull()
-    expect(planTrialNotice(facts({ createdAt: NOW - 26 * DAY }), NOW)?.template).toBe('trial-ending')
+  it('trial-ending three days before the end, trial-ended from day 30, once each, never to subscribers', () => {
+    expect(FREE_PREMIUM_ENDING_MS).toBe(3 * DAY)
+    expect(planTrialNotice(facts({ createdAt: NOW - 26.9 * DAY }), NOW)).toBeNull()
+    expect(planTrialNotice(facts({ createdAt: NOW - 27 * DAY }), NOW)?.template).toBe('trial-ending')
     expect(planTrialNotice(facts({ createdAt: NOW - 30 * DAY }), NOW)?.template).toBe('trial-ended')
     expect(planTrialNotice(facts({ createdAt: NOW - 38 * DAY }), NOW)).toBeNull()
-    expect(planTrialNotice(facts({ createdAt: NOW - 26 * DAY, subscribed: true }), NOW)).toBeNull()
-    expect(planTrialNotice(facts({ createdAt: NOW - 26 * DAY, log: [sent('trial-ending', null, NOW - 4 * DAY)] }), NOW)).toBeNull()
+    expect(planTrialNotice(facts({ createdAt: NOW - 27 * DAY, subscribed: true }), NOW)).toBeNull()
+    expect(planTrialNotice(facts({ createdAt: NOW - 27 * DAY, log: [sent('trial-ending', null, NOW - 4 * DAY)] }), NOW)).toBeNull()
   })
 
   it('never go to an account with Premium for life, which has no trial to end', () => {
-    for (const day of [26, 27, 30, 31]) {
+    for (const day of [27, 28, 30, 31]) {
       expect(planTrialNotice(facts({ createdAt: NOW - day * DAY }), NOW)).not.toBeNull()
       expect(planTrialNotice(facts({ createdAt: NOW - day * DAY, lifetime: true }), NOW)).toBeNull()
     }
-    const plan = planLifecycle(facts({ createdAt: NOW - 26 * DAY, lifetime: true }), NOW, { trialNotices: true })
+    const plan = planLifecycle(facts({ createdAt: NOW - 27 * DAY, lifetime: true }), NOW, { trialNotices: true })
     expect(plan.kind).not.toBe('trial')
   })
 
   it('stay off while the switch is off, and go to readers without consent when on', () => {
-    const reader = facts({ createdAt: NOW - 26 * DAY, optedIn: false, confirmed: null })
+    const reader = facts({ createdAt: NOW - 27 * DAY, optedIn: false, confirmed: null })
     expect(planLifecycle(reader, NOW, { trialNotices: false })).toEqual({ kind: 'skip', reason: 'no-consent' })
     expect(planLifecycle(reader, NOW, { trialNotices: true }).kind).toBe('trial')
   })
@@ -155,27 +157,31 @@ describe('trial notices after the trial reset (15 Oct 2026)', () => {
     expect(trialResetAccount({ createdAt: RESET }, RESET)).toBe(false)
     expect(trialResetAccount({ createdAt: RESET - 1 }, RESET)).toBe(true)
     expect(trialResetAccount({ createdAt: RESET - 1 }, RESET - 1)).toBe(false) // before the reset, as before
-    // From 9 Nov 2026 this account's trial is extended to 4 Jan 2027 (below), so the
+    // From 9 Nov 2026 this account's trial is extended to 5 Jan 2027 (below), so the
     // sign-up schedule is shown on an account whose 30 days end after the extension.
     const late = Date.parse('2026-12-10T09:00:00Z')
-    expect(planTrialNotice(facts({ createdAt: late }), late + 26 * DAY)?.template).toBe('trial-ending')
+    expect(planTrialNotice(facts({ createdAt: late }), late + 27 * DAY - 1)).toBeNull()
+    expect(planTrialNotice(facts({ createdAt: late }), late + 27 * DAY)?.template).toBe('trial-ending')
     expect(planTrialNotice(facts({ createdAt: late }), late + 30 * DAY)?.template).toBe('trial-ended')
   })
 })
 
-describe('trial notices during the Premium extension (9 Nov 2026, to 4 Jan 2027)', () => {
-  const END = Date.parse('2027-01-04T00:00:00Z')
+describe('trial notices during the Premium extension (9 Nov 2026, to 5 Jan 2027 10:00 UTC)', () => {
+  const END = Date.parse('2027-01-05T10:00:00Z')
 
-  it('tells every extended account four days before 4 January, from 31 December, once', () => {
-    // Before the reset, at the reset's edge, and after it: all have free Premium until 4 January.
-    for (const created of ['2026-03-01T10:00:00Z', '2026-10-14T23:00:00Z', '2026-10-20T10:00:00Z', '2026-12-04T10:00:00Z']) {
+  it('tells every extended account three days before 5 January, from 2 January 10:00 UTC, once', () => {
+    // Before the reset, at the reset's edge, after it, and an account whose own 30 days end on 5 January
+    // before 10:00: all have free Premium until 5 January, 10:00 UTC (Anders, 30 Dec 2026).
+    for (const created of ['2026-03-01T10:00:00Z', '2026-10-14T23:00:00Z', '2026-10-20T10:00:00Z', '2026-12-04T10:00:00Z', '2026-12-06T09:00:00Z']) {
       const reader = facts({ createdAt: Date.parse(created) })
-      expect(freePremiumEndsAt(reader, END - 4 * DAY)).toBe(END)
-      expect(planTrialNotice(reader, END - 4 * DAY - 1)).toBeNull()
-      expect(planTrialNotice(reader, Date.parse('2026-12-31T08:00:00Z'))).toEqual({ template: 'trial-ending', dedupeKey: 'trial-ending:-' })
+      expect(freePremiumEndsAt(reader, END - 3 * DAY)).toBe(END)
+      expect(planTrialNotice(reader, Date.parse('2026-12-31T08:00:00Z'))).toBeNull()
+      expect(planTrialNotice(reader, Date.parse('2027-01-02T09:59:59Z'))).toBeNull()
+      expect(planTrialNotice(reader, END - 3 * DAY - 1)).toBeNull()
+      expect(planTrialNotice(reader, Date.parse('2027-01-02T10:00:00Z'))).toEqual({ template: 'trial-ending', dedupeKey: 'trial-ending:-' })
       expect(planTrialNotice(reader, END - 13 * HOUR)?.template).toBe('trial-ending')
       expect(planTrialNotice(reader, END - 12 * HOUR)).toBeNull()
-      expect(planTrialNotice({ ...reader, log: [sent('trial-ending', null, END - 4 * DAY)] }, END - DAY)).toBeNull()
+      expect(planTrialNotice({ ...reader, log: [sent('trial-ending', null, END - 3 * DAY)] }, END - DAY)).toBeNull()
       expect(planTrialNotice({ ...reader, subscribed: true }, END - 3 * DAY)).toBeNull()
       expect(planTrialNotice({ ...reader, lifetime: true }, END - 3 * DAY)).toBeNull()
     }
@@ -184,7 +190,8 @@ describe('trial notices during the Premium extension (9 Nov 2026, to 4 Jan 2027)
   it('counts from the later sign-up end when that is after the extension', () => {
     const created = Date.parse('2026-12-20T10:00:00Z') // ends 19 January
     expect(planTrialNotice(facts({ createdAt: created }), Date.parse('2026-12-31T08:00:00Z'))).toBeNull()
-    expect(planTrialNotice(facts({ createdAt: created }), Date.parse('2027-01-15T10:00:00Z'))?.template).toBe('trial-ending')
+    expect(planTrialNotice(facts({ createdAt: created }), Date.parse('2027-01-16T09:59:59Z'))).toBeNull()
+    expect(planTrialNotice(facts({ createdAt: created }), Date.parse('2027-01-16T10:00:00Z'))?.template).toBe('trial-ending')
   })
 
   it('sends nothing on the sign-up schedule to an account whose trial was extended', () => {

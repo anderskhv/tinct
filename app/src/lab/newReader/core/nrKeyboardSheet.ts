@@ -25,6 +25,24 @@ export const NR_KEYBOARD_ATTR = 'data-nr-keyboard'
 /** Less than this between the window and what the reader sees is the browser's bars, not the keyboard (LabPhoneCard). */
 const KEYBOARD_MIN_PX = 80
 
+export function nrWritingRoom() {
+  const view = window.visualViewport
+  if (!view || view.scale !== 1 || view.height <= 0 || window.innerHeight - view.height < KEYBOARD_MIN_PX) {
+    return { top: 0, bottom: window.innerHeight }
+  }
+  return { top: view.offsetTop, bottom: view.offsetTop + view.height }
+}
+
+export function watchWritingRoom(update: () => void) {
+  const view = window.visualViewport
+  view?.addEventListener('resize', update)
+  view?.addEventListener('scroll', update)
+  return () => {
+    view?.removeEventListener('resize', update)
+    view?.removeEventListener('scroll', update)
+  }
+}
+
 /** The scrolling box that holds the field inside the sheet (the sheet itself when it scrolls as a whole). */
 function scrollerOf(field: HTMLElement, sheet: HTMLElement): HTMLElement | null {
   for (let node: HTMLElement | null = field.parentElement; node; node = node === sheet ? null : node.parentElement) {

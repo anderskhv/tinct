@@ -716,8 +716,9 @@ export function LabPassage({
   const edgeArmedRef = useRef(true)
   const pageTurnRef = useRef(onSelectionPageTurn ?? onPageTurn ?? onSelectionExtendTurn)
   pageTurnRef.current = onSelectionPageTurn ?? onPageTurn ?? onSelectionExtendTurn
-  /** Desktop spread: where each page's lines run, for the turn zones below the right page's text and above the left
-   *  page's (labSelectionEdgeDirection). Measured when a drag starts and after each turn, never on every move. */
+  /** Where the page's lines run, for the selection's turn zones (labSelectionEdgeDirection): on the desktop spread below
+   *  the right page's text and above the left page's, on a single page above its first line and below its last.
+   *  Measured when a drag starts and after each turn, never on every move. */
   const spreadTextRef = useRef<{ top: number; bottom: number } | null>(null)
   /** The end a selection was started from, so Shift+click and Shift+Arrow move its other end. */
   const selectionAnchorRef = useRef<LabWordPlace | null>(null)
@@ -737,7 +738,23 @@ export function LabPassage({
     })
   const measureSpreadText = () => {
     const article = articleRef.current
-    if (!desktopSpread || compare || !article) { spreadTextRef.current = null; return }
+    if (compare || !article) { spreadTextRef.current = null; return }
+    if (!desktopSpread) {
+      // A single page (the phone's): its first and last lines. The head of a page lies inside the turn-back zone, so a
+      // selection carried over from the page before and let go on its first line turned the page back under the finger
+      // and cut the selection to the earlier page's part (owner, 30 Dec 2026, iPhone, Revelation 19: "When you do an
+      // explain across page the pop up takes you back to the previous page"). Only the paper above and below the text turns.
+      const bounds = article.getBoundingClientRect()
+      let top = Infinity, bottom = -Infinity
+      for (const word of shownWords()) {
+        const box = word.getBoundingClientRect()
+        if (!box.height || box.bottom < bounds.top || box.top > bounds.bottom) continue
+        top = Math.min(top, box.top)
+        bottom = Math.max(bottom, box.bottom)
+      }
+      spreadTextRef.current = Number.isFinite(top) ? { top, bottom } : null
+      return
+    }
     const bounds = article.getBoundingClientRect()
     const middle = (bounds.left + bounds.right) / 2
     let top = Infinity, bottom = -Infinity

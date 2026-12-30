@@ -235,7 +235,7 @@ export function NrPassageCard({ kind, immediate = false, placement, anchor, pass
   // margin reader too (owner feedback 18 Dec 2026, over that ruling's exception for it).
   const allTurns = turns.filter(turn => turn.content.trim())
   const arriving = pending && allTurns[allTurns.length - 1]?.role === 'assistant'
-  const direct = kind === 'ask' && (placement === 'page' || placement === 'column') && allTurns.filter(turn => turn.role === 'user').length === 1
+  const direct = kind === 'ask' && (placement === 'page' || placement === 'scroll-page' || placement === 'column') && allTurns.filter(turn => turn.role === 'user').length === 1
   const shownTurns = arriving ? allTurns.slice(0, -1) : allTurns
   const lastIsQuestion = shownTurns[shownTurns.length - 1]?.role === 'user'
   const asked = kind === 'ask' && shownTurns.length > 0
