@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>A book you can feel</title>
+<meta name="description" content="Three takes on Tinct's book mode, in real 3D.">
+<meta name="theme-color" id="theme" content="#d9d2c4">
+<link rel="stylesheet" href="book.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body data-take="window">
+<canvas id="stage" aria-hidden="true"></canvas>
+<nav id="takes" aria-label="Three takes">
+  <button type="button" data-pick="window" aria-pressed="true">By the window</button>
+  <button type="button" data-pick="hands" aria-pressed="false">In your hands</button>
+  <button type="button" data-pick="lamp" aria-pressed="false">Evening lamp</button>
+</nav>
+<p id="hint"><span class="mouse">Drag a page by its edge. Pinch or double-click to lean in. Drag the table to move the light.</span><span class="finger">Swipe to turn. Pinch to lean in. Hold on the text to highlight.</span></p>
+<div id="tray" role="group" aria-label="Reading">
+  <div class="set pages">
+    <button type="button" id="prev" aria-label="Previous page">‹</button><output id="where">&nbsp;</output><button type="button" id="next" aria-label="Next page">›</button>
+  </div>
+  <div class="set type">
+    <button type="button" id="smaller" aria-label="Smaller type"><small>A</small></button><output id="size" aria-label="Type size">22</output><button type="button" id="bigger" aria-label="Larger type">A</button>
+  </div>
+  <button type="button" id="closer" aria-pressed="false">Lean in</button>
+  <button type="button" id="more" aria-expanded="false" aria-controls="adjust">Tilt and light</button>
+  <div class="set" id="adjust">
+    <label>Tilt <span>away</span><input type="range" id="tilt" min="-22" max="16" step="0.5" value="7" aria-label="Tilt, away from you to toward you"><span>toward you</span></label>
+    <label>Light <span>left</span><input type="range" id="light" min="-100" max="100" step="1" value="-80" aria-label="Light, left to right"><span>right</span></label>
+  </div>
+</div>
+<p id="fail" hidden>This prototype needs 3D graphics (WebGL), and this browser has it switched off.</p>
+<div id="say" class="unseen" role="document" aria-label="The open pages"></div>
+</body>
+</html>
