@@ -9,6 +9,8 @@
 // redraw of My shelf (a refresh, a removal, a reload) shows the books where they are. The note is consumed as
 // soon as the library has decided, so it plays once. Reduced motion and e-ink: no movement; My shelf opens with
 // Finished in view, the book first with its date, briefly marked.
+// A book that never stood among Currently reading on this device (finished long ago, or elsewhere) does not glide
+// from there either: it is marked in Finished and its date fades in.
 
 export const JUST_FINISHED_KEY = 'tinct:just-finished';
 /** A note older than this was never read by a library (a closed tab, a failed load) and lapses. */
@@ -103,10 +105,17 @@ export async function playLanding({ nodes, draw, keyOf, from, to, flip, finished
   return true;
 }
 
-/** The still version: Finished in view, the book first with its date, marked for a moment. */
-export function markLanding({ card, finishedAt, head }) {
+/**
+ * The still version: Finished in view, the book with its date, marked for a moment. `fade`: the date fades in (a book
+ * that lands without a glide, motion allowed).
+ */
+export function markLanding({ card, finishedAt, head, fade = false }) {
   if (!card) return false;
-  addFinishedOn(card, finishedAt);
+  const line = addFinishedOn(card, finishedAt);
+  if (fade && line) {
+    line.style.opacity = '0';
+    requestAnimationFrame(() => requestAnimationFrame(() => { line.style.transition = 'opacity .3s ease-out'; line.style.opacity = ''; }));
+  }
   const target = goal(card, head);
   if (target != null) scrollTo({ top: target, behavior: 'instant' });
   card.classList.add('just-finished');

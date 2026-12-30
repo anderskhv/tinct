@@ -10,6 +10,8 @@
 //  2. The note is consumed: a reload opens the library as usual (no My shelf, no replay) and Candide is under Finished.
 //  3. Reduced motion: no movement; My shelf opens with Candide first under Finished, dated and briefly marked.
 //  4. A note for a book the records do not list as finished moves nothing: the book stays under Currently reading.
+//  7. A note for a book finished long ago, never under Currently reading here (Pride and Prejudice): no glide from
+//     Currently reading (it is never drawn there); it is marked in Finished with its day, and the note is consumed.
 //  6. Every Finished card shows "Finished <day>" from the records' own finish time (Pride and Prejudice, 40 days ago),
 //     and a book that is not finished shows none.
 //  5. The library never writes a reading position.
@@ -121,12 +123,22 @@ const finishedFirst = page => page.evaluate(() => { const cards = [...document.q
 const dayOf = (page, id) => page.evaluate(id => [...document.querySelectorAll('#collection-books > article.collection-card')].find(n => (n.dataset.book || n.dataset.rowBook) === id)?.querySelector('.finished-on')?.textContent || '', id)
 const onMyShelf = page => page.evaluate(() => !document.getElementById('collection').hidden && document.getElementById('collection-title').textContent === 'My shelf')
 
-async function scenario(browser, origin, supabase, { label, signedIn, viewport, reduced = false, frames = false, film = false, note, record }) {
+async function scenario(browser, origin, supabase, { label, signedIn, viewport, reduced = false, frames = false, film = false, note, record, never = false }) {
   const video = film && ARTIFACTS ? await fs.mkdtemp(path.join(ARTIFACTS, `.video-${label}-`)) : null
   const { c, state, owner } = await context(browser, origin, supabase, { signedIn, viewport, reduced, video })
   const page = await c.newPage(), errors = [], born = Date.now()
   let filmFrom = 0
   page.on('pageerror', error => errors.push(error.message))
+  // Every group a book's card is ever drawn in, from the first paint (the glide's first picture included).
+  await page.addInitScript(() => {
+    window.__shelfGroups = {}
+    new MutationObserver(() => {
+      for (const n of document.querySelectorAll('#collection-books > article.collection-card')) {
+        const id = n.dataset.book || n.dataset.rowBook; if (!id) continue
+        const seen = window.__shelfGroups[id] ||= []; if (!seen.includes(n.dataset.shelfGroup)) seen.push(n.dataset.shelfGroup)
+      }
+    }).observe(document, { subtree: true, childList: true })
+  })
   const now = Date.now()
   try {
     await page.goto('/robots.txt')
@@ -151,6 +163,11 @@ async function scenario(browser, origin, supabase, { label, signedIn, viewport, 
       while (Date.now() - t0 < 3000) shots.push({ data: await page.screenshot({ type: 'jpeg', quality: 85 }), at: Date.now() - t0 })
     }
     await ready(page)
+    if (never) {
+      // Marked where it is, among Finished; never drawn under Currently reading on the way.
+      await page.locator('#collection-books > article.collection-card.just-finished[data-book="pride-and-prejudice"]').waitFor({ timeout: 15000 })
+      if (ARTIFACTS) await page.screenshot({ path: path.join(ARTIFACTS, `${label}-marked.png`) })
+    }
     if (reduced && record) {
       // Still: no glide, the book first under Finished and marked for a moment.
       await page.locator('#collection-books > article.collection-card.just-finished').waitFor({ timeout: 15000 })
@@ -170,6 +187,7 @@ async function scenario(browser, origin, supabase, { label, signedIn, viewport, 
       assert.equal(await dayOf(page, 'candide'), '', `${label}: no date without a finish`)
       assert.match(await dayOf(page, 'pride-and-prejudice'), /^Finished \d{1,2} [A-Z][a-z]+/, `${label}: the books finished before show their day`)
     }
+    if (never) assert.deepEqual(await page.evaluate(() => window.__shelfGroups['pride-and-prejudice']), ['finished'], `${label}: a book finished long ago never shows as being read`)
     assert.equal(await page.evaluate(() => sessionStorage.getItem('tinct:just-finished')), null, `${label}: the note is consumed`)
     if (ARTIFACTS && !frames) await page.screenshot({ path: path.join(ARTIFACTS, `${label}-settled.png`) })
     // Plays once: a reload is an ordinary visit, the data as it is.
@@ -211,6 +229,7 @@ try {
     await scenario(browser, origin, supabase, { label: `${name}-reduced-motion`, signedIn: false, viewport, reduced: true, record: true })
   }
   await scenario(browser, origin, supabase, { label: 'phone-note-without-finish', signedIn: false, viewport: VIEWPORTS.phone, record: false })
+  for (const signedIn of [false, true]) await scenario(browser, origin, supabase, { label: `phone-finished-long-ago-${signedIn ? 'signed-in' : 'signed-out'}`, signedIn, viewport: VIEWPORTS.phone, note: 'pride-and-prejudice', record: false, never: true })
   console.log('Shelf landing: all checks passed')
 } finally {
   await browser.close()

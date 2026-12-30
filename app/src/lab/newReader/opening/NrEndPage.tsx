@@ -17,7 +17,7 @@ import { fetchReadingTime, readPending, withPending } from '../../labReadingTime
 import type { LedgerRow } from '../../../readingTime/model'
 import { endDate, endFigures, type EndFigures } from './frontMatter'
 import { NrCased } from './NrQuietLine'
-import { noteJustFinished } from '../../justFinished'
+import { leaveFinishedBook } from '../../justFinished'
 
 type ClosingView = typeof import('./NrFinished').default
 type ClosingFigures = EndFigures & { minutes: number; days: number }
@@ -60,7 +60,7 @@ export function useEndFigures(source: NrEndSource, marks: readonly LabHighlight[
   return { figures, ledger, pending: !!token && remote?.owner !== owner }
 }
 
-export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibrary, finish }: {
+export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibrary, libraryIsDestination, finish }: {
   /** 'spread': the right-hand page facing the last text page; 'sheet': the margin reader's own sheet; 'page': the phone. */
   surface: 'spread' | 'sheet' | 'page'
   /** "Moby-Dick; or, The Whale" (DATA.md § 9). */
@@ -71,6 +71,8 @@ export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibr
   /** Production's finished card (useFinishedCard): absent for a guest or where the feature is off. */
   share: { title: string; busy: boolean; onShare: () => void } | null
   onLibrary: () => void
+  /** Whether onLibrary really goes to the library (free mode goes to its own home): only then the just-finished note. */
+  libraryIsDestination: boolean
 }) {
   const t = useReaderText()
   const lang = useReaderLanguage()
@@ -92,8 +94,9 @@ export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibr
     })
   }
   useEffect(() => { setView(current => current?.key === key ? current : null) }, [key])
-  // Leaving a finished book for the library: My shelf shows it land among Finished (justFinished.ts).
-  const toLibrary = () => { noteJustFinished(source.bookId); onLibrary() }
+  // Leaving a finished book for the library: My shelf shows it land among Finished (justFinished.ts). Elsewhere (free
+  // mode's home) no note is left behind.
+  const toLibrary = () => leaveFinishedBook(source.bookId, libraryIsDestination, onLibrary)
   const closeLabel = t(surface === 'sheet' ? 'nr.end.closeScroll' : 'nr.end.closeBook')
   const number = (value: number) => readerNumber(lang, value)
   const dates: Array<{ template: string; date: string }> = []

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { JUST_FINISHED_KEY, noteJustFinished } from './lab/justFinished'
+import { JUST_FINISHED_KEY, leaveFinishedBook, noteJustFinished } from './lab/justFinished'
 import {
   JUST_FINISHED_KEY as LIBRARY_KEY, JUST_FINISHED_MAX_AGE_MS, readJustFinished, forgetJustFinished, stagedTable, finishedLine, scrollFor, addFinishedOn,
 } from '../public/lab/library_2/shelf-landing.js'
@@ -47,9 +47,23 @@ describe('the just-finished note', () => {
 
   it('is written when the reader leaves the closing pages for the library, and only there', () => {
     const page = readFileSync(resolve(__dirname, 'lab/newReader/opening/NrEndPage.tsx'), 'utf8')
-    expect(page).toContain('noteJustFinished(source.bookId); onLibrary()')
+    expect(page).toContain('leaveFinishedBook(source.bookId, libraryIsDestination, onLibrary)')
     expect(page).toContain('onLeave={toLibrary}')
     expect(page).not.toMatch(/onClick=\{onLibrary\}/)
+    // Free mode leaves for its own home, not the library (LabApp nrLeave): no note there.
+    const app = readFileSync(resolve(__dirname, 'lab/LabApp.tsx'), 'utf8')
+    expect(app.match(/onLibrary=\{nrLeave\} libraryIsDestination=\{!FREE_MODE\}/g)).toHaveLength(2)
+    expect(app).toMatch(/const nrLeave = \(\) => \{\n\s+if \(FREE_MODE\) \{[^\n]*FREE_MODE_HOME/)
+  })
+
+  it('leaving for the library leaves the note; leaving elsewhere (free mode) leaves none and clears an old one', () => {
+    const s = store(), order: string[] = []
+    leaveFinishedBook('moby-dick', true, () => order.push(readJustFinished(s, 1500)?.bookId ?? 'none'), 1000, s)
+    expect(order).toEqual(['moby-dick'])
+    leaveFinishedBook('candide', false, () => order.push(readJustFinished(s, 1500)?.bookId ?? 'none'), 1000, s)
+    expect(order).toEqual(['moby-dick', 'none'])
+    expect(s.getItem(JUST_FINISHED_KEY)).toBeNull()
+    expect(() => leaveFinishedBook('x', false, () => {}, 1, { removeItem() { throw new Error('blocked') } } as unknown as Storage)).not.toThrow()
   })
 })
 

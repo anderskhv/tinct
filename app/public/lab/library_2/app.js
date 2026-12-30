@@ -1420,13 +1420,16 @@ addEventListener('library2:reading',event=>{
  forgetJustFinished(sessionStorage);clearTimeout(landing.timer);
  if(collectionChoice!=='saved'||$('collection').hidden){landing=null;return;}
  const key='finished:'+(row.own?row.ownKey:id),from=(row.own?'own-reading:'+row.ownKey:'reading:'+id);
- if(reduced.matches){
-  landing=null;
+ // Still, with reduced motion or e-ink; and when the book never stood among Currently reading on this device (one
+ // finished long ago, or elsewhere), since a glide from there would show a reading it never had: the book marked
+ // in Finished, its day fading in (not with reduced motion).
+ if(reduced.matches||landing.index==null){
+  const fade=!reduced.matches;landing=null;
   // The shelf's own redraw (the listener after this one) draws the account's table first.
-  requestAnimationFrame(()=>markLanding({card:[...shelfNodes()].find(node=>shelfKey(node)===key),finishedAt:row.finishedAt,head:shelfHead('finished')}));
+  requestAnimationFrame(()=>markLanding({card:[...shelfNodes()].find(node=>shelfKey(node)===key),finishedAt:row.finishedAt,head:shelfHead('finished'),fade}));
   return;
  }
- landing.stage=stagedTable(table,id,landing.index??0);landing.playing=true;
+ landing.stage=stagedTable(table,id,landing.index);landing.playing=true;
  const current=landing;
  // Drawn by the redraw below; played once its covers are on the page.
  requestAnimationFrame(()=>void playLanding({
