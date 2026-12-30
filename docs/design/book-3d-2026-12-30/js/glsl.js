@@ -15,6 +15,7 @@ uniform float uSize, uNear, uFar, uTan, uPane, uSway, uFall, uThrough, uWood, uG
 uniform vec3 uBook; // half width, half height, gap under it
 uniform vec2 uMid;
 uniform vec3 uTableA, uTableB;
+uniform vec4 uSay, uRead; uniform float uSaid; // the word being read aloud, and what has been read
 #define PI 3.14159265
 #ifdef EDGE
 #define OFF .22
@@ -73,11 +74,15 @@ void main(){
   vec3 a0 = uLamp-uAim; float fall = mix(1., dot(a0,a0)/d2, uFall);
   vec3 alb = vec3(.8); float ao = 1., rough=.6, f0=0., thru=0.; vec3 specC = vec3(1.); vec3 G = N;
 #ifdef PAPER
-  vec2 uv = uFlip > .5 ? vec2(1.-vU.x, vU.y) : vU; vec3 ink = texture2D(uMap, uv).rgb; vec3 back = texture2D(uBack, vec2(1.-uv.x, uv.y), 1.6).rgb;
+  vec2 uv = uFlip > .5 ? vec2(1.-vU.x, vU.y) : vU; vec3 ink = texture2D(uMap, uv).rgb; vec3 back = texture2D(uBack, vec2(1.-uv.x, uv.y), .9).rgb;
+  if(uSaid > .5){ // read: paler. now: a warm patch under the word
+    float past = step(uv.y, uRead.w)*max(step(uRead.y, uv.y), step(uRead.z, uv.y)*step(uv.x, uRead.x)); ink = mix(ink, vec3(1.), .42*past);
+    vec2 c = (uSay.xy+uSay.zw)*.5, hs = abs(uSay.zw-uSay.xy)*.5, asp = vec2(1., 1.45); vec2 q = abs(uv-c)*asp-hs*asp+.006; float sd = length(max(q,0.))+min(max(q.x,q.y),0.)-.006;
+    ink *= mix(vec3(1.), vec3(.93,.74,.40), .62*smoothstep(.0012,-.0012,sd)); }
   float g = texture2D(uGrain, vB.xy*.075).g; float cl = fbm(vB.xy*.9);
   vec3 sheet = uTint*(1. - .022*(cl-.5))*(.985+.03*(g-.5));
   thru = uThrough;
-  alb = sheet*ink*(1.-(1.-back)*(.035+.10*thru));
+  alb = sheet*ink*(1.-(1.-back)*(.155+.14*thru));
   N = bump(N, uGrain, vB.xy*.11, .16);
   ao = pow(vO, 1.35); f0 = 0.;
 #endif
@@ -130,7 +135,7 @@ void main(){
   vec3 c = alb*(uSky*ao + key*lit);
 #ifdef PAPER
   c += alb*uTint*uSky*(1.-ao)*.40;                      // light the pages throw at each other
-  c += alb*uTint*key*max(-gl,0.)*.42*(.35+thru);        // light through a lifted leaf
+  c += sheet*uTint*ink*mix(vec3(1.),back,.72)*key*max(-gl,0.)*.62*(.35+thru); // light through a lifted leaf, and the print on its other side
   c *= mix(vec3(1.), vec3(1.,.965,.91), (1.-ao)*.75);
   c *= mix(vec3(.50,.45,.40), vec3(1.), smoothstep(-.012,.04, uRecto > .5 ? uv.x : 1.-uv.x)); // the crease itself
 #endif

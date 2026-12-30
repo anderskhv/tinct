@@ -73,7 +73,7 @@ export function setBook(book, { w, h, size, title }) {
   const lead = Math.round(size * 1.46), m = margins(w, h)
   const measure = w - m.inner - m.outer
   const room = Math.floor((h - m.top - m.bottom) / lead)
-  const pages = []
+  const pages = [], paras = []
   let page, line, id = 0
   const fresh = (ch) => { page = { n: pages.length, ch, lines: [], first: id }; pages.push(page); line = 0 }
   pages.push({ n: 0, title, lines: [], first: 0 }, { n: 1, blank: true, lines: [], first: 0 })
@@ -81,6 +81,7 @@ export function setBook(book, { w, h, size, title }) {
     fresh(ci); page.head = c.t; line = 3
     c.p.forEach((text, pi) => {
       const words = text.split(/\s+/).filter(Boolean)
+      paras.push({ ci, pi, from: id, to: id + words.length - 1 })
       const lines = breakLines(words, measure / size, pi ? 1.1 : 0)
       lines.forEach((l, k) => {
         if (line >= room) fresh(ci)
@@ -100,7 +101,7 @@ export function setBook(book, { w, h, size, title }) {
     })
   })
   if (pages.length % 2) pages.push({ n: pages.length, blank: true, lines: [], first: id })
-  return { pages, size, lead, w, h, m, book }
+  return { pages, paras, size, lead, w, h, m, book }
 }
 
 export function margins(w, h) {
@@ -108,7 +109,14 @@ export function margins(w, h) {
   return { inner: w * (w < 460 ? 0.088 : 0.098), outer: w * k, top: Math.max(26, h * 0.075), bottom: Math.max(40, h * 0.085) }
 }
 
-const INKS = { yellow: 'rgba(250,214,74,.62)', rose: 'rgba(244,150,160,.5)' }
+const INKS = { yellow: 'rgba(250,214,74,.62)', chosen: 'rgba(222,186,110,.42)', note: 'rgba(126,178,196,.34)' }
+export const leftOf = (set, page) => (page.n % 2 === 0 ? set.m.inner : set.m.outer)
+export const baseOf = (set) => set.m.top + set.lead * 0.72
+/** Where a note's number stands: in the outer margin, level with the first line it is about. */
+export function numberAt(set, page, mk) {
+  const l = page.lines?.find((q) => q.ws.some((o) => o.id === mk.a)); if (!l) return null
+  return { x: page.n % 2 === 0 ? set.w - set.m.outer * 0.46 : set.m.outer * 0.46, y: baseOf(set) + l.y - set.size * 0.27, r: Math.min(set.size * 0.56, set.m.outer * 0.36) }
+}
 /** Draw a page at `k` device pixels to the CSS pixel. The paper itself is the shader's; here it is only ink. */
 export function paintPage(cv, set, page, k, marks = []) {
   const { w, h, size, lead, m } = set
@@ -145,7 +153,14 @@ export function paintPage(cv, set, page, k, marks = []) {
   if (page.head) { x.textAlign = 'center'; x.font = `${size * 1.36}px ${FACE}`; x.fillText(page.head + '.', left + wide / 2, base + lead * 0.55) }
   x.textAlign = 'left'; x.font = `${size}px ${FACE}`
   for (const l of page.lines) for (const o of l.ws) x.fillText(o.s, left + o.x, base + l.y)
-  x.globalAlpha = 0.72; x.textAlign = 'center'; x.font = `${Math.max(12, size * 0.6)}px ${FACE}`
+  x.textAlign = 'center'
+  for (const mk of marks) {
+    const at = mk.no && numberAt(set, page, mk); if (!at) continue
+    x.fillStyle = x.strokeStyle = '#123a4b'; x.lineWidth = 1.5; x.beginPath(); x.arc(at.x, at.y, at.r, 0, 7); x.stroke()
+    x.font = `${at.r * 1.35}px ${FACE}`; x.fillText(String(mk.no), at.x, at.y + at.r * 0.42)
+  }
+  x.fillStyle = INK
+  x.globalAlpha = 0.72; x.font = `${Math.max(12, size * 0.6)}px ${FACE}`
   x.fillText(String(page.n - 1), left + wide / 2, h - m.bottom * 0.42); x.globalAlpha = 1
 }
 

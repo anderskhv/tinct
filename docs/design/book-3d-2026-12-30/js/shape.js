@@ -4,6 +4,9 @@ export const NS = 45 // stations along a page
 export const LAY = 7 // layers shown up the block's edge
 export const S = Array.from({ length: NS }, (_, i) => { const t = i / (NS - 1); return 0.55 * t * t + 0.45 * t ** 1.15 }) // closer together near the gutter
 
+/** How far the foot of the pile stands out past its top, for each cm of thickness: what lets you see the edges from above. */
+export const FAN = 0.46
+
 /** A page over a pile `T` thick, as points at S along its own length. k: how far up the pile (1 the top). */
 function profile(W, T, zg, k, out) {
   const N = 200, reach = W * 1.02, lam = W * (0.05 + 0.03 * k)
@@ -17,7 +20,7 @@ function profile(W, T, zg, k, out) {
     len += d; px = x; pz = z
   }
   // the block fans out toward the bottom, as a rounded spine makes it
-  const fan = (1 - k) * T * 0.34
+  const fan = (1 - k) * T * FAN
   for (j = 0; j < out.length; j++) out[j][0] += fan * S[j]
   return out
 }
@@ -32,6 +35,8 @@ export class Section {
     const zg = 0.04 + 0.12 * Math.min(T[0], T[1])
     this.T = T
     this.ang = [cradle * (1 - shut) + Math.PI * shut, cradle * (1 - shut)]
+    // the boards slide out with the pile, so the leather always shows beyond it
+    this.slide = T.map((t) => (t * FAN - 0.08) * (1 - shut))
     this.hinge = ((T[0] + T[1]) / 2 + 0.02) * Math.sin((Math.PI / 2) * shut) ** 2
     for (const sd of [0, 1]) for (let l = 0; l < LAY; l++) {
       const pts = profile(W, T[sd], zg, l / (LAY - 1), this.flat[sd][l])

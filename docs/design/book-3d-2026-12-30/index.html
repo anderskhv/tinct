@@ -3,35 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>A book you can feel</title>
-<meta name="description" content="Three takes on Tinct's book mode, in real 3D.">
+<title>Tinct book mode in 3D</title>
+<meta name="description" content="Tinct's book mode in real 3D, by the window and by an evening lamp, with its cards, notes and voice.">
 <meta name="theme-color" id="theme" content="#d9d2c4">
 <link rel="stylesheet" href="book.css">
 <script type="module" src="js/app.js"></script>
 </head>
 <body data-take="window">
 <canvas id="stage" aria-hidden="true"></canvas>
-<nav id="takes" aria-label="Three takes">
-  <button type="button" data-pick="window" aria-pressed="true">By the window</button>
-  <button type="button" data-pick="hands" aria-pressed="false">In your hands</button>
-  <button type="button" data-pick="lamp" aria-pressed="false">Evening lamp</button>
-</nav>
-<p id="hint"><span class="mouse">Drag a page by its edge. Pinch or double-click to lean in. Drag the table to move the light.</span><span class="finger">Swipe to turn. Pinch to lean in. Hold on the text to highlight.</span></p>
-<div id="tray" role="group" aria-label="Reading">
-  <div class="set pages">
-    <button type="button" id="prev" aria-label="Previous page">‹</button><output id="where">&nbsp;</output><button type="button" id="next" aria-label="Next page">›</button>
+<div id="words" role="document" aria-label="The open pages"></div>
+
+<header id="bar">
+  <p><b>Meditations</b> <i id="chapter"></i></p>
+  <button type="button" id="listen" aria-label="Listen"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="tri" d="M6 4.2v11.6L15.6 10z"/><path class="two" d="M5.5 4.5h3v11h-3zM11.5 4.5h3v11h-3z"/></svg></button>
+  <button type="button" id="aa" aria-label="Appearance" aria-expanded="false" aria-controls="panel">Aa</button>
+</header>
+<section id="panel" aria-label="Appearance" hidden>
+  <header><h3>Appearance</h3><button type="button" class="x" aria-label="Close">×</button></header>
+  <h4>Light</h4>
+  <div class="lights">
+    <button type="button" data-pick="window" aria-pressed="true"><i class="sw window"></i>By the window</button>
+    <button type="button" data-pick="lamp" aria-pressed="false"><i class="sw lamp"></i>Evening lamp</button>
   </div>
-  <div class="set type">
-    <button type="button" id="smaller" aria-label="Smaller type"><small>A</small></button><output id="size" aria-label="Type size">22</output><button type="button" id="bigger" aria-label="Larger type">A</button>
-  </div>
-  <button type="button" id="closer" aria-pressed="false">Lean in</button>
-  <button type="button" id="more" aria-expanded="false" aria-controls="adjust">Tilt and light</button>
-  <div class="set" id="adjust">
-    <label>Tilt <span>away</span><input type="range" id="tilt" min="-22" max="16" step="0.5" value="7" aria-label="Tilt, away from you to toward you"><span>toward you</span></label>
-    <label>Light <span>left</span><input type="range" id="light" min="-100" max="100" step="1" value="-80" aria-label="Light, left to right"><span>right</span></label>
-  </div>
+  <label class="row"><span>Comes from</span><small>left</small><input type="range" id="light" min="-100" max="100" step="1" aria-label="Light, left to right"><small>right</small></label>
+  <h4>Text size</h4>
+  <label class="row size"><small>A</small><input type="range" id="size" min="15" max="34" step="1" aria-label="Text size"><small class="big">A</small></label>
+  <details><summary>Advanced settings</summary>
+    <label class="row"><span>Tilt</span><small>flat</small><input type="range" id="tilt" min="0" max="14" step="0.1" aria-label="Tilt, flat to toward you"><small>toward you</small></label>
+  </details>
+  <button type="button" id="restore">Restore defaults</button>
+</section>
+
+<button type="button" class="turn" id="prev" aria-label="Previous page">‹</button>
+<button type="button" class="turn" id="next" aria-label="Next page">›</button>
+<p id="foot"><output id="where">&nbsp;</output></p>
+
+<div id="pill" role="toolbar" aria-label="This passage" hidden>
+  <button type="button" data-do="ask">Ask</button><button type="button" data-do="explain">Explain</button><button type="button" data-do="simplify">Simplify</button><hr>
+  <button type="button" data-do="mark" id="mark" aria-label="Highlight"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.2 12.8 5 15h4l1-1M7.2 12.8l7-8.3 2.6 2.6-8.1 7.2z"/><path class="ink" d="M4 18h12"/></svg></button>
+  <button type="button" data-do="note" aria-label="Write a note"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 16 .8-3.4L13.6 3.8l2.6 2.6-8.8 8.8z"/></svg></button>
 </div>
+<section id="card" aria-live="polite" hidden></section>
+
+<div id="voice" role="group" aria-label="Narration" hidden>
+  <button type="button" id="back" aria-label="Back 10 seconds">−10</button>
+  <button type="button" id="go" aria-label="Pause"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="tri" d="M6 4.2v11.6L15.6 10z"/><path class="two" d="M5.5 4.5h3v11h-3zM11.5 4.5h3v11h-3z"/></svg></button>
+  <button type="button" id="on" aria-label="Forward 10 seconds">+10</button>
+  <span class="who">AI narration</span>
+  <input type="range" id="at" min="0" max="95" step="0.1" value="0" aria-label="Place in the narration">
+  <span id="time">0:00</span>
+  <button type="button" id="follow" hidden>Back to the voice</button>
+  <button type="button" id="rate" aria-label="Speed">1×</button>
+  <button type="button" id="off" aria-label="Stop listening">×</button>
+</div>
+
+<p id="tell" role="status"></p>
+<p id="hint"><span class="mouse">Two fingers sideways turn the page. Up and down tilts the book. Pinch sets the type.<br>Select a passage to explain it, mark it or write a note.</span><span class="finger">Swipe to turn. Two fingers up or down tilt the book. Pinch sets the type.<br>Hold on a passage to explain it, mark it or write a note.</span></p>
 <p id="fail" hidden>This prototype needs 3D graphics (WebGL), and this browser has it switched off.</p>
-<div id="say" class="unseen" role="document" aria-label="The open pages"></div>
 </body>
 </html>

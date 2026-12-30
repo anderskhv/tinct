@@ -1,49 +1,68 @@
 @font-face { font-family: "Tinct Garamond"; src: url(assets/garamond.woff2) format("woff2"); font-weight: 400 }
 @font-face { font-family: "Tinct Garamond"; src: url(assets/garamond-italic.woff2) format("woff2"); font-style: italic }
-:root { --ink: #2a2620; --soft: rgba(42,38,32,.62); --glass: rgba(250,247,240,.74); --line: rgba(42,38,32,.13); --on: rgba(42,38,32,.09); --accent: #1f4a5c; color-scheme: light }
-[data-take=lamp] { --ink: #f0e2cb; --soft: rgba(240,226,203,.64); --glass: rgba(38,25,17,.72); --line: rgba(240,214,170,.15); --on: rgba(240,214,170,.14); --accent: #e0ad62; color-scheme: dark }
+:root { --ink: #2a2620; --soft: rgba(42,38,32,.66); --glass: #fbf8f1; --line: rgba(42,38,32,.14); --on: rgba(42,38,32,.08); --accent: #1f4a5c; --card: #fffdf8; --cardink: #1f1b15; --cardsoft: rgba(31,27,21,.64); --sx: 8px; --sy: 10px; color-scheme: light }
+[data-take=lamp] { --ink: #f0e2cb; --soft: rgba(240,226,203,.68); --glass: #2e2017; --line: rgba(240,214,170,.16); --on: rgba(240,214,170,.13); --accent: #e0ad62; --card: #fbf0da; color-scheme: dark }
 * { box-sizing: border-box }
-html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #d9d2c4; color: var(--ink); font: 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent }
+[hidden] { display: none !important }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #d9d2c4; color: var(--ink); font: 14px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-tap-highlight-color: transparent }
 [data-take=lamp] { background: #1a110b }
+p, h2, h3, h4 { margin: 0 }
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; opacity: 0; transition: opacity .7s }
 .ready #stage { opacity: 1 }
+#words { position: fixed; inset: 0; overflow: hidden; pointer-events: none; color: transparent; font-family: "Tinct Garamond", serif }
+.leaf { position: absolute; left: 0; top: 0; transform-origin: 0 0; line-height: 1.2; font-size: 0 }
+.leaf span { position: absolute; white-space: pre } .leaf .block { position: absolute } .leaf h2 { position: absolute; font-size: 10px }
+.show-words #words { color: #d3122a }
 button { font: inherit; color: inherit; background: none; border: 0; border-radius: 9px; min-height: 36px; padding: 0 12px; cursor: pointer; white-space: nowrap }
 button:hover { background: var(--on) }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
-#takes, #tray { position: fixed; left: 50%; transform: translateX(-50%); display: flex; align-items: center; background: var(--glass); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 0 0 .5px var(--line), 0 6px 22px rgba(20,12,4,.10); transition: background .8s, color .8s }
-#takes { top: max(10px, env(safe-area-inset-top)); padding: 3px; border-radius: 13px }
-#takes button { color: var(--soft) }
-#takes button[aria-pressed=true] { background: var(--on); color: var(--ink); font-weight: 600 }
-#tray { bottom: max(12px, env(safe-area-inset-bottom)); padding: 4px 6px; border-radius: 15px; gap: 4px }
-.set { display: flex; align-items: center }
-.set + .set, #closer, #more, #adjust { position: relative }
-#tray > * + * { margin-left: 5px }
-output { font-variant-numeric: tabular-nums; text-align: center }
-#where { min-width: 104px } #size { min-width: 24px; color: var(--soft) }
-#prev, #next { font-size: 21px; padding: 0 11px 3px } #bigger { font: 21px "Tinct Garamond", serif } #smaller { font: 21px "Tinct Garamond", serif } #smaller small { font-size: 15px }
-#closer { min-width: 96px }
-#more { display: none }
-#adjust { gap: 18px; padding: 0 12px 0 8px }
-#adjust label { display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap }
-#adjust span { font-weight: 400; color: var(--soft); font-size: 13px }
-input[type=range] { width: 104px; height: 30px; margin: 0; accent-color: var(--accent); cursor: pointer }
-#hint { position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); margin: 0; padding: 9px 16px; border-radius: 12px; background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 6px 22px rgba(20,12,4,.12); width: max-content; max-width: calc(100vw - 32px); text-align: center; pointer-events: none; animation: hint 9s 2.8s both }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; display: block }
+svg .tri, svg .two { fill: currentColor; stroke: none } .two { display: none } .playing .two { display: block } .playing .tri { display: none }
+input[type=range] { height: 30px; margin: 0; accent-color: var(--accent); cursor: pointer; min-width: 0 }
+
+#bar { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; height: 48px; display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding: 0 14px; pointer-events: none }
+#bar p { position: absolute; left: 50%; transform: translateX(-50%); font: 17px "Tinct Garamond", serif; white-space: nowrap } #bar b { font-weight: 400 } #bar i { color: var(--soft); margin-left: 8px }
+#bar button { pointer-events: auto; min-width: 42px } #aa { font: 19px "Tinct Garamond", serif } #aa[aria-expanded=true] { background: var(--on) }
+#foot { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums }
+.reading #foot { display: none }
+.turn { position: fixed; top: 50%; margin-top: -32px; height: 64px; width: 30px; padding: 0 0 4px; font: 26px/1 system-ui, sans-serif; color: var(--soft) } #prev { left: 3px } #next { right: 3px }
+
+#panel { z-index: 3; position: fixed; top: calc(48px + env(safe-area-inset-top)); right: 10px; width: 308px; max-height: calc(100vh - 60px); overflow: auto; padding: 14px 16px 10px; border-radius: 14px; background: var(--glass); box-shadow: 0 0 0 .5px var(--line), 0 12px 36px rgba(20,12,4,.22) }
+#panel header { display: flex; justify-content: space-between; align-items: center; margin: -6px -8px 4px 0 } #panel h3 { font: 20px "Tinct Garamond", serif } .x { font-size: 20px; font-weight: 300; padding: 0 11px }
+#panel h4 { font-size: 13px; font-weight: 600; margin: 12px 0 7px }
+.lights { display: grid; grid-template-columns: 1fr 1fr; gap: 10px } .lights button { padding: 0 0 6px; height: auto; font-size: 13px; border-radius: 10px; color: var(--soft) } .lights [aria-pressed=true] { color: var(--ink); font-weight: 600 }
+.sw { display: block; height: 66px; border-radius: 9px; margin-bottom: 6px } [aria-pressed=true] .sw { box-shadow: 0 0 0 2px var(--accent) }
+.sw.window { background: linear-gradient(112deg, transparent 30%, rgba(255,253,244,.95) 31% 45%, rgba(190,178,158,.35) 46% 48%, rgba(255,253,244,.95) 49% 63%, transparent 64%), #d3cabb } .sw.lamp { background: radial-gradient(circle at 34% 30%, #ffdf9f, #d08f48 26%, #6b3f22 58%, #2a180e) }
+.row { display: flex; align-items: center; gap: 8px; min-height: 38px } .row span { min-width: 74px } .row small { color: var(--soft); font-size: 13px; white-space: nowrap } .row input { flex: 1; width: 60px }
+.size small { font: 15px "Tinct Garamond", serif; color: var(--ink) } .size .big { font-size: 25px }
+details { margin-top: 10px; border-top: 1px solid var(--line) } summary { cursor: pointer; padding: 11px 0; font-weight: 600; font-size: 13px } details .row span { min-width: 26px }
+#restore { display: block; margin: 0 auto; color: var(--soft); font-size: 13px }
+
+#pill, #card { z-index: 2; position: fixed; left: 0; top: 0; background: var(--card); color: var(--cardink); --on: rgba(42,38,32,.08); --accent: #1f4a5c; color-scheme: light; box-shadow: 0 0 0 .5px rgba(40,28,12,.16), calc(var(--sx) * .25) calc(var(--sy) * .25) 5px rgba(34,20,8,.16), var(--sx) var(--sy) 30px rgba(34,20,8,.26) }
+#pill { display: flex; align-items: center; padding: 4px; border-radius: 13px; font-weight: 500; animation: in .16s } #pill button { padding: 0 11px } #pill hr { width: 1px; height: 22px; border: 0; margin: 0 4px; background: rgba(40,28,12,.16) } #pill .ink { stroke: #e5bd3a; stroke-width: 2.6 } #mark[aria-pressed=true] { background: rgba(250,214,74,.4) }
+@keyframes in { from { opacity: 0 } }
+#card { width: 420px; max-width: calc(100vw - 24px); border-radius: 4px; padding: 10px 20px 16px; display: flex; flex-direction: column; animation: in .2s }
+#card::before { content: ""; position: absolute; left: var(--tip); top: -6px; width: 13px; height: 13px; margin-left: -6px; background: var(--card); transform: rotate(45deg) } #card[data-side=above]::before { top: auto; bottom: -6px }
+#card header { display: flex; align-items: center; justify-content: space-between; margin: 0 -12px 2px 0 } #card h3 { font: italic 18px "Tinct Garamond", serif; color: var(--cardsoft) }
+#card .body { overflow: auto; min-height: 0; margin: 0 -8px; padding: 3px 8px } #card p { font: 19px/1.46 "Tinct Garamond", serif; text-wrap: pretty } #card form + p { margin-top: 10px }
+#card input, #card textarea { width: 100%; font: 19px/1.4 "Tinct Garamond", serif; color: inherit; background: rgba(40,28,12,.045); border: 0; border-radius: 6px; padding: 8px 11px; resize: none; display: block } #card ::placeholder { color: var(--cardsoft) }
+#card .row { justify-content: flex-end; margin-top: 8px } .done { background: #1f4a5c; color: #fff } .done:hover { background: #18394a }
+
+#voice { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(760px, calc(100vw - 20px)); display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 11px; color: #efe4d0; background: linear-gradient(rgba(16,14,12,.80), rgba(16,14,12,.88)), url(assets/leather-grain.webp) 0 0 / 260px; box-shadow: 0 6px 20px rgba(20,12,4,.28), inset 0 1px 0 rgba(255,240,214,.10); --on: rgba(239,228,208,.13); --accent: #e0bd7c; color-scheme: dark }
+#voice input { flex: 1 } #voice .who { font-size: 13px; opacity: .78; margin: 0 8px; white-space: nowrap } #time { font-size: 13px; font-variant-numeric: tabular-nums; opacity: .8; margin: 0 6px; white-space: nowrap } #voice button { padding: 0 9px; font-variant-numeric: tabular-nums } #go { background: #efe4d0; color: #17130f; border-radius: 50%; width: 36px } #follow { color: var(--accent) }
+
+#tell { position: fixed; left: 50%; top: 58px; transform: translateX(-50%); padding: 7px 15px; border-radius: 10px; background: var(--glass); box-shadow: 0 4px 18px rgba(20,12,4,.16); pointer-events: none; opacity: 0; transition: opacity .25s; font-variant-numeric: tabular-nums; white-space: nowrap } #tell.on { opacity: 1 }
+#hint { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); padding: 11px 18px; border-radius: 12px; background: var(--glass); box-shadow: 0 6px 22px rgba(20,12,4,.14); width: max-content; max-width: calc(100vw - 32px); text-align: center; pointer-events: none; animation: hint 11s 2.8s both; line-height: 1.55 }
 #hint.gone { opacity: 0; animation: none; transition: opacity .3s }
 .finger { display: none }
-@media (hover: none) { .mouse { display: none } .finger { display: inline } }
+@media (hover: none) { .mouse { display: none } .finger { display: inline } .turn { display: none } button { min-height: 42px } }
 @keyframes hint { 0% { opacity: 0 } 7%, 90% { opacity: 1 } 100% { opacity: 0 } }
 #fail { position: fixed; inset: 40% 24px auto; text-align: center; font-size: 17px }
-.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-@media (max-width: 1080px) {
-  #more { display: block }
-  #adjust { position: absolute; right: 0; bottom: calc(100% + 10px); margin: 0 !important; padding: 12px 16px; flex-direction: column; align-items: stretch; gap: 6px; border-radius: 15px; background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 0 0 .5px var(--line), 0 8px 26px rgba(20,12,4,.16); visibility: hidden; opacity: 0; transition: opacity .2s, visibility .2s }
-  #adjust.open { visibility: visible; opacity: 1 }
-  #adjust label { justify-content: space-between } #adjust input { width: 150px }
+@media (max-width: 760px) { .turn { display: none } #voice .who { display: none } }
+@media (max-width: 600px) {
+  #bar { padding: 0 6px } #bar p { left: 16px; transform: none }
+  #panel { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px }
+  #card { top: auto; bottom: 0; width: 100%; max-width: none; max-height: 56vh !important; border-radius: 16px 16px 0 0; padding: 12px 20px max(20px, env(safe-area-inset-bottom)) } #card::before { display: none }
+  #pill button { padding: 0 9px } #back, #on { display: none }
 }
-@media (max-width: 560px) {
-  #takes button { padding: 0 11px; font-size: 13.5px; min-height: 40px }
-  #tray { width: calc(100vw - 16px); justify-content: space-between; padding: 3px 4px; gap: 0; font-size: 13px }
-  #tray > * + * { margin-left: 0 } #tray button { padding: 0 8px; min-height: 44px } #where { min-width: 64px } #closer { min-width: 0 } #size { display: none }
-  #more { font-size: 0 } #more::after { content: "Tilt"; font-size: 13px }
-}
-@media (prefers-reduced-motion: reduce) { #hint { animation: none } * { transition: none !important } }
+@media (prefers-reduced-motion: reduce) { #hint, #pill, #card { animation: none } * { transition: none !important } }
