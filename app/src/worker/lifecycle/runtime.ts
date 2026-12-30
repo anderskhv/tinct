@@ -25,6 +25,8 @@
  *   send path: Brevo, the production sender, the personal unsubscribe link,
  *   the logged send. Once each (the log), so the owner is not sent it again
  *   by the real send.
+ *   "trial-ending" in the list sends the owner one trial-ending notice with
+ *   their own values and a working Stay on Free link (engine.ts runOwnerTrialTest).
  * - LIFECYCLE_ANNOUNCE = "new-design-2026-12": the real send to every account
  *   (engine.ts announcementRecipients), and only when the campaign's template
  *   is also in LIFECYCLE_ALLOWED_TEMPLATES. Not held by LIFECYCLE_TEST_GATE,
@@ -36,7 +38,7 @@ import type { ReaderPositionCoordinator } from '../readerPositionCoordinator'
 import type { RecapPreparationCoordinator } from '../recapPreparationCoordinator'
 import { isLifecycleTestRecipient, lifecycleTemplateAllowed, sendEmail, LIFECYCLE_TEST_GATE } from '../routes/emails'
 import type { Acclaim } from './nextBook'
-import { announcementCampaign, announceCampaignOpen, runAnnouncement, runLifecycleSweep, runWelcomeSweep, WELCOME_WINDOW_MS, type CatalogueEntry, type LifecycleDeps, type PreparedRecap, type Profile } from './engine'
+import { announcementCampaign, announceCampaignOpen, runAnnouncement, runOwnerTrialTest, runLifecycleSweep, runWelcomeSweep, WELCOME_WINDOW_MS, type CatalogueEntry, type LifecycleDeps, type PreparedRecap, type Profile } from './engine'
 import type { LogRow } from './rules'
 import { isBookRemoved } from '../../data/editionAvailability'
 
@@ -250,6 +252,8 @@ export function configured(env: LifecycleEnv): boolean {
 export async function runLifecycleCron(env: LifecycleEnv, scheduledTime: number, now: () => number = Date.now): Promise<void> {
   if (!lifecycleEmailsOn(env) || !configured(env)) return
   const deps = createLifecycleDeps(env, now)
+  // Replies to the trial notices reach Anders (Reply-To; LIFECYCLE_REPLY_TO is not set in production).
+  if (!deps.replyTo) deps.replyTo = (await ownerProfile(env))?.email ?? null
   const welcome = await runWelcomeSweep(deps, await lifecycleProfiles(env, { createdSince: new Date(now() - WELCOME_WINDOW_MS).toISOString() }))
   console.log(JSON.stringify({ event: 'lifecycle_welcome', sent: welcome.sent.length, skipped: welcome.skipped }))
   if (new Date(scheduledTime).getUTCMinutes() < 10) {
@@ -273,6 +277,13 @@ export async function runAnnouncementCron(env: LifecycleEnv, now: () => number =
   const owner = await ownerProfile(env)
   const replyTo = env.LIFECYCLE_REPLY_TO || owner?.email || null
   for (const campaign of campaignList(env.LIFECYCLE_OWNER_TEST)) {
+    if (campaign === 'trial-ending') {
+      if (!owner) { console.log(JSON.stringify({ event: 'lifecycle_owner_test', campaign, skipped: 'no-single-owner' })); continue }
+      const ownerEmail = owner.email!.trim().toLowerCase()
+      const result = await runOwnerTrialTest({ ...createLifecycleDeps(env, now), replyTo, isRecipientAllowed: (email: string) => email.trim().toLowerCase() === ownerEmail, templateAllowed: () => true }, owner)
+      console.log(JSON.stringify({ event: 'lifecycle_owner_test', campaign, sent: result.sent.length, at: result.sent.length ? new Date(now()).toISOString() : undefined, skipped: result.skipped }))
+      continue
+    }
     if (!announceCampaignOpen(campaign, now())) { console.log(JSON.stringify({ event: 'lifecycle_owner_test', campaign, skipped: 'campaign-closed' })); continue }
     if (!owner) { console.log(JSON.stringify({ event: 'lifecycle_owner_test', campaign, skipped: 'no-single-owner' })); continue }
     // Only the owner can receive it, so it needs no allowlist entry.

@@ -7,12 +7,15 @@
  * - unsubscribe: { p: 'u', u: userId } — never expires (old emails keep working);
  * - confirm:     { p: 'c', u: userId, e: first 16 hex of SHA-256(email), x: expiry ms }
  *   — bound to the address it was sent to, valid 30 days.
+ * - stay-free:   { p: 's', u: userId, x: expiry ms } — "Stay on Free" from the
+ *   trial-ending notice (routes/stayFree.ts), valid 60 days.
  */
 
 export const EMAIL_ORIGIN = 'https://tinct.app'
 export const CONFIRM_TTL_MS = 30 * 24 * 3600 * 1000
+export const STAY_FREE_TTL_MS = 60 * 24 * 3600 * 1000
 
-type Purpose = 'u' | 'c'
+type Purpose = 'u' | 'c' | 's'
 export interface LinkPayload { p: Purpose; u: string; e?: string; x?: number }
 
 const encoder = new TextEncoder()
@@ -61,6 +64,7 @@ export async function verifyLink(secret: string, token: string | null | undefine
   try { payload = JSON.parse(new TextDecoder().decode(raw)) } catch { return null }
   if (!payload || payload.p !== purpose || typeof payload.u !== 'string' || !/^[0-9a-f-]{36}$/i.test(payload.u)) return null
   if (purpose === 'c' && (typeof payload.x !== 'number' || payload.x < now || typeof payload.e !== 'string')) return null
+  if (purpose === 's' && (typeof payload.x !== 'number' || payload.x < now)) return null
   return payload
 }
 
@@ -70,6 +74,10 @@ export async function unsubscribeUrl(secret: string, userId: string): Promise<st
 
 export async function confirmUrl(secret: string, userId: string, email: string, now = Date.now()): Promise<string> {
   return `${EMAIL_ORIGIN}/confirm?t=${await signLink(secret, { p: 'c', u: userId, e: await emailHash(email), x: now + CONFIRM_TTL_MS })}`
+}
+
+export async function stayFreeUrl(secret: string, userId: string, now = Date.now()): Promise<string> {
+  return `${EMAIL_ORIGIN}/stay-free?t=${await signLink(secret, { p: 's', u: userId, x: now + STAY_FREE_TTL_MS })}`
 }
 
 /** Gmail/Yahoo bulk-sender headers (RFC 2369 + RFC 8058 one-click). */

@@ -223,7 +223,7 @@ describe('privacy: retention', () => {
   const privacyText = text(privacy)
   // The change history is kept for one month since 22 Oct 2026 (Disk IO; routes/retention.ts AUDIT_RETENTION_MONTHS).
   it('says the email send record is deleted after 24 months like analytics, and the reader-data change history after one month', () => {
-    expect(privacyText).toContain('Account and reading data are kept for as long as your account exists. Analytics events, usage records and the record of the emails we have sent you are kept for 24 months, and the history of changes to your reading data for one month; then they are deleted automatically.')
+    expect(privacyText).toContain('Account and reading data are kept for as long as your account exists. Analytics events, usage records and the record of the emails we have sent you (with your answer to a notice, such as choosing to stay on Free) are kept for 24 months, and the history of changes to your reading data for one month; then they are deleted automatically.')
     expect(privacyText).not.toContain('Analytics events and usage records are kept for 24 months')
     expect(privacyText).not.toContain('the history of changes to your reading data are kept for 24 months')
   })

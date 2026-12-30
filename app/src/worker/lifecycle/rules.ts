@@ -103,8 +103,23 @@ export function readRecently(facts: Pick<ReaderFacts, 'lastReadAt'>, now: number
   return facts.lastReadAt !== null && now - facts.lastReadAt < QUIET_READER_MS
 }
 
-export function sentWithinFrequency(log: LogRow[], now: number): boolean {
-  return log.some(row => now - sentAt(row) < FREQUENCY_MS)
+/** The reader's "Stay on Free" choice (routes/stayFree.ts): a row in the send log that is not an email. */
+export const STAY_FREE_KEY = 'stay-free:-'
+const NOT_EMAILS: ReadonlySet<string> = new Set([STAY_FREE_KEY])
+
+/** An announcement's row (`announce:<campaign>`). */
+export function isAnnouncementRow(row: Pick<LogRow, 'dedupe_key'>): boolean {
+  return row.dedupe_key.startsWith('announce:')
+}
+
+/**
+ * "At most one lifecycle email every 3 days": the rows that are emails sent
+ * within FREQUENCY_MS. `exceptAnnouncements`: an announcement does not hold
+ * back the trial-ending notice (Anders, 30 Dec 2026: the new-design email
+ * goes out days before the first warnings).
+ */
+export function sentWithinFrequency(log: LogRow[], now: number, options: { exceptAnnouncements?: boolean } = {}): boolean {
+  return log.some(row => !NOT_EMAILS.has(row.dedupe_key) && !(options.exceptAnnouncements && isAnnouncementRow(row)) && now - sentAt(row) < FREQUENCY_MS)
 }
 
 export function alreadySent(log: LogRow[], dedupeKey: string): boolean {
@@ -158,6 +173,8 @@ export function extendedTrialAccount(facts: Pick<ReaderFacts, 'createdAt'>, now:
 
 export function planTrialNotice(facts: ReaderFacts, now: number): TrialPlan | null {
   if (facts.subscribed || facts.lifetime) return null
+  // Chose "Stay on Free": no further trial notice.
+  if (alreadySent(facts.log, STAY_FREE_KEY)) return null
   const ends = freePremiumEndsAt(facts, now)
   if (ends !== null && now >= ends - FREE_PREMIUM_ENDING_MS && now < ends - FREE_PREMIUM_ENDING_LAST_MS) {
     return alreadySent(facts.log, 'trial-ending:-') ? null : { template: 'trial-ending', dedupeKey: 'trial-ending:-' }
@@ -239,11 +256,12 @@ export type Suppressed = 'quiet-hours' | 'frequency' | 'none-due' | 'no-consent'
 /** One sweep's decision for one reader: at most one email. */
 export function planLifecycle(facts: ReaderFacts, now: number, switches: { trialNotices: boolean }): LifecyclePlan | { kind: 'skip'; reason: Suppressed } {
   if (inQuietHours(now, facts.timeZone)) return { kind: 'skip', reason: 'quiet-hours' }
-  if (sentWithinFrequency(facts.log, now)) return { kind: 'skip', reason: 'frequency' }
+  // The trial-ending notice is held by earlier emails, but not by an announcement.
   if (switches.trialNotices) {
     const trial = planTrialNotice(facts, now)
-    if (trial) return { kind: 'trial', plan: trial }
+    if (trial && !sentWithinFrequency(facts.log, now, { exceptAnnouncements: trial.template === 'trial-ending' })) return { kind: 'trial', plan: trial }
   }
+  if (sentWithinFrequency(facts.log, now)) return { kind: 'skip', reason: 'frequency' }
   if (!mayReceiveOptIn(facts)) return { kind: 'skip', reason: 'no-consent' }
   if (readRecently(facts, now)) return { kind: 'skip', reason: 'read-recently' }
   const candidates = readingCandidates(facts, now)

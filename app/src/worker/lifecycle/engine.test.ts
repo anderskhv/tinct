@@ -236,9 +236,17 @@ describe('lifecycle sweep', () => {
     const mail = await run(january())
     expect(mail).toHaveLength(1)
     expect(mail[0].subject).toBe('Your free Premium ends on 4 January')
-    expect(mail[0].text).toContain('On 4 January you continue on Free, and nothing is charged.')
+    // Two choices (Anders, 30 Dec 2026): Stay on Free (a signed personal link) and Keep Premium.
+    expect(mail[0].text).toContain('Would you like to stay on Free or keep Premium? If you don\'t choose, you\'ll simply move to Free, and nothing is charged.')
     expect(mail[0].text).toContain('billing would start on 4 January.')
+    expect(mail[0].text).toContain('If you like Premium but can\'t afford it right now, email me and we\'ll find a solution.')
     expect(mail[0].html).toContain('https://tinct.app/sign-in?mode=account')
+    const stay = /https:\/\/tinct\.app\/stay-free\?t=([A-Za-z0-9_.-]+)/.exec(mail[0].text)
+    expect(stay).not.toBeNull()
+    expect((await verifyLink(SECRET, stay![1], 's', at))?.u).toBe(UID)
+    expect(mail[0].html).toContain(`href="${stay![0]}"`)
+    expect(mail[0].html.indexOf('>Stay on Free<')).toBeLessThan(mail[0].html.indexOf('>Keep Premium<'))
+    expect(mail[0].replyTo).toBe('reply@example.com')
     // "This month" is the last 30 days, not everything since sign-up.
     expect(new Set(since)).toEqual(new Set(['2026-12-01']))
     // The October first-month grant left 'canceled' with a past end: still free Premium until 4 January.

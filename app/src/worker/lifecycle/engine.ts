@@ -17,7 +17,7 @@ import { isLifecycleTestAddress } from '../routes/emails'
 import { EMAIL_ART_BOOK_IDS } from './emailArt.generated'
 import { chooseNextBook, type Acclaim, type CatalogueBook } from './nextBook'
 import { renderEmail, TemplateFillError, type EmailVars, type RenderedEmail } from './render'
-import { confirmUrl, EMAIL_ORIGIN, unsubscribeHeaders, unsubscribeUrl } from './links'
+import { confirmUrl, EMAIL_ORIGIN, stayFreeUrl, unsubscribeHeaders, unsubscribeUrl } from './links'
 import {
   DAY,
   DEFAULT_TIME_ZONE,
@@ -360,14 +360,40 @@ async function sendTrialNotice(deps: LifecycleDeps, facts: ReaderFacts, template
     const ends = freePremiumEndsAt(facts, now)
     if (ends === null) return false
     const date = localDate(ends, facts.timeZone)
+    // "Stay on Free" (routes/stayFree.ts) needs a signed personal link: none without the secret.
+    if (!deps.linkSecret) { count(result, 'no-link-secret'); return false }
     // "This month": the last 30 days, also for an account whose free time was longer.
     const since = new Date(Math.max(facts.createdAt, now - 30 * DAY)).toISOString().slice(0, 10)
-    Object.assign(vars, { subject: `Your free Premium ends on ${date}`, trial_end_date: date, month_summary: monthSummary(await deps.readingTime(facts.userId, since), catalogue) })
+    Object.assign(vars, {
+      subject: `Your free Premium ends on ${date}`,
+      trial_end_date: date,
+      month_summary: monthSummary(await deps.readingTime(facts.userId, since), catalogue),
+      stay_free_url: await stayFreeUrl(deps.linkSecret, facts.userId, now),
+    })
   } else {
     vars.subject = 'Your free month has ended'
   }
   return deliver(deps, facts, template, vars, { book_id: null, dedupe_key: dedupeKey }, result)
 }
+
+/**
+ * The owner's test of the trial-ending notice (runtime.ts LIFECYCLE_OWNER_TEST
+ * "trial-ending"): the real email with the owner's own values (end date,
+ * month summary, a working Stay on Free link), once, under its own key so
+ * the owner's real notice is not taken by it.
+ */
+export async function runOwnerTrialTest(deps: LifecycleDeps, owner: Profile): Promise<SweepResult> {
+  const result: SweepResult = { considered: 0, sent: [], skipped: {} }
+  if (!owner.email) { count(result, 'no-email'); return result }
+  const log = await deps.log(owner.id)
+  if (log === null) { count(result, 'no-log-table'); return result }
+  if (log.some(row => row.dedupe_key === OWNER_TRIAL_TEST_KEY)) { count(result, 'already-sent'); return result }
+  result.considered++
+  const catalogue = await deps.catalogue()
+  await sendTrialNotice(deps, readerFacts(owner, null, catalogue, log, deps.now()), 'trial-ending', OWNER_TRIAL_TEST_KEY, catalogue, result)
+  return result
+}
+export const OWNER_TRIAL_TEST_KEY = 'owner-test:trial-ending'
 
 // ---------------------------------------------------------------- sweeps ----
 
