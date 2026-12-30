@@ -302,7 +302,12 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
     const host = hostRef.current
     if (!host) return
     const chapter = chapterAtReadingLine(blocks(), host.scrollTop + lineOffset(host)) ?? liveRef.current
-    const first = wordsOf(chapter).viewport(host.scrollTop, host.clientHeight).first
+    const words = wordsOf(chapter)
+    const landed = visibleRef.current
+    const restored = nrSheet && holdLanding.current && chapter === liveRef.current
+      && (landed.paragraphIndex || landed.wordIndex) && host.closest('[data-margin-room="tablet-portrait"]')
+      ? words.find(landed) : undefined
+    const first = restored ?? words.viewport(host.scrollTop, host.clientHeight).first
     // At a chapter's opening its top is held, not its first word: the new reader's own chapter head can arrive after the
     // page has landed and is shorter, and holding the word left the end of the chapter before on the screen, which the
     // next scroll then saved as the place (28 Dec 2026).

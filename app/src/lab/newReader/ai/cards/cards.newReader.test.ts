@@ -7,6 +7,14 @@ const line = (left: number, top: number, right: number, bottom: number) => ({ le
 const block = line(770, 167, 1302, 752)
 
 describe('nrPagePlace (rule 5.6, M-14)', () => {
+  it('keeps the field above the keyboard even when the keyboard covers the passage', () => {
+    const passage = line(100, 873, 310, 899)
+    const input = { first: passage, last: passage, pointAt: 160, block: line(95, 56, 715, 986), head: 62, foot: 383, width: 400, height: 196 }
+    const placed = nrPagePlace({ ...input, openedSide: 'above' })
+    expect(placed.top + input.height).toBe(input.foot)
+    const panned = nrPagePlace({ ...input, head: 925, foot: 1246, openedSide: 'below' })
+    expect(panned.top).toBe(925)
+  })
   it('keeps the right edge and close button on a narrow spread without detaching the arrow', () => {
     const placed = nrPassageTip(514, 460, line(522, 113, 882, 651), line(522, 465, 824, 487), null, 960)
     expect(placed.left + 460).toBe(948)

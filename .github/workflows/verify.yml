@@ -1070,7 +1070,17 @@ jobs:
       # page that stays, nothing under the page is another shade.
       - name: The phone's last lines stay through a turn; the foot is the page's paper
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        # WebKit too (29 Dec 2026): the last-line slips reach Anders on Safari, and this ran Chromium alone.
+        env:
+          TINCT_PHONE_WEBKIT: '1'
         run: node scripts/check-new-reader-phone-lastline.mjs
+      # Anders, 29 Dec 2026, iPhone, Tinct from the Home Screen only: a turning page showed two lines more than the page
+      # that stood still. As a web app the bottom safe-area inset is 34 px and every earlier phone check had it 0. Real
+      # insets (DevTools in Chromium, the built CSS's env() written out in WebKit), 393/430/375 wide and Safari itself;
+      # a novel, Genesis and a made-up converted PDF: the leaf is the page, nothing cut or clipped, no word lost or twice.
+      - name: The phone's last lines stay through a turn as a Home Screen web app (Chromium and WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: node scripts/check-new-reader-phone-standalone.mjs --out artifacts/new-reader/phone-standalone
       # Owner, 11 Dec 2026, on a real iPhone: "you can't highlight across a page boundary" (DESIGN-RULES.md 11.4a).
       - name: A phone highlight runs across a page boundary as one range (11.4a)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
@@ -1121,6 +1131,12 @@ jobs:
       - name: On a phone held sideways the browser selects none of the book's words, so iOS lays no menu over the bar
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-sideways-own-selection.mjs
+      # Owner, Anders, 28 Dec 2026 ("agree to (3) being the right one"): on an upright iPad in Scroll a library or
+      # converted book's page stands centred; notes are numbers beside the text, cards open over it and the text never
+      # rewraps; Summary's field stays over the keyboard; Catch me up opens its card. Chromium and WebKit, iPad profile.
+      - name: An upright iPad centres the Scroll page, with note numbers beside it and cards over it
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        run: node scripts/check-new-reader-ipad-scroll.mjs
       # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
       # From...' and then more space for chapter". At 390, 360, 340 and 308 px, lit and quiet, the chapter reads whole and the title
       # gives way, nothing overlaps and nothing moves between lit and quiet (DESIGN-RULES.md 7.1).

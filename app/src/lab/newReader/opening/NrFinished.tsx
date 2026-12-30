@@ -97,7 +97,9 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
     ref.current?.querySelector<HTMLElement>('[data-primary]')?.focus({ preventScroll: true })
   }, [view])
   useEffect(() => {
+    // Outlines follow the keyboard only: not the focus placed on open or after a view change, and not a tap.
     const key = (event: KeyboardEvent) => {
+      if (!['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) ref.current?.setAttribute('data-keys', '')
       if (event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab') return
       if (['Escape', 'ArrowLeft', 'PageUp', 'k'].includes(event.key)) { event.preventDefault(); back() }
       event.stopImmediatePropagation()
@@ -114,9 +116,12 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
     { value: figures.days, name: t('nr.end.days'), show: figures.days > 1 },
     { value: figures.highlights, name: t(figures.highlights === 1 ? 'nr.end.oneMark' : 'nr.end.marked'), show: figures.highlights > 0 },
     { value: figures.notes, name: t(figures.notes === 1 ? 'nr.end.oneNote' : 'nr.end.noted'), show: figures.notes > 0 },
+    { value: recap.questions, name: t(recap.questions === 1 ? 'nr.end.oneAsked' : 'nr.end.asked'), show: recap.questions > 0 },
+    { value: recap.cards, name: t(recap.cards === 1 ? 'nr.end.oneSavedCard' : 'nr.end.savedCards'), show: recap.cards > 0 },
   ].filter(s => s.show)
   return <dialog ref={ref} className="nr-finished" aria-label={label}
-    onCancel={e => { e.preventDefault(); back() }} onClick={e => e.stopPropagation()}>
+    onCancel={e => { e.preventDefault(); back() }} onClick={e => e.stopPropagation()}
+    onPointerDown={e => e.currentTarget.removeAttribute('data-keys')}>
     <div className={`nr-finish-stage${reading ? ' is-recap' : ''}`} key={view}>
       {scroll && !next ? <div className="nr-finish-roll"><i>{title}</i></div> :
         <div className="nr-finish-cover">{cover && failedImage !== cover ? <img src={cover} alt={label} onError={() => setFailedImage(cover)} /> : <i>{label}</i>}</div>}
@@ -143,7 +148,6 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
           {day && <time dateTime={day}>{endDate(day, lang, true)}</time>}
           {stats.length > 0 && <dl>{stats.map(s => <div key={s.name}><dt>{s.name}</dt><dd>{s.value}</dd></div>)}</dl>}
           <div className="nr-finish-reflect">
-            {counts && <div className="nr-finish-total">{counts}</div>}
             {recap.moments.length ? <button type="button" onClick={() => setView('recap')}>{t('nr.end.recap')}</button>
               : (counts || figures.notes > 0 || figures.highlights > 0) && <button type="button" onClick={openNotebook}>{t('nr.end.review')}</button>}
             <button type="button" onClick={e => { const box = e.currentTarget.getBoundingClientRect(); onDismiss(); actions.onNote(box) }}>{t('nr.end.noteFinal')}</button>

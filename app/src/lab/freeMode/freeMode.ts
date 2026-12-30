@@ -178,7 +178,7 @@ export function otherFreeModeEdition(key: string, modern: FreeModeModernEdition 
  *   Profile: the sign-up sheet, which returns to this address.
  * No counter and no selling line.
  */
-export function freeModeMenuRows(ref: FreeModeRef | null = FREE_MODE_REF, language?: string, lang: LanguageCode = 'en'): LabSuperMenuRow[] {
+export function freeModeMenuRows(ref: FreeModeRef | null = FREE_MODE_REF, language = false, lang: LanguageCode = 'en'): LabSuperMenuRow[] {
   const normal = labSuperMenuRows({ phone: true, summarize: true, language, lang })
   const row = (id: LabSuperMenuId, change: Partial<LabSuperMenuRow> = {}): LabSuperMenuRow => {
     const own = { ...normal.find(item => item.id === id)! }
@@ -189,7 +189,7 @@ export function freeModeMenuRows(ref: FreeModeRef | null = FREE_MODE_REF, langua
     row('summarize', { label: readerText(lang, 'menu.summarizeChapter') }),
     row('catchup'),
     // Sprog, for a reader in a Danish edition (the /nudansk door) or who reads Danish (labLanguageNotice.ts).
-    ...(language !== undefined ? [row('language', { ruleBefore: true })] : []),
+    ...(language ? [row('language', { ruleBefore: true })] : []),
     row('text', { ruleBefore: true }),
     row('editions'),
     row('library', { label: ref ? FREE_MODE_HUB_NAMES[ref] : readerText(lang, 'menu.library'), ruleBefore: true }),

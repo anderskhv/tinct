@@ -66,12 +66,13 @@ export function readingAngleRow(angle: string, lang: LanguageCode = 'en'): LabSu
 /**
  * Sprog (Danish step 1, Anders 1 Dec 2026): the language of Tinct's answers, for readers who read in a language
  * besides English (labLanguageNotice.ts decides who). Its own row with a rule before it, ahead of the settings groups,
- * as on the approved mockup; the detail is the current choice ("Follow the book", "Dansk", "English"). In the menu's
- * own language, as every row (Anders, 28 Dec 2026).
+ * as on the approved mockup. In the menu's own language, as every row (Anders, 28 Dec 2026). The row names only
+ * "Language" (Anders, 29 Dec 2026: "Follow the book" wrapped onto two lines on a phone); the current choice is shown
+ * in its own menu (LabV2Sheet's language layer, NrSettings).
  */
 export const LAB_LANGUAGE_LABEL = 'Language'
-export function languageRow(detail: string, lang: LanguageCode = 'en'): LabSuperMenuRow {
-  return { id: 'language', label: labSuperMenuLabel('language', lang), chevron: true, detail, ruleBefore: true }
+export function languageRow(lang: LanguageCode = 'en'): LabSuperMenuRow {
+  return { id: 'language', label: labSuperMenuLabel('language', lang), chevron: true, ruleBefore: true }
 }
 
 /**
@@ -121,8 +122,8 @@ export function labSuperMenuRows({ phone = false, privateBook = false, ownPdf = 
   phone?: boolean; privateBook?: boolean; ownPdf?: boolean
   /** The reader's interface language (i18n/useReaderCopy.ts): the rows' names. English by default. */
   lang?: LanguageCode
-  /** Sprog's current choice: adds the Sprog row before the settings groups. Absent: no row (an English-only reader). */
-  language?: string
+  /** The reader reads a language besides English: adds the Sprog row before the settings groups. Absent: no row. */
+  language?: boolean
   /** The open book's reading angle ('' for none): adds the Reading angle row after AI settings. Absent: no row. */
   readingAngle?: string
   /**
@@ -145,7 +146,7 @@ export function labSuperMenuRows({ phone = false, privateBook = false, ownPdf = 
   ]
   const withSummary = summarize ? all.flatMap(row => row.id === 'conversation' ? [row, { id: 'summarize' as const, label: labSuperMenuLabel('summarize', lang) }] : [row]) : all
   const withAngle = readingAngle !== undefined ? withSummary.flatMap(row => row.id === 'ai' ? [row, readingAngleRow(readingAngle, lang)] : [row]) : withSummary
-  const withLanguage = language !== undefined ? withAngle.flatMap(row => row.id === 'text' ? [languageRow(language, lang), row] : [row]) : withAngle
+  const withLanguage = language ? withAngle.flatMap(row => row.id === 'text' ? [languageRow(lang), row] : [row]) : withAngle
   const rows = print ? withLanguage : withLanguage.filter(row => row.id !== 'print')
   // A reader's own book (userBook/): Chat, Talk and Catch me up as for any
   // book (2026-10-08; its recap is built from this device's text, one chapter

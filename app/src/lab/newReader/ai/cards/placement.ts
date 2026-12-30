@@ -43,8 +43,8 @@ export function nrPagePlace(input: {
   ahead?: number
 }): NrPagePlace & { max: number } {
   const { first, last, pointAt, block, head = block.top - NR_CARD_REACH, foot, width, height, prefer = 'below', ahead = 0 } = input
-  const belowTop = last.bottom + NR_CARD_GAP
-  const aboveBottom = first.top - NR_CARD_GAP
+  const belowTop = Math.max(head, last.bottom + NR_CARD_GAP)
+  const aboveBottom = Math.min(foot, first.top - NR_CARD_GAP)
   const room = { below: foot - belowTop, above: aboveBottom - head }
   const side = input.openedSide ?? (room[prefer] >= Math.max(height, NR_ANSWER_ROOM)
     ? prefer : room.below >= room.above ? 'below' : 'above')
