@@ -34,7 +34,7 @@ export function NrCatchUpCard({ placement, anchor, onClose, field, thread, ...bo
   const kept = useRef<NrCatchUpProps['seed']>(undefined)
   return <NrAiCard kind="catch-up" placement={placement === 'page' ? 'panel' : placement} label={t('card.catchUp')} mark
     anchor={anchor} width={entries === 0 ? PANEL_WIDTH_HERE : PANEL_WIDTH} onClose={onClose} minimise={placement === 'page' || placement === 'panel'}
-    field={field(() => shown.current)} hold={filling} answerSheet={placement === 'sheet'}>
+    field={field(() => shown.current)} hold={filling && !body.own} loading={filling && !!body.own} answerSheet={placement === 'sheet'}>
     <div className="nr-card-answer is-catch-up" data-testid="nr-card-answer">
       <NrCatchUp {...body} placement={where} onShown={text => { shown.current = text }} onEntries={setEntries}
         seed={kept.current} onStates={states => { kept.current = states }} onFilling={setFilling} />

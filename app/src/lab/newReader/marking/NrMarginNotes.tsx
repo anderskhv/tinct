@@ -129,7 +129,7 @@ const GAP = 8
  * its line move up, those below move down, and are back when it closes (Anders, 24 Dec 2026: "an open note should then
  * push down / up the unopened one"). The open card's own closed line takes no room.
  */
-function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>, scrollHost: HTMLElement | null, fallback = 40, open: { id?: string | null; box: Box | null; above: Set<string> | null } = { box: null, above: null }): Map<string, Placed> {
+function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>, scrollHost: HTMLElement | null, fallback = 40, open: { id?: string | null; box: Box | null; above: Set<string> | null } = { box: null, above: null }, inset = false): Map<string, Placed> {
   const out = new Map<string, Placed>()
   const hostBox = scrollHost?.getBoundingClientRect() ?? null
   const dx = scrollHost && hostBox ? scrollHost.scrollLeft - hostBox.left : 0
@@ -146,7 +146,7 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>,
     const sheet = word.closest<HTMLElement>('[data-testid="nr-sheet"]')?.getBoundingClientRect()
       ?? word.closest<HTMLElement>('[data-testid="nr-text"]')?.getBoundingClientRect()
     if (!sheet) continue
-    const viewLeft = sheet.right + 30
+    const viewLeft = inset ? sheet.right - 36 : sheet.right + 30
     // Full width to 24px from the window's right edge (owner ruling, Anders, 14 Dec 2026).
     const width = Math.max(0, window.innerWidth - 24 - viewLeft)
     const own = line.top + dy - 2
@@ -174,7 +174,7 @@ function place(items: readonly NrMarginNoteItem[], heights: Map<string, number>,
 
 /** `bare`: the phone held sideways has room for the numbers only (F026, F027): each number level with its passage,
  * 30px right of the sheet. */
-export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = false, onMove, onRemove, onFold }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null; /** S4: the open card is a new AI card, not one opened again (F096). */ openNew?: boolean; bare?: boolean
+export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = false, inset = false, onMove, onRemove, onFold }: { items: readonly NrMarginNoteItem[]; onOpen: (id: string) => void; openId?: string | null; /** S4: the open card is a new AI card, not one opened again (F096). */ openNew?: boolean; bare?: boolean; inset?: boolean
   /** Your note dragged by its line (or its number, sideways) and let go over another line of the text (noteDrag). */
   onMove?: (id: string, line: NoteDropLine) => void
   /** An AI line's bin: its card is removed. */
@@ -211,7 +211,7 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
   useLayoutEffect(() => () => light(items[0], false), []) // eslint-disable-line react-hooks/exhaustive-deps
   // Portal into .continuous-reader on desktop margin reader so notes scroll natively 1:1 with the text (zero jumpiness;
   // owner report, Anders, 14 Dec 2026). Sideways phone (`bare`) stays viewport-fixed.
-  const findHost = () => !bare && typeof document !== 'undefined'
+  const findHost = () => (!bare || inset) && typeof document !== 'undefined'
     ? document.querySelector<HTMLElement>('.lab[data-new-reader="1"] .lab-page-wrap[data-nr-surface] .continuous-reader') : null
   const [scrollHost, setScrollHost] = useState<HTMLElement | null>(findHost)
   // The column can mount in the same commit as the scroller (two-page → margin reader): it is not in the document while
@@ -239,7 +239,7 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
       const box = bare ? null : openCardBox(scrollHost)
       const card = box ? openCard() ?? null : null
       const open = { id: openId, box, above: card && sides.current?.card === card ? sides.current.above : null }
-      const got = place(items, heights, scrollHost, bare ? 6 : 40, open)
+      const got = place(items, heights, scrollHost, inset ? 24 : bare ? 6 : 40, open, inset)
       sides.current = card && open.above ? { card, above: open.above } : null
       setPlaced(current => {
         if (current.size === got.size && [...got].every(([id, at]) => { const was = current.get(id); return was && Math.abs(was.top - at.top) < .5 && Math.abs(was.left - at.left) < .5 && Math.abs(was.width - at.width) < .5 && Math.abs(was.height - at.height) < .5 })) return current
@@ -296,7 +296,7 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
       observer?.disconnect()
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, scrollHost, openId])
+  }, [key, scrollHost, openId, bare, inset])
   // While the column is drawn, production's folded rail items give way to it (styles.css).
   useLayoutEffect(() => {
     const root = document.documentElement
@@ -322,6 +322,7 @@ export function NrMarginNotes({ items, onOpen, openId, openNew = false, bare = f
         if (bare) return (
           <button type="button" key={item.id} className={`nr-margin-number is-right is-${item.kind === 'note' ? 'mine' : 'ai'}${openId === item.id ? ' is-open' : ''}${openId === item.id && openNew ? ' is-new' : ''}${covered ? ' is-covered' : ''}`}
             data-testid="nr-margin-number" data-number={item.number} data-kind={item.kind} data-compare={shown ? 'anchored' : undefined} data-anchor={item.id}
+            aria-label={`${item.label} ${item.number}`} aria-expanded={openId === item.id}
             style={at ? { left: at.left, top: at.top + 7 } : { left: 0, top: -9999, visibility: 'hidden' }}
             onPointerDown={drag(item)} onClick={() => onOpen(item.id)}>{item.number}</button>
         )

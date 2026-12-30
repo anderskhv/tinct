@@ -372,7 +372,7 @@ describe('first month Premium labels', () => {
     }
     const early = { created_at: '2026-11-20T09:00:00Z', subscription_status: null }
     expect(await at('2027-01-03T12:00:00Z', early)).toMatchObject({ premium: true, first_month_ended_at: null })
-    expect(await at('2027-01-05T12:00:00Z', early)).toMatchObject({ premium: false, first_month_free_until: null, first_month_ended_at: '2027-01-04T00:00:00.000Z' })
+    expect(await at('2027-01-05T12:00:00Z', early)).toMatchObject({ premium: false, first_month_free_until: null, first_month_ended_at: '2027-01-05T10:00:00.000Z' })
     expect(await at('2027-02-01T12:00:00Z', { created_at: '2026-12-24T09:00:00Z', subscription_status: null })).toMatchObject({ first_month_ended_at: '2027-01-23T09:00:00.000Z' })
     expect(await at('2027-04-05T12:00:00Z', { ...early, subscription_status: 'canceled', period_start: '2027-03-01T00:00:00Z', subscription_period_end: '2027-04-01T00:00:00Z' })).toMatchObject({ premium: false, first_month_ended_at: null })
     expect(await at('2027-01-05T12:00:00Z', { ...early, subscription_status: 'active' })).toMatchObject({ premium: true, first_month_ended_at: null })
@@ -422,7 +422,7 @@ describe('Premium for life by grant (launch readers, 26 Nov 2026)', () => {
 
   it('leaves an account without a grant exactly as before', async () => {
     const { body } = await info({ created_at: '2026-11-25T09:00:00Z', subscription_status: null })
-    expect(body).toMatchObject({ premium: true, lifetime: false, first_month_free_until: '2027-01-04T00:00:00.000Z', intervals: ['month', 'year'] })
+    expect(body).toMatchObject({ premium: true, lifetime: false, first_month_free_until: '2027-01-05T10:00:00.000Z', intervals: ['month', 'year'] })
   })
 
   it('reads the profile without the grant columns before their migration has run', async () => {
@@ -435,7 +435,7 @@ describe('Premium for life by grant (launch readers, 26 Nov 2026)', () => {
       return Response.json(url.includes('user_data?') ? [] : [{ created_at: '2026-11-25T09:00:00Z', subscription_status: null }])
     }))
     const body = await (await handleSubscriptionInfo(new Request('https://tinct.app/api/subscription-info'), { ...stripeEnv, STRIPE_SECRET_KEY: '' }, user)).json()
-    expect(body).toMatchObject({ premium: true, lifetime: false, first_month_free_until: '2027-01-04T00:00:00.000Z' })
+    expect(body).toMatchObject({ premium: true, lifetime: false, first_month_free_until: '2027-01-05T10:00:00.000Z' })
     expect(urls.filter(url => url.includes('/rest/v1/profiles?'))).toHaveLength(2)
   })
 })
@@ -600,8 +600,8 @@ describe('billing starts when free Premium ends', () => {
   const trialEnd = (sent: URLSearchParams[]) => { const value = sent[0]?.get('subscription_data[trial_end]'); return value ? new Date(Number(value) * 1000).toISOString() : null }
 
   it.each([
-    ['extended to 4 January', { created_at: '2026-09-01T10:00:00Z', subscription_status: null }, '2027-01-04T00:00:00.000Z'],
-    ['extended, after the October grant', { created_at: '2026-09-01T10:00:00Z', subscription_status: 'canceled', period_start: '2026-10-26T12:00:00Z', subscription_period_end: '2026-11-25T12:00:00Z' }, '2027-01-04T00:00:00.000Z'],
+    ['extended to 5 January', { created_at: '2026-09-01T10:00:00Z', subscription_status: null }, '2027-01-05T10:00:00.000Z'],
+    ['extended, after the October grant', { created_at: '2026-09-01T10:00:00Z', subscription_status: 'canceled', period_start: '2026-10-26T12:00:00Z', subscription_period_end: '2026-11-25T12:00:00Z' }, '2027-01-05T10:00:00.000Z'],
     ['a sign-up month ending later', { created_at: '2026-12-20T10:00:00Z', subscription_status: null }, '2027-01-19T10:00:00.000Z'],
     ['a sign-up with a fraction of a second, never cut', { created_at: '2026-12-20T10:00:00.400Z', subscription_status: null }, '2027-01-19T10:00:01.000Z'],
   ])('%s: the first charge is set for that day, and the card names the same day', async (_state, profile, end) => {
@@ -616,11 +616,11 @@ describe('billing starts when free Premium ends', () => {
   })
 
   it('in the last two days: Stripe\'s 48 hours, and the card shows that later day', async () => {
-    const at = new Date('2027-01-03T06:00:00Z')
+    const at = new Date('2027-01-04T06:00:00Z')
     const profile = { created_at: '2026-09-01T10:00:00Z', subscription_status: null }
     const { sent } = await checkout({ profile, at })
-    expect(trialEnd(sent)).toBe('2027-01-05T06:10:00.000Z')
-    expect(await info({ profile, at })).toMatchObject({ first_month_free_until: '2027-01-04T00:00:00.000Z', billing_starts_at: '2027-01-05T06:10:00.000Z' })
+    expect(trialEnd(sent)).toBe('2027-01-06T06:10:00.000Z')
+    expect(await info({ profile, at })).toMatchObject({ first_month_free_until: '2027-01-05T10:00:00.000Z', billing_starts_at: '2027-01-06T06:10:00.000Z' })
   })
 
   it('after the free time, or an ended plan: charged at Checkout as before', async () => {
@@ -666,8 +666,8 @@ describe('billing starts when free Premium ends', () => {
     expect(response.status).toBe(200)
     expect(calls.posts).toEqual(['https://api.stripe.com/v1/subscriptions/sub_t'])
     expect(calls.patches).toEqual([{ subscription_status: 'canceled', subscription_period_end: '2027-01-04T00:00:00.000Z' }])
-    // Gone from Stripe: the free time that is left is free Premium again, not a paid plan.
-    expect(await info({ profile: { ...profile, subscription_status: 'canceled' } })).toMatchObject({ premium: true, first_month_free_until: '2027-01-04T00:00:00.000Z' })
+    // Gone from Stripe: the free time that is left is free Premium again, not a paid plan, to 5 January.
+    expect(await info({ profile: { ...profile, subscription_status: 'canceled' } })).toMatchObject({ premium: true, first_month_free_until: '2027-01-05T10:00:00.000Z' })
   })
 
   it('the webhook stores a waiting first charge as active, so Premium never lapses', async () => {

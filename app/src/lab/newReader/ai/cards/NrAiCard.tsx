@@ -41,7 +41,7 @@ import { nrCaretToEnd } from './NrAskField'
 import { NrCardQuiet, nrWaitBegin, nrWaitControl } from './nrWaitMark'
 import { NrStars } from '../states/NrWait'
 import { useSheetFocus } from '../../core/useSheetFocus'
-import { useNrKeyboardSheet } from '../../core/nrKeyboardSheet'
+import { nrWritingRoom, useNrKeyboardSheet, watchWritingRoom } from '../../core/nrKeyboardSheet'
 
 /** The room a card on a page is given when it opens, before its answer is in: the side it opens on must hold an answer. */
 const PAGE_ROOM = NR_ANSWER_ROOM
@@ -187,7 +187,9 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
 }
 
-export function NrAiCard({ answerSheet = false, kind, placement, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, account = null, askFirst = false, asked = 0, waiting = false, hold, loading = false, onShown, onRemove }: NrAiCardProps) {
+export function NrAiCard({ answerSheet = false, kind, placement: surface, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, account = null, askFirst = false, asked = 0, waiting = false, hold, loading = false, onShown, onRemove }: NrAiCardProps) {
+  const centredScroll = surface === 'scroll-page'
+  const placement = centredScroll ? 'page' : surface
   const allowance = useNrAllowance({ signedIn: !!account?.signedIn, getToken: account?.getToken })
   const [folded, setFolded] = useState(false)
   const t = useReaderText()
@@ -208,7 +210,7 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
   // as we decided for mobile"): its loading bar is gone, and the card arrives in the notes column once, complete.
   // Since 25 Dec 2026 only on a page (Anders: "for mobile and scroll I don't think we should have the snakes running
   // around (but only in book) but just instantly load the card"): the phone's sheet and the notes column's card stand at once.
-  const quick = placement === 'sheet' || placement === 'column'
+  const quick = placement === 'sheet' || placement === 'column' || centredScroll
   const risen = useRef(false)
   const held = (waiting || !!hold) && !risen.current && !quick
   if (!held) risen.current = true
@@ -358,8 +360,9 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     // (The book is the pages' painted paper, a sibling of the text: NrSpreadBook.)
     const bookEl = blockEl ? document.querySelector('.lab[data-new-reader="1"] [data-testid="nr-book"]') : null
     const bookBox = bookEl ? bookEl.getBoundingClientRect() : null
-    const foot = Math.min(window.innerHeight - NR_CARD_GAP / 2, bookBox ? bookBox.bottom - NR_CARD_GAP : block.bottom)
-    const head = Math.max(pageTop(), bookBox ? bookBox.top : 0)
+    const room = centredScroll ? nrWritingRoom() : null
+    const foot = room ? room.bottom - NR_CARD_GAP : Math.min(window.innerHeight - NR_CARD_GAP / 2, bookBox ? bookBox.bottom - NR_CARD_GAP : block.bottom)
+    const head = Math.max(pageTop(), room ? room.top + NR_CARD_GAP : bookBox?.top ?? 0)
     // Its height as it would stand: the room it is given is set below.
     const natural = card.classList.contains('is-submitted') && card.closest('[data-nr-layout="spread"]') ? PAGE_ROOM : naturalHeight(card)
     // The side is chosen once, for an answer's room (a card still waiting is measured as tall as a short answer), and
@@ -374,7 +377,20 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
     const next: Place = { left, top, side, arrow, max: natural > max ? max : undefined }
     anchor?.onPlaced?.(side)
     setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - (next.arrow ?? 0)) < .25 && current.max === next.max ? current : next)
-  }, [anchor, placement, width, columnHost, scrollHost])
+  }, [anchor, placement, width, columnHost, scrollHost, centredScroll])
+
+  useLayoutEffect(() => centredScroll ? watchWritingRoom(measure) : undefined, [centredScroll, measure])
+  useLayoutEffect(() => {
+    const card = ref.current
+    if (held || placement !== 'panel' || !card) return
+    const fit = () => {
+      const { top, bottom } = nrWritingRoom()
+      card.style.setProperty('--nr-panel-room', `${bottom - top}px`)
+    }
+    fit()
+    const stop = watchWritingRoom(fit)
+    return () => { stop(); card.style.removeProperty('--nr-panel-room') }
+  }, [placement, held])
 
   // The page under a card on it or a panel card fades (M-15): a flag on the root, not a :has() over the whole reader,
   // which the browser would re-test on every change to the book's pages (S2 review).
@@ -660,7 +676,7 @@ export function NrAiCard({ answerSheet = false, kind, placement, label, mark = t
       {/* The phone's sheet has no ×: it is swiped down, or closed by its scrim and Escape (owner ruling 11 Dec 2026). */}
       {/* In the notes column the card is the PDF reader's margin card (owner, 18 Dec 2026): a – that puts it away, a bin. */}
       {placement !== 'sheet' && <button type="button" className="nr-card-close" data-testid="nr-card-close" aria-label={t('card.close')} onClick={() => close.current()}>{placement === 'column' ? '–' : '×'}</button>}
-      {placement === 'column' && onRemove && <button type="button" className="nr-card-remove" data-testid="nr-card-remove" aria-label={t('nr.sel.remove' as never)} title={t('nr.sel.remove' as never)} onClick={onRemove}>
+      {(placement === 'column' || centredScroll) && onRemove && <button type="button" className="nr-card-remove" data-testid="nr-card-remove" aria-label={t('nr.sel.remove' as never)} title={t('nr.sel.remove' as never)} onClick={onRemove}>
         <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 5h11M7.2 5V3.4h3.6V5M5 5l.8 9.6h6.4L13 5" /></svg>
       </button>}
     </div>

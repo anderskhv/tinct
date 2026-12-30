@@ -18,12 +18,13 @@ import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 import { consumeDismissGesture } from '../../../utils/consumeDismissGesture'
 import { startNoteDrag, type NoteDropLine } from './noteDrag'
-import { useNrKeyboardSheet } from '../core/nrKeyboardSheet'
+import { nrWritingRoom, useNrKeyboardSheet, watchWritingRoom } from '../core/nrKeyboardSheet'
 
 export interface NrNoteCardProps {
   /** Where it opens: under its passage on the spread; in the notes column of the margin reader (full width to right
    * edge, portaled in .continuous-reader so it scrolls 1:1); as a bottom card on the phone (F081). */
   layout?: 'spread' | 'margin' | 'phone'
+  centredScroll?: boolean
   markId: string
   fromNotebook?: boolean
   number: number | null
@@ -177,7 +178,10 @@ export function NrNoteCard(props: NrNoteCardProps) {
         return
       }
       const columns = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="nr-text"]')).filter(column => column.getBoundingClientRect().width > 0)
-      const parts = columns.map(column => Array.from(column.querySelectorAll<HTMLElement>('[data-testid="lab-word"], [data-testid="lab-opening-word"]'))
+      const selector = props.centredScroll
+        ? `[data-chapter="${props.chapterNumber}"] [data-paragraph-index][data-word-index]`
+        : '[data-testid="lab-word"], [data-testid="lab-opening-word"]'
+      const parts = columns.map(column => Array.from(column.querySelectorAll<HTMLElement>(selector))
         .filter(word => Number(word.closest('[data-chapter]')?.getAttribute('data-chapter') ?? props.chapterNumber) === props.chapterNumber
           && inRange(props, Number(word.dataset.paragraphIndex), Number(word.dataset.wordIndex))))
         .map((words, index) => ({ words, column: columns[index] }))
@@ -221,6 +225,19 @@ export function NrNoteCard(props: NrNoteCardProps) {
         return
       }
       const column = part.column.getBoundingClientRect()
+      if (props.centredScroll) {
+        const room = nrWritingRoom()
+        const head = Math.max(room.top, card.closest('.lab')?.querySelector('[data-testid="nr-header"]')?.getBoundingClientRect().bottom ?? 0) + 12
+        const foot = room.bottom - 12
+        card.style.maxHeight = `${foot - head}px`
+        const above = last.bottom + GAP + card.offsetHeight > foot && first.top - head > foot - last.bottom
+        const edge = above ? first : last
+        const top = Math.max(head, Math.min(foot - card.offsetHeight, above ? first.top - GAP - card.offsetHeight : last.bottom + GAP))
+        const left = Math.max(column.left - 8, Math.min(column.right + 8 - CARD_W, edge.left - 32))
+        const arrow = Math.max(12, Math.min(CARD_W - 24, (edge.left + edge.right) / 2 - left - 6))
+        setPlace({ left, top, width: CARD_W, above, arrow })
+        return
+      }
       const middle = column.left + column.width / 2
       const pages = leaves()
       const source = pages.find(leaf => middle >= leaf.left && middle <= leaf.right)
@@ -250,13 +267,21 @@ export function NrNoteCard(props: NrNoteCardProps) {
     let frame = 0
     const schedule = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; at() }) }
     window.addEventListener('resize', schedule)
+    const unwatch = props.centredScroll ? watchWritingRoom(at) : null
+    const scroller = props.centredScroll ? ref.current?.closest('.lab')?.querySelector('.continuous-reader') : null
+    scroller?.addEventListener('scroll', schedule)
     const observer = typeof ResizeObserver === 'function' && ref.current ? new ResizeObserver(schedule) : null
     if (ref.current) observer?.observe(ref.current)
     const host = props.fromMarker && props.layout === 'spread' ? document.querySelector('.nr-margin-numbers') : null
     const markers = host ? new MutationObserver(schedule) : null
     if (host) markers?.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'data-part'] })
-    return () => { markers?.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); observer?.disconnect() }
-  }, [props.markId, props.fromMarker, props.fromNotebook, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord, props.chapterNumber, props.layout, props.clickY, props.spreadPoint, scrollHost])
+    return () => {
+      unwatch?.()
+      scroller?.removeEventListener('scroll', schedule)
+      if (props.centredScroll && ref.current) ref.current.style.maxHeight = ''
+      markers?.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); observer?.disconnect()
+    }
+  }, [props.markId, props.fromMarker, props.fromNotebook, props.part, props.paragraphIndex, props.fromWord, props.endParagraphIndex, props.toWord, props.chapterNumber, props.layout, props.clickY, props.spreadPoint, props.centredScroll, scrollHost])
 
   useEffect(() => {
     const root = document.documentElement

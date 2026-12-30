@@ -144,12 +144,12 @@ describe('the line under the chapter heading', () => {
 })
 
 describe('Sprog in the t menu', () => {
-  it('sits before the settings groups with a rule, its detail the current choice; absent without a language', () => {
+  it('sits before the settings groups with a rule, named only (no detail, Anders 29 Dec 2026); absent without a language', () => {
     for (const phone of [true, false]) {
-      for (const [lang, label, detail] of [['da', 'Sprog', 'Følg bogen'], ['en', 'Language', 'Follow the book']] as const) {
-        const rows = labSuperMenuRows({ phone, language: detail, lang })
+      for (const [lang, label] of [['da', 'Sprog'], ['en', 'Language']] as const) {
+        const rows = labSuperMenuRows({ phone, language: true, lang })
         const at = rows.findIndex(row => row.id === 'language')
-        expect(rows[at]).toEqual({ id: 'language', label, chevron: true, detail, ruleBefore: true })
+        expect(rows[at]).toEqual({ id: 'language', label, chevron: true, ruleBefore: true })
         expect(rows[at + 1].id).toBe('text')
       }
       expect(labSuperMenuRows({ phone }).some(row => row.id === 'language')).toBe(false)
@@ -159,18 +159,19 @@ describe('Sprog in the t menu', () => {
   })
 
   it('free mode (the /nudansk door) keeps it after Catch me up, as the mockup has it', () => {
-    expect(freeModeMenuRows('nudansk', 'Dansk').map(row => [row.id, row.label])).toEqual([
+    expect(freeModeMenuRows('nudansk', true).map(row => [row.id, row.label])).toEqual([
       ['summarize', 'Summarize this chapter'], ['catchup', 'Catch me up'], ['language', 'Language'], ['text', 'Appearance'], ['editions', 'Book settings'],
       ['library', 'Klassikere på nudansk'], ['account', 'Create profile'],
     ])
     expect(freeModeMenuRows('nudansk').some(row => row.id === 'language')).toBe(false)
   })
 
-  it('the menu shows the row and its choice, and selecting it says so', () => {
+  it('the menu shows the row by name only (Anders, 29 Dec 2026), and selecting it says so', () => {
     const onSelect = vi.fn()
-    render(<LabSuperMenu open phone language="Dansk" onSelect={onSelect} onClose={() => {}} />)
+    render(<LabSuperMenu open phone language onSelect={onSelect} onClose={() => {}} />)
     expect(screen.getByTestId('lab-super-row-language').textContent).toContain('Language')
-    expect(screen.getByTestId('lab-super-row-language-detail').textContent).toBe('Dansk')
+    expect(screen.getByTestId('lab-super-row-language').textContent).not.toContain('Dansk')
+    expect(screen.queryByTestId('lab-super-row-language-detail')).toBeNull()
     fireEvent.click(screen.getByTestId('lab-super-row-language'))
     expect(onSelect).toHaveBeenCalledWith('language')
   })
