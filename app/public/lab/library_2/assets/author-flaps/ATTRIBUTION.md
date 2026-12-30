@@ -482,6 +482,14 @@ Gilbert Stuart · [Public domain](https://creativecommons.org/publicdomain/mark/
 
 Asset: `assets/john-jay.jpg`
 
+### Nikolai Gogol
+
+Nikolai Gogol, portrait by Fyodor Moller (early 1840s), State Tretyakov Gallery, Moscow.
+
+Fyodor Moller · [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Source file](https://commons.wikimedia.org/wiki/File:N.Gogol_by_F.Moller_(1840,_Tretyakov_gallery).jpg)
+
+Asset: `assets/nikolai-gogol.jpg`
+
 ### Bible
 
 Early printed Bible; collection image, not an author portrait.

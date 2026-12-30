@@ -119,7 +119,9 @@ export const reviewedHooks = {
   "beautiful-stories-from-shakespeare": "What is left of Shakespeare when his plays are told as stories?",
   "wind-in-the-willows": "What pulls you away from home, and what brings you back?",
   "story-of-king-arthur-and-his-knights": "What makes a young man nobody has heard of fit to be king?",
-  "the-secret-garden": "What could bring a locked garden, and a lonely child, back to life?"
+  "the-secret-garden": "What could bring a locked garden, and a lonely child, back to life?",
+  // Content package handed off 2026-12-30, published by Anders the same day (books/wip/dead-souls/book-copy.json).
+  "dead-souls": "What is a man worth on paper?"
 };
 const pending = new Map();
 export async function loadReviewedIntroduction(book) {

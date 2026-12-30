@@ -65,6 +65,8 @@ export const OFFERED_DANISH_EDITIONS: ReadonlySet<string> = new Set([
   // End of young readers.
   // Danish batch 2, 30 Nov 2026: published with the English book (Anders).
   'adventures-of-sherlock-holmes/modern-da',
+  // Dead Souls, 30 Dec 2026: published with the English book (Anders). No native Danish read yet.
+  'dead-souls/modern-da',
   // Four Shakespeare titles, 30 Nov 2026 (books/wip/<id>; assigned by Anders).
   'henry-iv-part-1/modern-da',
   'richard-ii/modern-da',

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "workId": "dead-souls",
+  "language": "en",
+  "revision": 1,
+  "origin": "codex-app",
+  "authoredOn": "2026-12-30",
+  "structure": [
+    {
+      "title": "Part One, chapter 1 · A gentleman in the town of N.",
+      "text": "Tchitchikov arrives, takes a room at the inn, asks the waiter about every official and landowner in the district, and pays his respects to all of them. Within a week the town has decided he is a thoroughly agreeable man."
+    },
+    {
+      "title": "Part One, chapters 2–6 · Five estates",
+      "text": "He drives out to Manilov, loses his way to Korobotchka, falls in with Nozdryov, bargains with Sobakevitch and finds Plyushkin. Each chapter is one landowner, one house, one meal and one negotiation over the dead."
+    },
+    {
+      "title": "Part One, chapters 7–11 · The town decides who he is",
+      "text": "The deeds are signed and celebrated, and the town sees a millionaire. Then a ball, a careless remark and a widow's visit set rumours going that the officials cannot control. The last chapter tells the hero's life from the beginning and ends on the road."
+    },
+    {
+      "title": "Part Two · The surviving chapters",
+      "text": "Tchitchikov travels on through new estates, meeting idlers, eccentrics, a model landowner and a pious millionaire. These are drafts Gogol left unfinished, with bracketed notes where pages are missing."
+    }
+  ],
+  "people": [
+    {
+      "name": "Tchitchikov",
+      "role": "The buyer",
+      "text": "Polite to everyone and adapted to every conversation, Tchitchikov tells each landowner what that landowner wants to hear. The narrator promises to explain him and keeps postponing it."
+    },
+    {
+      "name": "The five landowners",
+      "role": "Manilov, Korobotchka, Nozdryov, Sobakevitch, Plyushkin",
+      "text": "Each is the sole occupant of a chapter and a way of living on an estate. Their answers to the same strange question tell you who they are."
+    },
+    {
+      "name": "The narrator",
+      "role": "The author's voice",
+      "text": "He comments, digresses, argues with readers and critics, and sometimes speaks straight to Russia. He is as much a presence in the book as any character."
+    }
+  ],
+  "context": [
+    {
+      "title": "Souls on paper",
+      "text": "Russian landowners counted their wealth in \"souls\", the male serfs entered at each census (the \"revision\"). Between censuses the dead stayed on the list and the owner went on paying tax on them. That gap between the register and the living is the premise of the plot.",
+      "level": "recommended"
+    },
+    {
+      "title": "An unfinished poem",
+      "text": "Gogol called the book a poem and planned three parts. Part One appeared in 1842. He burned the manuscript of Part Two in February 1852, shortly before his death; the chapters here survived in earlier drafts and were published in 1855.",
+      "level": "recommended"
+    }
+  ],
+  "notice": [
+    {
+      "text": "Watch the objects.",
+      "why": "Gogol builds each landowner out of things: a book left open at the same page for two years, money hidden in chests, a barrel-organ, furniture as heavy as its owner, a heap of rubbish in a corner. The rooms tell you what the conversations hide."
+    },
+    {
+      "text": "Listen to how people speak to rank.",
+      "why": "The narrator notes that Russians speak differently to a man with two hundred souls and to one with three hundred. Tchitchikov's success rests on knowing exactly which tone each person expects."
+    }
+  ],
+  "opening": "Tchitchikov wants to buy dead serfs. On the census list they are still property, and their owners still pay tax on them, so a landowner may be glad to sell what no longer exists. Gogol sends his polite, plump, unremarkable hero from estate to estate, each owner a comic portrait in a house that matches him, and then lets the provincial town try to decide what sort of man would buy the dead. The comedy turns, at the end of Part One, into a meditation on Russia itself.",
+  "prerequisites": [
+    {
+      "title": "Cervantes's Don Quixote",
+      "text": "Gogol wrote that Pushkin urged him to take up a long work and pointed to Cervantes, whose novel follows a wanderer along the road through a whole society. Dead Souls borrows the form: a traveller, a servant, a road, one encounter at a time.",
+      "bookId": "don-quixote"
+    },
+    {
+      "title": "Dante's Divine Comedy",
+      "text": "Gogol called Dead Souls a poem and planned it in three parts, a design often compared to the Inferno, Purgatorio and Paradiso. Part One is the descent; the surviving chapters of Part Two begin the climb.",
+      "bookId": "divine-comedy"
+    }
+  ]
+}

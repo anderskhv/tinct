@@ -166,6 +166,8 @@ export const characterReleases: Record<string, { editions: string[]; revision: s
   'master-and-margarita': { editions: ['modern-en'], revision: '2026-11-05.1' },
   // 2026-11-10.1 — translated by Tinct from the Italian; no English original, so modern-en only.
   pinocchio: { editions: ['modern-en'], revision: '2026-11-10.1' },
+  // 2026-12-30.1 — Garnett and Modern English (books/characters/entities/dead-souls.py); no Danish cards.
+  'dead-souls': { editions: EN, revision: '2026-12-30.1' },
 }
 /** Public path of the character package a reader needs for one edition. */
 export const characterAssetPath = (bookId: string, editionKey: string) =>

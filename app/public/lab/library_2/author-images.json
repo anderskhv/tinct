@@ -1396,6 +1396,30 @@
       "publicPath": "/lab/library_2/assets/author-flaps/john-jay.jpg"
     },
     {
+      "id": "nikolai-gogol",
+      "authorName": "Nikolai Gogol",
+      "bookOnly": null,
+      "packagePath": "assets/nikolai-gogol.jpg",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:N.Gogol_by_F.Moller_(1840,_Tretyakov_gallery).jpg",
+      "assetUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/N.Gogol_by_F.Moller_%281840%2C_Tretyakov_gallery%29.jpg/960px-N.Gogol_by_F.Moller_%281840%2C_Tretyakov_gallery%29.jpg",
+      "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b2/N.Gogol_by_F.Moller_%281840%2C_Tretyakov_gallery%29.jpg",
+      "creator": "Fyodor Moller",
+      "licence": "Public domain",
+      "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "rightsType": "public_domain",
+      "attributionRequired": false,
+      "shareAlikeRequired": false,
+      "creditLine": "Fyodor Moller, Portrait of Nikolai Gogol (early 1840s), State Tretyakov Gallery, Moscow. Public domain, via Wikimedia Commons.",
+      "caption": "Nikolai Gogol, portrait by Fyodor Moller (early 1840s)",
+      "alt": "Nikolai Gogol, a young man with long brown hair parted at the side, a thin moustache and a dark coat, in a portrait by Fyodor Moller.",
+      "changes": "Downloaded Commons-provided size variant (960 px); no additional image editing.",
+      "verifiedDate": "2026-12-30",
+      "verification": "Commons licence PD-Art (PD-old-100-expired) recorded by the independent fact-check (books/wip/dead-souls/factcheck/portrait.json); original file downloaded 2026-12-30, its SHA-1 4410138c2a4c8c8ddeeecec030af811e9685f563 matches the Commons record; portrait inspected.",
+      "sha256": "ed1c67b1f00aa016775bbf942ea24e4181f935fbceb7f45834c5828ed76d571a",
+      "evidence": "books/wip/dead-souls/factcheck/portrait.json",
+      "publicPath": "/lab/library_2/assets/author-flaps/nikolai-gogol.jpg"
+    },
+    {
       "id": "bible-collection",
       "authorName": "Bible",
       "bookOnly": "bible",
@@ -2333,6 +2357,14 @@
       "authorLabel": "Jane Austen",
       "imageIds": [
         "jane-austen"
+      ],
+      "displayKind": "author_portrait"
+    },
+    {
+      "bookId": "dead-souls",
+      "authorLabel": "Nikolai Gogol",
+      "imageIds": [
+        "nikolai-gogol"
       ],
       "displayKind": "author_portrait"
     }

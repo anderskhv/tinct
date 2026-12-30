@@ -1,0 +1,30 @@
+{
+  "subject": "Nikolai Gogol",
+  "work": "Portrait of Nikolai Gogol, oil on canvas, 59 × 47 cm, early 1840s; State Tretyakov Gallery, Moscow, inv. 275. Signed bottom right \"Ѳ. Моллеръ\". Per the Commons description, the Tretyakov canvas is the painter's own replica of the portrait painted for Gogol's mother in Rome in 1841.",
+  "commonsFilePage": "https://commons.wikimedia.org/wiki/File:N.Gogol_by_F.Moller_(1840,_Tretyakov_gallery).jpg",
+  "originalFileUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b2/N.Gogol_by_F.Moller_%281840%2C_Tretyakov_gallery%29.jpg",
+  "originalFileSize": "1,624 × 2,048 px, JPEG, 1,014 KB (as stated on the file page)",
+  "creator": "Fyodor Antonovich Moller (Otto Friedrich Theodor von Möller)",
+  "creatorDates": "1812–1874 (born 30 May / 11 June 1812, Kronstadt; died 21 July / 2 August 1874)",
+  "creatorDatesSources": [
+    "Commons file page, Artist field: \"Otto Friedrich Theodor von Möller (1812–1874)\"",
+    "Great Russian Encyclopedia, https://bigenc.ru/c/moller-fiodor-antonovich-c45805: \"30.5(11.6).1812, Кронштадт … – 21.7(2.8).1874, Санкт-Петербург\""
+  ],
+  "licenceTemplate": "PD-Art (PD-old-100-expired); file page also shows the CC Public Domain Mark 1.0 notice",
+  "licenceWordingOnPage": "\"This is a faithful photographic reproduction of a two-dimensional, public domain work of art.\" Public domain where the term is the author's life plus 100 years or fewer, and in the United States as published before 1 January 1931.",
+  "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "rightsType": "public_domain",
+  "attributionRequired": false,
+  "suggestedCreditLine": "Fyodor Moller, Portrait of Nikolai Gogol (early 1840s), State Tretyakov Gallery, Moscow. Public domain, via Wikimedia Commons.",
+  "retrieved": "2026-12-30",
+  "verification": {
+    "filePage": "Read on 2026-12-30 (HTTP 200) through a page fetch; fields above are quoted from the rendered page.",
+    "licenceTemplateNames": "Template names taken from the page's hidden categories (\"PD-Art (PD-old-100-expired)\", \"CC-PD-Mark\"); the raw wikitext could not be read because the Wikimedia API returned HTTP 429 from this environment.",
+    "originalFileUrl": "Path taken from the page's \"Original file\" link; a direct request to upload.wikimedia.org returned HTTP 429 from this environment, so the file bytes and sha256 are still to be recorded at integration.",
+    "sha1": "Not confirmed (one unverified page summary gave 4410138c2a4c8c8ddeeecec030af811e9685f563); record the sha256 of the downloaded file at integration."
+  },
+  "correctionsToDraftAuthorPortrait": [
+    "author-portrait.json gives Moller's dates as 1812–1875; the death year is 1874.",
+    "author-portrait.json dates the painting \"c. 1840–41\"; Commons says \"early 1840s\" and calls the Tretyakov canvas an author's replica of the 1841 Rome original. The file name's \"1840\" is the uploader's, not the gallery's. Prefer \"early 1840s\" in the credit."
+  ]
+}

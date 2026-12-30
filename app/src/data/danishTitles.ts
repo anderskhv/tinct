@@ -86,6 +86,7 @@ export const DANISH_TITLES: Record<string, DanishTitle> = {
   'great-expectations': { titles: ['Store forventninger'], source: 'established' },
   'sense-and-sensibility': { titles: ['Fornuft og følelse'], source: 'established' },
   'adventures-of-sherlock-holmes': { titles: ["Sherlock Holmes' eventyr"], source: 'established' },
+  'dead-souls': { titles: ['Døde sjæle'], source: 'established' },
   'wuthering-heights': { titles: ['Stormfulde højder'], source: 'established' },
   'alice-in-wonderland': { titles: ['Alice i Eventyrland'], source: 'established' },
   'jungle-book': { titles: ['Junglebogen'], source: 'established' },

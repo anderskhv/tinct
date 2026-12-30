@@ -18,6 +18,7 @@ export const BOOKS_WITHOUT_THREADS: ReadonlySet<string> = new Set([
   'communist-manifesto',
   'confessions',
   'crito',
+  'dead-souls',
   'descartes-meditations',
   'discourse-on-inequality',
   'faust-part-1',
