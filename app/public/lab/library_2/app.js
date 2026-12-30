@@ -1387,6 +1387,8 @@ function drawMyBooks(){
   node.dataset.flipKey=node.classList.contains('my-books-head')?'head:'+node.textContent:`${node.dataset.shelfGroup}:${node.dataset.book||node.dataset.rowBook||node.dataset.ownKey||''}`;
   if(leavingShelf.has(node.dataset.flipKey))markGone(node);
   // A redraw while a landed book is marked (signed in, the account's later refresh) keeps the mark for the rest of its time.
+  // A redraw while a finished book is out of sight between its two places (shelf-landing.js playLanding) keeps it so.
+  if(landingHidden&&node.dataset.flipKey===landingHidden)node.style.opacity='0';
   if(landingMark&&node.dataset.flipKey===landingMark.key){const left=landingMark.until-performance.now();if(left>0){node.classList.add('just-finished');setTimeout(()=>node.classList.remove('just-finished'),left);}else landingMark=null;}
  }
 }
@@ -1398,7 +1400,7 @@ addEventListener('library2:my-shelf',()=>{if(activeBook||searchOpen)return;if(co
 // the account's own table, once read fresh, decides: listed under Finished, the book is drawn where it stood among
 // Currently reading, lifts from there and lands first in Finished (still, with reduced motion or e-ink: Finished in view, the book marked);
 // otherwise My shelf simply shows the books where they are. The note is read once, so it plays once.
-var landing=null,landingMark=null;
+var landing=null,landingMark=null,landingHidden=null;
 const shelfHead=kind=>[...$('collection-books').querySelectorAll(':scope > .my-books-head')].find(head=>head.textContent===({reading:'Currently reading',finished:'Finished'})[kind])||null;
 function startLanding(){
  if(landing)return;
@@ -1438,7 +1440,12 @@ addEventListener('library2:reading',event=>{
   nodes:shelfNodes,keyOf:shelfKey,from,to:key,finishedAt:row.finishedAt,head:()=>shelfHead('finished'),
   draw:()=>{current.stage=null;drawMyBooks();return shelfNodes();},
   flip:(nodes,before)=>playFlip(nodes,before,shelfKey,{duration:LANDING_MOVE_MS,reduced:false}),
- }).finally(()=>{if(landing===current)landing=null;if(current.stage){current.stage=null;if(collectionChoice==='saved')renderMyBooks();}}));
+  hide:key=>{landingHidden=key;},
+ }).finally(()=>{
+  // Whatever happened, no book stays out of sight.
+  if(landingHidden){landingHidden=null;for(const node of shelfNodes())if(node.style.opacity==='0')node.style.opacity='';}
+  if(landing===current)landing=null;if(current.stage){current.stage=null;if(collectionChoice==='saved')renderMyBooks();}
+ }));
 });
 addEventListener('library2:reading',()=>{if(collectionChoice==='saved')renderMyBooks();persistSaved();if(addEnabled())refreshOwnShelf();});
 // Back from a book (the page restored as it was left): its cover or place may have changed since.

@@ -20,6 +20,8 @@
 //     or date; when it moves, it starts only once the covers on screen are in; and the page never scrolls while the
 //     moving book can be seen (Anders's recording, 30 Dec 2026: it crossed the Finished heading and Frankenstein's
 //     title, and the page scrolled under it).
+//  9. The same holds when My shelf is redrawn while the book is lifting and while it is out of sight between its two
+//     places (the account's table or own books read again late): the redraw neither shows it half way nor loses it.
 //
 // Run after `npm run build` from app/: node scripts/check-shelf-landing.mjs
 // SHELF_LANDING_ARTIFACTS=<dir> also writes frames (deviceScaleFactor 2, signed in) and a WebM (signed out, not slowed
@@ -128,7 +130,7 @@ const finishedFirst = page => page.evaluate(() => { const cards = [...document.q
 const dayOf = (page, id) => page.evaluate(id => [...document.querySelectorAll('#collection-books > article.collection-card')].find(n => (n.dataset.book || n.dataset.rowBook) === id)?.querySelector('.finished-on')?.textContent || '', id)
 const onMyShelf = page => page.evaluate(() => !document.getElementById('collection').hidden && document.getElementById('collection-title').textContent === 'My shelf')
 
-async function scenario(browser, origin, supabase, { label, signedIn, viewport, reduced = false, frames = false, film = false, note, record, never = false }) {
+async function scenario(browser, origin, supabase, { label, signedIn, viewport, reduced = false, frames = false, film = false, note, record, never = false, redraw = false }) {
   const video = film && ARTIFACTS ? await fs.mkdtemp(path.join(ARTIFACTS, `.video-${label}-`)) : null
   const { c, state, owner } = await context(browser, origin, supabase, { signedIn, viewport, reduced, video })
   const page = await c.newPage(), errors = [], born = Date.now()
@@ -179,6 +181,22 @@ async function scenario(browser, origin, supabase, { label, signedIn, viewport, 
       }
     }
     requestAnimationFrame(sample)
+  }, note || 'candide')
+  // (9) Two redraws of My shelf as the account's table, read again, would make them: one in the lift, one between places.
+  if (redraw) await page.addInitScript(book => {
+    window.__redraws = 0
+    let armed = false
+    const watch = () => {
+      const card = [...document.querySelectorAll('#collection-books > article.collection-card')].find(n => (n.dataset.book || n.dataset.rowBook) === book)
+      if (!armed && card?.getAnimations().length) {
+        armed = true
+        const again = () => { window.__redraws++; dispatchEvent(new CustomEvent('library2:reading', { detail: { ...window.__library2Reading, mode: 'returning', fresh: true } })) }
+        setTimeout(again, 100); setTimeout(again, 520)
+        return
+      }
+      if (!armed) requestAnimationFrame(watch)
+    }
+    requestAnimationFrame(watch)
   }, note || 'candide')
   const now = Date.now()
   try {
@@ -237,6 +255,7 @@ async function scenario(browser, origin, supabase, { label, signedIn, viewport, 
       assert.deepEqual(sampled.coversPendingAtMotion, [], `${label}: nothing moves before the covers on screen are in`)
       assert.deepEqual(sampled.scrolledWhileSeen, [], `${label}: the page never scrolls while the moving book can be seen`)
     }
+    if (redraw) assert.equal(await page.evaluate(() => window.__redraws), 2, `${label}: My shelf was redrawn twice during the landing`)
     assert.equal(await page.evaluate(() => sessionStorage.getItem('tinct:just-finished')), null, `${label}: the note is consumed`)
     if (ARTIFACTS && !frames) await page.screenshot({ path: path.join(ARTIFACTS, `${label}-settled.png`) })
     // Plays once: a reload is an ordinary visit, the data as it is.
@@ -277,6 +296,7 @@ try {
     }
     await scenario(browser, origin, supabase, { label: `${name}-reduced-motion`, signedIn: false, viewport, reduced: true, record: true })
   }
+  for (const [name, viewport] of Object.entries(VIEWPORTS)) await scenario(browser, origin, supabase, { label: `${name}-redrawn-during-landing`, signedIn: false, viewport, record: true, redraw: true })
   await scenario(browser, origin, supabase, { label: 'phone-note-without-finish', signedIn: false, viewport: VIEWPORTS.phone, record: false })
   for (const signedIn of [false, true]) await scenario(browser, origin, supabase, { label: `phone-finished-long-ago-${signedIn ? 'signed-in' : 'signed-out'}`, signedIn, viewport: VIEWPORTS.phone, note: 'pride-and-prejudice', record: false, never: true })
   console.log('Shelf landing: all checks passed')

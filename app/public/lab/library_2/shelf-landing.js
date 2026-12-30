@@ -129,9 +129,13 @@ function glideScroll(target, ms) {
   if (target == null || Math.abs(target - start) < 1) return Promise.resolve();
   return new Promise(resolve => {
     let over = false;
-    const end = () => { if (over) return; over = true; scrollTo({ top: target, behavior: 'instant' }); resolve(); };
+    // The reader's own wheel or finger takes the page over: the scroll stops where it is.
+    const mine = () => { over = true; clearTimeout(late); off(); resolve(); };
+    const off = () => { removeEventListener('wheel', mine); removeEventListener('touchstart', mine); };
+    const end = () => { if (over) return; over = true; off(); scrollTo({ top: target, behavior: 'instant' }); resolve(); };
     // A tab drawing no frames still arrives.
     const late = setTimeout(end, ms + 100);
+    addEventListener('wheel', mine, { passive: true, once: true }); addEventListener('touchstart', mine, { passive: true, once: true });
     const step = now => {
       if (over) return;
       const t = Math.min(1, (now - began) / ms), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -147,26 +151,37 @@ function glideScroll(target, ms) {
  * old place (`from`) and fades; `draw()` draws the account's table and returns its nodes; the other books glide from
  * where they were (`flip`, shelf-motion.js playFlip) while the page scrolls, if it must, so the book's new place is in
  * view; then the book lands in its new place (`to`). Never throws; a missing card just leaves My shelf as drawn.
+ *
+ * My shelf may be redrawn at any moment (the account's table or own books read again), which puts new cards in place
+ * of these. `hide(key)` tells the redraw which book to draw out of sight (null: none), and every phase looks its card
+ * up again by its key, so a redraw neither shows the book half way nor leaves the landing playing on a lost card.
  */
-export async function playLanding({ nodes, draw, keyOf, from, to, flip, finishedAt, head }) {
+export async function playLanding({ nodes, draw, keyOf, from, to, flip, finishedAt, head, hide = () => {} }) {
+  const find = key => [...nodes()].find(node => keyOf(node) === key) || null;
   await coversReady(() => [...nodes()]);
   await wait(HOLD_MS);
-  const old = [...nodes()].find(node => keyOf(node) === from);
+  const old = find(from);
   if (!old) return false;
+  hide(from);
   await play(old, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `scale(${LIFT_SCALE})` }], { duration: LIFT_MS, easing: 'ease-in', fill: 'forwards' });
   const before = new Map();
   for (const node of nodes()) if (keyOf(node) !== from) before.set(keyOf(node), node.getBoundingClientRect());
-  const cards = draw(), card = [...cards].find(node => keyOf(node) === to);
-  if (!card) return false;
-  const line = addFinishedOn(card, finishedAt);
-  if (line) line.style.opacity = '0';
   // Out of sight while the others make room; it has no earlier place here, so the glide leaves it where it is.
+  hide(to);
+  const cards = draw(), card = [...cards].find(node => keyOf(node) === to);
+  if (!card) { hide(null); return false; }
   card.style.opacity = '0';
+  addFinishedOn(card, finishedAt);
   const target = goal(card, head());
   const { done } = flip(cards, before);
   await Promise.all([done, glideScroll(target, Math.max(MOVE_MS, Math.min(900, Math.abs((target ?? scrollY) - scrollY) * 2)))]);
-  card.style.opacity = '';
-  await play(card, [{ opacity: 0, transform: `scale(${LIFT_SCALE})` }, { opacity: 1, transform: 'none' }], { duration: LAND_MS, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  hide(null);
+  const landed = find(to);
+  if (!landed) return false;
+  const line = addFinishedOn(landed, finishedAt);
+  if (line) line.style.opacity = '0';
+  landed.style.opacity = '';
+  await play(landed, [{ opacity: 0, transform: `scale(${LIFT_SCALE})` }, { opacity: 1, transform: 'none' }], { duration: LAND_MS, easing: 'cubic-bezier(.2,.7,.2,1)' });
   if (line) { line.style.transition = 'opacity .3s ease-out'; line.style.opacity = ''; }
   return true;
 }
