@@ -216,3 +216,30 @@ GATE PASS
 ```
 
 Spot re-read against Garnett after the gate: first three, a middle stretch (7:43–57, 8:20–24) and last three paragraphs of each chapter.
+
+## modern-da
+
+- Translated paragraph for paragraph from the accepted modern-en above (Garnett settling meaning and tone); 111 + 50 paragraphs, same order and count. Written by hand in the conversation; no script or service wrote any of it.
+- Titles «Første del, kapitel 7/8», section «Første del», as in the published `notes-from-underground-modern-da`. Dashes: spaced em dash ` — `, as in the published Danish Garnett editions (Karamazov, Notes from Underground).
+- No sentence over 60 words (checked with a read-only counter).
+- The letter's verse (8:16) keeps four lines and a limping last line, because 8:17 says the last line does not scan.
+- Checker: `python3 -I books/tools/check-modern-da.py parts/w4/modern-en.json parts/w4/modern-da.json`
+
+```
+ch 7: ok
+ch 8: ok
+```
+
+### Address (du/De), as applied
+
+- De: Tjitjikov with the clerks, Ivan Antonovitj, the president, Sobakevitj, Manilov; the president and the company to Tjitjikov (plural to him and his hosts: I/jer); the officials debating in 8:0–11; the governor's wife and the ladies to Tjitjikov; Sobakevitj's imagined thought in 7:91 (»Åh, De lyver!«); the letter-writer («Ja, jeg må skrive til Dem!»).
+- du: Tjitjikov to the dead and runaway serfs on his lists (I in the plural); the police-captain to the vagrant; the police-master to the merchants Mikhejitj and Ilja Paramonitj (they answer by name and patronymic); Nozdrjov to Tjitjikov; Tjitjikov's inner voice to himself (7:77).
+- Nozdrjov to the governor: «Deres Excellence» / «Hans Excellence», De.
+
+### Glossary additions (English → Danish)
+
+Chapter 7: Pyotr Savelyev (Never mind the Trough) → Pjotr Saveljev (Skidt-med-truget); Grigory Never-get-there → Grigorij Kom-aldrig-frem; Nikita Flitter, Anton Flitter → Nikita Flakker, Anton Flakker (speaking name, translated as Garnett translates it; «flakke» = wander); Yeremy Karyakin → Jeremej Karjakin; Stepan Probka → Stepan Probka; Maxim Telyatnikov → Maksim Teljatnikov; Elizaveta Vorobey → Elizaveta Vorobej; Uncle Milhey (as printed) → onkel Mikhej; Abakum Fryrov/Fyrov → Abakum Fryrov/Fyrov (as in modern-en; see HARMONISE suggestion above); Popov, a house-serf → Popov, livegen tjener; Pimenov; Antip Prohorov → Antip Prokhorov; Fedotov; Kapitolina; Tsarevo-Kokshaisk → Tsarevo-Koksjajsk; Vesyegonsk → Vesjegonsk; Torzhok → Torzjok; Fedosey Fedoseyitch → Fedosej Fedosejitj; Miheyev → Mikhejev; Milushkin → Milusjkin; Zolotuha → Zolotukha; Truhatchevsky → Trukhatjevskij; Byegushkin → Begusjkin; Father Kirill → fader Kirill; Mihyeitch → Mikhejitj; Ilya Paramonitch → Ilja Paramonitj; Alexey Ivanovitch (the police-master) → Aleksej Ivanovitj; “Kamarinsky peasant” → «din kamarinske bonde»; Themis, Virgil, Dante, Homer's Zeus → Themis, Vergil, Dante, Homers Zeus; the Gazetteer → Tidenden; collegiate registrar → kollegieregistrator; inspector of the medical board → inspektøren for medicinalkollegiet; the president (Ivan Grigoryevitch) → retspræsidenten; Double Eagle → dobbeltørn; “sprinkle”/“wet” the purchase → «skylle» købet.
+
+Chapter 8: Stepan Dmitryevitch → Stepan Dmitrijevitj; Alexey Ivanitch → Aleksej Ivanitj; superintendent of the government factories → forstanderen for statens fabrikker; Little Russia → Lillerusland; Pyotr Petrovitch Samoylov → Pjotr Petrovitj Samojlov; Lancastrian system → Lancaster-systemet; Ilya Ilyitch → Ilja Iljitj; Antipator Zaharyevitch → Antipator Zakharjevitj; Ivan Andreyevitch → Ivan Andrejevitj (the German jingle keeps «Sprechen Sie Deutsch, Ivan Andreitch?», with the same one-bracket gloss as modern-en); Zhukovsky's “Ludmila” → Zjukovskijs »Ljudmila«; “Tchoo!” → »Tjuh!«; Young's Night Thoughts → Youngs »Nattetanker«; Eckartshausen's The Key to the Mysteries of Nature → Eckartshausens »Nøglen til naturens mysterier«; Karamzin; the Moscow News → Moskvatidende; “modesties” → »blufærdigheder«; “kisses” (sweets) → »kys«; midget beaux → dværgsprader; the Georgian prince Tchiphaihilidzev → den georgiske fyrste Tjifajkhilidzev; Coucou; Perhunovsky → Perkhunovskij; Berebendovsky → Berebendovskij; Zvonsky, Linsky, Lidin, Gremin → Zvonskij, Linskij, Lidin, Gremin; spirit-tax contractor → brændevinsforpagteren; civil councillor → statsråd (GLOSSARY); Sofron Ivanovitch Bezpetchny → Sofron Ivanovitj Bezpetjnyj; Adelaida Sofronovna; Marie, Alexandra, Adelheida Gavrilovna → Marie, Aleksandra, Adelheida Gavrilovna; Fyodor Fyodorovitch Perekroev → Fjodor Fjodorovitj Perekrojev; Frol Vassilyevitch Pobyedonosny → Frol Vasiljevitj Pobedonosnyj; Pyotr Vassilyevitch → Pjotr Vasiljevitj; Katerina Mihailovna → Katerina Mikhajlovna; Rosa, Amilia Fyodorovna → Rosa, Amilia Fjodorovna; Pyotr Varsonofyevitch → Pjotr Varsonofjevitj; Pelageya Yegorovna → Pelageja Jegorovna; Sofya Rostislavna, Sofya and Maklatura Alexandrovna → Sofja Rostislavna, Sofja og Maklatura Aleksandrovna; Simbirsk, Ryazan, Penza, Vyatka → Simbirsk-, Rjazan-, Penza-, Vjatka-guvernementet; Diogenes; St. Nikolay → Sankt Nikolaj; “fellow” → »fyr«; baiser(s) kept in French, as in the English.
+
+Units: nine poods → ni pud; a quarter of a yard deep → en kvart alen dybt; ha’penny / farthing → skilling (idiom, not an amount).
