@@ -4,7 +4,7 @@
 // Loads the built site (dist/) in headless Chromium at desktop 1440 and phone 390 and asserts:
 // 1. The library, signed in, and its hero's button, signed out: the hero's words give way to the title, one line to paste
 //    on with "Choose a file" in it, and Cancel; no window. It stands at the hero's left edge, above the shelf. A pointer:
-//    ready to type. Phone: the keyboard down. Opened further down, it goes up to the front; Cancel brings the place back.
+//    ready to type. Phone: the same on a sheet of its own at the foot (30 Dec 2026), the keyboard down. Opened further down, it goes up to the front; Cancel brings the place back.
 // 2. A link keeps to the line, and the title does not move; Add shows once there is something to add.
 // 3. Text opens the line into a page inside the screen, its title in the heading.
 // 4. /byob: the same three choices in its approved page, and its Insert link step.
@@ -89,13 +89,20 @@ async function assertEntry(page, dialog, viewport, label) {
   assert.match(await family(dialog.locator('.paste-title__text')), /Georgia/, `${label}: the title in the front's own face`)
   assert.equal((await dialog.innerText()).replace(/\s+/g, ' ').trim(), 'Choose a file Cancel', `${label}: nothing else`)
   assert.equal(await dialog.locator('a, .paste-quiet-link, .add-choice').count(), 0, `${label}: no links or tiles`)
-  assert.deepEqual(await dialog.evaluate(el => { const box = getComputedStyle(el), layer = getComputedStyle(el.closest('.tui-scrim')); return [box.backgroundColor, box.boxShadow, layer.backgroundColor] }), ['rgba(0, 0, 0, 0)', 'none', 'rgba(0, 0, 0, 0)'], `${label}: no window`)
+  // Desktop: no window. A phone: a sheet of its own at the screen's foot (owner's iPhone, 30 Dec 2026: with no ground,
+  // the line's words lay over the shelf once the keyboard moved the page; check-add-own-phone-error.mjs).
+  if (viewport.width >= 700) assert.deepEqual(await dialog.evaluate(el => { const box = getComputedStyle(el), layer = getComputedStyle(el.closest('.tui-scrim')); return [box.backgroundColor, box.boxShadow, layer.backgroundColor] }), ['rgba(0, 0, 0, 0)', 'none', 'rgba(0, 0, 0, 0)'], `${label}: no window`)
+  else {
+    const sheet = await dialog.evaluate(el => { const r = el.getBoundingClientRect(); return { bg: getComputedStyle(el).backgroundColor, x: r.x, w: r.width, b: Math.round(r.bottom) } })
+    assert(/^rgb\(/.test(sheet.bg) && sheet.x === 0 && sheet.w === viewport.width && sheet.b === viewport.height, `${label}: a sheet of its own at the foot (${JSON.stringify(sheet)})`)
+  }
   assert.equal(await page.locator('.hero-copy').first().evaluate(el => getComputedStyle(el).visibility), 'hidden', `${label}: the hero's words stand aside`)
   assert.equal(await dialog.locator('.own-paste-save').isVisible(), false, `${label}: no Add with nothing to add`)
   const box = await rect(dialog.locator('.add-entry__bar')), cancel = await rect(dialog.locator('.own-file-close')), field = await rect(dialog.locator('.paste-box'))
   assert(field.h <= 44, `${label}: one line (${field.h})`)
   const shelf = await page.locator('#shelves h2').first().evaluate(el => el.getBoundingClientRect().top)
-  assert(cancel.h >= 44 && cancel.b <= shelf, `${label}: above the shelf (${cancel.b} / ${shelf})`)
+  const sheet = await rect(dialog)
+  assert(cancel.h >= 44 && (viewport.width >= 700 ? cancel.b <= shelf : cancel.b <= sheet.b), `${label}: ${viewport.width >= 700 ? 'above the shelf' : 'on its sheet'} (${cancel.b} / ${viewport.width >= 700 ? shelf : sheet.b})`)
   assert.equal(cancel.x, box.x, `${label}: one left edge`)
   assert(viewport.width >= 700 ? box.x >= 32 && box.w <= 560 : box.x === 20 && box.x + box.w <= viewport.width - 12, `${label}: at the hero's edge (${JSON.stringify(box)})`)
   assert.equal(await dialog.locator('.paste-box').evaluate(el => el === document.activeElement), viewport.width >= 700, `${label}: ready to type with a pointer, the keyboard down on a phone`)

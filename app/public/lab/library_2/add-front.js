@@ -20,11 +20,18 @@ export function seatOnFront(layer){
   const floor=Math.max(0,innerHeight-Math.min(innerHeight,...floors));
   layer.style.setProperty('--front-floor',`${Math.min(floor,innerHeight*.35)}px`);
  };
+ // A phone shows it as a sheet (paste-text.css) in the part of the screen still showing: iOS keeps the layout viewport
+ // under its keyboard and reports the rest only as the visual viewport (owner's iPhone, 30 Dec 2026).
+ const view=globalThis.visualViewport,phone=globalThis.matchMedia?.('(max-width:699px)');
+ const fitView=()=>{
+  if(!view||!phone?.matches){for(const key of ['top','bottom','height'])layer.style.removeProperty(key);layer.style.removeProperty('--view-h');return;}
+  Object.assign(layer.style,{top:`${view.offsetTop}px`,bottom:'auto',height:`${view.height}px`});layer.style.setProperty('--view-h',`${view.height}px`);
+ };
  if(hero){root.classList.add('adding-own');if(from)scrollTo({top:0,behavior:'instant'});}
- fit();addEventListener('resize',fit);
+ fit();fitView();addEventListener('resize',fit);view?.addEventListener('resize',fitView);view?.addEventListener('scroll',fitView);
  const overflow=root.style.overflow;root.style.overflow='hidden';
  return ()=>{
-  removeEventListener('resize',fit);root.style.overflow=overflow;
+  removeEventListener('resize',fit);view?.removeEventListener('resize',fitView);view?.removeEventListener('scroll',fitView);root.style.overflow=overflow;
   if(!hero)return;
   root.classList.remove('adding-own');if(from)scrollTo({top:from,behavior:'instant'});
  };

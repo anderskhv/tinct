@@ -48,6 +48,7 @@ export const RULES = [
   [/^app\/scripts\/check-library-(public|shelf-remove)\.mjs$/, ['library']],
   [/^app\/scripts\/check-compare-pair-kept\.mjs$/, ['library']],
   [/^app\/scripts\/check-continue-after-turns\.mjs$/, ['library']],
+  [/^app\/scripts\/check-add-own-phone-error\.mjs$/, ['library']],
   // /byob (the page about reading your own books) leads into the library's own-book pop-up.
   [/^app\/(public\/byob\.(html|js)|scripts\/check-byob-entry\.mjs)$/, ['library']],
   [/^app\/scripts\/check-(inline-audio-loading|lock-screen-card)\.mjs$/, ['audio']],
