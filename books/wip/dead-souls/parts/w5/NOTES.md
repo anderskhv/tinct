@@ -122,7 +122,7 @@ The footnotes recorded in SOURCE.md do not occur in ch. 9–10.
 
 ## Step 2: modern-en
 
-`modern-en.json`: ch. 9 (100 ¶) and ch. 10 (35 ¶), one paragraph per corrected Garnett paragraph. Written paragraph by paragraph in the conversation; no API, no text-writing script. Ch. 9: 7,861 Garnett words → 7,600 modern; ch. 10: 8,237 → 7,950. No paragraph under 75% of Garnett's length except one-line speeches (9:61 at 0.76; 10:22 “Not Vahramey, Petrushka!” at 0.75).
+`modern-en.json`: ch. 9 (100 ¶) and ch. 10 (35 ¶), one paragraph per corrected Garnett paragraph. Written paragraph by paragraph in the conversation; no API, no text-writing script. Ch. 9: 7,861 Garnett words → 7,553 modern; ch. 10: 8,237 → 7,994. No paragraph under 75% of Garnett's length except one-line speeches (9:61 at 0.76; 10:22 “Not Vahramey, Petrushka!” at 0.75).
 
 Choices worth knowing:
 - Garnett's own oddities kept where they are the text: 9:32 Sofya's speech left unclosed (broken off in the print); 9:34 “skonapel eestwah” kept; 9:94 “commérages”, “soft-boiled boots”; 10:8 “Sun of the Fatherland” kept as Garnett names it (the paper is *Son of the Fatherland*; not corrected, per the no-editorial-corrections rule).
@@ -146,3 +146,56 @@ GATE PASS
 ```
 
 A first draft scored 0.772 (FAIL: too close to Garnett); 10:4, 9:97, 9:99 and two short speeches were re-rendered more freshly before the pass above. After the pass I re-read 9:0–2, 9:40–55, 9:97–99, 10:0–3, 10:18–22 and 10:32–34 against Garnett.
+
+## Step 3: modern-da
+
+`modern-da.json`: ch. 9 (100 ¶) and ch. 10 (35 ¶), translated paragraph by paragraph from the accepted modern-en in the conversation (no API, no script). Russian (az.lib.ru, Academy vol. 6) consulted only to settle address forms.
+
+Checker (`python3 -I books/tools/check-modern-da.py parts/w5/modern-en.json parts/w5/modern-da.json`):
+
+```
+ch 9: ok
+ch 10: 1 problem(s)
+   unbalanced quote marks: » 64 « 64 › 51 ‹ 50
+```
+
+The ch. 10 flag is explained, not a defect: in 10:4 Kopeykin's speech to the director (›Jeg har udgydt mit blod … en pension eller sådan noget, forstår De.) has no closing mark, exactly as in Garnett's print (img 290) and the modern-en (one unclosed ‘). Likewise 9:32 keeps Sofya's broken-off speech open (»Men hør nu bare … . . . .) as Garnett prints it; the checker accepts that one. No sentence is over 60 words (checked with a read-only count; long Gogol periods were split at full stops).
+
+Address decisions (Russian checked):
+- The two ladies (ch. 9) say *De* to each other (Russian *вы*); Sofya to her coachman Andrjusjka and the maid Masjka to her mistress: *du* / *De*.
+- The officials to the postmaster (10:0, “Хорошо тебе, шпрехен зи дейч”) say *du*; the postmaster to the company says *I/jer*.
+- Kopeykin's tale: father to son *du*; Kopeykin, the director and the committee to one another *De*; Kopeykin to the assembled clerks *I*. The postmaster's tics: “min gode herre” (singular, to six listeners, as in the source), “tænk sig” (picture it), “kan man sige” (you might say), “på en måde” (after a fashion), “forstår I” / “ved I” (you understand / you know), “så at sige” (so to speak).
+- Tchitchikov and the porter (10:14–17): Tchitchikov *du* to the porter, the porter *De* to Tchitchikov, and *du* in his contemptuous unspoken thought (Russian “коли тебя бары гоняют”).
+- Tchitchikov and Nozdrjov say *du* to each other both ways (Russian “что ты путаешь?”, 10:30). The glossary's Tchitchikov-says-*De*-to-every-landowner rule is overridden here by the source; flag for HARMONISE if other workers differ.
+
+Units: “eleven if not twelve stone” (10:9) → «halvfjerds, hvis ikke femoghalvfjerds, kilo» (rough figure, converted); “six feet long”, “ten feet”, “seven feet” kept as «fod»; “five miles” in the proverb → «fem mil» (loose distance, per glossary).
+
+### Glossary additions (not in GLOSSARY.md)
+
+| English (modern-en) | Danish |
+|---|---|
+| Andryushka (coachman) | Andrjusjka |
+| Agrafena Ivanovna | Agrafena Ivanovna |
+| Adele / Adéle, Potpourri (dogs) | Adele / Adéle, Potpourri |
+| Parasha; Mashka; Melanya (maids) | Parasja; Masjka; Melanja |
+| Praskovya Fyodorovna | Praskovja Fjodorovna |
+| Father Kirill | fader Kirill |
+| the lady agreeable in all respects / the simply agreeable lady | damen behagelig i alle henseender / den ganske enkelt behagelige dame |
+| skonapel eestwah (Garnett's spelling of the ladies' French) | skonapel eestwah (kept) |
+| Sysoy Pafnutevitch; Makdonald Karlovitch | Sysoj Pafnutjevitj; Makdonald Karlovitj |
+| Mr. Slugabed and Mr. Sleepyhead; Mr. Snooze and Mr. Snore | hr. Sengevarm og hr. Søvnig; hr. Blund og hr. Snork |
+| commérages | commérages |
+| Drobyazhkin; Vshivaya-Spyess; Borovka, otherwise Zadirailovo | Drobjazjkin; Vsjivaja-Spjes; Borovka, også kaldet Zadirajlovo |
+| “rural police” | »landpolitiet« |
+| the Revenue Department (Selifan) | toldvæsenet (Russian “по таможне”) |
+| Semyon Ivanovitch | Semjon Ivanovitj |
+| Ivan Andreyevitch (police-master's form of the postmaster's name) | Ivan Andrejevitj |
+| Krasnoe; Nevsky Prospect; Gorohovaya; Liteiny | Krasnoje; Nevskij Prospekt; Gorokhovaja; Litejnyj |
+| Palkinsky restaurant; the London; Milyutinsky's shop | Palkinskij-restauranten; London; Miljutinskijs butik |
+| Ryazan | Rjazan |
+| The Moscow News; the Sun of the Fatherland | Moskva-Tidende; Fædrelandets Sol |
+| Duchesse de la Vallière | Hertuginden af La Vallière |
+| Porfiry | Porfirij |
+| Truhmatchevka; Father Sidor; Mihail (corn-dealer) | Trukhmatjevka; fader Sidor; Mikhail |
+| Vahramey; Derebin; Lihatchev; Perependev; Bikusov | Vakhramej; Derebin; Likhatjov; Perependev; Bikusov |
+| Captain Kopeykin | kaptajn Kopejkin (as glossary) |
