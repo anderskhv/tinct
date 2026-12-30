@@ -264,7 +264,7 @@ import { LabParagraphListen, LISTEN_OFFER_MS } from './LabParagraphListen'
 import { boxOnScreen, firstSentenceStartOnPage, firstSentenceStartOnScreen, sentenceStartTest, type ScreenWord, type SentenceStartTest } from './labListenFromHere'
 import { isPlayText, isPlayBook } from './labVerseLines'
 import { paragraphSetRagged, titleCreditLines } from './labParagraphStyle'
-import { adjacentPageIndex, applyPaintShrink, canUseLabPageBudget, chapterHearingPages, chapterPageSegments, chapterPageTail, clampedChapterProgress, cutPageTailTo, followOnReadingPage, growPageByFirstOmittedWord, growPageByWords, growPaintedPageIfSlack, labChapterPageStartPercent, labChapterProgress, labNavPageList, labPageBudgetFromMetrics, leftoverWordCount, listeningSentenceStart, pageAnchorOf, pageIndexForPlace, reflowAfterCut, restorePageIndexForAnchor, sameChapterPages, snapShrinkEndToSentence, spreadIndexForPlace, tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
+import { adjacentPageIndex, applyPaintShrink, canUseLabPageBudget, chapterHearingPages, chapterPageSegments, chapterPageTail, clampedChapterProgress, cutPageTailTo, followOnReadingPage, growPageByFirstOmittedWord, growPageByWords, growPaintedPageIfSlack, labChapterPageStartPercent, labChapterPercentAtPlace, labChapterProgress, labNavPageList, labPageBudgetFromMetrics, leftoverWordCount, listeningSentenceStart, pageAnchorOf, pageIndexForPlace, reflowAfterCut, restorePageIndexForAnchor, sameChapterPages, snapShrinkEndToSentence, spreadIndexForPlace, tokenizeHearingWords, type ChapterHearingPage } from './labHearing'
 import { SelectionPopup, type PopupMode, type SelectionInfo } from '../components/reader/SelectionPopup'
 import { useDefine } from '../components/reader/useDefine'
 import { defaultPopupMode } from '../components/reader/selectionPopupMode'
@@ -2912,6 +2912,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const continuousPercent = continuousTail?.key === continuousContentKey
     ? labChapterProgress({ paragraphs: book.paragraphs, pages: [], pageIndex: 0, paragraphIndex: continuousTail.paragraphIndex, wordIndex: continuousTail.wordIndex + 1 }).percent
     : undefined
+  // Catch me up on the upright iPad counts from the reading place, the word at the top of the screen, not the last word
+  // in view: a chapter's top reads "at the start", as on the computer (Anders, 30 Dec 2026). Read when the card opens.
+  const continuousPlacePercent = (): number | undefined => {
+    const place = placeRef.current
+    return place.paragraphIndex >= 0 && place.paragraphIndex < book.paragraphs.length ? labChapterPercentAtPlace(book.paragraphs, place) : undefined
+  }
   const onContinuousTail = (reported: ContinuousReaderEpoch, anchor: { paragraphIndex: number; wordIndex: number }) => {
     if (!acceptContinuousReaderPlace(reported, currentContinuousEpoch(), continuousReady, false, anchor, book.paragraphs)) return
     const key = `${reported.bookId}/${reported.editionKey}/${reported.chapterNumber}`
@@ -12072,7 +12078,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         completed={finishedChapters.has(book.chapterNumber)}
         paragraphs={readerParagraphs}
         form={getLibraryMeta(book.bookId || 'bible')?.form ?? null}
-        chapterPercent={nr?.nrDisplayPin()?.chapterPercent ?? (nrCentredScroll ? continuousPercent : undefined) ?? chapterProgress.percent}
+        chapterPercent={nr?.nrDisplayPin()?.chapterPercent ?? (nrCentredScroll ? continuousPlacePercent() : undefined) ?? chapterProgress.percent}
         own={userBook ? { hex: userBook.hex, chapters: userBook.edition.chapters, title: OWN_CATCH_UP_ENTRY_TITLE } : undefined}
         readToken={userBook ? ownCatchUpToken : readSupabaseAccessToken}
         onClose={() => setSuperSheet(null)}

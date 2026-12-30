@@ -217,6 +217,89 @@ async function checkRestoredWord(browser) {
   await context.close()
 }
 
+// Catch me up's "You are here" line counts from the reading place, the word at the top of the screen (Anders, 30 Dec
+// 2026): at a chapter's top it reads "at the start", as on the computer, and mid-chapter its percent is the top word's
+// share of the chapter. Scroll's own progress figure keeps counting through the last word in view (5 Nov 2026). Before
+// this, the line used Scroll's figure: "Chapter 2 — The Carpet-Bag, 24% in" at the chapter's top on an 820×1180 iPad.
+// The catch-up answers are stubbed: no paid request leaves the browser.
+async function checkCatchUpPlace(browser) {
+  const ipad = { width: 820, height: 1180 }
+  const context = await readerContext(browser, server.origin, {
+    phone: true, viewport: ipad, scale: 1, userAgent: devices['iPad Pro 11'].userAgent,
+    init: { handoff: handoffAt('moby-dick', 2), local: { 'tinct-lab-prefs': JSON.stringify({ view: 'margin' }) } },
+  })
+  const asked = []
+  await context.route(/\/api\/(lab-catch-up|lab-recap)(\?|$)/, route => {
+    asked.push(new URL(route.request().url()).pathname)
+    return route.fulfill({ json: { summary: 'Ishmael sets out for the whaling port with his carpet-bag, on a cold Saturday night in December.' } })
+  })
+  const page = await context.newPage()
+  page.setDefaultTimeout(12000)
+  await page.goto(`${server.origin}/reader?book=moby-dick&view=margin&newReader=1&sharedReader=1`)
+  await readerReady(page)
+  await page.evaluate(() => document.fonts.ready)
+  const root = page.locator('.lab')
+  assert.deepEqual(await root.evaluate(el => [el.dataset.nrLayout, el.dataset.marginRoom]), ['margin', 'tablet-portrait'])
+  await page.waitForSelector('.lab[data-place="0:0"]')
+  await page.waitForTimeout(1200)
+  // The chapter's words in reading order, the share before the reading place (the top word) and the share through the
+  // last word in view (Scroll's rule), as whole percents.
+  const shares = () => page.evaluate(() => {
+    const lab = document.querySelector('.lab')
+    const words = [...document.querySelectorAll(`[data-testid="nr-paragraph"][data-chapter="${lab.dataset.chapter}"] [data-testid="lab-word"]`)]
+    const host = document.querySelector('.continuous-reader').getBoundingClientRect()
+    const [p, w] = lab.dataset.place.split(':').map(Number)
+    const top = words.findIndex(word => Number(word.dataset.paragraphIndex) === p && Number(word.dataset.wordIndex) === w)
+    let last = -1
+    words.forEach((word, index) => { const r = word.getClientRects()[0]; if (r && r.top >= host.top && r.bottom <= host.bottom) last = index })
+    const share = n => Math.round(100 * n / words.length)
+    return { place: lab.dataset.place, words: words.length, top: share(top), tail: share(last + 1) }
+  })
+  // Scroll's figure for the chapter (a tap shows the chapter's share instead of the book's).
+  const scrollFigure = async () => {
+    const progress = page.getByTestId('nr-scroll-progress')
+    let text = await progress.innerText()
+    if (!/chapter/i.test(text)) { await progress.evaluate(el => el.click()); text = await progress.innerText() }
+    return Number(/(\d+)\s*%/.exec(text)[1])
+  }
+  const placeLine = async () => {
+    // The header slides away while reading down the Scroll; the t button is pressed where it stands.
+    await page.getByTestId('nr-header-t').evaluate(el => el.click())
+    await page.locator('[data-testid="nr-menu-row"][data-row="catch-me-up"]').tap()
+    const card = page.locator('[data-testid="nr-card"][data-kind="catch-up"]')
+    const here = card.locator('[data-here="true"] .nr-catch-up-text')
+    await here.waitFor()
+    const line = (await here.innerText()).trim()
+    await card.getByTestId('nr-card-close').tap()
+    await card.waitFor({ state: 'hidden' })
+    return line
+  }
+  const top = await shares()
+  assert(top.words > 1000 && top.top === 0, `the chapter's words are laid out and the place is its first: ${JSON.stringify(top)}`)
+  const topFigure = await scrollFigure()
+  const topLine = await placeLine()
+  assert.equal(topLine, 'Chapter 2 — The Carpet-Bag, at the start', `at the chapter's top (Scroll shows ${topFigure}%)`)
+  assert(topFigure > 5 && Math.abs(topFigure - top.tail) <= 2, `Scroll's figure counts through the last word in view: ${topFigure}% vs ${JSON.stringify(top)}`)
+  // A third of the way into the chapter: its word a third of the way through is scrolled near the top.
+  await page.locator('.continuous-reader').evaluate(host => {
+    const words = [...document.querySelectorAll('[data-testid="nr-paragraph"][data-chapter="2"] [data-testid="lab-word"]')]
+    const by = words[Math.round(words.length / 3)].getBoundingClientRect().top - host.getBoundingClientRect().top - 120
+    host.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: by }))
+    host.scrollBy(0, by)
+  })
+  await page.waitForFunction(() => document.querySelector('.lab').dataset.place !== '0:0')
+  await page.waitForTimeout(1500)
+  const mid = await shares()
+  const midFigure = await scrollFigure()
+  const midLine = await placeLine()
+  const midPercent = Number(/, (\d+)% in$/.exec(midLine)?.[1])
+  assert(mid.place !== '0:0' && mid.top > 20 && mid.top < 45 && Math.abs(midPercent - mid.top) <= 3, `mid-chapter the line counts from the top word: "${midLine}" vs ${JSON.stringify(mid)}`)
+  assert(Math.abs(midFigure - mid.tail) <= 2 && midFigure - midPercent >= 10, `mid-chapter Scroll's figure still counts through the last word in view: ${midFigure}% vs ${JSON.stringify(mid)}`)
+  assert(asked.length > 0, 'Catch me up asked the stubbed routes')
+  console.log(browser.browserType().name(), 'Catch me up place line', JSON.stringify({ top: topLine, topFigure, mid: midLine, midFigure, shares: { top, mid } }))
+  await context.close()
+}
+
 async function check(browser) {
   const context = await readerContext(browser, server.origin, {
     phone: true, viewport, scale: 1, userAgent: devices['iPad Pro 11'].userAgent,
@@ -307,6 +390,6 @@ async function check(browser) {
 try {
   for (const engine of [chromium, webkit]) {
     const browser = await engine.launch({ headless: true, args: engine === chromium ? ['--mute-audio'] : [] })
-    try { await checkSummaryField(browser); await checkNewNote(browser); await checkTallNote(browser); await checkRestoredWord(browser); await check(browser) } finally { await browser.close() }
+    try { await checkCatchUpPlace(browser); await checkSummaryField(browser); await checkNewNote(browser); await checkTallNote(browser); await checkRestoredWord(browser); await check(browser) } finally { await browser.close() }
   }
 } finally { server.close() }
