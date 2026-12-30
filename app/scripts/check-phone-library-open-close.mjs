@@ -114,7 +114,23 @@ for (const engine of ENGINES) {
       const [ia, ib] = await Promise.all([load(a), load(b)])
       const field = document.getElementById('search-input').getBoundingClientRect()
       const box = { x: 0, y: Math.max(0, Math.floor(field.top - 6)), w: innerWidth, h: Math.ceil(field.height + 12) }
-      const px = im => { const c = Object.assign(document.createElement('canvas'), { width: innerWidth, height: innerHeight }), x = c.getContext('2d'); x.filter = 'blur(2px)'; x.drawImage(im, 0, 0, innerWidth, innerHeight); return x.getImageData(box.x, box.y, box.w, box.h).data }
+      // A 5 × 5 box blur done here, not with the canvas's `filter`: CI's WebKit draws with `filter = 'blur(2px)'` ignored, and
+      // unblurred text edges alone differ by about 2.2 % between a canvas picture and a screenshot of the same page (30 Dec 2026).
+      const px = im => {
+        const c = Object.assign(document.createElement('canvas'), { width: innerWidth, height: innerHeight }), x = c.getContext('2d')
+        x.drawImage(im, 0, 0, innerWidth, innerHeight)
+        const W = innerWidth, H = innerHeight, src = x.getImageData(0, 0, W, H).data, out = new Uint8ClampedArray(box.w * box.h * 4)
+        for (let y = 0; y < box.h; y++) for (let xx = 0; xx < box.w; xx++) {
+          const sum = [0, 0, 0, 0]; let n = 0
+          for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+            const sy = box.y + y + dy, sx = box.x + xx + dx
+            if (sy < 0 || sy >= H || sx < 0 || sx >= W) continue
+            const k = (sy * W + sx) * 4; sum[0] += src[k]; sum[1] += src[k + 1]; sum[2] += src[k + 2]; sum[3] += src[k + 3]; n++
+          }
+          const o = (y * box.w + xx) * 4; for (let ch = 0; ch < 4; ch++) out[o + ch] = sum[ch] / n
+        }
+        return out
+      }
       const pa = px(ia), pb = px(ib)
       let far = 0
       for (let i = 0; i < pa.length; i += 4) if (Math.max(Math.abs(pa[i] - pb[i]), Math.abs(pa[i + 1] - pb[i + 1]), Math.abs(pa[i + 2] - pb[i + 2])) > 60) far++
