@@ -1,0 +1,332 @@
+{
+  "bookId": "dead-souls",
+  "status": "proposal; requires integration and edition-bound anchor review",
+  "source": "editions/dead-souls-original-en.json (Garnett) and editions/dead-souls-modern-en.json",
+  "chapterNumbering": "Edition chapters 1–11 = Part One ch. 1–11; 12–16 = Part Two ch. 1–5. Names as Garnett spells them in both English editions; Danish forms in GLOSSARY.md.",
+  "entities": [
+    {
+      "id": "tchitchikov",
+      "name": "Pavel Ivanovitch Tchitchikov",
+      "role": "A collegiate councillor on private business",
+      "description": "A polite, middle-aged gentleman who charms the town of N. and tours the district buying serfs who have died since the last census.",
+      "aliases": [
+        "Tchitchikov",
+        "Pavel Ivanovitch",
+        "Pavlusha"
+      ]
+    },
+    {
+      "id": "selifan",
+      "name": "Selifan",
+      "role": "Tchitchikov's coachman",
+      "description": "Talks to his horses, philosophises when he has been drinking and is not always sure of the road.",
+      "aliases": [
+        "Selifan"
+      ]
+    },
+    {
+      "id": "petrushka",
+      "name": "Petrushka",
+      "role": "Tchitchikov's footman",
+      "description": "A sullen servant who reads for the pleasure of seeing letters make words.",
+      "aliases": [
+        "Petrushka",
+        "Pavlushka"
+      ]
+    },
+    {
+      "id": "manilov",
+      "name": "Manilov",
+      "role": "A landowner of exquisite politeness",
+      "description": "A sweet-natured dreamer whose plans never begin, devoted to his wife and two small sons.",
+      "aliases": [
+        "Manilov"
+      ]
+    },
+    {
+      "id": "madame-manilov",
+      "name": "Madame Manilov",
+      "role": "Manilov's wife",
+      "description": "Educated at a boarding school, she is as affectionate and decorative as her husband.",
+      "aliases": [
+        "Madame Manilov",
+        "Lizanka"
+      ]
+    },
+    {
+      "id": "themistoclus",
+      "name": "Themistoclus",
+      "role": "Manilov's elder son",
+      "aliases": [
+        "Themistoclus"
+      ]
+    },
+    {
+      "id": "alkides",
+      "name": "Alkides",
+      "role": "Manilov's younger son",
+      "aliases": [
+        "Alkides"
+      ]
+    },
+    {
+      "id": "korobotchka",
+      "name": "Nastasya Petrovna Korobotchka",
+      "role": "An elderly widow and landowner",
+      "description": "A careful housekeeper who fears that dead souls might be worth more than she is offered.",
+      "aliases": [
+        "Korobotchka",
+        "Nastasya Petrovna"
+      ]
+    },
+    {
+      "id": "nozdryov",
+      "name": "Nozdryov",
+      "role": "A landowner and gambler",
+      "description": "Loud, friendly, quarrelsome and a liar, whose company always ends in a scandal.",
+      "aliases": [
+        "Nozdryov"
+      ]
+    },
+    {
+      "id": "mizhuev",
+      "name": "Mizhuev",
+      "role": "Nozdryov's brother-in-law",
+      "description": "A fair-haired man who disbelieves everything Nozdryov says and goes along with it all the same.",
+      "aliases": [
+        "Mizhuev"
+      ]
+    },
+    {
+      "id": "sobakevitch",
+      "name": "Mihail Semyonovitch Sobakevitch",
+      "role": "A landowner built like a bear",
+      "description": "Heavy, blunt and shrewd, he bargains over the dead as if they could still work.",
+      "aliases": [
+        "Sobakevitch",
+        "Mihail Semyonovitch"
+      ]
+    },
+    {
+      "id": "feoduliya-ivanovna",
+      "name": "Feoduliya Ivanovna",
+      "role": "Sobakevitch's wife",
+      "aliases": [
+        "Feoduliya Ivanovna"
+      ]
+    },
+    {
+      "id": "plyushkin",
+      "name": "Plyushkin",
+      "role": "A miserly landowner",
+      "description": "Once a prosperous householder, now a hoarder in rags among his ruined estate.",
+      "aliases": [
+        "Plyushkin",
+        "Stepan Plyushkin"
+      ]
+    },
+    {
+      "id": "governor",
+      "name": "The governor",
+      "role": "Governor of the province",
+      "description": "A good-natured man who embroiders on net; his daughter catches Tchitchikov's eye.",
+      "aliases": [
+        "the governor"
+      ]
+    },
+    {
+      "id": "governors-daughter",
+      "name": "The governor's daughter",
+      "role": "A sixteen-year-old girl just out of school",
+      "description": "Tchitchikov first sees her when her carriage collides with his chaise on the road.",
+      "aliases": [
+        "the governor's daughter"
+      ]
+    },
+    {
+      "id": "president",
+      "name": "Ivan Grigoryevitch",
+      "role": "President of the court of justice",
+      "description": "An old acquaintance of Manilov's who sees the deeds of purchase through.",
+      "aliases": [
+        "Ivan Grigoryevitch",
+        "the president"
+      ]
+    },
+    {
+      "id": "police-master",
+      "name": "Alexey Ivanovitch",
+      "role": "The police-master",
+      "description": "Father and benefactor of the town, who treats the shops as his own storeroom.",
+      "aliases": [
+        "the police-master",
+        "Alexey Ivanovitch"
+      ]
+    },
+    {
+      "id": "postmaster",
+      "name": "Ivan Andreitch",
+      "role": "The postmaster",
+      "description": "A talker and reader of philosophy who tells the tale of Captain Kopeykin.",
+      "aliases": [
+        "the postmaster",
+        "Ivan Andreitch"
+      ]
+    },
+    {
+      "id": "prosecutor",
+      "name": "The public prosecutor",
+      "role": "The public prosecutor",
+      "description": "Known for his thick black eyebrows and his winking left eye.",
+      "aliases": [
+        "the prosecutor",
+        "the public prosecutor"
+      ]
+    },
+    {
+      "id": "ivan-antonovitch",
+      "name": "Ivan Antonovitch",
+      "role": "A clerk in the court",
+      "description": "The official called \"jug-snout\", who needs persuading before papers move.",
+      "aliases": [
+        "Ivan Antonovitch"
+      ]
+    },
+    {
+      "id": "kopeykin",
+      "name": "Captain Kopeykin",
+      "role": "Hero of the postmaster's tale",
+      "description": "A soldier who lost an arm and a leg in 1812 and went to Petersburg to ask for help.",
+      "aliases": [
+        "Captain Kopeykin",
+        "Kopeykin"
+      ]
+    },
+    {
+      "id": "sofya-ivanovna",
+      "name": "Sofya Ivanovna",
+      "role": "A lady of the town",
+      "description": "One of the two ladies whose morning conversation in Part One, chapter 9 sets the rumours going.",
+      "aliases": [
+        "Sofya Ivanovna"
+      ]
+    },
+    {
+      "id": "anna-grigoryevna",
+      "name": "Anna Grigoryevna",
+      "role": "A lady of the town",
+      "description": "The other lady in the chapter 9 conversation that sets the rumours going.",
+      "aliases": [
+        "Anna Grigoryevna"
+      ]
+    },
+    {
+      "id": "tyentyetnikov",
+      "name": "Andrey Ivanovitch Tyentyetnikov",
+      "role": "Part Two: a young landowner",
+      "description": "Educated and well meaning, he came home to improve his estate and now does nothing.",
+      "aliases": [
+        "Tyentyetnikov",
+        "Andrey Ivanovitch"
+      ]
+    },
+    {
+      "id": "betrishtchev",
+      "name": "General Betrishtchev",
+      "role": "Part Two: a retired general",
+      "description": "Tyentyetnikov's neighbour, Ulinka's father, with whom Tyentyetnikov has quarrelled.",
+      "aliases": [
+        "General Betrishtchev",
+        "the general"
+      ]
+    },
+    {
+      "id": "ulinka",
+      "name": "Ulinka",
+      "role": "Part Two: the general's daughter",
+      "description": "Tyentyetnikov is in love with her.",
+      "aliases": [
+        "Ulinka"
+      ]
+    },
+    {
+      "id": "pyetuh",
+      "name": "Pyotr Petrovitch Pyetuh",
+      "role": "Part Two: a hospitable glutton",
+      "description": "A round landowner who lives to eat and to feed his guests.",
+      "aliases": [
+        "Pyetuh",
+        "Pyotr Petrovitch"
+      ]
+    },
+    {
+      "id": "platonov",
+      "name": "Platon Mihailovitch Platonov",
+      "role": "Part Two: a bored young landowner",
+      "description": "Handsome, rich and indifferent to everything; he joins Tchitchikov on his travels.",
+      "aliases": [
+        "Platonov",
+        "Platon Mihailovitch",
+        "Platon"
+      ]
+    },
+    {
+      "id": "skudronzhoglo",
+      "name": "Konstantin Fyodorovitch Skudronzhoglo",
+      "role": "Part Two: a model landowner",
+      "description": "Platonov's brother-in-law, whose estate prospers on work and thrift.",
+      "aliases": [
+        "Skudronzhoglo",
+        "Konstantin Fyodorovitch",
+        "Konstantin"
+      ]
+    },
+    {
+      "id": "koshkaryov",
+      "name": "Colonel Koshkaryov",
+      "role": "Part Two: a landowner of committees",
+      "description": "Runs his estate through a bureaucracy of offices and commissions.",
+      "aliases": [
+        "Koshkaryov",
+        "the colonel"
+      ]
+    },
+    {
+      "id": "hlobuev",
+      "name": "Hlobuev",
+      "role": "Part Two: a ruined landowner",
+      "description": "Charming and improvident, he sells his mortgaged estate.",
+      "aliases": [
+        "Hlobuev"
+      ]
+    },
+    {
+      "id": "murazov",
+      "name": "Afanasy Vassilyevitch Murazov",
+      "role": "Part Two: a millionaire government contractor",
+      "description": "An old man of great wealth and plain life who urges others to care for their souls.",
+      "aliases": [
+        "Murazov",
+        "Afanasy Vassilyevitch"
+      ]
+    },
+    {
+      "id": "lyenitsyn",
+      "name": "Lyenitsyn",
+      "role": "Part Two: an official and neighbour of the Platonovs",
+      "description": "He lays claim to the Platonovs' waste land; Tchitchikov wins him over through his baby.",
+      "aliases": [
+        "Lyenitsyn"
+      ]
+    },
+    {
+      "id": "prince",
+      "name": "The prince",
+      "role": "Part Two: the governor-general",
+      "description": "A strict, just official who sets out to root out corruption in the province.",
+      "aliases": [
+        "the prince"
+      ]
+    }
+  ]
+}

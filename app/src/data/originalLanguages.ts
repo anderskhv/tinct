@@ -18,7 +18,7 @@ const FIRST_WRITTEN_IN: Record<string, readonly string[]> = {
     'the-histories', 'nicomachean-ethics', 'oedipus-rex', 'oedipus-at-colonus', 'antigone', 'peloponnesian-war', 'aristotle-politics', 'oresteia', 'bacchae', 'medea'],
   la: ['the-aeneid', 'imitation-of-christ', 'descartes-meditations', 'confessions', 'magna-carta'],
   it: ['divine-comedy', 'the-prince', 'pinocchio'],
-  ru: ['war-and-peace', 'crime-and-punishment', 'brothers-karamazov', 'notes-from-underground', 'anna-karenina', 'ivan-ilyich', 'master-and-margarita'],
+  ru: ['war-and-peace', 'crime-and-punishment', 'brothers-karamazov', 'notes-from-underground', 'anna-karenina', 'ivan-ilyich', 'master-and-margarita', 'dead-souls'],
   de: ['beyond-good-and-evil', 'kant-groundwork', 'genealogy-of-morals', 'communist-manifesto', 'werther', 'faust-part-1', 'grimms-fairy-tales'],
   fr: ['candide', 'democracy-in-america', 'social-contract', 'around-the-world-80-days', 'discourse-on-inequality', 'essays-montaigne'],
   da: ['niels-lyhne', 'fear-and-trembling'],

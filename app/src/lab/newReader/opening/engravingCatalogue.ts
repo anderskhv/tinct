@@ -117,6 +117,7 @@ export const engravingCatalogue = {
   'arabian-nights': 'stars lamp dome',
   'master-and-margarita': 'moon cat city',
   pinocchio: 'park puppet whale',
+  'dead-souls': 'moor horse church',
   'odyssey-for-boys-and-girls': 'coast ship cave',
   'iliad-for-boys-and-girls': 'dawn walls horse',
   'merry-adventures-of-robin-hood': 'park bow oak',

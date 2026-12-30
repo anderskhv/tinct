@@ -21,6 +21,10 @@ const PACKAGE_BOOKS = ['master-and-margarita', 'pinocchio']
 // them on 2026-11-20 (books/wip/<id>/intro-data, accepted by Anders). No
 // reviewed portrait yet, so their flaps show no image.
 const YOUNG_READER_BOOKS = ['odyssey-for-boys-and-girls', 'iliad-for-boys-and-girls', 'merry-adventures-of-robin-hood', 'wonder-book-and-tanglewood-tales', 'beautiful-stories-from-shakespeare', 'wind-in-the-willows', 'story-of-king-arthur-and-his-knights', 'the-secret-garden']
+// Books whose reviewed copy joins book-copy.json under the current workflow (books/README.md, Introduction page)
+// and whose introduction also carries a character gallery from its content package. The batch-of-ninety contract
+// below still holds for them, except that they have a gallery (checked in their own describe).
+const GALLERY_PACKAGE_BOOKS = ['dead-souls']
 
 describe('reviewed library introductions', () => {
   it('preserves all supplied prose exactly and retains the library’s book identities (ten, plus the Bible since 10 Nov 2026)', () => {
@@ -140,7 +144,7 @@ describe('remaining ninety reviewed introductions', () => {
       expect(copy.orientation.text).toBe(accepted.orientation.text)
       expect(reviewedHooks[accepted.id]).toBe(accepted.hook.text)
       expect(images.books.find(book=>book.bookId===accepted.id).imageIds).toEqual(accepted.flapImages.imageIds)
-      expect(copy).not.toHaveProperty('gallery')
+      if (!GALLERY_PACKAGE_BOOKS.includes(accepted.id)) expect(copy).not.toHaveProperty('gallery')
       for(const field of ['status','editorialNotes','references','flapImages','readingTime'])expect(copy).not.toHaveProperty(field)
       expect(copy.author).not.toHaveProperty('status')
       expect(copy.hook).not.toHaveProperty('status')
@@ -154,11 +158,12 @@ describe('remaining ninety reviewed introductions', () => {
       const book={id:accepted.id,title:'Existing catalogue title',characters,editions:['original-en'],defaultEditionKey:'original-en',firstChapter:7,wordCount:1234,discoveryAvailable:false}
       const original=structuredClone(book)
       applyReviewedIntroduction(book,json('../public/lab/library_2/intro-data/'+accepted.id+'.json'))
-      expect(book.characters).toBe(characters)
-      for(const key of Object.keys(original))expect(book[key],accepted.id+':'+key).toEqual(original[key])
+      // A gallery book's introduction replaces the library's character list with its gallery (its own describe).
+      if (!GALLERY_PACKAGE_BOOKS.includes(accepted.id)) expect(book.characters).toBe(characters)
+      for(const key of Object.keys(original))if(key!=='characters'||!GALLERY_PACKAGE_BOOKS.includes(accepted.id))expect(book[key],accepted.id+':'+key).toEqual(original[key])
       expect(book.preface).toEqual(accepted.preface.paragraphs)
       expect(book.orientation).toBe(accepted.orientation.text)
-      expect(reviewedCast(book)).toBeNull()
+      if (!GALLERY_PACKAGE_BOOKS.includes(accepted.id)) expect(reviewedCast(book)).toBeNull()
     }
   })
 })
@@ -208,5 +213,24 @@ describe('young-reader introductions (20 Nov 2026)', () => {
     const book = { id, characters: [] as unknown[] }
     applyReviewedIntroduction(book, copy)
     expect(book).toMatchObject({ reviewedIntroduction: true, hook: accepted.hook.text, preface: accepted.preface.paragraphs, orientation: accepted.orientation.text })
+  })
+})
+
+describe('gallery package introductions (Dead Souls, 30 Dec 2026)', () => {
+  it.each(GALLERY_PACKAGE_BOOKS)('%s uses the package copy, gallery and portrait, and its preface is the onboarding About text', id => {
+    const pkg = json('../../books/wip/' + id + '/intro-data/' + id + '.json')
+    const copy = json('../public/lab/library_2/intro-data/' + id + '.json')
+    const strip = (part: Record<string, unknown>) => Object.fromEntries(Object.entries(part).filter(([key]) => key !== 'status'))
+    for (const key of ['author', 'hook', 'preface', 'orientation']) expect(copy[key], key).toEqual(strip(pkg[key]))
+    expect(copy.gallery).toEqual(pkg.gallery)
+    expect(reviewedHooks[id]).toBe(pkg.hook.text)
+    expect(json('../public/lab/library_2/author-images.json').books.find((book: { bookId: string }) => book.bookId === id).imageIds).toEqual(['nikolai-gogol'])
+    expect(readFileSync(resolve(__dirname, 'data/prefaces/' + id + '.txt'), 'utf8')).toBe(json('../public/data/onboarding/' + id + '.json').about + '\n')
+    const book = { id, characters: [] as unknown[] }
+    applyReviewedIntroduction(book, copy)
+    expect(book).toMatchObject({ reviewedIntroduction: true, hook: pkg.hook.text, preface: pkg.preface.paragraphs })
+    const featured = reviewedCast(book) as { introVisibility: string }[]
+    expect(featured.length).toBeGreaterThan(0)
+    expect(featured.every(character => character.introVisibility === 'featured')).toBe(true)
   })
 })

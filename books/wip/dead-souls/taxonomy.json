@@ -1,0 +1,44 @@
+{
+  "bookId": "dead-souls",
+  "house": "novel",
+  "houseTitle": "Fiction",
+  "shelves": [
+    "russian-novels",
+    "satirical-novels"
+  ],
+  "primaryShelf": "russian-novels",
+  "form": "novel",
+  "era": "modern",
+  "year": "1842",
+  "ySort": 1842,
+  "proposedLibraryRecord": {
+    "id": "dead-souls",
+    "title": "Dead Souls",
+    "author": "Nikolai Gogol",
+    "year": "1842",
+    "ySort": 1842,
+    "form": "novel",
+    "era": "modern",
+    "hue": 30,
+    "blurb": "A polite gentleman tours the provinces buying serfs who have already died.",
+    "themes": [
+      "serfdom",
+      "bureaucracy",
+      "greed"
+    ],
+    "shelves": [
+      "russian-novels",
+      "satirical-novels"
+    ],
+    "langs": [
+      "EN",
+      "DA"
+    ]
+  },
+  "shelfNotes": "russian-novels ('The Russians', sub 'Dostoevsky, Tolstoy and Bulgakov': the integration step may add Gogol to the sub-line) and satirical-novels ('Satire'). Both shelves sit in the Fiction house ('novel'). Form 'novel' although Gogol subtitled it a poem (поэма): the library's forms are reader-facing and the book is prose fiction.",
+  "canonAndLists": {
+    "tinctReadingLists": "none: no current LIBRARY_READING_LISTS sequence (Yale DS, Columbia Core, St John's, Bloom's 26 authors, Well-Educated Mind, Universal Canon) includes Dead Souls, as checked on origin/main b253e390b3 on 30 Dec 2026; do not add it to any of them."
+  },
+  "originalLanguage": "ru",
+  "note": "originalLanguages.ts gets 'dead-souls' under ru at integration."
+}

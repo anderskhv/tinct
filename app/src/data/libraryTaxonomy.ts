@@ -2045,6 +2045,30 @@ export const LIBRARY_BOOK_META: LibraryBookMeta[] = [
     ]
   },
   {
+    "id": "dead-souls",
+    "title": "Dead Souls",
+    "author": "Nikolai Gogol",
+    "year": "1842",
+    "ySort": 1842,
+    "form": "novel",
+    "era": "modern",
+    "hue": 30,
+    "blurb": "A polite gentleman tours the provinces buying serfs who have already died.",
+    "themes": [
+      "serfdom",
+      "bureaucracy",
+      "greed"
+    ],
+    "shelves": [
+      "russian-novels",
+      "satirical-novels"
+    ],
+    "langs": [
+      "EN",
+      "DA"
+    ]
+  },
+  {
     "id": "notes-from-underground",
     "title": "Notes from Underground",
     "author": "Fyodor Dostoevsky",

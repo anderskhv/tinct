@@ -90,6 +90,7 @@ const reviewed: Record<string, EditionDifficulty> = {
   "discourse-on-inequality:original-en": "Hard",
   "jekyll-and-hyde:original-en": "Medium",
   "adventures-of-sherlock-holmes:original-en": "Medium",
+  "dead-souls:original-en": "Medium",
   "walden:original-en": "Hard",
   "vindication-rights-of-woman:original-en": "Hard",
   "comedy-of-errors:original-en": "Hard",

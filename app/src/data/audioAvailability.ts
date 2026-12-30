@@ -38,6 +38,8 @@ export const STREAMED_ONLY_AUDIO_EDITIONS: ReadonlySet<string> = new Set([
   'arabian-nights/original-en',
   'bible/bsb-en',
   'bible/webc-en',
+  'dead-souls/modern-en',
+  'dead-souls/original-en',
   'grimms-fairy-tales/modern-en',
   'grimms-fairy-tales/original-en',
   'master-and-margarita/modern-en',
