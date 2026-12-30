@@ -1,5 +1,4 @@
 # r5 review of w5: Dead Souls ch. 9–10 (Part One ch. 9–10), modern-en and modern-da
-
 This is a model review, not a human one. A native Danish read is still pending.
 
 - **Read:** all 135 paragraphs (100 + 35) of modern-en against w5's proofread Garnett, and of modern-da against modern-en. Paragraph counts are unchanged.
