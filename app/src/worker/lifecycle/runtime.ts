@@ -12,14 +12,31 @@
  * Secrets: EMAIL_LINK_SECRET (signs unsubscribe/confirm links; without it no
  * opt-in email and no `welcome` confirm link is made), and optionally
  * LIFECYCLE_REPLY_TO (Anders's inbox for Reply-To).
- * The test gate (isLifecycleTestRecipient) always applies.
+ * The test gate (isLifecycleTestRecipient) always applies to the sweeps.
+ *
+ * The template allowlist (Anders, 30 Dec 2026; routes/emails.ts
+ * lifecycleTemplateAllowed): LIFECYCLE_ALLOWED_TEMPLATES lists the templates
+ * that may reach real readers (comma-separated; empty by default). Every
+ * lifecycle send checks it, whatever the switches above say.
+ *
+ * Announcements (runAnnouncementCron, every 10 minutes):
+ * - LIFECYCLE_OWNER_TEST = "new-design-2026-12": one test of that campaign to
+ *   the owner only (the single site admin's own account), through the real
+ *   send path: Brevo, the production sender, the personal unsubscribe link,
+ *   the logged send. Once each (the log), so the owner is not sent it again
+ *   by the real send.
+ * - LIFECYCLE_ANNOUNCE = "new-design-2026-12": the real send to every account
+ *   (engine.ts announcementRecipients), and only when the campaign's template
+ *   is also in LIFECYCLE_ALLOWED_TEMPLATES. Not held by LIFECYCLE_TEST_GATE,
+ *   so turning it on starts nothing else. At most ANNOUNCE_PER_RUN a run.
+ * Reply-To is LIFECYCLE_REPLY_TO, else the owner's own address.
  */
 import { parseLabPositionState, type LabPositionState } from '../../lab/labPosition'
 import type { ReaderPositionCoordinator } from '../readerPositionCoordinator'
 import type { RecapPreparationCoordinator } from '../recapPreparationCoordinator'
-import { isLifecycleTestRecipient, sendEmail, LIFECYCLE_TEST_GATE } from '../routes/emails'
+import { isLifecycleTestRecipient, lifecycleTemplateAllowed, sendEmail, LIFECYCLE_TEST_GATE } from '../routes/emails'
 import type { Acclaim } from './nextBook'
-import { runLifecycleSweep, runWelcomeSweep, WELCOME_WINDOW_MS, type CatalogueEntry, type LifecycleDeps, type PreparedRecap, type Profile } from './engine'
+import { announcementCampaign, announceCampaignOpen, runAnnouncement, runLifecycleSweep, runWelcomeSweep, WELCOME_WINDOW_MS, type CatalogueEntry, type LifecycleDeps, type PreparedRecap, type Profile } from './engine'
 import type { LogRow } from './rules'
 import { isBookRemoved } from '../../data/editionAvailability'
 
@@ -28,6 +45,9 @@ export interface LifecycleEnv {
   LIFECYCLE_TRIAL_NOTICES?: string
   EMAIL_LINK_SECRET?: string
   LIFECYCLE_REPLY_TO?: string
+  LIFECYCLE_ALLOWED_TEMPLATES?: string
+  LIFECYCLE_ANNOUNCE?: string
+  LIFECYCLE_OWNER_TEST?: string
   SUPABASE_URL?: string
   SUPABASE_SERVICE_ROLE_KEY?: string
   BREVO_API_KEY?: string
@@ -57,9 +77,11 @@ async function rest(env: LifecycleEnv, path: string, init: RequestInit = {}): Pr
  * aliases are even read (select=* so ship 2's columns are seen when they
  * exist, and their absence never fails the query).
  */
-export async function lifecycleProfiles(env: LifecycleEnv, options: { createdSince?: string } = {}): Promise<Profile[]> {
+export async function lifecycleProfiles(env: LifecycleEnv, options: { createdSince?: string; everyAccount?: boolean } = {}): Promise<Profile[]> {
   const filters: string[] = ['select=*', 'order=created_at.asc,id.asc']
-  if (LIFECYCLE_TEST_GATE) filters.push(`or=(email.ilike.${encodeURIComponent('tinct*@fastmail.com')},email.eq.${encodeURIComponent('ahvelplund@fastmail.com')})`)
+  // everyAccount: the announcement's real send, which the allowlist gates instead.
+  const gated = LIFECYCLE_TEST_GATE && !options.everyAccount
+  if (gated) filters.push(`or=(email.ilike.${encodeURIComponent('tinct*@fastmail.com')},email.eq.${encodeURIComponent('ahvelplund@fastmail.com')})`)
   if (options.createdSince) filters.push(`created_at=gte.${encodeURIComponent(options.createdSince)}`)
   const rows: Profile[] = []
   for (let page = 0; page < PROFILE_PAGES; page++) {
@@ -70,7 +92,26 @@ export async function lifecycleProfiles(env: LifecycleEnv, options: { createdSin
     rows.push(...batch)
     if (batch.length < PROFILE_PAGE) break
   }
-  return rows.filter(row => typeof row?.email === 'string' && isLifecycleTestRecipient(row.email))
+  return rows.filter(row => typeof row?.email === 'string' && (!gated || isLifecycleTestRecipient(row.email)))
+}
+
+/**
+ * The owner's own profile: the one site admin (public.site_admins). Null when
+ * there is none or more than one, so an owner test can never fan out.
+ */
+export async function ownerProfile(env: LifecycleEnv): Promise<Profile | null> {
+  try {
+    const admins = await rest(env, 'site_admins?select=user_id&limit=2')
+    if (!admins.ok) return null
+    const rows = await admins.json() as Array<{ user_id: string }>
+    if (!Array.isArray(rows) || rows.length !== 1 || !/^[0-9a-f-]{36}$/i.test(rows[0].user_id)) return null
+    const res = await rest(env, `profiles?id=eq.${rows[0].user_id}&select=*&limit=1`)
+    if (!res.ok) return null
+    const [profile] = await res.json() as Profile[]
+    return profile && typeof profile.email === 'string' && profile.email ? profile : null
+  } catch {
+    return null
+  }
 }
 
 async function assetJson(env: LifecycleEnv, path: string): Promise<unknown | null> {
@@ -91,6 +132,7 @@ export function createLifecycleDeps(env: LifecycleEnv, now: () => number = Date.
     replyTo: env.LIFECYCLE_REPLY_TO || null,
     trialNotices: trialNoticesOn(env),
     isRecipientAllowed: isLifecycleTestRecipient,
+    templateAllowed: (template, email) => lifecycleTemplateAllowed(env, template, email),
     catalogue() {
       cataloguePromise ??= assetJson(env, '/lab/catalogue.json').then(raw => {
         const books = (raw as { books?: CatalogueEntry[] } | null)?.books
@@ -204,5 +246,38 @@ export async function runLifecycleCron(env: LifecycleEnv, scheduledTime: number,
   if (new Date(scheduledTime).getUTCMinutes() < 10) {
     const sweep = await runLifecycleSweep(deps, await lifecycleProfiles(env))
     console.log(JSON.stringify({ event: 'lifecycle_sweep', considered: sweep.considered, sent: sweep.sent.map(s => s.template), skipped: sweep.skipped }))
+  }
+}
+
+/** At most this many announcement emails a run (one run every 10 minutes). */
+export const ANNOUNCE_PER_RUN = 60
+
+const campaignList = (value: string | undefined) => (value ?? '').split(',').map(item => item.trim()).filter(Boolean)
+
+export function announceSwitchesOn(env: Pick<LifecycleEnv, 'LIFECYCLE_ANNOUNCE' | 'LIFECYCLE_OWNER_TEST'>): boolean {
+  return campaignList(env.LIFECYCLE_ANNOUNCE).length > 0 || campaignList(env.LIFECYCLE_OWNER_TEST).length > 0
+}
+
+/** The every-10-minutes announcement run (LIFECYCLE_OWNER_TEST, then LIFECYCLE_ANNOUNCE). */
+export async function runAnnouncementCron(env: LifecycleEnv, now: () => number = Date.now): Promise<void> {
+  if (!announceSwitchesOn(env) || !configured(env)) return
+  const owner = await ownerProfile(env)
+  const replyTo = env.LIFECYCLE_REPLY_TO || owner?.email || null
+  for (const campaign of campaignList(env.LIFECYCLE_OWNER_TEST)) {
+    if (!announceCampaignOpen(campaign, now())) { console.log(JSON.stringify({ event: 'lifecycle_owner_test', campaign, skipped: 'campaign-closed' })); continue }
+    if (!owner) { console.log(JSON.stringify({ event: 'lifecycle_owner_test', campaign, skipped: 'no-single-owner' })); continue }
+    // Only the owner can receive it, so it needs no allowlist entry.
+    const ownerEmail = owner.email!.trim().toLowerCase()
+    const deps = { ...createLifecycleDeps(env, now), replyTo, isRecipientAllowed: (email: string) => email.trim().toLowerCase() === ownerEmail, templateAllowed: () => true }
+    const result = await runAnnouncement(deps, [owner], campaign, [])
+    console.log(JSON.stringify({ event: 'lifecycle_owner_test', campaign, sent: result.sent.length, at: result.sent.length ? new Date(now()).toISOString() : undefined, skipped: result.skipped }))
+  }
+  for (const campaign of campaignList(env.LIFECYCLE_ANNOUNCE)) {
+    if (!announceCampaignOpen(campaign, now())) { console.log(JSON.stringify({ event: 'lifecycle_announce', campaign, skipped: 'campaign-closed' })); continue }
+    // Without the allowlist nothing reaches a reader: do not even read every profile.
+    if (!lifecycleTemplateAllowed(env, announcementCampaign(campaign).template, '')) { console.log(JSON.stringify({ event: 'lifecycle_announce', campaign, skipped: 'template-off' })); continue }
+    const deps = { ...createLifecycleDeps(env, now), replyTo, isRecipientAllowed: () => true }
+    const result = await runAnnouncement(deps, await lifecycleProfiles(env, { everyAccount: true }), campaign, [], { limit: ANNOUNCE_PER_RUN })
+    console.log(JSON.stringify({ event: 'lifecycle_announce', campaign, considered: result.considered, sent: result.sent.length, skipped: result.skipped }))
   }
 }

@@ -12,6 +12,7 @@
 import { isBookFinished } from '../../preReader/bookFinished'
 import { hasLifetimeGrant } from '../lib/aiAllowance'
 import { finishedChaptersFor, libraryBookIdForPlace, libraryResumePlace, type LabPositionState } from '../../lab/labPosition'
+import { isReservedTestEmail } from '../../social/socialRules'
 import { EMAIL_ART_BOOK_IDS } from './emailArt.generated'
 import { chooseNextBook, type Acclaim, type CatalogueBook } from './nextBook'
 import { renderEmail, TemplateFillError, type EmailVars, type RenderedEmail } from './render'
@@ -72,6 +73,8 @@ export interface LifecycleDeps {
   replyTo: string | null
   trialNotices: boolean
   isRecipientAllowed(email: string): boolean
+  /** The per-template allowlist (routes/emails.ts lifecycleTemplateAllowed), checked at the last moment like the test gate. */
+  templateAllowed(template: string, email: string): boolean
   catalogue(): Promise<ReadonlyMap<string, CatalogueEntry>>
   hook(bookId: string): Promise<string | null>
   acclaim(bookId: string): Promise<Acclaim[] | null>
@@ -268,9 +271,11 @@ async function deliver(
   vars: EmailVars,
   log: { book_id: string | null; dedupe_key: string; meta?: Record<string, unknown> },
   result: SweepResult,
-  options: { omitFeatures?: string[] } = {},
+  options: { omitFeatures?: string[]; unsubscribe?: boolean; senderName?: string } = {},
 ): Promise<boolean> {
-  const optIn = OPT_IN_TEMPLATES.has(template)
+  // Opt-in emails, and the announcements that carry one (new-design-2026-12), get the
+  // personal unsubscribe link and the one-click headers.
+  const optIn = OPT_IN_TEMPLATES.has(template) || options.unsubscribe === true
   let unsubscribe = ''
   if (optIn) {
     if (!deps.linkSecret) { count(result, 'no-link-secret'); return false }
@@ -285,6 +290,7 @@ async function deliver(
   }
   // The test gate, checked again at the last moment.
   if (!deps.isRecipientAllowed(facts.email)) { count(result, 'test-gate'); return false }
+  if (!deps.templateAllowed(template, facts.email)) { count(result, 'template-off'); return false }
   if (!await deps.reserve(facts.userId, { template, book_id: log.book_id, dedupe_key: log.dedupe_key, meta: log.meta ?? {} })) {
     count(result, 'already-sent')
     return false
@@ -292,7 +298,7 @@ async function deliver(
   const ok = await deps.send({
     ...rendered,
     to: facts.email,
-    senderName: SENDER_NAME,
+    senderName: options.senderName ?? SENDER_NAME,
     ...(deps.replyTo ? { replyTo: deps.replyTo } : {}),
     ...(optIn ? { headers: unsubscribeHeaders(unsubscribe) } : {}),
   })
@@ -454,23 +460,93 @@ export function announceCampaignOpen(campaign: string, now: number): boolean {
   return now >= Date.UTC(year, month - 1, 1) - 31 * DAY && now < Date.UTC(year, month - 1 + 12, 1)
 }
 
+/** The new-design announcement (Anders, 30 Dec 2026): from Anders, plain, with a personal unsubscribe link. */
+export const NEW_DESIGN_CAMPAIGN = 'new-design-2026-12'
+export const ANNOUNCEMENT_SENDER_NAME = 'Anders Hvelplund'
+
+export interface AnnouncementCampaign {
+  template: EmailTemplateName
+  vars: EmailVars
+  /** Carries the personal unsubscribe link and the one-click headers. */
+  unsubscribe: boolean
+  senderName: string
+}
+
+/** The template a campaign sends: its own for new-design-2026-12, else the old `announce` one. */
+export function announcementCampaign(campaign: string): AnnouncementCampaign {
+  if (campaign === NEW_DESIGN_CAMPAIGN) {
+    return { template: 'new-design-2026-12', vars: { subject: 'Tinct has a brand new design' }, unsubscribe: true, senderName: ANNOUNCEMENT_SENDER_NAME }
+  }
+  return { template: 'announce', vars: { ...ANNOUNCE_DEFAULTS }, unsubscribe: false, senderName: SENDER_NAME }
+}
+
 /**
- * The one-off announcement (service notice, docs/lifecycle-emails/templates/
- * announce.*): admin-triggered, once per reader per campaign, logged. Exempt
- * from the reading-email rules (it is a notice the privacy policy promises),
- * never past the test gate.
+ * Has unsubscribed or switched emails off (the unsubscribe link, the one-click
+ * header, or Settings): an `email_opt_out_at` not followed by a newer opt-in.
+ * A reader who never ticked the consent box has not opted out.
  */
-export async function runAnnouncement(deps: LifecycleDeps, profiles: Profile[], campaign: string, omitFeatures: string[]): Promise<SweepResult> {
+export function profileUnsubscribed(profile: Profile): boolean {
+  const optOut = typeof profile.email_opt_out_at === 'string' ? Date.parse(profile.email_opt_out_at) : NaN
+  if (Number.isNaN(optOut)) return false
+  return !profileOptedIn(profile)
+}
+
+/** Tinct's own test accounts (profiles.is_test, or a reserved test domain such as qa-…@test.tinct.app). */
+export function profileIsTest(profile: Profile): boolean {
+  return profile.is_test === true || isReservedTestEmail(profile.email)
+}
+
+const PLAUSIBLE_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+
+export type AnnouncementExclusion = 'no-email' | 'invalid-email' | 'test-account' | 'unsubscribed' | 'duplicate-email'
+
+/**
+ * Who an announcement goes to (Anders, 30 Dec 2026): every account with an
+ * email address, without test accounts and anyone who unsubscribed, one email
+ * per address (case-insensitive; the first account in the given order keeps it).
+ */
+export function announcementRecipients(profiles: Profile[]): { recipients: Profile[]; excluded: Partial<Record<AnnouncementExclusion, number>> } {
+  const recipients: Profile[] = []
+  const excluded: Partial<Record<AnnouncementExclusion, number>> = {}
+  const skip = (reason: AnnouncementExclusion) => { excluded[reason] = (excluded[reason] ?? 0) + 1 }
+  const seen = new Set<string>()
+  for (const profile of profiles) {
+    const email = (profile.email ?? '').trim().toLowerCase()
+    if (!email) { skip('no-email'); continue }
+    if (!PLAUSIBLE_EMAIL.test(email)) { skip('invalid-email'); continue }
+    if (profileIsTest(profile)) { skip('test-account'); continue }
+    if (profileUnsubscribed(profile)) { skip('unsubscribed'); continue }
+    if (seen.has(email)) { skip('duplicate-email'); continue }
+    seen.add(email)
+    recipients.push(profile)
+  }
+  return { recipients, excluded }
+}
+
+/**
+ * A one-off announcement: admin-triggered (routes/adminAnnounce.ts) or by the
+ * LIFECYCLE_ANNOUNCE / LIFECYCLE_OWNER_TEST switches (runtime.ts), once per
+ * reader per campaign, logged. Exempt from the reading-email rules, never
+ * past the test gate or the template allowlist, and never to anyone who
+ * unsubscribed (announcementRecipients). `limit` caps the sends of one run;
+ * the next run continues where it stopped (the log skips the sent).
+ */
+export async function runAnnouncement(deps: LifecycleDeps, profiles: Profile[], campaign: string, omitFeatures: string[], options: { limit?: number } = {}): Promise<SweepResult> {
   const result: SweepResult = { considered: 0, sent: [], skipped: {} }
   if (!announceCampaignOpen(campaign, deps.now())) { count(result, 'campaign-closed'); return result }
-  for (const profile of profiles) {
-    if (!profile.email || !deps.isRecipientAllowed(profile.email)) { count(result, 'test-gate'); continue }
+  const { template, vars, unsubscribe, senderName } = announcementCampaign(campaign)
+  const { recipients, excluded } = announcementRecipients(profiles)
+  for (const [reason, n] of Object.entries(excluded)) result.skipped[reason] = n
+  for (const profile of recipients) {
+    if (options.limit !== undefined && result.sent.length >= options.limit) { count(result, 'next-run'); continue }
+    if (!deps.isRecipientAllowed(profile.email!)) { count(result, 'test-gate'); continue }
+    if (!deps.templateAllowed(template, profile.email!)) { count(result, 'template-off'); continue }
     result.considered++
     const log = await deps.log(profile.id)
     if (log === null) { count(result, 'no-log-table'); return result }
     const key = `announce:${campaign}`
     if (log.some(row => row.dedupe_key === key)) { count(result, 'already-sent'); continue }
-    await deliver(deps, { userId: profile.id, email: profile.email }, 'announce', { ...ANNOUNCE_DEFAULTS }, { book_id: null, dedupe_key: key, meta: { campaign, omitted: omitFeatures } }, result, { omitFeatures })
+    await deliver(deps, { userId: profile.id, email: profile.email! }, template, { ...vars }, { book_id: null, dedupe_key: key, meta: { campaign, omitted: omitFeatures } }, result, { omitFeatures, unsubscribe, senderName })
   }
   return result
 }

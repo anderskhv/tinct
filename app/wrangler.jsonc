@@ -82,7 +82,16 @@
     // Needs the EMAIL_LINK_SECRET secret (optional LIFECYCLE_REPLY_TO) and migration 20261008_email_log.sql.
     "LIFECYCLE_EMAILS": "0",
     // trial-ending / trial-ended notices. Keep "0" until checkout is confirmed working.
-    "LIFECYCLE_TRIAL_NOTICES": "0"
+    "LIFECYCLE_TRIAL_NOTICES": "0",
+    // Templates that may reach real readers (comma-separated), whatever the switches above and
+    // LIFECYCLE_TEST_GATE say; test addresses get any template. Empty: no lifecycle email reaches a
+    // reader. Approved names: new-design-2026-12, trial-ending (docs/lifecycle-emails/README.md "Switches").
+    "LIFECYCLE_ALLOWED_TEMPLATES": "",
+    // Announcement campaign sent to every account, every 10 minutes until done (also needs the
+    // template in LIFECYCLE_ALLOWED_TEMPLATES). Only after Anders's yes.
+    "LIFECYCLE_ANNOUNCE": "",
+    // Campaigns sent once, as a test, to the owner only (the single site admin's own account).
+    "LIFECYCLE_OWNER_TEST": "new-design-2026-12"
   },
   "kv_namespaces": [
     { "binding": "RATE_LIMIT", "id": "a050ad22456246a7a2c2507ed8948e62" }
