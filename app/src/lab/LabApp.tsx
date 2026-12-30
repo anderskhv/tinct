@@ -8223,10 +8223,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [resolvedDarkMode, showPhoneChrome, authUser?.id, book.bookId, book.bookTitle, signedIn, authToken])
   const openAiSettingsRef = useRef(openAiSettings)
   openAiSettingsRef.current = openAiSettings
-  // The phone's way back to the library in reverse (leather book step 6): the book it applies to, set below with the
-  // new reader's phone surface, and whether it is playing.
-  const nrPhoneReturnRef = useRef<string | null>(null)
-  const nrPhoneReturningRef = useRef(false)
   const handleSuperMenuSelect = useCallback((id: LabSuperMenuId, from: 'menu' | 'elsewhere' = 'menu') => {
     setSuperMenuOpen(false)
     // Sprog: its choices, in the settings sheet (free mode keeps it too: /nudansk opens there).
@@ -8298,16 +8294,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     rememberLibraryPlace()
     if (typeof window === 'undefined') return
     const libraryUrl = privateLibraryDestination(`${LAB_LIBRARY_URL}${readerPreviewSearch(window.location.search)}`, sharedReader)
-    // The phone (leather book step 6): the opening in reverse, back onto the shelf, then the library; loaded only now.
-    const returnBook = nrPhoneReturnRef.current
-    if (returnBook && !nrPhoneReturningRef.current) {
-      nrPhoneReturningRef.current = true
-      import('./newReader/delight')
-        .then(module => nr ? module.playPhoneReturn(returnBook, nr.clothFor(returnBook)) : false)
-        .then(played => { if (played) pageLocation().assign(libraryUrl); else { nrPhoneReturningRef.current = false; leaveForLibrary(libraryUrl) } },
-          () => { nrPhoneReturningRef.current = false; leaveForLibrary(libraryUrl) })
-      return
-    }
+    // Leaving a book goes straight to the library: no book closes on the way (Anders, 30 Dec 2026: "as you jump out of a
+    // book to library, you shouldn't see it close - just go straight to library ... it's only the opening and finishing").
+    // The phone's reverse opening (leather book step 6) is gone; finishing a book keeps its own close (opening/finishMotion.ts).
     leaveForLibrary(libraryUrl)
   }, [handleChat, handleTalk, handleChapterChat, rememberLibraryPlace, privateBook, ownEditions, openChapterNotes, signedIn, sharedReader, continuousReader, openAiSettings, book.bookId, book.bookTitle, book.chapterNumber, book.chapters, book.chaptersProvisional, initialResolving, readerEditionKey, notePlace])
 
@@ -11159,7 +11148,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     kind: 'account', statement: [ui('nr.title.accountLine')],
     action: { template: ui('nr.title.createOne'), href: nrSignInHref() },
   } : null
-  nrPhoneReturnRef.current = nr && showPhoneChrome && !privateBook && !FREE_MODE ? (book.bookId || null) : null
   // The End's way out (NrEndPage libraryIsDestination): free mode leaves for its own home, never the library.
   const nrLeave = () => {
     if (FREE_MODE) { notePlace('hide'); pageLocation().assign(FREE_MODE_HOME); return }

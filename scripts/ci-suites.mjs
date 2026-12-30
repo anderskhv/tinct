@@ -51,6 +51,7 @@ export const RULES = [
   [/^app\/scripts\/check-add-own-phone-error\.mjs$/, ['library']],
   // /byob (the page about reading your own books) leads into the library's own-book pop-up.
   [/^app\/(public\/byob\.(html|js)|scripts\/check-byob-entry\.mjs)$/, ['library']],
+  [/^app\/scripts\/check-phone-library-open-close\.mjs$/, ['library']],
   [/^app\/scripts\/check-(inline-audio-loading|lock-screen-card)\.mjs$/, ['audio']],
   [/^app\/scripts\/check-shakespeare-layout\.mjs$/, ['shakespeare']],
   [/^app\/scripts\/check-(hyphenation-hardening|page-break-lines)\.mjs$/, ['typeset']],

@@ -1,7 +1,8 @@
 /**
- * The phone opening's shelf record and leather picture, split from phoneOpening.ts (release 3, 16 Dec 2026) so the
- * reader's way back (phoneReturn.ts, in the lazy leather-book chunk) reads them without importing the cloth table:
- * importing it there split the cloth into a request of its own before the first page (S1 V9).
+ * The phone opening's shelf record and leather picture, split from phoneOpening.ts (release 3, 16 Dec 2026) so a lazy
+ * module can read them without importing the cloth table: importing it there split the cloth into a request of its own
+ * before the first page (S1 V9). The reader's way back that read them (phoneReturn.ts) was removed on 30 Dec 2026:
+ * leaving a book goes straight to the library.
  */
 /** The leather's grain tile (a copy of realism/leather-grain.webp at a stable address, for this classic script). */
 export const PHONE_LEATHER_SRC = '/lab/delight/leather-grain.webp'

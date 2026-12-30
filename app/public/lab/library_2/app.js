@@ -836,7 +836,7 @@ async function openNewReaderBook(book,canvas){
  if(!first||!canvas||eink){document.body.classList.add('leaving');location.assign(href);return;}
  holdScene(true);
  // The phone (step 6): a picture of the shelf as it stands, without the tapped cover, for the reader's page to dim behind
- // the book where no view transition holds the library's own (WebKit), and behind the book on the way back (phoneReturn.ts).
+ // the book where no view transition holds the library's own (WebKit). (Leaving the book no longer plays a way back over it: 30 Dec 2026.)
  const shelfInfo={},W=innerWidth,H=innerHeight,source=tapRect||rectOf(canvas),theme=newOpeningTheme();
  // Give the tap its response before capturing the shelf. Keep the unpressed rect for the lift and return.
  if(!press&&newOpeningPhone(W,book.id))openingTap(canvas);
