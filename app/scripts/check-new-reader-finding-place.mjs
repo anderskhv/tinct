@@ -175,6 +175,10 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
           if (name === 'voice') {
             await sleep(3000); await tab.evaluate(() => { window.__rate = 0.05 }); await tab.mouse.move(710, 4); await tab.click('[data-testid="nr-header-play"]'); await tab.waitForFunction(() => window.__spoken?.length > 0); await sleep(1500)
             await newerInTab()
+            // Heard of once the reader is back on this tab, as in "passed": focus again until the newer place is being found.
+            let tries = 0
+            while (!(await look(tab)).finding && tries++ < 20) { await tab.evaluate(() => window.dispatchEvent(new Event('focus'))); await sleep(500) }
+            if (!(await look(tab)).finding) say(false, `${label}: the newer place is heard of within 20 focus tries`, await look(tab))
           }
           await tab.waitForFunction(() => JSON.parse(localStorage.getItem('tinct-lab-position')).books.frankenstein.sequentialChapter === 23, null, { timeout: 15000 })
           await sleep(300); const before = await look(tab)
