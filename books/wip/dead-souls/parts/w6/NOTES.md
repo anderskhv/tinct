@@ -138,3 +138,39 @@ GATE PASS
 After the gate, ¶0–2, ¶24, ¶26 and ¶43–45 were read once more against Garnett.
 
 Hashes (sha256): original-en.json `636de9b1c764fe69527c5fe13e31f75d742da1959ef64854fb6d7e46ec84eb09`; modern-en.json `26b0b4b74e4cc637c6abdd5033b91fd580bcf82e1169105356e7f052f9f832c7`.
+
+## Step 3: modern-da
+
+Translated paragraph by paragraph from the accepted modern-en above (46 paragraphs, 13,833 words); Garnett settled meaning and tone. Written by hand in the conversation; no script or API wrote any text.
+
+- Chapter title proposed as «Første del, kapitel 11», section «Første del» (to harmonise with the other workers).
+- Speech »…«, quotation inside speech ›…‹ (¶31: ›Vores far var et udyr …‹). Garnett's spaced ellipsis is rendered «…». Straight apostrophe only (hva').
+- No sentence over 60 words (checked by counting; Gogol's long sentences in ¶14, ¶16, ¶17, ¶20, ¶22, ¶31, ¶34, ¶35, ¶37 and ¶39 are split inside the paragraph).
+- Address (GLOSSARY): Tjitjikov to Selifan *du*, Selifan to Tjitjikov *De*; the courier to Selifan *du*; father to Pavlusjka *du*; the teacher to his pupils *du*; Tjitjikov and the petitioner *De*; the secretary to Tjitjikov *De*; the two customs officials' quarrel *du* (Russian ты: «du er en præstesøn»); the landowner to his steward *du*; the servants to Kifa Mokijevitj *De*, Kifa to the servants (plural) *I*; the author to his readers *I/jer*, the readers to the author *du*; the author to Russia, to the road and to the troika *du*, to the horses *I*.
+- Unit: ¶17 "some six hundred miles" → «henved seks hundrede engelske mil» (the figure is kept; a Danish «mil» would multiply it). Yards → «alen» (¶19 moustaches «en alen lange»; ¶31 «hvor mange alen klæde»), pounds → «pund».
+
+### Checker
+
+`python3 -I books/tools/check-modern-da.py parts/w6/modern-en.json parts/w6/modern-da.json` → `ch 11: ok`.
+
+### Glossary additions (not in GLOSSARY.md)
+
+| Garnett / modern-en | Danish |
+|---|---|
+| Prince Hovansky (letters "signed by Prince Hovansky" = banknotes) | fyrst Khovanskij |
+| Shamsharev (staff-captain) | Sjamsjarev |
+| Pavlovskoe (the hamlet Tchitchikov imagines) | Pavlovskoje |
+| the Palace of Justice | Justitspaladset |
+| the Trustee Committee / Board of Trustees (mortgage office) | Formynderskabsrådet |
+| the Customs Office / the customs | toldvæsenet / tolden; customs official = tolder |
+| legal agent | sagfører |
+| bogatyr | bogatyr (kept, no gloss, as in modern-en) |
+| the Taurida and Kherson provinces | Taurien- og Kherson-guvernementerne |
+| a Yaroslav peasant | en bonde fra Jaroslavl |
+| "lapwings" (fussy women) | »viber« |
+| magpie (piebald nag) | skade |
+| "Not white were the snows" (song) | »Ikke hvid var sneen« |
+| the Assessor (horse) | Assessoren |
+| civil councillor (Tchitchikov's colleague) | statsråd (as GLOSSARY "state councillor") |
+
+Hash (sha256): modern-da.json `8673ed24cd8c7bd8706afbc6b14dd03b25f0514d27fc12dea83f9871ba2686e2`.
