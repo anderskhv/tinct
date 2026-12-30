@@ -64,7 +64,9 @@ const server = http.createServer(async (req, res) => {
       const parts = []
       for await (const part of req) parts.push(part)
       const body = JSON.parse(Buffer.concat(parts).toString())
-      for (const wanted of body.paragraphs) asked.push(`${body.chapter}:${wanted.index}:${wanted.fromChunk ?? 0}`)
+      // The words said before a chapter ("Chapter 1. Loomings.", kind 'chapter-announcement') are their own request for
+      // paragraph 0; only the book's own sentence groups count as asked for here.
+      if (body.kind !== 'chapter-announcement') for (const wanted of body.paragraphs) asked.push(`${body.chapter}:${wanted.index}:${wanted.fromChunk ?? 0}`)
       if (slow && body.paragraphs[0].index === 1) await (slowMade ??= new Promise(resolve => setTimeout(resolve, SLOW_MS)))
       // One group a request while they are made on the spot, as the Worker does.
       return json(await ensure(slow ? { ...body, paragraphs: body.paragraphs.slice(0, 1) } : body))
