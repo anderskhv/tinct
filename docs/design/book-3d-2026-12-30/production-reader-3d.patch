@@ -148,11 +148,11 @@ index 0565e2be6..ad2983505 100644
      "jsdom": "^29.1.0",
      "typescript": "^5.2.2",
 diff --git a/app/src/lab/LabPassage.tsx b/app/src/lab/LabPassage.tsx
-index 5d3b5954e..d956865b4 100644
+index 5d3b5954e..a102a3483 100644
 --- a/app/src/lab/LabPassage.tsx
 +++ b/app/src/lab/LabPassage.tsx
 @@ -1,3 +1,4 @@
-+import { onFlatPage } from './book3dSeam'
++import { book3dOn, onFlatPage } from './book3dSeam'
  import {buildChapterSelection,type SelectionChapter,type ChapterSelectionPart} from './labChapterSelection'
  import { transcriptTurns, transcriptWordClass } from './labTranscript'
  import { lineSlice, poetryLineKind, proseRuns, sliceJoinsPrevious, sliceRunContinues } from './labPoetry'
@@ -167,6 +167,58 @@ index 5d3b5954e..d956865b4 100644
    const lines = root.querySelectorAll<HTMLElement>('.lab-hearing-line.is-continued')
    lines.forEach(line => line.removeAttribute('data-tail-full'))
    lines.forEach((line) => {
+@@ -1410,7 +1413,13 @@ export function LabPassage({
+       setLocalSelecting(null)
+       if (range?.text.trim()) {
+         if (savedHighlight) onSelectRange(range, event.clientX, event.clientY, drag.comparison ? 'compare' : undefined, 'lookup', savedHighlight.id)
+-        else onSelectRange(range, event.clientX, event.clientY, drag.comparison ? 'compare' : undefined, phone ? 'word' : 'lookup')
++        else {
++          const { clientX, clientY } = event
++          const look = () => onSelectRange(range, clientX, clientY, drag.comparison ? 'compare' : undefined, phone ? 'word' : 'lookup')
++          // With the 3D book a word waits a moment for a second click, so that taking the paragraph asks for no definition.
++          if (drag.pointerType === 'mouse' && book3dOn()) { if (!nrMarking?.nrTakeDismissClick()) lookRef.current = window.setTimeout(look, 260) }
++          else look()
++        }
+       }
+       return
+     }
+@@ -1441,6 +1450,36 @@ export function LabPassage({
+     finishPointerSelection(event)
+   }
+ 
++  // With the 3D book: a second click takes the paragraph, one more the chapter (Anders, 30 Dec 2026). The first click's
++  // own word menu may close on the second press, so this hears the click before any surface can keep it.
++  const widerRef = useRef<((event: MouseEvent) => void) | null>(null)
++  const lookRef = useRef(0)
++  widerRef.current = event => {
++    // The page holds the pointer while pressed, so the click names the page: the word is what lies under it.
++    const target = document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target as Element
++    if (!onSelectRange || hearing || inertWords || target.closest?.('.lab-passage') !== articleRef.current || target.closest('button, a, [data-nr-b3-lift]')) return
++    const comparison = !!target.closest('.lab-book-col-compare')
++    const source = comparison ? compareParagraphs : paragraphs
++    const line = target.closest('.lab-hearing-line')
++    const place = wordPlaceFromTarget(target) ?? (line && nearestWordPlaceIn(line, event.clientX, event.clientY))
++    if (!place || !source?.length) return
++    const whole = event.detail > 2, last = whole ? source.length - 1 : place.paragraphIndex
++    const range = buildHighlightRange(source, { paragraphIndex: whole ? 0 : last, wordIndex: 0 }, { paragraphIndex: last, wordIndex: Math.max(0, tokenizeHearingWords(source[last]).length - 1) })
++    if (range) onSelectRange(range, event.clientX, event.clientY, comparison ? 'compare' : undefined)
++  }
++  useEffect(() => {
++    if (!book3dOn()) return
++    const press = () => window.clearTimeout(lookRef.current)
++    const wider = (event: MouseEvent) => {
++      if (event.detail < 2 || event.button !== 0) return
++      press()
++      queueMicrotask(() => widerRef.current?.(event))
++    }
++    window.addEventListener('pointerdown', press, true)
++    window.addEventListener('click', wider, true)
++    return () => { press(); window.removeEventListener('pointerdown', press, true); window.removeEventListener('click', wider, true) }
++  }, [])
++
+   const onPointerCancel = () => {
+     onCrossChapterSelecting?.(null)
+     cancelEdge()
 diff --git a/app/src/lab/book3dSeam.ts b/app/src/lab/book3dSeam.ts
 new file mode 100644
 index 000000000..7e328b5df
@@ -226,10 +278,10 @@ index edd813e5a..aedba80d5 100644
    const observer = typeof MutationObserver === 'function' ? new MutationObserver(records => {
 diff --git a/app/src/lab/newReader/book3d/NrBook3dRows.tsx b/app/src/lab/newReader/book3d/NrBook3dRows.tsx
 new file mode 100644
-index 000000000..7d57fbd00
+index 000000000..9f66b9885
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/NrBook3dRows.tsx
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,41 @@
 +/** The 3D book's rows in Aa, drawn with Aa's own parts: the table, the light and where it comes from under Theme, the tilt in Advanced. */
 +import type { ReactNode } from 'react'
 +import { BOOK_LIGHTS, BOOK_TABLES, setBook3d, useBook3d } from './settings'
@@ -248,8 +300,8 @@ index 000000000..7d57fbd00
 +export function NrBook3dLook() {
 +  const { table, light, side } = useBook3d()
 +  return <>
-+    <Label>Table</Label>
-+    <div className="nr-b3-tables" role="radiogroup" aria-label="Table">
++    <Label>Scene</Label>
++    <div className="nr-b3-tables" role="radiogroup" aria-label="Scene">
 +      {BOOK_TABLES.map(({ id, name, swatch }) => <button type="button" key={id} role="radio" aria-checked={table === id} className={`nr-b3-table${table === id ? ' is-on' : ''}`} onClick={() => setBook3d({ table: id })}>
 +        <i style={{ background: swatch }} aria-hidden="true" /><span>{name}</span>
 +      </button>)}
@@ -263,19 +315,20 @@ index 000000000..7d57fbd00
 +  </>
 +}
 +export function NrBook3dAdvanced() {
-+  const { tilt } = useBook3d()
-+  const lean = Math.round(tilt)
++  const { tilt, turn } = useBook3d()
++  const lean = Math.round(tilt), aside = Math.round(turn)
 +  return <>
 +    <Label>Book tilt</Label>
 +    <Slider label="Book tilt" value={tilt} min={-24} max={16} step={0.5} shown={lean ? `${lean > 0 ? '' : '−'}${Math.abs(lean)}°` : 'Flat'} start={icon('M4 17h16M5 13 19 7')} onChange={value => setBook3d({ tilt: Math.abs(value) < 1 ? 0 : value })} />
++    <Slider label="Book tilt sideways" value={turn} min={-22} max={22} step={0.5} shown={aside ? `${Math.abs(aside)}° ${aside < 0 ? 'left' : 'right'}` : 'Straight'} start={icon('M12 4v16M4 7v10l5-2V9zM20 7v10l-5-2V9z')} onChange={value => setBook3d({ turn: Math.abs(value) < 1 ? 0 : value })} />
 +  </>
 +}
 diff --git a/app/src/lab/newReader/book3d/attach.ts b/app/src/lab/newReader/book3d/attach.ts
 new file mode 100644
-index 000000000..05c274baa
+index 000000000..a0ca304a0
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/attach.ts
-@@ -0,0 +1,440 @@
+@@ -0,0 +1,504 @@
 +/**
 + * Puts the 3D book (stage.ts) under the reader's Book mode in place of the photographed one. The reader itself is not
 + * changed: its pages are laid out, turned, marked, read aloud and saved by the same code, on the same elements. Here
@@ -284,7 +337,10 @@ index 000000000..05c274baa
 + *  - those words are laid where the leaning page is seen, so a selection, a card, a note and the voice land on the print;
 + *  - the leaf NrLeafTurn turns or holds in the hand is the book's own: it asks for one through `window.nrSoftLeaf`, as it
 + *    does the flat one (core/softLeaf.ts), and decides everything about the turn as before;
-+ *  - two fingers zoom in on the book, or tilt it.
++ *  - two fingers zoom in on the book, or tilt it;
++ *  - where the pointer comes to a page's outer edge or the table beside it, that edge lifts, and a click there turns it.
++ *
++ * In Scroll the reader's own sheet stays, words and all; the table, the light on the paper and its shadow are drawn under it.
 + *
 + * Any other layout, e-ink, or a machine without WebGL has the reader as it was.
 + */
@@ -296,7 +352,8 @@ index 000000000..05c274baa
 +import { setFlatPage } from '../../book3dSeam'
 +import { paintPage, type PageBox } from './print'
 +import { book3dSettings, onBook3d, setBook3d } from './settings'
-+import { createStage, MAX_ZOOM, TILT, type Stage } from './stage'
++import { createStage, MAX_ZOOM, TILT, TURN, type Stage } from './stage'
++import { paperTile } from './paper'
 +import './book3d.css'
 +
 +const TURN_MS = 780
@@ -304,9 +361,11 @@ index 000000000..05c274baa
 +const NAMES = ['left', 'right'] as const
 +interface Picture { canvas: HTMLCanvasElement; texture: CanvasTexture; print: string; k: number; at: number; again: (() => void) | null }
 +
++/** How much of the print on a page's other side is seen through it as it lies: as much as through a leaf in the air, less the light behind it. */
++const WHISPER = .08
 +const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches
 +let root: HTMLElement | null = null, canvas: HTMLCanvasElement | null = null, stage: Stage | null = null, on = false, dead = false
-+let fitButton: HTMLButtonElement | null = null, lightButton: HTMLButtonElement | null = null
++let fitButton: HTMLButtonElement | null = null, rolled = false
 +const wrapOf = () => root?.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface="spread"]') ?? null
 +const layerOf = () => wrapOf()?.querySelector<HTMLElement>(':scope > .nr-leaf-layer') ?? null
 +const pageOf = (sd: Side) => wrapOf()?.querySelector<HTMLElement>(`:scope > .nr-book > .nr-page.is-${NAMES[sd]}`) ?? null
@@ -404,7 +463,7 @@ index 000000000..05c274baa
 +function paint(p: Picture, roots: Element[], box: PageBox, k: number, print: string) {
 +  const draw = () => {
 +    const size = [p.canvas.width, p.canvas.height]
-+    paintPage(p.canvas, roots, box, k, { night: night(), ground: token('--nr-paper'), whisper: .036, late: () => { if (p.again) { p.print = ''; p.again() } } })
++    paintPage(p.canvas, roots, box, k, { night: night(), ground: token('--nr-paper'), whisper: WHISPER, late: () => { if (p.again) { p.print = ''; p.again() } } })
 +    if (p.canvas.width !== size[0] || p.canvas.height !== size[1]) p.texture.dispose()
 +    p.texture.needsUpdate = true; p.k = k; p.print = print
 +    stage?.wake()
@@ -441,6 +500,8 @@ index 000000000..05c274baa
 +const later = () => { if (!asked) asked = requestAnimationFrame(() => { asked = 0; refresh() }) }
 +const turning = () => !!stage?.airborne || !!layerOf()?.childElementCount
 +function refresh() {
++  if (scrolls()) { unroll(); return }
++  if (rolled) leave()
 +  if (!eligible()) { leave(); return }
 +  if (!stage && !open()) return
 +  if (turning()) return
@@ -465,9 +526,37 @@ index 000000000..05c274baa
 +  window.clearTimeout(trimming); trimming = window.setTimeout(() => { if (stage && !turning()) trim() }, 900)
 +}
 +let trimming = 0
++const plain = () => dead || !root?.isConnected || root.dataset.nrSettled !== 'true' || document.documentElement.dataset.eink === 'true'
++
++// ---- Scroll ---------------------------------------------------------------------------------------------------------------
++const scroller = () => root?.querySelector<HTMLElement>('.lab-page-wrap [data-testid="continuous-reader"]') ?? null
++const scrolls = () => !plain() && root!.dataset.nrLayout === 'margin' && root!.dataset.nrScroll === '1' && !root!.hasAttribute('data-nr-scroll-open') && root!.dataset.nrFront !== 'open' && !!scroller()
++/** The sheet is drawn where the reader's stands; past its two ends nothing of that changes, and scrolling draws nothing. */
++function laySheet() {
++  const window_ = scroller()?.querySelector<HTMLElement>('.continuous-reader-window')?.getBoundingClientRect()
++  if (!stage || !window_?.width) return
++  const all = [...scroller()!.querySelectorAll<HTMLElement>('.book-scroll-chapter')], one = all.length ? all : [scroller()!.querySelector<HTMLElement>('.continuous-reader-window')!]
++  const axis = one[0].hasAttribute('data-nr-scroll-start') ? parseFloat(getComputedStyle(root!).getPropertyValue('--nr-scroll-axis')) || 17 : 0, cut = parseFloat(getComputedStyle(one[one.length - 1]).getPropertyValue('--nr-scroll-cut')) || 0
++  const far = 400, top = one[0].getBoundingClientRect().top + axis, foot = one[one.length - 1].getBoundingClientRect().bottom - cut
++  const grain = [`${Math.round(top - window_.top)}px`, `${Math.round(window_.bottom - foot)}px`].join()
++  if (grain !== grained) { grained = grain; const [a, b] = grain.split(','); root!.style.setProperty('--nr-b3-sheet-top', a); root!.style.setProperty('--nr-b3-sheet-foot', b) }
++  stage.unroll({ left: window_.left, right: window_.right, top: Math.max(-far, top), bottom: Math.min(innerHeight + far, foot), flatTop: top > -far, flatFoot: foot < innerHeight + far })
++}
++let sheeting = 0, grained = ''
++const onScroll = () => { if (rolled && !sheeting) sheeting = requestAnimationFrame(() => { sheeting = 0; if (rolled) laySheet() }) }
++function unroll() {
++  if (on) leave()
++  if (!stage && !open()) return
++  dressed(38 * 22); laySheet()
++  if (rolled) return
++  rolled = true
++  root!.style.setProperty('--nr-b3-paper-tile', `url(${paperTile()})`)
++  choose(true); requestAnimationFrame(() => requestAnimationFrame(() => { if (rolled) mood() }))
++}
++
 +function eligible() {
-+  if (dead || !root?.isConnected || root.dataset.nrLayout !== 'spread' || root.dataset.nrSettled !== 'true' || document.documentElement.dataset.eink === 'true') return false
-+  const front = root.querySelector<HTMLElement>('.nr-front')
++  if (plain() || root!.dataset.nrLayout !== 'spread') return false
++  const front = root!.querySelector<HTMLElement>('.nr-front')
 +  return !!wrapOf() && !(front && front.getClientRects().length)
 +}
 +function open() {
@@ -476,9 +565,6 @@ index 000000000..05c274baa
 +    stage = createStage(canvas, { moved: look, calm: CALM, lost: () => { dead = true; leave() } })
 +    fitButton = Object.assign(document.createElement('button'), { className: 'nr-b3-fit', type: 'button', textContent: 'Whole book', hidden: true })
 +    fitButton.onclick = () => zoomTo(1, innerWidth / 2, innerHeight / 2)
-+    lightButton = Object.assign(document.createElement('button'), { className: 'nr-b3-lamp', type: 'button' })
-+    lightButton.onclick = () => setBook3d({ light: book3dSettings().light === 'lamp' ? 'window' : 'lamp', side: 0 })
-+    root!.querySelector('.nr-header')!.after(lightButton)
 +    root!.append(fitButton)
 +    return true
 +  } catch (error) { console.warn('book3d: no WebGL', error); dead = true; canvas?.remove(); return false }
@@ -486,41 +572,28 @@ index 000000000..05c274baa
 +/** Back to the reader as it was. */
 +function leave() {
 +  if (!on && !stage) return
-+  on = false; seen.clear()
++  on = rolled = false; seen.clear()
 +  if (root) { delete root.dataset.nrB3; for (const name of ['data-nr-b3-near', 'data-nr-b3-turn', 'data-nr-b3-table', 'data-nr-b3-light']) root.removeAttribute(name) }
 +  for (const { el } of placed) { el.style.transform = ''; el.style.transformOrigin = '' }
-+  placed = []; fitButton?.remove(); lightButton?.remove(); stage?.dispose(); canvas?.remove(); stage = null; canvas = null
++  placed = []; fitButton?.remove(); stage?.dispose(); canvas?.remove(); stage = null; canvas = null
 +  for (const p of pictures) p.texture.dispose()
 +  pictures.length = 0; flying.clear()
 +  tellMoved()
 +}
-+function dressed() {
++function dressed(height = boxes?.[1].height ?? 800) {
 +  const id = root!.dataset.bookId ?? ''
 +  root!.style.setProperty('--nr-b3-cover', leatherFor(id))
-+  stage!.paper({ tint: night() ? '#ffffff' : token('--nr-paper'), warm: !night() && root!.dataset.theme !== 'light' && root!.dataset.theme !== 'white', tile: 512 * 22 / boxes![1].height, trail: token('--nr-audio-trail'), night: night(), cover: leatherFor(id) })
++  stage!.paper({ tint: night() && root!.dataset.nrLayout === 'spread' ? '#ffffff' : token('--nr-paper'), warm: !night() && root!.dataset.theme !== 'light' && root!.dataset.theme !== 'white', tile: 512 * 22 / height, trail: token('--nr-audio-trail'), night: night(), cover: leatherFor(id) })
 +}
 +const mood = () => {
 +  const { table, light } = book3dSettings()
-+  if (!root || !on) return
-+  root.dataset.nrB3 = table === 'walnut' || table === 'slate' ? 'dark' : 'light'; root.dataset.nrB3Table = table; root.dataset.nrB3Light = light
-+  if (lightButton && lightButton.dataset.light !== light) {
-+    lightButton.dataset.light = light; lightButton.innerHTML = LIGHT_ICONS[light]
-+    lightButton.setAttribute('aria-label', light === 'lamp' ? 'Light: evening lamp. Change to window' : 'Light: window. Change to evening lamp')
-+    lightButton.title = light === 'lamp' ? 'Evening lamp' : 'Window light'
-+  }
-+  besideIcons()
-+}
-+const drawn = (d: string) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`
-+const LIGHT_ICONS = { window: drawn('M5 3.5h14v17H5zM12 3.5v17M5 12h14'), lamp: drawn('M8.5 4h7l3 8.5h-13zM12 12.500v7M8 20h8M15.500 12.500v3') }
-+/** The light's button stands in the bar, before the edition. */
-+function besideIcons() {
-+  const icons = root?.querySelector<HTMLElement>('.nr-header.is-desktop .nr-header-icons')?.getBoundingClientRect()
-+  if (lightButton && icons?.width) lightButton.style.right = `${Math.round(innerWidth - icons.left - 46)}px`
++  if (!root || !(on || rolled)) return
++  root.dataset.nrB3 = table === 'walnut' || table === 'slate' || table === 'lake' ? 'dark' : 'light'; root.dataset.nrB3Table = table; root.dataset.nrB3Light = light
 +}
 +function choose(instant = false) {
 +  if (!stage) return
 +  const s = book3dSettings()
-+  stage.table(s.table); stage.light(s.light, s.side, instant); stage.tiltTo(s.tilt, instant)
++  stage.table(s.table); stage.light(s.light, s.side, instant); stage.tiltTo(s.tilt, s.turn, instant)
 +  if (root?.dataset.nrB3) mood()
 +}
 +
@@ -608,6 +681,47 @@ index 000000000..05c274baa
 +  }
 +}
 +
++// ---- A page's edge, and the window's --------------------------------------------------------------------------------------------
++/** Which page the pointer is at the outer edge of, or beside, and how high up it. */
++function edgeAt(e: PointerEvent): { way: 1 | -1; y: number } | null {
++  if (e.pointerType !== 'mouse' || !active() || turning() || stage!.zoom > 1.02 || !onBook(e.target) || !(getSelection()?.isCollapsed ?? true)) return null
++  if ((e.target as Element).closest('button:not(.lab-page-turn-btn), a, .nr-margin-number') || document.documentElement.hasAttribute('data-nr-pulling') || root!.querySelector('.nr-card, .nr-selbar, .nr-panel, .lab-highlight-stroke[data-highlight-id="nr-first-pass"]')) return null
++  const way = e.clientX > innerWidth / 2 ? 1 : -1, sd = way > 0 ? 1 : 0, [rim, top] = stage!.seenAt(sd, sd, 0), [low, foot] = stage!.seenAt(sd, sd, 1)
++  const out = (e.clientX - (way > 0 ? Math.min(rim, low) : Math.max(rim, low))) * way
++  if (out < -40 || out > 190 || e.clientY < top || e.clientY > foot) return null
++  const button = root!.querySelector<HTMLButtonElement>(way > 0 ? '.lab-page-next' : '.lab-page-prev')
++  return button && !button.disabled && button.getAttribute('aria-disabled') !== 'true' ? { way, y: 1 - 2 * (e.clientY - top) / (foot - top) } : null
++}
++const NEAR = 60
++function edges() {
++  let press: { way: 1 | -1; x: number; y: number } | null = null
++  const at = (e: PointerEvent | null) => {
++    const edge = e && !e.buttons ? edgeAt(e) : null
++    stage?.lift(edge?.way ?? 0, edge?.y)
++    root?.toggleAttribute('data-nr-b3-lift', !!edge)
++  }
++  window.addEventListener('pointermove', e => {
++    if (!root || !stage) return
++    if (press) { if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) press = null; return }
++    at(e)
++    root.toggleAttribute('data-nr-b3-edge', e.pointerType === 'mouse' && (e.clientY < NEAR || e.clientY > innerHeight - NEAR))
++  }, { capture: true, passive: true })
++  document.documentElement.addEventListener('pointerleave', () => { at(null); root?.removeAttribute('data-nr-b3-edge') })
++  window.addEventListener('keydown', () => at(null), true)
++  // A click where the edge is up turns the page, and does nothing else there. Drawn inward, it is leafPull's.
++  window.addEventListener('pointerdown', e => { const edge = e.button === 0 && e.isPrimary ? edgeAt(e) : null; press = edge && { way: edge.way, x: e.clientX, y: e.clientY }; if (press) e.stopPropagation() }, true)
++  window.addEventListener('mousedown', e => { if (press) { e.preventDefault(); e.stopPropagation() } }, true)
++  for (const type of ['pointerup', 'mouseup'] as const) window.addEventListener(type, e => { if (press) e.stopPropagation() }, true)
++  window.addEventListener('pointercancel', () => { press = null }, true)
++  window.addEventListener('click', e => {
++    const was = press
++    press = null
++    if (!was || !e.detail) return
++    e.preventDefault(); e.stopImmediatePropagation()
++    turnPage(was.way)
++  }, true)
++}
++
 +// ---- Two fingers --------------------------------------------------------------------------------------------------------------
 +const onBook = (target: EventTarget | null) => target instanceof Element && !target.closest('.nr-header, .nr-foot, [role="dialog"], .nr-card, .nr-b3-fit, textarea, input, select')
 +  && (!!target.closest('.lab-page-wrap, .nr-margin-numbers, .lab-page-turn, .nr-room') || target.matches('.lab, .lab-body, .lab-bottom-chrome, body, html'))
@@ -618,8 +732,9 @@ index 000000000..05c274baa
 +  window.clearTimeout(sharpening); sharpening = window.setTimeout(later, 260) // the print is drawn again for the size it is now seen at
 +}
 +/** Flat has a little hold, so it is easy to find again. */
-+let leaning = 0
++let leaning = 0, aside = 0
 +function tiltBy(v: number) { leaning = Math.max(TILT[0], Math.min(TILT[1], leaning + v)); setBook3d({ tilt: Math.abs(leaning) < 1.2 ? 0 : leaning }) }
++const turnBy = (v: number) => { aside = Math.max(TURN[0], Math.min(TURN[1], aside + v)); setBook3d({ turn: Math.abs(aside) < 1.2 ? 0 : aside }) }
 +const turnPage = (d: number) => root?.querySelector<HTMLButtonElement>(d > 0 ? '.lab-page-next' : '.lab-page-prev')?.click()
 +function hands() {
 +  let roll: { t: number; x: number; y: number; kind: '' | 'turn' | 'tilt' | 'wheel'; done: boolean; at: number; push: number } | null = null
@@ -629,12 +744,13 @@ index 000000000..05c274baa
 +    const unit = e.deltaMode === 1 ? 32 : 1, dx = e.deltaX * unit, dy = e.deltaY * unit, t = e.timeStamp
 +    if (e.ctrlKey || e.metaKey) { zoomTo(Math.min(MAX_ZOOM, stage!.zoom * Math.exp(-Math.max(-60, Math.min(60, dy)) * .0095)), e.clientX, e.clientY, true); return }
 +    if (stage!.zoom > 1.001) { stage!.panBy(-dx, -dy, true); return }
-+    if (!roll || t - roll.t > 170) { roll = { t, x: 0, y: 0, kind: e.deltaMode === 1 || (!dx && Math.abs(dy) >= 80 && Number.isInteger(e.deltaY)) ? 'wheel' : '', done: false, at: 0, push: 0 }; leaning = book3dSettings().tilt }
++    if (!roll || t - roll.t > 170) { roll = { t, x: 0, y: 0, kind: e.deltaMode === 1 || (!dx && Math.abs(dy) >= 80 && Number.isInteger(e.deltaY)) ? 'wheel' : '', done: false, at: 0, push: 0 }; leaning = book3dSettings().tilt; aside = book3dSettings().turn }
 +    const q = roll, push = Math.abs(dx); q.t = t; q.x += dx; q.y += dy
 +    // A new swipe while the last one still glides pushes harder than the glide did.
 +    if (q.done && q.kind === 'turn' && t - q.at > 160 && push > q.push * 1.5 + 5) { q.done = false; q.x = dx }
 +    q.push = push
 +    if (!q.kind && Math.hypot(q.x, q.y) > 6) q.kind = Math.abs(q.x) > Math.abs(q.y) ? 'turn' : 'tilt'
++    if (e.altKey) { q.kind = 'tilt'; turnBy(dx * .05) }
 +    if (q.kind === 'tilt') tiltBy(-dy * .035)
 +    else if (!q.done && (q.kind === 'wheel' || Math.abs(q.x) > 45)) { q.done = true; q.at = t; turnPage(q.kind === 'wheel' ? dy : q.x) }
 +  }, { capture: true, passive: false })
@@ -649,14 +765,14 @@ index 000000000..05c274baa
 +  }, { passive: false })
 +  // On glass: two fingers apart or together zoom, up or down together tilt. Zoomed in, one finger moves the book.
 +  const fingers = new Map<number, { x: number; y: number; x0: number; y0: number; target: Element }>()
-+  let grip: { d: number; mx: number; my: number; z: number; tilt: number; kind: '' | 'zoom' | 'tilt' } | null = null, taken = false, panning = false
++  let grip: { d: number; mx: number; my: number; z: number; tilt: number; turn: number; kind: '' | 'zoom' | 'tilt' } | null = null, taken = false, panning = false
 +  const letReaderGo = () => { taken = true; for (const [pointerId, f] of fingers) f.target.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, cancelable: true, pointerId, pointerType: 'touch', clientX: f.x, clientY: f.y })); window.getSelection()?.removeAllRanges() }
 +  const both = () => { const [a, b] = [...fingers.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 } }
 +  const own = (e: Event) => { e.preventDefault(); e.stopImmediatePropagation() }
 +  window.addEventListener('pointerdown', e => {
 +    if (e.pointerType !== 'touch' || !e.isTrusted && !e.isPrimary && !fingers.size || !active() || !onBook(e.target)) return
 +    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, target: e.target as Element })
-+    if (fingers.size === 2) { if (!taken) letReaderGo(); panning = false; grip = { ...both(), z: stage!.zoom, tilt: book3dSettings().tilt, kind: stage!.zoom > 1.02 ? 'zoom' : '' } }
++    if (fingers.size === 2) { if (!taken) letReaderGo(); panning = false; grip = { ...both(), z: stage!.zoom, tilt: book3dSettings().tilt, turn: book3dSettings().turn, kind: stage!.zoom > 1.02 ? 'zoom' : '' } }
 +    if (taken) own(e)
 +  }, true)
 +  window.addEventListener('pointermove', e => {
@@ -666,9 +782,9 @@ index 000000000..05c274baa
 +    f.x = e.clientX; f.y = e.clientY
 +    if (grip && fingers.size >= 2) {
 +      const now = both()
-+      if (!grip.kind) { if (Math.abs(now.d / grip.d - 1) > .07) { grip.kind = 'zoom'; Object.assign(grip, now) } else if (Math.abs(now.my - grip.my) > 14) { grip.kind = 'tilt'; grip.my = now.my } }
++      if (!grip.kind) { if (Math.abs(now.d / grip.d - 1) > .07) { grip.kind = 'zoom'; Object.assign(grip, now) } else if (Math.hypot(now.mx - grip.mx, now.my - grip.my) > 14) { grip.kind = 'tilt'; grip.mx = now.mx; grip.my = now.my } }
 +      if (grip.kind === 'zoom') { stage!.panBy(now.mx - grip.mx, now.my - grip.my, true); grip.mx = now.mx; grip.my = now.my; zoomTo(Math.min(MAX_ZOOM, grip.z * now.d / grip.d), now.mx, now.my, true) }
-+      else if (grip.kind === 'tilt') { const v = Math.max(TILT[0], Math.min(TILT[1], grip.tilt + (now.my - grip.my) * .08)); setBook3d({ tilt: Math.abs(v) < 1.2 ? 0 : v }) }
++      else if (grip.kind === 'tilt') { const v = Math.max(TILT[0], Math.min(TILT[1], grip.tilt + (now.my - grip.my) * .08)); const w = Math.max(TURN[0], Math.min(TURN[1], grip.turn - (now.mx - grip.mx) * .08)); setBook3d({ tilt: Math.abs(v) < 1.2 ? 0 : v, turn: Math.abs(w) < 1.2 ? 0 : w }) }
 +    } else if (stage!.zoom > 1.02 && !taken && Math.hypot(f.x - f.x0, f.y - f.y0) > 8 && !root!.querySelector('.lab-highlight-stroke[data-highlight-id="nr-first-pass"]')) { letReaderGo(); panning = true }
 +    else if (panning) stage!.panBy(dx, dy, true)
 +    if (taken) own(e)
@@ -694,9 +810,9 @@ index 000000000..05c274baa
 +    let page = false, word = false
 +    for (const r of records) {
 +      const el = r.target as Element
-+      if (el === root) { if (r.attributeName === 'data-theme' || r.attributeName === 'data-nr-layout' || r.attributeName === 'data-nr-settled' || r.attributeName === 'data-nr-ribbon') page = true; continue }
++      if (el === root) { if (r.attributeName === 'data-theme' || r.attributeName === 'data-nr-layout' || r.attributeName === 'data-nr-settled' || r.attributeName === 'data-nr-ribbon' || r.attributeName === 'data-nr-scroll' || r.attributeName === 'data-nr-scroll-open' || r.attributeName === 'data-nr-front') page = true; continue }
 +      if (r.attributeName === 'style' && placed.some(p => p.el === el)) continue
-+      if (el instanceof Element && el.closest('.nr-header')) { besideIcons(); continue }
++      if (el instanceof Element && el.closest('.nr-header')) continue
 +      const wrap = el instanceof Element ? el.closest('.lab-page-wrap') : r.target.parentElement?.closest('.lab-page-wrap')
 +      if (!wrap) continue
 +      if (r.type === 'attributes' && (r.attributeName === 'class' || r.attributeName === 'data-testid') && inWord(r.target)) { word = true; continue }
@@ -705,72 +821,68 @@ index 000000000..05c274baa
 +    }
 +    if (page) later()
 +    if (word) hear()
-+  }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'src', 'data-theme', 'data-nr-layout', 'data-nr-settled', 'data-nr-ribbon', 'data-nr-surface', 'data-tail-full', 'data-testid', 'data-print'] })
++  }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'src', 'data-theme', 'data-nr-layout', 'data-nr-settled', 'data-nr-ribbon', 'data-nr-scroll', 'data-nr-scroll-open', 'data-nr-front', 'data-nr-surface', 'data-tail-full', 'data-testid', 'data-print'] })
 +  window.addEventListener('resize', () => { stage?.settle(); later(); window.setTimeout(later, 250) })
 +  document.fonts?.addEventListener?.('loadingdone', () => { for (const p of pictures) p.print = ''; later() })
 +  // A link or control in the page shows that it is pointed at by its ink.
 +  for (const type of ['mouseover', 'mouseout'] as const) root.addEventListener(type, e => { if (on && e.target instanceof Element && e.target.closest('.lab-passage :is(a, button)')) window.setTimeout(() => { for (const p of pictures) p.print = ''; later() }, 170) })
 +  onBook3d(() => choose())
++  root.addEventListener('scroll', onScroll, { capture: true, passive: true })
 +  later()
 +}
 +setFlatPage(measure => active() ? flatly(measure) : measure())
-+lendLeaf(); hands(); watch()
++lendLeaf(); hands(); edges(); watch()
 +Object.assign(window, { __book3d: { get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, get placed() { return placed }, get boxes() { return boxes }, flatly, set: setBook3d } })
 diff --git a/app/src/lab/newReader/book3d/book3d.css b/app/src/lab/newReader/book3d/book3d.css
 new file mode 100644
-index 000000000..c782d67b8
+index 000000000..d63c9532d
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/book3d.css
-@@ -0,0 +1,57 @@
+@@ -0,0 +1,74 @@
 +/* The 3D book under the reader's own page. The page's words, marks and places stay the reader's; only their ink is drawn by the book. */
 +.nr-b3-stage { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 +.lab[data-nr-b3] .nr-b3-stage { opacity: 1; }
 +.lab[data-nr-b3] .nr-book-plate-host, .lab[data-nr-b3] .nr-pull-hint { visibility: hidden !important; }
 +.lab[data-nr-b3] .lab-page-wrap > :is(.nr-book, .nr-leaf-layer, .nr-half-title, .nr-part-title) { opacity: 0 !important; }
 +/* What the reader lays over the words (a selection, the spoken word) falls on the lit paper. */
-+.lab[data-nr-b3] .lab-page-wrap { mix-blend-mode: multiply; }
-+.lab[data-nr-b3][data-theme="dark"] .lab-page-wrap { mix-blend-mode: screen; }
++.lab[data-nr-b3][data-nr-layout="spread"] .lab-page-wrap { mix-blend-mode: multiply; }
++.lab[data-nr-b3][data-nr-layout="spread"][data-theme="dark"] .lab-page-wrap { mix-blend-mode: screen; }
 +.lab[data-nr-b3] .lab-page-wrap > .lab-passage, .lab[data-nr-b3] .lab-page-wrap > .lab-passage * { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }
 +.lab[data-nr-b3] .lab-page-wrap > .lab-passage :is(img, hr, .nr-end-rule, .lab-highlight-stroke:not([data-highlight-id="nr-first-pass"])) { opacity: 0 !important; }
-+.lab[data-nr-b3] .lab-page-wrap { touch-action: none !important; }
++.lab[data-nr-b3][data-nr-layout="spread"] .lab-page-wrap { touch-action: none !important; }
 +.lab[data-nr-b3] .nr-margin-number { scale: var(--nr-b3-zoom, 1); transform-origin: 50% 50%; }
 +.nr-b3-fit { position: fixed; z-index: 58; left: 50%; bottom: 14px; translate: -50% 0; padding: 8px 14px; border: 0; border-radius: 99px; background: var(--nr-bar, #f4f1ea); color: var(--nr-ink, #14110d); font: 500 12.5px/1 system-ui, sans-serif; box-shadow: 0 4px 18px rgb(0 0 0 / 28%); cursor: pointer; }
 +.nr-b3-fit[hidden] { display: none; }
 +/* The player is printed on the board's leather in the photographed book; this one's rim is too thin for it, so it has a strip of the same leather. */
 +.lab[data-nr-b3] .nr-ribbon.is-spread .nr-ribbon-row { border-radius: 7px; background: linear-gradient(rgb(255 255 255 / 7%), rgb(0 0 0 / 12%)), var(--nr-b3-cover, #252423); box-shadow: 0 1px 1px rgb(255 255 255 / 12%) inset, 0 5px 14px rgb(0 0 0 / 34%); }
 +.lab[data-nr-b3] .lab-desktop-page-footers { visibility: hidden !important; }
-+/* Selected words are not inked a second time. */
-+.lab[data-nr-b3] .lab-page-wrap > .lab-passage::selection, .lab[data-nr-b3] .lab-page-wrap > .lab-passage *::selection { -webkit-text-fill-color: transparent !important; color: transparent !important; }
++/* Selected words are not inked a second time: neither by the browser's own selection nor by the reader's selections and marks, named highlights whose ink is set apart. */
++.lab[data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage::selection, .lab[data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage *::selection { -webkit-text-fill-color: transparent !important; color: transparent !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"]::highlight(tinct-mark-sel-warm), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sel-warm), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"]::highlight(tinct-mark-warm), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage ::highlight(tinct-mark-warm) { -webkit-text-fill-color: transparent !important; color: transparent !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"]::highlight(tinct-mark-sel-rose), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sel-rose), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"]::highlight(tinct-mark-rose), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage ::highlight(tinct-mark-rose) { -webkit-text-fill-color: transparent !important; color: transparent !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"]::highlight(tinct-mark-sel-sage), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sel-sage), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"]::highlight(tinct-mark-sage), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sage) { -webkit-text-fill-color: transparent !important; color: transparent !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"]::highlight(tinct-mark-sel-sky), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sel-sky), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"]::highlight(tinct-mark-sky), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sky) { -webkit-text-fill-color: transparent !important; color: transparent !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"]::highlight(tinct-mark-sel-lavender), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sel-lavender), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"]::highlight(tinct-mark-lavender), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="spread"] .lab-page-wrap > .lab-passage ::highlight(tinct-mark-lavender) { -webkit-text-fill-color: transparent !important; color: transparent !important; }
 +/* A card lies in the same light as the page under it. */
-+.lab[data-nr-b3-light="lamp"]:not([data-theme="dark"]) .nr-card { --nr-paper-lift: #fbead0; --nr-paper: #f6e4c8; }
++.lab[data-nr-b3-light="lamp"]:not([data-theme="dark"]) :is(.nr-card, .nr-margin-note) { --nr-paper-lift: #fbead0; --nr-paper: #f6e4c8; }
 +/* The progress line lies on the table, in the ink that table takes. */
 +.lab[data-nr-b3="dark"] :is(.nr-foot, .nr-foot *) { color: #efe6d6 !important; }
 +.lab[data-nr-b3="light"] :is(.nr-foot, .nr-foot *) { color: #2b231a !important; opacity: 1 !important; }
 +.lab[data-nr-b3-near] .nr-foot { visibility: hidden; }
 +
-+/* The bar: three pieces of glass in the theme's own colour and ink, over whatever table. They come when the pointer goes up to them. */
-+.lab[data-nr-b3] { --nr-b3-glass: color-mix(in srgb, var(--nr-bar) 72%, transparent); --nr-b3-glass-edge: 0 0 0 .5px rgb(0 0 0 / 14%), 0 6px 20px rgb(0 0 0 / 20%), inset 0 .5px 0 rgb(255 255 255 / 45%); }
-+.lab[data-nr-b3][data-theme="dark"] { --nr-b3-glass-edge: 0 0 0 .5px rgb(255 255 255 / 12%), 0 6px 20px rgb(0 0 0 / 42%); }
-+/* Never a solid band across the window: Chromium leaves out the canvas's rows under one, and can leave out the same rows at the foot, which then are black. */
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-desktop { background: none !important; box-shadow: none !important; color: var(--nr-ink); }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop :is(.nr-header-back, .nr-header-line, .nr-header-icons) { box-sizing: border-box; top: 9px; height: 38px; border-radius: 19px; background: var(--nr-b3-glass); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--nr-b3-glass-edge); translate: 0 0; transition: opacity .16s ease, translate .22s cubic-bezier(.2, .7, .2, 1); }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop .nr-header-back { left: 14px; width: 44px; line-height: 38px; text-align: center; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop .nr-header-line { padding: 0 20px; --nr-header-reserve: 306px; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop .nr-header-icons { right: 14px; padding: 0 20px 0 58px; gap: 26px; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-quiet :is(.nr-header-back, .nr-header-line, .nr-header-icons) { opacity: 0; translate: 0 -8px; pointer-events: none; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop :is(.nr-header-title, .nr-header-chapter, .nr-header-edition) { opacity: 1; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header button:focus-visible { outline: 1.5px solid var(--nr-focus-ring, currentColor); outline-offset: 5px; border-radius: 5px; background: none; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header button[aria-expanded="true"] { outline: none; }
++/* The bar: one leaf of glass in the theme's own colour, let down from the window's top edge when the pointer goes up there.
++   Never a solid band across the whole window: Chromium leaves out the canvas's rows under one, and can leave out the same rows at the foot, which then are black. */
++.lab[data-nr-b3] { --nr-b3-bar: min(1120px, 100vw - 28px); --nr-b3-glass: color-mix(in srgb, var(--nr-bar) 80%, transparent); --nr-b3-glass-edge: 0 0 0 .5px rgb(0 0 0 / 14%), 0 6px 22px rgb(0 0 0 / 20%); }
++.lab[data-nr-b3][data-theme="dark"] { --nr-b3-glass-edge: 0 0 0 .5px rgb(255 255 255 / 12%), 0 6px 22px rgb(0 0 0 / 42%); }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-desktop { left: 50% !important; right: auto !important; width: var(--nr-b3-bar) !important; translate: -50% 0; transform: none !important; opacity: 1; background: var(--nr-b3-glass) !important; -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); border: 0; border-radius: 0 0 14px 14px; box-shadow: var(--nr-b3-glass-edge) !important; color: var(--nr-ink); transition: translate .24s cubic-bezier(.2, .7, .2, 1), opacity .16s ease !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-desktop.is-quiet { translate: -50% -100%; opacity: 0; pointer-events: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-desktop :is(.nr-header-title, .nr-header-chapter, .nr-header-edition) { opacity: 1; }
 +/* No pointer to go up with: a touch at the top brings it, and does only that. */
 +@media (hover: none) { [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-quiet { pointer-events: auto; } }
-+/* The light, one press away, in the same piece of glass as the rest. */
-+.nr-b3-lamp { position: fixed; z-index: 62; top: 9px; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; background: none; color: var(--nr-ink, #14110d); cursor: pointer; transition: opacity .16s ease; }
-+.nr-b3-lamp:focus-visible { outline: 1.5px solid var(--nr-focus-ring, currentColor); outline-offset: -5px; border-radius: 9px; }
-+.nr-header.is-quiet + .nr-b3-lamp:not(:focus-visible) { opacity: 0; pointer-events: none; }
 +/* What opens from the bar is a sheet of the same glass, standing free of it. */
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel.is-desktop { --nr-panel: transparent; background: color-mix(in srgb, var(--nr-bar) 90%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); border: 0; border-radius: 18px; box-shadow: var(--nr-b3-glass-edge); clip-path: none; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel.is-desktop.is-flush-right { translate: -14px 0; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel.is-desktop.is-flush-left { translate: 14px 0; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel.is-desktop.is-flush-right { translate: calc((var(--nr-b3-bar) - 100vw) / 2) 0; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel.is-desktop.is-flush-left { translate: calc((100vw - var(--nr-b3-bar)) / 2) 0; }
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:not([data-nr-chat-dock]) .nr-panel-join { display: none; }
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop:not(.is-quiet) :is(.nr-header-back, .nr-header-title, .nr-header-chapter, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t) { color: var(--nr-ink) !important; opacity: .9 !important; }
 +/* Nothing dims the book while a sheet is open: the glass stands out by itself. */
@@ -779,12 +891,34 @@ index 000000000..c782d67b8
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-chat-dock] .nr-panel.is-desktop { opacity: .999; }
 +/* The player tells the time itself, where the progress line stands. */
 +.lab[data-nr-b3][data-nr-ribbon="spread"] .nr-foot { visibility: hidden; }
++
++/* How far in you are is told when the pointer is at the window's top or foot, and not while you read. */
++.lab[data-nr-b3] :is(.nr-foot .nr-progress, .nr-scroll-progress):not(:focus-visible) { opacity: 0 !important; pointer-events: none; transition: opacity .18s ease; }
++.lab[data-nr-b3][data-nr-b3-edge] :is(.nr-foot .nr-progress, .nr-scroll-progress) { opacity: 1 !important; pointer-events: auto; }
++@media (hover: none) { .lab[data-nr-b3]:has(.nr-header:not(.is-quiet)) :is(.nr-foot .nr-progress, .nr-scroll-progress) { opacity: 1 !important; pointer-events: auto; } }
++/* The page's own edge says that it turns: no tabs beside the book. They stay for the keyboard and for what reads the screen aloud. */
++.lab[data-nr-b3][data-nr-layout="spread"] .lab-page-turn-btn:not(:focus-visible) { opacity: 0 !important; pointer-events: none !important; }
++.lab[data-nr-b3-lift], .lab[data-nr-b3-lift] .lab-page-wrap, .lab[data-nr-b3-lift] .lab-page-wrap * { cursor: pointer !important; }
++
++/* Scroll: the reader's sheet lies on the same table in the same light. The sheet's body, its shadow and the light on it are drawn beneath; the grain and the words move together above. */
++.lab[data-nr-b3][data-nr-layout="margin"] > .nr-room, .lab[data-nr-b3][data-nr-layout="margin"] :is(.lab-body, .lab-page-wrap, .continuous-reader, .continuous-reader-paper, .continuous-reader-window) { background: none !important; box-shadow: none !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3)::before, [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3)::after { content: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:is(*, #b3)::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -4px; right: -2px; width: auto; top: var(--nr-b3-sheet-top, 0px); bottom: var(--nr-b3-sheet-foot, 0px); border-radius: 0; box-shadow: none; mask-image: none; background: var(--nr-b3-paper-tile, none) 0 0 / 418px 418px !important; }
++.lab[data-nr-b3][data-nr-layout="margin"][data-theme="dark"] .continuous-reader-window::before { opacity: .3; }
++/* A note or an answer beside the sheet is a slip of the same paper: words lie on paper, never on the table. */
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) :is(.nr-card.is-column, .nr-card.is-margin, .nr-margin-notes .nr-margin-note:not(.is-open)) { --nr-field-line: transparent; background: var(--nr-b3-paper-tile, none) 0 0 / 418px 418px, var(--nr-paper) !important; border-radius: 3px; box-shadow: 0 0 0 .5px rgb(0 0 0 / 8%), 0 1px 2px rgb(30 18 6 / 26%), 3px 7px 16px rgb(30 18 6 / 26%) !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) :is(.nr-card.is-column, .nr-card.is-margin) { padding: 13px 16px 12px !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-body .nr-ask, [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-body .nr-ask::after { background: var(--nr-paper); }
++.lab[data-nr-b3="dark"] .nr-scroll-progress { color: #efe6d6; }
++.lab[data-nr-b3="light"] .nr-scroll-progress { color: #2b231a; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] .nr-margin-notes .nr-margin-note:not(.is-open) { padding-block: 7px !important; margin-top: -7px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"] .nr-end-page.is-sheet, [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"] .nr-end-page.is-sheet::after { background: none !important; box-shadow: none !important; }
 diff --git a/app/src/lab/newReader/book3d/glsl.ts b/app/src/lab/newReader/book3d/glsl.ts
 new file mode 100644
-index 000000000..1a9a5ba39
+index 000000000..341326b08
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/glsl.ts
-@@ -0,0 +1,177 @@
+@@ -0,0 +1,202 @@
 +// One set of light for everything drawn: a soft room, and one real lamp or window with size, whose shadows are sharp
 +// where things touch and soften with distance.
 +export const VERT = /* glsl */ `
@@ -799,7 +933,7 @@ index 000000000..1a9a5ba39
 +uniform float uFade; uniform sampler2D uMap, uWas, uBack, uGrain, uShadow, uSheet; uniform vec4 uLeaf; // this leaf's own part of the paper, and the page's width and height in cm
 +uniform mat4 uSun; uniform vec3 uLamp, uKey, uSky, uTint, uEye, uAim;
 +uniform float uSize, uNear, uFar, uTan, uPane, uSway, uFall, uThrough, uGilt, uFlick, uPitch, uRecto, uFlip;
-+uniform vec3 uBook; // half width, half height, gap under it
++uniform vec2 uView; uniform vec3 uBook; // half width, half height, gap under it
 +uniform vec2 uMid; uniform float uTile, uMean, uTooth;
 +uniform vec3 uTableA, uTrail; uniform float uTable, uNight;
 +uniform vec4 uRead, uFrom; uniform float uSaid; // what the voice has read: from (x, line top, line foot), to the same
@@ -854,7 +988,29 @@ index 000000000..1a9a5ba39
 +vec3 show(vec3 c){ float m = max(c.r,max(c.g,c.b)); if(m>.72){ float k = .72+.26*(1.-exp(-(m-.72)/.26)); c = mix(c*(k/m), vec3(k), .10*smoothstep(.9,1.8,m)); } c = mix(c*12.92, 1.055*pow(max(c,0.),vec3(1./2.4))-.055, step(.0031308,c));
 +  return c + (hash(gl_FragCoord.xy)-.5)/255.; }
 +
++// A lake some way off behind the book, out of focus as it is when you read: hills, their light on the water, a bank below.
++vec3 lake(vec2 q){
++  float dusk = clamp((uFall-.34)/.66,0.,1.), as = uView.x/uView.y; vec2 p = vec2((q.x-.5)*as, q.y); float hz = .60;
++  vec3 up = mix(vec3(.30,.46,.66),vec3(.115,.15,.28),dusk), low = mix(vec3(.86,.84,.76),vec3(.98,.50,.25),dusk);
++  float wy = p.y < hz ? 1. : 0., shore = smoothstep(.012,-.012,p.y-hz); float rip = wy*(noise(vec2(p.x*7.,(hz-p.y)*90.+uSway*.6))-.5)*.05*smoothstep(0.,.3,hz-p.y);
++  float y = abs(p.y-hz) + rip; // the water shows it all again, upside down
++  vec3 c = mix(low, up, pow(clamp(y/.46,0.,1.),.62)); float sun = length(vec2(p.x+as*.27, (y-.17)*1.15));
++  c += mix(vec3(.55,.48,.34),vec3(1.05,.50,.16),dusk)*(exp(-sun*sun*26.)*.75 + exp(-sun*4.2)*.32);
++  c = mix(c, mix(vec3(.95),vec3(.92,.46,.34),dusk), .34*smoothstep(.45,.75,fbm(vec2(p.x*1.5+4.,y*6.5)))*smoothstep(.10,.30,y));
++  float soft = .016;
++  for(int i=0;i<3;i++){ float k = float(i); float h = .185-.048*k + (.13-.03*k)*(fbm(vec2(p.x*(1.25+.8*k)+k*11.3,k*3.7))-.45)*1.6;
++    vec3 hill = mix(mix(vec3(.50,.58,.66),vec3(.15,.23,.17),k*.5), mix(vec3(.45,.30,.36),vec3(.075,.075,.10),k*.5), dusk);
++    c = mix(c, hill, smoothstep(h+soft,h-soft,y)); }
++  if(wy>.5){ float dn = hz-p.y; c = mix(c*mix(vec3(1.),vec3(.80,.86,.90),shore), mix(vec3(.10,.19,.22),vec3(.05,.06,.12),dusk), .28*smoothstep(0.,.03,dn)+.45*smoothstep(0.,.6,dn));
++    float gl = smoothstep(.66,.95,noise(vec2(p.x*15.,dn*70.+uSway*.8)))*exp(-abs(p.x+as*.27)*(3.6-2.6*smoothstep(0.,.6,dn))); c += low*gl*(.50+.5*dusk);
++    float bank = .115+.05*fbm(vec2(p.x*2.2,1.))+.035*noise(vec2(p.x*17.,2.)); vec3 grass = mix(vec3(.13,.17,.07),vec3(.045,.045,.04),dusk)*(.7+.7*fbm(p*vec2(9.,5.)));
++    c = mix(c, grass, smoothstep(bank+.06,bank-.06,p.y)); }
++  return c*(1.-.22*pow(length((q-.5)*1.25),2.))*mix(1.,.30,uNight);
++}
 +void main(){
++#ifdef TABLE
++  if(uTable > 4.5){ gl_FragColor = vec4(show(lake(gl_FragCoord.xy/uView)),1.); return; }
++#endif
 +  vec3 N = normalize(vN);
 +#ifdef PAPER
 +  if(uFlip > .5) N = -N;
@@ -934,13 +1090,16 @@ index 000000000..1a9a5ba39
 +  vec2 dd = (abs(p-uMid)-uBook.xy)/sg; vec2 cv = .5-.5*tanh(dd*1.15+.1);
 +  ao = 1. - (.80/(1.+gap_*.20))*cv.x*cv.y*(1.); 
 +#endif
++#ifdef LONG
++  alb = uTint; ao = vO;
++#endif
 +  vec2 pn; float nl = dot(N,L); float gl = dot(normalize(G),L);
 +  float seen = lampSeen(gl>0. ? vP : vP + L*.5, gl>0. ? normalize(G) : -normalize(G), deep, pn);
-+#ifdef PAPER
++#if defined(PAPER) || defined(LONG)
 +  seen = mix(.20,1.,seen); // one leaf in the way still lets some through
 +#endif
 +  float w = window(vP);
-+#ifdef PAPER
++#if defined(PAPER) || defined(LONG)
 +  w = mix(1., w, .45); // on the page it is a play of light, not a stain
 +#endif
 +  w *= fall*uFlick;
@@ -977,10 +1136,10 @@ index 000000000..75226bcbd
 +}
 diff --git a/app/src/lab/newReader/book3d/paper.ts b/app/src/lab/newReader/book3d/paper.ts
 new file mode 100644
-index 000000000..0f17e2501
+index 000000000..47a0dd64e
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/paper.ts
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,61 @@
 +/**
 + * A sheet of book paper, made once: how high it stands at each spot (green), and what lies in it (red: fibres and the
 + * odd fleck, grey where there is nothing). It repeats without a seam. The shader lays it along the sheet itself, a
@@ -1027,6 +1186,20 @@ index 000000000..0f17e2501
 +  for (let i = 0; i < N * N; i++) d[i * 4 + 1] = Math.max(0, Math.min(255, 128 + height[i] * 62 + (felt[i * 4] - 128) * 0.85))
 +  inIt.putImageData(out, 0, 0)
 +  return inIt.canvas
++}
++
++/** The same sheet for Scroll, where the words are the reader's own: its relief under a light from the upper left, as a thin veil of light and shade that moves with them. */
++let tile = ''
++export function paperTile(): string {
++  if (tile) return tile
++  const canvas = paperSheet(), x = canvas.getContext('2d', { willReadFrequently: true })!, from = x.getImageData(0, 0, N, N).data, out = x.createImageData(N, N), d = out.data
++  const at = (i: number, j: number) => from[(((j + N) % N) * N + ((i + N) % N)) * 4 + 1]
++  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
++    const m = (j * N + i) * 4, slope = (at(i + 2, j) - at(i - 2, j)) * .8 + (at(i, j + 2) - at(i, j - 2)) * .6, fleck = from[m] - 128, v = slope * .30 + fleck * .6
++    d[m] = v > 0 ? 255 : 58; d[m + 1] = v > 0 ? 255 : 46; d[m + 2] = v > 0 ? 255 : 32; d[m + 3] = Math.min(120, Math.abs(v) * (v > 0 ? 1.4 : 1))
++  }
++  x.putImageData(out, 0, 0)
++  return tile = canvas.toDataURL('image/webp', .82) // small: a browser drops a style value of over 2 MB
 +}
 diff --git a/app/src/lab/newReader/book3d/print.ts b/app/src/lab/newReader/book3d/print.ts
 new file mode 100644
@@ -1176,11 +1349,11 @@ index 000000000..eaa8ae97a
 +}
 diff --git a/app/src/lab/newReader/book3d/rows.css b/app/src/lab/newReader/book3d/rows.css
 new file mode 100644
-index 000000000..49b068047
+index 000000000..0c22f903a
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/rows.css
 @@ -0,0 +1,8 @@
-+.nr-b3-tables { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 6px; }
++.nr-b3-tables { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
 +.nr-b3-table { display: grid; gap: 5px; justify-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 11px; cursor: pointer; }
 +.nr-b3-table i { width: 100%; height: 30px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%); }
 +.nr-b3-table.is-on i { box-shadow: 0 0 0 1.5px var(--nr-bar, #fff), 0 0 0 3px var(--nr-accent, #1f4a5c); }
@@ -1190,23 +1363,24 @@ index 000000000..49b068047
 +:is(.nr-b3-table, .nr-b3-light):focus-visible { outline: 2px solid var(--nr-accent, #1f4a5c); outline-offset: 2px; }
 diff --git a/app/src/lab/newReader/book3d/settings.ts b/app/src/lab/newReader/book3d/settings.ts
 new file mode 100644
-index 000000000..6efeaf826
+index 000000000..905591486
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/settings.ts
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,36 @@
 +/** What a reader chooses about the 3D book: kept on this device, changed in Aa. */
 +import { useSyncExternalStore } from 'react'
 +
 +export const BOOK_TABLES = [
 +  { id: 'linen', name: 'Linen', swatch: '#d3ccbf' }, { id: 'oak', name: 'Oak', swatch: '#c9a878' }, { id: 'walnut', name: 'Walnut', swatch: '#5b3621' },
 +  { id: 'marble', name: 'Marble', swatch: '#dedcd8' }, { id: 'slate', name: 'Slate', swatch: '#3f444a' },
++  { id: 'lake', name: 'Lake', swatch: 'linear-gradient(#9db4c8, #d8d3c2 46%, #5d6f66 50%, #6f8d97 60%, #3c4a2c)' },
 +] as const
 +export const BOOK_LIGHTS = [{ id: 'window', name: 'Window' }, { id: 'lamp', name: 'Evening lamp' }] as const
 +export type BookTable = typeof BOOK_TABLES[number]['id']
 +export type BookLight = typeof BOOK_LIGHTS[number]['id']
-+/** tilt: degrees, below 0 leaning away. side: −1…1, where the light stands from its usual place. */
-+export interface Book3dSettings { table: BookTable; light: BookLight; side: number; tilt: number }
-+export const BOOK3D_DEFAULTS: Book3dSettings = { table: 'oak', light: 'window', side: 0, tilt: 3 }
++/** tilt: degrees, below 0 leaning away; turn: below 0 seen from the left. side: −1…1, where the light stands from its usual place. */
++export interface Book3dSettings { table: BookTable; light: BookLight; side: number; tilt: number; turn: number }
++export const BOOK3D_DEFAULTS: Book3dSettings = { table: 'oak', light: 'window', side: 0, tilt: 3, turn: 0 }
 +
 +const KEY = 'tinct:book3d'
 +const read = (): Book3dSettings => {
@@ -1214,7 +1388,7 @@ index 000000000..6efeaf826
 +    const kept = JSON.parse(window.localStorage.getItem(KEY) ?? '{}') as Partial<Book3dSettings>
 +    return {
 +      table: BOOK_TABLES.some(t => t.id === kept.table) ? kept.table! : BOOK3D_DEFAULTS.table, light: BOOK_LIGHTS.some(l => l.id === kept.light) ? kept.light! : BOOK3D_DEFAULTS.light,
-+      side: Number.isFinite(kept.side) ? kept.side! : BOOK3D_DEFAULTS.side, tilt: Number.isFinite(kept.tilt) ? kept.tilt! : BOOK3D_DEFAULTS.tilt,
++      side: Number.isFinite(kept.side) ? kept.side! : BOOK3D_DEFAULTS.side, tilt: Number.isFinite(kept.tilt) ? kept.tilt! : BOOK3D_DEFAULTS.tilt, turn: Number.isFinite(kept.turn) ? kept.turn! : BOOK3D_DEFAULTS.turn,
 +    }
 +  } catch { return BOOK3D_DEFAULTS }
 +}
@@ -1338,10 +1512,10 @@ index 000000000..e29d8ff08
 +}
 diff --git a/app/src/lab/newReader/book3d/stage.ts b/app/src/lab/newReader/book3d/stage.ts
 new file mode 100644
-index 000000000..355ba156f
+index 000000000..f149748d6
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/stage.ts
-@@ -0,0 +1,418 @@
+@@ -0,0 +1,482 @@
 +/**
 + * The book on the table, drawn in three dimensions (Anders, 30 Dec 2026). It knows nothing of the reader: it is given
 + * pictures of the pages and where the book is to stand, and says where a spot of a page is seen (`glass`).
@@ -1361,17 +1535,21 @@ index 000000000..355ba156f
 +import warmGrain from '../realism/paper-grain-warm.webp'
 +import leatherGrain from '../realism/leather-grain.webp'
 +
-+export const TABLES = ['linen', 'oak', 'walnut', 'marble', 'slate'] as const
++export const TABLES = ['linen', 'oak', 'walnut', 'marble', 'slate', 'lake'] as const
 +export type Table = typeof TABLES[number]
 +export type Light = 'window' | 'lamp'
 +/** Degrees: below 0 the head of the book leans away from you, above it comes toward you. */
 +export const TILT = [-24, 16] as const
++/** Degrees: below 0 you look from the left, above from the right. */
++export const TURN = [-22, 22] as const
 +export const MAX_ZOOM = 4
++/** How much of its turn a leaf makes when the pointer comes to its edge. */
++const LIFT = 0.02
 +
 +export interface Box { left: number; top: number; right: number; bottom: number }
 +/** A leaf on its way. `share`: 0…1 of its turn, asked for every frame; null once nobody holds it any more. */
 +export interface Flight { front: Texture; back: Texture; forward: boolean; skew: number; share: () => { p: number; held: boolean } | 'over' | 'back' | null; /** Whether it ends turned over: a leaf let go may be on its way back. */ ends: () => boolean; landed: (over: boolean) => void }
-+interface Leaf extends Flight { t: number; lead: number; lv: number; free: number | null; p: number }
++interface Leaf extends Flight { from: number; t: number; lead: number; lv: number; free: number | null; p: number }
 +
 +interface Lit { lamp: number[]; key: number[]; sky: number[]; size: number; pane: number; fall: number }
 +const LIGHTS: Record<Light, Lit & { span: number }> = {
@@ -1416,7 +1594,7 @@ index 000000000..355ba156f
 +    uSheet: u<Texture>(sheet),
 +    uGrain: u<Texture>(paperTile), uTile: u(1), uMean: u(0.982), uTooth: u(7.5), uShadow: u<Texture>(shadow.depthTexture!), uSun: u(new Matrix4()), uLamp: u(new Vector3()), uKey: u(new Vector3()), uSky: u(new Vector3()), uTint: u(new Vector3(1, 1, 1)),
 +    uTrail: u(new Vector3()), uEye: u(cam.position), uAim: u(new Vector3(0, 0, 1.2)), uSize: u(5), uNear: u(1), uFar: u(200), uTan: u(0.3), uPane: u(0), uSway: u(0), uFall: u(0), uGilt: u(0), uFlick: u(1),
-+    uBook: u(new Vector3()), uMid: u({ x: 0, y: 0 }), uPitch: u(0), uTable: u(0), uNight: u(0),
++    uBook: u(new Vector3()), uMid: u({ x: 0, y: 0 }), uPitch: u(0), uTable: u(0), uNight: u(0), uView: u({ x: 1, y: 1 }),
 +  }
 +  const mat = (kind: string, own: Record<string, IUniform> = {}, side: Side = FrontSide) => new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { [kind]: 1 }, side,
 +    uniforms: { ...share, uMap: u(white), uWas: u(white), uFade: u(0), uBack: u(white), uTableA: u(new Vector3(1, 1, 1)), uThrough: u(0), uSaid: u(0), uRead: u(new Vector4()), uFrom: u(new Vector4()), uRecto: u(1), uFlip: u(0), uLeaf: u(new Vector4()), ...own } })
@@ -1445,6 +1623,9 @@ index 000000000..355ba156f
 +  const table = mesh(new PlaneGeometry(900, 900), mat('TABLE'))
 +  table.geometry.setAttribute('aO', new BufferAttribute(new Float32Array(4).fill(1), 1))
 +  table.position.z = -BOARD - 0.01
++  /** Scroll: one long sheet, its two ends coming up toward you. */
++  const SX = 33, SY = 41
++  const roll = mesh(grid(SX, SY), mat('LONG')); roll.visible = false
 +  let boards: Mesh[] = []
 +  function makeBoards() {
 +    for (const b of boards) { scene.remove(b); b.geometry.dispose() }
@@ -1464,15 +1645,24 @@ index 000000000..355ba156f
 +  // ---- What is asked of it
 +  let W = 18, sec = new Section(W, TOTAL), room: Box = { left: 0, top: 0, right: 1, bottom: 1 }, read = 0.5, ready = false
 +  let vw = 1, vh = 1
-+  const now = { pitch: 0, read: 0.5, zoom: 1, ox: 0, oy: 0, side: 0, dim: 1 }, goal = { ...now }
++  const now = { pitch: 0, yaw: 0, read: 0.5, zoom: 1, ox: 0, oy: 0, side: 0, dim: 1 }, goal = { ...now }
++  const edge = { v: 0, to: 0, side: 1, skew: 0, y: 0 } // the page the pointer has come to the edge of
++  let long: (Box & { flatTop: boolean; flatFoot: boolean }) | null = null, longKey = ''
 +  let light: Light = 'window', from = structured('window'), to = from, passing = 1, cur = from
 +  function structured(k: Light): Lit { const l = LIGHTS[k]; return { lamp: [...l.lamp], key: [...l.key], sky: [...l.sky], size: l.size, pane: l.pane, fall: l.fall } }
 +  let air: Leaf[] = []
 +  const rest: Texture[] = [white, white], was: Texture[] = [white, white]
 +
 +  // ---- The section made into triangles
++  /** The leaves off the page: those turning, or the one whose edge is up. */
++  function aloft(): Pick<Leaf, 'front' | 'back' | 'forward' | 'skew' | 't' | 'lead'>[] {
++    if (air.length || edge.v < 0.003 || long) return air
++    const right = edge.side > 0, t = edge.v * LIFT
++    return [{ front: right ? rest[1] : white, back: right ? white : rest[0], forward: right, skew: (right ? 1 : -1) * edge.skew * edge.v * 0.35, t: right ? t : 1 - t, lead: (right ? 0.5 : -0.5) * edge.v }]
++  }
 +  let sectionKey = ''
 +  function shape() {
++    const air = aloft()
 +    const key = [now.read.toFixed(5), W, air.map(l => l.t.toFixed(5) + l.lead.toFixed(4) + l.skew.toFixed(3)).join()].join('|')
 +    if (key === sectionKey) return false
 +    sectionKey = key
@@ -1554,36 +1744,60 @@ index 000000000..355ba156f
 +    return true
 +  }
 +  function dress() {
++    const air = aloft()
 +    pages.forEach((p, sd) => { p.material.uniforms.uMap.value = rest[sd]; partOf(p.material.uniforms.uLeaf.value, rest[sd]) })
-+    air.forEach((l, k) => { const { f, b } = pool[k]; f.material.uniforms.uMap.value = b.material.uniforms.uBack.value = l.front; b.material.uniforms.uMap.value = f.material.uniforms.uBack.value = l.back; partOf(f.material.uniforms.uLeaf.value, l.front); partOf(b.material.uniforms.uLeaf.value, l.front) })
++    air.forEach((l, k) => { const { f, b } = pool[k]; f.material.uniforms.uMap.value = b.material.uniforms.uBack.value = l.front; b.material.uniforms.uMap.value = f.material.uniforms.uBack.value = l.back; const own = l.front === white ? l.back : l.front; partOf(f.material.uniforms.uLeaf.value, own); partOf(b.material.uniforms.uLeaf.value, own) })
 +  }
 +
 +  // ---- The eye
 +  /** How far back it stands for the whole book to fill its room. */
-+  function fit(pitch: number) {
-+    const cp = Math.cos(pitch), sp = Math.sin(pitch), hh = H / 2 + RIM, X = [W + RIM + sec.slide[0], W + RIM + sec.slide[1]], pts: number[][] = []
-+    for (const x of [-X[0], X[1]]) for (const y of [-hh, hh]) for (const z of [-BOARD, (x < 0 ? sec.T[0] : sec.T[1]) + 0.25]) pts.push([x, y * cp - z * sp, y * sp + z * cp])
++  function fit(pitch: number, yaw: number) {
++    const cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw), hh = H / 2 + RIM, X = [W + RIM + sec.slide[0], W + RIM + sec.slide[1]], pts: number[][] = []
++    for (const x of [-X[0], X[1]]) for (const y of [-hh, hh]) for (const z of [-BOARD, (x < 0 ? sec.T[0] : sec.T[1]) + 0.25]) { const X = x * cy - z * sy, Z = x * sy + z * cy; pts.push([X, y * cp - Z * sp, y * sp + Z * cp]) }
 +    const rw = room.right - room.left, rh = room.bottom - room.top
-+    let d = 60, cx = 0, cy = 0
++    let d = 60, ex = 0, ey = 0
 +    for (let i = 0; i < 12; i++) {
 +      let a = 1e9, b = -1e9, lo = 1e9, hi = -1e9
-+      for (const [x, y, z] of pts) { const q = 1 / (d - z), px = (x - cx) * q, py = (y - cy) * q; a = Math.min(a, px); b = Math.max(b, px); lo = Math.min(lo, py); hi = Math.max(hi, py) }
++      for (const [x, y, z] of pts) { const q = 1 / (d - z), px = (x - ex) * q, py = (y - ey) * q; a = Math.min(a, px); b = Math.max(b, px); lo = Math.min(lo, py); hi = Math.max(hi, py) }
 +      d *= Math.max((b - a) / ((2 * TANF * rw) / vh), (hi - lo) / ((2 * TANF * rh) / vh))
-+      cx += ((a + b) / 2) * d; cy += ((lo + hi) / 2) * d
++      ex += ((a + b) / 2) * d; ey += ((lo + hi) / 2) * d
 +    }
-+    return { x: cx, y: cy, d }
++    return { x: ex, y: ey, d }
 +  }
 +  const shift = () => [(room.left + room.right - vw) / 2, (room.top + room.bottom - vh) / 2]
 +  /** The pan that keeps the book in its room at this zoom. */
 +  function kept(z: number, o: number, lo: number, hi: number) { const a = hi - z * hi, b = lo - z * lo; return clamp(o, Math.min(a, b), Math.max(a, b)) }
 +  function look() {
-+    const pitch = (now.pitch * Math.PI) / 180, f = fit(pitch), cp = Math.cos(pitch), sp = Math.sin(pitch), [sx, sy] = shift()
-+    // From above the head of the book its head comes nearer.
-+    const C = new Vector3(f.x, f.y * cp, -f.y * sp)
-+    cam.position.set(C.x, C.y + sp * f.d, C.z + cp * f.d); cam.up.set(0, cp, -sp); cam.lookAt(C)
 +    cam.aspect = vw / vh
++    if (long) { // straight down on the sheet: its words are the reader's own, lying flat on it
++      cam.position.set(0, 0, vh / (2 * TANF * SCALE)); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); return
++    }
++    const pitch = (now.pitch * Math.PI) / 180, yaw = (now.yaw * Math.PI) / 180, f = fit(pitch, yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy_ = Math.sin(yaw), [sx, sy] = shift()
++    // From above the head of the book its head comes nearer. The eye's own right, up and back:
++    const X = new Vector3(cy, 0, -sy_), Y = new Vector3(-sy_ * sp, cp, -cy * sp), Z = new Vector3(sy_ * cp, sp, cy * cp)
++    const C = X.multiplyScalar(f.x).addScaledVector(Y, f.y)
++    cam.position.copy(C).addScaledVector(Z, f.d); cam.up.copy(Y); cam.lookAt(C)
 +    cam.setViewOffset(vw, vh, -(sx + now.ox / now.zoom), -(sy + now.oy / now.zoom), vw / now.zoom, vh / now.zoom)
 +    cam.updateMatrixWorld()
++  }
++
++  const SCALE = 38 // Scroll: this many px of the window to the cm
++  /** The long sheet, laid where the reader's own stands in the window. */
++  function layLong() {
++    const l = long!, key = [l.left, l.right, l.top, l.bottom, vw, vh].join()
++    if (key === longKey) return false
++    longKey = key
++    const x0 = (l.left - vw / 2) / SCALE, x1 = (l.right - vw / 2) / SCALE, y1 = (vh / 2 - l.top) / SCALE, y0 = (vh / 2 - l.bottom) / SCALE, half = vh / 2 / SCALE
++    const upAt = (y: number) => { const q = clamp((Math.abs(y) / half - 0.62) / 0.42, 0, 1.25); return (y > 0 ? l.flatTop : l.flatFoot) ? 0 : 1.5 * q ** 2.6 }
++    const sideAt = (s: number) => 0.34 * Math.max(0, 1 - Math.min(s, x1 - x0 - s) / 1.5) ** 2.4
++    const zAt = (x: number, y: number) => 0.1 + upAt(y) + sideAt(x - x0), { position: p, normal: n, uv, aO } = roll.geometry.attributes
++    for (let i = 0; i < SX; i++) for (let j = 0; j < SY; j++) {
++      const a = i / (SX - 1), f = (a - 0.5) * 2, x = mix(x0, x1, 0.5 + 0.5 * Math.sign(f) * (1 - (1 - Math.abs(f)) ** 1.7)), y = mix(Math.max(y0, -half - 1), Math.min(y1, half + 1), j / (SY - 1)), m = i * SY + j, e = 0.02
++      const nx = -(zAt(Math.min(x + e, x1), y) - zAt(Math.max(x - e, x0), y)) / (2 * e), ny = -(zAt(x, y + e) - zAt(x, y - e)) / (2 * e), q = Math.hypot(nx, ny, 1)
++      P3(p, m, x, y, zAt(x, y)); P3(n, m, nx / q, ny / q, 1 / q); uv.setXY(m, a, j / (SY - 1)); aO.setX(m, 1 - 0.1 * clamp(upAt(y)))
++    }
++    touch(roll.geometry)
++    return true
 +  }
 +
 +  // ---- One frame
@@ -1592,7 +1806,7 @@ index 000000000..355ba156f
 +  const stir = () => { stirred = performance.now(); wake(50) }
 +  /** A new size wipes the canvas, so it is only ever set in a frame, just before it is drawn. */
 +  let sized = ''
-+  function res(k: number) { const size = `${vw} ${vh} ${k}`; if (size === sized) return; sized = size; gl.setPixelRatio(DPR * k); gl.setSize(vw, vh, false); crisp = k === 1 }
++  function res(k: number) { const size = `${vw} ${vh} ${k}`; if (size === sized) return; sized = size; share.uView.value.x = vw * DPR * k; share.uView.value.y = vh * DPR * k; gl.setPixelRatio(DPR * k); gl.setSize(vw, vh, false); crisp = k === 1 }
 +  function follow(k: keyof typeof now, dt: number, rate: number, e: number) {
 +    if (Math.abs(now[k] - goal[k]) < e || tell.calm) { const same = now[k] === goal[k]; now[k] = goal[k]; return !same }
 +    now[k] += (goal[k] - now[k]) * (1 - Math.exp(-dt * rate)); return true
@@ -1608,14 +1822,21 @@ index 000000000..355ba156f
 +    const leaves = air.length > 0
 +    if (stepLeaves(dt, ts)) busy = true
 +    let seen = follow('pitch', dt, 16, 4e-3)
++    if (follow('yaw', dt, 16, 4e-3)) seen = true
 +    if (follow('read', dt, 4, 1e-4)) seen = true
++    if (!air.length && (Math.abs(edge.to - edge.v) > 2e-3 || Math.abs(edge.y - edge.skew) > 4e-3)) {
++      const k = tell.calm ? 1 : 1 - Math.exp(-dt * (edge.to ? 9 : 12)); edge.v += (edge.to - edge.v) * k; edge.skew += (edge.y - edge.skew) * k; busy = true
++    } else if (!air.length) { edge.v = edge.to; edge.skew = edge.y }
 +    for (const k of ['zoom', 'ox', 'oy'] as const) if (follow(k, dt, 22, k === 'zoom' ? 1e-3 : 0.1)) seen = true
 +    if (follow('side', dt, 12, 2e-3)) busy = true
 +    if (follow('dim', dt, 6, 2e-3)) busy = true
 +    if (seen) busy = true
 +    pages.forEach(({ material: { uniforms: { uFade, uWas } } }, sd) => { if (uFade.value > 0) { uFade.value = Math.max(0, uFade.value - dt / 0.28); busy = true } else if (was[sd] !== white) uWas.value = was[sd] = white })
 +    alive = clamp(alive + (ts < stirred + 6000 && !tell.calm ? dt * 2 : -Math.min(gap / 1000, 1) * 0.6)); if (alive > 0) busy = true
-+    if (shape()) seen = true
++    for (const o of [...pages, spine, ...bands, ...boards, ...blocks.flatMap(b => [b.head, b.tail, b.fore])]) o.visible = !long
++    roll.visible = !!long
++    // An edge that comes up moves none of the words: only a turn, or the book itself, does.
++    if (long) { for (const { f, b } of pool) f.visible = b.visible = false; if (layLong()) busy = true } else if (shape() && (leaves || air.length || read !== now.read || edge.v < 0.003)) seen = true
 +    dress(); look()
 +    // Light
 +    const L = share.uLamp.value.set(cur.lamp[0] + now.side * LIGHTS[light].span, cur.lamp[1], cur.lamp[2]), t = ts / 1000, fl = Math.max(0, cur.fall - 0.34) * 1.5 * alive
@@ -1627,7 +1848,8 @@ index 000000000..355ba156f
 +    share.uSun.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); share.uTan.value = tn; share.uNear.value = sun.near; share.uFar.value = sun.far
 +    share.uKey.value.set(cur.key[0], cur.key[1], cur.key[2]).multiplyScalar(now.dim / Math.max(0.35, L.clone().sub(aim).normalize().z) ** mix(1, 0.8, cur.fall)); share.uSky.value.set(cur.sky[0], cur.sky[1], cur.sky[2]).multiplyScalar(now.dim)
 +    share.uSize.value = cur.size; share.uPane.value = cur.pane; share.uFall.value = cur.fall
-+    const l = -W - RIM - sec.slide[0], r = W + RIM + sec.slide[1]; share.uBook.value.set((r - l) / 2, H / 2 + RIM, 0); share.uMid.value.x = (l + r) / 2
++    const l = -W - RIM - sec.slide[0], r = W + RIM + sec.slide[1]; share.uBook.value.set((r - l) / 2, H / 2 + RIM, 0); share.uMid.value.x = (l + r) / 2; share.uMid.value.y = 0
++    if (long) { share.uBook.value.set((long.right - long.left) / 2 / SCALE, Math.min(200, (long.bottom - long.top) / 2 / SCALE), 0.2); share.uMid.value.x = ((long.left + long.right) / 2 - vw / 2) / SCALE; share.uMid.value.y = (vh / 2 - (long.top + long.bottom) / 2) / SCALE }
 +    // Draw
 +    table.visible = false; scene.overrideMaterial = depthOnly; gl.setRenderTarget(shadow); gl.clear(); gl.render(scene, sun)
 +    table.visible = true; scene.overrideMaterial = null; gl.setRenderTarget(null)
@@ -1650,7 +1872,7 @@ index 000000000..355ba156f
 +      if (now === 'over' || now === 'back') { drop(l, now === 'over'); continue }
 +      if (now) {
 +        l.p = now.p
-+        const t = now.held ? now.p : ease2(now.p), aimed = now.held ? 0.42 : mix(0.46, -0.3, ease(clamp(now.p / 0.66)))
++        const t = Math.max(now.held ? now.p : ease2(now.p), l.from), aimed = now.held ? 0.42 : mix(0.46, -0.3, ease(clamp(now.p / 0.66)))
 +        l.t = l.forward ? t : 1 - t
 +        l.lv += (((l.forward ? 1 : -1) * aimed - l.lead) * 190 - l.lv * 19) * dt; l.lead += l.lv * dt
 +      } else {
@@ -1668,6 +1890,7 @@ index 000000000..355ba156f
 +  function drop(l: Leaf, over: boolean) {
 +    const at = air.indexOf(l); if (at < 0) return
 +    if (over) for (const o of l.forward ? air.slice(0, at) : air.slice(at + 1).reverse()) drop(o, o.ends())
++    if (!air.some(o => o !== l)) { edge.v = over ? 0 : l.from / LIFT; edge.side = l.forward ? 1 : -1 }
 +    air.splice(air.indexOf(l), 1); sectionKey = ''; l.landed(over)
 +  }
 +  const settle = () => { for (const l of air[0]?.forward ? [...air] : [...air].reverse()) drop(l, l.ends()) }
@@ -1677,15 +1900,29 @@ index 000000000..355ba156f
 +  const px = (v: Vector3) => { v.project(cam); return [((v.x + 1) / 2) * vw, ((1 - v.y) / 2) * vh] as const }
 +
 +  return {
-+    get frames() { return frames }, get still() { return !running }, get zoom() { return goal.zoom }, get tilt() { return goal.pitch }, get airborne() { return air.length }, now, goal, cam,
++    get frames() { return frames }, get still() { return !running }, edge, get zoom() { return goal.zoom }, get tilt() { return goal.pitch }, get airborne() { return air.length }, now, goal, cam,
 +    wake, stir,
 +    /** The book's room on the screen, its page's size in reading pixels, and how far into it you are. */
 +    place(at: Box, page: { width: number; height: number }, progress: number, first: boolean) {
-+      vw = window.innerWidth; vh = window.innerHeight; room = at; read = clamp(progress); goal.read = read
++      long = null; vw = window.innerWidth; vh = window.innerHeight; room = at; read = clamp(progress); goal.read = read
 +      const w = (H * page.width) / page.height
 +      if (Math.abs(w - W) > 1e-3 || !boards.length) { W = w; sec = new Section(W, TOTAL); sectionKey = ''; makeBoards() }
 +      if (first) now.read = read
 +      ready = true; quality = 1; shape(); look(); tell.moved(); wake()
++    },
++    /** Scroll: the sheet's place in the window, moved with the reader's own. */
++    unroll(at: Box & { flatTop: boolean; flatFoot: boolean }) {
++      if (long && ready && vw === window.innerWidth && vh === window.innerHeight && (Object.keys(at) as (keyof typeof at)[]).every(k => at[k] === long![k])) return // scrolled along: nothing of it has moved
++      vw = window.innerWidth; vh = window.innerHeight; long = at
++      if (!boards.length) { sec = new Section(W, TOTAL); makeBoards() }
++      if (!ready) { ready = true; quality = 1; shape() }
++      wake()
++    },
++    /** The pointer is at a page's outer edge (−1 left, 1 right), at this height of it (−1 foot … 1 head), or at none. */
++    lift(side: -1 | 0 | 1, y = 0) {
++      if (!side) { if (edge.to) { edge.to = 0; wake() } return }
++      if (side !== edge.side) { edge.side = side; edge.v = 0; edge.skew = y }
++      edge.to = 1; edge.y = y; wake()
 +    },
 +    /** `softly`: the same page, drawn again (a mark, the print from behind): it comes in over the old one. */
 +    show(sd: number, t: Texture, softly = false) {
@@ -1696,7 +1933,8 @@ index 000000000..355ba156f
 +    was: (sd: number) => was[sd],
 +    showing: (sd: number) => rest[sd],
 +    fly(flight: Flight) {
-+      const l: Leaf = { ...flight, t: flight.forward ? 0 : 1, lead: 0, lv: 0, free: null, p: 0 }
++      const l: Leaf = { ...flight, from: 0, t: flight.forward ? 0 : 1, lead: 0, lv: 0, free: null, p: 0 }
++      if (!air.length && edge.v > 0 && (edge.side > 0) === flight.forward) { l.from = edge.v * LIFT; l.t = flight.forward ? l.from : 1 - l.from; l.lead = (flight.forward ? 0.5 : -0.5) * edge.v }
 +      if (flight.forward) air.push(l); else air.unshift(l)
 +      sectionKey = ''; stir()
 +      return { over: (over: boolean) => drop(l, over) }
@@ -1722,7 +1960,7 @@ index 000000000..355ba156f
 +      share.uGrain.value = warm ? (warmTile ??= grainOf(warmGrain)) : paperTile; share.uTile.value = 1 / tile; share.uMean.value = warm ? 0.965 : 0.982; share.uTooth.value = warm ? 1.4 : 1.8
 +      share.uTint.value.copy(linear(tint)); share.uTrail.value.copy(linear(trail)); share.uNight.value = night ? 1 : 0; leather.uniforms.uTableA.value.copy(linear(cover)); goal.dim = night ? 0.72 : 1; wake()
 +    },
-+    tiltTo(v: number, instant = false) { goal.pitch = clamp(v, ...TILT); if (instant) now.pitch = goal.pitch; stir() },
++    tiltTo(v: number, side: number, instant = false) { goal.pitch = clamp(v, ...TILT); goal.yaw = clamp(side, ...TURN); if (instant) { now.pitch = goal.pitch; now.yaw = goal.yaw } stir() },
 +    /** The spot under (x, y) stays under it. */
 +    zoomTo(z: number, x: number, y: number, instant = false) {
 +      z = clamp(z, 1, MAX_ZOOM); const k = z / goal.zoom
@@ -1831,7 +2069,7 @@ index 9b100e66a..9c6d36b8c 100644
    }, [host, key, layoutKey, chapterNumber])
    // Every render of the reader may have moved or replaced the pages (a turn, a chapter arriving): measure again after
 diff --git a/app/src/lab/newReader/panels/NrSettings.tsx b/app/src/lab/newReader/panels/NrSettings.tsx
-index 932a6cafc..ef1392eeb 100644
+index 932a6cafc..3a297a77c 100644
 --- a/app/src/lab/newReader/panels/NrSettings.tsx
 +++ b/app/src/lab/newReader/panels/NrSettings.tsx
 @@ -5,7 +5,7 @@
@@ -1859,7 +2097,7 @@ index 932a6cafc..ef1392eeb 100644
    // 9 Dec 2026 (item 11; Q-S7-43) a pair whose paragraphs do not line up is never offered, and a stored one falls back
    // to None (LabApp), so there is no greyed row for it.
    const compareBlocked = props.compareUnavailable
-+  const book3d = !phone && props.readerLayout?.active === 'two-page' && book3dOn()
++  const book3d = !phone && (props.readerLayout?.active === 'two-page' || props.readerLayout?.active === 'margin') && book3dOn()
 +  const restore = () => { if (book3d) setBook3d(BOOK3D_DEFAULTS); onPrefs(restoreLabAppearance(prefs)) }
    // ── Appearance ─────────────────────────────────────────────────────────────────────────────────────────────────
    const appearance = <>
@@ -1885,7 +2123,7 @@ index 932a6cafc..ef1392eeb 100644
  
    // ── Advanced ───────────────────────────────────────────────────────────────────────────────────────────────────
    const advanced = <>
-+    {book3d && <Suspense fallback={null}><Book3dAdvanced /></Suspense>}
++    {book3d && props.readerLayout?.active === 'two-page' && <Suspense fallback={null}><Book3dAdvanced /></Suspense>}
      <Label id="text">{t('sheet.text')}</Label>
      <button type="button" className="nr-s-row" data-testid="nr-aa-row" data-row="font" onClick={() => onLayer('font')}>
        <span data-testid="nr-row-label">{t('sheet.font')}</span>
@@ -1898,6 +2136,38 @@ index 932a6cafc..ef1392eeb 100644
    </>
  
    // ── Font ───────────────────────────────────────────────────────────────────────────────────────────────────────
+diff --git a/app/src/lab/newReaderInks.ts b/app/src/lab/newReaderInks.ts
+index 4c65792c0..a1565fd43 100644
+--- a/app/src/lab/newReaderInks.ts
++++ b/app/src/lab/newReaderInks.ts
+@@ -14,6 +14,7 @@
+  */
+ import type { HighlightColor } from '../types'
+ import type { LabHighlight } from './labHighlights'
++import { book3dOn } from './book3dSeam'
+ 
+ /** The five colours in the order the bar shows them (rule 11.4): soft ochre first. Stored names. */
+ export const NR_COLORS: readonly HighlightColor[] = ['gold', 'rose', 'sage', 'sky', 'lavender']
+@@ -94,14 +95,17 @@ export function lineHasNote(line: Element, id: string): boolean {
+ 
+ export type NrMark = Pick<LabHighlight, 'id' | 'note' | 'color'> & { inked?: boolean }
+ 
++/** A note just begun, no word of it written: with the 3D book it is underlined from the start, never first shown as a highlight. */
++const isBegun = (mark: NrMark, openMarkId: string | null) => mark.id === openMarkId && !hasNote(mark) && !mark.inked && !inkedOnDevice().has(mark.id) && book3dOn()
++
+ /** The attributes of every word of a saved mark in the new reader: a note's words carry `data-nr-note`, and
+  * `data-nr-open` while its card is open. */
+ export function wordAttributes(mark: NrMark, openMarkId: string | null): Record<string, string> | null {
+-  if (!isNoteMark(mark)) return null
++  if (!isNoteMark(mark) && !isBegun(mark, openMarkId)) return null
+   return mark.id === openMarkId ? { 'data-nr-note': '', 'data-nr-open': '' } : { 'data-nr-note': '' }
+ }
+ 
+ /** What of a mark changes its words in the new reader (LabPassage's stable-line signature). */
+ export function markSignature(mark: NrMark, openMarkId: string | null): string {
+-  return `${isNoteMark(mark) ? 'n' : ''}${mark.id === openMarkId ? 'o' : ''}`
++  return `${isNoteMark(mark) || isBegun(mark, openMarkId) ? 'n' : ''}${mark.id === openMarkId ? 'o' : ''}`
+ }
 diff --git a/app/src/lab/useTextRangeHighlights.ts b/app/src/lab/useTextRangeHighlights.ts
 index 99399347d..420441085 100644
 --- a/app/src/lab/useTextRangeHighlights.ts

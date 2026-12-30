@@ -71,3 +71,17 @@ Try page: https://claude.ai/artifact/2DbempvJoVzaUVB9YN4MCg (private). It is the
 - **Shape:** `[data-book3d]` in `core/styles.css`: H − 72 px tall, at most 1.8 × as wide as tall for the two pages. Page breaks therefore differ from the reader without the 3D book.
 - **Bar:** three pieces of glass in the theme's colour and ink. There only while the pointer is at the top (a touch at the top brings it). Panels are sheets of the same glass and nothing dims the book.
 - **Light from** is in Aa's first level, under Light.
+
+### Round 5: lift, scenes, sideways tilt, Scroll (30 Dec 2026)
+
+- **Show-through** is there at rest too, not only as a page turns.
+- **Doubled words:** the reader's named highlights (`::highlight(tinct-mark-*)`, selections and marks) drew their words again in black over the print, also on the leaning page during a turn. Their ink is now clear in the 3D book.
+- **New note:** underlined from the start; it no longer shows as a highlight first. In `newReaderInks.ts`, only with the 3D book on. The live reader still has the flash.
+- **Page edge instead of turn buttons:** near a page's outer edge the leaf lifts a little; a click there turns it and writes no note. The buttons remain for the keyboard.
+- **Bar:** one leaf of glass, no lamp button. The bar shows at the window's top; the progress line at its top or bottom.
+- **Scenes** replace tables in Aa. Lake is a trial: a soft view behind a book held up, day or dusk, no hands.
+- **Sideways tilt:** "Book tilt sideways" in Advanced; Alt + two-finger scroll, or two fingers sideways on touch.
+- **Scroll:** the sheet lies on the same scene in the same light, with paper grain across it and the production rollers at its ends. Notes and answers beside it are slips of paper. The canvas is redrawn only when the sheet's edges move, not as the words scroll.
+- **Double and triple click** (mouse, Book and Scroll, `LabPassage.tsx`): the second click selects the paragraph, the third the chapter, with the usual menu open. Nothing is saved until the reader chooses. A single click on a word waits 260 ms before it defines, so a double click spends no Define. Typing then opens Ask, as in production.
+- **Open:** the server keeps the first 6,000 characters of a selection (`SELECTION_CHARS` in `companionRequest.ts`), so Explain or Simplify on a long chapter reads only its start and does not say so.
+- **Production files touched, added:** `newReaderInks.ts`; more in `LabPassage.tsx`.
