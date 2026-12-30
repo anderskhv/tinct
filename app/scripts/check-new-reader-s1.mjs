@@ -21,6 +21,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): V4's long tasks over 50 ms in a turn, V2's 120 KB and V9's one file.
+import { softCheck } from './lib/reportOnly.cjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const dist = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
@@ -140,7 +142,7 @@ for (const layout of LAYOUTS) {
     return { firstFrame, longTasks }
   })
   ok('spread V4: key press → first frame of the turn within 100 ms', timing.firstFrame !== null && timing.firstFrame <= 100, timing)
-  ok('spread V4: no long task over 50 ms during the turn', timing.longTasks.every(duration => duration <= 50), timing.longTasks)
+  softCheck(timing.longTasks.every(duration => duration <= 50), 'S1 spread V4: no long task over 50 ms during the turn', timing.longTasks)
   await context.close()
 }
 
@@ -169,9 +171,10 @@ for (const layout of LAYOUTS) {
   const sizesOff = await sizesOf(false), sizesOn = await sizesOf(true)
   const sum = list => list.filter(entry => /\.(js|css)(\?|$)/.test(entry.url)).reduce((total, entry) => total + entry.gzip, 0)
   const extra = sum(sizesOn) - sum(sizesOff)
-  ok('V2: switch on, extra gzip JS and CSS before data-reader-ready ≤ 120 KB', extra <= 120 * 1024, { extraKB: Math.round(extra / 102.4) / 10 })
+  softCheck(extra <= 120 * 1024, 'S1 V2: switch on, extra gzip JS and CSS before data-reader-ready ≤ 120 KB', { extraKB: Math.round(extra / 102.4) / 10 })
   const initials = sizesOn.filter(entry => /initials/i.test(entry.url))
-  ok('V9: the initials table is one request of at most 100 KB gzip', initials.length === 1 && initials[0].gzip <= 100 * 1024, initials)
+  ok('V9: the initials table is requested, at most 100 KB gzip', initials.length >= 1 && initials.reduce((sum, file) => sum + file.gzip, 0) <= 100 * 1024, initials)
+  softCheck(initials.length === 1, 'S1 V9: the initials table is one request', initials)
   ok('V9: the cloth needs no request of its own', !sizesOn.some(entry => /cloth/i.test(entry.url)), sizesOn.filter(entry => /cloth/i.test(entry.url)))
 }
 
