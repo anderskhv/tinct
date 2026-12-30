@@ -12,12 +12,11 @@
 import { isBookFinished } from '../../preReader/bookFinished'
 import { hasLifetimeGrant } from '../lib/aiAllowance'
 import { finishedChaptersFor, libraryBookIdForPlace, libraryResumePlace, type LabPositionState } from '../../lab/labPosition'
-import { isReservedTestEmail } from '../../social/socialRules'
-import { isLifecycleTestAddress } from '../routes/emails'
+import { isOwnTestAccount, LIFECYCLE_TEST_GATE } from '../routes/emails'
 import { EMAIL_ART_BOOK_IDS } from './emailArt.generated'
 import { chooseNextBook, type Acclaim, type CatalogueBook } from './nextBook'
 import { renderEmail, TemplateFillError, type EmailVars, type RenderedEmail } from './render'
-import { confirmUrl, EMAIL_ORIGIN, unsubscribeHeaders, unsubscribeUrl } from './links'
+import { confirmUrl, EMAIL_ORIGIN, stayFreeUrl, unsubscribeHeaders, unsubscribeUrl } from './links'
 import {
   DAY,
   DEFAULT_TIME_ZONE,
@@ -73,6 +72,14 @@ export interface LifecycleDeps {
   linkSecret: string | null
   replyTo: string | null
   trialNotices: boolean
+  /**
+   * routes/emails.ts LIFECYCLE_TEST_GATE (default). While it is on only the test
+   * addresses are read, and they may get any email; once it is off, Tinct's own
+   * test accounts get no trial notice (profileIsTest, as the announcement).
+   */
+  testGate?: boolean
+  /** The owner's (the single site admin's) user id: no real trial notice once the gate is off; they get the owner test. */
+  ownerId?: string | null
   isRecipientAllowed(email: string): boolean
   /** The per-template allowlist (routes/emails.ts lifecycleTemplateAllowed), checked at the last moment like the test gate. */
   templateAllowed(template: string, email: string): boolean
@@ -360,14 +367,40 @@ async function sendTrialNotice(deps: LifecycleDeps, facts: ReaderFacts, template
     const ends = freePremiumEndsAt(facts, now)
     if (ends === null) return false
     const date = localDate(ends, facts.timeZone)
+    // "Stay on Free" (routes/stayFree.ts) needs a signed personal link: none without the secret.
+    if (!deps.linkSecret) { count(result, 'no-link-secret'); return false }
     // "This month": the last 30 days, also for an account whose free time was longer.
     const since = new Date(Math.max(facts.createdAt, now - 30 * DAY)).toISOString().slice(0, 10)
-    Object.assign(vars, { subject: `Your free Premium ends on ${date}`, trial_end_date: date, month_summary: monthSummary(await deps.readingTime(facts.userId, since), catalogue) })
+    Object.assign(vars, {
+      subject: `Your free Premium ends on ${date}`,
+      trial_end_date: date,
+      month_summary: monthSummary(await deps.readingTime(facts.userId, since), catalogue),
+      stay_free_url: await stayFreeUrl(deps.linkSecret, facts.userId, now),
+    })
   } else {
     vars.subject = 'Your free month has ended'
   }
   return deliver(deps, facts, template, vars, { book_id: null, dedupe_key: dedupeKey }, result)
 }
+
+/**
+ * The owner's test of the trial-ending notice (runtime.ts LIFECYCLE_OWNER_TEST
+ * "trial-ending"): the real email with the owner's own values (end date,
+ * month summary, a working Stay on Free link), once, under its own key so
+ * the owner's real notice is not taken by it.
+ */
+export async function runOwnerTrialTest(deps: LifecycleDeps, owner: Profile): Promise<SweepResult> {
+  const result: SweepResult = { considered: 0, sent: [], skipped: {} }
+  if (!owner.email) { count(result, 'no-email'); return result }
+  const log = await deps.log(owner.id)
+  if (log === null) { count(result, 'no-log-table'); return result }
+  if (log.some(row => row.dedupe_key === OWNER_TRIAL_TEST_KEY)) { count(result, 'already-sent'); return result }
+  result.considered++
+  const catalogue = await deps.catalogue()
+  await sendTrialNotice(deps, readerFacts(owner, null, catalogue, log, deps.now()), 'trial-ending', OWNER_TRIAL_TEST_KEY, catalogue, result)
+  return result
+}
+export const OWNER_TRIAL_TEST_KEY = 'owner-test:trial-ending'
 
 // ---------------------------------------------------------------- sweeps ----
 
@@ -387,6 +420,7 @@ export async function runLifecycleSweep(deps: LifecycleDeps, profiles: Profile[]
     const plan = planLifecycle(facts, now, { trialNotices: deps.trialNotices })
     if (plan.kind === 'skip') { count(result, plan.reason); continue }
     if (plan.kind === 'trial') {
+      if (trialNoticeExcluded(profile, deps.testGate ?? LIFECYCLE_TEST_GATE, deps.ownerId)) { count(result, 'test-account'); continue }
       await sendTrialNotice(deps, facts, plan.plan.template, plan.plan.dedupeKey, catalogue, result)
       continue
     }
@@ -504,7 +538,18 @@ export function profileUnsubscribed(profile: Profile): boolean {
  * aliases and the owner's own, who gets the owner test instead).
  */
 export function profileIsTest(profile: Profile): boolean {
-  return profile.is_test === true || isReservedTestEmail(profile.email) || (typeof profile.email === 'string' && isLifecycleTestAddress(profile.email))
+  return isOwnTestAccount(profile)
+}
+
+/**
+ * Trial notices (Anders, 30 Dec 2026): with the test gate off, Tinct's own test
+ * accounts and the owner's account (by address, or as the single site admin) get none (the owner gets the owner test,
+ * LIFECYCLE_OWNER_TEST "trial-ending", instead). The same rule as the
+ * announcement's test-account exclusion. While the gate is on only test
+ * addresses are read at all, and they may get one, to test it.
+ */
+export function trialNoticeExcluded(profile: Profile, testGate: boolean, ownerId: string | null = null): boolean {
+  return !testGate && (profileIsTest(profile) || (ownerId !== null && profile.id === ownerId))
 }
 
 const PLAUSIBLE_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
