@@ -202,12 +202,7 @@ async function main(){
     results.cases.push({device,edition:ed,playbackDiagnostic:playback})
     if(!calls.length)await page.screenshot({path:out+'/'+device+'-'+ed+'-play-failure.png'})
     assert(requestObserved&&calls.length>0,'Play must use streaming narration within the bounded request wait')
-    // The chapter's spoken name (kind 'chapter-announcement', asked by chapter, no text) is its own request and may come
-    // first; the opening's identity is on the chapter's text request, which must follow within the same bounded wait.
-    while(!calls.some(call=>call.kind!=='chapter-announcement')&&Date.now()<playAt+10000)await page.waitForTimeout(100)
-    const request=calls.find(call=>call.kind!=='chapter-announcement')
-    assert(request,'Play must ask for the chapter text within the bounded request wait')
-    assert.equal(request.bookId,book);assert.equal(request.editionKey,ed);assert.equal(request.chapter,1)
+    const request=calls[0];assert.equal(request.bookId,book);assert.equal(request.editionKey,ed);assert.equal(request.chapter,1)
     // The narrated text is the edition's own (Danish text for a Danish edition); the language is the Worker's to derive.
     assert.equal(await root.getAttribute('lang'),ed.slice(-2))
     assert(request.paragraphs.some(p=>p.index===0&&/^[a-f0-9]{64}$/.test(p.textHash)),'Streaming must carry opening text identity')
