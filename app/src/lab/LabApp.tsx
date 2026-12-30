@@ -2449,6 +2449,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     },
   })
   const { initialPositionResolved, biblicalBook, readPositionState } = positionSync
+  // Before the reader moves on to another chapter by itself (the voice reading on, a turn past the last page, the book
+  // scroll reaching a chapter): a newer place is on its way, or another tab on this device stored one in this book that
+  // this tab has not taken in yet. The latter is taken and shown now. Either way the reader does not move on: moving on
+  // is written as a chapter entered and would outrank that newer place (30 Dec 2026). A chapter chosen from Contents,
+  // or a book opened, is still the reader's own choice and is written as it is.
+  const newerPlaceFirstRef = useRef<() => boolean>(() => false)
+  newerPlaceFirstRef.current = () => movingToNewerPlaceRef.current() || (!userBook && positionSync.followNewerStoredPlace())
   // A user book's place: the same tuple, kept on this device under the same
   // suspensions, and saved a moment later to the reader's private copy in
   // their account (userBook/ownSync.ts: never the shared position stores),
@@ -6408,7 +6415,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   const goToChapter = useCallback(async (number: number, landing: 'start' | 'end', preserveAudioSession = false, continuation?: { paragraphIndex: number; wordIndex: number }, scrolledInto = false, onEntered?: () => void) => {
     // The old text's scroll is not a chosen chapter.
-    if (scrolledInto && movingToNewerPlaceRef.current()) return
+    if (scrolledInto && newerPlaceFirstRef.current()) return
     cancelNrChapterTurn()
     dismissFailedChapter()
     if (!scrolledInto) holdContinuousPlace()
@@ -6536,14 +6543,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
 
   audioChapterCompleteRef.current = () => {
     const next = nextLabChapter(book.chapters, book.chapterNumber)
+    // The voice reading on is not a chosen chapter: it ends here, and the newer place opens when its text comes. Asked
+    // first, so the chapter finished below is saved with the newer place taken in, never with the page left behind.
+    const newerFirst = next != null && newerPlaceFirstRef.current()
     // Hearing a chapter out is finishing it, same as turning past the last
     // page — on the book's final chapter too, where there is nothing to open.
     if (!temporaryHold) markChapterFinished(book.chapterNumber)
     // The new reader: the last word of the book has been read; the ribbon says so (N-46).
     if (next == null && newReader) setNrBookEnded(true)
-    if (next == null) return false
-    // The voice reading on is not a chosen chapter: it ends here, and the newer place opens when its text comes.
-    if (movingToNewerPlaceRef.current()) return false
+    if (next == null || newerFirst) return false
     if (nextChapterOpening?.chapterNumber === next && readingPage) {
       const endedChapter = book.chapterNumber
       setCarriedEnding({
@@ -6689,10 +6697,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (modernBlocksNextRef.current) return
     setNotebookReturn(null)
     if (continuousReader && !chapterCoverTitle) {
-      countContinueTurn()
       const next = nextLabChapter(book.chapters, book.chapterNumber)
+      const newerFirst = next != null && newerPlaceFirstRef.current()
+      if (!newerFirst) countContinueTurn()
       if (!temporaryHold) markChapterFinished(book.chapterNumber)
-      if (next != null) void goToChapter(next, 'start')
+      if (next != null && !newerFirst) void goToChapter(next, 'start')
       return
     }
     // A head-first map on screen: the page turned to must be laid out exactly. The paginator's pages closed so far
@@ -6757,10 +6766,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
     trackFunnelOnce('first_page_turn', { book_id: book.bookId || 'bible' }, book.bookId || 'bible')
     const next = nextLabChapter(book.chapters, book.chapterNumber)
+    // A turn past the last page of a page another tab has since read beyond: that newer place is shown instead.
+    const newerFirst = next != null && newerPlaceFirstRef.current()
     // Turning past the last page finishes the chapter — on the book's final
     // chapter too, so the library can show the book as finished without
     // depending on a reading-memory session that may since have been pruned.
     if (!temporaryHold) markChapterFinished(book.chapterNumber)
+    if (newerFirst) return
     if (next != null) {
       // Only consume text actually painted on the outgoing right leaf.
       // The target is a source-word anchor, never a guessed page offset.

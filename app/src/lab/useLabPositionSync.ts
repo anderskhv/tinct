@@ -9,6 +9,7 @@ import { prefsFromLabResumePlace, resumePlaceForLibrary } from './labReaderHando
 import { markReaderLoadTrace } from '../utils/readerLoadTrace'
 import {
   LAB_INITIAL_CLOUD_WAIT_MS,
+  LAB_POSITION_STORAGE_KEY,
   LAB_POSITION_WRITE_ARM_MS,
   adoptLabPositionRecord,
   accountLabPositionRecord,
@@ -294,6 +295,13 @@ export function useLabPositionSync(args: {
   markChapterFinished: (sequentialChapter: number) => void
   /** Current in-memory record (pins + finished), for read-only views such as the picker. */
   readPositionState: () => LabPositionState
+  /**
+   * Take a newer place another reader on this device stored in this book (a second tab, the library) and show it.
+   * True when one was taken: the caller must not move on from the page it was showing. Called before the reader moves
+   * on by itself (the voice reaching its chapter's end, a turn past the last page), which is otherwise written as a
+   * chosen chapter and would outrank that newer place. False while writes are held (checked again once they clear).
+   */
+  followNewerStoredPlace: () => boolean
 } {
   const { session, likelyAuthenticated, isLoading: authLoading } = useAuth()
   const liveToken = args.authToken !== undefined ? args.authToken : (session?.access_token ?? null)
@@ -684,21 +692,32 @@ export function useLabPositionSync(args: {
   // once and before the reader can tap the stale page. The account read below
   // may still bring a newer one from another device.
   const storedCheckDeferredRef = useRef(false)
-  const followNewerStoredPlace = useCallback(() => {
-    if (latestArgsRef.current.writesSuspended) { storedCheckDeferredRef.current = true; return }
+  const followNewerStoredPlace = useCallback((): boolean => {
+    if (latestArgsRef.current.writesSuspended) { storedCheckDeferredRef.current = true; return false }
     const adopted = adoptNewerStoredPlace()
     if (adopted) showAdoptedPlace(adopted)
+    return Boolean(adopted)
   }, [adoptNewerStoredPlace, showAdoptedPlace])
   useEffect(() => {
     const onVisibility = () => { if (document.visibilityState !== 'hidden') followNewerStoredPlace() }
     const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) followNewerStoredPlace() }
+    const onFocus = () => { followNewerStoredPlace() }
+    // Another tab stored a place. A tab out of sight takes it now, so nothing it does by itself (the voice reading
+    // on) is written from the older page; a tab in sight is not moved under the reader, and takes it on focus, at
+    // its next note, or before it moves on by itself (as `followNewerStoredPlace` is called).
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== LAB_POSITION_STORAGE_KEY) return
+      if (document.visibilityState === 'hidden') followNewerStoredPlace()
+    }
     document.addEventListener('visibilitychange', onVisibility)
-    window.addEventListener('focus', followNewerStoredPlace)
+    window.addEventListener('focus', onFocus)
     window.addEventListener('pageshow', onPageShow)
+    window.addEventListener('storage', onStorage)
     return () => {
       document.removeEventListener('visibilitychange', onVisibility)
-      window.removeEventListener('focus', followNewerStoredPlace)
+      window.removeEventListener('focus', onFocus)
       window.removeEventListener('pageshow', onPageShow)
+      window.removeEventListener('storage', onStorage)
     }
   }, [followNewerStoredPlace])
   useEffect(() => {
@@ -847,5 +866,6 @@ export function useLabPositionSync(args: {
     finishedChapters,
     markChapterFinished,
     readPositionState,
+    followNewerStoredPlace,
   }
 }

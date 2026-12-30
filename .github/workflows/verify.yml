@@ -1207,6 +1207,9 @@ jobs:
       - name: '"Finding your place" always ends and keeps the newer place (Chromium, WebKit)'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-finding-place.mjs
+      - name: Read aloud never saves over a newer place another tab stored (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        run: node scripts/check-voice-newer-place.mjs
       - name: Old reader unchanged (COMPARE.md § 8)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') && matrix.shard == 6 }}
         working-directory: .

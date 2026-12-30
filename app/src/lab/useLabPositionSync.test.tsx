@@ -173,7 +173,8 @@ const harness: {
   initialPositionResolved: boolean | null
   /** Every value `initialPositionResolved` took, in render order. */
   resolvedTrail: boolean[]
-} = { notePlace: null, markChapterFinished: null, finishedChapters: new Set(), initialPositionResolved: null, resolvedTrail: [] }
+  followNewerStoredPlace: ReturnType<typeof useLabPositionSync>['followNewerStoredPlace'] | null
+} = { notePlace: null, markChapterFinished: null, finishedChapters: new Set(), initialPositionResolved: null, resolvedTrail: [], followNewerStoredPlace: null }
 
 function Harness(props: {
   book: LabSource
@@ -190,7 +191,7 @@ function Harness(props: {
   resolveBeforePaint?: boolean
   readerStateRef?: MutableRefObject<LabReaderStateSnapshot>
 }) {
-  const { notePlace, markChapterFinished, finishedChapters, initialPositionResolved } = useLabPositionSync({
+  const { notePlace, markChapterFinished, finishedChapters, initialPositionResolved, followNewerStoredPlace } = useLabPositionSync({
     book: props.book,
     placeRef: props.placeRef,
     readerStateRef: props.readerStateRef,
@@ -208,6 +209,7 @@ function Harness(props: {
   harness.notePlace = notePlace
   harness.markChapterFinished = markChapterFinished
   harness.finishedChapters = finishedChapters
+  harness.followNewerStoredPlace = followNewerStoredPlace
   if (harness.resolvedTrail[harness.resolvedTrail.length - 1] !== initialPositionResolved) harness.resolvedTrail.push(initialPositionResolved)
   harness.initialPositionResolved = initialPositionResolved
   return null
@@ -1069,6 +1071,82 @@ describe('a stale reader on the same device (12 Nov 2026, two tabs on one iPhone
     expect(readLabPositionLocal(PHONE).books.proverbs).toMatchObject({ paragraphIndex: 5, wordIndex: 0 })
     expect(api.puts().length).toBeGreaterThan(0)
     expect(JSON.parse(String(api.puts().at(-1)!.init?.body)).books.proverbs).toMatchObject({ paragraphIndex: 5, wordIndex: 0 })
+  })
+
+  // 30 Dec 2026: the voice reached its chapter's end in a tab that had not been back in front since another tab read
+  // on. Moving on is written as a chapter entered, which a stale reader writes as chosen, over the newer place. The
+  // reader checks first (followNewerStoredPlace) and the voice stops at the newer place instead.
+  it('before the voice moves on by itself: the newer place another tab stored is taken and shown, nothing written over it', async () => {
+    const onResolvedPlace = vi.fn()
+    const { api } = await mountCurrent({ onResolvedPlace })
+    const newer = storeFromOtherTab()
+    let took = false
+    act(() => { took = harness.followNewerStoredPlace!() })
+    await settle()
+    expect(took).toBe(true)
+    expect(onResolvedPlace).toHaveBeenCalledWith(expect.objectContaining({ paragraphIndex: 9, wordIndex: 2 }))
+    expect(readLabPositionLocal(PHONE).books.proverbs).toMatchObject({ sequentialChapter: 645, paragraphIndex: 9, wordIndex: 2, updatedAt: newer.updatedAt })
+    expect(api.puts().some(put => JSON.parse(String(put.init?.body)).books.proverbs?.sequentialChapter === 646)).toBe(false)
+    // Taken in: asked again, there is nothing newer, and the reader moves on as before.
+    act(() => { took = harness.followNewerStoredPlace!() })
+    expect(took).toBe(false)
+  })
+
+  it('before the voice moves on: a newer place in another chapter loads that chapter', async () => {
+    const onRemoteResume = vi.fn()
+    await mountCurrent({ onRemoteResume })
+    storeFromOtherTab({ sequentialChapter: 646, chapterNumber: 18, paragraphIndex: 1, wordIndex: 0 })
+    let took = false
+    act(() => { took = harness.followNewerStoredPlace!() })
+    expect(took).toBe(true)
+    expect(onRemoteResume).toHaveBeenCalledWith(expect.objectContaining({ sequentialChapter: 646, paragraphIndex: 1 }))
+  })
+
+  it('a current reader moves on: nothing newer is stored, so nothing is taken', async () => {
+    const onResolvedPlace = vi.fn(), onRemoteResume = vi.fn()
+    await mountCurrent({ onResolvedPlace, onRemoteResume })
+    let took = true
+    act(() => { took = harness.followNewerStoredPlace!() })
+    expect(took).toBe(false)
+    expect(onResolvedPlace).not.toHaveBeenCalled()
+    expect(onRemoteResume).not.toHaveBeenCalled()
+  })
+
+  describe('another tab stores a place (the storage event)', () => {
+    const setVisibility = (state: DocumentVisibilityState) => Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state })
+    afterEach(() => { delete (document as unknown as Record<string, unknown>).visibilityState })
+
+    it('a tab out of sight takes it at once', async () => {
+      const onResolvedPlace = vi.fn()
+      await mountCurrent({ onResolvedPlace })
+      storeFromOtherTab()
+      setVisibility('hidden')
+      act(() => { window.dispatchEvent(new StorageEvent('storage', { key: LAB_POSITION_STORAGE_KEY })) })
+      expect(onResolvedPlace).toHaveBeenCalledWith(expect.objectContaining({ paragraphIndex: 9, wordIndex: 2 }))
+      // Its own next write is then newer than the place it took, never the page it had shown.
+      act(() => { harness.notePlace!('page-turn', { paragraphIndex: 10, wordIndex: 0 }) })
+      expect(readLabPositionLocal(PHONE).books.proverbs).toMatchObject({ paragraphIndex: 10, wordIndex: 0 })
+    })
+
+    it('a tab in sight is not moved under the reader; it takes the place when it is next used', async () => {
+      const onResolvedPlace = vi.fn()
+      await mountCurrent({ onResolvedPlace })
+      storeFromOtherTab()
+      setVisibility('visible')
+      act(() => { window.dispatchEvent(new StorageEvent('storage', { key: LAB_POSITION_STORAGE_KEY })) })
+      expect(onResolvedPlace).not.toHaveBeenCalled()
+      act(() => { window.dispatchEvent(new Event('focus')) })
+      expect(onResolvedPlace).toHaveBeenCalledWith(expect.objectContaining({ paragraphIndex: 9, wordIndex: 2 }))
+    })
+
+    it('another key changing moves nothing', async () => {
+      const onResolvedPlace = vi.fn()
+      await mountCurrent({ onResolvedPlace })
+      storeFromOtherTab()
+      setVisibility('hidden')
+      act(() => { window.dispatchEvent(new StorageEvent('storage', { key: 'tinct-some-other-key' })) })
+      expect(onResolvedPlace).not.toHaveBeenCalled()
+    })
   })
 
   it('another account\'s record on the device is never adopted', async () => {
