@@ -4,7 +4,8 @@ const { createHash } = require('node:crypto')
 const manifest = require('../src/data/editionAvailability.json')
 const { checkHeaders } = require('./lib/internalTraffic.cjs')
 const { offeredDanish } = require('./lib/offeredDanish.cjs')
-const origin = 'https://tinct.app'
+// The deployed Worker: production by default, or the staging rehearsal before it (TINCT_ORIGIN).
+const origin = (process.env.TINCT_ORIGIN || 'https://tinct.app').replace(/\/+$/, '')
 // The ruling's named exceptions: no human English original (Master and Margarita, Pinocchio, Fear and Trembling).
 const KEEPS_MODERN_ENGLISH = new Set(['master-and-margarita', 'pinocchio', 'fear-and-trembling'])
 const version = process.env.EXPECTED_BUILD_SHA

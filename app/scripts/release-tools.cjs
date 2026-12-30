@@ -4,6 +4,7 @@
 //   migrations-changed <baseSha>   whether wrangler.jsonc "migrations" differ from <baseSha>
 //   parse-upload <ndjsonFile>      version_id / preview_url from WRANGLER_OUTPUT_FILE_PATH
 //   parse-deploy <ndjsonFile>      exact new version_id from a direct Wrangler deploy
+//   parse-staging <ndjsonFile>     origin=<the staging rehearsal's workers.dev URL> from `npm run deploy:staging`
 //   current-version                version id serving 100% of production traffic
 //   validate-version <id>          require an explicit Worker Version UUID
 //   assert-current-version <id>     require production to still serve the recorded version
@@ -191,6 +192,19 @@ function parseDeploy(file) {
   return validatedVersion(deploy?.version_id, 'direct deployment version')
 }
 
+const STAGING_ORIGIN = /^https:\/\/tinct-staging\.[a-z0-9-]+\.workers\.dev$/
+
+/** The staging Worker's own workers.dev address, from its deploy's output: never production, never a guess. */
+function parseStaging(file) {
+  const entries = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line))
+  const deploy = entries.filter(e => e.type === 'deploy').pop()
+  if (!deploy || deploy.worker_name !== 'tinct-staging') throw new Error('no deploy of tinct-staging in wrangler output')
+  validatedVersion(deploy.version_id, 'staging version')
+  const origins = (deploy.targets || []).map(target => String(target).replace(/\/+$/, '')).filter(target => STAGING_ORIGIN.test(target))
+  if (origins.length !== 1) throw new Error(`expected one tinct-staging workers.dev URL, got ${JSON.stringify(deploy.targets || [])}`)
+  return origins[0]
+}
+
 function currentVersion() {
   const raw = execFileSync('npx', ['wrangler', 'deployments', 'list', '--json'], { encoding: 'utf8' })
   const deployments = JSON.parse(raw.slice(raw.indexOf('[')))
@@ -210,6 +224,7 @@ try {
     console.log(`version_id=${r.version_id}\npreview_url=${r.preview_url}`)
   } else if (cmd === 'current-version') console.log(`version_id=${currentVersion()}`)
   else if (cmd === 'parse-deploy') console.log(`version_id=${parseDeploy(arg)}`)
+  else if (cmd === 'parse-staging') console.log(`origin=${parseStaging(arg)}`)
   else if (cmd === 'validate-version') console.log(`version_id=${validatedVersion(arg, 'rollback target')}`)
   else if (cmd === 'assert-release-command') assertReleaseCommand()
   else if (cmd === 'assert-normal-release') assertNormalRelease()

@@ -16,6 +16,9 @@ const root=path.resolve('dist'),out=process.env.LIBRARY_OUT||'artifacts/library-
 // LIBRARY_ENGINES=chromium limits the engines; PW_CHROMIUM_PATH names a local Chromium binary.
 const engines=(process.env.LIBRARY_ENGINES||'chromium,webkit').split(','),chromiumPath=process.env.PW_CHROMIUM_PATH;
 const live=process.env.LIBRARY_LIVE==='1';
+// Live: the deployed Worker at TINCT_ORIGIN (production, or the staging rehearsal before it). Locally the build is
+// served under tinct.app. Canonical and preview-image URLs always name the public host.
+const ORIGIN=live?(process.env.TINCT_ORIGIN||'https://tinct.app').replace(/\/+$/,''):'https://tinct.app';
 // Where the run is, for the watchdog below: a stall names its stage instead of
 // silently using up the CI job's time (the film check stalled 20+ minutes, 5-6 Oct).
 let stageName='start',stageAt=Date.now();
@@ -46,7 +49,7 @@ async function checkSceneFilm(b,engine,label,options,expected){
  await p.route('**/*.mp4',r=>r.abort());
  // On a stall, log what the page was doing; CI artifacts are not readable from every agent.
  let navigationStage='navigation';
- await (async()=>{await p.goto('https://tinct.app/library',{waitUntil:'domcontentloaded'});navigationStage='featured button';await p.locator('#read-featured').waitFor();})().catch(async error=>{
+ await (async()=>{await p.goto(ORIGIN+'/library',{waitUntil:'domcontentloaded'});navigationStage='featured button';await p.locator('#read-featured').waitFor();})().catch(async error=>{
   const state=await p.evaluate(()=>{const chain=[];for(let n=document.getElementById('read-featured');n&&n!==document;n=n.parentElement){const s=getComputedStyle(n);chain.push(`${n.tagName.toLowerCase()}#${n.id}.${String(n.className).replace(/ /g,'.')} display=${s.display} visibility=${s.visibility} height=${Math.round(n.getBoundingClientRect().height)}`);}return {readyState:document.readyState,url:location.href,html:document.documentElement.className,style:document.documentElement.getAttribute('style'),chain};}).catch(e=>String(e));
   await p.screenshot({path:`${out}/stall-${label}.png`}).catch(()=>{});
   console.log('LIBRARY_STALL '+JSON.stringify({label,navigationStage,state,pending:[...pending].map(r=>({url:r.url(),type:r.resourceType()})),errors}));throw error;});
@@ -80,7 +83,7 @@ async function checkSearch(b,engine,w,h){
  const c=await b.newContext({serviceWorkers:'block',viewport:{width:w,height:h}}),p=await c.newPage(),errors=[];p.setDefaultTimeout(60000);p.on('pageerror',e=>errors.push(e.message));
  if(!live)await p.route('https://tinct.app/**',async r=>{const u=new URL(r.request().url());if(u.pathname==='/api/public-books')return r.fulfill({contentType:'application/json',body:'{"books":[]}'});const publicEntry=['/','/index.html','/library','/library/'].includes(u.pathname);const f=publicEntry?path.join(root,'lab/library_2/index.html'):path.join(root,u.pathname);if(fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f,...(publicEntry?{contentType:'text/html'}:{})});return r.continue();});
  await p.route('**/*.mp4',r=>r.abort());
- await p.goto('https://tinct.app/library?view=new',{waitUntil:'domcontentloaded'});await p.locator('#search-toggle').waitFor();
+ await p.goto(ORIGIN+'/library?view=new',{waitUntil:'domcontentloaded'});await p.locator('#search-toggle').waitFor();
  await p.locator('#search-toggle').click();await p.waitForFunction(()=>!document.getElementById('search-panel').hidden);
  const settled=()=>p.waitForFunction(()=>{const g=document.querySelector('[data-free-group]');return !g||g.dataset.freeGroup!=='pending';},null,{timeout:90000});
  const search=async query=>{await p.fill('#search-input','');await p.fill('#search-input',query);await settled();};
@@ -112,7 +115,7 @@ for(const [engine,w,h]of[[chromium,1512,862],[webkit,393,734]].filter(([e])=>eng
  stage('library '+engine.name());
  const c=await b.newContext({serviceWorkers:'block',viewport:{width:w,height:h},...(engine===webkit?{isMobile:true,hasTouch:true}:{})}),p=await c.newPage(),errors=[];p.setDefaultTimeout(45000);p.on('pageerror',e=>errors.push(e.message));
  if(!live)await p.route('https://tinct.app/**',async r=>{const u=new URL(r.request().url());if(u.pathname==='/api/public-books')return r.fulfill({contentType:'application/json',body:'{"books":[]}'});const publicEntry=['/','/index.html','/library','/library/'].includes(u.pathname);const f=publicEntry?path.join(root,'lab/library_2/index.html'):path.join(root,u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname);if(fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f,...(publicEntry?{contentType:'text/html'}:{})});return r.continue();});
- await p.goto('https://tinct.app/',{waitUntil:'domcontentloaded'});await p.locator('#read-featured').waitFor();await softly(`Library ${engine.name()}: six featured books`,()=>p.waitForFunction(()=>document.querySelectorAll('.hero-dots button').length===6))/* the Bible joined the featured books, 10 Nov 2026 */;softCheck(await p.locator('#hero-title').innerText()==='Frankenstein',`Library ${engine.name()}: Frankenstein is featured first`,await p.locator('#hero-title').innerText());assert(!(await c.cookies()).some(x=>x.name==='tinct_library_preview'));assert(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)),'new library fits viewport');await p.waitForFunction(()=>document.querySelector('[data-metadata-book=frankenstein]')?.textContent.includes('1818'));/* A home row's cover has its title and author written under it, and no category label (27 Nov 2026). */assert.equal(await p.locator('[data-metadata-book=frankenstein] .metadata-title').first().innerText(),'Frankenstein');assert.equal(await p.locator('[data-metadata-book=frankenstein] .metadata-author').first().innerText(),'Mary Shelley');assert.equal(await p.locator('#shelves .metadata-category').count(),0,'home rows carry no category label');assert.equal(await p.locator('[data-metadata-book=frankenstein] .metadata-details span').first().innerText(),'1818');assert.match(await p.locator('[data-metadata-book=frankenstein] .metadata-details span').nth(1).innerText(),/^~[0-9.]+h$/);await p.screenshot({path:out+`/${live?'live':'local'}-${engine.name()}-new.png`});
+ await p.goto(ORIGIN+'/',{waitUntil:'domcontentloaded'});await p.locator('#read-featured').waitFor();await softly(`Library ${engine.name()}: six featured books`,()=>p.waitForFunction(()=>document.querySelectorAll('.hero-dots button').length===6))/* the Bible joined the featured books, 10 Nov 2026 */;softCheck(await p.locator('#hero-title').innerText()==='Frankenstein',`Library ${engine.name()}: Frankenstein is featured first`,await p.locator('#hero-title').innerText());assert(!(await c.cookies()).some(x=>x.name==='tinct_library_preview'));assert(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)),'new library fits viewport');await p.waitForFunction(()=>document.querySelector('[data-metadata-book=frankenstein]')?.textContent.includes('1818'));/* A home row's cover has its title and author written under it, and no category label (27 Nov 2026). */assert.equal(await p.locator('[data-metadata-book=frankenstein] .metadata-title').first().innerText(),'Frankenstein');assert.equal(await p.locator('[data-metadata-book=frankenstein] .metadata-author').first().innerText(),'Mary Shelley');assert.equal(await p.locator('#shelves .metadata-category').count(),0,'home rows carry no category label');assert.equal(await p.locator('[data-metadata-book=frankenstein] .metadata-details span').first().innerText(),'1818');assert.match(await p.locator('[data-metadata-book=frankenstein] .metadata-details span').nth(1).innerText(),/^~[0-9.]+h$/);await p.screenshot({path:out+`/${live?'live':'local'}-${engine.name()}-new.png`});
  await p.locator('#menu-toggle').click();
  assert.equal(await p.locator('#library-menu details, #library-menu summary').count(),0,'main menu has top-level categories only');
  await p.locator('#menu-categories button').filter({hasText:/^Philosophy$/}).click();
@@ -123,7 +126,7 @@ for(const [engine,w,h]of[[chromium,1512,862],[webkit,393,734]].filter(([e])=>eng
  assert.equal(await stoics.locator('.book-row').getAttribute('role'),'region');
  // Browser Back closes a category instead of leaving Tinct (QA 2026-10-01).
  await p.goBack();await p.waitForFunction(()=>document.getElementById('collection').hidden);
- assert.equal(new URL(p.url()).host,'tinct.app','Back from a category stays in Tinct');
+ assert.equal(new URL(p.url()).host,new URL(ORIGIN).host,'Back from a category stays in Tinct');
  // A shelf with a row of its own on the home page is in the menu, after its category, and opens its own page in the
  // shelf's order (Anders, 27 Nov 2026: For young readers was missing from the menu).
  await p.locator('#menu-toggle').click();
@@ -178,7 +181,7 @@ for(const [engine,w,h]of[[chromium,1512,862],[webkit,393,734]].filter(([e])=>eng
  const heldBridge=async route=>{await bridgeGate;return route.fallback();};
  await p.route('**/lab/library-2-reading.js?*',heldBridge);
  await p.addInitScript(()=>{if(location.pathname==='/library')sessionStorage.removeItem('tinct:library-2-visit');});
- await p.goto('https://tinct.app/library',{waitUntil:'domcontentloaded'});
+ await p.goto(ORIGIN+'/library',{waitUntil:'domcontentloaded'});
  await p.waitForTimeout(150);
  assert(await p.locator('html').evaluate(n=>n.classList.contains('returning-scene-pending')),'returning scene waits for its books');
  assert.equal(await p.locator('#scene').evaluate(n=>getComputedStyle(n).opacity),'0','no empty table flash while reading data loads');
@@ -187,7 +190,7 @@ for(const [engine,w,h]of[[chromium,1512,862],[webkit,393,734]].filter(([e])=>eng
  await p.locator('.reading-table.is-ready').waitFor({timeout:15000}).catch(async e=>{console.log({url:p.url(),errors,html:await p.locator('html').getAttribute('class'),tables:await p.locator('.reading-table').count(),content:(await p.locator('body').innerText()).slice(0,900),boot:await p.evaluate(()=>window.__library2Boot)});await p.screenshot({path:out+'/debug.png'});throw e;});await p.waitForTimeout(700);await p.waitForFunction(()=>getComputedStyle(document.getElementById('scene')).opacity==='1',null,{timeout:6000}).catch(()=>{});assert.equal(await p.locator('#scene').evaluate(n=>getComputedStyle(n).opacity),'1','composed room revealed');assert(!(await p.locator('html').evaluate(n=>n.classList.contains('returning-scene-pending'))));assert.match(await p.locator('html').getAttribute('data-scene'),/^table-/);const cta=await p.locator('#rt-continue').boundingBox();assert(cta.y+cta.height<=h,JSON.stringify(cta));assert.equal(await p.locator('#rt-book-metadata .metadata-category').count(),0,'the reading table carries no category label');assert.equal(await p.locator('#rt-book-metadata .metadata-details span').first().innerText(),'1818');assert.match(await p.locator('#rt-book-metadata .metadata-details span').nth(1).innerText(),/ left$/);const remove=await p.locator('#rt-remove').boundingBox();assert(remove.x>=0&&remove.x+remove.width<=w&&remove.y>=0&&remove.y+remove.height<h,JSON.stringify(remove));const face=await p.locator('.rt-b.is-current .rt-front').boundingBox();assert(Math.abs(remove.y+remove.height/2-face.y)<3,JSON.stringify({remove,face}));await p.screenshot({path:out+`/${live?'live':'local'}-${engine.name()}-returning.png`});
  await p.route('**/reader',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>Handoff</title>'}));await p.locator('#rt-continue').click();await p.waitForURL('**/reader');const handoff=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('tinct:lab-reader-handoff')));assert.deepEqual(handoff.savedPlace,{bookId:'frankenstein',chapterNumber:7,page:4,paragraphIndex:11,wordIndex:23});
  // Removing the last book hides only its shelf entry, never its saved place.
- await p.goto('https://tinct.app/library',{waitUntil:'domcontentloaded'});await p.locator('.reading-table.is-ready').waitFor();
+ await p.goto(ORIGIN+'/library',{waitUntil:'domcontentloaded'});await p.locator('.reading-table.is-ready').waitFor();
  await p.locator('#menu-toggle').click();await p.locator('[data-collection="saved"]').click();
  // My shelf's cards carry the book id and the cover's ••• (2026-10-20); the shelf's × is gone.
  assert.equal(await p.locator('#collection-books article.collection-card[data-book="frankenstein"]').evaluate(n=>n.dataset.shelfGroup),'reading');
@@ -241,7 +244,7 @@ for(const [engine,w,h]of[[chromium,1512,862],[webkit,393,734]].filter(([e])=>eng
  await p.locator('#collection-back').click();
  // The bare-home shortcut uses a same-account fixture; the existing reader remains the position resolver.
  await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('tinct-lab-position'));s.owner='public-check';localStorage.setItem('tinct-lab-position',JSON.stringify(s));localStorage.setItem('sb-public-check-auth-token',JSON.stringify({user:{id:'public-check'}}));});
- await p.goto('https://tinct.app/',{waitUntil:'domcontentloaded'});await p.waitForURL('**/reader');assert.deepEqual(errors,[]);console.log({engine:engine.name(),live,publicNew:true,back:true,returningTable:true,exactResume:true,homeResume:true,metadata:true,removePreservesPlace:true,errors});await c.close();await b.close();stage('next engine');
+ await p.goto(ORIGIN+'/',{waitUntil:'domcontentloaded'});await p.waitForURL('**/reader');assert.deepEqual(errors,[]);console.log({engine:engine.name(),live,publicNew:true,back:true,returningTable:true,exactResume:true,homeResume:true,metadata:true,removePreservesPlace:true,errors});await c.close();await b.close();stage('next engine');
 }})().then(()=>process.exit(0),e=>{console.error(e);process.exit(1)});
 
 // ---- Opening the hero book (iPhone QA, 14 Oct) ----
@@ -254,7 +257,7 @@ async function checkBookOpening(b,engine,w,h,mobile){
  await c.addInitScript(()=>{const real=performance.now.bind(performance),raf=requestAnimationFrame.bind(window);let held=null;window.__openClock={hold:()=>held=real(),set:t=>held=t,now:()=>held};const now=()=>held??real();performance.now=now;window.requestAnimationFrame=cb=>raf(()=>cb(now()));});
  const p=await c.newPage(),errors=[];p.setDefaultTimeout(45000);p.on('pageerror',e=>errors.push(e.message));
  if(!live)await p.route('https://tinct.app/**',async r=>{const u=new URL(r.request().url());if(u.pathname==='/api/public-books')return r.fulfill({contentType:'application/json',body:'{"books":[]}'});const publicEntry=['/','/index.html','/library','/library/'].includes(u.pathname);const f=publicEntry?path.join(root,'lab/library_2/index.html'):path.join(root,u.pathname);if(fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f,...(publicEntry?{contentType:'text/html'}:{})});return r.continue();});
- await p.goto('https://tinct.app/',{waitUntil:'domcontentloaded'});await p.locator('#hero-book canvas').waitFor();
+ await p.goto(ORIGIN+'/',{waitUntil:'domcontentloaded'});await p.locator('#hero-book canvas').waitFor();
  await p.evaluate(()=>window.__openClock.hold());await p.locator('#hero-book').click();
  await p.waitForFunction(()=>!document.getElementById('book-overlay').hidden);await p.waitForTimeout(150);
  const start=await p.evaluate(()=>window.__openClock.now()),frames=[];
@@ -319,7 +322,7 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
  // the book's own page, indexable, with the chapter text and the chapter list; nothing opens by itself.
  {
   const {c,p,errors}=await open(),entry='/read/'+LINKED+'/',where=`${label} fresh ${entry}`;
-  await p.goto('https://tinct.app'+entry,{waitUntil:'domcontentloaded'});
+  await p.goto(ORIGIN+entry,{waitUntil:'domcontentloaded'});
   await p.locator('[data-book-page]').waitFor();
   const head=await p.evaluate(()=>({title:document.title,canonical:document.querySelector('link[rel=canonical]')?.href,robots:document.querySelector('meta[name=robots]')?.content||null,h1:document.querySelector('h1')?.textContent,text:document.querySelector('.chapter-pairs')?.textContent||'',list:document.querySelectorAll('#chapters ol > li').length}));
   assert.equal(head.title,'Read Wuthering Heights free in modern English | Tinct');assert.equal(head.canonical,'https://tinct.app/read/'+LINKED);assert.equal(head.robots,null,'the shared page is indexable');
@@ -333,7 +336,7 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
  // A new reader: that book in the hero from the very first frame; Read opens the usual introduction.
  for(const entry of ['/library?book='+LINKED]){
   const {c,p,errors}=await open(),where=`${label} fresh ${entry}`,kind=entry.startsWith('/read')?'read':'library';
-  await p.goto('https://tinct.app'+entry,{waitUntil:'domcontentloaded'});
+  await p.goto(ORIGIN+entry,{waitUntil:'domcontentloaded'});
   await p.locator('#read-featured').waitFor();
   await p.waitForFunction(()=>document.getElementById('hero-time').textContent.trim().length>0);
   await p.waitForTimeout(3500);
@@ -355,7 +358,7 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
  if(extended&&!live){
   // Without the Worker's prefilled hero (a development server), the hero waits for the book.
   const {c,p,errors}=await open({raw:true}),where=`${label} unfilled /library?book=`;
-  await p.goto('https://tinct.app/library?book='+LINKED,{waitUntil:'domcontentloaded'});
+  await p.goto(ORIGIN+'/library?book='+LINKED,{waitUntil:'domcontentloaded'});
   await p.waitForFunction(t=>document.getElementById('hero-title').textContent===t&&!document.documentElement.classList.contains('linked-pending'),TITLE);
   await p.waitForTimeout(2500);onlyLinked(await frames(p),where);assert.deepEqual(errors,[]);await c.close();
  }
@@ -365,7 +368,7 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
   // The page's heading is the book's own chapter title: Wuthering Heights numbers its chapters "Chapter III", so the
   // reader-era "Chapter 3" never appears there (the 16 Nov release of #839 timed out waiting for it).
   const {c,p}=await open();
-  await p.goto('https://tinct.app/read/'+LINKED+'/',{waitUntil:'domcontentloaded'});
+  await p.goto(ORIGIN+'/read/'+LINKED+'/',{waitUntil:'domcontentloaded'});
   const link=p.locator(`#chapters a[href="/read/${LINKED}/chapter-3"]`);
   await link.scrollIntoViewIfNeeded();
   assert(await link.isVisible(),'the book page links chapter 3 to its chapter page');
@@ -385,12 +388,12 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
  {
   const {c,p,errors}=await open({state});
   const desk=async()=>{await p.locator('.reading-table.is-ready').waitFor({timeout:30000});await p.waitForTimeout(800);return p.evaluate(()=>({books:[...document.querySelectorAll('.reading-table:not([hidden]) .rt-b')].map(b=>b.getAttribute('aria-label')),current:document.querySelector('.reading-table:not([hidden]) .rt-b.is-current')?.getAttribute('aria-label'),title:document.getElementById('rt-title').textContent,action:document.getElementById('rt-continue').textContent.trim(),remove:document.getElementById('rt-remove').hidden}));};
-  await p.goto('https://tinct.app/library',{waitUntil:'domcontentloaded'});
+  await p.goto(ORIGIN+'/library',{waitUntil:'domcontentloaded'});
   const own=await desk();assert(own.books.length===2&&own.current===own.books[0],'baseline desk '+JSON.stringify(own));
   const before=await p.evaluate(()=>localStorage.getItem('tinct-lab-position'));
   for(const entry of ['/library?book='+LINKED]){
    await p.evaluate(()=>sessionStorage.clear());
-   await p.goto('https://tinct.app'+entry,{waitUntil:'domcontentloaded'});
+   await p.goto(ORIGIN+entry,{waitUntil:'domcontentloaded'});
    const linked=await desk(),where=`${label} returning ${entry}`;
    assert.deepEqual(linked.books,[TITLE,...own.books],where+': their own books keep their order');
    assert.equal(linked.current,TITLE,where);assert.equal(linked.title,TITLE,where);assert.equal(linked.action,'Read',where);assert.equal(linked.remove,true,where+': nothing to remove');
@@ -403,7 +406,7 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
   await p.waitForTimeout(1600);await p.screenshot({path:`${shots}/${label}-returning-read-opened.png`});
   // A linked book already on the desk is simply brought into focus.
   await p.evaluate(()=>sessionStorage.clear());
-  await p.goto('https://tinct.app/library?book=odyssey',{waitUntil:'domcontentloaded'});
+  await p.goto(ORIGIN+'/library?book=odyssey',{waitUntil:'domcontentloaded'});
   const onDesk=await desk();
   assert.deepEqual(onDesk.books,own.books);assert.equal(onDesk.current,'The Odyssey');assert.equal(onDesk.action,'Continue');
   assert(!(await frames(p)).some(f=>f.overlay),'a desk book link opens nothing');
@@ -413,7 +416,7 @@ async function checkBookLinks(b,engine,w,h,mobile,extended){
  }
  if(live){
   // Link previews: crawlers get the book's own title and image.
-  const preview=await (await fetch(`https://tinct.app/read/${LINKED}/`,{headers:{'user-agent':'Twitterbot/1.0'}})).text();
+  const preview=await (await fetch(`${ORIGIN}/read/${LINKED}/`,{headers:{'user-agent':'Twitterbot/1.0'}})).text();
   assert.match(preview,/<meta property="og:title" content="[^"]*Wuthering Heights/);
   assert(preview.includes(`<meta property="og:image" content="https://tinct.app/brand/20261201/books/${LINKED}.jpg">`),'book preview image');
  }

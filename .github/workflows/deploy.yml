@@ -1,6 +1,12 @@
 name: deploy
 
-# Staged release (see "Deploy flow" in AGENTS.md):
+# Staging rehearsal first (Anders, 30 Dec 2026; "Deploy flow" in AGENTS.md):
+#   test -> build once -> deploy that dist/ to the staging Worker (tinct-staging on workers.dev: its own Durable
+#   Objects, KV and check pools) -> every acceptance group against staging -> only if all pass, the same dist/ to
+#   production -> every acceptance group against production -> automatic rollback if any of those fails.
+#   A staging failure ends the run red with production untouched. workflow_dispatch mode=staging-only stops after
+#   the staging checks (a dry run that never touches production).
+# Staged release (mode=staged, legacy: Cloudflare gives a Worker with Durable Objects no preview URL):
 #   test -> upload a Worker Version that serves no traffic -> smoke + acceptance
 #   against its preview URL -> promote to 100% -> production-only checks ->
 #   automatic rollback to the previous version if any post-promote step fails.
@@ -34,12 +40,17 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'staged = preview then promote (default); direct = classic deploy, acceptance after it is live'
+        description: 'direct = staging rehearsal, then deploy, acceptance after it is live (default); staging-only = the staging rehearsal alone, production untouched; staged = legacy preview then promote'
         type: choice
         options:
           - direct
+          - staging-only
           - staged
         default: direct
+      skip_staging:
+        description: 'Emergency only: release without the staging rehearsal (production acceptance and rollback still run)'
+        type: boolean
+        default: false
       release_phase:
         description: 'normal; floor (old UI); reader (pinned floor); repair (pinned accepted reader)'
         type: choice
@@ -70,8 +81,11 @@ permissions:
 # One release at a time, and a run that has started is never cancelled (it may be live, checking, or rolling back).
 # GitHub keeps at most one run waiting in this group: a newer push or dispatch replaces the waiting one, so after a
 # burst of merges only the newest commit deploys. A dispatch made while a push waits replaces that push.
+# A staging-only dry run (workflow_dispatch mode=staging-only) waits in its own group, so it never takes or replaces a
+# production release's place in the queue. It deploys only to tinct-staging; check that no release run is in its
+# staging steps before dispatching one, or the two overwrite each other's staging build (production is safe either way).
 concurrency:
-  group: deploy-tinct-production
+  group: ${{ inputs.mode == 'staging-only' && 'deploy-tinct-staging-only' || 'deploy-tinct-production' }}
   cancel-in-progress: false
 
 # As in verify.yml: a checkout that receives nothing for 2 min is stopped and tried again. One hung for 30 min on
@@ -203,8 +217,409 @@ jobs:
           echo "::error::verify on $GITHUB_SHA did not finish within 45 minutes; not deploying. Dispatch deploy by hand once it passes."
           exit 1
 
-  deploy:
+  # ---- Staging rehearsal (Anders, 30 Dec 2026): build once, deploy that build to the staging Worker ----
+  # tinct-staging (wrangler.jsonc env.staging) is a copy of Tinct with its own Durable Objects, rate-limit KV, check
+  # pools and private-file bucket, sharing the public recordings and Supabase as production's checks do; only test
+  # accounts are signed in there (src/worker/lib/staging.ts). Production is not touched by this job or the next.
+  stage:
     needs: gate
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_staging) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CI: true
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TINCT_RELEASE_PHASE: ${{ inputs.release_phase }}
+      TINCT_RELEASE_APPROVED: ${{ inputs.release_phase == 'repair' && inputs.approved_repair_release || inputs.approved_reader_release }}
+      TINCT_RELEASE_EXPECTED_SHA: ${{ inputs.approved_source_sha }}
+      VITE_SHARED_READER_DEFAULT: ${{ (inputs.release_phase == 'reader' || inputs.release_phase == 'repair') && '1' || '0' }}
+    defaults:
+      run:
+        working-directory: app
+    outputs:
+      origin: ${{ steps.staging.outputs.origin }}
+      bundle: ${{ steps.staged-bundle.outputs.path }}
+      release_phase: ${{ steps.release-phase.outputs.phase }}
+      # Every group, both browsers: the full acceptance, as production runs it after the deploy.
+      groups: '["reader-panels","page-layout","layout-and-source","publication","audio-smoke","library","production"]'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.0'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Set up cloud checkout
+        run: bash ../scripts/cloud-setup.sh
+
+      # The same step runs in `stage` (anchored here) and in `deploy` (its alias): the phase decides the build, and
+      # `npm run deploy` checks it again before production.
+      - &release-phase-step
+        name: Check release phase before a Worker upload or deploy
+        id: release-phase
+        env:
+          REQUESTED_PHASE: ${{ inputs.release_phase }}
+          APPROVED_READER_RELEASE: ${{ inputs.approved_reader_release }}
+          APPROVED_REPAIR_RELEASE: ${{ inputs.approved_repair_release }}
+          EXPECTED_REPAIR_SHA: ${{ inputs.approved_source_sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          STAGING_ONLY: ${{ inputs.mode == 'staging-only' }}
+        run: |
+          if [ "$EVENT_NAME" = push ] || [ "$STAGING_ONLY" = true ]; then
+            # A merge to main (auto-deploy, 13 Nov 2026). During the repair rollout it is the approved repair of exactly
+            # this commit, built reader-ON; the floor and reader phases refuse here and stay manual dispatches.
+            # A staging-only dry run (any branch) builds exactly as a push of this commit would; it never reaches
+            # production, so it needs no release approval.
+            if [ "$EVENT_NAME" = push ]; then test "$GITHUB_REF" = refs/heads/main; fi
+            phase=$(node scripts/release-tools.cjs push-release-phase | sed 's/^phase=//')
+            if [ "$phase" = repair ]; then
+              EXPECTED_REPAIR_SHA=$GITHUB_SHA
+              VITE_SHARED_READER_DEFAULT=1
+              { echo 'TINCT_RELEASE_PHASE=repair'; echo 'TINCT_RELEASE_APPROVED=true'
+                echo "TINCT_RELEASE_EXPECTED_SHA=$GITHUB_SHA"; echo 'VITE_SHARED_READER_DEFAULT=1'; } >> "$GITHUB_ENV"
+            fi
+          else
+            phase=${REQUESTED_PHASE:-normal}
+          fi
+          case "$phase" in
+            normal) node scripts/release-tools.cjs assert-normal-release ;;
+            floor)
+              test "$EVENT_NAME" = workflow_dispatch && test "$APPROVED_READER_RELEASE" = true
+              node scripts/release-tools.cjs assert-floor-source
+              # The old UI/backend floor must continue writing the legacy format.
+              npx vitest run src/worker.rollbackFloor.test.ts src/worker.userBooks.test.ts src/worker.adminAccounts.test.ts
+              ;;
+            reader)
+              test "$EVENT_NAME" = workflow_dispatch && test "$APPROVED_READER_RELEASE" = true
+              test "$VITE_SHARED_READER_DEFAULT" = 1
+              ;;
+            repair)
+              if [ "$EVENT_NAME" != push ] && [ "$STAGING_ONLY" != true ]; then
+                test "$EVENT_NAME" = workflow_dispatch && test "$APPROVED_REPAIR_RELEASE" = true
+              fi
+              test "$VITE_SHARED_READER_DEFAULT" = 1
+              [[ "$EXPECTED_REPAIR_SHA" =~ ^[0-9a-f]{40}$ ]]
+              test "$GITHUB_SHA" = "$EXPECTED_REPAIR_SHA"
+              test "$(git rev-parse HEAD)" = "$EXPECTED_REPAIR_SHA"
+              ;;
+            *) echo "::error::unknown release phase $phase"; exit 1 ;;
+          esac
+          echo "phase=$phase" >> "$GITHUB_OUTPUT"
+          echo "Release phase: **$phase** ($EVENT_NAME)" >> "$GITHUB_STEP_SUMMARY"
+      # CI once: skipped only when a passing verify.yml run tested this exact tree (its app job ran npm test).
+      - name: npm test
+        if: needs.gate.outputs.ci_once != 'true'
+        run: npm test
+
+      # The one build of this release. Production later deploys exactly these files (scripts/staged-dist.mjs).
+      - name: Build the release once
+        run: |
+          npm run build
+          npm run verify-bundle
+          node scripts/check-release-activation.mjs
+          node scripts/staged-dist.mjs record "$RUNNER_TEMP/staged-dist.json"
+
+      - name: Record the staged bundle hash
+        id: staged-bundle
+        run: |
+          bundle=$(grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' dist/app.html | head -1)
+          test -n "$bundle"
+          echo "path=$bundle" >> "$GITHUB_OUTPUT"
+
+      # Worker secrets for staging come from the Actions secrets the workflows already hold, through a file outside the
+      # checkout that is removed at once. Staging gets no Stripe, email, Google sign-in or other provider keys, and a
+      # placeholder Anthropic key: its acceptance never asks Anthropic, and the chat route only needs one to answer.
+      - name: Deploy the build to staging (production untouched)
+        id: staging
+        env:
+          STAGING_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-staging.ndjson
+          TINCT_STAGING_SECRETS_FILE: ${{ runner.temp }}/staging-secrets.json
+        run: |
+          for name in STAGING_SUPABASE_SERVICE_ROLE_KEY STAGING_XAI_API_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::The ${name#STAGING_} Actions secret is missing; staging cannot run acceptance without it."; exit 1; fi
+          done
+          trap 'rm -f "$TINCT_STAGING_SECRETS_FILE"' EXIT
+          ( umask 077; node -e '
+            const fs = require("node:fs")
+            fs.writeFileSync(process.env.TINCT_STAGING_SECRETS_FILE, JSON.stringify({
+              SUPABASE_URL: "https://yazjyiqsxjystvpkyouk.supabase.co",
+              SUPABASE_SERVICE_ROLE_KEY: process.env.STAGING_SUPABASE_SERVICE_ROLE_KEY,
+              XAI_API_KEY: process.env.STAGING_XAI_API_KEY,
+              ANTHROPIC_API_KEY: "staging-has-no-anthropic-key",
+            }))' )
+          npm run deploy:staging
+          node scripts/release-tools.cjs parse-staging "$WRANGLER_OUTPUT_FILE_PATH" | tee -a "$GITHUB_OUTPUT"
+          origin=$(node scripts/release-tools.cjs parse-staging "$WRANGLER_OUTPUT_FILE_PATH" | sed 's/^origin=//')
+          echo "Staging: $origin" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Wait for staging to serve the new bundle
+        env:
+          STAGING_ORIGIN: ${{ steps.staging.outputs.origin }}
+        run: |
+          expected=$(grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' dist/app.html | head -1)
+          for attempt in $(seq 1 30); do
+            bundle=$(curl -sf "$STAGING_ORIGIN/reader" | grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' | head -1)
+            if [ "$bundle" = "$expected" ] && curl -sf "$STAGING_ORIGIN$bundle" -o /tmp/tinct-staging-bundle.js \
+                 && cmp -s "dist$expected" /tmp/tinct-staging-bundle.js; then
+              echo "staging serves verified $bundle after ${attempt} attempt(s)"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::staging did not serve the expected bundle within 150s"
+          exit 1
+
+      - name: Wait for every new asset on staging
+        env:
+          TINCT_ORIGIN: ${{ steps.staging.outputs.origin }}
+        run: node scripts/wait-for-deployed-assets.mjs dist
+
+      # The staging checks and, once they pass, the production deploy both take these exact files.
+      - name: Hand the staged build on
+        run: |
+          tar -I 'zstd -T0 -3' -cf "$RUNNER_TEMP/deployed-dist.tar.zst" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staged-dist
+          path: |
+            ${{ runner.temp }}/deployed-dist.tar.zst
+            ${{ runner.temp }}/staged-dist.json
+          retention-days: 1
+          compression-level: 0
+
+  # ---- Staging acceptance: every group against the staging Worker, before production is touched ----
+  # The steps are the acceptance steps (anchored here, aliased by `checks`); every target-specific value comes from
+  # the job's env: TINCT_ORIGIN (staging's workers.dev URL here), BUNDLE, RELEASE_PHASE and the dist artifact.
+  # The `production` and `library` groups run here too: their scripts read TINCT_ORIGIN, so only what needs the public
+  # host itself (www redirect in the smoke test, canonical URLs, which always name tinct.app) differs, and those
+  # still run against production afterwards.
+  staging-checks:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.stage.outputs.groups) }}
+    name: staging-checks (${{ matrix.group }})
+    env:
+      CI: true
+      TINCT_ORIGIN: ${{ needs.stage.outputs.origin }}
+      TEST_ORIGIN: ${{ needs.stage.outputs.origin }}
+      BUNDLE: ${{ needs.stage.outputs.bundle }}
+      RELEASE_PHASE: ${{ needs.stage.outputs.release_phase }}
+      DIST_ARTIFACT: staged-dist
+      ARTIFACT_PREFIX: staging-
+    defaults:
+      run:
+        working-directory: app
+    steps: &acceptance-steps
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/prepare
+        with:
+          build: 'false'
+          browsers: chromium webkit
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.DIST_ARTIFACT }}
+          path: ${{ runner.temp }}
+      - name: Unpack the deployed build
+        run: tar -I zstd -xf "$RUNNER_TEMP/deployed-dist.tar.zst"
+      # A re-run of this job alone after a rollback would test the previous version: refuse, and say what to do.
+      - name: Confirm the origin still serves this build
+        run: |
+          bundle=$(curl -sf "$TINCT_ORIGIN/reader" | grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' | head -1)
+          if [ "$bundle" != "$BUNDLE" ]; then
+            echo "::error::$TINCT_ORIGIN serves ${bundle:-nothing}, not this run's $BUNDLE (rolled back?). Re-run all jobs to deploy and check again."
+            exit 1
+          fi
+
+      # -- audio-smoke
+      - name: Smoke test
+        if: ${{ matrix.group == 'audio-smoke' }}
+        env:
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+        run: bash scripts/retry-once.sh bash scripts/smoke-test.sh "$TINCT_ORIGIN"
+      - name: Verify published Android book downloads
+        if: ${{ !cancelled() && matrix.group == 'audio-smoke' }}
+        run: bash scripts/retry-once.sh node scripts/android/check-publication.mjs "$TINCT_ORIGIN"
+      - name: Verify inline audio loading silently
+        if: ${{ !cancelled() && matrix.group == 'audio-smoke' }}
+        env:
+          READER_LIVE: '1'
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+        run: bash scripts/retry-once.sh node scripts/check-inline-audio-loading.mjs
+
+      # -- publication
+      - name: Verify Omarchy commands and themes
+        if: ${{ matrix.group == 'publication' }}
+        env:
+          TINCT_DESKTOP_LIVE: '1'
+          TINCT_DESKTOP_VISUAL: '1'
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+        run: bash scripts/retry-once.sh node scripts/check-omarchy.mjs
+      - name: Verify Lighthouse publication
+        if: ${{ !cancelled() && matrix.group == 'publication' }}
+        env:
+          TEST_BOOK: to-the-lighthouse
+          READER_LIVE: '1'
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+          ARTIFACT_DIR: artifacts/lighthouse-publication-live
+        run: |
+          bash scripts/retry-once.sh node scripts/check-book-publication.cjs
+          bash scripts/retry-once.sh node scripts/check-lighthouse-characters.cjs
+      # Symposium is back in the library (hold lifted 2026-12-09).
+      - name: Verify Symposium completeness
+        if: ${{ !cancelled() && matrix.group == 'publication' }}
+        env:
+          TEST_BOOK: symposium
+          READER_LIVE: '1'
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+          ARTIFACT_DIR: artifacts/symposium-publication-live
+        run: |
+          bash scripts/retry-once.sh node scripts/check-book-publication.cjs
+          bash scripts/retry-once.sh node scripts/check-symposium-characters.cjs
+      # The Rousseau pair (social-contract, discourse-on-inequality) stays held:
+      # every whole-book hold is absent from the hub, sitemap and shelves, and
+      # every held edition keeps its exact asset and recovery link.
+      - name: Verify held books stay out of discovery
+        if: ${{ !cancelled() && matrix.group == 'publication' }}
+        env:
+          EXPECTED_BUILD_SHA: ${{ github.sha }}
+        run: bash scripts/retry-once.sh node scripts/check-edition-holds-production.cjs
+
+      # -- reader-panels
+      - name: Verify reader panels and selection
+        if: ${{ matrix.group == 'reader-panels' }}
+        env:
+          READER_LIVE: '1'
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+        run: bash scripts/retry-once.sh node scripts/check-reader-panels.mjs
+      - name: Verify reader feedback fixes
+        if: ${{ !cancelled() && matrix.group == 'reader-panels' }}
+        env:
+          READER_LIVE: '1'
+        run: bash scripts/retry-once.sh node scripts/check-reader-feedback.mjs
+      - name: Verify the new reader opens for every reader, and the way back to the old one
+        if: ${{ !cancelled() && matrix.group == 'reader-panels' }}
+        run: bash scripts/retry-once.sh node scripts/check-new-reader-off.mjs
+      - name: Verify the narration speed popover takes its own clicks (margin, two-page, phone)
+        if: ${{ !cancelled() && matrix.group == 'reader-panels' }}
+        env:
+          READER_LIVE: '1'
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+        run: bash scripts/retry-once.sh node scripts/check-audio-speed-popover.mjs
+      - name: Verify a tint never moves the text (selection, Ask, card, highlight)
+        if: ${{ !cancelled() && matrix.group == 'reader-panels' }}
+        env:
+          TINT_ENGINES: chromium,webkit
+        run: bash scripts/retry-once.sh node scripts/check-tint-no-reflow.mjs
+      - name: Verify spoken Bible book transition silently
+        if: ${{ !cancelled() && matrix.group == 'reader-panels' }}
+        env:
+          READER_LIVE: '1'
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+        run: bash scripts/retry-once.sh node scripts/check-book-transition.mjs
+      - name: Verify repaired live Aa, layout, and source position with mocked API
+        if: ${{ !cancelled() && matrix.group == 'reader-panels' && env.RELEASE_PHASE == 'repair' }}
+        env:
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+        run: |
+          bash scripts/retry-once.sh node scripts/check-shared-reader-menu.mjs
+          bash scripts/retry-once.sh node scripts/check-shared-reader-position.mjs
+
+      # -- page-layout (every Shakespeare edition, the emitted ON reader) and layout-and-source (Shakespeare layout,
+      # hyphenation, source-connected behaviour): one group took 16 min, so it runs as two side by side.
+      - name: Verify Shakespeare layout
+        if: ${{ matrix.group == 'layout-and-source' }}
+        env:
+          SHAKESPEARE_LIVE: '1'
+          SHAKESPEARE_NETLOG: '1'
+        run: bash scripts/retry-once.sh node scripts/check-shakespeare-layout.mjs
+      - name: Verify hyphenation hardening
+        if: ${{ !cancelled() && matrix.group == 'layout-and-source' }}
+        env:
+          HYPHENATION_LIVE: '1'
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+        run: bash scripts/retry-once.sh node scripts/check-hyphenation-hardening.mjs
+      - name: Verify every Shakespeare edition and reported passage
+        if: ${{ !cancelled() && matrix.group == 'page-layout' }}
+        env:
+          SHAKESPEARE_LIVE: '1'
+          SHAKESPEARE_NETLOG: '1'
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+        run: bash scripts/retry-once.sh node scripts/check-shakespeare-speakers.mjs
+      - name: Verify repaired emitted ON reader and synthetic PDF Original
+        if: ${{ !cancelled() && matrix.group == 'page-layout' && env.RELEASE_PHASE == 'repair' }}
+        env:
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+          PDF_ORIGINAL_DIST: dist
+          PDF_ORIGINAL_WEBKIT: '1'
+        run: |
+          bash scripts/retry-once.sh node scripts/check-shared-reader-default-on.mjs
+          bash scripts/retry-once.sh node scripts/check-shared-reader-pdf-original.mjs
+
+      - name: Verify restored source-connected reader behavior
+        if: ${{ !cancelled() && matrix.group == 'layout-and-source' && env.RELEASE_PHASE == 'repair' }}
+        env:
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+          PDF_ORIGINAL_DIST: dist
+        run: |
+          bash scripts/retry-once.sh node scripts/check-reader-source-parity.mjs
+          bash scripts/retry-once.sh node scripts/check-reader-margin-refinements.mjs
+          bash scripts/retry-once.sh node scripts/check-reader-selection-release.mjs
+          bash scripts/retry-once.sh node scripts/check-reader-mobile-chat-cards.mjs
+          bash scripts/retry-once.sh env PDF_SOURCE_PARITY=1 node scripts/check-shared-reader-pdf-original.mjs
+
+      # -- production and library: what only production can prove (direct mode only here; staged: production-checks)
+      - name: Smoke test production
+        if: ${{ matrix.group == 'production' }}
+        env:
+          TINCT_EXPECTED_BUNDLE: ${{ env.BUNDLE }}
+        run: bash scripts/retry-once.sh bash scripts/smoke-test.sh "$TINCT_ORIGIN"
+      - name: Verify production brand metadata and assets
+        if: ${{ !cancelled() && matrix.group == 'production' }}
+        run: bash scripts/retry-once.sh node scripts/check-brand.mjs
+      - name: Verify production sign-in completion without real accounts
+        if: ${{ !cancelled() && matrix.group == 'production' }}
+        run: bash scripts/retry-once.sh env AUTH_LIVE=1 node scripts/check-sign-in.mjs
+      - name: Verify real Grok microphone recovery silently
+        if: ${{ !cancelled() && matrix.group == 'production' && env.RELEASE_PHASE != 'repair' && contains(github.event.head_commit.message, '[reader-voice-qa]') }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng
+          espeak-ng -s 175 -w /tmp/tinct-voice-source.wav "Why does the Underground Man call himself sick? What is behind that?"
+          python3 scripts/make-voice-qa-wav.py /tmp/tinct-voice-source.wav /tmp/tinct-voice-qa.wav
+          READER_LIVE=1 node scripts/grok-capture-acceptance.mjs /tmp/tinct-voice-qa.wav
+      - name: Verify public cinematic library
+        if: ${{ !cancelled() && matrix.group == 'library' }}
+        run: bash scripts/retry-once.sh env LIBRARY_LIVE=1 node scripts/check-library-public.mjs
+      - name: Verify repaired own EPUB isolation on the handed-off build
+        if: ${{ !cancelled() && matrix.group == 'library' && env.RELEASE_PHASE == 'repair' }}
+        run: bash scripts/retry-once.sh node scripts/check-shared-reader-own-isolation.mjs
+
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        if: always()
+        with:
+          retention-days: 3
+          name: ${{ env.ARTIFACT_PREFIX }}acceptance-${{ matrix.group }}
+          path: |
+            app/artifacts
+            !app/artifacts/margin
+
+
+  # ---- Production: only after every staging group passed (or the rehearsal was skipped by hand) ----
+  deploy:
+    needs: [gate, stage, staging-checks]
+    if: ${{ !cancelled() && needs.gate.result == 'success' && inputs.mode != 'staging-only' && (needs.staging-checks.result == 'success' || (github.event_name == 'workflow_dispatch' && inputs.skip_staging && needs.stage.result == 'skipped')) }}
     runs-on: ubuntu-24.04
     # 30: the acceptance checks (and their browser installs) now run in their own jobs.
     timeout-minutes: 30
@@ -250,57 +665,10 @@ jobs:
       - name: Set up cloud checkout
         run: bash ../scripts/cloud-setup.sh
 
-      - name: Check release phase before a Worker upload or deploy
-        id: release-phase
-        env:
-          REQUESTED_PHASE: ${{ inputs.release_phase }}
-          APPROVED_READER_RELEASE: ${{ inputs.approved_reader_release }}
-          APPROVED_REPAIR_RELEASE: ${{ inputs.approved_repair_release }}
-          EXPECTED_REPAIR_SHA: ${{ inputs.approved_source_sha }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          if [ "$EVENT_NAME" = push ]; then
-            # A merge to main (auto-deploy, 13 Nov 2026). During the repair rollout it is the approved repair of exactly
-            # this commit, built reader-ON; the floor and reader phases refuse here and stay manual dispatches.
-            test "$GITHUB_REF" = refs/heads/main
-            phase=$(node scripts/release-tools.cjs push-release-phase | sed 's/^phase=//')
-            if [ "$phase" = repair ]; then
-              EXPECTED_REPAIR_SHA=$GITHUB_SHA
-              VITE_SHARED_READER_DEFAULT=1
-              { echo 'TINCT_RELEASE_PHASE=repair'; echo 'TINCT_RELEASE_APPROVED=true'
-                echo "TINCT_RELEASE_EXPECTED_SHA=$GITHUB_SHA"; echo 'VITE_SHARED_READER_DEFAULT=1'; } >> "$GITHUB_ENV"
-            fi
-          else
-            phase=${REQUESTED_PHASE:-normal}
-          fi
-          case "$phase" in
-            normal) node scripts/release-tools.cjs assert-normal-release ;;
-            floor)
-              test "$EVENT_NAME" = workflow_dispatch && test "$APPROVED_READER_RELEASE" = true
-              node scripts/release-tools.cjs assert-floor-source
-              # The old UI/backend floor must continue writing the legacy format.
-              npx vitest run src/worker.rollbackFloor.test.ts src/worker.userBooks.test.ts src/worker.adminAccounts.test.ts
-              ;;
-            reader)
-              test "$EVENT_NAME" = workflow_dispatch && test "$APPROVED_READER_RELEASE" = true
-              test "$VITE_SHARED_READER_DEFAULT" = 1
-              ;;
-            repair)
-              if [ "$EVENT_NAME" != push ]; then
-                test "$EVENT_NAME" = workflow_dispatch && test "$APPROVED_REPAIR_RELEASE" = true
-              fi
-              test "$VITE_SHARED_READER_DEFAULT" = 1
-              [[ "$EXPECTED_REPAIR_SHA" =~ ^[0-9a-f]{40}$ ]]
-              test "$GITHUB_SHA" = "$EXPECTED_REPAIR_SHA"
-              test "$(git rev-parse HEAD)" = "$EXPECTED_REPAIR_SHA"
-              ;;
-            *) echo "::error::unknown release phase $phase"; exit 1 ;;
-          esac
-          echo "phase=$phase" >> "$GITHUB_OUTPUT"
-          echo "Release phase: **$phase** ($EVENT_NAME)" >> "$GITHUB_STEP_SUMMARY"
-      # CI once: skipped only when a passing verify.yml run tested this exact tree (its app job ran npm test).
-      - name: npm test
-        if: needs.gate.outputs.ci_once != 'true'
+      - *release-phase-step
+      # npm test ran in `stage` before the rehearsal; here only when the rehearsal was skipped by hand.
+      - name: npm test (staging rehearsal skipped)
+        if: needs.stage.result != 'success'
         run: npm test
 
       - name: Choose release mode
@@ -331,6 +699,21 @@ jobs:
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "Release mode: $mode ($reason)"
           echo "Release mode: **$mode** ($reason)" >> "$GITHUB_STEP_SUMMARY"
+
+      # The build staging accepted: production gets exactly these files. `npm run deploy` and `release:upload` check
+      # them against the staged manifest (commit and every file's SHA-256) and build nothing (scripts/staged-dist.mjs).
+      # Absent only when the rehearsal was skipped by hand; then they build as before.
+      - uses: actions/download-artifact@v4
+        if: needs.stage.result == 'success'
+        with:
+          name: staged-dist
+          path: ${{ runner.temp }}/staged
+      - name: Unpack the build staging accepted
+        if: needs.stage.result == 'success'
+        run: |
+          tar -I zstd -xf "$RUNNER_TEMP/staged/deployed-dist.tar.zst"
+          TINCT_STAGED_DIST="$RUNNER_TEMP/staged/staged-dist.json" node scripts/staged-dist.mjs build
+          echo "TINCT_STAGED_DIST=$RUNNER_TEMP/staged/staged-dist.json" >> "$GITHUB_ENV"
 
       # ---- Stage 1: get the new build somewhere testable -------------------
 
@@ -504,203 +887,14 @@ jobs:
       TINCT_ORIGIN: ${{ needs.deploy.outputs.origin }}
       TEST_ORIGIN: ${{ needs.deploy.outputs.origin }}
       BUNDLE: ${{ needs.deploy.outputs.bundle }}
+      RELEASE_PHASE: ${{ needs.deploy.outputs.release_phase }}
+      DIST_ARTIFACT: deployed-dist
+      ARTIFACT_PREFIX: ''
     defaults:
       run:
         working-directory: app
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/prepare
-        with:
-          build: 'false'
-          browsers: chromium webkit
-      - uses: actions/download-artifact@v4
-        with:
-          name: deployed-dist
-          path: ${{ runner.temp }}
-      - name: Unpack the deployed build
-        run: tar -I zstd -xf "$RUNNER_TEMP/deployed-dist.tar.zst"
-      # A re-run of this job alone after a rollback would test the previous version: refuse, and say what to do.
-      - name: Confirm the origin still serves this build
-        run: |
-          bundle=$(curl -sf "$TINCT_ORIGIN/reader" | grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' | head -1)
-          if [ "$bundle" != "$BUNDLE" ]; then
-            echo "::error::$TINCT_ORIGIN serves ${bundle:-nothing}, not this run's $BUNDLE (rolled back?). Re-run all jobs to deploy and check again."
-            exit 1
-          fi
-
-      # -- audio-smoke
-      - name: Smoke test
-        if: ${{ matrix.group == 'audio-smoke' }}
-        env:
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-        run: bash scripts/retry-once.sh bash scripts/smoke-test.sh "$TINCT_ORIGIN"
-      - name: Verify published Android book downloads
-        if: ${{ !cancelled() && matrix.group == 'audio-smoke' }}
-        run: bash scripts/retry-once.sh node scripts/android/check-publication.mjs "$TINCT_ORIGIN"
-      - name: Verify inline audio loading silently
-        if: ${{ !cancelled() && matrix.group == 'audio-smoke' }}
-        env:
-          READER_LIVE: '1'
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-        run: bash scripts/retry-once.sh node scripts/check-inline-audio-loading.mjs
-
-      # -- publication
-      - name: Verify Omarchy commands and themes
-        if: ${{ matrix.group == 'publication' }}
-        env:
-          TINCT_DESKTOP_LIVE: '1'
-          TINCT_DESKTOP_VISUAL: '1'
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-        run: bash scripts/retry-once.sh node scripts/check-omarchy.mjs
-      - name: Verify Lighthouse publication
-        if: ${{ !cancelled() && matrix.group == 'publication' }}
-        env:
-          TEST_BOOK: to-the-lighthouse
-          READER_LIVE: '1'
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-          ARTIFACT_DIR: artifacts/lighthouse-publication-live
-        run: |
-          bash scripts/retry-once.sh node scripts/check-book-publication.cjs
-          bash scripts/retry-once.sh node scripts/check-lighthouse-characters.cjs
-      # Symposium is back in the library (hold lifted 2026-12-09).
-      - name: Verify Symposium completeness
-        if: ${{ !cancelled() && matrix.group == 'publication' }}
-        env:
-          TEST_BOOK: symposium
-          READER_LIVE: '1'
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-          ARTIFACT_DIR: artifacts/symposium-publication-live
-        run: |
-          bash scripts/retry-once.sh node scripts/check-book-publication.cjs
-          bash scripts/retry-once.sh node scripts/check-symposium-characters.cjs
-      # The Rousseau pair (social-contract, discourse-on-inequality) stays held:
-      # every whole-book hold is absent from the hub, sitemap and shelves, and
-      # every held edition keeps its exact asset and recovery link.
-      - name: Verify held books stay out of discovery
-        if: ${{ !cancelled() && matrix.group == 'publication' }}
-        env:
-          EXPECTED_BUILD_SHA: ${{ github.sha }}
-        run: bash scripts/retry-once.sh node scripts/check-edition-holds-production.cjs
-
-      # -- reader-panels
-      - name: Verify reader panels and selection
-        if: ${{ matrix.group == 'reader-panels' }}
-        env:
-          READER_LIVE: '1'
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-        run: bash scripts/retry-once.sh node scripts/check-reader-panels.mjs
-      - name: Verify reader feedback fixes
-        if: ${{ !cancelled() && matrix.group == 'reader-panels' }}
-        env:
-          READER_LIVE: '1'
-        run: bash scripts/retry-once.sh node scripts/check-reader-feedback.mjs
-      - name: Verify the new reader opens for every reader, and the way back to the old one
-        if: ${{ !cancelled() && matrix.group == 'reader-panels' }}
-        run: bash scripts/retry-once.sh node scripts/check-new-reader-off.mjs
-      - name: Verify the narration speed popover takes its own clicks (margin, two-page, phone)
-        if: ${{ !cancelled() && matrix.group == 'reader-panels' }}
-        env:
-          READER_LIVE: '1'
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-        run: bash scripts/retry-once.sh node scripts/check-audio-speed-popover.mjs
-      - name: Verify a tint never moves the text (selection, Ask, card, highlight)
-        if: ${{ !cancelled() && matrix.group == 'reader-panels' }}
-        env:
-          TINT_ENGINES: chromium,webkit
-        run: bash scripts/retry-once.sh node scripts/check-tint-no-reflow.mjs
-      - name: Verify spoken Bible book transition silently
-        if: ${{ !cancelled() && matrix.group == 'reader-panels' }}
-        env:
-          READER_LIVE: '1'
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-        run: bash scripts/retry-once.sh node scripts/check-book-transition.mjs
-      - name: Verify repaired live Aa, layout, and source position with mocked API
-        if: ${{ !cancelled() && matrix.group == 'reader-panels' && needs.deploy.outputs.release_phase == 'repair' }}
-        env:
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-        run: |
-          bash scripts/retry-once.sh node scripts/check-shared-reader-menu.mjs
-          bash scripts/retry-once.sh node scripts/check-shared-reader-position.mjs
-
-      # -- page-layout (every Shakespeare edition, the emitted ON reader) and layout-and-source (Shakespeare layout,
-      # hyphenation, source-connected behaviour): one group took 16 min, so it runs as two side by side.
-      - name: Verify Shakespeare layout
-        if: ${{ matrix.group == 'layout-and-source' }}
-        env:
-          SHAKESPEARE_LIVE: '1'
-          SHAKESPEARE_NETLOG: '1'
-        run: bash scripts/retry-once.sh node scripts/check-shakespeare-layout.mjs
-      - name: Verify hyphenation hardening
-        if: ${{ !cancelled() && matrix.group == 'layout-and-source' }}
-        env:
-          HYPHENATION_LIVE: '1'
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-        run: bash scripts/retry-once.sh node scripts/check-hyphenation-hardening.mjs
-      - name: Verify every Shakespeare edition and reported passage
-        if: ${{ !cancelled() && matrix.group == 'page-layout' }}
-        env:
-          SHAKESPEARE_LIVE: '1'
-          SHAKESPEARE_NETLOG: '1'
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-        run: bash scripts/retry-once.sh node scripts/check-shakespeare-speakers.mjs
-      - name: Verify repaired emitted ON reader and synthetic PDF Original
-        if: ${{ !cancelled() && matrix.group == 'page-layout' && needs.deploy.outputs.release_phase == 'repair' }}
-        env:
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-          PDF_ORIGINAL_DIST: dist
-          PDF_ORIGINAL_WEBKIT: '1'
-        run: |
-          bash scripts/retry-once.sh node scripts/check-shared-reader-default-on.mjs
-          bash scripts/retry-once.sh node scripts/check-shared-reader-pdf-original.mjs
-
-      - name: Verify restored source-connected reader behavior
-        if: ${{ !cancelled() && matrix.group == 'layout-and-source' && needs.deploy.outputs.release_phase == 'repair' }}
-        env:
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-          PDF_ORIGINAL_DIST: dist
-        run: |
-          bash scripts/retry-once.sh node scripts/check-reader-source-parity.mjs
-          bash scripts/retry-once.sh node scripts/check-reader-margin-refinements.mjs
-          bash scripts/retry-once.sh node scripts/check-reader-selection-release.mjs
-          bash scripts/retry-once.sh node scripts/check-reader-mobile-chat-cards.mjs
-          bash scripts/retry-once.sh env PDF_SOURCE_PARITY=1 node scripts/check-shared-reader-pdf-original.mjs
-
-      # -- production and library: what only production can prove (direct mode only here; staged: production-checks)
-      - name: Smoke test production
-        if: ${{ matrix.group == 'production' }}
-        env:
-          TINCT_EXPECTED_BUNDLE: ${{ needs.deploy.outputs.bundle }}
-        run: bash scripts/retry-once.sh bash scripts/smoke-test.sh https://tinct.app
-      - name: Verify production brand metadata and assets
-        if: ${{ !cancelled() && matrix.group == 'production' }}
-        run: bash scripts/retry-once.sh node scripts/check-brand.mjs
-      - name: Verify production sign-in completion without real accounts
-        if: ${{ !cancelled() && matrix.group == 'production' }}
-        run: bash scripts/retry-once.sh env AUTH_LIVE=1 node scripts/check-sign-in.mjs
-      - name: Verify real Grok microphone recovery silently
-        if: ${{ !cancelled() && matrix.group == 'production' && needs.deploy.outputs.release_phase != 'repair' && contains(github.event.head_commit.message, '[reader-voice-qa]') }}
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y espeak-ng
-          espeak-ng -s 175 -w /tmp/tinct-voice-source.wav "Why does the Underground Man call himself sick? What is behind that?"
-          python3 scripts/make-voice-qa-wav.py /tmp/tinct-voice-source.wav /tmp/tinct-voice-qa.wav
-          READER_LIVE=1 node scripts/grok-capture-acceptance.mjs /tmp/tinct-voice-qa.wav
-      - name: Verify public cinematic library
-        if: ${{ !cancelled() && matrix.group == 'library' }}
-        run: bash scripts/retry-once.sh env LIBRARY_LIVE=1 node scripts/check-library-public.mjs
-      - name: Verify repaired own EPUB isolation on the handed-off build
-        if: ${{ !cancelled() && matrix.group == 'library' && needs.deploy.outputs.release_phase == 'repair' }}
-        run: bash scripts/retry-once.sh node scripts/check-shared-reader-own-isolation.mjs
-
-      - uses: actions/upload-artifact@v4
-        continue-on-error: true
-        if: always()
-        with:
-          retention-days: 3
-          name: acceptance-${{ matrix.group }}
-          path: |
-            app/artifacts
-            !app/artifacts/margin
+    # The same steps as staging-checks (YAML alias), on production.
+    steps: *acceptance-steps
 
   # ---- Stage 3 (staged mode): promote, then verify what only production can prove ----
   promote:
