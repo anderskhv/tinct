@@ -184,3 +184,53 @@ GATE PASS
 ```
 
 Spot read done: first three, middle three and last three paragraphs of each chapter against Garnett.
+
+## Step 3: modern-da
+
+Translated paragraph by paragraph in the session from the accepted modern-en (gate passed above); Garnett and the Russian only to settle meaning. Chapter titles «Første del, kapitel 5/6», section «Første del».
+
+Checker (`python3 -I books/tools/check-modern-da.py parts/w3/modern-en.json parts/w3/modern-da.json`):
+
+```
+ch 5: ok
+ch 6: ok
+```
+
+A separate read-only check confirmed no sentence over 60 words, balanced »…« / ›…‹, no English quotes or curly apostrophes, and no lost exclamation marks.
+
+### Address (du/De)
+
+- Tjitjikov ↔ Sobakevitj, Feodulija Ivanovna, Pljusjkin: De throughout. The narrator’s aside to the reader (6:77) uses du, as Danish narration does.
+- Sobakevitj ↔ his wife: du («min ven», «min skat»).
+- Tjitjikov → the bearded peasant and Petrusjka: du; peasant → Tjitjikov: «herre», De.
+- Pljusjkin → Prosjka and Mavra: du; Mavra → Pljusjkin: De («herre»). Pljusjkin’s mumbled curse «Fanden tage dig» (6:19) is muttered to himself, so du.
+- The two coachmen (5:3): du. The hotel waiter ↔ Tjitjikov: De both ways (Russian ведите себя is вы).
+
+### Decisions
+
+- Distances and measures: «fire engelske mil» for Garnett’s “four miles” (5:47–48): Danish «mil» alone would mean 40 km, and DANISH.md keeps exact quantities. “over seven foot” → «over syv fod» (5:82). “two or three stone heavier” (rough) → «tolv-atten kilo tungere» (5:52).
+- “a red note” → «en rød tirubelseddel» (6:43), as in modern-en.
+- “fist” (kulak) → «knytnæve», in ›…‹ the first time (5:118).
+- “went Jewish” → »blev jødisk« in quotation marks (6:86), as modern-en keeps the period phrase; flagged for the native Danish read, since DANISH.md’s rule on period words covers only words for Black people.
+- “dappled-grey” → «den æblegrå»; “chaise” → «kalechen» / «sin kaleche».
+
+### Glossary additions (not in GLOSSARY.md; English beside)
+
+| English (Garnett / modern-en) | Danish |
+|---|---|
+| Boney (the Deathless), fairy-tale ogre | Kostjej den Udødelige |
+| Alkulka (Russian Акулька) | Akulka |
+| Andryushka; Uncle Mitya; Uncle Minyay | Andrjusjka; onkel Mitja; onkel Minjaj |
+| Mavrocordato; Miaoulis; Kanaris; Bobelina; Kolokotrones; Bagration | Mavrokordatos; Miaoulis; Kanaris; Bobelina; Kolokotronis; Bagration |
+| Mihyeev; Probka Stepan; Milushkin; Maxim Telyatnikov; Yeremy Sorokoplyohin | Mikhejev; Probka Stepan; Milusjkin; Maksim Teljatnikov; Jeremej Sorokopljokhin |
+| Alexandra Stepanovna | Aleksandra Stepanovna |
+| Paramon, Pimen, Panteleymon; Grigory Never-get-there | Paramon, Pimen, Panteleimon; Grigorij Kom-aldrig-frem |
+| Father Karp, Father Polikarp | fader Karp, fader Polikarp |
+| Pavel Ivanitch (Sobakevitch’s short form) | Pavel Ivanitj |
+| Misha (the trained bear) | Misja |
+| Nizhni-Novgorod; Vyatka; Ryazan | Nisjnij Novgorod; Vjatka; Rjasan |
+| gorlyanka (Moldavian pumpkin) | gorljanka |
+| chip fair (Moscow) | spånmarkedet |
+| hay market | Hømarkedet |
+
+The independent Danish review is still to come (separate run).
