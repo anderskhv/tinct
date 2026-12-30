@@ -231,6 +231,13 @@ export const ASK_LEAD_RULE = 'Open with the answer itself in one sentence: never
  */
 export const ASK_SOURCE_SEARCH_LINE = 'You may call search_reading_sources once. Call it when the question is about things outside the text: its reception, impact or influence, citations, later work, its current status, who the author is, or recent events; or when it needs current facts that well-established knowledge does not settle. Search for those rather than declining or saying the document does not say; answer from the document alone when it answers the question. Never mention the search or a tool. When you used it, end with one final line that starts "Sources:" and lists each source you used as a Markdown link [title](url), separated by " · "; write no Sources line otherwise.'
 
+/**
+ * The book reader's Ask on a reader's own text, after the reader asked to look online (30 Dec 2026): the source search
+ * has run before the answer (chat.ts explicitlyRequestsSourceSearch), so the answer rests on it and cites it. The book
+ * reader renders Markdown links.
+ */
+export const OWN_TEXT_SOURCES_LINE = 'The reader asked you to look this up, and search_reading_sources has already run: its result is in the conversation. If it returned sources, answer the question from that evidence, attributing each claim to its source, and end with one final line that starts "Sources:" and lists each source you used as a Markdown link [title](url), separated by " · "; if the evidence does not settle the question, say what it does and does not show. If the search failed or returned no sources, say in one sentence that you could not check online this time, answer only what can be stated reliably, and write no Sources line. Name only sources the search returned; never invent one.'
+
 /** Shared by every margin action (marginContext.ts MARGIN_RULES): the client renders plain text and never parses Markdown. */
 export const PLAIN_PROSE_RULE = 'Plain prose only: no Markdown, no asterisks, no bullet characters, no em dashes.'
 

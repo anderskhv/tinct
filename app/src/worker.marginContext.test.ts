@@ -16,7 +16,7 @@ import { FACTCHECK_OPENING_ROUTE, MARGIN_HAIKU_MODEL, MARGIN_ROUTES, MARGIN_SONN
 import { MARGIN_DOCUMENT_CHARS, MARGIN_RULES, buildMarginPrefixParts, marginRules, parseMarginDocument } from './companion/marginContext'
 import { PASSAGE_IMAGE_LINE, PDF_EXPLAIN_FORMAT } from './companion/marginPrompts'
 import { BOOK_CONTEXTUAL_LOOKUP_PROMPT, CONTEXTUAL_LOOKUP_DEFINITION_LINE, CONTEXTUAL_LOOKUP_GROUNDING_LINE, CONTEXTUAL_LOOKUP_PROMPT } from './components/reader/contextualLookup'
-import { LAB_ASK_CHECKED_SPECIFICS_RULE, LAB_ASK_GROUND_FIRST_RULE, LAB_ASK_LENGTH_RULE, LAB_ASK_RECHECK_RULE } from './companion/labAskPrompt'
+import { LAB_ASK_CHECKED_SPECIFICS_RULE, LAB_ASK_GROUND_FIRST_RULE, LAB_ASK_LENGTH_RULE, LAB_ASK_PROVENANCE_RULE, LAB_ASK_RECHECK_RULE } from './companion/labAskPrompt'
 import { createAllowanceGate } from './worker/lib/aiAllowance'
 import { anthropicCostUsd } from './worker/lib/aiUsage'
 import { handleChat, handleLabChat } from './worker/routes/chat'
@@ -646,7 +646,9 @@ describe('the book reader is unchanged', () => {
     // shared policy, and Explain's detail held to two short paragraphs, about 100 words. Nothing else changes.
     const lengthRule = `\n${LAB_ASK_LENGTH_RULE}\n`
     expect(JSON.stringify(system)).toContain(JSON.stringify(LAB_ASK_LENGTH_RULE).slice(1, -1))
-    const shorter = (text: string) => text.replace(languageRule, '').replace(lengthRule, '')
+    // Dec30: the provenance rule (a source named only from evidence) joins the shared policy. Nothing else changes.
+    expect(JSON.stringify(system)).toContain(JSON.stringify(LAB_ASK_PROVENANCE_RULE).slice(1, -1))
+    const shorter = (text: string) => text.replace(languageRule, '').replace(lengthRule, '').replace(` ${LAB_ASK_PROVENANCE_RULE}`, '')
     const explainNow = 'Then at most two short paragraphs of useful detail, most important first. Skip any paragraph that only adds background. About 100 words or fewer in all.'
     const explainBefore = 'Then at most three short paragraphs of useful detail, most important first. Skip any paragraph that only adds background.'
     let unchanged: Record<string, unknown> = { ...body, system: typeof system === 'string' ? shorter(system) : system.map(block => ({ ...block, text: shorter(block.text) })) }
