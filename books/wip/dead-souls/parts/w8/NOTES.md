@@ -169,3 +169,41 @@ GATE PASS
 How the gate was run: the scratch files were padded with the candidate's other 15 chapters (identical in both editions), so chapter 14 sits at position 14, and the gate was run with `--chapters 14`.
 
 Read against Garnett after the gate: paragraphs 0–2, 140–150 and 291–293, plus every rewritten paragraph.
+
+## Step 3: modern-da
+
+294 paragraphs, translated paragraph by paragraph from the accepted modern-en, with Garnett used to settle meaning. Speech uses »…«, a quote inside speech ›…‹, and apostrophes are straight. Every sentence was checked by a read-only script: none runs over 60 words.
+
+Checker: `python3 -I books/tools/check-modern-da.py parts/w8/modern-en.json parts/w8/modern-da.json` → `ch 14: ok`.
+
+### Decisions (for the reviewer and HARMONISE.md)
+
+- **Address.** Tjitjikov uses De with Petukh, Platonov, Skudronzjoglo, his wife and Kosjkarjov, and they use De back. Selifan and Petrusjka use De to their master; Tjitjikov uses du to them. Petukh uses du to his servants and sons, De to his guests, and I to both guests at once. Platonov and Skudronzjoglo say du ("bror"), and so do husband and wife and brother and sister. Skudronzjoglo uses du to the peasant (who uses De back), but De to the travelling dealer in the blue Siberian coat, a free trader. Nikolasja's father is addressed in the third person; Tjitjikov uses du to Nikolasja (a schoolboy).
+- **Measures.** The exact distances keep their number as "engelske mil" (three miles across, ten, seven or eight, and seven miles), because a bare «mil» would mislead a Danish reader by a factor of about five. The glossary says to keep exact figures as given, so the unit is spelled out. Rough yards become «meter» (leaping a yard into the air; a full yard taller), per DANISH.md. Acres stay «acres» (thirty thousand acres; another hundred and fifty acres), because exact quantities are kept.
+- **Upon my soul!** (Pyetuh's and Tchitchikov's exclamation) becomes «Nej, nu har jeg aldrig!»; the soul pun does not apply in these lines.
+- **Ellipses** are written «…» and dashes «–». The broken-off sentence in 14:260 keeps modern-en's «——».
+- **Book titles** in 14:221 are translated and kept in italics, as in modern-en.
+
+### Glossary additions
+
+| English (Garnett / modern-en) | Danish |
+|---|---|
+| Pyotr Petrovitch Pyetuh | Pjotr Petrovitj Petukh (glossary) |
+| Platon Mihailitch (short patronymic, as Garnett) | Platon Mikhajlitj |
+| Koshkaryov | Kosjkarjov |
+| Nikolasha; Alexasha | Nikolasja; Aleksasja |
+| Big Foma; Little Foma; Kozma; Denis | Store Foma; Lille Foma; Kozma; Denis |
+| Emelyan; Antoshka; Timoshka | Emeljan; Antosjka; Timosjka |
+| Alexandr Dimitrievitch (Betrishtchev) | Aleksandr Dimitrijevitj |
+| Andrey Ivanovitch (Tyentyetnikov) | Andrej Ivanovitj |
+| Inkermanlandsky Hussars | Inkermanlandskij-husarerne |
+| Captain Vyetvitsky; Lieutenant Vzyomtsev | kaptajn Vjetvitskij; løjtnant Vzjomtsev |
+| Yarb (Platonov's dog) | Jarb |
+| Gurmailovka; Predishtchev | Gurmajlovka; Predisjtjev |
+| Countess de la Vallière | Grevinde de la Vallière |
+| kapor (German bonnet, Selifan's word) | kapor |
+| droshky; racing droshky | drosjke; væddeløbsdrosjke |
+| haggis | haggis (kept, as Garnett) |
+| government contractor (Murazov) | statsleverandør |
+| Committee for All Sorts of Petitions; Board of Rural Affairs; Committee of (Rural) Construction | Komitéen for alle slags andragender; Nævnet for landlige anliggender; (Komitéen for landligt byggeri) Byggekomitéen |
+| Committee for the Supervision of the Committee of Construction | Komitéen for tilsyn med Byggekomitéen |
