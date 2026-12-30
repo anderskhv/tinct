@@ -35,6 +35,7 @@ function drawText(x, node, cs, W, H, alpha) {
   x.fillStyle = cs.color;
   x.globalAlpha = alpha;
   x.textBaseline = 'alphabetic';
+  spaced(x, cs);
   const upper = cs.textTransform === 'uppercase';
   const size = parseFloat(cs.fontSize) || 16;
   const range = document.createRange();
@@ -49,6 +50,45 @@ function drawText(x, node, cs, W, H, alpha) {
     const base = r.top + (r.height + size * .7) / 2;
     x.fillText(word, r.left, base, r.width + 1);
   }
+}
+
+// Spaced capitals ("9 BOOKS FOUND") keep their spacing; each word is still drawn into its own box.
+function spaced(x, cs) {
+  if ('letterSpacing' in x) x.letterSpacing = cs.letterSpacing && cs.letterSpacing !== 'normal' ? cs.letterSpacing : '0px';
+}
+// A box the page keeps out of sight: a label for screen readers only (.sr-only, clipped to nothing) and what is inside it.
+// Its words were drawn at full size (the search field's "Search" over its ×, Anders's iPhone, 30 Dec 2026).
+function outOfSight(cs, r) {
+  if (/rect\(\s*0(px)?[\s,]+0(px)?[\s,]+0(px)?[\s,]+0(px)?\s*\)/.test(cs.clip || '')) return true;
+  return cs.overflow !== 'visible' && (r.width <= 1 || r.height <= 1);
+}
+// A text field and a list choice show their words, which are not text in the page: the field's value (or its placeholder,
+// in the placeholder's colour) and the choice's selected option (the search's "Jungle" and "Any language" went missing).
+function drawField(x, el, cs, r, alpha) {
+  let text = '', colour = cs.color;
+  if (el.tagName === 'SELECT') text = el.options[el.selectedIndex]?.text || '';
+  else if (el.tagName === 'TEXTAREA' || !/^(checkbox|radio|range|color|file|hidden|button|submit|reset|image|password)$/i.test(el.type || 'text')) {
+    text = el.value;
+    if (!text && el.placeholder) {
+      text = el.placeholder;
+      let hint = '';
+      try { hint = getComputedStyle(el, '::placeholder').color; } catch { /* not supported */ }
+      colour = hint && hint !== cs.color ? hint : cs.color;
+      if (!hint || hint === cs.color) alpha *= .55;
+    }
+  }
+  text = text.replace(/\s+/g, ' ').trim();
+  if (!text) return;
+  const padL = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.borderLeftWidth) || 0);
+  const padR = (parseFloat(cs.paddingRight) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+  const size = parseFloat(cs.fontSize) || 16;
+  x.save();
+  x.beginPath(); x.rect(r.left + padL, r.top, Math.max(0, r.width - padL - padR), r.height); x.clip();
+  x.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  x.fillStyle = colour; x.globalAlpha = alpha; x.textBaseline = 'alphabetic';
+  spaced(x, cs);
+  x.fillText(cs.textTransform === 'uppercase' ? text.toUpperCase() : text, r.left + padL, r.top + (r.height + size * .7) / 2);
+  x.restore();
 }
 
 // An inline SVG (icons) as a picture: loaded before the drawing starts.
@@ -101,6 +141,7 @@ export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg'
       if (a <= .01 || el === skip || leave?.includes(el)) return;
       if (el.getAttribute('aria-hidden') === 'true' && el.classList.contains('nr-opening')) return;
       const r = el.getBoundingClientRect();
+      if (outOfSight(cs, r)) return;
       const shown = cs.visibility !== 'hidden' && visibleBox(r, W, H);
       if (shown) {
         x.globalAlpha = a;
@@ -113,11 +154,15 @@ export async function shelfPicture({ skip = null, scale = 1, type = 'image/jpeg'
         }
         const bw = parseFloat(cs.borderTopWidth) || 0;
         if (bw > 0 && !clear(cs.borderTopColor) && cs.borderTopStyle !== 'none') { x.lineWidth = bw; x.strokeStyle = cs.borderTopColor; box(x, { left: r.left + bw / 2, top: r.top + bw / 2, width: r.width - bw, height: r.height - bw }, rad); x.stroke(); }
+        // A rule along the foot only (the search field's line): drawn as the page draws it.
+        const fw = parseFloat(cs.borderBottomWidth) || 0;
+        if (!bw && fw > 0 && !clear(cs.borderBottomColor) && cs.borderBottomStyle !== 'none') { x.fillStyle = cs.borderBottomColor; x.fillRect(r.left, r.bottom - fw, r.width, fw); }
         const tag = el.tagName;
         if (tag === 'IMG' && el.complete && el.naturalWidth) drawFitted(x, el, el.naturalWidth, el.naturalHeight, r, cs.objectFit, cs.objectPosition);
         else if (tag === 'CANVAS' && el.width) drawFitted(x, el, el.width, el.height, r, cs.objectFit, cs.objectPosition);
         else if (tag === 'VIDEO' && el.readyState >= 2) drawFitted(x, el, el.videoWidth, el.videoHeight, r, cs.objectFit, cs.objectPosition);
         else if (tag === 'svg' && icons.has(el)) { x.drawImage(icons.get(el), r.left, r.top, r.width, r.height); return; }
+        else if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') { drawField(x, el, cs, r, a); return; }
       }
       if (cs.overflow !== 'visible' && !visibleBox(r, W, H)) return;
       for (const child of el.childNodes) {

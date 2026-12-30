@@ -223,6 +223,12 @@ jobs:
           SHARED_PASTE_DIST: dist
           PASTE_DEFAULT_ON: '0'
           PASTE_SCREENSHOT_DIR: artifacts/paste
+      # Anders's iPhone, 30 Dec 2026: leaving a book goes straight to the library (no book closing on the way); the library
+      # is never white (its first paint, closing search); search covers the library with the keyboard up; the opening's
+      # picture of the search shows its field as it is. 393 × 852, Chromium and WebKit.
+      - name: Verify the phone's way into a book from search and straight back to the library
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.library == 'true' }}
+        run: node scripts/check-phone-library-open-close.mjs --out artifacts/phone-library-open-close
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         if: always()
@@ -237,6 +243,7 @@ jobs:
             app/artifacts/continue-after-turns
             app/artifacts/paste
             app/artifacts/compare-pair-kept
+            app/artifacts/phone-library-open-close
 
   profile-flow-sql:
     needs: changes
