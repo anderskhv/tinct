@@ -205,12 +205,18 @@ export function trialStartsAt(profile: AllowanceProfile, now: Date): Date | null
  * Premium extended for every account (Anders, 9 Nov 2026: "extend the premium
  * for next 8 weeks"). From PREMIUM_EXTENSION_FROM, a free account's trial runs
  * at least until PREMIUM_EXTENDED_UNTIL; a trial that would end later anyway
- * (an account created from 5 Dec 2026) is unchanged. Before the decision the
+ * (an account created from 6 Dec 2026, 10:00 UTC) is unchanged. Before the decision the
  * trial ends exactly as it did. While extended, the AI allowance renews monthly
  * from the account's sign-up trial end (billingPeriod), as Premium's does.
  */
 export const PREMIUM_EXTENSION_FROM = new Date('2026-11-09T00:00:00Z')
-export const PREMIUM_EXTENDED_UNTIL = new Date('2027-01-04T00:00:00Z')
+/**
+ * Moved from 4 Jan 00:00 UTC to 5 Jan 10:00 UTC (Anders, 30 Dec 2026: "Free
+ * Premium ends on 5 January"). 10:00 UTC reads 5 January in nearly every time
+ * zone (UTC-10 to UTC+13). Access, the account card, the plan notes, the
+ * trial-ending email and Stripe's first charge all read this one date.
+ */
+export const PREMIUM_EXTENDED_UNTIL = new Date('2027-01-05T10:00:00Z')
 
 /** The 30-day trial's end before any extension. */
 export function signUpTrialEndsAt(profile: AllowanceProfile, now: Date): Date | null {
