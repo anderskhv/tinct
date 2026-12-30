@@ -362,10 +362,12 @@ describe('Stay on Free (/stay-free, from the trial-ending notice)', () => {
     const unsub = await unsubscribeUrl(SECRET, USER)
     expect((await handleEmailLink(new Request(unsub.replace('/unsubscribe', '/stay-free'), { method: 'POST' }), ENV)).status).toBe(400)
     expect(writes).toEqual([])
-    writes = backend({ ...account, subscription_status: 'active' })
-    const paid = await handleEmailLink(new Request(await stayFreeUrl(SECRET, USER), { method: 'POST' }), ENV)
-    expect(await paid.text()).toContain('You have Premium')
-    expect(writes).toEqual([])
+    for (const premium of [{ subscription_status: 'active' }, { premium_grant: 'launch-2026-11', premium_granted_at: '2026-11-26T10:00:00Z' }]) {
+      writes = backend({ ...account, ...premium })
+      const paid = await handleEmailLink(new Request(await stayFreeUrl(SECRET, USER), { method: 'POST' }), ENV)
+      expect(await paid.text()).toContain('You have Premium')
+      expect(writes).toEqual([])
+    }
   })
 })
 

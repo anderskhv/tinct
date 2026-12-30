@@ -13,6 +13,7 @@
  *   nothing is charged either way: no card is on file for a free account.
  */
 import { CHECKOUT_URL, localDate, profileSubscribed, profileTimeZone, type Profile } from '../lifecycle/engine'
+import { hasLifetimeGrant } from '../lib/aiAllowance'
 import { verifyLink } from '../lifecycle/links'
 import { freePremiumEndsAt, STAY_FREE_KEY } from '../lifecycle/rules'
 
@@ -63,7 +64,7 @@ export async function handleStayFree(request: Request, env: StayFreeEnv, now: ()
   const profile = res.ok ? (await res.json() as Profile[])[0] ?? null : null
   if (!profile) return page('Something went wrong', text('Please try again later, or reply to the email.'), 503)
   const at = now()
-  if (profileSubscribed(profile, at)) return page('You have Premium', text('Your Premium plan is in your account settings.') + LIBRARY)
+  if (profileSubscribed(profile, at) || hasLifetimeGrant(profile)) return page('You have Premium', text('Your Premium plan is in your account settings.') + LIBRARY)
   const ends = freePremiumEndsAt({ createdAt: Date.parse(profile.created_at) }, at)
   if (ends === null || ends <= at) return page('You’re on Free', text('Your free Premium has ended, and nothing is charged.') + LIBRARY)
   const date = escapeHtml(localDate(ends, profileTimeZone(profile)))

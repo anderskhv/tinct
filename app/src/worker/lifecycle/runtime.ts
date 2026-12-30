@@ -253,7 +253,10 @@ export async function runLifecycleCron(env: LifecycleEnv, scheduledTime: number,
   if (!lifecycleEmailsOn(env) || !configured(env)) return
   const deps = createLifecycleDeps(env, now)
   // Replies to the trial notices reach Anders (Reply-To; LIFECYCLE_REPLY_TO is not set in production).
-  if (!deps.replyTo) deps.replyTo = (await ownerProfile(env))?.email ?? null
+  if (!deps.replyTo && deps.trialNotices) {
+    deps.replyTo = (await ownerProfile(env))?.email ?? null
+    if (!deps.replyTo) console.error('[lifecycle] no Reply-To: set LIFECYCLE_REPLY_TO, or keep exactly one site admin')
+  }
   const welcome = await runWelcomeSweep(deps, await lifecycleProfiles(env, { createdSince: new Date(now() - WELCOME_WINDOW_MS).toISOString() }))
   console.log(JSON.stringify({ event: 'lifecycle_welcome', sent: welcome.sent.length, skipped: welcome.skipped }))
   if (new Date(scheduledTime).getUTCMinutes() < 10) {
