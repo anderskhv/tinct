@@ -21,8 +21,8 @@ export interface LabSuperMenuProps {
   request?: ReactNode
   /** The open book's reading angle ('' for none): the Reading angle row (labSuperMenu.ts). Absent: no row. */
   readingAngle?: string
-  /** Sprog's current choice: the Sprog row (labSuperMenu.ts languageRow). Absent: no row. */
-  language?: string
+  /** The Sprog row (labSuperMenu.ts languageRow), for a reader who reads a language besides English. */
+  language?: boolean
   /** A quiet control at the foot of the menu (the layout trace's Copy trace, ?layoutTrace=1 only). */
   footer?: ReactNode
   onSelect: (id: LabSuperMenuId) => void

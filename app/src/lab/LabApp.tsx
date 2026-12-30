@@ -2792,8 +2792,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const languageNotice = useMemo(() => languageNoticeLang && languageNoticeText ? { lang: languageNoticeLang, text: languageNoticeText } : null, [languageNoticeLang, languageNoticeText])
   // Sprog in the t menu: only for a reader who reads a language besides English (labLanguageNotice.ts).
   const menuLanguages = replyLanguageMenuLanguages({ readingLanguages, opened: languageNoticeState.opened, current: readerLanguage, chosen: replyChoice })
+  // The t menu's row names only "Language"; the choice shows in its own menu (Anders, 29 Dec 2026).
   const languageMenu = menuLanguages.length ? {
-    detail: replyChoice === 'book' ? ui('language.followBook') : languagePackage(replyChoice).name,
     choices: [
       { value: 'book', label: ui('language.followBook'), detail: languagePackage(readerLanguage).name },
       ...menuLanguages.map(code => ({ value: code, label: languagePackage(code).name })),
@@ -11899,7 +11899,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         ownPdf={ownEditions}
         libraryLabel={privateBook ? ui('menu.yourBooks') : undefined}
         followRequests={menuRequestShown ? menuRequestShown.request.others + 1 : 0}
-        language={languageMenu?.detail}
+        language={!!languageMenu}
         onSelect={id => { setNrSheetOrigin('menu'); handleSuperMenuSelect(id) }}
         onClose={() => setSuperMenuOpen(false)}
       />}
@@ -11917,8 +11917,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       {!frontispieceVisible && !nr && (
         <LabSuperMenu
           open={superMenuOpen}
-          rows={FREE_MODE ? freeModeMenuRows(undefined, languageMenu?.detail, uiLang) : undefined}
-          language={languageMenu?.detail}
+          rows={FREE_MODE ? freeModeMenuRows(undefined, !!languageMenu, uiLang) : undefined}
+          language={!!languageMenu}
           phone={showPhoneChrome}
           privateBook={privateBook}
           ownPdf={ownEditions}
