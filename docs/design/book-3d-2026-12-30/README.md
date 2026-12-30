@@ -46,11 +46,19 @@ Try page: https://claude.ai/artifact/2DbempvJoVzaUVB9YN4MCg (private). It is the
 
 - **Switch:** `?book3d=1` on, `?book3d=0` off. Off by default; with it off nothing 3D is fetched.
 - **Principle:** the 3D layer only reads from production. Layout, page breaks, page turns, selection, cards, notes, audio and saved place stay production's. Production's words stay in the page, with clear ink, laid over the drawn ones.
-- **Production files touched:** `main.tsx`, `useTextRangeHighlights.ts`, `NrMarginNumbers.tsx`, `NrSettings.tsx`, and `package.json` with its lock file. New code is in `newReader/book3d/` and `book3dSeam.ts`.
+- **Production files touched:** `main.tsx`, `useTextRangeHighlights.ts`, `NrMarginNumbers.tsx`, `NrSettings.tsx`, `phoneCardPassage.ts`, `LabPassage.tsx`, and `package.json` with its lock file. New code is in `newReader/book3d/` and `book3dSeam.ts`.
 - **New dependency:** three.js 0.170, loaded only with the switch on. Needs approval before a merge.
 - **Falls back to today's book:** narrow windows, e-ink, no WebGL 2, and any layout but the two-page spread.
 - **Controls:** pinch or Ctrl + wheel zooms the book, type size unchanged. Two fingers tilt it, both ways. Table and Light are in Aa under Theme; Book tilt and Light from are in Advanced.
 - **Checked:** full test suite (11,623 passed), page breaks identical with the switch on and off, page turns by key, swipe and hand, chapter change, resize, touch pinch, tilt and pan, Explain, selection, narration, chat panel, Paper and Dark.
 - **Not checked:** Safari, a real iPad or trackpad, speed on a real graphics chip, verse books, title pages, Summary and Primer pages, writing a note, Compare.
-- **Known:** at steep tilts the selection box can sit up to 9 px off the drawn word near the inner curve; 3 px or less at the default tilt. On pale tables under the lamp the end of the progress line falls in the book's shadow.
+- **Known:** at steep tilts the selection box can sit up to 9 px off the drawn word near the inner curve; 3 px or less at the default tilt. 
 - **Later:** the Scroll reader, as its own task.
+
+### Round 3b: after Anders's first look (30 Dec 2026)
+
+- **Paper:** the reader's own paper tile, at its size on the flat page, for White and Paper; a more neutral white; the window's shadows are fainter on the page.
+- **Explain:** the asked passage's wash (`lab-card-passage-line`) was measured on the leaning page and sat a line low. Now measured flat, also when zoomed. Cards take the lamp's warmth.
+- **Turning back:** the leaf carried its two pages the wrong way round, so the text changed as it landed. Fixed.
+- **Bar:** it is the table, whatever panel is open. **Progress line:** the book stops above it, and it steps aside while a leaf passes over.
+- **Light:** a button in the bar switches window and lamp. Table, tilt and the light's side stay in Aa.
