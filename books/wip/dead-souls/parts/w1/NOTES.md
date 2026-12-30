@@ -97,7 +97,7 @@ None.
 
 ```
   ch    1  sim 0.697  REAL        Part One, Chapter 1
-  ch    2  sim 0.714  REAL        Part One, Chapter 2
+  ch    2  sim 0.715  REAL        Part One, Chapter 2
 dead-souls original-en -> modern-en  (2 chapters)
   weighted similarity : 0.708   (gate: <= 0.75)
   light+mechanical    : 0/2 = 0.0%   (gate: <= 5%)
@@ -110,3 +110,45 @@ GATE PASS
 
 Length: every paragraph is at least 75% of Garnett's word count (lowest: ch. 2 ¶43 “That’s true, that’s true” 0.75 from contractions only).
 Re-read against Garnett after the gate: first three, a middle stretch (ch. 1 ¶5–7; ch. 2 ¶55–75) and last three paragraphs of each chapter.
+
+## modern-da
+
+Translated paragraph for paragraph from the accepted modern-en above (ch. 1 12/12, ch. 2 157/157); Garnett checked for meaning and tone. Written by hand in the conversation; no scripts or services wrote any text.
+
+Checker (`python3 -I books/tools/check-modern-da.py parts/w1/modern-en.json parts/w1/modern-da.json`):
+
+```
+ch 1: ok
+ch 2: ok
+```
+
+No sentence over 60 words (longest 56 words, ch. 2 ¶44, counting Manilov's first speech with its dialogue tag; Gogol's long sentences are split where needed).
+
+Decisions:
+- Address: Tjitjikov says *De* to Manilov, fru Manilov and the peasants; Manilov and his wife say *De* to Tjitjikov and *du* to each other (›Hvorfor kommer din ven ikke?‹); Tjitjikov says *du* to Petrusjka and to each Manilov boy, *I/jer* to both boys together; Manilov says *du* to Themistoklus; the peasants and the steward say *De* to the gentlemen. Petrusjka's unspoken retort (»Du er også en køn én …«) keeps *du*, as in Gogol's «А ты, однако ж, хорош»: it is a thought, not speech to his master's face. Nozdrjov's familiarity is rendered as «begyndte at sige du til ham» (ch. 1 ¶10), which is exactly what «addressed him familiarly» means.
+- Miles: Garnett's "ten miles" (Gogol's versts, loosely converted) cannot become Danish «mil» (≈ 7.5 km) without making the distances absurd. First mention in each chapter is «ti engelske mil» (ch. 1 ¶9, ch. 2 ¶3); later mentions in the same passage are «mil». Flag for `HARMONISE.md`: the other workers' chapters will meet the same problem (alternatives: «verst» with Gogol's figures, or «engelske mil» throughout).
+- "pint of sour cabbage soup" → «en halv pot sur kålsuppe» (rough measure, per DANISH.md).
+- Idioms rendered by Danish equivalents: "neither flesh, fowl, nor good red herring" → «hverken fugl eller fisk»; "make ducks and drakes of" (modern-en "fritter away") → «sætte over styr»; "with every tap turned on" → «med alle haner åbne».
+- Dashes: spaced en dash « – » where modern-en has an em dash (Danish typography).
+- The drum sound is kept letter for letter («toorrrr . . . roo . . . tra-ta-ta, ta-ta-ta»).
+- "Son of the Fatherland" (the journal Сын отечества) → «Fædrelandets Søn».
+- "civil councillors" (ch. 1 ¶6) → «statsråder» per the glossary's rank list.
+
+### Glossary additions (not in GLOSSARY.md)
+
+| English (Garnett / modern-en) | Danish | Note |
+|---|---|---|
+| Vassily Fyodorov | Vasilij Fjodorov | hatter's sign, ch. 1 ¶5 |
+| Poplyovin; Mademoiselle Zyablov | Popljovin; mademoiselle Zjablov | actors on the poster, ch. 1 ¶5 |
+| Agashka | Agasjka | steward's wife, ch. 2 ¶89 |
+| Tula (breastpin) | Tula | ch. 1 ¶0 |
+| deputy governor | viceguvernør | |
+| spirit-tax contractor | brændevinsforpagter | |
+| colonel of the gendarmes | gendarmeriobersten | |
+| court councillors | hofråder | ch. 2 ¶1 |
+| steward | forvalter | |
+| census return / census list / census | mandtalsliste / mandtalslisten / mandtal | per glossary |
+| deed of sale | skøde | |
+| chaise | kaleche | per glossary |
+| Son of the Fatherland | Fædrelandets Søn | |
+| Pavel Ivanitch (Manilov's short form) | Pavel Ivanitj | ch. 2 ¶139 |
