@@ -170,6 +170,7 @@ describe('Compare partners and edition names (the owner\'s rulings of 9 Dec 2026
     expect(partners.map(e => e.key)).toEqual(['original-da', 'modern-da'])
     expect(unaligned.map(e => e.key)).toEqual(['original-en'])
     expect(nrEditionTitle(kierkegaard[2], en)).toBe('Moderne dansk')
+    expect(nrEditionTitle({ ...kierkegaard[2], label: 'Moderne Dansk' }, en)).toBe('Moderne dansk')
   })
   it('offers nothing when the edition read does not line up', () => {
     expect(nrComparePartners(kierkegaard, 'original-en', null).partners).toEqual([])

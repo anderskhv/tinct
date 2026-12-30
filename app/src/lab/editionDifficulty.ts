@@ -1,5 +1,6 @@
 import { NEW_BOOKS_COPY } from '../social/profileRules'
 import type { Edition } from '../types'
+import { isAiEdition } from '../data/aiEditions'
 
 export type EditionDifficulty = 'Easy' | 'Medium' | 'Hard'
 
@@ -171,10 +172,17 @@ const addedBooks: Record<string, EditionDifficulty> = {
   "pd-pg-67363:original-en": "Hard"
 }
 
+/** Tinct's Modern English, in every book. */
+const MODERN_ENGLISH: EditionDifficulty = 'Easy'
+
+/**
+ * An edition's reviewed rating. Tinct's own AI modernisation in another language (Moderne dansk) is written from the
+ * book's Modern English and rated as it is, unless it has a review of its own (Anders, 30 Dec 2026).
+ */
 export function editionDifficulty(bookId: string, edition: Edition): EditionDifficulty | undefined {
-  if (edition.key === 'modern-en') return 'Easy'
+  if (edition.key === 'modern-en') return MODERN_ENGLISH
   const key = bookId + ':' + edition.key
-  return reviewed[key] ?? addedBooks[key]
+  return reviewed[key] ?? addedBooks[key] ?? (isAiEdition(edition) ? MODERN_ENGLISH : undefined)
 }
 
 /** The edition picker names Tinct's modern edition in the same words as sign-up and Settings (NEW_BOOKS_COPY). */

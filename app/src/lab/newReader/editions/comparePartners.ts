@@ -7,7 +7,8 @@
  * registry's `aligned`), and for the Bible one that has this chapter with the same verse numbers. The caller supplies the editions visible in the reading profile. Pure; the switch off never calls it.
  */
 import type { ReaderText } from '../../../i18n/readerCopy'
-import { nrEditionLabel } from '../core/text'
+import { nrEditionLabel, nrModernEditionName } from '../core/text'
+import { isAiEdition } from '../../../data/aiEditions'
 import { BIBLE_SHORT_NAMES } from './bible'
 
 export interface NrCompareEdition { key: string; label: string; style?: string; language?: string; aligned?: boolean }
@@ -46,8 +47,10 @@ export function nrBookHasComparePair<E extends NrCompareEdition>(editions: reado
 export function nrEditionTitle(edition: NrCompareEdition | null | undefined, t: ReaderText, bible = false): string {
   if (!edition) return ''
   if (bible && BIBLE_SHORT_NAMES[edition.key]) return BIBLE_SHORT_NAMES[edition.key]
-  if (edition.language === 'da' || edition.key.endsWith('-da') || edition.label === 'Original (English)') return nrEditionLabel(edition, t)
   if (edition.key === 'modern-en') return t('nr.edition.modernTitle')
+  // Here Modern English is named without its AI mark, and so is Moderne dansk.
+  if (isAiEdition(edition)) return nrModernEditionName(edition)
+  if (edition.language === 'da' || edition.key.endsWith('-da') || edition.label === 'Original (English)') return nrEditionLabel(edition, t)
   const label = edition.label.trim()
   const style = (label.split(/[\s(,]+/)[0] || edition.style || '').toLowerCase()
   const years = label.match(/\b(\d{3,4})\b/g)
