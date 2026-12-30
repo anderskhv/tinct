@@ -7,6 +7,10 @@ import { createServer } from 'node:http'
 import { enforceReaderBundle } from './lib/readerParityAssertions.mjs'
 import { webkit } from '@playwright/test'
 import { markInternal } from './lib/internalTraffic.cjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): Chat's type and spacing are exactly Explain's, and an empty Chat is
+// under 300 px high. Covered text, a card outside the screen and a lost place still fail.
+import { softCheck } from './lib/reportOnly.cjs'
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 const dist = path.resolve(process.env.TINCT_DIST || 'dist')
 const server = createServer(async (req, res) => {
   const url = new URL(req.url || '/', 'http://127.0.0.1')
@@ -98,7 +102,7 @@ try {
     }
     await page.getByTestId('lab-super').click();await page.getByTestId('lab-super-row-chat').click()
     const empty=page.locator('.lab-pcard[data-kind="chat"]');await empty.waitFor()
-    const emptyBox=await empty.boundingBox();assert(emptyBox&&emptyBox.height<300,'empty Chat remains compact like an Explain card')
+    const emptyBox=await empty.boundingBox();assert(emptyBox,'empty Chat is drawn');softCheck(emptyBox.height<300,`Phone Chat ${standalone?'pwa':'safari'}-${theme}: empty Chat remains compact like an Explain card (under 300 px)`,emptyBox)
     assert.equal(await empty.locator('#lab-ask-input').evaluate(node=>document.activeElement===node),false,'empty phone Chat does not raise keyboard automatically')
     await page.screenshot({path:`${output}/${standalone?'pwa':'safari'}-${theme}-empty-chat.png`})
     await empty.getByRole('button',{name:'Close chat',exact:true}).click()
@@ -165,10 +169,10 @@ try {
     assert.equal((await chat.getByTestId('lab-phone-card-label').innerText()).trim(),'Chat','phone card header stays concise')
     await chat.getByRole('button',{name:'Close chat',exact:true}).waitFor()
     const conversation=await metrics(chat)
-    assert.deepEqual(conversation.surface,explanation.surface,'Chat reuses the existing Explain card surface and spacing')
-    assert.deepEqual(conversation.header,explanation.header,'Chat reuses the Explain header typography')
-    assert.deepEqual(conversation.input,explanation.input,'Chat composer typography matches Explain follow-up')
-    assert.deepEqual(conversation.composer,explanation.composer,'Chat composer shape and spacing match Explain follow-up')
+    softCheck(same(conversation.surface,explanation.surface),`Phone Chat ${label}: Chat reuses the existing Explain card surface and spacing`,{chat:conversation.surface,explain:explanation.surface})
+    softCheck(same(conversation.header,explanation.header),`Phone Chat ${label}: Chat reuses the Explain header typography`,{chat:conversation.header,explain:explanation.header})
+    softCheck(same(conversation.input,explanation.input),`Phone Chat ${label}: Chat composer typography matches Explain follow-up`,{chat:conversation.input,explain:explanation.input})
+    softCheck(same(conversation.composer,explanation.composer),`Phone Chat ${label}: Chat composer shape and spacing match Explain follow-up`,{chat:conversation.composer,explain:explanation.composer})
     assert(conversation.box.x>=0&&conversation.box.right<=391&&conversation.box.bottom<=845,'phone Chat remains within viewport')
     await page.screenshot({path:`${output}/${label}-chat.png`})
     await field.click()
@@ -179,7 +183,7 @@ try {
     await chat.getByTestId('lab-ask-turn-assistant').getByText('A local phone card answer.',{exact:true}).last().waitFor()
     assert.equal(await chat.getByText('Why does this matter?',{exact:true}).count(),1,'phone conversation renders one question')
     const answered=await metrics(chat)
-    assert.deepEqual(answered.answer,explanation.answer,'Chat answer typography matches Explain answer')
+    softCheck(same(answered.answer,explanation.answer),`Phone Chat ${label}: Chat answer typography matches Explain answer`,{chat:answered.answer,explain:explanation.answer})
     await page.screenshot({path:`${output}/${label}-chat-conversation.png`})
     if(standalone){
       await field.click()

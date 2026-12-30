@@ -37,6 +37,9 @@ import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): where the rollers stand, to the half pixel. That they are there, that
+// the text moves with the paper and stands where it was, still fails.
+import { softCheck } from './lib/reportOnly.cjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
@@ -144,9 +147,10 @@ for (const query of ['book=romeo-and-juliet&chapter=1', 'book=romeo-and-juliet&c
       word: word?.getBoundingClientRect().top ?? null }
   })
   const g = await read()
-  check(`G1 the top roller at the book's start${tag}: y 58, 30 px tall, 16 px wider than the sheet each side`,
-    !!g.top && !!g.paper && Math.abs(g.top.y - 58) < .5 && Math.abs(g.top.h - 30) < .5 && Math.abs(g.top.x - (g.paper.x - 16)) < .5 && Math.abs(g.top.w - (g.paper.w + 32)) < .5, JSON.stringify({ top: g.top, paper: g.paper }))
-  check(`G1 the book's first sheet starts at the top roller's axis${tag}`, g.starts === 1 && Math.abs(g.sheetTop - 73) < .6 && Math.abs(g.axis - (73 - g.wrapTop)) < .6, JSON.stringify({ starts: g.starts, sheetTop: g.sheetTop, axis: g.axis }))
+  check(`G1 the top roller and the sheet are there at the book's start${tag}`, !!g.top && !!g.paper, JSON.stringify({ top: g.top, paper: g.paper }))
+  softCheck(!!g.top && !!g.paper && Math.abs(g.top.y - 58) < .5 && Math.abs(g.top.h - 30) < .5 && Math.abs(g.top.x - (g.paper.x - 16)) < .5 && Math.abs(g.top.w - (g.paper.w + 32)) < .5, `Scroll G1 the top roller at the book's start${tag}: y 58, 30 px tall, 16 px wider than the sheet each side`, { top: g.top, paper: g.paper })
+  check(`G1 the book has one first sheet${tag}`, g.starts === 1, JSON.stringify({ starts: g.starts }))
+  softCheck(Math.abs(g.sheetTop - 73) < .6 && Math.abs(g.axis - (73 - g.wrapTop)) < .6, `Scroll G1 the book's first sheet starts at the top roller's axis${tag}`, { sheetTop: g.sheetTop, axis: g.axis })
   await page.mouse.move(720, 500)
   await page.mouse.wheel(0, 20); await page.waitForTimeout(40); await page.mouse.wheel(0, 20)
   await page.waitForTimeout(700)
@@ -159,17 +163,20 @@ for (const query of ['book=romeo-and-juliet&chapter=1', 'book=romeo-and-juliet&c
     return { clip: getComputedStyle(layer).clipPath, cap: cap.top, bar: bar.bottom }
   })
   check(`G2 the moving roller clears the hidden header and has no clip${tag}`, exposed.clip === 'none' && exposed.bar <= 0 && exposed.cap >= 0, JSON.stringify(exposed))
-  check(`G2 the top roller and its shade go up with the paper, 1 px for 1 px${tag}`, a.st > 20 && a.st < 160 && Math.abs(a.top.y - (58 - a.st)) < .6 && Math.abs(a.curl.y - (73 - a.st)) < .6 && Math.abs((a.word - g.word) + a.st) < .6, JSON.stringify({ st: a.st, top: a.top.y, curl: a.curl.y, word: [g.word, a.word] }))
+  check(`G2 the text goes up with the paper, 1 px for 1 px${tag}`, a.st > 20 && a.st < 160 && Math.abs((a.word - g.word) + a.st) < .6, JSON.stringify({ st: a.st, word: [g.word, a.word] }))
+  softCheck(!!a.top && !!a.curl && Math.abs(a.top.y - (58 - a.st)) < .6 && Math.abs(a.curl.y - (73 - a.st)) < .6, `Scroll G2 the top roller and its shade go up with the paper, 1 px for 1 px${tag}`, { st: a.st, top: a.top?.y, curl: a.curl?.y })
   await page.screenshot({ path: path.join(OUT, `g-start-going${tag ? '-chapter' : ''}.png`) })
   for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 60); await page.waitForTimeout(40) }
   await page.waitForTimeout(700)
   const b = await read()
   // A chapter shorter than the window (the Prologue alone) cannot scroll that far: the roller is then as far up as the paper.
-  check(`G2 past the top of the book the roller is off the screen${tag}`, b.st >= 160 ? b.top.y + b.top.h + 12 < 0 && b.curl.y + b.curl.h < 0 : b.st > a.st && Math.abs(b.top.y - (58 - b.st)) < .6, JSON.stringify({ st: b.st, top: b.top.y }))
+  check(`G2 past the top of the book the roller is off the screen${tag}`, b.st >= 160 ? b.top.y + b.top.h + 12 < 0 && b.curl.y + b.curl.h < 0 : b.st > a.st, JSON.stringify({ st: b.st, top: b.top.y }))
+  if (b.st < 160) softCheck(Math.abs(b.top.y - (58 - b.st)) < .6, `Scroll G2 a short chapter's roller is as far up as the paper${tag}`, { st: b.st, top: b.top.y })
   await page.evaluate(() => document.querySelector('[data-testid="continuous-reader"]').scrollTo(0, 0))
   await page.waitForTimeout(700)
   const c = await read()
-  check(`G2 back at the top of the book the roller is at y 58 again and the text where it was${tag}`, c.st === 0 && Math.abs(c.top.y - 58) < .5 && Math.abs(c.word - g.word) < .6, JSON.stringify({ st: c.st, top: c.top.y, word: [g.word, c.word] }))
+  check(`G2 back at the top of the book the text is where it was${tag}`, c.st === 0 && Math.abs(c.word - g.word) < .6, JSON.stringify({ st: c.st, word: [g.word, c.word] }))
+  softCheck(Math.abs(c.top.y - 58) < .5, `Scroll G2 back at the top of the book the roller is at y 58 again${tag}`, { top: c.top.y })
   await context.close()
 }
 // D (owner feedback 18 Dec 2026: "dark mode scroll should also have a dark scroll top / bottom … fully greyscale - maybe
@@ -271,7 +278,8 @@ for (const query of ['book=romeo-and-juliet&chapter=1', 'book=romeo-and-juliet&c
     const end = own?.querySelector('.nr-end')?.getBoundingClientRect(), lower = own?.querySelector(':scope > .nr-roller.is-end')?.getBoundingClientRect()
     return { gap: end && lower ? lower.y - end.bottom : null, rollers: document.querySelectorAll('.nr-roller.is-end').length }
   })
-  check('G1 the book\'s last chapter ends in the lower roller, 56 px under its end', e.gap != null && Math.abs(e.gap - 56) < .6, JSON.stringify(e))
+  check('G1 the book\'s last chapter ends in the lower roller', e.gap != null, JSON.stringify(e))
+  softCheck(e.gap != null && Math.abs(e.gap - 56) < .6, 'Scroll G1 the lower roller stands 56 px under the last chapter\'s end', e)
   await context.close()
 }
 

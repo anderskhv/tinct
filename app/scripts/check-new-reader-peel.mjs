@@ -18,6 +18,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { serveDist } from './lib/newReaderDist.mjs'
+import { reportOnly } from './lib/reportOnly.cjs'
 
 const args = process.argv.slice(2), engine = args.includes('--webkit') ? 'webkit' : args.includes('--firefox') ? 'firefox' : 'chromium'
 const value = name => args.includes(name) ? args[args.indexOf(name) + 1] : ''
@@ -379,7 +380,24 @@ const touch = async () => {
   const upright = await open({ context: tablet, wait: 2500, chapter: 5 }); await upright.keyboard.press('ArrowLeft'); await upright.setViewportSize({ width: 820, height: 1180 }); await upright.waitForTimeout(3500)
   const end = { page: await where(upright), saved: await stands(upright) }; await upright.keyboard.press('ArrowLeft'); await upright.waitForTimeout(2000)
   const before2 = { page: await where(upright), saved: await stands(upright) }
-  check(/^4\b/.test(String(await upright.evaluate(() => document.querySelector('.lab').dataset.chapter))) && before2.page !== end.page && before2.saved !== end.saved, 'turned upright while turning back: the chapter before, and the next turn is saved', { end, before2 })
+  const uprightName = 'turned upright while turning back: the chapter before, and the next turn is saved'
+  const inChapter4 = /^4\b/.test(String(await upright.evaluate(() => document.querySelector('.lab').dataset.chapter)))
+  // Report only, exactly this (Anders, 29 Dec 2026; DECISIONS.md): the page turned and stands in the chapter before, but
+  // the place saved is still the one of the page before it, in that chapter (one page back), and it catches up by
+  // itself (on a slow machine some seconds later) or with the next turn. Another chapter, a page that did not turn or a
+  // place that stays wrong still fails.
+  const chapterOf = saved => saved?.split(',')[1]
+  if (inChapter4 && before2.page !== end.page && before2.saved && before2.saved === end.saved && chapterOf(end.saved) === '4') {
+    let caught = null
+    for (let i = 0; i < 10 && !caught; i++) { await upright.waitForTimeout(500); const now = await stands(upright); if (now !== end.saved) caught = { by: 'waiting', saved: now } }
+    if (!caught) {
+      await upright.keyboard.press('ArrowLeft'); await upright.waitForTimeout(2000)
+      const now = await stands(upright), shown = String(await upright.evaluate(() => document.querySelector('.lab').dataset.chapter)).match(/^\d+/)?.[0]
+      if (now && now !== end.saved && chapterOf(now) === shown) caught = { by: 'the next turn', saved: now }
+    }
+    if (caught && (caught.by === 'the next turn' || chapterOf(caught.saved) === '4')) reportOnly(`Peel: ${uprightName}`, { saved: 'one page back, then caught up', ...caught, end, before2 })
+    else check(false, uprightName, { end, before2, caught, note: 'the saved place stayed one page back' })
+  } else check(inChapter4 && before2.page !== end.page && before2.saved !== end.saved, uprightName, { end, before2 })
   await upright.context().close()
   // TIN-17's finding: a finger that rests while the leaf's own file is on its way.
   const cold = await open({ context: tablet, wait: 2500, slow: name => /softLeaf/i.test(name) }); await cold.keyboard.press('ArrowRight'); await cold.waitForTimeout(1500); await landed(cold, 1500); await settled(cold)

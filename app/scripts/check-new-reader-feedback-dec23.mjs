@@ -17,6 +17,8 @@ import path from 'node:path'
 import { chromium, webkit } from '@playwright/test'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): see the softCheck below; every other check still fails.
+import { softCheck } from './lib/reportOnly.cjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only.'); process.exit(2) }
 const safari = process.argv.includes('--webkit')
@@ -103,7 +105,7 @@ await Promise.all([
     }
     for (const [key, name] of [['ArrowRight', 'turn-forward'], ['ArrowLeft', 'turn-back']]) {
       const frames = await turn(key, name), moving = frames.filter(f => f.moving)
-      ok(`N1 ${name}: the leaf moved (in ${moving.length} frames)`, moving.length > 5, { frames: frames.length })
+      softCheck(moving.length > 5, `Feedback N1 ${name}: the leaf moved (in ${moving.length} frames, more than 5 asked)`, { frames: frames.length })
       ok(`N1 ${name}: no mark hangs still over the moving page`, moving.every(f => f.live !== 'visible'), moving.filter(f => f.live === 'visible').length + ' of ' + moving.length)
       const forward = key === 'ArrowRight'
       ok(`N1 ${name}: the pages with notes carry them through the turn`, moving.filter(f => (forward ? f.copies : f.arrived) > 0).length >= moving.length - 2, moving.slice(0, 6))

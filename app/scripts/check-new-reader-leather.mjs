@@ -36,6 +36,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { atRest, frames as drawn, until } from './lib/waits.mjs'
+import { reportOnly } from './lib/reportOnly.cjs'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) => { const at = args.indexOf(name); return at >= 0 && args[at + 1] ? args[at + 1] : fallback }
@@ -47,6 +48,15 @@ const ONLY = option('--only', '')
 fs.mkdirSync(OUT, { recursive: true })
 const results = []
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ` — ${detail}` : ''}`) }
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): a turn's frame times against the base build, and the pictures against
+// the base build outside the book's words. A failure is shown on the run and in its summary, with both pictures named,
+// and the run goes on. The words themselves still fail: the stripped diff (every glyph on its pixel) on the desktop and,
+// since the full picture of a phone, a phone held sideways and a tablet lying flat only reports, on those too.
+// "Identical outside the book's surfaces" reports; the page number stays guarded by check-new-reader-page-foot.mjs.
+const report = (name, ok, detail = '', pictures = []) => {
+  console.log(`${ok ? '✓' : '!'} ${name}${ok ? '' : ' (report only)'}${detail ? ` — ${detail}` : ''}`)
+  if (!ok) reportOnly(`Leather: ${name}`, `${detail}${pictures.length ? `${detail ? '; ' : ''}pictures: ${pictures.join(', ')}` : ''}`)
+}
 
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) })
 
@@ -342,7 +352,7 @@ async function movedControls(name, files, details) {
     const overhang = key === 'aa' ? 1 : 0
     const a = await crop(files.before, details.before[key], overhang)
     const b = await crop(files.after, details.after[key], overhang)
-    check(name + ': ' + key + ' is pixel-identical in its new position', a.equals(b))
+    report(name + ': ' + key + ' is pixel-identical in its new position', a.equals(b), '', [files.before, files.after])
   }
 }
 
@@ -583,10 +593,10 @@ if (!ONLY || ONLY === 'turns' || ONLY === 'gates') {
       rows.push({ layout: layout.layout, before: b, after: a })
       console.log(`  turns ${layout.layout} pooled: before ${JSON.stringify(b)}\n  turns ${layout.layout} pooled: after  ${JSON.stringify(a)}`)
       // The grain adds no long frames, and no work: the processor time of a turn hardly varies, so it is the sharper measure.
-      check(`turn ${layout.layout}: no more long frames than the base build (over 33 ms, and over 20 ms or p95: within the noise of the count)`,
+      report(`turn ${layout.layout}: no more long frames than the base build (over 33 ms, and over 20 ms or p95: within the noise of the count)`,
         within(a.over33, b.over33) && (a.p95Ms <= b.p95Ms + 4 || within(a.over20, b.over20)), `before ${b.over33}, ${b.over20} / p95 ${b.p95Ms} ms, after ${a.over33}, ${a.over20} / p95 ${a.p95Ms} ms`)
-      check(`turn ${layout.layout}: a turn takes no more processor time (median: after ≤ before × 1.15 + 3 ms)`, a.busyMs <= b.busyMs * 1.15 + 3, `before ${b.busyMs} ms, after ${a.busyMs} ms`)
-      check(`turn ${layout.layout}: no more long-task time than the base build (after ≤ before × 1.25 + 50 ms)`, a.longTaskMs <= b.longTaskMs * 1.25 + 50,
+      report(`turn ${layout.layout}: a turn takes no more processor time (median: after ≤ before × 1.15 + 3 ms)`, a.busyMs <= b.busyMs * 1.15 + 3, `before ${b.busyMs} ms, after ${a.busyMs} ms`)
+      report(`turn ${layout.layout}: no more long-task time than the base build (after ≤ before × 1.25 + 50 ms)`, a.longTaskMs <= b.longTaskMs * 1.25 + 50,
         `before ${b.longTaskMs} ms ${JSON.stringify(b.longTasks)}, after ${a.longTaskMs} ms ${JSON.stringify(a.longTasks)}`)
     } else {
       rows.push({ layout: layout.layout, after: a })
@@ -790,7 +800,7 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         }
         const ink = changedInk(name, details.before, details.after)
         if (name.startsWith('spread-') && !details.before.full && details.after.full) {
-          check(name + ': Aa including both serifs is pixel-identical on the same background', details.before.aaInk.equals(details.after.aaInk))
+          report(name + ': Aa including both serifs is pixel-identical on the same background', details.before.aaInk.equals(details.after.aaInk), '', [files.before, files.after])
         }
         const outside = await diff(files.before, files.after, masks)
         const stripped = await diff(files.beforeStrip, files.afterStrip, ink)
@@ -798,9 +808,10 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         // the boardless photographic plate (owner ruling 14 Dec 2026) and edge tabs, verified by outside + stripped diffs.
         const isSpread = layout.layout === 'spread' || layout.layout === 'compare'
         const full = (theme.name === 'eink' || (theme.name === 'dark' && !isSpread)) ? await diff(files.before, files.after, ink) : null
-        if (full) check(`${name}: identical in full${ink.length ? ' outside the verified glyph changes' : ''} (${theme.name} keeps today's look)`, full.differ === 0, `${full.differ} px differ${full.box ? ` in ${full.box}` : ''}`)
+        if (full) report(`${name}: identical in full${ink.length ? ' outside the verified glyph changes' : ''} (${theme.name} keeps today's look)`, full.differ === 0, `${full.differ} px differ${full.box ? ` in ${full.box}` : ''}`, [files.before, files.after])
         rows.push({ name, outside, stripped, full })
-        check(`${name}: identical outside the book's surfaces`, outside.differ === 0, `${outside.differ} px differ of ${outside.compared} (masked ${outside.maskedPct} %)${outside.box ? ` in ${outside.box}` : ''}`)
+        report(`${name}: identical outside the book's surfaces`, outside.differ === 0, `${outside.differ} px differ of ${outside.compared} (masked ${outside.maskedPct} %)${outside.box ? ` in ${outside.box}` : ''}`, [files.before, files.after])
+        // The words themselves (every glyph on its pixel) still fail: missing, moved or cut text is never report only.
         check(`${name}: identical with the surfaces stripped (${ink.length ? 'every unchanged glyph' : 'every glyph'} on the same pixel)`, stripped.differ === 0, `${stripped.differ} px differ${stripped.box ? ` in ${stripped.box}` : ''}`)
         for (const key of ['beforeStrip', 'afterStrip']) fs.rmSync(files[key])
         // On CI only the pictures of a case that failed are kept (the report stays small).
@@ -825,27 +836,41 @@ if (BEFORE && (!ONLY || ONLY === 'diff')) {
         // the text, instead of regenerating the reference from the candidate.
         // 24 Dec: recaptured on CI for the foot alone (y 1608-1636), which is the page number since Anders's ruling of
         // 23 Dec (ERRATA F297, F306); every other pixel was the same.
-        if (side === 'before' && ['phone-book', 'phone-white', 'phone-dark', 'phone-eink'].includes(name)) {
+        // The fixed capture serves the full diff only: the words are still compared with the base build itself, stripped.
+        const fixed = side === 'before' && ['phone-book', 'phone-white', 'phone-dark', 'phone-eink'].includes(name)
+        if (fixed) {
           const ref = new URL(`../../docs/design/reader-redesign/build/compare/leather/${name}.png`, import.meta.url)
           files.before = path.join(shots, `${name}-before.png`)
           fs.copyFileSync(fileURLToPath(ref), files.before)
-          continue
         }
         // The tablet held flat shows the spread: its running heads go as the desktop's do (16 Dec 2026).
         const { context, page } = await open(base, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: side === 'before' && !ownReference(name) ? `${noHeads}\n${noRule}\n${noAiLine}\n${hand.layout === 'phone-sideways' ? sidewaysSheet : ''}\n${await themeOf(AFTER, { state: hand.state, theme, viewport: hand.viewport, scale: hand.scale, touch: true, css: flatPhone })}` : flatPhone, motion: STILL })
         if (side === 'before' && hand.layout === 'phone-sideways') await setReferenceHeads(page)
         // The tablet held flat lands with its bar quiet, as the desktop spread (leather step 3): both shot lit.
         if (hand.layout === 'tablet-flat') await lightBar(page)
-        details[side] = await furniture(page)
-        files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
+        if (!fixed) {
+          details[side] = await furniture(page)
+          files[side] = await shoot(page, path.join(shots, `${name}-${side}.png`))
+        }
+        // The words alone, as on the desktop: every surface stripped and the phone's paper flat on both sides. The base
+        // side already hides its running head and head rule (its own CSS above); this build's are kept, so a head or rule
+        // over a line of text, or a lost, cut or moved line, still fails.
+        await page.addStyleTag({ content: `${STRIP}\n${flatPhone}` })
+        await atRest(page)
+        files[`${side}Strip`] = await shoot(page, path.join(shots, `${name}-${side}-stripped.png`))
         await context.close()
       }
       const ink = changedInk(name, details.before, details.after)
       if (hand.layout === 'tablet-flat' && !details.before.full && details.after.full) await movedControls(name, files, details)
       const full = await diff(files.before, files.after, ink)
-      rows.push({ name, full })
+      const stripped = await diff(files.beforeStrip, files.afterStrip, ink)
+      rows.push({ name, full, stripped })
+      // The words still fail (Anders, 29 Dec 2026: missing, clipped or covered text is never report only); the full
+      // picture only reports.
+      check(`${name}: identical with the surfaces stripped (${ink.length ? 'every unchanged glyph' : 'every glyph'} on the same pixel)`, stripped.differ === 0, `${stripped.differ} px differ${stripped.box ? ` in ${stripped.box}` : ''}${stripped.differ ? `; pictures: ${files.beforeStrip}, ${files.afterStrip}` : ''}`)
+      if (process.env.CI && stripped.differ === 0) for (const key of ['beforeStrip', 'afterStrip']) fs.rmSync(files[key])
       if (process.env.CI && full.differ === 0) for (const key of ['before', 'after']) fs.rmSync(files[key])
-      check(`${name}: identical in full${ink.length ? ' outside the verified glyph changes' : ''}`, full.differ === 0, `${full.differ} px differ${full.box ? ` in ${full.box}` : ''}`)
+      report(`${name}: identical in full${ink.length ? ' outside the verified glyph changes' : ''}`, full.differ === 0, `${full.differ} px differ${full.box ? ` in ${full.box}` : ''}`, [files.before, files.after])
     }
   }
   fs.writeFileSync(path.join(OUT, 'diff.json'), JSON.stringify(rows, null, 1))

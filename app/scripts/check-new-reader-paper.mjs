@@ -24,6 +24,8 @@ import { chromium } from '@playwright/test'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { handoffAt, readerContext, readerReady, serveDist } from './lib/newReaderDist.mjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): see the softCheck below; every other check still fails.
+import { softCheck } from './lib/reportOnly.cjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.resolve(process.env.NEW_READER_DIST || path.join(HERE, '..', 'dist'))
@@ -362,7 +364,7 @@ for (const [theme, width] of [['white', 1440], ['book', 1440], ['white', 1445]])
           const cast = document.querySelector('.nr-curl-shadow.is-' + (left ? 'left' : 'right')).getBoundingClientRect()
           return Math.abs((left ? cast.right : cast.left) - edge)
         }, key === 'ArrowLeft')
-        ok(`P3 spread, ${theme} ${key}: shadow touches the photographed fore-edge`, gap < 1, { gap })
+        softCheck(gap < 1, `Paper P3 spread, ${theme} ${key}: shadow touches the photographed fore-edge (within 1 px)`, { gap })
       }
     }
     const marks = await page.evaluate(() => {

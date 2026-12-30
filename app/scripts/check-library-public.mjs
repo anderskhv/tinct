@@ -6,6 +6,10 @@ import assert from 'node:assert/strict'
 // The Worker's book-link composition, run here against the local build.
 import { composeBookLibraryPage, prefillLibraryHero, readGeneratedBookPage } from '../src/worker/lib/bookLibraryPage.ts'
 import { markInternal } from './lib/internalTraffic.cjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): how many books are featured and which comes first, where For young
+// readers stands in the menu, how many books that page has and which five come first, and the gap under a ••• menu. A
+// book or shelf that cannot be opened still fails.
+import { softly, softCheck } from './lib/reportOnly.cjs'
 // Local runs answer /api/public-books with an empty list: readers' added books in the live
 // catalogue (QA added ~25 on 9 Oct) are not this check's fixture.
 const root=path.resolve('dist'),out=process.env.LIBRARY_OUT||'artifacts/library-public';fs.mkdirSync(out+'/book-links',{recursive:true});
@@ -108,7 +112,7 @@ for(const [engine,w,h]of[[chromium,1512,862],[webkit,393,734]].filter(([e])=>eng
  stage('library '+engine.name());
  const c=await b.newContext({serviceWorkers:'block',viewport:{width:w,height:h},...(engine===webkit?{isMobile:true,hasTouch:true}:{})}),p=await c.newPage(),errors=[];p.setDefaultTimeout(45000);p.on('pageerror',e=>errors.push(e.message));
  if(!live)await p.route('https://tinct.app/**',async r=>{const u=new URL(r.request().url());if(u.pathname==='/api/public-books')return r.fulfill({contentType:'application/json',body:'{"books":[]}'});const publicEntry=['/','/index.html','/library','/library/'].includes(u.pathname);const f=publicEntry?path.join(root,'lab/library_2/index.html'):path.join(root,u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname);if(fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({path:f,...(publicEntry?{contentType:'text/html'}:{})});return r.continue();});
- await p.goto('https://tinct.app/',{waitUntil:'domcontentloaded'});await p.locator('#read-featured').waitFor();await p.waitForFunction(()=>document.querySelectorAll('.hero-dots button').length===6)/* the Bible joined the featured books, 10 Nov 2026 */;assert.equal(await p.locator('#hero-title').innerText(),'Frankenstein');assert(!(await c.cookies()).some(x=>x.name==='tinct_library_preview'));assert(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)),'new library fits viewport');await p.waitForFunction(()=>document.querySelector('[data-metadata-book=frankenstein]')?.textContent.includes('1818'));/* A home row's cover has its title and author written under it, and no category label (27 Nov 2026). */assert.equal(await p.locator('[data-metadata-book=frankenstein] .metadata-title').first().innerText(),'Frankenstein');assert.equal(await p.locator('[data-metadata-book=frankenstein] .metadata-author').first().innerText(),'Mary Shelley');assert.equal(await p.locator('#shelves .metadata-category').count(),0,'home rows carry no category label');assert.equal(await p.locator('[data-metadata-book=frankenstein] .metadata-details span').first().innerText(),'1818');assert.match(await p.locator('[data-metadata-book=frankenstein] .metadata-details span').nth(1).innerText(),/^~[0-9.]+h$/);await p.screenshot({path:out+`/${live?'live':'local'}-${engine.name()}-new.png`});
+ await p.goto('https://tinct.app/',{waitUntil:'domcontentloaded'});await p.locator('#read-featured').waitFor();await softly(`Library ${engine.name()}: six featured books`,()=>p.waitForFunction(()=>document.querySelectorAll('.hero-dots button').length===6))/* the Bible joined the featured books, 10 Nov 2026 */;softCheck(await p.locator('#hero-title').innerText()==='Frankenstein',`Library ${engine.name()}: Frankenstein is featured first`,await p.locator('#hero-title').innerText());assert(!(await c.cookies()).some(x=>x.name==='tinct_library_preview'));assert(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)),'new library fits viewport');await p.waitForFunction(()=>document.querySelector('[data-metadata-book=frankenstein]')?.textContent.includes('1818'));/* A home row's cover has its title and author written under it, and no category label (27 Nov 2026). */assert.equal(await p.locator('[data-metadata-book=frankenstein] .metadata-title').first().innerText(),'Frankenstein');assert.equal(await p.locator('[data-metadata-book=frankenstein] .metadata-author').first().innerText(),'Mary Shelley');assert.equal(await p.locator('#shelves .metadata-category').count(),0,'home rows carry no category label');assert.equal(await p.locator('[data-metadata-book=frankenstein] .metadata-details span').first().innerText(),'1818');assert.match(await p.locator('[data-metadata-book=frankenstein] .metadata-details span').nth(1).innerText(),/^~[0-9.]+h$/);await p.screenshot({path:out+`/${live?'live':'local'}-${engine.name()}-new.png`});
  await p.locator('#menu-toggle').click();
  assert.equal(await p.locator('#library-menu details, #library-menu summary').count(),0,'main menu has top-level categories only');
  await p.locator('#menu-categories button').filter({hasText:/^Philosophy$/}).click();
@@ -123,12 +127,12 @@ for(const [engine,w,h]of[[chromium,1512,862],[webkit,393,734]].filter(([e])=>eng
  // A shelf with a row of its own on the home page is in the menu, after its category, and opens its own page in the
  // shelf's order (Anders, 27 Nov 2026: For young readers was missing from the menu).
  await p.locator('#menu-toggle').click();
- {const labels=await p.locator('#menu-categories button').allInnerTexts();assert.equal(labels[labels.indexOf('Novels')+1],'For young readers','the menu lists For young readers after Novels');}
+ {const labels=await p.locator('#menu-categories button').allInnerTexts();softCheck(labels[labels.indexOf('Novels')+1]==='For young readers',`Library ${engine.name()}: the menu lists For young readers after Novels`,labels);}
  await p.locator('#menu-categories button').filter({hasText:/^For young readers$/}).click();
  assert.equal(await p.locator('#collection-title').innerText(),'For young readers');
  {const shown=await p.locator('#collection-books [data-book]').evaluateAll(nodes=>[...new Set(nodes.map(node=>node.dataset.book))]);
-  assert.deepEqual(shown.slice(0,5),['alice-in-wonderland','pinocchio','grimms-fairy-tales','the-secret-garden','a-little-princess'],'the young readers page opens with its best-known books, in the shelf\'s order');
-  assert.equal(shown.length,15,'the young readers page shows the whole shelf');}
+  softCheck(JSON.stringify(shown.slice(0,5))===JSON.stringify(['alice-in-wonderland','pinocchio','grimms-fairy-tales','the-secret-garden','a-little-princess']),`Library ${engine.name()}: the young readers page opens with its best-known books, in the shelf's order`,shown.slice(0,5));
+  softCheck(shown.length===15,`Library ${engine.name()}: the young readers page shows the whole shelf (15 books)`,{books:shown.length});}
  await p.goBack();await p.waitForFunction(()=>document.getElementById('collection').hidden);
  await p.locator('#menu-toggle').click();await p.locator('#menu-categories button').filter({hasText:/^Philosophy$/}).click();
  await p.locator('#collection-back').click();
@@ -220,7 +224,7 @@ for(const [engine,w,h]of[[chromium,1512,862],[webkit,393,734]].filter(([e])=>eng
  await p.screenshot({path:out+'/my-shelf-'+engine.name()+'.png'});
  await shelfRemove.click();const removeItem=shelfCard.locator('[role="menuitem"]');assert.deepEqual(await removeItem.allInnerTexts(),['Remove from shelf'],'a saved book\'s ••• offers Remove from shelf');
  // The menu opens anchored to its •••: just below it, right edges aligned (or from its left edge at the viewport's), inside the viewport.
- {const [bb,mb]=[await shelfRemove.boundingBox(),await shelfCard.locator('.shelf-menu').boundingBox()],vw=await p.evaluate(()=>innerWidth);assert(mb.y>=bb.y+bb.height-.5&&mb.y-(bb.y+bb.height)<10,'menu just below its button');assert(Math.abs(mb.x+mb.width-(bb.x+bb.width))<1.5||Math.abs(mb.x-bb.x)<1.5,'menu aligned to its button');assert(mb.x>=0&&mb.x+mb.width<=vw,'menu inside the viewport');}
+ {const [bb,mb]=[await shelfRemove.boundingBox(),await shelfCard.locator('.shelf-menu').boundingBox()],vw=await p.evaluate(()=>innerWidth);assert(mb.y>=bb.y+bb.height-.5,'menu below its button');softCheck(mb.y-(bb.y+bb.height)<10,'Library: a ••• menu less than 10 px under its button',{gap:mb.y-(bb.y+bb.height)});assert(Math.abs(mb.x+mb.width-(bb.x+bb.width))<1.5||Math.abs(mb.x-bb.x)<1.5,'menu aligned to its button');assert(mb.x>=0&&mb.x+mb.width<=vw,'menu inside the viewport');}
  // What arrives late (the catalogue, the account's reading table: a resize event, then library2:reading)
  // must not take an open ••• away: the deploy check lost it in WebKit when the table landed just after the tap (2026-10-22).
  await p.evaluate(()=>{dispatchEvent(new Event('resize'));dispatchEvent(new CustomEvent('library2:reading',{detail:{...window.__library2Reading,mode:'new'}}));});

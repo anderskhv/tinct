@@ -5,6 +5,9 @@ import assert from 'node:assert/strict'
 import os from 'node:os'
 import { spawn } from 'node:child_process'
 import { markInternal } from './lib/internalTraffic.cjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): the letter shortcuts, the commands and the palette. A page that does not
+// open or a place that is lost still fails: every check of the reading place below stays an assert.
+import { softly } from './lib/reportOnly.cjs'
 
 const live=process.env.TINCT_DESKTOP_LIVE==='1', origin=(process.env.TINCT_ORIGIN||'https://tinct.app').replace(/\/+$/,''), output='artifacts/omarchy'
 await fs.mkdir(output,{recursive:true})
@@ -116,14 +119,19 @@ for(const engine of [chromium,webkit])for(const design of ['new','earlier']) {
     await page.goto(origin+(asked?'/library?sharedReader=1':'/library'),{waitUntil:'domcontentloaded'})
     await page.locator('#search-toggle').waitFor()
     await page.waitForTimeout(800)
+    const where=`${engine.name()} ${design}`
+    await softly(`Omarchy ${where}: the library's commands, themes and letter shortcuts`,async()=>{
     assert.equal(await page.locator('#library-commands').count(),0,'no commands button without opting in')
     await page.locator('#header').click({position:{x:5,y:5}})
     for(const key of ['?','Control+k','c'])await page.keyboard.press(key)
     await page.waitForTimeout(400)
     assert.equal(await page.evaluate(()=>document.documentElement.dataset.tinctCommandsOpen),undefined,'no commands panel without opting in')
     assert.equal(await page.locator('#librarian-live .library-chat-form').isVisible().catch(()=>false),false,'no letter shortcuts without opting in')
+    })
     await loaded()
     await page.goto(origin+'/library?omarchy=1'+(asked?'&sharedReader=1':''),{waitUntil:'domcontentloaded'})
+    await page.locator('#search-toggle').waitFor()
+    await softly(`Omarchy ${where}: the library's commands, themes and letter shortcuts, opted in`,async()=>{
     await page.locator('#library-commands').waitFor()
     await page.waitForFunction(()=>document.documentElement.dataset.tinctTheme==='omarchy')
     await page.keyboard.press('?')
@@ -149,6 +157,7 @@ for(const engine of [chromium,webkit])for(const design of ['new','earlier']) {
       assert(offered.length>3,'the library offers its commands')
       assert.deepEqual(offered.filter(id=>/chat|talk/.test(id)),[],'the library offers no Chat or Talk')
     }else await page.locator('#librarian-live .library-chat-form').waitFor()
+    })
     assert.equal(requests.filter(x=>/chat$/.test(x)).length,0,'opening chat does not send a message')
     await page.keyboard.press('Escape')
     await shot('library-persia')
@@ -158,11 +167,12 @@ for(const engine of [chromium,webkit])for(const design of ['new','earlier']) {
     await page.goto(origin+(asked?'/reader?sharedReader=1':'/reader'),{waitUntil:'domcontentloaded'})
     await page.waitForFunction(()=>document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady==='true',null,{timeout:45000})
     await page.evaluate(()=>document.fonts.ready)
-    await page.waitForFunction(()=>window.__tinctDesktopCommands?.commands.length>10)
+    await softly(`Omarchy ${where}: the reader offers its commands`,()=>page.waitForFunction(()=>window.__tinctDesktopCommands?.commands.length>10))
     if(live&&process.env.TINCT_EXPECTED_BUNDLE)assert(await page.locator('script[src]').evaluateAll((nodes,expected)=>nodes.some(n=>new URL(n.src).pathname===expected),process.env.TINCT_EXPECTED_BUNDLE),'production serves the expected bundle')
     const first=()=>page.getByTestId('lab-word').first().getAttribute('data-paragraph-index')
     const paragraph=await first();assert.notEqual(paragraph,null,'the test anchors an actual visible paragraph')
     assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-new-reader')),isNew,`the ${design} design is open`)
+    await softly(`Omarchy ${where}: the palette follows the theme`,async()=>{
     await page.keyboard.press('?')
     await page.getByLabel('Tinct appearance').selectOption('omarchy')
     if(engine===chromium){
@@ -170,6 +180,7 @@ for(const engine of [chromium,webkit])for(const design of ['new','earlier']) {
       await paletteFile({name:'Gruvbox',background:'#282828',foreground:'#ebdbb2',accent:'#fabd2f'})
       await page.waitForFunction(()=>document.documentElement.style.getPropertyValue('--tinct-bg')==='#282828')
     }else await page.getByRole('status').filter({hasText:'Theme connection unavailable'}).waitFor()
+    })
     await page.keyboard.press('Escape')
     assert.equal(await first(),paragraph,'palette changes preserve the visible passage')
     await shot('reader-omarchy')
@@ -188,39 +199,44 @@ for(const engine of [chromium,webkit])for(const design of ['new','earlier']) {
     }
     if(engine===chromium){
       await paletteFile({name:'Light',background:'#fafafa',foreground:'#202124',accent:'#375f98'})
-      await page.waitForFunction(()=>document.documentElement.dataset.tinctReaderDark==='false')
+      await softly(`Omarchy ${where}: a light palette turns the reader light`,()=>page.waitForFunction(()=>document.documentElement.dataset.tinctReaderDark==='false'))
       assert.equal(await first(),paragraph,'light/dark desktop changes preserve the passage')
       await shot('reader-omarchy-light')
       await paletteFile({name:'Gruvbox',background:'#282828',foreground:'#ebdbb2',accent:'#fabd2f'})
-      await page.waitForFunction(()=>document.documentElement.dataset.tinctReaderDark==='true')
+      await softly(`Omarchy ${where}: a dark palette turns the reader dark`,()=>page.waitForFunction(()=>document.documentElement.dataset.tinctReaderDark==='true'))
     }
     await page.keyboard.press('c')
-    await page.waitForFunction(()=>document.querySelector('[data-testid="lab-root"]')?.dataset.desktopPanel==='chat'||!!document.querySelector('.lab-ask-input,textarea'))
+    await softly(`Omarchy ${where}: C opens Chat`,()=>page.waitForFunction(()=>document.querySelector('[data-testid="lab-root"]')?.dataset.desktopPanel==='chat'||!!document.querySelector('.lab-ask-input,textarea')))
     // Chat is a real existing panel; Escape returns without consuming a page turn.
     await page.keyboard.press('Escape')
     assert.equal(await first(),paragraph,'chat return preserves reading position')
     await page.keyboard.press('s')
     // The same command opens each design's own Aa panel.
     const settings=isNew?page.locator('[data-testid="nr-panel"][data-panel="aa"]'):page.getByTestId('lab-v2-sheet')
-    await settings.waitFor()
-    await page.keyboard.press('Space')
-    assert.equal(await first(),paragraph,'Space in settings never turns the page')
-    await page.keyboard.press('Escape')
-    await settings.waitFor({state:'hidden'})
+    // Space is pressed only where S opened the panel: without it, Space is a page turn of its own.
+    if(await softly(`Omarchy ${where}: S opens Aa`,()=>settings.waitFor())){
+      await page.keyboard.press('Space')
+      assert.equal(await first(),paragraph,'Space in settings never turns the page')
+      await page.keyboard.press('Escape')
+      await softly(`Omarchy ${where}: Escape closes Aa`,()=>settings.waitFor({state:'hidden'}))
+    }
+    if(!await softly(`Omarchy ${where}: Ctrl+K finds and runs a command`,async()=>{
     await page.keyboard.press('Control+k')
     await page.getByLabel('Find a Tinct command').fill('Prince of Persia')
     await page.keyboard.press('Enter')
     await page.waitForFunction(()=>document.documentElement.dataset.tinctTheme==='persia')
+    }))await page.keyboard.press('Escape')
     await shot('reader-persia')
     await page.evaluate(()=>document.activeElement?.blur())
     if(isNew){
       // The new design has put full screen away: no F and no command (Anders, 23 Dec 2026, DECISIONS.md).
-      assert.equal(await page.evaluate(()=>window.__tinctDesktopCommands.commands.some(command=>command.id==='fullscreen')),false,'the new design offers no full screen command')
+      await softly(`Omarchy ${where}: no full screen command`,async()=>assert.equal(await page.evaluate(()=>window.__tinctDesktopCommands.commands.some(command=>command.id==='fullscreen')),false,'the new design offers no full screen command'))
       await page.keyboard.press('f')
       await page.waitForTimeout(1000)
-      assert.equal(await page.evaluate(()=>!!document.fullscreenElement),false,'F does not open full screen in the new design')
+      await softly(`Omarchy ${where}: F opens no full screen`,async()=>assert.equal(await page.evaluate(()=>!!document.fullscreenElement),false,'F does not open full screen in the new design'))
       assert.equal(await first(),paragraph,'F leaves the page where it was')
     }else if(engine===chromium){
+      if(!await softly(`Omarchy ${where}: F opens and closes full screen`,async()=>{
       await page.keyboard.press('f')
       await page.waitForFunction(()=>!!document.fullscreenElement)
       await page.keyboard.press('?')
@@ -229,6 +245,7 @@ for(const engine of [chromium,webkit])for(const design of ['new','earlier']) {
       await page.waitForFunction(()=>!document.documentElement.dataset.tinctCommandsOpen)
       await page.keyboard.press('f')
       await page.waitForFunction(()=>!document.fullscreenElement)
+      })){await page.keyboard.press('Escape');await page.evaluate(()=>document.fullscreenElement&&document.exitFullscreen()).catch(()=>{})}
     }
     const anchor=()=>page.getByTestId('lab-word').first().evaluate(n=>document.querySelector('[data-testid="lab-root"]').dataset.chapter+':'+n.dataset.paragraphIndex+':'+n.dataset.wordIndex)
     // The page counts as settled once it has stood for 3 s, ready and with the new design's leaf landed. The theme change
@@ -251,16 +268,17 @@ for(const engine of [chromium,webkit])for(const design of ['new','earlier']) {
     await settled()
     const initial=await anchor()
     const initialChapter=initial.split(':')[0]
+    // J and K are letter shortcuts (report only); where they turned a page, the page they turned to still has to be
+    // right: K turns back into the chapter J started from.
+    let onward=null
     await page.keyboard.press('j')
-    await movedFrom(initial)
+    if(await softly(`Omarchy ${where}: J turns to the next page`,async()=>{await movedFrom(initial);await settled();onward=await anchor();assert.notEqual(onward,initial,'J turns to the next page')})){
+      await page.keyboard.press('k')
+      if(await softly(`Omarchy ${where}: K turns back`,async()=>{await movedFrom(onward);await settled()}))assert.equal((await anchor()).split(':')[0],initialChapter,'K turns back')
+    }
     await settled()
-    const onward=await anchor()
-    assert.notEqual(onward,initial,'J turns to the next page')
-    await page.keyboard.press('k')
-    await movedFrom(onward)
-    await settled()
-    assert.equal((await anchor()).split(':')[0],initialChapter,'K turns back')
-    const returned=await anchor(),settledParagraph=await first()
+    const returned=await anchor()
+    if(!await softly(`Omarchy ${where}: letter shortcuts can be turned off and on`,async()=>{
     await page.keyboard.press('Control+k')
     await page.getByLabel('Letter shortcuts').uncheck()
     await page.keyboard.press('Escape')
@@ -271,10 +289,12 @@ for(const engine of [chromium,webkit])for(const design of ['new','earlier']) {
     await page.getByLabel('Letter shortcuts').check()
     await page.keyboard.press('Escape')
     await page.waitForFunction(()=>!document.documentElement.dataset.tinctCommandsOpen)
+    })){if(await page.evaluate(()=>!!document.documentElement.dataset.tinctCommandsOpen))await page.keyboard.press('Escape');await settled()}
+    const settledParagraph=await first()
     await page.keyboard.press('t')
     // Guests are asked to create an account before Talk opens a voice session;
     // signed-in readers reach the (silenced) microphone. Either keeps the page.
-    await page.waitForFunction(()=>window.__tinctMicAttempts>0||!!document.querySelector('[data-testid="lab-account-sheet"]'))
+    await softly(`Omarchy ${where}: T asks for an account or the microphone`,()=>page.waitForFunction(()=>window.__tinctMicAttempts>0||!!document.querySelector('[data-testid="lab-account-sheet"]')))
     if(await page.getByTestId('lab-account-sheet').isVisible().catch(()=>false)){
       await page.getByTestId('lab-account-keep-reading').click()
       await page.getByTestId('lab-account-sheet').waitFor({state:'hidden'})

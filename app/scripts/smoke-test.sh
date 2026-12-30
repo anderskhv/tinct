@@ -43,10 +43,14 @@ echo ""
 echo "1. Landing page"
 LANDING=$(curl -sf "$URL/" 2>/dev/null || echo "FAIL")
 # The home page title ends with "| Tinct" since 1 Dec 2026 (#949: "Read Classics in Modern English … | Tinct").
-if printf '%s\n' "$LANDING" | grep -Eq '<title>[^<]*Tinct[^<]*</title>'; then
+# The title's wording only reports (Anders, 29 Dec 2026; DECISIONS.md): a page that does not answer still fails.
+if [ "$LANDING" = "FAIL" ] || ! printf '%s\n' "$LANDING" | grep -qi '<html'; then
+  fail "Landing page did not load"
+elif printf '%s\n' "$LANDING" | grep -Eq '<title>[^<]*Tinct[^<]*</title>'; then
   pass "Landing page loads"
 else
-  fail "Landing page did not load"
+  pass "Landing page loads (its title is reported below)"
+  node "$(dirname "$0")/lib/reportOnly.cjs" "Smoke test: the home page's title has the expected form" "$(printf '%s\n' "$LANDING" | grep -o '<title>[^<]*</title>' | head -1)"
 fi
 
 # 1b. Static library hub loads at /read

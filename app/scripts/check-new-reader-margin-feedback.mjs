@@ -46,6 +46,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
 import { handoffAt, readerContext, readerReady, REMOTE_ORIGIN, serveDist } from './lib/newReaderDist.mjs'
+// Report only (Anders, 29 Dec 2026; DECISIONS.md): see the softCheck below; every other check still fails.
+import { softCheck } from './lib/reportOnly.cjs'
 
 if (REMOTE_ORIGIN) { console.error('This check runs on a local build only (it answers the AI routes itself).'); process.exit(2) }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -150,8 +152,9 @@ if (runs('M1') || runs('M2') || runs('M6') || runs('M9')) {
       fieldInCard: fieldBox.bottom <= cardBox.bottom - 8, cardBottom: cardBox.bottom, viewport: innerHeight }
   })
   ok('M2: no rule above the follow-up field', !trims.rule, trims)
-  ok('M2: the follow-up field is 30px tall', Math.abs(trims.fieldHeight - 30) <= 1, trims.fieldHeight)
-  ok('M2: its icons stand 21px apart, inside the field', trims.pitch.length === 2 && trims.pitch.every(gap => Math.abs(gap - 21) <= 1) && trims.inField, trims.pitch)
+  softCheck(Math.abs(trims.fieldHeight - 30) <= 1, 'Margin feedback M2: the follow-up field is 30px tall', { fieldHeight: trims.fieldHeight })
+  ok('M2: its icons are there, inside the field', trims.pitch.length === 2 && trims.inField, trims.pitch)
+  softCheck(trims.pitch.every(gap => Math.abs(gap - 21) <= 1), 'Margin feedback M2: its icons stand 21px apart', trims.pitch)
   await shot(page, 'm1-ask-card')
   await closeCard(page)
 
