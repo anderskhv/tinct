@@ -12014,12 +12014,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
                 type="button"
                 className="lab-v2-play"
                 data-testid="lab-v2-play"
-                aria-label={narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play')}
+                // Only a start waits to be cancelled; the gap between two recordings once the voice has sounded keeps Pause (listen.starting).
+                aria-label={narrationInfo?.loading ? ui('top.loadingAudio') : listen.starting ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play')}
                 disabled={narrationInfo?.loading === true}
-                aria-busy={narrationInfo?.loading || listen.pending || undefined}
+                aria-busy={narrationInfo?.loading || listen.starting || undefined}
                 onClick={handleBarListen}
               >
-                {narrationInfo?.loading || listen.loading || listen.buffering ? <LoadingIcon size={LAB_V2_PLAY_PX} /> : listen.playing && !listen.pending ? <PauseIcon size={LAB_V2_PLAY_PX} /> : <PlayIcon size={LAB_V2_PLAY_PX} />}
+                {narrationInfo?.loading || listen.loading || listen.buffering ? <LoadingIcon size={LAB_V2_PLAY_PX} /> : listen.playing && !listen.starting ? <PauseIcon size={LAB_V2_PLAY_PX} /> : <PlayIcon size={LAB_V2_PLAY_PX} />}
               </button>}
               {/* The /try page's phone reader has no menu (demo mode), so Aa stands in for the menu's Appearance there. */}
               {!FREE_MODE && (!showPhoneChrome || TRY_DEMO) && <button type="button" className="lab-v2-aa" data-testid="lab-header-aa"
