@@ -14,6 +14,7 @@
  * in narration's ribbon, ▶ in Talk's; LabApp's handlers keep production's hand-over (narration pauses while Talk runs
  * and resumes after).
  */
+import { book3dOn } from '../../book3dSeam'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { NrLayout } from '../core/seam'
@@ -73,6 +74,8 @@ export interface NrRibbonProps {
   talk?: ReactNode
   /** The toggle between narration and Talk, the row's last control: where it goes and what it does. */
   toggle?: { to: 'talk' | 'narration'; onPress: () => void } | null
+  /** The 3D book's player has a way out of its own: the top bar's button only pauses there. */
+  onClose?: () => void
 }
 
 /** Talk's mark for the toggle: a small ring of dots, the dotted orb drawn still. */
@@ -85,6 +88,9 @@ function TalkMarkIcon({ size }: { size: number }) {
     {dots}<circle cx="12" cy="12" r="2.6" />
   </svg>
 }
+
+/** Talk's mark as the cards, the menu and chat draw it. */
+const WaveIcon = () => <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M7 9v6M12 6v12M17 9v6" /></svg>
 
 const SKIP_DESKTOP = 30
 const SKIP_PHONE = 15
@@ -126,6 +132,9 @@ function ArrowIcon({ up }: { up: boolean }) {
     <path d="M4.5 1v9M1 6.5l3.5 3.5L8 6.5" />
   </svg>
 }
+
+/** With the 3D book the row's parts are pieces of glass of their own; without it the row is as it was. */
+const part = (kind: 'keys' | 'line' | 'set', children: ReactNode) => book3dOn() ? <span className={`nr-ribbon-group is-${kind}`}>{children}</span> : children
 
 export function NrRibbon(props: NrRibbonProps) {
   const t = useReaderText()
@@ -197,7 +206,7 @@ export function NrRibbon(props: NrRibbonProps) {
     data-to={props.toggle.to} aria-label={props.toggle.to === 'talk' ? t('menu.talk') : t('nr.ribbon.aiNarration')}
     title={props.toggle.to === 'talk' ? (phone ? t('menu.talk') : `${t('menu.talk')}  T`) : t('nr.ribbon.aiNarration')}
     aria-keyshortcuts={props.toggle.to === 'talk' && !phone ? 'T' : undefined} onClick={props.toggle.onPress}>
-    {props.toggle.to === 'talk' ? <TalkMarkIcon size={phone ? 22 : 20} /> : <DiscIcon playing={false} loading={false} size={phone ? 16 : 14} />}
+    {props.toggle.to === 'talk' ? book3dOn() && !phone ? <WaveIcon /> : <TalkMarkIcon size={phone ? 22 : 20} /> : <DiscIcon playing={false} loading={false} size={phone ? 16 : 14} />}
   </button> : null
 
   if (props.talk) {
@@ -216,9 +225,7 @@ export function NrRibbon(props: NrRibbonProps) {
       aria-label={`${t('sheet.speed')} ${speedLabel(props.speed)}`} onClick={props.onSpeed}>{speedLabel(props.speed)}</button>
   </span>
 
-  return <div ref={ref} className={`nr-ribbon is-${props.layout}${hasLine ? ' has-line' : ''}${end ? ' is-end' : ''}${props.loading ? ' is-loading' : ''}`}
-    data-testid="nr-ribbon" role="region" aria-label={t('nr.ribbon.aiNarration')} style={place}>
-    <div className="nr-ribbon-row">
+  const keys = <>
       {/* The phone's end of the book has no skips (F247): the line needs the room. */}
       {!(phone && end) && <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-back" aria-label={t('nr.ribbon.skipBack')} onClick={props.onBack}>
         <SkipIcon direction="back" seconds={skip} size={phone ? 26 : 24} />
@@ -231,24 +238,37 @@ export function NrRibbon(props: NrRibbonProps) {
       {!(phone && end) && <button type="button" className="nr-ribbon-skip" data-testid="nr-ribbon-forward" aria-label={t('nr.ribbon.skipForward')} onClick={props.onForward}>
         <SkipIcon direction="forward" seconds={skip} size={phone ? 26 : 24} />
       </button>}
+  </>
+  const settings = <button type="button" className="nr-ribbon-settings" data-testid="nr-ribbon-settings" aria-label={t('menu.audioSettings')} onClick={props.onSettings}>
+        <SettingsIcon size={phone ? 22 : 20} />
+      </button>
+
+  return <div ref={ref} className={`nr-ribbon is-${props.layout}${hasLine ? ' has-line' : ''}${end ? ' is-end' : ''}${props.loading ? ' is-loading' : ''}`}
+    data-testid="nr-ribbon" role="region" aria-label={t('nr.ribbon.aiNarration')} style={place}>
+    <div className="nr-ribbon-row">
       {phone ? <>
+        {keys}
         <span className="nr-ribbon-mid">
           {props.loading && !hasLine
             ? <button type="button" className="nr-ribbon-cancel" data-testid="nr-ribbon-cancel" aria-label={t('top.cancelAudio')} onClick={props.onCancel}>{t('nr.ribbon.cancel')}</button>
             : hasLine ? line : <>{label}{track}{time}</>}
         </span>
         {chip}
+        {settings}
       </> : <>
+        {part('keys', <>
+        {keys}
         {props.loading && !hasLine && <button type="button" className="nr-ribbon-cancel" data-testid="nr-ribbon-cancel" aria-label={t('top.cancelAudio')} onClick={props.onCancel}>{t('nr.ribbon.cancel')}</button>}
+        </>)}
         <span className="nr-ribbon-sep" aria-hidden="true" />
-        {hasLine ? line : <>{label}{track}{time}</>}
+        {part('line', hasLine ? line : <>{label}{track}{time}</>)}
         <span className="nr-ribbon-sep" aria-hidden="true" />
-        {chip}
+        {part('set', <>{chip}{settings}</>)}
       </>}
-      <button type="button" className="nr-ribbon-settings" data-testid="nr-ribbon-settings" aria-label={t('menu.audioSettings')} onClick={props.onSettings}>
-        <SettingsIcon size={phone ? 22 : 20} />
-      </button>
       {toggle}
+      {!phone && props.onClose && <button type="button" className="nr-ribbon-toggle is-close" data-testid="nr-ribbon-close" aria-label={t('nr.ribbon.stop')} title={t('nr.ribbon.stop')} onClick={props.onClose}>
+        <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+      </button>}
     </div>
   </div>
 }

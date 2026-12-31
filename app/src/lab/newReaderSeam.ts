@@ -37,6 +37,8 @@ let panelsSettled = false
 // scheduled reload yield to the explicit retry, without disabling later recovery.
 let handledFailures = 0
 export function readerRecoveryCount(): number { return handledFailures }
+/** An optional part failed to load and its caller goes on without it. */
+export const countHandledFailure = () => { handledFailures++ }
 
 /** A missing optional cover must leave the last page and its controls in place.
  * Vite may resolve a prevented preload failure with an empty module. */

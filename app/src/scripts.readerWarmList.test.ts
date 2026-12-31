@@ -20,6 +20,17 @@ describe('the reader files the library warms (scripts/readerWarmList.ts)', () =>
       newReader: ['/assets/nr-C.js', '/assets/nr-C.css', '/assets/shared-E.js', '/assets/later-F.js'],
     })
   })
+  it('leaves out the 3D book, whoever imports it, and everything only it needs', () => {
+    const with3d = {
+      ...bundle,
+      'assets/index-A.js': { ...bundle['assets/index-A.js'], dynamicImports: ['assets/nr-C.js', 'assets/book3dStart-J.js'] },
+      'assets/nr-C.js': { ...bundle['assets/nr-C.js'], dynamicImports: ['assets/later-F.js', 'assets/rows-L.js'] },
+      'assets/book3dStart-J.js': chunk('assets/book3dStart-J.js', { moduleIds: ['/app/src/lab/newReader/book3d/book3dStart.ts'], dynamicImports: ['assets/attach-K.js'] }),
+      'assets/attach-K.js': chunk('assets/attach-K.js', { moduleIds: ['/app/node_modules/three/build/three.module.js', '/app/src/lab/newReader/book3d/attach.ts'], viteMetadata: { importedCss: new Set(['assets/attach-K.css']) } }),
+      'assets/rows-L.js': chunk('assets/rows-L.js', { moduleIds: ['/app/src/lab/newReader/book3d/NrBook3dRows.tsx'] }),
+    }
+    expect(readerWarmList(with3d, html)).toEqual(readerWarmList(bundle, html))
+  })
   it('fails the build without the reader entry', () => {
     expect(() => readerWarmList({ 'lab/x.js': bundle['lab/x.js'] }, html)).toThrow(/no reader entry/)
   })

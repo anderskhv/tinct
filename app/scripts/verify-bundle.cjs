@@ -164,6 +164,20 @@ if (leaked.length) {
 }
 console.log(`✓ state page: no ${FIXTURE_GLOBAL} in dist`)
 
+// The 3D book (src/lab/newReader/book3d/) is fetched only by a device that asked for it. Whatever its files are called, none
+// may be in what the service worker or the library fetches ahead for everyone.
+const ahead = ['sw.js', 'lab/reader-warm.json'].flatMap(list => {
+  const file = path.join(distDir, list)
+  if (!fs.existsSync(file)) return []
+  return [...fs.readFileSync(file, 'utf8').matchAll(/assets\/([\w.-]+\.(?:js|css))/g)].map(match => [list, match[1]])
+})
+const threeD = ahead.filter(([, name]) => { const file = path.join(assetsDir, name); return fs.existsSync(file) && /WebGLRenderer|nr-book3d-lies|nr-b3-fit/.test(fs.readFileSync(file, 'utf8')) })
+if (!ahead.length || threeD.length) {
+  console.error('\n✗ 3D BOOK: ' + (ahead.length ? `fetched ahead for every reader: ${threeD.map(([list, name]) => `${name} (${list})`).join(', ')}` : 'no file lists found to check') + '. Do NOT deploy.\n')
+  process.exit(1)
+}
+console.log(`✓ 3D book: in none of the ${ahead.length} files fetched ahead`)
+
 // The new reader's release gate (docs/design/reader-redesign/build/FLAG.md § 8): the emitted switch
 // module's build default must match release/new-reader-rollout.json, so the new look cannot reach
 // every reader by accident.

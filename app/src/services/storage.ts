@@ -105,6 +105,10 @@ const PRESERVED_KEYS: ReadonlySet<string> = new Set([
   // a property of the device, not of the reader, so signing out keeps it.
   // Added 2026-12-08 (docs/design/reader-redesign/build/FLAG.md).
   'tinct:new-reader',
+  // The 3D book's switch and its table, light and tilt (`?book3d=1`, lab/book3dSeam.ts, newReader/book3d/book3dSettings.ts):
+  // properties of the device, not of the reader, so signing out keeps them. Added 2026-12-31.
+  'tinct:book3d-on',
+  'tinct:book3d',
 ])
 
 /**

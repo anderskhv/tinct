@@ -151,6 +151,7 @@
   white-space: nowrap;
   color: var(--nr-on-cloth-2);
 }
+.nr-ribbon-group { display: contents; }
 [data-new-reader="1"] .nr-ribbon-sep { width: 1px; height: 18px; background: var(--nr-on-cloth-3); flex: none; }
 
 /* "AI narration · Loomings": small caps; the chapter in the ribbon's ink (measurements: ain8, dt8, ttl). */

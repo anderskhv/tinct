@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
 import type { LabHighlight } from '../../labHighlights'
+import { NOTE_MAX_CHARS } from '../../notes/noteMarkdown'
+import { useKeptNote, type KeepNote } from './keptNote'
 import type { readShelfChoices } from '../../../libraryTwoSaved'
 import type { LedgerRow } from '../../../readingTime/model'
 import { useBackCloses } from '../../useBackCloses'
@@ -19,6 +21,9 @@ export interface FinishActions {
   chapterTitle: (number: number) => string
   opened: () => Set<string>
   onNote: (box: DOMRect) => void
+  /** The last chapter's note, and where it is kept: with these the final note is written here, not back in the book. */
+  note?: string
+  onSaveNote?: KeepNote
   onReview: () => void
   onRead: (id: string) => boolean
   shelf: () => ReturnType<typeof readShelfChoices>
@@ -46,10 +51,11 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
 }) {
   const t = useReaderText(), lang = useReaderLanguage()
   const ref = useRef<HTMLDialogElement>(null)
-  const [view, setView] = useState<'done' | 'next' | 'recap'>('done')
+  const [view, setView] = useState<'done' | 'next' | 'recap' | 'note'>('done')
   const next = view === 'next'
   const reading = view === 'recap'
   const [failed, setFailed] = useState(false)
+  const kept = useKeptNote(actions.note ?? '', actions.onSaveNote)
   const [failedImage, setFailedImage] = useState('')
   const conversations = actions.chats()
   const recap = useMemo(() => finishRecap(source.bookId, conversations, actions.marks), [source.bookId, conversations, actions.marks])
@@ -75,7 +81,7 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
     for (const row of ledger ?? []) if (row.read || row.listen) opened.add(row.bookId)
     return recommend(source.bookId, opened, lang, signals)
   }, [signals, pending, ledger, source.bookId, lang])
-  const back = () => { setFailed(false); if (view !== 'done') setView('done'); else onDismiss() }
+  const back = () => { kept.rest(); setFailed(false); if (view !== 'done') setView('done'); else onDismiss() }
   useBackCloses(true, onDismiss)
   useBackCloses(view !== 'done', back)
   useLayoutEffect(() => {
@@ -101,6 +107,7 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
     const key = (event: KeyboardEvent) => {
       if (!['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) ref.current?.setAttribute('data-keys', '')
       if (event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab') return
+      if (event.target instanceof HTMLTextAreaElement && event.key !== 'Escape') { event.stopImmediatePropagation(); return }
       if (['Escape', 'ArrowLeft', 'PageUp', 'k'].includes(event.key)) { event.preventDefault(); back() }
       event.stopImmediatePropagation()
     }
@@ -139,6 +146,10 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
             </figure>
           })}
           <button type="button" onClick={openNotebook}>{t('nr.end.notebook')} →</button>
+        </section> : view === 'note' ? <section className="nr-finish-note">
+          <h2>{t('nr.end.noteFinal')}</h2>
+          <textarea data-primary="" rows={7} dir="auto" autoComplete="off" aria-label={t('nr.end.noteFinal')} value={kept.text} maxLength={NOTE_MAX_CHARS} onChange={e => kept.write(e.target.value)} />
+          <button type="button" className="nr-finish-read" onClick={back}>{t('sheet.done')}</button>
         </section> : next && pick ? <>
           <p>{pick.reason}</p>
           <button type="button" data-primary="" className="nr-finish-read" onClick={() => setFailed(!actions.onRead(pick.bookId))}>{t('nr.end.read')}</button>
@@ -150,7 +161,7 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
           <div className="nr-finish-reflect">
             {recap.moments.length ? <button type="button" onClick={() => setView('recap')}>{t('nr.end.recap')}</button>
               : (counts || figures.notes > 0 || figures.highlights > 0) && <button type="button" onClick={openNotebook}>{t('nr.end.review')}</button>}
-            <button type="button" onClick={e => { const box = e.currentTarget.getBoundingClientRect(); onDismiss(); actions.onNote(box) }}>{t('nr.end.noteFinal')}</button>
+            <button type="button" onClick={e => { if (actions.onSaveNote) { setView('note'); return } const box = e.currentTarget.getBoundingClientRect(); onDismiss(); actions.onNote(box) }}>{t('nr.end.noteFinal')}</button>
           </div>
           {pick && <button data-primary="" className="nr-finish-suggest" type="button" onClick={() => setView('next')}>{t('nr.end.next')} →</button>}
         </>}

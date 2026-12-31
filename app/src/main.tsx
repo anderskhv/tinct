@@ -38,7 +38,8 @@ import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnable
 import { FREE_MODE } from './lab/freeMode/freeMode'
 import { installReaderFrame, pageLocation } from './lab/readerFrame'
 import { applyNewReaderFromUrl, newReaderEnabled } from './lab/newReader/newReaderFlag'
-import { loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
+import { book3dGivesUp, book3dOn } from './lab/book3dSeam'
+import { countHandledFailure, loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
 installStaleChunkRecovery(window, readerRecoveryCount)
 // Before anything reads or writes the address (lab/readerFrame.ts).
 installReaderFrame()
@@ -80,6 +81,16 @@ const sharedReader = pathname === '/reader' && sharedReaderEnabled(window.locati
 // Off unless this device turned it on (?newReader=1); it needs the shared reader.
 if (pathname === '/reader') applyNewReaderFromUrl()
 const newReader = sharedReader && newReaderEnabled((() => { try { return window.localStorage } catch { return null } })())
+// The 3D book (newReader/book3d/): only where it was asked for.
+if (newReader && book3dOn()) {
+  if (isEink) book3dGivesUp()
+  else {
+    document.documentElement.dataset.book3d = ''
+    // Missing after a release, it may also come as nothing (staleChunkRecovery.ts): the reader goes on without, and is not loaded again.
+    const without = () => { countHandledFailure(); book3dGivesUp() }
+    void import('./lab/newReader/book3d/book3dStart').then(file => { if (!file) without() }, without)
+  }
+}
 // The head script marks <html> before the first paint; the native app has no head script.
 if (newReader) document.documentElement.setAttribute('data-new-reader', '1')
 // Its face (newReaderSeam.ts), requested at once and awaited before the first render, so today's face never paints first.
@@ -131,6 +142,7 @@ async function render(marginPhone = false) {
     </React.StrictMode>,
   )
   if (!failed) return enter(newReader)
+  if (book3dOn()) book3dGivesUp() // its table is not to lie over what is said here
   // No reader has mounted or consumed the library handoff. Retry the same
   // address, or use the standard reader for this document only.
   const opening = window as Window & { __tinctOpening?: { abort(): void }; __tinctOpeningAbortWanted?: boolean }

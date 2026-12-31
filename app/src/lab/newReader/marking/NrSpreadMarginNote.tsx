@@ -2,6 +2,7 @@
  * position separately. The source word keeps the note with its passage on
  * reflow. A frontispiece uses the facing text. Touch keeps its turn zones. */
 import { useEffect, useRef, useState } from 'react'
+import { book3dOn } from '../../book3dSeam'
 import { noteMarkX } from './notePoint'
 
 export interface NrSpreadMarginLine { chapterNumber: number; paragraphIndex: number; fromWord: number; endParagraphIndex: number; endWord: number; clickY?: number; spreadPoint?: import('../../labHighlights').SpreadPoint }
@@ -80,7 +81,8 @@ function blankPaper(x: number, y: number, chapter: number) {
   const columns = strips()
   const leaf = Array.from(document.querySelectorAll('[data-testid="nr-page-left"], [data-testid="nr-page-right"]'))
     .map(el => el.getBoundingClientRect()).find(r => x >= r.left && x < r.right && y >= r.top && y < r.bottom)
-  if (!leaf || Math.abs(x - innerWidth / 2) < 3) return null
+  // The 3D book's fold is not the window's middle: it is where a page ends.
+  if (!leaf || (book3dOn() ? Math.min(x - leaf.left, leaf.right - x) : Math.abs(x - innerWidth / 2)) < 3) return null
   const local = columns.find(({ page }) =>
     x >= page.left && x < page.right &&
     y >= page.top && y < page.bottom)
@@ -135,7 +137,9 @@ export function NrSpreadMarginNote({ chapterNumber, enabled, onNote }: NrSpreadM
     let down: { x: number; y: number; pointer: string } | null = null
     let cache: { strip: Strip; lines: Line[] } | null = null
     const find = (x: number, y: number, fresh: boolean): { strip: Strip; line: Line | null } | null => {
-      const strip = strips().find(item => x >= item.left && x < item.right && y >= item.top - 4 && y <= item.bottom + 4)
+      // With the 3D book the margin at the fold takes a note as well (Anders, 31 Dec 2026).
+      const beside = (item: Strip) => (x >= item.left && x < item.right) || (book3dOn() && x >= item.page.left + 3 && x < item.page.right - 3 && (x < item.text.left || x > item.text.right))
+      const strip = strips().find(item => beside(item) && y >= item.top - 4 && y <= item.bottom + 4)
       if (!strip) { cache = null; return null }
       if (fresh || !cache || cache.strip.column !== strip.column || cache.strip.top !== strip.top || cache.strip.left !== strip.left) cache = { strip, lines: linesOf(strip, chapterNumber) }
       return { strip, line: lineAt(cache.lines, y) }

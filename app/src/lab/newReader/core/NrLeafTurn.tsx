@@ -1,3 +1,4 @@
+import { onFlatPage } from '../../book3dSeam'
 import { quietPageCopy as quiet } from './quietPageCopy'
 import { Component, type ReactNode } from 'react'
 import { createPortal, flushSync } from 'react-dom'
@@ -278,7 +279,8 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
   /** The turn whose leaf is still to be cut. */
   private cutting: Snapshot | null = null
 
-  getSnapshotBeforeUpdate(previous: LeafTurnProps): Snapshot | null {
+  getSnapshotBeforeUpdate(previous: LeafTurnProps): Snapshot | null { return onFlatPage(() => this.snapshot(previous)) }
+  private snapshot(previous: LeafTurnProps): Snapshot | null {
     const turn = this.props.turn
     const hold = this.props.hold ?? null
     const wrap = this.layer?.parentElement
@@ -378,7 +380,8 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     if (after?.at === 'landing' && !this.props.hold) this.clear()
   }
 
-  componentDidUpdate(_previous: unknown, _state: unknown, snapshot: Snapshot | null) {
+  componentDidUpdate(_previous: unknown, _state: unknown, snapshot: Snapshot | null) { onFlatPage(() => this.updated(snapshot)) }
+  private updated(snapshot: Snapshot | null) {
     const layer = this.layer
     const wrap = layer?.parentElement
     if (layer && this.pulled?.at === 'landed' && this.landedTimer === null) {

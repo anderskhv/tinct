@@ -5,6 +5,7 @@
  */
 export { NrFrontMatter, loadFrontData, type NrFrontEdition, type NrFrontMatterProps } from './NrFrontMatter'
 export { NrQuietLine, NrCased, type NrNotice } from './NrQuietLine'
+export { NrEndLeaf } from './NrEndLeaf'
 export { NrEndPage, useEndFigures, type NrEndSource } from './NrEndPage'
 export { displaySubtitle } from '../displayTitles'
 export { openingReady, openingAbort, openingRunning } from './openingBridge'

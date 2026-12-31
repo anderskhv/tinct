@@ -23,6 +23,8 @@ export interface WarmChunk {
 export interface ReaderWarmList { files: string[]; newReader: string[] }
 
 const NEW_READER_MODULE = /[\\/]src[\\/]lab[\\/]newReader[\\/]/
+/** The 3D book is off unless a device asked for it (src/lab/book3dSeam.ts): nobody else downloads it ahead. */
+const BOOK_3D_MODULE = /[\\/]src[\\/]lab[\\/]newReader[\\/]book3d[\\/]/
 
 export function readerWarmList(bundle: Record<string, WarmChunk | { type: 'asset'; fileName: string }>, indexHtml: string): ReaderWarmList {
   const chunks = new Map(Object.values(bundle).filter((item): item is WarmChunk => item.type === 'chunk').map(chunk => [chunk.fileName, chunk]))
@@ -54,7 +56,7 @@ export function readerWarmList(bundle: Record<string, WarmChunk | { type: 'asset
     looked.add(chunk.fileName)
     for (const name of chunk.dynamicImports ?? []) {
       const next = chunks.get(name)
-      if (!next || looked.has(name)) continue
+      if (!next || looked.has(name) || (next.moduleIds ?? []).some(id => BOOK_3D_MODULE.test(id))) continue
       if ((next.moduleIds ?? []).some(id => NEW_READER_MODULE.test(id))) { newReader.push(next); queue.push(next) }
     }
   }

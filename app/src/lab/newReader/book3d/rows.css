@@ -1,0 +1,9 @@
+.nr-b3-tables { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 6px; }
+.nr-b3-table { display: grid; gap: 5px; justify-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 11px; cursor: pointer; }
+.nr-b3-table i { width: 100%; height: 30px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%); }
+.nr-b3-table.is-on i { box-shadow: 0 0 0 1.5px var(--nr-bar, #fff), 0 0 0 3px var(--nr-accent, #1f4a5c); }
+.nr-b3-lights { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+.nr-b3-light { text-align: center; padding: 7px 0; border: 1px solid rgb(127 127 127 / 35%); border-radius: 6px; background: none; justify-content: center; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.nr-b3-light.is-on { border-color: var(--nr-accent, #1f4a5c); box-shadow: inset 0 0 0 .5px var(--nr-accent, #1f4a5c); }
+:is(.nr-b3-table, .nr-b3-light):focus-visible { outline: 2px solid var(--nr-accent, #1f4a5c); outline-offset: 2px; }
+[data-new-reader="1"] .nr-b3-value.nr-b3-value { width: 62px; white-space: nowrap; }

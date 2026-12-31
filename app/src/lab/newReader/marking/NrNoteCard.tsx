@@ -11,6 +11,7 @@ import { scrollOrigin, scrollCardTop } from '../core/nrScrollOrigin'
  * edge, 12px from the passage; the 17px arrow points at the passage.
  */
 import { noteMarkX } from './notePoint'
+import { nrSlipWidth } from '../ai/cards/placement'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { createNoteEditor, type NoteEditorHandle, type NoteEditorState } from '../../notes/noteEditor'
@@ -147,13 +148,14 @@ export function NrNoteCard(props: NrNoteCardProps) {
     const at = () => {
       const card = ref.current
       if (!card) return
+      const wide = nrSlipWidth(CARD_W)
       // A saved text note may have no paper coordinates. Its handwritten
       // mark can also change leaf during reflow. Read the actual ink position.
       const leaves = () => Array.from(document.querySelectorAll('[data-testid="nr-page-left"], [data-testid="nr-page-right"]'))
         .map(leaf => leaf.getBoundingClientRect()).filter(leaf => leaf.width)
       const pin = (page: DOMRect, x: number, y: number, gap: number) => {
         const height = card.offsetHeight
-        const width = Math.min(CARD_W, page.width - 16)
+        const width = Math.min(wide, page.width - 16)
         const left = Math.max(page.left + 8, Math.min(page.right - width - 8, x - width / 2))
         const above = y + gap + height > page.bottom && y - page.top > page.bottom - y
         const top = Math.max(page.top, Math.min(page.bottom - height, above ? y - gap - height : y + gap))
@@ -233,9 +235,9 @@ export function NrNoteCard(props: NrNoteCardProps) {
         const above = last.bottom + GAP + card.offsetHeight > foot && first.top - head > foot - last.bottom
         const edge = above ? first : last
         const top = Math.max(head, Math.min(foot - card.offsetHeight, above ? first.top - GAP - card.offsetHeight : last.bottom + GAP))
-        const left = Math.max(column.left - 8, Math.min(column.right + 8 - CARD_W, edge.left - 32))
-        const arrow = Math.max(12, Math.min(CARD_W - 24, (edge.left + edge.right) / 2 - left - 6))
-        setPlace({ left, top, width: CARD_W, above, arrow })
+        const left = Math.max(column.left - 8, Math.min(column.right + 8 - wide, edge.left - 32))
+        const arrow = Math.max(12, Math.min(wide - 24, (edge.left + edge.right) / 2 - left - 6))
+        setPlace({ left, top, width: wide, above, arrow })
         return
       }
       const middle = column.left + column.width / 2
@@ -259,9 +261,9 @@ export function NrNoteCard(props: NrNoteCardProps) {
         return
       }
       const top = above ? first.top - GAP - height : below
-      const left = Math.max(column.left - 8, column.right + 8 - CARD_W)
-      const arrow = Math.max(24, Math.min(CARD_W - 24, (above ? first.left : last.left) + 24 - left))
-      setPlace({ left, top, above, arrow })
+      const left = Math.max(column.left - 8, column.right + 8 - wide)
+      const arrow = Math.max(24, Math.min(wide - 24, (above ? first.left : last.left) + 24 - left))
+      setPlace({ left, top, above, arrow, ...(wide === CARD_W ? {} : { width: wide }) })
     }
     at()
     let frame = 0

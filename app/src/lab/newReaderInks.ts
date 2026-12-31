@@ -14,6 +14,7 @@
  */
 import type { HighlightColor } from '../types'
 import type { LabHighlight } from './labHighlights'
+import { book3dUp } from './book3dSeam'
 
 /** The five colours in the order the bar shows them (rule 11.4): soft ochre first. Stored names. */
 export const NR_COLORS: readonly HighlightColor[] = ['gold', 'rose', 'sage', 'sky', 'lavender']
@@ -94,14 +95,17 @@ export function lineHasNote(line: Element, id: string): boolean {
 
 export type NrMark = Pick<LabHighlight, 'id' | 'note' | 'color'> & { inked?: boolean }
 
+/** A note just begun, no word of it written: with the 3D book it is underlined from the start, never first shown as a highlight. */
+const isBegun = (mark: NrMark, openMarkId: string | null) => mark.id === openMarkId && !hasNote(mark) && !mark.inked && !inkedOnDevice().has(mark.id) && book3dUp()
+
 /** The attributes of every word of a saved mark in the new reader: a note's words carry `data-nr-note`, and
  * `data-nr-open` while its card is open. */
 export function wordAttributes(mark: NrMark, openMarkId: string | null): Record<string, string> | null {
-  if (!isNoteMark(mark)) return null
+  if (!isNoteMark(mark) && !isBegun(mark, openMarkId)) return null
   return mark.id === openMarkId ? { 'data-nr-note': '', 'data-nr-open': '' } : { 'data-nr-note': '' }
 }
 
 /** What of a mark changes its words in the new reader (LabPassage's stable-line signature). */
 export function markSignature(mark: NrMark, openMarkId: string | null): string {
-  return `${isNoteMark(mark) ? 'n' : ''}${mark.id === openMarkId ? 'o' : ''}`
+  return `${isNoteMark(mark) || isBegun(mark, openMarkId) ? 'n' : ''}${mark.id === openMarkId ? 'o' : ''}`
 }

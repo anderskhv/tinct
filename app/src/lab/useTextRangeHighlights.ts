@@ -1,3 +1,4 @@
+import { onFlatPage } from './book3dSeam'
 import { lexicalWords } from './labLookupWord'
 import { CARE_INKS, CARE_INKS_NIGHT, careSeed, careStroke, careStrokeBox } from './careHighlight'
 import { useId, useLayoutEffect, useRef, type RefObject } from 'react'
@@ -380,7 +381,9 @@ export function drawsCarefulHand(root: Element): boolean {
 
 type PaintRow = { left: number; top: number; width: number; height: number; seam: boolean }
 
-function paintRanges(mounted: Mounted): void {
+const paintRanges = (mounted: Mounted): void => onFlatPage(() => paintFlatRanges(mounted))
+
+function paintFlatRanges(mounted: Mounted): void {
   const { root } = mounted
   mounted.layers.splice(0).forEach(layer => layer.remove())
   if (!root.isConnected || !mounted.runs.length) return

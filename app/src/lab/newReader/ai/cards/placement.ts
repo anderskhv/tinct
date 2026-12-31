@@ -14,6 +14,12 @@ export interface NrRect { left: number; top: number; right: number; bottom: numb
 export const NR_ASK_WIDTH = 440
 export const NR_ANSWER_ROOM = 220
 export const NR_CARD_GAP = 12
+
+/** On the 3D book a card is a larger slip, its words nearer the book's own size; never wider than a page has room for. */
+export function nrSlipWidth(width: number): number {
+  const page = document.querySelector('.lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) [data-testid="nr-book"]')?.getBoundingClientRect().width
+  return page ? Math.round(Math.max(Math.min(width, 400), Math.min(width * 1.16, page / 2 - 44))) : width
+}
 export const NR_CARD_REACH = 8
 export const NR_CARD_LEAD = 39.25
 /** How far into a passage's first word the arrow stands. */

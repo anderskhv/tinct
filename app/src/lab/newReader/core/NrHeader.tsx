@@ -16,6 +16,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
+import { book3dOn } from '../../book3dSeam'
 import type { NrLayout } from './seam'
 import { phonePillLabel } from './text'
 
@@ -153,22 +154,33 @@ export function NrHeader(props: NrHeaderProps) {
       if (!idleQuiets) return
       timer = window.setTimeout(() => { if (canQuiet()) setQuiet(true) }, QUIET_AFTER_IDLE_MS)
     }
+    const onTable = () => (layout === 'spread' || layout === 'compare') && book3dOn() // the 3D book: the bar is there only while the pointer is up at it
     let lastX = -1, lastY = -1
     const move = (event: PointerEvent) => {
       if (event.pointerType === 'touch') return
       if (Math.abs(event.clientX - lastX) < POINTER_MOVE_PX && Math.abs(event.clientY - lastY) < POINTER_MOVE_PX) return
       lastX = event.clientX; lastY = event.clientY
-      pointerTop.current = event.clientY <= TOP_ZONE_PX
+      pointerTop.current = event.clientY <= TOP_ZONE_PX + (pointerTop.current && onTable() ? 20 : 0)
       if (pointerTop.current) setQuiet(false)
+      else if (onTable() && canQuiet()) setQuiet(true)
       arm()
     }
-    const leave = () => { pointerTop.current = false }
+    const leave = (event: PointerEvent) => { pointerTop.current = false; if (onTable() && event.pointerType !== 'touch' && canQuiet()) setQuiet(true) } // a finger leaves with every tap
+    // A finger has no place to rest: over the 3D book a touch off the bar sends it away, and so do the same 3 s.
+    const touched = (event: PointerEvent) => {
+      if (!onTable() || event.pointerType !== 'touch') return
+      if (!ref.current?.contains(event.target as Node | null) && canQuiet()) setQuiet(true)
+      arm()
+    }
+    window.addEventListener('pointerdown', touched, { capture: true, passive: true })
+    if (onTable() && navigator.maxTouchPoints > 0) arm() // also after a menu closed under a finger
     window.addEventListener('pointermove', move, { passive: true })
     document.documentElement.addEventListener('pointerleave', leave)
     return () => {
       window.clearTimeout(timer)
       window.removeEventListener('pointermove', move)
       document.documentElement.removeEventListener('pointerleave', leave)
+      window.removeEventListener('pointerdown', touched, { capture: true })
     }
   }, [phone, layout, canQuiet])
 
@@ -369,7 +381,12 @@ export function NrHeader(props: NrHeaderProps) {
     data-audit={shownQuiet && (layout === 'margin' || layout === 'sideways') ? 'clip-ok' : undefined}
     onPointerDownCapture={event => {
       revealOnly.current = false
-      if (!phone) { pressing.current = true; return }
+      if (!phone) {
+        pressing.current = true
+        // Over the 3D book the quiet bar is not seen at all: the touch that brings it does only that.
+        revealOnly.current = shownQuiet && event.pointerType === 'touch' && book3dOn()
+        return
+      }
       if (!shownQuiet) return
       event.preventDefault()
       event.stopPropagation()
