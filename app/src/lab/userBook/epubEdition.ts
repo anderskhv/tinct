@@ -154,13 +154,20 @@ function parseXml(text: string): Document {
 }
 
 /**
+ * A live element list as an array, its length read once. Spreading or for…of over an
+ * HTMLCollection reads its length at every step, and jsdom answers each read by scanning
+ * the whole list for an element named "length". Listing the <body> children of one
+ * document of 6,000 paragraphs was quadratic, most of the Roget test's time (30 Dec 2026).
+ */
+const listOf = (list: HTMLCollection | HTMLCollectionOf<Element>): Element[] => Array.prototype.slice.call(list)
+/**
  * Elements of a local name in any namespace, in document order. Asked of the DOM by name
  * (getElementsByTagNameNS '*'): the same elements as filtering every element by
  * localName, without listing a whole book's elements to find its <body>. That listing
  * took Roget's Thesaurus (PG 10681, one document of most of the book) over ten minutes
  * in jsdom, where the Gutenberg Add to Tinct check converts.
  */
-const byLocal = (root: Document | Element, name: string): Element[] => [...root.getElementsByTagNameNS('*', name)]
+const byLocal = (root: Document | Element, name: string): Element[] => listOf(root.getElementsByTagNameNS('*', name))
 const clean = (text: string | null | undefined) => (text || '').replace(/\s+/g, ' ').trim()
 const textOf = (root: Document | Element, name: string) => clean(byLocal(root, name)[0]?.textContent)
 const epubType = (el: Element) => (el.getAttribute('epub:type') || el.getAttributeNS('http://www.idpf.org/2007/ops', 'type') || '').toLowerCase()
@@ -283,14 +290,14 @@ const DOCUMENT_IDS = new WeakMap<Document, Map<string, Element>>()
 function contentsLinks(el: Element, base: string): boolean {
   const name = el.localName.toLowerCase()
   if (name !== 'table' && name !== 'ul' && name !== 'ol') return false
-  const rows = [...el.getElementsByTagName('*')].filter(child => /^(tr|li)$/i.test(child.localName))
+  const rows = listOf(el.getElementsByTagName('*')).filter(child => /^(tr|li)$/i.test(child.localName))
   const filled = rows.filter(row => (row.textContent || '').trim())
   if (filled.length < 2) return false
   const doc = el.ownerDocument
   let ids = DOCUMENT_IDS.get(doc)
   if (!ids) {
     ids = new Map()
-    for (const node of doc.getElementsByTagName('*')) {
+    for (const node of listOf(doc.getElementsByTagName('*'))) {
       const id = node.getAttribute('id') || (node.localName.toLowerCase() === 'a' ? node.getAttribute('name') : null)
       if (id && !ids.has(id)) ids.set(id, node)
     }
@@ -314,7 +321,7 @@ function contentsLinks(el: Element, base: string): boolean {
     return false
   }
   return filled.every(row => {
-    const links = [...row.getElementsByTagName('*')].filter(child => child.localName.toLowerCase() === 'a')
+    const links = listOf(row.getElementsByTagName('*')).filter(child => child.localName.toLowerCase() === 'a')
     if (!links.length) return false
     const linked = links.map(link => link.textContent || '').join(' ').replace(/\s+/g, ' ').trim()
     const all = (row.textContent || '').replace(/\s+/g, ' ').trim()
@@ -480,7 +487,7 @@ function documentBlocks(source: string, base = '', v6 = false, v8 = false, v9 = 
     while (walker.nextNode()) pieces.push(walker.currentNode.textContent || '')
     for (const token of pieces.join(' ').match(/\p{L}+(?:-\p{L}+)*/gu) || []) wordEvidence.add(token.toLowerCase())
   }
-  const firstSection = [...body.children].find(child => /^(section|div|article)$/i.test(child.localName))
+  const firstSection = listOf(body.children).find(child => /^(section|div|article)$/i.test(child.localName))
   const docType = [body, firstSection].filter((el): el is Element => !!el)
     .map(el => `${epubType(el)} ${(el.getAttribute('role') || '').toLowerCase()}`).join(' ')
   const blocks: Block[] = []
@@ -782,7 +789,7 @@ function documentBlocks(source: string, base = '', v6 = false, v8 = false, v9 = 
       }
       if (printedContents || libraryMatter(el, v6, v14)) {
         libraryMatterSeen = true
-        for (const inner of [el, ...el.getElementsByTagName('*')]) { const id = inner.getAttribute('id'); if (id) dropped.add(id) }
+        for (const inner of [el, ...listOf(el.getElementsByTagName('*'))]) { const id = inner.getAttribute('id'); if (id) dropped.add(id) }
         continue
       }
       const id = el.getAttribute('id') || (name === 'a' ? el.getAttribute('name') : null)
@@ -790,19 +797,19 @@ function documentBlocks(source: string, base = '', v6 = false, v8 = false, v9 = 
       // A detached picture label is not a paragraph. Keep captions on real
       // figures (including the unavailable-image placeholder), code and tables.
       if (name === 'figcaption' && el.parentElement?.localName === 'figure') {
-        const siblings = [...el.parentElement.children].filter(sibling => sibling !== el)
+        const siblings = listOf(el.parentElement.children).filter(sibling => sibling !== el)
         if (!siblings.length && !(el.parentElement.textContent || '').replace(el.textContent || '', '').trim()) continue
       }
       if (name === 'figure') {
         // A figure element: its picture, captioned by its figcaption.
-        const inner = [...el.getElementsByTagName('*')].find(child => PICTURE.has(child.localName.toLowerCase()))
+        const inner = listOf(el.getElementsByTagName('*')).find(child => PICTURE.has(child.localName.toLowerCase()))
         if (inner) {
           flush()
           const picture = pictureOf(inner)
           if (!picture) { images++; continue }
           const caption = byLocal(el, 'figcaption')[0]
           if (caption) picture.caption = plain(clean(caption.textContent)) || undefined
-          for (const child of el.getElementsByTagName('*')) { const childId = child.getAttribute('id'); if (childId && !anchors.has(childId)) anchors.set(childId, blocks.length) }
+          for (const child of listOf(el.getElementsByTagName('*'))) { const childId = child.getAttribute('id'); if (childId && !anchors.has(childId)) anchors.set(childId, blocks.length) }
           blocks.push(pictureBlock(picture))
           continue
         }
@@ -936,16 +943,16 @@ async function readToc(zip: ReturnType<typeof openZip>, manifest: Map<string, Ma
     const navs = byLocal(doc, 'nav')
     const nav = navs.find(item => epubType(item).includes('toc')) || navs[0]
     const walk = (ol: Element, depth: number) => {
-      for (const li of [...ol.children].filter(child => child.localName === 'li')) {
-        const link = [...li.children].find(child => child.localName === 'a' || child.localName === 'span')
-        const sub = [...li.children].find(child => child.localName === 'ol')
+      for (const li of listOf(ol.children).filter(child => child.localName === 'li')) {
+        const link = listOf(li.children).find(child => child.localName === 'a' || child.localName === 'span')
+        const sub = listOf(li.children).find(child => child.localName === 'ol')
         const [path, anchor] = splitHash(resolveHref(navItem.href, link?.getAttribute('href') || ''))
         const label = clean(link?.textContent)
         if (label && path) out.push({ label, path, anchor, depth })
         if (sub && depth < 4) walk(sub, depth + 1)
       }
     }
-    const ol = nav && [...nav.getElementsByTagName('*')].find(el => el.localName === 'ol')
+    const ol = nav && listOf(nav.getElementsByTagName('*')).find(el => el.localName === 'ol')
     if (ol) walk(ol, 0)
   }
   if (out.length) return out
@@ -955,7 +962,7 @@ async function readToc(zip: ReturnType<typeof openZip>, manifest: Map<string, Ma
     let doc: Document
     try { doc = parseXml(ncxText) } catch { return out }
     const walk = (parent: Element, depth: number) => {
-      for (const point of [...parent.children].filter(child => child.localName === 'navPoint')) {
+      for (const point of listOf(parent.children).filter(child => child.localName === 'navPoint')) {
         const label = textOf(byLocal(point, 'navLabel')[0] || point, 'text')
         const [path, anchor] = splitHash(resolveHref(ncxItem.href, byLocal(point, 'content')[0]?.getAttribute('src') || ''))
         if (label && path) out.push({ label, path, anchor, depth })
