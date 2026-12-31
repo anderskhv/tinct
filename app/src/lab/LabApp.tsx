@@ -7975,6 +7975,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (!newReader || !root || root.dataset.nrSettled === 'true' || !(readerReady || nrFindingReady || nrLandingLaidOut)) return
     // With it come the paper stock's rules (newReader/realism/paperStock.ts), which draw nothing before this.
     const settle = () => { root.dataset.nrSettled = 'true'; setNrSettledNow(true); void import('./newReader/realism/paperStock').catch(() => {}) }
+    // A first landing under the book opening, once ready, is hidden behind the flying book and the swing waits for its
+    // finished plate: the next frame, not an idle moment. Behind a busy flight the idle wait ran to its 300 ms timeout
+    // while the enlarged cover stood still (Anders's Macbeth recording, 30 Dec 2026). Not before ready: the plate's
+    // drawing then held the reader's ready back by as long.
+    if (nrLandingLaidOut && readerReady) {
+      const frame = window.requestAnimationFrame(settle)
+      return () => window.cancelAnimationFrame(frame)
+    }
     if (typeof window.requestIdleCallback === 'function') {
       const idle = window.requestIdleCallback(settle, { timeout: 300 })
       return () => window.cancelIdleCallback(idle)

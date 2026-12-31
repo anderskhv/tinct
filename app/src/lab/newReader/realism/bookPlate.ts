@@ -14,6 +14,9 @@
 import pagesShadeUrl from './pages-shade.webp'
 import boardShadeUrl from './board-shade.webp'
 import boardFootUrl from './board-foot.webp'
+// The same files paper.lazy.css names (one emitted asset each), for warmPaperStock.
+import paperGrainWarmUrl from './paper-grain-warm.webp'
+import paperGrainWhiteUrl from './paper-grain-white.webp'
 // The paper stock's rules are in before the first draw reads them (paperStock below).
 import './paperStock'
 import { layout, PLATE_GEO, plateOverhangs, plateStrips, type LoadedPlate, type PlateGeo, type PlatePageBox } from './plateGeometry'
@@ -418,13 +421,25 @@ export function paperStock(root: HTMLElement, dark: boolean): { tile: CanvasImag
 }
 /** Loads the theme's tile once; resolves when `paperStock` has it (or it cannot be loaded). */
 export function loadPaperStock(root: HTMLElement, dark: boolean): Promise<unknown> {
-  const url = stockOf(root, dark)?.url
+  return loadTile(stockOf(root, dark)?.url)
+}
+function loadTile(url: string | null | undefined): Promise<unknown> {
   if (!url) return Promise.resolve()
   const got = tiles.get(url)
   if (got !== undefined) return Promise.resolve(got)
   const loading = loadImage(url).then(img => { tiles.set(url, img) }, () => { tiles.set(url, null) })
   tiles.set(url, loading)
   return loading
+}
+/**
+ * The tile the settled reader will name (paper.lazy.css: White and Light the white stock, the other light themes the
+ * warm one; none in Dark or on e-ink), asked for before it settles. Book mode's opening (delight/flyController.ts) asks
+ * while the book flies in: the plate's first draw, which the board's swing is cut from, then waits for no fetch.
+ */
+export function warmPaperStock(root: HTMLElement): void {
+  const theme = root.dataset.theme
+  if (theme === 'dark' || root.dataset.eink === 'true' || document.documentElement.dataset.eink === 'true') return
+  void loadTile(theme === 'light' || theme === 'white' ? paperGrainWhiteUrl : paperGrainWarmUrl)
 }
 
 /**
