@@ -26,7 +26,8 @@
  * Self-contained (no imports) so that a plain Node script can load it as well as the reader and the tests.
  */
 
-export const PDF_FIDELITY_VERSION = 1
+/** 2 (31 Dec 2026): a space item narrower than a tenth of its type is no word space ("J" " " "USTICE" is "JUSTICE"). */
+export const PDF_FIDELITY_VERSION = 2
 
 /** The top and foot band of a page, as a share of its height, where furniture is looked for. */
 export const BAND = 0.12
@@ -159,7 +160,10 @@ export function layerLines(page: LayerPage): LayerLine[] {
     if (!item || typeof item.str !== 'string' || !Array.isArray(item.transform)) continue
     const t = item.transform
     if (!item.str.trim()) {
-      if (cur) cur.space = true
+      // A space drawn without width is no word space: a court sets a name's capital and its small-caps tail with one
+      // between them ("J" " " "USTICE", 0.01 wide at 11 pt), and the page shows "JUSTICE".
+      const em = Math.hypot(t[2], t[3]) || item.height || 1
+      if (cur && !(typeof item.width === 'number' && item.width < 0.1 * em)) cur.space = true
       if (item.hasEOL) eol = true
       continue
     }
