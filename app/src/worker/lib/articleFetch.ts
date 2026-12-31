@@ -138,6 +138,10 @@ async function openChecked(start: URL, options: FetchOptions, signal: AbortSigna
     if (!response.ok) {
       await response.body?.cancel().catch(() => {})
       const status = response.status
+      // A bot check (Cloudflare's or Vercel's challenge, often a 503 or 429) is the site refusing an automatic
+      // fetch, not an outage: "try again later" would not help the reader (30 Dec 2026).
+      const mitigated = `${response.headers.get('cf-mitigated') || ''} ${response.headers.get('x-vercel-mitigated') || ''}`
+      if (/challenge/i.test(mitigated)) throw new ArticleFetchError('refused_by_site', status)
       if (status === 404 || status === 410) throw new ArticleFetchError('not_found', status)
       if (status === 401 || status === 402 || status === 403 || status === 451) throw new ArticleFetchError('refused_by_site', status)
       throw new ArticleFetchError('http_error', status)

@@ -15,6 +15,8 @@
     initialPlace: JSON.parse(sessionStorage.getItem('pdf-place') || 'null'),
     onVisiblePlace: place => sessionStorage.setItem('pdf-place', JSON.stringify(place)),
     onSelection: selection => window.__selectedPdf.push(selection),
+    onPageText: (page, text) => { window.__pdfText = text },
+    ...window.__pdfProps,
   }))
 </script>
 </html>

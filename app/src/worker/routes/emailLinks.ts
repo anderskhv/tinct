@@ -15,11 +15,14 @@
  *   click for people, nothing for link scanners), as /unsubscribe does. This is
  *   the only confirm route (ship 2's /api/confirm-email was folded into it).
  *
+ * - /stay-free?t=…    "Stay on Free" from the trial-ending notice (./stayFree.ts).
+ *
  * Handled only when EMAIL_LINK_SECRET is set and the URL carries `t`; without
  * the secret no such link was ever sent and the request falls through
  * exactly as before. Links keep working after LIFECYCLE_EMAILS is switched off.
  */
 import { emailHash, verifyLink } from '../lifecycle/links'
+import { handleStayFree } from './stayFree'
 
 export interface EmailLinksEnv {
   EMAIL_LINK_SECRET?: string
@@ -64,7 +67,7 @@ async function patchProfile(env: EmailLinksEnv, filter: string, data: Record<str
 }
 
 export function isEmailLinkRequest(url: URL, env: EmailLinksEnv): boolean {
-  return Boolean(env.EMAIL_LINK_SECRET) && (url.pathname === '/unsubscribe' || url.pathname === '/confirm') && url.searchParams.has('t')
+  return Boolean(env.EMAIL_LINK_SECRET) && (url.pathname === '/unsubscribe' || url.pathname === '/confirm' || url.pathname === '/stay-free') && url.searchParams.has('t')
 }
 
 export async function handleEmailLink(request: Request, env: EmailLinksEnv): Promise<Response> {
@@ -72,6 +75,7 @@ export async function handleEmailLink(request: Request, env: EmailLinksEnv): Pro
   const token = url.searchParams.get('t')
   const secret = env.EMAIL_LINK_SECRET ?? ''
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return page('Something went wrong', p('Please try again later, or reply to the email.'), 503)
+  if (url.pathname === '/stay-free') return handleStayFree(request, env)
 
   if (url.pathname === '/unsubscribe') {
     const payload = await verifyLink(secret, token, 'u')

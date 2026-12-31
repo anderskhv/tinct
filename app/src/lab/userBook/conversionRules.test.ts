@@ -168,6 +168,10 @@ it('reconstructs existing PDF places with the rules that made them', () => {
   expect(conversionRules(undefined, 8, 'pdf')).toBe(8)
   expect(conversionRules(undefined, 9, 'pdf')).toBe(9)
   expect(conversionRules({ format: USER_EDITION_FORMAT, source: 'pdf', converter: 9 }, undefined, 'pdf')).toBe(9)
+  // Converter 11 (30 Dec 2026): a book converted or read under 10 keeps 10, so its chapters, words and places stay.
+  expect(conversionRules(undefined, 10, 'pdf')).toBe(10)
+  expect(conversionRules({ format: USER_EDITION_FORMAT, source: 'pdf', converter: 10 }, undefined, 'pdf')).toBe(10)
+  expect(conversionRules({ format: USER_EDITION_FORMAT, source: 'pdf', converter: 10 }, 11, 'pdf')).toBe(10)
   // Never opened before: the newest rules.
-  expect(conversionRules(undefined, undefined, 'pdf')).toBe(10)
+  expect(conversionRules(undefined, undefined, 'pdf')).toBe(11)
 })

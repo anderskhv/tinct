@@ -55,10 +55,10 @@ const REFUSALS: Record<FetchFailure | 'no_text' | 'paywall', { status: number; e
   paywall: { status: 422, error: NO_TEXT_MESSAGE },
 }
 
-function refuse(request: Request, code: keyof typeof REFUSALS): Response {
+function refuse(request: Request, code: keyof typeof REFUSALS, siteStatus = 0): Response {
   const { status, error } = REFUSALS[code]
-  // Outcome only: never the link, its host or the reader.
-  console.log(JSON.stringify({ event: 'article_import_refused', code }))
+  // Outcome only: never the link, its host or the reader. The site's own HTTP status says what a refusal was.
+  console.log(JSON.stringify({ event: 'article_import_refused', code, ...(siteStatus ? { siteStatus } : {}) }))
   return Response.json({ error, code }, { status, headers: { ...corsHeaders(request), 'Cache-Control': 'no-store' } })
 }
 
@@ -86,7 +86,7 @@ export async function handleImportArticle<E>(request: Request, env: E, deps: Imp
   try {
     page = await fetchArticlePage(checked.url, { ownHosts, ...deps.fetchOptions })
   } catch (error) {
-    return refuse(request, error instanceof ArticleFetchError ? error.code : 'unreachable')
+    return error instanceof ArticleFetchError ? refuse(request, error.code, error.status) : refuse(request, 'unreachable')
   }
   const headers = { ...corsHeaders(request), 'Cache-Control': 'no-store' }
   if (page.kind === 'text') {

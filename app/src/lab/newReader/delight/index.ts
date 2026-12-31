@@ -2,8 +2,6 @@
  * The leather book's one lazy entry (steps 4b–6; Anders, 16 Dec 2026): LabApp imports this module, and only this, when a
  * leather-book motion is needed, so the eager bundle carries one small hook per step (S1 V2 ≤ 120 KB).
  */
-// Step 6: the phone's way back to the library, the opening in reverse.
-export { playPhoneReturn } from '../opening/phoneReturn'
 import { parseBibleChapterTitle } from '../../labSource'
 import { mountScrollMode, rollerLeather } from './scrollMode'
 

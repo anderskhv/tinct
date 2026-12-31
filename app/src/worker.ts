@@ -98,6 +98,7 @@ import { removedBookGate } from './worker/lib/removedBooks'
 import { withEdgeHtmlCache } from './worker/lib/edgeHtmlCache'
 import { withWorkersDevNoindex, workersDevRobotsResponse } from './worker/lib/workersDev'
 import { stagingAccount } from './worker/lib/staging'
+import { CHECK_POOLS_PATH, handleCheckPools } from './worker/routes/checkPools'
 import { resetJwksCacheForTest, verifySupabaseJwtLocally } from './worker/lib/supabaseJwt'
 import { AccountDeletedError, refuseDeletedAccount, resetLivingAccountsForTest } from './worker/lib/deletedAccounts'
 
@@ -509,6 +510,8 @@ const worker = {
       case '/api/chat': return handleChat(request, env, ctx, verifyUser, checkRateLimit, { allowanceGate })
       case '/api/lab-chat': return handleLabChat(request, env, ctx, checkRateLimit, reserveGuestSpend, holdGuestSpend)
       case '/api/voice-research': return handleVoiceResearch(request, env, verifyUser, checkRateLimit, ctx, allowanceGate)
+      // The release pre-flight's read of today's check pools (counters only, release-signed; routes/checkPools.ts).
+      case CHECK_POOLS_PATH: return handleCheckPools(request, env)
       case '/api/voice-session': return handleVoiceSession(request, env, ctx, verifyUser, checkRateLimit, allowanceGate)
       case '/api/events': return handleEvents(request, env, ctx, verifyUser, checkRateLimit)
       case '/api/dictation': return handleDictation(request, env, ctx, verifyUser, checkRateLimit)

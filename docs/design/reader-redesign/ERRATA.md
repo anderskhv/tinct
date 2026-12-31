@@ -109,6 +109,7 @@ The compare script must not fail a frame for a difference listed here. `build/CO
 | F304 | The focus ring drawn 5px away from the t | `outline-offset: 2px`; colour `--nr-focus-ring-on-dark` here (the spread's dark top bar), `--nr-focus-ring` on paper-coloured surfaces | 17.1 |
 | F177, F326 | The page dimmed behind the Advanced panel (F177) and the Appearance panel (F326) | Appearance, Advanced and Font do not dim the page. The frame is compared `structural` | 9.3 |
 | F331, F334 | "open its pages"; "Turn your phone sideways to read the original pages." | "Open the original PDF"; "Turn your phone sideways to read the original PDF." Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it. | 12.1 |
+| F334 | Only the phone on its side and its line | Above them, while the PDF has not been converted: the button "Convert to Tinct book", with "It can take a while, and some details may be lost." under it; the line then begins "Or turn your phone sideways". Once converted, the drawn screen. DECISIONS.md, 28 Dec 2026. | 4.8 |
 | F333, F334 | An uploaded PDF's original pages drawn as set text | The reader draws the pages of the PDF itself. The frame is compared `structural` | `build/COMPARE.md` § 5 |
 | F271 | The lit header "Moby-Dick · Title page ∨ ▶ Aa t" and the foot "Title page" on the offline title page | No header and no foot on the title page. The quiet ← stays in the page's corner | 15.2 |
 | F061, F062 | Body text set ragged-right | Justified, as on every other phone page (F245 shows the same page justified) | 2.4 |

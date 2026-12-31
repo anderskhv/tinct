@@ -12,7 +12,7 @@ import { PDF_PAGES_EDITION_KEY } from './pdfEditions'
 import { EPUB_MARGIN_EDITION_KEY, PHONE_MAX_WIDTH } from './epubView'
 import { isUserBookId } from './userBookId'
 import { userBookLanguage } from './userBookLanguage'
-import { registerBookOpening, registerChapterDividers, registerChapterStructure } from '../labParagraphStyle'
+import { forgetBookOpening, forgetChapterDividers, registerBookOpening, registerChapterDividers, registerChapterStructure } from '../labParagraphStyle'
 import { bookFigures } from '../labFigures'
 import { registerShakespeareSpeakers } from '../labVerseLines'
 
@@ -102,9 +102,14 @@ export function registerUserBook(bookId: string, given: UserBookEdition): void {
   for (const chapter of edition.chapters) registerChapterStructure(chapter)
   // Rules 13: a part's title page stands above the heading of the chapter it opens.
   for (const chapter of edition.chapters) registerChapterDividers(chapter.title, chapter.dividers)
+  // A title none of this book's chapters opens a part under shows no other book's parts ("Chapter 1" in two books).
+  const parted = new Set(edition.chapters.filter(chapter => chapter.dividers?.length).map(chapter => chapter.title))
+  for (const chapter of edition.chapters) if (!parted.has(chapter.title)) forgetChapterDividers(chapter.title)
   // A play's speakers ("NORA. …") are set as labels, as in Tinct's own plays.
   if (edition.speakers) for (const chapter of edition.chapters) registerShakespeareSpeakers(chapter.paragraphs)
   const first = edition.chapters[0]
+  // Another own book's opening registered under one of these titles ("Chapter 1") stands above none of them.
+  for (const chapter of edition.chapters) if (chapter !== first) forgetBookOpening(chapter.title)
   if (first) registerBookOpening(first.title, { title: edition.title, subtitle: edition.subtitle, author: edition.author, ...(first.front ? { front: first.front } : {}) })
 }
 

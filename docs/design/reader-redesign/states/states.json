@@ -59223,6 +59223,18 @@
      "status": "new",
      "drawn": "Turn your phone sideways to read the original pages.",
      "note": "Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it. Production's hint is \"Turn your phone sideways to read the page larger.\" (PdfRotateHint.tsx:24), a dismissible hint over the pages. Here it is the whole state: the pages are not drawn on a phone held upright."
+    },
+    {
+     "text": "Or turn your phone sideways to read the original PDF.",
+     "status": "new",
+     "drawn": "Turn your phone sideways to read the original pages.",
+     "note": "Under Convert to Tinct book, while the PDF has no Tinct text yet (DECISIONS.md, 28 Dec 2026)."
+    },
+    {
+     "text": "It can take a while, and some details may be lost.",
+     "status": "new",
+     "drawn": null,
+     "note": "Under Convert to Tinct book on the same screen (DECISIONS.md, 28 Dec 2026)."
     }
    ],
    "copy_rulings": [
@@ -59279,6 +59291,11 @@
      "shows": "\"open its pages\"; \"Turn your phone sideways to read the original pages.\"",
      "build": "\"Open the original PDF\"; \"Turn your phone sideways to read the original PDF.\" Anders, 27 Dec 2026: “we should only say Original PDF”. One name wherever the reader sees it.",
      "rule": "rule 12.1"
+    },
+    {
+     "shows": "Only the phone on its side and its line",
+     "build": "Above them, while the PDF has not been converted: the button \"Convert to Tinct book\", with \"It can take a while, and some details may be lost.\" under it; the line then begins \"Or turn your phone sideways\". Once converted, the drawn screen. DECISIONS.md, 28 Dec 2026.",
+     "rule": "rule 4.8"
     },
     {
      "shows": "An uploaded PDF's original pages drawn as set text",

@@ -5,6 +5,7 @@
 import type { ReaderText } from '../../../i18n/readerCopy'
 import { romanValue } from '../../../../public/lab/chapter-title.js'
 import type { NrDisplayPin } from '../nrDisplayPin'
+import { isAiEdition } from '../../../data/aiEditions'
 
 export interface NrEditionLike { key: string; label: string; style?: string; year?: number | null; language?: string; translator?: string | null }
 
@@ -45,9 +46,21 @@ const UNNAMED_TRANSLATION = /^(authori[sz]ed|translation|translated|anonymous|un
 const ARTICLE = /^(the|a|an|il|lo|la|le|les|el|der|die|das)$/i
 const COMMON = /^(original|translation|verse|prose|modern|moderne)$/i
 
+/**
+ * Tinct's AI modernisation in another language by its name alone, as the header names Modern English: "Moderne dansk"
+ * from the registry's "Moderne Dansk" (Danish writes a language's name in lower case); another language's label as
+ * spelled, without a parenthesis.
+ */
+export function nrModernEditionName(edition: NrEditionLike): string {
+  const label = edition.label.replace(/\s*\([^)]*\)\s*$/, '').trim()
+  return edition.language === 'da' || edition.key.endsWith('-da') ? label.charAt(0) + label.slice(1).toLocaleLowerCase('da') : label
+}
+
 export function nrEditionName(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
   if (!edition) return ''
   if (edition.key === 'modern-en') return t ? t('nr.editionModern') : 'Modern English · AI'
+  // Moderne dansk is an AI modernisation too, marked as Modern English is (Anders, 30 Dec 2026).
+  if (isAiEdition(edition)) return `${nrModernEditionName(edition)} · AI`
   const label = edition.label.trim()
   const translated = /^translated by\s+(.+)$/i.exec(label)
   const surname = translated ? translatorSurname(edition.translator?.trim() || translated[1]) : ''
@@ -65,11 +78,10 @@ export function nrEditionName(edition: NrEditionLike | null | undefined, t?: Rea
 
 /**
  * An edition's name as a label, in sentence case: the title page's pills, Compare's page labels, the edition rows of
- * the settings ("Original · 1851", "Butler · 1900", "Modern English · AI"). Owner ruling 10 Dec 2026: no all caps; these
+ * the settings ("Original · 1851", "Butler · 1900", "Modern English · AI", "Moderne dansk · AI"). Owner ruling 10 Dec 2026: no all caps; these
  * were the lower-case name drawn in small capitals.
  */
 export function nrEditionLabel(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
-  if (edition?.key === 'modern-da') return 'Moderne dansk'
   if (edition?.key === 'original-en' && /^Original \(English\)$/i.test(edition.label)) return 'Original · English'
   const name = nrEditionName(edition, t)
   const label = name.charAt(0).toLocaleUpperCase() + name.slice(1)
@@ -78,11 +90,13 @@ export function nrEditionLabel(edition: NrEditionLike | null | undefined, t?: Re
 
 /**
  * The header's edition part, in sentence case (owner ruling 9 Dec 2026, owner round 1; DESIGN-RULES.md 9.1):
- * "Original · 1851", "Butler · 1900", and Tinct's Modern English as "Modern English". The panels keep nrEditionName.
+ * "Original · 1851", "Butler · 1900", and Tinct's Modern English as "Modern English" (Moderne dansk as "Moderne dansk").
+ * The panels keep nrEditionName.
  */
 export function nrHeaderEditionName(edition: NrEditionLike | null | undefined, t?: ReaderText): string {
   if (!edition) return ''
   if (edition.key === 'modern-en') return t ? t('nr.header.editionModern') : 'Modern English'
+  if (isAiEdition(edition)) return nrModernEditionName(edition)
   return nrEditionLabel(edition, t)
 }
 

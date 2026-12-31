@@ -1,6 +1,7 @@
+import fs from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import worker from './worker'
-import { handleScheduled, sendEmail } from './worker/routes/emails'
+import { handleScheduled, legacyTrialRecipient, LIFECYCLE_TEST_GATE, sendEmail } from './worker/routes/emails'
 import { handleEmailLink, isEmailLinkRequest } from './worker/routes/emailLinks'
 import { handleAdminAnnounceEmail } from './worker/routes/adminAnnounce'
 import { confirmUrl, signLink, unsubscribeHeaders, unsubscribeUrl } from './worker/lifecycle/links'
@@ -292,5 +293,154 @@ describe('announcement switches (new-design-2026-12)', () => {
     expect(lifecycleTemplateAllowed({ LIFECYCLE_ALLOWED_TEMPLATES: 'new-design-2026-12,trial-ending' }, LEGACY_TRIAL_TEMPLATE, 'reader@inbox.dk')).toBe(false)
     expect(lifecycleTemplateAllowed({}, 'welcome', 'reader@inbox.dk')).toBe(false)
     expect(lifecycleTemplateAllowed({}, 'welcome', 'tinct3@fastmail.com')).toBe(true)
+  })
+})
+
+describe('Stay on Free (/stay-free, from the trial-ending notice)', () => {
+  const NOW_JAN = Date.parse('2027-01-02T12:00:00Z')
+  const USER = '66666666-6666-4666-8666-666666666666'
+  const account = { id: USER, email: 'reader@inbox.dk', created_at: '2026-09-01T10:00:00Z', subscription_status: null }
+  const ENV = { ...BASE, EMAIL_LINK_SECRET: SECRET }
+
+  function backend(profile: Record<string, unknown> = account) {
+    const writes: Array<{ url: string; body: Record<string, unknown> }> = []
+    vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
+      const url = String(input)
+      if ((init?.method ?? 'GET') !== 'GET') { writes.push({ url, body: JSON.parse(String(init?.body)) }); return new Response(null, { status: 201 }) }
+      if (url.includes('/rest/v1/profiles?id=eq.')) return json([profile])
+      return json([])
+    }))
+    return writes
+  }
+
+  it('the link is signed, personal and expires', async () => {
+    const { stayFreeUrl, verifyLink: verify } = await import('./worker/lifecycle/links')
+    const url = new URL(await stayFreeUrl(SECRET, USER, NOW_JAN))
+    expect(url.pathname).toBe('/stay-free')
+    const token = url.searchParams.get('t')!
+    expect(await verify(SECRET, token, 's', NOW_JAN)).toMatchObject({ p: 's', u: USER })
+    expect(await verify(SECRET, token, 'u', NOW_JAN)).toBeNull() // not an unsubscribe link
+    expect(await verify(SECRET, token, 's', NOW_JAN + 61 * 24 * 3600 * 1000)).toBeNull()
+    expect(isEmailLinkRequest(url, ENV)).toBe(true)
+  })
+
+  it('opening the link (GET, as a mail scanner does) records nothing and shows one confirm button', async () => {
+    const writes = backend()
+    const { stayFreeUrl } = await import('./worker/lifecycle/links')
+    const link = await stayFreeUrl(SECRET, USER)
+    const response = await handleEmailLink(new Request(link), ENV)
+    const html = await response.text()
+    expect(response.status).toBe(200)
+    expect(writes).toEqual([])
+    expect(html).toContain('<form method="post"')
+    expect(html).toContain('<button type="submit" class="tui-btn tui-btn--primary">Stay on Free</button>')
+    expect(html).toContain('Keep Premium')
+    expect(html).not.toContain('<script')
+    expect(html).toMatch(/You keep Premium until \d+ January/)
+    expect(response.headers.get('X-Robots-Tag')).toContain('noindex')
+  })
+
+  it('confirming (POST) saves the choice once in the send log and says Premium stays until the end', async () => {
+    const writes = backend()
+    const { stayFreeUrl } = await import('./worker/lifecycle/links')
+    const link = await stayFreeUrl(SECRET, USER)
+    const response = await handleEmailLink(new Request(link, { method: 'POST' }), ENV)
+    expect(response.status).toBe(200)
+    const html = await response.text()
+    expect(html).toContain('You’re staying on Free')
+    expect(html).toMatch(/You keep Premium until \d+ January\. After that you continue on Free, and nothing is charged\./)
+    expect(writes).toHaveLength(1)
+    expect(writes[0].url).toContain('/rest/v1/email_log?on_conflict=user_id,dedupe_key')
+    expect(writes[0].body).toMatchObject({ user_id: USER, template: 'stay-free', dedupe_key: 'stay-free:-' })
+  })
+
+  it('a tampered or foreign link records nothing; a subscriber is told they have Premium', async () => {
+    let writes = backend()
+    const { stayFreeUrl } = await import('./worker/lifecycle/links')
+    const link = new URL(await stayFreeUrl(SECRET, USER))
+    link.searchParams.set('t', link.searchParams.get('t')!.replace(/.$/, c => (c === 'A' ? 'B' : 'A')))
+    expect((await handleEmailLink(new Request(link, { method: 'POST' }), ENV)).status).toBe(400)
+    const unsub = await unsubscribeUrl(SECRET, USER)
+    expect((await handleEmailLink(new Request(unsub.replace('/unsubscribe', '/stay-free'), { method: 'POST' }), ENV)).status).toBe(400)
+    expect(writes).toEqual([])
+    for (const premium of [{ subscription_status: 'active' }, { premium_grant: 'launch-2026-11', premium_granted_at: '2026-11-26T10:00:00Z' }]) {
+      writes = backend({ ...account, ...premium })
+      const paid = await handleEmailLink(new Request(await stayFreeUrl(SECRET, USER), { method: 'POST' }), ENV)
+      expect(await paid.text()).toContain('You have Premium')
+      expect(writes).toEqual([])
+    }
+  })
+})
+
+describe('legacy 09:00 trial-day emails', () => {
+  it('while gated reach test addresses only; with the gate off never a test account, and a reader only if listed (nobody lists it)', () => {
+    const env = { LIFECYCLE_ALLOWED_TEMPLATES: 'new-design-2026-12,trial-ending' }
+    const tests = [{ email: 'tinct3@fastmail.com' }, { email: 'qa-x-1@test.tinct.app' }, { email: 'someone@inbox.dk', is_test: true }]
+    const reader = { email: 'reader@inbox.dk', is_test: false }
+    expect(legacyTrialRecipient(env, tests[0], true)).toBe(true)
+    expect(legacyTrialRecipient(env, reader, true)).toBe(false)
+    for (const test of tests) expect(legacyTrialRecipient(env, test, false)).toBe(false)
+    expect(legacyTrialRecipient(env, reader, false)).toBe(false)
+    expect(legacyTrialRecipient({ LIFECYCLE_ALLOWED_TEMPLATES: 'legacy-trial-day' }, reader, false)).toBe(true)
+  })
+})
+
+describe('owner test of the trial-ending notice', () => {
+  it('sends the owner one real trial-ending email with their own values and a working Stay on Free link; once', async () => {
+    const OWNER = '11111111-1111-4111-8111-111111111111'
+    const at = Date.parse('2026-12-30T15:00:00Z')
+    const outbox: Array<Record<string, unknown>> = []
+    const log: Array<Record<string, unknown>> = []
+    vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
+      const url = String(input)
+      if (url.startsWith('https://api.brevo.com/')) { outbox.push(JSON.parse(String(init?.body))); return json({}, 201) }
+      if (url.includes('/rest/v1/site_admins')) return json([{ user_id: OWNER }])
+      if (url.includes('/rest/v1/profiles?id=eq.')) return json([{ id: OWNER, email: 'owner@inbox.dk', created_at: '2026-09-01T10:00:00Z', premium_grant: 'launch', premium_granted_at: '2026-11-26T10:00:00Z' }])
+      if (url.includes('/rest/v1/email_log?user_id=eq.')) return json(log)
+      if (url.includes('/rest/v1/email_log?on_conflict')) { const row = JSON.parse(String(init?.body)); if (log.some(r => r.dedupe_key === row.dedupe_key)) return json([]); log.push(row); return json([row]) }
+      return json([])
+    }))
+    const env = { ...BASE, EMAIL_LINK_SECRET: SECRET, LIFECYCLE_OWNER_TEST: 'trial-ending' }
+    await runAnnouncementCron(env, () => at)
+    await runAnnouncementCron(env, () => at)
+    expect(outbox).toHaveLength(1)
+    const mail = outbox[0] as { to: Array<{ email: string }>; subject: string; textContent: string; replyTo: { email: string } }
+    expect(mail.to).toEqual([{ email: 'owner@inbox.dk' }])
+    expect(mail.replyTo).toEqual({ email: 'owner@inbox.dk' })
+    expect(mail.subject).toBe('Your free Premium ends on 5 January')
+    expect(mail.textContent).toMatch(/Stay on Free: https:\/\/tinct\.app\/stay-free\?t=/)
+    expect(log.map(row => row.dedupe_key)).toEqual(['owner-test:trial-ending'])
+  })
+
+  it('with the production switches (wrangler.jsonc), sends exactly one email: trial-ending to the single admin; the logged new-design test and every reader get nothing', async () => {
+    const wrangler = fs.readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8')
+    const vars = Object.fromEntries([...wrangler.matchAll(/"(LIFECYCLE_[A-Z_]+)": "([^"]*)"/g)].map(m => [m[1], m[2]]))
+    expect(vars).toMatchObject({ LIFECYCLE_EMAILS: '0', LIFECYCLE_TRIAL_NOTICES: '0', LIFECYCLE_ALLOWED_TEMPLATES: '', LIFECYCLE_ANNOUNCE: '' })
+    expect(vars.LIFECYCLE_OWNER_TEST.split(',').map((v: string) => v.trim())).toContain('trial-ending')
+    expect(LIFECYCLE_TEST_GATE).toBe(true)
+    const OWNER = '11111111-1111-4111-8111-111111111111'
+    const at = Date.parse('2026-12-30T17:00:00Z')
+    const outbox: Array<{ to: Array<{ email: string }>; subject: string }> = []
+    // The owner's new-design test went out earlier, so its key is already logged.
+    const log: Array<Record<string, unknown>> = [{ user_id: OWNER, template: 'new-design-2026-12', book_id: null, dedupe_key: 'announce:new-design-2026-12', sent_at: '2026-12-30T12:00:00Z', meta: {} }]
+    const urls: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
+      const url = String(input)
+      urls.push(url)
+      if (url.startsWith('https://api.brevo.com/')) { outbox.push(JSON.parse(String(init?.body))); return json({}, 201) }
+      if (url.includes('/rest/v1/site_admins')) return json([{ user_id: OWNER }])
+      if (url.includes('/rest/v1/profiles?id=eq.')) return json([{ id: OWNER, email: 'owner@inbox.dk', created_at: '2026-09-01T10:00:00Z' }])
+      if (url.includes('/rest/v1/email_log?dedupe_key=eq.')) { const key = decodeURIComponent(/dedupe_key=eq\.([^&]+)/.exec(url)![1]); return json(log.filter(r => r.dedupe_key === key).map(r => ({ user_id: r.user_id }))) }
+      if (url.includes('/rest/v1/email_log?user_id=eq.')) return json(log)
+      if (url.includes('/rest/v1/email_log?on_conflict')) { const row = JSON.parse(String(init?.body)); if (log.some(r => r.dedupe_key === row.dedupe_key)) return json([]); log.push(row); return json([row]) }
+      return json([])
+    }))
+    const env = { ...BASE, ...vars, EMAIL_LINK_SECRET: SECRET }
+    for (let run = 0; run < 3; run++) await runAnnouncementCron(env, () => at + run * 10 * 60_000)
+    expect(outbox).toHaveLength(1)
+    expect(outbox[0].to).toEqual([{ email: 'owner@inbox.dk' }])
+    expect(outbox[0].subject).toBe('Your free Premium ends on 5 January')
+    // Nobody else's profile is read: only the single admin's row.
+    expect(urls.filter(url => url.includes('/rest/v1/profiles')).every(url => url.includes(`profiles?id=eq.${OWNER}`))).toBe(true)
   })
 })

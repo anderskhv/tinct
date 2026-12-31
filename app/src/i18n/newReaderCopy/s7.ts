@@ -56,6 +56,8 @@ export const NR_COPY_S7 = {
   'nr.pdf.backToBooks': { en: 'Back to your books', da: 'Tilbage til dine bøger' },
   'nr.pdf.source': { en: 'From your PDF', da: 'Fra din PDF' },
   'nr.pdf.rotate': { en: 'Turn your phone sideways to read the original PDF.', da: 'Vend telefonen på siden for at læse den originale PDF.' },
+  'nr.pdf.rotateOr': { en: 'Or turn your phone sideways to read the original PDF.', da: 'Eller vend telefonen på siden for at læse den originale PDF.' },
+  'nr.pdf.convertNote': { en: 'It can take a while, and some details may be lost.', da: 'Det kan tage lidt tid, og nogle detaljer kan gå tabt.' },
   // A note shown in another edition (rule 15.9; F296).
   'nr.card.madeIn': { en: 'made in the {title}', da: 'skrevet i {title}' },
   // Advanced: a play's layout (F177).

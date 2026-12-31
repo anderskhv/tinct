@@ -91,7 +91,7 @@
     // template in LIFECYCLE_ALLOWED_TEMPLATES). Only after Anders's yes.
     "LIFECYCLE_ANNOUNCE": "",
     // Campaigns sent once, as a test, to the owner only (the single site admin's own account).
-    "LIFECYCLE_OWNER_TEST": "new-design-2026-12"
+    "LIFECYCLE_OWNER_TEST": "new-design-2026-12,trial-ending"
   },
   "kv_namespaces": [
     { "binding": "RATE_LIMIT", "id": "a050ad22456246a7a2c2507ed8948e62" }

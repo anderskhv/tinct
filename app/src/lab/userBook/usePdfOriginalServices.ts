@@ -18,7 +18,7 @@ import { loadPdfEngine } from './pdfEdition'
 import { GUEST_FILE_ID, GUEST_OWNER } from './guestPdf'
 import { gateLabAiAction } from '../labAccountPrompt'
 import { LAB_COPY } from '../labCopy'
-import { pdfBodySize, pdfEdgeKeys, pdfGraphicBoxes, pdfNarrationPlan, pdfNarrationRenderedWord, pdfNarrationSpokenIndex, pdfRunningKeys,
+import { pdfBodySize, pdfEdgeKeys, pdfGraphicBoxes, pdfHyphenatedWords, pdfNarrationPlan, pdfNarrationRenderedWord, pdfNarrationSpokenIndex, pdfRunningKeys,
   type PdfNarrationBox, type PdfNarrationPageInput, type PdfNarrationPlan } from '../sharedReader/pdf/pdfNarration'
 import { narrationTokens } from '../../narration/narrationCore'
 import { listeningSentenceStart } from '../labHearing'
@@ -298,7 +298,7 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
     const layout = this.narrationLayouts.get(page)
     if (!layout) return null
     const pages = window.flatMap(n => this.narrationLayouts.get(n) ?? [])
-    return pdfNarrationPlan(layout, { running: pdfRunningKeys(pages.map(pdfEdgeKeys)), bodySize: pdfBodySize(pages) })
+    return pdfNarrationPlan(layout, { running: pdfRunningKeys(pages.map(pdfEdgeKeys)), bodySize: pdfBodySize(pages), hyphenated: pdfHyphenatedWords(pages) })
   }
   /** The text items, page size and graphics boxes of these pages, read on the device (tests replace it). */
   readNarrationPages = async (pages: number[]): Promise<Map<number, PdfNarrationPageInput>> => {
@@ -579,7 +579,8 @@ export class PdfOriginalGeometry implements PdfOriginalReaderServices {
     const plan = this.spokenPlans.get(page)
     if (plan) {
       const rendered = pdfNarrationRenderedWord(plan, wordIndex!)
-      return rendered === null ? null : { page, wordIndex: rendered, text: plan.source }
+      const tails = plan.tails?.get(wordIndex!)
+      return rendered === null ? null : { page, wordIndex: rendered, ...(tails ? { tails } : {}), text: plan.source }
     }
     const text = this.pageTexts.get(page)
     return text ? { page, wordIndex: wordIndex!, text } : null

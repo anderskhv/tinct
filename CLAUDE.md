@@ -25,6 +25,7 @@ English is the strategy. Danish is optional, not a launch, QA or marketing requi
 
 - Ready work waits in a **release bucket**: PRs with green CI, listed for Anders with what each changes and its risk. He picks when a bucket ships.
 - One bucket at a time; never release while a deploy runs.
+- **Smooth releases (Anders, 30 Dec 2026):** before every merge, check every cap and pool our own acceptance checks will hit, and fix any without headroom in the same bundle. Ship everything green as one bundle. Free runners first. Fix a non-code rollback (cap, runner, test bookkeeping) and re-release at once; never wait for a reset. Full rules: "Smooth releases" in `AGENTS.md`.
 - **Done means the deploy run is green**: every `checks` group passed and `rollback` was skipped. Never report a release live before that. If it rolled back, say so with the failing check, and release nothing else until that is fixed.
 - When a change alters behaviour a check asserts, update the check in the same PR.
 

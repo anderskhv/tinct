@@ -216,6 +216,12 @@ jobs:
         run: node scripts/check-byob-entry.mjs
         env:
           BYOB_ARTIFACTS: artifacts/byob
+      # Owner's iPhone, 30 Dec 2026: a refused link's reason and Cancel lay over "Featured" and the covers.
+      - name: Verify Add your own on a phone keeps a failed link's reason and Cancel on its own sheet (Chromium and WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.library == 'true' }}
+        run: node scripts/check-add-own-phone-error.mjs
+        env:
+          ADD_OWN_PHONE_SHOTS: artifacts/add-own-phone
       - name: Verify private pasted books and long archive clipboard text
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.library == 'true' }}
         run: node scripts/check-shared-reader-paste.mjs
@@ -223,6 +229,12 @@ jobs:
           SHARED_PASTE_DIST: dist
           PASTE_DEFAULT_ON: '0'
           PASTE_SCREENSHOT_DIR: artifacts/paste
+      # Anders's iPhone, 30 Dec 2026: leaving a book goes straight to the library (no book closing on the way); the library
+      # is never white (its first paint, closing search); search covers the library with the keyboard up; the opening's
+      # picture of the search shows its field as it is. 393 × 852, Chromium and WebKit.
+      - name: Verify the phone's way into a book from search and straight back to the library
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && needs.changes.outputs.library == 'true' }}
+        run: node scripts/check-phone-library-open-close.mjs --out artifacts/phone-library-open-close
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         if: always()
@@ -237,6 +249,8 @@ jobs:
             app/artifacts/continue-after-turns
             app/artifacts/paste
             app/artifacts/compare-pair-kept
+            app/artifacts/add-own-phone
+            app/artifacts/phone-library-open-close
 
   profile-flow-sql:
     needs: changes
@@ -354,6 +368,9 @@ jobs:
       - name: Verify native PDF selection stays on source ink
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
         run: node src/lab/sharedReader/pdf/pdfOriginalSelection.browser.mjs
+      - name: Verify a PDF page's own height coming in late leaves the reader where they are
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
+        run: node src/lab/sharedReader/pdf/pdfPageHeight.browser.mjs
       - name: Verify PDF format conversion preserves the source place
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
         env:
@@ -970,6 +987,12 @@ jobs:
       - name: 'The phone AI card holds its gestures: the document never scrolls, the page behind never moves (Chromium, WebKit)'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-phone-sheet-holds-page.mjs
+      # Anders, 30 Dec 2026, iPhone: after a follow-up in an Explain sheet the field stood mid-sheet, answer text under it
+      # (the sheet's foot, 24px plus the home-bar safe area, was covered only 24px deep). The field stays at the foot and
+      # nothing is drawn under it while the follow-up streams, after it, scrolled either way and with the keyboard up.
+      - name: 'The phone AI sheet keeps its follow-up field at its foot, nothing drawn under it (Explain, follow-up streaming)'
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        run: node scripts/check-new-reader-sheet-ask-pinned.mjs
       # Wait, then rise (Anders, 18 Dec 2026: "not a fan of the load icon at the bottom of cards and then the cards
       # springing up"): with every AI answer held back 2.5 s, no card stands on the phone or the spread while it waits,
       # the wait shows on what was pressed, the card then has one height in every frame of its first second, calling it
@@ -1233,9 +1256,18 @@ jobs:
       - name: A book tapped on the shelf saves the place from the first page read, and reopens there (Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-shelf-place.mjs
+      - name: A book taken off the shelf opens as a new book from the library and links, /reader does not continue it; Contents and Notebook keep what was read (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-removed-book-starts-fresh.mjs
       - name: On a phone the own book read last opens first; one read on another device is offered, never jumped to (Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-own-book-first-phone.mjs
+      # Anders, 30 Dec 2026, on the desktop: "the bible also doesnt open on the edition picker but straight on genesis 1".
+      # The Bible tapped on the shelf lands on its title page with the version picker after Book mode's board swings open,
+      # as Frankenstein does; a returning reader reopens the place read. 1440 × 900, Chromium and WebKit.
+      - name: The Bible opens from the shelf on its title page with the version picker, as every book does (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-new-reader-bible-opening.mjs
       - name: Refresh keeps the title and first two turns on phone and desktop
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-first-refresh.mjs
