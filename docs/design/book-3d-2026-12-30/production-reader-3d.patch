@@ -170,7 +170,7 @@ index 53964d1567..583c8bf145 100644
      }
    }
 diff --git a/app/scripts/stamp-sw-app-shell.cjs b/app/scripts/stamp-sw-app-shell.cjs
-index 4af8f23267..e9c97ded43 100644
+index 4af8f23267..6a6dea63f9 100644
 --- a/app/scripts/stamp-sw-app-shell.cjs
 +++ b/app/scripts/stamp-sw-app-shell.cjs
 @@ -69,10 +69,13 @@ const sortedUrls = [...urls].sort()
@@ -179,7 +179,7 @@ index 4af8f23267..e9c97ded43 100644
  // offline, never downloaded at install.
 +// The 3D book (src/lab/newReader/book3d/) is in neither list: off unless a device asked for it, and 150 KB gzipped that
 +// the worker's install would download for everyone. Offline it comes from the browser's own cache, or the flat book stays.
-+const OWN_REQUEST_ONLY = /^(?:attach|NrBook3dRows)-[\w-]+\.(?:js|css)$/
++const OWN_REQUEST_ONLY = /^(?:attach|NrBook3dRows|book3dStart|book3dSettings)-[\w-]+\.(?:js|css)$/
  const assetsDir = path.join(dist, 'assets')
  const lazyUrls = fs.existsSync(assetsDir)
    ? fs.readdirSync(assetsDir)
@@ -189,7 +189,7 @@ index 4af8f23267..e9c97ded43 100644
      .filter(url => !urls.has(url))
      .sort()
 diff --git a/app/src/lab/LabApp.tsx b/app/src/lab/LabApp.tsx
-index 4c3dfdaaa1..1c345f97ce 100644
+index 4c3dfdaaa1..9b10a55dd4 100644
 --- a/app/src/lab/LabApp.tsx
 +++ b/app/src/lab/LabApp.tsx
 @@ -1,3 +1,4 @@
@@ -485,7 +485,7 @@ index 4c3dfdaaa1..1c345f97ce 100644
      },
      onNote: (box: DOMRect) => openChapterNoteRef.current(number, box),
 +    note: highlightsApi.chapterNotes.find(note => note.chapterNumber === number)?.note ?? '',
-+    onSaveNote: book3dOn() ? (note: string) => highlightsApi.setChapterNote(number, note) : undefined,
++    onSaveNote: book3dOn() ? (note: string, more?: boolean) => highlightsApi.setChapterNote(number, note, { undoable: !more }) : undefined,
      onReview: () => handleSuperMenuSelect('notebook'),
      onRead: (id: string) => {
        // Use the ordinary library handoff. Do not write a position or manufacture a place for a suggestion.
@@ -537,7 +537,7 @@ index 4c3dfdaaa1..1c345f97ce 100644
                aligned rows themselves lie in one grid across both pages (production's is-aligned-compare). */}
            {nrSpreadLeaves && nr && nrLayout === 'compare' && <nr.NrCompareRegions />}
 -          {nrClosingSpread && <button type="button" className="nr-end-previous" aria-label={ui('nr.end.return')}
-+          {nrEndOnRight && book3dOn() && nrOpening && <nrOpening.NrEndLeaf key={book.bookId} note={nrFinish(book.chapterNumber).note} onSave={note => highlightsApi.setChapterNote(book.chapterNumber, note)} />}
++          {nrEndOnRight && book3dOn() && nrOpening && <nrOpening.NrEndLeaf key={book.bookId} note={nrFinish(book.chapterNumber).note} onSave={(note, more) => highlightsApi.setChapterNote(book.chapterNumber, note, { undoable: !more })} />}
 +          {nrClosingSpread && !book3dOn() && <button type="button" className="nr-end-previous" aria-label={ui('nr.end.return')}
              onClick={() => setNrEndOpen(false)}>←</button>}
            {nrEndShown && !showPhoneChrome && nrEndPage}
@@ -1124,13 +1124,13 @@ index 47723c6990..e9adc7937b 100644
  /* "AI narration · Loomings": small caps; the chapter in the ribbon's ink (measurements: ain8, dt8, ttl). */
 diff --git a/app/src/lab/newReader/book3d/NrBook3dRows.tsx b/app/src/lab/newReader/book3d/NrBook3dRows.tsx
 new file mode 100644
-index 0000000000..f2c81f980f
+index 0000000000..e61a39b6f0
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/NrBook3dRows.tsx
 @@ -0,0 +1,41 @@
 +/** The 3D book's rows in Aa, drawn with Aa's own parts: the table, the light and where it comes from under Theme, the tilt in Advanced. */
 +import type { ReactNode } from 'react'
-+import { BOOK_LIGHTS, BOOK_TABLES, chooseTable, setBook3d, tableOf, useBook3d } from './settings'
++import { BOOK_LIGHTS, BOOK_TABLES, chooseTable, setBook3d, tableOf, useBook3d } from './book3dSettings'
 +import './rows.css'
 +
 +const Label = ({ children }: { children: string }) => <p className="nr-s-label" data-testid="nr-settings-label">{children}</p>
@@ -1171,10 +1171,10 @@ index 0000000000..f2c81f980f
 +}
 diff --git a/app/src/lab/newReader/book3d/attach.ts b/app/src/lab/newReader/book3d/attach.ts
 new file mode 100644
-index 0000000000..9335607e23
+index 0000000000..aa5a1a9ce6
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/attach.ts
-@@ -0,0 +1,988 @@
+@@ -0,0 +1,1013 @@
 +/**
 + * Puts the 3D book (stage.ts) under the reader's Book mode in place of the photographed one. The reader itself is not
 + * changed: its pages are laid out, turned, marked, read aloud and saved by the same code, on the same elements. Here
@@ -1201,7 +1201,7 @@ index 0000000000..9335607e23
 +import { coverArtSrc } from '../../../../public/lab/book-cover.js'
 +import { book3dForced, book3dGivesUp, book3dStands, setFlatPage } from '../../book3dSeam'
 +import { paintPage, type PageBox, type Sign } from './print'
-+import { book3dDark, book3dSettings, onBook3d, setBook3d, tableOf } from './settings'
++import { book3dDark, book3dSettings, onBook3d, setBook3d, tableOf } from './book3dSettings'
 +import { thickness } from './shape'
 +import { createStage, MAX_ZOOM, TILT, TURN, type Stage } from './stage'
 +const leatherGrain = new URL('../realism/leather-grain.webp', import.meta.url).href
@@ -1324,6 +1324,9 @@ index 0000000000..9335607e23
 +const uses = new Map<Texture, number>()
 +const flying = { has: (t: Texture) => uses.has(t), add: (t: Texture) => uses.set(t, (uses.get(t) ?? 0) + 1), delete: (t: Texture) => { const n = (uses.get(t) ?? 1) - 1; if (n > 0) uses.set(t, n); else uses.delete(t) }, clear: () => uses.clear() }
 +let clock = 0
++/** A canvas no longer needed gives its room back at once: Safari counts every one of them, and would only let go of it later. */
++const empty = (c?: HTMLCanvasElement | null) => { if (c) c.width = c.height = 0 }
++const drop = (t?: CanvasTexture | null) => { if (t) { t.dispose(); empty(t.image as HTMLCanvasElement) } }
 +const ofTexture = (t: Texture) => pictures.find(p => p.texture === t)
 +const used = (p: Picture) => flying.has(p.texture) || stage!.showing(0) === p.texture || stage!.showing(1) === p.texture || stage!.was(0) === p.texture || stage!.was(1) === p.texture
 +/** Pictures of a zoomed page are large: only those in use are kept, and one or two of the ordinary size to draw the next on. */
@@ -1331,7 +1334,7 @@ index 0000000000..9335607e23
 +  let spare = 2
 +  for (const p of [...pictures].sort((a, b) => b.at - a.at)) {
 +    if (used(p) || (p.k < 3.2 && spare-- > 0)) continue
-+    p.texture.dispose(); p.canvas.width = p.canvas.height = 0; pictures.splice(pictures.indexOf(p), 1)
++    drop(p.texture); pictures.splice(pictures.indexOf(p), 1)
 +  }
 +}
 +function free(): Picture {
@@ -1410,7 +1413,7 @@ index 0000000000..9335607e23
 +}
 +// ---- What is behind a page ------------------------------------------------------------------------------------------------
 +/** The other sides of pages seen since the reader began, small, by the words of the page they are behind: what a leaf had on its back stays there when it lies. */
-+const backs = new Map<string, CanvasTexture>()
++const backs = new Map<string, CanvasTexture>(), BACKS = matchMedia('(pointer: coarse)').matches ? 6 : 12
 +const nameOf = (words: string) => words.replace(/\s+/g, '') + boxes![1].width
 +function small(from: CanvasImageSource, mirrored: boolean, alpha = 1) {
 +  const canvas = document.createElement('canvas'), { width, height } = boxes![1]
@@ -1425,12 +1428,13 @@ index 0000000000..9335607e23
 +}
 +function keepBack(words: string, texture: CanvasTexture) {
 +  const name = nameOf(words)
-+  backs.get(name)?.dispose(); backs.delete(name); backs.set(name, texture)
-+  for (const [old, t] of backs) { if (backs.size <= 12) break; if (old === behindNow[0] || old === behindNow[1]) continue; t.dispose(); backs.delete(old) }
++  if (behindNow.includes(name)) backs.get(name)?.dispose(); else drop(backs.get(name))
++  backs.delete(name); backs.set(name, texture)
++  for (const [old, t] of backs) { if (backs.size <= BACKS) break; if (old === behindNow[0] || old === behindNow[1]) continue; drop(t); backs.delete(old) }
 +}
 +const behindNow = ['', '']
 +/** The title page, as the back of the blank page beside the first. */
-+let titleBack: CanvasTexture | null = null, /** The book's last page, as the back of the one beside The End. */ endBack: CanvasTexture | null = null
++let titleBack: CanvasTexture | null = null, /** The book's last page, as the back of the one beside The End. */ endBack: CanvasTexture | null = null, backsOf = ''
 +function setBehind(sd: Side) {
 +  const words = textOf(sd), name = nameOf(words)
 +  behindNow[sd] = name
@@ -1485,6 +1489,7 @@ index 0000000000..9335607e23
 +  flat++
 +  try {
 +  if (stands = survey()) {
++    if (backsOf !== root!.dataset.bookId) { backsOf = root!.dataset.bookId ?? ''; titleBack?.dispose(); endBack?.dispose(); titleBack = endBack = null } // another book's
 +    const wrap = wrapOf()!.getBoundingClientRect(), W = window.innerWidth, Hh = window.innerHeight
 +    const beside = wrap.right > W - 140 ? 48 : 12 // a docked chat keeps its room
 +    const chat = root!.hasAttribute('data-nr-chat-dock') // its bar stays: the book stands under it
@@ -1585,7 +1590,7 @@ index 0000000000..9335607e23
 +  const front = root!.querySelector<HTMLElement>('.nr-front')
 +  return !!wrapOf() && (landing() || !(front && front.getClientRects().length))
 +}
-+let losses = 0, warmed: Promise<void> | null = null
++let losses: number[] = [], warmed: Promise<void> | null = null
 +/** The stage, and its canvas where the book will be: over the page while the reader is still being made, else in the reader. */
 +function open(early = false) {
 +  if (stage) {
@@ -1594,8 +1599,8 @@ index 0000000000..9335607e23
 +  }
 +  try {
 +    canvas = document.createElement('canvas'); canvas.className = `nr-b3-stage${early ? ' is-early' : ''}`; canvas.setAttribute('aria-hidden', 'true'); (early ? document.body : root!).prepend(canvas)
-+    // A tablet takes the drawing away from a page behind others: it is made again when the page is seen. Lost over and over, or broken, it is not.
-+    stage = createStage(canvas, { moved: look, furled, calm: CALM, anyway: book3dForced(), lost: error => { if (error || ++losses > 3) fail(error); else { leave(); window.setTimeout(later, 300) } } })
++    // A tablet takes the drawing away from a page behind others: it is made again when the page is seen. Lost four times within a minute, or broken, it is not.
++    stage = createStage(canvas, { moved: look, furled, calm: CALM, anyway: book3dForced(), lost: error => { const t = performance.now(); losses = [...losses.filter(at => t - at < 60000), t]; if (error || losses.length > 3) fail(error); else { leave(); window.setTimeout(later, 300) } } })
 +    warmed = stage.warm()
 +    void makePaper().then(() => { stage?.paperMade(); paperTile(url => root?.style.setProperty('--nr-b3-paper-tile', `url(${url})`)) }, fail)
 +    fitButton = Object.assign(document.createElement('button'), { className: 'nr-b3-fit', type: 'button', textContent: 'Whole book', hidden: true })
@@ -1634,13 +1639,25 @@ index 0000000000..9335607e23
 +}
 +/** From the library: the book is seen where its cover stood on the shelf, and leant in to (see `flyIn`). */
 +let landed: Promise<void> | null = null
-+/** The library holds the reader ready behind it (`data-book3d-arrive` on <html>), and says with `nr-book3d-arrive` when a book is taken: from where its cover stands, or none for a scroll. */
-+if (document.documentElement.dataset.book3dArrive !== undefined) landed = new Promise<void>(there => window.addEventListener('nr-book3d-arrive', e => {
-+  const { rect, bookId } = (e as CustomEvent<{ rect?: Shelf; bookId: string }>).detail
++type Arrival = { rect?: Shelf | null; bookId?: string }
++/**
++ * What opens the book for the reader holds it shut (`data-book3d-arrive` on <html>) and says with `nr-book3d-arrive` that a book is
++ * taken: from where its cover stands, or none for a scroll. Said before this file was there, it is in `window.nrBook3dArrival`.
++ * `data-book3d-arrive="now"`: the book is on its way already, so it is waited for three seconds, and then opened where it lies.
++ */
++const held = document.documentElement.dataset.book3dArrive
++if (held !== undefined) landed = new Promise<void>(there => { let come = false; const take = ({ rect, bookId }: Arrival) => {
++  if (come) return
++  come = true
 +  delete document.documentElement.dataset.book3dArrive
 +  const ready = async () => { for (let i = 0; i < 200 && !dead && !(on || rolled); i++) await new Promise(next => window.setTimeout(next, 40)) }
 +  void ready().then(() => rect && on ? flyIn(rect, bookId) : undefined).catch(() => {}).then(() => there())
-+}, { once: true }))
++}
++  const said = (window as { nrBook3dArrival?: Arrival }).nrBook3dArrival
++  if (said) { take(said); return }
++  window.addEventListener('nr-book3d-arrive', e => take((e as CustomEvent<Arrival>).detail ?? {}), { once: true })
++  if (held === 'now') window.setTimeout(take, 3000, {})
++})
 +let everStood = false
 +function arrive(shut: boolean) {
 +  const opens = shut || !!landed || (!everStood && !CALM && opensNow())
@@ -1660,12 +1677,14 @@ index 0000000000..9335607e23
 +  if (swapping) return swapping
 +  const words = rolled ? sheetWords() : null, was = still(false, ' is-was'), table = still(true, ' is-table')
 +  if (was && words) { const x = was.getContext('2d')!; x.globalCompositeOperation = night() ? 'lighten' : 'multiply'; x.drawImage(words, 0, 0, was.width, was.height) }
++  empty(words)
 +  swapping = [table, was]
 +  hold(swapping); root!.setAttribute('data-nr-b3-lays', 'wait')
 +  window.clearTimeout(swapOver); swapOver = window.setTimeout(unswap, 2500) // nothing came of it
 +  return swapping
 +}
-+function unswap() { window.clearTimeout(swapOver); for (const c of swapping ?? []) c?.remove(); swapping = null; root?.removeAttribute('data-nr-b3-lays') }
++const lift = (c: Still) => { c?.remove(); empty(c) }
++function unswap() { window.clearTimeout(swapOver); for (const c of swapping ?? []) lift(c); swapping = null; root?.removeAttribute('data-nr-b3-lays') }
 +/** The words now seen of the scroll: they are the reader's own, not the stage's. */
 +function sheetWords(): HTMLCanvasElement | null {
 +  const window_ = scroller()?.querySelector<HTMLElement>('.continuous-reader-window')
@@ -1688,7 +1707,7 @@ index 0000000000..9335607e23
 +  }
 +}
 +function fadeFrom(all: Still[] | null) {
-+  for (const c of all ?? []) if (c) { c.style.animationPlayState = ''; window.setTimeout(() => c.remove(), 420) }
++  for (const c of all ?? []) if (c) { c.style.animationPlayState = ''; window.setTimeout(lift, 420, c) }
 +  if (all && all === swapping) { swapping = null; window.clearTimeout(swapOver); root!.setAttribute('data-nr-b3-lays', 'in'); window.setTimeout(() => { if (!swapping) root?.removeAttribute('data-nr-b3-lays') }, 420) }
 +}
 +/** The book, or the scroll, is there: the reader is seen. */
@@ -1696,7 +1715,7 @@ index 0000000000..9335607e23
 +  if (from !== swapping || !from) root!.setAttribute('data-nr-b3-comes', '') // the bar stays through a change of layout
 +  const standing = stage
 +  void Promise.all([warmed, on && stage?.shut ? covered : null]).then(() => requestAnimationFrame(() => {
-+    if (!stage || stage !== standing || !(on || rolled)) { for (const c of from ?? []) c?.remove(); if (from === swapping) unswap(); return }
++    if (!stage || stage !== standing || !(on || rolled)) { for (const c of from ?? []) lift(c); if (from === swapping) unswap(); return }
 +    mood(); if (on) look()
 +    book3dStands()
 +    fadeFrom(from)
@@ -1786,7 +1805,9 @@ index 0000000000..9335607e23
 +function leafOver(forward: boolean, change: () => void) {
 +  const S = stage!, foldSide: Side = forward ? 1 : 0, heldSide: Side = forward ? 0 : 1, front = S.showing(foldSide), held = S.showing(heldSide)
 +  for (const x of root!.querySelectorAll<HTMLElement>('.nr-card:is(.is-page, .is-spread) [data-testid="nr-card-close"]')) x.click() // a card goes with its page, as on every other turn
-+  S.clear(forward); flying.add(front); flying.add(held)
++  S.clear(forward)
++  if (CALM) { change(); flatly(() => { survey(); show(true) }); quiet(); later(); return Promise.resolve() } // as every other turn with Reduce Motion: no leaf goes over
++  flying.add(front); flying.add(held)
 +  change()
 +  flatly(() => { survey(); show(true) })
 +  const under = S.showing(foldSide), back = S.showing(heldSide)
@@ -1832,17 +1853,17 @@ index 0000000000..9335607e23
 +  if (!on && !stage) return
 +  unswap()
 +  on = rolled = false; seen.clear(); coverOf = ''; opening = null; furled(-1, -1)
-+  if (root) { delete root.dataset.nrB3; for (const name of ['data-nr-b3-near', 'data-nr-b3-turn', 'data-nr-b3-table', 'data-nr-b3-light']) root.removeAttribute(name) }
++  if (root) { delete root.dataset.nrB3; for (const name of ['data-nr-b3-near', 'data-nr-b3-turn', 'data-nr-b3-table', 'data-nr-b3-light', 'data-nr-b3-comes', 'data-nr-b3-came']) root.removeAttribute(name) }
 +  for (const { el } of placed) { el.style.transform = ''; el.style.transformOrigin = '' }
 +  // A turn cut short: its copies lie in the reader's layer, unseen under the book, until the turn's time is over.
 +  if (stage?.airborne) for (const copy of mountedOn?.children ?? []) (copy as HTMLElement).style.visibility = 'hidden'
 +  const was = stage
 +  placed = []; mountedOn = null; stage = null
 +  fitButton?.remove(); try { was?.dispose() } catch { /* its picture is gone already */ } canvas?.remove(); canvas = null
-+  for (const p of pictures) p.texture.dispose()
++  for (const p of pictures) { p.again = null; drop(p.texture) }
 +  pictures.length = 0; flying.clear()
-+  for (const t of backs.values()) t.dispose()
-+  backs.clear(); titleBack?.dispose(); endBack?.dispose(); titleBack = endBack = null; spots.clear(); glasses = []; marble?.texture.dispose(); marble = null
++  for (const t of backs.values()) drop(t)
++  backs.clear(); drop(titleBack); drop(endBack); titleBack = endBack = null; spots.clear(); glasses = []; marble?.texture.dispose(); marble = null
 +  tellMoved()
 +}
 +/** A longer book is a thicker one. */
@@ -2111,7 +2132,11 @@ index 0000000000..9335607e23
 +const inWord = (node: Node) => (node instanceof Element ? node : node.parentElement)?.closest('.lab-hearing-word')
 +function watch() {
 +  const found = document.querySelector<HTMLElement>('.lab[data-new-reader="1"]')
-+  if (!found) { window.setTimeout(watch, 120); return }
++  if (!found) {
++    // A page without the new reader (a reader's PDF, an error before it) keeps nothing of the stage.
++    if (stage && document.documentElement.dataset.book3dWait === undefined) leave()
++    window.setTimeout(watch, 120); return
++  }
 +  root = found
 +  root.addEventListener('click', e => { if (rolled && e.target instanceof Element && e.target.closest('[data-option="two-page"], [data-option="compare"]:not([aria-disabled])')) swap() }, true)
 +  new MutationObserver(records => {
@@ -2165,10 +2190,10 @@ index 0000000000..9335607e23
 +Object.assign(window, { __book3d: { get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, get placed() { return placed }, get boxes() { return boxes }, flatly, flyIn, leafOver, set: setBook3d } })
 diff --git a/app/src/lab/newReader/book3d/book3d.css b/app/src/lab/newReader/book3d/book3d.css
 new file mode 100644
-index 0000000000..1b705feedb
+index 0000000000..0749b2f67b
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/book3d.css
-@@ -0,0 +1,269 @@
+@@ -0,0 +1,270 @@
 +/* The 3D book under the reader's own page. The page's words, marks and places stay the reader's; only their ink is drawn by the book. */
 +.nr-b3-stage { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 +.lab[data-nr-b3] .nr-b3-stage { opacity: 1; }
@@ -2360,7 +2385,8 @@ index 0000000000..1b705feedb
 +[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-card[data-nr-b3-lies] { transform: var(--nr-b3-lies) !important; transform-origin: 0 0 !important; }
 +
 +/* Before the reader is laid out the table is there already, over the page; the book is then put on it (attach.ts). */
-+.nr-b3-stage.is-early { z-index: 2147482000; opacity: 1; animation: nr-b3-in .22s ease-out both; }
++/* The table before the reader is there: only while it is waited for (book3dSeam.ts), so that it never stays over a page without the book. */
++[data-book3d-wait] .nr-b3-stage.is-early { z-index: 2147482000; opacity: 1; animation: nr-b3-in .22s ease-out both; }
 +.nr-b3-still { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; animation: nr-b3-out .34s ease-in-out both; }
 +.nr-b3-still.is-early { z-index: 2147482001; }
 +/* From the book to the scroll and back: what lay there goes, then what comes is laid on the same table with its words. */
@@ -2438,6 +2464,144 @@ index 0000000000..1b705feedb
 +[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card[data-slip] > .nr-ask { margin-top: 8px; }
 +/* From words to the page opposite: the line under them goes on to the card. */
 +[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card > .nr-card-thread { position: absolute; height: 1px; background: var(--nr-ink); opacity: .42; pointer-events: none; }
+diff --git a/app/src/lab/newReader/book3d/book3dSettings.ts b/app/src/lab/newReader/book3d/book3dSettings.ts
+new file mode 100644
+index 0000000000..f5c9f73a3d
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/book3dSettings.ts
+@@ -0,0 +1,42 @@
++/** What a reader chooses about the 3D book: kept on this device, changed in Aa. */
++import { useSyncExternalStore } from 'react'
++
++export const BOOK_TABLES = [
++  { id: 'linen', name: 'Linen', swatch: '#d3ccbf' }, { id: 'oak', name: 'Oak', swatch: '#c9a878' }, { id: 'walnut', name: 'Walnut', swatch: '#5b3621' },
++  { id: 'marble', name: 'Marble', swatch: '#dedcd8' }, { id: 'slate', name: 'Slate', swatch: '#3f444a' },
++] as const
++export const BOOK_LIGHTS = [{ id: 'window', name: 'Window' }, { id: 'lamp', name: 'Evening lamp' }] as const
++export type BookTable = typeof BOOK_TABLES[number]['id']
++export type BookLight = typeof BOOK_LIGHTS[number]['id']
++/** tilt: degrees, below 0 leaning away; turn: below 0 seen from the left. side: −1…1, where the light stands from its usual place. */
++/** darkTable: the table under the dark theme, so that both go dark together; chosen on its own. */
++export interface Book3dSettings { table: BookTable; darkTable: BookTable; light: BookLight; side: number; tilt: number; turn: number }
++export const BOOK3D_DEFAULTS: Book3dSettings = { table: 'oak', darkTable: 'slate', light: 'window', side: 0, tilt: 3, turn: 0 }
++
++const KEY = 'tinct:book3d'
++const read = (): Book3dSettings => {
++  try {
++    const kept = JSON.parse(window.localStorage.getItem(KEY) ?? '{}') as Partial<Book3dSettings>
++    return {
++      table: BOOK_TABLES.some(t => t.id === kept.table) ? kept.table! : BOOK3D_DEFAULTS.table, darkTable: BOOK_TABLES.some(t => t.id === kept.darkTable) ? kept.darkTable! : BOOK3D_DEFAULTS.darkTable, light: BOOK_LIGHTS.some(l => l.id === kept.light) ? kept.light! : BOOK3D_DEFAULTS.light,
++      side: Number.isFinite(kept.side) ? kept.side! : BOOK3D_DEFAULTS.side, tilt: Number.isFinite(kept.tilt) ? kept.tilt! : BOOK3D_DEFAULTS.tilt, turn: Number.isFinite(kept.turn) ? kept.turn! : BOOK3D_DEFAULTS.turn,
++    }
++  } catch { return BOOK3D_DEFAULTS }
++}
++let now: Book3dSettings | null = null, saving = 0
++const told = new Set<() => void>()
++export const book3dSettings = (): Book3dSettings => now ??= read()
++export function setBook3d(change: Partial<Book3dSettings>) {
++  now = { ...book3dSettings(), ...change }
++  for (const tell of told) tell()
++  window.clearTimeout(saving)
++  saving = window.setTimeout(() => { try { window.localStorage.setItem(KEY, JSON.stringify(now)) } catch { /* this page only */ } }, 250)
++}
++let dark = false
++/** Told by the book when the theme changes (attach.ts), and by Aa as it is drawn. */
++export function book3dDark(is: boolean) { if (is !== dark) { dark = is; now = { ...book3dSettings() }; for (const tell of told) tell() } }
++/** The table that is out: each of light and dark keeps its own. */
++export const tableOf = (s: Book3dSettings, night = dark): BookTable => night ? s.darkTable : s.table
++export const chooseTable = (table: BookTable) => setBook3d(dark ? { darkTable: table } : { table })
++export const onBook3d = (tell: () => void) => { told.add(tell); return () => { told.delete(tell) } }
++export const useBook3d = () => useSyncExternalStore(onBook3d, book3dSettings)
+diff --git a/app/src/lab/newReader/book3d/book3dStart.newReader.test.ts b/app/src/lab/newReader/book3d/book3dStart.newReader.test.ts
+new file mode 100644
+index 0000000000..d491c4976f
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/book3dStart.newReader.test.ts
+@@ -0,0 +1,55 @@
++// @vitest-environment jsdom
++import { beforeEach, expect, it, vi } from 'vitest'
++
++// The 3D book is fetched beside the reader, and a reader that cannot have it goes on without.
++const book = vi.fn((): object => ({}))
++
++beforeEach(() => {
++  vi.resetModules(); book.mockReset(); book.mockReturnValue({})
++  vi.doMock('./attach', () => book()) // for each test anew: a mock once made is kept through resetModules
++  localStorage.setItem('tinct:book3d-on', '1'); delete document.documentElement.dataset.book3dWait
++  document.documentElement.dataset.book3d = ''
++  document.body.innerHTML = '<div class="lab" data-nr-layout="spread"></div>'
++})
++const lab = () => document.querySelector<HTMLElement>('.lab')!
++const pause = () => new Promise(done => setTimeout(done, 350))
++
++it('is fetched beside the reader, the flat book unseen until it stands', async () => {
++  await import('./book3dStart')
++  await vi.waitFor(() => expect(book).toHaveBeenCalledTimes(1))
++  expect(document.documentElement.dataset.book3dWait).toBe('')
++  const { book3dStands } = await import('../../book3dSeam')
++  book3dStands()
++  expect(document.documentElement.dataset.book3dWait).toBeUndefined()
++})
++
++it('is never fetched for a phone', async () => {
++  lab().dataset.nrLayout = 'phone'; lab().dataset.readerReady = 'true'
++  await import('./book3dStart')
++  await pause()
++  expect(book).not.toHaveBeenCalled()
++})
++
++it('leaves the flat reader, laid out for its own page and not loaded again, where the file is missing', async () => {
++  book.mockImplementation(() => { throw new Error('404') })
++  const { readerRecoveryCount } = await import('../../newReaderSeam'), { book3dOn } = await import('../../book3dSeam')
++  const before = readerRecoveryCount(), resized = vi.fn()
++  window.addEventListener('resize', resized)
++  expect(book3dOn()).toBe(true)
++  lab().dataset.readerReady = 'true'
++  await import('./book3dStart')
++  await vi.waitFor(() => expect(book3dOn()).toBe(false))
++  expect(document.documentElement.dataset.book3d).toBeUndefined()
++  expect(document.documentElement.dataset.book3dWait).toBeUndefined()
++  expect(readerRecoveryCount()).toBe(before + 1)
++  expect(resized).toHaveBeenCalled()
++})
++
++it('does not keep a reader\'s own book waiting: a PDF has no 3D book', async () => {
++  history.replaceState(null, '', '/reader?userBook=ab12')
++  try {
++    await import('./book3dStart')
++    await vi.waitFor(() => expect(book).toHaveBeenCalledTimes(1))
++    expect(document.documentElement.dataset.book3dWait).toBeUndefined()
++  } finally { history.replaceState(null, '', '/') }
++})
+diff --git a/app/src/lab/newReader/book3d/book3dStart.ts b/app/src/lab/newReader/book3d/book3dStart.ts
+new file mode 100644
+index 0000000000..b17ee2bb67
+--- /dev/null
++++ b/app/src/lab/newReader/book3d/book3dStart.ts
+@@ -0,0 +1,23 @@
++/**
++ * Fetches the 3D book (attach.ts) beside the reader itself, so that it is the first book you see; attach.ts stands it once
++ * the reader has settled. Until then the flat book is kept unseen under the table's own colour (core/styles.css). A window
++ * laid out as a phone waits until its layout says otherwise. It is an extra: where it cannot be fetched the flat book is
++ * there, and the page is not loaded again for it.
++ */
++import { book3dGivesUp, book3dWaits } from '../../book3dSeam'
++import { countHandledFailure } from '../../newReaderSeam'
++
++const wide = () => !!document.querySelector('.lab[data-nr-layout]:not([data-nr-layout="phone"])') || (!document.querySelector('.lab[data-nr-layout]') && window.innerWidth >= 900)
++const load = () => import('./attach').catch(() => null).then(book => {
++  if (book) return
++  countHandledFailure()
++  book3dGivesUp()
++})
++
++// A reader's own book may be a PDF, which has no such book: its page is not kept waiting.
++const own = new URLSearchParams(window.location.search).has('userBook')
++if (wide()) { if (!own) book3dWaits(); void load() }
++else {
++  const watch = new MutationObserver(() => { if (wide()) { watch.disconnect(); void load() } })
++  watch.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-nr-layout'] })
++}
 diff --git a/app/src/lab/newReader/book3d/glsl.ts b/app/src/lab/newReader/book3d/glsl.ts
 new file mode 100644
 index 0000000000..7d1a5e0743
@@ -2657,10 +2821,10 @@ index 0000000000..8ba0302cc0
 +export const leatherFor = (bookId: string) => leatherCoverForBook(bookId, '', '').top
 diff --git a/app/src/lab/newReader/book3d/paper.ts b/app/src/lab/newReader/book3d/paper.ts
 new file mode 100644
-index 0000000000..f102e1a5d6
+index 0000000000..f7944c31f2
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/paper.ts
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,73 @@
 +/**
 + * A sheet of book paper, made once: how high it stands at each spot (green), and what lies in it (red: fibres and the
 + * odd fleck, grey where there is nothing). It repeats without a seam. The shader lays it along the sheet itself, a
@@ -2707,7 +2871,8 @@ index 0000000000..f102e1a5d6
 +    }
 +    return x
 +  }
-+  const felt = strands(5200, 34, 2.2, () => (rnd() < 0.5 ? 'rgb(255 255 255 / 13%)' : 'rgb(0 0 0 / 13%)'), '#808080').getImageData(0, 0, N, N).data
++  const fibres = strands(5200, 34, 2.2, () => (rnd() < 0.5 ? 'rgb(255 255 255 / 13%)' : 'rgb(0 0 0 / 13%)'), '#808080'), felt = fibres.getImageData(0, 0, N, N).data
++  fibres.canvas.width = fibres.canvas.height = 0 // its room given back at once
 +  await pause()
 +  const inIt = strands(150, 26, 1.1, () => `rgb(${rnd() < 0.7 ? '70 52 34' : '255 255 255'} / ${10 + rnd() * 20}%)`, '#808080')
 +  for (let k = 0; k < 190; k++) { inIt.fillStyle = `rgb(60 44 28 / ${12 + rnd() * 26}%)`; inIt.beginPath(); inIt.ellipse(4 + rnd() * (N - 8), 4 + rnd() * (N - 8), 0.7 + rnd() * 1.2, 0.6 + rnd() * 0.8, rnd() * 3, 0, 7); inIt.fill() }
@@ -2731,7 +2896,7 @@ index 0000000000..f102e1a5d6
 +    d[m] = v > 0 ? 255 : 58; d[m + 1] = v > 0 ? 255 : 46; d[m + 2] = v > 0 ? 255 : 32; d[m + 3] = Math.min(120, Math.abs(v) * (v > 0 ? 1.4 : 1))
 +  }
 +  x.putImageData(out, 0, 0)
-+  canvas.toBlob(blob => { if (blob) ready(tile = URL.createObjectURL(blob)) }, 'image/webp', .82) // by its address: Safari writes only PNG, too long for a style value
++  canvas.toBlob(blob => { canvas.width = canvas.height = 0; if (blob) ready(tile = URL.createObjectURL(blob)) }, 'image/webp', .82) // by its address: Safari writes only PNG, too long for a style value
 +}
 diff --git a/app/src/lab/newReader/book3d/print.ts b/app/src/lab/newReader/book3d/print.ts
 new file mode 100644
@@ -2944,54 +3109,6 @@ index 0000000000..3b8d4bc645
 +.nr-b3-light.is-on { border-color: var(--nr-accent, #1f4a5c); box-shadow: inset 0 0 0 .5px var(--nr-accent, #1f4a5c); }
 +:is(.nr-b3-table, .nr-b3-light):focus-visible { outline: 2px solid var(--nr-accent, #1f4a5c); outline-offset: 2px; }
 +[data-new-reader="1"] .nr-b3-value.nr-b3-value { width: 62px; white-space: nowrap; }
-diff --git a/app/src/lab/newReader/book3d/settings.ts b/app/src/lab/newReader/book3d/settings.ts
-new file mode 100644
-index 0000000000..f5c9f73a3d
---- /dev/null
-+++ b/app/src/lab/newReader/book3d/settings.ts
-@@ -0,0 +1,42 @@
-+/** What a reader chooses about the 3D book: kept on this device, changed in Aa. */
-+import { useSyncExternalStore } from 'react'
-+
-+export const BOOK_TABLES = [
-+  { id: 'linen', name: 'Linen', swatch: '#d3ccbf' }, { id: 'oak', name: 'Oak', swatch: '#c9a878' }, { id: 'walnut', name: 'Walnut', swatch: '#5b3621' },
-+  { id: 'marble', name: 'Marble', swatch: '#dedcd8' }, { id: 'slate', name: 'Slate', swatch: '#3f444a' },
-+] as const
-+export const BOOK_LIGHTS = [{ id: 'window', name: 'Window' }, { id: 'lamp', name: 'Evening lamp' }] as const
-+export type BookTable = typeof BOOK_TABLES[number]['id']
-+export type BookLight = typeof BOOK_LIGHTS[number]['id']
-+/** tilt: degrees, below 0 leaning away; turn: below 0 seen from the left. side: −1…1, where the light stands from its usual place. */
-+/** darkTable: the table under the dark theme, so that both go dark together; chosen on its own. */
-+export interface Book3dSettings { table: BookTable; darkTable: BookTable; light: BookLight; side: number; tilt: number; turn: number }
-+export const BOOK3D_DEFAULTS: Book3dSettings = { table: 'oak', darkTable: 'slate', light: 'window', side: 0, tilt: 3, turn: 0 }
-+
-+const KEY = 'tinct:book3d'
-+const read = (): Book3dSettings => {
-+  try {
-+    const kept = JSON.parse(window.localStorage.getItem(KEY) ?? '{}') as Partial<Book3dSettings>
-+    return {
-+      table: BOOK_TABLES.some(t => t.id === kept.table) ? kept.table! : BOOK3D_DEFAULTS.table, darkTable: BOOK_TABLES.some(t => t.id === kept.darkTable) ? kept.darkTable! : BOOK3D_DEFAULTS.darkTable, light: BOOK_LIGHTS.some(l => l.id === kept.light) ? kept.light! : BOOK3D_DEFAULTS.light,
-+      side: Number.isFinite(kept.side) ? kept.side! : BOOK3D_DEFAULTS.side, tilt: Number.isFinite(kept.tilt) ? kept.tilt! : BOOK3D_DEFAULTS.tilt, turn: Number.isFinite(kept.turn) ? kept.turn! : BOOK3D_DEFAULTS.turn,
-+    }
-+  } catch { return BOOK3D_DEFAULTS }
-+}
-+let now: Book3dSettings | null = null, saving = 0
-+const told = new Set<() => void>()
-+export const book3dSettings = (): Book3dSettings => now ??= read()
-+export function setBook3d(change: Partial<Book3dSettings>) {
-+  now = { ...book3dSettings(), ...change }
-+  for (const tell of told) tell()
-+  window.clearTimeout(saving)
-+  saving = window.setTimeout(() => { try { window.localStorage.setItem(KEY, JSON.stringify(now)) } catch { /* this page only */ } }, 250)
-+}
-+let dark = false
-+/** Told by the book when the theme changes (attach.ts), and by Aa as it is drawn. */
-+export function book3dDark(is: boolean) { if (is !== dark) { dark = is; now = { ...book3dSettings() }; for (const tell of told) tell() } }
-+/** The table that is out: each of light and dark keeps its own. */
-+export const tableOf = (s: Book3dSettings, night = dark): BookTable => night ? s.darkTable : s.table
-+export const chooseTable = (table: BookTable) => setBook3d(dark ? { darkTable: table } : { table })
-+export const onBook3d = (tell: () => void) => { told.add(tell); return () => { told.delete(tell) } }
-+export const useBook3d = () => useSyncExternalStore(onBook3d, book3dSettings)
 diff --git a/app/src/lab/newReader/book3d/shape.ts b/app/src/lab/newReader/book3d/shape.ts
 new file mode 100644
 index 0000000000..61f8fdea39
@@ -3107,7 +3224,7 @@ index 0000000000..61f8fdea39
 +}
 diff --git a/app/src/lab/newReader/book3d/stage.ts b/app/src/lab/newReader/book3d/stage.ts
 new file mode 100644
-index 0000000000..f350d82883
+index 0000000000..4189508e95
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/stage.ts
 @@ -0,0 +1,649 @@
@@ -3135,7 +3252,7 @@ index 0000000000..f350d82883
 +export type Light = 'window' | 'lamp'
 +/** Degrees: below 0 the head of the book leans away from you, above it comes toward you. */
 +export const TILT = [-24, 16] as const
-+/** The lean a book is first seen with (settings.ts, `tilt`). */
++/** The lean a book is first seen with (book3dSettings.ts, `tilt`). */
 +const REST = 3
 +/** Degrees: below 0 you look from the left, above from the right. */
 +export const TURN = [-22, 22] as const
@@ -3617,7 +3734,7 @@ index 0000000000..f350d82883
 +    paperMade() { const made = paperSheet(); if (made && sheet.image !== made) { sheet.dispose(); sheet.image = made; sheet.needsUpdate = true; wake() } },
 +    /** Every shader made ready ahead, off the page's own time where the browser can: the first picture of the book then comes at once. */
 +    warm: () => gl.compileAsync(scene, cam).then(() => {}, () => {}),
-+    cover(art: HTMLCanvasElement) { const t = new CanvasTexture(art); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; (front.material.uniforms.uMap.value as Texture | null)?.dispose(); front.material.uniforms.uMap.value = t; gl.initTexture(t); wake() },
++    cover(art: HTMLCanvasElement) { const t = new CanvasTexture(art); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; const old = front.material.uniforms.uMap.value as Texture | null; old?.dispose(); if (old?.image instanceof HTMLCanvasElement) old.image.width = old.image.height = 0; front.material.uniforms.uMap.value = t; gl.initTexture(t); wake() },
 +    get shut() { return motion.open.to < 1 || part.open < 1 }, get coverSize() { return { width: W + RIM - JOINT - 0.17, height: H + 2 * RIM - 0.17 } },
 +    /** The book opened or shut, or the scroll rolled out: at once, or in so many ms. */
 +    move(what: 'open' | 'furl' | 'near', to: number, ms: number) {
@@ -3760,87 +3877,8 @@ index 0000000000..f350d82883
 +/** Lifted, carried over, let down. */
 +const ease2 = (p: number) => { const e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2; return mix(p, e, 0.62) }
 +function onLine(L: Line, q: number) { const at = clamp(q), i = Math.max(1, S.findIndex(s => s >= at)), f = (at - S[i - 1]) / (S[i] - S[i - 1]); return [mix(L[i - 1][0], L[i][0], f), mix(L[i - 1][1], L[i][1], f)] as const }
-diff --git a/app/src/lab/newReader/book3d/start.newReader.test.ts b/app/src/lab/newReader/book3d/start.newReader.test.ts
-new file mode 100644
-index 0000000000..1aa7cbd4ce
---- /dev/null
-+++ b/app/src/lab/newReader/book3d/start.newReader.test.ts
-@@ -0,0 +1,46 @@
-+// @vitest-environment jsdom
-+import { beforeEach, expect, it, vi } from 'vitest'
-+
-+// The 3D book is fetched beside the reader, and a reader that cannot have it goes on without.
-+const book = vi.fn((): object => ({}))
-+
-+beforeEach(() => {
-+  vi.resetModules(); book.mockReset(); book.mockReturnValue({})
-+  vi.doMock('./attach', () => book()) // for each test anew: a mock once made is kept through resetModules
-+  localStorage.setItem('tinct:book3d-on', '1')
-+  document.documentElement.dataset.book3d = ''
-+  document.body.innerHTML = '<div class="lab" data-nr-layout="spread"></div>'
-+})
-+const lab = () => document.querySelector<HTMLElement>('.lab')!
-+const pause = () => new Promise(done => setTimeout(done, 350))
-+
-+it('is fetched beside the reader, the flat book unseen until it stands', async () => {
-+  await import('./start')
-+  await vi.waitFor(() => expect(book).toHaveBeenCalledTimes(1))
-+  expect(document.documentElement.dataset.book3dWait).toBe('')
-+  const { book3dStands } = await import('../../book3dSeam')
-+  book3dStands()
-+  expect(document.documentElement.dataset.book3dWait).toBeUndefined()
-+})
-+
-+it('is never fetched for a phone', async () => {
-+  lab().dataset.nrLayout = 'phone'; lab().dataset.readerReady = 'true'
-+  await import('./start')
-+  await pause()
-+  expect(book).not.toHaveBeenCalled()
-+})
-+
-+it('leaves the flat reader, laid out for its own page and not loaded again, where the file is missing', async () => {
-+  book.mockImplementation(() => { throw new Error('404') })
-+  const { readerRecoveryCount } = await import('../../newReaderSeam'), { book3dOn } = await import('../../book3dSeam')
-+  const before = readerRecoveryCount(), resized = vi.fn()
-+  window.addEventListener('resize', resized)
-+  expect(book3dOn()).toBe(true)
-+  lab().dataset.readerReady = 'true'
-+  await import('./start')
-+  await vi.waitFor(() => expect(book3dOn()).toBe(false))
-+  expect(document.documentElement.dataset.book3d).toBeUndefined()
-+  expect(document.documentElement.dataset.book3dWait).toBeUndefined()
-+  expect(readerRecoveryCount()).toBe(before + 1)
-+  expect(resized).toHaveBeenCalled()
-+})
-diff --git a/app/src/lab/newReader/book3d/start.ts b/app/src/lab/newReader/book3d/start.ts
-new file mode 100644
-index 0000000000..5978892f96
---- /dev/null
-+++ b/app/src/lab/newReader/book3d/start.ts
-@@ -0,0 +1,21 @@
-+/**
-+ * Fetches the 3D book (attach.ts) beside the reader itself, so that it is the first book you see; attach.ts stands it once
-+ * the reader has settled. Until then the flat book is kept unseen under the table's own colour (core/styles.css). A window
-+ * laid out as a phone waits until its layout says otherwise. It is an extra: where it cannot be fetched the flat book is
-+ * there, and the page is not loaded again for it.
-+ */
-+import { book3dGivesUp, book3dWaits } from '../../book3dSeam'
-+import { countHandledFailure } from '../../newReaderSeam'
-+
-+const wide = () => !!document.querySelector('.lab[data-nr-layout]:not([data-nr-layout="phone"])') || (!document.querySelector('.lab[data-nr-layout]') && window.innerWidth >= 900)
-+const load = () => import('./attach').catch(() => null).then(book => {
-+  if (book) return
-+  countHandledFailure()
-+  book3dGivesUp()
-+})
-+
-+if (wide()) { book3dWaits(); void load() }
-+else {
-+  const watch = new MutationObserver(() => { if (wide()) { watch.disconnect(); void load() } })
-+  watch.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-nr-layout'] })
-+}
 diff --git a/app/src/lab/newReader/core/NrHeader.tsx b/app/src/lab/newReader/core/NrHeader.tsx
-index e406c297eb..0f8faf27a7 100644
+index e406c297eb..f8a8cfc15c 100644
 --- a/app/src/lab/newReader/core/NrHeader.tsx
 +++ b/app/src/lab/newReader/core/NrHeader.tsx
 @@ -16,6 +16,7 @@
@@ -3895,7 +3933,7 @@ index e406c297eb..0f8faf27a7 100644
 +      if (!phone) {
 +        pressing.current = true
 +        // Over the 3D book the quiet bar is not seen at all: the touch that brings it does only that.
-+        revealOnly.current = shownQuiet && event.pointerType === 'touch' && layout !== 'phone' && book3dOn()
++        revealOnly.current = shownQuiet && event.pointerType === 'touch' && book3dOn()
 +        return
 +      }
        if (!shownQuiet) return
@@ -4154,32 +4192,35 @@ index f8ff6f7139..bc6c3fa933 100644
        return { strip, line: lineAt(cache.lines, y) }
 diff --git a/app/src/lab/newReader/opening/NrEndLeaf.tsx b/app/src/lab/newReader/opening/NrEndLeaf.tsx
 new file mode 100644
-index 0000000000..1d71298c39
+index 0000000000..3a7295bc7a
 --- /dev/null
 +++ b/app/src/lab/newReader/opening/NrEndLeaf.tsx
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,29 @@
 +/**
 + * The reader's last words on the book, written on the paper itself: on the blank page beside The End, or under it where the
 + * last words of the text stand beside. It is the final note the closed book asks for (NrFinished.tsx), the same note kept in the same place. Only with the 3D book.
 + */
-+import { useEffect, useState } from 'react'
++import { useEffect, useRef, useState } from 'react'
 +import { useReaderText } from '../../../i18n/useReaderCopy'
 +
-+export function NrEndLeaf({ note, onSave }: { note: string; onSave: (note: string) => void }) {
++/** Kept with every letter, as the reader's other notes are: the page may be left at any moment. `more`: the same writing goes on. */
++export function NrEndLeaf({ note, onSave }: { note: string; onSave: (note: string, more: boolean) => void }) {
 +  const t = useReaderText()
 +  const [draft, setDraft] = useState<string | null>(null)
-+  const keep = () => { if (draft !== null && draft.trim() !== note.trim()) onSave(draft.trim()); setDraft(null) }
++  const wrote = useRef(false)
++  const write = (text: string) => { setDraft(text); if (text.trim() !== (draft ?? note).trim()) { onSave(text.trim(), wrote.current); wrote.current = true } }
++  const rest = () => { setDraft(null); wrote.current = false }
 +  // Pressed anywhere on this page or on the bare paper of The End.
 +  useEffect(() => {
-+    const write = () => setDraft(now => now ?? note)
-+    window.addEventListener('nr-end-write', write)
-+    return () => window.removeEventListener('nr-end-write', write)
++    const begin = () => setDraft(now => now ?? note)
++    window.addEventListener('nr-end-write', begin)
++    return () => window.removeEventListener('nr-end-write', begin)
 +  }, [note])
 +  return <section className="nr-end-leaf" data-testid="nr-end-leaf" aria-label={t('nr.end.noteFinal')}
 +    onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
 +    onClick={event => { event.stopPropagation(); setDraft(now => now ?? note) }}>
 +    {draft === null ? note && <p>{note}</p>
-+      : <textarea autoFocus value={draft} aria-label={t('nr.end.noteFinal')} placeholder={t('nr.end.noteFinal')} onChange={event => setDraft(event.target.value)} onBlur={keep}
++      : <textarea autoFocus value={draft} aria-label={t('nr.end.noteFinal')} placeholder={t('nr.end.noteFinal')} onChange={event => write(event.target.value)} onBlur={rest}
 +        onFocus={event => event.target.setSelectionRange(event.target.value.length, event.target.value.length)}
 +        onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.blur() } }} />}
 +  </section>
@@ -4201,20 +4242,21 @@ index c6ac250444..cfde0bfeab 100644
      <div className="nr-end-hair" aria-hidden="true" />
      <button className="nr-end-close" type="button" aria-busy={!!active && !Finished && !active.failed}
 diff --git a/app/src/lab/newReader/opening/NrFinished.tsx b/app/src/lab/newReader/opening/NrFinished.tsx
-index d9a4e385c3..3a27f9ef02 100644
+index d9a4e385c3..4b652b35b3 100644
 --- a/app/src/lab/newReader/opening/NrFinished.tsx
 +++ b/app/src/lab/newReader/opening/NrFinished.tsx
-@@ -19,6 +19,9 @@ export interface FinishActions {
+@@ -19,6 +19,10 @@ export interface FinishActions {
    chapterTitle: (number: number) => string
    opened: () => Set<string>
    onNote: (box: DOMRect) => void
 +  /** The last chapter's note, and where it is kept: with these the final note is written here, not back in the book. */
 +  note?: string
-+  onSaveNote?: (note: string) => void
++  /** `more`: the same writing goes on. */
++  onSaveNote?: (note: string, more?: boolean) => void
    onReview: () => void
    onRead: (id: string) => boolean
    shelf: () => ReturnType<typeof readShelfChoices>
-@@ -46,10 +49,13 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
+@@ -46,10 +50,15 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
  }) {
    const t = useReaderText(), lang = useReaderLanguage()
    const ref = useRef<HTMLDialogElement>(null)
@@ -4225,11 +4267,13 @@ index d9a4e385c3..3a27f9ef02 100644
    const [failed, setFailed] = useState(false)
 +  const [draft, setDraft] = useState(actions.note ?? '')
 +  /** Kept however the page is left; nothing written changes nothing. */
++  const wrote = useRef(false)
++  const write = (text: string) => { setDraft(text); if (text.trim() !== draft.trim()) { actions.onSaveNote?.(text.trim(), wrote.current); wrote.current = true } } // with every letter: the page may be closed at any moment
 +  const keep = () => { if (view === 'note' && draft.trim() !== (actions.note ?? '').trim()) actions.onSaveNote?.(draft.trim()) }
    const [failedImage, setFailedImage] = useState('')
    const conversations = actions.chats()
    const recap = useMemo(() => finishRecap(source.bookId, conversations, actions.marks), [source.bookId, conversations, actions.marks])
-@@ -75,7 +81,7 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
+@@ -75,7 +84,7 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
      for (const row of ledger ?? []) if (row.read || row.listen) opened.add(row.bookId)
      return recommend(source.bookId, opened, lang, signals)
    }, [signals, pending, ledger, source.bookId, lang])
@@ -4238,7 +4282,7 @@ index d9a4e385c3..3a27f9ef02 100644
    useBackCloses(true, onDismiss)
    useBackCloses(view !== 'done', back)
    useLayoutEffect(() => {
-@@ -101,6 +107,7 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
+@@ -101,6 +110,7 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
      const key = (event: KeyboardEvent) => {
        if (!['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) ref.current?.setAttribute('data-keys', '')
        if (event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab') return
@@ -4246,18 +4290,18 @@ index d9a4e385c3..3a27f9ef02 100644
        if (['Escape', 'ArrowLeft', 'PageUp', 'k'].includes(event.key)) { event.preventDefault(); back() }
        event.stopImmediatePropagation()
      }
-@@ -139,6 +146,10 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
+@@ -139,6 +149,10 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
              </figure>
            })}
            <button type="button" onClick={openNotebook}>{t('nr.end.notebook')} →</button>
 +        </section> : view === 'note' ? <section className="nr-finish-note">
 +          <h2>{t('nr.end.noteFinal')}</h2>
-+          <textarea data-primary="" rows={7} dir="auto" autoComplete="off" aria-label={t('nr.end.noteFinal')} value={draft} onChange={e => setDraft(e.target.value)} />
++          <textarea data-primary="" rows={7} dir="auto" autoComplete="off" aria-label={t('nr.end.noteFinal')} value={draft} onChange={e => write(e.target.value)} />
 +          <button type="button" className="nr-finish-read" onClick={back}>{t('sheet.done')}</button>
          </section> : next && pick ? <>
            <p>{pick.reason}</p>
            <button type="button" data-primary="" className="nr-finish-read" onClick={() => setFailed(!actions.onRead(pick.bookId))}>{t('nr.end.read')}</button>
-@@ -150,11 +161,11 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
+@@ -150,11 +164,11 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
            <div className="nr-finish-reflect">
              {recap.moments.length ? <button type="button" onClick={() => setView('recap')}>{t('nr.end.recap')}</button>
                : (counts || figures.notes > 0 || figures.highlights > 0) && <button type="button" onClick={openNotebook}>{t('nr.end.review')}</button>}
@@ -4289,6 +4333,28 @@ index b93ded3853..bee31d152e 100644
              {editions.map(edition => <option key={edition.key} value={edition.key}>{edition.name}</option>)}
            </select> : editions.map(edition => <button key={edition.key} type="button" className={`nr-tp-pill${!props.both && edition.key === chosen ? ' is-on' : ''}${hover === edition.key && edition.key !== chosen ? ' is-hover' : ''}`}
              data-testid={id('nr-edition-pill')} aria-pressed={!props.both && edition.key === chosen} tabIndex={ids ? 0 : -1}
+diff --git a/app/src/lab/newReader/opening/endLeaf.newReader.test.tsx b/app/src/lab/newReader/opening/endLeaf.newReader.test.tsx
+new file mode 100644
+index 0000000000..5f2c42e839
+--- /dev/null
++++ b/app/src/lab/newReader/opening/endLeaf.newReader.test.tsx
+@@ -0,0 +1,16 @@
++// @vitest-environment jsdom
++import { cleanup, fireEvent, render, screen } from '@testing-library/react'
++import { afterEach, expect, it, vi } from 'vitest'
++import { NrEndLeaf } from './NrEndLeaf'
++
++afterEach(cleanup)
++
++it('the final note is kept while it is written, not only when it is left', () => {
++  const onSave = vi.fn(), leaf = render(<NrEndLeaf note="" onSave={onSave} />)
++  fireEvent.click(screen.getByTestId('nr-end-leaf'))
++  const field = screen.getByRole('textbox')
++  fireEvent.change(field, { target: { value: 'A' } })
++  fireEvent.change(field, { target: { value: 'At last' } })
++  leaf.unmount() // no blur: the tab is closed, the chapter changed
++  expect(onSave.mock.calls).toEqual([['A', false], ['At last', true]]) // one writing is one step to undo
++})
 diff --git a/app/src/lab/newReader/opening/finished.css b/app/src/lab/newReader/opening/finished.css
 index f5cb2cddd1..258ca1f9a8 100644
 --- a/app/src/lab/newReader/opening/finished.css
@@ -4330,7 +4396,7 @@ index 7704c81966..83371a380c 100644
  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-book {
    position: absolute;
 diff --git a/app/src/lab/newReader/panels/NrSettings.tsx b/app/src/lab/newReader/panels/NrSettings.tsx
-index 932a6cafc6..ea410335d9 100644
+index 932a6cafc6..ad4662ffbe 100644
 --- a/app/src/lab/newReader/panels/NrSettings.tsx
 +++ b/app/src/lab/newReader/panels/NrSettings.tsx
 @@ -5,7 +5,7 @@
@@ -4362,7 +4428,7 @@ index 932a6cafc6..ea410335d9 100644
    const compareBlocked = props.compareUnavailable
 +  // A tablet upright offers no layouts, but its Scroll lies on the table too.
 +  const book3d = !phone && (props.readerLayout ? props.readerLayout.active === 'two-page' || props.readerLayout.active === 'margin' : typeof document !== 'undefined' && document.querySelector('.lab[data-nr-b3]') !== null) && book3dOn()
-+  const restore = () => { if (book3d) void import('../book3d/settings').then(own => own.setBook3d(own.BOOK3D_DEFAULTS)).catch(() => {}); onPrefs(restoreLabAppearance(prefs)) }
++  const restore = () => { if (book3d) void import('../book3d/book3dSettings').then(own => own.setBook3d(own.BOOK3D_DEFAULTS)).catch(() => {}); onPrefs(restoreLabAppearance(prefs)) }
    // ── Appearance ─────────────────────────────────────────────────────────────────────────────────────────────────
    const appearance = <>
      {props.readerLayout && !phone && <>
@@ -4518,7 +4584,7 @@ index 99399347da..4204410852 100644
    mounted.layers.splice(0).forEach(layer => layer.remove())
    if (!root.isConnected || !mounted.runs.length) return
 diff --git a/app/src/main.tsx b/app/src/main.tsx
-index e79ac654d7..8940d71872 100644
+index e79ac654d7..1fa8c8b912 100644
 --- a/app/src/main.tsx
 +++ b/app/src/main.tsx
 @@ -38,6 +38,7 @@ import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnable
@@ -4538,14 +4604,14 @@ index e79ac654d7..8940d71872 100644
 +  if (isEink) book3dGivesUp()
 +  else {
 +    document.documentElement.dataset.book3d = ''
-+    void import('./lab/newReader/book3d/start').catch(book3dGivesUp)
++    void import('./lab/newReader/book3d/book3dStart').catch(book3dGivesUp)
 +  }
 +}
  // The head script marks <html> before the first paint; the native app has no head script.
  if (newReader) document.documentElement.setAttribute('data-new-reader', '1')
  // Its face (newReaderSeam.ts), requested at once and awaited before the first render, so today's face never paints first.
 diff --git a/app/src/scripts.readerWarmList.test.ts b/app/src/scripts.readerWarmList.test.ts
-index 55929dccd8..3fb66d4532 100644
+index 55929dccd8..9b34d3afa7 100644
 --- a/app/src/scripts.readerWarmList.test.ts
 +++ b/app/src/scripts.readerWarmList.test.ts
 @@ -20,6 +20,17 @@ describe('the reader files the library warms (scripts/readerWarmList.ts)', () =>
@@ -4555,9 +4621,9 @@ index 55929dccd8..3fb66d4532 100644
 +  it('leaves out the 3D book, whoever imports it, and everything only it needs', () => {
 +    const with3d = {
 +      ...bundle,
-+      'assets/index-A.js': { ...bundle['assets/index-A.js'], dynamicImports: ['assets/nr-C.js', 'assets/start-J.js'] },
++      'assets/index-A.js': { ...bundle['assets/index-A.js'], dynamicImports: ['assets/nr-C.js', 'assets/book3dStart-J.js'] },
 +      'assets/nr-C.js': { ...bundle['assets/nr-C.js'], dynamicImports: ['assets/later-F.js', 'assets/rows-L.js'] },
-+      'assets/start-J.js': chunk('assets/start-J.js', { moduleIds: ['/app/src/lab/newReader/book3d/start.ts'], dynamicImports: ['assets/attach-K.js'] }),
++      'assets/book3dStart-J.js': chunk('assets/book3dStart-J.js', { moduleIds: ['/app/src/lab/newReader/book3d/book3dStart.ts'], dynamicImports: ['assets/attach-K.js'] }),
 +      'assets/attach-K.js': chunk('assets/attach-K.js', { moduleIds: ['/app/node_modules/three/build/three.module.js', '/app/src/lab/newReader/book3d/attach.ts'], viteMetadata: { importedCss: new Set(['assets/attach-K.css']) } }),
 +      'assets/rows-L.js': chunk('assets/rows-L.js', { moduleIds: ['/app/src/lab/newReader/book3d/NrBook3dRows.tsx'] }),
 +    }
@@ -4584,14 +4650,14 @@ index a9280fa034..72e7f738e9 100644
 +  })
  })
 diff --git a/app/src/services/storage.ts b/app/src/services/storage.ts
-index 6f2b455b43..b2a88c94d9 100644
+index 6f2b455b43..73839a0a30 100644
 --- a/app/src/services/storage.ts
 +++ b/app/src/services/storage.ts
 @@ -105,6 +105,10 @@ const PRESERVED_KEYS: ReadonlySet<string> = new Set([
    // a property of the device, not of the reader, so signing out keeps it.
    // Added 2026-12-08 (docs/design/reader-redesign/build/FLAG.md).
    'tinct:new-reader',
-+  // The 3D book's switch and its table, light and tilt (`?book3d=1`, lab/book3dSeam.ts, newReader/book3d/settings.ts):
++  // The 3D book's switch and its table, light and tilt (`?book3d=1`, lab/book3dSeam.ts, newReader/book3d/book3dSettings.ts):
 +  // properties of the device, not of the reader, so signing out keeps them. Added 2026-12-31.
 +  'tinct:book3d-on',
 +  'tinct:book3d',
@@ -4600,10 +4666,10 @@ index 6f2b455b43..b2a88c94d9 100644
  /**
 diff --git a/app/src/utils/serviceWorkerBook3d.test.ts b/app/src/utils/serviceWorkerBook3d.test.ts
 new file mode 100644
-index 0000000000..0a2e7efd6f
+index 0000000000..59c46bab44
 --- /dev/null
 +++ b/app/src/utils/serviceWorkerBook3d.test.ts
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,38 @@
 +import { execFileSync } from 'node:child_process'
 +import fs from 'node:fs'
 +import os from 'node:os'
@@ -4619,11 +4685,13 @@ index 0000000000..0a2e7efd6f
 +const onDemand = (source: string) => [...source.matchAll(/import\('(?:\.|\.\.\/book3d)\/([\w-]+)'\)/g)].map(match => match[1])
 +
 +it('the service worker never downloads the 3D book ahead: its bundles are in neither of its lists', () => {
-+  const stage = onDemand(read('src/lab/newReader/book3d/start.ts'))
-+  const rows = onDemand(read('src/lab/newReader/panels/NrSettings.tsx')).filter(name => name !== 'settings')
++  const start = [...read('src/main.tsx').matchAll(/import\('\.\/lab\/newReader\/book3d\/([\w-]+)'\)/g)].map(match => match[1])
++  expect(start).toHaveLength(1)
++  const stage = onDemand(read(`src/lab/newReader/book3d/${start[0]}.ts`))
++  const rows = onDemand(read('src/lab/newReader/panels/NrSettings.tsx'))
 +  expect(stage).toHaveLength(1)
-+  expect(rows).toHaveLength(1)
-+  const own = [...stage, ...rows].flatMap(name => [`${name}-AbCd_f12.js`, `${name}-AbCd_f12.css`])
++  expect(rows.length).toBeGreaterThan(1)
++  const own = [...start, ...stage, ...rows].flatMap(name => [`${name}-AbCd_f12.js`, `${name}-AbCd_f12.css`])
 +
 +  root = fs.mkdtempSync(path.join(os.tmpdir(), 'tinct-sw-'))
 +  fs.mkdirSync(path.join(root, 'scripts'))

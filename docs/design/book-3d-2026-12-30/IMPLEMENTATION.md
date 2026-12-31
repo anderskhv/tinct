@@ -1,6 +1,6 @@
 # Shipping the 3D reader
 
-31 Dec 2026, round 12. Nothing here is merged or deployed. The code is `production-reader-3d.patch`, against main at `8a0da31b81` (#1268); the pull request text is `PR-BODY.md`.
+31 Dec 2026, round 12 and the first outside review. Nothing here is merged or deployed. The code is `production-reader-3d.patch`, against main at `8a0da31b81` (#1268); the pull request text is `PR-BODY.md`.
 
 ## Start here
 Anders approved the design on 31 Dec 2026 and asked for it to be implemented. Approved: the look, menu style 1, cards way 1, the three.js dependency, and preparing the release. **The merge and "on for everyone" are his to say.**
@@ -14,21 +14,25 @@ Anders approved the design on 31 Dec 2026 and asked for it to be implemented. Ap
 The reference is the try page, https://claude.ai/artifact/2DbempvJoVzaUVB9YN4MCg (private to Anders), and the pictures in this folder. If something looks different in the app, the try page is right.
 
 ### Connecting the library
-On the try page the 3D book itself is what lifts off the shelf; no flat cover flies. In the app the library still flies its own flat book (`opening/openingRun.ts`, `delight/flyController.ts`) and the 3D book then stands open. What the 3D side offers:
+On the try page the 3D book itself is what lifts off the shelf; no flat cover flies. In the app the library still flies its own flat book and the 3D book then stands open.
+
+**The app is not the try page here.** On the try page shelf and reader are one document. In the app the library writes a hand-off record (`tinct:desk-shelf` and the opening record) and *goes* to `/reader`; the reader's own head script (`opening/openingRun.ts`) then draws the shelf's cover where it stood. So `openingRun.ts` is the one that hands over; `library_2/app.js` only has to leave its own flight out. The 3D file is fetched later than that script runs.
 
 | Step | Who | What |
 |---|---|---|
-| 1 | library | sets `data-book3d-arrive` on `<html>` before the reader loads: the 3D book waits, shut and unseen |
-| 2 | library | on the press, and once the reader is there: `nr-book3d-arrive`, `detail: { bookId, rect }`. `rect` is the cover's box on the screen; `null` for a scroll |
-| 3 | 3D book | draws itself exactly at `rect`, then sends `nr-book3d-lies` |
-| 4 | library | fades out over .24 s, and does not fly anything |
+| 0 | `library_2/app.js`, on the press | where 3D will run (the same test as step 1), it does not fly its leather book (`leather-book.js`, `delight` in the record) but goes at once, with the cover's `rect` in the record |
+| 1 | `openingRun.ts`, at once | decides whether 3D will run here (`book3dOn()`, not phone, not e-ink, WebGL 2). If not: today's flight, unchanged |
+| 2 | same | draws frame 0 (the cover at its place on the shelf) and does not start its flight. Sets `data-book3d-arrive="now"` on `<html>` and `window.nrBook3dArrival = { bookId, rect }`; `rect` is the cover's box in this window, `null` for a scroll |
+| 3 | 3D book | reads that when its file is there, draws itself exactly at `rect`, sends `nr-book3d-lies` |
+| 4 | `openingRun.ts` | fades its overlay over .24 s. For a scroll there is no `nr-book3d-lies`: fade once `.lab[data-nr-b3]` is there |
 | 5 | 3D book | comes in, opens, and rests on the title page or the reader's page |
 
-- For a scroll there is no `nr-book3d-lies`: fade once `.lab[data-nr-b3]` is there, and send the event 240 ms after the fade starts.
-- The try page does this in some twenty lines (`try-page/try-shim.js`, `showShelf`): it waits at most 9 s, then fades anyway.
-- Where 3D cannot run (phone, e-ink, no WebGL 2, switched off, download failed) the library's present flight must stay as it is. Decide this before the press, not after.
-- #1268 reworked the present flight's landing. The patch merges with it and its tests pass, but with 3D on the two openings have not been watched together in the app.
+- **Neither side may wait for ever.** The 3D book opens where it lies if nothing was said three seconds after its file came. `openingRun.ts` must have its own limit too: no `nr-book3d-lies` after 4 s (`OPENING_GIVE_UP_MS` is the present one), or `data-book3d` gone from `<html>` (3D gave up): fade anyway.
+- A page that holds the reader ready behind its shelf, as the try page does, sets `data-book3d-arrive` without a value and sends the event `nr-book3d-arrive`; then there is no limit.
+- `opening/openingRun.ts` writes no place and no preference; keep it so.
 - The shelf cover should be the cover as the 3D book draws it (leather, gold frame), or the hand-over shows a change of picture.
+- There is no sound in the opening, on either side.
+- To test: desktop and iPad, Book and Scroll, 3D on and off, and with `attach-*.js` slow and blocked. A separate pull request, still off by default.
 
 ## In one line
 Release it switched off, try it on tinct.app with `?book3d=1`, then switch it on for everyone in a second, separate release.
@@ -97,14 +101,29 @@ Not built. Example: today is Genesis 1-3, then Psalm 46, and you see where you a
 ## Other open pull requests
 [#1183](https://github.com/anderskhv/tinct/pull/1183) and [#1184](https://github.com/anderskhv/tinct/pull/1184) already conflict with main and touch the same reader area: after this.
 
+## The first outside review (Neon, on b7e0c87df7)
+Nine findings, all right, all fixed in this patch. Its reviewer read the code and ran the unit tests; Astra's and Fable's reports are still to come.
+
+| Finding | Now |
+|---|---|
+| Blocker: the early table could stay over a PDF or a page without the reader | seen only while the reader is waited for; a reader's own book does not wait; the stage is let go |
+| The bar stayed unseen and dead when 3D failed while the book opened | cleared with the rest; all 7 of its buttons can be pressed after such a failure |
+| The final note was lost on a reload while writing | kept with every letter, one step to undo; the closed book's note too, which had the same fault |
+| Canvases kept their room after use | given back at once; on touch 6 backs of pages are kept, not 12 |
+| The library plan was written for one document; a missed event held the book shut | rewritten above; the event is not missed, and waited for 3 s at most |
+| Four context losses in a tab's life ended 3D | four within a minute |
+| The title page and The End turned a leaf with Reduce Motion | they change at once |
+| Two small 3D files were downloaded for everyone | none (`book3dStart`, `book3dSettings`; the test reads the names from the code) |
+| Another book's title page could show through | let go with its book |
+
 ## What was tested
-**Round 12 code, with main at #1268:** build and bundle check pass; unit tests 11,847 passed, 0 failed; phone unchanged. Looked at in Chromium: openings, turns and switches frame by frame, both books, dark, Scroll, Compare, cards on either page and with follow-ups. **The release checks in the table below have not been rerun since round 7**, so rerun all of them.
+**After the review, with main at #1268:** build and bundle check pass; unit tests 11,849 passed, 0 failed; phone unchanged. Looked at in Chromium: openings, turns and switches frame by frame, both books, dark, Scroll, Compare, cards on either page and with follow-ups. **The release checks in the table below have not been rerun since round 7**, so rerun all of them.
 
 "Final code" is main with R8, plus ours. All browser checks ran in Chromium only.
 
 | Area | Result |
 |---|---|
-| Final code: unit tests | 11,833 passed, 0 failed |
+| Before the review: unit tests | 11,833 passed, 0 failed |
 | Final code: build, bundle check | pass |
 | Final code, release checks with 3D off: s1, off, panels, marking, chat-dock, margin-feedback, soft-leaf, audio, opening, Bible opening, Danish edition, picture comparison S2 | pass |
 | Final code: page order over seven kinds of turning | no wrong page |
@@ -123,7 +142,7 @@ Not built. Example: today is Genesis 1-3, then Psalm 46, and you see where you a
 | | Main | Ours |
 |---|---|---|
 | Before ready, 3D off | 1,006.9 KB gzip | +1.2 KB |
-| 3D code downloaded while off | 0 | 0 (was 156 KB) |
+| 3D code downloaded while off | 0 | 0 (was 156 KB; two small files, 7 KB, until the review) |
 | Extra before ready (limit 120 KB, report only) | 120.1 | 120.4 |
 | Ready against the old reader (limit x1.10, report only) | x1.271 | x1.302 |
 
