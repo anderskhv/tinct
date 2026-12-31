@@ -5,7 +5,9 @@ import { checkFetch } from './lib/internalTraffic.cjs'
 // Report only (Anders, 29 Dec 2026; DECISIONS.md): the share picture, the app icon and the manifest are the exact files
 // expected. A page that does not answer still fails.
 import { softCheck } from './lib/reportOnly.cjs'
-const origin='https://tinct.app'
+// Pages are fetched from the deployed Worker (TINCT_ORIGIN: production, or the staging rehearsal before it); the
+// social image they name is always on the public host.
+const origin=(process.env.TINCT_ORIGIN||'https://tinct.app').replace(/\/+$/,''), PUBLIC='https://tinct.app'
 const results=[]
 for(const [path,image] of [
  ['/', '/brand/20261125/share-tinct-1200x630.jpg'],
@@ -18,7 +20,7 @@ for(const [path,image] of [
  const html=await response.text()
  const passed=[
   softCheck((html.match(/property="og:image"/g)||[]).length===1,'Brand: '+path+' has one social image'),
-  softCheck(html.includes('content="'+origin+image+'"'),'Brand: '+path+' uses its public brand card',image),
+  softCheck(html.includes('content="'+PUBLIC+image+'"'),'Brand: '+path+' uses its public brand card',image),
   softCheck(html.includes('href="/brand/20260921/apple-touch-icon.png"'),'Brand: '+path+' install icon'),
   softCheck(html.includes('href="/brand/manifest.webmanifest"'),'Brand: '+path+' manifest'),
  ].every(Boolean)

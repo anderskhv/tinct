@@ -107,5 +107,61 @@
   "triggers": {
     // 09:00 lifecycle emails; 03:17 retention cleanup (src/worker/routes/retention.ts RETENTION_CRON).
     "crons": ["0 9 * * *", "17 3 * * *", "*/10 * * * *"]
+  },
+  // The staging rehearsal (Anders, 30 Dec 2026; AGENTS.md "Deploy flow"): `npm run deploy:staging` deploys the exact
+  // dist/ that production will get to the Worker `tinct-staging` (https://tinct-staging.<subdomain>.workers.dev, never
+  // indexed: src/worker/lib/workersDev.ts), and every acceptance group runs there before production is touched.
+  // Its own Durable Objects (migrations are inherited), its own rate-limit KV (provisioned by Wrangler on the first
+  // deploy) and its own private-file bucket, so check pools and limits never mix with production's; it shares the
+  // public recordings (tinct-audio) and Supabase, as production's checks do. Only test accounts are ever signed in
+  // (src/worker/lib/staging.ts). No cron (no lifecycle email, no retention run: production's own do that), and spend
+  // ceilings far below production's, as only checks use it. Bindings and vars are not inherited by a Wrangler
+  // environment, so they are repeated here; src/stagingConfig.test.ts keeps them equal to production's except for the
+  // differences it names.
+  "env": {
+    "staging": {
+      "name": "tinct-staging",
+      "workers_dev": true,
+      "preview_urls": false,
+      "version_metadata": { "binding": "CF_VERSION_METADATA" },
+      "triggers": { "crons": [] },
+      "vars": {
+        "NARRATION_PILOT": "1",
+        "NARRATION_PROVIDER": "grok",
+        "NARRATION_DAILY_BYTES": "100000",
+        "NARRATION_MONTHLY_BYTES": "1000000",
+        "OWN_BOOK_NARRATION": "1",
+        "OWN_PDF_OCR": "1",
+        "OWN_PDF_OCR_MONTHLY_PAGES": "1500",
+        "OWN_PDF_OCR_TRIAL_MONTHLY_PAGES": "300",
+        "OWN_PDF_OCR_MONTHLY_USD": "6",
+        "OWN_PDF_OCR_GLOBAL_MONTHLY_USD": "1",
+        "OCR_MAX_PAGES": "1000",
+        "GUEST_AI_DAILY_CENTS": "100",
+        "TRY_AI_DAILY_CENTS": "50",
+        "PUBLIC_BOOK_MODERN_EDITIONS": "1",
+        "MODERN_EDITION_MONTHLY_USD": "1",
+        "PUBLIC_BOOK_PAINTED_COVERS": "1",
+        "SOCIAL_READING_TIME": "1",
+        "SOCIAL_PROFILES": "1",
+        "SOCIAL_PHOTO_UPLOADS": "1",
+        "SOCIAL_FRIENDS": "1",
+        "LIFECYCLE_EMAILS": "0",
+        "LIFECYCLE_TRIAL_NOTICES": "0",
+        "LIFECYCLE_ALLOWED_TEMPLATES": "",
+        "LIFECYCLE_ANNOUNCE": "",
+        "LIFECYCLE_OWNER_TEST": "",
+        "TINCT_STAGING": "1",
+        "OWN_BOOK_NARRATION_GLOBAL_MONTHLY_USD": "1"
+      },
+      "kv_namespaces": [
+        { "binding": "RATE_LIMIT" }
+      ],
+      "r2_buckets": [
+        { "binding": "AUDIO_BUCKET", "bucket_name": "tinct-audio" },
+        { "binding": "USER_BOOKS", "bucket_name": "tinct-user-books-staging" }
+      ],
+      "durable_objects": {"bindings": [{"name": "READER_POSITION", "class_name": "ReaderPositionCoordinator"}, {"name": "NARRATION_COORDINATOR", "class_name": "NarrationCoordinator"}, {"name": "RECAP_PREPARATION", "class_name": "RecapPreparationCoordinator"}, {"name": "USAGE_COORDINATOR", "class_name": "UsageCoordinator"}, {"name": "SHARE_STORE", "class_name": "ShareStore"}, {"name": "OWN_OCR", "class_name": "OwnOcrCoordinator"}]}
+    }
   }
 }

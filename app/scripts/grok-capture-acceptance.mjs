@@ -5,8 +5,9 @@ import path from 'node:path'
 import assert from 'node:assert/strict'
 import { markInternal } from './lib/internalTraffic.cjs'
 
-const origin='https://tinct.app', output='artifacts/voice-capture'
 const live=process.env.READER_LIVE==='1'
+// Live: the deployed Worker at TINCT_ORIGIN (production, or the staging rehearsal before it).
+const origin=live?(process.env.TINCT_ORIGIN||'https://tinct.app').replace(/\/+$/,''):'https://tinct.app', output='artifacts/voice-capture'
 await fs.mkdir(output,{recursive:true})
 const browser=await markInternal(await chromium.launch({headless:true,args:[
   '--mute-audio','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream',

@@ -414,7 +414,9 @@ describe('owner test of the trial-ending notice', () => {
 
   it('with the production switches (wrangler.jsonc), sends exactly one email: trial-ending to the single admin; the logged new-design test and every reader get nothing', async () => {
     const wrangler = fs.readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8')
-    const vars = Object.fromEntries([...wrangler.matchAll(/"(LIFECYCLE_[A-Z_]+)": "([^"]*)"/g)].map(m => [m[1], m[2]]))
+    // Production's own vars (top level): env.staging repeats them with no owner test (stagingRehearsal.test.ts).
+    const production: Record<string, string> = JSON.parse(wrangler.replace(/^\s*\/\/.*$/gm, '')).vars
+    const vars = Object.fromEntries(Object.entries(production).filter(([name]) => name.startsWith('LIFECYCLE_')))
     expect(vars).toMatchObject({ LIFECYCLE_EMAILS: '0', LIFECYCLE_TRIAL_NOTICES: '0', LIFECYCLE_ALLOWED_TEMPLATES: '', LIFECYCLE_ANNOUNCE: '' })
     expect(vars.LIFECYCLE_OWNER_TEST.split(',').map((v: string) => v.trim())).toContain('trial-ending')
     expect(LIFECYCLE_TEST_GATE).toBe(true)
