@@ -121,6 +121,17 @@ See [IMPLEMENTATION.md](IMPLEMENTATION.md) for how it ships.
 - **Dark** starts with the slate table. Light and dark each remember their own choice.
 - Checked: the reader's 488 unit tests, 25 seam and start tests, build, bundle check, and by eye with software drawing. Not run: the long release checks, Safari, a real iPad.
 
+### Round 10: the end, the gaps and the page numbers (31 Dec 2026)
+
+- **The End** is a leaf of the book. It is turned to after the leaves still in the air, and back from by edge, key or swipe; the ← is gone. Where the last words stand on a left page, The End is already on the right one. Press the blank paper there to write: it is the existing final note (the last chapter's note), kept where it always was.
+- **Scroll** unrolls only when a book is opened as a scroll, not on the reader's switch from Book.
+- **Chapters in Scroll** are cut apart by 9 px of table (`uCuts` in the sheet's shader, `GAP` in `attach.ts`, the same figures in `book3d.css`).
+- **The book is larger**, mostly downwards: it no longer leaves room for the progress line.
+- **Progress** is told by a page's number: press it for "15 · 7% of book", again for the chapter; four seconds later it is a number again. Scroll has the same numbers, small, at the sheet's edge where the book would turn (`core/NrScrollPages.tsx`), and Contents in Scroll follows them.
+- **Try page only:** every AI card has sample text (`shim.js`), and says so.
+
+Checked: `src/lab/newReader` 488 tests, build, bundle check, phone check, and by eye the turn to The End at three window sizes, a note there, the gap, the numbers, the switch without unrolling. The patch merges without conflict into main at `50e1c65cea`. Not run: the long release checks, Safari, a real iPad, an ordinary graphics card.
+
 ### Round 9: one book from shelf to title page, larger cards (31 Dec 2026)
 
 - **Opening.** No flat cover flies any more. The 3D book itself is seen where its cover stood on the shelf, the view leans in to it, and it opens; the view backs off while the cover swings so that it stays in the window. `nr-book3d-lies` tells the library when it may fade.

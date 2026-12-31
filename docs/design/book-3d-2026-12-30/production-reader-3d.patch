@@ -189,7 +189,7 @@ index 4af8f23267..e9c97ded43 100644
      .filter(url => !urls.has(url))
      .sort()
 diff --git a/app/src/lab/LabApp.tsx b/app/src/lab/LabApp.tsx
-index 4bf89306dc..bace031a90 100644
+index 4bf89306dc..8e41f14e65 100644
 --- a/app/src/lab/LabApp.tsx
 +++ b/app/src/lab/LabApp.tsx
 @@ -1,3 +1,4 @@
@@ -197,7 +197,42 @@ index 4bf89306dc..bace031a90 100644
  import { pageLocation } from './readerFrame'
  import { readingChatTurns, readingChatFocusTurn, freshAskConversation, freshAskTurns, type FreshAsk } from './readingChatTurns'
  import { useReadingScrollActivity } from './sharedReader/useReadingScrollActivity'
-@@ -6116,6 +6117,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -5294,6 +5295,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+   /** The phone: back from a biblical book's chapter 1 first page shows the book's title page, a page of its own (16 Dec 2026). */
+   const nrHalfBackRef = useRef<(() => boolean) | null>(null)
+   const nrTurnPastEndRef = useRef<(() => boolean) | null>(null)
++  const nrTurnEndRef = useRef<(on: boolean) => void>(() => {})
++  const nrEndBackRef = useRef<(() => void) | null>(null)
+   const [carriedEnding, setCarriedEnding] = useState<{
+     bookId: string; editionKey: string; targetChapter: number; layoutKey: string; width: number; height: number;
+     title: string; chapterNumber: number; paragraphs: string[]; page: ChapterHearingPage; previousAnchor: {paragraphIndex:number;wordIndex:number} | null;
+@@ -5659,12 +5662,25 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     return weights.map(chapter => ({ number: chapter.number, paragraphCount: paragraphs.get(chapter.number),
+       wordCount: known ? chapter.wordCount : Math.max(1, paragraphs.get(chapter.number) ?? 1) * 80 }))
+   }, [book.chapters, bookWordCount])
++  // Scroll over the 3D book has the book's own page numbers: as they were laid out this visit, else as the folios are estimated.
++  const nrScrollFirsts = () => {
++    if (!nr) return new Map<number, number>()
++    const chain = nrFolioChainRef.current, spans = chain?.spans ?? new Map<number, number>()
++    const bases = nr.nrFolioBases(nrFolioWeights, nrFolioMeasureRef.current?.measure ?? { wordsPerLine: 9.3, linesPerLeaf: 22 }, spans)
++    return new Map([...bases].map(([chapter, base]) => [chapter, chain?.starts.get(chapter) ?? nr.nrFolioOnSide(base, chapter === book.chapters[0]?.number)]))
++  }
++  const nrScrollPagesOf = (chapter: number) => {
++    const firsts = nrScrollFirsts(), first = firsts.get(chapter) ?? 1, next = book.chapters[book.chapters.findIndex(c => c.number === chapter) + 1]
++    const words = nrFolioWeights.find(c => c.number === chapter)?.wordCount ?? 0
++    return { first, pages: next && firsts.has(next.number) ? Math.max(1, firsts.get(next.number)! - first) : Math.max(1, Math.ceil(words / 205)) }
++  }
+   // The new reader's contents: the first page of every chapter (NEW-BEHAVIOUR.md N-04), with the folio's own
+   // arithmetic, computed while contents is open and never stored. The margin reader counts 300 words to a page (D-043).
+   // On the spread, a chapter whose first page has a folio this visit (newReader/core/folios.ts) shows that folio, so
+   // contents and the page agree (N-04).
+   const nrChapterPages = useMemo(() => {
+     if (!nrp || !tocOpen) return new Map<number, number>()
++    if (continuousReader && book3dOn()) return nrScrollFirsts()
+     const pages = nrp.nrChapterFirstPages(book.chapters, continuousReader ? 300 : measuredWordsPerPage, bookWordCount)
+     if (nrPhoneMeasured) {
+       const current = pages.get(book.chapterNumber)
+@@ -6116,6 +6132,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      // New reader: a word click right after an action (a bar's button, a card's ×, Escape) only dismisses; the reader's
      // next click defines (nrDismissGuard.ts; owner ruling, Anders, 16 Dec 2026).
      if (nr && lookup && !highlightId && newReaderMarking()?.nrTakeDismissClick()) return
@@ -209,7 +244,74 @@ index 4bf89306dc..bace031a90 100644
      const selectedChapter = context?.chapterNumber ?? book.chapterNumber
      const comparison = side === 'compare' || mobileCompareActive
      const editionKey = comparison ? prefs.compareEdition : prefs.primaryEdition
-@@ -11244,6 +11250,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -7025,6 +7046,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     nrLandLeaf.current()
+     // The turn before this one goes into another chapter, which has not come yet: this one is made from there.
+     if (nrTurnsToCome.current.wait(direction)) return
++    if (direction < 0 && nrEndBackRef.current) { nrEndBackRef.current(); return }
+     if (direction > 0) goNextRef.current()
+     else nrGoPrevRef.current()
+   }, [])
+@@ -10786,7 +10808,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+   const nrLastChapter = !book.chaptersProvisional && book.chapters.length > 0 && nextLabChapter(book.chapters, book.chapterNumber) == null
+   const nrEndRightReady = !!nr && desktopSpread && !desktopCompareActive && !initialResolving && nrLastChapter && showChapterEnd
+     && !nextChapterOpening
+-  const nrEndOnRight = nrEndRightReady && nrEndOpen
++  // In the 3D book a last page with nothing beside it has The End there already: it is the same sheet of paper.
++  const nrEndBeside = nrEndRightReady && book3dOn() && !openingOnRight && !readingPages[readingPageIndex + 1]
++  const nrEndOnRight = nrEndRightReady && (nrEndOpen || nrEndBeside)
+   const nrClosingSpread = nrEndOnRight && (openingOnRight || !!readingPages[readingPageIndex + 1])
+   // S6 (N-51, M-04): while the account's place is awaited, the device's own place is painted under a veil.
+   const nrFinding = !!nr && initialResolving && book.paragraphs.length > 0 && !readerLoadError && !book.chaptersProvisional
+@@ -10811,6 +10835,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     right: { runningHead: null,
+       folio: !nrClosingSpread && (openingOnRight || (desktopSpread && readingPages[readingPageIndex + 1]) || nextChapterOpening) ? labPageFolio(nrLeftFolio + 1) : null },
+   } : null
++  // The 3D book: a page's number, pressed, says how far in the book it is; pressed again, in the chapter; and is a number again.
++  const [nrNumberTold, setNrNumberTold] = useState<{ side: number; at: number; whole: boolean } | null>(null)
++  const nrNumberRef = useRef<(side: number) => void>(() => {})
++  nrNumberRef.current = side => setNrNumberTold(now => ({ side, at: nrLeftFolio ?? 0, whole: now?.side === side && now.at === nrLeftFolio ? !now.whole : true }))
++  useEffect(() => {
++    if (!book3dOn()) return
++    const told = (event: Event) => nrNumberRef.current((event as CustomEvent<number>).detail)
++    window.addEventListener('nr-book3d-number', told)
++    return () => window.removeEventListener('nr-book3d-number', told)
++  }, [])
++  useEffect(() => { if (!nrNumberTold) return; const timer = window.setTimeout(() => setNrNumberTold(null), 4000); return () => window.clearTimeout(timer) }, [nrNumberTold])
++  if (nrNumberTold && nrSpreadLeaves && nrNumberTold.at === nrLeftFolio && shownProgressLabels.book) {
++    const leaf = nrNumberTold.side ? nrSpreadLeaves.right : nrSpreadLeaves.left
++    if (leaf.folio) leaf.folio += ` · ${nrNumberTold.whole ? ui('foot.bookPercent', { percent: bookPageEstimate.percent }) : ui('foot.chapterPercent', { percent: chapterProgress.percent })}`
++  }
+   // A page turn into another chapter (requestNrChapterTurn): only on the new spread, where NrLeafTurn stands.
+   nrChapterTurnOnRef.current = !!nrSpreadLeaves && desktopSpread && !nrLoadingChapter
+   /** The left-hand page's number on a spread the reader is not on yet, by the same chain. */
+@@ -11192,8 +11231,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     ? () => !!nrOpening?.flyBack()
+     : nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown
+     ? () => { setNrFront({ mode: 'open', startAtEnd: false }); return true } : null
++  // The End is turned to and back from like any other leaf of the 3D book (newReader/book3d); elsewhere it only changes.
++  const nrTurnEnd = (on: boolean) => {
++    const turn = book3dOn() && nrEndRightReady ? (window as { nrTurnToEnd?: (forward: boolean, change: () => void) => void }).nrTurnToEnd : undefined
++    if (turn) turn(on, () => flushSync(() => setNrEndOpen(on))); else setNrEndOpen(on)
++  }
++  nrTurnEndRef.current = nrTurnEnd
++  nrEndBackRef.current = nrEndOpen && nrClosingSpread && book3dOn() ? () => nrTurnEnd(false) : null
+   nrTurnPastEndRef.current = nr && !continuousReader && nrLastChapter && !nrEndOpen && (showPhoneChrome || nrEndRightReady)
+-    ? () => { setNrEndOpen(true); return true } : null
++    ? () => { if (!nrEndBeside) nrTurnEnd(true); return true } : null
+   // The End leaves with the last page: another chapter, the margin reader, or (on the spread) a turn back off it.
+   useEffect(() => {
+     if (nrEndOpen && (!nrLastChapter || continuousReader || (desktopSpread && !showPhoneChrome && !nrEndRightReady))) setNrEndOpen(false)
+@@ -11210,7 +11256,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+       if (event.target instanceof HTMLElement && (event.target.isContentEditable
+         || event.target.closest('input, textarea, select, [role="textbox"]'))) return
+       if (event.key === ' ' && event.target instanceof HTMLElement && event.target.closest('button')) return
+-      if (event.key === 'ArrowLeft' || event.key === 'PageUp' || event.key === 'k') { event.preventDefault(); event.stopImmediatePropagation(); setNrEndOpen(false) }
++      if (event.key === 'ArrowLeft' || event.key === 'PageUp' || event.key === 'k') { event.preventDefault(); event.stopImmediatePropagation(); nrTurnEndRef.current(false) }
+       else if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ' || event.key === 'j') { event.preventDefault(); event.stopImmediatePropagation() }
+     }
+     window.addEventListener('keydown', onKey, true)
+@@ -11244,6 +11290,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
        return covered
      },
      onNote: (box: DOMRect) => openChapterNoteRef.current(number, box),
@@ -218,7 +320,24 @@ index 4bf89306dc..bace031a90 100644
      onReview: () => handleSuperMenuSelect('notebook'),
      onRead: (id: string) => {
        // Use the ordinary library handoff. Do not write a position or manufacture a place for a suggestion.
-@@ -11548,6 +11556,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -11276,13 +11324,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     onLibrary={nrLeave} libraryIsDestination={!FREE_MODE} /> : null
+ 
+   // While the narration's ribbon stands at the book's end it is the end (F237, S5); The End's sheet follows once it is down.
+-  nrEndExtraRef.current = chapterNumber => nrEndSheetChapter != null && chapterNumber === nrEndSheetChapter && nrOpening && !nrRibbonUpRef.current ? <nrOpening.NrEndPage
++  nrEndExtraRef.current = chapterNumber => <>{nr && book3dOn() && !showPhoneChrome && continuousReader && chapterNumber != null && nrFolioWeights.length > 0
++    && <nr.NrScrollPages chapters={nrFolioWeights} chapter={chapterNumber} {...nrScrollPagesOf(chapterNumber)} />}{nrEndSheetChapter != null && chapterNumber === nrEndSheetChapter && nrOpening && !nrRibbonUpRef.current ? <nrOpening.NrEndPage
+     surface="sheet" finish={nrFinish(nrEndSheetChapter)} fullTitle={nrFullTitle}
+     source={{ bookId: book.bookId || 'bible', privateBook, chapters: book.chapters.length, signedIn, owner: signedIn ? (authUser?.id ?? null) : null,
+       token: signedIn && authUser && auth.session?.user.id === authUser.id ? auth.session.access_token : null }}
+     onSummary={() => nrOpenBookCard('summary')}
+     share={finishedCard ? { title: nrBookTitle, busy: finishedCard.busy, onShare: finishedCard.onShare } : null}
+-    onLibrary={nrLeave} libraryIsDestination={!FREE_MODE} /> : null
++    onLibrary={nrLeave} libraryIsDestination={!FREE_MODE} /> : null}</>
+ 
+   // The one quiet line under the book (rule 15.8, 12.2; R-146–R-154; N-51–N-53). Each line's own condition is
+   // production's (the buttons it replaces below); R-154 picks one.
+@@ -11548,6 +11597,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      layout={nrLayout}
      talk={nrTalkUp ? nrTalkRow(nrLayout) : undefined}
      toggle={nrRibbonToggle}
@@ -226,7 +345,7 @@ index 4bf89306dc..bace031a90 100644
      // Only a wait to start shows the spinner and Cancel (R-136). Once the voice has sounded, the gap between two
      // sentence groups, and the look-ahead's "next recording not here yet" (buffering), keep Pause: the button pauses
      // then anyway (triage 11 Dec 2026, bug 16a: "Cancel" flashed at every group change). A silence over a second is
-@@ -11812,7 +11821,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -11812,7 +11862,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
            : nrTalkUp ? { label: ui('nr.ribbon.stop'), icon: 'stop', onPress: () => { if (nrTalkTrial) closeAccountPrompt(); if (callOpen) endCall() } }
            // ■ only while the voice is actually going (playing, starting or resting between chapters): a ribbon up only to
            // say there is no audio, or paused, keeps ▶ (desktop audit 16 Dec 2026, item 4).
@@ -236,6 +355,16 @@ index 4bf89306dc..bace031a90 100644
            label: narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play'),
            disabled: narrationInfo?.loading === true,
            busy: !!(narrationInfo?.loading || listen.pending),
+@@ -12403,7 +12454,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+           {/* Compare (S7): the two pages' text blocks, named as the book's text for the checks (STATE-PAGE.md § 6): the
+               aligned rows themselves lie in one grid across both pages (production's is-aligned-compare). */}
+           {nrSpreadLeaves && nr && nrLayout === 'compare' && <nr.NrCompareRegions />}
+-          {nrClosingSpread && <button type="button" className="nr-end-previous" aria-label={ui('nr.end.return')}
++          {nrEndOnRight && book3dOn() && nrOpening && <nrOpening.NrEndLeaf key={book.bookId} note={nrFinish(book.chapterNumber).note} onSave={note => highlightsApi.setChapterNote(book.chapterNumber, note)} />}
++          {nrClosingSpread && !book3dOn() && <button type="button" className="nr-end-previous" aria-label={ui('nr.end.return')}
+             onClick={() => setNrEndOpen(false)}>←</button>}
+           {nrEndShown && !showPhoneChrome && nrEndPage}
+           {nr && nrPhoneEditionWait && <div className="nr-phone-edition-wait">
 diff --git a/app/src/lab/LabPassage.tsx b/app/src/lab/LabPassage.tsx
 index 5d3b5954e9..ad5b3bd783 100644
 --- a/app/src/lab/LabPassage.tsx
@@ -686,10 +815,10 @@ index 0000000000..f2c81f980f
 +}
 diff --git a/app/src/lab/newReader/book3d/attach.ts b/app/src/lab/newReader/book3d/attach.ts
 new file mode 100644
-index 0000000000..958c8df488
+index 0000000000..524cf9c566
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/attach.ts
-@@ -0,0 +1,924 @@
+@@ -0,0 +1,939 @@
 +/**
 + * Puts the 3D book (stage.ts) under the reader's Book mode in place of the photographed one. The reader itself is not
 + * changed: its pages are laid out, turned, marked, read aloud and saved by the same code, on the same elements. Here
@@ -762,7 +891,7 @@ index 0000000000..958c8df488
 +  const title = titleUp() ? root!.querySelector<HTMLElement>('.nr-front.is-landing .nr-front-title') : null
 +  boxes = at.map(({ left, top, width, height }) => ({ left, top, width, height })) as [PageBox, PageBox]
 +  const middle = at[1].left
-+  const others = [...wrap.querySelectorAll<HTMLElement>(':scope > .lab-passage > .lab-book-columns > *, :scope > .lab-passage.is-compare > .lab-passage-header > *, :scope > :is(.nr-half-title, .nr-part-title)')].flatMap(blocks)
++  const others = [...wrap.querySelectorAll<HTMLElement>(':scope > .lab-passage > .lab-book-columns > *, :scope > .lab-passage.is-compare > .lab-passage-header > *, :scope > :is(.nr-half-title, .nr-part-title, .nr-end-page, .nr-end-leaf)')].filter(el => !atEnd() || !el.closest('.lab-passage')).flatMap(blocks)
 +  placed = (title ? [title] : [...pages as HTMLElement[], ...others]).flatMap(el => {
 +    const box = el.getBoundingClientRect()
 +    if (!box.width) return []
@@ -876,7 +1005,7 @@ index 0000000000..958c8df488
 +}
 +/** The leaf these are a side of, by its page number: 27 and 28 are one leaf. */
 +function leafOf(roots: Element[]) {
-+  for (const r of roots) { const n = parseInt([...r.querySelectorAll('[data-testid^="nr-folio"], .nr-folio')].map(e => e.textContent ?? '').find(t => /\d/.test(t))?.replace(/\D/g, '') ?? '', 10); if (n) return (n + 1) >> 1 }
++  for (const r of roots) { const n = parseInt([...r.querySelectorAll('[data-testid^="nr-folio"], .nr-folio')].map(e => e.textContent ?? '').find(t => /\d/.test(t))?.match(/\d+/)?.[0] ?? '', 10); if (n) return (n + 1) >> 1 }
 +  return (roots.map(r => r.textContent ?? '').join('').length % 97) + 1
 +}
 +const token = (name: string) => getComputedStyle(root!).getPropertyValue(name).trim() || '#f7f7f5'
@@ -943,10 +1072,11 @@ index 0000000000..958c8df488
 +}
 +const behindNow = ['', '']
 +/** The title page, as the back of the blank page beside the first. */
-+let titleBack: CanvasTexture | null = null
++let titleBack: CanvasTexture | null = null, /** The book's last page, as the back of the one beside The End. */ endBack: CanvasTexture | null = null
 +function setBehind(sd: Side) {
 +  const words = textOf(sd), name = nameOf(words)
 +  behindNow[sd] = name
++  if (atEnd() && !sd) { stage!.behind(0, night() ? null : endBack); return }
 +  if (!night() && !sd && !words.trim() && titleBack && !pageOf(1)?.querySelector('.nr-folio')?.textContent?.match(/[2-9]|\d\d/)) { stage!.behind(0, titleBack); return }
 +  if (night() || !words.trim()) { stage!.behind(sd, null); return }
 +  if (!backs.has(name)) {
@@ -959,7 +1089,9 @@ index 0000000000..958c8df488
 +
 +// ---- The two pages lying open -------------------------------------------------------------------------------------------
 +const stood = ['', '']
-+const textOf = (sd: Side) => placed.filter(p => p.sd === sd).map(p => p.el.textContent).join('')
++/** Without what its number tells for a moment, and the number: the page is the same page. */
++const textOf = (sd: Side) => placed.filter(p => p.sd === sd).map(p => { const words = p.el.textContent ?? '', told = p.el.querySelector('.nr-folio')?.textContent; return told?.includes('·') ? words.replace(told, told.split(' ·')[0]) : words }).join('')
++const atEnd = () => root?.dataset.nrEnd === 'spread'
 +let asked = 0
 +const later = () => { if (!asked) asked = requestAnimationFrame(() => { asked = 0; try { refresh() } catch (error) { fail(error) } }) }
 +const turning = () => !!stage?.airborne || !!layerOf()?.childElementCount
@@ -996,17 +1128,15 @@ index 0000000000..958c8df488
 +  try {
 +  if (stands = survey()) {
 +    const wrap = wrapOf()!.getBoundingClientRect(), W = window.innerWidth, Hh = window.innerHeight
-+    const foot = root!.querySelector('.nr-foot.is-desktop')?.getBoundingClientRect() // the progress line stands clear of the book
 +    const beside = wrap.right > W - 140 ? 48 : 12 // a docked chat keeps its room
 +    const chat = root!.hasAttribute('data-nr-chat-dock') // its bar stays: the book stands under it
-+    const room = { left: Math.max(12, wrap.left - 48), right: Math.min(W - 12, wrap.right + beside), top: chat ? 54 : 12, bottom: Math.min((foot?.height ? foot.top : Hh - 28) - 9, wrap.bottom + 26) } // the player lies over its foot, and moves nothing
++    const room = { left: Math.max(12, wrap.left - 48), right: Math.min(W - 12, wrap.right + beside), top: chat ? 54 : 12, bottom: Hh - 15 } // the player lies over its foot, and moves nothing
 +    const progress = parseFloat(wrapOf()!.querySelector<HTMLElement>(':scope > .nr-book')?.style.getPropertyValue('--nr-book-progress') || '0')
 +    if (first) { arrive(shut) }
 +    stage!.place(room, boxes![1], progress, first)
 +    if (!chat) keepRoom(room, boxes![1], progress)
 +    if (!shut) show(first)
 +    dressed(); dressCover()
-+    if (root!.dataset.nrLayout === 'spread' && !landing()) wordsAPage = Math.max(wordsAPage, ...stood.map(words => words.split(/\s+/).length))
 +  }
 +  } finally { flat-- }
 +  if (!stands) return
@@ -1053,18 +1183,12 @@ index 0000000000..958c8df488
 +  const far = 400, top = one[0].getBoundingClientRect().top + axis, foot = one[one.length - 1].getBoundingClientRect().bottom - cut
 +  const grain = [`${Math.round(top - window_.top)}px`, `${Math.round(window_.bottom - foot)}px`].join()
 +  if (grain !== grained) { grained = grain; const [a, b] = grain.split(','); root!.style.setProperty('--nr-b3-sheet-top', a); root!.style.setProperty('--nr-b3-sheet-foot', b) }
-+  for (const el of one) markPages(el)
-+  stage.unroll({ left: window_.left, right: window_.right, top: Math.max(-far, top), bottom: Math.min(innerHeight + far, foot) })
++  // Between two chapters the sheet is cut: a sliver of the table, at the top of the later one's own room.
++  const cuts = one.slice(1).map(el => Math.round(el.getBoundingClientRect().top) + GAP[0]).filter(y => y > -GAP[1] && y < innerHeight).slice(0, 4)
++  stage.unroll({ left: window_.left, right: window_.right, top: Math.max(-far, top), bottom: Math.min(innerHeight + far, foot) }, cuts.map(y => [y, y + GAP[1]]))
 +}
-+/** Small marks at both edges of the sheet, one for each page the book would have turned. */
-+let wordsAPage = 260
-+const marked = new WeakMap<HTMLElement, string>()
-+function markPages(el: HTMLElement) {
-+  const high = el.offsetHeight, was = `${high} ${wordsAPage}`
-+  if (marked.get(el) === was) return
-+  marked.set(el, was)
-+  el.style.setProperty('--nr-b3-page', `${Math.round(high * wordsAPage / Math.max(1, (el.textContent ?? '').split(/\s+/).length))}px`)
-+}
++/** Where in a chapter's room the sheet is cut, and how wide (book3d.css has the same). */
++const GAP = [7, 9]
 +let sheeting = 0, grained = ''
 +const onScroll = () => { if (rolled && !sheeting) sheeting = requestAnimationFrame(() => { sheeting = 0; if (rolled) laySheet() }) }
 +function unroll() {
@@ -1073,10 +1197,11 @@ index 0000000000..958c8df488
 +  const from = on || !everStood ? still() : null
 +  away(true); hold(from)
 +  dressed(38 * 22)
-+  void stage!.move('open', 1, 0); void stage!.move('furl', 0, 0)
++  const opens = !everStood || !!landed // a book opened as a scroll rolls out; the reader's own switch from Book only changes what lies there
++  void stage!.move('open', 1, 0); void stage!.move('furl', opens ? 0 : 1, 0)
 +  rolled = everStood = true
 +  laySheet(); choose(true); settle(from)
-+  void Promise.all([warmed, landed]).then(() => { landed = null; return stage && rolled ? stage.move('furl', 1, UNROLL) : undefined })
++  if (opens) void Promise.all([warmed, landed]).then(() => { landed = null; return stage && rolled ? stage.move('furl', 1, UNROLL) : undefined })
 +}
 +const UNROLL = 1300
 +/** The words of a scroll being opened are there as far as it is out: between these two heights of the window. */
@@ -1124,8 +1249,8 @@ index 0000000000..958c8df488
 +}
 +function lastRoom(): { room: Room; page: { width: number; height: number }; progress: number } {
 +  try { const kept = JSON.parse(window.localStorage.getItem(ROOM) ?? '{}'); if (kept.w === innerWidth && kept.h === innerHeight && kept.room && kept.page) return kept } catch { /* none */ }
-+  const h = innerHeight - 130, w = Math.min(h * .852, (innerWidth - 128) / 2)
-+  return { room: { left: Math.max(12, innerWidth / 2 - w - 48), right: Math.min(innerWidth - 12, innerWidth / 2 + w + 48), top: 12, bottom: innerHeight - 46 }, page: { width: w, height: h }, progress: .1 }
++  const h = innerHeight - 104, w = Math.min(h * .852, (innerWidth - 128) / 2)
++  return { room: { left: Math.max(12, innerWidth / 2 - w - 48), right: Math.min(innerWidth - 12, innerWidth / 2 + w + 48), top: 12, bottom: innerHeight - 15 }, page: { width: w, height: h }, progress: .1 }
 +}
 +/** The table, as soon as it can be drawn: the book is put on it when the reader has laid its pages out. */
 +function setTable() {
@@ -1254,6 +1379,11 @@ index 0000000000..958c8df488
 +    },
 +  }
 +}
++/** The End is a leaf of the book: it is turned to and back from, after the leaves still in the air. Elsewhere it only changes. */
++function turnToEnd(forward: boolean, change: () => void) {
++  if (!active() || root!.dataset.nrLayout !== 'spread') { change(); return }
++  try { void leafOver(forward, change) } catch (error) { fail(error) }
++}
 +/** One leaf turned over by itself, from the pages that lie there to those `change` brings. */
 +function leafOver(forward: boolean, change: () => void) {
 +  const S = stage!, foldSide: Side = forward ? 1 : 0, heldSide: Side = forward ? 0 : 1, front = S.showing(foldSide), held = S.showing(heldSide)
@@ -1262,7 +1392,10 @@ index 0000000000..958c8df488
 +  change()
 +  flatly(() => { survey(); show(true) })
 +  const under = S.showing(foldSide), back = S.showing(heldSide)
-+  if (forward && !night() && ofTexture(front)) { titleBack?.dispose(); titleBack = small(ofTexture(front)!.canvas, false) }
++  if (forward && !night() && ofTexture(front)) {
++    const print = small(ofTexture(front)!.canvas, false)
++    if (atEnd()) { endBack?.dispose(); endBack = print } else { titleBack?.dispose(); titleBack = print }
++  }
 +  flying.add(under); flying.add(back)
 +  S.show(heldSide, held); S.said(foldSide, null, null)
 +  root!.setAttribute('data-nr-b3-turn', '')
@@ -1309,7 +1442,7 @@ index 0000000000..958c8df488
 +  for (const p of pictures) p.texture.dispose()
 +  pictures.length = 0; flying.clear()
 +  for (const t of backs.values()) t.dispose()
-+  backs.clear(); titleBack?.dispose(); titleBack = null; spots.clear(); glasses = []; marble?.texture.dispose(); marble = null
++  backs.clear(); titleBack?.dispose(); endBack?.dispose(); titleBack = endBack = null; spots.clear(); glasses = []; marble?.texture.dispose(); marble = null
 +  tellMoved()
 +}
 +function dressed(height = boxes?.[1].height ?? 800) {
@@ -1447,11 +1580,23 @@ index 0000000000..958c8df488
 +  const button = root!.querySelector<HTMLButtonElement>(way > 0 ? '.lab-page-next' : '.lab-page-prev')
 +  return button && !button.disabled && button.getAttribute('aria-disabled') !== 'true' ? { way, y: 1 - 2 * (e.clientY - top) / (foot - top) } : null
 +}
-+const NEAR = 60
++/** The page whose number is pressed. */
++function folioAt(e: PointerEvent): Side | null {
++  if (!active() || turning() || !(e.target instanceof Element) || !onBook(e.target) || e.target.closest('button, a, .nr-margin-number')) return null
++  for (const sd of [0, 1] as const) {
++    const number = pageOf(sd)?.querySelector('.nr-folio')
++    if (!number?.textContent) continue
++    const text = document.createRange(); text.selectNodeContents(number)
++    const at = text.getBoundingClientRect(), wide = Math.max(8, 26 - at.width / 2)
++    if (at.width && e.clientX > at.left - wide && e.clientX < at.right + wide && e.clientY > at.top - 13 && e.clientY < at.bottom + 15) return sd
++  }
++  return null
++}
 +function edges() {
-+  let press: { way: 1 | -1; x: number; y: number } | null = null
++  let press: { way: 1 | -1 | 0; sd: Side; x: number; y: number } | null = null
 +  const at = (e: PointerEvent | null) => {
-+    const edge = e && !e.buttons ? edgeAt(e) : null
++    const number = !!e && !e.buttons && e.pointerType === 'mouse' && folioAt(e) !== null, edge = e && !e.buttons && !number ? edgeAt(e) : null
++    root?.toggleAttribute('data-nr-b3-number', number)
 +    stage?.lift(edge?.way ?? 0, edge?.y)
 +    root?.toggleAttribute('data-nr-b3-lift', !!edge)
 +  }
@@ -1459,12 +1604,11 @@ index 0000000000..958c8df488
 +    if (!root || !stage) return
 +    if (press) { if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) press = null; return }
 +    at(e)
-+    root.toggleAttribute('data-nr-b3-edge', e.pointerType === 'mouse' && (e.clientY < NEAR || e.clientY > innerHeight - NEAR))
 +  }, { capture: true, passive: true })
-+  document.documentElement.addEventListener('pointerleave', () => { at(null); root?.removeAttribute('data-nr-b3-edge') })
++  document.documentElement.addEventListener('pointerleave', () => { at(null) })
 +  window.addEventListener('keydown', () => at(null), true)
-+  // A click where the edge is up turns the page, and does nothing else there. Drawn inward, it is leafPull's.
-+  window.addEventListener('pointerdown', e => { const edge = e.button === 0 && e.isPrimary ? edgeAt(e) : null; press = edge && { way: edge.way, x: e.clientX, y: e.clientY }; if (press) e.stopPropagation() }, true)
++  // A click where the edge is up turns the page, and does nothing else there; one on a page's number has it tell how far in the reader is. Drawn inward, it is leafPull's.
++  window.addEventListener('pointerdown', e => { if (e.button !== 0 || !e.isPrimary) { press = null; return } const sd = folioAt(e), edge = sd === null ? edgeAt(e) : null, at = { x: e.clientX, y: e.clientY }; press = sd !== null ? { way: 0, sd, ...at } : edge && { way: edge.way, sd: 0, ...at }; if (press) e.stopPropagation() }, true)
 +  window.addEventListener('mousedown', e => { if (press) { e.preventDefault(); e.stopPropagation() } }, true)
 +  for (const type of ['pointerup', 'mouseup'] as const) window.addEventListener(type, e => { if (press) e.stopPropagation() }, true)
 +  window.addEventListener('pointercancel', () => { press = null }, true)
@@ -1473,7 +1617,7 @@ index 0000000000..958c8df488
 +    press = null
 +    if (!was || !e.detail) return
 +    e.preventDefault(); e.stopImmediatePropagation()
-+    turnPage(was.way)
++    if (was.way) turnPage(was.way); else window.dispatchEvent(new CustomEvent('nr-book3d-number', { detail: was.sd }))
 +  }, true)
 +}
 +
@@ -1594,7 +1738,7 @@ index 0000000000..958c8df488
 +  window.addEventListener('afterprint', () => later())
 +  document.fonts?.addEventListener?.('loadingdone', () => { for (const p of pictures) p.print = ''; later() })
 +  // A link or control in the page shows that it is pointed at by its ink.
-+  for (const type of ['mouseover', 'mouseout'] as const) root.addEventListener(type, e => { if (on && e.target instanceof Element && e.target.closest(':is(.lab-passage, .nr-front-title) :is(a, button)')) window.setTimeout(() => { for (const p of pictures) p.print = ''; later() }, 170) })
++  for (const type of ['mouseover', 'mouseout'] as const) root.addEventListener(type, e => { if (on && e.target instanceof Element && e.target.closest(':is(.lab-passage, .nr-front-title, .nr-end-page) :is(a, button)')) window.setTimeout(() => { for (const p of pictures) p.print = ''; later() }, 170) })
 +  onBook3d(() => { if (stage) choose(); if (on) lieDown() })
 +  // What opens from the bar hangs from its own pill (book3d.css): where that pill stands is told before the press does its work.
 +  root.addEventListener('click', e => {
@@ -1609,17 +1753,17 @@ index 0000000000..958c8df488
 +  later()
 +}
 +setFlatPage(measure => active() ? flatly(measure) : measure())
-+Object.assign(window, { nrBookOpening: bookOpening })
++Object.assign(window, { nrBookOpening: bookOpening, nrTurnToEnd: turnToEnd })
 +if (document.documentElement.dataset.book3dWait !== undefined) setTable()
 +else void makePaper().catch(() => {})
 +lendLeaf(); hands(); edges(); watch()
 +Object.assign(window, { __book3d: { get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, get placed() { return placed }, get boxes() { return boxes }, flatly, flyIn, leafOver, set: setBook3d } })
 diff --git a/app/src/lab/newReader/book3d/book3d.css b/app/src/lab/newReader/book3d/book3d.css
 new file mode 100644
-index 0000000000..d998a53180
+index 0000000000..23ca850fe4
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/book3d.css
-@@ -0,0 +1,223 @@
+@@ -0,0 +1,245 @@
 +/* The 3D book under the reader's own page. The page's words, marks and places stay the reader's; only their ink is drawn by the book. */
 +.nr-b3-stage { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 +.lab[data-nr-b3] .nr-b3-stage { opacity: 1; }
@@ -1729,18 +1873,24 @@ index 0000000000..d998a53180
 +[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) { --nr-foot-gap: 17px; }
 +.lab[data-nr-b3]:is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) .nr-foot { visibility: hidden; }
 +
-+/* How far in you are is told when the pointer is at the window's top or foot, and not while you read. */
-+.lab[data-nr-b3] :is(.nr-foot .nr-progress, .nr-scroll-progress):not(:focus-visible) { opacity: 0 !important; pointer-events: none; transition: opacity .18s ease; }
-+.lab[data-nr-b3][data-nr-b3-edge] :is(.nr-foot .nr-progress, .nr-scroll-progress) { opacity: 1 !important; pointer-events: auto; }
-+@media (hover: none) { .lab[data-nr-b3]:has(.nr-header:not(.is-quiet)) :is(.nr-foot .nr-progress, .nr-scroll-progress) { opacity: 1 !important; pointer-events: auto; } }
++/* How far in you are is told by a page's number, when it is pressed. The line under the book stays for the keyboard. */
++.lab[data-nr-b3] :is(.nr-foot .nr-progress, .nr-scroll-progress):not(:focus-visible) { opacity: 0 !important; pointer-events: none; }
++.lab[data-nr-b3-number], .lab[data-nr-b3-number] * { cursor: pointer !important; }
++/* The End's leaf: a page of the book like any other, its ink the book's. */
++.lab[data-nr-b3] .lab-page-wrap > :is(.nr-end-page, .nr-end-leaf), .lab[data-nr-b3] .lab-page-wrap > :is(.nr-end-page, .nr-end-leaf) *:not(textarea, dialog, dialog *) { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }
++.lab[data-nr-b3] .lab-page-wrap > :is(.nr-end-page, .nr-end-leaf) .nr-end-hair { opacity: 0; }
++.lab[data-nr-b3-printing] .lab-page-wrap > .nr-end-page .nr-end-hair { opacity: 1; }
 +/* The page's own edge says that it turns: no tabs beside the book. They stay for the keyboard and for what reads the screen aloud. */
 +.lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn-btn:not(:focus-visible) { opacity: 0 !important; pointer-events: none !important; }
 +.lab[data-nr-b3-lift], .lab[data-nr-b3-lift] .lab-page-wrap, .lab[data-nr-b3-lift] .lab-page-wrap * { cursor: pointer !important; }
 +
 +/* Scroll: the reader's sheet lies on the same table in the same light. The sheet's body, its shadow and the light on it are drawn beneath; the grain and the words move together above. */
 +.lab[data-nr-b3][data-nr-layout="margin"] > .nr-room, .lab[data-nr-b3][data-nr-layout="margin"] :is(.lab-body, .lab-page-wrap, .continuous-reader, .continuous-reader-paper, .continuous-reader-window) { background: none !important; box-shadow: none !important; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3)::before, [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3)::after { content: none; }
-+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:is(*, #b3)::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -4px; right: -2px; width: auto; top: var(--nr-b3-sheet-top, 0px); bottom: var(--nr-b3-sheet-foot, 0px); border-radius: 0; box-shadow: none; mask-image: none; background: var(--nr-b3-paper-tile, none) 0 0 / 418px 418px !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3)::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -4px; right: -2px; width: auto; top: 16px; bottom: -7px; border-radius: 0; box-shadow: none; mask-image: none; background: var(--nr-b3-paper-tile, none) 0 0 / 418px 418px !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3):first-child::before { top: var(--nr-b3-sheet-top, 0px); }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3):not(:has(~ .book-scroll-chapter))::before { bottom: var(--nr-b3-sheet-foot, 0px); }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3)::after { content: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:is(*, #b3):not(:has(.book-scroll-chapter))::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -4px; right: -2px; width: auto; top: var(--nr-b3-sheet-top, 0px); bottom: var(--nr-b3-sheet-foot, 0px); border-radius: 0; box-shadow: none; mask-image: none; background: var(--nr-b3-paper-tile, none) 0 0 / 418px 418px !important; }
 +.lab[data-nr-b3][data-nr-layout="margin"][data-theme="dark"] .continuous-reader-window::before { opacity: .3; }
 +/* The bar is pills here as over the book: there is no band behind them, and the sheet runs on up under them. */
 +[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-header.is-desktop.is-desktop { background: none; }
@@ -1748,6 +1898,12 @@ index 0000000000..d998a53180
 +[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader { --nr-scroll-inset: var(--nr-header-h); padding-top: var(--nr-scroll-inset); }
 +/* A tiny mark at each edge of the sheet where the book would turn a page (attach.ts, markPages). */
 +[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3#b3)::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; border: 0; border-radius: 0; box-shadow: none; mask-image: none; opacity: .34; background: linear-gradient(transparent calc(100% - 1px), var(--nr-ink) 0) 5px 0 / 13px var(--nr-b3-page, 100%) repeat-y, linear-gradient(transparent calc(100% - 1px), var(--nr-ink) 0) calc(100% - 5px) 0 / 13px var(--nr-b3-page, 100%) repeat-y; }
++/* The pages' numbers, each at its mark (core/NrScrollPages.tsx): said, not shown off. Pressed, one tells how far in it is. */
++.nr-scroll-page { display: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-scroll-page { display: block; position: absolute; z-index: 1; right: 22px; translate: 0 -9px; margin: 0; text-align: right; padding: 0; border: 0; background: none; color: var(--nr-meta); opacity: .62; font: 400 13px/18px var(--nr-font-book); font-variant-numeric: oldstyle-nums; white-space: nowrap; cursor: pointer; transition: opacity .2s ease; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-scroll-page small { display: block; font-size: 12px; line-height: 15px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-scroll-page::after { content: ""; position: absolute; inset: -13px -17px -13px -14px; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] .nr-scroll-page:is(:hover, :focus-visible, [aria-expanded="true"]) { opacity: 1; }
 +/* A note or an answer beside the sheet is a slip of the same paper: words lie on paper, never on the table. */
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) :is(.nr-card.is-column, .nr-card.is-margin, .nr-margin-notes .nr-margin-note:not(.is-open)) { background: var(--nr-b3-paper-tile, none) 0 0 / 418px 418px, var(--nr-paper) !important; border-radius: 2px; box-shadow: 0 0 0 .5px rgb(0 0 0 / 8%), 0 1px 2px rgb(30 18 6 / 26%), 3px 7px 16px rgb(30 18 6 / 26%) !important; }
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) :is(.nr-card.is-column, .nr-card.is-margin) { padding: 13px 16px 12px !important; }
@@ -1843,12 +1999,22 @@ index 0000000000..d998a53180
 +[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] .nr-card-leader { filter: drop-shadow(0 1px .6px rgb(30 18 6 / 70%)); }
 +[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] :is(.nr-card.is-margin, .nr-margin-note)::before { box-shadow: 0 1px 1px rgb(30 18 6 / 60%); }
 +[data-new-reader="1"] .lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] .nr-margin-notes.is-in-scroll .nr-margin-note-number { color: rgb(255 251 240 / 96%); text-shadow: 0 1px 1px rgb(30 18 6 / 60%); }
++
++/* Your last words on the book, on the page beside The End: press the paper and write. */
++.nr-end-leaf { display: none; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-end="spread"] .nr-end-leaf { display: flex; position: absolute; z-index: 2; top: var(--nr-page-pad-top, var(--nr-text-top)); left: var(--nr-margin-outer); width: calc(50% - var(--nr-margin-outer) - var(--nr-margin-inner)); height: calc(var(--nr-book-h) - var(--nr-page-pad-top, var(--nr-text-top)) - var(--nr-page-pad-bottom, 65px)); align-items: center; justify-content: center; cursor: text; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-end="right"] .nr-end-leaf { display: flex; position: absolute; z-index: 3; left: calc(50% + var(--nr-margin-inner)); width: calc(50% - var(--nr-margin-outer) - var(--nr-margin-inner)); top: calc(var(--nr-book-h) * .765); height: calc(var(--nr-book-h) * .19); align-items: flex-start; justify-content: center; cursor: text; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-end="right"] .nr-end-leaf :is(p, textarea) { font-size: 17px !important; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] :is(.nr-end-leaf p, .nr-end-leaf textarea) { margin: 0; width: min(100%, 25em); max-height: 100%; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; font: italic 400 19px/1.55 var(--nr-font-book); color: var(--nr-ink); }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-end-leaf textarea { display: block; field-sizing: content; min-height: 3.1em; padding: 0; border: 0; border-radius: 0; outline: 0; resize: none; overflow-y: auto; background: none; box-shadow: none; caret-color: var(--nr-ink); -webkit-text-fill-color: currentColor; }
++[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-end-leaf textarea::placeholder { color: var(--nr-meta); -webkit-text-fill-color: currentColor; opacity: 1; }
++.lab[data-nr-b3-turn] .lab-page-wrap > :is(.nr-end-page, .nr-end-leaf) { pointer-events: none; }
 diff --git a/app/src/lab/newReader/book3d/glsl.ts b/app/src/lab/newReader/book3d/glsl.ts
 new file mode 100644
-index 0000000000..b4fc949994
+index 0000000000..e08c486162
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/glsl.ts
-@@ -0,0 +1,191 @@
+@@ -0,0 +1,192 @@
 +// One set of light for everything drawn: a soft room, and one real lamp or window with size, whose shadows are sharp
 +// where things touch and soften with distance.
 +export const VERT = /* glsl */ `
@@ -1860,7 +2026,7 @@ index 0000000000..b4fc949994
 +export const FRAG = /* glsl */ `
 +precision highp float;
 +varying vec3 vP; varying vec3 vN; varying vec2 vU; varying float vO; varying vec3 vB;
-+uniform float uCoil; uniform float uFade; uniform sampler2D uMap, uWas, uBack, uGrain, uShadow, uSheet; uniform vec4 uLeaf; // this leaf's own part of the paper, and the page's width and height in cm
++uniform vec2 uCuts[4]; uniform float uHigh; uniform float uCoil; uniform float uFade; uniform sampler2D uMap, uWas, uBack, uGrain, uShadow, uSheet; uniform vec4 uLeaf; // this leaf's own part of the paper, and the page's width and height in cm
 +uniform mat4 uSun; uniform vec3 uLamp, uKey, uSky, uTint, uEye, uAim;
 +uniform float uSize, uNear, uFar, uTan, uPane, uSway, uFall, uThrough, uGilt, uFlick, uPitch, uRecto, uFlip;
 +uniform vec3 uBook; // half width, half height, gap under it
@@ -2003,6 +2169,7 @@ index 0000000000..b4fc949994
 +  ao = 1. - (.80/(1.+gap_*.20))*cv.x*cv.y*(1.); 
 +#endif
 +#ifdef LONG
++  for(int i=0;i<4;i++) if(uCuts[i].y > uCuts[i].x){ float y = gl_FragCoord.y/uHigh; if(uCoil < .5 && y > uCuts[i].x && y < uCuts[i].y) discard; }
 +  alb = uTint; ao = vO;
 +  if(uCoil > .5 && abs(vB.x) > .4999){ float q = length(vB.yz); alb *= .74 + .26*smoothstep(.0,.6,abs(fract(q*7. + atan(vB.y,vB.z)/6.2832)*2.-1.)); } // the turns of a roll, at its ends
 +#endif
@@ -2483,10 +2650,10 @@ index 0000000000..e29d8ff08c
 +}
 diff --git a/app/src/lab/newReader/book3d/stage.ts b/app/src/lab/newReader/book3d/stage.ts
 new file mode 100644
-index 0000000000..2a245080fe
+index 0000000000..78d7ac22af
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/stage.ts
-@@ -0,0 +1,620 @@
+@@ -0,0 +1,623 @@
 +/**
 + * The book on the table, drawn in three dimensions (Anders, 30 Dec 2026). It knows nothing of the reader: it is given
 + * pictures of the pages and where the book is to stand, and says where a spot of a page is seen (`glass`).
@@ -2497,7 +2664,7 @@ index 0000000000..2a245080fe
 +import {
 +  BufferAttribute, BufferGeometry, Color, CylinderGeometry, DataTexture, DepthTexture, DoubleSide, DynamicDrawUsage, ExtrudeGeometry, BackSide, CanvasTexture, FrontSide, LinearMipmapLinearFilter, LinearSRGBColorSpace,
 +  Matrix4, Mesh, MeshBasicMaterial, NearestFilter, PerspectiveCamera, PlaneGeometry, RepeatWrapping, Scene, ShaderMaterial, Shape, Sphere, Texture, TextureLoader,
-+  SRGBColorSpace, UnsignedIntType, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer, type IUniform, type Side,
++  SRGBColorSpace, UnsignedIntType, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer, type IUniform, type Side,
 +} from 'three'
 +import { FRAG, VERT } from './glsl'
 +import { paperSheet } from './paper'
@@ -2613,7 +2780,7 @@ index 0000000000..2a245080fe
 +  table.position.z = -BOARD - 0.01
 +  /** Scroll: one long sheet lying flat. */
 +  const SX = 33, SY = 41
-+  const roll = mesh(grid(SX, SY), mat('LONG')); roll.visible = false
++  const roll = mesh(grid(SX, SY), mat('LONG', { uHigh: u(1), uCuts: u([0, 1, 2, 3].map(() => new Vector2())) })); roll.visible = false
 +  /** The two rolls a scroll is opened from. */
 +  const rolls = [0, 1].map(() => { const g = new CylinderGeometry(1, 1, 1, 40, 1, false).rotateZ(Math.PI / 2); g.setAttribute('aO', new BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1)); const o = mesh(g, mat('LONG', { uCoil: u(1) }, DoubleSide)); o.visible = false; return o })
 +  /** The front board's outside: the book's painting set in its leather. */
@@ -2646,7 +2813,7 @@ index 0000000000..2a245080fe
 +  let far = { z: 1, x: 0, y: 0, X: 0, Y: 0 }
 +  const now = { pitch: 0, yaw: 0, read: 0.5, zoom: 1, ox: 0, oy: 0, side: 0, dim: 1 }, goal = { ...now }
 +  const edge = { v: 0, to: 0, side: 1, skew: 0, y: 0 } // the page the pointer has come to the edge of
-+  let long: Box | null = null, longKey = '', furling = false
++  let long: Box | null = null, cutAs = '', longKey = '', furling = false
 +  let light: Light = 'window', from = structured('window'), to = from, passing = 1, cur = from
 +  function structured(k: Light): Lit { const l = LIGHTS[k]; return { lamp: [...l.lamp], key: [...l.key], sky: [...l.sky], size: l.size, pane: l.pane, fall: l.fall } }
 +  let air: Leaf[] = []
@@ -2841,7 +3008,7 @@ index 0000000000..2a245080fe
 +  const stir = () => { if (tired > 3) return; stirred = performance.now(); if (!running) wake() }
 +  /** A new size wipes the canvas, so it is only ever set in a frame, just before it is drawn. */
 +  let sized = ''
-+  function res(k: number) { const size = `${vw} ${vh} ${k}`; if (size === sized) return; sized = size; gl.setPixelRatio(DPR * k); gl.setSize(vw, vh, false); crisp = k === 1 }
++  function res(k: number) { const size = `${vw} ${vh} ${k}`; if (size === sized) return; sized = size; gl.setPixelRatio(DPR * k); gl.setSize(vw, vh, false); roll.material.uniforms.uHigh.value = gl.domElement.height; crisp = k === 1 }
 +  function follow(k: keyof typeof now, dt: number, rate: number, e: number) {
 +    if (Math.abs(now[k] - goal[k]) < e || tell.calm) { const same = now[k] === goal[k]; now[k] = goal[k]; return !same }
 +    now[k] += (goal[k] - now[k]) * (1 - Math.exp(-dt * rate)); return true
@@ -2997,8 +3164,11 @@ index 0000000000..2a245080fe
 +    /** The picture now shown, to fade from. */
 +    picture() { if (!ready) return null; shape(); dress(); look(); gl.render(scene, cam); const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d', { alpha: false })!.drawImage(canvas, 0, 0); return c },
 +    /** Scroll: the sheet's place in the window, moved with the reader's own. */
-+    unroll(at: Box) {
++    /** `cuts`: where the sheet is cut across, in the window: from, to. As straight as the words there, however the sheet's edges rise. */
++    unroll(at: Box, cuts: number[][] = []) {
 +      bare = false
++      const as = cuts.join()
++      if (as !== cutAs) { cutAs = as; for (let i = 0; i < 4; i++) { const c = cuts[i]; (roll.material.uniforms.uCuts.value as Vector2[])[i].set(...(c ? [1 - c[1] / window.innerHeight, 1 - c[0] / window.innerHeight] as const : [0, 0] as const)) } wake() }
 +      if (long && ready && vw === window.innerWidth && vh === window.innerHeight && (Object.keys(at) as (keyof typeof at)[]).every(k => at[k] === long![k])) return // scrolled along: nothing of it has moved
 +      vw = window.innerWidth; vh = window.innerHeight; long = at
 +      if (!boards.length) { sec = new Section(W, TOTAL); makeBoards() }
@@ -3277,6 +3447,62 @@ index 29ee7f0625..2916136f1b 100644
      const layer = this.layer
      const wrap = layer?.parentElement
      if (layer && this.pulled?.at === 'landed' && this.landedTimer === null) {
+diff --git a/app/src/lab/newReader/core/NrScrollPages.tsx b/app/src/lab/newReader/core/NrScrollPages.tsx
+new file mode 100644
+index 0000000000..4149b9f763
+--- /dev/null
++++ b/app/src/lab/newReader/core/NrScrollPages.tsx
+@@ -0,0 +1,38 @@
++/**
++ * Scroll's pages: at each spot of a chapter's sheet where the book would turn a page, that page's number, small, at the
++ * sheet's edge. Pressed, it tells how far in it is, as the number at the foot of a book's page does. Only with the 3D book.
++ */
++import { useEffect, useLayoutEffect, useRef, useState } from 'react'
++import { createPortal } from 'react-dom'
++import { useReaderText } from '../../../i18n/useReaderCopy'
++
++export function NrScrollPages({ chapters, chapter, first, pages }: {
++  chapters: readonly { number: number; wordCount: number }[]
++  chapter: number
++  /** The number of the chapter's first page in the book, and how many it has there. */
++  first: number
++  pages: number
++}) {
++  const t = useReaderText(), at = useRef<HTMLElement>(null)
++  const [sheet, setSheet] = useState<HTMLElement | null>(null), [high, setHigh] = useState(0)
++  const [told, setTold] = useState<{ page: number; whole: boolean } | null>(null)
++  const index = chapters.findIndex(c => c.number === chapter), words = chapters[index]?.wordCount ?? 0
++  const before = chapters.slice(0, index).reduce((n, c) => n + c.wordCount, 0), total = before + chapters.slice(index).reduce((n, c) => n + c.wordCount, 0)
++  const page = high / Math.max(1, pages)
++  useLayoutEffect(() => { setSheet(at.current?.closest<HTMLElement>('.book-scroll-chapter, .continuous-reader-window') ?? null) }, [])
++  useLayoutEffect(() => {
++    if (!sheet) return
++    const measure = () => setHigh(sheet.offsetHeight), seen = new ResizeObserver(measure)
++    measure(); seen.observe(sheet)
++    return () => seen.disconnect()
++  }, [sheet])
++  useLayoutEffect(() => { if (page) sheet?.style.setProperty('--nr-b3-page', `${Math.round(page)}px`) }, [sheet, page])
++  useEffect(() => { if (!told) return; const timer = window.setTimeout(() => setTold(null), 4000); return () => window.clearTimeout(timer) }, [told])
++  return <><i ref={at} hidden />{sheet && page > 0 && createPortal(Array.from({ length: Math.max(0, pages - 1) }, (_, i) => {
++    const open = told?.page === i, read = words * (i + 1) / pages
++    const tells = !open ? null : <small>{t(told!.whole ? 'foot.bookPercent' : 'foot.chapterPercent', { percent: Math.min(100, Math.round(told!.whole ? 100 * (before + read) / total : 100 * read / words)) })}</small>
++    return <button key={i} type="button" className="nr-scroll-page" tabIndex={-1} aria-expanded={open} style={{ top: Math.round(page) * (i + 1) }}
++      onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
++      onClick={event => { event.stopPropagation(); setTold({ page: i, whole: open ? !told!.whole : true }) }}>{first + i}{tells}</button>
++  }), sheet)}</>
++}
+diff --git a/app/src/lab/newReader/core/index.ts b/app/src/lab/newReader/core/index.ts
+index 316b9b5a54..09ed30a3e3 100644
+--- a/app/src/lab/newReader/core/index.ts
++++ b/app/src/lab/newReader/core/index.ts
+@@ -17,6 +17,7 @@ export { NrLeafTurn, pullsPages, type NrTurn, type NrPull, type NrBeside } from
+ export { spreadBeside, type Spread, type SpreadBeside, type ChapterPages } from './spreadBeside'
+ export { NrPanelShell, nrPanelJoins, NR_PANEL_JOIN, type NrPanelShellProps } from './NrPanelShell'
+ export { NrFoot, NrScrollProgress } from './NrFoot'
++export { NrScrollPages } from './NrScrollPages'
+ export { NrChapterHead } from './NrChapterHead'
+ export { NrChapterEnd } from './NrChapterEnd'
+ export { NrLoadingLeaf } from './NrLoadingLeaf'
 diff --git a/app/src/lab/newReader/core/styles.css b/app/src/lab/newReader/core/styles.css
 index 61763c2b99..9f6d23001c 100644
 --- a/app/src/lab/newReader/core/styles.css
@@ -3443,6 +3669,54 @@ index f8ff6f7139..bc6c3fa933 100644
        if (!strip) { cache = null; return null }
        if (fresh || !cache || cache.strip.column !== strip.column || cache.strip.top !== strip.top || cache.strip.left !== strip.left) cache = { strip, lines: linesOf(strip, chapterNumber) }
        return { strip, line: lineAt(cache.lines, y) }
+diff --git a/app/src/lab/newReader/opening/NrEndLeaf.tsx b/app/src/lab/newReader/opening/NrEndLeaf.tsx
+new file mode 100644
+index 0000000000..1d71298c39
+--- /dev/null
++++ b/app/src/lab/newReader/opening/NrEndLeaf.tsx
+@@ -0,0 +1,26 @@
++/**
++ * The reader's last words on the book, written on the paper itself: on the blank page beside The End, or under it where the
++ * last words of the text stand beside. It is the final note the closed book asks for (NrFinished.tsx), the same note kept in the same place. Only with the 3D book.
++ */
++import { useEffect, useState } from 'react'
++import { useReaderText } from '../../../i18n/useReaderCopy'
++
++export function NrEndLeaf({ note, onSave }: { note: string; onSave: (note: string) => void }) {
++  const t = useReaderText()
++  const [draft, setDraft] = useState<string | null>(null)
++  const keep = () => { if (draft !== null && draft.trim() !== note.trim()) onSave(draft.trim()); setDraft(null) }
++  // Pressed anywhere on this page or on the bare paper of The End.
++  useEffect(() => {
++    const write = () => setDraft(now => now ?? note)
++    window.addEventListener('nr-end-write', write)
++    return () => window.removeEventListener('nr-end-write', write)
++  }, [note])
++  return <section className="nr-end-leaf" data-testid="nr-end-leaf" aria-label={t('nr.end.noteFinal')}
++    onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
++    onClick={event => { event.stopPropagation(); setDraft(now => now ?? note) }}>
++    {draft === null ? note && <p>{note}</p>
++      : <textarea autoFocus value={draft} aria-label={t('nr.end.noteFinal')} placeholder={t('nr.end.noteFinal')} onChange={event => setDraft(event.target.value)} onBlur={keep}
++        onFocus={event => event.target.setSelectionRange(event.target.value.length, event.target.value.length)}
++        onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.blur() } }} />}
++  </section>
++}
+diff --git a/app/src/lab/newReader/opening/NrEndPage.tsx b/app/src/lab/newReader/opening/NrEndPage.tsx
+index c6ac250444..cfde0bfeab 100644
+--- a/app/src/lab/newReader/opening/NrEndPage.tsx
++++ b/app/src/lab/newReader/opening/NrEndPage.tsx
+@@ -114,7 +114,10 @@ export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibr
+     if (figures.hours >= 1) counts.push(figures.hours === 1 ? t('nr.end.hour') : t('nr.end.hours', { n: number(figures.hours) }))
+   }
+   return <section className={`nr-end-page is-${surface}`} data-testid="nr-end-page" aria-label={t('nr.end.theEnd')}
+-    onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
++    onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => {
++      event.stopPropagation()
++      if (surface === 'spread' && finish.onSaveNote && !(event.target as Element).closest('button, dialog')) window.dispatchEvent(new Event('nr-end-write'))
++    }}>
+     <h2 className="nr-end-heading" data-testid="nr-end-heading">{t('nr.end.theEnd')}</h2>
+     <div className="nr-end-hair" aria-hidden="true" />
+     <button className="nr-end-close" type="button" aria-busy={!!active && !Finished && !active.failed}
 diff --git a/app/src/lab/newReader/opening/NrFinished.tsx b/app/src/lab/newReader/opening/NrFinished.tsx
 index d9a4e385c3..3a27f9ef02 100644
 --- a/app/src/lab/newReader/opening/NrFinished.tsx
@@ -3529,6 +3803,18 @@ index f5cb2cddd1..258ca1f9a8 100644
 +.nr-finish-note textarea:focus { outline: none; }
  .nr-finish-stage.is-recap > *, .nr-finish-stage.is-recap .nr-finish-roll i { animation: none; }
  .nr-finish-stage.is-recap .nr-finish-roll::before, .nr-finish-stage.is-recap .nr-finish-roll::after { animation: none; display: none; }
+diff --git a/app/src/lab/newReader/opening/index.ts b/app/src/lab/newReader/opening/index.ts
+index 36f7818d21..0713ac4fe5 100644
+--- a/app/src/lab/newReader/opening/index.ts
++++ b/app/src/lab/newReader/opening/index.ts
+@@ -5,6 +5,7 @@
+  */
+ export { NrFrontMatter, loadFrontData, type NrFrontEdition, type NrFrontMatterProps } from './NrFrontMatter'
+ export { NrQuietLine, NrCased, type NrNotice } from './NrQuietLine'
++export { NrEndLeaf } from './NrEndLeaf'
+ export { NrEndPage, useEndFigures, type NrEndSource } from './NrEndPage'
+ export { displaySubtitle } from '../displayTitles'
+ export { openingReady, openingAbort, openingRunning } from './openingBridge'
 diff --git a/app/src/lab/newReader/panels/NrSettings.tsx b/app/src/lab/newReader/panels/NrSettings.tsx
 index 932a6cafc6..ea410335d9 100644
 --- a/app/src/lab/newReader/panels/NrSettings.tsx
