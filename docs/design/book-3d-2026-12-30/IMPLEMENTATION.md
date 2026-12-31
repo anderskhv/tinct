@@ -69,3 +69,44 @@ Not built. Example: today is Genesis 1-3, then Psalm 46, and you see where you a
 
 ## Other open pull requests
 [#1183](https://github.com/anderskhv/tinct/pull/1183) and [#1184](https://github.com/anderskhv/tinct/pull/1184) already conflict with main and touch the same reader area: after this.
+
+## What was tested
+"Final code" is main with R8, plus ours. All browser checks ran in Chromium only.
+
+| Area | Result |
+|---|---|
+| Final code: unit tests | 11,833 passed, 0 failed |
+| Final code: build, bundle check | pass |
+| Final code, release checks with 3D off: s1, off, panels, marking, chat-dock, margin-feedback, soft-leaf, audio, opening, Bible opening, Danish edition, picture comparison S2 | pass |
+| Final code: page order over seven kinds of turning | no wrong page |
+| Before R7 and R8: omarchy, panel-shell, touch, comparison S1, S3, S4, and 30 further steps | pass |
+| Before R7 and R8: header, ribbon, panels, cards with 3D off, 141 frames | identical to main |
+| With R7: every control in Book and Scroll, 3D on against off | same, plus the light slider |
+| desktop-book | 2 of 95 fail, the same 2 on plain main |
+| turn-words, phone-front, opening-cover, ipad-opening, phone-opening | fail on plain main here too: no evidence about CI |
+| **Failed once, cause not found:** opening-frames (1 of 11 runs; main 1 of 11, another line), empty-pages (1 of 7; main 0 of 7) | if either turns red in CI, look at its timing first |
+| Windows from 900 x 560 to 2560 x 1440, five iPads | works; twelve faults fixed |
+| Phones, split view | pixel-identical to today's reader |
+| 3D fails, is lost, or its files are missing | the flat reader, same place |
+| **Never tested** | Safari, real iPads, real graphics speed, slow networks, a real deploy |
+
+### Load, measured before R7 and R8
+| | Main | Ours |
+|---|---|---|
+| Before ready, 3D off | 1,006.9 KB gzip | +1.2 KB |
+| 3D code downloaded while off | 0 | 0 (was 156 KB) |
+| Extra before ready (limit 120 KB, report only) | 120.1 | 120.4 |
+| Ready against the old reader (limit x1.10, report only) | x1.271 | x1.302 |
+
+The last two are over on main already and do not block. With 3D on, its 152 KB is fetched when the reader is ready.
+
+## Known
+- **Ours, left in:** two opposite turns within about half a second, on a machine drawing about five frames a second, can turn a leaf from a page to that same page. It ends on the right page.
+- **Upright iPad in Scroll, in today's reader:** Chat opens off the right edge. Own task.
+- **A reload just after a new version arrived sometimes hung** in local rehearsals, main against main too. Cause unknown, not seen on tinct.app. It may matter for every release. Own task.
+- Aa pressed while "Reading now" is open seems to do nothing, in today's reader too.
+
+## Before "on for everyone"
+1. The remote off switch: one key read by the Worker, asked only when 3D is on. No deploy to flip it. Proposed, not built.
+2. Point about ten existing checks at the flat book, and add checks of the 3D one.
+3. A week of real use on Safari and iPads.
