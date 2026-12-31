@@ -26,6 +26,7 @@ import { book3dForced, book3dGivesUp, book3dStands, setFlatPage } from '../../bo
 import { paintPage, type PageBox, type Sign } from './print'
 import { book3dDark, book3dSettings, onBook3d, setBook3d, tableOf } from './book3dSettings'
 import { thickness } from './shape'
+import { paneTakesBook3d } from './pane'
 import { createStage, MAX_ZOOM, TILT, TURN, type Stage } from './stage'
 const leatherGrain = new URL('../realism/leather-grain.webp', import.meta.url).href
 import { makePaper, paperSheet, paperTile } from './paper'
@@ -414,7 +415,7 @@ const spreads = () => root!.dataset.nrLayout === 'spread' || root!.dataset.nrLay
 function eligible() {
   if (plain() || !spreads()) return false
   const front = root!.querySelector<HTMLElement>('.nr-front')
-  if (root!.hasAttribute('data-nr-pane')) return false // one page alone: the flat one
+  if (!paneTakesBook3d(root!.getAttribute('data-nr-pane'))) return false // one page alone: the flat one
   return !!wrapOf() && (landing() || !(front && front.getClientRects().length))
 }
 let losses: number[] = [], warmed: Promise<void> | null = null
