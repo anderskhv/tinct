@@ -419,6 +419,11 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-phone {
   left: 0 !important;
   right: 0;
+  /* It stands on the window's foot by itself, as every phone sheet does. Placed from its height (NrNoteCard.tsx), it
+     kept the height it had on the keyboard once the keyboard went down, and its foot hung 12px under the screen
+     (check-new-reader-phone-keyboard.mjs, Safari's scroll to the field). */
+  top: auto !important;
+  bottom: 0;
   width: auto;
   padding: 16px 22px 24px;
   border-radius: var(--nr-r-sheet-answer) var(--nr-r-sheet-answer) 0 0;

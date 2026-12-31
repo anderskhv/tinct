@@ -419,7 +419,12 @@
   flex: 1 0 auto;
   flex-direction: column;
 }
-[data-new-reader="1"] .nr-card.is-sheet[data-answer-sheet] > .nr-card-body > .nr-ask { margin-top: auto; }
+/* The field stands at the sheet's foot, and never closer than 10px under the answer. Its cover (answers.css: the field's
+   paper reaching 10px up, over what scrolls under it) lay on the answer's last line whenever the answer filled the
+   sheet, since an auto margin is 0 then: the line was cut through and nothing scrolled to it (Anders's iPhone, 31 Dec
+   2026, a Define card). The 10px is the field's own, a transparent top border its paper still fills, so its buttons
+   (placed from its padding box) move with it. */
+[data-new-reader="1"] .nr-card.is-sheet[data-answer-sheet] > .nr-card-body > .nr-ask { margin-top: auto; border-top: 10px solid transparent; box-shadow: none; }
 
 /* The title page's authored Primer and Character gallery share the reader's card typography. */
 [data-new-reader="1"] .nr-card .lab-book-primer { font-family: var(--nr-font-book); }
