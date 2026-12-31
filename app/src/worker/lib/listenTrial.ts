@@ -38,8 +38,11 @@ export const LISTEN_TRIAL_SERVED_SECONDS = 2 * LISTEN_TRIAL_SECONDS
  * acceptance) share this pool a day instead of a per-IP one, as Talk's checks
  * do. The header is not a secret, so this is the most anyone gains by sending
  * it; the recordings are cached ones either way, never new narration.
+ * 72 hours (Anders, 30 Dec 2026): a release day of a dozen deploys and reruns
+ * used up 12 and rolled a good release back on this cap alone. The limit is
+ * read on every request, so a raised value counts from the deploy that ships it.
  */
-export const LISTEN_TRIAL_CHECK_SERVED_SECONDS = 12 * 3600
+export const LISTEN_TRIAL_CHECK_SERVED_SECONDS = 72 * 3600
 /** The JSON `code` of a guest refusal because today's trial is used. */
 export const LISTEN_TRIAL_USED_CODE = 'listen_trial_used'
 const DAY_MS = 86_400_000

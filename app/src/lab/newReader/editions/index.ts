@@ -9,7 +9,7 @@ export { BIBLE_SHORT_NAMES, bibleChapterLabel, bibleHeadLines, bibleTitleParts }
 export { NrChapterArgument, isArgument } from './NrChapterArgument'
 export { NrModernWait, NrModernReady } from './NrModernWait'
 // The edition panel and the Bible's panels load after the first page: ./later.ts.
-export { ownHeadLines, ownPdfSource } from './own'
+export { ownHeadLines, ownHeadNumber, ownPdfSource } from './own'
 export { NrOwnWholeBook } from './NrOwnWholeBook'
 export { NrHeadTwin } from './NrHeadTwin'
 export { NrPdfStatus } from './NrPdfStatus'

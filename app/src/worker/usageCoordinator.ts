@@ -71,6 +71,16 @@ export class UsageCoordinator extends DurableObject {
     this.ctx.storage.sql.exec('UPDATE spend SET units=MAX(0, units-?) WHERE day=?', units, day)
   }
 
+  /**
+   * Read the current window without counting anything (the release pre-flight, routes/checkPools.ts): what has been
+   * counted and when the window ends. An ended or empty window reads as nothing counted.
+   */
+  peek(): { count: number; resetAt: number | null } {
+    const row = this.ctx.storage.sql.exec<{ reset_at: number; count: number }>('SELECT reset_at, count FROM request_window WHERE id=1').toArray()[0]
+    if (!row || Date.now() >= row.reset_at) return { count: 0, resetAt: null }
+    return { count: row.count, resetAt: row.reset_at }
+  }
+
   usage(): { day: string; units: number }[] {
     return this.ctx.storage.sql.exec<{ day: string; units: number }>('SELECT day, units FROM spend ORDER BY day').toArray()
   }

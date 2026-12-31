@@ -73,7 +73,9 @@ describe('lifecycle templates', () => {
     const email = renderEmail('trial-ending', { ...sampleVars('trial-ending'), month_summary: '' })
     expect(email.html).not.toContain('This month')
     expect(email.text).not.toMatch(/\n\n\n/)
-    expect(email.text).toContain('On 4 January you continue on Free, and nothing is charged.')
+    expect(email.text).toContain('If you don\'t choose, you\'ll simply move to Free, and nothing is charged.')
+    expect(email.text).toContain('Stay on Free: https://tinct.app/stay-free?t=EXAMPLE\nKeep Premium: https://')
+    expect(`${email.html}\n${email.text}`).not.toContain('just email me')
     // Audiobooks are Premium; Explain and Simplify stay free (Anders, 24 Dec 2026).
     expect(email.text).toMatch(/Free keeps: [^\n]*explaining or simplifying/)
     expect(email.text).not.toMatch(/Free keeps: [^\n]*audiobooks/)

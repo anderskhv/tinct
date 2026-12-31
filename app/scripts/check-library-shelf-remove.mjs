@@ -15,8 +15,9 @@
 //    dated by the removal.
 // 2. The same for a book whose place was stamped slightly ahead of this device's clock (another
 //    device's clock): removal still holds.
-// 3. Reading the book again (a newer place, as the reader writes it) brings it back to Currently
-//    reading, at that place.
+// 3. Opened again, a book taken off the shelf opens as a new book, at its start, its place kept
+//    (owner ruling, 30 Dec 2026); reading it again (a newer place, as the reader writes it) brings it
+//    back to Currently reading, at that place.
 // 4. Throughout, the reading positions are never changed by the library.
 // 5. The desk's × on the front book of a page opened by a book link (/library?book=frankenstein, where a
 //    signed-in reader lands from /read/frankenstein), with that book just read (Anders, 6 Nov 2026): the
@@ -210,16 +211,19 @@ async function scenario(browser, origin, supabase, { label, id, title, shelf, pl
     const before = await page.evaluate(id => window.__tinctLibraryTwoReading.readerDestination(id, null), id)
     assert.equal(before, '/reader')
     const handoff = await page.evaluate(() => JSON.parse(sessionStorage.getItem('tinct:lab-reader-handoff') || 'null'))
-    assert.deepEqual(handoff?.savedPlace, { bookId: id, chapterNumber: 5, page: 0, paragraphIndex: 2, wordIndex: 0 }, `${label}: a removed book still opens at its place`)
+    // Owner ruling, 30 Dec 2026: a book taken off the shelf opens as a new book, at its start; its place is kept.
+    assert(handoff?.startFresh === true && !handoff.resumeLatest && handoff.savedPlace?.paragraphIndex === 0 && handoff.savedPlace?.wordIndex === 0 && (handoff.savedPlace?.page ?? 0) === 0,
+      `${label}: a removed book opens as a new book, at its start ${JSON.stringify(handoff)}`)
     await page.goto('/reader', { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(() => document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady === 'true', null, { timeout: 60000 })
     const opened = await page.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.dataset.chapter)
-    assert.equal(String(opened), '5', `${label}: the reader opens ${title} at its chapter`)
+    assert.equal(String(opened), String(handoff.savedPlace.chapterNumber), `${label}: the reader opens ${title} at its start`)
     await page.waitForTimeout(1500)
+    assert.deepEqual(await books(), placesBefore, `${label}: opened and not yet read, the saved place is kept`)
     await page.keyboard.press('ArrowRight')
     await page.waitForFunction(({ id, at }) => (JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books?.[id]?.updatedAt ?? 0) > at, { id, at: placeAt }, { timeout: 45000 })
     const read = (await books())[id]
-    assert(read.chapterNumber > 5 || (read.chapterNumber === 5 && (read.paragraphIndex > 2 || read.pageIndex > 0)), `${label}: one page turn moved the place forward ${JSON.stringify(read)}`)
+    assert(read.chapterNumber === handoff.savedPlace.chapterNumber && (read.paragraphIndex > 0 || read.pageIndex > 0), `${label}: one page turn from the start is saved as the new place ${JSON.stringify(read)}`)
     if (ARTIFACTS) await page.screenshot({ path: path.join(ARTIFACTS, `${label}-reading.png`) })
     await page.waitForTimeout(1500)
     await openLibrary(page, id)

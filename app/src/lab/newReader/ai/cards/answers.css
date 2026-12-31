@@ -49,9 +49,14 @@
 /* The field stays at the foot of a card that scrolls (on the page, in the notes column, the phone's sheet), under the
    latest answer. */
 [data-new-reader="1"] .nr-card:is(.is-page, .is-column, .is-sheet) .nr-card-body .nr-ask { position: sticky; bottom: 0; z-index: 1; background: var(--nr-card); box-shadow: 0 -10px 0 0 var(--nr-card); }
-[data-new-reader="1"] .nr-card.is-sheet .nr-card-body .nr-ask { background: var(--nr-sheet); box-shadow: 0 -10px 0 0 var(--nr-sheet), 0 24px 0 0 var(--nr-sheet); }
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-body .nr-ask { background: var(--nr-sheet); box-shadow: 0 -10px 0 0 var(--nr-sheet); }
+/* The sheet's own foot (its bottom padding, 24px plus the iPhone's home-bar safe area, 12px on the keyboard) is
+   covered from the field down, so an answer scrolling under the field is never drawn below it (Anders, iPhone, 30 Dec
+   2026: after a follow-up the field stood mid-sheet with answer text under it; a 24px shadow covered only part of a
+   58px foot). Exactly the padding's height, so it adds nothing to the sheet's scroll. */
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-body .nr-ask::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: var(--nr-sheet-pb, 24px); background: var(--nr-sheet); }
 /* Keep the account prompt below a refused question readable. */
-[data-new-reader="1"] .nr-card.is-sheet .nr-card-body .nr-ask:has(+ [data-notice="guest-limit"]) { box-shadow: 0 -10px 0 0 var(--nr-sheet); }
+[data-new-reader="1"] .nr-card.is-sheet .nr-card-body .nr-ask:has(+ [data-notice="guest-limit"])::after { content: none; }
 /* No rule above the field (owner feedback 18 Dec 2026: "lets not have the horizontal line on the cards"; it was a hairline, D1 of 16 Dec). */
 [data-new-reader="1"] .nr-card.is-page[data-side="above"] { transform-origin: var(--nr-arrow-x, 40px) 100%; }
 

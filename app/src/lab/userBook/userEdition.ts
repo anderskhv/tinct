@@ -73,7 +73,13 @@ export type UserEditionSource = 'epub' | 'pdf' | 'ocr'
 // 9: opening verse, ornaments and scanned initials. Existing v8 books retain their text anchors.
 // 10 (27 Dec 2026): footnote numbers stay on their words as raised digits (they were lost, or glued on as plain figures);
 // a line that stops on "and", "of" or a comma runs on before a capital. Books converted earlier keep their paragraphs.
-export const PDF_TEXT_CONVERTER = 10
+// 11 (30 Dec 2026): in an English text, hyphens an earlier layout left inside lines are joined ("lit-erary", "some-thing")
+// and its compounds kept ("lean-to"), with the book's own words and the reader's English hyphenation patterns
+// (pdf-text.js staleHyphens, enBreaks); a contents of "Part One" and "Chapter 1" labels gives the chapters, its parts stand above their first
+// chapter's heading (`dividers`) and the contents leaves the text; a dedication page before the first chapter is a
+// section of its own, "Dedication", headed without a number. Books converted under 8 to 10 keep their stored conversion, and are converted again under their own
+// rules (userBookStore.ts conversionRules), so their chapters, paragraphs, notes and places stay as they are.
+export const PDF_TEXT_CONVERTER = 11
 /**
  * The format of a recognised (OCR) edition assembled in the account (§3 of the PDF editions plan).
  * 2 (15 Oct 2026): captions and algorithm boxes kept, a paper's numbered sections as chapters.
@@ -83,7 +89,7 @@ export const OCR_EDITION_FORMAT = 2
 /** The rule sets each source's stored editions may have been made with. */
 export const EDITION_CONVERTERS: Readonly<Record<UserEditionSource, readonly number[]>> = {
   epub: USER_EDITION_CONVERTERS,
-  pdf: [8, 9, PDF_TEXT_CONVERTER],
+  pdf: [8, 9, 10, PDF_TEXT_CONVERTER],
   ocr: [1, OCR_EDITION_FORMAT],
 }
 /** The rules a new conversion from each source uses. */

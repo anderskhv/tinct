@@ -1,11 +1,13 @@
+import { PdfQuickPages } from './pdfQuickPages'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   drawTextLayer, openExistingPdf, pdfOriginalFollowRect, pdfOriginalOutline, pdfPageFraction,
   projectPdfSelection, visiblePdfHighlightRects,
   type PdfOriginalDocument, type PdfOriginalFollow, type PdfOriginalPage,
-  type PdfOriginalPlace, type PdfOriginalSelection, type PdfOriginalSurfaceProps,
+  type PdfOriginalPlace, type PdfOriginalSelection, type PdfOriginalSurfaceProps, type PdfSelectionRect,
 } from './PdfOriginalSurface'
-import { readPdfOriginalSelection, readPdfOriginalWord, markPdfTextFurniture, paintPdfOriginalSelection } from './pdfOriginalSelection'
+import { fitPdfScanRect, fitPdfScanText } from './pdfScanInk'
+import { pickPdfWordAt, readPdfOriginalSelection, readPdfOriginalWord, markPdfTextFurniture, paintPdfOriginalSelection } from './pdfOriginalSelection'
 import { findPdfHeading, placePdfHeadingActions, type PdfHeadingActions } from './pdfHeadingGeometry'
 import { PdfFigureTools, type PdfFigureAction } from './PdfFigureTools'
 import { capturePdfRegion, type PdfRegionCapture } from './pdfOriginalFigures'
@@ -60,8 +62,8 @@ export type PdfContinuousProps = PdfOriginalSurfaceProps & { initialZoom?: numbe
   /** Detected sections, marked on the overview strip where their headings stand. */
   sections?: Array<{ key: string; title: string; page: number; frac: number }> }
 
-function PdfSheet({ pdf, number, width, height, highlights, follow, onText, onSelection, onSize, onReady, onError, cards, activeCardId, headings, inlineActions = true, figures, onFigureAction }: {
-  pdf: PdfOriginalDocument; number: number; width: number; height: number
+function PdfSheet({ pdf, quick, number, width, height, highlights, follow, onText, onSelection, onSize, onReady, onError, cards, activeCardId, headings, inlineActions = true, figures, onFigureAction }: {
+  pdf: PdfOriginalDocument; quick: PdfQuickPages | null; number: number; width: number; height: number
   highlights: NonNullable<PdfOriginalSurfaceProps['highlights']>; follow: PdfOriginalFollow | null
   onText?: (page: number, text: string) => void; onSelection?: (selection: PdfOriginalSelection) => void
   figures?: boolean; onFigureAction?: PdfContinuousProps['onFigureAction']; cards: NonNullable<PdfContinuousProps['cards']>; activeCardId?: string; headings: PdfHeadingActions[]
@@ -73,7 +75,7 @@ function PdfSheet({ pdf, number, width, height, highlights, follow, onText, onSe
   const [ready, setReady] = useState(false)
   const [headingRects, setHeadingRects] = useState<Array<{ heading: PdfHeadingActions; selection: PdfOriginalSelection }>>([])
   const [shownHeading, setShownHeading] = useState<string | null>(null)
-  const [heard, setHeard] = useState<ReturnType<typeof pdfOriginalFollowRect>>(null)
+  const [heard, setHeard] = useState<PdfSelectionRect[]>([])
   const items = useRef<Awaited<ReturnType<PdfOriginalPage['getTextContent']>>['items']>([])
   useEffect(() => {
     const surface = canvas.current, text = layer.current
@@ -81,26 +83,48 @@ function PdfSheet({ pdf, number, width, height, highlights, follow, onText, onSe
     let live = true, task: ReturnType<PdfOriginalPage['render']> | null = null
     let textTask: ReturnType<NonNullable<PdfOriginalDocument['renderTextLayer']>> | null = null
     setReady(false); onReady(number, false)
-    void pdf.getPage(number).then(async page => {
-      if (!live) return
+    // The page's small picture stands in until the page itself is drawn, which waits while the reader flips past.
+    let small = false, done = false
+    const unwatch = quick?.watch(number, picture => {
+      if (!live || done || !surface.isConnected) return
+      surface.width = picture.width; surface.height = picture.height
+      surface.style.width = '100%'; surface.style.height = '100%'
+      surface.getContext('2d')?.drawImage?.(picture, 0, 0)
+      surface.dataset.quick = 'true'
+      small = true
+    })
+    void Promise.resolve(quick?.settled()).then(() => live ? pdf.getPage(number) : null).then(async page => {
+      if (!live || !page) return
       const base = page.getViewport({ scale: 1 })
       if (base.width <= 0 || base.height <= 0) throw new Error('Invalid PDF page size')
       onSize(number, base.height / base.width)
       const viewport = page.getViewport({ scale: width / base.width })
       const dpr = pdfCanvasDensity(viewport.width, viewport.height, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1)
-      surface.width = Math.ceil(viewport.width * dpr)
-      surface.height = Math.ceil(viewport.height * dpr)
-      surface.style.width = `${viewport.width}px`
-      surface.style.height = `${viewport.height}px`
+      // With a small picture on screen the page is drawn out of sight and put in its place whole.
+      const target = small ? document.createElement('canvas') : surface
+      if (!small) done = true
+      target.width = Math.ceil(viewport.width * dpr)
+      target.height = Math.ceil(viewport.height * dpr)
+      target.style.width = `${viewport.width}px`
+      target.style.height = `${viewport.height}px`
       text.style.width = `${viewport.width}px`
       text.style.height = `${viewport.height}px`
-      const context = surface.getContext('2d')
+      const context = target.getContext('2d')
       if (!context) throw new Error('PDF canvas unavailable')
       context.setTransform(dpr, 0, 0, dpr, 0, 0)
       task = page.render({ canvasContext: context, viewport })
       // Observe cancellation immediately: resize/unmount may cancel the canvas
       // while text extraction is still pending. Neither promise may be orphaned.
-      const [, content] = await Promise.all([task.promise, page.getTextContent().catch(() => ({ items: [] }))])
+      const shown = task.promise.then(() => {
+        done = true
+        if (live && target !== surface) {
+          surface.width = target.width; surface.height = target.height
+          surface.style.width = target.style.width; surface.style.height = target.style.height
+          surface.getContext('2d')?.drawImage?.(target, 0, 0)
+        }
+        if (live) { delete surface.dataset.quick; quick?.drawn(number, surface) }
+      }).finally(() => { if (target !== surface) target.width = target.height = 0 })
+      const [, content] = await Promise.all([shown, page.getTextContent().catch(() => ({ items: [] }))])
       if (!live) return
       text.replaceChildren()
       text.style.setProperty('--scale-factor', String(viewport.scale))
@@ -110,15 +134,18 @@ function PdfSheet({ pdf, number, width, height, highlights, follow, onText, onSe
       } else drawTextLayer(text, content, viewport)
       if (!live) return
       markPdfTextFurniture(text, content.items, base)
+      await fitPdfScanText(text.parentElement!, text, surface, page, content.items, base)
+      if (!live) return
       items.current = content.items
       onText?.(number, content.items.map(item => item.str).join(' ').trim())
       setReady(true); onReady(number, true)
     }).catch(() => { if (live) { setReady(false); onReady(number, false); onError(number) } })
-    return () => { live = false; task?.cancel?.(); textTask?.cancel?.(); text.replaceChildren(); onReady(number, false) }
+    return () => { live = false; unwatch?.(); task?.cancel?.(); textTask?.cancel?.(); text.replaceChildren(); onReady(number, false) }
     // Width is the exact rendered sheet size. Changing it invalidates the old text geometry.
-  }, [pdf, number, width, onSize, onReady, onText, onError])
+  }, [pdf, quick, number, width, onSize, onReady, onText, onError])
   useEffect(() => {
-    setHeard(ready && follow && layer.current ? pdfOriginalFollowRect(layer.current, items.current, follow, number) : null)
+    const text = layer.current
+    setHeard(ready && follow && text ? [follow.wordIndex, ...(follow.tails ?? [])].flatMap(wordIndex => { const rect = pdfOriginalFollowRect(text, items.current, { ...follow, wordIndex }, number); return rect ? [rect] : [] }) : [])
   }, [ready, follow, number])
   useLayoutEffect(() => {
     const text = layer.current
@@ -144,11 +171,11 @@ function PdfSheet({ pdf, number, width, height, highlights, follow, onText, onSe
     if (key) setShownHeading(key)
   }}>
     <canvas ref={canvas} aria-hidden="true" />
-    <div className="pdf-original__highlights" aria-hidden="true">{ready && visiblePdfHighlightRects(highlights, number).map(rect =>
+    <div className="pdf-original__highlights" aria-hidden="true">{ready && visiblePdfHighlightRects(highlights, number, layer.current?.parentElement).map(rect =>
       <span key={rect.id} className="pdf-original__highlight" style={{ left: `${rect.left * 100}%`, top: `${rect.top * 100}%`, width: `${rect.width * 100}%`, height: `${rect.height * 100}%`, backgroundColor: rect.color, ...(rect.box ? { opacity: .55 } : {}) }} />
-    )}{heard && <span className="pdf-original__follow" style={{ left: `${heard[1] * 100}%`, top: `${heard[2] * 100}%`, width: `${heard[3] * 100}%`, height: `${heard[4] * 100}%` }} />}</div>
+    )}{heard.map((rect, index) => <span key={index} className="pdf-original__follow" style={{ left: `${rect[1] * 100}%`, top: `${rect[2] * 100}%`, width: `${rect[3] * 100}%`, height: `${rect[4] * 100}%` }} />)}</div>
     <div className="pdf-original__text" ref={layer} />
-    <div className="pdf-original__card-lines" aria-hidden="true">{ready && cards.filter(card => card.kind !== 'figure').flatMap(card => (card.rects ?? []).filter(rect => rect.length === 5 && rect[0] === number && rect[3] > 0 && rect[4] > 0).map((rect, index) => <span key={card.id + index} data-card-id={card.id} data-active={card.id === activeCardId} style={{ left: `${rect[1] * 100}%`, top: `${(rect[2] + rect[4]) * 100}%`, width: `${rect[3] * 100}%` }} />))}</div>
+    <div className="pdf-original__card-lines" aria-hidden="true">{ready && cards.filter(card => card.kind !== 'figure').flatMap(card => (card.rects ?? []).filter(rect => rect.length === 5 && rect[0] === number && rect[3] > 0 && rect[4] > 0).map(rect => [rect[0], ...fitPdfScanRect(layer.current?.parentElement, rect.slice(1))]).map((rect, index) => <span key={card.id + index} data-card-id={card.id} data-active={card.id === activeCardId} style={{ left: `${rect[1] * 100}%`, top: `${(rect[2] + rect[4]) * 100}%`, width: `${rect[3] * 100}%` }} />))}</div>
     {inlineActions && headingRects.map(({ heading, selection }) => {
       const last = selection.rects.at(-1)!, left = Math.min(width - 290, (last[1] + last[3]) * width + 12)
       return <div key={heading.key} className={`pdf-original__heading-actions ${shownHeading === heading.key ? 'is-shown' : ''}`} data-testid="pdf-heading-actions" data-unit-key={heading.key} role="group" aria-label={`${heading.title} actions`}
@@ -175,6 +202,7 @@ function PdfSheet({ pdf, number, width, height, highlights, follow, onText, onSe
 export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVisiblePlace, onDocument, onOutline, onPageText, onPageEnd,
   onSelection, highlights = [], follow = null, openDocument = openExistingPdf, initialZoom = 1, requestedZoom, onZoom, onZoomRequest, zoomBase, phone = false, cards = [], activeCardId, headingActions = [], headingActionsInMargin = false, onScrollHost, onSourceActivate, onRegionCapture, onFigureAction, onWord, sections = [] }: PdfContinuousProps) {
   const [pdf, setPdf] = useState<PdfOriginalDocument | null>(null)
+  const [quick, setQuick] = useState<PdfQuickPages | null>(null)
   const [overview, setOverview] = useState<{ document: PdfOriginalDocument; pages: PdfSourceLine[][]; ratios: number[] } | null>(null)
   // Read the lightweight text overview independently of virtualised canvases.
   // Publish once, so scrolling never changes the density of part of the strip.
@@ -186,6 +214,8 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
     const read = async () => {
       while (!cancelled && cursor < pdf.numPages) {
         const index = cursor++
+        while (!cancelled && quick?.working) await new Promise(resolve => setTimeout(resolve, 150))
+        if (cancelled) return
         try {
           const page = await pdf.getPage(index + 1)
           if (cancelled) return
@@ -197,10 +227,12 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
         await new Promise(resolve => setTimeout(resolve, 0))
       }
     }
-    const timer = setTimeout(() => { void Promise.all([read(), read()]).then(() => { if (!cancelled) setOverview({ document: pdf, pages, ratios: pageRatios }) }) }, 100)
+    const timer = setTimeout(() => { void read().then(() => { if (!cancelled) setOverview({ document: pdf, pages, ratios: pageRatios }) }) }, 100)
     return () => { cancelled = true; clearTimeout(timer) }
-  }, [pdf, phone])
+  }, [pdf, phone, quick])
   const [current, setCurrent] = useState(() => Math.max(1, Math.floor(initialPlace?.page || 1)))
+  // Before the sheets of a page just turned to begin (their effects come later), so they know whether the reader is flipping.
+  useLayoutEffect(() => { quick?.turn(current) }, [quick, current])
   const [selectionPages, setSelectionPages] = useState<{ from: number; to: number } | null>(null)
   const [dragPage, setDragPage] = useState<number | null>(null)
   const [available, setAvailable] = useState(720)
@@ -248,6 +280,11 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
   const first = useRef(false), lastRequest = useRef<PdfOriginalPlace | null>(null)
   const pinch = useRef<{ distance: number; zoom: number; last: number } | null>(null)
   const zoomRef = useRef(zoom), drawnWidth = useRef(0)
+  /** How far down the reader's place was when it was last heard of. */
+  const placeTop = useRef(0)
+  /** How far down the view was before this render's heights: near the end of a file that grew shorter, the browser moves it. */
+  const scrolled = useRef(0)
+  scrolled.current = scroller.current?.scrollTop ?? 0
   zoomRef.current = zoom
   const zoomBaseRef = useRef(zoomBase)
   zoomBaseRef.current = zoomBase
@@ -275,6 +312,7 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
   const report = useCallback((n: number, frac: number) => {
     const next = { page: n, frac: clamp(frac, 0, 1) }
     place.current = next
+    placeTop.current = topOf(next.page) + next.frac * heightOf(next.page)
     nextMapPlace.current = next
     if (!mapFrame.current) mapFrame.current = requestAnimationFrame(() => {
       mapFrame.current = 0
@@ -299,7 +337,7 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
   }, [pdf, current, topOf, heightOf, report])
 
   useEffect(() => {
-    let live = true, loaded: PdfOriginalDocument | null = null
+    let live = true, loaded: PdfOriginalDocument | null = null, small: PdfQuickPages | null = null
     void bytes().then(async source => {
       if (!source?.byteLength) throw new Error('PDF file unavailable')
       loaded = await openDocument(source)
@@ -309,10 +347,12 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
       if (!live) return
       if (view.width > 0 && view.height > 0) setRatio(view.height / view.width)
       setPdf(loaded)
+      small = new PdfQuickPages(loaded)
+      setQuick(small)
       onDocument?.(loaded.numPages)
       if (onOutline) void pdfOriginalOutline(loaded).then(entries => { if (live) onOutline(entries) }).catch(() => { if (live) onOutline([]) })
     }).catch(() => { if (live) setError('This PDF could not be opened.') })
-    return () => { live = false; if (loaded) void loaded.destroy() }
+    return () => { live = false; small?.destroy(); if (loaded) void loaded.destroy() }
     // Owner/file identity is the shell key; callback changes must not reopen its bytes.
   }, [])
   useLayoutEffect(() => {
@@ -337,7 +377,12 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
   useLayoutEffect(() => {
     if (!first.current || !scroller.current) return
     const kept = place.current, root = scroller.current
-    root.scrollTop = topOf(kept.page) + kept.frac * heightOf(kept.page)
+    const top = topOf(kept.page) + kept.frac * heightOf(kept.page)
+    // A page's own height came in: the view moves only by what that moved the reader's place. Set back to the place last
+    // heard of, it undid a scroll just made, and stopped a quick flip.
+    if (drawnWidth.current !== sheetWidth) root.scrollTop = top
+    else if (Math.abs(top - placeTop.current) >= 1) root.scrollTop = scrolled.current + top - placeTop.current
+    placeTop.current = top
     // The middle of what was on screen stays in the middle as the page grows sideways.
     const from = drawnWidth.current
     drawnWidth.current = sheetWidth
@@ -492,17 +537,18 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
       <text x={17} y={620} className="pdf-original__map-progress" data-testid="pdf-source-progress" aria-label={`Page ${visible.page} of ${pdf.numPages}`}>{visible.page}/{pdf.numPages}</text>
     </svg>}
     <div className="pdf-original__scroll" ref={scroller} tabIndex={0} onPointerDown={event => { const page = (event.target as Element).closest<HTMLElement>('.pdf-original__page'); if (page && !(event.target as Element).closest('button,input,textarea')) setDragPage(Number(page.dataset.page)) }} onMouseUp={event => { if ((event.target as Element).closest('button,input,textarea,.source-margin-rail')) return
+      if (event.detail === 2) pickPdfWordAt(window.getSelection(), event.clientX, event.clientY)
       const word = event.detail === 2 && onWord && scroller.current ? readPdfOriginalWord(scroller.current, window.getSelection()) : null
       if (word) onWord!(word)
       else select()
     }} onKeyUp={event => { if (event.key === 'Shift' || event.shiftKey || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a')) select() }} onClick={event => {
       if (!onSourceActivate || !(window.getSelection()?.isCollapsed ?? true) || (event.target as Element).closest('button,input,textarea,.source-margin-rail')) return
-      for (const card of [...cards].reverse()) for (const rect of card.rects ?? []) {
-        const sheet = scroller.current?.querySelector<HTMLElement>(`.pdf-original__page[data-page="${rect[0]}"]`), box = sheet?.getBoundingClientRect()
+      for (const card of [...cards].reverse()) for (const saved of card.rects ?? []) {
+        const sheet = scroller.current?.querySelector<HTMLElement>(`.pdf-original__page[data-page="${saved[0]}"]`), rect = [saved[0], ...fitPdfScanRect(sheet, saved.slice(1))], box = sheet?.getBoundingClientRect()
         if (box && rect.length === 5 && event.clientX >= box.left + rect[1] * box.width && event.clientX <= box.left + (rect[1] + rect[3]) * box.width && event.clientY >= box.top + rect[2] * box.height && event.clientY <= box.top + (rect[2] + rect[4]) * box.height) { onSourceActivate({ kind: 'card', id: card.id }); return }
       }
-      for (const mark of [...highlights].reverse()) for (const rect of mark.rects) {
-        const sheet = scroller.current?.querySelector<HTMLElement>(`.pdf-original__page[data-page="${mark.page}"]`), box = sheet?.getBoundingClientRect()
+      for (const mark of [...highlights].reverse()) for (const saved of mark.rects) {
+        const sheet = scroller.current?.querySelector<HTMLElement>(`.pdf-original__page[data-page="${mark.page}"]`), rect = fitPdfScanRect(sheet, saved), box = sheet?.getBoundingClientRect()
         if (box && event.clientX >= box.left + rect[0] * box.width && event.clientX <= box.left + (rect[0] + rect[2]) * box.width && event.clientY >= box.top + rect[1] * box.height && event.clientY <= box.top + (rect[1] + rect[3]) * box.height) { onSourceActivate({ kind: 'mark', id: mark.id }); return }
       }
     }} onScroll={event => {
@@ -522,7 +568,7 @@ export function PdfContinuousSurface({ bytes, initialPlace, requestedPlace, onVi
       {pdf && Array.from({ length: pdf.numPages }, (_, index) => {
         const n = index + 1, height = heightOf(n)
         return <div key={n} ref={element => { if (element) pages.current.set(n, element); else pages.current.delete(n) }} className="pdf-original__slot" data-page={n} style={{ width: sheetWidth, height }}>
-          {(Math.abs(n - current) <= 1 || selectionPages && n >= selectionPages.from && n <= selectionPages.to || dragPage !== null && n >= Math.min(dragPage, current) && n <= Math.max(dragPage, current)) && <PdfSheet pdf={pdf} number={n} width={sheetWidth} height={height} highlights={highlights}
+          {(Math.abs(n - current) <= 1 || selectionPages && n >= selectionPages.from && n <= selectionPages.to || dragPage !== null && n >= Math.min(dragPage, current) && n <= Math.max(dragPage, current)) && <PdfSheet pdf={pdf} quick={quick} number={n} width={sheetWidth} height={height} highlights={highlights}
             follow={follow?.page === n ? follow : null} onText={setPageText} onSize={size} onReady={rendered} onError={drawError} figures={!phone} onFigureAction={onFigureAction} cards={cards} activeCardId={activeCardId} headings={phone ? [] : headingActions.filter(heading => heading.page === n)} inlineActions={!headingActionsInMargin} />}
         </div>
       })}

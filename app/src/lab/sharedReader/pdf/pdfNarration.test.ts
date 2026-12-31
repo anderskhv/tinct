@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   isPdfPageNumber, pdfBodySize, pdfEdgeKeys, pdfGraphicBoxes, pdfNarrationPlan, pdfNarrationRenderedWord, pdfNarrationSpokenIndex, pdfRunningKeys,
-  type PdfNarrationBox, type PdfNarrationItem, type PdfNarrationPageInput,
+  pdfHyphenatedWords, type PdfNarrationBox, type PdfNarrationItem, type PdfNarrationPageInput,
 } from './pdfNarration'
 
 // A synthetic A4-ish page in PDF points: pdf.js's viewport at scale 1 flips y (top-left origin).
@@ -379,5 +379,39 @@ describe('listen from a rendered word', () => {
     expect(words(plan.text)[pdfNarrationSpokenIndex(plan, at('bruary'))!]).toBe('February')
     expect(words(plan.text)[pdfNarrationSpokenIndex(plan, at('ANNUAL'))!]).toBe('Released')
     expect(pdfNarrationSpokenIndex(plan, rendered.length + 3)).toBeNull()
+  })
+})
+
+describe('a word broken at a line end', () => {
+  it('is spoken whole, with its second half known, and starts the voice from either half', () => {
+    const plan = pdfNarrationPlan(page(body(100, ['The keeper wrote in a mod-', 'ern hand, in a man-', 'ner of his own.'])))
+    expect(plan.text).toBe('The keeper wrote in a modern hand, in a manner of his own.')
+    expect(plan.words).toEqual([0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 12, 13, 14])
+    expect([...plan.tails!]).toEqual([[5, [6]], [9, [11]]])
+    expect(pdfNarrationSpokenIndex(plan, 6)).toBe(5)
+    expect(pdfNarrationSpokenIndex(plan, 5)).toBe(5)
+  })
+  it('is not joined to what stands beside it, but to the next column\'s first line', () => {
+    const beside = pdfNarrationPlan(page([item('The source-', 50, 120, 10, 55), item('code', 420, 120, 10, 20)]))
+    expect(beside.text).not.toContain('sourcecode')
+    expect(beside.tails).toBeUndefined()
+    const left = Array.from({ length: 12 }, (_, i) => item(i === 11 ? 'and in the end he found the har-' : 'the keeper wrote it down again and', 50, 100 + i * 13, 10, 220))
+    const right = Array.from({ length: 12 }, (_, i) => item(i ? 'the boats came home before the ice' : 'bour full of boats in the morning', 320, 100 + i * 13, 10, 220))
+    expect(pdfNarrationPlan(page([...left, ...right])).text).toContain('found the harbour full of boats')
+  })
+  it('knows every piece its second half is printed in', () => {
+    const plan = pdfNarrationPlan(page([...body(100, ['It was signed as an inter-']), item('nation', 50, 114, 10, 30), item('al', 80, 114, 10, 10), item('treaty of the coast.', 93, 114, 10, 90)]))
+    expect(plan.text).toBe('It was signed as an international treaty of the coast.')
+    expect([...plan.tails!]).toEqual([[5, [6, 7]]])
+    for (const half of [5, 6, 7]) expect(pdfNarrationSpokenIndex(plan, half)).toBe(5)
+    expect(pdfNarrationSpokenIndex(plan, 8)).toBe(6)
+  })
+  it('keeps a hyphen the document prints inside a line, a prefix it hyphenates, and one before "and"', () => {
+    const said = (lines: string[], other: string[] = []) => pdfNarrationPlan(page(body(100, lines)), { hyphenated: pdfHyphenatedWords([page(body(100, other)), page(body(100, lines))]) }).text
+    expect(said(['the would-', 'be keeper stood by'], ['another would-be keeper'])).toBe('the would-be keeper stood by')
+    expect(said(['a proof of non-', 'existence in the book'], ['non-zero and non-residual'])).toBe('a proof of non-existence in the book')
+    expect(said(['both pre-', 'and post-war harbours'])).toBe('both pre- and post-war harbours')
+    expect(said(['the keeper of Alsace-', 'Lorraine stood by'])).toBe('the keeper of Alsace- Lorraine stood by')
+    expect(said(['the would-be keeper stood by'])).toBe('the would-be keeper stood by')
   })
 })

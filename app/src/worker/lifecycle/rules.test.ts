@@ -11,6 +11,8 @@ import {
   planTrialNotice,
   extendedTrialAccount,
   readingCandidates,
+  sentWithinFrequency,
+  STAY_FREE_KEY,
   trialResetAccount,
   type LogRow,
   type ReaderFacts,
@@ -62,6 +64,28 @@ describe('frequency: one lifecycle email every 3 days', () => {
     expect(planLifecycle(recent, NOW, { trialNotices: false })).toEqual({ kind: 'skip', reason: 'frequency' })
     const older = facts({ log: [sent('welcome', null, NOW - 3.1 * DAY)] })
     expect(planLifecycle(older, NOW, { trialNotices: false }).kind).toBe('reading')
+  })
+})
+
+describe('frequency and the trial-ending notice (Anders, 30 Dec 2026)', () => {
+  // Free Premium ends in 2.5 days: inside the notice's window.
+  const ending = (log: LogRow[]) => facts({ createdAt: NOW - 27.5 * DAY, optedIn: false, log })
+  it('an announcement does not hold back the trial-ending notice', () => {
+    const news = sent('new-design-2026-12', null, NOW - DAY, 'announce:new-design-2026-12')
+    expect(planLifecycle(ending([news]), NOW, { trialNotices: true })).toEqual({ kind: 'trial', plan: { template: 'trial-ending', dedupeKey: 'trial-ending:-' } })
+    // It still counts for everything else.
+    expect(planLifecycle(facts({ log: [news] }), NOW, { trialNotices: false })).toEqual({ kind: 'skip', reason: 'frequency' })
+    expect(sentWithinFrequency([news], NOW)).toBe(true)
+    expect(sentWithinFrequency([news], NOW, { exceptAnnouncements: true })).toBe(false)
+  })
+  it('any other recent email still holds it', () => {
+    expect(planLifecycle(ending([sent('welcome', null, NOW - DAY)]), NOW, { trialNotices: true })).toEqual({ kind: 'skip', reason: 'frequency' })
+  })
+  it('"Stay on Free" stops further trial notices and is not an email for the 3-day rule', () => {
+    const choice = sent('stay-free', null, NOW - DAY, STAY_FREE_KEY)
+    expect(planTrialNotice(ending([choice]), NOW)).toBeNull()
+    expect(planTrialNotice(facts({ createdAt: NOW - 31 * DAY, log: [choice] }), NOW)).toBeNull() // no trial-ended either
+    expect(sentWithinFrequency([choice], NOW)).toBe(false)
   })
 })
 

@@ -1,5 +1,6 @@
 import { NEW_BOOKS_COPY } from '../social/profileRules'
 import type { Edition } from '../types'
+import { isAiEdition } from '../data/aiEditions'
 
 export type EditionDifficulty = 'Easy' | 'Medium' | 'Hard'
 
@@ -120,7 +121,31 @@ const reviewed: Record<string, EditionDifficulty> = {
   "ivan-ilyich:original-ru": "Medium",
   "ivan-ilyich:original-en": "Medium",
   "master-and-margarita:original-ru": "Medium",
-  "pinocchio:original-it": "Medium"
+  "pinocchio:original-it": "Medium",
+  // Editorial review, 30 December 2026: the human editions left unrated, in the same terms, calibrated against the
+  // ratings above (Anders: every edition that is not AI-written carries a rating).
+  "to-the-lighthouse:original-en": "Hard", // modernist free indirect thought, long shifting sentences (as Ulysses)
+  "alice-in-wonderland:original-en": "Easy", // children's prose, short scenes; wordplay rather than hard vocabulary
+  "wuthering-heights:original-en": "Medium", // nested narrators and Joseph's Yorkshire dialect (as Jane Eyre)
+  "middlemarch:original-en": "Hard", // long essayistic narration, dense allusion and moral analysis
+  "sense-and-sensibility:original-en": "Medium", // Regency syntax and irony (as Pride and Prejudice)
+  "the-sovereign-child:original-en": "Medium", // plain contemporary prose carrying a sustained philosophical argument
+  "lords-of-the-cosmos:original-en": "Medium", // popular philosophy for general readers; abstract but plainly put
+  "bold-conjectures-volume-1:original-en": "Hard", // essays and interviews on quantum physics and epistemology
+  "bold-conjectures-volume-2:original-en": "Hard", // technical essays (thermodynamics, philosophy of science), cited
+  "the-farthest-reaches:original-en": "Medium", // contemporary essay prose on explanation and universality
+  "grimms-fairy-tales:original-en": "Easy", // short folk tales, simple narrative syntax
+  "arabian-nights:original-en": "Easy", // Lang's retelling for young readers, plain dialogue-led prose
+  "odyssey-for-boys-and-girls:original-en": "Medium", // simple retelling in archaic "thou/ye/spake" diction throughout
+  "iliad-for-boys-and-girls:original-en": "Medium", // simple retelling in archaic "thou/ye/hath" diction throughout
+  "merry-adventures-of-robin-hood:original-en": "Medium", // deliberate mock-archaic English ("quoth", "marry", "thee")
+  "wonder-book-and-tanglewood-tales:original-en": "Medium", // ornate 1850s sentences and a digressive frame narrator
+  "beautiful-stories-from-shakespeare:original-en": "Easy", // Nesbit's plain prose retellings for children
+  "wind-in-the-willows:original-en": "Medium", // rich descriptive vocabulary and lyrical passages (as The Jungle Book)
+  "story-of-king-arthur-and-his-knights:original-en": "Medium", // long Malory-style archaic sentences, simple plots
+  "the-secret-garden:original-en": "Easy", // Burnett's children's prose (as A Little Princess); dialect in dialogue
+  "bible:bsb-en": "Medium", // contemporary translation, but the Bible's range and density (as the WEB)
+  "bible:webc-en": "Medium", // the WEB with the deuterocanonical books (as the WEB)
 }
 
 // The 42 books added through Add to Tinct (`pd-…`), rated in the same terms on 16 Dec 2026
@@ -171,10 +196,17 @@ const addedBooks: Record<string, EditionDifficulty> = {
   "pd-pg-67363:original-en": "Hard"
 }
 
+/** Tinct's Modern English, in every book. */
+const MODERN_ENGLISH: EditionDifficulty = 'Easy'
+
+/**
+ * An edition's reviewed rating. Tinct's own AI modernisation in another language (Moderne dansk) is written from the
+ * book's Modern English and rated as it is, unless it has a review of its own (Anders, 30 Dec 2026).
+ */
 export function editionDifficulty(bookId: string, edition: Edition): EditionDifficulty | undefined {
-  if (edition.key === 'modern-en') return 'Easy'
+  if (edition.key === 'modern-en') return MODERN_ENGLISH
   const key = bookId + ':' + edition.key
-  return reviewed[key] ?? addedBooks[key]
+  return reviewed[key] ?? addedBooks[key] ?? (isAiEdition(edition) ? MODERN_ENGLISH : undefined)
 }
 
 /** The edition picker names Tinct's modern edition in the same words as sign-up and Settings (NEW_BOOKS_COPY). */

@@ -713,6 +713,83 @@ export function pdfFixtures() {
   };
 }
 
+// Each paragraph of the reflowed novel as its lines (a line per entry), so a hyphen stands inside a line or at its end exactly as written.
+// The print's hyphens are left inside the lines: "lit-erary", "some-thing", "be-cause" …; its compounds are its own.
+export const REFLOWED_CHAPTERS = [
+  [
+    ['The orchard stood above the river on a slope of red clay, and every spring the', 'blossom came down the hill like weather. My grandmother kept a lit-erary diary of', 'it, a win-dow seat of green cloth, and she wrote in it something about each tree.'],
+    ['She had come to the valley when she was a young girl, with her fath-er, her chil-dren and a', 'trunk of seed, and settled be-tween the river and the road. I consid-er the', 'way she spoke of that first year, as if it had hap-pily come to some-one else.'],
+    ['Behind the house there was a lean-to of grey boards where the ladders were kept,', 'and a thirty-three foot rope that nobody would ever use. Because the roof leaked', 'she stored the seed in a safe-deposit box in town and fetched it every March.'],
+  ],
+  [
+    ['The dis-covered winters were hard. Frost came early to the low ground and the', 'young trees split their bark, so she painted the trunks white with a brush and a', 'pail of lime, and some-thing in the smell of it stayed with me for many years.'],
+    ['A woman from the next farm brought an ice-house and a bottle of tincture for the', 'cankers, and the two of them worked along the rows until dark. My mother said they', 'talked the whole time and never once looked up from the bark they were tending.'],
+    ['Remember that the valley was poor then. A water-mill changed hands', 'for less than a team of horses, and two-thirds of every crop went to the bank in', 'the autumn whether the apples were good or bad or lying rotten in the long grass.'],
+  ],
+  [
+    ['Something happened in the fourth year that nobody in the family would explain to', 'me. The diary has a page cut out of it, and the next entry is a list of trees, free-', 'lance pickers and their wages, written in a hand that is calmer than the others.'],
+    ['After that the orchard did well. She bought a five-pound ladder and a six-foot', 'pocket knife from a peddler, and she built two more lean-tos against the barn for', 'the crates, which were stacked so high that the boys climbed them like a wall.'],
+  ],
+  [
+    ['My uncle came home from the coast with a red-roofed cart and a cough he never lost.', 'He sat on the porch in the evenings and counted the wagons on the road, and he said', 'the river had changed its course twice since he was a boy carrying water up the hill.'],
+    ['He was the one who planted the walnut by the gate. It grew slowly, as walnuts do,', 'and it was not until after he died that it bore a crop worth gathering in sacks to', 'sell at the station, where the buyers paid in silver and argued over every pound.'],
+  ],
+  [
+    ['The last entry in the diary is short. It records the weight of the harvest, the', 'price of sugar and the name of a horse, and then the pages are empty to the end,', 'ruled in faint blue lines that she must have meant to fill in another season.'],
+    ['I keep the diary on a shelf above my desk. When the light is right I can still see', 'the marks where her pen pressed through the paper, and the stain where a cup of tea', 'once stood on the page for the eleventh of May and left a ring like a tree.'],
+    ['It was safe to say that a drop of rain would set the three of them running to the', 'section of the barn where a third of the dollar crop was kept, a bit at a time, by', 'the wide door that opened on the yard and the deposit of old straw behind it.'],
+  ],
+  [
+    ['In the spring after the funeral we walked the rows together, my sister and I, and', 'counted the trees that had come through the winter. There were fewer than we hoped,', 'and the oldest of them had lost a limb to the snow that fell in the last week of March.'],
+    ['We did not sell. My sister wrote to the bank and asked for another year, and the', 'manager, who had known our grandmother, gave it to us without a word about interest.'],
+  ],
+  [
+    ['The orchard is smaller now. The road took the lower field and the river took the', 'bank below the walnut, but the rows that are left still flower every April, white', 'and pink against the clay, and the bees still come over the hill from the north.'],
+    ['When I read the diary I hear her voice in it, plain and dry and certain of the', 'weather, and I think she would be glad that the trees outlived the people who', 'doubted them, which is all that any planter can ask of the ground she works.'],
+  ],
+]
+const REFLOWED_PARTS = { 1: 'PART ONE', 4: 'PART TWO' };
+
+// 7. A novel reflowed from a print, as an e-book's PDF often is (converter 11, 30 Dec 2026; made-up text): a title page, a
+//    dedication page (a name, "Dear Marta,", a signature), a contents of "PART ONE" and "Chapter 1" labels without page
+//    numbers, each part's title page, and chapters whose lines keep the print's hyphens ("lit-erary") beside the book's
+//    compounds ("lean-to"), and one word broken at a line's end ("free-" | "lance").
+export function reflowedNovel({ dedication = true, contents = true } = {}) {
+  const page = lines => ({ lines });
+  const pages = [page([
+    { x: 160, y: 560, size: 24, font: 'Times-Bold', text: 'THE ORCHARD LEDGER' },
+    { x: 240, y: 520, size: 14, font: 'Times-Roman', text: 'ANN EXAMPLE' },
+  ])]
+  if (dedication) pages.push(page([
+    { x: 72, y: 700, size: 11, font: 'Times-Roman', text: 'MARTA LIND' },
+    { x: 72, y: 685, size: 11, font: 'Times-Roman', text: 'Dear Marta,' },
+    { x: 72, y: 670, size: 11, font: 'Times-Roman', text: 'You asked me once what the orchard was for, and I could not answer you then.' },
+    { x: 72, y: 655, size: 11, font: 'Times-Roman', text: 'Here is the answer, as near as I can make it.' },
+    { x: 72, y: 640, size: 11, font: 'Times-Roman', text: 'It is yours, with my love.' },
+    { x: 400, y: 620, size: 11, font: 'Times-Roman', text: 'ANN' },
+  ]))
+  if (contents) {
+    const listed = [{ x: 260, y: 700, size: 16, font: 'Times-Bold', text: 'Contents' }]
+    let y = 670
+    REFLOWED_CHAPTERS.forEach((_, i) => {
+      if (REFLOWED_PARTS[i + 1]) { listed.push({ x: 72, y, size: 11, font: 'Times-Roman', text: REFLOWED_PARTS[i + 1] }); y -= 15 }
+      listed.push({ x: 90, y, size: 11, font: 'Times-Roman', text: `Chapter ${i + 1}` }); y -= 15
+    })
+    pages.push(page(listed))
+  }
+  REFLOWED_CHAPTERS.forEach((paragraphs, i) => {
+    if (REFLOWED_PARTS[i + 1]) pages.push(page([{ x: 240, y: 600, size: 20, font: 'Times-Bold', text: REFLOWED_PARTS[i + 1] }]))
+    const lines = [{ x: 250, y: 700, size: 16, font: 'Times-Bold', text: `Chapter ${i + 1}` }]
+    let y = 660
+    for (const paragraph of paragraphs) {
+      paragraph.forEach((line, k) => { lines.push({ x: k ? 72 : 90, y, size: 11, font: 'Times-Roman', text: line }); y -= 15 })
+      y -= 4
+    }
+    pages.push(page(lines))
+  })
+  return makePdf({ info: { Title: 'The Orchard Ledger', Author: 'Ann Example' }, pages });
+}
+
 // node addbooks/web/test/make-pdf.mjs <dir>: writes the fixtures there.
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { writeFileSync, mkdirSync } = await import('node:fs');

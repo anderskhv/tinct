@@ -261,6 +261,11 @@ export interface ReaderHandoffSelection {
   startAtSavedPlace?: boolean
   /** Library Continue resolves the latest position, unlike explicit passage links. */
   resumeLatest?: boolean
+  /**
+   * A book the reader took off their shelf since last reading it opens as a new book (Anders, 30 Dec 2026): at its
+   * first chapter's start, never moved to the saved place, which stays kept. Only with a place at the book's start.
+   */
+  startFresh?: boolean
 }
 
 export interface ReaderHandoffIntent {
@@ -279,6 +284,8 @@ export interface ReaderHandoffIntent {
   startAtSavedPlace?: boolean
   /** Library Continue resolves the latest position, unlike explicit passage links. */
   resumeLatest?: boolean
+  /** Opens as a new book at its start; the saved place is kept and not resumed (ReaderHandoffSelection.startFresh). */
+  startFresh?: boolean
 }
 
 function firstSentence(text: string): string {
@@ -590,7 +597,10 @@ export function createReaderHandoffIntent(
   if (selection.savedPlace) {
     if (!validPlace(selection.savedPlace, book.id)) return null
     intent.savedPlace = { ...selection.savedPlace }
+    const place = selection.savedPlace
+    const atStart = (place.paragraphIndex ?? 0) === 0 && (place.wordIndex ?? 0) === 0 && (place.page ?? 0) === 0
     if (selection.startAtSavedPlace === true) intent.startAtSavedPlace = true
+    else if (selection.startFresh === true && atStart) intent.startFresh = true
     else if (selection.resumeLatest === true) intent.resumeLatest = true
   }
   return intent

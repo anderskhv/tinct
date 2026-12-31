@@ -665,10 +665,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // with the title page facing it on the spread ('land'; `fresh` until the first turn: no place is written, R-048).
   // 'open': the title page (phone) and the introduction in front, one turn back from there; on a layout with no landing
   // spread (the margin reader, Compare, and since the owner ruling of 10 Dec 2026 the phone and one pane) the first
-  // opening lands on them instead (`first`). Null with the switch off, and for the Bible, which opens on its text: it has no
-  // title page to turn from, so a place held back for one was never saved (28 Dec 2026).
+  // opening lands on them instead (`first`). Null with the switch off. The Bible lands on its own title page like every
+  // library book (its version picker, Primer · Summary; Anders, 30 Dec 2026: "the bible also doesnt open on the edition
+  // picker but straight on genesis 1"), so its place is held back there and saved from the first turn, as Frankenstein's.
   const [nrFront, setNrFront] = useState<{ mode: 'open'; startAtEnd: boolean; first?: boolean; revisit?: boolean } | { mode: 'land'; fresh: boolean } | null>(
-    () => newReader && !source && !userBook && !FREE_MODE && !TRY_DEMO && readerHandoff?.bookId !== 'bible' && firstOpeningForPage() ? { mode: 'land', fresh: true } : null)
+    () => newReader && !source && !userBook && !FREE_MODE && !TRY_DEMO && firstOpeningForPage() ? { mode: 'land', fresh: true } : null)
   useEffect(() => {
     if (newReader && readerHandoff && firstOpeningForPage() && (!nrFront || (nrFront.mode === 'land' && !nrFront.fresh))) {
       markOpeningEntered(readerHandoff.bookId)
@@ -2353,6 +2354,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Every tap, key, wheel or touch anywhere in the document: a reader action
   // after a saved-place restore was set owns the place from then on.
   const interactionCountRef = useRef(0)
+  // A fresh start (readerHandoff.startFresh) holds every place write, and the reading memory, until the reader reads
+  // in that book (the notePlace wrapper below). Tied to the book: another book opened in this page is not held.
+  const freshStartHoldRef = useRef<{ bookId: string } | null>(readerHandoff?.startFresh ? { bookId: readerHandoff.bookId } : null)
+  const [freshStartHeld, setFreshStartHeld] = useState(() => !!readerHandoff?.startFresh)
+  // When the reader last touched the page (performance.now()): a page turn ends the hold only right after their input.
+  const lastInteractionAtRef = useRef(-Infinity)
   // The account's place being restored (labRestoreTarget.ts): no place is
   // written until the settled page on screen holds it or the reader acts.
   const restoreWatchRef = useRef<LabRestoreWatch | null>(null)
@@ -2583,6 +2590,23 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       }
     }
     if (!userBook) {
+      // A book taken off the shelf since it was read opens as a new book (startFresh, Anders 30 Dec 2026). Its saved
+      // place is kept: nothing is written over it until the reader acts on the page (a tap, key, wheel or touch).
+      // From then on the new place saves as any other.
+      if (freshStartHoldRef.current !== null && reason !== 'hide') {
+        // Released only by reading: a page turn, a chapter chosen, the voice, after the reader's own input. Opening the
+        // book, a layout or edition change, a turned device or a tap on Contents write nothing yet (second review).
+        // A page turn counts only within moments of the reader's input: a reflow after a type-size change also reports
+        // a page turn, with no reading (second review of the widening).
+        // Another book opened in this page (the switcher, the end page) is not held; the hold stays with its book.
+        if (freshStartHoldRef.current.bookId === (shownBookRef.current.bookId || 'bible')) {
+          const recentInput = performance.now() - lastInteractionAtRef.current < 1500
+          const reading = (reason === 'page-turn' && recentInput) || reason === 'chapter-jump' || reason === 'play' || reason === 'pause' || reason === 'word'
+          if (!reading || interactionCountRef.current === 0) return
+          freshStartHoldRef.current = null
+          setFreshStartHeld(false)
+        }
+      }
       // A Bible place that names no word of the text on screen (another edition's numbering: read-through bug 4,
       // 10 Dec 2026) would sync a place no device can open. It is not written; the next place the reader shows is.
       const shown = shownBookRef.current
@@ -3204,7 +3228,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
   }, [])
   useEffect(() => {
-    const count = () => { interactionCountRef.current += 1 }
+    const count = () => { interactionCountRef.current += 1; lastInteractionAtRef.current = performance.now() }
     const options: AddEventListenerOptions = { capture: true, passive: true }
     const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const
     for (const name of events) document.addEventListener(name, count, options)
@@ -5507,6 +5531,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [callOpen, book.bookId, book.bookTitle, book.chapterTitle, privateBook])
   // Durable reading memory: a read-only observer of the rendered tuple. It
   // records sessions for the library recap and never touches position logic.
+  const freshHoldsBook = freshStartHeld && (book.bookId || 'bible') === readerHandoff?.bookId
   useLabReadingMemory({
     bookId: book.bookId || 'bible',
     editionKey: readerEditionKey,
@@ -5517,14 +5542,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     pages: readingPages,
     pagesSettled: measuredPaging ? nativePagesRevision > 0 : settleIndex === null,
     // A user book is not recorded in the reading memory (it syncs to the account).
-    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && !tocOpen,
+    // Nor a book opened as new (startFresh) before the reader reads in it: an opening alone is not reading again.
+    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && !tocOpen && !freshHoldsBook,
     pageTurnDirection: pageTurn?.direction ?? null,
     finishedChapters,
   })
   useRecapPreparation({
     playing: listen.playing,
     userId: authUser?.id ?? null,
-    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && initialPositionResolved,
+    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && initialPositionResolved && !freshHoldsBook,
     request: {
       bookId: book.bookId || 'bible', editionKey: readerEditionKey,
       chapterNumber: book.chapterNumber, paragraphIndex: Math.max(0, placeRef.current.paragraphIndex),
@@ -8231,10 +8257,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [resolvedDarkMode, showPhoneChrome, authUser?.id, book.bookId, book.bookTitle, signedIn, authToken])
   const openAiSettingsRef = useRef(openAiSettings)
   openAiSettingsRef.current = openAiSettings
-  // The phone's way back to the library in reverse (leather book step 6): the book it applies to, set below with the
-  // new reader's phone surface, and whether it is playing.
-  const nrPhoneReturnRef = useRef<string | null>(null)
-  const nrPhoneReturningRef = useRef(false)
   const handleSuperMenuSelect = useCallback((id: LabSuperMenuId, from: 'menu' | 'elsewhere' = 'menu') => {
     setSuperMenuOpen(false)
     // Sprog: its choices, in the settings sheet (free mode keeps it too: /nudansk opens there).
@@ -8306,16 +8328,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     rememberLibraryPlace()
     if (typeof window === 'undefined') return
     const libraryUrl = privateLibraryDestination(`${LAB_LIBRARY_URL}${readerPreviewSearch(window.location.search)}`, sharedReader)
-    // The phone (leather book step 6): the opening in reverse, back onto the shelf, then the library; loaded only now.
-    const returnBook = nrPhoneReturnRef.current
-    if (returnBook && !nrPhoneReturningRef.current) {
-      nrPhoneReturningRef.current = true
-      import('./newReader/delight')
-        .then(module => nr ? module.playPhoneReturn(returnBook, nr.clothFor(returnBook)) : false)
-        .then(played => { if (played) pageLocation().assign(libraryUrl); else { nrPhoneReturningRef.current = false; leaveForLibrary(libraryUrl) } },
-          () => { nrPhoneReturningRef.current = false; leaveForLibrary(libraryUrl) })
-      return
-    }
+    // Leaving a book goes straight to the library: no book closes on the way (Anders, 30 Dec 2026: "as you jump out of a
+    // book to library, you shouldn't see it close - just go straight to library ... it's only the opening and finishing").
+    // The phone's reverse opening (leather book step 6) is gone; finishing a book keeps its own close (opening/finishMotion.ts).
     leaveForLibrary(libraryUrl)
   }, [handleChat, handleTalk, handleChapterChat, rememberLibraryPlace, privateBook, ownEditions, openChapterNotes, signedIn, sharedReader, continuousReader, openAiSettings, book.bookId, book.bookTitle, book.chapterNumber, book.chapters, book.chaptersProvisional, initialResolving, readerEditionKey, notePlace])
 
@@ -10653,10 +10668,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // S7: the Bible's head, "JOHN" over the rule and "CHAPTER 3." (NEW-BEHAVIOUR.md N-57).
     headLines: !privateBook && (book.bookId || 'bible') === 'bible' ? title => nr.bibleHeadLines(title, ui)
       // S7: a reader's own book whose sections have names only: "CHAPTER 1." over the name (F332; N-63).
-      : (pastedSections || ownPdf) ? (title, chapterNumber) => chapterNumber === book.chapters[0]?.number && (pastedSections || /^Pages \d+[-–]\d+$/i.test(title) || title === nrBookTitle)
-        ? { book: nrBookTitle, unit: nrBookTitle, name: null }
-        : nr.ownHeadLines(title, chapterNumber, nrBookTitle, ui)
-      : privateBook ? (title, chapterNumber) => nr.ownHeadLines(title, chapterNumber, nrBookTitle, ui)
+      // Numbered among the chapters that are not front matter: the chapter after a "Dedication" is "Chapter 1" (ownHeadNumber).
+      : (pastedSections || ownPdf) ? (title, chapterNumber) => {
+        const number = nr.ownHeadNumber(book.chapters, chapterNumber)
+        return (pastedSections ? chapterNumber === book.chapters[0]?.number : number === nr.ownHeadNumber(book.chapters, book.chapters[0]?.number ?? 1) && (/^Pages \d+[-–]\d+$/i.test(title) || title === nrBookTitle))
+          ? { book: nrBookTitle, unit: nrBookTitle, name: null }
+          : nr.ownHeadLines(title, number, nrBookTitle, ui)
+      }
+      : privateBook ? (title, chapterNumber) => nr.ownHeadLines(title, nr.ownHeadNumber(book.chapters, chapterNumber), nrBookTitle, ui)
       // S7b: a chapter titled "I. Name" or by its name alone gets its unit line (F341, F342).
       : (title, chapterNumber) => nr.edgeHeadLines(title, chapterNumber, nrBookTitle),
     // S7 (N-58): on the phone and in the margin reader a biblical book's half-title is the top of its first page or
@@ -10975,7 +10994,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // ── The new reader's opening, returning and end (newReader/opening, slice S6) ───────────────────────────────────
   // Read-outs of this reader's state and production's own conditions; the only writes are production's handlers.
   const nrOpening = nr ? newReaderOpening() : null
-  const nrNoFrontBook = privateBook || FREE_MODE || TRY_DEMO || (book.bookId || 'bible') === 'bible'
+  const nrNoFrontBook = privateBook || FREE_MODE || TRY_DEMO
   const nrLibraryBook = !!nrOpening && !nrNoFrontBook
   // A reader who sees the text has no title page in front of it: this book has none, or its code never came. The place is
   // held back only while one is shown (nrHoldsPlace).
@@ -11111,8 +11130,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // Book mode: the library's picture goes once the reader's closed book is drawn where the flight left it.
     if (nrLandingReady && nrOpening && !nrDelight) nrOpening.openingReady(nrFirstFront ? nrFrontSurface : nrLandingLeaf ? 'spread' : 'page')
   }, [nrLandingReady, nrOpening, nrFirstFront, nrFrontSurface, nrLandingLeaf, nrDelight])
-  // The same book condition as the landing itself (`nrLibraryBook`): the Bible has no landing, so its opening must leave
-  // at once rather than wait for a "ready" that never comes (its 6 s give-up; triage 11 Dec 2026, bug 14).
+  // The same book condition as the landing itself (`nrLibraryBook`): a book with no landing (a private book, free mode)
+  // must have its opening leave at once rather than wait for a "ready" that never comes (its 6 s give-up; triage 11 Dec
+  // 2026, bug 14).
   const nrOpeningLands = nrFrontLand || nrFirstFront
   // Book mode (leather book, 16 Dec 2026): the opening's state machine is a lazy chunk (newReader/opening/flyTrigger.ts,
   // delight/flyController.ts), which reads the reader's state from the root's attributes after each render.
@@ -11167,7 +11187,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     kind: 'account', statement: [ui('nr.title.accountLine')],
     action: { template: ui('nr.title.createOne'), href: nrSignInHref() },
   } : null
-  nrPhoneReturnRef.current = nr && showPhoneChrome && !privateBook && !FREE_MODE ? (book.bookId || null) : null
+  // The End's way out (NrEndPage libraryIsDestination): free mode leaves for its own home, never the library.
   const nrLeave = () => {
     if (FREE_MODE) { notePlace('hide'); pageLocation().assign(FREE_MODE_HOME); return }
     handleSuperMenuSelect('library')
@@ -11261,7 +11281,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       token: signedIn && authUser && auth.session?.user.id === authUser.id ? auth.session.access_token : null }}
     onSummary={() => nrOpenBookCard('summary')}
     share={finishedCard ? { title: nrBookTitle, busy: finishedCard.busy, onShare: finishedCard.onShare } : null}
-    onLibrary={nrLeave} /> : null
+    onLibrary={nrLeave} libraryIsDestination={!FREE_MODE} /> : null
 
   // While the narration's ribbon stands at the book's end it is the end (F237, S5); The End's sheet follows once it is down.
   nrEndExtraRef.current = chapterNumber => nrEndSheetChapter != null && chapterNumber === nrEndSheetChapter && nrOpening && !nrRibbonUpRef.current ? <nrOpening.NrEndPage
@@ -11270,7 +11290,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       token: signedIn && authUser && auth.session?.user.id === authUser.id ? auth.session.access_token : null }}
     onSummary={() => nrOpenBookCard('summary')}
     share={finishedCard ? { title: nrBookTitle, busy: finishedCard.busy, onShare: finishedCard.onShare } : null}
-    onLibrary={nrLeave} /> : null
+    onLibrary={nrLeave} libraryIsDestination={!FREE_MODE} /> : null
 
   // The one quiet line under the book (rule 15.8, 12.2; R-146–R-154; N-51–N-53). Each line's own condition is
   // production's (the buttons it replaces below); R-154 picks one.

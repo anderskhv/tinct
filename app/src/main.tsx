@@ -27,6 +27,7 @@ import { startReaderLoadTrace } from './utils/readerLoadTrace'
 import { storedContentMigrations } from './lab/labStoredContentMigrations'
 import { hasOpeningEntry } from './lab/firstVisitHistory'
 import { linkCutShort } from './lab/linkCutShort'
+import { lastBookTakenOffShelf, readerNamesNoBookToOpen } from './lab/removedLastBook'
 import { continueLatestDestination } from './lab/continueLatest'
 import { phoneOwnStartDestination } from './lab/phoneOwnStart'
 import './index.css'
@@ -117,6 +118,10 @@ function framedByMarginHost(): boolean {
   try { return window.parent !== window && Boolean((window.parent as Window).TinctMarginPreview) } catch { return false }
 }
 
+function sessionStorageOrNull(): Storage | null {
+  try { return window.sessionStorage } catch { return null }
+}
+
 async function render(marginPhone = false) {
   const failed = newReaderCoreReady && !await newReaderCoreReady
   const root = ReactDOM.createRoot(document.getElementById('root')!)
@@ -171,6 +176,13 @@ async function begin() {
   if (latestWait) {
     const latest = await latestWait
     if (latest) { pageLocation().replace(sharedReader ? sharedReaderDestination(latest) : latest); return }
+  }
+  // `/reader` naming no book resumes the book read last; one the reader has taken off My shelf since is not continued:
+  // the library opens, and the book opened from there starts as a new book (lab/removedLastBook.ts).
+  if (libraryReader && !FREE_MODE && pathname === '/reader' && !linkCutShort() && !hasOpeningEntry()
+    && readerNamesNoBookToOpen(window.location.search, sessionStorageOrNull(), READER_HANDOFF_KEY) && lastBookTakenOffShelf()) {
+    pageLocation().replace(sharedReader ? '/library?sharedReader=1' : '/library')
+    return
   }
   if (publicBooksWait) {
     const missing = await publicBooksWait
