@@ -67,6 +67,12 @@
       node.className = 'tb-chapter pt-chapter epub-body';
       const head = doc.createElement('header');
       head.className = 'tb-head';
+      // The parts it opens under (converter 11 `dividers`: "Part One", and the line printed under it), above its title.
+      for (const d of c.dividers || []) {
+        const part = doc.createElement('span'); part.className = 'tb-part'; part.textContent = d.title;
+        head.append(part);
+        for (const line of d.lines || []) { const under = doc.createElement('span'); under.className = 'tb-part-line'; under.textContent = line; head.append(under) }
+      }
       const t = doc.createElement('span'); t.className = 'tb-title'; t.textContent = c.title || title || `Part ${index + 1}`;
       head.append(t);
       node.append(head);

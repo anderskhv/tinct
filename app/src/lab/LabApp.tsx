@@ -2354,6 +2354,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Every tap, key, wheel or touch anywhere in the document: a reader action
   // after a saved-place restore was set owns the place from then on.
   const interactionCountRef = useRef(0)
+  // A fresh start (readerHandoff.startFresh) holds every place write, and the reading memory, until the reader reads
+  // in that book (the notePlace wrapper below). Tied to the book: another book opened in this page is not held.
+  const freshStartHoldRef = useRef<{ bookId: string } | null>(readerHandoff?.startFresh ? { bookId: readerHandoff.bookId } : null)
+  const [freshStartHeld, setFreshStartHeld] = useState(() => !!readerHandoff?.startFresh)
+  // When the reader last touched the page (performance.now()): a page turn ends the hold only right after their input.
+  const lastInteractionAtRef = useRef(-Infinity)
   // The account's place being restored (labRestoreTarget.ts): no place is
   // written until the settled page on screen holds it or the reader acts.
   const restoreWatchRef = useRef<LabRestoreWatch | null>(null)
@@ -2584,6 +2590,23 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       }
     }
     if (!userBook) {
+      // A book taken off the shelf since it was read opens as a new book (startFresh, Anders 30 Dec 2026). Its saved
+      // place is kept: nothing is written over it until the reader acts on the page (a tap, key, wheel or touch).
+      // From then on the new place saves as any other.
+      if (freshStartHoldRef.current !== null && reason !== 'hide') {
+        // Released only by reading: a page turn, a chapter chosen, the voice, after the reader's own input. Opening the
+        // book, a layout or edition change, a turned device or a tap on Contents write nothing yet (second review).
+        // A page turn counts only within moments of the reader's input: a reflow after a type-size change also reports
+        // a page turn, with no reading (second review of the widening).
+        // Another book opened in this page (the switcher, the end page) is not held; the hold stays with its book.
+        if (freshStartHoldRef.current.bookId === (shownBookRef.current.bookId || 'bible')) {
+          const recentInput = performance.now() - lastInteractionAtRef.current < 1500
+          const reading = (reason === 'page-turn' && recentInput) || reason === 'chapter-jump' || reason === 'play' || reason === 'pause' || reason === 'word'
+          if (!reading || interactionCountRef.current === 0) return
+          freshStartHoldRef.current = null
+          setFreshStartHeld(false)
+        }
+      }
       // A Bible place that names no word of the text on screen (another edition's numbering: read-through bug 4,
       // 10 Dec 2026) would sync a place no device can open. It is not written; the next place the reader shows is.
       const shown = shownBookRef.current
@@ -3205,7 +3228,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
   }, [])
   useEffect(() => {
-    const count = () => { interactionCountRef.current += 1 }
+    const count = () => { interactionCountRef.current += 1; lastInteractionAtRef.current = performance.now() }
     const options: AddEventListenerOptions = { capture: true, passive: true }
     const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const
     for (const name of events) document.addEventListener(name, count, options)
@@ -5508,6 +5531,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [callOpen, book.bookId, book.bookTitle, book.chapterTitle, privateBook])
   // Durable reading memory: a read-only observer of the rendered tuple. It
   // records sessions for the library recap and never touches position logic.
+  const freshHoldsBook = freshStartHeld && (book.bookId || 'bible') === readerHandoff?.bookId
   useLabReadingMemory({
     bookId: book.bookId || 'bible',
     editionKey: readerEditionKey,
@@ -5518,14 +5542,15 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     pages: readingPages,
     pagesSettled: measuredPaging ? nativePagesRevision > 0 : settleIndex === null,
     // A user book is not recorded in the reading memory (it syncs to the account).
-    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && !tocOpen,
+    // Nor a book opened as new (startFresh) before the reader reads in it: an opening alone is not reading again.
+    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && !tocOpen && !freshHoldsBook,
     pageTurnDirection: pageTurn?.direction ?? null,
     finishedChapters,
   })
   useRecapPreparation({
     playing: listen.playing,
     userId: authUser?.id ?? null,
-    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && initialPositionResolved,
+    ready: !privateBook && !nrHoldsPlace && !frontispieceVisible && !positionWritesSuspended && !readerLoadError && readerParagraphs.length > 0 && initialPositionResolved && !freshHoldsBook,
     request: {
       bookId: book.bookId || 'bible', editionKey: readerEditionKey,
       chapterNumber: book.chapterNumber, paragraphIndex: Math.max(0, placeRef.current.paragraphIndex),
@@ -10635,10 +10660,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     // S7: the Bible's head, "JOHN" over the rule and "CHAPTER 3." (NEW-BEHAVIOUR.md N-57).
     headLines: !privateBook && (book.bookId || 'bible') === 'bible' ? title => nr.bibleHeadLines(title, ui)
       // S7: a reader's own book whose sections have names only: "CHAPTER 1." over the name (F332; N-63).
-      : (pastedSections || ownPdf) ? (title, chapterNumber) => chapterNumber === book.chapters[0]?.number && (pastedSections || /^Pages \d+[-–]\d+$/i.test(title) || title === nrBookTitle)
-        ? { book: nrBookTitle, unit: nrBookTitle, name: null }
-        : nr.ownHeadLines(title, chapterNumber, nrBookTitle, ui)
-      : privateBook ? (title, chapterNumber) => nr.ownHeadLines(title, chapterNumber, nrBookTitle, ui)
+      // Numbered among the chapters that are not front matter: the chapter after a "Dedication" is "Chapter 1" (ownHeadNumber).
+      : (pastedSections || ownPdf) ? (title, chapterNumber) => {
+        const number = nr.ownHeadNumber(book.chapters, chapterNumber)
+        return (pastedSections ? chapterNumber === book.chapters[0]?.number : number === nr.ownHeadNumber(book.chapters, book.chapters[0]?.number ?? 1) && (/^Pages \d+[-–]\d+$/i.test(title) || title === nrBookTitle))
+          ? { book: nrBookTitle, unit: nrBookTitle, name: null }
+          : nr.ownHeadLines(title, number, nrBookTitle, ui)
+      }
+      : privateBook ? (title, chapterNumber) => nr.ownHeadLines(title, nr.ownHeadNumber(book.chapters, chapterNumber), nrBookTitle, ui)
       // S7b: a chapter titled "I. Name" or by its name alone gets its unit line (F341, F342).
       : (title, chapterNumber) => nr.edgeHeadLines(title, chapterNumber, nrBookTitle),
     // S7 (N-58): on the phone and in the margin reader a biblical book's half-title is the top of its first page or

@@ -120,6 +120,8 @@ export function dropOpenParams(): void {
   } catch { /* the address stays */ }
 }
 
+/** The original stays open at the same place, with a Try again beside these words. */
+const PDF_CONVERT_FAILED = 'This PDF could not be converted.'
 /** A link's `&page=<n>` (Original pages' "Tinct text" button): the page to open the text at. */
 function pageParam(): number | null {
   try {
@@ -164,6 +166,8 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   const [pdfPages, setPdfPages] = useState<number | undefined>()
   // Keep the original open through conversion. Only a failed conversion needs the recovery sheet.
   const [pdfSheetClosed, setPdfSheetClosed] = useState(false)
+  /** Where the reader is in the original now; the sheet takes the pages down, and they come back here. */
+  const pdfPlace = useRef<{ hex: string; place: OriginalPagePlace } | null>(null)
   const shelfHref = sharedReader ? USER_BOOKS_SHELF_URL.replace('#', `?sharedReader=1${newReaderCarried(!!newReader)}#`) : USER_BOOKS_SHELF_URL
   const NrPdfStatus = newReader ? newReaderCore()?.NrPdfStatus : undefined
   const identity: ReaderIdentity = { hex, owner: owner ?? null, sharedReader }
@@ -413,16 +417,20 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       <button type="button" onClick={() => { if (adoptUnassignedOwnTextMarks(hex, owner)) pageLocation().reload() }}>Attach older highlights</button>
     </div>}
   </details> : null} />
-  if (matches && state.status === 'original' && owner && sharedReader && NrPdfStatus && !pdfSheetClosed && !textBusy && textError) return <NrPdfStatus
+  if (matches && state.status === 'original' && owner && sharedReader && NrPdfStatus && !pdfSheetClosed && !textBusy && textError && !textRetry) return <NrPdfStatus
     title={state.title} pages={state.scanOutline?.pages ?? pdfPages ?? null}
     stage={null} error={textError}
     theme={document.documentElement.dataset.theme || 'book'}
-    onOpenPages={() => setPdfSheetClosed(true)} booksHref={shelfHref} />
+    onOpenPages={() => {
+      const now = pdfPlace.current
+      if (now?.hex === hex) setState(previous => previous.status === 'original' && previous.hex === hex ? { ...previous, place: now.place } : previous)
+      setPdfSheetClosed(true)
+    }} booksHref={shelfHref} />
   if (matches && state.status === 'original' && owner && sharedReader) return <><PdfOriginalReaderShell key={`${owner}:${hex}`} bookId={`userbook-${hex}`} owner={owner} title={state.title} services={pdfServices ?? undefined} serviceStatus={pdfServiceStatus} onRetryServices={() => setPdfServiceRetry(n => n + 1)} scanOutline={state.scanOutline} newReader={newReader}
     bytes={() => loadOwnedPdfBytes(hex, owner)} initialPlace={state.place} initialZoom={readPdfOriginalZoom(hex, owner)} onZoom={zoom => notePdfOriginalZoom(hex, owner, zoom)}
     onPlayPress={() => primeListen.current?.()}
     onBeforeLeave={place => { notePdfOriginalPlace(hex, owner, place, pdfPages, true) }}
-    onDocument={setPdfPages} onVisiblePlace={place => notePdfOriginalPlace(hex, owner, place, pdfPages)}
+    onDocument={setPdfPages} onVisiblePlace={place => { pdfPlace.current = { hex, place }; notePdfOriginalPlace(hex, owner, place, pdfPages) }}
     autoConvert={(convertedFor.current?.hex !== hex || convertedFor.current?.owner !== owner) && new URLSearchParams(window.location.search).get('convert') === '1'} textAvailable={state.hasText} textOffer={!!state.readAsText} textProgress={textProgress} textBusy={textBusy} textError={textError} textRetry={textRetry}
     onOpenText={async place => {
       if (guest) { setAccountFor('keep'); return }
@@ -434,6 +442,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       try {
         // Commit the visible source spot before conversion; its fresh timestamp wins
         // over an older text position even when the PDF has not moved this session.
+        pdfPlace.current={hex,place}
         notePdfOriginalPlace(hex,owner,place,pdfPages,true)
         localStorage.setItem(PDF_EDITION_PREFIX + hex, JSON.stringify('text'))
         localStorage.removeItem('tinct-addbook:desk-edition:' + hex)
@@ -442,13 +451,14 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
         if (!stillHere()) return
         if (!converted.ok) {
           localStorage.setItem(PDF_EDITION_PREFIX+hex,JSON.stringify('pages'))
-          setTextRetry(converted.reason!=='pages_only')
-          setTextError(converted.reason==='pages_only' ? 'This PDF needs recognised text before it can become a Tinct book. You can keep reading its original pages.' : 'The Tinct book could not be prepared. Your original pages and reading place are safe; please try again.')
+          const noText=converted.reason==='pages_only' && !converted.failed
+          setTextRetry(!noText)
+          setTextError(noText ? 'This PDF needs recognised text before it can become a Tinct book. You can keep reading the original PDF.' : PDF_CONVERT_FAILED)
           return
         }
         forward(pdfReaderViewUrl(hex,'text',place,window.location.search,!!newReader))
       } catch {
-        if (stillHere()) { try { localStorage.setItem(PDF_EDITION_PREFIX+hex,JSON.stringify('pages')) } catch { /* keep the source open */ }; setTextError('The Tinct book could not be prepared. Your original pages are still open; please try again.') }
+        if (stillHere()) { try { localStorage.setItem(PDF_EDITION_PREFIX+hex,JSON.stringify('pages')) } catch { /* keep the source open */ }; setTextError(PDF_CONVERT_FAILED) }
       } finally { if (stillHere()) setTextBusy(false) }
     }} />
     {guest && <LabAccountSheet open={!!accountFor} action={accountFor ?? 'chat'} returnTo={`/reader?userBook=${hex}&sharedReader=1`} onClose={() => setAccountFor(null)} desktop={!phone} bookTitle={state.title} />}

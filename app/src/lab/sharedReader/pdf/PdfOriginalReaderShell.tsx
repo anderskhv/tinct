@@ -55,6 +55,7 @@ import { PdfSnipLayer } from './PdfSnipLayer'
 import { pdfServicesFailed } from './pdfServiceStatus'
 import { snipSource } from './pdfOriginalSnip'
 import { pdfRenderedWordsIn } from './pdfOriginalSelection'
+import { fitPdfScanRect, pdfPageFitted } from './pdfScanInk'
 import { boxOnScreen, LISTEN_PILLS_SETTLE_MS } from '../../labListenFromHere'
 import { pdfCatchUpPages, pdfCompleteUnitPages, pdfDocumentUnit, pdfOriginalUnits, pdfPrimerPages, pdfUnitAt, type PdfOriginalScanOutline, type PdfOriginalUnit, type PdfOriginalUnitRules } from './pdfOriginalUnits'
 import { pdfUnitFrac } from './pdfOriginalUnits'
@@ -421,7 +422,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const offerKey = `tinct-addbook:text-offer-dismissed:${bookId}`
   const [offerDismissed, setOfferDismissed] = useState(() => { try { return localStorage.getItem(offerKey) === '1' } catch { return false } })
   const dismissOffer = () => { setOfferDismissed(true); try { localStorage.setItem(offerKey, '1') } catch { /* private mode */ } }
-  const openTextLabel = textBusy ? 'Converting…' : nr ? (textAvailable ? 'Tinct book' : 'Convert to Tinct book') : textAvailable ? 'Read as EPUB' : 'Convert to EPUB'
+  const openTextLabel = textBusy ? 'Converting…' : nr ? (textAvailable ? 'Tinct book' : 'Convert to Tinct typeset') : textAvailable ? 'Read as EPUB' : 'Convert to EPUB'
   const conversionRequested = useRef(false)
   useEffect(() => {
     if (!autoConvert || conversionRequested.current || !onOpenText) return
@@ -429,7 +430,16 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     if (!nr) setPane('reading')
     void onOpenText(place)
   }, [autoConvert, onOpenText, place, nr])
-  const conversionStage = textProgress?.stage === 'text' ? `Preparing pages ${textProgress.done ?? 0} of ${textProgress.total ?? pages}` : ({ loading: 'Opening the PDF…', scanning: 'Checking the text and chapters…', images: 'Preparing illustrations…', saving: 'Saving your Tinct book…' }[textProgress?.stage ?? 'loading'])
+  // The new design's line and its stretch of the one bar, stage by stage. The bar never goes back while it converts.
+  const NR_COUNTED: Record<string, string> = { preparing: 'Preparing', reading: 'Reading', text: 'Converting' }
+  const NR_SHARE: Record<string, [number, number]> = { loading: [2, 2], scanning: [4, 4], preparing: [5, 30], reading: [30, 90], text: [5, 90], images: [92, 92], saving: [97, 97] }
+  const nrStage: string = textProgress?.stage ?? 'loading', nrDone = textProgress?.done ?? 0, nrTotal = Math.max(1, textProgress?.total ?? pages)
+  const [shareFrom, shareTo] = NR_SHARE[nrStage] ?? NR_SHARE.loading
+  const shareSoFar = useRef(0)
+  shareSoFar.current = textBusy ? Math.max(shareSoFar.current, shareFrom + (shareTo - shareFrom) * Math.min(1, nrDone / nrTotal)) : 0
+  const conversionShare = shareSoFar.current
+  const conversionStage = nr && NR_COUNTED[nrStage] ? `${NR_COUNTED[nrStage]} page ${Math.max(1, nrDone)} of ${nrTotal}`
+    : textProgress?.stage === 'text' ? `Preparing pages ${textProgress.done ?? 0} of ${textProgress.total ?? pages}` : ({ loading: 'Opening the PDF…', scanning: 'Checking the text and chapters…', images: 'Preparing illustrations…', saving: 'Saving your Tinct book…' }[textProgress?.stage ?? 'loading'])
   // Keep the stage (and counts where available) readable beside the title
   // on a narrow phone. The live region and settings retain the full wording.
   const headerStage = !phone ? conversionStage : textProgress?.stage === 'text'
@@ -442,7 +452,15 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const [conversionFollowed, setConversionFollowed] = useState(false)
   useEffect(() => { if (textBusy) setConversionFollowed(true) }, [textBusy])
   const openText = () => { if (!onOpenText || textBusy) return; setConversionFollowed(true); void onOpenText(place) }
-  const conversionBar = !(nr && textBusy) && !!onOpenText && pane !== 'reading' && pane !== 'book' && (textBusy || conversionFollowed && !!textError)
+  // The new design's Convert: a button, then one line and one bar in its place, or what went wrong and another try.
+  const convert = !!onOpenText && (textBusy
+    ? <div className="nr-pdf-converting" data-testid="nr-pdf-converting"><p>{conversionStage}</p>
+      <div className="nr-pdf-converting-track" role="progressbar" aria-label="Conversion progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(conversionShare)}><i style={{ width: `${conversionShare}%` }} /></div></div>
+    : <>
+      {textError && <p className="nr-pdf-convert-error" role="status">{textError}</p>}
+      {(!textError || textRetry) && <button className="nr-pdf-convert" type="button" onClick={openText}>{textError ? 'Try again' : openTextLabel}</button>}
+    </>)
+  const conversionBar = !(nr && textBusy) && !nrUpright && !!onOpenText && pane !== 'reading' && pane !== 'book' && (textBusy || conversionFollowed && !!textError)
   const primerPages = unit ? pdfPrimerPages(unit) : []
   const catchupPages = rules && unit ? pdfCatchUpPages(rules, unit, place.page) : []
   const atUnitEnd = !!unit && unit.to === place.page && endPage === place.page
@@ -855,9 +873,21 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       ? 'The full source for this saved answer is unavailable. This follow-up was not sent.' : readerWords(error) || 'This follow-up could not be completed.'); setCard(previous => previous && previous.id === from.id ? { ...previous, busy: false } : previous) } }
     finally { if (pending.current === controller) pending.current = null }
   }
+  const marksSelection = (mark: { page: number; text: string; rects: number[][] }, selected: PdfOriginalSelection) => {
+    if (mark.text !== selected.text || !mark.rects.length) return false
+    // On a scan both are compared where they are drawn: a mark may be saved from words narrower than the print.
+    const sheet = root.current?.querySelector(`.pdf-original__page[data-page="${mark.page}"]`), slack = pdfPageFitted(sheet) ? .003 : .0002
+    const boxes = selected.rects.filter(([page]) => page === mark.page).map(([, ...box]) => fitPdfScanRect(sheet, box))
+    return mark.rects.map(rect => fitPdfScanRect(sheet, rect)).every(rect => boxes.some(box => box.every((n, i) => Math.abs(n - rect[i]) < slack)))
+  }
+  /** The selection with the places of the marks already on its words, so saving it again changes them and adds none. */
+  const onSavedMarks = (selected: PdfOriginalSelection): PdfOriginalSelection => {
+    const under = (services?.marks ?? []).filter(mark => marksSelection(mark, selected)), pages = new Set(under.map(mark => mark.page))
+    return under.length ? { ...selected, rects: [...under.flatMap(mark => mark.rects.map(rect => [mark.page, ...rect] as PdfOriginalSelection['rects'][number])), ...selected.rects.filter(([page]) => !pages.has(page))] } : selected
+  }
   const highlight = (color: HighlightColor, keepSelection = false) => {
     if (!selection || !services) { setStatus(serviceStatus || 'Highlights are unavailable.'); return }
-    const saved = services.saveHighlight(selection, color)
+    const saved = services.saveHighlight(onSavedMarks(selection), color)
     setStatus(saved ? 'Highlight saved.' : 'Highlight could not be saved.')
     if (saved) {
       setHighlightColor(color); setHighlightedSelection(selection)
@@ -869,7 +899,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     }
     setRevision(n => n + 1)
   }
-  const saveNote = () => { if (!card || !services || !note.trim()) return; const saved = card.markId ? persistNote(card, note) : services.saveNote(card.selection, note.trim()); setStatus(saved ? 'Note saved.' : 'Note could not be saved.'); setSelection(null); setCard(null); setNote('') }
+  const saveNote = () => { if (!card || !services || !note.trim()) return; const saved = card.markId ? persistNote(card, note) : services.saveNote(onSavedMarks(card.selection), note.trim()); setStatus(saved ? 'Note saved.' : 'Note could not be saved.'); setSelection(null); setCard(null); setNote('') }
   void revision
   const allSaved = [
     ...(services?.marks ?? []).map(item => ({ id: item.id, kind: 'highlight' as const, page: item.page, text: item.text, note: item.note || '', at: item.at,
@@ -940,9 +970,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   }
   /** Remove highlight on the bar: the mark under this selection, on every page it runs over, with Undo. */
   const removeHighlight = () => {
-    const near = (a: number, b: number) => Math.abs(a - b) < .0002
-    const under = selection && services?.marks.find(mark => mark.text === selection.text && mark.rects.length > 0
-      && mark.rects.every(rect => selection.rects.some(([page, ...box]) => page === mark.page && box.every((n, i) => near(n, rect[i])))))
+    const under = selection && services?.marks.find(mark => marksSelection(mark, selection))
     setSelection(null); setHighlightedSelection(null); setBarState('menu')
     if (!under || !services) { setStatus('This highlight could not be removed.'); return }
     const restores = services.marks.filter(mark => mark.id === under.id || mark.text === under.text && mark.at === under.at)
@@ -1200,8 +1228,8 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
         {(pane === 'reading' || pane === 'book') && <>
           <p className="nr-s-label">Reading edition</p>
           <div className="nr-s-row" aria-current="true">Original PDF<span className="nr-s-tick">✓</span></div>
-          {onOpenText && <button className="nr-s-row" type="button" disabled={textBusy} onClick={openText}>{openTextLabel}</button>}
-          {conversionStatus}{textError && <p role="status">{textError}</p>}
+          {onOpenText && !textBusy && textAvailable && !textError
+            ? <button className="nr-s-row" type="button" onClick={openText}>{openTextLabel}</button> : convert}
         </>}
         {audioControls}
         {notebookControls}
@@ -1218,7 +1246,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
       <button type="button" className="is-primary" onClick={() => { dismissOffer(); openText() }}>Read as Tinct book</button>
       <button type="button" onClick={dismissOffer}>Keep pages</button>
     </div>}
-    {nrUpright && nr ? <nr.NrPdfRotate /> : <main className="lab-body" {...(nr ? { 'data-testid': 'nr-pdf-pages' } : {})}><div className="lab-page-wrap"><PdfContinuousSurface headingActionsInMargin={!phone} sections={units.flatMap(entry => entry.frac === undefined ? [] : [{ key: entry.key, title: entry.title, page: entry.start, frac: entry.frac }])} bytes={bytes} initialPlace={place} requestedPlace={requestedPlace} onScrollHost={setScrollHost} onRegionCapture={services?.setPdfRegionCapture} onFigureAction={(action, source) => { if (action === 'highlight') { services?.saveHighlight(source, 'gold'); setRevision(n => n + 1) } else if (services?.cards.some(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))) { const existing = services.cards.find(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))!; openSavedCard(existing) } else if (action === 'ask') { setSelection(null); setQuestion(''); setCard({ kind: 'ask-compose', selection: source, text: '' }) } else void run('explain', source) }} headingActions={headingActions} activeCardId={card?.id} onWord={services ? word => void run('define', word) : undefined} onSourceActivate={source => { if (source.kind === 'card') { const item = services?.cards.find(item => item.id === source.id); if (item) openSavedCard(item) } else { const item = services?.marks.find(item => item.id === source.id); if (item) openSavedMark(item) } }} highlights={withCardSource(services?.marks, card ?? (askingSelection && selection ? { selection } : null))} cards={services?.cards} follow={services?.follow} phone={phone} initialZoom={surfaceZoom} requestedZoom={surfaceZoom} onZoom={value => { if (!marginLayout) chooseZoom(sideways ? value * PDF_CARDS_ZOOM : value) }} onZoomRequest={marginLayout ? chooseZoom : undefined} zoomBase={marginLayout ? pageZoom : undefined} onVisiblePlace={next => { if (visiblePage.current !== next.page) { setTurnPage(next.page); if (phone) cancelPending(); setEndPage(null); setSelection(null); setBarState('menu'); setCard(current => current?.kind === 'talk' ? null : phone && !current?.saved ? null : current) }; visiblePage.current = next.page; setPlace(next); onVisiblePlace(next) }} onDocument={count => { pageCount.current = count; setPages(count); onDocument?.(count) }} onOutline={setOutline} onPageEnd={(page, atEnd) => setEndPage(current => atEnd ? page : current === page ? null : current)} onPageText={(page, text) => { setPageText(current => current[page] === text ? current : { ...current, [page]: text }); services?.setPdfPageText?.(page, text, pageCount.current) }} onSelection={next => { const selected = window.getSelection(); const range = selected?.rangeCount ? selected.getRangeAt(0) : null; const rect = range && typeof range.getBoundingClientRect === 'function' ? range.getBoundingClientRect() : null; if (rect?.width) setSelectionPoint({ x: rect.left, y: rect.top }); setSelection(next); setBarState('menu'); onSelection?.(next); setStatus('') }} /></div></main>}
+    {nrUpright && nr ? <nr.NrPdfRotate convert={!textAvailable && convert} resting={!textBusy && !textError} /> : <main className="lab-body" {...(nr ? { 'data-testid': 'nr-pdf-pages' } : {})}><div className="lab-page-wrap"><PdfContinuousSurface headingActionsInMargin={!phone} sections={units.flatMap(entry => entry.frac === undefined ? [] : [{ key: entry.key, title: entry.title, page: entry.start, frac: entry.frac }])} bytes={bytes} initialPlace={place} requestedPlace={requestedPlace} onScrollHost={setScrollHost} onRegionCapture={services?.setPdfRegionCapture} onFigureAction={(action, source) => { if (action === 'highlight') { services?.saveHighlight(source, 'gold'); setRevision(n => n + 1) } else if (services?.cards.some(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))) { const existing = services.cards.find(item => item.kind === 'figure' && item.page === source.page && JSON.stringify(item.rects) === JSON.stringify(source.rects.map(rect => rect.map(n => Math.round(n * 10000) / 10000))))!; openSavedCard(existing) } else if (action === 'ask') { setSelection(null); setQuestion(''); setCard({ kind: 'ask-compose', selection: source, text: '' }) } else void run('explain', source) }} headingActions={headingActions} activeCardId={card?.id} onWord={services ? word => void run('define', word) : undefined} onSourceActivate={source => { if (source.kind === 'card') { const item = services?.cards.find(item => item.id === source.id); if (item) openSavedCard(item) } else { const item = services?.marks.find(item => item.id === source.id); if (item) openSavedMark(item) } }} highlights={withCardSource(services?.marks, card ?? (askingSelection && selection ? { selection } : null))} cards={services?.cards} follow={services?.follow} phone={phone} initialZoom={surfaceZoom} requestedZoom={surfaceZoom} onZoom={value => { if (!marginLayout) chooseZoom(sideways ? value * PDF_CARDS_ZOOM : value) }} onZoomRequest={marginLayout ? chooseZoom : undefined} zoomBase={marginLayout ? pageZoom : undefined} onVisiblePlace={next => { if (visiblePage.current !== next.page) { setTurnPage(next.page); if (phone) cancelPending(); setEndPage(null); setSelection(null); setBarState('menu'); setCard(current => current?.kind === 'talk' ? null : phone && !current?.saved ? null : current) }; visiblePage.current = next.page; setPlace(next); onVisiblePlace(next) }} onDocument={count => { pageCount.current = count; setPages(count); onDocument?.(count) }} onOutline={setOutline} onPageEnd={(page, atEnd) => setEndPage(current => atEnd ? page : current === page ? null : current)} onPageText={(page, text) => { setPageText(current => current[page] === text ? current : { ...current, [page]: text }); services?.setPdfPageText?.(page, text, pageCount.current) }} onSelection={next => { const selected = window.getSelection(); const range = selected?.rangeCount ? selected.getRangeAt(0) : null; const rect = range && typeof range.getBoundingClientRect === 'function' ? range.getBoundingClientRect() : null; if (rect?.width) setSelectionPoint({ x: rect.left, y: rect.top }); setSelection(next); setBarState('menu'); onSelection?.(next); setStatus('') }} /></div></main>}
     {phone && unit && atUnitEnd && !selection && !card && !voicePills && <aside className="pdf-original-reader__unit-actions" aria-label={`After ${unit.title || 'these pages'}`}>
       <strong>After {unit.title || `pages ${unit.from}–${unit.to}`}</strong>
       {currentText && completeUnitPages.length > 0 && services?.getPageText && services.askUnit && services.saveUnitCard && <button onClick={() => void runUnit('recap', completeUnitPages)}>Summary</button>}
@@ -1272,8 +1300,8 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
     {phone ? activeCardBody : <><SourceMarginRail host={scrollHost} entries={railEntries} ownsSourcePointer={event => {
       if (!(event.target instanceof Element) || !event.target.closest('.pdf-original__page')) return false
       const rects = [...(services?.cards ?? []).flatMap(item => item.rects ?? []), ...(services?.marks ?? []).flatMap(item => item.rects.map(rect => [item.page, ...rect]))]
-      return rects.some(([page, x, y, width, height]) => {
-        const box = scrollHost?.querySelector<HTMLElement>(`.pdf-original__page[data-page="${page}"]`)?.getBoundingClientRect()
+      return rects.some(([page, ...saved]) => {
+        const sheet = scrollHost?.querySelector<HTMLElement>(`.pdf-original__page[data-page="${page}"]`), box = sheet?.getBoundingClientRect(), [x, y, width, height] = fitPdfScanRect(sheet, saved)
         return !!box && event.clientX >= box.left + x * box.width && event.clientX <= box.left + (x + width) * box.width && event.clientY >= box.top + y * box.height && event.clientY <= box.top + (y + height) * box.height
       })
     }} onBlankNote={({ clientY }) => {

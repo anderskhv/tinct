@@ -368,6 +368,9 @@ jobs:
       - name: Verify native PDF selection stays on source ink
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
         run: node src/lab/sharedReader/pdf/pdfOriginalSelection.browser.mjs
+      - name: Verify a PDF page's own height coming in late leaves the reader where they are
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
+        run: node src/lab/sharedReader/pdf/pdfPageHeight.browser.mjs
       - name: Verify PDF format conversion preserves the source place
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.part == 3 }}
         env:
@@ -984,6 +987,12 @@ jobs:
       - name: 'The phone AI card holds its gestures: the document never scrolls, the page behind never moves (Chromium, WebKit)'
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-phone-sheet-holds-page.mjs
+      # Anders, 30 Dec 2026, iPhone: after a follow-up in an Explain sheet the field stood mid-sheet, answer text under it
+      # (the sheet's foot, 24px plus the home-bar safe area, was covered only 24px deep). The field stays at the foot and
+      # nothing is drawn under it while the follow-up streams, after it, scrolled either way and with the keyboard up.
+      - name: 'The phone AI sheet keeps its follow-up field at its foot, nothing drawn under it (Explain, follow-up streaming)'
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        run: node scripts/check-new-reader-sheet-ask-pinned.mjs
       # Wait, then rise (Anders, 18 Dec 2026: "not a fan of the load icon at the bottom of cards and then the cards
       # springing up"): with every AI answer held back 2.5 s, no card stands on the phone or the spread while it waits,
       # the wait shows on what was pressed, the card then has one height in every frame of its first second, calling it
@@ -1247,6 +1256,9 @@ jobs:
       - name: A book tapped on the shelf saves the place from the first page read, and reopens there (Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-shelf-place.mjs
+      - name: A book taken off the shelf opens as a new book from the library and links, /reader does not continue it; Contents and Notebook keep what was read (Chromium, WebKit)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-removed-book-starts-fresh.mjs
       - name: On a phone the own book read last opens first; one read on another device is offered, never jumped to (Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-own-book-first-phone.mjs

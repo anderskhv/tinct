@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, expect, it, vi } from 'vitest'
 import { UserBookReader } from './UserBookReader'
 import type { LoadedUserBook } from './userBookStore'
+import { loadNewReaderCore } from '../newReaderSeam'
 
 const hex = 'ab12cd34ef56ab12cd34ef56'
 const fileId = 'a'.repeat(32)
@@ -214,6 +215,27 @@ it('keeps original pages open and restores their preference when no readable con
   expect(forward).not.toHaveBeenCalled()
   expect(screen.getByTestId('original-pages')).toBeTruthy()
   expect(JSON.parse(localStorage.getItem(`tinct-addbook:edition:${hex}`)||'null')).toBe('pages')
+})
+
+it('a conversion that failed says so and can be tried again; it does not claim the PDF has no text', async()=>{
+  window.history.replaceState(null,'',`/reader?userBook=${hex}&pages`)
+  const open=vi.fn(async()=>({ok:false as const,reason:'pages_only' as const,failed:true,message:'x'}))
+  render(<UserBookReader hex={hex} owner="account-a" sharedReader open={open} forward={vi.fn()} />)
+  await screen.findByTestId('original-pages')
+  fireEvent.click(screen.getByRole('button',{name:'Convert fixture'}))
+  await waitFor(()=>expect(screen.getByRole('status').textContent).toBe('This PDF could not be converted.'))
+})
+
+it('new design: a PDF without text says so on its sheet, and its pages open again where the reader was',async()=>{
+  await loadNewReaderCore()
+  window.history.replaceState(null,'',`/reader?userBook=${hex}&pages`)
+  const open=vi.fn(async()=>({ok:false as const,reason:'pages_only' as const,message:'No recognised text'}))
+  render(<UserBookReader hex={hex} owner="account-a" sharedReader newReader open={open} forward={vi.fn()} />)
+  expect((await screen.findByTestId('original-pages')).dataset.sourcePlace).toBe('{"page":3,"frac":0.2}')
+  fireEvent.click(screen.getByRole('button',{name:'Convert fixture'}))
+  await screen.findByTestId('nr-pdf-status-line')
+  fireEvent.click(document.querySelector('[data-action="pages"]')!)
+  expect((await screen.findByTestId('original-pages')).dataset.sourcePlace).toBe('{"page":4,"frac":0.6}')
 })
 
 it('does not navigate from an old account conversion that completes after an account change',async()=>{

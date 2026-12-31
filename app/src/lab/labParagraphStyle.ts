@@ -312,6 +312,11 @@ export function registerBookOpening(chapterTitle: string, opening: LabBookOpenin
   if (chapterTitle && opening.title) openings.set(chapterTitle, opening)
 }
 
+/** A chapter of the book registered last that does not open it: no other book's opening stands above its heading. */
+export function forgetBookOpening(chapterTitle: string): void {
+  if (chapterTitle) openings.delete(chapterTitle)
+}
+
 export function bookOpening(chapterTitle: string | undefined): LabBookOpening | null {
   return chapterTitle ? openings.get(chapterTitle) ?? null : null
 }
@@ -319,6 +324,11 @@ export function bookOpening(chapterTitle: string | undefined): LabBookOpening | 
 /** A reader's own book (conversion rules 13): the part or section title pages a chapter opens under. */
 export function registerChapterDividers(chapterTitle: string, list: readonly LabChapterDivider[] | undefined): void {
   if (chapterTitle && list?.length) dividers.set(chapterTitle, [...list])
+}
+
+/** A title no chapter of the book registered last opens a part under: no other book's dividers stand above it. */
+export function forgetChapterDividers(chapterTitle: string): void {
+  if (chapterTitle) dividers.delete(chapterTitle)
 }
 
 export function chapterDividers(chapterTitle: string | undefined): LabChapterDivider[] | null {

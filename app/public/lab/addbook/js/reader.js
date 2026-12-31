@@ -1614,8 +1614,11 @@ function pdfTextConvert(token, scan, page, { idle = false } = {}) {
   const job = { key, pdf, images, crops, hurry() { slow = false; for (const r of waiting) r(); waiting.clear() } };
   job.done = (async () => {
     let edition = null;
-    const previousRules = store.get('place:' + hexOf(key))?.converter;
-    try { edition = await TinctPdfText.convert(pdf, { scan, rules: previousRules === 8 ? 8 : undefined, ...(crops ? { regions: crops } : {}), pixels: TinctPdfText.drawnPixels?.(pdf) ?? null, live: () => state.pdf === pdf, pace, ...(idle ? { concurrency: 2 } : {}) }) } catch (e) { console.warn('[addbook] Tinct text', e) }
+    // Converted again under the rules it was converted or read with (its kept text's, else its place's: rules 8 to 10 and
+    // the current), as the Tinct reader does (userBookStore.ts conversionRules), so its chapters and places do not move.
+    const known = [8, 9, 10, TinctPdfText.PDF_TEXT_CONVERTER];
+    const previousRules = [state.key === key ? state.textEdition?.converter : undefined, store.get('place:' + hexOf(key))?.converter].find(r => known.includes(r));
+    try { edition = await TinctPdfText.convert(pdf, { scan, rules: previousRules, ...(crops ? { regions: crops } : {}), pixels: TinctPdfText.drawnPixels?.(pdf) ?? null, live: () => state.pdf === pdf, pace, ...(idle ? { concurrency: 2 } : {}) }) } catch (e) { console.warn('[addbook] Tinct text', e) }
     if (!edition) { crops?.stop(); if (pdfTextJob === job) pdfTextJob = null; return null }
     if (state.key === key) state.textEdition = edition;
     // Kept, it is read from the record from now on: this one lets go of its pictures.
