@@ -230,7 +230,9 @@ for (const engine of ENGINES) {
           await page.evaluate(() => window.__keyboard(0))
         }
       } catch (error) {
-        ok(`${label}: reached`, false, error.message.split('\n')[0])
+        // With the wait that ran out (the selection's bar, or the card): on 30-31 Dec 2026 the macOS runner timed out three
+        // times on the first field's 10 s wait, and the first line alone could not say which of them it was.
+        ok(`${label}: reached`, false, error.message.split('\n').filter(line => !/^\s*$/.test(line)).slice(0, 3).join(' / '))
       }
       // Close whatever is open (Escape closes every card, panel and Chat) and let the page settle.
       await page.evaluate(() => document.activeElement?.blur())

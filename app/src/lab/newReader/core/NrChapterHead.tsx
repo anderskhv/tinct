@@ -100,12 +100,17 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     if (count === 0 || typeof ResizeObserver === 'undefined') return
     // A line that wraps once the font is in, or when the window narrows, changes its height: follow each line. The
     // paginator paints and replaces the lines itself, so a changed line list is followed too.
-    const sizes = new ResizeObserver(measure)
+    // The observer's measure waits for the next frame. Written in its own callback, the room changed the layout of
+    // lines being watched in that same frame, and the browser reported a ResizeObserver loop (31 Dec 2026: Frankenstein's
+    // letters, every phone open in Chromium; WebKit raises it as a page error now and then, failing
+    // check-new-reader-shelf-place). The first measure and a changed line list still write at once, as before.
+    let frame = 0
+    const sizes = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure) })
     const follow = () => { sizes.disconnect(); for (const line of addressLines()) sizes.observe(line); measure() }
     follow()
     const lines = new MutationObserver(follow)
     lines.observe(scope, { childList: true, subtree: true })
-    return () => { sizes.disconnect(); lines.disconnect() }
+    return () => { cancelAnimationFrame(frame); sizes.disconnect(); lines.disconnect() }
   })
   // The lines that belong to the title (a subtitle, "President, Example College") are paragraphs of the text, below this
   // head. They and the head's Primer and Summary change places by a transform alone (editions/styles.css), so no page
