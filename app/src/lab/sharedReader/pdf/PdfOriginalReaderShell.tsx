@@ -144,6 +144,8 @@ export interface PdfOriginalReaderShellProps extends Pick<PdfOriginalSurfaceProp
   textError?: string
   /** False when trying the conversion again cannot help (a PDF without recognised text). */
   textRetry?: boolean
+  /** One line said as the pages open (a PDF kept on them by the fidelity guard), in the status line until the reader moves on. */
+  notice?: string
   initialZoom?: number
   onZoom?: (zoom: number) => void
   serviceStatus?: string
@@ -239,7 +241,7 @@ export function withCardSource(marks: PdfOriginalHighlight[] | undefined, card: 
 const readerWords = (error: unknown): string => { const said = (error as { readerMessage?: unknown } | null)?.readerMessage; return typeof said === 'string' ? said : '' }
 
 const detectSections = pdfSectionDetector(loadPdfEngine)
-export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, onBeforeLeave, onPlayPress, bytes, initialPlace, onVisiblePlace, onDocument, onSelection, onOpenText, textAvailable = false, textOffer = false, textBusy = false, autoConvert = false, textProgress, textError, textRetry = true, initialZoom = 1, onZoom, services, serviceStatus, onRetryServices, scanOutline, unitRules, sectionDetector, newReader = false }: PdfOriginalReaderShellProps) {
+export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, onBeforeLeave, onPlayPress, bytes, initialPlace, onVisiblePlace, onDocument, onSelection, onOpenText, textAvailable = false, textOffer = false, textBusy = false, autoConvert = false, textProgress, textError, textRetry = true, notice, initialZoom = 1, onZoom, services, serviceStatus, onRetryServices, scanOutline, unitRules, sectionDetector, newReader = false }: PdfOriginalReaderShellProps) {
   const root = useRef<HTMLDivElement>(null)
   // A guest's one PDF (userBook/guestPdf.ts) has no account to read or write.
   const accountId = owner && owner !== GUEST_OWNER ? owner : null
@@ -314,7 +316,7 @@ export function PdfOriginalReaderShell({ title, bookId = 'pdf-original', owner, 
   const quizToken = useRef(0)
   const pending = useRef<AbortController | null>(null)
   const cancelPending = () => { quizToken.current++; pending.current?.abort(); pending.current = null }
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState(notice ?? '')
   useEffect(() => {
     // A completed action must not sit over a later answer. Keep failure messages
     // available; only the successful highlight acknowledgement is transient.
