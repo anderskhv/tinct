@@ -7,7 +7,8 @@ import { registerShakespeareSpeakers, verseSpeakerEnd } from '../src/lab/labVers
 import { markInternal } from './lib/internalTraffic.cjs'
 const live = process.env.SHAKESPEARE_LIVE === '1'
 const expectedBundle = process.env.TINCT_EXPECTED_BUNDLE || ''
-const origin = 'https://tinct.app', output = 'artifacts/shakespeare-speakers'
+// Live: the deployed Worker at TINCT_ORIGIN (production, or the staging rehearsal before it); otherwise dist/ under tinct.app.
+const origin = live ? (process.env.TINCT_ORIGIN || 'https://tinct.app').replace(/\/+$/, '') : 'https://tinct.app', output = 'artifacts/shakespeare-speakers'
 await fs.mkdir(output, { recursive: true })
 const results = []
 async function prepare(context) {

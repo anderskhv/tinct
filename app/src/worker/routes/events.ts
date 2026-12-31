@@ -24,8 +24,9 @@ import { REQUESTABLE_LANGUAGES } from '../../social/readingLanguages'
 import { corsHeaders, jsonResponse } from '../lib/responses'
 import { isValidUUID } from '../lib/security'
 import { supabaseInsertMinimal, type SupabaseEnv } from '../lib/supabase'
+import { isStaging, type StagingEnv } from '../lib/staging'
 
-export type EventsEnv = SupabaseEnv & { RATE_LIMIT?: KVNamespace; SOCIAL_FRIENDS?: string; SOCIAL_PROFILES?: string }
+export type EventsEnv = SupabaseEnv & StagingEnv & { RATE_LIMIT?: KVNamespace; SOCIAL_FRIENDS?: string; SOCIAL_PROFILES?: string }
 type VerifyUser = (env: EventsEnv, request: Request) => Promise<{ id: string } | null>
 type CheckRateLimit = (key: string, kv?: KVNamespace, maxRequests?: number) => Promise<boolean>
 
@@ -238,7 +239,8 @@ export async function handleEvents(
   let parsed: unknown
   try { parsed = JSON.parse(text) } catch { return jsonResponse({ error: 'Invalid JSON' }, 400, request) }
   const ua = request.headers.get('user-agent') || ''
-  const internal = isCheckRequest(request)
+  // On the staging rehearsal every event is Tinct's own (lib/staging.ts).
+  const internal = isCheckRequest(request) || isStaging(env)
 
   // Validate first with no user, so a malformed or rate-limited beacon costs nothing.
   if (!buildAnalyticsRows(parsed, ua, null, { internal, social: env.SOCIAL_FRIENDS === '1' && env.SOCIAL_PROFILES === '1' })) return jsonResponse({ error: 'Invalid events' }, 400, request)

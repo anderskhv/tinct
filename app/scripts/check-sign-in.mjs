@@ -6,7 +6,8 @@ import { markInternal } from './lib/internalTraffic.cjs'
 import { trackPending, probeStalled } from './lib/bootStallProbe.mjs'
 
 const live = process.env.AUTH_LIVE === '1'
-const origin = 'https://tinct.app'
+// Live: the deployed Worker at TINCT_ORIGIN (production, or the staging rehearsal before it).
+const origin = live ? (process.env.TINCT_ORIGIN || 'https://tinct.app').replace(/\/+$/, '') : 'https://tinct.app'
 const output = 'artifacts/sign-in'
 await fs.mkdir(output, { recursive: true })
 const results = []

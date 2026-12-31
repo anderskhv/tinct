@@ -237,11 +237,14 @@ describe('release rollback guards (offline)', () => {
     expect(deploy).toContain('echo "TINCT_RELEASE_EXPECTED_SHA=$GITHUB_SHA"')
     expect(deploy).toContain('node app/scripts/release-tools.cjs push-release-phase')
     // One release at a time; a started run is never cancelled by a newer one.
-    expect(deploy).toMatch(/concurrency:\s+group: deploy-tinct-production\s+cancel-in-progress: false/)
+    // A staging-only dry run waits in its own group (30 Dec 2026), never in production's queue.
+    expect(deploy).toMatch(/concurrency:\s+group: \$\{\{ inputs\.mode == 'staging-only' && 'deploy-tinct-staging-only' \|\| 'deploy-tinct-production' \}\}\s+cancel-in-progress: false/)
   })
 
   it('skips only the pre-go-live npm test, and only for a tree a passing verify run tested (CI once)', () => {
-    expect(deploy).toMatch(/deploy:\s+needs: gate\s/)
+    // The staging rehearsal (30 Dec 2026): npm test runs in `stage`, before anything deploys; production waits for staging.
+    expect(deploy).toMatch(/stage:\s+needs: gate\s/)
+    expect(deploy).toMatch(/deploy:\s+needs: \[gate, stage, staging-checks\]\s/)
     expect(deploy).toContain("- name: npm test\n        if: needs.gate.outputs.ci_once != 'true'\n        run: npm test")
     expect(deploy).toContain('actions/artifacts?name=verified-tree-$tree')
     expect(deploy).toContain('.conclusion == "success" and .path == ".github/workflows/verify.yml" and .head_repository.full_name == $repo')

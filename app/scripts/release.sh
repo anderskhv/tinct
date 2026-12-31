@@ -4,6 +4,7 @@
 #   npm run release:promote -- <id>   send 100% of production traffic to that version
 #   npm run rollback                  return production to the previous deployment
 #   npm run rollback -- <version-id>  return production to a specific version
+#   npm run deploy:staging            the built dist/, unchanged, to the staging rehearsal (tinct-staging)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -21,7 +22,8 @@ shift || true
 case "$cmd" in
   upload)
     node scripts/release-tools.cjs assert-release-command
-    npm run build
+    # The staged build when staging accepted one (TINCT_STAGED_DIST), else a fresh npm run build.
+    node scripts/staged-dist.mjs build
     npm run verify-bundle
     node scripts/check-release-activation.mjs
     node scripts/check-deploy-source.cjs --head-only
@@ -42,6 +44,21 @@ case "$cmd" in
     fi
     npx wrangler versions deploy "${id}@100%" --yes --message "promote $(git rev-parse --short=12 HEAD)"
     ;;
+  staging)
+    # The staging rehearsal (wrangler.jsonc env.staging, Worker tinct-staging): the dist/ this release built with
+    # npm run build, unchanged, so production later gets exactly what staging tested. Never production: no
+    # rollout-phase or main-branch guard is needed, and none of production's bindings is touched.
+    if [ ! -f dist/app.html ]; then
+      echo "deploy:staging needs the release's built dist/ (npm run build first)" >&2
+      exit 1
+    fi
+    npm run verify-bundle
+    node scripts/check-release-activation.mjs
+    args=(--env staging)
+    # Worker secrets for staging, as a JSON file outside the checkout (deploy.yml writes it from Actions secrets).
+    if [ -n "${TINCT_STAGING_SECRETS_FILE:-}" ]; then args+=(--secrets-file "$TINCT_STAGING_SECRETS_FILE"); fi
+    npx wrangler deploy "${args[@]}"
+    ;;
   rollback)
     # No id: Cloudflare rolls back to the previous deployment.
     # Cloudflare refuses if a Durable Object migration landed in between.
@@ -52,7 +69,7 @@ case "$cmd" in
     fi
     ;;
   *)
-    echo "usage: release.sh upload | promote <version-id> | rollback [version-id]" >&2
+    echo "usage: release.sh upload | promote <version-id> | staging | rollback [version-id]" >&2
     exit 2
     ;;
 esac
