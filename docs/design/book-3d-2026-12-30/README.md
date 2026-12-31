@@ -120,3 +120,13 @@ See [IMPLEMENTATION.md](IMPLEMENTATION.md) for how it ships.
 - **Cards** have production's point again, and lie at the book's angle when it is tilted.
 - **Dark** starts with the slate table. Light and dark each remember their own choice.
 - Checked: the reader's 488 unit tests, 25 seam and start tests, build, bundle check, and by eye with software drawing. Not run: the long release checks, Safari, a real iPad.
+
+### Round 9: one book from shelf to title page, larger cards (31 Dec 2026)
+
+- **Opening.** No flat cover flies any more. The 3D book itself is seen where its cover stood on the shelf, the view leans in to it, and it opens; the view backs off while the cover swings so that it stays in the window. `nr-book3d-lies` tells the library when it may fade.
+- **It rests on the title page.** Swipes that still glide, second clicks and held keys are ignored while the book opens and for 0.65 s after.
+- **Title page and first page.** The title is seen faintly through the blank page beside page 1. Page 1's highlights and numbers are no longer drawn on the title page, and an open card closes with its page.
+- **Cards.** No header: the answer starts at the top, the × is in the corner, the kind is a small word at the foot. About 16% wider where the page has room, text at 18px. A long answer scrolls to the card's edge, without a mask.
+- **Tilt.** Cards are moved in the same frame, by the same view, as the page they are on.
+- **Scroll.** An answer put away keeps its line to its passage, whichever view it was asked in.
+- Checked: the reader's 488 unit tests, build, bundle check, and by eye with software drawing. Not run: the long release checks, Safari, a real iPad or graphics card, the real library hand-over.

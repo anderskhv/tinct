@@ -425,6 +425,56 @@ index edd813e5af..aedba80d5f 100644
    paint()
    let frame = 0
    const observer = typeof MutationObserver === 'function' ? new MutationObserver(records => {
+diff --git a/app/src/lab/newReader/ai/cards/NrAiCard.tsx b/app/src/lab/newReader/ai/cards/NrAiCard.tsx
+index ca2c94557d..e32fbb04e3 100644
+--- a/app/src/lab/newReader/ai/cards/NrAiCard.tsx
++++ b/app/src/lab/newReader/ai/cards/NrAiCard.tsx
+@@ -36,7 +36,7 @@ import { NrAllowanceBlock, useNrAllowance } from '../states/NrAllowance'
+ import { nrAllowanceUsedUp } from '../states/allowanceModel'
+ import { useReaderText } from '../../../../i18n/useReaderCopy'
+ import type { NrCardKind, NrCardPlacement } from '../seam'
+-import { NR_ANSWER_ROOM, NR_CARD_GAP, nrNumberPlace, nrPagePlace, nrPassageTip, type NrRect } from './placement'
++import { NR_ANSWER_ROOM, NR_CARD_GAP, nrNumberPlace, nrPagePlace, nrPassageTip, nrSlipWidth, type NrRect } from './placement'
+ import { nrCaretToEnd } from './NrAskField'
+ import { NrCardQuiet, nrWaitBegin, nrWaitControl } from './nrWaitMark'
+ import { NrStars } from '../states/NrWait'
+@@ -187,9 +187,10 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
+   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
+ }
+ 
+-export function NrAiCard({ answerSheet = false, kind, placement: surface, label, mark = true, bare = false, anchor, width = 400, onClose, minimise = false, children, lead, field, after, account = null, askFirst = false, asked = 0, waiting = false, hold, loading = false, onShown, onRemove }: NrAiCardProps) {
++export function NrAiCard({ answerSheet = false, kind, placement: surface, label, mark = true, bare = false, anchor, width: drawn = 400, onClose, minimise = false, children, lead, field, after, account = null, askFirst = false, asked = 0, waiting = false, hold, loading = false, onShown, onRemove }: NrAiCardProps) {
+   const centredScroll = surface === 'scroll-page'
+   const placement = centredScroll ? 'page' : surface
++  const width = placement === 'page' ? nrSlipWidth(drawn) : drawn
+   const allowance = useNrAllowance({ signedIn: !!account?.signedIn, getToken: account?.getToken })
+   const [folded, setFolded] = useState(false)
+   const t = useReaderText()
+@@ -668,6 +669,7 @@ export function NrAiCard({ answerSheet = false, kind, placement: surface, label,
+     visibility: place ? undefined : 'hidden' as const,
+     ...(place?.scroll ? { position: 'absolute' as const } : {}),
+     ...(place?.max != null ? { maxHeight: place.max } : {}),
++    ...(place?.line != null ? { '--nr-line-y': `${place.line}px` } : {}),
+     ...(place?.arrow != null ? { '--nr-arrow-x': `${place.arrow}px` } : {}),
+   }
+   const scrolls = placement === 'page' || placement === 'column'
+diff --git a/app/src/lab/newReader/ai/cards/placement.ts b/app/src/lab/newReader/ai/cards/placement.ts
+index 4eeeb049df..60982b1a06 100644
+--- a/app/src/lab/newReader/ai/cards/placement.ts
++++ b/app/src/lab/newReader/ai/cards/placement.ts
+@@ -14,6 +14,12 @@ export interface NrRect { left: number; top: number; right: number; bottom: numb
+ export const NR_ASK_WIDTH = 440
+ export const NR_ANSWER_ROOM = 220
+ export const NR_CARD_GAP = 12
++
++/** On the 3D book a card is a larger slip, its words nearer the book's own size; never wider than a page has room for. */
++export function nrSlipWidth(width: number): number {
++  const page = document.querySelector('.lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) [data-testid="nr-book"]')?.getBoundingClientRect().width
++  return page ? Math.round(Math.max(Math.min(width, 400), Math.min(width * 1.16, page / 2 - 44))) : width
++}
+ export const NR_CARD_REACH = 8
+ export const NR_CARD_LEAD = 39.25
+ /** How far into a passage's first word the arrow stands. */
 diff --git a/app/src/lab/newReader/audio/NrRibbon.newReader.test.tsx b/app/src/lab/newReader/audio/NrRibbon.newReader.test.tsx
 new file mode 100644
 index 0000000000..199d1f88c6
@@ -636,10 +686,10 @@ index 0000000000..f2c81f980f
 +}
 diff --git a/app/src/lab/newReader/book3d/attach.ts b/app/src/lab/newReader/book3d/attach.ts
 new file mode 100644
-index 0000000000..f33e2e8cb9
+index 0000000000..958c8df488
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/attach.ts
-@@ -0,0 +1,910 @@
+@@ -0,0 +1,924 @@
 +/**
 + * Puts the 3D book (stage.ts) under the reader's Book mode in place of the photographed one. The reader itself is not
 + * changed: its pages are laid out, turned, marked, read aloud and saved by the same code, on the same elements. Here
@@ -734,28 +784,37 @@ index 0000000000..f33e2e8cb9
 +  movedTimer = window.setTimeout(tellMoved, 60)
 +}
 +/**
-+ * While the book leans, a card lies on the page beside the words it belongs to: seen as the page is seen, about its point,
-+ * at its own size there. At rest, and a little off it, it is flat as ever, its letters sharp.
++ * A card lies on the page beside the words it belongs to, a slip of paper on paper: when the book is tilted or turned it goes
++ * with the page, in the same frame and by the very same view, about the spot of the page its point is on. As the book
++ * always lies it is flat as ever, its letters sharp.
 + */
++const pins = new WeakMap<HTMLElement, { X: number; Y: number; sd: Side }>()
 +function lieDown() {
-+  const { tilt, turn } = book3dSettings(), lean = Math.max(0, Math.min(1, (Math.hypot(Math.min(0, tilt - 3) || Math.max(0, tilt - 3), turn) - .6) / 3))
++  const leans = on && !!stage?.leans, home_ = new Map<Element, DOMRect>()
++  let rest: number[][] | null = null
 +  for (const card of root!.querySelectorAll<HTMLElement>('.nr-card:is(.is-page, .is-spread, .nr-chooser), [data-testid="nr-selection-bar"]')) {
-+    if (!lean || !on) { if (card.dataset.nrB3Lies !== undefined) { delete card.dataset.nrB3Lies; card.style.removeProperty('--nr-b3-lies') } continue }
-+    const home = (card.offsetParent as HTMLElement | null)?.getBoundingClientRect(), fixed = getComputedStyle(card).position === 'fixed'
-+    const x = card.offsetLeft + (fixed || !home ? 0 : home.left), y = card.offsetTop + (fixed || !home ? 0 : home.top), above = card.matches('.is-above, [data-side="above"]')
-+    const tx = x + Math.min(card.offsetWidth, Math.max(0, parseFloat(card.style.getPropertyValue('--nr-arrow-x')) || card.offsetWidth / 2)), ty = y + (above ? card.offsetHeight : 0)
-+    const sd = tx < innerWidth / 2 ? 0 : 1, m = glasses[sd]
-+    if (!m || !card.offsetWidth) continue
-+    const [qx, qy] = onPage(m, tx, ty), w = m[3] * qx + m[7] * qy + m[15]
-+    // How the page runs there: its own right and down, as they are seen; and how large it is seen, which the card does not take on.
-+    const ax = (m[0] - tx * m[3]) / w, ay = (m[1] - ty * m[3]) / w, bx = (m[4] - tx * m[7]) / w, by = (m[5] - ty * m[7]) / w, size = Math.sqrt(Math.abs(ax * by - ay * bx)) || 1
-+    const mixed = (flatly_: number, seen_: number) => flatly_ + (seen_ - flatly_) * lean, u = tx - x, v = ty - y
-+    const a = mixed(1, ax / size), b = mixed(0, ay / size), c = mixed(0, bx / size), d = mixed(1, by / size), g = lean * m[3] / w / size, h = lean * m[7] / w / size
-+    // About its point (u, v): p → (A(p − o)) / (1 + (g, h)·(p − o)) + o, as a matrix.
-+    const k = 1 - g * u - h * v, M = [a + u * g, b + v * g, 0, g, c + u * h, d + v * h, 0, h, 0, 0, 1, 0, u * k - a * u - c * v, v * k - b * u - d * v, 0, k].map(n => n / k)
-+    card.style.setProperty('--nr-b3-lies', `matrix3d(${M.map(n => +n.toFixed(8)).join()})`); card.dataset.nrB3Lies = ''
++    if (!on || !card.offsetWidth) { if (card.dataset.nrB3Lies !== undefined) { delete card.dataset.nrB3Lies; card.style.removeProperty('--nr-b3-lies') } continue }
++    const parent = card.offsetParent, fixed = getComputedStyle(card).position === 'fixed'
++    if (parent && !fixed && !home_.has(parent)) home_.set(parent, parent.getBoundingClientRect())
++    const home = fixed || !parent ? null : home_.get(parent)!, x = card.offsetLeft + (home?.left ?? 0), y = card.offsetTop + (home?.top ?? 0)
++    const u = Math.min(card.offsetWidth, Math.max(0, parseFloat(card.style.getPropertyValue('--nr-arrow-x')) || card.offsetWidth / 2)), v = card.matches('.is-above, [data-side="above"]') ? card.offsetHeight : 0
++    const sd: Side = x + u < innerWidth / 2 ? 0 : 1
++    if (!glasses[sd]) continue
++    const [X, Y] = onPage(glasses[sd], x + u, y + v), was = pins.get(card)
++    // Placed again beside its words where they are now seen, it is still at the same spot of the page.
++    const pin = leans && was && Math.hypot(was.X - X, was.Y - Y) < 60 ? was : { X, Y, sd }
++    pins.set(card, pin)
++    if (!leans) { if (card.dataset.nrB3Lies !== undefined) { delete card.dataset.nrB3Lies; card.style.removeProperty('--nr-b3-lies') } continue }
++    rest ??= [stage!.glassAtRest(0, boxes![0]), stage!.glassAtRest(1, boxes![1])]
++    const flat_ = plane(rest[pin.sd]), W = flat_[6] * pin.X + flat_[7] * pin.Y + flat_[8], bx = (flat_[0] * pin.X + flat_[1] * pin.Y + flat_[2]) / W - u, by = (flat_[3] * pin.X + flat_[4] * pin.Y + flat_[5]) / W - v
++    const m = times([1, 0, -x, 0, 1, -y, 0, 0, 1], times(plane(glasses[pin.sd]), times(inverse(flat_), [1, 0, bx, 0, 1, by, 0, 0, 1]))).map((n, _i, all) => n / all[8])
++    card.style.setProperty('--nr-b3-lies', `matrix3d(${[m[0], m[3], 0, m[6], m[1], m[4], 0, m[7], 0, 0, 1, 0, m[2], m[5], 0, 1].map(n => +n.toFixed(8)).join()})`); card.dataset.nrB3Lies = ''
 +  }
 +}
++/** A view as a plane's own matrix, row by row. */
++const plane = (m: number[]) => [m[0], m[4], m[12], m[1], m[5], m[13], m[3], m[7], m[15]]
++const times = (a: number[], b: number[]) => a.map((_, i) => { const r = i - i % 3, c = i % 3; return a[r] * b[c] + a[r + 1] * b[c + 3] + a[r + 2] * b[c + 6] })
++const inverse = ([a, b, c, d, e, f, g, h, i]: number[]) => { const q = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g); return [e * i - f * h, c * h - b * i, b * f - c * e, f * g - d * i, a * i - c * g, c * d - a * f, d * h - e * g, b * g - a * h, a * e - b * d].map(n => n / q) }
 +let movedTimer = 0, glasses: number[][] = []
 +/** The words are seen elsewhere now: what stands beside them looks again. */
 +function tellMoved() {
@@ -852,7 +911,7 @@ index 0000000000..f33e2e8cb9
 +/** The reader's page on this side, as it stands. */
 +function live(sd: Side): { roots: Element[]; print: string; signs: Sign[] } {
 +  const roots = placed.filter(p => p.sd === sd && p.el.isConnected).map(p => p.el)
-+  const signs = signsOf(sd)
++  const signs = titleUp() ? [] : signsOf(sd)
 +  const print = roots.map(el => el.outerHTML).join('').replace(VOICE, '').replace(GHOST, '').replace(/ style="[^"]*matrix3d[^"]*"/g, '') + token('--nr-paper') + boxes![sd].width + roots.map(el => getComputedStyle(el.querySelector('[data-testid="lab-word"]') ?? el).visibility).join() // words still held back are printed once they are seen
 +  return { roots, signs, print: print + signs.map(({ el, x, y }) => `|${el.className}${el.textContent} ${x} ${y}`).join('') }
 +}
@@ -883,9 +942,12 @@ index 0000000000..f33e2e8cb9
 +  for (const [old, t] of backs) { if (backs.size <= 12) break; if (old === behindNow[0] || old === behindNow[1]) continue; t.dispose(); backs.delete(old) }
 +}
 +const behindNow = ['', '']
++/** The title page, as the back of the blank page beside the first. */
++let titleBack: CanvasTexture | null = null
 +function setBehind(sd: Side) {
 +  const words = textOf(sd), name = nameOf(words)
 +  behindNow[sd] = name
++  if (!night() && !sd && !words.trim() && titleBack && !pageOf(1)?.querySelector('.nr-folio')?.textContent?.match(/[2-9]|\d\d/)) { stage!.behind(0, titleBack); return }
 +  if (night() || !words.trim()) { stage!.behind(sd, null); return }
 +  if (!backs.has(name)) {
 +    const ghost = pageOf(sd)?.querySelector<HTMLImageElement | HTMLCanvasElement>(':scope > .nr-ghost[data-print]')
@@ -1080,11 +1142,11 @@ index 0000000000..f33e2e8cb9
 +  try { const seen = (window.sessionStorage.getItem(OPENED) ?? '').split(' '); if (seen.includes(id)) return false; window.sessionStorage.setItem(OPENED, [...seen, id].join(' ')) } catch { return false }
 +  return true
 +}
-+/** From the library: its cover flies from where it stood on the shelf to where the shut book lies (see `flyIn`). */
++/** From the library: the book is seen where its cover stood on the shelf, and leant in to (see `flyIn`). */
 +let landed: Promise<void> | null = null
 +/** The library holds the reader ready behind it (`data-book3d-arrive` on <html>), and says with `nr-book3d-arrive` when a book is taken: from where its cover stands, or none for a scroll. */
 +if (document.documentElement.dataset.book3dArrive !== undefined) landed = new Promise<void>(there => window.addEventListener('nr-book3d-arrive', e => {
-+  const { rect, bookId } = (e as CustomEvent<{ rect?: { left: number; top: number; width: number; height: number }; bookId: string }>).detail
++  const { rect, bookId } = (e as CustomEvent<{ rect?: Shelf; bookId: string }>).detail
 +  delete document.documentElement.dataset.book3dArrive
 +  const ready = async () => { for (let i = 0; i < 200 && !dead && !(on || rolled); i++) await new Promise(next => window.setTimeout(next, 40)) }
 +  void ready().then(() => rect && on ? flyIn(rect, bookId) : undefined).catch(() => {}).then(() => there())
@@ -1126,13 +1188,17 @@ index 0000000000..f33e2e8cb9
 +}
 +const SWING = 1150
 +let opening: Promise<void> | null = null
++/** While the book opens, and just after it, a swipe that still glides, a second click or a held key turns nothing: it comes to rest at the page it opened at. */
++let quietTill = 0
++const quiet = () => { quietTill = performance.now() + 650 }
++const hushed = (e: Event) => on && (!!opening || !!stage?.shut || e.timeStamp < quietTill)
 +/** The shut book is opened, once it lies there. */
 +function openUp(): Promise<void> {
 +  return opening ??= (async () => {
 +    await Promise.all([warmed, landed, covered])
-+    if (!landed) await new Promise(done => window.setTimeout(done, 380)); else await new Promise(done => window.setTimeout(done, 120)) // it is seen to lie there
++    if (!landed) await new Promise(done => window.setTimeout(done, 380)) // it is seen to lie there
 +    if (stage && on) { window.setTimeout(comes, SWING * .7); await stage.move('open', 1, SWING) }
-+    landed = null; opening = null
++    landed = null; opening = null; quiet()
 +    comes(); later()
 +  })()
 +}
@@ -1154,29 +1220,19 @@ index 0000000000..f33e2e8cb9
 +  const wait = new Promise<void>(done => window.setTimeout(done, 1500))
 +  covered = Promise.race([wait, coverArt(id, width, height).then(made => stage?.cover(made), () => {})])
 +}
-+/** `rect`: where the cover stands on the shelf, in this window. The book is shut on the table when it comes there. */
-+async function flyIn(rect: { left: number; top: number; width: number; height: number }, bookId: string, ms = 820) {
-+  const { width, height } = stage!.coverSize, art = await coverArt(bookId, width, height).catch(() => null)
-+  if (!art || !stage || CALM) return
-+  const from = [[rect.left, rect.top], [rect.left + rect.width, rect.top], [rect.left + rect.width, rect.top + rect.height], [rect.left, rect.top + rect.height]], to = stage.shutAt()
-+  art.className = 'nr-b3-flying'; art.style.cssText = `position:fixed;left:0;top:0;z-index:2147483100;pointer-events:none;transform-origin:0 0;width:${art.width / 2}px;height:${art.height / 2}px;border-radius:3px;will-change:transform`
-+  document.body.append(art)
-+  const steps = 32, frames = Array.from({ length: steps + 1 }, (_, i) => {
-+    const p = i / steps, e = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2, rise = Math.sin(Math.PI * p)
-+    const mid = to.reduce((m, q) => [m[0] + q[0] / 4, m[1] + q[1] / 4], [0, 0])
-+    const at = from.map((q, k) => [0, 1].map(n => { const v = q[n] + (to[k][n] - q[n]) * e; return v + (v - (mid[n] * e + (from[0][n] + from[2][n]) / 2 * (1 - e))) * .07 * rise }))
-+    return { offset: p, transform: quad(art.width / 2, art.height / 2, at), boxShadow: `0 ${2 + 26 * rise}px ${6 + 46 * rise}px rgb(20 12 4 / ${.34 - .1 * rise})` }
-+  })
-+  const flight = art.animate(frames, { duration: ms, fill: 'both', easing: 'linear' })
-+  await flight.finished.catch(() => {})
-+  void art.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'both' }).finished.catch(() => {}).then(() => art.remove())
++/** `rect`: where its cover stands on the shelf, in this window. The book lies on the table just there, as large; then it is leant in to. */
++async function flyIn(rect: Shelf, _bookId = '', ms = 900) {
++  await Promise.all([warmed, covered])
++  if (!stage || !on) return
++  if (CALM) { window.dispatchEvent(new Event('nr-book3d-lies')); return }
++  void stage.from(rect)
++  await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
++  window.dispatchEvent(new Event('nr-book3d-lies')) // the shelf may go: the same book lies under its cover
++  await new Promise(done => window.setTimeout(done, 260))
++  void stage.move('near', 1, ms)
++  await new Promise(done => window.setTimeout(done, ms * .74)) // its cover begins to lift as it comes to rest
 +}
-+/** The matrix that lays a w × h box on four corners (head and foot at its left, then at its right, going round). */
-+function quad(w: number, h: number, [a, b, c, d]: number[][]) {
-+  const x1 = b[0] - c[0], x2 = d[0] - c[0], x3 = a[0] - b[0] + c[0] - d[0], y1 = b[1] - c[1], y2 = d[1] - c[1], y3 = a[1] - b[1] + c[1] - d[1], q = x1 * y2 - x2 * y1
-+  const g = (x3 * y2 - x2 * y3) / q, k = (x1 * y3 - x3 * y1) / q
-+  return `matrix3d(${[(b[0] - a[0] + g * b[0]) / w, (b[1] - a[1] + g * b[1]) / w, 0, g / w, (d[0] - a[0] + k * d[0]) / h, (d[1] - a[1] + k * d[1]) / h, 0, k / h, 0, 0, 1, 0, a[0], a[1], 0, 1].map(v => +v.toFixed(9)).join()})`
-+}
++type Shelf = { left: number; top: number; width: number; height: number }
 +/**
 + * A first opening as the reader plays it (delight/flyController.ts): the same calls the photographed book answers
 + * (delight/readerOpening.ts), answered by this one. What is up is the reader's to say (`data-nr-fly`); `refresh` follows it.
@@ -1201,10 +1257,12 @@ index 0000000000..f33e2e8cb9
 +/** One leaf turned over by itself, from the pages that lie there to those `change` brings. */
 +function leafOver(forward: boolean, change: () => void) {
 +  const S = stage!, foldSide: Side = forward ? 1 : 0, heldSide: Side = forward ? 0 : 1, front = S.showing(foldSide), held = S.showing(heldSide)
++  for (const x of root!.querySelectorAll<HTMLElement>('.nr-card:is(.is-page, .is-spread) [data-testid="nr-card-close"]')) x.click() // a card goes with its page, as on every other turn
 +  S.clear(forward); flying.add(front); flying.add(held)
 +  change()
 +  flatly(() => { survey(); show(true) })
 +  const under = S.showing(foldSide), back = S.showing(heldSide)
++  if (forward && !night() && ofTexture(front)) { titleBack?.dispose(); titleBack = small(ofTexture(front)!.canvas, false) }
 +  flying.add(under); flying.add(back)
 +  S.show(heldSide, held); S.said(foldSide, null, null)
 +  root!.setAttribute('data-nr-b3-turn', '')
@@ -1214,7 +1272,7 @@ index 0000000000..f33e2e8cb9
 +      voice: S.voiceOf(foldSide), front: forward ? front : back, back: forward ? back : front, forward, skew: .3,
 +      share: () => { const t = performance.now(); from ||= t; const p = (t - from) / (TURN_MS * 1.15); return p >= 1 ? 'over' : { p, held: false } },
 +      ends: () => true,
-+      landed: () => { for (const t of [front, held, under, back]) flying.delete(t); if (!S.airborne) root?.removeAttribute('data-nr-b3-turn'); S.show(heldSide, titleUp() && !heldSide && marble ? marble.texture : back); later(); done() },
++      landed: () => { for (const t of [front, held, under, back]) flying.delete(t); if (!S.airborne) root?.removeAttribute('data-nr-b3-turn'); S.show(heldSide, titleUp() && !heldSide && marble ? marble.texture : back); quiet(); later(); done() },
 +    })
 +  })
 +}
@@ -1251,7 +1309,7 @@ index 0000000000..f33e2e8cb9
 +  for (const p of pictures) p.texture.dispose()
 +  pictures.length = 0; flying.clear()
 +  for (const t of backs.values()) t.dispose()
-+  backs.clear(); spots.clear(); glasses = []; marble?.texture.dispose(); marble = null
++  backs.clear(); titleBack?.dispose(); titleBack = null; spots.clear(); glasses = []; marble?.texture.dispose(); marble = null
 +  tellMoved()
 +}
 +function dressed(height = boxes?.[1].height ?? 800) {
@@ -1434,10 +1492,16 @@ index 0000000000..f33e2e8cb9
 +const turnBy = (v: number) => { aside = Math.max(TURN[0], Math.min(TURN[1], aside + v)); setBook3d({ turn: Math.abs(aside) < 1.2 ? 0 : aside }) }
 +const turnPage = (d: number) => root?.querySelector<HTMLButtonElement>(d > 0 ? '.lab-page-next' : '.lab-page-prev')?.click()
 +function hands() {
++  for (const type of ['pointerdown', 'mousedown', 'click', 'keydown'] as const) window.addEventListener(type, e => {
++    if (!e.isTrusted || !hushed(e) || !(e instanceof KeyboardEvent ? /^(Arrow|Page| $|Enter$)/.test(e.key) : onBook(e.target) || (e.target as Element)?.closest?.('.nr-front'))) return
++    if (type !== 'pointerdown') e.preventDefault()
++    e.stopImmediatePropagation()
++  }, true)
 +  let roll: { t: number; x: number; y: number; kind: '' | 'turn' | 'tilt' | 'wheel'; done: boolean; at: number; push: number } | null = null
 +  window.addEventListener('wheel', e => {
 +    if (!active() || !onBook(e.target)) return
 +    e.preventDefault(); e.stopPropagation()
++    if (hushed(e)) { roll = { t: e.timeStamp, x: 0, y: 0, kind: 'turn', done: true, at: e.timeStamp, push: Math.abs(e.deltaX) }; return }
 +    const unit = e.deltaMode === 1 ? 32 : 1, dx = e.deltaX * unit, dy = e.deltaY * unit, t = e.timeStamp
 +    if (e.ctrlKey || e.metaKey) { zoomTo(Math.min(MAX_ZOOM, stage!.zoom * Math.exp(-Math.max(-60, Math.min(60, dy)) * .0095)), e.clientX, e.clientY, true); return }
 +    if (stage!.zoom > 1.001) { stage!.panBy(-dx, -dy, true); return }
@@ -1552,10 +1616,10 @@ index 0000000000..f33e2e8cb9
 +Object.assign(window, { __book3d: { get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, get placed() { return placed }, get boxes() { return boxes }, flatly, flyIn, leafOver, set: setBook3d } })
 diff --git a/app/src/lab/newReader/book3d/book3d.css b/app/src/lab/newReader/book3d/book3d.css
 new file mode 100644
-index 0000000000..a730c15bd3
+index 0000000000..d998a53180
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/book3d.css
-@@ -0,0 +1,194 @@
+@@ -0,0 +1,223 @@
 +/* The 3D book under the reader's own page. The page's words, marks and places stay the reader's; only their ink is drawn by the book. */
 +.nr-b3-stage { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 +.lab[data-nr-b3] .nr-b3-stage { opacity: 1; }
@@ -1727,8 +1791,8 @@ index 0000000000..a730c15bd3
 +/* The bar over a selection is a pill as well. */
 +[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:not([data-eink="true"]) [data-testid="nr-selection-bar"] { border: 0; border-radius: 21px; background: color-mix(in srgb, var(--nr-bar) 93%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--nr-b3-glass-edge); }
 +/* The line from a card to its passage crosses the table and the sheet's shadow: seen on every table. */
-+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-leader { stroke: rgb(255 250 238 / 80%); stroke-width: 1.25; }
-+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.nr-note-card.is-margin::before { background: rgb(255 250 238 / 80%); }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-leader { stroke: var(--nr-b3-thread); stroke-width: 1.5; }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.nr-note-card.is-margin::before { background: var(--nr-b3-thread); }
 +
 +[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-card[data-nr-b3-lies] { transform: var(--nr-b3-lies) !important; transform-origin: 0 0 !important; }
 +
@@ -1750,9 +1814,38 @@ index 0000000000..a730c15bd3
 +.lab[data-nr-b3] :is(.nr-scroll-curl, .nr-roller) { display: none !important; }
 +/* The page that was lies there until the new one is laid out: no grey lines over it. */
 +.lab[data-nr-b3] .lab-page-wrap > .nr-loading-layer.is-relayout { display: none !important; }
++
++/* A card is what it says, larger, its words beginning at its top edge. Its × floats in the corner; what kind of card it is stands small at its foot, where a slip is signed. */
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) { padding: 20px 38px 30px 26px !important; }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head { position: static; display: block; min-height: 0; height: 0; margin: 0; padding: 0; animation: none; }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head :is(.nr-card-close, .nr-card-x) { position: absolute; z-index: 2; left: auto; right: 7px; top: 7px; width: 28px; height: 28px; margin: 0; opacity: .62; }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head > .nr-card-remove { position: absolute; z-index: 2; left: auto; right: 9px; top: auto; bottom: 5px; width: 24px; height: 24px; opacity: .55; }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head :is(.nr-card-close, .nr-card-x, .nr-card-remove):is(:hover, :focus-visible) { opacity: 1; }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head .nr-card-tools { position: static; }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head > .nr-card-label { position: absolute; left: 26px; bottom: 9px; margin: 0; font: italic 13px/1 'EB Garamond', Georgia, serif; font-variant-caps: normal; letter-spacing: 0; color: var(--nr-meta); }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head > .nr-card-label::before, [data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head > .nr-card-label::after { content: none; }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) .nr-card-label-mark, [data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) .nr-card-label-space { display: none; }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser):not(.nr-note-card) .nr-card-answer { margin-top: 0; font-size: 18px; line-height: 1.44; }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-body { -webkit-mask-image: none; mask-image: none; }
++/* Its room above scrolls with the answer: the words go on to the card's own edge. */
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card:is(.is-page, .is-column):not(.nr-chooser, .nr-note-card) { padding-top: 0 !important; }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card:is(.is-page, .is-column):not(.nr-chooser, .nr-note-card) > .nr-card-body { padding-top: 18px; }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser):is(.is-column, .is-margin) { padding: 16px 34px 28px 18px !important; }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser):is(.is-column, .is-margin) > .nr-card-head > .nr-card-label { left: 18px; }
++/* A note says itself that it is one, by its place and its tools. */
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-note-card.nr-note-card:is(.is-spread, .is-margin) { padding-bottom: 14px !important; }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-note-card.nr-note-card > .nr-card-head > .nr-card-label { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-note-card.nr-note-card .nr-note-body { margin-top: 0; }
++/* An answer put away in Scroll keeps its line to its passage, whichever view it was asked in. */
++[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-margin-notes.is-in-scroll .nr-margin-note:not(.is-open)::before { content: ''; position: absolute; left: -27px; top: 17px; width: 26px; height: 1.5px; background: var(--nr-b3-thread); pointer-events: none; }
++/* The thread: pale, so that it is seen in the sheet's shadow, with a shadow of its own, so that it is seen on a pale table. */
++.lab[data-nr-b3] { --nr-b3-thread: rgb(255 251 240 / 96%); }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] .nr-card-leader { filter: drop-shadow(0 1px .6px rgb(30 18 6 / 70%)); }
++[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] :is(.nr-card.is-margin, .nr-margin-note)::before { box-shadow: 0 1px 1px rgb(30 18 6 / 60%); }
++[data-new-reader="1"] .lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] .nr-margin-notes.is-in-scroll .nr-margin-note-number { color: rgb(255 251 240 / 96%); text-shadow: 0 1px 1px rgb(30 18 6 / 60%); }
 diff --git a/app/src/lab/newReader/book3d/glsl.ts b/app/src/lab/newReader/book3d/glsl.ts
 new file mode 100644
-index 0000000000..35ce44b0ab
+index 0000000000..b4fc949994
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/glsl.ts
 @@ -0,0 +1,191 @@
@@ -1794,7 +1887,7 @@ index 0000000000..35ce44b0ab
 +vec3 print(sampler2D t, vec2 uv){ vec2 a = dFdx(uv)*.42, b = dFdy(uv)*.42; return .36*texture2D(t, uv, -.4).rgb + .16*(texture2D(t, uv+a, -.4).rgb + texture2D(t, uv-a, -.4).rgb + texture2D(t, uv+b, -.4).rgb + texture2D(t, uv-b, -.4).rgb); }
 +// the lamp has a size: first how far above here the thing in the way is, then a blur as wide as that makes it
 +float lampSeen(vec3 P, vec3 N, float deep, out vec2 pane){
-+  vec4 q = uSun * vec4(P + N*OFF, 1.); vec2 uv = q.xy/q.w*.5+.5; float dR = q.w; pane = uv;
++  vec4 q = uSun * vec4(P + N*OFF, 1.); vec2 uv = q.xy/q.w*.5+.5; float dR = q.w; pane = uv; if(dR < 1. || dR > uFar*.98) return 1.; // past what the lamp's own picture holds
 +  if(uv.x<.002||uv.y<.002||uv.x>.998||uv.y>.998) return 1.;
 +  vec3 L = normalize(uLamp-P); float nl = max(dot(N,L),.12); float slope = min(sqrt(1.-nl*nl)/nl, 3.);
 +  float w = 2.*uTan*dR, bias = .035 + .03*slope + deep;
@@ -1906,7 +1999,7 @@ index 0000000000..35ce44b0ab
 +  N = normalize(N + bn);
 +  // the room the book takes from the table under and round it: tight where it touches, wide where it is off it
 +  float gap_ = uBook.z + max(0.,(p.y-uMid.y)*sin(uPitch)) ; float sg = .55 + gap_*1.15;
-+  vec2 dd = (abs(p-uMid)-uBook.xy)/sg; vec2 cv = .5-.5*tanh(dd*1.15+.1);
++  vec2 dd = (abs(p-uMid)-uBook.xy)/sg; vec2 cv = .5-.5*tanh(min(dd*1.15+.1, 9.));
 +  ao = 1. - (.80/(1.+gap_*.20))*cv.x*cv.y*(1.); 
 +#endif
 +#ifdef LONG
@@ -2036,7 +2129,7 @@ index 0000000000..f102e1a5d6
 +}
 diff --git a/app/src/lab/newReader/book3d/print.ts b/app/src/lab/newReader/book3d/print.ts
 new file mode 100644
-index 0000000000..d4e9bfbf29
+index 0000000000..01f07dbdef
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/print.ts
 @@ -0,0 +1,178 @@
@@ -2078,7 +2171,7 @@ index 0000000000..d4e9bfbf29
 +
 +  const marks = (el: Element) => {
 +    for (const layer of el.querySelectorAll<HTMLElement>('.lab-highlight-stroke, .lab-highlight-fill, .lab-highlight-seam')) {
-+      if (layer.dataset.highlightId === 'nr-first-pass') continue
++      if (layer.dataset.highlightId === 'nr-first-pass' || getComputedStyle(layer).visibility === 'hidden') continue // page 1's marks are not the title page's
 +      const at = layer.getBoundingClientRect(), svg = layer.querySelector('svg')
 +      if (!svg) { x.fillStyle = getComputedStyle(layer).backgroundColor; x.fillRect(at.left - box.left, at.top - box.top, at.width, at.height); continue }
 +      const img = strokeOf(svg, late), s = svg.getBoundingClientRect()
@@ -2390,10 +2483,10 @@ index 0000000000..e29d8ff08c
 +}
 diff --git a/app/src/lab/newReader/book3d/stage.ts b/app/src/lab/newReader/book3d/stage.ts
 new file mode 100644
-index 0000000000..a7c1935636
+index 0000000000..2a245080fe
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/stage.ts
-@@ -0,0 +1,597 @@
+@@ -0,0 +1,620 @@
 +/**
 + * The book on the table, drawn in three dimensions (Anders, 30 Dec 2026). It knows nothing of the reader: it is given
 + * pictures of the pages and where the book is to stand, and says where a spot of a page is seen (`glass`).
@@ -2418,6 +2511,8 @@ index 0000000000..a7c1935636
 +export type Light = 'window' | 'lamp'
 +/** Degrees: below 0 the head of the book leans away from you, above it comes toward you. */
 +export const TILT = [-24, 16] as const
++/** The lean a book is first seen with (settings.ts, `tilt`). */
++const REST = 3
 +/** Degrees: below 0 you look from the left, above from the right. */
 +export const TURN = [-22, 22] as const
 +export const MAX_ZOOM = 4
@@ -2459,7 +2554,7 @@ index 0000000000..a7c1935636
 +  gl.debug.onShaderError = (context, program) => { throw new Error(`shader: ${context.getProgramInfoLog(program)}`) } // else the pages would be empty, their words unseen
 +  gl.outputColorSpace = LinearSRGBColorSpace // The shader does it, with the print's own soft shoulder.
 +  const DPR = Math.min(window.devicePixelRatio || 1, 2)
-+  const scene = new Scene(), cam = new PerspectiveCamera(FOV, 1, 4, 600), sun = new PerspectiveCamera(30, 1, 1, 260)
++  const scene = new Scene(), cam = new PerspectiveCamera(FOV, 1, 4, 2400), sun = new PerspectiveCamera(30, 1, 1, 260)
 +  const SH = Math.min(gl.capabilities.maxTextureSize, 2048)
 +  const shadow = new WebGLRenderTarget(SH, SH, { depthTexture: new DepthTexture(SH, SH, UnsignedIntType) })
 +  shadow.depthTexture!.minFilter = shadow.depthTexture!.magFilter = NearestFilter
@@ -2513,7 +2608,7 @@ index 0000000000..a7c1935636
 +    f.visible = b.visible = false
 +    return { g, f, b, rows: VL.map((): Line => S.map(() => [0, 0])) }
 +  })
-+  const table = mesh(new PlaneGeometry(900, 900), mat('TABLE'))
++  const table = mesh(new PlaneGeometry(4000, 4000), mat('TABLE'))
 +  table.geometry.setAttribute('aO', new BufferAttribute(new Float32Array(4).fill(1), 1))
 +  table.position.z = -BOARD - 0.01
 +  /** Scroll: one long sheet lying flat. */
@@ -2545,8 +2640,10 @@ index 0000000000..a7c1935636
 +  let vw = 1, vh = 1
 +  /** open: 0 the book lies shut, its front board up … 1 open. furl: 0 the scroll is rolled up … 1 unrolled. */
 +  let bare = false
-+  const motion = { open: { to: 1, from: 1, at: 0, ms: 0, done: null as (() => void) | null }, furl: { to: 1, from: 1, at: 0, ms: 0, done: null as (() => void) | null } }
-+  const part = { open: 1, furl: 1 }
++  const motion = { open: { to: 1, from: 1, at: 0, ms: 0, done: null as (() => void) | null }, furl: { to: 1, from: 1, at: 0, ms: 0, done: null as (() => void) | null }, near: { to: 1, from: 1, at: 0, ms: 0, done: null as (() => void) | null } }
++  const part = { open: 1, furl: 1, near: 1 }
++  /** near: 0 the shut book is seen from as far off, and as far aside, as its cover stood on the shelf … 1 from the reader's place. */
++  let far = { z: 1, x: 0, y: 0, X: 0, Y: 0 }
 +  const now = { pitch: 0, yaw: 0, read: 0.5, zoom: 1, ox: 0, oy: 0, side: 0, dim: 1 }, goal = { ...now }
 +  const edge = { v: 0, to: 0, side: 1, skew: 0, y: 0 } // the page the pointer has come to the edge of
 +  let long: Box | null = null, longKey = '', furling = false
@@ -2703,8 +2800,9 @@ index 0000000000..a7c1935636
 +    const X = new Vector3(cy, 0, -sy_), Y = new Vector3(-sy_ * sp, cp, -cy * sp), Z = new Vector3(sy_ * cp, sp, cy * cp)
 +    // Shut, the book lies where its right half does: the eye is over that, a little further off, and comes along as it opens.
 +    const C = X.multiplyScalar(f.x + (1 - part.open) * (W + RIM + sec.slide[1]) / 2).addScaledVector(Y, f.y)
-+    cam.position.copy(C).addScaledVector(Z, f.d * (1 + 0.05 * (1 - part.open))); cam.up.copy(Y); cam.lookAt(C)
-+    cam.setViewOffset(vw, vh, -(sx + now.ox / now.zoom), -(sy + now.oy / now.zoom), vw / now.zoom, vh / now.zoom)
++    cam.position.copy(C).addScaledVector(Z, f.d * (1 + 0.05 * (1 - part.open) + 0.25 * Math.sin(Math.PI * part.open))); cam.up.copy(Y); cam.lookAt(C)
++    const n = part.near, z = now.zoom * (n < 1 ? far.z ** (1 - n) : 1), ox = n < 1 ? mix(far.x, far.X, n) - z * far.X : now.ox, oy = n < 1 ? mix(far.y, far.Y, n) - z * far.Y : now.oy
++    cam.setViewOffset(vw, vh, -(sx + ox / z), -(sy + oy / z), vw / z, vh / z)
 +    cam.updateMatrixWorld()
 +  }
 +
@@ -2774,11 +2872,11 @@ index 0000000000..a7c1935636
 +    if (follow('side', dt, 12, 2e-3)) busy = true
 +    if (follow('dim', dt, 6, 2e-3)) busy = true
 +    if (seen) busy = true
-+    for (const k of ['open', 'furl'] as const) {
++    for (const k of ['open', 'furl', 'near'] as const) {
 +      const m = motion[k]
 +      if (part[k] === m.to && !m.done) continue
 +      m.at ||= ts
-+      const p = m.ms ? clamp((ts - m.at) / m.ms) : 1, e = k === 'open' ? swing(p) : 1 - (1 - p) ** 3 * (1 - p * 0.55)
++      const p = m.ms ? clamp((ts - m.at) / m.ms) : 1, e = k === 'open' ? swing(p) : k === 'near' ? glide(p) : 1 - (1 - p) ** 3 * (1 - p * 0.55)
 +      part[k] = p >= 1 ? m.to : mix(m.from, m.to, e); sectionKey = ''; busy = seen = true
 +      if (p >= 1) { const { done } = m; m.done = null; done?.() }
 +    }
@@ -2797,7 +2895,7 @@ index 0000000000..a7c1935636
 +    share.uFlick.value = 1 + fl * (0.014 * Math.sin(t * 9.1) + 0.011 * Math.sin(t * 13.7 + 1) + 0.013 * Math.sin(t * 5.3 + 2)); L.x += fl * 0.09 * Math.sin(t * 7.3); L.y += fl * 0.07 * Math.sin(t * 6.1 + 1)
 +    sway += dt * alive * cur.pane; share.uSway.value = sway
 +    const aim = share.uAim.value, dist = L.distanceTo(aim), reach = Math.max(W, H / 2) + 4
-+    sun.position.copy(L); sun.up.set(0, 1, 0); sun.lookAt(aim); sun.near = Math.max(1, dist - reach * 1.25); sun.far = dist + reach * 1.6
++    sun.position.copy(L); sun.up.set(0, 1, 0); sun.lookAt(aim); sun.near = Math.max(1, dist - reach * 1.25); sun.far = dist + reach * 3
 +    const tn = Math.min(1.7, reach / Math.max(4, dist - 7)); sun.fov = (Math.atan(tn) * 360) / Math.PI; sun.updateProjectionMatrix(); sun.updateMatrixWorld()
 +    share.uSun.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); share.uTan.value = tn; share.uNear.value = sun.near; share.uFar.value = sun.far
 +    share.uKey.value.set(cur.key[0], cur.key[1], cur.key[2]).multiplyScalar(now.dim / Math.max(0.35, L.clone().sub(aim).normalize().z) ** mix(1, 0.8, cur.fall)); share.uSky.value.set(cur.sky[0], cur.sky[1], cur.sky[2]).multiplyScalar(now.dim)
@@ -2880,12 +2978,19 @@ index 0000000000..a7c1935636
 +    cover(art: HTMLCanvasElement) { const t = new CanvasTexture(art); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; (front.material.uniforms.uMap.value as Texture | null)?.dispose(); front.material.uniforms.uMap.value = t; gl.initTexture(t); wake() },
 +    get shut() { return motion.open.to < 1 || part.open < 1 }, get coverSize() { return { width: W + RIM - JOINT - 0.17, height: H + 2 * RIM - 0.17 } },
 +    /** The book opened or shut, or the scroll rolled out: at once, or in so many ms. */
-+    move(what: 'open' | 'furl', to: number, ms: number) {
++    move(what: 'open' | 'furl' | 'near', to: number, ms: number) {
 +      const m = motion[what], done = m.done
 +      m.done = null; done?.()
 +      m.from = part[what]; m.to = to; m.at = 0; m.ms = tell.calm ? 0 : ms
 +      if (!m.ms) { part[what] = to; sectionKey = ''; longKey = ''; wake(); return Promise.resolve() }
 +      return new Promise<void>(ok => { m.done = ok; wake() })
++    },
++    /** The shut book is seen just where and as large as its cover stood on the shelf, on the table there; `move('near', 1, ms)` then leans in to it. */
++    from(rect: { left: number; top: number; width: number; height: number }) {
++      part.near = 1
++      const at = this.shutAt(), X = (at[0][0] + at[2][0]) / 2, Y = (at[0][1] + at[2][1]) / 2
++      far = { z: rect.height / ((at[3][1] + at[2][1] - at[0][1] - at[1][1]) / 2), x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, X, Y }
++      return this.move('near', 0, 0)
 +    },
 +    /** Where the four corners of the shut book's front board are seen: head and foot at the spine, then at the edge. */
 +    shutAt() { shape(); look(); const z = sec.total + BOARD + 0.02, x0 = JOINT + 0.085 + sec.slide[0], x1 = x0 + W + RIM - JOINT - 0.17, y = H / 2 + RIM - 0.085; return [[x0, y], [x1, y], [x1, -y], [x0, -y]].map(([x, Y]) => [...px(_v.set(x, Y, z))]) },
@@ -2977,6 +3082,15 @@ index 0000000000..a7c1935636
 +      _s.set(vw / 2, 0, 0, vw / 2, 0, -vh / 2, 0, vh / 2, 0, 0, 1, 0, 0, 0, 0, 1)
 +      return _m.copy(_s).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse).multiply(_l).elements.slice()
 +    },
++    /** The same page as it is seen when the book lies as it always does, neither tilted nor turned. */
++    glassAtRest(sd: number, page: { width: number; height: number }) {
++      const { pitch, yaw } = now
++      now.pitch = REST; now.yaw = 0; look()
++      const m = this.glass(sd, page)
++      now.pitch = pitch; now.yaw = yaw; look()
++      return m
++    },
++    get leans() { return Math.hypot(now.pitch - REST, now.yaw) > 0.04 },
 +    /** Where a spot of a page (in shares of it) is really seen, by the curved page itself. */
 +    seenAt(sd: number, x: number, y: number) { const [X, Z] = onLine(sec.side[sd][LAY - 1], sd ? x : 1 - x); return px(_v.set(X, H / 2 - y * H, Z)) },
 +    /** Where the free edge of a leaf in the hand is seen when it has turned by t. */
@@ -2988,6 +3102,8 @@ index 0000000000..a7c1935636
 +}
 +/** A board: it leaves softly, is carried over, and is let down. */
 +const swing = (p: number) => p < 0.42 ? 0.5 * (p / 0.42) ** 2.1 : 1 - 0.5 * ((1 - p) / 0.58) ** 2.9
++/** Leaning in to it: slow off, and slow to arrive. */
++const glide = (p: number) => p < 0.4 ? 0.4 * (p / 0.4) ** 2.2 : 1 - 0.6 * ((1 - p) / 0.6) ** 3.3
 +/** Lifted, carried over, let down. */
 +const ease2 = (p: number) => { const e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2; return mix(p, e, 0.62) }
 +function onLine(L: Line, q: number) { const at = clamp(q), i = Math.max(1, S.findIndex(s => s >= at)), f = (at - S[i - 1]) / (S[i] - S[i - 1]); return [mix(L[i - 1][0], L[i][0], f), mix(L[i - 1][1], L[i][1], f)] as const }
@@ -3240,6 +3356,60 @@ index 9b100e66ab..9c6d36b8c2 100644
    // eslint-disable-next-line react-hooks/exhaustive-deps
    }, [host, key, layoutKey, chapterNumber])
    // Every render of the reader may have moved or replaced the pages (a turn, a chapter arriving): measure again after
+diff --git a/app/src/lab/newReader/marking/NrNoteCard.tsx b/app/src/lab/newReader/marking/NrNoteCard.tsx
+index f9f31f0fca..ff149ea5b7 100644
+--- a/app/src/lab/newReader/marking/NrNoteCard.tsx
++++ b/app/src/lab/newReader/marking/NrNoteCard.tsx
+@@ -11,6 +11,7 @@ import { scrollOrigin, scrollCardTop } from '../core/nrScrollOrigin'
+  * edge, 12px from the passage; the 17px arrow points at the passage.
+  */
+ import { noteMarkX } from './notePoint'
++import { nrSlipWidth } from '../ai/cards/placement'
+ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+ import { createPortal } from 'react-dom'
+ import { createNoteEditor, type NoteEditorHandle, type NoteEditorState } from '../../notes/noteEditor'
+@@ -147,13 +148,14 @@ export function NrNoteCard(props: NrNoteCardProps) {
+     const at = () => {
+       const card = ref.current
+       if (!card) return
++      const wide = nrSlipWidth(CARD_W)
+       // A saved text note may have no paper coordinates. Its handwritten
+       // mark can also change leaf during reflow. Read the actual ink position.
+       const leaves = () => Array.from(document.querySelectorAll('[data-testid="nr-page-left"], [data-testid="nr-page-right"]'))
+         .map(leaf => leaf.getBoundingClientRect()).filter(leaf => leaf.width)
+       const pin = (page: DOMRect, x: number, y: number, gap: number) => {
+         const height = card.offsetHeight
+-        const width = Math.min(CARD_W, page.width - 16)
++        const width = Math.min(wide, page.width - 16)
+         const left = Math.max(page.left + 8, Math.min(page.right - width - 8, x - width / 2))
+         const above = y + gap + height > page.bottom && y - page.top > page.bottom - y
+         const top = Math.max(page.top, Math.min(page.bottom - height, above ? y - gap - height : y + gap))
+@@ -233,9 +235,9 @@ export function NrNoteCard(props: NrNoteCardProps) {
+         const above = last.bottom + GAP + card.offsetHeight > foot && first.top - head > foot - last.bottom
+         const edge = above ? first : last
+         const top = Math.max(head, Math.min(foot - card.offsetHeight, above ? first.top - GAP - card.offsetHeight : last.bottom + GAP))
+-        const left = Math.max(column.left - 8, Math.min(column.right + 8 - CARD_W, edge.left - 32))
+-        const arrow = Math.max(12, Math.min(CARD_W - 24, (edge.left + edge.right) / 2 - left - 6))
+-        setPlace({ left, top, width: CARD_W, above, arrow })
++        const left = Math.max(column.left - 8, Math.min(column.right + 8 - wide, edge.left - 32))
++        const arrow = Math.max(12, Math.min(wide - 24, (edge.left + edge.right) / 2 - left - 6))
++        setPlace({ left, top, width: wide, above, arrow })
+         return
+       }
+       const middle = column.left + column.width / 2
+@@ -259,9 +261,9 @@ export function NrNoteCard(props: NrNoteCardProps) {
+         return
+       }
+       const top = above ? first.top - GAP - height : below
+-      const left = Math.max(column.left - 8, column.right + 8 - CARD_W)
+-      const arrow = Math.max(24, Math.min(CARD_W - 24, (above ? first.left : last.left) + 24 - left))
+-      setPlace({ left, top, above, arrow })
++      const left = Math.max(column.left - 8, column.right + 8 - wide)
++      const arrow = Math.max(24, Math.min(wide - 24, (above ? first.left : last.left) + 24 - left))
++      setPlace({ left, top, above, arrow, ...(wide === CARD_W ? {} : { width: wide }) })
+     }
+     at()
+     let frame = 0
 diff --git a/app/src/lab/newReader/marking/NrSpreadMarginNote.tsx b/app/src/lab/newReader/marking/NrSpreadMarginNote.tsx
 index f8ff6f7139..bc6c3fa933 100644
 --- a/app/src/lab/newReader/marking/NrSpreadMarginNote.tsx
