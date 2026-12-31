@@ -165,14 +165,20 @@ html[data-eink] .add-front .add-entry__bar.is-file{border:0}
 html[data-eink] .add-front .own-paste-error{color:#000}
 /* A half-width window: clear of the book beside it. */
 @media (min-width:700px) and (max-width:1000px){.add-front[data-front=true] .tui-dialog.add-own{width:min(560px,60vw)}}
+/* A phone: a sheet of its own at the foot of the part of the screen still showing (owner's iPhone, 30 Dec 2026: with no
+   ground, a refused link's reason and Cancel lay over "Featured" and the covers once the keyboard moved the page).
+   add-front.js keeps the layer to the visual viewport; the library stays dimmed above the sheet. */
 @media (max-width:699px){
- .add-front{--front-x:20px}
- .tui-scrim.add-front{align-items:flex-end;padding-top:64px}
- .tui-scrim.add-front[data-front=false]{align-items:center}
- .add-front[data-front=true] .tui-dialog.add-own{margin-top:0}
- .add-front .add-own>.tui-dialog__head{margin-bottom:8px}
- .add-front .own-file-close{margin-top:0}
- .add-front .add-own>.tui-dialog__head>.tui-dialog__title,.add-front .add-own>.tui-dialog__head>.tui-dialog__title.paste-title{font-size:34px;line-height:40px}
+ .add-front{--front-x:20px;--front-sheet:#151b14}
+ .tui-scrim.add-front,.tui-scrim.add-front[data-front=false]{align-items:flex-end;padding:48px 0 0;overflow:hidden}
+ .tui-scrim.add-front{background:#0b100d99}
+ .add-front .tui-dialog.add-own,.add-front[data-front=true] .tui-dialog.add-own{width:100%;max-height:100%;margin:0;padding:24px var(--front-x) max(16px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--front-sheet);box-shadow:0 -12px 32px #0009;overflow:auto;overscroll-behavior:contain}
+ .add-front .add-own>.tui-dialog__head{margin-bottom:16px}
+ .add-front .add-entry__bar~.add-entry__note{left:var(--front-x);bottom:max(16px,env(safe-area-inset-bottom));padding-left:64px}
+ .add-front .add-entry__bar[data-lines=page] .paste-box{height:clamp(96px,calc(var(--view-h,100dvh) - 340px),240px)}
+ .add-front .add-own>.tui-dialog__head>.tui-dialog__title,.add-front .add-own>.tui-dialog__head>.tui-dialog__title.paste-title{font-size:28px;line-height:36px}
+ html[data-eink] .add-front{--front-sheet:#fff}
+ html[data-eink] .add-front .tui-dialog.add-own{border-top:2px solid #000;box-shadow:none}
  .add-front .paste-title[data-named=true]{font-size:26px;line-height:32px}
  .add-front .tui-btn{padding:0 16px}
  .add-entry__bar .paste-box{padding-inline:16px 8px}

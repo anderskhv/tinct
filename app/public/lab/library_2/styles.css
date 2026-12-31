@@ -669,3 +669,14 @@ html[data-library-bleed] #library #scene-above { display: block; position: absol
 html[data-library-bleed] #library #scene-above[data-painted] { opacity: 1; filter: brightness(.6); }
 html[data-library-bleed].returning-scene-pending #library #scene-above { opacity: 0; transition: none; }
 html[data-library-bleed][data-scene="pride-and-prejudice"] #library #scene-above[data-painted] { filter: brightness(.18); }
+/* A book just finished, landed among Finished on My shelf (shelf-landing.js): the day under it; the still version's brief mark. */
+.collection-card .finished-on{margin:-8px 0 12px;font-variant-numeric:tabular-nums}
+.collection-card.just-finished .cover{outline:1px solid var(--cream);outline-offset:4px}
+
+/* Search on a phone covers the library completely (Anders's iPhone, 30 Dec 2026: with the keyboard up the hero showed
+   through iOS's see-through bar above the keys). The sheet already follows the visible part (--visual-top/--visual-height,
+   app.js fitKeyboard); its ground is now opaque and carries on past its own box, under that bar and the keys. */
+@media (max-width: 699px) {
+  .search-panel { background: #111610; box-shadow: 0 0 0 100vmax #111610; }
+  html[data-eink="true"] .search-panel { box-shadow: 0 0 0 100vmax #fff; }
+}

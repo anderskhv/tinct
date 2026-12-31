@@ -185,7 +185,9 @@ describe('every removal path uses the motion', () => {
     expect(lib('index.html')).toContain(`taxonomy.js?v=${young}`)
     expect(lib('index.html')).toContain(`browse-groups.js?v=${young}`)
     // Shelf covers as links (20261210seo) changed app.js alone.
-    expect(lib('index.html')).toContain('app.js?v=20261226roompaper')
+    // A just-finished book landing on My shelf (20261229land) changed app.js, bookshelf.js and styles.css; its landing
+    // without crossing headings or titles (20261230lift) changed shelf-landing.js, and so app.js.
+    expect(lib('index.html')).toContain('app.js?v=20261230lift')
     expect(lib('app.js')).toContain(`taxonomy.js?v=${young}`)
     expect(lib('app.js')).toContain(`browse-groups.js?v=${young}`)
     expect(lib('book-metadata.js')).toContain(`taxonomy.js?v=${young}`)
@@ -195,13 +197,14 @@ describe('every removal path uses the motion', () => {
     expect(lib('index.html')).toContain('quiet-loads.js?v=20261015quietopen')
     // The home page's crawlable footer (20261201foot), the year and reading time under the author (20261201meta), and
     // the home h1, cover links and footer book list (20261210seo) changed styles.css.
-    expect(lib('index.html')).toContain('styles.css?v=20261227front')
+    expect(lib('index.html')).toContain('styles.css?v=20261229land')
     expect(lib('index.html')).toContain('boot.js?v=20261223binding')
     // The one-sentence author bios (20261112bios) changed the intro-data tag in reviewed-introductions.js, so every
     // module importing it, and their importers in turn: catalogue.js, reading-table.js, bookshelf-view.js, bookshelf.js.
     const bios = '20261112bios'
     // The saved catalogue without its editions, so Safari has room for the opening (20261226room): bookshelf.js, app.js.
-    expect(lib('app.js')).toContain('bookshelf.js?v=20261226room')
+    expect(lib('app.js')).toContain('bookshelf.js?v=20261229land')
+    expect(lib('app.js')).toContain('shelf-landing.js?v=20261230lift')
     expect(lib('app.js')).toContain(`catalogue.js?v=${young}`)
     expect(lib('app.js')).toContain('add-to-tinct.js?v=20261227front')
     expect(lib('app.js')).toContain(`shelf-motion.js?v=${motion}`)

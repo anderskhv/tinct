@@ -3,7 +3,7 @@ import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { emptyLabPositionState, type LabPositionState } from '../../lab/labPosition'
 import { isLifecycleTestRecipient, lifecycleTemplateAllowed } from '../routes/emails'
-import { announcementRecipients, announceCampaignOpen, profileUnsubscribed, runAnnouncement, runLifecycleSweep, runWelcomeSweep, type CatalogueEntry, type LifecycleDeps, type OutgoingEmail, type Profile } from './engine'
+import { announcementRecipients, announceCampaignOpen, profileUnsubscribed, runAnnouncement, trialNoticeExcluded, runLifecycleSweep, runWelcomeSweep, type CatalogueEntry, type LifecycleDeps, type OutgoingEmail, type Profile } from './engine'
 import { verifyLink } from './links'
 import { DAY } from './rules'
 
@@ -236,9 +236,17 @@ describe('lifecycle sweep', () => {
     const mail = await run(january())
     expect(mail).toHaveLength(1)
     expect(mail[0].subject).toBe('Your free Premium ends on 5 January')
-    expect(mail[0].text).toContain('On 5 January you continue on Free, and nothing is charged.')
+    // Two choices (Anders, 30 Dec 2026): Stay on Free (a signed personal link) and Keep Premium.
+    expect(mail[0].text).toContain('Would you like to stay on Free or keep Premium? If you don\'t choose, you\'ll simply move to Free, and nothing is charged.')
     expect(mail[0].text).toContain('billing would start on 5 January.')
+    expect(mail[0].text).toContain('If you like Premium but can\'t afford it right now, email me and we\'ll find a solution.')
     expect(mail[0].html).toContain('https://tinct.app/sign-in?mode=account')
+    const stay = /https:\/\/tinct\.app\/stay-free\?t=([A-Za-z0-9_.-]+)/.exec(mail[0].text)
+    expect(stay).not.toBeNull()
+    expect((await verifyLink(SECRET, stay![1], 's', at))?.u).toBe(UID)
+    expect(mail[0].html).toContain(`href="${stay![0]}"`)
+    expect(mail[0].html.indexOf('>Stay on Free<')).toBeLessThan(mail[0].html.indexOf('>Keep Premium<'))
+    expect(mail[0].replyTo).toBe('reply@example.com')
     // "This month" is the last 30 days, not everything since sign-up.
     expect(new Set(since)).toEqual(new Set(['2026-12-03']))
     // The October first-month grant left 'canceled' with a past end: still free Premium until 5 January.
@@ -249,6 +257,33 @@ describe('lifecycle sweep', () => {
       { subscription_status: 'canceled', subscription_period_end: '2027-01-20T00:00:00Z' },
       { premium_grant: 'launch-2026-11', premium_granted_at: '2026-11-26T10:00:00Z' },
     ]) expect(await run(january(bought)), JSON.stringify(bought)).toHaveLength(0)
+  })
+
+  it('with the test gate off, test accounts get no trial notice (the announcement\'s rule); real readers do', async () => {
+    const at = Date.parse('2027-01-02T10:00:00Z')
+    const reader = (id: string, over: Partial<Profile>) => profile({ id: `22222222-2222-4222-8222-${id.padStart(12, '0')}`, created_at: '2026-09-01T10:00:00Z', email_opt_in: false, ...over })
+    const tests = [
+      reader('1', { email: 'someone@inbox.dk', is_test: true }), // profiles.is_test
+      reader('2', { email: 'qa-trial-x1@test.tinct.app' }), // a reserved test domain
+      reader('3', { email: 'Tinct3@Fastmail.com' }), // a numbered test alias
+    ]
+    const real = reader('4', { email: 'reader@inbox.dk', is_test: false })
+    // The owner, as the single site admin, whatever their address (they get the owner test instead).
+    const owner = reader('5', { email: 'admin@inbox.dk' })
+    const off = harness({ trialNotices: true, now: () => at, testGate: false, isRecipientAllowed: () => true, ownerId: owner.id })
+    const result = await runLifecycleSweep(off.deps, [...tests, owner, real])
+    expect(off.outbox.map(email => email.to)).toEqual(['reader@inbox.dk'])
+    expect(off.log.map(row => row.dedupe_key)).toEqual(['trial-ending:-'])
+    expect(result.skipped['test-account']).toBe(4)
+    expect(trialNoticeExcluded(owner, false, owner.id)).toBe(true)
+    expect(trialNoticeExcluded(owner, false, null)).toBe(false)
+    // While the gate is on, a test alias still gets the notice (that is how it is tested).
+    const on = harness({ trialNotices: true, now: () => at, testGate: true })
+    await runLifecycleSweep(on.deps, [tests[2]])
+    expect(on.outbox.map(email => email.to)).toEqual(['Tinct3@Fastmail.com'])
+    for (const test of tests) expect(trialNoticeExcluded(test, false)).toBe(true)
+    for (const test of tests) expect(trialNoticeExcluded(test, true)).toBe(false)
+    expect(trialNoticeExcluded(real, false)).toBe(false)
   })
 
   it('the test gate blocks every address that is not a test alias', async () => {

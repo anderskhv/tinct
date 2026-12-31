@@ -70,6 +70,12 @@ describe('fetching the page to import', () => {
     expect(await code(fetchArticlePage(new URL('https://example.org/b'), { fetchImpl: async () => page('PK', { headers: { 'content-type': 'application/epub+zip' } }) }))).toBe('epub')
     expect(await code(fetchArticlePage(new URL('https://example.org/a'), { fetchImpl: async () => page('no', { status: 403 }) }))).toBe('refused_by_site')
     expect(await code(fetchArticlePage(new URL('https://example.org/a'), { fetchImpl: async () => page('no', { status: 404 }) }))).toBe('not_found')
+    // A bot check is the site refusing, not an outage; a plain 503 or 429 still is one (30 Dec 2026).
+    expect(await code(fetchArticlePage(new URL('https://example.org/a'), { fetchImpl: async () => page('Just a moment...', { status: 403, headers: { 'content-type': 'text/html', 'cf-mitigated': 'challenge' } }) }))).toBe('refused_by_site')
+    expect(await code(fetchArticlePage(new URL('https://example.org/a'), { fetchImpl: async () => page('Just a moment...', { status: 503, headers: { 'content-type': 'text/html', 'cf-mitigated': 'challenge' } }) }))).toBe('refused_by_site')
+    expect(await code(fetchArticlePage(new URL('https://example.org/a'), { fetchImpl: async () => page('checking', { status: 429, headers: { 'content-type': 'text/html', 'x-vercel-mitigated': 'challenge' } }) }))).toBe('refused_by_site')
+    expect(await code(fetchArticlePage(new URL('https://example.org/a'), { fetchImpl: async () => page('down', { status: 503 }) }))).toBe('http_error')
+    expect(await code(fetchArticlePage(new URL('https://example.org/a'), { fetchImpl: async () => page('slow down', { status: 429 }) }))).toBe('http_error')
     expect(await code(fetchArticlePage(new URL('https://example.org/a'), { fetchImpl: async () => { throw new TypeError('network') } }))).toBe('unreachable')
   })
 

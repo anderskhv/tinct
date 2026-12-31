@@ -34,6 +34,7 @@ import {
   factcheckPrompt,
   quizPrompt,
   ASK_SOURCE_SEARCH_LINE,
+  OWN_TEXT_SOURCES_LINE,
   quizAskedBlock,
   type QuizAsked,
 } from './marginPrompts'
@@ -691,7 +692,9 @@ function marginTask(request: CompanionRequest, extras: CompanionBuildExtras): st
     case 'quiz_check': return [QUIZ_CHECK_PROMPT]
     // A question in the PDF reader's margin: the document before our own explanation; on a PDF passage, the image line, as Explain has it.
     // About the whole PDF: its own rules too (WHOLE_PDF_PROMPT).
-    case 'ask': return request.pdf ? [...(request.whole ? [WHOLE_PDF_PROMPT] : []), ASK_DOCUMENT_LINE, ASK_LEAD_RULE, ...(extras.sourceSearch ? [ASK_SOURCE_SEARCH_LINE] : []), ...(extras.image ? [PASSAGE_IMAGE_LINE] : [])] : []
+    case 'ask': return request.pdf ? [...(request.whole ? [WHOLE_PDF_PROMPT] : []), ASK_DOCUMENT_LINE, ASK_LEAD_RULE, ...(extras.sourceSearch ? [ASK_SOURCE_SEARCH_LINE] : []), ...(extras.image ? [PASSAGE_IMAGE_LINE] : [])]
+      // The book reader on a reader's own text searches only when the reader asked to look online (chat.ts).
+      : extras.sourceSearch ? [OWN_TEXT_SOURCES_LINE] : []
     default: return []
   }
 }

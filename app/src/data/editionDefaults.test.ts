@@ -70,6 +70,29 @@ describe('default editions (Anders, 16 Dec 2026: the original; replaces 2026-09-
     expect(defaultCompareEditionKey('bible', editions, 'modern-en', -1400)).toBe('web-en')
   })
 
+  it('keeps every default where the 30 Dec 2026 ratings filled the last gaps', () => {
+    // These ratings feed the easiest-translation choice. The newly rated books have one human English edition each,
+    // and the Bible's BSB and WEBC were rated Medium, the rank an unrated edition already had.
+    const rated = ['to-the-lighthouse', 'alice-in-wonderland', 'wuthering-heights', 'middlemarch', 'sense-and-sensibility',
+      'grimms-fairy-tales', 'arabian-nights', 'odyssey-for-boys-and-girls', 'iliad-for-boys-and-girls',
+      'merry-adventures-of-robin-hood', 'wonder-book-and-tanglewood-tales', 'beautiful-stories-from-shakespeare',
+      'wind-in-the-willows', 'story-of-king-arthur-and-his-knights', 'the-secret-garden']
+    for (const id of rated) {
+      expect(defaults(id), id).toEqual({ primary: 'original-en', compare: 'modern-en' })
+      expect(humanPrimaryEditionKey(id, getBook(id)!.editions), id).toBe('original-en')
+    }
+    for (const id of ['the-sovereign-child', 'lords-of-the-cosmos', 'bold-conjectures-volume-1', 'bold-conjectures-volume-2', 'the-farthest-reaches']) {
+      expect(defaults(id), id).toEqual({ primary: 'original-en', compare: undefined })
+      expect(humanPrimaryEditionKey(id, getBook(id)!.editions), id).toBe('original-en')
+    }
+    const bible = getBook('bible')!
+    expect(defaults('bible')).toEqual({ primary: 'bsb-en', compare: 'web-en' })
+    expect(humanPrimaryEditionKey('bible', bible.editions)).toBe('bsb-en')
+    expect(defaultCompareEditionKey('bible', bible.editions, 'kjv-en', bible.year)).toBe('bsb-en')
+    expect(defaultCompareEditionKey('bible', bible.editions, 'bsb-en', bible.year)).toBe('web-en')
+    expect(defaultCompareEditionKey('bible', bible.editions, 'web-en', bible.year)).toBe('bsb-en')
+  })
+
   it('never picks the main edition or an unaligned edition to compare', () => {
     const editions = [
       { key: 'modern-en', style: 'modern', language: 'en', aligned: true },
