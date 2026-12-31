@@ -7,7 +7,7 @@
  "estimatedTime": "About 8 hours",
  "openingChapterLabel": "Chapter I — Civilizing Huck",
  "openingText": "You don’t know about me without you have read a book by the name of The Adventures of Tom Sawyer; but that ain’t no matter. That book was made by Mr. Mark Twain, and he told the truth, mainly. There was things which he stretched, but mainly he told the truth. That is nothing. I never seen anybody but lied one time or another, without it was Aunt Polly, or the widow, or maybe Mary.",
- "about": "Huckleberry Finn, a boy from a small Missouri river town, tells his own story. He runs away from a violent father and from the widow who is trying to civilise him, and he joins Jim, an enslaved man who has also run away. They drift down the Mississippi on a raft, meeting con men, feuding families, mobs and a few kind people.\n\nMark Twain wrote the book in several regional dialects, which he lists in his “Explanatory” note, and the English text keeps them. **The book uses racial slurs and presents slavery from the point of view of a boy who has been taught to accept it.** Both the English and the Danish editions keep the original word of the period, written as it was in the source; replacing it would be an editorial decision for the owner.",
+ "about": "Huckleberry Finn, a boy from a small Missouri river town, tells his own story. He runs away from a violent father and from the widow who is trying to civilise him, and he joins Jim, an enslaved man who has also run away. They drift down the Mississippi on a raft, meeting con men, feuding families, mobs and a few kind people.\n\nMark Twain wrote the book in several regional dialects, which he lists in his “Explanatory” note, and the English text keeps them. **The book uses racial slurs and presents slavery from the point of view of a boy who has been taught to accept it.** The English editions keep Twain’s word as he wrote it. The modern Danish edition renders it as “sort”, “de sorte”, and calls a person “slave” where the point is that he is property or on the run.",
  "acclaim": [],
  "whyItMatters": [
   {
@@ -45,5 +45,51 @@
    "angleObjective": "I’m reading Adventures of Huckleberry Finn to judge how the ending fits with the rest of the novel."
   }
  ],
- "cast": []
+ "cast": [
+  {
+   "name": "Huck Finn",
+   "role": "The runaway narrator",
+   "description": "He tells the story in his own voice. Taken in by the Widow Douglas, he fakes his own death to escape his father and drifts down the river with Jim. He judges himself by what he was taught, and keeps finding that what he sees in Jim does not fit it."
+  },
+  {
+   "name": "Jim",
+   "role": "Miss Watson’s enslaved man",
+   "description": "He runs away after overhearing that Miss Watson means to sell him down to New Orleans for eight hundred dollars. He plans to earn enough in a free state to buy his wife and then his children. He is superstitious, practical and fiercely loyal to Huck."
+  },
+  {
+   "name": "Pap Finn",
+   "role": "Huck’s father",
+   "description": "A violent drunk who reappears when Huck turns up money, sues Judge Thatcher for it, and then kidnaps his son and locks him in a cabin in the woods."
+  },
+  {
+   "name": "Tom Sawyer",
+   "role": "Huck’s friend and the boy of the earlier book",
+   "description": "He has read every adventure novel and wants life to follow them. He leads the boys’ robber gang at the start and returns at the Phelps farm with a plan for Jim’s escape that is built from his books, not from common sense."
+  },
+  {
+   "name": "The Widow Douglas and Miss Watson",
+   "role": "The sisters who civilise Huck",
+   "description": "The widow takes Huck in and tries to teach him manners and prayer; she means well. Her sister Miss Watson drills him with a spelling book, talks to him about hell, and owns Jim."
+  },
+  {
+   "name": "The Duke and the King",
+   "role": "Con men aboard the raft",
+   "description": "Two swindlers who climb onto the raft, one calling himself the heir of an English duke, the other the lost Dauphin of France. They run a swindle called the Royal Nonesuch, pose as the heirs of a dead man and sell Jim for forty dollars."
+  },
+  {
+   "name": "The Grangerfords and the Shepherdsons",
+   "role": "Two families locked in a feud",
+   "description": "Colonel Grangerford is a courteous gentleman whose family has been shooting at the Shepherdsons for thirty years over an old lawsuit. Buck, a boy in the house, takes Huck in as a friend while the feud closes in."
+  },
+  {
+   "name": "Mary Jane Wilks",
+   "role": "The girl Huck decides to tell the truth",
+   "description": "One of three sisters whom the Duke and the King set out to rob after their uncle’s death. Huck first plans to take the money back in secret, then tells her what is going on."
+  },
+  {
+   "name": "Aunt Sally and Uncle Silas Phelps",
+   "role": "The farm family at the end",
+   "description": "Warm, fussy and kind to a fault, they take Huck for the nephew they are expecting and keep Jim locked in a hut on their farm."
+  }
+ ]
 }
