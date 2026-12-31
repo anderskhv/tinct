@@ -582,8 +582,9 @@ for (const book of ['bible', BOOK]) {
 // 7. The second desktop opening (D12, Anders 17 Dec 2026), behind ?opening=2 on top of the new reader's switch
 //    (newReader/opening/openingTwo.ts): the library navigates at the tap, the reader's page flies the book from the
 //    card's own place, the library's picture stays behind it until the board opens and dissolves only then, and it ends
-//    on the reader's spread. Without the switch none of it runs. Reduced motion keeps the cross-fade. A reader that is
-//    late finds the book still moving, and one that is too late (OPENING_GIVE_UP_MS) is simply shown.
+//    on the reader's spread. Without the switch none of it runs. Reduced motion keeps the cross-fade. For a reader that
+//    is late the book settles and lies still, and its board then opens from rest (Anders, 31 Dec 2026: the book that
+//    breathed while it waited read as "a jump at the end"); one that is too late (OPENING_GIVE_UP_MS) is simply shown.
 {
   /** Every frame of the reader's page: is a book drawn (the shelf's card or the flying book), and the library's picture. */
   const watch = () => {
@@ -592,10 +593,14 @@ for (const book of ['bible', BOOK]) {
     const tick = now => {
       const shelf = document.querySelector('[data-nr-opening-shelf]')
       const lift = document.querySelector('#nr-opening .flybook')?.parentElement
+      // The board's swing (delight/readerOpening.ts, baked): how far the book has glided (0 closed, 1 open) at u of its time.
+      const wrap = document.getElementById('nr-opening') ? null : document.querySelector('.lab[data-new-reader="1"] .lab-page-wrap')
+      const swing = wrap?.getAnimations().find(a => a.playState === 'running' && Number(a.effect?.getComputedTiming().duration) > 0)
+      const glide = swing && wrap.offsetWidth > 0 ? { u: Number(swing.currentTime) / Number(swing.effect.getComputedTiming().duration), frac: 1 + (parseFloat(getComputedStyle(wrap).translate) || 0) / (wrap.offsetWidth / 4) } : null
       window.__two.push({
         now, stage: !!document.getElementById('nr-opening'), card: !!document.querySelector('[data-nr-opening-card]'), fly: !!document.querySelector('#nr-opening .flybook'),
         shelf: shelf ? shelf.getAttribute('data-nr-opening-shelf') : null, opacity: shelf ? Number(getComputedStyle(shelf).opacity) : null,
-        lift: lift ? getComputedStyle(lift).transform : null,
+        lift: lift ? getComputedStyle(lift).transform : null, glide,
       })
       requestAnimationFrame(tick)
     }
@@ -724,21 +729,29 @@ for (const book of ['bible', BOOK]) {
     }
     await close()
   }
-  // A late reader: the book keeps moving on the table, then opens. Too late: the overlay goes and the reader is shown.
+  // A late reader: the book settles on the table and lies still, then opens from rest. Too late: the overlay goes and the
+  // reader is shown. (Until 31 Dec 2026 the book breathed while it waited, rising 6 px and back: Anders saw it as "a jump
+  // at the end ... whilst it's doing that you're sorta just left waiting". These two checks asserted that motion.)
   for (const [name, slow] of [['late', 'after-landing'], ['too late', 9000]]) {
     const { page, desk, close } = await openTwo({}, { slow })
     try {
       await tapHero(page, desk)
       await page.waitForFunction(() => window.__tinctOpeningLast?.end != null, null, { timeout: 40000 })
       const t = await traceOf(page), seen = await page.evaluate(() => window.__two)
-      // A landed book lies still for 450 ms before it breathes (openingRun.ts LANDED_STILL_MS).
-      const waiting = seen.filter(s => s.fly && s.now > t.landed + 500 && s.now < (t.handover ?? t.end) - 250)
-      // Frame to frame: the book breathes, so over a long wait it passes the same places again.
+      const waiting = seen.filter(s => s.fly && s.now > t.landed + 20 && s.now < (t.handover ?? t.end) - 20)
+      // Frame to frame: the landed book does not rise again or move at all while it waits.
       const moved = waiting.filter((s, i) => i > 0 && s.lift !== waiting[i - 1].lift).length
       if (name === 'late') {
-        check('opening 2, a late reader: the book keeps moving until the reader is ready, then opens', t.waited === true && waiting.length > 10 && moved > waiting.length * .8 && (t.handover != null || t.end - t.t0 > 5500), JSON.stringify({ waited: t.waited, frames: waiting.length, moved, rest: t.handover && Math.round(t.handover - t.landed) }))
+        check('opening 2, a late reader: the book lands and lies still until the reader is ready (no hop), then opens', t.waited === true && waiting.length > 10 && moved === 0 && (t.handover != null || t.end - t.t0 > 5500), JSON.stringify({ waited: t.waited, frames: waiting.length, moved, rest: t.handover && Math.round(t.handover - t.landed) }))
+        // From rest: in the first 30 % of its time the book has glided less than 3/4 of that share of its way (the board
+        // that goes on with a flight's motion, for a reader ready in time, has glided about its share or more).
+        const early = seen.filter(s => s.glide && s.glide.u > 0 && s.glide.u <= .3)
+        const jolt = early.filter(s => s.glide.frac > .75 * s.glide.u + .01)
+        // A busy page can paint no frame in that time (the reader settles under the board): then it is only reported.
+        if (early.length) check('opening 2, a late reader: the board opens from rest, no jump out of the stillness', jolt.length === 0, JSON.stringify({ samples: early.length, jolt: jolt.map(s => s.glide), first: early[0].glide }))
+        else console.log('! opening 2, a late reader: no frame in the first 30 % of the board\'s swing to judge its start by (reported)')
       } else {
-        check('opening 2, a reader too late: the overlay leaves at the give-up', t.handover == null && t.end - t.t0 > 5500 && t.end - t.t0 < 7500 && moved > waiting.length * .8, JSON.stringify({ ms: Math.round(t.end - t.t0), frames: waiting.length, moved }))
+        check('opening 2, a reader too late: the overlay leaves at the give-up, the book still on the table', t.handover == null && t.end - t.t0 > 5500 && t.end - t.t0 < 7500 && moved === 0, JSON.stringify({ ms: Math.round(t.end - t.t0), frames: waiting.length, moved }))
       }
       // The state asserted, not a fixed wait: the board has opened and the library's picture has finished dissolving
       // (1.5 s from the hand-over; a fixed 1.5 s wait raced it on CI).

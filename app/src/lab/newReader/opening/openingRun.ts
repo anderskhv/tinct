@@ -67,6 +67,11 @@ export interface OpeningBridge {
   abort(): void
   /** Book mode's flight drawn here (the standard opening): resolves once the book lies closed where the reader draws it. */
   landed(): Promise<void>
+  /**
+   * The flown book is settling or lies still, waiting for the reader (no flight's motion left to go on in): the board
+   * then opens from rest, not at the speed of a book still coming in (delight/readerOpening.ts `throughSwing`).
+   */
+  resting?(): boolean
 }
 
 /**
@@ -89,7 +94,7 @@ export interface OpeningTrace {
   /** Book mode's flight drawn here (D12): when it started and when the book lay closed. */
   flight?: number
   landed?: number
-  /** The book waited (breathing) for the reader; when the library's picture went under the reader's book. */
+  /** The book landed before the reader was ready and lay still for it; when the library's picture went under the reader's book. */
   waited?: boolean
   /** When the book started to move, the first frame having stood until the reader was laid out and quiet (or the cap). */
   moved?: number
@@ -170,8 +175,12 @@ function clothBackground(top: string, bottom: string, leather: boolean): string 
 
 /** Safari's engine (every iPhone and iPad browser too). */
 const APPLE = typeof navigator !== 'undefined' && navigator.vendor === 'Apple Computer, Inc.'
-/** A landed book lies still this long before it starts to move for a reader that is late. */
-const LANDED_STILL_MS = 60
+/**
+ * A reader not ready as the book comes in to land: the last of the flight (its slow tail) plays at this rate, so the book
+ * settles onto the table instead of stopping and waiting (Anders, 31 Dec 2026: the breathing book read as "a jump at the
+ * end ... whilst it's doing that you're sorta just left waiting"). Ready during the tail, the rest plays at once.
+ */
+const LATE_TAIL_RATE = .4
 /** The longest the book stands on the shelf for its own board to be drawn. */
 const DESK_BOARD_CAP_MS = 700
 
@@ -936,9 +945,10 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
   // The book lies still where the reader draws it and this overlay is gone: the reader's board may open.
   let atRestDone = () => {}
   const atRest = flight ? new Promise<void>(done => { atRestDone = done }) : Promise.resolve()
-  // A reader not ready when the book lands: the book breathes on the table until it is (never a held still), then
-  // lies down (`calm`). The give-up (OPENING_GIVE_UP_MS) still ends a wait that is too long: this overlay fades out.
-  let calm = (): Promise<unknown> => Promise.resolve()
+  // A reader not ready when the book comes in: its landing slows (LATE_TAIL_RATE) and the book then lies still, closed,
+  // where the reader draws it; the board opens from rest once the reader is ready (delight/flyController.ts `resting`).
+  // The give-up (OPENING_GIVE_UP_MS) still ends a wait that is too long: this overlay fades out.
+  let settlingIn = false
   /** The flown book's front board and its print (the painting, on a canvas of its own), w × h CSS px. */
   const drawBoard = (L: LeatherBookModule, art: HTMLImageElement, grain: HTMLImageElement, colours: ReturnType<LeatherBookModule['leatherOf']>, w: number, h: number) => {
     const dpr = window.devicePixelRatio || 1
@@ -1005,7 +1015,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       window.addEventListener('resize', fitFlight)
       listeners.push(() => window.removeEventListener('resize', fitFlight))
       // The flight ends on the reader's own closed book, and with the reader ready the board opens at once (D12 "rests too
-      // long on the front cover"); a reader not ready is waited for by a book that keeps moving (`calm`).
+      // long on the front cover"); for a reader not ready the landing slows and the book lies still (LATE_TAIL_RATE).
       const lift = mine?.lift ?? el(`position:absolute;inset:0;transform-origin:${B.x + B.w / 2}px ${B.y + B.h}px;transform-style:preserve-3d;`, wrap)
       const bk = mine?.bk ?? el(`position:absolute;left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;transform-style:preserve-3d;transform-origin:50% 50%;will-change:transform;`, lift)
       const fore = el(`position:absolute;top:0;left:${B.w}px;width:${B.w * .075}px;height:100%;transform-origin:0 50%;transform:rotateY(90deg);backface-visibility:hidden;`, bk)
@@ -1121,9 +1131,14 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       }
       const { ms: near, tail } = fly ?? OPENING_FLIGHT, total = near + tail
       // All but there, and the reader is ready: the last few pixels at once, and the cover opens in the same movement.
+      // Not ready yet: the last few pixels slowly, the book settling onto the table while the reader is made.
       const arrive = () => {
         if (done || flown[0].playState !== 'running') return
         const at = Number(flown[0].currentTime ?? 0)
+        if (at >= near && !readyHandled && !settlingIn) {
+          settlingIn = true
+          for (const track of flown) track.updatePlaybackRate(LATE_TAIL_RATE)
+        }
         if (at < near || !readyHandled) { requestAnimationFrame(arrive); return }
         for (const track of flown) track.updatePlaybackRate(Math.max(1, (total - at) / (mine ? 60 : 80)))
       }
@@ -1140,18 +1155,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
         await lift.animate([{ transform: 'none' }, { transform: onto }], { duration: 210, easing: OPENING_EASE.grow, fill: 'forwards' }).finished.catch(() => undefined)
       }
       trace.landed = performance.now()
-      if (!readyHandled && !done) {
-        trace.waited = true
-        const loop = lift.animate([{ transform: onto }, { transform: `${onto} translateY(-6px) scale(1.008)` }], { delay: LANDED_STILL_MS, duration: 1200, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' })
-        calm = () => {
-          calm = () => Promise.resolve()
-          // It has not begun to move: the cover opens at once.
-          if (Number(loop.currentTime ?? 0) <= LANDED_STILL_MS) { loop.cancel(); return Promise.resolve() }
-          const at = getComputedStyle(lift).transform
-          loop.cancel()
-          return lift.animate([{ transform: at }, { transform: onto }], { duration: 160, easing: 'ease-out' }).finished.catch(() => undefined)
-        }
-      }
+      if (!readyHandled && !done) trace.waited = true
       try { performance.mark('nr-opening-landed') } catch { /* no marks */ }
       flightDone()
     }).catch(() => flightDone())
@@ -1174,7 +1178,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
   const landReady = () => {
     if (done) return
     if (mode === 'fade' && flight) {
-      void flightLanded.then(() => calm()).then(() => requestAnimationFrame(() => {
+      void flightLanded.then(() => requestAnimationFrame(() => {
         // The library's picture goes under the reader's book and stays whole while the cover swings; it dissolves into
         // the reader's room once the book lies open (Anders, 23 Dec 2026: "library fade should start once book has
         // opened not before").
@@ -1215,6 +1219,7 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
     view,
     ready(info) { if (!readyInfo) { readyInfo = info; onReady() } },
     landed: () => atRest,
+    resting: () => settlingIn || trace.landed != null,
     // A book flown back to its page (Book mode's return): the reader's opening says when it is ready, not the landing's
     // absence (LabApp aborts every opening that does not land); the give-up still holds.
     abort() { if (!readyHandled && (gaveUp || html.getAttribute('data-nr-delight-opening') !== 'flight-return')) { readyHandled = true; window.clearTimeout(giveUp); leave(OPENING_FADE_MS) } },
