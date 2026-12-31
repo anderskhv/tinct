@@ -1,6 +1,6 @@
 # Shipping the 3D reader
 
-DRAFT, overnight 30-31 Dec 2026. Numbers and results are filled in as the checks finish. Nothing here is merged or deployed.
+31 Dec 2026, 02:15 UTC. Nothing here is merged or deployed. The code is `production-reader-3d.patch`, against main at `30e00b694` (R7, live since 31 Dec); the pull request text is `PR-BODY.md`.
 
 ## In one line
 Release it switched off, try it on tinct.app with `?book3d=1`, then switch it on for everyone in a second, separate release.
@@ -14,15 +14,39 @@ Off first because the production checks open the ordinary reader: with 3D off th
 4. The extras below: keep or drop.
 
 ## From "go" to live
-| Minutes | Step |
-|---|---|
-| 0-30 | The last tweaks, and the short local check list |
-| 30-75 | Push once; the PR's checks run (42-59 min measured on 30 Dec) |
-| 75-80 | Second review, merge |
-| 80-85 | Gate and deploy (4-5) |
-| 85-100 | Production checks (10-12) |
+R7, which raises the daily listening allowance behind the last rollback, is live and already merged into this code.
 
-Under two hours only if the PR was already green before the tweaks, and nobody else merges between its green run and our merge (another merge means about 45 more minutes).
+**No rollbacks: rehearse on staging.** [#1265](https://github.com/anderskhv/tinct/pull/1265) runs every production check on a copy of Tinct and passed all seven groups in its first full run (31 Dec, 22 minutes). With it, a failed check means a stopped release, not a rollback. Best order: #1265 goes live, then this. Until then its staging-only run could be started on our branch; that needs Anders's word.
+
+1. **Before the tweaks:** open the pull request as it stands (needs Anders's word), merging main in. Its checks take 42-59 minutes and find what this machine could not: Safari, and about 70 more browser steps. Half of all runs fail the first time, so this is what makes two hours realistic.
+2. **The tweaks**, against the try page.
+3. **Rerun here:** build and bundle check 1 min, unit tests 6, five browser checks 6. Only `newReader/book3d/` touched: about 7 in all. Exact commands below.
+4. **One push.** Its checks: 42-59 minutes (66-105 when runners are busy).
+5. **Freeze:** nobody else merges from that push until ours is in. Another merge costs about 45 minutes.
+6. **Note the live version** (rollback command below), second review, merge.
+7. **Staging rehearsal** about 22 minutes (once #1265 is live), **deploy** 4-5, **production checks** 10-12. All of them open the reader with 3D off.
+8. Anders opens `https://tinct.app/reader?book3d=1`, on the laptop and the iPad (`CHECK-ON-DEVICES.md`).
+
+From the push in step 4 to live: about 60 minutes at best, 75-90 as a rule; 85-115 with the staging rehearsal. With the 13 minutes of checks here first, two hours holds only if the pull request was green before the tweaks and the push passes the first time.
+
+### Rerun after the tweaks, from `app/`
+```
+CI=true npm run build && npm run verify-bundle
+npm test
+node scripts/reader-states/serve.mjs --port 3230 &
+node scripts/check-new-reader-off.mjs
+node scripts/check-new-reader-panels.mjs
+TINCT_PHONE_CHROMIUM=1 node scripts/check-new-reader-audio.mjs
+node scripts/check-new-reader-s1.mjs
+node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3230/reader --pictures-report-only --slice S2 --out artifacts/new-reader/S2
+```
+Also, by file: `LabPassage`, highlights, notes: marking, margin-feedback. `NrHeader`, `core/styles.css`: chat-dock, omarchy. `NrLeafTurn`: soft-leaf. `main.tsx`: opening.
+
+### Off and rollback, from `app/`
+- One device: open `/reader?book3d=0`.
+- Everyone: before the release, `node scripts/release-tools.cjs current-version`; then `npm run rollback -- <that id>`. About a minute and a half.
+- **Then revert the merge on main.** The next merge deploys by itself and would bring it back.
+- Rehearsed here: the reader keeps its page, and the saved 3D settings do nothing in the old version.
 
 ## Extras: more than a new look
 Each can be dropped without touching the rest.
@@ -43,21 +67,5 @@ Not built. Example: today is Genesis 1-3, then Psalm 46, and you see where you a
 - To decide then: which one gives way when chat is open too and the window is narrow.
 - Phone and narrow iPad: a sheet from the plan's own button, not a column.
 
-## Other releases (checked 30 Dec, 23:25 UTC)
-- The next production bundle, [R7](https://github.com/anderskhv/tinct/pull/1266), shares no files with this work and merges cleanly. It raises our own daily listening allowance, which caused the last rollback. Let it go live first, then merge main in.
-- [#1183](https://github.com/anderskhv/tinct/pull/1183) and [#1184](https://github.com/anderskhv/tinct/pull/1184) (the flat book's page lift) touch the same reader area and already conflict with main. If they are to ship, do them after this.
-
-## State at 00:26 UTC, 31 Dec
-| Area | Result |
-|---|---|
-| Unit tests on merged main | 11,683 passed |
-| Build, bundle check | pass |
-| Release checks with 3D off: s1, off, omarchy, panels, panel-shell, chat-dock, soft-leaf, audio, marking, margin-feedback, touch, opening | pass (Chromium only) |
-| Picture comparison S2, S3, S4 | pass; S1 running |
-| desktop-book | 2 of 95 fail on one page error, "ViewTransition opt-in disabled"; being compared with main |
-| Controls against today's reader, Book and Scroll | same, plus the light slider |
-| Cost while off | about 1 KB gzip before ready; no 3D code downloaded (fix on a side branch) |
-| Cost while on | 3D starts after the reader has settled; turning pages no longer piles up pictures (same branch) |
-| iPad, phone | seven faults fixed on a side branch, being verified |
-| Failure paths, rollback rehearsal | running |
-| Safari, a real iPad | not possible here |
+## Other open pull requests
+[#1183](https://github.com/anderskhv/tinct/pull/1183) and [#1184](https://github.com/anderskhv/tinct/pull/1184) already conflict with main and touch the same reader area: after this.

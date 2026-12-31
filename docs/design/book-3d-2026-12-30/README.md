@@ -42,7 +42,7 @@ Headless Chromium with software drawing: mouse, trackpad and touch gestures, sel
 
 Try page: https://claude.ai/artifact/2DbempvJoVzaUVB9YN4MCg (private). It is the real reader build on Meditations, Book 2, with stand-ins for the servers, and a button to compare with today's book.
 
-`production-reader-3d.patch` holds the code, against main at `4d161278f`. It is not merged and not on any app branch.
+`production-reader-3d.patch` holds the code, against main at `30e00b694`. It is not merged and not on any app branch.
 
 - **Switch:** `?book3d=1` on, `?book3d=0` off. Off by default; with it off nothing 3D is fetched.
 - **Principle:** the 3D layer only reads from production. Layout, page breaks, page turns, selection, cards, notes, audio and saved place stay production's. Production's words stay in the page, with clear ink, laid over the drawn ones.
@@ -95,5 +95,7 @@ Try page: https://claude.ai/artifact/2DbempvJoVzaUVB9YN4MCg (private). It is the
 - **Scroll:** the foot lies flat, the head curls less. **Lake is gone;** tables are back.
 - **Slow machines:** where the browser draws in software, or loses the 3D context, the reader is today's flat book. `?book3d=1` in the address skips the first test.
 - **Off costs less:** the library no longer downloads the 3D files ahead. The switch and its settings survive signing out.
+
+- **Overnight, on top:** twelve faults fixed on iPads, short and large windows (`CHECK-ON-DEVICES.md` is the check on real ones); the 3D code loads once the reader is ready; page pictures no longer pile up in memory; whatever fails, the flat reader is there at the same place; if the paper's picture is slow, a plain tone stands in instead of a black page.
 
 See [IMPLEMENTATION.md](IMPLEMENTATION.md) for how it ships.

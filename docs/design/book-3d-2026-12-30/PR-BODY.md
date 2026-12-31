@@ -1,0 +1,38 @@
+## What changes for a reader
+
+Nothing, unless they open the reader with `?book3d=1`. That turns on a 3D book under the new reader's page on that device; `?book3d=0` turns it off again. It is off for everyone else.
+
+New dependency: `three` (and `@types/three` for development). It is downloaded only on a device where the switch is on.
+
+## Tests this changes
+
+1. **What a reader will notice:** nothing with the switch off.
+2. **Existing checks that assert the old behaviour:** none change, and no check was edited. These cover the shared files this PR touches:
+   - `check-new-reader-audio`, Compare S4: stay. The ribbon's markup is regrouped in the code; with the switch off the DOM is the same.
+   - `check-new-reader-panels`, Compare S2: stay. The settings panel shows 3D rows only with the switch on.
+   - `check-new-reader-chat-dock`, `check-omarchy`: stay. The bar's new behaviour is behind the switch.
+   - `check-new-reader-marking`, `check-new-reader-margin-feedback`, Compare S3: stay. Highlights and notes are measured through a pass-through that only acts with the switch on.
+   - `check-new-reader-opening`, `check-new-reader-s1`, `check-new-reader-off`: stay. The 3D code is imported only with the switch on.
+3. **What still protects the reader:** all of the above, run with the switch off.
+- New checks added (unit tests):
+  - the switch is off by default, and turned on, off and kept by the address and the device;
+  - the switch and its settings survive signing out;
+  - the library's warm list and the service worker's lists leave the 3D bundles out;
+  - the ribbon's parts and their order, with the switch off and on;
+  - the 3D book loads only after the first page is up, never on a phone, and a failed download leaves the flat book.
+- Turning it on by default will be a separate release, with its own browser checks.
+
+## When a check failed
+
+- `check-new-reader-desktop-book`, T2 "no page error", locally only: fails the same way on plain `main` on the same machine. That machine has a newer Chromium than the pinned one, which is the likely cause. CI decides.
+
+## Verification
+
+- [x] `npm test`
+- [x] `npm run build` + `npm run verify-bundle`
+- [ ] (repeat on the final head) Ran the touched checks locally, in Chromium: s1, off, omarchy, panels, panel-shell, chat-dock, soft-leaf, audio, marking, margin-feedback, touch, opening, Compare S1 to S4. WebKit was not available locally.
+- [ ] Realistic delays: not run. To be confirmed on the final head.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01CrNb4L8zhPSfw2DVkfS7sp
