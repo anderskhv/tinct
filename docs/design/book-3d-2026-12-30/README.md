@@ -129,7 +129,9 @@ Anders approved the design as a whole: menu style 1, cards way 1, three.js, prep
 
 - **Cards:** way 1 only (`ai/cards/slip.ts`). The other three ways and their switch are removed.
 - **Thickness follows length, within limits.** `shape.ts` `thickness(words)`, from the book's word count (`data-book-words` on `.lab`): The Manual is about half as thick as Meditations, the Bible a quarter thicker than a usual book. The first version made the Bible twice as thick, with gilt edges; Anders found it unnatural and hard to read, and the gilt read as brown pages. Both are gone.
-- **The left side holds only what you have turned.** At page 1 the title leaf lies flat on its board; the stack under it rises over the first twentieth of the book. Before, a stack swelled up under the leaf after it had landed.
+- **The left side holds only what you have turned**, and both pages go into one fold (`shape.ts`). A thick block lifts the fold, and the page on the thin side comes down from it gently. For one version the two sides had different folds, and met in a step.
+- **Nothing is turned to before it is laid out** (`LabApp.tsx`, `nrFar`, 3D on only). The reader laid out the chapter facing a chapter's end only after the turn, so quick turns uncovered blank pages: at nearly every turn in The Manual and the Psalms. Now 24 pages ahead and 6 behind are kept laid out, that page comes from them, and a turn that is still too early waits for its page, a second at most.
+- **A biblical book's title page, and a part's, are printed when turned to.** The rule that hides the flat copy also hid it from the printer, so they came out blank unless the reader was opened on them.
 - **Drawn initials** (Bible chapters) are printed on the page like the words, in both themes.
 - **Openings:** the cover starts to open sooner after it lands, and the camera, the board and the scroll's rolls each move on one curve without a change of speed. About 2 s from the press to the open page. A scroll is open in under a second.
 - **Turns:** 700 ms for every leaf, the title page, The End and Compare included. A leaf let go by hand keeps the pace of the hand.

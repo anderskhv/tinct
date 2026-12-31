@@ -189,7 +189,7 @@ index 4af8f23267..e9c97ded43 100644
      .filter(url => !urls.has(url))
      .sort()
 diff --git a/app/src/lab/LabApp.tsx b/app/src/lab/LabApp.tsx
-index 4c3dfdaaa1..857b930044 100644
+index 4c3dfdaaa1..1c345f97ce 100644
 --- a/app/src/lab/LabApp.tsx
 +++ b/app/src/lab/LabApp.tsx
 @@ -1,3 +1,4 @@
@@ -197,6 +197,20 @@ index 4c3dfdaaa1..857b930044 100644
  import { pageLocation } from './readerFrame'
  import { readingChatTurns, readingChatFocusTurn, freshAskConversation, freshAskTurns, type FreshAsk } from './readingChatTurns'
  import { useReadingScrollActivity } from './sharedReader/useReadingScrollActivity'
+@@ -5192,10 +5193,10 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+   }, [printReady])
+   const [printRun, setPrintRun] = useState<typeof import('./print/printBookRun') | null>(null)
+   useEffect(() => { if (printing) void import('./print/printBookRun').then(run => { printRunRef.current = run; setPrintRun(run) }, () => setPrinting(false)) }, [printing])
+-  const [nextOpening, setNextOpening] = useState<{ key: string; title: string; paragraphs: string[] } | null>(null)
+-  const [nextOpeningPage, setNextOpeningPage] = useState<{ key: string; paragraphs: string[]; page: ChapterHearingPage; continuation: { paragraphIndex: number; wordIndex: number } | null } | null>(null)
++  const [nextOpeningFetched, setNextOpening] = useState<{ key: string; title: string; paragraphs: string[] } | null>(null)
++  const [nextOpeningPageFetched, setNextOpeningPage] = useState<{ key: string; paragraphs: string[]; page: ChapterHearingPage; continuation: { paragraphIndex: number; wordIndex: number } | null } | null>(null)
+   useEffect(() => {
+-    if (!nextOpeningKey || nextChapterNumber == null || !nextChapterTitle || nextOpening?.key === nextOpeningKey) return
++    if (!nextOpeningKey || nextChapterNumber == null || !nextChapterTitle || nextOpeningFetched?.key === nextOpeningKey) return
+     let live = true
+     void nextLayoutText(nextChapterNumber).then(chapter => {
+       if (!live || !chapter?.paragraphs.length) return
 @@ -5294,6 +5295,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
    /** The phone: back from a biblical book's chapter 1 first page shows the book's title page, a page of its own (16 Dec 2026). */
    const nrHalfBackRef = useRef<(() => boolean) | null>(null)
@@ -206,7 +220,102 @@ index 4c3dfdaaa1..857b930044 100644
    const [carriedEnding, setCarriedEnding] = useState<{
      bookId: string; editionKey: string; targetChapter: number; layoutKey: string; width: number; height: number;
      title: string; chapterNumber: number; paragraphs: string[]; page: ChapterHearingPage; previousAnchor: {paragraphIndex:number;wordIndex:number} | null;
-@@ -5659,12 +5662,25 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -5373,8 +5376,31 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     const next = indexes.length ? { first: Math.min(...indexes), last: Math.max(...indexes) } : { first: place, last: place }
+     setModernVisible(prev => prev && prev.first === next.first && prev.last === next.last ? prev : next)
+   }, [modernEnabled, readingPage, modernSpreadPage])
+-  const nextOpeningCurrent = nextOpening && nextOpening.key === nextOpeningKey ? nextOpening : null
+   const nextOpeningLayoutKey = `${desktopLayoutKey}:next:${nextOpeningKey ?? ''}`
++  // The chapters laid out for this spread (see nrSpreadBeside below). The 3D book keeps more of them, further ahead.
++  const nrFar = book3dOn() && !!nr && desktopSpread && !desktopCompareActive
++  const nrSpreadMaps = useRef(new Map<number, ChapterPages & { key: string }>())
++  const nrSpreadMapKey = (chapterNumber: number) => `${layoutKeyFor(readerEditionKey, chapterNumber)}:${desktopCompareActive}:${book.bookId}${nrPane ? `:nr-${nrPane}` : ''}|${fullscreen}|${window.innerWidth}x${window.innerHeight}`
++  const [, setNrSpreadMapped] = useState('')
++  const keepSpreadMap = (chapterNumber: number, title: string, paragraphs: string[], pages: ChapterHearingPage[], endInFooter?: boolean) => {
++    if (!pages.length) return
++    const maps = nrSpreadMaps.current
++    maps.delete(chapterNumber)
++    maps.set(chapterNumber, { key: nrSpreadMapKey(chapterNumber), title, paragraphs, pages, endInFooter })
++    for (const number of maps.keys()) { if (maps.size <= (nrFar ? 24 : 6)) break; maps.delete(number) }
++  }
++  const nrSpreadMap = (chapterNumber: number) => {
++    const map = nrSpreadMaps.current.get(chapterNumber)
++    return map?.key === nrSpreadMapKey(chapterNumber) ? map : null
++  }
++  // The 3D book turns onto pages that are there: a next chapter already laid out for this spread gives its opening at once.
++  // Fetched and laid out only after the turn, the page beside a chapter's end lay blank for a third of a second.
++  const nrOpeningMapped = nrFar && nextOpeningKey && nextChapterNumber != null && nextChapterTitle ? nrSpreadMap(nextChapterNumber) : null
++  const nextOpening = useMemo(() => nrOpeningMapped ? { key: nextOpeningKey!, title: nextChapterTitle!, paragraphs: nrOpeningMapped.paragraphs } : nextOpeningFetched,
++    [nrOpeningMapped, nextOpeningKey, nextChapterTitle, nextOpeningFetched])
++  const nextOpeningPage = useMemo(() => nrOpeningMapped ? { key: nextOpeningLayoutKey, paragraphs: nrOpeningMapped.paragraphs, page: nrOpeningMapped.pages[0], continuation: pageAnchorOf(nrOpeningMapped.pages[1]) } : nextOpeningPageFetched,
++    [nrOpeningMapped, nextOpeningLayoutKey, nextOpeningPageFetched])
++  const nextOpeningCurrent = nextOpening && nextOpening.key === nextOpeningKey ? nextOpening : null
+   // N-58 (F290): the book ends on a left-hand page and the next chapter opens the next biblical book: its half-title
+   // is the facing right-hand page (production leaves that page blank).
+   const nrHalfTitleNext = nr && desktopSpread && !desktopCompareActive && nextOpensBibleBook && !openingOnRight
+@@ -5391,24 +5417,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     && (nextOpeningPage.continuation || nextLabChapter(book.chapters, nextChapterNumber!) != null)
+     ? { title: nextOpeningCurrent.title, chapterNumber: nextChapterNumber!, paragraphs: nextOpeningCurrent.paragraphs, page: nextOpeningPage.page }
+     : undefined
++  // The 3D book: this spread's right-hand page is the next chapter's opening, and it is not there yet.
++  const nrFacingLate = useRef(false)
++  nrFacingLate.current = nrFar && !!nextOpeningKey && !nextChapterOpening && !openingOnRight && readingPages.length > 0 && readingPageIndex >= readingPages.length - 1
+   // A page of the spread pulled over by hand (Anders, 27 Dec 2026; newReader/core/leafPull.ts) shows the next page's real
+   // words under it before anything turns. The spread a turn would land on is worked out from the chapters laid out for this
+   // spread (spreadBeside.ts), kept here as they are measured; one it still needs is laid out once the reader has been still
+   // for a moment, as the next chapter is. Read only: no place, page or chapter of the reader's is touched.
+-  const nrSpreadMaps = useRef(new Map<number, ChapterPages & { key: string }>())
+-  const nrSpreadMapKey = (chapterNumber: number) => `${layoutKeyFor(readerEditionKey, chapterNumber)}:${desktopCompareActive}:${book.bookId}${nrPane ? `:nr-${nrPane}` : ''}|${fullscreen}|${window.innerWidth}x${window.innerHeight}`
+-  const [, setNrSpreadMapped] = useState('')
+-  const keepSpreadMap = (chapterNumber: number, title: string, paragraphs: string[], pages: ChapterHearingPage[], endInFooter?: boolean) => {
+-    if (!pages.length) return
+-    const maps = nrSpreadMaps.current
+-    maps.delete(chapterNumber)
+-    maps.set(chapterNumber, { key: nrSpreadMapKey(chapterNumber), title, paragraphs, pages, endInFooter })
+-    for (const number of maps.keys()) { if (maps.size <= 6) break; maps.delete(number) }
+-  }
+-  const nrSpreadMap = (chapterNumber: number) => {
+-    const map = nrSpreadMaps.current.get(chapterNumber)
+-    return map?.key === nrSpreadMapKey(chapterNumber) ? map : null
+-  }
+   const nrOpensBibleBookAt = (chapterNumber: number) => book.bookTitle === LAB_COPY.bookTitle && bibleBookOpeningTitle(book.chapters, chapterNumber) != null
+   const nrPartOpenedBy = (chapterNumber: number) => {
+     const part = nr && !privateBook && (book.bookId || 'bible') !== 'bible' ? nr.partOf(book.sections, chapterNumber) : null
+@@ -5435,8 +5450,23 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     opensHalfTitle: nrOpensBibleBookAt,
+     firstOnRight: chapter => nrSides.right.get(chapter),
+   })
+-  const nrLayNumber = !nrPairingDecided || nrOpeningBusy || nrSingle || readerLoadError || !nr?.pullsPages() ? null : ([1, -1] as const).map(nrSpreadBeside)
++  const nrLayable = nrPairingDecided && !nrOpeningBusy && !nrSingle && !readerLoadError && !!nr
++  const nrLayNext = !nrLayable || !nr?.pullsPages() ? null : ([1, -1] as const).map(nrSpreadBeside)
+     .find((beside): beside is Extract<SpreadBeside, { kind: 'wait' }> => beside.kind === 'wait' && !nrSpreadMap(beside.chapter))?.chapter ?? null
++  /** The 3D book: the first chapter not laid out within the next pages, or the last few. A psalm is a page: turned quickly, several chapters go by. */
++  const nrLayFar = (() => {
++    if (!nrFar || !nrLayable || book.chaptersProvisional || !nrSpreadMap(book.chapterNumber)) return null
++    for (const [step, far] of [[nextLabChapter, 24], [prevLabChapter, 6]] as const) {
++      let has = step === nextLabChapter ? readingPages.length - readingPageIndex : readingPageIndex
++      for (let at = step(book.chapters, book.chapterNumber); at != null && has < far; at = step(book.chapters, at)) {
++        const map = nrSpreadMap(at)
++        if (!map) return { number: at, soon: has < 12 }
++        has += map.pages.length
++      }
++    }
++    return null
++  })()
++  const nrLayNumber = nrLayNext ?? nrLayFar?.number ?? null
+   const nrLayKey = nrLayNumber != null ? nrSpreadMapKey(nrLayNumber) : null
+   const [nrLay, setNrLay] = useState<{ key: string; number: number; title: string; paragraphs: string[] } | null>(null)
+   useEffect(() => {
+@@ -5447,7 +5477,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+       void nextLayoutText(nrLayNumber).then(chapter => {
+         if (live && title && chapter?.paragraphs.length) setNrLay({ key: nrLayKey, number: nrLayNumber, title, paragraphs: chapter.paragraphs })
+       }).catch(() => {})
+-    }, 400)
++    }, !nrFar ? 400 : nrLayNext != null || nrLayFar?.soon ? 30 : 500)
+     return () => { live = false; window.clearTimeout(timer) }
+   // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [nrLayKey, readingPageIndex])
+@@ -5659,12 +5689,25 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      return weights.map(chapter => ({ number: chapter.number, paragraphCount: paragraphs.get(chapter.number),
        wordCount: known ? chapter.wordCount : Math.max(1, paragraphs.get(chapter.number) ?? 1) * 80 }))
    }, [book.chapters, bookWordCount])
@@ -232,7 +341,7 @@ index 4c3dfdaaa1..857b930044 100644
      const pages = nrp.nrChapterFirstPages(book.chapters, continuousReader ? 300 : measuredWordsPerPage, bookWordCount)
      if (nrPhoneMeasured) {
        const current = pages.get(book.chapterNumber)
-@@ -6116,6 +6132,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -6116,6 +6159,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      // New reader: a word click right after an action (a bar's button, a card's ×, Escape) only dismisses; the reader's
      // next click defines (nrDismissGuard.ts; owner ruling, Anders, 16 Dec 2026).
      if (nr && lookup && !highlightId && newReaderMarking()?.nrTakeDismissClick()) return
@@ -244,7 +353,7 @@ index 4c3dfdaaa1..857b930044 100644
      const selectedChapter = context?.chapterNumber ?? book.chapterNumber
      const comparison = side === 'compare' || mobileCompareActive
      const editionKey = comparison ? prefs.compareEdition : prefs.primaryEdition
-@@ -7025,6 +7046,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -7025,6 +7073,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      nrLandLeaf.current()
      // The turn before this one goes into another chapter, which has not come yet: this one is made from there.
      if (nrTurnsToCome.current.wait(direction)) return
@@ -252,7 +361,7 @@ index 4c3dfdaaa1..857b930044 100644
      if (direction > 0) goNextRef.current()
      else nrGoPrevRef.current()
    }, [])
-@@ -10794,7 +10816,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10794,7 +10843,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
    const nrLastChapter = !book.chaptersProvisional && book.chapters.length > 0 && nextLabChapter(book.chapters, book.chapterNumber) == null
    const nrEndRightReady = !!nr && desktopSpread && !desktopCompareActive && !initialResolving && nrLastChapter && showChapterEnd
      && !nextChapterOpening
@@ -263,7 +372,7 @@ index 4c3dfdaaa1..857b930044 100644
    const nrClosingSpread = nrEndOnRight && (openingOnRight || !!readingPages[readingPageIndex + 1])
    // S6 (N-51, M-04): while the account's place is awaited, the device's own place is painted under a veil.
    const nrFinding = !!nr && initialResolving && book.paragraphs.length > 0 && !readerLoadError && !book.chaptersProvisional
-@@ -10819,6 +10843,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10819,6 +10870,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      right: { runningHead: null,
        folio: !nrClosingSpread && (openingOnRight || (desktopSpread && readingPages[readingPageIndex + 1]) || nextChapterOpening) ? labPageFolio(nrLeftFolio + 1) : null },
    } : null
@@ -285,7 +394,47 @@ index 4c3dfdaaa1..857b930044 100644
    // A page turn into another chapter (requestNrChapterTurn): only on the new spread, where NrLeafTurn stands.
    nrChapterTurnOnRef.current = !!nrSpreadLeaves && desktopSpread && !nrLoadingChapter
    /** The left-hand page's number on a spread the reader is not on yet, by the same chain. */
-@@ -11141,7 +11180,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10901,8 +10967,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     turn: direction => { if (nrChapterAwaited()) return; if (direction > 0) goNextRef.current(); else nrGoPrevRef.current() },
+   }
+   const nrPull = useRef<NrPull>({ free: direction => nrPullNow.current.free(direction), title: off => nrPullNow.current.title(off), beside: direction => nrPullNow.current.beside(direction), turn: direction => nrPullNow.current.turn(direction), asked: () => nrPullNow.current.asked(), land: nrLandLeaf }).current
++  /** The 3D book, turned faster than its pages are laid out: the spread this turn goes to is not ready. It waits for it, not turned over blank pages. */
++  const nrTurnUnready = (direction: number) => nrFar && nrLayout === 'spread' && !nrFrontShown && !nrFront && !nrEndOpen && !nrOpeningBusy && !nrLoadingChapter && !readerLoadError && !book.chaptersProvisional && !modern.wait
++    && (!nrPairingSettled || !pagesStableRef.current || nrSpreadBeside(direction > 0 ? 1 : -1).kind === 'wait')
++  const [, nrLookAgain] = useState(0)
+   nrTurnsToCome.current.wait = direction => {
+-    if (!desktopSpread || !nrChapterTurnRef.current || !nrChapterAwaited()) return false
++    if (!desktopSpread || !(nrChapterTurnRef.current && nrChapterAwaited()) && !nrTurnUnready(direction)) return false
+     const { turns } = nrTurnsToCome.current
+     if (turns.length < 3) turns.push({ direction, asked: nrPullNow.current.asked(), at: performance.now() })
+     return true
+@@ -10911,8 +10981,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     const { turns } = nrTurnsToCome.current
+     if (!turns.length) return
+     if (!desktopSpread || readerLoadError || nrLoadingChapter || turns[0].asked !== nrPullNow.current.asked() || performance.now() - turns[0].at > 4000) { turns.length = 0; return }
+-    if (nrChapterTurnRef.current || nrChapterAwaited() || !nrPairingSettled || !pagesStableRef.current) return
+-    turnPage(turns.shift()!.direction)
++    // A second at most: then it turns to what there is.
++    const late = performance.now() - turns[0].at > 1000
++    if (nrFar && !late) window.setTimeout(() => nrLookAgain(n => n + 1), 1001 - (performance.now() - turns[0].at))
++    if (nrChapterTurnRef.current || nrChapterAwaited() || !late && nrTurnUnready(turns[0].direction)) return
++    if (!nrPairingSettled || !pagesStableRef.current) return
++    const { direction } = turns.shift()!
++    nrLandLeaf.current()
++    if (nrFar && late) { if (direction > 0) goNextRef.current(); else nrGoPrevRef.current() } else turnPage(direction)
+     for (const turn of turns) turn.asked = nrPullNow.current.asked()
+   })
+   // The chapter's text is late (its loading leaf shows, N-11) or failed (N-64): lift the held spread, no turn.
+@@ -10934,6 +11010,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+         else { nrLateChapter.current = pending.chapter; cancelNrChapterTurn() }
+         return
+       }
++      // Nor over a blank page beside its end, while the chapter that opens there is being laid out.
++      if (nrFacingLate.current && performance.now() - pending.asked < NR_TURN_WAIT_MS / 2) { frame = requestAnimationFrame(tick); return }
+       nrChapterTurnRef.current = null
+       const pulledOver = nrPulledOver.current
+       setNrTurnHold(null)
+@@ -11141,7 +11219,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      if (nrOpening && !nrOpeningLands) nrOpening.openingAbort()
    }, [nrOpening, nrOpeningLands])
    const nrFrontEditions = useMemo(() => !nrOpening || !nr ? [] : offeredEditions
@@ -294,7 +443,7 @@ index 4c3dfdaaa1..857b930044 100644
    [nrOpening, nr, offeredEditions, ui, book.bookId])
    // The title page stays in place under all three aids, including the scroll reader's front sheets.
    const nrTitleAids = !isOnline || !(nrFrontShown || nrLandingLeaf) ? null : {
-@@ -11198,10 +11237,26 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -11198,10 +11276,26 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
    nrTurnBackRef.current = nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown && nrDelightBook && readingPageIndex === 0
      // Book mode: back from page 1 turns the flyleaf back over the endpaper, onto the title page.
      ? () => !!nrOpening?.flyBack()
@@ -322,7 +471,7 @@ index 4c3dfdaaa1..857b930044 100644
    // The End leaves with the last page: another chapter, the margin reader, or (on the spread) a turn back off it.
    useEffect(() => {
      if (nrEndOpen && (!nrLastChapter || continuousReader || (desktopSpread && !showPhoneChrome && !nrEndRightReady))) setNrEndOpen(false)
-@@ -11218,7 +11273,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -11218,7 +11312,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
        if (event.target instanceof HTMLElement && (event.target.isContentEditable
          || event.target.closest('input, textarea, select, [role="textbox"]'))) return
        if (event.key === ' ' && event.target instanceof HTMLElement && event.target.closest('button')) return
@@ -331,7 +480,7 @@ index 4c3dfdaaa1..857b930044 100644
        else if (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ' || event.key === 'j') { event.preventDefault(); event.stopImmediatePropagation() }
      }
      window.addEventListener('keydown', onKey, true)
-@@ -11252,6 +11307,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -11252,6 +11346,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
        return covered
      },
      onNote: (box: DOMRect) => openChapterNoteRef.current(number, box),
@@ -340,7 +489,7 @@ index 4c3dfdaaa1..857b930044 100644
      onReview: () => handleSuperMenuSelect('notebook'),
      onRead: (id: string) => {
        // Use the ordinary library handoff. Do not write a position or manufacture a place for a suggestion.
-@@ -11284,13 +11341,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -11284,13 +11380,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      onLibrary={nrLeave} libraryIsDestination={!FREE_MODE} /> : null
  
    // While the narration's ribbon stands at the book's end it is the end (F237, S5); The End's sheet follows once it is down.
@@ -357,7 +506,7 @@ index 4c3dfdaaa1..857b930044 100644
  
    // The one quiet line under the book (rule 15.8, 12.2; R-146–R-154; N-51–N-53). Each line's own condition is
    // production's (the buttons it replaces below); R-154 picks one.
-@@ -11556,6 +11614,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -11556,6 +11653,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      layout={nrLayout}
      talk={nrTalkUp ? nrTalkRow(nrLayout) : undefined}
      toggle={nrRibbonToggle}
@@ -365,7 +514,7 @@ index 4c3dfdaaa1..857b930044 100644
      // Only a wait to start shows the spinner and Cancel (R-136). Once the voice has sounded, the gap between two
      // sentence groups, and the look-ahead's "next recording not here yet" (buffering), keep Pause: the button pauses
      // then anyway (triage 11 Dec 2026, bug 16a: "Cancel" flashed at every group change). A silence over a second is
-@@ -11671,6 +11730,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -11671,6 +11769,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
        data-page-height={pageMetrics ? String(pageMetrics.height) : ''}
        data-chapter={String(book.chapterNumber)}
        data-book-id={book.bookId || 'bible'}
@@ -373,7 +522,7 @@ index 4c3dfdaaa1..857b930044 100644
        data-cover-page={chapterCoverTitle ? 'true' : 'false'}
        data-reader-ready={(readerReady || nrFindingReady) && !(nr && selectionActions === 'unknown') ? 'true' : 'false'}
        data-characters-ready={primaryCharacters ? 'true' : 'false'}
-@@ -11820,7 +11880,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -11820,7 +11919,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
            : nrTalkUp ? { label: ui('nr.ribbon.stop'), icon: 'stop', onPress: () => { if (nrTalkTrial) closeAccountPrompt(); if (callOpen) endCall() } }
            // ■ only while the voice is actually going (playing, starting or resting between chapters): a ribbon up only to
            // say there is no audio, or paused, keeps ▶ (desktop audit 16 Dec 2026, item 4).
@@ -383,7 +532,7 @@ index 4c3dfdaaa1..857b930044 100644
            label: narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play'),
            disabled: narrationInfo?.loading === true,
            busy: !!(narrationInfo?.loading || listen.pending),
-@@ -12411,7 +12472,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -12411,7 +12511,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
            {/* Compare (S7): the two pages' text blocks, named as the book's text for the checks (STATE-PAGE.md § 6): the
                aligned rows themselves lie in one grid across both pages (production's is-aligned-compare). */}
            {nrSpreadLeaves && nr && nrLayout === 'compare' && <nr.NrCompareRegions />}
@@ -393,6 +542,15 @@ index 4c3dfdaaa1..857b930044 100644
              onClick={() => setNrEndOpen(false)}>←</button>}
            {nrEndShown && !showPhoneChrome && nrEndPage}
            {nr && nrPhoneEditionWait && <div className="nr-phone-edition-wait">
+@@ -12789,7 +12890,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+             />
+           </NewReaderSeamContext.Provider>}
+           {/* The next chapter's first leaf, measured only near this chapter's end. */}
+-          {!chapterCoverTitle && nextOpeningCurrent && readingPages.length > 0 && readingPageIndex >= readingPages.length - 4 && <LabDesktopPaginator
++          {!chapterCoverTitle && nextOpeningCurrent && !nrOpeningMapped && readingPages.length > 0 && readingPageIndex >= readingPages.length - 4 && <LabDesktopPaginator
+             chapterActions hasNextChapter pageLimit={2}
+             chapterTitle={nextOpeningCurrent.title} paragraphs={nextOpeningCurrent.paragraphs}
+             editionKey={readerEditionKey}
 diff --git a/app/src/lab/LabPassage.tsx b/app/src/lab/LabPassage.tsx
 index 5d3b5954e9..ad5b3bd783 100644
 --- a/app/src/lab/LabPassage.tsx
@@ -2007,7 +2165,7 @@ index 0000000000..9335607e23
 +Object.assign(window, { __book3d: { get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, get placed() { return placed }, get boxes() { return boxes }, flatly, flyIn, leafOver, set: setBook3d } })
 diff --git a/app/src/lab/newReader/book3d/book3d.css b/app/src/lab/newReader/book3d/book3d.css
 new file mode 100644
-index 0000000000..3861e9f894
+index 0000000000..1b705feedb
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/book3d.css
 @@ -0,0 +1,269 @@
@@ -2015,7 +2173,7 @@ index 0000000000..3861e9f894
 +.nr-b3-stage { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 +.lab[data-nr-b3] .nr-b3-stage { opacity: 1; }
 +.lab[data-nr-b3] .nr-book-plate-host, .lab[data-nr-b3] .nr-pull-hint { visibility: hidden !important; }
-+.lab[data-nr-b3] .lab-page-wrap > :is(.nr-book, .nr-leaf-layer, .nr-half-title, .nr-part-title) { opacity: 0 !important; }
++.lab[data-nr-b3] .lab-page-wrap > :is(.nr-book, .nr-leaf-layer), .lab[data-nr-b3]:not([data-nr-b3-printing]) .lab-page-wrap > :is(.nr-half-title, .nr-part-title) { opacity: 0 !important; } /* a title is printed as it stands: seen while it is */
 +/* What the reader lays over the words (a selection, the spoken word) falls on the lit paper. */
 +.lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap { mix-blend-mode: multiply; }
 +.lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-theme="dark"] .lab-page-wrap { mix-blend-mode: screen; }
@@ -2282,10 +2440,10 @@ index 0000000000..3861e9f894
 +[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card > .nr-card-thread { position: absolute; height: 1px; background: var(--nr-ink); opacity: .42; pointer-events: none; }
 diff --git a/app/src/lab/newReader/book3d/glsl.ts b/app/src/lab/newReader/book3d/glsl.ts
 new file mode 100644
-index 0000000000..bc004eff63
+index 0000000000..7d1a5e0743
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/glsl.ts
-@@ -0,0 +1,201 @@
+@@ -0,0 +1,202 @@
 +// One set of light for everything drawn: a soft room, and one real lamp or window with size, whose shadows are sharp
 +// where things touch and soften with distance.
 +export const VERT = /* glsl */ `
@@ -2394,7 +2552,8 @@ index 0000000000..bc004eff63
 +  alb = uNight > .5 ? ink*(.92+.08*g) : sheet*ink*(1.-(1.-back)*(.115+.11*thru));
 +  float wash = max(washed(uWordA, vec2(uv.x,1.-uv.y)), washed(uWordB, vec2(uv.x,1.-uv.y)))*uWash.a; // the word being said
 +  alb = uNight > .5 ? mix(alb, uWash.rgb, wash*(1.-ink.g*.8)) : alb*mix(vec3(1.), uWash.rgb, wash);
-+  N = normalize(N - (uRecto > .5 ? 1. : -1.)*normalize(vec3(N.z,0.,-N.x))*slope.x*RELIEF - vec3(0.,1.,0.)*slope.y*RELIEF);
++  float relief = RELIEF*mix(.3, 1., smoothstep(.15, .62, dot(N,L))); // in light that only grazes it, where a page goes down into the fold, its grain is no rougher
++  N = normalize(N - (uRecto > .5 ? 1. : -1.)*normalize(vec3(N.z,0.,-N.x))*slope.x*relief - vec3(0.,1.,0.)*slope.y*relief);
 +  deep = .7*(1.-smoothstep(.05,.16,s)); // the roll into the fold is shaded by the way it faces, not by a shadow of itself
 +  ao = pow(vO, 1.1); f0 = 0.;
 +#endif
@@ -2835,10 +2994,10 @@ index 0000000000..f5c9f73a3d
 +export const useBook3d = () => useSyncExternalStore(onBook3d, book3dSettings)
 diff --git a/app/src/lab/newReader/book3d/shape.ts b/app/src/lab/newReader/book3d/shape.ts
 new file mode 100644
-index 0000000000..ffe3232e7e
+index 0000000000..61f8fdea39
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/shape.ts
-@@ -0,0 +1,108 @@
+@@ -0,0 +1,107 @@
 +// The open book as one cross-section. x runs across, the gutter at 0; z comes off the table, the boards' inner face
 +// at 0; y is up the page. Everything that is paper follows it: the two open pages, the edges of the block, a leaf on its way.
 +export const NS = 45 // stations along a page
@@ -2857,7 +3016,7 @@ index 0000000000..ffe3232e7e
 +export type Line = Point[]
 +
 +function profile(W: number, T: number, zg: number, k: number, spread: number, out: Line): Line {
-+  const N = 200, reach = W * 1.02, lam = W * (0.034 + 0.044 * k)
++  const N = 200, reach = W * 1.02, lam = W * (0.034 + (0.044 + 0.09 * Math.min(1, Math.max(0, zg - T))) * k) // down from the fold to a thin pile it goes gently
 +  const hump = (0.16 + 0.1 * T) * k, z0 = zg * k
 +  const f = (x: number) => z0 + (T * k - z0 + hump * Math.exp(-((x / (W * 0.62)) ** 2))) * (1 - Math.exp(-x / lam))
 +  let len = 0, px = 0, pz = f(0), j = 0
@@ -2883,16 +3042,15 @@ index 0000000000..ffe3232e7e
 +  private readonly spread: number
 +  constructor(readonly W: number, readonly total: number) { this.spread = FAN * Math.min(1, USUAL / total) }
 +
-+  /** read: 0…1 of the book behind you. The left has only the leaves you have turned: at the first page it lies flat on its board, as it does beside the title, and rises over the first twentieth. */
++  /** read: 0…1 of the book behind you. The left has only the leaves you have turned: a leaf and its board at the first page. */
 +  set(read: number): this {
-+    const { W, total } = this, r = 0.012 + (1 - 0.142) * read, on = Math.min(1, read / 0.05), alone = 1 - on * on * (3 - 2 * on)
++    const { W, total } = this, r = 0.012 + (1 - 0.142) * read
 +    this.T = [total * r, total * (1 - r)]
-+    // A thick block lifts the fold with it: on neither side does a page climb out of it further than in a usual book.
-+    const zg = Math.max(0.04 + 0.12 * Math.min(...this.T), Math.max(...this.T) - 1.75)
++    // Both pages go into the one fold. A thick block lifts it: on neither side does a page climb out of it further than in a usual book.
++    const zg = Math.max(0.04 + 0.12 * Math.min(...this.T), Math.max(...this.T) - 1.85)
 +    // The boards slide out with the pile, so the leather always shows beyond it.
 +    this.slide = this.T.map(t => t * this.spread) as Point
-+    const low = 0.04 + 0.12 * Math.min(...this.T), folds = [zg + (Math.min(zg, low) - zg) * alone, zg]
-+    for (const sd of [0, 1]) for (let l = 0; l < LAY; l++) this.side[sd][l] = profile(W, this.T[sd], folds[sd], l / (LAY - 1), this.spread, this.flat[sd][l]).map(([x, z]) => this.put(sd, x, z))
++    for (const sd of [0, 1]) for (let l = 0; l < LAY; l++) this.side[sd][l] = profile(W, this.T[sd], zg, l / (LAY - 1), this.spread, this.flat[sd][l]).map(([x, z]) => this.put(sd, x, z))
 +    // The way each open page runs, for the leaves that go from one to the other.
 +    this.run = [0, 1].map(sd => {
 +      const p = this.side[sd][LAY - 1], a: number[] = [], d: number[] = []
