@@ -11,15 +11,6 @@ const SECRET = 'link-secret'
 const UID = '55555555-5555-4555-8555-555555555555'
 const BASE = { SUPABASE_URL: 'https://db.example', SUPABASE_SERVICE_ROLE_KEY: 'service', BREVO_API_KEY: 'brevo' }
 const ctx = { waitUntil: () => undefined } as unknown as ExecutionContext
-/**
- * A token with one character of its signature changed. A middle one: the 32-byte signature's last base64url character
- * carries four bits of it and two padding bits, so 'A' (000000) changed to 'B' (000001) decodes to the same bytes and the
- * token stays valid (31 Dec 2026: the stay-free test failed one run in sixteen, whenever its timed token ended in 'A').
- */
-function tamperSignature(token: string): string {
-  const at = token.lastIndexOf('.') + 1 + 20
-  return token.slice(0, at) + (token[at] === 'A' ? 'B' : 'A') + token.slice(at + 1)
-}
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -72,7 +63,7 @@ describe('one-click unsubscribe', () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     const url = new URL(await unsubscribeUrl(SECRET, UID))
-    const tampered = tamperSignature(url.searchParams.get('t')!)
+    const tampered = url.searchParams.get('t')!.replace(/.$/, c => (c === 'A' ? 'B' : 'A'))
     for (const token of [tampered, await signLink('other-secret', { p: 'u', u: UID }), await signLink(SECRET, { p: 'c', u: UID, e: 'x', x: Date.now() + 1e6 })]) {
       const response = await handleEmailLink(new Request(`https://tinct.app/unsubscribe?t=${token}`, { method: 'POST' }), { ...BASE, EMAIL_LINK_SECRET: SECRET })
       expect(response.status).toBe(400)
@@ -367,7 +358,7 @@ describe('Stay on Free (/stay-free, from the trial-ending notice)', () => {
     let writes = backend()
     const { stayFreeUrl } = await import('./worker/lifecycle/links')
     const link = new URL(await stayFreeUrl(SECRET, USER))
-    link.searchParams.set('t', tamperSignature(link.searchParams.get('t')!))
+    link.searchParams.set('t', link.searchParams.get('t')!.replace(/.$/, c => (c === 'A' ? 'B' : 'A')))
     expect((await handleEmailLink(new Request(link, { method: 'POST' }), ENV)).status).toBe(400)
     const unsub = await unsubscribeUrl(SECRET, USER)
     expect((await handleEmailLink(new Request(unsub.replace('/unsubscribe', '/stay-free'), { method: 'POST' }), ENV)).status).toBe(400)
