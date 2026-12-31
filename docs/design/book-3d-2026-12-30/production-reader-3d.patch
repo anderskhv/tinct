@@ -189,7 +189,7 @@ index 4af8f23267..e9c97ded43 100644
      .filter(url => !urls.has(url))
      .sort()
 diff --git a/app/src/lab/LabApp.tsx b/app/src/lab/LabApp.tsx
-index 4c3dfdaaa1..c9cc7afccb 100644
+index 4c3dfdaaa1..857b930044 100644
 --- a/app/src/lab/LabApp.tsx
 +++ b/app/src/lab/LabApp.tsx
 @@ -1,3 +1,4 @@
@@ -285,6 +285,15 @@ index 4c3dfdaaa1..c9cc7afccb 100644
    // A page turn into another chapter (requestNrChapterTurn): only on the new spread, where NrLeafTurn stands.
    nrChapterTurnOnRef.current = !!nrSpreadLeaves && desktopSpread && !nrLoadingChapter
    /** The left-hand page's number on a spread the reader is not on yet, by the same chain. */
+@@ -11141,7 +11180,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     if (nrOpening && !nrOpeningLands) nrOpening.openingAbort()
+   }, [nrOpening, nrOpeningLands])
+   const nrFrontEditions = useMemo(() => !nrOpening || !nr ? [] : offeredEditions
+-    .map(edition => ({ key: edition.key, name: nr.nrEditionLabel(edition, ui), dots: nrOpening.difficultyFilled(editionDifficulty(book.bookId || 'bible', edition)) })),
++    .map(edition => ({ key: edition.key, name: nr.BIBLE_SHORT_NAMES[edition.key] ?? nr.nrEditionLabel(edition, ui), dots: nrOpening.difficultyFilled(editionDifficulty(book.bookId || 'bible', edition)) })),
+   [nrOpening, nr, offeredEditions, ui, book.bookId])
+   // The title page stays in place under all three aids, including the scroll reader's front sheets.
+   const nrTitleAids = !isOnline || !(nrFrontShown || nrLandingLeaf) ? null : {
 @@ -11198,10 +11237,26 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
    nrTurnBackRef.current = nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown && nrDelightBook && readingPageIndex === 0
      // Book mode: back from page 1 turns the flyleaf back over the endpaper, onto the title page.
@@ -1004,10 +1013,10 @@ index 0000000000..f2c81f980f
 +}
 diff --git a/app/src/lab/newReader/book3d/attach.ts b/app/src/lab/newReader/book3d/attach.ts
 new file mode 100644
-index 0000000000..74098b81a4
+index 0000000000..9335607e23
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/attach.ts
-@@ -0,0 +1,989 @@
+@@ -0,0 +1,988 @@
 +/**
 + * Puts the 3D book (stage.ts) under the reader's Book mode in place of the photographed one. The reader itself is not
 + * changed: its pages are laid out, turned, marked, read aloud and saved by the same code, on the same elements. Here
@@ -1324,7 +1333,7 @@ index 0000000000..74098b81a4
 +    const room = { left: Math.max(12, wrap.left - 48), right: Math.min(W - 12, wrap.right + beside), top: chat ? 54 : 12, bottom: Hh - 15 } // the player lies over its foot, and moves nothing
 +    const progress = parseFloat(wrapOf()!.querySelector<HTMLElement>(':scope > .nr-book')?.style.getPropertyValue('--nr-book-progress') || '0')
 +    if (first) { arrive(shut) }
-+    embody(); stage!.lone(titleUp(), first); stage!.place(room, boxes![1], progress, first); seenFrom = `${innerWidth} ${innerHeight}`
++    embody(); stage!.place(room, boxes![1], progress, first); seenFrom = `${innerWidth} ${innerHeight}`
 +    if (!chat) keepRoom(room, boxes![1], progress)
 +    if (!shut) show(first)
 +    laidAs = root!.dataset.nrLayout ?? ''
@@ -1678,9 +1687,8 @@ index 0000000000..74098b81a4
 +  backs.clear(); titleBack?.dispose(); endBack?.dispose(); titleBack = endBack = null; spots.clear(); glasses = []; marble?.texture.dispose(); marble = null
 +  tellMoved()
 +}
-+/** As thick as it is long; a Bible has gold on its edges. */
-+function embody() { stage!.body(thickness(Number(root!.dataset.bookWords)), root!.dataset.bookId === 'bible' ? GILT : 0) }
-+const GILT = .62
++/** A longer book is a thicker one. */
++function embody() { stage!.body(thickness(Number(root!.dataset.bookWords))) }
 +function dressed(height = boxes?.[1].height ?? 800) {
 +  const id = root!.dataset.bookId ?? ''
 +  root!.style.setProperty('--nr-b3-cover', leatherFor(id))
@@ -2274,10 +2282,10 @@ index 0000000000..3861e9f894
 +[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card > .nr-card-thread { position: absolute; height: 1px; background: var(--nr-ink); opacity: .42; pointer-events: none; }
 diff --git a/app/src/lab/newReader/book3d/glsl.ts b/app/src/lab/newReader/book3d/glsl.ts
 new file mode 100644
-index 0000000000..5a6b38e252
+index 0000000000..bc004eff63
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/glsl.ts
-@@ -0,0 +1,202 @@
+@@ -0,0 +1,201 @@
 +// One set of light for everything drawn: a soft room, and one real lamp or window with size, whose shadows are sharp
 +// where things touch and soften with distance.
 +export const VERT = /* glsl */ `
@@ -2291,7 +2299,7 @@ index 0000000000..5a6b38e252
 +varying vec3 vP; varying vec3 vN; varying vec2 vU; varying float vO; varying vec3 vB;
 +uniform mat3 uWood; uniform vec3 uWoodEye; uniform vec2 uCuts[4]; uniform float uHigh; uniform float uCoil; uniform float uFade; uniform sampler2D uMap, uWas, uBack, uGrain, uShadow, uSheet; uniform vec4 uLeaf; // this leaf's own part of the paper, and the page's width and height in cm
 +uniform mat4 uSun; uniform vec3 uLamp, uKey, uSky, uTint, uEye, uAim;
-+uniform float uSize, uNear, uFar, uTan, uPane, uSway, uFall, uThrough, uGilt, uFlick, uPitch, uRecto, uFlip;
++uniform float uSize, uNear, uFar, uTan, uPane, uSway, uFall, uThrough, uFlick, uPitch, uRecto, uFlip;
 +uniform vec3 uBook; // half width, half height, gap under it
 +uniform vec2 uMid; uniform float uTile, uMean, uTooth;
 +uniform vec3 uTableA, uTrail; uniform float uTable, uNight;
@@ -2395,8 +2403,7 @@ index 0000000000..5a6b38e252
 +  float ln = hash(vec2(floor(t),3.)); float gap = smoothstep(.0,.35,abs(fract(t)-.5));
 +  float wav = fbm(vec2(vU.x*9.,t*.35));
 +  vec3 pap = uTint*vec3(1.,.975,.93)*mix(.78, .60+.34*ln*gap+.06*wav, max(fw,.35));
-+  vec3 gold = vec3(1.,.70,.27)*(.75+.5*mix(.5,ln,fw)+.12*wav);
-+  alb = mix(pap, gold*.62, uGilt); f0 = .55*uGilt; rough = .34+.2*ln; specC = mix(vec3(1.),vec3(1.,.74,.34),uGilt); ao = vO;
++  alb = pap; rough = .34+.2*ln; ao = vO;
 +#endif
 +#ifdef LEATHER
 +  float h = texture2D(uGrain, vB.xy*.16+vB.z*.1).g;
@@ -2828,7 +2835,7 @@ index 0000000000..f5c9f73a3d
 +export const useBook3d = () => useSyncExternalStore(onBook3d, book3dSettings)
 diff --git a/app/src/lab/newReader/book3d/shape.ts b/app/src/lab/newReader/book3d/shape.ts
 new file mode 100644
-index 0000000000..53d8950b47
+index 0000000000..ffe3232e7e
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/shape.ts
 @@ -0,0 +1,108 @@
@@ -2842,8 +2849,8 @@ index 0000000000..53d8950b47
 +export const FAN = 0.46
 +/** The whole pile of a book of the usual length, in cm. */
 +export const USUAL = 2.1
-+/** How thick a book of so many words is: a short one is as good as usual, and the Bible, on its thin paper, twice that. */
-+export const thickness = (words: number) => words > 0 ? USUAL * Math.max(0.86, Math.min(2.05, (words / 60000) ** 0.28)) : USUAL
++/** How thick a book of so many words is. A short one is thin; a long one is on thinner paper, the Bible a quarter over the usual: past that its pages lean too much to read well. */
++export const thickness = (words: number) => words > 0 ? USUAL * Math.max(0.42, Math.min(1.25, (words / 60000) ** (words < 60000 ? 0.33 : 0.08))) : USUAL
 +
 +/** A page over a pile `T` thick, as points at S along its own length. k: how far up the pile (1 the top). */
 +type Point = [number, number]
@@ -2874,14 +2881,14 @@ index 0000000000..53d8950b47
 +  T: Point = [1, 1]
 +  slide: Point = [0, 0]
 +  private readonly spread: number
-+  constructor(readonly W: number, readonly total: number) { this.spread = FAN * Math.min(1, (USUAL / total) ** 0.45) } // a thick block stands more upright
++  constructor(readonly W: number, readonly total: number) { this.spread = FAN * Math.min(1, USUAL / total) }
 +
-+  /** read: 0…1 of the book behind you. Even at the first page a few leaves lie on the left, as many in any book. `alone`: 1 where the left has none of them, only its board, flat on the table. */
-+  set(read: number, alone = 0): this {
-+    const { W, total } = this, few = 0.13 * Math.min(1, USUAL / total), r = few + (1 - 2 * few) * read
++  /** read: 0…1 of the book behind you. The left has only the leaves you have turned: at the first page it lies flat on its board, as it does beside the title, and rises over the first twentieth. */
++  set(read: number): this {
++    const { W, total } = this, r = 0.012 + (1 - 0.142) * read, on = Math.min(1, read / 0.05), alone = 1 - on * on * (3 - 2 * on)
 +    this.T = [total * r, total * (1 - r)]
-+    // A thick block lifts the fold with it: from no side does a page climb out of it further than in a usual book.
-+    const zg = Math.max(0.04 + 0.12 * Math.min(...this.T), Math.max(...this.T) - 1.95 + 0.75 * Math.max(0, Math.min(1, (total / USUAL - 1) * 2)))
++    // A thick block lifts the fold with it: on neither side does a page climb out of it further than in a usual book.
++    const zg = Math.max(0.04 + 0.12 * Math.min(...this.T), Math.max(...this.T) - 1.75)
 +    // The boards slide out with the pile, so the leather always shows beyond it.
 +    this.slide = this.T.map(t => t * this.spread) as Point
 +    const low = 0.04 + 0.12 * Math.min(...this.T), folds = [zg + (Math.min(zg, low) - zg) * alone, zg]
@@ -2942,10 +2949,10 @@ index 0000000000..53d8950b47
 +}
 diff --git a/app/src/lab/newReader/book3d/stage.ts b/app/src/lab/newReader/book3d/stage.ts
 new file mode 100644
-index 0000000000..2b0b80200b
+index 0000000000..f350d82883
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/stage.ts
-@@ -0,0 +1,652 @@
+@@ -0,0 +1,649 @@
 +/**
 + * The book on the table, drawn in three dimensions (Anders, 30 Dec 2026). It knows nothing of the reader: it is given
 + * pictures of the pages and where the book is to stand, and says where a spot of a page is seen (`glass`).
@@ -3038,7 +3045,7 @@ index 0000000000..2b0b80200b
 +  const share = {
 +    uSheet: u<Texture>(sheet),
 +    uGrain: u<Texture>(paperTile), uTile: u(1), uMean: u(0.982), uTooth: u(7.5), uShadow: u<Texture>(shadow.depthTexture!), uSun: u(new Matrix4()), uLamp: u(new Vector3()), uKey: u(new Vector3()), uSky: u(new Vector3()), uTint: u(new Vector3(1, 1, 1)),
-+    uTrail: u(new Vector3()), uEye: u(cam.position), uWood: u(new Matrix3()), uWoodEye: u(new Vector3()), uAim: u(new Vector3(0, 0, 1.2)), uSize: u(5), uNear: u(1), uFar: u(200), uTan: u(0.3), uPane: u(0), uSway: u(0), uFall: u(0), uGilt: u(0), uFlick: u(1),
++    uTrail: u(new Vector3()), uEye: u(cam.position), uWood: u(new Matrix3()), uWoodEye: u(new Vector3()), uAim: u(new Vector3(0, 0, 1.2)), uSize: u(5), uNear: u(1), uFar: u(200), uTan: u(0.3), uPane: u(0), uSway: u(0), uFall: u(0), uFlick: u(1),
 +    uBook: u(new Vector3()), uMid: u({ x: 0, y: 0 }), uPitch: u(0), uTable: u(0), uNight: u(0), uWash: u(new Vector4(1, 1, 1, 0)),
 +  }
 +  const mat = (kind: string, own: Record<string, IUniform> = {}, side: Side = FrontSide) => new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { [kind]: 1 }, side,
@@ -3103,7 +3110,7 @@ index 0000000000..2b0b80200b
 +  const part = { open: 1, furl: 1, near: 1 }
 +  /** near: 0 the shut book is seen from as far off, and as far aside, as its cover stood on the shelf … 1 from the reader's place. */
 +  let far = { z: 1, x: 0, y: 0, X: 0, Y: 0 }
-+  const now = { pitch: 0, yaw: 0, read: 0.5, zoom: 1, ox: 0, oy: 0, side: 0, dim: 1, alone: 0 }, goal = { ...now }
++  const now = { pitch: 0, yaw: 0, read: 0.5, zoom: 1, ox: 0, oy: 0, side: 0, dim: 1 }, goal = { ...now }
 +  const edge = { v: 0, to: 0, side: 1, skew: 0, y: 0 } // the page the pointer has come to the edge of
 +  let long: Box | null = null, cutAs = '', longKey = '', furling = false
 +  let light: Light = 'window', from = structured('window'), to = from, passing = 1, cur = from
@@ -3127,10 +3134,10 @@ index 0000000000..2b0b80200b
 +  let sectionKey = ''
 +  function shape() {
 +    const air = aloft()
-+    const key = [now.read.toFixed(5), now.alone.toFixed(4), part.open.toFixed(5), W, air.map(l => l.t.toFixed(5) + l.lead.toFixed(4) + l.skew.toFixed(3)).join()].join('|')
++    const key = [now.read.toFixed(5), part.open.toFixed(5), W, air.map(l => l.t.toFixed(5) + l.lead.toFixed(4) + l.skew.toFixed(3)).join()].join('|')
 +    if (key === sectionKey) return false
 +    sectionKey = key
-+    sec.set(now.read, now.alone)
++    sec.set(now.read)
 +    const top = [sec.side[0][LAY - 1], sec.side[1][LAY - 1]], shut = 1 - part.open
 +    // The left half, its board and its pages, goes over on the spine: shut, it lies face down on the right.
 +    const hinge = Math.PI * shut, z0 = top[0][0][1], ch = Math.cos(hinge), sh = Math.sin(hinge), dx = -0.55 * sec.total / 2 * sh, dz = z0 + (sec.total - 2 * z0) * (1 - ch) / 2 // its fold keeps to the other's
@@ -3355,7 +3362,6 @@ index 0000000000..2b0b80200b
 +    let seen = follow('pitch', dt, 16, 4e-3)
 +    if (follow('yaw', dt, 16, 4e-3)) seen = true
 +    if (follow('read', dt, 4, 1e-4)) seen = true
-+    if (follow('alone', dt, 7, 1e-3)) seen = true
 +    if (!air.length && (Math.abs(edge.to - edge.v) > 2e-3 || Math.abs(edge.y - edge.skew) > 4e-3)) {
 +      const k = tell.calm ? 1 : 1 - Math.exp(-dt * (edge.to ? 9 : 12)); edge.v += (edge.to - edge.v) * k; edge.skew += (edge.y - edge.skew) * k; busy = true
 +    } else if (!air.length) { edge.v = edge.to; edge.skew = edge.y }
@@ -3446,9 +3452,7 @@ index 0000000000..2b0b80200b
 +      ready = true; quality = 1; shape(); look(); tell.moved(); wake()
 +    },
 +    /** How thick the whole of it is, in cm, and how much gold there is on its edges; told before it is placed. */
-+    body(cm: number, gilt: number) { whole = cm; share.uGilt.value = gilt },
-+    /** Whether the left has only its board, as beside the title page. */
-+    lone(is: boolean, first: boolean) { goal.alone = is ? 1 : 0; if (first) now.alone = goal.alone; if (now.alone !== goal.alone) wake() },
++    body(cm: number) { whole = cm },
 +    /** Only the table, seen as it will be with the book on it. */
 +    onlyTable() { bare = true; wake() },
 +    /** The paper has been made since. */
@@ -4109,6 +4113,24 @@ index d9a4e385c3..3a27f9ef02 100644
        </div>
      </div>
      <button type="button" className="nr-finish-return" aria-label={t(view !== 'done' ? 'nr.end.toFinis' : 'nr.end.return')} onClick={back}>←</button>
+diff --git a/app/src/lab/newReader/opening/NrFrontMatter.tsx b/app/src/lab/newReader/opening/NrFrontMatter.tsx
+index b93ded3853..bee31d152e 100644
+--- a/app/src/lab/newReader/opening/NrFrontMatter.tsx
++++ b/app/src/lab/newReader/opening/NrFrontMatter.tsx
+@@ -342,7 +342,12 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
+         {subtitle && <div className="nr-tp-subtitle" data-testid={id('nr-title-subtitle')}>{subtitle}</div>}
+         {editions.length > 0 && <div className="nr-tp-pills" role="group">
+           {editions.length >= 4 ? <select className="nr-tp-pill" aria-label={t('top.edition')} value={chosen}
+-            data-testid={id('nr-edition-select')} tabIndex={ids ? 0 : -1} onChange={event => onChoose(event.currentTarget.value)}>
++            data-testid={id('nr-edition-select')} tabIndex={ids ? 0 : -1} onChange={event => {
++              const list = event.currentTarget
++              onChoose(list.value)
++              // Chosen by pointer: the arrow keys go back to turning pages, instead of changing the edition again.
++              if (!list.matches(':focus-visible')) list.blur()
++            }}>
+             {editions.map(edition => <option key={edition.key} value={edition.key}>{edition.name}</option>)}
+           </select> : editions.map(edition => <button key={edition.key} type="button" className={`nr-tp-pill${!props.both && edition.key === chosen ? ' is-on' : ''}${hover === edition.key && edition.key !== chosen ? ' is-hover' : ''}`}
+             data-testid={id('nr-edition-pill')} aria-pressed={!props.both && edition.key === chosen} tabIndex={ids ? 0 : -1}
 diff --git a/app/src/lab/newReader/opening/finished.css b/app/src/lab/newReader/opening/finished.css
 index f5cb2cddd1..258ca1f9a8 100644
 --- a/app/src/lab/newReader/opening/finished.css
@@ -4136,6 +4158,19 @@ index 36f7818d21..0713ac4fe5 100644
  export { NrEndPage, useEndFigures, type NrEndSource } from './NrEndPage'
  export { displaySubtitle } from '../displayTitles'
  export { openingReady, openingAbort, openingRunning } from './openingBridge'
+diff --git a/app/src/lab/newReader/opening/styles.css b/app/src/lab/newReader/opening/styles.css
+index 7704c81966..83371a380c 100644
+--- a/app/src/lab/newReader/opening/styles.css
++++ b/app/src/lab/newReader/opening/styles.css
+@@ -67,7 +67,7 @@
+   box-sizing: border-box;
+   font: 400 calc(var(--nr-text-spread-size) * var(--nr-window-scale, 1)) / 1.5 var(--nr-font-book);
+ }
+-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing :is(button, a) { pointer-events: auto; }
++[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing :is(button, a, select) { pointer-events: auto; }
+ 
+ [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-book {
+   position: absolute;
 diff --git a/app/src/lab/newReader/panels/NrSettings.tsx b/app/src/lab/newReader/panels/NrSettings.tsx
 index 932a6cafc6..ea410335d9 100644
 --- a/app/src/lab/newReader/panels/NrSettings.tsx

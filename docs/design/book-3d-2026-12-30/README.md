@@ -123,17 +123,19 @@ See [IMPLEMENTATION.md](IMPLEMENTATION.md) for how it ships.
 
 ### Round 12: a thick book, one pace, cards settled (31 Dec 2026)
 
-![The Bible: title page, Revelation 18, a card, Scroll](round-12-bible.jpg)
+![The Bible at four places, and The Manual](round-12-bible.jpg)
 
 Anders approved the design as a whole: menu style 1, cards way 1, three.js, preparing the release.
 
 - **Cards:** way 1 only (`ai/cards/slip.ts`). The other three ways and their switch are removed.
-- **Thickness follows length.** `shape.ts` `thickness(words)`, from the book's word count (`data-book-words` on `.lab`). Meditations stays as it was, the Bible is about twice as thick, and the two halves share it by how far in you are. Bible page edges are gilt. The fold rises with a thick block so that words beside it stay readable. Beside a title page the left board lies flat, with no leaves on it.
+- **Thickness follows length, within limits.** `shape.ts` `thickness(words)`, from the book's word count (`data-book-words` on `.lab`): The Manual is about half as thick as Meditations, the Bible a quarter thicker than a usual book. The first version made the Bible twice as thick, with gilt edges; Anders found it unnatural and hard to read, and the gilt read as brown pages. Both are gone.
+- **The left side holds only what you have turned.** At page 1 the title leaf lies flat on its board; the stack under it rises over the first twentieth of the book. Before, a stack swelled up under the leaf after it had landed.
 - **Drawn initials** (Bible chapters) are printed on the page like the words, in both themes.
 - **Openings:** the cover starts to open sooner after it lands, and the camera, the board and the scroll's rolls each move on one curve without a change of speed. About 2 s from the press to the open page. A scroll is open in under a second.
 - **Turns:** 700 ms for every leaf, the title page, The End and Compare included. A leaf let go by hand keeps the pace of the hand.
 - **Book, Scroll and Compare:** the table, its planks and its light are the same in all three and no longer change (`uWood`, `uWoodEye`: under a scroll the table is drawn as the book's eye sees it). Only what lies on it is exchanged, in about 0.35 s. Compare from Book fades the print on the same open pages.
 - **Scroll:** page numbers of four figures stand over their mark, clear of the words. No speckle in the gap between chapters.
+- **Title page's edition list** (books with four editions or more, so the Bible): it can now be pressed. It could not in the flat reader's landing either: `.nr-front.is-landing` let only buttons and links through (`opening/styles.css`). Its entries have their full names (King James, World English, WEB Catholic; were King, World, World), and after a choice by pointer the arrow keys turn pages again. **These three also change today's reader with 3D off.**
 - **Production, not touched:** Compare draws the second column's initial with the first column's letter (Genesis 40: Berean "Some time later" shows an A). `NrChapterHead.tsx`, `drawing` of `NrHeadTwin`.
 
 Recorded frame by frame on a stopped clock, so the pace is exact; how evenly a real graphics chip keeps it has not been seen.

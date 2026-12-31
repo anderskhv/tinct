@@ -23,8 +23,8 @@
   var open_ = told('open', 'first'), view = told('view', 'book'), wide = window.innerWidth >= 900 && screen.width > 500
   // The shelf in front, as the library stands before its reader: from it the book is opened.
   var shelf = three && wide && told('shelf', 'on') !== 'off', first = shelf && open_ === 'first' && view === 'book'
-  // Its two books: a short one and the longest there is.
-  var BOOKS = { meditations: { title: 'Meditations', by: 'Marcus Aurelius', on: 'Carry on, Book 2', chapter: 2, edition: 'original-en' }, bible: { title: 'The Bible', by: 'King James Version', on: 'Carry on, Psalm 23', chapter: 501, edition: 'kjv-en' } }
+  // Its books: a usual one, the longest there is, and a thin one.
+  var BOOKS = { meditations: { title: 'Meditations', by: 'Marcus Aurelius', on: 'Carry on, Book 2', chapter: 2, edition: 'original-en' }, bible: { title: 'The Bible', by: 'King James Version', on: 'Carry on, Psalm 23', chapter: 501, edition: 'kjv-en' }, 'the-manual': { title: 'The Manual', by: 'Epictetus', on: 'Carry on, halfway', chapter: 20, edition: 'original-en' } }
   var bookId = BOOKS[told('book', '')] ? told('book', '') : 'meditations', B = BOOKS[bookId]
   var at = new URL('https://reader.local/reader?' + (first ? '' : 'book=' + bookId + '&chapter=' + (+told('chapter', 0) || B.chapter) + '&' + (bookId === 'bible' ? 'edition=kjv-en&' : '')) + 'newReader=1&sharedReader=1&opening=2&book3d=' + (three ? 1 : 0) + (shelf && view === 'scroll' ? '&view=margin' : ''))
   if (first) window.sessionStorage.setItem('tinct:lab-reader-handoff', JSON.stringify({ kind: 'open-reader', bookId: bookId, primaryEditionKey: B.edition, startFresh: true, resumeLatest: true, savedPlace: { bookId: bookId, chapterNumber: 1, paragraphIndex: 0, wordIndex: 0 }, firstOpening: true }))
@@ -108,6 +108,14 @@
     ]
     FOLLOW = ['Yes, in part. The older sense is still there under the newer one, and the translators kept both where they could.', 'Because the form does the work. Two short halves leave a pause between them, and the reader fills it.\n\nThat is easier to hear than to see, so try the line aloud.', 'Not quite. The word was wider in 1611 than it is now. A modern translation on the facing page shows the difference.']
   }
+  if (bookId === 'the-manual') {
+    EXPLAIN = [
+      'Epictetus splits everything in two: what is up to us and what is not. Most of his advice comes back to that one line.',
+      'He puts the weight on the opinion, not on the event. What happens is outside us; what we say to ourselves about it is ours, and that is the part he asks us to work on.\n\nThe tone is a teacher\u2019s. These are notes from his classes, cut down to what a student could carry about.',
+      'The example is small on purpose. He starts from something that happens to anyone, so that nobody can say the rule is only for hard times.\n\nThen he turns it into practice. First name the thing for what it is. Next ask whether it is up to you. If it is not, let it go; if it is, act.\n\nHe is not saying that nothing matters. He is saying that trouble starts when we stake our peace on things we do not control.',
+    ]
+    FOLLOW = ['Yes, in part. The older Stoics taught it as a doctrine; he gives it as something to do.', 'Because it is meant to be remembered. A short order is easier to find again when you need it.', 'Not quite. He does not ask you to feel nothing, only to look at the judgement behind the feeling.']
+  }
   var turn = 0
   function pick(list, words) { for (var n = 0, i = 0; i < words.length; i++) n = (n * 31 + words.charCodeAt(i)) >>> 0; return list[n % list.length] }
   function plainer(s) {
@@ -127,6 +135,8 @@
   function notes(kind) {
     var text = kind === 'primer' ? [['Where it stands', 'A short private notebook, written on campaign. Each entry stands alone.'], ['How it’s built', 'It begins with what he owes to others, then turns to the day in front of him and ends on how little time there is.'], ['Watch for', 'How often he gives himself an order, and how seldom he gives a reason.']]
       : [['What he sets out', 'He begins the day by expecting difficult people, and decides beforehand not to be made like them.'], ['The turn', 'From others he moves to himself: body, breath and the mind that rules them.'], ['Where it ends', 'Life is short, and only philosophy keeps the mind steady through it.']]
+    if (bookId === 'the-manual') text = kind === 'primer' ? [['Where it stands', 'A handbook in short sections. A student of Epictetus took them down from his teaching.'], ['How it\u2019s built', 'One rule comes first, and the rest try it on daily life.'], ['Watch for', 'The phrase \u201cin our power\u201d. Each section leans on it.']]
+      : [['What he sets out', 'A plain case from daily life, and the rule that answers it.'], ['The turn', 'He moves from what happened to what you think about it.'], ['Where it ends', 'With something to do the next time.']]
     if (bookId === 'bible') text = kind === 'primer' ? [['Where it stands', 'One chapter of a long library, written by many hands. What came just before it matters.'], ['How it’s built', 'Short verses, each with a pause in the middle. The second half answers the first.'], ['Watch for', 'Words that come back. A repeated word is usually the thread.']]
       : [['How it opens', 'The first verse sets the scene and says who is speaking.'], ['The turn', 'Part of the way through, the speaker or the picture changes, and the meaning changes with it.'], ['Where it ends', 'The last verse gathers what went before and points on.']]
     text[text.length - 1][1] += ' (Sample text: this page has no live AI.)'

@@ -6,6 +6,7 @@
 Anders approved the design on 31 Dec 2026 and asked for it to be implemented. Approved: the look, menu style 1, cards way 1, the three.js dependency, and preparing the release. **The merge and "on for everyone" are his to say.**
 
 1. **Apply the patch as it is.** `git apply --index production-reader-3d.patch` on `8a0da31b81`, then merge current main. Do not redraw, retime or simplify: every number in `book3d/` was settled with him over twelve rounds.
+   One change is seen with 3D off too: the edition list on the Bible's title page can be pressed and has full names (README, round 12).
 2. **Connect the real library** (below). It is the one piece of the approved design that is not wired: only the try page's shelf has it.
 3. **Run the checks** (below), Safari included.
 4. **Release it off, then on**, as two releases.

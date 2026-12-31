@@ -1,12 +1,12 @@
 ## What changes for a reader
 
-Nothing, unless they open the reader with `?book3d=1`. That turns on a 3D book under the new reader's page on that device; `?book3d=0` turns it off again. It is off for everyone else.
+One thing: on the Bible's title page (any book with four editions or more) the edition list can now be pressed, and has the translations' full names. Otherwise nothing, unless they open the reader with `?book3d=1`. That turns on a 3D book under the new reader's page on that device; `?book3d=0` turns it off again. It is off for everyone else.
 
 New dependency: `three` (and `@types/three` for development). It is downloaded only on a device where the switch is on.
 
 ## Tests this changes
 
-1. **What a reader will notice:** nothing with the switch off.
+1. **What a reader will notice:** with the switch off, only the title page's edition list.
 2. **Existing checks that assert the old behaviour:** none change, and no check was edited. These cover the shared files this PR touches:
    - `check-new-reader-audio`, Compare S4: stay. The ribbon's markup is regrouped in the code; with the switch off the DOM is the same.
    - `check-new-reader-panels`, Compare S2: stay. The settings panel shows 3D rows only with the switch on.
