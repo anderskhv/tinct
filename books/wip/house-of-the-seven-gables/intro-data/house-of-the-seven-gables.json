@@ -1,0 +1,39 @@
+{
+  "id": "house-of-the-seven-gables",
+  "title": "The House of the Seven Gables",
+  "author": {
+    "name": "Nathaniel Hawthorne",
+    "years": "1804–1864",
+    "occupation": "American novelist and short-story writer",
+    "status": "draft",
+    "biography": "Born in Salem, Massachusetts, he descended from a judge in the 1692 witch trials, and added a w to the family name. He wrote this novel the year after The Scarlet Letter."
+  },
+  "hook": {
+    "status": "draft",
+    "text": "Can a family be freed from what its ancestors did?"
+  },
+  "preface": {
+    "status": "draft",
+    "paragraphs": [
+      "A Puritan colonel builds a seven-gabled mansion on land taken from a poor neighbor, who is hanged as a wizard and curses him. Two hundred years later, Hepzibah Pyncheon, the last of the family to live there, is too poor to stay unless she opens a shop.",
+      "Hawthorne calls this a romance, not a novel. He wants the freedom to let the marvelous touch the everyday, and he uses it to follow one question: does the wrong of one generation live on in the next?",
+      "A cheerful cousin, a radical lodger with a camera, a brother returned from long absence and a rich judge who resembles the portrait on the wall each press that question in a different way. The book is comic, eerie and humane, and it leaves the reader to decide what the curse really is."
+    ]
+  },
+  "orientation": {
+    "status": "draft",
+    "text": "Begin with the Preface, where Hawthorne explains what he means by a romance. The story proper opens two centuries earlier, with the building of the house."
+  },
+  "gallery": {
+    "sectionTitle": "Characters",
+    "expandLabel": "Explore the character gallery",
+    "characters": [
+      {"name": "Hepzibah Pyncheon", "role": "Last of the family in the house", "visibility": "featured", "body": "Elderly, near-sighted and proud, she opens a cent-shop because she has no other way to live. Her scowl frightens children, though she is kinder than she looks."},
+      {"name": "Clifford Pyncheon", "role": "Her brother", "visibility": "featured", "body": "Gentle and delicate, he returns after a long absence with his spirit weakened. He loves beauty and flinches at harshness."},
+      {"name": "Phœbe Pyncheon", "role": "A young cousin from the country", "visibility": "featured", "body": "Practical and cheerful, she arrives with a small bag and brightens the household."},
+      {"name": "Holgrave", "role": "A lodger and daguerreotypist", "visibility": "featured", "body": "A young man with many trades and strong views about property, he rents a room in one of the gables and takes portraits."},
+      {"name": "Judge Jaffrey Pyncheon", "role": "A prosperous cousin", "visibility": "featured", "body": "Affable and respected, he resembles the Colonel whose portrait hangs in the house."},
+      {"name": "Uncle Venner", "role": "A neighbor and odd-job man", "visibility": "standard", "body": "An old man in patched clothes who collects scraps and gives plain advice."}
+    ]
+  }
+}
