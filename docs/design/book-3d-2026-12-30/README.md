@@ -99,3 +99,14 @@ Try page: https://claude.ai/artifact/2DbempvJoVzaUVB9YN4MCg (private). It is the
 - **Overnight, on top:** twelve faults fixed on iPads, short and large windows (`CHECK-ON-DEVICES.md` is the check on real ones); the 3D code loads once the reader is ready; page pictures no longer pile up in memory; whatever fails, the flat reader is there at the same place; if the paper's picture is slow, a plain tone stands in instead of a black page.
 
 See [IMPLEMENTATION.md](IMPLEMENTATION.md) for how it ships.
+
+### Round 7: the last components (31 Dec 2026)
+- **Loading.** The 3D book is fetched with the reader; the flat one is never shown first (`book3dSeam.ts` `book3dWaits`, 6 s at most).
+- **Voice and notes on the leaf.** The word being read and the notes' marks are part of the page's picture, so they lift and turn with it. A click on a word moves the voice there.
+- **Player.** Compact speed tray; Talk's own icon; the top bar pauses, the × on the player closes it. The player lies over the table and the book stays still.
+- **Show-through.** Always the leaf's true other side, fainter, the same in the air and at rest; none where it is not known.
+- **Notes** can also be written in the margin at the fold. No black frame round the book after a key press.
+- **Cards** are production's paper without the tip, with the line to the passage in Scroll.
+- **Compare** lies on the 3D book. **Scroll** has only the pills, no band, and a tiny mark at both edges for each page of the book.
+- **The End.** The final note is written beside the closed book.
+- **Checked** in Chromium with software drawing: screenshots of each item, the reader's 488 unit tests, `verify-bundle`. The release checks in IMPLEMENTATION.md were last run on the code before this round and are to be rerun.
