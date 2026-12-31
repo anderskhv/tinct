@@ -10,6 +10,12 @@
 //   node scripts/ci-shards.mjs --against <ref>    also proves, against the job in <ref>'s verify.yml (split or not),
 //                                                 that the steps are the same ones in the same order: each old step
 //                                                 is here once, unchanged but for its part, and nothing was added
+//   node scripts/ci-shards.mjs --pack <N>         packs the steps into N parts by their measured minutes and writes
+//                                                 the parts into verify.yml (steps keep their place in the file)
+//
+// The parts are packed by time (TIMES: each step's median minutes in CI; a step not listed counts defaultMinutes).
+// No part may carry more than BUDGET minutes of checks, so a part ends in about BUDGET + 3 min (checkout, build,
+// browsers). A new step goes in the part with the fewest minutes; when no part has room, `--pack` with one part more.
 //
 // No dependencies (the app job runs the test from the repository root's scripts/): the workflow is read as text.
 import fs from 'node:fs'
@@ -19,6 +25,12 @@ import { fileURLToPath } from 'node:url'
 
 export const JOB = 'new-reader'
 export const WORKFLOW = '.github/workflows/verify.yml'
+export const TIMES = 'scripts/ci-shard-times.json'
+/**
+ * The most minutes of checks one part may carry: with 3 min of setup a part then ends within about 23 min (31 Dec
+ * 2026: packed at about 18, so every part still takes one new step of the default 2 min before a repack).
+ */
+export const BUDGET = 20
 
 /** Steps every part runs, by `name:` or `uses:`. Order in the file is order in every part. */
 export const SHARED = [
@@ -137,18 +149,89 @@ export function differences(oldText, newText, job = JOB) {
   return found
 }
 
+/** A step's minutes: its measured median, or the default for a step not measured yet. */
+export function minutesOf(label, times) {
+  return times.minutes[label] ?? times.defaultMinutes
+}
+
+/** The estimated minutes of checks in each part (shared steps are the setup every part has, and are not counted). */
+export function load(text, times, job = JOB) {
+  const { steps, shards } = readJob(text, job)
+  const total = new Map(shards.map(shard => [shard, 0]))
+  for (const step of steps) if (step.shard !== null && total.has(step.shard)) total.set(step.shard, total.get(step.shard) + minutesOf(step.label, times))
+  return total
+}
+
+/** Every part over BUDGET (an empty list: the parts are balanced enough). */
+export function overBudget(text, times, job = JOB, budget = BUDGET) {
+  const found = []
+  const total = load(text, times, job)
+  const lightest = [...total].reduce((low, part) => (part[1] < low[1] ? part : low))
+  for (const [shard, minutes] of total) {
+    if (minutes > budget) found.push(`part ${shard} carries ${minutes.toFixed(1)} min of checks, over the ${budget} min budget: ${lightest[1] < budget ? `move a step to part ${lightest[0]} (${lightest[1].toFixed(1)} min), or ` : ''}run \`node scripts/ci-shards.mjs --pack ${total.size}\` (${total.size + 1} if a part is still over)`)
+  }
+  return found
+}
+
+/**
+ * The steps packed into `parts` parts by time: longest first, each onto the part with the fewest minutes so far
+ * (ties: the earlier step, the lower part). Returns label -> part for every step that is not shared.
+ */
+export function pack(text, times, parts, job = JOB) {
+  const own = readJob(text, job).steps.map((step, at) => ({ step, at })).filter(({ step }) => !SHARED.includes(step.label))
+  const order = own.map(({ step, at }) => ({ label: step.label, at, minutes: minutesOf(step.label, times) })).sort((a, b) => b.minutes - a.minutes || a.at - b.at)
+  const totals = Array.from({ length: parts }, () => 0)
+  const assignment = new Map()
+  for (const item of order) {
+    let best = 0
+    for (let i = 1; i < parts; i++) if (totals[i] < totals[best]) best = i
+    totals[best] += item.minutes
+    assignment.set(item.label, best + 1)
+  }
+  return assignment
+}
+
+/** The workflow with the job's parts as `assignment` says, its matrix 1..parts, and the names that count the parts. */
+export function rewrite(text, assignment, parts, job = JOB) {
+  const lines = text.split('\n')
+  const start = lines.indexOf(`  ${job}:`)
+  let end = lines.findIndex((line, i) => i > start && /^  [A-Za-z0-9_-]+:\s*$/.test(line))
+  if (end < 0) end = lines.length
+  let label = null
+  for (let i = start; i < end; i++) {
+    const line = lines[i]
+    const first = line.match(/^      - (name|uses): (.*)$/)
+    if (first) { label = first[2].replace(/^'(.*)'$/, '$1'); continue }
+    if (/^        shard: \[[0-9, ]+\]\s*$/.test(line)) lines[i] = `        shard: [${Array.from({ length: parts }, (_, k) => k + 1).join(', ')}]`
+    else if (/^    name: .*\(\$\{\{ matrix\.shard \}\}\/\d+\)$/.test(line)) lines[i] = line.replace(/\/\d+\)$/, `/${parts})`)
+    else if (/^\s+name: .*\$\{\{ matrix\.shard \}\}of\d+$/.test(line)) lines[i] = line.replace(/of\d+$/, `of${parts}`)
+    else if (/^        if: .*matrix\.shard == \d+ \}\}$/.test(line) && assignment.has(label)) lines[i] = line.replace(/matrix\.shard == \d+ \}\}$/, `matrix.shard == ${assignment.get(label)} }}`)
+  }
+  return lines.join('\n')
+}
+
 function main() {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-  const text = fs.readFileSync(path.join(root, WORKFLOW), 'utf8')
+  const times = JSON.parse(fs.readFileSync(path.join(root, TIMES), 'utf8'))
+  let text = fs.readFileSync(path.join(root, WORKFLOW), 'utf8')
+  const packAt = process.argv.indexOf('--pack')
+  if (packAt >= 0) {
+    const parts = Number(process.argv[packAt + 1])
+    if (!(Number.isInteger(parts) && parts >= 1)) { console.error('--pack needs a number of parts'); process.exit(2) }
+    text = rewrite(text, pack(text, times, parts), parts)
+    fs.writeFileSync(path.join(root, WORKFLOW), text)
+    console.log(`wrote ${parts} parts into ${WORKFLOW}\n`)
+  }
   const { steps, shards } = readJob(text)
+  const minutes = load(text, times)
   const shared = steps.filter(step => SHARED.includes(step.label))
   console.log(`${JOB}: ${steps.length} steps, ${shards.length} parts; ${shared.length} steps in every part: ${shared.map(step => step.label).join('; ')}`)
   for (const shard of shards) {
     const own = steps.filter(step => step.shard === shard)
-    console.log(`\npart ${shard}/${shards.length}: ${own.length} steps of its own`)
-    for (const step of own) console.log(`  ${step.label}`)
+    console.log(`\npart ${shard}/${shards.length}: ${own.length} steps of its own, about ${minutes.get(shard).toFixed(1)} min of checks`)
+    for (const step of own) console.log(`  ${minutesOf(step.label, times).toFixed(1).padStart(4)}  ${step.label}`)
   }
-  const found = problems(text)
+  const found = [...problems(text), ...overBudget(text, times)]
   const at = process.argv.indexOf('--against')
   if (at >= 0) {
     const ref = process.argv[at + 1]
@@ -166,7 +249,7 @@ function main() {
     for (const line of found) console.error(`PROBLEM ${line}`)
     process.exit(1)
   }
-  console.log('\nevery step is in exactly one part, or in every part by name.')
+  console.log(`\nevery step is in exactly one part, or in every part by name; no part over ${BUDGET} min of checks.`)
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main()

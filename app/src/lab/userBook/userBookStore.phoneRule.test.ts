@@ -13,7 +13,8 @@ import { ADDBOOK_SCRIPT_TAG, addbookScriptTag, convertPdf } from './pdfEdition'
 import { pdfFixtures } from '../../../../addbooks/web/test/make-pdf.mjs'
 import { fakeIndexedDb } from './fakeIndexedDb.test-helpers'
 import { openUserBook } from './userBookStore'
-import { applyPhoneOpenRule, keptPdfPrimerKind, pdfEditionChoice, pdfEditionUntold } from './pdfEditions'
+import { PDF_FIDELITY_BY, PDF_FIDELITY_LINE, applyPhoneOpenRule, keptPdfPrimerKind, pdfEditionChoice, pdfEditionUntold, writePdfEditionChoice } from './pdfEditions'
+import { PDF_FIDELITY_FLOOR } from './pdfFidelityFloor'
 
 const OWNER = 'owner-1'
 const HEX = 'cd'.repeat(12)
@@ -112,6 +113,72 @@ describe("the phone's open rule in the Tinct reader", () => {
     localStorage.setItem(`tinct-addbook:edition:${HEX}`, '"text"')
     expect((await openUserBook(HEX, { owner: OWNER, convert: converter() })).ok).toBe(true)
     expect(kept()).toEqual({ phone: null, edition: 'text', rule: null })
+  })
+
+  it('scores the conversion and keeps the score with the book, not its passages', async () => {
+    keep('prose_book.pdf')
+    expect((await openUserBook(HEX, { owner: OWNER, convert: converter() })).ok).toBe(true)
+    const fidelity = records.get(`pdf:${HEX}`)!.fidelity as Record<string, number>
+    expect(Object.keys(fidelity).sort()).toEqual(['bodyWords', 'coverage', 'dropped', 'duplicated', 'extra', 'moved', 'score', 'version'])
+    expect(fidelity.score).toBeGreaterThanOrEqual(PDF_FIDELITY_FLOOR)
+  })
+
+  describe('the fidelity guard (Anders, 31 Dec 2026)', () => {
+    // The converter's own text, scored as one that kept too few of the PDF's words.
+    const poor = (score: number) => vi.fn(async (bytes: ArrayBuffer, options: Record<string, unknown>) => {
+      const made = await convertPdf(bytes, { ...options, engine, crops: false } as never)
+      return { ...made, fidelity: { ...made.fidelity!, score } }
+    })
+
+    it('keeps a phone on the pages of a PDF whose Tinct text scores under the floor, marked for the viewer', async () => {
+      keep('prose_book.pdf')
+      const convert = poor(PDF_FIDELITY_FLOOR - 0.01)
+      // Held: on to its pages, marked so the page that opens them says why.
+      expect(await openUserBook(HEX, { owner: OWNER, convert })).toMatchObject({ ok: false, reason: 'pages', held: 'fidelity' })
+      expect(kept()).toEqual({ phone: { edition: 'pages', kind: 'narrative', by: PDF_FIDELITY_BY, v: 1 }, edition: 'pages', rule: 2 })
+      // The text is kept for the reader's own choice, and the next open goes to the pages at once.
+      expect(records.get(`pdf:${HEX}`)!.edition).toBeTruthy()
+      const again = await openUserBook(HEX, { owner: OWNER, convert })
+      expect(again).toMatchObject({ ok: false, reason: 'pages' })
+      expect(again).not.toHaveProperty('held')
+      expect(convert).toHaveBeenCalledTimes(1)
+      // "Convert to Tinct typeset": the reader's own choice replaces the guard's default and opens the text.
+      writePdfEditionChoice(HEX, 'text')
+      expect((await openUserBook(HEX, { owner: OWNER, convert })).ok).toBe(true)
+    })
+
+    it('opens a conversion at the floor as before', async () => {
+      keep('prose_book.pdf')
+      expect((await openUserBook(HEX, { owner: OWNER, convert: poor(PDF_FIDELITY_FLOOR) })).ok).toBe(true)
+      expect(kept().phone).toEqual({ edition: 'text', kind: 'narrative', by: 'text', v: 1 })
+    })
+
+    it('never overrides the reader’s own choice of the Tinct text', async () => {
+      keep('prose_book.pdf')
+      localStorage.setItem(`tinct-addbook:edition:${HEX}`, '"text"')
+      expect((await openUserBook(HEX, { owner: OWNER, convert: poor(0.3) })).ok).toBe(true)
+      expect(kept()).toEqual({ phone: null, edition: 'text', rule: null })
+    })
+
+    it('leaves the desktop as it is (its pages by default already)', async () => {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1440 })
+      keep('prose_book.pdf')
+      localStorage.setItem(`tinct-addbook:edition:${HEX}`, '"text"')
+      expect((await openUserBook(HEX, { owner: OWNER, convert: poor(0.3) })).ok).toBe(true)
+      expect(kept()).toEqual({ phone: null, edition: 'text', rule: null })
+    })
+
+    it('is kept by the viewer as the phone’s default, said once in one line', () => {
+      // reader.js phoneKind keeps the guard's pages rather than telling the kind again, and says why once.
+      expect(READER).toContain(`const FIDELITY_BY = '${PDF_FIDELITY_BY}';`)
+      expect(READER).toContain("if (auto?.v === KIND_V && auto.by === FIDELITY_BY && auto.edition === 'pages') {")
+      expect(READER).toContain("if (!store.get('fidelity-told:' + hex)) { store.set('fidelity-told:' + hex, 1); toast(FIDELITY_LINE, { hold: true }) }")
+      expect(READER).toContain(`const FIDELITY_LINE = '${PDF_FIDELITY_LINE}';`)
+      // The guard's own phoneKind branch comes before the kind is told again, after the reader's own choice.
+      const phoneKind = READER.slice(READER.indexOf('async function phoneKind('), READER.indexOf('async function deskKind('))
+      expect(phoneKind.indexOf('if (ownEdition()) return;')).toBeLessThan(phoneKind.indexOf('auto.by === FIDELITY_BY'))
+      expect(phoneKind.indexOf('auto.by === FIDELITY_BY')).toBeLessThan(phoneKind.indexOf('RL.phoneEdition('))
+    })
   })
 
   it('writes exactly the keys and values reader.js phoneKind and openKind write', () => {

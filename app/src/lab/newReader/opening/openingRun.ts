@@ -31,6 +31,7 @@ import { manualClock } from '../delight/clock'
 import { phoneScene, primePhoneShelf, type PhoneScene } from './phoneOpening'
 import { LEATHER_QUERY, uprightTablet } from '../realism/leatherQuery'
 import { openingTwo } from './openingTwo'
+import { readerFrameShown } from '../../readerFrame'
 import { scrollFlight, type ScrollFlight, type CoverInset } from './scrollFlight'
 import { SCROLL_OPEN, SCROLL_OPEN_READY, startAfterTip, type ScrollOpen } from './scrollHandOver'
 import {
@@ -1132,9 +1133,13 @@ function runOpening(record: OpeningRecord, options: { reduced: boolean; phone: (
       const { ms: near, tail } = fly ?? OPENING_FLIGHT, total = near + tail
       // All but there, and the reader is ready: the last few pixels at once, and the cover opens in the same movement.
       // Not ready yet: the last few pixels slowly, the book settling onto the table while the reader is made.
+      // Either only once this page is the one seen: in the library's frame, until the library shows it, the library's copy
+      // of the flight is on screen and plays on at its own speed, and this copy keeps the same time, or the book jumps
+      // back where the frame comes up (check-new-reader-frame.mjs "on a page that stalls", iPad, 31 Dec 2026).
       const arrive = () => {
         if (done || flown[0].playState !== 'running') return
         const at = Number(flown[0].currentTime ?? 0)
+        if (!readerFrameShown()) { requestAnimationFrame(arrive); return }
         if (at >= near && !readyHandled && !settlingIn) {
           settlingIn = true
           for (const track of flown) track.updatePlaybackRate(LATE_TAIL_RATE)

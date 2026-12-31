@@ -22,6 +22,9 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const dist = path.resolve(process.env.NEW_READER_DIST || path.join(here, '..', 'dist'))
 const { origin, close } = await serveDist(dist)
 const USER = '11111111-1111-4111-8111-111111111111', sleep = ms => new Promise(done => setTimeout(done, ms))
+/** Waits on a condition, not a clock (31 Dec 2026: fixed sleeps judged a busy runner's late step as a wrong one). On a
+ * timeout it returns false and the assertion after it reports what it found. */
+const until = async (test, timeout = 20000) => { for (const end = Date.now() + timeout; Date.now() < end; await sleep(100)) if (await test()) return true; return false }
 const ref = fs.readdirSync(path.join(dist, 'assets')).filter(file => file.endsWith('.js')).map(file => /https:\/\/([a-z0-9]+)\.supabase\.co/.exec(fs.readFileSync(path.join(dist, 'assets', file), 'utf8'))?.[1]).find(Boolean)
 const only = (process.env.VOICE_ONLY || 'tab,alone').split(',')
 let failures = 0
@@ -66,7 +69,7 @@ function silentPlayer() {
         this.currentTime = Math.min(this.duration, this.currentTime + 0.1 * this.playbackRate * (window.__rate || 1))
         this.dispatchEvent(new Event('timeupdate'))
         if (this.currentTime < this.duration) return
-        clearInterval(this.clock); this.paused = this.ended = true
+        clearInterval(this.clock); this.paused = this.ended = true; window.__ended = [...(window.__ended || []), this.url]
         this.dispatchEvent(new Event('pause')); this.dispatchEvent(new Event('ended'))
       }, 100)
       queueMicrotask(() => { this.dispatchEvent(new Event('play')); this.dispatchEvent(new Event('playing')) })
@@ -83,7 +86,7 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
   const browser = await playwright[engine].launch()
   for (const name of only) {
     const context = await readerContext(browser, origin, { scale: 1, viewport: { width: 1440, height: 900 } }), label = `${engine} ${name}`
-    const account = { books: {}, recentChapters: {}, finished: {}, hidden: {}, updatedAt: 0 }, sent = []
+    const account = { books: {}, recentChapters: {}, finished: {}, hidden: {}, updatedAt: 0 }, sent = [], read = { account: 0 }
     const user = { id: USER, email: 'fixture@example.invalid', aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {} }
     await context.route(url => url.hostname.endsWith('.supabase.co'), route => route.fulfill({ json: new URL(route.request().url()).pathname.startsWith('/auth/') ? user : [] }))
     await context.route(url => url.origin === origin && url.pathname === '/fixture', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>fixture</title>' }))
@@ -92,6 +95,7 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
         for (const [id, at] of Object.entries(route.request().postDataJSON().books ?? {})) { sent.push(at.sequentialChapter); if (!(account.books[id]?.updatedAt > at.updatedAt)) account.books[id] = at }
       }
       await route.fulfill({ json: account }).catch(() => {})
+      if (route.request().method() === 'GET') read.account += 1
     })
     await context.addInitScript(silentPlayer)
     await context.route(url => url.origin === origin && url.pathname.startsWith('/api/narration/'), route => /\/(voices|ensure)$/.test(new URL(route.request().url()).pathname) ? route.fulfill({ json: route.request().url().endsWith('/voices')
@@ -106,27 +110,41 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
         localStorage.setItem('tinct-lab-position', JSON.stringify({ books: { frankenstein: at }, recentChapters: {}, finished: {}, owner: USER, hidden: {}, lastSettledBookId: 'frankenstein', lastSettledAt: at.updatedAt, updatedAt: at.updatedAt, deviceId: 'here' }))
       }, { ref, USER, at: pin(1, 12, 0, 600000, 'here', 1) })
       await tab.goto(`${origin}/reader?sharedReader=1&newReader=1&view=two-page&layout=desktop`)
-      await readerReady(tab); await sleep(3000)
+      // Settled: the account's place has been read and the stored place is the page shown.
+      await readerReady(tab); await until(async () => read.account > 0 && (await look(tab)).shown === '1:12:0')
       await tab.evaluate(() => { window.__rate = 0.05 }); await tab.mouse.move(710, 4); await tab.click('[data-testid="nr-header-play"]')
-      await tab.waitForFunction(() => window.__spoken?.length > 0); await sleep(1500)
+      // The voice is playing: its first chunk has started and the ribbon's button says so.
+      await tab.waitForFunction(() => window.__spoken?.length > 0 && document.querySelector('[data-testid="nr-ribbon-play"]')?.getAttribute('aria-pressed') === 'true')
+      // Chapter 1's last chunk: the voice has reached its chapter's end once that one has ended.
+      const last = chapterFiles.readChapter(dist, 'frankenstein-modern-en', 1).paragraphs.length - 1
+      const endedChapter = () => tab.evaluate(last => (window.__ended || []).some(url => new RegExp(`fixture=1-${last}-`).test(url)), last)
       if (name === 'tab') {
         // Another tab reads on to chapter 23 in the original and stores it. This tab is not brought back: no focus.
         const newer = pin(23, 3, 2, 0, 'other-tab', 9, 'original-en')
         account.books.frankenstein = newer; sent.length = 0
+        await tab.evaluate(() => { window.__heard = 0; addEventListener('storage', event => { if (event.key === 'tinct-lab-position') window.__heard += 1 }) })
         const beside = await context.newPage(); await beside.goto(`${origin}/fixture`)
         await beside.evaluate(at => { const all = JSON.parse(localStorage.getItem('tinct-lab-position')); all.books.frankenstein = at; all.updatedAt = all.lastSettledAt = at.updatedAt; localStorage.setItem('tinct-lab-position', JSON.stringify(all)) }, newer)
-        await sleep(500)
-        // The voice reaches the end of chapter 1.
-        await tab.evaluate(() => { window.__rate = 40 }); await sleep(6000)
+        // This tab has heard of the newer place (the storage event the reader listens for).
+        await tab.waitForFunction(() => window.__heard > 0)
+        // The voice reaches the end of chapter 1; then either outcome: the newer place shown, or chapter 2 heard or saved.
+        await tab.evaluate(() => { window.__rate = 40 })
+        await until(async () => await endedChapter() && ((await look(tab)).shown === '23:3:2' || (await spokenChapters(tab)).includes('2') || sent.some(chapter => chapter !== 23)))
         const ended = await look(tab), spoken = await spokenChapters(tab)
         say(spoken.join() === '1' && ended.saved === '23:3:2' && sent.every(chapter => chapter === 23) && account.books.frankenstein.sequentialChapter === 23,
           `${label}: the voice stops at its chapter's end and saves nothing over the newer place`, { ended, spoken, sent, account: account.books.frankenstein })
-        await sleep(2000); const shown = await look(tab)
-        say(shown.shown === '23:3:2' && shown.saved === '23:3:2' && !shown.finding && !errors.length, `${label}: the newer place is shown`, { shown, errors })
-        await tab.keyboard.press('ArrowRight'); await sleep(2500); const on = await look(tab)
+        // Shown, and the reader ready there (chapter 23's pages laid out): a key pressed before that has no page to turn to.
+        const readyHere = () => tab.evaluate(() => document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady === 'true')
+        await until(async () => { const now = await look(tab); return now.shown === '23:3:2' && now.saved === '23:3:2' && !now.finding && await readyHere() })
+        const shown = await look(tab)
+        say(shown.shown === '23:3:2' && shown.saved === '23:3:2' && !shown.finding && sent.every(chapter => chapter === 23) && !errors.length, `${label}: the newer place is shown`, { shown, sent, errors })
+        await tab.keyboard.press('ArrowRight')
+        await until(async () => { const now = await look(tab); return now.shown !== shown.shown && now.saved === now.shown })
+        const on = await look(tab)
         say(on.shown !== shown.shown && /^23:/.test(on.shown) && on.saved === on.shown && !errors.length, `${label}: read on from there, and that is saved`, { on, errors })
       } else {
-        await tab.evaluate(() => { window.__rate = 40 }); await sleep(8000)
+        await tab.evaluate(() => { window.__rate = 40 })
+        await until(async () => { const now = await look(tab); return /^2:/.test(now.shown) && /^2:/.test(now.saved || '') && (await spokenChapters(tab)).includes('2') && sent.includes(2) })
         const on = await look(tab), spoken = await spokenChapters(tab)
         say(/^2:/.test(on.shown) && /^2:/.test(on.saved || '') && spoken.includes('2') && sent.includes(2) && !errors.length, `${label}: the voice reads on into chapter 2, and that is saved`, { on, spoken, sent, errors })
       }

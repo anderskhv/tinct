@@ -65,6 +65,12 @@ for (const [name, engine, options] of CASES) {
   }
   const turn = async (page, times) => { for (let i = 0; i < times; i += 1) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(850) } }
   try {
+    // One untimed opening first, in a context of its own (its own storage and cache): the timed flight below is not this
+    // browser's first reader load on the runner. Run first in its CI part (verify in 14 parts, 31 Dec 2026), WebKit came
+    // to the timed flight cold, with no WebKit check before it, and drew no frame for up to 3.4 s while the book flew
+    // (2 frames seen; 3 to 7 when an iPad opening check had run before it). The assertions below are unchanged.
+    const warm = await fresh()
+    await warm.goto(`${BASE}/library?${ON}`); await library(warm); await open(warm); await warm.context().close()
     const page = await fresh()
     await page.goto(`${BASE}/library?${ON}`); await library(page); await page.waitForTimeout(1200)
     const title = await page.title()
@@ -147,16 +153,23 @@ for (const [name, engine, options] of CASES) {
     await stalled.goto(`${BASE}/library?${ON}`); await library(stalled); await stalled.waitForTimeout(1200)
     await stalled.evaluate(() => {
       window.__apart = []
-      // Its place in the flight (book-flight.js FLIGHT), by the clock both pages share: over, it lies still at the end,
-      // which is where a reader that comes late takes it up.
-      const at = (book, origin) => { const track = book?.getAnimations()[0]; return track?.startTime == null ? null : Math.min(1219, performance.timeOrigin + performance.now() - track.startTime - origin) }
+      // Its place in the flight (book-flight.js FLIGHT), by the clock both pages share and at its own speed (a track whose
+      // speed changes is given a new start, and a place read at speed 1 then stood at the end while the book was 0.2 s
+      // short of it, 31 Dec 2026): over, it lies still at the end, which is where a reader that comes late takes it up.
+      const at = (book, origin) => { const track = book?.getAnimations()[0]; return track?.startTime == null ? null : Math.min(1219, (performance.timeOrigin + performance.now() - track.startTime - origin) * track.playbackRate) }
+      // Compared while the library's half is the one seen, up to the frame that shows the reader's: after that the
+      // library's half is covered (the reader's page is opaque; gone 0.12 s later, reader-frame.js), and the reader's may
+      // settle at its own pace. So the frame is looked at before each sample (31 Dec 2026, release r9: looked at after it,
+      // a sample one stalled frame past the hand-over compared the covered half with a reader already at 0.4×, 66 ms).
+      let handed = false
       addEventListener('pointerdown', () => {
         const from = performance.now()
         const step = () => {
           const began = performance.now(); while (began - from < 900 && performance.now() - began < 110);
           const view = document.querySelector('[data-tinct-reader]')?.contentWindow
           const here = at(document.querySelector('.nr-opening')?.lastElementChild, performance.timeOrigin), there = view && at(view.document.querySelector('.flybook'), view.performance.timeOrigin)
-          if (here != null && there != null) window.__apart.push(Math.round(Math.abs(here - there)))
+          if (view && getComputedStyle(document.querySelector('[data-tinct-reader]')).opacity === '1') handed = true
+          if (here != null && there != null && !handed) window.__apart.push(Math.round(Math.abs(here - there)))
           if (performance.now() - from < 8000) requestAnimationFrame(step)
         }
         requestAnimationFrame(step)

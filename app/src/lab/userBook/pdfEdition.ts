@@ -13,6 +13,7 @@ import { normalizeChapterTitle } from '../../../public/lab/chapter-title.js'
 import type { UserBookEdition } from './userEdition'
 import type { UserBookImage } from './epubEdition'
 import type { PdfLayoutDefault } from './pdfEditions'
+import { layerLines, pdfFidelity, type FidelityReport, type LayerItem, type LayerLine } from './pdfFidelity'
 
 /**
  * The cache tag of Add a book's scripts: the build version (as readerBoot's
@@ -67,7 +68,7 @@ interface Engine {
   pdfjs: { getDocument: (options: unknown) => { promise: Promise<PdfDocument> }; GlobalWorkerOptions: { workerSrc: string }; Util?: { transform: (a: number[], b: number[]) => number[] } }
   scan: { current: (scan: unknown) => boolean; scan: (pdf: PdfDocument, options: { fileName: string; live?: () => boolean }) => Promise<PdfScan | null> }
   text: {
-    convert: (pdf: PdfDocument, options: { rules?: number; scan: PdfScan; regions?: RegionsOf; pixels?: unknown; onProgress?: (done: number, total: number) => void }) => Promise<UserBookEdition | null>
+    convert: (pdf: PdfDocument, options: { rules?: number; scan: PdfScan; items?: (n: number) => Promise<unknown[]>; regions?: RegionsOf; pixels?: unknown; onProgress?: (done: number, total: number) => void }) => Promise<UserBookEdition | null>
     /** A scan's drop caps drawn from the page (pdf-text.js drawnPixels), read as letters; null without a document. */
     drawnPixels?: (pdf: PdfDocument) => unknown
   }
@@ -197,6 +198,11 @@ export interface ConvertedPdf {
    * rule opens it in (phoneEdition). Absent when the rule's scripts did not load or the PDF has no text.
    */
   phone?: { kind: string; by: string; edition: 'text' | 'pages' }
+  /**
+   * The Tinct text's word fidelity to the PDF's own text layer (pdfFidelity.ts): every body word kept, once, in
+   * order. Absent without a text, or when the check could not run.
+   */
+  fidelity?: FidelityReport
 }
 
 /** A PDF page's text as the viewer reads it (reader.js textOf: reading-order.js, else the items joined). */
@@ -234,7 +240,18 @@ export async function convertPdf(bytes: ArrayBuffer, options: { rules?: number; 
     const scan = kept ?? houseStyledScan(scanned)
     const images = new Map<string, UserBookImage>()
     const regions = options.crops !== false ? cropper(engine, images, options.crops || deviceCrops()) : null
-    const edition = scan.textPages > 0 ? await engine.text.convert(pdf, { rules: options.rules, scan, ...(regions ? { regions } : {}), pixels: options.crops !== false ? engine.text.drawnPixels?.(pdf) ?? null : null, onProgress: (done, total) => options.onProgress?.({ stage: 'text', done, total }) }) : null
+    // Each page's text layer, read once for the converter and kept in lines (not its items) for the fidelity check.
+    const layer: LayerLine[][] = []
+    const items = async (n: number): Promise<unknown[]> => {
+      const page = await (pdf as PdfDocument & { getPage: (n: number) => Promise<{ view: number[]; getTextContent: () => Promise<{ items: LayerItem[] }> }> }).getPage(n)
+      const list = (await page.getTextContent()).items
+      try { layer[n - 1] = layerLines({ n, view: page.view, items: list }) } catch { layer[n - 1] = [] }
+      return list
+    }
+    const edition = scan.textPages > 0 ? await engine.text.convert(pdf, { rules: options.rules, scan, items, ...(regions ? { regions } : {}), pixels: options.crops !== false ? engine.text.drawnPixels?.(pdf) ?? null : null, onProgress: (done, total) => options.onProgress?.({ stage: 'text', done, total }) }) : null
+    // Scored once the whole text is made; a check that fails leaves the conversion as it is.
+    let fidelity: FidelityReport | undefined
+    if (edition) { try { fidelity = pdfFidelity(Array.from({ length: pdf.numPages }, (_, i) => layer[i] ?? []), edition) } catch { fidelity = undefined } }
     // The phone's rule reads a few pages' text while the last crops are drawn.
     const telling = options.phoneKind && edition ? phoneKindOf(pdf, engine, scan, engine.layout ? options.phoneKind.primer(engine.layout.KINDS) : null).catch(() => undefined) : undefined
     // Its crops, drawn while the converter read on: a text naming one that could not be drawn has its picture missing.
@@ -244,7 +261,7 @@ export async function convertPdf(bytes: ArrayBuffer, options: { rules?: number; 
     const named = new Set((edition?.chapters ?? []).flatMap(chapter => (chapter.figures ?? []).map(figure => figure.id)))
     for (const id of [...images.keys()]) if (!named.has(id)) images.delete(id)
     const phone = await telling
-    return { edition, scan, fresh: !kept, images, ...(phone ? { phone } : {}) }
+    return { edition, scan, fresh: !kept, images, ...(phone ? { phone } : {}), ...(fidelity ? { fidelity } : {}) }
   } finally {
     await pdf.destroy().catch(() => {})
   }

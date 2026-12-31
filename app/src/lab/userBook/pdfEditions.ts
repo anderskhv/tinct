@@ -97,6 +97,12 @@ export function pdfEditionChoice(hex: string, layoutDefault?: PdfLayoutDefault |
   return null
 }
 
+/** The reader's own edition choice for the PDF on this device ("Convert to Tinct typeset", "Original PDF"), never a kept default; null when none. */
+export function pdfOwnEditionChoice(hex: string, read: Read = localRead): PdfEditionChoice | null {
+  const stored = storedChoice(hex, read)
+  return stored && stored !== keptDefault(DEVICE_DEFAULT_PREFIXES[0], hex, read) && stored !== keptDefault(DEVICE_DEFAULT_PREFIXES[1], hex, read) ? stored : null
+}
+
 /** The open rule's version (reader.js OPEN_RULE): 2, since the desktop's rule of 16 Oct 2026 (its pages since 19 Oct, prose too). */
 export const PDF_OPEN_RULE = 2
 export const PDF_OPEN_RULE_PREFIX = 'tinct-addbook:open-rule:'
@@ -150,6 +156,19 @@ export function applyPhoneOpenRule(hex: string, phone: { kind: string; by: strin
   write(PDF_EDITION_PREFIX + hex, JSON.stringify(phone.edition))
   write(PDF_OPEN_RULE_PREFIX + hex, JSON.stringify(PDF_OPEN_RULE))
   return phone.edition
+}
+
+/**
+ * The fidelity guard (pdfFidelity.ts, Anders, 31 Dec 2026): a PDF whose Tinct text keeps too few of its own words
+ * (belowFidelityFloor) is not opened as that text by default. Kept as the phone's default, its pages, marked `by:
+ * 'fidelity'` so Add a book's viewer keeps it too (reader.js phoneKind) and says why once; the reader's own choice
+ * ("Convert to Tinct typeset") replaces it, as any kept default.
+ */
+export const PDF_FIDELITY_BY = 'fidelity'
+/** What a held PDF says, once, as it opens in its pages (also reader.js FIDELITY_LINE). */
+export const PDF_FIDELITY_LINE = 'This PDF’s text didn’t convert cleanly, so it opens as Original PDF.'
+export function holdPdfOnPages(hex: string, kind: string | null | undefined, write?: (key: string, value: string) => void): PdfEditionChoice {
+  return applyPhoneOpenRule(hex, { kind: kind || 'other', by: PDF_FIDELITY_BY, edition: 'pages' }, write)
 }
 
 export function writePdfEditionChoice(hex: string, choice: PdfEditionChoice): void {

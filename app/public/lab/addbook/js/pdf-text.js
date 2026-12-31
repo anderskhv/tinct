@@ -62,7 +62,11 @@
   // book's compounds kept (staleHyphens); a contents of "Part One" and "Chapter 1" labels gives the chapters and parts
   // and leaves the text (labelContents); a dedication page before the first chapter is a section of its own, "Dedication",
   // its name, greeting and signature set as lines (leadPages).
-  const PDF_TEXT_CONVERTER = 11;
+  // 12 (31 Dec 2026): a browser's line-end hyphen (U+2010, "pub‐" | "lic") and a word in capitals broken at a line's end
+  // ("SO-" | "TOMAYOR") are joined by the rule of 11, compounds kept (joinDash); a line set in synthetic italic is text
+  // (pdf-scan.js textRows `shear`); a line repeated inside the page but not from page to page, a letter's heading, is
+  // text, not a running head (pdf-scan.js furniture `runs`).
+  const PDF_TEXT_CONVERTER = 12;
   const CHAPTER_PAGES = 20;
   const S = () => global.TinctPdfScan;
 
@@ -114,7 +118,7 @@
   // keep(p, r): a row that stays text whatever else (a chapter's title inside a figure's crop).
   function documentLines(pages, title = '', keep = () => false, rules = PDF_TEXT_CONVERTER) {
     const api = S();
-    const isFurniture = api.furniture(pages, title);
+    const isFurniture = api.furniture(pages, title, { runs: rules >= 12 });
     // Where running heads and feet are set (the line, its size), from those found repeating:
     // a head that changes from chapter to chapter, set in the same place, is one too. The slot is exact: a looser one
     // (31 Oct 2026, tried) let one line wrongly called furniture take the first or last line of every page of Pride and Prejudice.
@@ -375,9 +379,29 @@
   const bang = (text, ocr) => !ocr ? text : text.replace(/(\p{Ll}) (1|(?<=\p{L}{3} )[lV])(?= [\p{Lu}"“‘'])/gu, (m, w, mark, at, s) => COUNTED.test(s.slice(0, at + w.length)) ? m : w + MARK[mark])
     .replace(/(?<=\p{L})\^+(?=\p{L})/gu, '').replace(/(^|\s)[^\s\p{L}\p{N}]*\^[^\s\p{L}\p{N}]*(?=\s|$)/gu, '$1').replace(/\s{2,}/g, ' ').trim();
   const bangEnd = (text, next) => /\p{Ll} 1$|\p{L}{2}\p{Ll} [lV]$/u.test(text) && /^[\p{Lu}"“‘']/u.test(next) && !COUNTED.test(text.slice(0, -2)) ? text.slice(0, -2) + MARK[text.slice(-1)] : text;
+  // Converter 12 (`hyphenated.dash`: the compounds the book prints inside its lines, with either hyphen, lower case and
+  // with "-"; `hyphenated.lineEnd` in an English text: staleHyphens' judge, the book's own words and the English
+  // patterns). A browser prints the hyphen it breaks a word with as U+2010 ("pub‐" | "lic"), which was left with a space
+  // after it: it is joined, and kept only in a compound the book prints inside a line too ("home‐made" beside
+  // "home-made"). A compound's own hyphen is U+002D, so the book's words decide, not whether both halves are words
+  // ("ex‐plained", "con‐sent"). A word in capitals broken at a line's end ("SO-" | "TOMAYOR," a court's small capitals)
+  // is judged as a hyphen left inside a line (rule 11), and a compound in capitals is kept without a space ("NORTH-WEST").
+  function joinDash(text, next, hyphenated) {
+    const soft = text.match(/(\p{L}+)‐$/u);
+    if (soft && /^\p{Ll}/u.test(next)) {
+      const rest = next.match(/^\p{L}+/u)[0];
+      return hyphenated.dash.has((soft[1] + '-' + rest).toLowerCase()) ? text + next : text.slice(0, -1) + next;
+    }
+    const judge = hyphenated.lineEnd;
+    const caps = judge && text.match(/(?<![\p{L}\p{N}\-‐])(\p{Lu}{2,})[-‐]$/u);
+    const restCaps = caps && next.match(/^(\p{Lu}{2,})(?![\p{Ll}\p{N}\-‐])/u);
+    if (restCaps) return judge(caps[1].toLowerCase(), restCaps[1].toLowerCase()) ? text.slice(0, -1) + next : text + next;
+    return null;
+  }
   function joinLine(text, next, hyphenated, ocr = false) {
     if (ocr) text = bangEnd(text, next);
     if (/\p{L}­$/u.test(text) && /^\p{L}/u.test(next)) return text.slice(0, -1) + next;
+    if (hyphenated.dash) { const joined = joinDash(text, next, hyphenated); if (joined !== null) return joined }
     const broken = text.match(/(\p{L}+)-$/u);
     if (broken && /^\p{Ll}/u.test(next)) {
       const rest = next.match(/^\p{L}+/u)[0];
@@ -493,7 +517,7 @@
     let all = 0, stale = 0;
     for (const text of texts) for (const m of String(text).matchAll(INLINE_HYPHEN)) { all++; if (judge(m[1], m[2]).sure) stale++ }
     const on = stale >= 5 && stale >= all * 0.3;
-    return { on, found: all, stale, fix: text => on ? String(text).replace(INLINE_HYPHEN, (m, a, b) => judge(a, b).join ? a + b : m) : text };
+    return { on, found: all, stale, judge: (a, b) => judge(a, b).join, fix: text => on ? String(text).replace(INLINE_HYPHEN, (m, a, b) => judge(a, b).join ? a + b : m) : text };
   }
 
   /* ---------- A contents of numbered labels (converter 11) ---------- */
@@ -1137,11 +1161,18 @@
     let lines = documented.lines.filter(l => !lists.has(l.n) && !junk.has(l) && !noise(l) && !(structure && (structure.pages.has(l.n) || structure.drop.has(l)))).map(l => scanned && /\^| [1lV] /.test(l.text) ? { ...l, text: bang(l.text, true) } : l).filter(l => l.text);
     if (!lines.some(l => l.kind === 'body')) return null;
     // Converter 11: hyphens an earlier layout left inside the lines of an English text (staleHyphens).
+    let lineEnd = null;
     if (rules >= 11 && /^en\b/i.test(scan.language || '')) {
       const hyphens = staleHyphens(lines.map(l => l.text));
       if (hyphens.on) lines = lines.map(l => { const text = hyphens.fix(l.text); return text === l.text ? l : { ...l, text } });
+      lineEnd = hyphens.judge;
     }
     const hyphenated = hyphenatedWords(lines);
+    // Converter 12: hyphens at a line's end in U+2010 and in capitals (joinDash).
+    if (rules >= 12) {
+      hyphenated.dash = new Set(lines.flatMap(l => [...l.text.matchAll(/\p{L}+[-‐]\p{L}+/gu)].map(m => m[0].toLowerCase().replace('‐', '-'))));
+      hyphenated.lineEnd = lineEnd;
+    }
     const geo = geometry(lines);
     const bodyLines = lines.filter(l => l.kind === 'body');
     const indents = bodyLines.filter(l => { const g = geo.get(l.n + '|' + l.col); return g && l.x - g.left > l.size }).length >= bodyLines.length * 0.03;
@@ -1238,7 +1269,7 @@
       const [x0, y0, x1, y1] = page.view;
       const list = items ? await items(n) : (await page.getTextContent()).items;
       const found = regions ? await regions(n, page, list).catch(() => []) : [];
-      pages[n - 1] = { n, x0, y0, w: x1 - x0, h: y1 - y0, rows: api.textRows(list, { raise: rules >= 10 }), ...(found?.length ? { regions: found } : {}) };
+      pages[n - 1] = { n, x0, y0, w: x1 - x0, h: y1 - y0, rows: api.textRows(list, { raise: rules >= 10, shear: rules >= 12 }), ...(found?.length ? { regions: found } : {}) };
     };
     const lane = async () => {
       while (!stop && next <= count) {
@@ -1339,7 +1370,7 @@
     return null;
   }
   // A stored Tinct text this code can read as it is (its rules, not another version's).
-  const usable = e => !!e && e.format === 'tinct-user-edition-v1' && (e.source === 'pdf' ? [8, 9, 10, PDF_TEXT_CONVERTER].includes(e.converter) : e.source === 'ocr') && Array.isArray(e.chapters) && e.chapters.length > 0;
+  const usable = e => !!e && e.format === 'tinct-user-edition-v1' && (e.source === 'pdf' ? [8, 9, 10, 11, PDF_TEXT_CONVERTER].includes(e.converter) : e.source === 'ocr') && Array.isArray(e.chapters) && e.chapters.length > 0;
 
   // convert's options.pixels as a browser draws them: the page by pdf.js at 200 dpi (the scale the letters were measured at),
   // on white, in grey. Null without a document; a turned page, or one that cannot be drawn, gives none.

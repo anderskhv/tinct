@@ -213,7 +213,14 @@ describe('Registered books are untouched', () => {
     walk(SRC.replace(/\/$/, ''))
     const source = (pattern: RegExp) => files.filter(path => pattern.test(readFileSync(path, 'utf8')))
       .map(path => path.slice(SRC.length).replace(/^\//, '')).sort()
-    expect(source(/js\/pdf-text\.js\?v=|\bconvertPdf\(|import\('\.\/pdfEdition'\)/)).toEqual(['lab/userBook/pdfEdition.ts', 'lab/userBook/userBookStore.ts'])
+    expect(source(/js\/pdf-text\.js\?v=|\bconvertPdf\(|import\('\.\/pdfEdition'\)/)).toEqual([
+      'lab/userBook/pdfEdition.ts',
+      // The fidelity corpus (31 Dec 2026): public-domain and CC PDFs converted in its own test and script, never by the app.
+      'lab/userBook/pdfFidelityCorpus.ts',
+      'lab/userBook/userBookStore.ts',
+    ])
+    // And no app file loads it.
+    expect(source(/pdfFidelityCorpus/)).toEqual([])
     expect(source(/\bloadPdfEngine\(/)).toEqual([
       'lab/sharedReader/pdf/PdfOriginalReaderShell.tsx', 'lab/sharedReader/pdf/PdfOriginalSurface.tsx',
       // Original figures use the same raw page engine/detector; they never invoke source-to-prose conversion.

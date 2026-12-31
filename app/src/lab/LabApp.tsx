@@ -9023,22 +9023,40 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     return () => window.removeEventListener('pagehide', leave)
   }, [nrMarking])
   const marginCatchUp =catchUpAvailable(book.chapters, book.chapterNumber)
+  // A whole-book link tapped while the reader is still settling (its place resolving, its chapters provisional) is
+  // kept and opened once it has settled, not dropped (31 Dec 2026: the title page's Summary, tapped on a slow
+  // connection, did nothing at all; check-new-reader-ipad-scroll waited 30 s for the card). The last tap wins, and
+  // only for the book it was tapped in.
+  const settlingTapRef = useRef<{ bookId: string | undefined; run: () => void } | null>(null)
+  const keepUntilSettled = (run: () => void) => {
+    if (!initialResolving && !book.chaptersProvisional) return false
+    settlingTapRef.current = { bookId: book.bookId, run }
+    return true
+  }
+  useEffect(() => {
+    const kept = settlingTapRef.current
+    if (!kept || initialResolving || book.chaptersProvisional) return
+    settlingTapRef.current = null
+    if (kept.bookId === book.bookId) kept.run()
+  }, [initialResolving, book.chaptersProvisional, book.bookId])
   // The start actions (approved mockup, Anders 9 Nov 2026). The whole book: Primer (a Tinct book's introduction),
   // Summary (every chapter, through the catch-up timeline). The reading angle (AI settings, the field focused) is the
   // t menu's Reading angle and the first chapter's end since 16 Nov 2026.
   const openBookAction = (kind: 'primer' | 'summary' | 'characters') => {
-    if (initialResolving || book.chaptersProvisional) return
+    if (keepUntilSettled(() => openBookActionRef.current(kind))) return
     closePhoneCard(); setChapterNotes(null); setSuperSheet(null); setSuperMenuOpen(false)
     setBookAction({ kind, openedAt: Date.now() })
   }
   const openBookActionRef = useRef(openBookAction)
   openBookActionRef.current = openBookAction
   const openDesktopBookCard = (kind: 'primer' | 'summary' | 'characters') => {
-    if (initialResolving || book.chaptersProvisional) return
+    if (keepUntilSettled(() => openDesktopBookCardRef.current(kind))) return
     setDesktopBookCards(current => current.includes(kind) ? current : [...current, kind])
     const id = `mc_book_${kind}_${book.bookId || 'bible'}`
     setDesktopOpenId(id); setDesktopContinuationId(id)
   }
+  const openDesktopBookCardRef = useRef(openDesktopBookCard)
+  openDesktopBookCardRef.current = openDesktopBookCard
   // The new reader's whole-book links (the title page, The End, an own book's first chapter): the margin reader keeps
   // the whole book's cards in its margin; every other layout (the spread, Compare, the phone) opens them over the
   // page as the start actions do. The spread had opened margin cards it never draws, so nothing opened there.
@@ -9046,8 +9064,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // "generate by book and store"): the chapter-notes card with scope `whole`, in every layout. It was Catch me up's
   // timeline over the whole book. An own book keeps that: its text is on this device only.
   const nrOpenBookCard = (kind: 'primer' | 'summary' | 'characters') => {
+    if (keepUntilSettled(() => nrOpenBookCardRef.current(kind))) return
     if (kind === 'summary' && nr && !privateBook && book.chapters[0]) {
-      if (initialResolving || book.chaptersProvisional) return
       closePhoneCard(); setSuperSheet(null); setBookAction(null)
       openChapterNotes(CHAPTER_SUMMARY_KIND, book.chapters[0].number, 'pill', 'summary', undefined, true, undefined, true)
       return

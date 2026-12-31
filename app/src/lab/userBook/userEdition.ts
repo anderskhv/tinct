@@ -79,7 +79,12 @@ export type UserEditionSource = 'epub' | 'pdf' | 'ocr'
 // chapter's heading (`dividers`) and the contents leaves the text; a dedication page before the first chapter is a
 // section of its own, "Dedication", headed without a number. Books converted under 8 to 10 keep their stored conversion, and are converted again under their own
 // rules (userBookStore.ts conversionRules), so their chapters, paragraphs, notes and places stay as they are.
-export const PDF_TEXT_CONVERTER = 11
+// 12 (31 Dec 2026): a browser's line-end hyphen (U+2010, "pub‐" | "lic") and a word in capitals broken at a line's end
+// ("SO-" | "TOMAYOR") are joined by the rule of 11, the book's compounds kept; a line set in synthetic italic is text, not
+// left out as turned; a line repeated inside the page but not from page to page (a letter's heading, "To Mrs. Saville,
+// England.") is text, not a running head (pdf-text.js joinDash, pdf-scan.js textRows `shear` and furniture `runs`). Books
+// converted under 8 to 11 keep their stored conversion and are converted again under their own rules.
+export const PDF_TEXT_CONVERTER = 12
 /**
  * The format of a recognised (OCR) edition assembled in the account (§3 of the PDF editions plan).
  * 2 (15 Oct 2026): captions and algorithm boxes kept, a paper's numbered sections as chapters.
@@ -89,7 +94,7 @@ export const OCR_EDITION_FORMAT = 2
 /** The rule sets each source's stored editions may have been made with. */
 export const EDITION_CONVERTERS: Readonly<Record<UserEditionSource, readonly number[]>> = {
   epub: USER_EDITION_CONVERTERS,
-  pdf: [8, 9, 10, PDF_TEXT_CONVERTER],
+  pdf: [8, 9, 10, 11, PDF_TEXT_CONVERTER],
   ocr: [1, OCR_EDITION_FORMAT],
 }
 /** The rules a new conversion from each source uses. */

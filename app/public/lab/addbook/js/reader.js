@@ -1470,6 +1470,9 @@ const editionChoice = scan => TinctPdfText.choice(ownEdition(), keptEdition(), e
    this device's edition (so the library and the Tinct reader open the book the same way) and marked as the
    phone's (phone-edition:<hex>), so the desktop ignores it and a choice of the reader's replaces it. */
 const KIND_V = 1;
+// The fidelity guard's mark on the phone's default (pdfEditions.ts PDF_FIDELITY_BY) and the one line that says why.
+const FIDELITY_BY = 'fidelity';
+const FIDELITY_LINE = 'This PDF’s text didn’t convert cleanly, so it opens as Original PDF.';
 function keptPrimerKind(key) {
   let best = null;
   try {
@@ -1488,6 +1491,13 @@ async function phoneKind(scan, token) {
   const hex = hexOf(state.key), RL = window.TinctReaderLayout;
   if (ownEdition()) return;
   const auto = store.get('phone-edition:' + hex), primerKind = keptPrimerKind(state.key);
+  // Its Tinct text keeps too few of the PDF's own words (the Tinct reader's fidelity guard, app/src/lab/userBook/
+  // pdfEditions.ts holdPdfOnPages): the pages stay this phone's default, said once; "Convert to Tinct book" still opens the text.
+  if (auto?.v === KIND_V && auto.by === FIDELITY_BY && auto.edition === 'pages') {
+    state.docKind = { kind: auto.kind, by: auto.by };
+    if (!store.get('fidelity-told:' + hex)) { store.set('fidelity-told:' + hex, 1); toast(FIDELITY_LINE, { hold: true }) }
+    return;
+  }
   let found = auto?.v === KIND_V && auto.kind && (!primerKind || auto.kind === primerKind) ? { kind: auto.kind, by: auto.by } : null;
   if (!found) {
     const pages = [];
@@ -1614,9 +1624,9 @@ function pdfTextConvert(token, scan, page, { idle = false } = {}) {
   const job = { key, pdf, images, crops, hurry() { slow = false; for (const r of waiting) r(); waiting.clear() } };
   job.done = (async () => {
     let edition = null;
-    // Converted again under the rules it was converted or read with (its kept text's, else its place's: rules 8 to 10 and
+    // Converted again under the rules it was converted or read with (its kept text's, else its place's: rules 8 to 11 and
     // the current), as the Tinct reader does (userBookStore.ts conversionRules), so its chapters and places do not move.
-    const known = [8, 9, 10, TinctPdfText.PDF_TEXT_CONVERTER];
+    const known = [8, 9, 10, 11, TinctPdfText.PDF_TEXT_CONVERTER];
     const previousRules = [state.key === key ? state.textEdition?.converter : undefined, store.get('place:' + hexOf(key))?.converter].find(r => known.includes(r));
     try { edition = await TinctPdfText.convert(pdf, { scan, rules: previousRules, ...(crops ? { regions: crops } : {}), pixels: TinctPdfText.drawnPixels?.(pdf) ?? null, live: () => state.pdf === pdf, pace, ...(idle ? { concurrency: 2 } : {}) }) } catch (e) { console.warn('[addbook] Tinct text', e) }
     if (!edition) { crops?.stop(); if (pdfTextJob === job) pdfTextJob = null; return null }
