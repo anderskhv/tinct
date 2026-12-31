@@ -32,7 +32,7 @@ New dependency: `three` (and `@types/three` for development). It is downloaded o
 
 - [x] `npm test`
 - [x] `npm run build` + `npm run verify-bundle`
-- [ ] Rerun the touched checks on the round 8 code (31 Dec): the results below are from the commit before it, except the reader's unit tests and verify-bundle.
+- [ ] Rerun the touched checks on the round 12 code (31 Dec): the results below are from round 7, except the unit tests and verify-bundle.
 - [x] Ran the touched checks locally, in Chromium: s1, off, omarchy, panels, panel-shell, chat-dock, soft-leaf, audio, marking, margin-feedback, touch, opening, Compare S1 to S4. WebKit was not available locally.
 - [ ] Realistic delays: not run. 
 

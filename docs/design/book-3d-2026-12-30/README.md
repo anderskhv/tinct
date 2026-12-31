@@ -42,7 +42,7 @@ Headless Chromium with software drawing: mouse, trackpad and touch gestures, sel
 
 Try page: https://claude.ai/artifact/2DbempvJoVzaUVB9YN4MCg (private). It is the real reader build on Meditations, Book 2, with stand-ins for the servers, and a button to compare with today's book.
 
-`production-reader-3d.patch` holds the code, against main at `05c6a5924`. It is not merged and not on any app branch.
+`production-reader-3d.patch` holds the code, against main at `8a0da31b81`. It is not merged and not on any app branch.
 
 - **Switch:** `?book3d=1` on, `?book3d=0` off. Off by default; with it off nothing 3D is fetched.
 - **Principle:** the 3D layer only reads from production. Layout, page breaks, page turns, selection, cards, notes, audio and saved place stay production's. Production's words stay in the page, with clear ink, laid over the drawn ones.
@@ -120,6 +120,23 @@ See [IMPLEMENTATION.md](IMPLEMENTATION.md) for how it ships.
 - **Cards** have production's point again, and lie at the book's angle when it is tilted.
 - **Dark** starts with the slate table. Light and dark each remember their own choice.
 - Checked: the reader's 488 unit tests, 25 seam and start tests, build, bundle check, and by eye with software drawing. Not run: the long release checks, Safari, a real iPad.
+
+### Round 12: a thick book, one pace, cards settled (31 Dec 2026)
+
+![The Bible: title page, Revelation 18, a card, Scroll](round-12-bible.jpg)
+
+Anders approved the design as a whole: menu style 1, cards way 1, three.js, preparing the release.
+
+- **Cards:** way 1 only (`ai/cards/slip.ts`). The other three ways and their switch are removed.
+- **Thickness follows length.** `shape.ts` `thickness(words)`, from the book's word count (`data-book-words` on `.lab`). Meditations stays as it was, the Bible is about twice as thick, and the two halves share it by how far in you are. Bible page edges are gilt. The fold rises with a thick block so that words beside it stay readable. Beside a title page the left board lies flat, with no leaves on it.
+- **Drawn initials** (Bible chapters) are printed on the page like the words, in both themes.
+- **Openings:** the cover starts to open sooner after it lands, and the camera, the board and the scroll's rolls each move on one curve without a change of speed. About 2 s from the press to the open page. A scroll is open in under a second.
+- **Turns:** 700 ms for every leaf, the title page, The End and Compare included. A leaf let go by hand keeps the pace of the hand.
+- **Book, Scroll and Compare:** the table, its planks and its light are the same in all three and no longer change (`uWood`, `uWoodEye`: under a scroll the table is drawn as the book's eye sees it). Only what lies on it is exchanged, in about 0.35 s. Compare from Book fades the print on the same open pages.
+- **Scroll:** page numbers of four figures stand over their mark, clear of the words. No speckle in the gap between chapters.
+- **Production, not touched:** Compare draws the second column's initial with the first column's letter (Genesis 40: Berean "Some time later" shows an A). `NrChapterHead.tsx`, `drawing` of `NrHeadTwin`.
+
+Recorded frame by frame on a stopped clock, so the pace is exact; how evenly a real graphics chip keeps it has not been seen.
 
 ### Round 11: the cards (31 Dec 2026)
 

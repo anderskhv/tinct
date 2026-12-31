@@ -1,6 +1,33 @@
 # Shipping the 3D reader
 
-31 Dec 2026, 04:15 UTC. Nothing here is merged or deployed. The code is `production-reader-3d.patch`, against main at `05c6a5924` (R8, live since 31 Dec); the pull request text is `PR-BODY.md`.
+31 Dec 2026, round 12. Nothing here is merged or deployed. The code is `production-reader-3d.patch`, against main at `8a0da31b81` (#1268); the pull request text is `PR-BODY.md`.
+
+## Start here
+Anders approved the design on 31 Dec 2026 and asked for it to be implemented. Approved: the look, menu style 1, cards way 1, the three.js dependency, and preparing the release. **The merge and "on for everyone" are his to say.**
+
+1. **Apply the patch as it is.** `git apply --index production-reader-3d.patch` on `8a0da31b81`, then merge current main. Do not redraw, retime or simplify: every number in `book3d/` was settled with him over twelve rounds.
+2. **Connect the real library** (below). It is the one piece of the approved design that is not wired: only the try page's shelf has it.
+3. **Run the checks** (below), Safari included.
+4. **Release it off, then on**, as two releases.
+
+The reference is the try page, https://claude.ai/artifact/2DbempvJoVzaUVB9YN4MCg (private to Anders), and the pictures in this folder. If something looks different in the app, the try page is right.
+
+### Connecting the library
+On the try page the 3D book itself is what lifts off the shelf; no flat cover flies. In the app the library still flies its own flat book (`opening/openingRun.ts`, `delight/flyController.ts`) and the 3D book then stands open. What the 3D side offers:
+
+| Step | Who | What |
+|---|---|---|
+| 1 | library | sets `data-book3d-arrive` on `<html>` before the reader loads: the 3D book waits, shut and unseen |
+| 2 | library | on the press, and once the reader is there: `nr-book3d-arrive`, `detail: { bookId, rect }`. `rect` is the cover's box on the screen; `null` for a scroll |
+| 3 | 3D book | draws itself exactly at `rect`, then sends `nr-book3d-lies` |
+| 4 | library | fades out over .24 s, and does not fly anything |
+| 5 | 3D book | comes in, opens, and rests on the title page or the reader's page |
+
+- For a scroll there is no `nr-book3d-lies`: fade once `.lab[data-nr-b3]` is there, and send the event 240 ms after the fade starts.
+- The try page does this in some twenty lines (`try-page/try-shim.js`, `showShelf`): it waits at most 9 s, then fades anyway.
+- Where 3D cannot run (phone, e-ink, no WebGL 2, switched off, download failed) the library's present flight must stay as it is. Decide this before the press, not after.
+- #1268 reworked the present flight's landing. The patch merges with it and its tests pass, but with 3D on the two openings have not been watched together in the app.
+- The shelf cover should be the cover as the 3D book draws it (leather, gold frame), or the hand-over shows a change of picture.
 
 ## In one line
 Release it switched off, try it on tinct.app with `?book3d=1`, then switch it on for everyone in a second, separate release.
@@ -8,15 +35,14 @@ Release it switched off, try it on tinct.app with `?book3d=1`, then switch it on
 Off first because the production checks open the ordinary reader: with 3D off they cannot fail because of it. On by default, about ten existing checks describe the flat book and must be pointed at it first.
 
 ## What Anders decides
-1. The new dependency, three.js (MIT licence), loaded only with the switch on.
+1. ~~The new dependency, three.js.~~ Approved 31 Dec 2026; loaded only with the switch on.
 2. The merge, which is also the deploy.
 3. Before "on for everyone": a small remote off switch.
-4. The extras below: keep or drop.
 
 ## From "go" to live
 R7, which raises the daily listening allowance behind the last rollback, and R8 are live and already merged into this code.
 
-**No rollbacks: rehearse on staging.** [#1265](https://github.com/anderskhv/tinct/pull/1265) runs every production check on a copy of Tinct and passed all seven groups in its first full run (31 Dec, 22 minutes). With it, a failed check means a stopped release, not a rollback. Best order: #1265 goes live, then this. Until then its staging-only run could be started on our branch; that needs Anders's word.
+**No rollbacks: rehearse on staging.** [#1265](https://github.com/anderskhv/tinct/pull/1265) runs every production check on a copy of Tinct and passed all seven groups in its first full run (31 Dec, 22 minutes). With it, a failed check means a stopped release, not a rollback. #1265 is on main now.
 
 1. **Before the tweaks:** open the pull request as it stands (needs Anders's word), merging main in. Its checks take 42-59 minutes and find what this machine could not: Safari, and about 70 more browser steps. Half of all runs fail the first time, so this is what makes two hours realistic.
 2. **The tweaks**, against the try page.
@@ -49,7 +75,7 @@ Also, by file: `LabPassage`, highlights, notes: marking, margin-feedback. `NrHea
 - Rehearsed here: the reader keeps its page, and the saved 3D settings do nothing in the old version.
 
 ## Extras: more than a new look
-Each can be dropped without touching the rest.
+All approved with the design.
 
 | Extra | Where |
 |---|---|
@@ -71,6 +97,8 @@ Not built. Example: today is Genesis 1-3, then Psalm 46, and you see where you a
 [#1183](https://github.com/anderskhv/tinct/pull/1183) and [#1184](https://github.com/anderskhv/tinct/pull/1184) already conflict with main and touch the same reader area: after this.
 
 ## What was tested
+**Round 12 code, with main at #1268:** build and bundle check pass; unit tests 11,847 passed, 0 failed; phone unchanged. Looked at in Chromium: openings, turns and switches frame by frame, both books, dark, Scroll, Compare, cards on either page and with follow-ups. **The release checks in the table below have not been rerun since round 7**, so rerun all of them.
+
 "Final code" is main with R8, plus ours. All browser checks ran in Chromium only.
 
 | Area | Result |
