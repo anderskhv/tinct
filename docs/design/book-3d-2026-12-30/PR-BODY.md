@@ -24,14 +24,16 @@ New dependency: `three` (and `@types/three` for development). It is downloaded o
 
 ## When a check failed
 
+- `check-new-reader-opening-frames` (1 of 11 local runs) and `check-new-reader-empty-pages` (1 of 7), locally only: cause not found. Main failed opening-frames once in 11 on another line, and empty-pages never in 7.
+- `check-new-reader-ipad-opening`, `-turn-words`, `-phone-front`, `-opening-cover`, locally only: they fail on plain `main` here too.
 - `check-new-reader-desktop-book`, T2 "no page error", locally only: fails the same way on plain `main` on the same machine. That machine has a newer Chromium than the pinned one, which is the likely cause. CI decides.
 
 ## Verification
 
 - [x] `npm test`
 - [x] `npm run build` + `npm run verify-bundle`
-- [ ] (repeat on the final head) Ran the touched checks locally, in Chromium: s1, off, omarchy, panels, panel-shell, chat-dock, soft-leaf, audio, marking, margin-feedback, touch, opening, Compare S1 to S4. WebKit was not available locally.
-- [ ] Realistic delays: not run. To be confirmed on the final head.
+- [x] Ran the touched checks locally, in Chromium: s1, off, omarchy, panels, panel-shell, chat-dock, soft-leaf, audio, marking, margin-feedback, touch, opening, Compare S1 to S4. WebKit was not available locally.
+- [ ] Realistic delays: not run. 
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
