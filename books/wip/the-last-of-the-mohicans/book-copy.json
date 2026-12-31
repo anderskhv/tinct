@@ -1,0 +1,30 @@
+{
+  "books": [
+    {
+      "id": "the-last-of-the-mohicans",
+      "title": "The Last of the Mohicans",
+      "status": "draft_for_Anders_review",
+      "author": {
+        "name": "James Fenimore Cooper",
+        "years": "1789–1851",
+        "occupation": "American novelist",
+        "status": "draft",
+        "biography": "He wrote sea tales and frontier romances. With the Leatherstocking novels he gave American fiction its first wilderness hero."
+      },
+      "hook": {
+        "status": "draft",
+        "text": "Who keeps faith when the world around them is at war?"
+      },
+      "preface": {
+        "status": "draft",
+        "paragraphs": [
+          "In the summer of 1757, two sisters set out through the New York wilderness to join their father, the commander of a besieged British fort. Their guide is a Huron with reasons of his own to lead them astray. A frontier scout and two Mohican warriors, a father and his son, take up their defence. What follows is a chase through forests and across lakes, with a massacre and a war council on the way. Cooper asks what each side owes its own people, and what it owes the others."
+        ]
+      }
+    }
+  ],
+  "opening": {
+    "workId": "the-last-of-the-mohicans",
+    "text": "In the summer of 1757, two sisters set out through the New York wilderness to join their father, the commander of a besieged British fort. Their guide is a Huron with reasons of his own to lead them astray. A frontier scout and two Mohican warriors, a father and his son, take up their defence. What follows is a chase through forests and across lakes, with a massacre and a war council on the way. Cooper asks what each side owes its own people, and what it owes the others."
+  }
+}
