@@ -360,7 +360,7 @@ If any lacks headroom, fix it **in the same bundle**. Never merge into a known w
 
 **3. One bundle, not a queue.** When Anders says ship, everything with green CI goes out in one bundle: one merge, one deploy, one acceptance. Split a bundle only for a stated risk, such as a migration, a payment or email change, or a reading-position change. Serial deploys multiply runner waits, pool usage and rollback chances.
 
-**4. Runners first.** Before merging, cancel queued PR `verify` runs that aren't part of the bundle, so acceptance gets runners at once. Each bundle's own CI covers them later. Push once; no speculative pushes while a release is in flight.
+**4. Runners first.** Before merging, cancel queued PR `verify` runs that aren't part of the bundle, so acceptance gets runners at once. Each bundle's own CI covers them later. Push once; no speculative pushes while a release is in flight. Runner budget (measured 31 Dec 2026): the account runs at most 40 Linux jobs at once (5 macOS). One pull request's full `verify` holds 26 of them for about 23 min (`new-reader` in 14 parts packed by measured time to about 21 min each, `scripts/ci-shards.mjs`; a part over its budget fails the `app` job's test, and `--pack` repacks); a deploy holds at most 7 (its acceptance groups). Two full `verify` runs at once already queue, hence this rule. A failed part is rerun alone with Re-run failed jobs (about 21 min), never the whole run.
 
 **5. Rollbacks not caused by code get fixed, not waited out.** If a rollback's cause is a cap, a runner or test bookkeeping, fix that cause and re-release the same bundle at once. Never re-run acceptance jobs on a rolled-back run: production serves the previous version, so they would test the wrong release. Start a fresh deploy.
 

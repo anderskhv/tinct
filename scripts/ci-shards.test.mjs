@@ -1,9 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { JOB, SHARED, WORKFLOW, differences, problems, readJob } from './ci-shards.mjs'
+import { BUDGET, JOB, SHARED, TIMES, WORKFLOW, differences, load, minutesOf, overBudget, pack, problems, readJob, rewrite } from './ci-shards.mjs'
 
 const text = fs.readFileSync(new URL(`../${WORKFLOW}`, import.meta.url), 'utf8')
+const times = JSON.parse(fs.readFileSync(new URL(`../${TIMES}`, import.meta.url), 'utf8'))
 
 test('every new-reader step runs in exactly one part, or in every part by name', () => {
   assert.deepEqual(problems(text), [])
@@ -44,9 +45,11 @@ test('a step with no part is a problem', () => {
 })
 
 test('a step in a part the matrix does not have is a problem', () => {
-  const found = problems(withStep("      - name: A new check\n        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}\n        run: node scripts/check-new.mjs\n"))
+  // One past the matrix, whatever its size.
+  const outside = readJob(text).shards.length + 1
+  const found = problems(withStep(`      - name: A new check\n        if: \${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == ${outside} }}\n        run: node scripts/check-new.mjs\n`))
   assert.equal(found.length, 1)
-  assert.match(found[0], /part 9 is not in the matrix/)
+  assert.match(found[0], new RegExp(`part ${outside} is not in the matrix`))
 })
 
 test('a step naming two parts is a problem', () => {
@@ -84,4 +87,51 @@ test('the proof works against a job split another way, and still sees a dropped 
   assert.deepEqual(differences(other, text), [])
   assert(differences(other, text.replace(/      - name: Every fixture boots\n.*\n.*\n/, '')).length > 0)
   assert(differences(other, text.replace('node scripts/check-new-reader-s1.mjs', 'true')).length > 0)
+})
+
+test('no part carries more than the budget of measured minutes', () => {
+  assert.deepEqual(overBudget(text, times), [])
+  for (const [shard, minutes] of load(text, times)) assert(minutes > 0 && minutes <= BUDGET, `part ${shard}: ${minutes}`)
+})
+
+test('every measured time names a step of the job (a renamed step keeps its time)', () => {
+  const labels = new Set(readJob(text).steps.map(step => step.label))
+  for (const label of Object.keys(times.minutes)) assert(labels.has(label), `${TIMES} names "${label}", which is no step of ${JOB}`)
+  assert(times.defaultMinutes > 0)
+})
+
+test('a part pushed over the budget is a problem that names the way out', () => {
+  const heavy = { ...times, minutes: { ...times.minutes, 'Every fixture boots': BUDGET + 1 } }
+  const found = overBudget(text, heavy)
+  assert(found.length >= 1)
+  assert.match(found[0], /over the \d+ min budget/)
+  assert.match(found[0], /--pack \d+/)
+})
+
+test('a new step counts the default minutes in its part', () => {
+  const { shards } = readJob(text)
+  const lightest = [...load(text, times)].reduce((low, part) => (part[1] < low[1] ? part : low))
+  const added = withStep(`      - name: A new check\n        if: \${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == ${lightest[0]} }}\n        run: node scripts/check-new.mjs\n`)
+  assert.equal(minutesOf('A new check', times), times.defaultMinutes)
+  assert.equal(load(added, times).get(lightest[0]), lightest[1] + times.defaultMinutes)
+  assert.equal(shards.length, load(added, times).size)
+})
+
+test('packing writes every step into one part, keeps every step and its place, and balances the parts', () => {
+  for (const parts of [3, 14, 20]) {
+    const packed = rewrite(text, pack(text, times, parts), parts)
+    assert.deepEqual(problems(packed), [], `${parts} parts`)
+    assert.deepEqual(differences(text, packed), [], `${parts} parts`)
+    assert.deepEqual(readJob(packed).shards, Array.from({ length: parts }, (_, i) => i + 1))
+    assert(packed.includes(`name: new-reader (\${{ matrix.shard }}/${parts})`))
+    assert(packed.includes(`name: new-reader-compare-\${{ matrix.shard }}of${parts}`))
+    const minutes = [...load(packed, times).values()]
+    const longest = Math.max(...readJob(text).steps.filter(step => !SHARED.includes(step.label)).map(step => minutesOf(step.label, times)))
+    // Longest first onto the lightest part: no part exceeds the even share by more than one step.
+    const even = minutes.reduce((a, b) => a + b, 0) / parts
+    assert(Math.max(...minutes) <= even + longest, `${parts} parts: ${Math.max(...minutes)} > ${even} + ${longest}`)
+  }
+  // Packing the workflow as it stands changes nothing: it is already the packed one.
+  const parts = readJob(text).shards.length
+  assert.equal(rewrite(text, pack(text, times, parts), parts), text)
 })
