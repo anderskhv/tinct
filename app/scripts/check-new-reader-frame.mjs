@@ -65,6 +65,12 @@ for (const [name, engine, options] of CASES) {
   }
   const turn = async (page, times) => { for (let i = 0; i < times; i += 1) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(850) } }
   try {
+    // One untimed opening first, in a context of its own (its own storage and cache): the timed flight below is not this
+    // browser's first reader load on the runner. Run first in its CI part (verify in 14 parts, 31 Dec 2026), WebKit came
+    // to the timed flight cold, with no WebKit check before it, and drew no frame for up to 3.4 s while the book flew
+    // (2 frames seen; 3 to 7 when an iPad opening check had run before it). The assertions below are unchanged.
+    const warm = await fresh()
+    await warm.goto(`${BASE}/library?${ON}`); await library(warm); await open(warm); await warm.context().close()
     const page = await fresh()
     await page.goto(`${BASE}/library?${ON}`); await library(page); await page.waitForTimeout(1200)
     const title = await page.title()
