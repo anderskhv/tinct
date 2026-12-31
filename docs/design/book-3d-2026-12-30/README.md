@@ -110,3 +110,13 @@ See [IMPLEMENTATION.md](IMPLEMENTATION.md) for how it ships.
 - **Compare** lies on the 3D book. **Scroll** has only the pills, no band, and a tiny mark at both edges for each page of the book.
 - **The End.** The final note is written beside the closed book.
 - **Checked** in Chromium with software drawing: screenshots of each item, the reader's 488 unit tests, `verify-bundle`. The release checks in IMPLEMENTATION.md were last run on the code before this round and are to be rerun.
+
+### Round 8: opening, the scroll, dark (31 Dec 2026)
+
+- **Opening.** The table is drawn first, then the shut book with its cover, then it opens on its hinge. A first opening shows the marbled board and the title page; a return opens at the reader's page. It opens once per tab; later loads fade in. Production's `flyController` leaves the opening to it through `window.nrBookOpening`.
+- **From the shelf.** `window.__book3d.flyIn(rect, bookId)`, or `data-book3d-arrive` on `<html>` followed by the event `nr-book3d-arrive`, flies the cover from where it stands to the shut book. Only the try page uses it. **Not done: the real library still flies its own flat book, and that hand-over has not been matched to this one.**
+- **Scroll** unrolls from two rolls, has no curl at its top, and keeps the same table when the reader switches from Book.
+- **Compare** in mid-chapter was empty because the pages were drawn while the reader still held its words back. They are now drawn when the words are seen.
+- **Cards** have production's point again, and lie at the book's angle when it is tilted.
+- **Dark** starts with the slate table. Light and dark each remember their own choice.
+- Checked: the reader's 488 unit tests, 25 seam and start tests, build, bundle check, and by eye with software drawing. Not run: the long release checks, Safari, a real iPad.
