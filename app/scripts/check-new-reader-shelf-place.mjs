@@ -51,6 +51,16 @@ const swipe = frame => frame.evaluate(async () => {
     box?.scrollBy(0, 50); await new Promise(done => setTimeout(done, 40))
   }
 })
+/**
+ * The library draws a shelf again as its data comes in (My shelf, once the account's books arrive): a cover found before
+ * that is gone after it (30 Dec 2026, WebKit desktop: "scrollIntoViewIfNeeded: Element is not attached to the DOM").
+ * Scroll whichever cover the locator finds now, and find it again if a redraw takes it away mid-scroll.
+ */
+const scrollToCover = async cover => {
+  for (const end = Date.now() + 30000; ;) {
+    try { return await cover.scrollIntoViewIfNeeded() } catch (error) { if (Date.now() > end || !/not attached to the DOM/.test(String(error))) throw error }
+  }
+}
 /** `id`: the book tapped. Its own place, never another book's (28 Dec 2026: a reader who landed in Genesis passed). */
 const look = (frame, id) => frame.evaluate(({ hex, id }) => {
   const lab = document.querySelector('[data-testid="lab-root"]'), record = JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')
@@ -98,8 +108,9 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
         }, { ref, USER, hex, sha256, bytes: [...bytes], own: name === 'own' })
       }
       await page.goto(`${origin}/library?newReader=1&sharedReader=1${name === 'own' ? '#my-shelf' : ''}`)
-      const cover = name === 'own' ? page.locator('button:visible, a:visible').filter({ hasText: 'The Span of Accounts' }).or(page.locator('[aria-label*="The Span of Accounts"]:visible')).first() : page.locator(`#shelves canvas[data-book="${id}"]`).first()
-      await cover.waitFor({ state: 'attached' }); await cover.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200)
+      // A locator, found again at each action. The own book's cover itself: mid-redraw, "More for The Span of Accounts" can be the only match left.
+      const cover = name === 'own' ? page.locator('a.own-cover[aria-label^="Open The Span of Accounts"]:visible').first() : page.locator(`#shelves canvas[data-book="${id}"]`).first()
+      await cover.waitFor({ state: 'attached' }); await scrollToCover(cover); await page.waitForTimeout(1200)
       if (screen.agent) await cover.tap(); else await cover.click()
       let reader = await readerOf(page); await page.waitForTimeout(3500)
       const steps = [await look(reader, id).catch(async () => { reader = await readerOf(page); return look(reader, id) })]
