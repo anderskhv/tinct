@@ -28,7 +28,7 @@ import { pdfReadingEdition } from './pdfReadingEdition'
 import { registerUserBook } from './userBookSource'
 import { hasOwnedPdfText, loadOwnedPdfBytes, openUserBook, readOwnedBookMetadata, readOwnedBookFileId, readOwnedPdfScanEntries, type LoadedUserBook, type UserBookOpenResult } from './userBookStore'
 import { reconcileOpenPlace, reconcilePdfPlace } from './ownSync'
-import { PDF_EDITION_PREFIX, readPdfTextPlace } from './pdfEditions'
+import { PDF_EDITION_PREFIX, PDF_FIDELITY_LINE, readPdfTextPlace } from './pdfEditions'
 import { epubViewHere, readEpubPlace, type EpubView } from './epubView'
 import { registerFigureAssets } from '../labFigures'
 import { readLabHighlights } from '../labHighlights'
@@ -154,6 +154,8 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
   const [textProgress,setTextProgress] = useState<PdfConversionProgress | undefined>()
   const [textBusy,setTextBusy] = useState(false)
   const [textError,setTextError] = useState<string | undefined>()
+  // Said once as the pages open: the fidelity guard kept this PDF on them (userBookStore.ts openPdfBook).
+  const [openNotice, setOpenNotice] = useState<string | undefined>()
   const [textRetry,setTextRetry] = useState(true)
   const [state, setState] = useState<ReaderState>({ status: 'opening' })
   // The phone's margin mode, decided once for the page (the link's choice is kept as the device's).
@@ -238,6 +240,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
       // A book not on this device yet, an EPUB in Margin view, a PDF read in its pages, or one without text to
       // reflow (a scan: the margin reader does not send it back here).
       if (!result.ok && (result.reason === 'pages' || result.reason === 'pages_only')) {
+        if (result.held === 'fidelity') setOpenNotice(PDF_FIDELITY_LINE)
         if (sharedReader) await toOriginal(); else toMargin(result.reason === 'pages_only')
         return
       }
@@ -431,7 +434,7 @@ export function UserBookReader({ hex, owner, phone = false, sharedReader = false
     onPlayPress={() => primeListen.current?.()}
     onBeforeLeave={place => { notePdfOriginalPlace(hex, owner, place, pdfPages, true) }}
     onDocument={setPdfPages} onVisiblePlace={place => { pdfPlace.current = { hex, place }; notePdfOriginalPlace(hex, owner, place, pdfPages) }}
-    autoConvert={(convertedFor.current?.hex !== hex || convertedFor.current?.owner !== owner) && new URLSearchParams(window.location.search).get('convert') === '1'} textAvailable={state.hasText} textOffer={!!state.readAsText} textProgress={textProgress} textBusy={textBusy} textError={textError} textRetry={textRetry}
+    autoConvert={(convertedFor.current?.hex !== hex || convertedFor.current?.owner !== owner) && new URLSearchParams(window.location.search).get('convert') === '1'} textAvailable={state.hasText} textOffer={!!state.readAsText} textProgress={textProgress} textBusy={textBusy} textError={textError} textRetry={textRetry} notice={openNotice}
     onOpenText={async place => {
       if (guest) { setAccountFor('keep'); return }
       if (textBusy) return

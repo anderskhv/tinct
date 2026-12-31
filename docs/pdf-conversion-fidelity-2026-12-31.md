@@ -1,0 +1,117 @@
+# PDF conversion fidelity: findings, 31 Dec 2026
+
+Step 1 of making readers' own PDFs convert cleanly (Anders, 31 Dec 2026: "yes to all"). This step measures. It does not change the converter. Steps 2 to 4 (a page-level layout labeller, then fixes) come later in a separate PR.
+
+## What was built
+
+- **A corpus** of 24 real PDFs, 10 MB in all: `addbooks/web/test/pdf-corpus/`. They are papers, a journal article, government reports, court opinions, open-access books, scanned novels and e-book PDFs. All are public domain, CC0 or CC BY, and each is listed in `manifest.json` with its source, licence and SHA-256. No reader's file is in it.
+- **A word-fidelity check** (`app/src/lab/userBook/pdfFidelity.ts`). It reads the PDF's own text layer with a few explicit furniture rules: page numbers, running lines, turned margin stamps, printed contents pages. It then aligns those words with the Tinct text. Every body word should be kept, once, and in order. It counts:
+  - **dropped**: body words not found in the text;
+  - **moved**: words found out of their place (notes gathered after their chapter count as in place);
+  - **duplicated**: words said twice;
+  - **extra**: words the PDF's body does not have, such as furniture kept or broken words;
+  - the worst passages.
+
+  `score = kept / (body + duplicated + extra)`; `coverage = (kept + moved) / body`. The check never uses the converter's own rules, so a later structure pass can be scored the same way: `scoreCorpusFile(file, { convert })`.
+- **A baseline** (`baseline.json`) and a test (`pdfFidelityCorpus.test.ts`) that fails when any book's score or coverage drops. From `app/`, `node scripts/pdf-fidelity.mjs` runs it. The writer (`--write-baseline`) refuses to lower any score.
+- **A guard on phones.** When a phone would open a PDF as its Tinct text by default and the score is under **0.89**, the phone keeps the original pages instead. It says so once: "This PDF’s text didn’t convert cleanly, so it opens as Original PDF." The new reader shows this in the original pages' status line; Add a book's viewer shows it as its notice. The Tinct text is still made and kept, so "Convert to Tinct typeset" (the reader's own choice) opens it at once. The desktop is unchanged, since it opens every PDF as pages by default. Nothing is sent anywhere; the score stays on the device with the book.
+
+  With the new reader on, an unchosen PDF already opens as its original pages without converting. So in practice the guard acts on phones that kept "Tinct text" as their default for a book from the older viewer's rule. The fidelity check is the larger gain: it is also the scale that steps 2 to 4 will be measured on.
+
+Corpus scores were measured in Node, which draws no pages, so the converter's crops were off. On a device, a figure or table becomes a picture with a caption. Its words then match the PDF as the converter's own labels, so device scores for figure-heavy papers should be the same or higher. This is why the floor errs low. The score a device computes during conversion matched a separate pdf.js read on all 24 files.
+
+## Scores per book
+
+"Phone" is the edition a phone opens by its own rule before the guard. "Held" means the guard keeps it on pages.
+
+| PDF | Kind | Phone | Score | Coverage | Body words | Dropped | Moved | Dup. | Extra | Held |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| arxiv-2210.05033 | paper, two columns, tables | pages | 0.840 | 0.843 | 8,035 | 1,261 | 0 | 2 | 30 | no |
+| arxiv-2304.06845 | paper, big tables | pages | 0.663 | 0.814 | 6,240 | 1,162 | 847 | 14 | 130 | no |
+| arxiv-2304.12135 | paper, maths | pages | 0.807 | 0.835 | 2,294 | 378 | 3 | 14 | 63 | no |
+| arxiv-2305.00076 | paper, tables | pages | 0.904 | 0.904 | 2,666 | 255 | 0 | 0 | 1 | no |
+| arxiv-2305.00173 | paper, plots, maths | pages | 0.803 | 0.833 | 4,190 | 701 | 0 | 10 | 146 | no |
+| arxiv-2305.00296 | commentary, running prose | text | 0.997 | 0.999 | 1,456 | 2 | 0 | 0 | 2 | no |
+| arxiv-2305.00332 | paper, figures | pages | 0.773 | 0.778 | 4,038 | 896 | 0 | 0 | 29 | no |
+| arxiv-2305.00566 | essay, footnotes | text | 0.901 | 0.901 | 6,301 | 621 | 0 | 2 | 1 | no |
+| arxiv-2305.00945 | paper, tables | pages | 0.953 | 0.971 | 2,483 | 71 | 14 | 8 | 25 | no |
+| crs-IF10244 | report, figures | pages | 0.955 | 0.955 | 1,443 | 65 | 0 | 0 | 0 | no |
+| crs-R45153 | report, footnotes, contents | pages | 0.973 | 0.975 | 8,785 | 221 | 6 | 10 | 0 | no |
+| ebook-dracula | e-book | text | 0.977 | 0.992 | 17,225 | 136 | 0 | 0 | 270 | no |
+| ebook-frankenstein | e-book | text | 0.997 | 0.998 | 7,582 | 18 | 0 | 0 | 4 | no |
+| ebook-jane-eyre-phone | e-book, phone page | text | 0.990 | 0.991 | 5,686 | 51 | 0 | 0 | 6 | no |
+| ebook-middlemarch | e-book | text | 0.964 | 0.987 | 11,277 | 143 | 0 | 0 | 269 | no |
+| ebook-sherlock-two-column | e-book, two columns | text | 0.969 | 0.990 | 7,654 | 80 | 0 | 0 | 163 | no |
+| ia-dracula-1897 | scanned novel | text | 0.981 | 0.981 | 4,041 | 77 | 0 | 0 | 1 | no |
+| ia-middlemarch-1872-v3 | scanned novel | text | 0.953 | 0.960 | 2,862 | 114 | 9 | 6 | 6 | no |
+| langsci-grammatical-theory | textbook | text | 0.838 | 0.942 | 5,731 | 331 | 0 | 223 | 492 | **yes** |
+| obp-0123-idea-of-europe | anthology | pages | 0.950 | 0.952 | 7,021 | 338 | 0 | 0 | 12 | no |
+| obp-0200-vigilant-audiences | edited book | text | 0.991 | 0.994 | 7,553 | 44 | 3 | 3 | 16 | no |
+| plos-0280151 | journal article, sidebar | pages | 0.881 | 0.982 | 4,859 | 86 | 437 | 6 | 59 | no |
+| scotus-19-1392 | court opinion | text | 0.977 | 0.977 | 6,115 | 139 | 0 | 0 | 2 | no |
+| scotus-21-476 | court opinion | text | 0.976 | 0.978 | 5,740 | 129 | 0 | 0 | 10 | no |
+
+Each e-book, novel, scan, court opinion and report scores 0.95 or more.
+
+## The floor: 0.89
+
+The floor sits between the conversions that read as broken and those that read as whole:
+
+- **Read as broken:**
+  - PLOS (0.881): its sidebar is run into the abstract line by line.
+  - LangSci (0.838): four pages of dotted contents run as text before chapter 1.
+  - The table-heavy and maths papers (0.66 to 0.84).
+- **Read whole:** the lowest is arxiv-2305.00566 (0.901). It loses its footnotes, but its running text is intact.
+
+The midpoint between 0.881 and 0.901 is 0.89. Under 50 body words, no PDF is judged.
+
+In this corpus the guard holds one book on a phone: the LangSci textbook. The others under the floor already open as pages by the phone's own rule. The guard acts only when a phone would otherwise open the Tinct text by default, and never against the reader's own choice.
+
+## Failure classes, ranked by words hurt
+
+These counts come from every dropped, moved, duplicated or extra passage, sorted by what it is. They are approximate (±10%); the method is in the appendix.
+
+| # | Class | Words | Books | Opens as text on a phone? | Fix |
+| ---: | --- | ---: | ---: | --- | --- |
+| 1 | Table, chart and figure lettering dropped | ~2,300 | 9 | No (papers and reports open as pages) | Step 2 labels tables and figures. On a device these become pictures already. |
+| 2 | Reading order: sidebars, columns, tables read across, interlinear examples | ~1,550 | 8 | Mostly no; LangSci yes | **Step 2**: regions and their order |
+| 3 | Footnotes and small-type notes dropped | ~1,180 | 14 | Yes for arxiv-2305.00566 (593 words, every footnote) and the scans | **Step 2** labels notes; deterministic: keep small-type note blocks at a page's foot |
+| 4 | Figure and table captions dropped | ~1,150 | 10 | No | Partly an effect of the Node run (no crops); step 2 ties each caption to its figure |
+| 5 | Line-end hyphens (U+2010, as browsers print `hyphens: auto`) not joined: "pub‐ lic" | ~1,000 | 3 | **Yes**: every browser-printed e-book | **Deterministic**, small: treat U+2010 as a line-end hyphen |
+| 6 | Title, author and copyright pages dropped | ~590 | 18 | Yes (scans, books) | Mostly acceptable (the Tinct title stands in). Step 2 can label front matter. |
+| 7 | Mathematics lost or garbled | ~400 | 3 | No | Step 2 labels display maths for crops |
+| 8 | Printed contents pages kept as running text | ~420 | 3 | **Yes** (LangSci, Jane Eyre, Sherlock) | **Deterministic**: the check's own contents rule can drop them; step 2 can label them too |
+| 9 | Small-type notices dropped (court "NOTE:" and "NOTICE:", imprint lines) | ~370 | 8 | Yes (court opinions) | Acceptable as furniture, or labelled by step 2 |
+| 10 | Chapter epigraphs dropped (small-type verse at a chapter's head) | ~90 | 1 | Yes (scanned Middlemarch) | Step 2 labels epigraphs; deterministic: keep small type that opens a chapter |
+| 11 | Lines with synthetic italic dropped whole: "Vanity Fair admired in high places? I cannot tell;" | ~40 | 1 | **Yes** (Jane Eyre) | **Deterministic**: `pdf-scan.js textRows` drops sheared text; accept a shear with no rotation |
+| 12 | Letter headings dropped as running heads: "To Mrs. Saville, England." | 16 | 1 | **Yes** (Frankenstein) | **Deterministic**: the converter's running-head rule needs the band test this check uses |
+| 13 | Small caps split: "J USTICE", "SO- TOMAYOR" | ~20 | 2 | Yes (court opinions) | Deterministic: join a capital and its small-caps tail |
+
+## What step 2 should target first
+
+Step 2 is a page-level layout labeller.
+
+1. **Footnotes and notes** (class 3). This is the largest loss in documents that open as Tinct text. An essay that loses every footnote still scores 0.90, so the score understates the harm to a reader. A labeller that marks note blocks lets the converter's existing "Notes after the chapter" path keep them.
+2. **Reading order of regions** (class 2): sidebars, boxed text, interlinear examples and two-column pages where the converter's column split fails. It is the largest class of words moved, and deterministic column rules have not closed it.
+3. **Page roles**: front matter, contents, notices and epigraphs (classes 6, 8, 9, 10). One label per page or block decides each case: keep, drop as furniture, or move.
+
+Tables, figures and maths (classes 1, 4, 7) hurt the most words, but almost all of them are in papers that open as pages. They matter once a paper is converted by the reader's own choice.
+
+**Before step 2, the deterministic fixes are small and help books that open as text today:**
+
+- U+2010 hyphens (class 5): about 1,000 word errors in browser-printed e-books;
+- synthetic-italic lines (class 11): whole lines of a novel lost;
+- the letter-heading rule (class 12);
+- small-caps joins (class 13).
+
+Each will raise a baseline score. Once one lands, the baseline goes up with `--write-baseline`.
+
+## Appendix: how the classes were counted
+
+Every passage in the 24 reports (`node scripts/pdf-fidelity.mjs --report out.json`, with all passages kept) was assigned to one class:
+
+- by its kind (dropped, moved, duplicated, extra);
+- by its tags (small type, band, caption, first page);
+- by its text: a "Figure n" or "Table n" start, the share of numeric tokens, maths symbols, dot leaders, U+2010 inside a word.
+
+The resulting classes were then checked by reading each book's largest passages against its Tinct text. Short drops (three words or fewer) were assigned by book: in the e-books, they are the joined halves of U+2010 hyphenated words. In LangSci, they are interlinear glosses. In arxiv-2305.00173, they are maths.

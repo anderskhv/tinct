@@ -1276,3 +1276,18 @@ it('goes on where the voice paused while its page is in view, and reads from the
   expect(resume).toHaveBeenCalledOnce()
   expect(listenFromScreen).toHaveBeenCalledOnce(); expect(listen).not.toHaveBeenCalled()
 })
+
+it('says a notice once as the pages open (a PDF the fidelity guard kept on them), and offers its Tinct book still', () => {
+  const services: PdfOriginalReaderServices = {
+    marks: [], cards: [], saveHighlight: vi.fn(() => true), saveNote: vi.fn(() => true),
+    removeMark: vi.fn(() => null), removeCard: vi.fn(() => null), ask: vi.fn(async () => null), saveCard: vi.fn(() => false),
+  }
+  const line = 'This PDF’s text didn’t convert cleanly, so it opens as Original PDF.'
+  render(<PdfOriginalReaderShell title="Own PDF" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={() => {}} services={services} notice={line} onOpenText={() => {}} textAvailable />)
+  const shown = screen.getAllByRole('status').filter(node => node.textContent?.trim() === line)
+  expect(shown).toHaveLength(1)
+  expect(shown[0].className).toBe('pdf-original-reader__status')
+  cleanup()
+  render(<PdfOriginalReaderShell title="Own PDF" bytes={async () => new ArrayBuffer(4)} onVisiblePlace={() => {}} services={services} />)
+  expect(screen.queryByText(line)).toBeNull()
+})

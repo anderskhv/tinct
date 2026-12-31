@@ -16,7 +16,8 @@ import { adoptGuestPdf, guestPdfHex, GUEST_OWNER } from './guestPdf'
 import { userBookId } from './userBookId'
 import { readUserBookPlace, storedPlaceConverter, type UserBookPlace } from './userBookPlace'
 import { CURRENT_CONVERTER, EDITION_CONVERTERS, LEGACY_EDITION_CONVERTER, USER_EDITION_FORMAT, editionSource, usableUserEdition, type UserBookEdition, type UserEditionSource } from './userEdition'
-import { adoptOcrEditionChoice, applyPhoneOpenRule, keptPdfPrimerKind, pdfEditionChoice, pdfEditionUntold, phoneNow, readPdfTextPlace } from './pdfEditions'
+import { adoptOcrEditionChoice, applyPhoneOpenRule, holdPdfOnPages, keptPdfPrimerKind, pdfEditionChoice, pdfEditionUntold, pdfOwnEditionChoice, phoneNow, readPdfTextPlace } from './pdfEditions'
+import { belowFidelityFloor, fidelitySummary } from './pdfFidelityFloor'
 import type { EpubView } from './epubView'
 import { ocrDefaultEdition } from './ocrEdition'
 import type { ConvertedPdf, PdfScan, PdfConversionProgress } from './pdfEdition'
@@ -87,7 +88,9 @@ export type UserBookOpenResult =
    */
   | { ok: false; reason: 'signed_out' | 'missing' | 'unreadable' | 'storage' | 'pages_only' | 'pages' | 'margin'; message: string
     /** 'pages_only' because the conversion itself failed: the PDF may well have text, and another try can work. */
-    failed?: boolean }
+    failed?: boolean
+    /** 'pages' because its Tinct text, just made, keeps too few of the PDF's words (the fidelity guard): said once. */
+    held?: 'fidelity' }
 
 /** The account the files on this device are tagged with, as Add a book reads it; a signed-out reader's one PDF is the guest's (guestPdf.ts). */
 export function userBookOwner(): string | null {
@@ -687,9 +690,15 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
     // A browser that cannot keep it converts again next time; reading goes on.
     // Its crops (formulas, figures, tables drawn from its pages) are kept beside it, as an EPUB's pictures are: on this device, for this owner.
     figureData = made.images ?? new Map()
-    await keepFields(key, owner, { edition, layout: made.scan.layout, figureData: Object.fromEntries(figureData), ...(made.fresh ? { scan: made.scan, pages: made.scan.pages } : {}) }).catch(() => {})
+    await keepFields(key, owner, { edition, layout: made.scan.layout, figureData: Object.fromEntries(figureData), ...(made.fresh ? { scan: made.scan, pages: made.scan.pages } : {}), ...(made.fidelity ? { fidelity: fidelitySummary(made.fidelity) } : {}) }).catch(() => {})
     // The phone's open rule, as the viewer applies it (reader.js phoneKind, openKind): its pages go on to the viewer.
     if (made.phone && editionSource(edition) !== 'ocr' && phone && pdfEditionUntold(hex, layout, undefined, sourceOptions)) applyPhoneOpenRule(hex, made.phone)
+    // A Tinct text that keeps too few of the PDF's own words (pdfFidelity.ts) is not opened by default: this phone keeps
+    // the pages (the viewer says why), unless the reader chose the Tinct text here. The text is kept for that choice.
+    if (phone && editionSource(edition) !== 'ocr' && !pdfOwnEditionChoice(hex) && pdfEditionChoice(hex, layout, undefined, sourceOptions) === 'text' && belowFidelityFloor(made.fidelity)) {
+      holdPdfOnPages(hex, made.phone?.kind)
+      return { ok: false, reason: 'pages', message: PAGES_ONLY_MESSAGE, held: 'fidelity' }
+    }
   }
   // Recognised text opens by its own default (the scan's is its pages only).
   if (editionSource(edition) === 'ocr') layout = ocrDefaultEdition(edition)

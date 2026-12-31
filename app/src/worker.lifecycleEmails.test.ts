@@ -358,7 +358,9 @@ describe('Stay on Free (/stay-free, from the trial-ending notice)', () => {
     let writes = backend()
     const { stayFreeUrl } = await import('./worker/lifecycle/links')
     const link = new URL(await stayFreeUrl(SECRET, USER))
-    link.searchParams.set('t', link.searchParams.get('t')!.replace(/.$/, c => (c === 'A' ? 'B' : 'A')))
+    // A changed signature character. Not the last: its lowest bits are base64 padding a decoder drops, so with the
+    // expiry in the token some runs changed nothing (CI, 31 Dec 2026). The first carries six bits of the signature.
+    link.searchParams.set('t', link.searchParams.get('t')!.replace(/\.(.)/, (_, c) => '.' + (c === 'A' ? 'B' : 'A')))
     expect((await handleEmailLink(new Request(link, { method: 'POST' }), ENV)).status).toBe(400)
     const unsub = await unsubscribeUrl(SECRET, USER)
     expect((await handleEmailLink(new Request(unsub.replace('/unsubscribe', '/stay-free'), { method: 'POST' }), ENV)).status).toBe(400)
