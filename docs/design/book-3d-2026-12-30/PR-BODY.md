@@ -25,7 +25,7 @@ New dependency: `three` (and `@types/three` for development). It is downloaded o
 ## When a check failed
 
 - `check-new-reader-opening-frames` (1 of 11 local runs) and `check-new-reader-empty-pages` (1 of 7), locally only: cause not found. Main failed opening-frames once in 11 on another line, and empty-pages never in 7.
-- `check-new-reader-ipad-opening`, `-turn-words`, `-phone-front`, `-opening-cover`, locally only: they fail on plain `main` here too.
+- `check-new-reader-ipad-opening`, `-phone-opening`, `-turn-words`, `-phone-front`, `-opening-cover`, locally only: they fail on plain `main` here too.
 - `check-new-reader-desktop-book`, T2 "no page error", locally only: fails the same way on plain `main` on the same machine. That machine has a newer Chromium than the pinned one, which is the likely cause. CI decides.
 
 ## Verification

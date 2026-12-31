@@ -1,5 +1,5 @@
 diff --git a/app/package-lock.json b/app/package-lock.json
-index 6098fe34e..fd1ef7a99 100644
+index 6098fe34ea..fd1ef7a996 100644
 --- a/app/package-lock.json
 +++ b/app/package-lock.json
 @@ -19,7 +19,8 @@
@@ -126,7 +126,7 @@ index 6098fe34e..fd1ef7a99 100644
        "version": "4.0.2",
        "resolved": "https://registry.npmjs.org/through2/-/through2-4.0.2.tgz",
 diff --git a/app/package.json b/app/package.json
-index 0565e2be6..ad2983505 100644
+index 0565e2be68..ad2983505a 100644
 --- a/app/package.json
 +++ b/app/package.json
 @@ -39,7 +39,8 @@
@@ -148,7 +148,7 @@ index 0565e2be6..ad2983505 100644
      "jsdom": "^29.1.0",
      "typescript": "^5.2.2",
 diff --git a/app/scripts/readerWarmList.ts b/app/scripts/readerWarmList.ts
-index 53964d156..583c8bf14 100644
+index 53964d1567..583c8bf145 100644
 --- a/app/scripts/readerWarmList.ts
 +++ b/app/scripts/readerWarmList.ts
 @@ -23,6 +23,8 @@ export interface WarmChunk {
@@ -170,7 +170,7 @@ index 53964d156..583c8bf14 100644
      }
    }
 diff --git a/app/scripts/stamp-sw-app-shell.cjs b/app/scripts/stamp-sw-app-shell.cjs
-index 4af8f2326..e9c97ded4 100644
+index 4af8f23267..e9c97ded43 100644
 --- a/app/scripts/stamp-sw-app-shell.cjs
 +++ b/app/scripts/stamp-sw-app-shell.cjs
 @@ -69,10 +69,13 @@ const sortedUrls = [...urls].sort()
@@ -189,7 +189,7 @@ index 4af8f2326..e9c97ded4 100644
      .filter(url => !urls.has(url))
      .sort()
 diff --git a/app/src/lab/LabPassage.tsx b/app/src/lab/LabPassage.tsx
-index 5d3b5954e..ad5b3bd78 100644
+index 5d3b5954e9..ad5b3bd783 100644
 --- a/app/src/lab/LabPassage.tsx
 +++ b/app/src/lab/LabPassage.tsx
 @@ -1,3 +1,4 @@
@@ -262,7 +262,7 @@ index 5d3b5954e..ad5b3bd78 100644
      cancelEdge()
 diff --git a/app/src/lab/book3dSeam.test.ts b/app/src/lab/book3dSeam.test.ts
 new file mode 100644
-index 000000000..19859c863
+index 0000000000..19859c8634
 --- /dev/null
 +++ b/app/src/lab/book3dSeam.test.ts
 @@ -0,0 +1,36 @@
@@ -304,7 +304,7 @@ index 000000000..19859c863
 +})
 diff --git a/app/src/lab/book3dSeam.ts b/app/src/lab/book3dSeam.ts
 new file mode 100644
-index 000000000..d5c9cf622
+index 0000000000..d5c9cf6224
 --- /dev/null
 +++ b/app/src/lab/book3dSeam.ts
 @@ -0,0 +1,31 @@
@@ -340,7 +340,7 @@ index 000000000..d5c9cf622
 +export const setFlatPage = (run: typeof flatten) => { flatten = run }
 +export const onFlatPage = <T>(measure: () => T): T => flatten ? flatten(measure) : measure()
 diff --git a/app/src/lab/marginPhone/phoneCardPassage.ts b/app/src/lab/marginPhone/phoneCardPassage.ts
-index edd813e5a..aedba80d5 100644
+index edd813e5af..aedba80d5f 100644
 --- a/app/src/lab/marginPhone/phoneCardPassage.ts
 +++ b/app/src/lab/marginPhone/phoneCardPassage.ts
 @@ -1,3 +1,4 @@
@@ -368,7 +368,7 @@ index edd813e5a..aedba80d5 100644
    const observer = typeof MutationObserver === 'function' ? new MutationObserver(records => {
 diff --git a/app/src/lab/newReader/audio/NrRibbon.newReader.test.tsx b/app/src/lab/newReader/audio/NrRibbon.newReader.test.tsx
 new file mode 100644
-index 000000000..199d1f88c
+index 0000000000..199d1f88c6
 --- /dev/null
 +++ b/app/src/lab/newReader/audio/NrRibbon.newReader.test.tsx
 @@ -0,0 +1,40 @@
@@ -413,7 +413,7 @@ index 000000000..199d1f88c
 +  })
 +})
 diff --git a/app/src/lab/newReader/audio/NrRibbon.tsx b/app/src/lab/newReader/audio/NrRibbon.tsx
-index 6c7005f59..9f91924d0 100644
+index 6c7005f593..9f91924d0e 100644
 --- a/app/src/lab/newReader/audio/NrRibbon.tsx
 +++ b/app/src/lab/newReader/audio/NrRibbon.tsx
 @@ -14,6 +14,7 @@
@@ -485,7 +485,7 @@ index 6c7005f59..9f91924d0 100644
      </div>
    </div>
 diff --git a/app/src/lab/newReader/audio/styles.css b/app/src/lab/newReader/audio/styles.css
-index 47723c699..e9adc7937 100644
+index 47723c6990..e9adc7937b 100644
 --- a/app/src/lab/newReader/audio/styles.css
 +++ b/app/src/lab/newReader/audio/styles.css
 @@ -151,6 +151,7 @@
@@ -498,7 +498,7 @@ index 47723c699..e9adc7937 100644
  /* "AI narration · Loomings": small caps; the chapter in the ribbon's ink (measurements: ain8, dt8, ttl). */
 diff --git a/app/src/lab/newReader/book3d/NrBook3dRows.tsx b/app/src/lab/newReader/book3d/NrBook3dRows.tsx
 new file mode 100644
-index 000000000..75138d69a
+index 0000000000..75138d69aa
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/NrBook3dRows.tsx
 @@ -0,0 +1,41 @@
@@ -545,7 +545,7 @@ index 000000000..75138d69a
 +}
 diff --git a/app/src/lab/newReader/book3d/attach.ts b/app/src/lab/newReader/book3d/attach.ts
 new file mode 100644
-index 000000000..939331b45
+index 0000000000..939331b457
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/attach.ts
 @@ -0,0 +1,536 @@
@@ -1087,7 +1087,7 @@ index 000000000..939331b45
 +Object.assign(window, { __book3d: { get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, get placed() { return placed }, get boxes() { return boxes }, flatly, set: setBook3d } })
 diff --git a/app/src/lab/newReader/book3d/book3d.css b/app/src/lab/newReader/book3d/book3d.css
 new file mode 100644
-index 000000000..c94dad45f
+index 0000000000..c94dad45f3
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/book3d.css
 @@ -0,0 +1,154 @@
@@ -1247,7 +1247,7 @@ index 000000000..c94dad45f
 +[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:not([data-eink="true"]) [data-testid="nr-selection-bar"] { border: 0; border-radius: 21px; background: color-mix(in srgb, var(--nr-bar) 93%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--nr-b3-glass-edge); }
 diff --git a/app/src/lab/newReader/book3d/glsl.ts b/app/src/lab/newReader/book3d/glsl.ts
 new file mode 100644
-index 000000000..f199ead21
+index 0000000000..f199ead210
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/glsl.ts
 @@ -0,0 +1,180 @@
@@ -1433,7 +1433,7 @@ index 000000000..f199ead21
 +}`
 diff --git a/app/src/lab/newReader/book3d/leather.ts b/app/src/lab/newReader/book3d/leather.ts
 new file mode 100644
-index 000000000..8ba0302cc
+index 0000000000..8ba0302cc0
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/leather.ts
 @@ -0,0 +1,3 @@
@@ -1442,7 +1442,7 @@ index 000000000..8ba0302cc
 +export const leatherFor = (bookId: string) => leatherCoverForBook(bookId, '', '').top
 diff --git a/app/src/lab/newReader/book3d/paper.ts b/app/src/lab/newReader/book3d/paper.ts
 new file mode 100644
-index 000000000..f102e1a5d
+index 0000000000..f102e1a5d6
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/paper.ts
 @@ -0,0 +1,72 @@
@@ -1520,7 +1520,7 @@ index 000000000..f102e1a5d
 +}
 diff --git a/app/src/lab/newReader/book3d/print.ts b/app/src/lab/newReader/book3d/print.ts
 new file mode 100644
-index 000000000..abc55629e
+index 0000000000..abc55629e4
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/print.ts
 @@ -0,0 +1,149 @@
@@ -1675,7 +1675,7 @@ index 000000000..abc55629e
 +}
 diff --git a/app/src/lab/newReader/book3d/rows.css b/app/src/lab/newReader/book3d/rows.css
 new file mode 100644
-index 000000000..3b8d4bc64
+index 0000000000..3b8d4bc645
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/rows.css
 @@ -0,0 +1,9 @@
@@ -1690,7 +1690,7 @@ index 000000000..3b8d4bc64
 +[data-new-reader="1"] .nr-b3-value.nr-b3-value { width: 62px; white-space: nowrap; }
 diff --git a/app/src/lab/newReader/book3d/settings.ts b/app/src/lab/newReader/book3d/settings.ts
 new file mode 100644
-index 000000000..0ca87b41b
+index 0000000000..0ca87b41ba
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/settings.ts
 @@ -0,0 +1,35 @@
@@ -1731,7 +1731,7 @@ index 000000000..0ca87b41b
 +export const useBook3d = () => useSyncExternalStore(onBook3d, book3dSettings)
 diff --git a/app/src/lab/newReader/book3d/shape.ts b/app/src/lab/newReader/book3d/shape.ts
 new file mode 100644
-index 000000000..e29d8ff08
+index 0000000000..e29d8ff08c
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/shape.ts
 @@ -0,0 +1,101 @@
@@ -1838,7 +1838,7 @@ index 000000000..e29d8ff08
 +}
 diff --git a/app/src/lab/newReader/book3d/stage.ts b/app/src/lab/newReader/book3d/stage.ts
 new file mode 100644
-index 000000000..b8d868a1f
+index 0000000000..b8d868a1f5
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/stage.ts
 @@ -0,0 +1,517 @@
@@ -2361,7 +2361,7 @@ index 000000000..b8d868a1f
 +function onLine(L: Line, q: number) { const at = clamp(q), i = Math.max(1, S.findIndex(s => s >= at)), f = (at - S[i - 1]) / (S[i] - S[i - 1]); return [mix(L[i - 1][0], L[i][0], f), mix(L[i - 1][1], L[i][1], f)] as const }
 diff --git a/app/src/lab/newReader/book3d/start.newReader.test.ts b/app/src/lab/newReader/book3d/start.newReader.test.ts
 new file mode 100644
-index 000000000..69791c31c
+index 0000000000..69791c31c6
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/start.newReader.test.ts
 @@ -0,0 +1,44 @@
@@ -2411,7 +2411,7 @@ index 000000000..69791c31c
 +})
 diff --git a/app/src/lab/newReader/book3d/start.ts b/app/src/lab/newReader/book3d/start.ts
 new file mode 100644
-index 000000000..47bd0c321
+index 0000000000..47bd0c3216
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/start.ts
 @@ -0,0 +1,20 @@
@@ -2436,7 +2436,7 @@ index 000000000..47bd0c321
 +  watch.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-reader-ready', 'data-nr-layout'] })
 +}
 diff --git a/app/src/lab/newReader/core/NrHeader.tsx b/app/src/lab/newReader/core/NrHeader.tsx
-index e406c297e..752ec5bd1 100644
+index e406c297eb..752ec5bd19 100644
 --- a/app/src/lab/newReader/core/NrHeader.tsx
 +++ b/app/src/lab/newReader/core/NrHeader.tsx
 @@ -16,6 +16,7 @@
@@ -2498,7 +2498,7 @@ index e406c297e..752ec5bd1 100644
        event.preventDefault()
        event.stopPropagation()
 diff --git a/app/src/lab/newReader/core/NrLeafTurn.tsx b/app/src/lab/newReader/core/NrLeafTurn.tsx
-index 29ee7f062..2916136f1 100644
+index 29ee7f0625..2916136f1b 100644
 --- a/app/src/lab/newReader/core/NrLeafTurn.tsx
 +++ b/app/src/lab/newReader/core/NrLeafTurn.tsx
 @@ -1,3 +1,4 @@
@@ -2527,7 +2527,7 @@ index 29ee7f062..2916136f1 100644
      const wrap = layer?.parentElement
      if (layer && this.pulled?.at === 'landed' && this.landedTimer === null) {
 diff --git a/app/src/lab/newReader/core/styles.css b/app/src/lab/newReader/core/styles.css
-index 7212e9b06..3fd0ce7b3 100644
+index 61763c2b99..2c2218135b 100644
 --- a/app/src/lab/newReader/core/styles.css
 +++ b/app/src/lab/newReader/core/styles.css
 @@ -376,6 +376,15 @@ html[data-new-reader="1"]:has(.lab[data-new-reader="1"][data-nr-layout="phone"]:
@@ -2547,7 +2547,7 @@ index 7212e9b06..3fd0ce7b3 100644
    [data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]),
    [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-spread { --nr-window-scale: 1.1; }
 diff --git a/app/src/lab/newReader/marking/NrMarginNumbers.tsx b/app/src/lab/newReader/marking/NrMarginNumbers.tsx
-index 9b100e66a..9c6d36b8c 100644
+index 9b100e66ab..9c6d36b8c2 100644
 --- a/app/src/lab/newReader/marking/NrMarginNumbers.tsx
 +++ b/app/src/lab/newReader/marking/NrMarginNumbers.tsx
 @@ -135,10 +135,11 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
@@ -2564,7 +2564,7 @@ index 9b100e66a..9c6d36b8c 100644
    }, [host, key, layoutKey, chapterNumber])
    // Every render of the reader may have moved or replaced the pages (a turn, a chapter arriving): measure again after
 diff --git a/app/src/lab/newReader/panels/NrSettings.tsx b/app/src/lab/newReader/panels/NrSettings.tsx
-index 932a6cafc..ea410335d 100644
+index 932a6cafc6..ea410335d9 100644
 --- a/app/src/lab/newReader/panels/NrSettings.tsx
 +++ b/app/src/lab/newReader/panels/NrSettings.tsx
 @@ -5,7 +5,7 @@
@@ -2635,7 +2635,7 @@ index 932a6cafc..ea410335d 100644
  
    // ── Font ───────────────────────────────────────────────────────────────────────────────────────────────────────
 diff --git a/app/src/lab/newReaderInks.ts b/app/src/lab/newReaderInks.ts
-index 4c65792c0..a1565fd43 100644
+index 4c65792c02..a1565fd434 100644
 --- a/app/src/lab/newReaderInks.ts
 +++ b/app/src/lab/newReaderInks.ts
 @@ -14,6 +14,7 @@
@@ -2667,7 +2667,7 @@ index 4c65792c0..a1565fd43 100644
 +  return `${isNoteMark(mark) || isBegun(mark, openMarkId) ? 'n' : ''}${mark.id === openMarkId ? 'o' : ''}`
  }
 diff --git a/app/src/lab/newReaderSeam.ts b/app/src/lab/newReaderSeam.ts
-index af8cc0560..6faf95cda 100644
+index af8cc05605..6faf95cda0 100644
 --- a/app/src/lab/newReaderSeam.ts
 +++ b/app/src/lab/newReaderSeam.ts
 @@ -37,6 +37,8 @@ let panelsSettled = false
@@ -2680,7 +2680,7 @@ index af8cc0560..6faf95cda 100644
  /** A missing optional cover must leave the last page and its controls in place.
   * Vite may resolve a prevented preload failure with an empty module. */
 diff --git a/app/src/lab/useTextRangeHighlights.ts b/app/src/lab/useTextRangeHighlights.ts
-index 99399347d..420441085 100644
+index 99399347da..4204410852 100644
 --- a/app/src/lab/useTextRangeHighlights.ts
 +++ b/app/src/lab/useTextRangeHighlights.ts
 @@ -1,3 +1,4 @@
@@ -2700,10 +2700,10 @@ index 99399347d..420441085 100644
    mounted.layers.splice(0).forEach(layer => layer.remove())
    if (!root.isConnected || !mounted.runs.length) return
 diff --git a/app/src/main.tsx b/app/src/main.tsx
-index df2f911c3..396b8eaf9 100644
+index e79ac654d7..8940d71872 100644
 --- a/app/src/main.tsx
 +++ b/app/src/main.tsx
-@@ -37,6 +37,7 @@ import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnable
+@@ -38,6 +38,7 @@ import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnable
  import { FREE_MODE } from './lab/freeMode/freeMode'
  import { installReaderFrame, pageLocation } from './lab/readerFrame'
  import { applyNewReaderFromUrl, newReaderEnabled } from './lab/newReader/newReaderFlag'
@@ -2711,7 +2711,7 @@ index df2f911c3..396b8eaf9 100644
  import { loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
  installStaleChunkRecovery(window, readerRecoveryCount)
  // Before anything reads or writes the address (lab/readerFrame.ts).
-@@ -79,6 +80,14 @@ const sharedReader = pathname === '/reader' && sharedReaderEnabled(window.locati
+@@ -80,6 +81,14 @@ const sharedReader = pathname === '/reader' && sharedReaderEnabled(window.locati
  // Off unless this device turned it on (?newReader=1); it needs the shared reader.
  if (pathname === '/reader') applyNewReaderFromUrl()
  const newReader = sharedReader && newReaderEnabled((() => { try { return window.localStorage } catch { return null } })())
@@ -2727,7 +2727,7 @@ index df2f911c3..396b8eaf9 100644
  if (newReader) document.documentElement.setAttribute('data-new-reader', '1')
  // Its face (newReaderSeam.ts), requested at once and awaited before the first render, so today's face never paints first.
 diff --git a/app/src/scripts.readerWarmList.test.ts b/app/src/scripts.readerWarmList.test.ts
-index 55929dccd..3fb66d453 100644
+index 55929dccd8..3fb66d4532 100644
 --- a/app/src/scripts.readerWarmList.test.ts
 +++ b/app/src/scripts.readerWarmList.test.ts
 @@ -20,6 +20,17 @@ describe('the reader files the library warms (scripts/readerWarmList.ts)', () =>
@@ -2749,7 +2749,7 @@ index 55929dccd..3fb66d453 100644
      expect(() => readerWarmList({ 'lab/x.js': bundle['lab/x.js'] }, html)).toThrow(/no reader entry/)
    })
 diff --git a/app/src/services/storage.newReader.test.ts b/app/src/services/storage.newReader.test.ts
-index a9280fa03..72e7f738e 100644
+index a9280fa034..72e7f738e9 100644
 --- a/app/src/services/storage.newReader.test.ts
 +++ b/app/src/services/storage.newReader.test.ts
 @@ -31,4 +31,12 @@ describe('sign-out and the new reader switch', () => {
@@ -2766,7 +2766,7 @@ index a9280fa03..72e7f738e 100644
 +  })
  })
 diff --git a/app/src/services/storage.ts b/app/src/services/storage.ts
-index 6f2b455b4..b2a88c94d 100644
+index 6f2b455b43..b2a88c94d9 100644
 --- a/app/src/services/storage.ts
 +++ b/app/src/services/storage.ts
 @@ -105,6 +105,10 @@ const PRESERVED_KEYS: ReadonlySet<string> = new Set([
@@ -2782,7 +2782,7 @@ index 6f2b455b4..b2a88c94d 100644
  /**
 diff --git a/app/src/utils/serviceWorkerBook3d.test.ts b/app/src/utils/serviceWorkerBook3d.test.ts
 new file mode 100644
-index 000000000..0a2e7efd6
+index 0000000000..0a2e7efd6f
 --- /dev/null
 +++ b/app/src/utils/serviceWorkerBook3d.test.ts
 @@ -0,0 +1,36 @@

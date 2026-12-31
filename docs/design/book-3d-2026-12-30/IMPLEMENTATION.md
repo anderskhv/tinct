@@ -1,6 +1,6 @@
 # Shipping the 3D reader
 
-31 Dec 2026, 02:15 UTC. Nothing here is merged or deployed. The code is `production-reader-3d.patch`, against main at `30e00b694` (R7, live since 31 Dec); the pull request text is `PR-BODY.md`.
+31 Dec 2026, 04:15 UTC. Nothing here is merged or deployed. The code is `production-reader-3d.patch`, against main at `05c6a5924` (R8, live since 31 Dec); the pull request text is `PR-BODY.md`.
 
 ## In one line
 Release it switched off, try it on tinct.app with `?book3d=1`, then switch it on for everyone in a second, separate release.
@@ -14,7 +14,7 @@ Off first because the production checks open the ordinary reader: with 3D off th
 4. The extras below: keep or drop.
 
 ## From "go" to live
-R7, which raises the daily listening allowance behind the last rollback, is live and already merged into this code.
+R7, which raises the daily listening allowance behind the last rollback, and R8 are live and already merged into this code.
 
 **No rollbacks: rehearse on staging.** [#1265](https://github.com/anderskhv/tinct/pull/1265) runs every production check on a copy of Tinct and passed all seven groups in its first full run (31 Dec, 22 minutes). With it, a failed check means a stopped release, not a rollback. Best order: #1265 goes live, then this. Until then its staging-only run could be started on our branch; that needs Anders's word.
 

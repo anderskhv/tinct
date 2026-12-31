@@ -42,7 +42,7 @@ Headless Chromium with software drawing: mouse, trackpad and touch gestures, sel
 
 Try page: https://claude.ai/artifact/2DbempvJoVzaUVB9YN4MCg (private). It is the real reader build on Meditations, Book 2, with stand-ins for the servers, and a button to compare with today's book.
 
-`production-reader-3d.patch` holds the code, against main at `30e00b694`. It is not merged and not on any app branch.
+`production-reader-3d.patch` holds the code, against main at `05c6a5924`. It is not merged and not on any app branch.
 
 - **Switch:** `?book3d=1` on, `?book3d=0` off. Off by default; with it off nothing 3D is fetched.
 - **Principle:** the 3D layer only reads from production. Layout, page breaks, page turns, selection, cards, notes, audio and saved place stay production's. Production's words stay in the page, with clear ink, laid over the drawn ones.
