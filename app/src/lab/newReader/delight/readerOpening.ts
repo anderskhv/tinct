@@ -11,7 +11,7 @@ import { coverArtSrc } from '../../../../public/lab/book-cover.js'
 import { leatherCoverForBook } from '../realism/covers'
 import grainUrl from '../realism/leather-grain.webp'
 import { coverURL, mountBookOpening, type BookOpening } from './bookOpening'
-import { warmMarble } from './edges'
+import { canvasURL, warmMarble } from './edges'
 import { manualClock, play } from './clock'
 import { E, bezier, bookGeom } from './motion'
 import { openingTwo } from '../opening/openingTwo'
@@ -39,7 +39,7 @@ const image = (src: string) => {
 }
 
 /** The pieces the opening needs, read from the reader as it lies; null when the book is not drawn yet. */
-async function scene(o: ReaderOpeningOptions): Promise<BookOpening | null> {
+async function scene(o: ReaderOpeningOptions, files: string[]): Promise<BookOpening | null> {
   const { root } = o
   const wrap = root.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface]') ?? root.querySelector<HTMLElement>('.lab-page-wrap')
   const plate = root.querySelector<HTMLCanvasElement>(openingTwo()
@@ -74,7 +74,11 @@ async function scene(o: ReaderOpeningOptions): Promise<BookOpening | null> {
       reverse.className = 'nr-fly-print'
       reverse.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
       reverse.style.opacity = print.style.opacity
-      reverse.src = print.toDataURL()
+      // An in-memory file, as the opening's other faces (edges.ts canvasURL): a PNG data URL was encoded on the page's
+      // thread while the landed book waited for its board (up to 150 ms on a slow machine, 31 Dec 2026).
+      const url = await canvasURL(print)
+      if (url.startsWith('blob:')) files.push(url)
+      reverse.src = url
       titleBack = await reverse.decode().then(() => reverse, () => null)
     }
   }
@@ -121,8 +125,11 @@ async function scene(o: ReaderOpeningOptions): Promise<BookOpening | null> {
 
 export interface ReaderOpening {
   /** Plays the board's swing and the glide (from `from` ms); resolves at rest on endpaper | title page. */
-  /** `two` (the second opening, D12): the rest of the swing in `span` ms, made at once and played when `after` resolves. */
-  open: (from?: number, two?: { after: Promise<void>; span: number }) => Promise<void>
+  /**
+   * `two` (the second opening, D12): the rest of the swing in `span` ms, made at once and played when `after` resolves;
+   * from rest when `resting` says the flown book lies still by then.
+   */
+  open: (from?: number, two?: { after: Promise<void>; span: number; resting?: () => boolean }) => Promise<void>
   /** Turns the flyleaf (1: onto page 1; −1: back over the endpaper) and resolves when it lies flat. */
   turn: (dir: 1 | -1) => Promise<void>
   /** The flyleaf has been turned by hand (core/NrLeafTurn): the first page lies open, with no motion. */
@@ -239,17 +246,24 @@ function baked(root: HTMLElement, a: { dur: number; frame: (t: number) => void }
 
 /** The second opening's board: it leaves at once (the flight's motion goes on in it) and has no long tail before the room comes. */
 const secondSwing = bezier(.25, .15, .55, 1)
+/**
+ * The same board from a book that lies still (it landed before the reader was ready): it starts from rest, with no jump
+ * out of the stillness (Anders, 31 Dec 2026), and ends as `secondSwing` does.
+ */
+const restSwing = bezier(.42, 0, .55, 1)
 /** How far into `E.inOut`, the curve the frames are drawn with, the board stands at `u` of its time. */
-export function throughSwing(u: number): number {
-  const want = secondSwing(Math.max(0, Math.min(1, u)))
+export function throughSwing(u: number, fromRest = false): number {
+  const want = (fromRest ? restSwing : secondSwing)(Math.max(0, Math.min(1, u)))
   let low = 0, high = 1
   for (let i = 0; i < 30; i++) { const mid = (low + high) / 2; if (E.inOut(mid) < want) low = mid; else high = mid }
   return u >= 1 ? 1 : u <= 0 ? 0 : (low + high) / 2
 }
 
 export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpening | null> {
-  const book = await scene(o)
-  if (!book) return null
+  const files: string[] = []
+  const free = () => { for (const url of files.splice(0)) URL.revokeObjectURL(url) }
+  const book = await scene(o, files).catch((error: unknown) => { free(); throw error })
+  if (!book) { free(); return null }
   let stop: (() => void) | null = null
   const frames = (n: number) => new Promise<void>((ok) => { const step = () => (n-- <= 0 ? ok() : requestAnimationFrame(step)); step() })
   const run = async (name: string, a: { dur: number; frame: (t: number) => void }) => {
@@ -268,7 +282,8 @@ export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpen
       // The second opening (D12): the rest of S.open in `span` ms, made while the book flies, played once it has landed.
       const rest = book.open.dur - from
       stop?.(); stop = null
-      const swing = baked(o.root, { dur: two.span, frame: (t) => book.open.frame(from + rest * throughSwing(t / two.span)) })
+      const still = two.resting?.() ?? false
+      const swing = baked(o.root, { dur: two.span, frame: (t) => book.open.frame(from + rest * throughSwing(t / two.span, still)) })
       // Resizing can replace the prepared board before the previous flight
       // lands. Its tracks must no longer move the shared pages underneath.
       stop = swing.stop
@@ -278,7 +293,7 @@ export async function readerOpening(o: ReaderOpeningOptions): Promise<ReaderOpen
     turn: (dir) => run(dir === 1 ? 'turn' : 'turn-back', book.turn(dir)),
     turned: () => { stop?.(); stop = null; const { dur, frame } = book.turn(1); frame(dur) },
     rest: () => { stop?.(); book.rest() },
-    dispose: () => { stop?.(); book.dispose() },
+    dispose: () => { stop?.(); book.dispose(); free() },
     manual: manualClock(),
   }
 }
