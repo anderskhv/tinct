@@ -1,0 +1,69 @@
+{
+ "schemaVersion": 1,
+ "workId": "autobiography-of-benjamin-franklin",
+ "language": "da",
+ "revision": 1,
+ "origin": "claude-grant",
+ "authoredOn": "2026-12-15",
+ "structure": [
+  {
+   "title": "Kapitel 1–15 · Del 1: Et brev til sønnen",
+   "text": "Skrevet i England i 1771. Franklin gennemgår sin slægt, sin læretid i Boston, sin flugt til Philadelphia, et ophold i London og sin tidlige forretning, sit ægteskab og grundlæggelsen af det første abonnementsbibliotek."
+  },
+  {
+   "title": "Kapitel 16–19 · Del 2: Breve og dyderne",
+   "text": "Skrevet i 1784 i Paris. To venner, Abel James og Benjamin Vaughan, opfordrer ham til at fortsætte, og han vender tilbage til religionen og siden til sin plan om moralsk fuldkommenhed ved tretten dyder."
+  },
+  {
+   "title": "Kapitel 20–36 · Del 3: Offentligt liv",
+   "text": "Skrevet i 1788. Almanakken, avisen, militsen, hospitalet, Albany-planen, Braddocks felttog, elektriciteten og overfarten til England i 1757."
+  },
+  {
+   "title": "Kapitel 37 · Del 4: I London",
+   "text": "Franklin ankommer for at føre Forsamlingens sag mod ejerne. Teksten afbrydes midt i historien og er afsluttet med [Ufuldendt]."
+  }
+ ],
+ "people": [
+  {
+   "name": "Benjamin Franklin",
+   "role": "Fortælleren, der skriver til sin søn og siden til eftertiden",
+   "text": "Han skriver om sig selv med en vis afstand og fortæller historier på sin egen bekostning. Læg mærke til, når han beskriver en fejl, og hvad han stiller op med den."
+  },
+  {
+   "name": "Ejerne af Pennsylvania",
+   "role": "Penn-familien, koloniens ejere",
+   "text": "Penn-familien ejede kolonien som privat ejendom og modsatte sig at blive beskattet til dens forsvar. Deres strid med Forsamlingen løber gennem tredje del."
+  }
+ ],
+ "context": [
+  {
+   "title": "En koloniby i krig",
+   "text": "Den franske og indianske krig (1754–1763) er baggrunden for tredje del. Franklin organiserer forsvar ved en grænse, hvor det kvækerflertal, der sidder i Forsamlingen, er modvilligt til at bevilge penge til våben.",
+   "level": "recommended"
+  },
+  {
+   "title": "Penge, papir og forsamlinger",
+   "text": "Pennsylvania trykte papirpenge og beskattede gennem en valgt Forsamling, mens ejerne krævede at blive fritaget. Mere behøver man ikke for at følge de sidste kapitler.",
+   "level": "optional"
+  }
+ ],
+ "notice": [
+  {
+   "text": "Hold øje med dyden ydmyghed.",
+   "why": "Franklin indrømmer, at han aldrig mestrede den, og siger, at han fik skinnet af den i stedet. Så tilføjer han, at stoltheden ville dukke op, selv om han overvandt den, for så ville han være stolt af sin ydmyghed.",
+   "passages": [
+    {
+     "editionKey": "modern-da",
+     "chapterNumber": 19,
+     "paragraphIndex": 10,
+     "quote": "hvad dens udseende angik"
+    }
+   ]
+  },
+  {
+   "text": "Tæl hans fejl i trykken.",
+   "why": "Han bruger bogtrykkerens ord for sine fejltagelser. Se, hvor mange der er små, og hvor ofte en fejl bliver til en regel for det, der kommer bagefter."
+  }
+ ],
+ "opening": "En bogtrykkers søn begynder med at skrive til sin egen søn og lover intet større end en beretning om, hvordan det gik. Til sidst har han beskrevet en bys biblioteker, hospital og milits, en krig og begyndelsen på sin egen strid med ejerne. Han fortæller med humor og en sælgers fornemmelse for et publikum, og han lader den ligge ufærdig i 1757."
+}
