@@ -97,6 +97,7 @@ import { regionGate, regionResponse, shareRegion } from './worker/lib/regionGate
 import { removedBookGate } from './worker/lib/removedBooks'
 import { withEdgeHtmlCache } from './worker/lib/edgeHtmlCache'
 import { withWorkersDevNoindex, workersDevRobotsResponse } from './worker/lib/workersDev'
+import { stagingAccount } from './worker/lib/staging'
 import { CHECK_POOLS_PATH, handleCheckPools } from './worker/routes/checkPools'
 import { resetJwksCacheForTest, verifySupabaseJwtLocally } from './worker/lib/supabaseJwt'
 import { AccountDeletedError, refuseDeletedAccount, resetLivingAccountsForTest } from './worker/lib/deletedAccounts'
@@ -109,6 +110,8 @@ interface Env {
   USAGE_COORDINATOR?: DurableObjectNamespace<UsageCoordinator>
   /** Shared highlight links (routes/share.ts). */
   SHARE_STORE?: DurableObjectNamespace<ShareStore>
+  /** "1" on the staging rehearsal (wrangler.jsonc env.staging): test accounts only, events internal (lib/staging.ts). */
+  TINCT_STAGING?: string
   /** Whole US cents per UTC day for signed-out AI; see lib/aiSpend.ts. */
   GUEST_AI_DAILY_CENTS?: string
   /** The /try page's own daily AI budget in whole US cents (lib/aiSpend.ts DEFAULT_TRY_AI_DAILY_CENTS when unset). */
@@ -265,6 +268,11 @@ export function resetVerifiedUsersForTest(): void {
  * an asymmetrically signed session token, else by Supabase (verifyUserRemote).
  */
 async function verifyUser(env: Env, request: Request): Promise<{ id: string; email: string } | null> {
+  // On the staging rehearsal only test accounts are signed in (lib/staging.ts).
+  return stagingAccount(env, await verifyAccount(env, request))
+}
+
+async function verifyAccount(env: Env, request: Request): Promise<{ id: string; email: string } | null> {
   const authHeader = request.headers.get('authorization')
   if (!authHeader?.startsWith('Bearer ') || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null
   const token = authHeader.slice(7)
@@ -279,8 +287,12 @@ async function verifyUser(env: Env, request: Request): Promise<{ id: string; ema
   return verifyUserRemote(env, request)
 }
 
-/** The full Supabase auth user from `/auth/v1/user` (cached a minute per isolate). */
+/** The full Supabase auth user from `/auth/v1/user` (cached a minute per isolate); on staging, test accounts only. */
 async function verifyUserRemote(env: Env, request: Request): Promise<{ id: string; email: string } | null> {
+  return stagingAccount(env, await verifyAccountRemote(env, request))
+}
+
+async function verifyAccountRemote(env: Env, request: Request): Promise<{ id: string; email: string } | null> {
   const authHeader = request.headers.get('authorization')
   if (!authHeader?.startsWith('Bearer ') || !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null
   const token = authHeader.slice(7)
