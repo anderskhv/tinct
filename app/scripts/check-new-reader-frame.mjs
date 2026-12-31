@@ -152,7 +152,9 @@ for (const [name, engine, options] of CASES) {
       // short of it, 31 Dec 2026): over, it lies still at the end, which is where a reader that comes late takes it up.
       const at = (book, origin) => { const track = book?.getAnimations()[0]; return track?.startTime == null ? null : Math.min(1219, (performance.timeOrigin + performance.now() - track.startTime - origin) * track.playbackRate) }
       // Compared while the library's half is the one seen, up to the frame that shows the reader's: after that the
-      // library's half is covered (and gone 0.12 s later, reader-frame.js), and the reader's may settle at its own pace.
+      // library's half is covered (the reader's page is opaque; gone 0.12 s later, reader-frame.js), and the reader's may
+      // settle at its own pace. So the frame is looked at before each sample (31 Dec 2026, release r9: looked at after it,
+      // a sample one stalled frame past the hand-over compared the covered half with a reader already at 0.4×, 66 ms).
       let handed = false
       addEventListener('pointerdown', () => {
         const from = performance.now()
@@ -160,8 +162,8 @@ for (const [name, engine, options] of CASES) {
           const began = performance.now(); while (began - from < 900 && performance.now() - began < 110);
           const view = document.querySelector('[data-tinct-reader]')?.contentWindow
           const here = at(document.querySelector('.nr-opening')?.lastElementChild, performance.timeOrigin), there = view && at(view.document.querySelector('.flybook'), view.performance.timeOrigin)
-          if (here != null && there != null && !handed) window.__apart.push(Math.round(Math.abs(here - there)))
           if (view && getComputedStyle(document.querySelector('[data-tinct-reader]')).opacity === '1') handed = true
+          if (here != null && there != null && !handed) window.__apart.push(Math.round(Math.abs(here - there)))
           if (performance.now() - from < 8000) requestAnimationFrame(step)
         }
         requestAnimationFrame(step)
