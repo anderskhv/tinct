@@ -27,6 +27,17 @@ export function libraryHost(win: Window = window): ReaderFrameHost | null {
   } catch { return null }
 }
 
+/**
+ * Whether this reader's page is the one on screen: always for a page of its own; in the library's frame, once the library
+ * has shown the frame (reader-frame.js `show` clears the frame's near-zero opacity). Until then the library's own copy of
+ * the book's flight is what is seen, and this page's copy must keep its time (openingRun.ts `arrive`).
+ */
+export function readerFrameShown(win: Window = window): boolean {
+  const host = libraryHost(win)
+  if (!host) return true
+  try { return Number(host.frame.style.opacity || 1) >= 1 } catch { return true }
+}
+
 /** The location a navigation belongs to. */
 export function pageLocation(): Location {
   return libraryHost() ? window.parent.location : window.location

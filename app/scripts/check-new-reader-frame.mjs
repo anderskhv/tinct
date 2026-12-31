@@ -147,16 +147,21 @@ for (const [name, engine, options] of CASES) {
     await stalled.goto(`${BASE}/library?${ON}`); await library(stalled); await stalled.waitForTimeout(1200)
     await stalled.evaluate(() => {
       window.__apart = []
-      // Its place in the flight (book-flight.js FLIGHT), by the clock both pages share: over, it lies still at the end,
-      // which is where a reader that comes late takes it up.
-      const at = (book, origin) => { const track = book?.getAnimations()[0]; return track?.startTime == null ? null : Math.min(1219, performance.timeOrigin + performance.now() - track.startTime - origin) }
+      // Its place in the flight (book-flight.js FLIGHT), by the clock both pages share and at its own speed (a track whose
+      // speed changes is given a new start, and a place read at speed 1 then stood at the end while the book was 0.2 s
+      // short of it, 31 Dec 2026): over, it lies still at the end, which is where a reader that comes late takes it up.
+      const at = (book, origin) => { const track = book?.getAnimations()[0]; return track?.startTime == null ? null : Math.min(1219, (performance.timeOrigin + performance.now() - track.startTime - origin) * track.playbackRate) }
+      // Compared while the library's half is the one seen, up to the frame that shows the reader's: after that the
+      // library's half is covered (and gone 0.12 s later, reader-frame.js), and the reader's may settle at its own pace.
+      let handed = false
       addEventListener('pointerdown', () => {
         const from = performance.now()
         const step = () => {
           const began = performance.now(); while (began - from < 900 && performance.now() - began < 110);
           const view = document.querySelector('[data-tinct-reader]')?.contentWindow
           const here = at(document.querySelector('.nr-opening')?.lastElementChild, performance.timeOrigin), there = view && at(view.document.querySelector('.flybook'), view.performance.timeOrigin)
-          if (here != null && there != null) window.__apart.push(Math.round(Math.abs(here - there)))
+          if (here != null && there != null && !handed) window.__apart.push(Math.round(Math.abs(here - there)))
+          if (view && getComputedStyle(document.querySelector('[data-tinct-reader]')).opacity === '1') handed = true
           if (performance.now() - from < 8000) requestAnimationFrame(step)
         }
         requestAnimationFrame(step)
