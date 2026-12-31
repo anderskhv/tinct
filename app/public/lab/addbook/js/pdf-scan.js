@@ -60,7 +60,11 @@
   }
   // `raise` (pdf-text.js converter 10): a raised number after a word stays on it as raised digits ("freedom,¹²", "m²").
   const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-  function textRows(items, { raise = false } = {}) {
+  // `shear` (pdf-text.js converter 12): a line set in synthetic italic (upright type slanted by the transform's shear,
+  // not turned: "Vanity Fair admired in high places? I cannot tell;" in a browser-printed Jane Eyre) is text, at its
+  // upright size. Before, it was left out with turned text and the whole line was lost (31 Dec 2026 corpus).
+  const sheared = ([a, b, c, d]) => a > 0 && d > 0 && Math.abs(b) <= 0.01 * a && Math.abs(c) > 0.01 * d && Math.abs(c) <= 0.5 * d;
+  function textRows(items, { raise = false, shear = false } = {}) {
     const rows = [];
     // On a word-box OCR page a word joins the line of the word before it when it follows it in the text
     // stream, with no line end (hasEOL) between, to its right and roughly level: grouping by y alone split
@@ -71,8 +75,9 @@
       if (!it || typeof it.str !== 'string' || !it.transform) continue;
       const [a, b, c, d, x, y] = it.transform;
       if (!it.str.trim()) { if (it.hasEOL) eol = true; continue }
-      if (Math.abs(b) > 0.01 * Math.abs(a) || Math.abs(c) > 0.01 * Math.abs(d)) { eol = true; continue }
-      const size = Math.hypot(c, d) || it.height || 0;
+      const slanted = shear && sheared(it.transform);
+      if (!slanted && (Math.abs(b) > 0.01 * Math.abs(a) || Math.abs(c) > 0.01 * Math.abs(d))) { eol = true; continue }
+      const size = slanted ? d : Math.hypot(c, d) || it.height || 0;
       let row = null, tall = false;
       if (wordBoxes && last && !eol) {
         const em = Math.max(size, last.size);
@@ -257,7 +262,11 @@
   // at the top, and like the book's title or a head seen on many pages; and a printer's signature
   // at the foot ("49 E"). A chapter's label line is furniture only as a running head: on pages
   // close together, not once a chapter (Sartor Resartus's "CHAPTER I." in each Book; 30 Oct 2026 corpus).
-  function furniture(pages, bookTitle = '') {
+  // `runs` (pdf-text.js converter 12): a line repeated inside the page (not at its top or foot) is a running head only
+  // where it runs on from page to page: on `need` pages within `need` + 2 in a row (a head on every page, or on every
+  // other). A line that stands once in each of a few places is text: a letter's heading at one height on the first page
+  // of each letter ("To Mrs. Saville, England." on pages 6, 10, 14 and 15 of Frankenstein; 31 Dec 2026 corpus).
+  function furniture(pages, bookTitle = '', { runs = false } = {}) {
     const need = pages.length <= 3 ? 2 : 3;
     // A scan's page box takes in wide margins (Sartor Resartus's "30 SARTOR RESARTUS." at 82% of the page; North of
     // Boston's "17 B" at 37%): there the first and last two lines of a page's text are at its edges too, when they
@@ -341,7 +350,8 @@
     };
     const sameHeight = (p, r) => { const [t, y] = [r.text, Math.round((r.y - p.y0) / p.h * 50)]; return [-1, 0, 1].reduce((n, d) => n + (at.get(t + '|' + (y + d)) || 0), 0) };
     const close = r => { const ns = where.get(r.text) || []; return ns.some((n, i) => i && n - ns[i - 1] <= 2) };
-    const repeated = (p, r) => (exact.get(r.text) || 0) >= need && (atEdge(p, r) || (inner.get(r.text) || 0) >= need) && sameHeight(p, r) >= need;
+    const running = r => { const ns = where.get(r.text) || []; return ns.some((n, i) => i + need - 1 < ns.length && ns[i + need - 1] - n <= need + 1) };
+    const repeated = (p, r) => (exact.get(r.text) || 0) >= need && (atEdge(p, r) || ((inner.get(r.text) || 0) >= need && (!runs || running(r)))) && sameHeight(p, r) >= need;
     return (p, r) => labelLine(r) ? (repeated(p, r) || (atEdge(p, r) && (seen.get(edgeKey(r)) || 0) >= need)) && close(r)
       : isPageNumber(r.text) || splitNumber(p, r) || stray(p, r) || signature(p, r) || folio(p, r) || (atEdge(p, r) && ((seen.get(edgeKey(r)) || 0) >= need || fuzzyHead(p, r))) || repeated(p, r);
   }

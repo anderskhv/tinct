@@ -87,6 +87,21 @@ These counts come from every dropped, moved, duplicated or extra passage, sorted
 | 12 | Letter headings dropped as running heads: "To Mrs. Saville, England." | 16 | 1 | **Yes** (Frankenstein) | **Deterministic**: the converter's running-head rule needs the band test this check uses |
 | 13 | Small caps split: "J USTICE", "SO- TOMAYOR" | ~20 | 2 | Yes (court opinions) | Deterministic: join a capital and its small-caps tail |
 
+## Converter 12: the deterministic fixes (31 Dec 2026)
+
+Classes 5, 11, 12 and 13 are fixed for new conversions (converter 12; books converted under 8 to 11 keep their rules):
+
+| PDF | Score before | Score after | Dropped | Extra |
+| --- | ---: | ---: | ---: | ---: |
+| ebook-dracula | 0.977 | 1.000 | 136 → 1 | 270 → 0 |
+| ebook-middlemarch | 0.964 | 0.999 | 143 → 11 | 269 → 5 |
+| ebook-sherlock-two-column | 0.969 | 0.999 | 80 → 2 | 163 → 7 |
+| ebook-jane-eyre-phone | 0.990 | 0.999 | 51 → 1 | 6 → 5 |
+| ebook-frankenstein | 0.997 | 0.999 | 18 → 2 | 4 → 4 |
+| scotus-21-476 | 0.976 | 0.978 | 129 → 122 | 10 → 5 |
+
+Class 13 was mostly the check's own misreading: a court sets "J", a space 0.01 pt wide, then "USTICE" in small caps, and the converter already read "JUSTICE". The check (version 2) now reads such a space as none. The converter's fault in this class was a name in capitals broken at a line's end ("SO- TOMAYOR"), now joined. Middlemarch's remaining "so‐ bre" and "dap‐ ple-gray" stand in an epigraph set as separate lines, which no line join reaches.
+
 ## What step 2 should target first
 
 Step 2 is a page-level layout labeller.

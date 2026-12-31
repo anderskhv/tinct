@@ -74,6 +74,18 @@ describe('the text layer in lines', () => {
     expect(inside[5].band).toBeNull()
   })
 
+  it('reads a space drawn without width as no word space: a capital and its small-caps tail are one word', () => {
+    const lines = layerLines({ n: 1, view: [0, 0, 400, H], items: [
+      { str: 'J', transform: [10.98, 0, 0, 10.98, 167.17, 446.4], width: 6.1, hasEOL: false },
+      { str: ' ', transform: [10.98, 0, 0, 10.98, 173.27, 446.4], width: 0.01, hasEOL: false },
+      { str: 'USTICE', transform: [9, 0, 0, 9, 173.34, 446.4], width: 35.59, hasEOL: false },
+      { str: ' ', transform: [9, 0, 0, 9, 208.93, 446.4], width: 2.5, hasEOL: false },
+      { str: 'G', transform: [10.98, 0, 0, 10.98, 211.5, 446.4], width: 8.54, hasEOL: false },
+      { str: 'ORSUCH', transform: [9, 0, 0, 9, 220.04, 446.4], width: 40, hasEOL: true },
+    ] })
+    expect(lines.map(l => l.text)).toEqual(['JUSTICE GORSUCH'])
+  })
+
   it('reads turned text as turned, but an italic’s slant as upright', () => {
     const lines = layerLines(page(1, [['arXiv:2301.00001v1 [cs.CL]', 300, { turn: true }], ['Slanted words', 100, { slant: true }]]))
     expect(lines.map(l => l.turned)).toEqual([true, false])

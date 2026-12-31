@@ -172,6 +172,10 @@ it('reconstructs existing PDF places with the rules that made them', () => {
   expect(conversionRules(undefined, 10, 'pdf')).toBe(10)
   expect(conversionRules({ format: USER_EDITION_FORMAT, source: 'pdf', converter: 10 }, undefined, 'pdf')).toBe(10)
   expect(conversionRules({ format: USER_EDITION_FORMAT, source: 'pdf', converter: 10 }, 11, 'pdf')).toBe(10)
+  // Converter 12 (31 Dec 2026): a book converted or read under 11 keeps 11.
+  expect(conversionRules(undefined, 11, 'pdf')).toBe(11)
+  expect(conversionRules({ format: USER_EDITION_FORMAT, source: 'pdf', converter: 11 }, undefined, 'pdf')).toBe(11)
+  expect(conversionRules({ format: USER_EDITION_FORMAT, source: 'pdf', converter: 11 }, 12, 'pdf')).toBe(11)
   // Never opened before: the newest rules.
-  expect(conversionRules(undefined, undefined, 'pdf')).toBe(11)
+  expect(conversionRules(undefined, undefined, 'pdf')).toBe(12)
 })
