@@ -342,7 +342,12 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
         {subtitle && <div className="nr-tp-subtitle" data-testid={id('nr-title-subtitle')}>{subtitle}</div>}
         {editions.length > 0 && <div className="nr-tp-pills" role="group">
           {editions.length >= 4 ? <select className="nr-tp-pill" aria-label={t('top.edition')} value={chosen}
-            data-testid={id('nr-edition-select')} tabIndex={ids ? 0 : -1} onChange={event => onChoose(event.currentTarget.value)}>
+            data-testid={id('nr-edition-select')} tabIndex={ids ? 0 : -1} onChange={event => {
+              const list = event.currentTarget
+              onChoose(list.value)
+              // Chosen by pointer: the arrow keys go back to turning pages, instead of changing the edition again.
+              if (!list.matches(':focus-visible')) list.blur()
+            }}>
             {editions.map(edition => <option key={edition.key} value={edition.key}>{edition.name}</option>)}
           </select> : editions.map(edition => <button key={edition.key} type="button" className={`nr-tp-pill${!props.both && edition.key === chosen ? ' is-on' : ''}${hover === edition.key && edition.key !== chosen ? ' is-hover' : ''}`}
             data-testid={id('nr-edition-pill')} aria-pressed={!props.both && edition.key === chosen} tabIndex={ids ? 0 : -1}

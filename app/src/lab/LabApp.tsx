@@ -11159,7 +11159,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (nrOpening && !nrOpeningLands) nrOpening.openingAbort()
   }, [nrOpening, nrOpeningLands])
   const nrFrontEditions = useMemo(() => !nrOpening || !nr ? [] : offeredEditions
-    .map(edition => ({ key: edition.key, name: nr.nrEditionLabel(edition, ui), dots: nrOpening.difficultyFilled(editionDifficulty(book.bookId || 'bible', edition)) })),
+    .map(edition => ({ key: edition.key, name: nr.BIBLE_SHORT_NAMES[edition.key] ?? nr.nrEditionLabel(edition, ui), dots: nrOpening.difficultyFilled(editionDifficulty(book.bookId || 'bible', edition)) })),
   [nrOpening, nr, offeredEditions, ui, book.bookId])
   // The title page stays in place under all three aids, including the scroll reader's front sheets.
   const nrTitleAids = !isOnline || !(nrFrontShown || nrLandingLeaf) ? null : {
