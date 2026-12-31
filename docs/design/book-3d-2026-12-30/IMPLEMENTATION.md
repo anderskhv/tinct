@@ -1,38 +1,46 @@
 # Shipping the 3D reader
 
-31 Dec 2026, round 12 and the first outside review. Nothing here is merged or deployed. The code is `production-reader-3d.patch`, against main at `8a0da31b81` (#1268); the pull request text is `PR-BODY.md`.
+31 Dec 2026, round 12 and three outside reviews. Nothing here is merged or deployed. The code is two patches, `title-page.patch` and then `production-reader-3d.patch`, against main at `8a0da31b81` (#1268); the pull request text is `PR-BODY.md`.
 
 ## Start here
 Anders approved the design on 31 Dec 2026 and asked for it to be implemented. Approved: the look, menu style 1, cards way 1, the three.js dependency, and preparing the release. **The merge and "on for everyone" are his to say.**
 
-1. **Apply the patch as it is.** `git apply --index production-reader-3d.patch` on `8a0da31b81`, then merge current main. Do not redraw, retime or simplify: every number in `book3d/` was settled with him over twelve rounds.
-   One change is seen with 3D off too: the edition list on the Bible's title page can be pressed and has full names (README, round 12).
-2. **Connect the real library** (below). It is the one piece of the approved design that is not wired: only the try page's shelf has it.
-3. **Run the checks** (below), Safari included.
-4. **Release it off, then on**, as two releases.
+1. **`title-page.patch` first, as its own small pull request.** The edition list on the Bible's title page can be pressed, has full names, and gives the arrow keys back. It is a repair of today's reader and reaches everyone, so it must not go with 3D or be lost when 3D is rolled back.
+2. **`production-reader-3d.patch` on top of it, switched off.** `git apply --index`, then merge current main. Do not redraw, retime or simplify: every number in `book3d/` was settled with Anders over twelve rounds.
+3. **Trial on tinct.app with `?book3d=1`:** a real iPad and Mac Safari, `CHECK-ON-DEVICES.md`. No code.
+4. **Connect the real library** (below), still switched off, in a pull request of its own after the trial.
+5. **The remote off switch, tested, then on for everyone**, as two releases.
 
 The reference is the try page, https://claude.ai/artifact/2DbempvJoVzaUVB9YN4MCg (private to Anders), and the pictures in this folder. If something looks different in the app, the try page is right.
 
 ### Connecting the library
 On the try page the 3D book itself is what lifts off the shelf; no flat cover flies. In the app the library still flies its own flat book and the 3D book then stands open.
 
-**The app is not the try page here.** On the try page shelf and reader are one document. In the app the library writes a hand-off record (`tinct:desk-shelf` and the opening record) and *goes* to `/reader`; the reader's own head script (`opening/openingRun.ts`) then draws the shelf's cover where it stood. So `openingRun.ts` is the one that hands over; `library_2/app.js` only has to leave its own flight out. The 3D file is fetched later than that script runs.
+**The app is not the try page here.** On the try page shelf and reader are one document. In the app they are two, and there are two ways in:
+
+- **Framed** (desktop, and an iPad lying flat): `library_2/reader-frame.js` puts `/reader` in an iframe over the library. The library cannot mark the reader's `<html>` before that exists, and an event sent in the frame is not heard in the library's window.
+- **A page of its own** (elsewhere, a shared link, a reload, `?openingFrame=0`, or a frame that did not come within 8 s).
+
+In both the library leaves a record in `sessionStorage['tinct:opening']`, and **the reader's own head script, `opening/openingRun.ts`, draws the flight in the reader's document**. That script is the one to hand over to the 3D book.
 
 | Step | Who | What |
 |---|---|---|
-| 0 | `library_2/app.js`, on the press | where 3D will run (the same test as step 1), it does not fly its leather book (`leather-book.js`, `delight` in the record) but goes at once, with the cover's `rect` in the record |
-| 1 | `openingRun.ts`, at once | decides whether 3D will run here (`book3dOn()`, not phone, not e-ink, WebGL 2). If not: today's flight, unchanged |
-| 2 | same | draws frame 0 (the cover at its place on the shelf) and does not start its flight. Sets `data-book3d-arrive="now"` on `<html>` and `window.nrBook3dArrival = { bookId, rect }`; `rect` is the cover's box in this window, `null` for a scroll |
-| 3 | 3D book | reads that when its file is there, draws itself exactly at `rect`, sends `nr-book3d-lies` |
-| 4 | `openingRun.ts` | fades its overlay over .24 s. For a scroll there is no `nr-book3d-lies`: fade once `.lab[data-nr-b3]` is there |
-| 5 | 3D book | comes in, opens, and rests on the title page or the reader's page |
+| 0 | `library_2/app.js`, on the press | where 3D will probably run (switch on, not phone, not e-ink, 3D stood here before), leaves out its own leather-book flight and leaves the record with the cover's `rect` |
+| 1 | `openingRun.ts`, at once | the same test, and WebGL 2. If not: today's flight, unchanged |
+| 2 | same | draws frame 0 (the cover where it stood) and starts no flight. Sets `data-book3d-arrive="now"` on its own `<html>` and `window.nrBook3dArrival = { bookId, rect }`; `rect` is the cover's box in this window, `null` for a scroll |
+| 3 | `reader-frame.js` | shows the frame as soon as frame 0 is drawn. Its `arrived` now asks for `.flybook` or a ready reader and would keep the frame unseen (`opacity: .001`): add this case |
+| 4 | 3D book | reads the arrival when its file is there, draws itself exactly at `rect`, sends `nr-book3d-lies` on the reader's window |
+| 5 | `openingRun.ts` | fades its cover over .24 s. For a scroll there is no `nr-book3d-lies`: fade once `.lab[data-nr-b3]` is there |
+| 6 | 3D book | comes in, opens, and rests on the title page or the reader's page |
 
-- **Neither side may wait for ever.** The 3D book opens where it lies if nothing was said three seconds after its file came. `openingRun.ts` must have its own limit too: no `nr-book3d-lies` after 4 s (`OPENING_GIVE_UP_MS` is the present one), or `data-book3d` gone from `<html>` (3D gave up): fade anyway.
+- **3D may still fail after the press.** It then sends `nr-book3d-gone` on the reader's window and takes `data-book3d` off `<html>`: fade at once, the flat reader is there.
+- **Nobody waits for ever.** The 3D book opens where it lies if nothing was said three seconds after its file came. `openingRun.ts` needs its own limit: neither `lies` nor `gone` after 4 s (`OPENING_GIVE_UP_MS`): fade anyway.
 - A page that holds the reader ready behind its shelf, as the try page does, sets `data-book3d-arrive` without a value and sends the event `nr-book3d-arrive`; then there is no limit.
-- `opening/openingRun.ts` writes no place and no preference; keep it so.
+- With 3D on and none of this connected, the flat cover flies and the 3D book then opens by itself: expect a cut between them during the trial.
+- `openingRun.ts` writes no place and no preference; keep it so.
 - The shelf cover should be the cover as the 3D book draws it (leather, gold frame), or the hand-over shows a change of picture.
 - There is no sound in the opening, on either side.
-- To test: desktop and iPad, Book and Scroll, 3D on and off, and with `attach-*.js` slow and blocked. A separate pull request, still off by default.
+- To test: framed, a page of its own, a reload, a shared link; Book and Scroll; each with 3D working, and with `attach-*.js` slow and blocked.
 
 ## In one line
 Release it switched off, try it on tinct.app with `?book3d=1`, then switch it on for everyone in a second, separate release.
@@ -77,6 +85,8 @@ Also, by file: `LabPassage`, highlights, notes: marking, margin-feedback. `NrHea
 - One device: open `/reader?book3d=0`.
 - Everyone: before the release, `node scripts/release-tools.cjs current-version`; then `npm run rollback -- <that id>`. About a minute and a half.
 - **Then revert the merge on main.** The next merge deploys by itself and would bring it back.
+- Open tabs keep the code they loaded until they are loaded again. A device that once used `?book3d=1` gets 3D back with the next release that has it.
+- `current-version` prints `version_id=…`: give the rollback only what follows the `=`.
 - Rehearsed here: the reader keeps its page, and the saved 3D settings do nothing in the old version.
 
 ## Extras: more than a new look
@@ -101,23 +111,42 @@ Not built. Example: today is Genesis 1-3, then Psalm 46, and you see where you a
 ## Other open pull requests
 [#1183](https://github.com/anderskhv/tinct/pull/1183) and [#1184](https://github.com/anderskhv/tinct/pull/1184) already conflict with main and touch the same reader area: after this.
 
-## The first outside review (Neon, on b7e0c87df7)
-Nine findings, all right, all fixed in this patch. Its reviewer read the code and ran the unit tests; Astra's and Fable's reports are still to come.
+## The three outside reviews
+Neon, Astra (GPT-6.3) and Claude Fable 5.2, all on `b7e0c87df7`. What held up is fixed here, unless the last table says otherwise.
 
-| Finding | Now |
+| Finding | By | Now |
+|---|---|---|
+| The early table could stay over a PDF, an error or a page without the reader | all | seen only while the reader is waited for; an error ends the wait; a reader's own book does not wait |
+| A final note box left open could delete or overwrite a newer note from another device | Astra | a box only looked at follows the saved note and saves nothing; where both were written both are kept (`opening/keptNote.ts`) |
+| The final note was lost on a reload while writing | all | kept with every letter, one step to undo; at most 4,000 characters, as other notes |
+| Pictures, equations and tables were blank after the first page | Astra | printed, with their ground, and again when a picture comes in late; formulas light at night |
+| A missing `book3dStart` file reloaded the reader | Astra, Fable | the flat reader, no reload |
+| The bar stayed unseen when 3D failed while the book opened | Neon, Astra | cleared with the rest |
+| A single-page layout could keep a frozen picture | Astra | it is the flat reader's; a page is measured before anything is held still, and every still is let go with the stage |
+| Graphics lost during a turn cut the clean-up short | Astra, Fable | let go whole; what waited for a movement is told |
+| Four context losses in a tab's life ended 3D | Neon, Fable | four within a minute |
+| Canvases kept their room after use | Neon, Astra | given back at once; on touch 6 backs of pages are kept, not 12 |
+| Narrow windows of a 3D device got 3D's audio controls and clicks | Astra, Fable | `book3dUp()`: only while the 3D book is on the screen |
+| Reduce Motion ignored for the title page and The End | all | they change at once; the setting is followed while reading |
+| A word's definition could open after the page had turned | Fable | a key, a press or a swipe takes it back |
+| Listeners that hold up scrolling stayed on in Scroll | Fable | there only while the book stands |
+| A mark could be missing from one of two pages waiting for it | Fable | every page that asked is told |
+| Two small 3D files were downloaded for everyone; the exclusion hung on file names | all | none; `verify-bundle.cjs` reads what is really fetched ahead and refuses any 3D code in it |
+| The library plan did not fit the app; a missed event held the book shut | all | rewritten above; `window.nrBook3dArrival`, a limit, and `nr-book3d-gone` |
+| Another book's title page could show through | Neon | let go with its book |
+
+**Left open, on purpose**
+
+| What | Why |
 |---|---|
-| Blocker: the early table could stay over a PDF or a page without the reader | seen only while the reader is waited for; a reader's own book does not wait; the stage is let go |
-| The bar stayed unseen and dead when 3D failed while the book opened | cleared with the rest; all 7 of its buttons can be pressed after such a failure |
-| The final note was lost on a reload while writing | kept with every letter, one step to undo; the closed book's note too, which had the same fault |
-| Canvases kept their room after use | given back at once; on touch 6 backs of pages are kept, not 12 |
-| The library plan was written for one document; a missed event held the book shut | rewritten above; the event is not missed, and waited for 3 s at most |
-| Four context losses in a tab's life ended 3D | four within a minute |
-| The title page and The End turned a leaf with Reduce Motion | they change at once |
-| Two small 3D files were downloaded for everyone | none (`book3dStart`, `book3dSettings`; the test reads the names from the code) |
-| Another book's title page could show through | let go with its book |
+| Memory on a real iPad | only a device can tell. If it is short: 3 pages instead of 5, backs at 600 px, scale at most 1.5, no antialias |
+| A margin note written while the book is tilted may sit a few pixels off elsewhere (Fable, suspected) | not reproduced; step 13 of the device check |
+| The phone's note card in today's reader compares with the live note as the final note did (`closePhoneCard`, `LabApp.tsx`) | in production already, not 3D: its own repair |
+| The remote off switch, and one log line saying why 3D gave up | before "on for everyone" |
+| `window.__book3d`, and splitting `attach.ts` | the try page and the checks use the first; the second with the library work |
 
 ## What was tested
-**After the review, with main at #1268:** build and bundle check pass; unit tests 11,849 passed, 0 failed; phone unchanged. Looked at in Chromium: openings, turns and switches frame by frame, both books, dark, Scroll, Compare, cards on either page and with follow-ups. **The release checks in the table below have not been rerun since round 7**, so rerun all of them.
+**After the reviews, with main at #1268:** build and bundle check pass; unit tests 11,852 passed, 0 failed; phone unchanged. Looked at in Chromium: openings, turns and switches frame by frame, both books, dark, Scroll, Compare, cards on either page and with follow-ups. After the reviews, in the built app itself (`dist`, `?book3d=1`): a book that cannot load, a blocked 3D file, a picture in light and dark, graphics lost in a turn, an upright iPad with one page, a 700 px window, a first opening in Scroll. **Release checks rerun on this code with 3D off, in Chromium:** off, s1, panels, marking, margin-feedback, audio, opening: pass. The others in the table below have not been rerun since round 7.
 
 "Final code" is main with R8, plus ours. All browser checks ran in Chromium only.
 
@@ -155,6 +184,6 @@ The last two are over on main already and do not block. With 3D on, its 152 KB i
 - Aa pressed while "Reading now" is open seems to do nothing, in today's reader too.
 
 ## Before "on for everyone"
-1. The remote off switch: one key read by the Worker, asked only when 3D is on. No deploy to flip it. Proposed, not built.
+1. The remote off switch. Fable's way: an attribute the Worker writes into the `/reader` page it already serves, read before the 3D file is fetched, and asked again when a tab comes back into view. No deploy to flip it. It must win over the address and the saved setting. Proposed, not built.
 2. Point about ten existing checks at the flat book, and add checks of the 3D one.
 3. A week of real use on Safari and iPads.

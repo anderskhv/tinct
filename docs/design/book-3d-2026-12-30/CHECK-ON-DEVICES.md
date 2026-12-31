@@ -12,7 +12,12 @@ Safari was not available for the overnight tests, so this is the check that coun
 7. Note the first line, turn upright, turn back: same place?
 8. Upright, choose Scroll if offered sideways; open Aa (Table is there) and Chat (on screen, keyboard does not cover the line).
 **Leaving and coming back (2 min)**
-9. Go to another app for a minute, lock the screen, return: is the book there, not black or blank? Repeat three times.
+9. Go to another app for a minute, lock the screen, return: is the book there, not black or blank? Repeat five times.
 10. Pull another app into Split View: flat and readable; close it: 3D returns to the same page.
+**Hard use (3 min)**
+12. Forty quick turns, then pinch in fully, then Book to Scroll and back five times: does the tab reload, or the book go flat?
+13. Tilt the book, write a note in the margin, open the same page with `?book3d=0`: is the mark beside the same line?
+14. A book with pictures (Bold Conjectures): are they there after a turn, in Dark too?
+15. Scroll, a fast flick while a chapter loads: as smooth as with `?book3d=0`?
 **iPhone (2 min)**
 11. Open the same address upright and sideways: it must look as Tinct always does. Turn pages, open Aa, Chat, play.

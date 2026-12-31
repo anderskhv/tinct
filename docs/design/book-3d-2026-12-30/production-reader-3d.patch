@@ -188,12 +188,37 @@ index 4af8f23267..6a6dea63f9 100644
      .map(name => `/assets/${name}`)
      .filter(url => !urls.has(url))
      .sort()
+diff --git a/app/scripts/verify-bundle.cjs b/app/scripts/verify-bundle.cjs
+index 926adff11d..bb0c6f77f5 100644
+--- a/app/scripts/verify-bundle.cjs
++++ b/app/scripts/verify-bundle.cjs
+@@ -164,6 +164,20 @@ if (leaked.length) {
+ }
+ console.log(`✓ state page: no ${FIXTURE_GLOBAL} in dist`)
+ 
++// The 3D book (src/lab/newReader/book3d/) is fetched only by a device that asked for it. Whatever its files are called, none
++// may be in what the service worker or the library fetches ahead for everyone.
++const ahead = ['sw.js', 'lab/reader-warm.json'].flatMap(list => {
++  const file = path.join(distDir, list)
++  if (!fs.existsSync(file)) return []
++  return [...fs.readFileSync(file, 'utf8').matchAll(/assets\/([\w.-]+\.(?:js|css))/g)].map(match => [list, match[1]])
++})
++const threeD = ahead.filter(([, name]) => { const file = path.join(assetsDir, name); return fs.existsSync(file) && /WebGLRenderer|nr-book3d-lies|nr-b3-fit/.test(fs.readFileSync(file, 'utf8')) })
++if (!ahead.length || threeD.length) {
++  console.error('\n✗ 3D BOOK: ' + (ahead.length ? `fetched ahead for every reader: ${threeD.map(([list, name]) => `${name} (${list})`).join(', ')}` : 'no file lists found to check') + '. Do NOT deploy.\n')
++  process.exit(1)
++}
++console.log(`✓ 3D book: in none of the ${ahead.length} files fetched ahead`)
++
+ // The new reader's release gate (docs/design/reader-redesign/build/FLAG.md § 8): the emitted switch
+ // module's build default must match release/new-reader-rollout.json, so the new look cannot reach
+ // every reader by accident.
 diff --git a/app/src/lab/LabApp.tsx b/app/src/lab/LabApp.tsx
-index 4c3dfdaaa1..9b10a55dd4 100644
+index 151fa54246..6f708b2a46 100644
 --- a/app/src/lab/LabApp.tsx
 +++ b/app/src/lab/LabApp.tsx
 @@ -1,3 +1,4 @@
-+import { book3dOn } from './book3dSeam'
++import { book3dOn, book3dUp } from './book3dSeam'
  import { pageLocation } from './readerFrame'
  import { readingChatTurns, readingChatFocusTurn, freshAskConversation, freshAskTurns, type FreshAsk } from './readingChatTurns'
  import { useReadingScrollActivity } from './sharedReader/useReadingScrollActivity'
@@ -346,7 +371,7 @@ index 4c3dfdaaa1..9b10a55dd4 100644
      // next click defines (nrDismissGuard.ts; owner ruling, Anders, 16 Dec 2026).
      if (nr && lookup && !highlightId && newReaderMarking()?.nrTakeDismissClick()) return
 +    // With the 3D book a click on a word while the voice reads moves the voice there (Anders, 31 Dec 2026); paused, it defines as always.
-+    if (lookup && !highlightId && side !== 'compare' && book3dOn() && (listenPlayingRef.current || listenRef.current.isPending())) {
++    if (lookup && !highlightId && side !== 'compare' && book3dUp() && (listenPlayingRef.current || listenRef.current.isPending())) {
 +      actOnChapterRef.current(context?.chapterNumber ?? book.chapterNumber, () => { void seekAudioToWordRef.current(range.paragraphIndex, range.fromWord) })
 +      return
 +    }
@@ -434,15 +459,6 @@ index 4c3dfdaaa1..9b10a55dd4 100644
        nrChapterTurnRef.current = null
        const pulledOver = nrPulledOver.current
        setNrTurnHold(null)
-@@ -11141,7 +11219,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
-     if (nrOpening && !nrOpeningLands) nrOpening.openingAbort()
-   }, [nrOpening, nrOpeningLands])
-   const nrFrontEditions = useMemo(() => !nrOpening || !nr ? [] : offeredEditions
--    .map(edition => ({ key: edition.key, name: nr.nrEditionLabel(edition, ui), dots: nrOpening.difficultyFilled(editionDifficulty(book.bookId || 'bible', edition)) })),
-+    .map(edition => ({ key: edition.key, name: nr.BIBLE_SHORT_NAMES[edition.key] ?? nr.nrEditionLabel(edition, ui), dots: nrOpening.difficultyFilled(editionDifficulty(book.bookId || 'bible', edition)) })),
-   [nrOpening, nr, offeredEditions, ui, book.bookId])
-   // The title page stays in place under all three aids, including the scroll reader's front sheets.
-   const nrTitleAids = !isOnline || !(nrFrontShown || nrLandingLeaf) ? null : {
 @@ -11198,10 +11276,26 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
    nrTurnBackRef.current = nrLibraryBook && !continuousReader && nrAtBookStart && !nrFrontShown && nrDelightBook && readingPageIndex === 0
      // Book mode: back from page 1 turns the flyleaf back over the endpaper, onto the title page.
@@ -485,7 +501,7 @@ index 4c3dfdaaa1..9b10a55dd4 100644
      },
      onNote: (box: DOMRect) => openChapterNoteRef.current(number, box),
 +    note: highlightsApi.chapterNotes.find(note => note.chapterNumber === number)?.note ?? '',
-+    onSaveNote: book3dOn() ? (note: string, more?: boolean) => highlightsApi.setChapterNote(number, note, { undoable: !more }) : undefined,
++    onSaveNote: book3dOn() ? (note: string, more: boolean) => highlightsApi.setChapterNote(number, note, { undoable: !more }) : undefined,
      onReview: () => handleSuperMenuSelect('notebook'),
      onRead: (id: string) => {
        // Use the ordinary library handoff. Do not write a position or manufacture a place for a suggestion.
@@ -510,7 +526,7 @@ index 4c3dfdaaa1..9b10a55dd4 100644
      layout={nrLayout}
      talk={nrTalkUp ? nrTalkRow(nrLayout) : undefined}
      toggle={nrRibbonToggle}
-+    onClose={book3dOn() ? nrStopNarration : undefined}
++    onClose={book3dOn() && !showPhoneChrome ? nrStopNarration : undefined}
      // Only a wait to start shows the spinner and Cancel (R-136). Once the voice has sounded, the gap between two
      // sentence groups, and the look-ahead's "next recording not here yet" (buffering), keep Pause: the button pauses
      // then anyway (triage 11 Dec 2026, bug 16a: "Cancel" flashed at every group change). A silence over a second is
@@ -528,7 +544,7 @@ index 4c3dfdaaa1..9b10a55dd4 100644
            // say there is no audio, or paused, keeps ▶ (desktop audit 16 Dec 2026, item 4).
 -          : nrRibbonUp && (listen.playing || listen.pending || listen.resting) ? { label: ui('nr.ribbon.stop'), icon: 'stop', onPress: nrStopNarration } : {
 +          // With the 3D book it pauses, and the player has its own way out (onClose).
-+          : nrRibbonUp && !book3dOn() && (listen.playing || listen.pending || listen.resting) ? { label: ui('nr.ribbon.stop'), icon: 'stop', onPress: nrStopNarration } : {
++          : nrRibbonUp && (!book3dOn() || showPhoneChrome) && (listen.playing || listen.pending || listen.resting) ? { label: ui('nr.ribbon.stop'), icon: 'stop', onPress: nrStopNarration } : {
            label: narrationInfo?.loading ? ui('top.loadingAudio') : listen.pending ? ui('top.cancelAudio') : listen.playing ? ui('top.pause') : ui('top.play'),
            disabled: narrationInfo?.loading === true,
            busy: !!(narrationInfo?.loading || listen.pending),
@@ -552,11 +568,11 @@ index 4c3dfdaaa1..9b10a55dd4 100644
              chapterTitle={nextOpeningCurrent.title} paragraphs={nextOpeningCurrent.paragraphs}
              editionKey={readerEditionKey}
 diff --git a/app/src/lab/LabPassage.tsx b/app/src/lab/LabPassage.tsx
-index 5d3b5954e9..ad5b3bd783 100644
+index 5d3b5954e9..7bd741c3fb 100644
 --- a/app/src/lab/LabPassage.tsx
 +++ b/app/src/lab/LabPassage.tsx
 @@ -1,3 +1,4 @@
-+import { book3dOn, onFlatPage } from './book3dSeam'
++import { book3dOn, book3dUp, onFlatPage } from './book3dSeam'
  import {buildChapterSelection,type SelectionChapter,type ChapterSelectionPart} from './labChapterSelection'
  import { transcriptTurns, transcriptWordClass } from './labTranscript'
  import { lineSlice, poetryLineKind, proseRuns, sliceJoinsPrevious, sliceRunContinues } from './labPoetry'
@@ -580,13 +596,13 @@ index 5d3b5954e9..ad5b3bd783 100644
 +          const { clientX, clientY } = event
 +          const look = () => onSelectRange(range, clientX, clientY, drag.comparison ? 'compare' : undefined, phone ? 'word' : 'lookup')
 +          // With the 3D book a word waits a moment for a second click, so that taking the paragraph asks for no definition.
-+          if (drag.pointerType === 'mouse' && book3dOn()) { if (!nrMarking?.nrTakeDismissClick()) lookRef.current = window.setTimeout(look, 260) }
++          if (drag.pointerType === 'mouse' && book3dUp()) { if (!nrMarking?.nrTakeDismissClick()) lookRef.current = window.setTimeout(look, 260) }
 +          else look()
 +        }
        }
        return
      }
-@@ -1441,6 +1450,36 @@ export function LabPassage({
+@@ -1441,6 +1450,37 @@ export function LabPassage({
      finishPointerSelection(event)
    }
  
@@ -611,13 +627,14 @@ index 5d3b5954e9..ad5b3bd783 100644
 +    if (!book3dOn()) return
 +    const press = () => window.clearTimeout(lookRef.current)
 +    const wider = (event: MouseEvent) => {
-+      if (event.detail < 2 || event.button !== 0 || !book3dOn()) return
++      if (event.detail < 2 || event.button !== 0 || !book3dUp()) return
 +      press()
 +      queueMicrotask(() => widerRef.current?.(event))
 +    }
-+    window.addEventListener('pointerdown', press, true)
++    // A press, a key or a swipe may turn the page: the word asked about is no longer there.
++    for (const type of ['pointerdown', 'keydown', 'wheel'] as const) window.addEventListener(type, press, { capture: true, passive: true })
 +    window.addEventListener('click', wider, true)
-+    return () => { press(); window.removeEventListener('pointerdown', press, true); window.removeEventListener('click', wider, true) }
++    return () => { press(); for (const type of ['pointerdown', 'keydown', 'wheel'] as const) window.removeEventListener(type, press, true); window.removeEventListener('click', wider, true) }
 +  }, [])
 +
    const onPointerCancel = () => {
@@ -667,10 +684,10 @@ index 0000000000..19859c8634
 +})
 diff --git a/app/src/lab/book3dSeam.ts b/app/src/lab/book3dSeam.ts
 new file mode 100644
-index 0000000000..bc33804a9f
+index 0000000000..93646ef7c0
 --- /dev/null
 +++ b/app/src/lab/book3dSeam.ts
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,44 @@
 +/**
 + * The 3D book's switch: `?book3d=1` turns it on for this device, `?book3d=0` off again. Off unless asked for, and then
 + * nothing of it is fetched: the reader is exactly what it was.
@@ -705,6 +722,8 @@ index 0000000000..bc33804a9f
 +  if (onPhone()) page = false
 +  return page
 +}
++/** It is on the screen now. `book3dOn` only says that this device asked for it: a narrow window or a phone's layout has none. */
++export const book3dUp = () => typeof document !== 'undefined' && !!document.querySelector('.lab[data-nr-b3]')
 +/**
 + * With the 3D book, the page's words stand where the leaning page is seen (attach.ts), so that cards, notes and the
 + * voice find them. What is laid out *in* the page (a highlight's stroke, a title's size, the leaf's copies) must be
@@ -1007,7 +1026,7 @@ index 0000000000..199d1f88c6
 +  })
 +})
 diff --git a/app/src/lab/newReader/audio/NrRibbon.tsx b/app/src/lab/newReader/audio/NrRibbon.tsx
-index 6c7005f593..927585975c 100644
+index 6c7005f593..d651603773 100644
 --- a/app/src/lab/newReader/audio/NrRibbon.tsx
 +++ b/app/src/lab/newReader/audio/NrRibbon.tsx
 @@ -14,6 +14,7 @@
@@ -1052,7 +1071,7 @@ index 6c7005f593..927585975c 100644
      title={props.toggle.to === 'talk' ? (phone ? t('menu.talk') : `${t('menu.talk')}  T`) : t('nr.ribbon.aiNarration')}
      aria-keyshortcuts={props.toggle.to === 'talk' && !phone ? 'T' : undefined} onClick={props.toggle.onPress}>
 -    {props.toggle.to === 'talk' ? <TalkMarkIcon size={phone ? 22 : 20} /> : <DiscIcon playing={false} loading={false} size={phone ? 16 : 14} />}
-+    {props.toggle.to === 'talk' ? book3dOn() ? <WaveIcon /> : <TalkMarkIcon size={phone ? 22 : 20} /> : <DiscIcon playing={false} loading={false} size={phone ? 16 : 14} />}
++    {props.toggle.to === 'talk' ? book3dOn() && !phone ? <WaveIcon /> : <TalkMarkIcon size={phone ? 22 : 20} /> : <DiscIcon playing={false} loading={false} size={phone ? 16 : 14} />}
    </button> : null
  
    if (props.talk) {
@@ -1171,10 +1190,10 @@ index 0000000000..e61a39b6f0
 +}
 diff --git a/app/src/lab/newReader/book3d/attach.ts b/app/src/lab/newReader/book3d/attach.ts
 new file mode 100644
-index 0000000000..aa5a1a9ce6
+index 0000000000..55dd519f41
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/attach.ts
-@@ -0,0 +1,1013 @@
+@@ -0,0 +1,1030 @@
 +/**
 + * Puts the 3D book (stage.ts) under the reader's Book mode in place of the photographed one. The reader itself is not
 + * changed: its pages are laid out, turned, marked, read aloud and saved by the same code, on the same elements. Here
@@ -1214,7 +1233,7 @@ index 0000000000..aa5a1a9ce6
 +const NAMES = ['left', 'right'] as const
 +interface Picture { canvas: HTMLCanvasElement; texture: CanvasTexture; print: string; k: number; at: number; again: (() => void) | null }
 +
-+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches
++const reduced = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => reduced.matches
 +let root: HTMLElement | null = null, canvas: HTMLCanvasElement | null = null, stage: Stage | null = null, on = false, dead = false
 +let fitButton: HTMLButtonElement | null = null, rolled = false
 +const wrapOf = () => root?.querySelector<HTMLElement>('.lab-page-wrap:is([data-nr-surface="spread"], [data-nr-surface="compare"])') ?? null
@@ -1436,6 +1455,7 @@ index 0000000000..aa5a1a9ce6
 +/** The title page, as the back of the blank page beside the first. */
 +let titleBack: CanvasTexture | null = null, /** The book's last page, as the back of the one beside The End. */ endBack: CanvasTexture | null = null, backsOf = ''
 +function setBehind(sd: Side) {
++  if (!stage) return // a leaf that lands because the stage goes
 +  const words = textOf(sd), name = nameOf(words)
 +  behindNow[sd] = name
 +  if (atEnd() && !sd) { stage!.behind(0, night() ? null : endBack); return }
@@ -1474,6 +1494,7 @@ index 0000000000..aa5a1a9ce6
 +  if (!dead && document.documentElement.dataset.eink === 'true') { fail(); return }
 +  if (dead || !root?.isConnected) return
 +  book3dDark(night())
++  if (root.querySelector('.nr-load-error')) book3dStands() // what went wrong is seen at once
 +  if (scrolls()) { unroll(); return }
 +  if (!eligible()) {
 +    if (root.dataset.nrSettled !== 'true' && stage) return // the table waits for the book
@@ -1483,6 +1504,7 @@ index 0000000000..aa5a1a9ce6
 +  }
 +  if (!open()) return
 +  if (turning() || !laidOut()) return
++  if (!on && ![0, 1].every(sd => { const box = pageOf(sd as Side)?.getBoundingClientRect(); return box && box.width >= 80 && box.height >= 80 })) return // before anything of it is held still
 +  const first = !on, from = first ? rolled ? swap() : everStood ? null : [still()] : null, shut = landing() && flown() === 'pending'
 +  if (first) { away(true); hold(from) }
 +  let stands = false
@@ -1505,7 +1527,7 @@ index 0000000000..aa5a1a9ce6
 +  } finally { flat-- }
 +  if (!stands) return
 +  if (first) {
-+    on = true; choose(true); settle(from)
++    on = true; grips(true); choose(true); settle(from)
 +  }
 +  look(); voice()
 +  if (!shut && stage!.shut) openUp()
@@ -1588,6 +1610,7 @@ index 0000000000..aa5a1a9ce6
 +function eligible() {
 +  if (plain() || !spreads()) return false
 +  const front = root!.querySelector<HTMLElement>('.nr-front')
++  if (root!.hasAttribute('data-nr-pane')) return false // one page alone: the flat one
 +  return !!wrapOf() && (landing() || !(front && front.getClientRects().length))
 +}
 +let losses: number[] = [], warmed: Promise<void> | null = null
@@ -1600,7 +1623,7 @@ index 0000000000..aa5a1a9ce6
 +  try {
 +    canvas = document.createElement('canvas'); canvas.className = `nr-b3-stage${early ? ' is-early' : ''}`; canvas.setAttribute('aria-hidden', 'true'); (early ? document.body : root!).prepend(canvas)
 +    // A tablet takes the drawing away from a page behind others: it is made again when the page is seen. Lost four times within a minute, or broken, it is not.
-+    stage = createStage(canvas, { moved: look, furled, calm: CALM, anyway: book3dForced(), lost: error => { const t = performance.now(); losses = [...losses.filter(at => t - at < 60000), t]; if (error || losses.length > 3) fail(error); else { leave(); window.setTimeout(later, 300) } } })
++    stage = createStage(canvas, { moved: look, furled, get calm() { return reduced.matches }, anyway: book3dForced(), lost: error => { const t = performance.now(); losses = [...losses.filter(at => t - at < 60000), t]; if (error || losses.length > 3) fail(error); else { leave(); window.setTimeout(later, 300) } } })
 +    warmed = stage.warm()
 +    void makePaper().then(() => { stage?.paperMade(); paperTile(url => root?.style.setProperty('--nr-b3-paper-tile', `url(${url})`)) }, fail)
 +    fitButton = Object.assign(document.createElement('button'), { className: 'nr-b3-fit', type: 'button', textContent: 'Whole book', hidden: true })
@@ -1660,7 +1683,7 @@ index 0000000000..aa5a1a9ce6
 +})
 +let everStood = false
 +function arrive(shut: boolean) {
-+  const opens = shut || !!landed || (!everStood && !CALM && opensNow())
++  const opens = shut || !!landed || (!everStood && !calm() && opensNow())
 +  everStood = true
 +  void stage!.move('open', opens ? 0 : 1, 0)
 +}
@@ -1766,7 +1789,7 @@ index 0000000000..aa5a1a9ce6
 +async function flyIn(rect: Shelf, _bookId = '', ms = 750) {
 +  await Promise.all([warmed, covered])
 +  if (!stage || !on) return
-+  if (CALM) { window.dispatchEvent(new Event('nr-book3d-lies')); return }
++  if (calm()) { window.dispatchEvent(new Event('nr-book3d-lies')); return }
 +  void stage.from(rect)
 +  await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
 +  window.dispatchEvent(new Event('nr-book3d-lies')) // the shelf may go: the same book lies under its cover
@@ -1806,7 +1829,7 @@ index 0000000000..aa5a1a9ce6
 +  const S = stage!, foldSide: Side = forward ? 1 : 0, heldSide: Side = forward ? 0 : 1, front = S.showing(foldSide), held = S.showing(heldSide)
 +  for (const x of root!.querySelectorAll<HTMLElement>('.nr-card:is(.is-page, .is-spread) [data-testid="nr-card-close"]')) x.click() // a card goes with its page, as on every other turn
 +  S.clear(forward)
-+  if (CALM) { change(); flatly(() => { survey(); show(true) }); quiet(); later(); return Promise.resolve() } // as every other turn with Reduce Motion: no leaf goes over
++  if (calm()) { change(); flatly(() => { survey(); show(true) }); quiet(); later(); return Promise.resolve() } // as every other turn with Reduce Motion: no leaf goes over
 +  flying.add(front); flying.add(held)
 +  change()
 +  flatly(() => { survey(); show(true) })
@@ -1828,7 +1851,8 @@ index 0000000000..aa5a1a9ce6
 +    })
 +  })
 +}
-+function giveUp() { dead = true; delete (window as { nrBookOpening?: unknown }).nrBookOpening; book3dGivesUp() }
++/** `nr-book3d-gone`: whoever holds a book for it goes on without. */
++function giveUp() { dead = true; window.dispatchEvent(new Event('nr-book3d-gone')); delete (window as { nrBookOpening?: unknown }).nrBookOpening; book3dGivesUp() }
 +/** Whatever goes wrong with the 3D book, the reader goes on with its own: its place and its page are the reader's all along. */
 +function fail(error?: unknown) {
 +  if (error) console.warn('book3d', error)
@@ -1841,7 +1865,7 @@ index 0000000000..aa5a1a9ce6
 +  if (!forOther) unswap()
 +  if (!on && !rolled) return
 +  if (rolled) furled(-1, -1)
-+  on = rolled = false; seen.clear()
++  on = rolled = false; seen.clear(); grips(false)
 +  for (const { el } of placed) { el.style.transform = ''; el.style.transformOrigin = '' }
 +  stage?.settle()
 +  placed = []; mountedOn = null
@@ -1860,6 +1884,8 @@ index 0000000000..aa5a1a9ce6
 +  const was = stage
 +  placed = []; mountedOn = null; stage = null
 +  fitButton?.remove(); try { was?.dispose() } catch { /* its picture is gone already */ } canvas?.remove(); canvas = null
++  for (const c of document.querySelectorAll<HTMLCanvasElement>('.nr-b3-still')) lift(c)
++  grips(false)
 +  for (const p of pictures) { p.again = null; drop(p.texture) }
 +  pictures.length = 0; flying.clear()
 +  for (const t of backs.values()) drop(t)
@@ -1982,8 +2008,8 @@ index 0000000000..aa5a1a9ce6
 +  /** How much of its turn a leaf has made when the hand has drawn its edge this far in. */
 +  followEdge: (width: number) => {
 +    if (!stage) return (distance: number) => Math.min(1, distance / width)
-+    const { forward } = mounted!, start = stage!.edgeAt(0, forward), way = forward ? -1 : 1
-+    return (distance: number) => { let a = 0, b = 1; for (let i = 0; i < 14; i++) { const t = (a + b) / 2; if ((stage!.edgeAt(t, forward) - start) * way < distance) a = t; else b = t } return (a + b) / 2 }
++    const S = stage, { forward } = mounted!, start = S.edgeAt(0, forward), way = forward ? -1 : 1
++    return (distance: number) => { let a = 0, b = 1; for (let i = 0; i < 14; i++) { const t = (a + b) / 2; if ((S.edgeAt(t, forward) - start) * way < distance) a = t; else b = t } return (a + b) / 2 }
 +  },
 +}
 +/** NrLeafTurn and what it loads ask for their leaf here: the book's own while it stands, the flat one otherwise. */
@@ -2058,6 +2084,15 @@ index 0000000000..aa5a1a9ce6
 +function tiltBy(v: number) { leaning = Math.max(TILT[0], Math.min(TILT[1], leaning + v)); setBook3d({ tilt: Math.abs(leaning) < 1.2 ? 0 : leaning }) }
 +const turnBy = (v: number) => { aside = Math.max(TURN[0], Math.min(TURN[1], aside + v)); setBook3d({ turn: Math.abs(aside) < 1.2 ? 0 : aside }) }
 +const turnPage = (d: number) => root?.querySelector<HTMLButtonElement>(d > 0 ? '.lab-page-next' : '.lab-page-prev')?.click()
++/** What must be able to stop a scroll is listened for only while the book stands: a browser waits for such a listener before it moves anything. */
++const gripped: [string, (e: never) => void, AddEventListenerOptions][] = []
++let gripping = false
++const gripOn = <T extends Event>(type: string, hear: (e: T) => void, how: AddEventListenerOptions) => { gripped.push([type, hear, how]) }
++function grips(now: boolean) {
++  if (now === gripping) return
++  gripping = now
++  for (const [type, hear, how] of gripped) if (now) window.addEventListener(type, hear as EventListener, how); else window.removeEventListener(type, hear as EventListener, how)
++}
 +function hands() {
 +  for (const type of ['pointerdown', 'mousedown', 'click', 'keydown'] as const) window.addEventListener(type, e => {
 +    if (!e.isTrusted || !hushed(e) || !(e instanceof KeyboardEvent ? /^(Arrow|Page| $|Enter$)/.test(e.key) : onBook(e.target) || (e.target as Element)?.closest?.('.nr-front'))) return
@@ -2065,7 +2100,7 @@ index 0000000000..aa5a1a9ce6
 +    e.stopImmediatePropagation()
 +  }, true)
 +  let roll: { t: number; x: number; y: number; kind: '' | 'turn' | 'tilt' | 'wheel'; done: boolean; at: number; push: number } | null = null
-+  window.addEventListener('wheel', e => {
++  gripOn<WheelEvent>('wheel', e => {
 +    if (!active() || !onBook(e.target)) return
 +    e.preventDefault(); e.stopPropagation()
 +    if (hushed(e)) { roll = { t: e.timeStamp, x: 0, y: 0, kind: 'turn', done: true, at: e.timeStamp, push: Math.abs(e.deltaX) }; return }
@@ -2084,7 +2119,7 @@ index 0000000000..aa5a1a9ce6
 +  }, { capture: true, passive: false })
 +  // Safari tells of a trackpad's pinch in its own way.
 +  let from = 1
-+  for (const type of ['gesturestart', 'gesturechange', 'gestureend']) window.addEventListener(type, event => {
++  for (const type of ['gesturestart', 'gesturechange', 'gestureend']) gripOn(type, event => {
 +    const e = event as Event & { scale: number; clientX: number; clientY: number }
 +    if (!active() || !onBook(e.target)) return
 +    e.preventDefault()
@@ -2125,7 +2160,7 @@ index 0000000000..aa5a1a9ce6
 +    if (!fingers.size) { taken = panning = false }
 +  }
 +  window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true)
-+  for (const type of ['touchstart', 'touchmove', 'touchend'] as const) window.addEventListener(type, e => { if (taken || (active() && e.touches.length > 1 && onBook(e.target))) { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation() } }, { capture: true, passive: false })
++  for (const type of ['touchstart', 'touchmove', 'touchend'] as const) gripOn<TouchEvent>(type, e => { if (taken || (active() && e.touches.length > 1 && onBook(e.target))) { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation() } }, { capture: true, passive: false })
 +}
 +
 +// ---- Start ---------------------------------------------------------------------------------------------------------------------
@@ -2148,6 +2183,7 @@ index 0000000000..aa5a1a9ce6
 +      if (el === root) { if (r.attributeName === 'data-theme' || r.attributeName === 'data-nr-layout' || r.attributeName === 'data-nr-settled' || r.attributeName === 'data-nr-ribbon' || r.attributeName === 'data-nr-scroll' || r.attributeName === 'data-nr-scroll-open' || r.attributeName === 'data-nr-front' || r.attributeName === 'data-nr-fly' || r.attributeName === 'data-nr-fly-boot' || r.attributeName === 'data-reader-ready' || r.attributeName === 'data-eink') page = true; continue }
 +      if (r.attributeName === 'style' && placed.some(p => p.el === el)) continue
 +      if (el instanceof Element && el.closest('.nr-header')) continue
++      if (r.type === 'childList' && !on && document.documentElement.dataset.book3dWait !== undefined) page = true
 +      if (r.type === 'childList' && (el === root || (el as Element).matches?.('.nr-card, .nr-card *'))) requestAnimationFrame(() => { if (on) lieDown() })
 +      if (landing() && (el instanceof Element ? el : r.target.parentElement)?.closest('.nr-front-title')) { page = true; continue }
 +      const wrap = el instanceof Element ? el.closest('.lab-page-wrap') : r.target.parentElement?.closest('.lab-page-wrap')
@@ -2190,10 +2226,10 @@ index 0000000000..aa5a1a9ce6
 +Object.assign(window, { __book3d: { get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, get placed() { return placed }, get boxes() { return boxes }, flatly, flyIn, leafOver, set: setBook3d } })
 diff --git a/app/src/lab/newReader/book3d/book3d.css b/app/src/lab/newReader/book3d/book3d.css
 new file mode 100644
-index 0000000000..0749b2f67b
+index 0000000000..84711bba32
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/book3d.css
-@@ -0,0 +1,270 @@
+@@ -0,0 +1,269 @@
 +/* The 3D book under the reader's own page. The page's words, marks and places stay the reader's; only their ink is drawn by the book. */
 +.nr-b3-stage { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 +.lab[data-nr-b3] .nr-b3-stage { opacity: 1; }
@@ -2203,7 +2239,8 @@ index 0000000000..0749b2f67b
 +.lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap { mix-blend-mode: multiply; }
 +.lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-theme="dark"] .lab-page-wrap { mix-blend-mode: screen; }
 +.lab[data-nr-b3] .lab-page-wrap > .lab-passage, .lab[data-nr-b3] .lab-page-wrap > .lab-passage * { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }
-+.lab[data-nr-b3] .lab-page-wrap > .lab-passage :is(img, hr, .nr-end-rule, .lab-highlight-stroke:not([data-highlight-id="nr-first-pass"])) { opacity: 0 !important; }
++.lab[data-nr-b3]:not([data-nr-b3-printing]) .lab-page-wrap > .lab-passage :is(img, hr, .nr-end-rule, .lab-highlight-stroke:not([data-highlight-id="nr-first-pass"])) { opacity: 0 !important; }
++.lab[data-nr-b3]:not([data-nr-b3-printing]):is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage :is(.lab-figure, .lab-figure-frame, .lab-figure-thumb, .lab-figure-missing) { background: none !important; border-color: transparent !important; box-shadow: none !important; } /* a picture's ground is printed with it */
 +.lab[data-nr-b3]:not([data-nr-b3-printing]):is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage .nr-initial { opacity: 0; } /* printed on the page (print.ts) */
 +.lab[data-nr-b3]:not([data-nr-b3-printing]):is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage [data-testid="nr-audio-word"] { opacity: 0; } /* seen on the page itself (stage.ts); shown while the page is drawn, or its word would be missing */
 +/* The paragraph Talk is about: a breath of warmth on the paper, not a grey block. */
@@ -2330,7 +2367,6 @@ index 0000000000..0749b2f67b
 +/* A tiny mark at each edge of the sheet where the book would turn a page (attach.ts, markPages). */
 +[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3#b3)::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; border: 0; border-radius: 0; box-shadow: none; mask-image: none; opacity: .34; background: linear-gradient(transparent calc(100% - 1px), var(--nr-ink) 0) 5px 0 / 13px var(--nr-b3-page, 100%) repeat-y, linear-gradient(transparent calc(100% - 1px), var(--nr-ink) 0) calc(100% - 5px) 0 / 13px var(--nr-b3-page, 100%) repeat-y; }
 +/* The pages' numbers, each at its mark (core/NrScrollPages.tsx): said, not shown off. Pressed, one tells how far in it is. */
-+.nr-scroll-page { display: none; }
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-scroll-page { display: block; position: absolute; z-index: 1; right: 22px; translate: 0 -9px; margin: 0; text-align: right; padding: 0; border: 0; background: none; color: var(--nr-meta); opacity: .62; font: 400 13px/18px var(--nr-font-book); font-variant-numeric: oldstyle-nums; white-space: nowrap; cursor: pointer; transition: opacity .2s ease; }
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-scroll-page[data-long] { right: 5px; translate: 0 -19px; } /* four figures: over the mark, clear of the words */
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-scroll-page small { display: block; font-size: 12px; line-height: 15px; }
@@ -2439,7 +2475,6 @@ index 0000000000..0749b2f67b
 +[data-new-reader="1"] .lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] .nr-margin-notes.is-in-scroll .nr-margin-note-number { color: rgb(255 251 240 / 96%); text-shadow: 0 1px 1px rgb(30 18 6 / 60%); }
 +
 +/* Your last words on the book, on the page beside The End: press the paper and write. */
-+.nr-end-leaf { display: none; }
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-end="spread"] .nr-end-leaf { display: flex; position: absolute; z-index: 2; top: var(--nr-page-pad-top, var(--nr-text-top)); left: var(--nr-margin-outer); width: calc(50% - var(--nr-margin-outer) - var(--nr-margin-inner)); height: calc(var(--nr-book-h) - var(--nr-page-pad-top, var(--nr-text-top)) - var(--nr-page-pad-bottom, 65px)); align-items: center; justify-content: center; cursor: text; }
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-end="right"] .nr-end-leaf { display: flex; position: absolute; z-index: 3; left: calc(50% + var(--nr-margin-inner)); width: calc(50% - var(--nr-margin-outer) - var(--nr-margin-inner)); top: calc(var(--nr-book-h) * .765); height: calc(var(--nr-book-h) * .19); align-items: flex-start; justify-content: center; cursor: text; }
 +[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-end="right"] .nr-end-leaf :is(p, textarea) { font-size: 17px !important; }
@@ -2900,10 +2935,10 @@ index 0000000000..f7944c31f2
 +}
 diff --git a/app/src/lab/newReader/book3d/print.ts b/app/src/lab/newReader/book3d/print.ts
 new file mode 100644
-index 0000000000..601be34566
+index 0000000000..f9a77cb4de
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/print.ts
-@@ -0,0 +1,190 @@
+@@ -0,0 +1,206 @@
 +/**
 + * A page of the reader as a picture for the 3D book: what stands on it is read off the reader's own page as the browser
 + * laid it out (every word where it is, in its own face and ink), so nothing here decides where anything goes.
@@ -2920,11 +2955,22 @@ index 0000000000..601be34566
 +  if (!img) {
 +    if (strokes.size > 400) strokes.clear()
 +    img = new Image()
-+    img.addEventListener('load', late, { once: true })
 +    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup.includes('xmlns=') ? markup : markup.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'))}`
 +    strokes.set(markup, img)
 +  }
-+  return img.complete && img.naturalWidth > 0 ? img : null
++  if (img.complete && img.naturalWidth > 0) return img
++  img.addEventListener('load', late, { once: true }) // every page that asked is told: a leaf and the page under it may wait for the same one
++  return null
++}
++
++/** At night the reader turns a formula's dark ink light with a filter (lab.css), which Safari's canvas does not have: the same, by hand. */
++function inverted(from: CanvasImageSource, width: number, height: number) {
++  const c = document.createElement('canvas'), x = c.getContext('2d')!
++  c.width = Math.max(1, Math.round(width)); c.height = Math.max(1, Math.round(height))
++  x.drawImage(from, 0, 0, c.width, c.height)
++  x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height)
++  x.globalCompositeOperation = 'destination-in'; x.drawImage(from, 0, 0, c.width, c.height)
++  return c
 +}
 +
 +const SKIP = 'script, style, .lab-visually-hidden, .lab-page-measure'
@@ -3037,10 +3083,10 @@ index 0000000000..601be34566
 +    if (style.display === 'none' || style.visibility === 'hidden') return
 +    if (el.matches('.lab-highlight-stroke, .lab-highlight-fill, .lab-highlight-seam')) return
 +    if (el instanceof HTMLImageElement || el instanceof HTMLCanvasElement) {
-+      if (el instanceof HTMLImageElement ? !el.complete || !el.naturalWidth : !el.width) return
++      if (el instanceof HTMLImageElement ? !el.complete || !el.naturalWidth : !el.width) { if (!(el as HTMLImageElement).complete) el.addEventListener('load', late, { once: true }); return }
 +      const at = el.getBoundingClientRect()
 +      x.globalAlpha = alpha * Number(style.opacity)
-+      try { x.drawImage(el, at.left - box.left, at.top - box.top, at.width, at.height) } catch { /* not loaded */ }
++      try { x.drawImage(style.filter.includes('invert') ? inverted(el, at.width * k, at.height * k) : el, at.left - box.left, at.top - box.top, at.width, at.height) } catch { /* not loaded */ }
 +      return
 +    }
 +    const mine = alpha * Number(style.opacity)
@@ -3051,8 +3097,8 @@ index 0000000000..601be34566
 +      x.globalAlpha = mine
 +      if (mask) {
 +        let img = strokes.get(mask)
-+        if (!img) { img = new Image(); img.addEventListener('load', late, { once: true }); img.src = mask; strokes.set(mask, img) }
-+        if (img.complete && img.naturalWidth) x.drawImage(img, left, top, b.width, b.width * img.naturalHeight / img.naturalWidth)
++        if (!img) { img = new Image(); img.src = mask; strokes.set(mask, img) }
++        if (img.complete && img.naturalWidth) x.drawImage(img, left, top, b.width, b.width * img.naturalHeight / img.naturalWidth); else img.addEventListener('load', late, { once: true })
 +        return
 +      }
 +      if (b.width && b.height && (!clear.test(style.backgroundColor) || parseFloat(style.borderTopWidth))) {
@@ -3062,6 +3108,11 @@ index 0000000000..601be34566
 +        if (w && !clear.test(style.borderTopColor)) { x.strokeStyle = style.borderTopColor; x.lineWidth = w; x.stroke() }
 +      }
 +      if (el instanceof HTMLSelectElement) { const face = faceOf(style), text = el.selectedOptions[0]?.text ?? '', wide = x.measureText(text).width, high = face[0] + face[1]; x.fillStyle = style.color; put(text, new DOMRect(b.left + (b.width - wide) / 2, b.top + (b.height - high) / 2, wide, high), face); return }
++    }
++    // A picture's ground, which its lines need on a dark page.
++    if (el.matches('.lab-figure-frame, .lab-figure-thumb, .lab-figure-missing') && !/rgba\(0, 0, 0, 0\)|transparent/.test(style.backgroundColor)) {
++      const b = el.getBoundingClientRect()
++      x.globalAlpha = mine; x.fillStyle = style.backgroundColor; x.beginPath(); x.roundRect(b.left - box.left, b.top - box.top, b.width, b.height, parseFloat(style.borderTopLeftRadius) || 0); x.fill()
 +    }
 +    const at = el.childNodes.length ? null : el.getBoundingClientRect()
 +    // A rule is an empty box with a ground or an edge.
@@ -3224,7 +3275,7 @@ index 0000000000..61f8fdea39
 +}
 diff --git a/app/src/lab/newReader/book3d/stage.ts b/app/src/lab/newReader/book3d/stage.ts
 new file mode 100644
-index 0000000000..4189508e95
+index 0000000000..89b4f9dfe0
 --- /dev/null
 +++ b/app/src/lab/newReader/book3d/stage.ts
 @@ -0,0 +1,649 @@
@@ -3865,7 +3916,7 @@ index 0000000000..4189508e95
 +    edgeAt(t: number, forward: boolean) { sec.leaf(forward ? t : 1 - t, forward ? 0.42 : -0.42, scratch); return px(_v.set(scratch[NS - 1][0], 0, scratch[NS - 1][1]))[0] },
 +    texture(t: Texture) { gl.initTexture(t) },
 +    maxTexture: Math.min(gl.capabilities.maxTextureSize, navigator.maxTouchPoints > 1 ? 3072 : 4096) /* a tablet has less room: a page is held as a picture and as a texture */, anisotropy: gl.capabilities.getMaxAnisotropy(), DPR,
-+    dispose() { gone = true; ready = false; settle(); scene.traverse(o => { const m = o as Mesh; m.geometry?.dispose() }); shadow.dispose(); sheet.dispose(); gl.dispose(); if (!context.isContextLost()) gl.forceContextLoss() }, // or a browser, which keeps some 16, would take the next book's
++    dispose() { gone = true; ready = false; try { settle() } catch { air.length = 0 } for (const m of Object.values(motion)) { const done = m.done; m.done = null; done?.() } scene.traverse(o => { const m = o as Mesh; m.geometry?.dispose() }); shadow.dispose(); sheet.dispose(); gl.dispose(); if (!context.isContextLost()) gl.forceContextLoss() }, // or a browser, which keeps some 16, would take the next book's
 +  }
 +}
 +/** A board: it leaves softly, is carried over, and is let down. */
@@ -4025,13 +4076,15 @@ index 316b9b5a54..09ed30a3e3 100644
  export { NrChapterEnd } from './NrChapterEnd'
  export { NrLoadingLeaf } from './NrLoadingLeaf'
 diff --git a/app/src/lab/newReader/core/styles.css b/app/src/lab/newReader/core/styles.css
-index 61763c2b99..9f6d23001c 100644
+index 61763c2b99..1377d3079c 100644
 --- a/app/src/lab/newReader/core/styles.css
 +++ b/app/src/lab/newReader/core/styles.css
-@@ -376,6 +376,18 @@ html[data-new-reader="1"]:has(.lab[data-new-reader="1"][data-nr-layout="phone"]:
+@@ -376,6 +376,20 @@ html[data-new-reader="1"]:has(.lab[data-new-reader="1"][data-nr-layout="phone"]:
    --nr-page-pad-top: calc(clamp(32px, calc((var(--nr-book-h) + 6px) * .068), 58px) - 3px);
    --nr-page-pad-bottom: calc(clamp(30px, calc((var(--nr-book-h) + 6px) * .060), 52px) - 3px);
  }
++/* Parts only the 3D book shows (book3d.css): unseen without its file. */
++:is(.nr-scroll-page, .nr-end-leaf) { display: none; }
 +[data-book3d-wait] .lab[data-new-reader="1"] { background: var(--nr-b3-tone) !important; }
 +[data-book3d-wait] .lab[data-new-reader="1"] > :not(.nr-b3-stage, .nr-b3-still) { opacity: 0 !important; }
 +[data-book3d-wait] .lab[data-new-reader="1"] > .nr-b3-stage { opacity: 1; }
@@ -4192,35 +4245,34 @@ index f8ff6f7139..bc6c3fa933 100644
        return { strip, line: lineAt(cache.lines, y) }
 diff --git a/app/src/lab/newReader/opening/NrEndLeaf.tsx b/app/src/lab/newReader/opening/NrEndLeaf.tsx
 new file mode 100644
-index 0000000000..3a7295bc7a
+index 0000000000..352238a3e0
 --- /dev/null
 +++ b/app/src/lab/newReader/opening/NrEndLeaf.tsx
-@@ -0,0 +1,29 @@
+@@ -0,0 +1,28 @@
 +/**
 + * The reader's last words on the book, written on the paper itself: on the blank page beside The End, or under it where the
 + * last words of the text stand beside. It is the final note the closed book asks for (NrFinished.tsx), the same note kept in the same place. Only with the 3D book.
 + */
-+import { useEffect, useRef, useState } from 'react'
++import { useEffect, useState } from 'react'
 +import { useReaderText } from '../../../i18n/useReaderCopy'
++import { NOTE_MAX_CHARS } from '../../notes/noteMarkdown'
++import { useKeptNote, type KeepNote } from './keptNote'
 +
-+/** Kept with every letter, as the reader's other notes are: the page may be left at any moment. `more`: the same writing goes on. */
-+export function NrEndLeaf({ note, onSave }: { note: string; onSave: (note: string, more: boolean) => void }) {
++export function NrEndLeaf({ note, onSave }: { note: string; onSave: KeepNote }) {
 +  const t = useReaderText()
-+  const [draft, setDraft] = useState<string | null>(null)
-+  const wrote = useRef(false)
-+  const write = (text: string) => { setDraft(text); if (text.trim() !== (draft ?? note).trim()) { onSave(text.trim(), wrote.current); wrote.current = true } }
-+  const rest = () => { setDraft(null); wrote.current = false }
++  const [writing, setWriting] = useState(false)
++  const kept = useKeptNote(note, onSave)
 +  // Pressed anywhere on this page or on the bare paper of The End.
 +  useEffect(() => {
-+    const begin = () => setDraft(now => now ?? note)
++    const begin = () => setWriting(true)
 +    window.addEventListener('nr-end-write', begin)
 +    return () => window.removeEventListener('nr-end-write', begin)
-+  }, [note])
++  }, [])
 +  return <section className="nr-end-leaf" data-testid="nr-end-leaf" aria-label={t('nr.end.noteFinal')}
 +    onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()}
-+    onClick={event => { event.stopPropagation(); setDraft(now => now ?? note) }}>
-+    {draft === null ? note && <p>{note}</p>
-+      : <textarea autoFocus value={draft} aria-label={t('nr.end.noteFinal')} placeholder={t('nr.end.noteFinal')} onChange={event => write(event.target.value)} onBlur={rest}
++    onClick={event => { event.stopPropagation(); setWriting(true) }}>
++    {!writing ? note && <p>{note}</p>
++      : <textarea autoFocus value={kept.text} maxLength={NOTE_MAX_CHARS} aria-label={t('nr.end.noteFinal')} placeholder={t('nr.end.noteFinal')} onChange={event => kept.write(event.target.value)} onBlur={() => { kept.rest(); setWriting(false) }}
 +        onFocus={event => event.target.setSelectionRange(event.target.value.length, event.target.value.length)}
 +        onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); event.currentTarget.blur() } }} />}
 +  </section>
@@ -4242,21 +4294,29 @@ index c6ac250444..cfde0bfeab 100644
      <div className="nr-end-hair" aria-hidden="true" />
      <button className="nr-end-close" type="button" aria-busy={!!active && !Finished && !active.failed}
 diff --git a/app/src/lab/newReader/opening/NrFinished.tsx b/app/src/lab/newReader/opening/NrFinished.tsx
-index d9a4e385c3..4b652b35b3 100644
+index d9a4e385c3..cd4725e083 100644
 --- a/app/src/lab/newReader/opening/NrFinished.tsx
 +++ b/app/src/lab/newReader/opening/NrFinished.tsx
-@@ -19,6 +19,10 @@ export interface FinishActions {
+@@ -1,6 +1,8 @@
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
+ import type { LabHighlight } from '../../labHighlights'
++import { NOTE_MAX_CHARS } from '../../notes/noteMarkdown'
++import { useKeptNote, type KeepNote } from './keptNote'
+ import type { readShelfChoices } from '../../../libraryTwoSaved'
+ import type { LedgerRow } from '../../../readingTime/model'
+ import { useBackCloses } from '../../useBackCloses'
+@@ -19,6 +21,9 @@ export interface FinishActions {
    chapterTitle: (number: number) => string
    opened: () => Set<string>
    onNote: (box: DOMRect) => void
 +  /** The last chapter's note, and where it is kept: with these the final note is written here, not back in the book. */
 +  note?: string
-+  /** `more`: the same writing goes on. */
-+  onSaveNote?: (note: string, more?: boolean) => void
++  onSaveNote?: KeepNote
    onReview: () => void
    onRead: (id: string) => boolean
    shelf: () => ReturnType<typeof readShelfChoices>
-@@ -46,10 +50,15 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
+@@ -46,10 +51,11 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
  }) {
    const t = useReaderText(), lang = useReaderLanguage()
    const ref = useRef<HTMLDialogElement>(null)
@@ -4265,24 +4325,20 @@ index d9a4e385c3..4b652b35b3 100644
    const next = view === 'next'
    const reading = view === 'recap'
    const [failed, setFailed] = useState(false)
-+  const [draft, setDraft] = useState(actions.note ?? '')
-+  /** Kept however the page is left; nothing written changes nothing. */
-+  const wrote = useRef(false)
-+  const write = (text: string) => { setDraft(text); if (text.trim() !== draft.trim()) { actions.onSaveNote?.(text.trim(), wrote.current); wrote.current = true } } // with every letter: the page may be closed at any moment
-+  const keep = () => { if (view === 'note' && draft.trim() !== (actions.note ?? '').trim()) actions.onSaveNote?.(draft.trim()) }
++  const kept = useKeptNote(actions.note ?? '', actions.onSaveNote)
    const [failedImage, setFailedImage] = useState('')
    const conversations = actions.chats()
    const recap = useMemo(() => finishRecap(source.bookId, conversations, actions.marks), [source.bookId, conversations, actions.marks])
-@@ -75,7 +84,7 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
+@@ -75,7 +81,7 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
      for (const row of ledger ?? []) if (row.read || row.listen) opened.add(row.bookId)
      return recommend(source.bookId, opened, lang, signals)
    }, [signals, pending, ledger, source.bookId, lang])
 -  const back = () => { setFailed(false); if (view !== 'done') setView('done'); else onDismiss() }
-+  const back = () => { keep(); setFailed(false); if (view !== 'done') setView('done'); else onDismiss() }
++  const back = () => { kept.rest(); setFailed(false); if (view !== 'done') setView('done'); else onDismiss() }
    useBackCloses(true, onDismiss)
    useBackCloses(view !== 'done', back)
    useLayoutEffect(() => {
-@@ -101,6 +110,7 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
+@@ -101,6 +107,7 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
      const key = (event: KeyboardEvent) => {
        if (!['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) ref.current?.setAttribute('data-keys', '')
        if (event.metaKey || event.ctrlKey || event.altKey || event.key === 'Tab') return
@@ -4290,18 +4346,18 @@ index d9a4e385c3..4b652b35b3 100644
        if (['Escape', 'ArrowLeft', 'PageUp', 'k'].includes(event.key)) { event.preventDefault(); back() }
        event.stopImmediatePropagation()
      }
-@@ -139,6 +149,10 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
+@@ -139,6 +146,10 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
              </figure>
            })}
            <button type="button" onClick={openNotebook}>{t('nr.end.notebook')} →</button>
 +        </section> : view === 'note' ? <section className="nr-finish-note">
 +          <h2>{t('nr.end.noteFinal')}</h2>
-+          <textarea data-primary="" rows={7} dir="auto" autoComplete="off" aria-label={t('nr.end.noteFinal')} value={draft} onChange={e => write(e.target.value)} />
++          <textarea data-primary="" rows={7} dir="auto" autoComplete="off" aria-label={t('nr.end.noteFinal')} value={kept.text} maxLength={NOTE_MAX_CHARS} onChange={e => kept.write(e.target.value)} />
 +          <button type="button" className="nr-finish-read" onClick={back}>{t('sheet.done')}</button>
          </section> : next && pick ? <>
            <p>{pick.reason}</p>
            <button type="button" data-primary="" className="nr-finish-read" onClick={() => setFailed(!actions.onRead(pick.bookId))}>{t('nr.end.read')}</button>
-@@ -150,11 +164,11 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
+@@ -150,7 +161,7 @@ export default function NrFinished({ source, title, figures, scroll, actions, le
            <div className="nr-finish-reflect">
              {recap.moments.length ? <button type="button" onClick={() => setView('recap')}>{t('nr.end.recap')}</button>
                : (counts || figures.notes > 0 || figures.highlights > 0) && <button type="button" onClick={openNotebook}>{t('nr.end.review')}</button>}
@@ -4310,39 +4366,17 @@ index d9a4e385c3..4b652b35b3 100644
            </div>
            {pick && <button data-primary="" className="nr-finish-suggest" type="button" onClick={() => setView('next')}>{t('nr.end.next')} →</button>}
          </>}
--        <button type="button" className="nr-finish-library" onClick={onLeave}>{t('nr.end.back')}</button>
-+        <button type="button" className="nr-finish-library" onClick={() => { keep(); onLeave() }}>{t('nr.end.back')}</button>
-       </div>
-     </div>
-     <button type="button" className="nr-finish-return" aria-label={t(view !== 'done' ? 'nr.end.toFinis' : 'nr.end.return')} onClick={back}>←</button>
-diff --git a/app/src/lab/newReader/opening/NrFrontMatter.tsx b/app/src/lab/newReader/opening/NrFrontMatter.tsx
-index b93ded3853..bee31d152e 100644
---- a/app/src/lab/newReader/opening/NrFrontMatter.tsx
-+++ b/app/src/lab/newReader/opening/NrFrontMatter.tsx
-@@ -342,7 +342,12 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
-         {subtitle && <div className="nr-tp-subtitle" data-testid={id('nr-title-subtitle')}>{subtitle}</div>}
-         {editions.length > 0 && <div className="nr-tp-pills" role="group">
-           {editions.length >= 4 ? <select className="nr-tp-pill" aria-label={t('top.edition')} value={chosen}
--            data-testid={id('nr-edition-select')} tabIndex={ids ? 0 : -1} onChange={event => onChoose(event.currentTarget.value)}>
-+            data-testid={id('nr-edition-select')} tabIndex={ids ? 0 : -1} onChange={event => {
-+              const list = event.currentTarget
-+              onChoose(list.value)
-+              // Chosen by pointer: the arrow keys go back to turning pages, instead of changing the edition again.
-+              if (!list.matches(':focus-visible')) list.blur()
-+            }}>
-             {editions.map(edition => <option key={edition.key} value={edition.key}>{edition.name}</option>)}
-           </select> : editions.map(edition => <button key={edition.key} type="button" className={`nr-tp-pill${!props.both && edition.key === chosen ? ' is-on' : ''}${hover === edition.key && edition.key !== chosen ? ' is-hover' : ''}`}
-             data-testid={id('nr-edition-pill')} aria-pressed={!props.both && edition.key === chosen} tabIndex={ids ? 0 : -1}
 diff --git a/app/src/lab/newReader/opening/endLeaf.newReader.test.tsx b/app/src/lab/newReader/opening/endLeaf.newReader.test.tsx
 new file mode 100644
-index 0000000000..5f2c42e839
+index 0000000000..3b644e9280
 --- /dev/null
 +++ b/app/src/lab/newReader/opening/endLeaf.newReader.test.tsx
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,50 @@
 +// @vitest-environment jsdom
-+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
++import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 +import { afterEach, expect, it, vi } from 'vitest'
 +import { NrEndLeaf } from './NrEndLeaf'
++import { useKeptNote } from './keptNote'
 +
 +afterEach(cleanup)
 +
@@ -4354,6 +4388,39 @@ index 0000000000..5f2c42e839
 +  fireEvent.change(field, { target: { value: 'At last' } })
 +  leaf.unmount() // no blur: the tab is closed, the chapter changed
 +  expect(onSave.mock.calls).toEqual([['A', false], ['At last', true]]) // one writing is one step to undo
++})
++
++it("a box only looked at never puts its old text over another device's note", () => {
++  const onSave = vi.fn(), leaf = render(<NrEndLeaf note="" onSave={onSave} />)
++  fireEvent.click(screen.getByTestId('nr-end-leaf'))
++  leaf.rerender(<NrEndLeaf note="From the phone" onSave={onSave} />)
++  const field = screen.getByRole('textbox') as HTMLTextAreaElement
++  expect(field.value).toBe('From the phone')
++  fireEvent.blur(field)
++  expect(onSave).not.toHaveBeenCalled()
++})
++
++it('where both were written both are kept, and its own saves coming back change nothing', () => {
++  const onSave = vi.fn(), { result, rerender } = renderHook(({ note }) => useKeptNote(note, onSave), { initialProps: { note: 'Old' } })
++  act(() => result.current.write('Old, and mine'))
++  act(() => result.current.write('Old, and mine too'))
++  rerender({ note: 'Old, and mine' }) // the first save, late
++  expect(result.current.text).toBe('Old, and mine too')
++  rerender({ note: 'From the phone' })
++  expect(result.current.text).toBe('From the phone\n\nOld, and mine too')
++  expect(onSave.mock.lastCall).toEqual(['From the phone\n\nOld, and mine too', true])
++  const saves = onSave.mock.calls.length
++  rerender({ note: 'From the phone\n\nOld, and mine too' })
++  expect(onSave.mock.calls.length).toBe(saves)
++})
++
++it('emptied by the reader it is taken away; deleted elsewhere it is not put back', () => {
++  const onSave = vi.fn(), { result, rerender } = renderHook(({ note }) => useKeptNote(note, onSave), { initialProps: { note: 'Old' } })
++  act(() => result.current.write(''))
++  expect(onSave.mock.lastCall).toEqual(['', false])
++  act(() => result.current.rest())
++  rerender({ note: '' })
++  expect(onSave).toHaveBeenCalledTimes(1)
 +})
 diff --git a/app/src/lab/newReader/opening/finished.css b/app/src/lab/newReader/opening/finished.css
 index f5cb2cddd1..258ca1f9a8 100644
@@ -4382,21 +4449,48 @@ index 36f7818d21..0713ac4fe5 100644
  export { NrEndPage, useEndFigures, type NrEndSource } from './NrEndPage'
  export { displaySubtitle } from '../displayTitles'
  export { openingReady, openingAbort, openingRunning } from './openingBridge'
-diff --git a/app/src/lab/newReader/opening/styles.css b/app/src/lab/newReader/opening/styles.css
-index 7704c81966..83371a380c 100644
---- a/app/src/lab/newReader/opening/styles.css
-+++ b/app/src/lab/newReader/opening/styles.css
-@@ -67,7 +67,7 @@
-   box-sizing: border-box;
-   font: 400 calc(var(--nr-text-spread-size) * var(--nr-window-scale, 1)) / 1.5 var(--nr-font-book);
- }
--[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing :is(button, a) { pointer-events: auto; }
-+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing :is(button, a, select) { pointer-events: auto; }
- 
- [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-book {
-   position: absolute;
+diff --git a/app/src/lab/newReader/opening/keptNote.ts b/app/src/lab/newReader/opening/keptNote.ts
+new file mode 100644
+index 0000000000..406422632f
+--- /dev/null
++++ b/app/src/lab/newReader/opening/keptNote.ts
+@@ -0,0 +1,34 @@
++/**
++ * The final note as it is written at the end of a book (NrEndLeaf.tsx, NrFinished.tsx). It is kept with every letter, as the
++ * reader's other notes are: the page may be left at any moment. Nothing written saves nothing: a box only looked at follows
++ * the saved note, so one opened before another device's note came in never puts its old text, or its emptiness, over it.
++ * Where both were written, both are kept, the other device's first.
++ */
++import { useEffect, useRef, useState } from 'react'
++
++/** `more`: the same writing goes on, one step to undo. */
++export type KeepNote = (note: string, more: boolean) => void
++
++export function useKeptNote(note: string, onSave: KeepNote | undefined) {
++  const [draft, setDraft] = useState<string | null>(null)
++  /** What this box saved while it was written, and what was there before: anything else came from elsewhere. */
++  const known = useRef(new Set<string>()), draftNow = useRef<string | null>(null), save = useRef(onSave)
++  save.current = onSave
++  const keep = (text: string) => { const more = known.current.size > 1; known.current.add(text.trim()); save.current?.(text.trim(), more) }
++  const write = (text: string) => {
++    const before = draftNow.current ?? note
++    if (draftNow.current === null) known.current = new Set([note.trim()])
++    draftNow.current = text; setDraft(text)
++    if (text.trim() !== before.trim()) keep(text)
++  }
++  useEffect(() => {
++    const mine = draftNow.current
++    if (mine === null || !note.trim() || known.current.has(note.trim())) return
++    const both = !mine.trim() || note.includes(mine.trim()) ? note : `${note.trim()}\n\n${mine}`
++    draftNow.current = both; setDraft(both); known.current.add(note.trim())
++    if (both.trim() !== note.trim()) keep(both)
++  }, [note])
++  /** The box is left: from now on it shows what is saved. */
++  const rest = () => { draftNow.current = null; known.current = new Set(); setDraft(null) }
++  return { text: draft ?? note, write, rest }
++}
 diff --git a/app/src/lab/newReader/panels/NrSettings.tsx b/app/src/lab/newReader/panels/NrSettings.tsx
-index 932a6cafc6..ad4662ffbe 100644
+index 932a6cafc6..b7f645cd88 100644
 --- a/app/src/lab/newReader/panels/NrSettings.tsx
 +++ b/app/src/lab/newReader/panels/NrSettings.tsx
 @@ -5,7 +5,7 @@
@@ -4428,7 +4522,7 @@ index 932a6cafc6..ad4662ffbe 100644
    const compareBlocked = props.compareUnavailable
 +  // A tablet upright offers no layouts, but its Scroll lies on the table too.
 +  const book3d = !phone && (props.readerLayout ? props.readerLayout.active === 'two-page' || props.readerLayout.active === 'margin' : typeof document !== 'undefined' && document.querySelector('.lab[data-nr-b3]') !== null) && book3dOn()
-+  const restore = () => { if (book3d) void import('../book3d/book3dSettings').then(own => own.setBook3d(own.BOOK3D_DEFAULTS)).catch(() => {}); onPrefs(restoreLabAppearance(prefs)) }
++  const restore = () => { if (book3d) void import('../book3d/book3dSettings').then(own => own.setBook3d(own.BOOK3D_DEFAULTS)).catch(countHandledFailure); onPrefs(restoreLabAppearance(prefs)) }
    // ── Appearance ─────────────────────────────────────────────────────────────────────────────────────────────────
    const appearance = <>
      {props.readerLayout && !phone && <>
@@ -4519,14 +4613,14 @@ index a6889e13ab..0858ead624 100644
        if (beside) {
          if (!prepared) drawTextPrint(canvas, size, box, words, type, top)
 diff --git a/app/src/lab/newReaderInks.ts b/app/src/lab/newReaderInks.ts
-index 4c65792c02..a1565fd434 100644
+index 4c65792c02..f9d28aa3e7 100644
 --- a/app/src/lab/newReaderInks.ts
 +++ b/app/src/lab/newReaderInks.ts
 @@ -14,6 +14,7 @@
   */
  import type { HighlightColor } from '../types'
  import type { LabHighlight } from './labHighlights'
-+import { book3dOn } from './book3dSeam'
++import { book3dUp } from './book3dSeam'
  
  /** The five colours in the order the bar shows them (rule 11.4): soft ochre first. Stored names. */
  export const NR_COLORS: readonly HighlightColor[] = ['gold', 'rose', 'sage', 'sky', 'lavender']
@@ -4535,7 +4629,7 @@ index 4c65792c02..a1565fd434 100644
  export type NrMark = Pick<LabHighlight, 'id' | 'note' | 'color'> & { inked?: boolean }
  
 +/** A note just begun, no word of it written: with the 3D book it is underlined from the start, never first shown as a highlight. */
-+const isBegun = (mark: NrMark, openMarkId: string | null) => mark.id === openMarkId && !hasNote(mark) && !mark.inked && !inkedOnDevice().has(mark.id) && book3dOn()
++const isBegun = (mark: NrMark, openMarkId: string | null) => mark.id === openMarkId && !hasNote(mark) && !mark.inked && !inkedOnDevice().has(mark.id) && book3dUp()
 +
  /** The attributes of every word of a saved mark in the new reader: a note's words carry `data-nr-note`, and
   * `data-nr-open` while its card is open. */
@@ -4584,18 +4678,20 @@ index 99399347da..4204410852 100644
    mounted.layers.splice(0).forEach(layer => layer.remove())
    if (!root.isConnected || !mounted.runs.length) return
 diff --git a/app/src/main.tsx b/app/src/main.tsx
-index e79ac654d7..1fa8c8b912 100644
+index e79ac654d7..0ba2866dd3 100644
 --- a/app/src/main.tsx
 +++ b/app/src/main.tsx
-@@ -38,6 +38,7 @@ import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnable
+@@ -38,7 +38,8 @@ import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnable
  import { FREE_MODE } from './lab/freeMode/freeMode'
  import { installReaderFrame, pageLocation } from './lab/readerFrame'
  import { applyNewReaderFromUrl, newReaderEnabled } from './lab/newReader/newReaderFlag'
+-import { loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
 +import { book3dGivesUp, book3dOn } from './lab/book3dSeam'
- import { loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
++import { countHandledFailure, loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
  installStaleChunkRecovery(window, readerRecoveryCount)
  // Before anything reads or writes the address (lab/readerFrame.ts).
-@@ -80,6 +81,14 @@ const sharedReader = pathname === '/reader' && sharedReaderEnabled(window.locati
+ installReaderFrame()
+@@ -80,6 +81,16 @@ const sharedReader = pathname === '/reader' && sharedReaderEnabled(window.locati
  // Off unless this device turned it on (?newReader=1); it needs the shared reader.
  if (pathname === '/reader') applyNewReaderFromUrl()
  const newReader = sharedReader && newReaderEnabled((() => { try { return window.localStorage } catch { return null } })())
@@ -4604,12 +4700,22 @@ index e79ac654d7..1fa8c8b912 100644
 +  if (isEink) book3dGivesUp()
 +  else {
 +    document.documentElement.dataset.book3d = ''
-+    void import('./lab/newReader/book3d/book3dStart').catch(book3dGivesUp)
++    // Missing after a release, it may also come as nothing (staleChunkRecovery.ts): the reader goes on without, and is not loaded again.
++    const without = () => { countHandledFailure(); book3dGivesUp() }
++    void import('./lab/newReader/book3d/book3dStart').then(file => { if (!file) without() }, without)
 +  }
 +}
  // The head script marks <html> before the first paint; the native app has no head script.
  if (newReader) document.documentElement.setAttribute('data-new-reader', '1')
  // Its face (newReaderSeam.ts), requested at once and awaited before the first render, so today's face never paints first.
+@@ -131,6 +142,7 @@ async function render(marginPhone = false) {
+     </React.StrictMode>,
+   )
+   if (!failed) return enter(newReader)
++  if (book3dOn()) book3dGivesUp() // its table is not to lie over what is said here
+   // No reader has mounted or consumed the library handoff. Retry the same
+   // address, or use the standard reader for this document only.
+   const opening = window as Window & { __tinctOpening?: { abort(): void }; __tinctOpeningAbortWanted?: boolean }
 diff --git a/app/src/scripts.readerWarmList.test.ts b/app/src/scripts.readerWarmList.test.ts
 index 55929dccd8..9b34d3afa7 100644
 --- a/app/src/scripts.readerWarmList.test.ts

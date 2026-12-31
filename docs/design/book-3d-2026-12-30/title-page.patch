@@ -1,0 +1,44 @@
+diff --git a/app/src/lab/LabApp.tsx b/app/src/lab/LabApp.tsx
+index 4c3dfdaaa1..151fa54246 100644
+--- a/app/src/lab/LabApp.tsx
++++ b/app/src/lab/LabApp.tsx
+@@ -11141,7 +11141,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     if (nrOpening && !nrOpeningLands) nrOpening.openingAbort()
+   }, [nrOpening, nrOpeningLands])
+   const nrFrontEditions = useMemo(() => !nrOpening || !nr ? [] : offeredEditions
+-    .map(edition => ({ key: edition.key, name: nr.nrEditionLabel(edition, ui), dots: nrOpening.difficultyFilled(editionDifficulty(book.bookId || 'bible', edition)) })),
++    .map(edition => ({ key: edition.key, name: nr.BIBLE_SHORT_NAMES[edition.key] ?? nr.nrEditionLabel(edition, ui), dots: nrOpening.difficultyFilled(editionDifficulty(book.bookId || 'bible', edition)) })),
+   [nrOpening, nr, offeredEditions, ui, book.bookId])
+   // The title page stays in place under all three aids, including the scroll reader's front sheets.
+   const nrTitleAids = !isOnline || !(nrFrontShown || nrLandingLeaf) ? null : {
+diff --git a/app/src/lab/newReader/opening/NrFrontMatter.tsx b/app/src/lab/newReader/opening/NrFrontMatter.tsx
+index b93ded3853..bee31d152e 100644
+--- a/app/src/lab/newReader/opening/NrFrontMatter.tsx
++++ b/app/src/lab/newReader/opening/NrFrontMatter.tsx
+@@ -342,7 +342,12 @@ export function NrFrontMatter(props: NrFrontMatterProps) {
+         {subtitle && <div className="nr-tp-subtitle" data-testid={id('nr-title-subtitle')}>{subtitle}</div>}
+         {editions.length > 0 && <div className="nr-tp-pills" role="group">
+           {editions.length >= 4 ? <select className="nr-tp-pill" aria-label={t('top.edition')} value={chosen}
+-            data-testid={id('nr-edition-select')} tabIndex={ids ? 0 : -1} onChange={event => onChoose(event.currentTarget.value)}>
++            data-testid={id('nr-edition-select')} tabIndex={ids ? 0 : -1} onChange={event => {
++              const list = event.currentTarget
++              onChoose(list.value)
++              // Chosen by pointer: the arrow keys go back to turning pages, instead of changing the edition again.
++              if (!list.matches(':focus-visible')) list.blur()
++            }}>
+             {editions.map(edition => <option key={edition.key} value={edition.key}>{edition.name}</option>)}
+           </select> : editions.map(edition => <button key={edition.key} type="button" className={`nr-tp-pill${!props.both && edition.key === chosen ? ' is-on' : ''}${hover === edition.key && edition.key !== chosen ? ' is-hover' : ''}`}
+             data-testid={id('nr-edition-pill')} aria-pressed={!props.both && edition.key === chosen} tabIndex={ids ? 0 : -1}
+diff --git a/app/src/lab/newReader/opening/styles.css b/app/src/lab/newReader/opening/styles.css
+index 7704c81966..83371a380c 100644
+--- a/app/src/lab/newReader/opening/styles.css
++++ b/app/src/lab/newReader/opening/styles.css
+@@ -67,7 +67,7 @@
+   box-sizing: border-box;
+   font: 400 calc(var(--nr-text-spread-size) * var(--nr-window-scale, 1)) / 1.5 var(--nr-font-book);
+ }
+-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing :is(button, a) { pointer-events: auto; }
++[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing :is(button, a, select) { pointer-events: auto; }
+ 
+ [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-book {
+   position: absolute;
