@@ -16,7 +16,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useReaderText } from '../../../i18n/useReaderCopy'
-import { book3dOn } from '../../book3dSeam'
+import { book3dOn, book3dUp } from '../../book3dSeam'
 import type { NrLayout } from './seam'
 import { phonePillLabel } from './text'
 
@@ -384,7 +384,7 @@ export function NrHeader(props: NrHeaderProps) {
       if (!phone) {
         pressing.current = true
         // Over the 3D book the quiet bar is not seen at all: the touch that brings it does only that.
-        revealOnly.current = shownQuiet && event.pointerType === 'touch' && book3dOn()
+        revealOnly.current = shownQuiet && event.pointerType === 'touch' && book3dUp()
         return
       }
       if (!shownQuiet) return
