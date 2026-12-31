@@ -121,6 +121,21 @@ See [IMPLEMENTATION.md](IMPLEMENTATION.md) for how it ships.
 - **Dark** starts with the slate table. Light and dark each remember their own choice.
 - Checked: the reader's 488 unit tests, 25 seam and start tests, build, bundle check, and by eye with software drawing. Not run: the long release checks, Safari, a real iPad.
 
+### Round 11: the cards (31 Dec 2026)
+
+![The four ways](round-11-cards.png)
+
+An answer is no longer scrolled inside its card. Four ways to choose between (`ai/cards/slipWay.ts`, `data-nr-b3-cards` on the document; the try page's "Cards" button changes it, an open card included):
+
+1. **Beside the words** (default, our pick): at the passage; an answer too long to fit there lies on the opposite page, a line leading to it from the words.
+2. **Page opposite:** always there.
+3. **Pages to turn:** one small card; long answers get pages (buttons, wheel, swipe, arrow keys).
+4. **Short first:** the first paragraph, and "More".
+
+In all four the kind of card stands grey in the top corner and the answer is set at 16 px (was 18), smaller than the book. In Scroll the card is as long as its answer and moves with the text (way 3 keeps its pages). A thread of follow-ups longer than a whole page still scrolls in ways 1, 2 and 4. When one way is chosen, the others are removed.
+
+Also: Compare turns back from its first page to the 3D title page, "Read both side by side" still chosen (it fell to the flat title sheet); a page number's third press is the number again; menu style 1 is chosen, and the try page no longer offers 2 and 3.
+
 ### Round 10: the end, the gaps and the page numbers (31 Dec 2026)
 
 - **The End** is a leaf of the book. It is turned to after the leaves still in the air, and back from by edge, key or swipe; the ← is gone. Where the last words stand on a left page, The End is already on the right one. Press the blank paper there to write: it is the existing final note (the last chapter's note), kept where it always was.
