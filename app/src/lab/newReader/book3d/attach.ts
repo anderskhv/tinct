@@ -535,7 +535,9 @@ function hold(all: Still[] | null) {
   }
 }
 function fadeFrom(all: Still[] | null) {
-  for (const c of all ?? []) if (c) { c.style.animationPlayState = ''; window.setTimeout(lift, 420, c) }
+  // Each picture goes when its own fade has run, in step with the words' fade-in (book3d.css): a timer ran on while a busy
+  // main thread held the first frame of both fades, and took the picture away before the words had begun to come.
+  for (const c of all ?? []) if (c) { c.style.animationPlayState = ''; const fade = c.getAnimations?.()[0]; if (fade) void fade.finished.then(() => lift(c), () => lift(c)); window.setTimeout(lift, fade ? 2500 : 420, c) }
   if (all && all === swapping) { swapping = null; window.clearTimeout(swapOver); root!.setAttribute('data-nr-b3-lays', 'in'); window.setTimeout(() => { if (!swapping) root?.removeAttribute('data-nr-b3-lays') }, 420) }
 }
 /** The book, or the scroll, is there: the reader is seen. */

@@ -43,6 +43,19 @@ describe('Back closes the reader panel in front', () => {
     expect(location.pathname).toBe('/reader')
   })
 
+  it('an address changed while a panel was open stays when the panel closes (Appearance: Book to Scroll)', async () => {
+    history.replaceState(null, '', '/reader?view=two-page')
+    render(<Reader />)
+    await act(() => api.open('sheet'))
+    await tick()
+    // The layout switch writes the address while the panel is still open, then closes it.
+    history.replaceState(history.state, '', '/reader')
+    await act(() => api.close('sheet'))
+    await tick()
+    expect(history.state?.tinctReaderLayer).toBeUndefined()
+    expect(location.pathname + location.search).toBe('/reader')
+  })
+
   it('closing by button removes the entry, so the next Back is not swallowed', async () => {
     render(<Reader />)
     await act(() => api.open('contents'))

@@ -113,7 +113,8 @@ test('a new step counts the default minutes in its part', () => {
   const lightest = [...load(text, times)].reduce((low, part) => (part[1] < low[1] ? part : low))
   const added = withStep(`      - name: A new check\n        if: \${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == ${lightest[0]} }}\n        run: node scripts/check-new.mjs\n`)
   assert.equal(minutesOf('A new check', times), times.defaultMinutes)
-  assert.equal(load(added, times).get(lightest[0]), lightest[1] + times.defaultMinutes)
+  // Sums of decimal minutes: equal to the rounding of floating point (19.9 came out 19.900000000000002).
+  assert(Math.abs(load(added, times).get(lightest[0]) - (lightest[1] + times.defaultMinutes)) < 1e-9)
   assert.equal(shards.length, load(added, times).size)
 })
 

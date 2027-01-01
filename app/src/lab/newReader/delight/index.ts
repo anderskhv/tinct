@@ -12,6 +12,8 @@ export interface DelightReader {
   /** The reader is at the book's first chapter. */
   start: boolean
   reducedMotion: boolean
+  /** Reached by a switch from another layout of the same book on this page (Book, Compare): the page is there, no unroll. */
+  switched?: boolean
 }
 
 /** The unroll plays once per page, for a book opened at its start; a returning reader goes straight to the page. */
@@ -23,9 +25,11 @@ export function scrollMode(root: HTMLElement, readerOrGet: DelightReader | (() =
   const live = (): DelightReader => typeof readerOrGet === 'function' ? readerOrGet() : readerOrGet
   const reader = live()
   const scroller = root.querySelector<HTMLElement>('.lab-page-wrap[data-nr-surface] [data-testid="continuous-reader"]')
-  const fresh = !arrived && reader.start && (scroller?.scrollTop ?? 0) < 400
+  const fresh = !arrived && !reader.switched && reader.start && (scroller?.scrollTop ?? 0) < 400
   arrived = true
   const cloth = reader.cloth ?? { top: '#3f4b3a', bottom: '#2f3a2b' }
+  // Set before Scroll mode's own attribute, in the same task: the title page's reveal never starts (scrollMode.css).
+  if (reader.switched) root.setAttribute('data-nr-scroll-switch', '')
   const mounted = mountScrollMode(root, {
     colour: rollerLeather(reader.book.bookId || null, cloth.top, cloth.bottom),
     nextBook: number => {
@@ -61,5 +65,5 @@ export function scrollMode(root: HTMLElement, readerOrGet: DelightReader | (() =
     const now = live().book.chapters.length
     if (now !== seen) { seen = now; mounted.relayout() }
   }, 400)
-  return () => { window.clearInterval(poll); mounted.destroy() }
+  return () => { window.clearInterval(poll); mounted.destroy(); root.removeAttribute('data-nr-scroll-switch') }
 }
