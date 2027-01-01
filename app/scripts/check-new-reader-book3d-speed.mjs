@@ -13,6 +13,14 @@
  *    that edge and prints nothing, and no word of either page moves (the lift is the paper's, in the shader).
  * 5. Safari (item 23): in Playwright WebKit each page shown, settled after turns on, back and after a resize, is printed
  *    at its own size: its outer margin is blank paper (a page drawn twice its size, its corner only, has print there).
+ * 6. Owner video, 1 Jan 2027 ("the page blurs and takes some time to unblur"): the first frame after a key turn with no
+ *    leaf in the air is drawn at the screen's full size. Written before measuring: 0 frames late, as a page that has
+ *    come to rest is read at once (the live build drew ~0.5 s of frames small: the book's thickness easing to its new
+ *    place counted as motion). In part 2's turn, where SwiftShader's late frames have made the book draw small.
+ * 7. ("the first few clicks with arrows doesnt move it"), Chromium and WebKit: a key pressed while the book still opens
+ *    turns a leaf once it lies open (it was swallowed).
+ * 8. (the click's ring "taller than the highlight"), Chromium and WebKit: while a pressed word's definition is on its way
+ *    its traced ring is the passage's wash box within 1 px, with the wash's corners.
  *
  * Headless Chromium draws WebGL in software (SwiftShader): nothing here times a frame, only counts.
  * Built dist served on 127.0.0.1; the AI route answers with a canned stream; every other host stubbed.
@@ -102,6 +110,12 @@ try {
   })
   const folio = () => page.evaluate(() => Math.max(...[...document.querySelectorAll('.nr-page .nr-folio')].map(e => Number(e.textContent.match(/\d+/)?.[0] ?? 0))))
   const before = await folio()
+  await page.evaluate(() => {
+    const S = window.__book3d.stage, seen = window.__sharp = { small: false, atRest: null }
+    let was = false
+    const look = () => { if (S.airborne) { was = true; if (!S.crisp) seen.small = true } else if (was) { seen.atRest = S.crisp; return } requestAnimationFrame(look) }
+    requestAnimationFrame(look)
+  })
   await page.keyboard.press('ArrowRight')
   await page.waitForFunction(() => window.__turn, null, { timeout: 30000 }).catch(() => {})
   ok('the leaf is in the air before its new faces are printed', (await page.evaluate(() => window.__turn))?.printed === 0, await page.evaluate(() => window.__turn))
@@ -110,6 +124,10 @@ try {
   const lies = await page.evaluate(() => { const B = window.__book3d; return [0, 1].map(sd => { const p = B.pictures.find(q => q.texture === B.stage.showing(sd)); return p ? { whole: !p.missing && !!p.print && !p.texture.userData.blank, leaf: p.texture.userData.leaf } : null }) })
   ok('the pages it turned to lie there, printed whole', lies.every(f => f?.whole) && lies[0].leaf === lies[1].leaf - 1, lies)
   ok('the turn went one spread on', (await folio()) === before + 2, { before, after: await folio() })
+  {
+    const sharp = await page.evaluate(() => window.__sharp)
+    ok('the first frame the turned leaf lies still is drawn at full size', sharp.atRest === true, sharp)
+  }
 
   // ---- 3. A trackpad's swipe
   const cdp = await context.newCDPSession(page)
@@ -164,6 +182,49 @@ try {
 } finally {
   await browser.close()
 }
+
+// ---- 7 and 8. A key while the book opens; the ring round a pressed word (Chromium, then WebKit)
+async function opensAndPresses(engine) {
+  const b = engine === 'webkit' ? await markInternal(await webkit.launch({ headless: true })) : await markInternal(await chromium.launch({ headless: true, args: ['--mute-audio', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) }))
+  const name = engine === 'webkit' ? 'WebKit' : 'Chromium'
+  try {
+    const context = await readerContext(b, origin, { init: { handoff: handoffAt('bible', 1, 0, 0), local: {} } })
+    // The definition stays on its way, so its ring stays to be measured.
+    await context.route(/\/api\/(?:lab-chat|chat)$/, () => {})
+    const page = await context.newPage()
+    await page.goto(`${origin}/reader?book=bible&sharedReader=1&newReader=1&book3d=1&layout=desktop&view=two-page`)
+    await readerReady(page)
+    const shut = await page.waitForFunction(() => window.__book3d?.on === true && !!window.__book3d.stage?.shut, null, { timeout: 45000, polling: 20 }).then(() => true, () => false)
+    const folio = () => page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('.nr-page .nr-folio')].map(e => Number(e.textContent.match(/\d+/)?.[0] ?? 0))))
+    const from = await folio()
+    await page.keyboard.press('ArrowRight')
+    await page.waitForFunction(() => !window.__book3d.stage?.shut, null, { timeout: 30000 }).catch(() => {})
+    await page.waitForTimeout(800)
+    await page.waitForFunction(() => !window.__book3d.stage.airborne, null, { timeout: 60000 }).catch(() => {})
+    await page.waitForTimeout(1200)
+    ok(`${name}: a key pressed while the book opens turns a leaf once it is open`, shut && (await folio()) === from + 2, { shut, from, to: await folio() })
+
+    const at = await page.evaluate(() => { const w = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(e => !e.closest('.nr-leaf-layer') && e.textContent.length > 6 && e.getBoundingClientRect().width)[20]; const r = w?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null })
+    await page.evaluate(() => {
+      const R = r => [r.left, r.top, r.right, r.bottom]
+      window.__ring = null
+      const look = () => {
+        const u = document.querySelector('[data-testid="nr-wait-u"]'), box = u?.getBoundingClientRect()
+        const wash = [...document.querySelectorAll('.lab-card-passage-line')].map(e => ({ e, r: e.getBoundingClientRect() })).find(w => w.r.height > 2)
+        if (box?.width && wash) { window.__ring = { ring: R(box), wash: R(wash.r), rx: Number(u.querySelector('rect')?.getAttribute('rx')), radius: parseFloat(getComputedStyle(wash.e).borderTopLeftRadius) || 0 }; return }
+        requestAnimationFrame(look)
+      }
+      requestAnimationFrame(look)
+    })
+    if (at) await page.mouse.click(at[0], at[1])
+    const ring = await page.waitForFunction(() => window.__ring, null, { timeout: 15000 }).then(h => h.jsonValue(), () => null)
+    ok(`${name}: the ring round a pressed word is its wash's box and corners`, !!ring && ring.ring.every((v, i) => Math.abs(v - ring.wash[i]) <= 1) && ring.rx === ring.radius, ring)
+  } catch (error) {
+    ok(`${name}: opens and presses ran`, false, String(error?.stack ?? error).slice(0, 600))
+  } finally { await b.close() }
+}
+await opensAndPresses('chromium')
+await opensAndPresses('webkit')
 
 // ---- 5. Safari: every page at its own size
 try {
