@@ -4,6 +4,7 @@ import { CARE_INKS, CARE_INKS_NIGHT, careSeed, careStroke, careStrokeBox } from 
 import { useId, useLayoutEffect, useRef, type RefObject } from 'react'
 import { newReaderMarking, newReaderMarkingSettled, onNewReaderMarking } from './newReaderMarkingSeam'
 import { lineHasNote, markerInk } from './newReaderInks'
+import { reflowingNow } from './newReader/core/reflowNow'
 
 type PaintRect = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom' | 'height'>
 /** Full-sized line fragments; raised verse glyphs do not grow the band. */
@@ -199,7 +200,8 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
       root.classList.add('has-text-range-highlights')
       const created: Mounted = { root, observer: null, onReflow: () => {}, frame: 0, signature: '', layoutKey, inputs: null, runs: [], layers: [], drawn: new WeakMap(), prefix, registry, careful: null, rescan: () => {}, awaitingMarking: null }
       // Continued-tail alignment and reflow move the rows: measure them again.
-      created.onReflow = () => schedulePaint(created)
+      // Told the lines moved in this very task (a turn beside the docked chat, newReader/core/reflowNow.ts): at once.
+      created.onReflow = () => (reflowingNow() ? paintNow(created) : schedulePaint(created))
       created.observer = typeof ResizeObserver === 'function' ? new ResizeObserver(created.onReflow) : null
       created.observer?.observe(root)
       window.addEventListener('resize', created.onReflow)
@@ -324,12 +326,15 @@ function scanRuns(root: HTMLElement, appliedSelection: boolean): { ranges: Recor
 
 function schedulePaint(mounted: Mounted): void {
   cancelAnimationFrame(mounted.frame)
-  mounted.frame = requestAnimationFrame(() => {
-    // A reflow after the passage's last render (pages laid out again, a font arriving) may have given the run's words
-    // to other text: take the runs again before measuring them.
-    if (!mounted.runs.every(runCurrent)) mounted.rescan()
-    paintRanges(mounted)
-  })
+  mounted.frame = requestAnimationFrame(() => paintNow(mounted))
+}
+
+function paintNow(mounted: Mounted): void {
+  cancelAnimationFrame(mounted.frame)
+  // A reflow after the passage's last render (pages laid out again, a font arriving) may have given the run's words
+  // to other text: take the runs again before measuring them.
+  if (!mounted.runs.every(runCurrent)) mounted.rescan()
+  paintRanges(mounted)
 }
 
 /**

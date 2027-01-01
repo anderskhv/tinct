@@ -23,6 +23,7 @@
  *
  * Only the two-page spread on desktop; Compare, the margin reader and phones keep their chat as it was.
  */
+import { tellReflowNow } from './reflowNow'
 import { onFlatPage } from '../../book3dSeam'
 import { markFullContinuedTails } from '../../LabPassage'
 import { chatAsideFloor, fitChatAsideSize, type ChatAsideFit } from './chatAsideFit'
@@ -107,7 +108,7 @@ let telling = false
  */
 function tellMoved() {
   telling = true
-  try { window.dispatchEvent(new Event('resize')) } finally { telling = false }
+  try { tellReflowNow() } finally { telling = false }
 }
 
 /** A page whose paragraph runs on ends on a full line set like the rest (LabPassage): measured again at the new size. */
@@ -176,6 +177,13 @@ function changed() {
   if (!current) return
   if (keyOf(current) !== current.key) fit(current, true)
 }
+
+/**
+ * The pages' words changed in this very task (a turn's commit, core/NrLeafTurn.tsx): fit now, before the turning leaf
+ * copies the page arriving and surveys its words, not in the microtask after, when the copy would be laid out again
+ * under its survey.
+ */
+export function chatAsideSettle() { changed() }
 
 function watch(current: Aside) {
   current.observer?.disconnect()

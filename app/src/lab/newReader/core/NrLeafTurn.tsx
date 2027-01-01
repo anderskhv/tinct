@@ -8,6 +8,7 @@ import { bindingAtRest, leafClip, mountCurl } from './NrLeafCurl'
 import { NrBookPages, type NrLeaf } from './NrSpreadBook'
 import type { Direction, PullPort } from './leafPull'
 import type { SoftLeaf } from './softLeaf'
+import { chatAsideSettle } from './chatAside'
 
 /**
  * The page turn on the spread (spec/MOTION.md M-06; DESIGN-RULES.md 5.7). One turn for every source: key, click,
@@ -410,6 +411,8 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
       this.landedTimer = window.setTimeout(() => { if (this.pulled?.at === 'landed') this.clear() }, LANDED_MS)
     }
     if (!snapshot || !layer || !wrap) return
+    // Beside the docked chat the arriving spread takes its own text size before it is copied (chatAside.ts).
+    chatAsideSettle()
     this.watchSize(wrap)
     const { x, y } = onPixels(wrap)
     Object.assign(layer.style, { left: x ? `${-x}px` : '', top: y ? `${-y}px` : '' })
