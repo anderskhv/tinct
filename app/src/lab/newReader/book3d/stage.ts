@@ -373,7 +373,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   }
 
   // ---- One frame
-  let last = 0, running = false, awakeTo = 0, quality = 1, slow = 0, crisp = true, sway = 0, stirred = -1e9, alive = 0, frames = 0, tired = 0
+  let last = 0, running = false, awakeTo = 0, quality = 1, slow = 0, crisp = true, hitched = false, sway = 0, stirred = -1e9, alive = 0, frames = 0, tired = 0
   let resting = false, stands = '', dressedAs = ''
   const heard = ['', '']
   function wake(ms = 0) { resting = false; awakeTo = Math.max(awakeTo, performance.now() + ms); if (!running && ready) { running = true; last = performance.now(); requestAnimationFrame(frame) } }
@@ -426,13 +426,14 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     if (stepLeaves(dt, ts)) busy = true
     let seen = follow('pitch', dt, 16, 4e-3)
     if (follow('yaw', dt, 16, 4e-3)) seen = true
+    let swung = seen // the book itself turns, or comes nearer: not the paper settling after a turn
     if (follow('read', dt, 4, 1e-4)) seen = true
     if (!air.length && (Math.abs(edge.to - edge.v) > 2e-3 || Math.abs(edge.y - edge.skew) > 4e-3 || Math.abs(edge.y - edge.far) > 4e-3)) {
       // Under the pointer the paper follows at once; further along the edge a little later, as paper does.
       const k = tell.calm ? 1 : 1 - Math.exp(-dt * (edge.to ? 9 : 12)), near = tell.calm ? 1 : 1 - Math.exp(-dt * 18), along = tell.calm ? 1 : 1 - Math.exp(-dt * 5)
       edge.v += (edge.to - edge.v) * k; edge.skew += (edge.y - edge.skew) * near; edge.far += (edge.y - edge.far) * along; busy = true
     } else if (!air.length) { edge.v = edge.to; edge.skew = edge.far = edge.y }
-    for (const k of ['zoom', 'ox', 'oy'] as const) if (follow(k, dt, 22, k === 'zoom' ? 1e-3 : 0.1)) seen = true
+    for (const k of ['zoom', 'ox', 'oy'] as const) if (follow(k, dt, 22, k === 'zoom' ? 1e-3 : 0.1)) seen = swung = true
     if (follow('side', dt, 12, 2e-3)) busy = true
     if (follow('dim', dt, 6, 2e-3)) busy = true
     if (seen) busy = true
@@ -441,7 +442,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
       if (part[k] === m.to && !m.done) continue
       m.at ||= ts
       const p = m.ms ? clamp((ts - m.at) / m.ms) : 1, e = k === 'open' ? swing(p) : k === 'near' ? glide(p) : rollOut(p)
-      part[k] = p >= 1 ? m.to : mix(m.from, m.to, e); sectionKey = ''; busy = seen = true
+      part[k] = p >= 1 ? m.to : mix(m.from, m.to, e); sectionKey = ''; busy = seen = swung = true
       if (p >= 1) { const { done } = m; m.done = null; done?.() }
     }
     pages.forEach(({ material: { uniforms: { uFade, uWas } } }, sd) => { if (uFade.value > 0) { uFade.value = Math.max(0, uFade.value - dt / 0.28); busy = true } else if (was[sd] !== white) uWas.value = was[sd] = white })
@@ -453,13 +454,18 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     dress(); look()
     resting = !other && !seen && !leaves && !air.length && passing >= 1
     lit(ts, dt)
-    const moving = leaves || passing < 1 || seen
-    // Where frames come late the picture is drawn smaller while it moves; Safari keeps its size (item 23: a resize there
-    // mid-turn is among what may have drawn a page twice its size).
-    if (moving && gap > 27 && gap < 400 && !STEADY) { if (++slow > 4 && quality !== 0.5) { quality = quality === 1 ? 0.72 : 0.5; slow = 0 } } else if (gap < 20) slow = Math.max(0, slow - 1)
-    const want = moving ? quality : 1
-    res(want)
+    // Where frames come late the picture is drawn smaller while a leaf is in the air or the book itself moves; Safari
+    // keeps its size (item 23: a resize there mid-turn is among what may have drawn a page twice its size). A leaf that
+    // has landed is drawn whole in that frame (Anders, 1 Jan 2027: "the page blurs and takes some time to unblur": the
+    // book's thickness easing to the new place kept it small for half a second after every turn). A frame late because
+    // a page was printed or sent to the GPU says nothing of how fast the book is drawn (hitch).
+    const moving = air.length > 0 || swung
+    if (hitched) hitched = false
+    else if (moving && gap > 27 && gap < 400 && !STEADY) { if (++slow > 4 && quality !== 0.5) { quality = quality === 1 ? 0.72 : 0.5; slow = 0 } } else if (gap < 20) slow = Math.max(0, slow - 1)
+    res(moving ? quality : 1)
+    const drawn = performance.now()
     gl.render(scene, cam); frames++
+    if (performance.now() - drawn > 8) hitched = true // a texture went up in it
     if (seen || leaves) tell.moved()
     if (busy) requestAnimationFrame(frame)
     else { running = false; if (!crisp) { res(1); gl.render(scene, cam) } }
@@ -504,7 +510,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   const px = (v: Vector3) => { v.project(cam); return [((v.x + 1) / 2) * vw, ((1 - v.y) / 2) * vh] as const }
 
   return {
-    get frames() { return frames }, get still() { return !running }, edge, get zoom() { return goal.zoom }, get tilt() { return goal.pitch }, get airborne() { return air.length }, now, goal, cam,
+    get frames() { return frames }, get still() { return !running }, edge, get zoom() { return goal.zoom }, get tilt() { return goal.pitch }, get airborne() { return air.length }, /** The faces of the leaves in the air (checks). */ get aloft() { return air.flatMap(l => [l.front, l.back]) }, now, goal, cam,
     wake, stir,
     /** The book's room on the screen, its page's size in reading pixels, and how far into it you are. */
     place(at: Box, page: { width: number; height: number }, progress: number, first: boolean) {
@@ -584,6 +590,10 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     /** The other side of the leaf this page is on, as far as it is known: it is seen a little through the paper. */
     behind(sd: number, t: Texture | null) { if (behind[sd] !== (t ?? white)) { behind[sd] = t ?? white; wake() } },
     wash(rgba: readonly number[]) { share.uWash.value.set(...(rgba as [number, number, number, number])) },
+    /** A page was printed: the next frame is late for that, not for the drawing. */
+    hitch() { hitched = true },
+    /** Drawn at the full size of the screen now (checks). */
+    get crisp() { return crisp },
     fly(flight: Flight) {
       const l: Leaf = { ...flight, from: 0, t: flight.forward ? 0 : 1, lead: 0, lv: 0, free: null, p: 0, pace: 0, press: null }
       // The edge the pointer had up goes on from just as it was: its lift is let down as the turn takes over (pressOf).
