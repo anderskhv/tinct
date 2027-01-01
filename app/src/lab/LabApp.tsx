@@ -4971,7 +4971,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // measured at is carried with it so a resized leaf re-measures on its own.
   useEffect(() => { wordsPerPageRef.current = null }, [readerLayoutKey])
   const isOnline = readOnline(online)
-  const frontispieceVisible = chapterCoverTitle != null
+  // Desktop Compare (Anders, 1 Jan 2027): a biblical book opens on its half-title, one on each page, the left edition's
+  // on the left and the right edition's on the right, each inside its page; the page turn forward lands on chapter 1 in
+  // both. It keeps the book-opening cover's state (chapterCoverTitle: not a place, place writes held) but is drawn by the
+  // new reader as a spread of the book, with its header, rail and cards, never the legacy cover's block across the spine.
+  const nrCompareCover = !!nr && chapterCoverTitle != null && desktopPaging && desktopCompareActive && !privateBook && (book.bookId || 'bible') === 'bible'
+  const frontispieceVisible = chapterCoverTitle != null && !nrCompareCover
   // The chapter heading appears once, naming the chapter that will be read:
   // not the local guess a cloud record may replace, not the placeholder label
   // of a handoff whose chapter is still loading. A signed-out boot from the
@@ -11142,6 +11147,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Sideways Scroll already supplies this title through headBefore. A legacy cover would hide the scroll and header.
   if (nrHalfBook || nrScrollSheet || (nr && nrLayout === 'sideways')) nrHalfTitleRef.current.spread = true
   const [nrHalfPage, setNrHalfPage] = useState<number | null>(null)
+  // Desktop Compare's half-titles (nrCompareCover, above).
+  const nrCompareHalf = nr && nrCompareCover ? nr.bibleBookOf(book.sections, book.chapterNumber) : null
   // NrHalfTitlePage comes with editions/later (after the first page, S1 V2): until then the page is not drawn or turned to.
   const nrHalfShown = nrHalfOpens && !!nrLater && nrHalfPage === book.chapterNumber && !nrFrontShown && !nrLoadingChapter && !initialResolving
   // A biblical book's chapter 1 on the phone asks for editions/later as soon as the page is up, so its title page is there
@@ -12610,6 +12617,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               }}
               onToggleControls={() => setReaderControlsVisible(visible => !visible)}
               verticalSwipeTurns={showPhoneChrome}
+              bare={!!nrCompareHalf}
             />
           ) : bookScroll && bookScrollUnitNow ? ((initialResolving && !nr) || handoffWritesSuspended ? null : <BookScrollReader
             cards={marginConversations.flatMap(item => item.card?.anchor && cardInMargin(item.card.kind, item.messages) ? [{ id: item.id, paragraphIndex: item.card.anchor.paragraphIndex, wordIndex: item.card.anchor.fromWord,
@@ -12958,6 +12966,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               />
             </div>
           )}
+          {nr && nrCompareHalf && (['left', 'right'] as const).map(side => <nr.NrHalfTitle key={side} book={nrCompareHalf} side={side}
+            onPrimer={(number, name) => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true, name)} onSummary={(number, name) => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name)} />)}
           {nrSpreadLeaves && nr && nrBibleBook && nrOpensBibleBook && nrChapterOneOnRight && !nrSingle && <nr.NrHalfTitle book={nrBibleBook} side="left"
             onPrimer={(number, name) => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true, name)} onSummary={(number, name) => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name)} />}
           {nrSpreadLeaves && nr && nrHalfTitleNext && !nrSingle && <nr.NrHalfTitle book={nrHalfTitleNext} side="right"
