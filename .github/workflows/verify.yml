@@ -612,6 +612,13 @@ jobs:
       - name: The 3D book answers a key as soon as Folio does (fixed budgets, slow motion)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
         run: node scripts/check-new-reader-book3d-folio-parity.mjs
+      # Owner, 1 Jan 2027: "it sits firm and then starts to move, whereas Folio feels smoother". Folio's edge peels at
+      # the press and its page lies still once it has landed. In slow motion and by frames counted (Chromium, WebKit):
+      # a pressed edge peels by the 2nd frame drawn, before it is let go; that turn is over within 860 ms and nothing
+      # changes after it lands; a drift, a drag, a selection and a finger's long press leave no edge lifted.
+      - name: The 3D book's edge peels at the press, and a turned page lies still (fixed budgets, slow motion)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
+        run: node scripts/check-new-reader-book3d-turn-feel.mjs
       # Owner, 11 Dec 2026, iPhone Safari: "the last lines appearing and disappearing"; "bottom should be same color as
       # the rest". Safari's 100vh (the large viewport) taller than the window: pages fit the window, the slide shows the
       # page that stays, nothing under the page is another shade.

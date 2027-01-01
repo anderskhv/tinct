@@ -32,6 +32,12 @@ export const MAX_ZOOM = 4
  * (glsl.ts, PRESS). The whole leaf once turned by 2% of its turn here, as a board would (item 5, 1 Jan 2027).
  */
 const LIFT_FROM = 0.7
+/**
+ * A pressed edge peels: it comes this much further up than one the pointer only rests at (1), at this rate a second,
+ * and is a frame's worth on its way in the frame the press is first drawn in (Folio's edge peels at pointer down, 1 Jan
+ * 2027; ours waited for the click).
+ */
+const PEEL = 1.7, PEEL_RATE = 16
 
 export interface Box { left: number; top: number; right: number; bottom: number }
 /** A leaf on its way. `share`: 0…1 of its turn, asked for every frame; null once nobody holds it any more. */
@@ -430,7 +436,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     if (follow('read', dt, 4, 1e-4)) seen = true
     if (!air.length && (Math.abs(edge.to - edge.v) > 2e-3 || Math.abs(edge.y - edge.skew) > 4e-3 || Math.abs(edge.y - edge.far) > 4e-3)) {
       // Under the pointer the paper follows at once; further along the edge a little later, as paper does.
-      const k = tell.calm ? 1 : 1 - Math.exp(-dt * (edge.to ? 9 : 12)), near = tell.calm ? 1 : 1 - Math.exp(-dt * 18), along = tell.calm ? 1 : 1 - Math.exp(-dt * 5)
+      const k = tell.calm ? 1 : 1 - Math.exp(-dt * (edge.to > 1 ? PEEL_RATE : edge.to ? 9 : 12)), near = tell.calm ? 1 : 1 - Math.exp(-dt * 18), along = tell.calm ? 1 : 1 - Math.exp(-dt * 5)
       edge.v += (edge.to - edge.v) * k; edge.skew += (edge.y - edge.skew) * near; edge.far += (edge.y - edge.far) * along; busy = true
     } else if (!air.length) { edge.v = edge.to; edge.skew = edge.far = edge.y }
     for (const k of ['zoom', 'ox', 'oy'] as const) if (follow(k, dt, 22, k === 'zoom' ? 1e-3 : 0.1)) seen = swung = true
@@ -573,11 +579,13 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
       if (!ready) { ready = true; quality = 1; shape() }
       wake()
     },
-    /** The pointer is at a page's outer edge (−1 left, 1 right), at this height of it (−1 foot … 1 head), or at none. */
-    lift(side: -1 | 0 | 1, y = 0) {
+    /** The pointer is at a page's outer edge (−1 left, 1 right), at this height of it (−1 foot … 1 head), or at none. `pressed`: it is pressed there, and peels. */
+    lift(side: -1 | 0 | 1, y = 0, pressed = false) {
       if (!side) { if (edge.to) { edge.to = 0; wake() } return }
       if (side !== edge.side || edge.v < 0.003) { edge.side = side; edge.v = 0; edge.skew = edge.far = y }
-      edge.to = 1; edge.y = y; wake()
+      const to = pressed ? PEEL : 1
+      if (pressed && edge.to !== to && !tell.calm) edge.v += (to - edge.v) * (1 - Math.exp(-PEEL_RATE / 60))
+      edge.to = to; edge.y = y; wake()
     },
     /** `softly`: the same page, drawn again (a mark, the print from behind): it comes in over the old one. */
     show(sd: number, t: Texture, softly = false) {
@@ -598,6 +606,9 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
       const l: Leaf = { ...flight, from: 0, t: flight.forward ? 0 : 1, lead: 0, lv: 0, free: null, p: 0, pace: 0, press: null }
       // The edge the pointer had up goes on from just as it was: its lift is let down as the turn takes over (pressOf).
       if (!air.length && edge.v > 0.003 && (edge.side > 0) === flight.forward) l.press = held()
+      // The page that lands lies as it stays: its edge comes up again only when the pointer next moves there (a turn
+      // from a pressed edge went on changing for 140 ms after it had landed, 1 Jan 2027).
+      edge.to = 0
       if (flight.forward) air.push(l); else air.unshift(l)
       sectionKey = ''; stir()
       return { over: (over: boolean) => drop(l, over) }

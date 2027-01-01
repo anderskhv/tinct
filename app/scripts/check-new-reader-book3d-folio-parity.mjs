@@ -17,9 +17,9 @@
  *   P5  While the leaf of P1 is in the air, no more texture is sent to the graphics card than the window has pixels
  *       (Folio: 0.4 to 1 times its window; ours sent 4.5 to 7.5 times, in page-sized pieces).
  *
- * P4 and P5 are not met on main as of 1 Jan 2027 (the turn starts on the click; the two new faces are printed and sent
- * whole on the way). They are printed with their numbers and fail the check only with BOOK3D_PARITY_STRICT=1, until the
- * changes that meet them are in; P1 to P3 always fail it.
+ * P5 is not met on main as of 1 Jan 2027 (the two new faces are printed and sent whole on the way). It is printed with
+ * its numbers and fails the check only with BOOK3D_PARITY_STRICT=1, until the change that meets it is in; P1 to P4
+ * always fail it (P4 since the edge peels at the press: check-new-reader-book3d-turn-feel.mjs has the rest of it).
  *
  *   npm run build && node scripts/check-new-reader-book3d-folio-parity.mjs
  */
@@ -84,7 +84,7 @@ try {
   await page.waitForTimeout(1500)
   const HELD = 150
   const press = await watch(book, 'pointerdown', async () => { await page.mouse.down(); await page.waitForTimeout(HELD * book.slow); await page.mouse.up() }, { quiet: 400 })
-  ok('P4 a pressed edge is seen moving while it is still held, by the 3rd frame drawn', !press.failed && press.firstMotionMs < HELD && press.firstMotionFrames <= BUDGET.pressFrames, { firstMotionMs: press.firstMotionMs, firstMotionFrames: press.firstMotionFrames, heldMs: HELD }, true)
+  ok('P4 a pressed edge is seen moving while it is still held, by the 3rd frame drawn', !press.failed && press.firstMotionMs < HELD && press.firstMotionFrames <= BUDGET.pressFrames, { firstMotionMs: press.firstMotionMs, firstMotionFrames: press.firstMotionFrames, heldMs: HELD })
 } catch (error) {
   ok('ran', false, String(error?.stack ?? error).slice(0, 600))
 } finally {
