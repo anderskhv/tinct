@@ -390,6 +390,18 @@ const PlanNoteView = lazy(() => import('./PlanNoteView'))
 const BookPrint = lazy(() => import('./print/BookPrint'))
 /** A refusal at zero, as useLabAsk words it. */
 const isAllowanceNotice = (notice: string | null | undefined) => !!notice && (/AI credits/i.test(notice) || notice === LAB_COPY.balanceEmpty)
+/**
+ * Scroll mode's lazy entry (newReader/delight), kept once it is in. A switch to Scroll mounts it in the commit that shows
+ * the margin reader, so no frame shows the bare margin surface (its flat bar, its leather edge) before the scroll is
+ * drawn (Anders's recording, 1 Jan 2027). Fetched ahead once the desktop reader has settled; a switch made before it is in
+ * waits for it (chooseSharedDesktopLayout).
+ */
+let delightModule: typeof import('./newReader/delight') | null = null
+let delightLoad: Promise<typeof import('./newReader/delight')> | null = null
+function loadDelight(): Promise<typeof import('./newReader/delight')> {
+  delightLoad ??= import('./newReader/delight').then(module => { delightModule = module; return module }, (error) => { delightLoad = null; throw error })
+  return delightLoad
+}
 let accountCardsModule: Promise<typeof import('../cards/openCards')> | null = null
 function loadAccountCards(): Promise<typeof import('../cards/openCards')> {
   accountCardsModule ??= import('../cards/openCards').catch((error) => {
@@ -2758,6 +2770,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // It is taken when the reader turns Compare on (chooseSharedDesktopLayout), never from a render: a render with Compare
   // not yet on (its text still on its way) had set it to the margin reader.
   const nrBeforeCompareRef = useRef<'margin' | 'two-page'>('two-page')
+  /** The reader's latest layout choice, counted: a switch to Scroll waiting for its code applies only if still the latest. */
+  const layoutAskedRef = useRef(0)
   // In Compare the edition panel's rows read one edition: Compare closes at the reader's place (the layout switch
   // carries it) and the chosen edition is read alone, as production's Main version choice keeps the paragraph.
   const nrReadOneEdition = (key: string) => {
@@ -2765,6 +2779,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (key !== prefs.primaryEdition) sheetPrefs(labPrefsForMainEdition(prefs, key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))
   }
   const chooseSharedDesktopLayout = (layout: 'margin' | 'two-page' | 'compare') => {
+    // Each choice supersedes any earlier one still waiting for Scroll's code.
+    const asked = ++layoutAskedRef.current
+    // Scroll is drawn in the same frame as the margin reader appears: its code first, when it is not in yet. Applied only
+    // if Scroll is still the reader's latest choice when the code arrives; if it cannot be fetched, the reader stays in
+    // its layout and the next choice of Scroll asks for it again (loadDelight forgets a failed fetch).
+    if (layout === 'margin' && nr && !showPhoneChrome && !delightModule) {
+      void loadDelight().then(() => { if (layoutAskedRef.current === asked) chooseSharedDesktopLayoutRef.current(layout) }, () => {})
+      return
+    }
+    applySharedDesktopLayout(layout)
+  }
+  const applySharedDesktopLayout = (layout: 'margin' | 'two-page' | 'compare') => {
     if (layout === 'compare' && !desktopCompareEnabled) {
       if (desktopCompareChoiceAvailable) { setCompareFromLayout(true); setSuperSheet('compareEdition') }
       return
@@ -6475,6 +6501,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [handleMobileCompare, mobileCompareActive, mobileCompareEnabled, rememberCompareView])
   const toggleDesktopCompareByReader = useCallback(() => {
     if (!desktopCompareEnabled) return
+    layoutAskedRef.current += 1 // a later choice than a Scroll still waiting for its code
     rememberCompareView(!desktopCompareActive)
     if (sharedReader) {
       const layout = !desktopCompareActive ? 'compare' : privateDesktopClassic ? 'two-page' : 'margin'
@@ -11129,13 +11156,23 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   if (!nrScrollSheet) nrScrollUp.current = false
   else if (readerReady) nrScrollUp.current = true
   const nrScrollOn = nrScrollSheet && nrScrollUp.current
-  useEffect(() => {
+  // The book this page has shown in another layout: Scroll reached from there is a switch, not an arrival, so it does
+  // not unroll (the rollers growing over an empty table were a blank page between the two layouts).
+  const nrOtherLayoutShown = useRef<string | null>(null)
+  if (readerReady && nr && nrLayout !== 'margin') nrOtherLayoutShown.current = book.bookId || 'bible'
+  // Fetched ahead on a desktop reader, so a later switch to Scroll draws it at once (loadDelight).
+  useEffect(() => { if (nr && nrSettledNow && !isPhone) void loadDelight().catch(() => {}) }, [nr, nrSettledNow, isPhone])
+  // Mounted and taken down in the commit that shows or leaves the margin reader (a layout effect, before the frame is
+  // drawn): neither the bare margin surface nor the rollers over the next layout is ever seen.
+  useLayoutEffect(() => {
     const root = labRootRef.current
     if (!nrScrollOn || !root) return
     const told = (event: Event) => { const d = (event as CustomEvent<{ quiet: boolean; gone?: boolean }>).detail; setNrScrollTold(d.gone ? null : { quiet: d.quiet }) }
     root.addEventListener('nr-scroll-bar', told)
     let off: (() => void) | undefined, gone = false
-    void import('./newReader/delight').then(d => { if (!gone) off = d.scrollMode(root, () => nrScrollReader.current) }, () => {})
+    const reader = () => ({ ...nrScrollReader.current, switched: nrOtherLayoutShown.current === (nrScrollReader.current.book.bookId || 'bible') })
+    if (delightModule) off = delightModule.scrollMode(root, reader)
+    else void loadDelight().then(d => { if (!gone) off = d.scrollMode(root, reader) }, () => {})
     return () => { gone = true; off?.(); root.removeEventListener('nr-scroll-bar', told); setNrScrollTold(null) }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nrScrollOn, book.bookId])
