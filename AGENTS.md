@@ -366,6 +366,25 @@ If any lacks headroom, fix it **in the same bundle**. Never merge into a known w
 
 **6. Known local-load timing tests** (e.g. the epub "converts in reasonable time" test) are judged by running them alone on the same head. A pass alone plus a pass on `main` is the evidence; the threshold is never changed.
 
+## Two release tracks (Anders, 2027-01-01)
+
+Every release takes one of two tracks. Both end the same way: done means the deploy run is green (every `checks` group passed, `rollback` skipped), and Anders is told.
+
+**Track 1: Standard** (the default for features, design and feedback rounds)
+1. **Agreed.** The change and its "Tests this changes" list are written down. UI-heavy work gets a mockup Anders approves.
+2. **Built.** Each item is its own pull request and passes its own `verify` once (about 45–50 min, items in parallel).
+3. **Rehearsal.** Items go to the rehearsal copy (`tinct-staging`, `mode=staging-only`) one at a time or in batches of up to 5, and every acceptance group runs there. A failing item drops out and goes back to step 2; the rest carry on. Anders sees screenshots, videos or the rehearsal copy itself.
+4. **Anders's yes.** One list: what is in the bundle, each item's risk, and what the rehearsal showed.
+5. **Full release.** Pre-flight headroom, one merge, the staged deploy (rehearsal of the exact same files, then production and its checks), per "Smooth releases".
+- At most two full releases a day, at fixed slots (for example 10:00 and 16:00 Copenhagen). Anything not ready waits for the next slot.
+- Anders's feedback goes into one numbered running list. Each round gets one message: what changed and where to look.
+- Target: 95% of full releases pass first time. Each miss gets a written cause and a rule in this file.
+
+**Track 2: Fast** (something broken or wrong for readers with a small fix; never features or design)
+- A test that reproduces the bug, then the fix. Its `verify`, a quick yes from Anders, then the normal staged release (about 1.5 h in all).
+- **Complete breaks** (site down, books won't open, a lost reading place): release with `skip_staging` (production acceptance and rollback still run), then tell Anders at once. This is the P0 exception in `CLAUDE.md`.
+- A fast release jumps the queue but never starts while another deploy runs.
+
 ## Tests this changes (approved by Anders 2026-12-30)
 
 Part of every code change and every release. It exists because release 5 (spoken chapter names, 30 Dec 2026) was rolled back twice: the change made a chapter name play before the text, and an audio acceptance check still assumed the first request was text. Nobody asked which checks the change would break until production did.
