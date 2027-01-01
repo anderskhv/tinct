@@ -2770,6 +2770,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // It is taken when the reader turns Compare on (chooseSharedDesktopLayout), never from a render: a render with Compare
   // not yet on (its text still on its way) had set it to the margin reader.
   const nrBeforeCompareRef = useRef<'margin' | 'two-page'>('two-page')
+  /** The reader's latest layout choice, counted: a switch to Scroll waiting for its code applies only if still the latest. */
+  const layoutAskedRef = useRef(0)
   // In Compare the edition panel's rows read one edition: Compare closes at the reader's place (the layout switch
   // carries it) and the chosen edition is read alone, as production's Main version choice keeps the paragraph.
   const nrReadOneEdition = (key: string) => {
@@ -2777,10 +2779,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (key !== prefs.primaryEdition) sheetPrefs(labPrefsForMainEdition(prefs, key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))
   }
   const chooseSharedDesktopLayout = (layout: 'margin' | 'two-page' | 'compare') => {
-    // Scroll is drawn in the same frame as the margin reader appears: its code first, when it is not in yet.
+    // Each choice supersedes any earlier one still waiting for Scroll's code.
+    const asked = ++layoutAskedRef.current
+    // Scroll is drawn in the same frame as the margin reader appears: its code first, when it is not in yet. Applied only
+    // if Scroll is still the reader's latest choice when the code arrives; if it cannot be fetched, the reader stays in
+    // its layout and the next choice of Scroll asks for it again (loadDelight forgets a failed fetch).
     if (layout === 'margin' && nr && !showPhoneChrome && !delightModule) {
-      // Not fetched (offline): the margin reader all the same, without Scroll's frame, as before.
-      void loadDelight().then(() => chooseSharedDesktopLayoutRef.current(layout), () => applySharedDesktopLayoutRef.current(layout))
+      void loadDelight().then(() => { if (layoutAskedRef.current === asked) chooseSharedDesktopLayoutRef.current(layout) }, () => {})
       return
     }
     applySharedDesktopLayout(layout)
@@ -2811,8 +2816,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }
   const chooseSharedDesktopLayoutRef = useRef(chooseSharedDesktopLayout)
   chooseSharedDesktopLayoutRef.current = chooseSharedDesktopLayout
-  const applySharedDesktopLayoutRef = useRef(applySharedDesktopLayout)
-  applySharedDesktopLayoutRef.current = applySharedDesktopLayout
   useEffect(() => {
     if (!nrCompareWantedRef.current || !desktopCompareEnabled) return
     nrCompareWantedRef.current = false
@@ -6493,6 +6496,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [handleMobileCompare, mobileCompareActive, mobileCompareEnabled, rememberCompareView])
   const toggleDesktopCompareByReader = useCallback(() => {
     if (!desktopCompareEnabled) return
+    layoutAskedRef.current += 1 // a later choice than a Scroll still waiting for its code
     rememberCompareView(!desktopCompareActive)
     if (sharedReader) {
       const layout = !desktopCompareActive ? 'compare' : privateDesktopClassic ? 'two-page' : 'margin'

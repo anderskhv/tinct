@@ -17,6 +17,8 @@
  *   S4  Scroll → Book: no frame shows Scroll's rollers over the book.
  *   S5  The place is the same before and after each switch (the reader's place, and it is on screen in Scroll), and the
  *       address says the layout: no `view=` in Scroll, `view=two-page` in Book.
+ *   S6  Scroll chosen while its code is still on its way, then Book: Book stays when the code arrives. With the code
+ *       refused, choosing Scroll leaves the reader in Book.
  *
  * Built dist, every /api/ and every other host stubbed; service workers blocked.
  *   node scripts/check-new-reader-scroll-switch.mjs [--engines chromium,webkit] [--out dir]
@@ -159,6 +161,9 @@ async function switchTo(page, layout, name, shoot) {
   let shooting = !!shoot, shots = 0
   const shooter = shoot ? (async () => { while (shooting && shots < 30) { await page.screenshot({ path: path.join(OUT, `${name}-${String(shots++).padStart(2, '0')}.png`) }).catch(() => {}) } })() : null
   await page.click(option)
+  // Until the new layout is up (a software-drawn 3D book on a busy machine takes seconds), then while it stands.
+  const expected = { margin: 'margin', 'two-page': 'spread', compare: 'compare' }[layout]
+  await page.waitForFunction(want => document.querySelector('[data-testid="lab-root"]')?.dataset.nrLayout === want, expected, { timeout: 45000 }).catch(() => {})
   await page.waitForTimeout(3000)
   shooting = false
   await shooter
@@ -199,8 +204,69 @@ function judge(label, frames, { into, book3d }) {
   }
 }
 
+/**
+ * Scroll mode's lazy chunk in this build: the one JS file that sets `data-nr-scroll-switch` (newReader/delight/index.ts).
+ * S6 holds or refuses it to test a switch made while it is on its way.
+ */
+const SCROLL_CHUNK = (() => {
+  const found = []
+  const walk = dir => { for (const entry of fs.readdirSync(dir, { withFileTypes: true })) { const file = path.join(dir, entry.name); if (entry.isDirectory()) walk(file); else if (entry.name.endsWith('.js') && fs.readFileSync(file, 'utf8').includes('data-nr-scroll-switch')) found.push(file) } }
+  walk(path.join(DIST, 'assets'))
+  return found.length === 1 ? '/' + path.relative(DIST, found[0]).split(path.sep).join('/') : null
+})()
+
+/**
+ * S6: Scroll chosen while its code is still on its way, then Book: when the code arrives, Book stays (only the latest
+ * choice is applied). And with the code refused, choosing Scroll leaves the reader in Book; it does not switch.
+ */
+async function lateScroll(browser, engine) {
+  ok(`${engine} S6: Scroll mode's chunk is found in the build`, !!SCROLL_CHUNK, SCROLL_CHUNK)
+  if (!SCROLL_CHUNK) return
+  for (const mode of ['held', 'refused']) {
+    const { context, page, errors } = await openContext(browser, false)
+    let release
+    const released = new Promise(resolve => { release = resolve })
+    await context.route(url => new URL(url).pathname === SCROLL_CHUNK, async route => {
+      if (mode === 'refused') return route.abort()
+      await released
+      return route.continue()
+    })
+    // A refused chunk reads as a stale deploy, which reloads the page (staleChunkRecovery.ts) at most twice in two
+    // minutes: used up here, so the page stays and what the reader sees after the refusal can be read.
+    if (mode === 'refused') await context.addInitScript(() => { try { sessionStorage.setItem('tinct:stale-reload', JSON.stringify([Date.now(), Date.now()])) } catch { /* blocked storage */ } })
+    await page.goto(`${origin}/reader?book=bible&chapter=1&newReader=1&sharedReader=1&layout=desktop&view=two-page&book3d=0`, { waitUntil: 'domcontentloaded' })
+    await ready(page)
+    await page.waitForTimeout(3000)
+    const before = await state(page)
+    await openAppearance(page)
+    await page.waitForSelector('[data-testid="nr-option"][data-option="margin"]', { timeout: 15000 })
+    await page.click('[data-testid="nr-option"][data-option="margin"]')
+    await page.waitForTimeout(600)
+    const waiting = await state(page)
+    if (mode === 'held') {
+      ok(`${engine} S6 held: Scroll waits for its code (still Book)`, waiting.layout === 'spread', waiting)
+      if (await page.$('[data-testid="nr-option"][data-option="two-page"]') === null) await openAppearance(page)
+      await page.click('[data-testid="nr-option"][data-option="two-page"]')
+      await page.waitForTimeout(400)
+      release()
+      await page.waitForTimeout(2500)
+      const after = await state(page)
+      ok(`${engine} S6 held: Book chosen after Scroll stays when Scroll's code arrives late`, after.layout === 'spread' && after.place === before.place, { before, after })
+    } else {
+      await page.waitForTimeout(1500)
+      const after = await state(page)
+      ok(`${engine} S6 refused: with Scroll's code refused the reader stays in Book, at its place`, after.layout === 'spread' && after.place === before.place, { before, after })
+    }
+    // A refused chunk is the test's own doing; WebKit also reports a fetch the test cancels as an access-control failure.
+    const own = errors.filter(message => !/dynamically imported module|Importing a module script failed|error loading dynamically imported module|due to access control checks\.$/i.test(message))
+    ok(`${engine} S6 ${mode}: no page error`, own.length === 0, own)
+    await context.close()
+  }
+}
+
 for (const engine of ENGINES) {
   const browser = await markInternal(await playwright[engine].launch({ headless: true, args: engine === 'chromium' ? ['--mute-audio'] : [] }))
+  await lateScroll(browser, engine)
   for (const book3d of [false, true]) {
     const tag = `${engine} 3D ${book3d ? 'on' : 'off'}`
     const { context, page, errors } = await openContext(browser, book3d)
