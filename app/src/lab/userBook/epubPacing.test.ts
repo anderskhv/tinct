@@ -23,13 +23,17 @@ const bytes = (made: EpubConversion) => JSON.stringify({ edition: made.edition, 
 const everyTime = () => new Promise<void>(resolve => setTimeout(resolve, 0))
 
 describe('an EPUB converted in slices', () => {
+  // One test for each book and rule set; each book is made once (making it takes longer than converting it), and each
+  // conversion gets its own copy of the bytes.
+  const made = new Map<string, Uint8Array>()
+  const bookOf = (name: string, make: () => Uint8Array) => { if (!made.has(name)) made.set(name, make()); return made.get(name)!.slice() }
   for (const [name, make] of books) {
-    it(`${name}: the same edition and pictures as in one go, under every rule set`, async () => {
-      for (const rules of [LEGACY_EDITION_CONVERTER, ...USER_EDITION_CONVERTERS.slice(-3)]) {
-        const whole = await convertEpub(make(), { rules })
+    for (const rules of [LEGACY_EDITION_CONVERTER, ...USER_EDITION_CONVERTERS.slice(-3)]) {
+      it(`${name}, rules ${rules}: the same edition and pictures as in one go`, async () => {
+        const whole = await convertEpub(bookOf(name, make), { rules })
         const progress: Array<{ stage: string; done: number; total: number }> = []
         let paced = 0
-        const sliced = await convertEpub(make(), { rules, pace: () => { paced += 1; return everyTime() }, onProgress: p => progress.push(p) })
+        const sliced = await convertEpub(bookOf(name, make), { rules, pace: () => { paced += 1; return everyTime() }, onProgress: p => progress.push(p) })
         expect(bytes(sliced), `${name}, rules ${rules}`).toBe(bytes(whole))
         expect(paced).toBeGreaterThan(1)
         const text = progress.filter(p => p.stage === 'text')
@@ -37,8 +41,8 @@ describe('an EPUB converted in slices', () => {
           expect(text.map(p => p.done)).toEqual([...text.map(p => p.done)].sort((a, b) => a - b))
           expect(text[text.length - 1]).toEqual({ stage: 'text', done: text[0].total, total: text[0].total })
         }
-      }
-    }, 60_000)
+      })
+    }
   }
 
   it('yields to the page only once a slice has run its time, and the slice starts again after', async () => {
