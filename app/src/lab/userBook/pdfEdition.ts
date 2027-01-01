@@ -52,19 +52,19 @@ export interface PdfScan {
   layout?: PdfLayout
   [field: string]: unknown
 }
-interface PdfDocument { numPages: number; destroy: () => Promise<void> }
+export interface PdfDocument { numPages: number; destroy: () => Promise<void> }
 /** A region of a page to crop (pdf-regions.js pageRegions), in page fractions, top left at 0. */
 export interface PdfRegion { kind: 'figure' | 'table' | 'equation'; x: number; y: number; w: number; h: number; label?: string; caption?: string; captionBox?: { x: number; y: number; w: number; h: number } }
 /** A region as the converter takes it: with the id its crop is kept under and the size it is drawn at. */
 export interface PdfCropRegion extends PdfRegion { id: string; css: { width: number; height: number } }
-interface PdfTextItem { str: string; transform: number[]; width: number }
+export interface PdfTextItem { str: string; transform: number[]; width: number }
 interface PdfPage {
   view: number[]
   getViewport: (options: { scale: number }) => { width: number; height: number; scale: number; transform: number[] }
   render: (options: { canvasContext: CanvasRenderingContext2D; viewport: unknown; background?: string }) => { promise: Promise<void> }
 }
 type RegionsOf = (n: number, page: PdfPage, items: PdfTextItem[]) => Promise<PdfCropRegion[]>
-interface Engine {
+export interface Engine {
   pdfjs: { getDocument: (options: unknown) => { promise: Promise<PdfDocument> }; GlobalWorkerOptions: { workerSrc: string }; Util?: { transform: (a: number[], b: number[]) => number[] } }
   scan: { current: (scan: unknown) => boolean; scan: (pdf: PdfDocument, options: { fileName: string; live?: () => boolean }) => Promise<PdfScan | null> }
   text: {
@@ -118,9 +118,15 @@ export interface ReaderLayoutApi {
   phoneEdition: (kind: string, layout?: PdfLayout | null) => 'text' | 'pages'
 }
 
-type Global = typeof globalThis & { pdfjsLib?: Engine['pdfjs']; TinctPdfScan?: Engine['scan']; TinctPdfText?: Engine['text']; TinctPdfRegions?: RegionsApi; TinctMargin?: Engine['margin']; TinctReadingOrder?: ReadingOrderApi; TinctReaderLayout?: ReaderLayoutApi }
+type Global = typeof globalThis & { pdfjsWorker?: unknown; pdfjsLib?: Engine['pdfjs']; TinctPdfScan?: Engine['scan']; TinctPdfText?: Engine['text']; TinctPdfRegions?: RegionsApi; TinctMargin?: Engine['margin']; TinctReadingOrder?: ReadingOrderApi; TinctReaderLayout?: ReaderLayoutApi }
+
+/** In a worker (pdfConvert.worker.ts): no document to add a script to; each script is imported, in the same order. */
+const inWorker = () => typeof document === 'undefined' && typeof self !== 'undefined' && typeof (self as { postMessage?: unknown }).postMessage === 'function'
 
 function script(src: string): Promise<void> {
+  // Each of these scripts sets its global on `globalThis` (as `window` or `self`), and reads as a module too.
+  // A whole URL: imported as it is (the dev server would otherwise take a path for one of its own modules).
+  if (inWorker()) return import(/* @vite-ignore */ new URL(src, self.location.href).href).then(() => undefined, () => { throw new Error('script') })
   return new Promise((resolve, reject) => {
     const el = document.createElement('script')
     el.src = src
@@ -130,13 +136,36 @@ function script(src: string): Promise<void> {
   })
 }
 
+/** pdf.js's worker started from a worker: null when none can start, or it does not say it is ready within 5 s. */
+function nestedPdfWorker(src: string, waitMs = 5000): Promise<Worker | null> {
+  return new Promise(resolve => {
+    let worker: Worker
+    try { worker = new Worker(src) } catch { resolve(null); return }
+    const give = (ok: boolean) => { clearTimeout(timer); worker.removeEventListener('message', ready); if (!ok) worker.terminate(); resolve(ok ? worker : null) }
+    // pdf.worker.js says { action: 'ready' } as it starts (WorkerMessageHandler.initializeFromPort).
+    const ready = (event: MessageEvent) => { if ((event.data as { action?: unknown } | null)?.action === 'ready') give(true) }
+    const timer = setTimeout(() => give(false), waitMs)
+    worker.addEventListener('message', ready)
+    worker.addEventListener('error', () => give(false))
+  })
+}
+
 let loading: Promise<Engine> | null = null
-/** Add a book's pdf.js, scan and text scripts, loaded once (in this order: each needs the one before). */
-export function loadPdfEngine(): Promise<Engine> {
+/**
+ * Add a book's pdf.js, scan and text scripts, loaded once (in this order: each needs the one before), imported in a
+ * worker (pdfConvert.worker.ts). `tag`: the scripts' cache tag (a worker is given the page's, so the same files are fetched).
+ */
+export function loadPdfEngine(tag: string = addbookScriptTag()): Promise<Engine> {
   loading ??= (async () => {
     const g = globalThis as Global
-    const tag = addbookScriptTag()
     if (!g.pdfjsLib) await script(`${BASE}vendor/pdfjs/pdf.min.js`)
+    // In a worker, pdf.js parses in a worker of its own beside this one (as on the main thread); where a worker cannot
+    // start one, on this thread (pdf.js's "fake worker", as in Node). pdf.js's own start reads `window`, so it is given the port.
+    if (inWorker() && g.pdfjsLib && !g.pdfjsWorker && !(g.pdfjsLib.GlobalWorkerOptions as { workerPort?: unknown }).workerPort) {
+      const port = await nestedPdfWorker(`${BASE}vendor/pdfjs/pdf.worker.min.js`)
+      if (port) (g.pdfjsLib.GlobalWorkerOptions as { workerPort?: unknown }).workerPort = port
+      else await script(`${BASE}vendor/pdfjs/pdf.worker.min.js`)
+    }
     if (!g.TinctPdfScan) await script(`${BASE}js/pdf-scan.js?v=${tag}`)
     if (!g.TinctPdfText) await script(`${BASE}js/pdf-text.js?v=${tag}`)
     // Each on its own, so fetched together: the phone's open rule, the viewer's own (reader.js phoneKind: applied
@@ -224,14 +253,28 @@ export async function phoneKindOf(pdf: PdfDocument, engine: Pick<Engine, 'order'
 }
 
 /**
- * Convert a PDF's bytes to its Tinct text. `stored`: the scan kept with the
- * book, used when it is of the current version.
+ * The main thread's drawing, for a conversion run in a worker (pdfConvertClient.ts): there is no canvas to draw a page
+ * on there, so a page's crops (`regions`, the cropper's answer: where, their ids and sizes; the crops themselves are
+ * kept on the main thread) and a drop cap's pixels are asked of the main thread, which draws them as it does today.
+ * Null: that drawing is not done (as on the main thread without a document).
  */
-export async function convertPdf(bytes: ArrayBuffer, options: { rules?: number; onProgress?: (progress: PdfConversionProgress) => void; fileName?: string; stored?: unknown; engine?: () => Promise<Engine>; crops?: CropOptions | false; phoneKind?: { primer: (kinds: readonly string[]) => string | null } } = {}): Promise<ConvertedPdf> {
+export interface PageDrawer {
+  regions: ((n: number, items: PdfTextItem[]) => Promise<PdfCropRegion[]>) | null
+  pixels: ((n: number, box: unknown) => Promise<unknown>) | null
+  drawn: () => Promise<boolean>
+}
+
+/**
+ * Convert a PDF's bytes to its Tinct text. `stored`: the scan kept with the
+ * book, used when it is of the current version. `draw`: the drawing done on the
+ * main thread for a conversion in a worker (in place of `crops`).
+ */
+export async function convertPdf(bytes: ArrayBuffer, options: { rules?: number; onProgress?: (progress: PdfConversionProgress) => void; fileName?: string; stored?: unknown; engine?: () => Promise<Engine>; crops?: CropOptions | false; phoneKind?: { primer: (kinds: readonly string[]) => string | null }; draw?: PageDrawer } = {}): Promise<ConvertedPdf> {
   options.onProgress?.({ stage: 'loading' })
   const engine = await (options.engine ?? loadPdfEngine)()
-  // pdf.js takes over (detaches) the buffer it is given: it reads a copy.
-  const pdf = await engine.pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, verbosity: 0 }).promise
+  // pdf.js takes over (detaches) the buffer it is given: it reads a copy. In a worker nothing is drawn, so no font is
+  // loaded into a page (pdf.js's Node default): the text and its fonts' names are the same.
+  const pdf = await engine.pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false, verbosity: 0, ...(inWorker() ? { disableFontFace: true } : {}) }).promise
   try {
     const kept = engine.scan.current(options.stored) && (options.stored as PdfScan).layout ? options.stored as PdfScan : null
     options.onProgress?.({ stage: 'scanning' })
@@ -239,7 +282,11 @@ export async function convertPdf(bytes: ArrayBuffer, options: { rules?: number; 
     if (!scanned) throw new Error('scan')
     const scan = kept ?? houseStyledScan(scanned)
     const images = new Map<string, UserBookImage>()
-    const regions = options.crops !== false ? cropper(engine, images, options.crops || deviceCrops()) : null
+    const draw = options.draw
+    const regions: Cropper | null = draw
+      ? (draw.regions ? Object.assign((n: number, _page: PdfPage, list: PdfTextItem[]) => draw.regions!(n, list), { drawn: draw.drawn }) : null)
+      : options.crops !== false ? cropper(engine, images, options.crops || deviceCrops()) : null
+    const pixels = draw ? draw.pixels : options.crops !== false ? engine.text.drawnPixels?.(pdf) ?? null : null
     // Each page's text layer, read once for the converter and kept in lines (not its items) for the fidelity check.
     const layer: LayerLine[][] = []
     const items = async (n: number): Promise<unknown[]> => {
@@ -248,7 +295,7 @@ export async function convertPdf(bytes: ArrayBuffer, options: { rules?: number; 
       try { layer[n - 1] = layerLines({ n, view: page.view, items: list }) } catch { layer[n - 1] = [] }
       return list
     }
-    const edition = scan.textPages > 0 ? await engine.text.convert(pdf, { rules: options.rules, scan, items, ...(regions ? { regions } : {}), pixels: options.crops !== false ? engine.text.drawnPixels?.(pdf) ?? null : null, onProgress: (done, total) => options.onProgress?.({ stage: 'text', done, total }) }) : null
+    const edition = scan.textPages > 0 ? await engine.text.convert(pdf, { rules: options.rules, scan, items, ...(regions ? { regions } : {}), pixels, onProgress: (done, total) => options.onProgress?.({ stage: 'text', done, total }) }) : null
     // Scored once the whole text is made; a check that fails leaves the conversion as it is.
     let fidelity: FidelityReport | undefined
     if (edition) { try { fidelity = pdfFidelity(Array.from({ length: pdf.numPages }, (_, i) => layer[i] ?? []), edition) } catch { fidelity = undefined } }
@@ -302,6 +349,8 @@ const pngOf = (c: Canvas): Promise<Blob | null> => new Promise(resolve => { try 
  * that cannot be drawn has no crops: its text stays text.
  */
 type Cropper = RegionsOf & { drawn: () => Promise<boolean> }
+/** The cropper on the main thread, for a conversion run in a worker (pdfConvertClient.ts): the same steps and ids. */
+export function pageCropper(engine: Engine, images: Map<string, UserBookImage>, options: CropOptions | false): Cropper | null { return cropper(engine, images, options) }
 function cropper(engine: Engine, images: Map<string, UserBookImage>, options: CropOptions | false): Cropper | null {
   const api = engine.regions, margin = engine.margin, util = engine.pdfjs.Util
   if (!options || !api || !margin || !util || typeof document === 'undefined') return null

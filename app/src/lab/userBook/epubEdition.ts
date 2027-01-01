@@ -1648,6 +1648,13 @@ export interface EpubConvertOptions {
    * exactly as they were.
    */
   rules?: number
+  /**
+   * Waited for between documents and between pictures (userBookStore.ts: a yield to the page when this slice has run
+   * long), so a large book converts without freezing the page. The conversion is the same with or without it.
+   */
+  pace?: () => Promise<void>
+  /** Told after each document is read ('text', of the spine's documents) and each picture is read ('images'). */
+  onProgress?: (progress: { stage: 'text' | 'images'; done: number; total: number }) => void
 }
 
 /**
@@ -1722,6 +1729,7 @@ export async function convertEpub(input: ArrayBuffer | Uint8Array, options: Epub
     if (isArchiveEpub(opfText, spine.map(item => item.href), notice)) {
       const texts: string[] = []
       for (const item of spine) {
+        await options.pace?.()
         if (item === noticeItem) continue
         const source = await zip.readText(item.href)
         let text = ''
@@ -1756,7 +1764,11 @@ export async function convertEpub(input: ArrayBuffer | Uint8Array, options: Epub
   // Contents entries into the library's own matter (a licence, credits) name no chapter.
   const droppedPlaces = new Set<string>()
   let droppedImages = 0
+  let read = 0
   for (const item of spine) {
+    await options.pace?.()
+    if (read) options.onProgress?.({ stage: 'text', done: read, total: spine.length })
+    read += 1
     const source = await zip.readText(item.href)
     const parsed = documentBlocks(source || '', item.href, v6, rules >= 8, rules >= 9, rules >= 14)
     for (const id of parsed.dropped) droppedPlaces.add(`${item.href}#${id}`)
@@ -1802,6 +1814,8 @@ export async function convertEpub(input: ArrayBuffer | Uint8Array, options: Epub
     for (const doc of docTitles) doc.at = shift(doc.at)
   }
   if (!stream.length) throw new EpubError('bad_epub', 'This EPUB has no readable chapters.')
+  options.onProgress?.({ stage: 'text', done: spine.length, total: spine.length })
+  await options.pace?.()
 
   /**
    * Take blocks out of the stream, keeping every place pointing at one: a place at a
@@ -1895,10 +1909,14 @@ export async function convertEpub(input: ArrayBuffer | Uint8Array, options: Epub
   const declaredType = (path: string) => [...manifest.values()].find(item => item.href === path || zip.find(item.href) === path)?.type || ''
   const check = options.images !== false
   let figureCount = 0
+  const pictureTotal = options.onProgress ? pieces.reduce((n, piece) => n + piece.blocks.filter(block => block.figure).length, 0) : 0
+  let picturesRead = 0
   for (const piece of pieces) {
     const kept: Block[] = []
     for (const block of piece.blocks) {
       if (!block.figure) { kept.push(block); continue }
+      await options.pace?.()
+      if (pictureTotal) options.onProgress?.({ stage: 'images', done: picturesRead++, total: pictureTotal })
       const picture = block.figure
       if (isCover(picture.href)) { droppedImages += 1; continue }
       const found = await readPicture(zip, picture, declaredType)
@@ -1929,6 +1947,7 @@ export async function convertEpub(input: ArrayBuffer | Uint8Array, options: Epub
     piece.blocks = kept
   }
   pieces = pieces.filter(piece => piece.blocks.length > 0)
+  await options.pace?.()
   const candidates: Array<AuthorCandidate | null> = []
   const converted: UserBookChapter[] = pieces.map((piece, index) => {
     const titled = piece.title || piece.blocks.find(block => block.heading)?.text.replace(/(^|\s)_|_(\s|$)/g, '$1$2') || `Section ${index + 1}`
