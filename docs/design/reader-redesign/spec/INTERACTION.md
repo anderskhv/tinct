@@ -429,3 +429,15 @@ Its title is "Select your version". Under the Bible's translations: "All in Engl
 - An own PDF's original pages use this selection bar (Anders, 26 Dec 2026). There, where the PDF can be read aloud, More has one row more: "Listen from here", "Read aloud from this passage".
 
 - **Print** (every book and PDF, both designs; t menu and Cmd+P / Ctrl+P; Anders, 27 Dec 2026): no window. The choices stand in the margin in Scroll, whose notes and answers step aside until it closes; on a small card under the bar over the book; in a bottom sheet on a phone. "Pages" ("This chapter", "Pages with notes", "The whole book"), "Beside the text" ("My notes", on; "AI answers", off), then "Print" and "Cancel". A chosen word is dark and underlined, on e-ink a filled shape. Paper is always Scroll's layout, each note level with its words, highlights always printed; a PDF prints its own pages with the notes beside them. The reader keeps its size, unseen, while the browser holds the page as paper: its place never moves.
+
+## Chat's web search (Anders, 1 Jan 2027; the search-state mockup he approved)
+
+When the companion searches the web for an answer in Chat or in an AI card (book and phone), the wait is one quiet line in place of the stars: the ⁂ in the accent, breathing, then "Searching the web…" in italic. Under the answer, over a hairline, one compact line names the sites the answer cites, each linked to the page the search returned: "Sources" · site · site. A search that failed or did not run says so plainly in the same place:
+
+| Where | Words |
+|---|---|
+| The line under a searched answer | "Sources" |
+| A search that failed | "The web search failed." |
+| A search that did not run (the short-term limit) | "The web search did not run: too many searches in a minute." |
+| Chat's retry, after either | "Search again" |
+| A card's retry, after either (its own field asks again) | "Ask again to retry." |

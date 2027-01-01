@@ -9,6 +9,7 @@
  * only if it names one of them. The model sees catalogue metadata only (title,
  * author, dates, subjects), never reader data. Development and tests use a mock.
  */
+import { RECAP_FAST_MODEL, RECAP_FAST_REQUEST } from '../../companionModel'
 import type { CatalogueWork, PublicPlacement } from '../../../public/lab/public-books.js'
 
 /** The Houses and Shelves as in libraryTaxonomy.ts (a test keeps them identical). */
@@ -186,7 +187,7 @@ export function placementFor(shelfIds: string[]): PublicPlacement[] {
 /** The model call: catalogue metadata in, one shelf id out. Injected so tests and development never call a provider. */
 export type ShelfChooser = (input: { title: string; author: string; year: number | null; subjects: string[]; shelves: Array<{ id: string; title: string; sub: string }> }) => Promise<string | null>
 
-export const CLASSIFY_MODEL = 'claude-haiku-4-5'
+export const CLASSIFY_MODEL = RECAP_FAST_MODEL
 
 /** The production chooser (Anthropic). Never used unless PUBLIC_BOOK_AI_CLASSIFY=1 and the key is set. */
 export function anthropicShelfChooser(apiKey: string, fetchImpl: typeof fetch = fetch): ShelfChooser {
@@ -198,14 +199,17 @@ export function anthropicShelfChooser(apiKey: string, fetchImpl: typeof fetch = 
       body: JSON.stringify({
         model: CLASSIFY_MODEL,
         max_tokens: 20,
+        // One word: effort low, thinking off, so the 20 tokens are all answer (RECAP_FAST_REQUEST).
+        ...RECAP_FAST_REQUEST,
         system: 'You place public-domain books on a library shelf. Answer with one shelf id from the list and nothing else.',
         messages: [{ role: 'user', content: `Book: ${input.title}\nAuthor: ${input.author || 'unknown'}\nYear: ${input.year ?? 'unknown'}\nSubjects: ${input.subjects.slice(0, 20).join('; ') || 'none'}\n\nShelves:\n${list}` }],
       }),
       signal: AbortSignal.timeout(10_000),
     })
     if (!response.ok) return null
-    const data = await response.json() as { content?: Array<{ type: string; text?: string }> }
-    const text = (data.content || []).map(part => part.text || '').join('').trim().toLowerCase()
+    const data = await response.json() as { content?: Array<{ type: string; text?: string }>; stop_reason?: string }
+    if (data.stop_reason === 'refusal') return null
+    const text = (data.content || []).filter(part => part.type === 'text').map(part => part.text || '').join('').trim().toLowerCase()
     return text.split(/\s+/)[0] || null
   }
 }

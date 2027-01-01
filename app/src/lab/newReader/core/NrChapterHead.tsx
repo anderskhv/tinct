@@ -116,7 +116,10 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
   // head. They and the head's Primer and Summary change places by a transform alone (editions/styles.css), so no page
   // break, word or place moves; how far the Primer goes down is measured here.
   const aids = seam?.headAids?.(chapterNumber, measuring)
-  const chapterAids = !seam?.freeMode && !seam?.headSource
+  // A reader's own PDF names its source under the title and keeps the chapter's Primer and Summary under that, as every
+  // library and own book does (CLAUDE.md: own books feel like the Tinct library; Anders, 31 Dec 2026: "in an imported
+  // book you don't get the primer and summary pills but you should"). N-63 had the source line take their place.
+  const chapterAids = !seam?.freeMode
   const aidLines = (chapterAids ? 1 : 0) + (aids ? 1 : 0)
   const credits = aidLines ? seam?.creditLines?.(chapterNumber) ?? 0 : 0
   useLayoutEffect(() => {
@@ -239,7 +242,7 @@ export function NrChapterHead({ title, measuring: measuringAsked = false, busy =
     {aids}
     {seam?.headExtra?.(chapterNumber)}
     {layout === 'compare' && !measuring && !loading && <NrHeadTwin
-      unit={lines.unit} name={lines.name} primer={!seam?.freeMode && !seam?.headSource} drawing={letter ? initialSvg(letter, motif, uid + 'twin') : null} />}
+      unit={lines.unit} name={lines.name} primer={chapterAids} drawing={letter ? initialSvg(letter, motif, uid + 'twin') : null} />}
     {loading && <span className="nr-initial is-placeholder" aria-hidden="true" />}
     {letter && !loading && <span className="nr-initial-gap" aria-hidden="true" />}
     {letter && !loading && <span className="nr-initial" aria-hidden="true" data-testid={measuring ? undefined : 'nr-initial'}

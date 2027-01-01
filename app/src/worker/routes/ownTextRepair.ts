@@ -10,7 +10,7 @@
  * here and again on the device. Nothing is stored. Ledger rows carry feature `ocr`
  * (the scan-reading family) and the marker book id "userbook", never the book.
  */
-import { RECAP_FAST_MODEL } from '../../companionModel'
+import { RECAP_FAST_MODEL, RECAP_FAST_REQUEST } from '../../companionModel'
 import {
   OWN_TEXT_REPAIR_BATCH,
   OWN_TEXT_REPAIR_MAX_PARAGRAPH,
@@ -121,7 +121,9 @@ export async function handleOwnTextRepair(request: Request, env: OwnTextRepairEn
       max_tokens: MAX_TOKENS,
       system: OWN_TEXT_REPAIR_SYSTEM_PROMPT,
       messages: [{ role: 'user', content }],
+      ...RECAP_FAST_REQUEST,
       tools: [REPAIR_TOOL],
+      // A named tool is still accepted on the small model (it answers with the call, without thinking).
       tool_choice: { type: 'tool', name: REPAIR_TOOL.name },
     }, apiKey)
     if (!response.ok) {

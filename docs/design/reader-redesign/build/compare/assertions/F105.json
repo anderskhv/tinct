@@ -234,12 +234,12 @@
    }
   },
   {
-   "name": "your question above the answer [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA]",
+   "name": "your question above the answer [Anders 18 Dec 2026 feedback: margin and card rulings, ERRATA] [Anders 1 Jan 2027: the question a shade nearer the answer's ink, ERRATA]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-question\"]",
    "text": "What magic does he mean?",
    "style": {
     "font-style": "italic",
-    "color": "rgb(86, 78, 67)"
+    "color": "color-mix(in srgb, var(--nr-ink) 70%, var(--nr-paper, #f4ecdd))"
    }
   },
   {

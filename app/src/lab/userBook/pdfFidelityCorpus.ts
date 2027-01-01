@@ -50,7 +50,7 @@ export function corpusEngine(): Engine {
     require(VENDOR + 'pdf.worker.min.js')
     require(VENDOR + 'pdf.min.js')
   } finally { console.log = quiet }
-  for (const file of ['pdf-scan.js', 'pdf-text.js', 'reading-order.js', 'reader-layout.js']) require(REPO + 'app/public/lab/addbook/js/' + file)
+  for (const file of ['pdf-scan.js', 'pdf-text.js', 'reading-order.js', 'reader-layout.js', 'pdf-layout.js']) require(REPO + 'app/public/lab/addbook/js/' + file)
   const g = globalThis as unknown as { pdfjsLib: Engine['pdfjs']; TinctPdfScan: Engine['scan']; TinctPdfText: Engine['text']; TinctReadingOrder: Engine['order']; TinctReaderLayout: Engine['layout'] }
   engine = { pdfjs: g.pdfjsLib, scan: g.TinctPdfScan, text: g.TinctPdfText, order: g.TinctReadingOrder, layout: g.TinctReaderLayout } as Engine
   return engine

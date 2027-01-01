@@ -45,7 +45,9 @@ describe('POST /api/lab-chapter-notes', () => {
     expect(await response.json()).toMatchObject({ kind: 'sofar', source: 'model', beats: [{ title: 'The creature wakes' }, { title: 'Flight' }] })
     const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>]
     expect(payload).toMatchObject({ model: RECAP_FAST_MODEL, max_tokens: CHAPTER_NOTES_MAX_TOKENS.sofar })
-    expect(payload).not.toHaveProperty('output_config')
+    // The small model (1 Jan 2027): effort low with thinking off, so the bound is all answer.
+    expect(payload).toMatchObject({ output_config: { effort: 'low' }, thinking: { type: 'disabled' } })
+    for (const key of ['temperature', 'top_p', 'top_k', 'tool_choice']) expect(payload).not.toHaveProperty(key)
     const user = (payload.messages as Array<{ content: string }>)[0].content
     expect(user).toContain('Victor flees.')
     expect(user).not.toContain('A LATER SECRET')

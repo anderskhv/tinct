@@ -71,6 +71,8 @@
 [data-new-reader="1"] .nr-define-word { margin-bottom: 6px; font: 500 19px var(--nr-font-book); line-height: normal; color: var(--nr-ink); }
 [data-new-reader="1"] .nr-card.is-sheet .nr-define-word { font-size: 20px; }
 [data-new-reader="1"] .nr-card.is-column .nr-define-word { color: var(--nr-ink-note); }
+/* The part of speech beside the headword, smaller and in the quiet ink (Anders, 1 Jan 2027): "bdellium · Noun". */
+[data-new-reader="1"] .nr-define-pos { font: 400 15px var(--nr-font-book); letter-spacing: 0; text-transform: none; color: var(--nr-meta); white-space: nowrap; }
 /* The follow-up field is slim (D4, Anders, 17 Dec 2026: "looks too big"; owner feedback 18 Dec 2026: "trim the ask a
    follow up and bring the icons on the menu closer together"): 30px tall (it was 36), its three icons 21px apart
    (they were 30). The card's own field and type-to-ask's, not the phone sheet's big field, whose icons only close up. */
@@ -419,7 +421,12 @@
   flex: 1 0 auto;
   flex-direction: column;
 }
-[data-new-reader="1"] .nr-card.is-sheet[data-answer-sheet] > .nr-card-body > .nr-ask { margin-top: auto; }
+/* The field stands at the sheet's foot, and never closer than 10px under the answer. Its cover (answers.css: the field's
+   paper reaching 10px up, over what scrolls under it) lay on the answer's last line whenever the answer filled the
+   sheet, since an auto margin is 0 then: the line was cut through and nothing scrolled to it (Anders's iPhone, 31 Dec
+   2026, a Define card). The 10px is the field's own, a transparent top border its paper still fills, so its buttons
+   (placed from its padding box) move with it. */
+[data-new-reader="1"] .nr-card.is-sheet[data-answer-sheet] > .nr-card-body > .nr-ask { margin-top: auto; border-top: 10px solid transparent; box-shadow: none; }
 
 /* The title page's authored Primer and Character gallery share the reader's card typography. */
 [data-new-reader="1"] .nr-card .lab-book-primer { font-family: var(--nr-font-book); }
@@ -434,3 +441,11 @@
   max-height: min(51dvh, calc(100% - var(--nr-phone-top-h)));
   min-height: 0;
 }
+
+/* The person card's AI mark (Anders, 1 Jan 2027): the ⁂ the selection bar shows, as a quiet button under the entry. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card button.nr-person-ai {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 28px; margin: 6px 0 0 -8px; padding: 0 8px;
+  border: 0; border-radius: 999px; background: none; font: 400 17px var(--nr-font-book); color: var(--nr-accent); cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card button.nr-person-ai:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--nr-accent) 10%, transparent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card button.nr-person-ai:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 1px; }

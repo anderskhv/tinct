@@ -95,6 +95,10 @@ Interpretation rules:
 - If a change touches position, pagination, sync, or chapter navigation, trace the actual data flow before patching.
 - Automated browser checks must use an isolated headless context with audio muted or disabled. Do not take focus, navigate shared personal browser tabs, request microphone access, or produce audible playback. Physical or audible UI testing requires an explicitly agreed testing window.
 
+### Small spend never blocks (Anders, 2027-01-01)
+
+"Never stop deploy because of small amounts, less than 50 USD." A cost under $50 (a check's API or service use, an eval through the `Claude (grant)` workflow, a raised check-only pool) needs no yes: spend it, finish the task or release, then tell Anders what it cost. Over $50, ask first. This does not lift the zero-Anthropic-spend rule for development outside the grant workflow, and reader- or guest-facing limits still need Anders.
+
 ## Privacy
 
 The notice at `app/public/privacy.html` (tinct.app/privacy) is a promise to
@@ -117,7 +121,8 @@ Standing commitments (changing any of these is Anders's decision):
   cookies, no third-party analytics or advertising scripts. Analytics are
   first-party only.
 - Reader data goes only to the providers the notice names: Supabase, Cloudflare,
-  Anthropic, xAI, OpenAI (source checks only), Stripe, Brevo and Google
+  Anthropic (including Chat's web search), xAI, OpenAI (source checks in
+  Talk, Fact-check and PDF Ask, and Chat's until its web search is on), Stripe, Brevo and Google
   sign-in. AI calls send only what the feature needs (passage, messages,
   recent reading history), never opt into provider training, and OpenAI
   requests ask not to store. Narration requests carry book text only.
@@ -265,7 +270,15 @@ over one browser WebSocket; see `docs/voice-grok-2026-09-18.md`.
   demonstrated issue. Reference text (position, excerpt, recent turns) is data
   appended under its own header, never instructions.
 - No user-facing model selection or comparison lab. Rollback is a revert of the
-  Grok commit; `OPENAI_API_KEY` remains for typed chat and source research.
+  Grok commit; `OPENAI_API_KEY` remains for source research (Talk, Fact-check,
+  PDF Ask, and typed Chat while `CHAT_WEB_SEARCH` is off).
+- Chat's web search (1 Jan 2027): with the Worker var `CHAT_WEB_SEARCH=1`, the
+  book reader's Chat/Ask for signed-in readers uses Anthropic's `web_search`
+  server tool (max 2 per answer, $10 per 1,000 searches, the source-research
+  rate limit) in place of the OpenAI source search, and answers end with a
+  "Sources" line of the cited sites. Off by default: an admin must first turn
+  web search on for the organisation in the Anthropic Console. `chat.ts`
+  `webSearchRule`, `companion/webSources.ts`.
 - Real-provider check (bounded, a few cents): build, `npx wrangler dev` with
   `app/.dev.vars` holding `XAI_API_KEY`, then
   `node scripts/grok-voice-smoke.mjs http://127.0.0.1:8787 <question.wav> [resume.wav]`
@@ -365,6 +378,25 @@ If any lacks headroom, fix it **in the same bundle**. Never merge into a known w
 **5. Rollbacks not caused by code get fixed, not waited out.** If a rollback's cause is a cap, a runner or test bookkeeping, fix that cause and re-release the same bundle at once. Never re-run acceptance jobs on a rolled-back run: production serves the previous version, so they would test the wrong release. Start a fresh deploy.
 
 **6. Known local-load timing tests** (e.g. the epub "converts in reasonable time" test) are judged by running them alone on the same head. A pass alone plus a pass on `main` is the evidence; the threshold is never changed.
+
+## Two release tracks (Anders, 2027-01-01)
+
+Every release takes one of two tracks. Both end the same way: done means the deploy run is green (every `checks` group passed, `rollback` skipped), and Anders is told.
+
+**Track 1: Standard** (the default for features, design and feedback rounds)
+1. **Agreed.** The change and its "Tests this changes" list are written down. UI-heavy work gets a mockup Anders approves.
+2. **Built.** Each item is its own pull request and passes its own `verify` once (about 45–50 min, items in parallel).
+3. **Rehearsal.** Items go to the rehearsal copy (`tinct-staging`, `mode=staging-only`) one at a time or in batches of up to 5, and every acceptance group runs there. A failing item drops out and goes back to step 2; the rest carry on. Anders sees screenshots, videos or the rehearsal copy itself.
+4. **Anders's yes.** One list: what is in the bundle, each item's risk, and what the rehearsal showed.
+5. **Full release.** Pre-flight headroom, one merge, the staged deploy (rehearsal of the exact same files, then production and its checks), per "Smooth releases".
+- At most two full releases a day, at fixed slots (for example 10:00 and 16:00 Copenhagen). Anything not ready waits for the next slot.
+- Anders's feedback goes into one numbered running list. Each round gets one message: what changed and where to look.
+- Target: 95% of full releases pass first time. Each miss gets a written cause and a rule in this file.
+
+**Track 2: Fast** (something broken or wrong for readers with a small fix; never features or design)
+- A test that reproduces the bug, then the fix. Its `verify`, a quick yes from Anders, then the normal staged release (about 1.5 h in all).
+- **Complete breaks** (site down, books won't open, a lost reading place): release with `skip_staging` (production acceptance and rollback still run), then tell Anders at once. This is the P0 exception in `CLAUDE.md`.
+- A fast release jumps the queue but never starts while another deploy runs.
 
 ## Tests this changes (approved by Anders 2026-12-30)
 
