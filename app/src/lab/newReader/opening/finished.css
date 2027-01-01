@@ -161,5 +161,10 @@ dialog.nr-finished.nr-shutting { background: transparent; overflow: hidden; }
   .nr-finish-recap figure { margin: 16px 0; }
   .nr-finish-recap blockquote { font-size: 18px; }
 }
+/* The final note, written beside the closed book. */
+.nr-finish-note { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.nr-finish-note h2 { font: italic 27px/1.2 var(--nr-font-book); margin: 0; }
+.nr-finish-note textarea { box-sizing: border-box; width: 100%; resize: none; padding: 9px 18px; border: 0; border-radius: 2px; text-align: start; color: var(--nr-ink); font: 19px/32px var(--nr-font-book); background: repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--nr-ink) 16%, transparent) 31px 32px) 0 9px / 100% 100% local, var(--nr-paper); box-shadow: 0 1px 2px #24140033, 0 8px 22px #24140029; }
+.nr-finish-note textarea:focus { outline: none; }
 .nr-finish-stage.is-recap > *, .nr-finish-stage.is-recap .nr-finish-roll i { animation: none; }
 .nr-finish-stage.is-recap .nr-finish-roll::before, .nr-finish-stage.is-recap .nr-finish-roll::after { animation: none; display: none; }

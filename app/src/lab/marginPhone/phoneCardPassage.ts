@@ -1,3 +1,4 @@
+import { onFlatPage } from '../book3dSeam'
 import { wordInHighlightRange, type LabHighlightRange } from '../labHighlights'
 
 /** One chapter's part of the passage a card is about (a selection can run over a chapter's end). */
@@ -48,7 +49,7 @@ export function markPhoneCardPassage(root: Element | null, ranges: readonly Phon
   let lines: HTMLElement[] = []
   let resize: ResizeObserver | null = null
   const clearLines = () => { for (const line of lines) line.remove(); lines = [] }
-  const paint = () => {
+  const paint = () => onFlatPage(() => {
     for (const word of root.querySelectorAll(WORDS)) {
       const inside = wordInCardPassage(word, ranges, chapterOnScreen, compare)
       if (inside !== word.classList.contains(PHONE_CARD_PASSAGE_CLASS)) word.classList.toggle(PHONE_CARD_PASSAGE_CLASS, inside)
@@ -81,7 +82,7 @@ export function markPhoneCardPassage(root: Element | null, ranges: readonly Phon
         paragraph.append(line); lines.push(line)
       }
     }
-  }
+  })
   paint()
   let frame = 0
   const observer = typeof MutationObserver === 'function' ? new MutationObserver(records => {

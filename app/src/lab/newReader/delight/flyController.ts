@@ -108,6 +108,8 @@ export function flyController(hooks: FlyHooks) {
   const mount = async (variant: 'after' | 'return' = 'after'): Promise<ReaderOpening | null> => {
     const root = h.root()
     if (!root || !s) return null
+    const three = (window as { nrBookOpening?: typeof readerOpening }).nrBookOpening // the 3D book opens itself (book3d/attach.ts)
+    if (three) { if (variant === 'after') leafTitle = liveTitle(); return three({ root, bookId: s.bookId, reduced: s.reduced, variant, onPages: (pages) => { if (variant === 'after') show(stage === 'back' && pages === 'first' ? 'back' : pages) } }) }
     const plate = two ? ':is([data-nr-plate="painting"], [data-nr-plate="fading"], [data-nr-plate="ready"]) > .nr-book-plate' : '[data-nr-plate="ready"] > .nr-book-plate'
     for (let i = 0; i < 240 && !root.querySelector(plate); i++) await new Promise((r) => requestAnimationFrame(r))
     if (variant === 'after') leafTitle = liveTitle()
@@ -255,7 +257,7 @@ export function flyController(hooks: FlyHooks) {
     /** The title page in the hand; 'wait' until its opening is done, null when it is not the page that lies there. */
     pull(off: () => void): { turn: () => void } | 'wait' | null {
       if (stage !== 'flyleaf') return null
-      if (busy || opening || !op) return 'wait'
+      if (busy || opening || !op || (window as { nrBookOpening?: unknown }).nrBookOpening) return 'wait'
       // The finger is the page's now: its end is no tap or swipe.
       touch = null
       putBack = off

@@ -1,3 +1,4 @@
+import { book3dOn, book3dUp, onFlatPage } from './book3dSeam'
 import {buildChapterSelection,type SelectionChapter,type ChapterSelectionPart} from './labChapterSelection'
 import { transcriptTurns, transcriptWordClass } from './labTranscript'
 import { lineSlice, poetryLineKind, proseRuns, sliceJoinsPrevious, sliceRunContinues } from './labPoetry'
@@ -375,7 +376,9 @@ export function continuedTailFill(
  * never sees the intermediate state. Line breaks are untouched either way.
  */
 export function markFullContinuedTails(root: HTMLElement | null): void {
-  if (!root) return
+  if (root) onFlatPage(() => markFlatTails(root))
+}
+function markFlatTails(root: HTMLElement): void {
   const lines = root.querySelectorAll<HTMLElement>('.lab-hearing-line.is-continued')
   lines.forEach(line => line.removeAttribute('data-tail-full'))
   lines.forEach((line) => {
@@ -1410,7 +1413,13 @@ export function LabPassage({
       setLocalSelecting(null)
       if (range?.text.trim()) {
         if (savedHighlight) onSelectRange(range, event.clientX, event.clientY, drag.comparison ? 'compare' : undefined, 'lookup', savedHighlight.id)
-        else onSelectRange(range, event.clientX, event.clientY, drag.comparison ? 'compare' : undefined, phone ? 'word' : 'lookup')
+        else {
+          const { clientX, clientY } = event
+          const look = () => onSelectRange(range, clientX, clientY, drag.comparison ? 'compare' : undefined, phone ? 'word' : 'lookup')
+          // With the 3D book a word waits a moment for a second click, so that taking the paragraph asks for no definition.
+          if (drag.pointerType === 'mouse' && book3dUp()) { if (!nrMarking?.nrTakeDismissClick()) lookRef.current = window.setTimeout(look, 260) }
+          else look()
+        }
       }
       return
     }
@@ -1440,6 +1449,37 @@ export function LabPassage({
     }
     finishPointerSelection(event)
   }
+
+  // With the 3D book: a second click takes the paragraph, one more the chapter (Anders, 30 Dec 2026). The first click's
+  // own word menu may close on the second press, so this hears the click before any surface can keep it.
+  const widerRef = useRef<((event: MouseEvent) => void) | null>(null)
+  const lookRef = useRef(0)
+  widerRef.current = event => {
+    // The page holds the pointer while pressed, so the click names the page: the word is what lies under it.
+    const target = document.elementFromPoint?.(event.clientX, event.clientY) ?? event.target as Element
+    if (!onSelectRange || hearing || inertWords || target.closest?.('.lab-passage') !== articleRef.current || target.closest('button, a, [data-nr-b3-lift]')) return
+    const comparison = !!target.closest('.lab-book-col-compare')
+    const source = comparison ? compareParagraphs : paragraphs
+    const line = target.closest('.lab-hearing-line')
+    const place = wordPlaceFromTarget(target) ?? (line && nearestWordPlaceIn(line, event.clientX, event.clientY))
+    if (!place || !source?.length) return
+    const whole = event.detail > 2, last = whole ? source.length - 1 : place.paragraphIndex
+    const range = buildHighlightRange(source, { paragraphIndex: whole ? 0 : last, wordIndex: 0 }, { paragraphIndex: last, wordIndex: Math.max(0, tokenizeHearingWords(source[last]).length - 1) })
+    if (range) onSelectRange(range, event.clientX, event.clientY, comparison ? 'compare' : undefined)
+  }
+  useEffect(() => {
+    if (!book3dOn()) return
+    const press = () => window.clearTimeout(lookRef.current)
+    const wider = (event: MouseEvent) => {
+      if (event.detail < 2 || event.button !== 0 || !book3dUp()) return
+      press()
+      queueMicrotask(() => widerRef.current?.(event))
+    }
+    // A press, a key or a swipe may turn the page: the word asked about is no longer there.
+    for (const type of ['pointerdown', 'keydown', 'wheel'] as const) window.addEventListener(type, press, { capture: true, passive: true })
+    window.addEventListener('click', wider, true)
+    return () => { press(); for (const type of ['pointerdown', 'keydown', 'wheel'] as const) window.removeEventListener(type, press, true); window.removeEventListener('click', wider, true) }
+  }, [])
 
   const onPointerCancel = () => {
     onCrossChapterSelecting?.(null)

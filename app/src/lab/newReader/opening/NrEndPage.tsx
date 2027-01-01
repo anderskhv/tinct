@@ -114,7 +114,10 @@ export function NrEndPage({ surface, fullTitle, source, onSummary, share, onLibr
     if (figures.hours >= 1) counts.push(figures.hours === 1 ? t('nr.end.hour') : t('nr.end.hours', { n: number(figures.hours) }))
   }
   return <section className={`nr-end-page is-${surface}`} data-testid="nr-end-page" aria-label={t('nr.end.theEnd')}
-    onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => event.stopPropagation()}>
+    onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={event => {
+      event.stopPropagation()
+      if (surface === 'spread' && finish.onSaveNote && !(event.target as Element).closest('button, dialog')) window.dispatchEvent(new Event('nr-end-write'))
+    }}>
     <h2 className="nr-end-heading" data-testid="nr-end-heading">{t('nr.end.theEnd')}</h2>
     <div className="nr-end-hair" aria-hidden="true" />
     <button className="nr-end-close" type="button" aria-busy={!!active && !Finished && !active.failed}

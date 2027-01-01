@@ -143,6 +143,12 @@ export function warmMarble(w: number, h: number, top: string, dpr: number): void
     } catch { end() }
   }))
 }
+/** The same marble for the 3D book (book3d/attach.ts), when it is made. */
+export async function marbleMade(w: number, h: number, top: string, dpr: number): Promise<HTMLCanvasElement> {
+  if (!making.has(top)) warmMarble(w, h, top, dpr)
+  await making.get(top)
+  return marbleOnce(Math.round(w * dpr), Math.round(h * dpr), top, dpr)
+}
 
 
 /**

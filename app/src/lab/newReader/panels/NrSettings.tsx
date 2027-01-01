@@ -5,7 +5,7 @@
  * its preferences and every handler: this takes the same props and draws them in the paper strip at the window's right
  * edge (desktop) or as a bottom card (phone). Every change applies at once and keeps the place (production's onPrefs).
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { readEinkProfile, setEinkProfile } from '../../../../public/lab/display-profile.js'
 import { editionDifficulty } from '../../editionDifficulty'
 import { bibleEditionHasChapter, bibleVerseNumbersCorrespond } from '../../../data/bibleEditionChapters'
@@ -31,7 +31,12 @@ import { nrDifficultyDots } from './model'
 // S7: the Bible's translations (F293, F294).
 // S7's Bible translations and Compare's picker load after the first page (editions/later.ts).
 import { nrComparePartners, nrEditionTitle } from '../editions/comparePartners'
-import { loadNewReaderLater, useNewReaderLater } from '../../newReaderSeam'
+import { countHandledFailure, loadNewReaderLater, useNewReaderLater } from '../../newReaderSeam'
+import { book3dOn } from '../../book3dSeam'
+
+// Without them (offline, or a file a deploy has replaced) Aa has its own rows only.
+const book3dRows = (name: 'NrBook3dLook' | 'NrBook3dAdvanced') => lazy<() => ReactNode>(() => import('../book3d/NrBook3dRows').then(rows => ({ default: rows[name] })).catch(() => { countHandledFailure(); return { default: () => null } }))
+const Book3dLook = book3dRows('NrBook3dLook'), Book3dAdvanced = book3dRows('NrBook3dAdvanced')
 
 export interface NrSettingsProps extends LabV2SheetProps {
   fullscreenControl?: ReactNode
@@ -143,6 +148,9 @@ export function NrSettings(props: NrSettingsProps) {
   // 9 Dec 2026 (item 11; Q-S7-43) a pair whose paragraphs do not line up is never offered, and a stored one falls back
   // to None (LabApp), so there is no greyed row for it.
   const compareBlocked = props.compareUnavailable
+  // A tablet upright offers no layouts, but its Scroll lies on the table too.
+  const book3d = !phone && (props.readerLayout ? props.readerLayout.active === 'two-page' || props.readerLayout.active === 'margin' : typeof document !== 'undefined' && document.querySelector('.lab[data-nr-b3]') !== null) && book3dOn()
+  const restore = () => { if (book3d) void import('../book3d/book3dSettings').then(own => own.setBook3d(own.BOOK3D_DEFAULTS)).catch(countHandledFailure); onPrefs(restoreLabAppearance(prefs)) }
   // ── Appearance ─────────────────────────────────────────────────────────────────────────────────────────────────
   const appearance = <>
     {props.readerLayout && !phone && <>
@@ -180,6 +188,7 @@ export function NrSettings(props: NrSettingsProps) {
         <i><span data-testid="nr-option-face">Aa</span></i><span data-testid="nr-option-name">{t('sheet.themeEink')}</span>
       </button>}
     </div>
+    {book3d && <Suspense fallback={null}><Book3dLook /></Suspense>}
     <Label id="text-size">{t('sheet.textSize')}</Label>
     <Slider setting="text-size" label={t('sheet.textSize')} value={prefs.fontSize} min={LAB_MIN_FONT_SIZE} max={LAB_MAX_FONT_SIZE} step={0.1}
       start={<span className="nr-s-aa" aria-hidden="true">A</span>} end={<span className="nr-s-aa is-big" aria-hidden="true">A</span>}
@@ -196,7 +205,7 @@ export function NrSettings(props: NrSettingsProps) {
     <button type="button" className="nr-s-row is-link" data-testid="nr-aa-row" data-row="advanced" onClick={() => onLayer('advanced')}>
       <span data-testid="nr-row-label">{t('sheet.advanced')}</span><span className="nr-s-chev" aria-hidden="true">›</span>
     </button>
-    <button type="button" className="nr-s-restore" data-testid="nr-restore-defaults" onClick={() => onPrefs(restoreLabAppearance(prefs))}>{t('sheet.restore')}</button>
+    <button type="button" className="nr-s-restore" data-testid="nr-restore-defaults" onClick={restore}>{t('sheet.restore')}</button>
     {props.readerLayout && !phone && compareBlocked && <p className="nr-s-note" data-testid="nr-setting-note">
       {compareBlocked === 'verses' ? t('sheet.compareNoVerses') : compareBlocked === 'chapter' ? t('sheet.compareNoChapter', { edition: editionName(prefs.compareEdition) })
         : compareBlocked === 'numbering' ? t('sheet.compareNumbering') : t('sheet.compareNoParagraphs')}</p>}
@@ -204,6 +213,7 @@ export function NrSettings(props: NrSettingsProps) {
 
   // ── Advanced ───────────────────────────────────────────────────────────────────────────────────────────────────
   const advanced = <>
+    {book3d && props.readerLayout?.active === 'two-page' && <Suspense fallback={null}><Book3dAdvanced /></Suspense>}
     <Label id="text">{t('sheet.text')}</Label>
     <button type="button" className="nr-s-row" data-testid="nr-aa-row" data-row="font" onClick={() => onLayer('font')}>
       <span data-testid="nr-row-label">{t('sheet.font')}</span>
@@ -239,7 +249,7 @@ export function NrSettings(props: NrSettingsProps) {
     <Label id="margins">{t('sheet.margins')}</Label>
     <Slider setting="margins" label={t('sheet.margins')} value={labMarginScale(prefs.margins)} min={.7} max={1.45} step={.01}
       shown={plain(labMarginScale(prefs.margins))} start={<span className="nr-s-icon">{MARGIN_ICON}</span>} onChange={value => onPrefs({ ...prefs, margins: value })} />
-    <button type="button" className="nr-s-restore" data-testid="nr-restore-defaults" onClick={() => onPrefs(restoreLabAppearance(prefs))}>{t('sheet.restore')}</button>
+    <button type="button" className="nr-s-restore" data-testid="nr-restore-defaults" onClick={restore}>{t('sheet.restore')}</button>
   </>
 
   // ── Font ───────────────────────────────────────────────────────────────────────────────────────────────────────

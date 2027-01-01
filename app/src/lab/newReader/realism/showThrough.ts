@@ -20,6 +20,7 @@
  */
 import { copyPrint, prepareLeafPrint, pulledPrint, PRINT_CONTEXT, type Impression } from './copyPrint'
 import { chapterPageSegments, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage } from '../../labHearing'
+import { book3dOn } from '../../book3dSeam'
 import { verseLineRanges } from '../../labVerseLines'
 
 /** What the paginator shows on this spread: its pages, the page on the left (or, with `right`, alone on the right). */
@@ -366,7 +367,7 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       const material = (i: number | null) => {
         if (i !== null && t.pages[i]) {
           const words = pageWords(t.pages[i], t.paragraphs)
-          if (words.length) return { id: JSON.stringify([bookId, size, box, type, i, words]), words, top: i === 0 ? box.h * .34 : 0 }
+          if (words.length) return { id: JSON.stringify([bookId, size, box, type, i, words]), words, top: i === 0 ? box.h * .34 : 0, guess: false }
         }
         const next = side === 'right' ? t.next : undefined
         const anchor = next ? t.continuation : null
@@ -378,7 +379,8 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
             yield* printRuns(p, from, tokenizeHearingWords(p).slice(from).map(w => w.text))
           }
         }
-        return { id: JSON.stringify([bookId, size, box, type, anchor, text]), words, top: 0 }
+        // The 3D book shows what is behind a page, or nothing: this chapter's own opening is not behind it.
+        return { id: JSON.stringify([bookId, size, box, type, anchor, text]), words, top: 0, guess: !next && book3dOn() }
       }
       if (!beside && !t.right && size.w * size.h <= 1_500_000) {
         const reach = size.w * size.h <= 750_000 ? 4 : 2
@@ -387,8 +389,8 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
             const index = t.index + delta * step
             if (index < 0 || !t.pages[index]) continue
             jobs.push(() => {
-              const { id, words, top } = material(index + (side === 'left' ? -1 : 2))
-              if (ready.has(id)) return
+              const { id, words, top, guess } = material(index + (side === 'left' ? -1 : 2))
+              if (guess || ready.has(id)) return
               const upcoming = canvas.cloneNode(false) as HTMLCanvasElement
               if (drawTextPrint(upcoming, size, box, words, type, top)) {
                 remember(id, upcoming)
@@ -398,7 +400,8 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
           }
         }
       }
-      const { id, words, top } = material(typeof at === 'number' ? at : null)
+      const { id, words, top, guess } = material(typeof at === 'number' ? at : null)
+      if (guess) { canvas.remove(); continue }
       const prepared = ready.get(id)
       if (beside) {
         if (!prepared) drawTextPrint(canvas, size, box, words, type, top)

@@ -69,10 +69,13 @@ const sortedUrls = [...urls].sort()
 // Every other bundle in assets/: imported on demand (the voice call, a PDF,
 // collections), cached by sw.js on first use or when a book is made available
 // offline, never downloaded at install.
+// The 3D book (src/lab/newReader/book3d/) is in neither list: off unless a device asked for it, and 150 KB gzipped that
+// the worker's install would download for everyone. Offline it comes from the browser's own cache, or the flat book stays.
+const OWN_REQUEST_ONLY = /^(?:attach|NrBook3dRows|book3dStart|book3dSettings)-[\w-]+\.(?:js|css)$/
 const assetsDir = path.join(dist, 'assets')
 const lazyUrls = fs.existsSync(assetsDir)
   ? fs.readdirSync(assetsDir)
-    .filter(name => /\.(?:js|css)$/.test(name))
+    .filter(name => /\.(?:js|css)$/.test(name) && !OWN_REQUEST_ONLY.test(name))
     .map(name => `/assets/${name}`)
     .filter(url => !urls.has(url))
     .sort()

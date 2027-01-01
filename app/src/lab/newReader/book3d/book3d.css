@@ -1,0 +1,269 @@
+/* The 3D book under the reader's own page. The page's words, marks and places stay the reader's; only their ink is drawn by the book. */
+.nr-b3-stage { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+.lab[data-nr-b3] .nr-b3-stage { opacity: 1; }
+.lab[data-nr-b3] .nr-book-plate-host, .lab[data-nr-b3] .nr-pull-hint { visibility: hidden !important; }
+.lab[data-nr-b3] .lab-page-wrap > :is(.nr-book, .nr-leaf-layer), .lab[data-nr-b3]:not([data-nr-b3-printing]) .lab-page-wrap > :is(.nr-half-title, .nr-part-title) { opacity: 0 !important; } /* a title is printed as it stands: seen while it is */
+/* What the reader lays over the words (a selection, the spoken word) falls on the lit paper. */
+.lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap { mix-blend-mode: multiply; }
+.lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"])[data-theme="dark"] .lab-page-wrap { mix-blend-mode: screen; }
+.lab[data-nr-b3] .lab-page-wrap > .lab-passage, .lab[data-nr-b3] .lab-page-wrap > .lab-passage * { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }
+.lab[data-nr-b3]:not([data-nr-b3-printing]) .lab-page-wrap > .lab-passage :is(img, hr, .nr-end-rule, .lab-highlight-stroke:not([data-highlight-id="nr-first-pass"])) { opacity: 0 !important; }
+.lab[data-nr-b3]:not([data-nr-b3-printing]):is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage :is(.lab-figure, .lab-figure-frame, .lab-figure-thumb, .lab-figure-missing) { background: none !important; border-color: transparent !important; box-shadow: none !important; } /* a picture's ground is printed with it */
+.lab[data-nr-b3]:not([data-nr-b3-printing]):is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage .nr-initial { opacity: 0; } /* printed on the page (print.ts) */
+.lab[data-nr-b3]:not([data-nr-b3-printing]):is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage [data-testid="nr-audio-word"] { opacity: 0; } /* seen on the page itself (stage.ts); shown while the page is drawn, or its word would be missing */
+/* The paragraph Talk is about: a breath of warmth on the paper, not a grey block. */
+.lab.lab.is-desktop[data-nr-b3][data-chrome-version="v2"] .lab-hearing-line.is-discussed { --lab-call-tint: rgb(168 120 52 / 7%); border-radius: 6px; box-shadow: 0 0 12px 9px var(--lab-call-tint); }
+.lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap { touch-action: none !important; }
+.lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .nr-margin-numbers > .nr-margin-number:not(:hover, :focus-visible, [data-nr-carried]) { opacity: 0; }
+.lab[data-nr-b3] .nr-margin-number { scale: var(--nr-b3-zoom, 1); transform-origin: 50% 50%; }
+/* Above the reader's own foot (.lab-bottom-chrome), which else takes its press. */
+.nr-b3-fit { position: fixed; z-index: 91; left: 50%; bottom: 14px; translate: -50% 0; padding: 8px 14px; border: 0; border-radius: 99px; background: var(--nr-bar, #f4f1ea); color: var(--nr-ink, #14110d); font: 500 12.5px/1 system-ui, sans-serif; box-shadow: 0 4px 18px rgb(0 0 0 / 28%); cursor: pointer; }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3-printing] .lab-passage.lab-passage .lab-hearing-word.lab-hearing-word:is(.is-spoken, .is-current, .is-upcoming, .is-line) { color: var(--nr-ink) !important; transition: none !important; }
+.nr-b3-fit::after { content: ''; position: absolute; inset: -8px; }
+.nr-b3-fit[hidden] { display: none; }
+.lab[data-nr-b3] .lab-desktop-page-footers { visibility: hidden !important; }
+/* The page itself is no button: after a key it would stand in a black frame. */
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] :is(.lab-page-wrap, .lab-passage):focus-visible { outline: none !important; box-shadow: none !important; }
+/* Selected words are not inked a second time: neither by the browser's own selection nor by the reader's selections and marks, named highlights whose ink is set apart. */
+.lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage::selection, .lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage *::selection { -webkit-text-fill-color: transparent !important; color: transparent !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"])::highlight(tinct-mark-sel-warm), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sel-warm), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"])::highlight(tinct-mark-warm), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage ::highlight(tinct-mark-warm) { -webkit-text-fill-color: transparent !important; color: transparent !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"])::highlight(tinct-mark-sel-rose), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sel-rose), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"])::highlight(tinct-mark-rose), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage ::highlight(tinct-mark-rose) { -webkit-text-fill-color: transparent !important; color: transparent !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"])::highlight(tinct-mark-sel-sage), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sel-sage), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"])::highlight(tinct-mark-sage), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sage) { -webkit-text-fill-color: transparent !important; color: transparent !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"])::highlight(tinct-mark-sel-sky), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sel-sky), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"])::highlight(tinct-mark-sky), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sky) { -webkit-text-fill-color: transparent !important; color: transparent !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"])::highlight(tinct-mark-sel-lavender), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage ::highlight(tinct-mark-sel-lavender), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"])::highlight(tinct-mark-lavender), [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-wrap > .lab-passage ::highlight(tinct-mark-lavender) { -webkit-text-fill-color: transparent !important; color: transparent !important; }
+/* A card lies in the same light as the page under it. */
+.lab[data-nr-b3-light="lamp"]:not([data-theme="dark"]) :is(.nr-card, .nr-margin-note) { --nr-paper-lift: #fbead0; --nr-paper: #f6e4c8; }
+/* The progress line lies on the table, in the ink that table takes. */
+.lab[data-nr-b3="dark"] :is(.nr-foot, .nr-foot *) { color: #efe6d6 !important; }
+.lab[data-nr-b3="light"] :is(.nr-foot, .nr-foot *) { color: #2b231a !important; opacity: 1 !important; }
+.lab[data-nr-b3-near] .nr-foot { visibility: hidden; }
+
+/* The bar: three pieces of glass in the theme's own colour and ink, over whatever table. They come when the pointer goes up to them. */
+.lab[data-nr-b3] { --nr-b3-glass: color-mix(in srgb, var(--nr-bar) 72%, transparent); --nr-b3-glass-edge: 0 0 0 .5px rgb(0 0 0 / 14%), 0 6px 20px rgb(0 0 0 / 20%), inset 0 .5px 0 rgb(255 255 255 / 45%); }
+.lab[data-nr-b3][data-theme="dark"] { --nr-b3-glass-edge: 0 0 0 .5px rgb(255 255 255 / 12%), 0 6px 20px rgb(0 0 0 / 42%); }
+/* Never a solid band across the window: Chromium leaves out the canvas's rows under one, and can leave out the same rows at the foot, which then are black. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-desktop { background: none !important; box-shadow: none !important; color: var(--nr-ink); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop :is(.nr-header-back, .nr-header-line, .nr-header-icons) { box-sizing: border-box; top: 9px; height: 38px; border-radius: 19px; background: var(--nr-b3-glass); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--nr-b3-glass-edge); translate: 0 0; transition: opacity .16s ease, translate .22s cubic-bezier(.2, .7, .2, 1); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop .nr-header-back { left: 14px; width: 44px; line-height: 38px; text-align: center; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop .nr-header-line { position: relative; top: 0; padding: 0 20px; --nr-header-reserve: 268px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop .nr-header-icons { right: 14px; padding: 0 20px; gap: 26px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-quiet :is(.nr-header-back, .nr-header-line, .nr-header-icons) { opacity: 0; translate: 0 -8px; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop :is(.nr-header-title, .nr-header-chapter, .nr-header-edition) { opacity: 1; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header button:focus-visible { outline: 1.5px solid var(--nr-focus-ring, currentColor); outline-offset: 5px; border-radius: 5px; background: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header button[aria-expanded="true"] { outline: none; }
+/* No pointer to go up with: a touch at the top brings it, and does only that. */
+@media (hover: none) { [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop.is-quiet { pointer-events: auto; } }
+/* What opens from a pill is that pill opened out: it widens to its menu's width and the menu comes down from its foot, one piece of
+   glass in one colour. The pill's place and width are told by attach.ts at the press (--nr-b3-icons, --nr-b3-line, --nr-b3-mid). */
+.lab[data-nr-b3] { --nr-b3-menu: color-mix(in srgb, var(--nr-bar) 95%, transparent); --nr-b3-w: 336px; }
+.lab[data-nr-b3]:has(.nr-panel.is-desktop:is([data-panel="t"], [data-panel="edition"])) { --nr-b3-w: max(240px, var(--nr-b3-icons, 246px)); }
+.lab[data-nr-b3]:has(.nr-panel.is-desktop[data-panel="main-version"]) { --nr-b3-w: 352px; }
+.lab[data-nr-b3]:has(.nr-panel.is-desktop[data-panel="audio-settings"]) { --nr-b3-w: 400px; }
+.lab[data-nr-b3]:has(.nr-panel.is-desktop[data-panel="catch-up"]) { --nr-b3-w: 450px; }
+.lab[data-nr-b3]:has(.nr-panel.is-desktop:is([data-panel="contents"], [data-panel="notes"], [data-panel="search"], [data-panel="reading-now"])) { --nr-b3-w: max(440px, var(--nr-b3-line, 186px)); }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-panel.nr-panel.is-desktop:not([data-panel="chat"]) { --nr-panel: transparent; top: 47px; left: auto !important; right: 14px; width: max(var(--nr-b3-w), var(--nr-b3-icons, 246px)) !important; border: 0; border-radius: 0 0 18px 18px; background: var(--nr-b3-menu); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: 0 0 0 .5px rgb(0 0 0 / 12%), 0 12px 28px rgb(0 0 0 / 22%); clip-path: inset(0 -60px -60px -60px); animation: nr-b3-down 220ms cubic-bezier(.2, .8, .3, 1); }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-panel.nr-panel.is-desktop:not([data-panel="chat"]):is([data-panel="contents"], [data-panel="notes"], [data-panel="search"], [data-panel="reading-now"]) { left: var(--nr-b3-mid, 50%) !important; right: auto; width: var(--nr-b3-w) !important; translate: -50% 0; }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-panel.nr-panel.is-desktop:not([data-panel="chat"]) > .nr-panel-join { display: none; }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:has(.nr-panel.is-desktop:not([data-panel="chat"]):not(:is([data-panel="contents"], [data-panel="notes"], [data-panel="search"], [data-panel="reading-now"]))) .nr-header.nr-header.is-desktop .nr-header-icons, [data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:has(.nr-panel.is-desktop:not([data-panel="chat"]):is([data-panel="contents"], [data-panel="notes"], [data-panel="search"], [data-panel="reading-now"])) .nr-header.nr-header.is-desktop .nr-header-line { min-width: var(--nr-b3-w); border-radius: 19px 19px 0 0; background: var(--nr-b3-menu); clip-path: inset(-30px -30px 0 -30px); animation: nr-b3-wide 220ms cubic-bezier(.2, .8, .3, 1); }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-header.nr-header.is-desktop .nr-header-line { justify-content: center; }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-header.nr-header.is-desktop .nr-header-edition { margin-right: auto; }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-header.nr-header.is-desktop .nr-header-icons { justify-content: flex-end; }
+/* Longer than its window (Aa holds the table and the light too), a menu scrolls. */
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-panel.nr-panel.is-desktop:not([data-panel="chat"]) > .nr-panel-body { max-height: calc(100vh - 59px); max-height: calc(100dvh - 59px); overscroll-behavior: contain; }
+/* Under a finger the bar's small signs take the room round them. */
+@media (pointer: coarse) {
+  .lab[data-nr-b3] .nr-header.is-desktop :is(.nr-header-icons, .nr-header-line) > button { position: relative; }
+  .lab[data-nr-b3] .nr-header.is-desktop :is(.nr-header-icons, .nr-header-line) > button::before { content: ''; position: absolute; left: -13px; right: -13px; top: 50%; height: 44px; translate: 0 -50%; }
+  .lab[data-nr-b3] .nr-header.is-desktop .nr-header-line > button::before { left: -8px; right: -8px; }
+  .lab[data-nr-b3] .nr-header.is-desktop .nr-header-back::before { content: ''; position: absolute; inset: -6px; }
+}
+@keyframes nr-b3-wide { from { min-width: var(--nr-b3-icons, 246px); } }
+@keyframes nr-b3-down { from { clip-path: inset(0 -60px 100% -60px); } }
+@media (prefers-reduced-motion: reduce) { [data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-panel.nr-panel.is-desktop:not([data-panel="chat"]), [data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-header.nr-header.is-desktop :is(.nr-header-icons, .nr-header-line) { animation: none !important; } }
+/* In Scroll too all three pills come together. */
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-scroll="1"] .nr-header.is-desktop { --nr-sb-modes: var(--nr-sb-bar, 1) !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-header.is-desktop.is-desktop:not(.is-quiet) :is(.nr-header-back, .nr-header-title, .nr-header-chapter, .nr-header-edition, .nr-header-play, .nr-header-aa, .nr-header-t) { color: var(--nr-ink) !important; opacity: .9 !important; }
+/* --nr-panel is no colour on glass. */
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-panel button.nr-cmp-go { color: var(--nr-paper); }
+/* Nothing dims the book while a sheet is open: the glass stands out by itself. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-scrim:not(.is-more, .is-share, .is-audio) { background: transparent !important; }
+/* Chat is a sheet of the same glass, standing free under the bar and beside the book or the scroll. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-b3][data-theme="dark"] { --nr-bar-docked: #232323; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-panel.is-desktop.is-docked[data-panel="chat"] { --nr-panel: transparent; top: 56px; bottom: 11px; left: auto !important; right: 14px; width: 268px !important; border: 0; border-radius: 18px; background: color-mix(in srgb, var(--nr-bar) 88%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: var(--nr-b3-glass-edge); clip-path: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-chat-margin { top: 56px; bottom: 11px; border-radius: 18px; background: color-mix(in srgb, var(--nr-bar) 88%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: var(--nr-b3-glass-edge); pointer-events: auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-chat { background: transparent; }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-chat-margin { margin-left: 10px; }
+/* A tablet upright has no room beside the page, where Chat would stand past the window's edge: there it lies over it. */
+@media (orientation: portrait) and (max-width: 1100px) {
+  [data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-chat-margin { left: auto !important; right: 14px; width: 340px !important; margin-left: 0; background: color-mix(in srgb, var(--nr-bar) 96%, transparent); }
+}
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-margin { padding: 8px 14px 12px; }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-margin .nr-chat-head { padding-left: 0; }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-margin.is-desktop .nr-chat-foot { padding: 12px 0 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-desktop .nr-chat-foot { padding: 12px 12px 12px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-desktop .nr-chat-field .nr-chat-field-input { min-height: 36px; padding-block: 7px; border: 0; border-radius: 18px; background: color-mix(in srgb, var(--nr-ink) 7%, transparent); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--nr-ink) 20%, transparent); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-desktop .nr-chat-field .nr-chat-field-input:focus { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nr-ink) 46%, transparent); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-chat.is-desktop .nr-chat-field .nr-dictation-status { top: 8px; }
+/* The player tells the time itself, where the progress line stands. */
+/* It lies over the book's foot: nothing moves when it comes. */
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) { --nr-foot-gap: 17px; }
+.lab[data-nr-b3]:is([data-nr-ribbon="spread"], [data-nr-ribbon="compare"]) .nr-foot { visibility: hidden; }
+
+/* How far in you are is told by a page's number, when it is pressed. The line under the book stays for the keyboard. */
+.lab[data-nr-b3] :is(.nr-foot .nr-progress, .nr-scroll-progress):not(:focus-visible) { opacity: 0 !important; pointer-events: none; }
+.lab[data-nr-b3-number], .lab[data-nr-b3-number] * { cursor: pointer !important; }
+/* The End's leaf: a page of the book like any other, its ink the book's. */
+.lab[data-nr-b3] .lab-page-wrap > :is(.nr-end-page, .nr-end-leaf), .lab[data-nr-b3] .lab-page-wrap > :is(.nr-end-page, .nr-end-leaf) *:not(textarea, dialog, dialog *) { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }
+.lab[data-nr-b3] .lab-page-wrap > :is(.nr-end-page, .nr-end-leaf) .nr-end-hair { opacity: 0; }
+.lab[data-nr-b3-printing] .lab-page-wrap > .nr-end-page .nr-end-hair { opacity: 1; }
+/* The page's own edge says that it turns: no tabs beside the book. They stay for the keyboard and for what reads the screen aloud. */
+.lab[data-nr-b3]:is([data-nr-layout="spread"], [data-nr-layout="compare"]) .lab-page-turn-btn:not(:focus-visible) { opacity: 0 !important; pointer-events: none !important; }
+.lab[data-nr-b3-lift], .lab[data-nr-b3-lift] .lab-page-wrap, .lab[data-nr-b3-lift] .lab-page-wrap * { cursor: pointer !important; }
+
+/* Scroll: the reader's sheet lies on the same table in the same light. The sheet's body, its shadow and the light on it are drawn beneath; the grain and the words move together above. */
+.lab[data-nr-b3][data-nr-layout="margin"] > .nr-room, .lab[data-nr-b3][data-nr-layout="margin"] :is(.lab-body, .lab-page-wrap, .continuous-reader, .continuous-reader-paper, .continuous-reader-window) { background: none !important; box-shadow: none !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3)::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -4px; right: -2px; width: auto; top: 16px; bottom: -7px; border-radius: 0; box-shadow: none; mask-image: none; background: var(--nr-b3-paper-tile, none) 0 0 / 418px 418px !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3):first-child::before { top: var(--nr-b3-sheet-top, 0px); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3):not(:has(~ .book-scroll-chapter))::before { bottom: var(--nr-b3-sheet-foot, 0px); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3)::after { content: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader-paper > .continuous-reader-window:is(*, #b3):not(:has(.book-scroll-chapter))::before { content: ""; position: absolute; z-index: -1; pointer-events: none; left: -4px; right: -2px; width: auto; top: var(--nr-b3-sheet-top, 0px); bottom: var(--nr-b3-sheet-foot, 0px); border-radius: 0; box-shadow: none; mask-image: none; background: var(--nr-b3-paper-tile, none) 0 0 / 418px 418px !important; }
+.lab[data-nr-b3][data-nr-layout="margin"][data-theme="dark"] .continuous-reader-window::before { opacity: .3; }
+/* The bar is pills here as over the book: there is no band behind them, and the sheet runs on up under them. */
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-header.is-desktop.is-desktop { background: none; }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] { top: 0; }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader { --nr-scroll-inset: var(--nr-header-h); padding-top: var(--nr-scroll-inset); }
+/* A tiny mark at each edge of the sheet where the book would turn a page (attach.ts, markPages). */
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"][data-nr-scroll="1"]:not([data-eink="true"]) .lab-page-wrap[data-nr-surface] .continuous-reader .book-scroll-chapter:is(*, #b3#b3)::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; border: 0; border-radius: 0; box-shadow: none; mask-image: none; opacity: .34; background: linear-gradient(transparent calc(100% - 1px), var(--nr-ink) 0) 5px 0 / 13px var(--nr-b3-page, 100%) repeat-y, linear-gradient(transparent calc(100% - 1px), var(--nr-ink) 0) calc(100% - 5px) 0 / 13px var(--nr-b3-page, 100%) repeat-y; }
+/* The pages' numbers, each at its mark (core/NrScrollPages.tsx): said, not shown off. Pressed, one tells how far in it is. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-scroll-page { display: block; position: absolute; z-index: 1; right: 22px; translate: 0 -9px; margin: 0; text-align: right; padding: 0; border: 0; background: none; color: var(--nr-meta); opacity: .62; font: 400 13px/18px var(--nr-font-book); font-variant-numeric: oldstyle-nums; white-space: nowrap; cursor: pointer; transition: opacity .2s ease; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-scroll-page[data-long] { right: 5px; translate: 0 -19px; } /* four figures: over the mark, clear of the words */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-scroll-page small { display: block; font-size: 12px; line-height: 15px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-scroll-page::after { content: ""; position: absolute; inset: -13px -17px -13px -14px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] .nr-scroll-page:is(:hover, :focus-visible, [aria-expanded="true"]) { opacity: 1; }
+/* A note or an answer beside the sheet is a slip of the same paper: words lie on paper, never on the table. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) :is(.nr-card.is-column, .nr-card.is-margin, .nr-margin-notes .nr-margin-note:not(.is-open)) { background: var(--nr-b3-paper-tile, none) 0 0 / 418px 418px, var(--nr-paper) !important; border-radius: 2px; box-shadow: 0 0 0 .5px rgb(0 0 0 / 8%), 0 1px 2px rgb(30 18 6 / 26%), 3px 7px 16px rgb(30 18 6 / 26%) !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) :is(.nr-card.is-column, .nr-card.is-margin) { padding: 13px 16px 12px !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-body .nr-ask { background: var(--nr-b3-paper-tile, none) 0 0 / 418px 418px, var(--nr-paper); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-body .nr-ask::after { background: linear-gradient(transparent, var(--nr-paper)); }
+.lab[data-nr-b3="dark"] .nr-scroll-progress { color: #efe6d6; }
+.lab[data-nr-b3="light"] .nr-scroll-progress { color: #2b231a; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] .nr-margin-notes .nr-margin-note:not(.is-open) { padding-block: 7px !important; margin-top: -7px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"] .nr-end-page.is-sheet, [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"] .nr-end-page.is-sheet::after { background: none !important; box-shadow: none !important; }
+
+/* The player and Talk: pieces of the bar's glass at the window's foot, one for each thing they do. */
+.lab[data-nr-b3][data-nr-scroll="1"] .nr-ribbon { --nr-b3-glass: color-mix(in srgb, var(--nr-bar) 90%, transparent); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) { --nr-on-cloth: var(--nr-ink); --nr-on-cloth-2: color-mix(in srgb, var(--nr-ink) 68%, transparent); --nr-on-cloth-3: color-mix(in srgb, var(--nr-ink) 22%, transparent); --nr-cloth-mid: var(--nr-bar); top: auto !important; bottom: max(11px, env(safe-area-inset-bottom, 0px)); height: 40px; background: none !important; box-shadow: none !important; pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-ribbon-row { inset: 0; padding: 0; gap: 9px; justify-content: center; background: none; box-shadow: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) :is(.nr-ribbon-group, .nr-talk-orb, .nr-talk-words, .nr-talk-controls, .nr-ribbon-row > .nr-ribbon-toggle) { box-sizing: border-box; display: flex; align-items: center; flex: none; height: 40px; margin: 0; border-radius: 20px; background: var(--nr-b3-glass); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--nr-b3-glass-edge); pointer-events: auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-ribbon-sep { display: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-ribbon-group.is-keys { gap: 14px; padding: 0 14px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-ribbon-group.is-line { flex: 0 1 auto; min-width: 0; gap: 16px; padding: 0 20px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-ribbon-group.is-line:has(.nr-ribbon-track) { flex-basis: 600px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-ribbon-group.is-set { gap: 12px; padding: 0 14px 0 8px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-ribbon-group .nr-ribbon-settings { margin: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-ribbon-group .nr-ribbon-speed { box-shadow: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-ribbon-row > .nr-ribbon-toggle { width: 40px; justify-content: center; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-talk { display: flex; flex: 0 1 auto; min-width: 0; gap: 9px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-talk-orb { width: 40px !important; height: 40px !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-talk-orb > .lab-voice-orb { left: 5px; top: 5px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-talk-words { flex: 0 1 auto; max-width: 640px; padding: 0 20px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-talk-controls { gap: 8px; padding: 0 6px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-talk-disc { width: 28px; height: 28px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-talk-disc.is-wide { width: auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-speed-tray { right: auto !important; left: 50% !important; bottom: calc(100% + 14px) !important; translate: -50% 0; box-sizing: border-box; height: 34px; padding: 0 4px; border-radius: 17px; background: color-mix(in srgb, var(--nr-bar) 96%, transparent); box-shadow: var(--nr-b3-glass-edge); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-speed-tray .nr-speed-row { min-height: 34px; gap: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-speed-tray .nr-speed-row > :not(.nr-speed-peek) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-speed-tray .nr-speed-peek { width: 172px; height: 34px; border-radius: 17px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-speed-tray .nr-speed-pill { top: 4px; bottom: 4px; width: 46px; margin-left: -23px; border-radius: 13px; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-ribbon.nr-ribbon:is(.is-spread, .is-compare, .is-margin) .nr-speed-tray .nr-speed-step { font-size: 13px; }
+.lab[data-nr-b3][data-nr-ribbon] .nr-b3-fit { bottom: 62px; }
+
+/* Cards are the reader's own slips of paper (Anders, 31 Dec 2026), on the page's own paper, with the reader's own point toward the words they belong to. While the book leans they lie on it (attach.ts, `lieDown`). */
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-card { --nr-paper-grain: var(--nr-b3-paper-tile, none); border-radius: 2px !important; }
+/* The bar over a selection is a pill as well. */
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3]:not([data-eink="true"]) [data-testid="nr-selection-bar"] { border: 0; border-radius: 21px; background: color-mix(in srgb, var(--nr-bar) 93%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--nr-b3-glass-edge); }
+/* The line from a card to its passage crosses the table and the sheet's shadow: seen on every table. */
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.is-column .nr-card-leader { stroke: var(--nr-b3-thread); stroke-width: 1.5; }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"][data-nr-scroll="1"]:not([data-eink="true"]) .nr-card.nr-note-card.is-margin::before { background: var(--nr-b3-thread); }
+
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3] .nr-card[data-nr-b3-lies] { transform: var(--nr-b3-lies) !important; transform-origin: 0 0 !important; }
+
+/* Before the reader is laid out the table is there already, over the page; the book is then put on it (attach.ts). */
+/* The table before the reader is there: only while it is waited for (book3dSeam.ts), so that it never stays over a page without the book. */
+[data-book3d-wait] .nr-b3-stage.is-early { z-index: 2147482000; opacity: 1; animation: nr-b3-in .22s ease-out both; }
+.nr-b3-still { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; animation: nr-b3-out .34s ease-in-out both; }
+.nr-b3-still.is-early { z-index: 2147482001; }
+/* From the book to the scroll and back: what lay there goes, then what comes is laid on the same table with its words. */
+.nr-b3-still.is-was { animation: nr-b3-out .17s ease-in both; }
+.nr-b3-still.is-table { animation: nr-b3-out .22s ease-out .12s both; }
+.lab[data-nr-b3-lays="wait"] :is(.lab-page-wrap, .nr-margin-numbers) { opacity: 0 !important; }
+.lab[data-nr-b3-lays="in"] :is(.lab-page-wrap, .nr-margin-numbers) { animation: nr-b3-in .22s ease-out .12s backwards; }
+@keyframes nr-b3-in { from { opacity: 0; } }
+@keyframes nr-b3-out { to { opacity: 0; } }
+/* What stands round the book comes when it is there. */
+.lab[data-nr-b3-comes] :is(.nr-header, .nr-margin-numbers) { opacity: 0 !important; pointer-events: none; }
+.lab[data-nr-b3-came] :is(.nr-header, .nr-margin-numbers) { animation: nr-b3-in .45s ease-out; }
+/* The title page and its marbled board (a first opening) are drawn on the book as its other pages are; its choices are still pressed here. */
+.lab[data-nr-b3][data-nr-fly-boot] .nr-front.is-landing, .lab[data-nr-b3][data-nr-fly-boot] .nr-front.is-landing .nr-front-title { background: none !important; box-shadow: none !important; }
+.lab[data-nr-b3][data-nr-fly-boot]:not([data-nr-b3-printing]) .nr-front.is-landing .nr-front-title :is(*, *::before, *::after) { -webkit-text-fill-color: transparent !important; background-color: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+.lab[data-nr-b3][data-nr-fly-boot] .nr-front.is-landing .nr-front-title :is(*, *::before, *::after) { transition: none !important; }
+/* A scroll is opened from two rolls: its words are there as far as it is out. */
+.lab[data-nr-b3-furl] .lab-page-wrap[data-nr-surface] { clip-path: inset(var(--nr-b3-furl-top, 0px) -400px var(--nr-b3-furl-foot, 0px) -400px) !important; }
+.lab[data-nr-b3] :is(.nr-scroll-curl, .nr-roller) { display: none !important; }
+/* The page that was lies there until the new one is laid out: no grey lines over it. */
+.lab[data-nr-b3] .lab-page-wrap > .nr-loading-layer.is-relayout { display: none !important; }
+
+/* A card is what it says, larger, its words beginning at its top edge. Its × floats in the corner; what kind of card it is stands small at its foot, where a slip is signed. */
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) { padding: 20px 38px 30px 26px !important; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head { position: static; display: block; min-height: 0; height: 0; margin: 0; padding: 0; animation: none; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head :is(.nr-card-close, .nr-card-x) { position: absolute; z-index: 2; left: auto; right: 7px; top: 7px; width: 28px; height: 28px; margin: 0; opacity: .62; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head > .nr-card-remove { position: absolute; z-index: 2; left: auto; right: 9px; top: auto; bottom: 5px; width: 24px; height: 24px; opacity: .55; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head :is(.nr-card-close, .nr-card-x, .nr-card-remove):is(:hover, :focus-visible) { opacity: 1; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head .nr-card-tools { position: static; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head > .nr-card-label { position: absolute; left: 26px; bottom: 9px; margin: 0; font: italic 13px/1 'EB Garamond', Georgia, serif; font-variant-caps: normal; letter-spacing: 0; color: var(--nr-meta); }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head > .nr-card-label::before, [data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-head > .nr-card-label::after { content: none; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) .nr-card-label-mark, [data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) .nr-card-label-space { display: none; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser):not(.nr-note-card) .nr-card-answer { margin-top: 0; font-size: 18px; line-height: 1.44; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser) > .nr-card-body { -webkit-mask-image: none; mask-image: none; }
+/* Its room above scrolls with the answer: the words go on to the card's own edge. */
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card:is(.is-page, .is-column):not(.nr-chooser, .nr-note-card) { padding-top: 0 !important; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card:is(.is-page, .is-column):not(.nr-chooser, .nr-note-card) > .nr-card-body { padding-top: 18px; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser):is(.is-column, .is-margin) { padding: 16px 34px 28px 18px !important; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card:is(.is-page, .is-column, .is-spread, .is-margin):not(.nr-chooser):is(.is-column, .is-margin) > .nr-card-head > .nr-card-label { left: 18px; }
+/* A note says itself that it is one, by its place and its tools. */
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-note-card.nr-note-card:is(.is-spread, .is-margin) { padding-bottom: 14px !important; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-note-card.nr-note-card > .nr-card-head > .nr-card-label { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-note-card.nr-note-card .nr-note-body { margin-top: 0; }
+/* An answer put away in Scroll keeps its line to its passage, whichever view it was asked in. */
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-margin-notes.is-in-scroll .nr-margin-note:not(.is-open)::before { content: ''; position: absolute; left: -27px; top: 17px; width: 26px; height: 1.5px; background: var(--nr-b3-thread); pointer-events: none; }
+/* The thread: pale, so that it is seen in the sheet's shadow, with a shadow of its own, so that it is seen on a pale table. */
+.lab[data-nr-b3] { --nr-b3-thread: rgb(255 251 240 / 96%); }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] .nr-card-leader { filter: drop-shadow(0 1px .6px rgb(30 18 6 / 70%)); }
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] :is(.nr-card.is-margin, .nr-margin-note)::before { box-shadow: 0 1px 1px rgb(30 18 6 / 60%); }
+[data-new-reader="1"] .lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout="margin"] .nr-margin-notes.is-in-scroll .nr-margin-note-number { color: rgb(255 251 240 / 96%); text-shadow: 0 1px 1px rgb(30 18 6 / 60%); }
+
+/* Your last words on the book, on the page beside The End: press the paper and write. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-end="spread"] .nr-end-leaf { display: flex; position: absolute; z-index: 2; top: var(--nr-page-pad-top, var(--nr-text-top)); left: var(--nr-margin-outer); width: calc(50% - var(--nr-margin-outer) - var(--nr-margin-inner)); height: calc(var(--nr-book-h) - var(--nr-page-pad-top, var(--nr-text-top)) - var(--nr-page-pad-bottom, 65px)); align-items: center; justify-content: center; cursor: text; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-end="right"] .nr-end-leaf { display: flex; position: absolute; z-index: 3; left: calc(50% + var(--nr-margin-inner)); width: calc(50% - var(--nr-margin-outer) - var(--nr-margin-inner)); top: calc(var(--nr-book-h) * .765); height: calc(var(--nr-book-h) * .19); align-items: flex-start; justify-content: center; cursor: text; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3][data-nr-end="right"] .nr-end-leaf :is(p, textarea) { font-size: 17px !important; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] :is(.nr-end-leaf p, .nr-end-leaf textarea) { margin: 0; width: min(100%, 25em); max-height: 100%; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; font: italic 400 19px/1.55 var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-end-leaf textarea { display: block; field-sizing: content; min-height: 3.1em; padding: 0; border: 0; border-radius: 0; outline: 0; resize: none; overflow-y: auto; background: none; box-shadow: none; caret-color: var(--nr-ink); -webkit-text-fill-color: currentColor; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-b3] .nr-end-leaf textarea::placeholder { color: var(--nr-meta); -webkit-text-fill-color: currentColor; opacity: 1; }
+.lab[data-nr-b3-turn] .lab-page-wrap > :is(.nr-end-page, .nr-end-leaf) { pointer-events: none; }
+
+/* ── The cards, round 11 (ai/cards/slip.ts): an answer is never scrolled inside its card. What kind of card it is
+   stands grey in the top corner, its first line running up to it; the words are a hand's, smaller than the book's. ── */
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card[data-slip] { padding: 0 24px 16px !important; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card[data-slip].is-column { padding: 0 18px 14px !important; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card[data-slip] > .nr-card-body { padding-top: 17px; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card[data-slip] > .nr-card-body::before { content: ''; float: right; width: 88px; height: 20px; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card[data-slip].is-column > .nr-card-body::before { width: 104px; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card[data-slip] > .nr-card-head > .nr-card-label { left: auto; right: 36px; top: 15px; bottom: auto; z-index: 2; font-size: 13px; opacity: .72; pointer-events: none; transition: opacity .16s; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card[data-slip].is-column > .nr-card-head > .nr-card-label { left: auto; right: 58px; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card[data-slip]:has(> .nr-card-body[data-overflow-top]) > .nr-card-head > .nr-card-label { opacity: 0; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card[data-slip].is-column > .nr-card-head > .nr-card-remove { right: 32px; top: 9px; bottom: auto; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card[data-slip]:not(.nr-note-card) :is(.nr-card-answer, .nr-card-question) { font-size: 16px; line-height: 1.42; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card[data-slip]:not(.nr-note-card) .nr-card-answer p + p { margin-top: .5em; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card[data-slip] > .nr-ask { margin-top: 8px; }
+/* From words to the page opposite: the line under them goes on to the card. */
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-card.nr-card.nr-card > .nr-card-thread { position: absolute; height: 1px; background: var(--nr-ink); opacity: .42; pointer-events: none; }
