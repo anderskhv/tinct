@@ -201,10 +201,23 @@ async function run(browser, engineName, theme, book) {
         on.dispatchEvent(new PointerEvent('pointer' + type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, button: type === 'move' ? -1 : 0, buttons: type === 'up' ? 0 : 1 })) }, [type, x, y])
     const y = Math.round((box.top + box.bottom) / 2)
     const still = await shot('6-fold-before')
-    await send('down', 330, y)
-    for (const x of [326, 322, 318]) { await send('move', x, y); await page.waitForTimeout(16) }
+    // The finger's first 12 px in one quick stroke. A finger that rests on a word for 160 ms before it has moved 8 px is
+    // selecting (LAB_PAGE_LONG_PRESS_MS), not folding. Sent one event at a time, 16 ms apart, they reached a loaded CI
+    // runner's page 150 ms to 2 s apart, so WebKit read the swipe as a press held on a word (2 Jan 2027, release bundle,
+    // part 8). So the stroke is sent in one go (CDP without waiting; WebKit from the page in one task), and the times the
+    // page saw are reported if no fold starts.
+    await page.evaluate(() => { window.__swipe = []; for (const type of ['pointerdown', 'pointermove']) document.addEventListener(type, event => { if (window.__swipe) window.__swipe.push([type, event.timeStamp, event.clientX]) }, true) })
+    if (cdp) await Promise.all([send('down', 330, y), ...[326, 322, 318].map(x => send('move', x, y))])
+    else await page.evaluate(y => {
+      const on = window.__on = document.elementFromPoint(330, y), at = (type, x) => on.dispatchEvent(new PointerEvent('pointer' + type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, button: type === 'move' ? -1 : 0, buttons: 1 }))
+      at('down', 330)
+      for (const x of [326, 322, 318]) at('move', x)
+    }, y)
+    await page.evaluate(() => new Promise(requestAnimationFrame))
     const folding = await page.evaluate(() => !!document.querySelector('.nr-fold'))
-    ok(`${name}: a swipe folds the page`, folding)
+    const swipe = await page.evaluate(() => { const seen = window.__swipe ?? []; window.__swipe = null; const down = seen.find(([type]) => type === 'pointerdown'); const past = seen.find(([type, , x]) => type === 'pointermove' && down && Math.abs(x - down[2]) > 8)
+      return { events: seen.length, msToPass8px: down && past ? Math.round(past[1] - down[1]) : null } })
+    ok(`${name}: a swipe folds the page`, folding, folding ? undefined : swipe)
     if (!folding) { await send('up', 318, y); return }
     const taken = await differ(page, still, await shot('7-fold-taken'), box)
     ok(`${name}: the page taken in the hand has the page's colours`, same(taken), taken)
