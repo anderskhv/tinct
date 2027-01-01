@@ -169,6 +169,13 @@
       record.bytes = makePdf(pages, [], own.title)
       record.layout = { default: 'text' }
       window.TinctPdfScan = { current: function () { return false }, scan: function () { return new Promise(function () {}) } }
+      // The frozen scan is this page's: a conversion runs in a worker (pdfConvertClient.ts), so here the worker is
+      // refused and the book converts on the main thread, as it does where a worker cannot start.
+      var PageWorker = window.Worker
+      if (PageWorker) window.Worker = function (url, options) {
+        if (String(url).indexOf('pdfConvert') >= 0) throw new Error('state page: the scan is frozen on the main thread')
+        return new PageWorker(url, options)
+      }
     }
     // A scan the reader asked to make a Tinct book (F331), or a PDF being made one (F330): production's own address for
     // the conversion, `convert=1` (UserBookReader autoConvert), opens the pages and starts it at once.
