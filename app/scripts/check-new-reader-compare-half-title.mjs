@@ -11,7 +11,8 @@
  *   H3  the page turn forward lands on chapter 1 in both editions: its title and "Primer · Summary" on both pages, the
  *       reader's place chapter 1 at its first word
  *   H4  the same with the 3D book on (?book3d=1, Chromium) and in WebKit
- * H1 also asks that the reader's header stays and that the half-title's Primer asks for the whole book's card.
+ * H1 also asks that the turns' invisible tap area holds focus with no focus ring (1 Jan 2027: a 2 px ring framed the
+ * whole 3D spread), that the reader's header stays and that the half-title's Primer asks for the whole book's card.
  * Built dist served on 127.0.0.1, every other host stubbed, headless, muted. Exit 1 on any failure.
  */
 import { chromium, webkit } from '@playwright/test'
@@ -58,7 +59,12 @@ const view = page => page.evaluate(() => {
   let stored = null
   try { const record = JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books?.bible; stored = record ? { chapter: record.chapterNumber, paragraph: record.paragraphIndex, word: record.wordIndex } : null } catch { stored = null }
   return { layout: root?.dataset.nrLayout, chapter: Number(root?.dataset.chapter), place: root?.dataset.place, stored,
-    coverBlock: !!document.querySelector('.lab-chapter-cover-book'), halves, heads, lines, across, mono }
+    coverBlock: !!document.querySelector('.lab-chapter-cover-book'),
+    // The turns' invisible tap area over the book: it holds focus (the arrow keys turn) and draws nothing, no ring.
+    tapArea: (() => { const area = document.querySelector('[data-testid="lab-chapter-cover"]'); if (!area) return null; const s = getComputedStyle(area)
+      return { focused: document.activeElement === area, focusVisible: area.matches(':focus-visible'), outline: s.outlineStyle === 'none' || parseFloat(s.outlineWidth) === 0 ? 'none' : `${s.outlineStyle} ${s.outlineWidth}`,
+        shadow: s.boxShadow, border: parseFloat(s.borderTopWidth) + parseFloat(s.borderLeftWidth), background: s.backgroundColor, before: getComputedStyle(area, '::before').content } })(),
+    halves, heads, lines, across, mono }
 })
 
 async function run(engine, book3d) {
@@ -93,6 +99,9 @@ async function run(engine, book3d) {
       opened.layout === 'compare' && opened.halves.length === 2 && (book3d || sides === 'left,right') && opened.halves.every(half => half.name === book.name && half.links.join() === 'Primer,Summary'), opened.halves)
     ok(`H1 ${tag}, ${book.name}: no legacy cover block, no monospace face${book3d ? '' : ', nothing across the spine'}`,
       !opened.coverBlock && opened.mono.length === 0 && (book3d || opened.across.length === 0), { cover: opened.coverBlock, mono: opened.mono, across: opened.across })
+    const area = opened.tapArea
+    ok(`H1 ${tag}, ${book.name}: the tap area over the book holds focus and draws nothing (no ring, border, shadow or fill)`,
+      !!area && area.focused && area.outline === 'none' && area.shadow === 'none' && area.border === 0 && area.background === 'rgba(0, 0, 0, 0)' && area.before === 'none', area)
     ok(`H2 ${tag}, ${book.name}: the italic line is ${JSON.stringify(book.full)}`, opened.halves.every(half => half.full === book.full), opened.halves.map(half => half.full))
     ok(`H1 ${tag}, ${book.name}: the reader's header stays, as on any spread`, await page.locator('[data-testid="nr-header-chapter"]').count() === 1)
     if (book.name === 'Genesis') {

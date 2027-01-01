@@ -7851,6 +7851,10 @@ html[data-eink="true"] .lab[data-chrome-version="v2"] .lab-audio-handle::before 
 /* Bare (the new reader's desktop Compare): only the turns and taps; the book's own pages and half-titles show through. */
 .lab[data-chrome-version="v2"] .lab-chapter-cover.is-book-opening.is-bare { background:transparent; }
 .lab[data-chrome-version="v2"] .lab-chapter-cover.is-book-opening.is-bare::before { content:none; }
+/* It takes focus so the arrow keys turn, but it is an invisible tap area over the whole book, not a control: no ring,
+   even focused from the keyboard (a 2 px ring was drawn round the whole 3D spread, 1 Jan 2027). */
+.lab[data-chrome-version="v2"] .lab-chapter-cover.is-book-opening.is-bare,
+.lab[data-chrome-version="v2"] .lab-chapter-cover.is-book-opening.is-bare:is(:focus, :focus-visible) { outline:none; box-shadow:none; }
 
 .lab[data-chrome-version="v2"] .lab-chapter-cover.is-book-opening .lab-chapter-cover-book {
   color: var(--lab-ink);
