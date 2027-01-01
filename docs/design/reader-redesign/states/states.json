@@ -59011,6 +59011,11 @@
      "shows": "The converted document and its quiz used the earlier flat sheet.",
      "build": "“the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller.",
      "rule": "Anders, 21 Dec 2026"
+    },
+    {
+     "shows": "The source line \"From your PDF · Plato, Symposium\" stands in the chapter's primer line's place: no \"Primer · Summary\" under an own PDF's chapter title",
+     "build": "\"Primer · Summary\" under the source line, as under every library and own chapter's title; the chapter head is 37px taller in the margin reader and the drawn initial and the text under it stand that much lower",
+     "rule": "rule 8.1 (Anders, 31 Dec 2026: \"in an imported book you don't get the primer and summary pills but you should\"; CLAUDE.md, own books feel like the Tinct library)"
     }
    ]
   },

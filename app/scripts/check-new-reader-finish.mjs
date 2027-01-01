@@ -130,9 +130,22 @@ try {
       assert(before[0] > 0 && before[1] > 65536 && before[3] === 'auto', 'long scroll with the last lines visible')
       const dialog = page.locator('dialog.nr-finished[open]')
       for (let pass = 0; pass < 2; pass++) {
+        // The two rollers stand about half a second (finishMotion.ts: they go when the roll has landed), so a
+        // query sent after the dialog is seen can come too late on a busy runner. The page records them as they
+        // are added, from before the click.
+        await page.evaluate(() => {
+          window.__nrRods = 0
+          const seen = new MutationObserver(records => {
+            for (const r of records) for (const n of r.addedNodes) if (n instanceof Element && n.matches('.nr-finish-rod')) window.__nrRods++
+          })
+          seen.observe(document.documentElement, { subtree: true, childList: true })
+          window.__nrRodsStop = () => seen.disconnect()
+        })
         await closeScroll.click()
         await dialog.waitFor()
-        if (!reduced) await dialog.locator('.nr-finish-rod').first().waitFor({ state: 'attached' })
+        if (!reduced) await page.waitForFunction(() => window.__nrRods >= 2, null, { timeout: 30000 })
+        await page.evaluate(() => window.__nrRodsStop())
+        if (reduced) assert.equal(await page.evaluate(() => window.__nrRods), 0, 'no rollers with reduced motion')
         await dialog.locator('.nr-finish-aperture').waitFor({ state: 'detached' })
         assert.equal(await dialog.locator('.nr-finish-roll').count(), 1)
         if (reduced) assert.equal(await dialog.evaluate(el => el.getAnimations({ subtree: true }).length), 0)
