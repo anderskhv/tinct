@@ -67,7 +67,7 @@ The legacy `App.tsx` reader was deleted on 2026-09-30; the live reader is `src/l
 
 ## Ask Anders first
 
-Deleting books or features; changing the reading UX paradigm (split pane, chat placement); database schema changes; spending money; new external dependencies; pricing or content strategy. UI-heavy features: show a faithful mockup before building.
+Deleting books or features; changing the reading UX paradigm (split pane, chat placement); database schema changes; spending money over $50 (smaller amounts never stop a task or a deploy: spend, then tell Anders; Anders, 1 Jan 2027); new external dependencies; pricing or content strategy. UI-heavy features: show a faithful mockup before building.
 
 ## Design preferences
 
