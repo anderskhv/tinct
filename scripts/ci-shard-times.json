@@ -1,5 +1,5 @@
 {
- "about": "Median minutes of each new-reader check step in verify (ci-shards.mjs packs the parts by these). Measured from the first attempts of 12 verify runs, 30-31 Dec 2026 (52766986580 to 52943236653). A step not listed counts defaultMinutes (the mean step takes 1.9). To refresh: the median of each step's minutes in recent verify runs (REST: actions/runs/<id>/jobs, the new-reader jobs' steps).",
+ "about": "Median minutes of each new-reader check step in verify (ci-shards.mjs packs the parts by these). Measured from the first attempts of 12 verify runs, 30-31 Dec 2026 (52766986580 to 52943236653). A step not listed counts defaultMinutes (the mean step takes 1.9). To refresh: the median of each step's minutes in recent verify runs (REST: actions/runs/<id>/jobs, the new-reader jobs' steps). Phone sheets on the keyboard: 2.7 scaled by its local run time after the Safari mode and own-PDF session were added (316 s against 167 s on the same build, 1 Jan 2027), until CI measures it.",
  "defaultMinutes": 2,
  "minutes": {
   "Package check, every reference resolves": 0,
@@ -113,7 +113,7 @@
   "An upright iPad centres the Scroll page, with note numbers beside it and cards over it": 3.4,
   "The phone's top bar puts the chapter first (7.1)": 1,
   "The phone's second round (lines per page, AI settings card, Contents path, a card after a follow-up)": 1.4,
-  "Phone sheets stand on the keyboard, their field in view, the page behind untouched (17.5)": 2.7,
+  "Phone sheets stand on the keyboard, their field in view, the page behind untouched (17.5)": 5.1,
   "Touch, access and the short phone (selection, hit areas, zoom, sideways menu, loading line, flicker)": 2,
   "Turning an iPad or a phone never leaves an empty book or a wrong page": 0.6,
   "The Character gallery only on books with characters (title page; phone, spread)": 0.7,

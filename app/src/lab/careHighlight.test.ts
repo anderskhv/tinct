@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CARE_INKS, CARE_INKS_NIGHT, careSeed, careStroke, careStrokeBox } from './careHighlight'
+import { CARE_INKS, CARE_INKS_NIGHT, careSeed, careStroke, careStrokeBox, careStrokeId } from './careHighlight'
 
 /** The two ends of the stroke's band: [top x, bottom x] at the start and at the end. */
 function ends(svg: string): { start: [number, number]; end: [number, number] } {
@@ -86,10 +86,12 @@ describe('careful-hand strokes', () => {
   })
 
   it('uses the ink it is given, with unique ids per stroke', () => {
-    const one = careStroke(100, 22, CARE_INKS_NIGHT.sage, 7, true, false), two = careStroke(100, 22, CARE_INKS_NIGHT.sage, 7, true, false)
+    // Ids are unique per stroke the reader names (passage, highlight, fragment), not per call: the same stroke drawn
+    // again is the same markup (1 Jan 2027, the 3D book's blink; see 'stroke ids' below).
+    const one = careStroke(100, 22, CARE_INKS_NIGHT.sage, 7, true, false, false, 'p|hl-1|0'), two = careStroke(100, 22, CARE_INKS_NIGHT.sage, 7, true, false, false, 'p|hl-1|1')
     expect(one).toContain('stop-color="rgb(90,235,70)"')
     expect(one).toContain(`stop-opacity="${CARE_INKS_NIGHT.sage.a}"`)
-    expect(/id="(tch\d+)"/.exec(one)![1]).not.toBe(/id="(tch\d+)"/.exec(two)![1])
+    expect(/id="(tch[\w-]+)"/.exec(one)![1]).not.toBe(/id="(tch[\w-]+)"/.exec(two)![1])
   })
 
   it('keeps every Night ink readable: Night text on the band at 4.5:1 or better', () => {
@@ -106,5 +108,22 @@ describe('careful-hand strokes', () => {
     const box = careStrokeBox({ left: 40, top: 10, bottom: 34, width: 120 }, 20)
     expect(box.left).toBe(32); expect(box.width).toBe(120)
     expect(box.height).toBeCloseTo(23.6, 9); expect(box.top).toBeCloseTo(22 - 11.8 - 2 + 0.8, 9)
+  })
+})
+
+describe('stroke ids (the 3D book prints a page by its markup, 1 Jan 2027)', () => {
+  it('draws the same stroke with the same markup every time, ids and all', () => {
+    const draw = () => careStroke(300, 22, CARE_INKS.warm, careSeed('hl-1', 0), true, true, 'saved', 'passage|hl-1|0')
+    expect(draw()).toBe(draw())
+    const plain = () => careStroke(300, 22, CARE_INKS.warm, careSeed('hl-1', 0), true, true)
+    expect(plain()).toBe(plain())
+  })
+  it('names each fragment and passage with an id of its own', () => {
+    const idOf = (svg: string) => svg.match(/<filter id="([^"]+)"/)![1]
+    const seed = careSeed('hl-1', 0)
+    const ids = ['a|hl-1|0', 'a|hl-1|1', 'b|hl-1|0', 'a|hl-2|0'].map(key => idOf(careStroke(300, 22, CARE_INKS.warm, seed, true, true, true, key)))
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids.every(id => /^[A-Za-z][\w-]*$/.test(id))).toBe(true)
+    expect(careStrokeId('a|hl-1|0')).toBe(ids[0])
   })
 })

@@ -15,7 +15,7 @@ vi.mock('./companion/marginRoutes', async importOriginal => {
   return { ...real, factcheckDocFirst: () => true }
 })
 import { createAllowanceGate } from './worker/lib/aiAllowance'
-import { handleChat, marginFailureCause } from './worker/routes/chat'
+import { handleChat, marginFailureCause, marginStopError } from './worker/routes/chat'
 
 const userId = '11111111-1111-4111-8111-111111111111'
 const reader = async () => ({ id: userId, email: 'reader@example.com' })
@@ -232,5 +232,15 @@ describe('the cached prefix is read on the second request in a document', () => 
       { event: 'anthropic_cache_usage', route: 'chat', margin_intent: 'explain', model: MARGIN_HAIKU_MODEL, input_tokens: 30, output_tokens: 5, cache_creation_input_tokens: 4_200, cache_read_input_tokens: 0 },
       { event: 'anthropic_cache_usage', route: 'chat_stream_start', margin_intent: 'simplify', model: MARGIN_HAIKU_MODEL, input_tokens: 25, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 4_200 },
     ])
+  })
+})
+
+describe('a margin answer that is not a whole answer (1 Jan 2027)', () => {
+  it('names a strict tool call that missed its schema, beside a refusal and a cut-off answer', () => {
+    expect(marginStopError('refusal')).toBe('refusal')
+    expect(marginStopError('max_tokens')).toBe('cut_off')
+    expect(marginStopError('schema_enforcement_failed')).toBe('schema_failed')
+    expect(marginStopError('end_turn')).toBeNull()
+    expect(marginStopError('tool_use')).toBeNull()
   })
 })

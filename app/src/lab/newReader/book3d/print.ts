@@ -7,9 +7,8 @@ export interface Sign { el: HTMLElement; x: number; y: number }
 export interface PageBox { left: number; top: number; width: number; height: number }
 
 const strokes = new Map<string, HTMLImageElement>()
-/** A highlight or underline is the reader's own drawing (careHighlight.ts, marks.ts): drawn as it is, once decoded. */
-function strokeOf(svg: SVGElement, late: () => void): HTMLImageElement | null {
-  const markup = svg.outerHTML
+/** The picture of one drawing, made once: by its markup, which is the same each time the same stroke is drawn (careStrokeId). */
+function imageOf(markup: string): HTMLImageElement {
   let img = strokes.get(markup)
   if (!img) {
     if (strokes.size > 400) strokes.clear()
@@ -17,10 +16,30 @@ function strokeOf(svg: SVGElement, late: () => void): HTMLImageElement | null {
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup.includes('xmlns=') ? markup : markup.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'))}`
     strokes.set(markup, img)
   }
+  return img
+}
+/** Decoded, or known never to be (a broken one is drawn without, as it always was). */
+const done = (img: HTMLImageElement) => img.complete
+/** A highlight or underline is the reader's own drawing (careHighlight.ts, marks.ts): drawn as it is, once decoded. */
+function strokeOf(svg: SVGElement, late: () => void): HTMLImageElement | null {
+  const img = imageOf(svg.outerHTML)
   if (img.complete && img.naturalWidth > 0) return img
-  img.addEventListener('load', late, { once: true }) // every page that asked is told: a leaf and the page under it may wait for the same one
+  missing++
+  if (!img.complete) img.addEventListener('load', late, { once: true }) // every page that asked is told: a leaf and the page under it may wait for the same one
   return null
 }
+/** The strokes a page is to be printed with: those the reader shows, not the selection's first pass (marks). */
+const inkOf = (root: Element) => [...root.querySelectorAll<HTMLElement>('.lab-highlight-stroke')].filter(layer => layer.dataset.highlightId !== 'nr-first-pass').flatMap(layer => { const svg = layer.querySelector('svg'); return svg ? [svg] : [] })
+/**
+ * Whether every stroke under `roots` can be drawn now. If not, they are decoded, and the promise says when they are
+ * (or have failed): a page printed before then would be seen without its ink for a moment (the blink, 1 Jan 2027).
+ */
+export function inkReady(roots: readonly Element[]): Promise<void> | null {
+  const waiting = roots.flatMap(inkOf).map(svg => imageOf(svg.outerHTML)).filter(img => !done(img))
+  if (!waiting.length) return null
+  return Promise.all(waiting.map(img => img.decode().catch(() => {}))).then(() => {})
+}
+let missing = 0
 
 /** At night the reader turns a formula's dark ink light with a filter (lab.css), which Safari's canvas does not have: the same, by hand. */
 function inverted(from: CanvasImageSource, width: number, height: number) {
@@ -36,8 +55,12 @@ const SKIP = 'script, style, .lab-visually-hidden, .lab-page-measure'
 const range = document.createRange()
 const SPACES = 'letterSpacing' in CanvasRenderingContext2D.prototype, CAPS = 'fontVariantCaps' in CanvasRenderingContext2D.prototype
 
-/** Paints what stands under `roots` on the page `box` at `k` device pixels to the pixel. `late`: a drawing came in after. */
-export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], box: PageBox, k: number, { night, ground, late, signs = [] }: { night: boolean; ground: string; late: () => void; signs?: readonly Sign[] }) {
+/**
+ * Paints what stands under `roots` on the page `box` at `k` device pixels to the pixel. `late`: a drawing came in after.
+ * Returns how many drawings were not there yet (they come with `late`).
+ */
+export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], box: PageBox, k: number, { night, ground, late, signs = [] }: { night: boolean; ground: string; late: () => void; signs?: readonly Sign[] }): number {
+  missing = 0
   canvas.width = Math.round(box.width * k); canvas.height = Math.round(box.height * k)
   const x = canvas.getContext('2d', { alpha: false })!
   x.setTransform(canvas.width / box.width, 0, 0, canvas.height / box.height, 0, 0)
@@ -142,7 +165,7 @@ export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], 
     if (style.display === 'none' || style.visibility === 'hidden') return
     if (el.matches('.lab-highlight-stroke, .lab-highlight-fill, .lab-highlight-seam')) return
     if (el instanceof HTMLImageElement || el instanceof HTMLCanvasElement) {
-      if (el instanceof HTMLImageElement ? !el.complete || !el.naturalWidth : !el.width) { if (!(el as HTMLImageElement).complete) el.addEventListener('load', late, { once: true }); return }
+      if (el instanceof HTMLImageElement ? !el.complete || !el.naturalWidth : !el.width) { if (!(el as HTMLImageElement).complete) { missing++; el.addEventListener('load', late, { once: true }) } return }
       const at = el.getBoundingClientRect()
       x.globalAlpha = alpha * Number(style.opacity)
       try { x.drawImage(style.filter.includes('invert') ? inverted(el, at.width * k, at.height * k) : el, at.left - box.left, at.top - box.top, at.width, at.height) } catch { /* not loaded */ }
@@ -157,7 +180,7 @@ export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], 
       if (mask) {
         let img = strokes.get(mask)
         if (!img) { img = new Image(); img.src = mask; strokes.set(mask, img) }
-        if (img.complete && img.naturalWidth) x.drawImage(img, left, top, b.width, b.width * img.naturalHeight / img.naturalWidth); else img.addEventListener('load', late, { once: true })
+        if (img.complete && img.naturalWidth) x.drawImage(img, left, top, b.width, b.width * img.naturalHeight / img.naturalWidth); else if (!img.complete) { missing++; img.addEventListener('load', late, { once: true }) }
         return
       }
       if (b.width && b.height && (!clear.test(style.backgroundColor) || parseFloat(style.borderTopWidth))) {
@@ -203,4 +226,5 @@ export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], 
     const img = w ? strokeOf(copy, late) : null
     if (img) x.drawImage(img, at - w / 2, y - h / 2, w, h)
   }
+  return missing
 }

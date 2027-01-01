@@ -6,7 +6,7 @@
  * companionRequest.ts. Pure: no browser or Worker APIs.
  *
  * Request rules both models follow (claude-api skill, Haiku 5.5 and Sonnet
- * 5.5 migration notes): effort set explicitly in `output_config` (Haiku 5.5
+ * 5.6 migration notes): effort set explicitly in `output_config` (Haiku 5.5
  * defaults to medium), no `budget_tokens` (a 400 on both), no sampling
  * parameters, no assistant prefill, and `stop_reason: "refusal"` handled
  * before the content is read. A reply that stops at `max_tokens` is cut off:
@@ -16,8 +16,9 @@
  * `thinking` field, so the model thinks adaptively. Haiku's short lookups turn
  * thinking off (`{type: "disabled"}`, allowed on Haiku 5.5 at effort high or
  * below): on 15 Oct 2026 adaptive thinking used up their bounds and left empty
- * cards. Sonnet 5.5 refuses `{type: "disabled"}` with a 400, so its routes
- * never set it.
+ * cards. The Sonnet model refuses `{type: "disabled"}` (and `between_tools`)
+ * with a 400, so its routes never set it. Its strict tools can end with
+ * `stop_reason: "schema_enforcement_failed"` (marginStopError: `schema_failed`).
  *
  * Thinking counts toward `max_tokens`, so a route that thinks has a bound well
  * above its answer's length in PROMPTS.md; a route billed by tokens used pays
@@ -26,7 +27,7 @@
 import type { CompanionEffort } from '../companionModel'
 
 export const MARGIN_HAIKU_MODEL = 'claude-haiku-5-5'
-export const MARGIN_SONNET_MODEL = 'claude-sonnet-5-5'
+export const MARGIN_SONNET_MODEL = 'claude-sonnet-5-6'
 
 /**
  * Every margin action. `primer` is the chapter action Before you start;
@@ -39,7 +40,7 @@ export type MarginRouteKey =
   | 'factcheck' | 'counterpoint' | 'quiz'
   | 'primer' | 'ask'
 
-/** Sent as the request's `thinking` field; Haiku 5.5 only (Sonnet 5.5 refuses it). */
+/** Sent as the request's `thinking` field; Haiku 5.5 only (the Sonnet model refuses it). */
 export type MarginThinking = { type: 'disabled' }
 
 export interface MarginRoute {

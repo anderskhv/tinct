@@ -59,11 +59,29 @@ import { supabaseInsertMinimal, type SupabaseEnv } from './supabase'
  *    cache write): up to 100K tokens $0.10 input / $0.50 output, above it
  *    $0.50 / $2.50; cache reads 0.1x input, 5-minute writes 1.25x.
  */
-export const AI_PRICING_VERSION = '2026-10-15'
+/*
+ * Version 2027-01-01 adds the upgraded reader models (claude-api skill's
+ * migration guide, cached 2027-01-01; re-check the live pricing page before any
+ * invoice):
+ *  - claude-sonnet-5-6 (the companion and the margin's Sonnet): $2/MTok input,
+ *    $10/MTok output, cache read $0.10 (0.05x input), 5-minute cache write
+ *    1.25x ($2.50).
+ *  - claude-haiku-5-5 now also serves the book reader's lookups, Catch me up,
+ *    text repair and the shelf classifier (same two rate cards as above).
+ * Every older key stays, so rows written before the upgrade reprice the same.
+ *  - Anthropic's server-side web search (Chat, behind CHAT_WEB_SEARCH): $10
+ *    per 1,000 searches ($0.01 each), billed per search whatever it returns,
+ *    plus the result tokens as ordinary input (claude-api skill: "web searches
+ *    at $10 per 1,000"). Counted from `usage.server_tool_use.web_search_requests`
+ *    and added to that call's row.
+ */
+export const AI_PRICING_VERSION = '2027-01-01'
 
 export interface AnthropicRates { inputPerMTok: number; outputPerMTok: number; cacheReadPerMTok: number; cacheWritePerMTok: number }
 
 const SONNET_5: AnthropicRates = { inputPerMTok: 2, outputPerMTok: 10, cacheReadPerMTok: 0.2, cacheWritePerMTok: 2.5 }
+/** Sonnet 5.6: Sonnet 5's prices except cache reads, at $0.10. */
+const SONNET_5_6: AnthropicRates = { inputPerMTok: 2, outputPerMTok: 10, cacheReadPerMTok: 0.1, cacheWritePerMTok: 2.5 }
 /** Haiku 4.5 list price ($1 / $5 per MTok); Catch me up's recaps. Not re-checked against the live pricing page. */
 const HAIKU_4_5: AnthropicRates = { inputPerMTok: 1, outputPerMTok: 5, cacheReadPerMTok: 0.1, cacheWritePerMTok: 1.25 }
 /** Haiku 5.5, prompts of up to HAIKU_5_5_LONG_PROMPT_TOKENS tokens; above that, HAIKU_5_5_LONG. */
@@ -77,12 +95,15 @@ export const AI_PRICING = {
     'claude-sonnet-5': SONNET_5,
     'claude-sonnet-5.5': SONNET_5,
     'claude-sonnet-5-5': SONNET_5,
+    'claude-sonnet-5-6': SONNET_5_6,
     'claude-haiku-5-5': HAIKU_5_5,
     'claude-haiku-4-5-20251001': HAIKU_4_5,
     'claude-haiku-4-5': HAIKU_4_5,
   } as Record<string, AnthropicRates>,
   /** Rates used for an Anthropic model this table does not name. */
   anthropicFallback: SONNET_5,
+  /** Anthropic's web search tool, per search (any model). */
+  anthropicWebSearchPerCall: 0.01,
   xai: {
     voicePerMinute: 0.08,
     ttsPerMChars: 15,
@@ -110,6 +131,8 @@ export interface AnthropicUsage {
   output_tokens?: number
   cache_creation_input_tokens?: number
   cache_read_input_tokens?: number
+  /** Server tools the call ran (Anthropic's web search), each billed on its own. */
+  server_tool_use?: { web_search_requests?: number }
 }
 
 const round5 = (value: number) => Math.round(value * 100_000) / 100_000
@@ -131,7 +154,12 @@ export function anthropicCostUsd(model: string, usage: AnthropicUsage): number {
     + count(usage.output_tokens) * rates.outputPerMTok
     + count(usage.cache_read_input_tokens) * rates.cacheReadPerMTok
     + count(usage.cache_creation_input_tokens) * rates.cacheWritePerMTok
-  ) / 1_000_000)
+  ) / 1_000_000 + anthropicWebSearches(usage) * AI_PRICING.anthropicWebSearchPerCall)
+}
+
+/** How many web searches one call ran (billed per search). */
+export function anthropicWebSearches(usage: AnthropicUsage | null | undefined): number {
+  return count(usage?.server_tool_use?.web_search_requests)
 }
 
 export function talkCostUsd(seconds: number): number {

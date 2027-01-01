@@ -197,7 +197,8 @@ describe('POST /api/lab-recap', () => {
     const [payload] = fetchAnthropic.mock.calls[0] as unknown as [Record<string, unknown>, string]
     expect(payload.model).toBe(RECAP_FAST_MODEL)
     expect(payload.max_tokens).toBe(RECAP_BRIEF_MAX_TOKENS)
-    expect(payload).not.toHaveProperty('output_config')
+    // The small model (1 Jan 2027): effort low, thinking off, the entry tool named.
+    expect(payload).toMatchObject({ output_config: { effort: 'low' }, thinking: { type: 'disabled' }, tool_choice: { type: 'tool', name: 'write_entry' } })
     expect(String(payload.system)).toMatch(/at most 40 words/)
     expect(String(payload.system)).toMatch(/Do not go beyond it/)
     await Promise.all(pending)

@@ -7,7 +7,7 @@
  * own), own EPUBs with and without a subtitle and author, a pasted text and an article, on the two-page book, Scroll,
  * the tablet both ways and the phone: the order down the page, the room between the lines as in a library chapter,
  * nothing over anything else, the open Primer under its own link, a mark on an author line, the place kept over a reload,
- * and a library chapter for comparison.
+ * and a library chapter for comparison. Every book, own PDFs included, has its chapter's own Primer and Summary too.
  *   READER_ENGINES=chromium,webkit NEW_READER_DIST=<dir> node scripts/check-new-reader-own-title-line.mjs [--only <surface>] [--book <name>] [--out <dir>]
  */
 import fs from 'node:fs'
@@ -131,6 +131,9 @@ for (const engine of (process.env.READER_ENGINES || 'chromium,webkit').split(','
       const order = [now.unit, now.title === now.unit || now.title?.text === now.unit?.text ? null : now.title, now.author, ...credits, now.chapterLine, now.wholeLine, body].filter(Boolean)
       const apart = order.every((part, i) => !i || part.top >= order[i - 1].foot - 8)
       say(order.length >= 3 && apart && order.every(part => part.left >= 0 && part.right <= now.width + 1), label + ': title, author lines, Primer and Summary, text, one under the other', order.map(part => [part.text, Math.round(part.top), Math.round(part.foot)]))
+      // Every chapter's own Primer and Summary under its title, as a library chapter has them; an own PDF's source line
+      // took their place until 31 Dec 2026 (Anders: "in an imported book you don't get the primer and summary pills").
+      say(!!now.chapterLine, label + ': the chapter\'s own Primer and Summary stand under its title', { chapterLine: now.chapterLine, author: now.author })
       if (book.kind !== 'library') say(!!now.wholeLine && (book.name.endsWith('post') || book.name.endsWith('older') || book.name === 'epub-credits' ? credits.length > 0 : credits.length === 0), label + ': the whole book\'s line is there, and the author lines are the title\'s', { whole: now.wholeLine, kinds: now.lines.slice(0, 5).map(line => line.kind) })
       const aid = now.chapterLine ?? now.wholeLine, above = order[order.indexOf(aid) - 1], last = now.wholeLine ?? now.chapterLine
       console.log('     ' + label + ': room above ' + Math.round(aid.top - above.foot) + ', below ' + Math.round(body.top - last.foot))

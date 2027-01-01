@@ -6,7 +6,7 @@
  * Pure: no browser or Worker APIs.
  */
 import { BOOK_CONTEXTUAL_LOOKUP_PROMPT } from '../components/reader/contextualLookup'
-import { COMPANION_EFFORT_TYPED, COMPANION_EFFORT_VOICE, COMPANION_MODEL, type CompanionEffort } from '../companionModel'
+import { COMPANION_EFFORT_TYPED, COMPANION_EFFORT_VOICE, COMPANION_MODEL, RECAP_FAST_MODEL, type CompanionEffort } from '../companionModel'
 import { libraryAssistantSystem, type LibraryCatalogue, type LibraryShelf } from '../lab/libraryLibrarian'
 import type { ChapterChatAction } from '../types'
 import { parseAuthorship } from './authorship'
@@ -56,7 +56,7 @@ export type CompanionIntent =
 export type PassageIntent = 'simplify' | 'factcheck' | 'counterpoint' | 'quiz' | 'related'
 export const PASSAGE_INTENTS: ReadonlySet<CompanionIntent> = new Set<CompanionIntent>(['simplify', 'factcheck', 'counterpoint', 'quiz', 'related'])
 
-/** Answered by COMPANION_LOOKUP_MODEL (which takes no effort setting); everything else by COMPANION_MODEL. */
+/** Answered by COMPANION_LOOKUP_MODEL (COMPANION_LOOKUP_EFFORT, thinking off); everything else by COMPANION_MODEL. */
 // quiz_check left the lookup model on 20 Oct 2026 (Anders): marked on the companion model, with thinking.
 export const COMPANION_LOOKUP_INTENTS: ReadonlySet<CompanionIntent> = new Set<CompanionIntent>(['explain', 'define', 'simplify', 'define_sense'])
 
@@ -260,7 +260,14 @@ function companionAiLines(request: CompanionRequest): string[] {
 export const COMPANION_NEARBY_PARAGRAPHS = 3
 
 /** Explain and Define are short, single-turn answers: the smaller model serves them. */
-export const COMPANION_LOOKUP_MODEL = 'claude-haiku-4-5'
+export const COMPANION_LOOKUP_MODEL = RECAP_FAST_MODEL
+
+/**
+ * The lookups' request shape (1 Jan 2027, with the small model's upgrade): effort low and thinking off, so the
+ * bound is all answer and the reply starts at once, as before the upgrade (the old small model never thought).
+ */
+export const COMPANION_LOOKUP_EFFORT: CompanionEffort = 'low'
+export const COMPANION_LOOKUP_THINKING = Object.freeze({ type: 'disabled' as const })
 
 export const COMPANION_INTENT_EFFORT: Readonly<Record<CompanionIntent, CompanionEffort>> = Object.freeze({
   ask: COMPANION_EFFORT_TYPED,
@@ -269,7 +276,7 @@ export const COMPANION_INTENT_EFFORT: Readonly<Record<CompanionIntent, Companion
   chapter: COMPANION_EFFORT_TYPED,
   // Short recommendations from a supplied list: start answering sooner.
   library: COMPANION_EFFORT_VOICE,
-  // The lookup-model intents send no effort (Haiku takes none); listed for completeness.
+  // The lookup-model intents send COMPANION_LOOKUP_EFFORT instead; listed for completeness.
   simplify: COMPANION_EFFORT_VOICE,
   define_sense: COMPANION_EFFORT_VOICE,
   quiz_check: COMPANION_EFFORT_VOICE,
