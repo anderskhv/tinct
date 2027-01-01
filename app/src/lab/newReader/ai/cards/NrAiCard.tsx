@@ -37,7 +37,7 @@ import { nrAllowanceUsedUp } from '../states/allowanceModel'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { NrCardKind, NrCardPlacement } from '../seam'
 import { oppositePlace, slipWidth, onSlip } from './slip'
-import { NR_ANSWER_ROOM, NR_CARD_GAP, nrNumberPlace, nrPagePlace, nrPassageTip, nrSlipWidth, type NrRect } from './placement'
+import { NR_ANSWER_ROOM, NR_ARROW_HALF, NR_CARD_GAP, nrNumberPlace, nrPagePlace, nrPassageTip, nrSlipWidth, type NrRect } from './placement'
 import { nrCaretToEnd } from './NrAskField'
 import { NrCardQuiet, nrWaitBegin, nrWaitControl } from './nrWaitMark'
 import { NrStars } from '../states/NrWait'
@@ -94,6 +94,10 @@ export interface NrCardAnchor {
   /** On the phone held sideways, a saved card opened from its margin number: that number, when it is drawn (F027). The
    *  card comes out of the number, beside its passage (nrNumberPlace). Null elsewhere: the card hangs on its passage. */
   fromNumber?: () => Element | null
+  /** The card takes the place of the selection bar's Ask field that had grown into a card (Anders, 1 Jan 2027, mockup
+   *  "Big ask becomes a card": "the answer arrives in the same card"): its left edge, and its top when it stood under
+   *  the passage or its foot when it stood over it. On a page only; in the notes column the card goes to its line. */
+  from?: () => { left: number; top: number; bottom: number; below: boolean } | null
   /** In the notes column, when the line is not on screen: the card stands at the column's foot instead of closing
    *  (catch me up at a place scrolled past its chapter's head, F182). */
   columnFoot?: boolean
@@ -129,6 +133,8 @@ export interface NrAiCardProps {
    * the question is asked (F283: the question, then the used-up block, no field). */
   askFirst?: boolean
   answerSheet?: boolean
+  /** Define's small pop-up under its word in Scroll (the approved mockup, 1 Jan 2027): its own measure of type. */
+  pop?: boolean
   /** How many questions the reader has asked in the card: a new one is brought into view in a card that scrolls (the
    *  reader's own send; an answer arriving never scrolls the card). */
   asked?: number
@@ -152,7 +158,7 @@ export interface NrAiCardProps {
 const GROW = { duration: 420, easing: 'cubic-bezier(.45, 0, .2, 1)' }
 const stillMotion = () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-eink') === 'true')
 
-type Place = { left: number; top: number; width?: number; side?: 'below' | 'above'; arrow?: number; max?: number; scroll?: boolean; line?: number; fit?: number; thread?: { side: 'left' | 'right'; y: number; reach: number } }
+type Place = { left: number; top: number; width?: number; side?: 'below' | 'above'; arrow?: number; max?: number; scroll?: boolean; line?: number; fit?: number; /** It stands where the Ask field's card stood (anchor.from). */ stood?: boolean; thread?: { side: 'left' | 'right'; y: number; reach: number } }
 
 /** The lowest y a card on the page may rise to: under the top bar (or the window's top when the bar is hidden). */
 function pageTop(): number {
@@ -189,7 +195,7 @@ function lineBoxes(element: Element): { first: NrRect; last: NrRect } | null {
   return { first: row(top, 'top'), last: row(bottom, 'bottom') }
 }
 
-export function NrAiCard({ answerSheet = false, kind, placement: surface, label, mark = true, bare = false, anchor, width: drawn = 400, onClose, minimise = false, children, lead, field, after, account = null, askFirst = false, asked = 0, waiting = false, hold, loading = false, onShown, onRemove }: NrAiCardProps) {
+export function NrAiCard({ answerSheet = false, kind, placement: surface, label, mark = true, bare = false, anchor, width: drawn = 400, onClose, minimise = false, children, lead, field, after, account = null, askFirst = false, asked = 0, waiting = false, hold, loading = false, onShown, onRemove, pop = false }: NrAiCardProps) {
   const centredScroll = surface === 'scroll-page'
   const placement = centredScroll ? 'page' : surface
   // The 3D book's cards (slip.ts); nowhere else, where nothing below changes.
@@ -378,6 +384,26 @@ export function NrAiCard({ answerSheet = false, kind, placement: surface, label,
     const head = Math.max(pageTop(), room ? room.top + NR_CARD_GAP : bookBox?.top ?? 0)
     // Its height as it would stand: the room it is given is set below.
     const natural = card.classList.contains('is-submitted') && card.closest('[data-nr-layout="spread"]') ? PAGE_ROOM : naturalHeight(card)
+    const stood = anchor?.from?.()
+    // Under the passage it grows down from the field's top edge; over it, up from the field's foot. Never past the
+    // window: then the answer scrolls inside it. Where that leaves no room to read an answer in, the card is placed
+    // by the passage as any other (below).
+    const stoodRoom = stood ? (stood.below ? window.innerHeight - NR_CARD_GAP / 2 - stood.top : stood.bottom - Math.max(pageTop(), NR_CARD_GAP)) : 0
+    if (stood && stoodRoom >= NR_ANSWER_ROOM) {
+      const side = stood.below ? 'below' as const : 'above' as const
+      const left = Math.max(NR_CARD_GAP, Math.min(stood.left, window.innerWidth - width - NR_CARD_GAP))
+      const most = stoodRoom
+      const max = most
+      const visible = Math.min(max, natural)
+      const top = side === 'below' ? Math.min(stood.top, window.innerHeight - NR_CARD_GAP / 2 - visible) : Math.max(pageTop(), stood.bottom - visible)
+      const edge = side === 'above' ? lines.first : lines.last
+      const arrow = Math.min(width - 3 * NR_ARROW_HALF, Math.max(NR_ARROW_HALF, edge.left + 24 - left - NR_ARROW_HALF))
+      opened.current = { ...opened.current, side }
+      const next: Place = { left, top, side, arrow, max: natural > max ? max : undefined, stood: true }
+      anchor?.onPlaced?.(side)
+      setPlace(current => current && Math.abs(current.left - next.left) < .25 && Math.abs(current.top - next.top) < .25 && current.side === next.side && Math.abs((current.arrow ?? 0) - (next.arrow ?? 0)) < .25 && current.max === next.max && current.stood ? current : next)
+      return
+    }
     // On the page opposite: an answer too long for the room by its words, seen as the card first stands.
     if (slip && bookBox && !held && kind !== 'define' && opened.current?.opposite === undefined) {
       const under = foot - lines.last.bottom - NR_CARD_GAP, over = lines.first.top - NR_CARD_GAP - head
@@ -710,8 +736,8 @@ export function NrAiCard({ answerSheet = false, kind, placement: surface, label,
   const cardBox = <div
     ref={ref}
     {...(held ? { className: 'nr-card-holder', 'data-testid': 'nr-card-holder', 'aria-hidden': true } : {
-      className: `nr-card is-${placement}${kind === 'ask' && asked && (placement === 'page' || placement === 'column') ? ' is-submitted' : ''}${folded ? ' is-folded' : ''}`,
-      'data-testid': 'nr-card', 'data-kind': kind, 'data-answer-sheet': answerSheet ? kind === 'define' ? 'short' : 'tall' : undefined, 'data-side': place?.side, 'data-slip': slip ? '' : undefined, role: 'dialog', 'aria-label': label,
+      className: `nr-card is-${placement}${kind === 'ask' && asked && (placement === 'page' || placement === 'column') ? ' is-submitted' : ''}${folded ? ' is-folded' : ''}${pop ? ' is-pop' : ''}`,
+      'data-testid': 'nr-card', 'data-kind': kind, 'data-answer-sheet': answerSheet ? kind === 'define' ? 'short' : 'tall' : undefined, 'data-side': place?.side, 'data-stood': place?.stood ? '' : undefined, 'data-slip': slip ? '' : undefined, role: 'dialog', 'aria-label': label,
       ...(anchored ? { 'data-compare': 'anchored', 'data-anchor': anchor!.id, ...(place?.side === 'below' ? { 'data-anchor-line': 'last' } : {}) } : {}),
     })}
     style={style}

@@ -280,6 +280,79 @@
   -webkit-user-select: text;
   user-select: text;
 }
+/* A question past one line: the slim field becomes an Ask card in place (Anders, 1 Jan 2027, approved mockup "Big ask
+   becomes a card"; it was a plain glass box that grew). The same field and caret: only the box around it changes, to
+   the paper a card is cut from, with the card's ×, its label at the foot and a ruled line to write on. It grows a line
+   at a time from the edge that faces the passage, to eight lines, then scrolls inside (NrAskField maxLines). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask] :is(.nr-sel-ask-arrow, .nr-sel-ask-label, .nr-sel-ask-x) { display: none; }
+/* (.lab three times: over the 3D book's glass bar, book3d.css.) */
+[data-new-reader="1"] .lab.lab.lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask].is-card {
+  --nr-big-ask: var(--nr-paper-lift, var(--nr-card));
+  display: block;
+  padding: 4px 38px 32px 26px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--nr-paper-grain, none) 0 0/512px 512px, var(--nr-big-ask);
+  background-blend-mode: multiply;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  filter: drop-shadow(0 1px 2px #1c140f36) drop-shadow(0 7px 12px #1c140f38);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask].is-card .nr-ask { position: static; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask].is-card textarea.nr-ask-input {
+  min-height: 40px;
+  padding: 10.5px 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--nr-field-line);
+  border-radius: 0;
+  background: none;
+  scrollbar-width: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask].is-card textarea.nr-ask-input:focus-visible { border-color: transparent; border-bottom-color: var(--nr-accent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask].is-card .nr-ask-buttons { top: auto; bottom: 5px; right: 9px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask].is-card .nr-sel-ask-label {
+  display: block;
+  position: absolute;
+  left: 26px;
+  bottom: 10px;
+  font: italic 400 13px/1 var(--nr-font-book);
+  color: var(--nr-meta);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask].is-card button.nr-sel-ask-x {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  font: 400 20px/1 var(--nr-font-ui);
+  color: var(--nr-meta);
+  opacity: .62;
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask].is-card button.nr-sel-ask-x:is(:hover, :focus-visible) { opacity: 1; }
+/* The point on the passage: part of the same sheet, on the edge that faces the passage. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask].is-card .nr-sel-ask-arrow {
+  display: block;
+  position: absolute;
+  left: var(--nr-arrow-x, 40px);
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: var(--nr-paper-grain, none) 0 0/512px 512px, var(--nr-big-ask);
+  background-blend-mode: multiply;
+  transform: rotate(45deg);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask].is-card.is-below .nr-sel-ask-arrow { top: -6px; bottom: auto; clip-path: polygon(0 0, 100% 0, 0 100%); }
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask].is-card { filter: none; border: 1px solid #000; }
+/* A question an Ask card opens with reads apart from its answer: a rule at its left (the same mockup). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card[data-kind="ask"] .nr-card-question { margin-bottom: 8px; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--nr-meta) 35%, transparent); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-head[data-draggable] { cursor: grab; }
 
 /* ── The margin reader's notes column, owner feedback 18 Dec 2026 ────────────────────────────────────────────────────

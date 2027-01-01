@@ -109,7 +109,7 @@ export interface SelectionPopupProps {
   /** One in-card persistence status for a shared contextual answer. */
   saveError?: boolean
   /** The new reader's switch is on (newReaderMarkingSeam.ts): its bar, with Share as image for any selection. */
-  newReaderBar?: { onShare?: () => void; onNote?: () => void; ownPdf?: boolean; slimAsk?: { start: (seed: string) => void; field: () => ReactNode } }
+  newReaderBar?: { onShare?: () => void; onNote?: () => void; ownPdf?: boolean; slimAsk?: { start: (seed: string) => void; field: (box: () => { left: number; top: number; bottom: number; width: number; below: boolean; card: boolean; word: { left: number; top: number } | null } | null) => ReactNode; cardWidth?: () => number } }
 }
 
 /** A passage quoted in the note editor, cut at 120 characters with … (margin.js cut). */

@@ -72,6 +72,35 @@
 [data-new-reader="1"] .nr-card.is-sheet .nr-define-word { font-size: 20px; }
 [data-new-reader="1"] .nr-card.is-column .nr-define-word { color: var(--nr-ink-note); }
 /* The part of speech beside the headword, smaller and in the quiet ink (Anders, 1 Jan 2027): "bdellium · Noun". */
+/* Define's pop-up under its word in Scroll (the approved mockup, 1 Jan 2027): the word a little larger, its meaning at 17/1.45. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-pop .nr-define-word { margin-bottom: 4px; font-size: 21px; line-height: 1.2; }
+/* The question a Define was asked, in the card it becomes: a rule at its left, as the mockup draws it. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card[data-kind="define"] .nr-card-question { margin-bottom: 8px; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--nr-meta) 35%, transparent); }
+/* The pop-up is a slip of the book's paper laid on the sheet, as a card on a page of the book is (the rules above for
+   the spread): square corners, a hairline edge, a low shadow, and a ruled line to write on. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-page.is-pop {
+  --nr-slip: var(--nr-paper-lift, var(--nr-paper));
+  --nr-slip-edge: rgba(32,26,19,.17);
+  --nr-card: var(--nr-slip);
+  padding: 16px 20px 14px;
+  border-radius: 1px;
+  background: var(--nr-slip);
+  box-shadow: 0 0 0 1px var(--nr-slip-edge), 0 1px 2px rgba(40,30,15,.1), 0 9px 22px rgba(40,30,15,.15);
+}
+[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-card.is-page.is-pop {
+  --nr-slip-edge: rgba(255,255,255,.1);
+  box-shadow: 0 0 0 1px var(--nr-slip-edge), 0 1px 2px rgba(0,0,0,.3), 0 9px 22px rgba(0,0,0,.42);
+}
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-card.is-page.is-pop { --nr-slip-edge: #000; background: var(--nr-paper); box-shadow: 0 0 0 1px #000; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-page.is-pop > .nr-card-arrow { --nr-arrow-line: var(--nr-slip-edge); background: var(--nr-slip); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-page.is-pop textarea.nr-ask-input { padding-left: 1px; border: 0; border-bottom: 1px solid var(--nr-field-line); border-radius: 0; background: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-page.is-pop .nr-ask:not(.is-big) .nr-ask-buttons { right: 4px; }
+/* In Scroll the part of speech is set as the mockup sets it, in the pop-up and in the card it becomes: "noun", italic, no point before it. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card:is(.is-pop, .is-column[data-kind="define"]) .nr-define-pos { margin-left: 4px; font-style: italic; text-transform: lowercase; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card:is(.is-pop, .is-column[data-kind="define"]) .nr-define-pos > span[aria-hidden] { display: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-pop .nr-card-answer { font-size: 17px; line-height: 1.45; }
+/* On the 3D design the paper slip sets its own answer type (book3d.css): the pop-up keeps the mockup's there too. */
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.is-pop.is-pop.is-pop.is-pop.is-pop .nr-card-answer { font-size: 17px; line-height: 1.45; }
 [data-new-reader="1"] .nr-define-pos { font: 400 15px var(--nr-font-book); letter-spacing: 0; text-transform: none; color: var(--nr-meta); white-space: nowrap; }
 /* The follow-up field is slim (D4, Anders, 17 Dec 2026: "looks too big"; owner feedback 18 Dec 2026: "trim the ask a
    follow up and bring the icons on the menu closer together"): 30px tall (it was 36), its three icons 21px apart

@@ -40,7 +40,9 @@ export function NrSendIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>
 }
 
-export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTalk, placeholder, label, disabled = false, autoFocus = false, big = false, noTalk = false, textOnly = false, noSpellcheck = false }: NrAskFieldProps & {
+export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTalk, placeholder, label, disabled = false, autoFocus = false, big = false, noTalk = false, textOnly = false, noSpellcheck = false, maxLines }: NrAskFieldProps & {
+  /** How many lines the field grows to before it scrolls inside (the selection bar's Ask: eight, Anders, 1 Jan 2027). */
+  maxLines?: number
   /** No red spell-check underline: the selection bar's slim Ask line (Anders, 1 Jan 2027, S8). */
   noSpellcheck?: boolean
   /** The phone sheet's taller field (measurements.md "Ask field (big)"). */
@@ -64,8 +66,13 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
     if (!el) return
     el.style.height = 'auto'
     // border-box: the content's height plus the two 1px borders; CSS min-height keeps one line's height.
-    el.style.height = `${Math.min(120, el.scrollHeight + 2)}px`
-  }, [value, big]) // a field that stops being big (a guest's kept question, F277) is measured again
+    const style = maxLines ? getComputedStyle(el) : null
+    const most = style ? maxLines! * parseFloat(style.lineHeight) + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) + 2 : 120
+    const need = el.scrollHeight + 2
+    el.style.height = `${Math.min(most, need)}px`
+    // Past its most lines it scrolls inside, the caret kept in view by the browser.
+    if (maxLines) el.style.overflowY = need > most + 1 ? 'auto' : ''
+  }, [value, big, maxLines]) // a field that stops being big (a guest's kept question, F277) is measured again
   // The card it stands in may still be hidden while it finds its place: NrAiCard puts the caret here once it is shown
   // (data-nr-autofocus). Here for a field that is already visible.
   useLayoutEffect(() => {

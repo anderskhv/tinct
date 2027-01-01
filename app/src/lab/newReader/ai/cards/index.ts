@@ -2,6 +2,6 @@
 export { NrAiCard, type NrAiCardProps, type NrCardAnchor } from './NrAiCard'
 export { NrAskField, NrMicIcon, NrTalkIcon, NrSendIcon } from './NrAskField'
 export { NrChapterNotesCard, NrChapterNotesBody, useNrChapterNotes, type NrChapterNotesCardProps, type NrChapterNotesState } from './NrChapterNotesCard'
-export { nrPagePlace, NR_CARD_GAP, type NrRect, type NrPagePlace } from './placement'
+export { nrPagePlace, nrSlipWidth, NR_ASK_WIDTH, NR_CARD_GAP, type NrRect, type NrPagePlace } from './placement'
 export { NrPassageCard, NrCardStars, NrAnswer, NrInline, NrDefineBody, nrAnswerParts, nrDefineSenses, nrPassageCardWidth, useNrStream, type NrPassageKind, type NrPassageCardProps, type NrStreamState } from './NrPassageCard'
 export { NrCatchUpCard } from './NrCatchUpCard'

@@ -5,6 +5,10 @@
  * (SelectionPopup, `.selection-popup.is-dark`) with "•••" and ×; now it opens the new reader's Define card, drawn in
  * the same shell as Explain (NrAiCard): the same paper, radius, shadow, label row, body type and sheet behaviour.
  *
+ * Since 1 Jan 2027 (approved mockup "Define as a pop-up in Scroll") Define in Scroll on a desktop is a pop-up under
+ * its word while Explain stands in the margin: there the check holds the pop-up to paper of its own, a shadow and the
+ * same label row, not to the margin card's surface.
+ *
  * For Book and Dark, on the desktop (margin reader and spread) and the phone, the check opens an Explain card and a
  * Define card on the same page and asserts that the computed surface (background, radius, shadow, padding), label row
  * (family, size, style, colour; the label itself "Define"), body (family, size, line height, colour) and heading font
@@ -108,6 +112,7 @@ const read = (page, kind) => page.evaluate(kind => {
     body: css(answer, ['font-family', 'font-size', 'line-height', 'color']),
     heading: css(card.querySelector('.nr-define-word'), ['font-family']),
     senses: card.querySelectorAll('.nr-define-sense').length,
+    pop: card.classList.contains('is-pop'),
     close: !!card.querySelector('[data-testid="nr-card-close"]'),
     grab: !!card.querySelector('[data-testid="nr-card-grab"]'),
     legacy: document.querySelectorAll('.selection-popup, .popup-define').length,
@@ -149,9 +154,17 @@ for (const phone of [false, true]) for (const view of phone ? ['margin'] : ['mar
   if (OUT) await page.screenshot({ path: path.join(OUT, `${phone ? 'phone' : 'desktop-' + view}-${theme}-define.png`) })
   ok(`${name}: both cards open`, !!explain && !!define, { explain: !!explain, define: !!define })
   if (explain && define) {
+    if (!phone && view === 'margin') {
+      // In Scroll on a desktop Define is a pop-up under its word, while Explain stands in the margin (Anders, 1 Jan
+      // 2027, approved mockup "Define as a pop-up in Scroll"; check-new-reader-define-popup.mjs holds its measures).
+      // So its shell is the card's over the page, not the margin card's: paper of its own, a shadow, the label row.
+      ok(`${name}: Define is the pop-up under its word, on paper of its own with a shadow`, define.pop && !/rgba\(0, 0, 0, 0\)|transparent/.test(define.surface['background-color']) && define.surface['box-shadow'] !== 'none', { pop: define.pop, surface: define.surface })
+      ok(`${name}: the Define pop-up has a label row, "Define", in the Explain label's family`, define.label?.text === 'Define' && define.label['font-family'] === explain.label?.['font-family'], { explain: explain.label, define: define.label })
+    } else {
     ok(`${name}: the Define card's paper, radius, shadow and padding are the Explain card's`, !same('surface', explain.surface, define.surface).length, same('surface', explain.surface, define.surface))
     ok(`${name}: the Define card has a label row, "Define", in the Explain label's face`, define.label?.text === 'Define' && !same('label', explain.label && { ...explain.label, text: 'Define' }, define.label).length,
       { explain: explain.label, define: define.label })
+    }
     ok(`${name}: the body is set as Explain's (face, size, line height, colour)`, !same('body', explain.body, define.body).length, same('body', explain.body, define.body))
     ok(`${name}: the word is the heading, in the book face`, define.heading?.['font-family'] === explain.body['font-family'], { heading: define.heading, body: explain.body })
     ok(`${name}: it shows at least one numbered definition`, define.senses >= 1, define.senses)
