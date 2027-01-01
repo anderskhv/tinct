@@ -1,0 +1,873 @@
+diff --git a/app/src/lab/LabApp.tsx b/app/src/lab/LabApp.tsx
+index e5d6960c08..a4fdcb58cd 100644
+--- a/app/src/lab/LabApp.tsx
++++ b/app/src/lab/LabApp.tsx
+@@ -7940,6 +7940,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     if (direction) onPageTurn?.(direction)
+     return !!onPageTurn
+   }, [])
++  const nrBarTurn = useCallback(() => setReaderControlsVisible(visible => !visible), [])
+   const nrPhonePagedRef = useRef(false)
+   nrPhonePagedRef.current = nrPhonePaged
+   const nrNeighbour = useCallback((direction: 1 | -1) => nrNeighbourRef.current(direction), [])
+@@ -12958,7 +12959,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+             onChooseEdition={privateBook ? undefined : () => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
+             onRetry={() => { const failed = nrFailedChapterRef.current; setReaderLoadError(''); if (failed) void goToChapter(failed.number, failed.landing) }}
+             onBack={() => { nrFailedChapterRef.current = null; setReaderLoadError('') }} />}
+-          {nr && nrLayout === 'phone' && <nr.NrPageSlide key={book.bookId} print={nrPrintNotes} turn={pageTurn} holdChapter={nrPhoneChapterWait} chapter={book.chapterNumber} neighbour={nrNeighbour} onEdge={nrEdgeTurn} chapterTurn={nrPhoneChapterTurnRef.current?.chapter === book.chapterNumber ? nrPhoneChapterTurnRef.current.direction : null} />}
++          {nr && nrLayout === 'phone' && <nr.NrPageSlide key={book.bookId} print={nrPrintNotes} turn={pageTurn} holdChapter={nrPhoneChapterWait} chapter={book.chapterNumber} neighbour={nrNeighbour} onEdge={nrEdgeTurn} onBar={nrBarTurn} chapterTurn={nrPhoneChapterTurnRef.current?.chapter === book.chapterNumber ? nrPhoneChapterTurnRef.current.direction : null} />}
+         </div>
+         )}
+         {desktopVoiceOpen && !callMinimized && !nrChat && (
+@@ -13073,7 +13074,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+             // S6: a quiet line takes the progress text's place (R-154); the title pages and the phone's End have no foot.
+             // While the audio ribbon is up it takes the foot's place (rules 5.8, 7.3): the line is not drawn at all.
+             // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
+-            nrBarHidden || (nrEndShown && showPhoneChrome) || ((nrRibbonUp || nrTalkUp) && nrLayout !== 'spread') ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} onToggle={toggleReaderProgressMode}
++            nrBarHidden || (nrEndShown && showPhoneChrome) || ((nrRibbonUp || nrTalkUp) && nrLayout !== 'spread') ? null : <><nr.NrFoot phone={showPhoneChrome} numbers={nrFootNumbers} away={!readerControlsVisible} onToggle={toggleReaderProgressMode}
+               hidden={!footProgressLabel || (nrPhonePaged && enteredForwardRef.current === book.chapterNumber && !nrPageLaidOut && !nrPhoneChapterWait) || (ownPdf && showPhoneChrome && measuredPaging && nativeMeasuredContent !== readerParagraphs)} off={nrPhoneEditionWait || (fullscreen && !showPhoneChrome)}
+               extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? undefined} />
+               {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>
+diff --git a/app/src/lab/newReader/audio/NrPageSlide.tsx b/app/src/lab/newReader/audio/NrPageSlide.tsx
+index 7cb8886cd7..e24feb1dce 100644
+--- a/app/src/lab/newReader/audio/NrPageSlide.tsx
++++ b/app/src/lab/newReader/audio/NrPageSlide.tsx
+@@ -6,6 +6,8 @@ import { handSpeed, LAB_PAGE_LONG_PRESS_MS, labSwipePageDirection, labTapPageDir
+ import { buildFold, drawFold, foldTurns, foldUnder, FOLD_START, settleFold, type FoldAt, type FoldParts } from './pageFold'
+ import type { NrPaperPress } from '../marking/NrPaperNotes'
+ import { paperStock, warmPaper } from './slidePaper'
++import { phoneSheetOn } from '../core/phoneSheet'
++import { takeCurl, warmCurl, type Curl } from './pageCurl'
+ 
+ /**
+  * The page change on the phone and the one-pane layouts (spec/MOTION.md M-07). One slide for every source: key, tap,
+@@ -63,7 +65,7 @@ export interface NrNeighbour { page?: ReactNode;
+   here?: HTMLElement; picture?: HTMLElement;
+   /** The chapter it is in. */ chapter: number; /** Its numeral at the foot. */ foot: string | null; turn: () => void }
+ 
+-interface SlideProps { chapter?: number; /** What else is printed on a page (its notes' marks), for its picture. */ print?: (wrap: HTMLElement, chapter: number | undefined, top: number) => HTMLElement[]; neighbour?: (direction: 1 | -1) => NrNeighbour | null; /** Turn from the page's outer margin; false: the page takes no turns now. */ onEdge?: (direction: 1 | -1 | 0) => boolean; turn: NrSlideTurn | null; holdChapter?: boolean; /** The way a held page leaves once its chapter is there; null: a jump. */ chapterTurn?: NrSlideTurn['direction'] | null }
++interface SlideProps { chapter?: number; /** What else is printed on a page (its notes' marks), for its picture. */ print?: (wrap: HTMLElement, chapter: number | undefined, top: number) => HTMLElement[]; neighbour?: (direction: 1 | -1) => NrNeighbour | null; /** Turn from the page's outer margin; false: the page takes no turns now. */ /** The page's middle, or its foot, tapped where there is no word (core/phoneSheet.ts): the bar comes or goes. */ onBar?: () => void; onEdge?: (direction: 1 | -1 | 0) => boolean; turn: NrSlideTurn | null; holdChapter?: boolean; /** The way a held page leaves once its chapter is there; null: a jump. */ chapterTurn?: NrSlideTurn['direction'] | null }
+ interface HeldPage { hold: true; old: HTMLElement | null }
+ interface Snapshot { nonce: number; direction: NrSlideTurn['direction']; old: HTMLElement | null; fade: boolean }
+ 
+@@ -141,7 +143,7 @@ export class NrPageSlide extends Component<SlideProps> {
+   private layer: HTMLDivElement | null = null
+   /** React's own element; the layer is this one, or in the document one of its own (`lift`). */
+   private anchor: HTMLDivElement | null = null
+-  private running: Animation[] = []
++  private running: Array<Pick<Animation, 'finished' | 'cancel'>> = []
+   /** The turn whose new page is still to be copied (componentDidUpdate's microtask). */
+   private pending: number | null = null
+   /** The old page held over a chapter on its way. */
+@@ -161,7 +163,7 @@ export class NrPageSlide extends Component<SlideProps> {
+ 
+   state: { beside: { page: ReactNode; host: HTMLElement } | null } = { beside: null }
+ 
+-  componentDidMount() { if (this.layer) this.stopWarming = warmPaper(this.layer); this.listen(true) }
++  componentDidMount() { if (this.layer) this.stopWarming = warmPaper(this.layer); this.listen(true); window.setTimeout(() => { if (phoneSheetOn()) warmCurl() }, 600) }
+ 
+   /**
+    * With the paper behind Safari's bars (realism/NrPaperBleed.tsx) the sheets run under the bars, and only the document
+@@ -238,7 +240,7 @@ export class NrPageSlide extends Component<SlideProps> {
+   // ── Swipe to fold ──────────────────────────────────────────────────────────────────────────────────────────────────
+ 
+   private press: { id: number; x: number; y: number; at: number; word: boolean; margin: boolean; /** On the bar or the page number: a swipe there folds, a tap is theirs. */ edge: boolean; link: boolean; /** On the book's title pages: a tap is theirs. */ front: boolean; claimed?: boolean; target: EventTarget | null; trail: TrailPoint[] } | null = null
+-  private fold: { parts: FoldParts; direction: 1 | -1; at: FoldAt; from: number; chapter: number; turn: () => void; landing?: 'moving' | 'waiting'; turned?: boolean; home: number | undefined } | null = null
++  private fold: { parts: FoldParts | null; /** The page bent instead of folded (core/phoneSheet.ts). */ curl?: Curl; width: number; height: number; direction: 1 | -1; at: FoldAt; from: number; chapter: number; turn: () => void; landing?: 'moving' | 'waiting'; turned?: boolean; home: number | undefined } | null = null
+   private landTimer = 0
+   private calmTimer = 0
+   private surface: HTMLElement | null = null
+@@ -320,9 +322,9 @@ export class NrPageSlide extends Component<SlideProps> {
+     while (press.trail.length > 2 && event.timeStamp - press.trail[0].at > 90) press.trail.shift()
+     const fold = this.fold
+     if (!fold) return
+-    const { width, height } = fold.parts, travel = fold.direction > 0 ? Math.min(0, dx - fold.from) : Math.max(0, dx - fold.from)
++    const { width, height } = fold, travel = fold.direction > 0 ? Math.min(0, dx - fold.from) : Math.max(0, dx - fold.from)
+     fold.at = foldUnder(fold.direction, press.x, press.y - this.sheet().top, travel, dy, width, height)
+-    drawFold(fold.parts, fold.at)
++    if (fold.curl) fold.curl.draw(fold.at); else if (fold.parts) drawFold(fold.parts, fold.at)
+   }
+ 
+   private onUp = (event: PointerEvent) => {
+@@ -332,8 +334,10 @@ export class NrPageSlide extends Component<SlideProps> {
+     if (press.margin && !this.fold && event.type === 'pointerup') {
+       const dx = event.clientX - press.x, dy = event.clientY - press.y, still = Math.max(Math.abs(dx), Math.abs(dy)) <= 10
+       const direction = still ? !press.edge && event.timeStamp - press.at <= 500 ? labTapPageDirection(press.x, 0, window.innerWidth) : null : labSwipePageDirection(dx, dy)
++      const foot = press.edge && !!press.target?.closest('.nr-foot.is-phone.is-away')
+       this.press = null
+       if (direction) this.props.onEdge?.(direction)
++      else if (still && phoneSheetOn() && event.timeStamp - press.at <= 500 && (foot || !press.edge)) this.props.onBar?.()
+       return
+     }
+     // A touch claimed from Safari at the screen's edge has no click of its own.
+@@ -376,6 +380,13 @@ export class NrPageSlide extends Component<SlideProps> {
+     }
+     const here = beside.here ? this.frontSheet(beside.here, this.paper(0), box.top) : copyPage(wrap, this.paper(0), box.top, this.props.print?.(wrap, this.props.chapter, box.top))
+     if (!other || !here) { layer.replaceChildren(); return false }
++    const turned = { direction, at: { edge: direction > 0 ? width : -width, y: 0, tilt: 0 }, from: Math.sign(dx) * FOLD_START, chapter: beside.chapter, home: this.props.chapter, turn: beside.turn, width, height: box.height }
++    // The proposed page bends; the bar is no part of it. The title pages fold as they do.
++    if (phoneSheetOn() && !beside.here && !beside.picture) {
++      const root = layer.closest<HTMLElement>('.lab'), night = root?.dataset.theme === 'dark'
++      const curl = takeCurl(layer, direction > 0 ? here : other, direction > 0 ? other : here, this.paper(2).stock ?? null, night, root ? getComputedStyle(root).backgroundColor : '#000', width, box.height)
++      if (curl) { this.fold = { ...turned, parts: null, curl }; curl.draw(turned.at); this.calm(); return true }
++    }
+     if (!beside.here) this.printEdges(here, null, box.top)
+     if (!beside.picture) this.printEdges(other, beside, box.top)
+     // The way back to the library stands in the corner of both.
+@@ -389,7 +400,7 @@ export class NrPageSlide extends Component<SlideProps> {
+     const through = front.querySelector(':scope > :is(.lab-page-wrap, .nr-front)')?.cloneNode(true)
+     if (through) back.append(through)
+     const parts = buildFold(under, front, back, width, box.height)
+-    this.fold = { parts, direction, at: { edge: direction > 0 ? width : -width, y: 0, tilt: 0 }, from: Math.sign(dx) * FOLD_START, chapter: beside.chapter, home: this.props.chapter, turn: beside.turn }
++    this.fold = { ...turned, parts }
+     layer.append(parts.root)
+     this.calm()
+     for (const shade of layer.querySelectorAll('.nr-slide-fold')) shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SHADE_OUT_MS, fill: 'both' })
+@@ -431,19 +442,20 @@ export class NrPageSlide extends Component<SlideProps> {
+     this.press = null
+     const fold = this.fold
+     if (!fold || fold.landing) return
+-    const { width } = fold.parts, end = (fold.direction > 0) === turning ? -width : width
++    const { width } = fold, end = (fold.direction > 0) === turning ? -width : width
+     fold.landing = 'moving'; fold.turned = !turning
+     // Put back, the page it lands on is the one it was.
+     if (!turning && fold.home !== undefined) fold.chapter = fold.home
+-    const animations = settleFold(fold.parts, fold.at, end, turning)
++    const animations = fold.curl ? [fold.curl.settle(fold.at, end, turning)] : settleFold(fold.parts!, fold.at, end, turning)
+     this.running = animations
+-    if (turning) {
++    // The bend is drawn frame by frame: there the reader's work waits until the page is down.
++    if (turning && !fold.curl) {
+       // The turn itself once the page is on its way: the reader's work then never holds up its first frame.
+       const go = () => { if (this.fold === fold) this.goFold() }
+       if (document.hidden) go()
+       else { requestAnimationFrame(() => requestAnimationFrame(go)); window.setTimeout(go, 80) }
+     }
+-    Promise.all(animations.map(animation => animation.finished)).then(() => { if (this.fold === fold) { fold.landing = 'waiting'; this.landFold() } }, () => {})
++    Promise.all(animations.map(animation => animation.finished)).then(() => { if (this.fold === fold) { fold.landing = 'waiting'; if (fold.curl && !fold.turned) flushSync(() => this.goFold()); this.landFold() } }, () => {})
+     this.landTimer = window.setTimeout(() => { if (this.fold === fold) this.clear() }, LANDING_MS)
+   }
+ 
+@@ -568,6 +580,7 @@ export class NrPageSlide extends Component<SlideProps> {
+       for (const edge of this.edges(true)) edge.removeAttribute('data-nr-folding')
+       this.layer?.closest('.lab')?.removeAttribute('data-nr-front-fold')
+     }
++    this.fold?.curl?.drop()
+     this.fold = null
+     this.layer?.replaceChildren()
+     this.settleCalm()
+diff --git a/app/src/lab/newReader/audio/pageCurl.ts b/app/src/lab/newReader/audio/pageCurl.ts
+new file mode 100644
+index 0000000000..66b1b4da40
+--- /dev/null
++++ b/app/src/lab/newReader/audio/pageCurl.ts
+@@ -0,0 +1,174 @@
++/**
++ * The page under the finger, bent (core/phoneSheet.ts; proposal, 1 Jan 2027). pageFold.ts folds the paper flat on a crease; here
++ * it rolls over a soft cylinder that runs from the finger, as paper does. The same hand drives both: `FoldAt` says where
++ * the sheet's outer edge is and how it tilts, and nothing about what turns, when, or what a page holds is decided here.
++ *
++ * The two pages are painted once as the finger takes the page (book3d/print.ts: each word where the browser set it), and one
++ * small shader draws them, pixel by pixel, for each move. No 3D library. Where WebGL is not to be had, the fold stays.
++ */
++import { paintPage } from '../book3d/print'
++import type { FoldAt } from './pageFold'
++
++const VERT = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }'
++const FRAG = `
++precision highp float;
++uniform sampler2D front, under, stock;
++uniform vec2 size, pivot, n;   // the page, css px; a point of the line where the paper leaves the page; its way to the free edge
++uniform float R, k, night;     // the roll's radius; device pixels to the pixel; 1 in the dark theme
++vec3 paper(vec2 p) { return texture2D(stock, p / size).rgb; }
++vec3 page(sampler2D s, vec2 p) { return texture2D(s, p / size).rgb; }
++// How far inside the sheet, px (negative: outside).
++float within(vec2 p) { vec2 d = min(p, size - p); return min(d.x, d.y); }
++// Whole pages' tops and feet run off the screen: only the sides are edges one sees from a level roll.
++float outside(vec2 p) { vec2 d = max(-p, p - size); return length(max(d, 0.)); }
++void main() {
++  vec2 p = vec2(gl_FragCoord.x, 0.) / k; p.y = size.y - gl_FragCoord.y / k;
++  float u = dot(p - pivot, n), px = 1. / k;
++  // The page beneath, in the shadow of the roll and of the sheet over it.
++  vec3 c = page(under, p) * paper(p);
++  float deep = min(1., R / 22.);
++  float off = max(0., u - R);
++  c *= 1. - deep * (night > .5 ? .5 : .26) * exp(-off / 9.) - deep * (night > .5 ? .25 : .10) * exp(-off / 42.);
++  // The sheet where it still lies, or starts up the roll.
++  float s1 = u <= 0. ? u : u < R ? R * asin(u / R) : 1e5;
++  if (s1 < 1e4) {
++    vec2 q = p + n * (s1 - u);
++    float in1 = clamp(within(q) * k + .5, 0., 1.);
++    if (in1 > 0.) {
++      vec3 f = page(front, q) * paper(q);
++      // The roll stands over it: it darkens towards it, and under the flap's free edge.
++      float s3 = 3.14159 * R - u; vec2 e = p + n * (s3 - u);
++      float free = outside(e);
++      f *= 1. - deep * (night > .5 ? .42 : .17) * exp(-free / 11.) - deep * (night > .5 ? .15 : .06) * exp(-free / 38.);
++      c = mix(c, f, in1);
++    }
++  }
++  // The sheet come over: the far side of the roll, then flat above the page. One sees its back.
++  if (u < R) {
++    float a = u <= 0. ? 3.14159 : 3.14159 - asin(u / R);
++    float s2 = u <= 0. ? 3.14159 * R - u : R * a;
++    vec2 q = p + n * (s2 - u);
++    float in2 = clamp(within(q) * k + .5, 0., 1.);
++    if (in2 > 0.) {
++      vec3 print = page(front, q);
++      vec3 stock_ = paper(vec2(size.x - q.x, q.y));
++      // Its print shows through, faintly, the more where the roll lets the light in behind.
++      float lit = smoothstep(1.57, 3.14, a), thin = mix(.10, .055, lit);
++      vec3 b = night > .5 ? mix(page(under, vec2(size.x * .5, 2.)), print, .07) * 1.10 : stock_ * mix(vec3(1.), print, thin) * vec3(.992, .984, .966);
++      // The light comes from the upper left: bright on the shoulder of the roll, then falling away round its far side.
++      float tilt_ = cos(a), slope = sin(a);                   // -1 flat above, 0 at the outermost line
++      float shade = night > .5 ? -.50 * pow(slope, 2.2) + .30 * exp(-pow((a - 2.45) / .34, 2.)) : -.235 * pow(slope, 2.6) + .030 * exp(-pow((a - 2.5) / .36, 2.));
++      b *= 1. + shade * deep;
++      c = mix(c, b, in2);
++    }
++  }
++  gl_FragColor = vec4(c, 1.);
++}`
++
++export interface Curl {
++  canvas: HTMLCanvasElement
++  draw: (at: FoldAt) => void
++  settle: (at: FoldAt, end: number, turning: boolean) => { finished: Promise<unknown>; cancel: () => void }
++  drop: () => void
++}
++interface Pen { canvas: HTMLCanvasElement; gl: WebGLRenderingContext; at: (name: string) => WebGLUniformLocation | null; textures: WebGLTexture[]; stock: HTMLCanvasElement | null; stockKey: string }
++let pen: Pen | null | undefined
++const faces = [0, 1].map(() => null as HTMLCanvasElement | null)
++
++function start(): Pen | null {
++  const canvas = document.createElement('canvas')
++  canvas.className = 'nr-curl'
++  const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true })
++  if (!gl) return null
++  const program = gl.createProgram()!
++  for (const [kind, source] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
++    const shader = gl.createShader(kind)!
++    gl.shaderSource(shader, source); gl.compileShader(shader); gl.attachShader(program, shader)
++  }
++  gl.linkProgram(program)
++  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null
++  gl.useProgram(program)
++  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
++  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
++  gl.enableVertexAttribArray(0); gl.bindAttribLocation(program, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(program, 'a'), 2, gl.FLOAT, false, 0, 0)
++  const textures = ['front', 'under', 'stock'].map((name, i) => {
++    const texture = gl.createTexture()!
++    gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, texture)
++    for (const [what, to] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, what, to)
++    gl.uniform1i(gl.getUniformLocation(program, name), i)
++    return texture
++  })
++  // A phone short of memory may take the drawing away: the next page folds or curls anew.
++  canvas.addEventListener('webglcontextlost', () => { pen = undefined })
++  return { canvas, gl, at: name => gl.getUniformLocation(program, name), textures, stock: null, stockKey: '' }
++}
++
++/** Ahead of the first swipe, so that it does not wait for the shader. */
++export function warmCurl() { if (pen === undefined) pen = start() }
++
++const RADIUS = 30, TURN_MS = 430, RETURN_MS = 260
++
++export function takeCurl(layer: HTMLElement, front: HTMLElement, under: HTMLElement, stock: HTMLCanvasElement | null, night: boolean, ground: string, width: number, height: number): Curl | null {
++  if (pen === undefined) pen = start()
++  const p = pen
++  if (!p || p.gl.isContextLost()) return null
++  const { gl, canvas } = p, k = Math.min(3, window.devicePixelRatio || 1)
++  // Laid out, but not seen: the painter reads the words where the browser sets them.
++  const press = document.createElement('div')
++  press.className = 'nr-curl-press'
++  press.append(under, front)
++  // The paper is the shader's, once: here only what is printed on it.
++  for (const paper of press.querySelectorAll('.nr-slide-stock, .nr-slide-fold')) paper.remove()
++  layer.append(press)
++  const box = layer.getBoundingClientRect()
++  let live = true
++  const upload = (unit: number, source: HTMLCanvasElement) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source) }
++  const last: { at: FoldAt | null } = { at: null }
++  const paint = (unit: 0 | 1, sheet: HTMLElement) => {
++    const face = faces[unit] ??= document.createElement('canvas')
++    const print = () => { paintPage(face, [sheet], { left: box.left, top: box.top, width, height }, k, { night, ground, snap: true, late: () => { if (live && press.isConnected) { print(); if (last.at) draw(last.at) } } }); upload(unit, face) }
++    print()
++  }
++  paint(0, front); paint(1, under)
++  const w = Math.round(width * k), h = Math.round(height * k)
++  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
++  const key = stock && !night ? `${stock.width}x${stock.height}:${stock.dataset.key ?? ''}` : 'none'
++  if (key !== p.stockKey || key === 'none') {
++    if (key === 'none') { gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255])) } else upload(2, stock!)
++    p.stockKey = key
++  }
++  gl.viewport(0, 0, w, h)
++  gl.uniform2f(p.at('size'), width, height); gl.uniform1f(p.at('k'), k); gl.uniform1f(p.at('night'), night ? 1 : 0)
++  const draw = (at: FoldAt) => {
++    last.at = at
++    const lifted = Math.max(0, width - at.edge), R = Math.max(.01, Math.min(RADIUS, lifted / Math.PI))
++    // Where the paper leaves the page, so that its outer edge lies under the finger.
++    const x = (at.edge + width - Math.PI * R) / 2
++    // The roll never crosses the bound side: paper is not torn there.
++    const room = Math.max(0, x), far = at.tilt > 0 ? height - at.y : at.y, most = Math.atan(room / Math.max(1, far)) * .92
++    const a = -Math.max(-most, Math.min(most, at.tilt))
++    gl.uniform2f(p.at('pivot'), x, at.y); gl.uniform2f(p.at('n'), Math.cos(a), -Math.sin(a)); gl.uniform1f(p.at('R'), R)
++    gl.drawArrays(gl.TRIANGLES, 0, 3)
++  }
++  layer.append(canvas)
++  let frame = 0
++  return {
++    canvas, draw,
++    settle(from, end, turning) {
++      const span = turning ? Math.max(230, TURN_MS * Math.sqrt(Math.abs(end - from.edge) / (2 * width))) : RETURN_MS
++      const finished = new Promise<void>(done => {
++        let begun = 0
++        const step = (now: number) => {
++          begun ||= now
++          const t = Math.min(1, (now - begun) / span), q = 1 - (1 - t) ** 2.6
++          draw({ edge: from.edge + (end - from.edge) * q, y: from.y, tilt: from.tilt * (1 - q) })
++          if (t < 1) frame = requestAnimationFrame(step); else done()
++        }
++        // A hidden page draws no frames: it is simply down.
++        if (document.hidden) { draw({ edge: end, y: from.y, tilt: 0 }); done() } else frame = requestAnimationFrame(step)
++      })
++      return { finished, cancel: () => cancelAnimationFrame(frame) }
++    },
++    drop() { live = false; cancelAnimationFrame(frame) },
++  }
++}
+diff --git a/app/src/lab/newReader/audio/slidePaper.ts b/app/src/lab/newReader/audio/slidePaper.ts
+index 90e9579fe8..843dbb55ba 100644
+--- a/app/src/lab/newReader/audio/slidePaper.ts
++++ b/app/src/lab/newReader/audio/slidePaper.ts
+@@ -73,6 +73,7 @@ export function paperStock(room: Element, sheet: 0 | 1 | 2): HTMLCanvasElement |
+   const canvas = ready?.canvas ?? document.createElement('canvas')
+   canvas.className = 'nr-slide-stock'
+   if (!draw(canvas, tile, stock, area, scale)) return null
++  canvas.dataset.key = key
+   sheets[sheet] = { canvas, key }
+   return canvas
+ }
+diff --git a/app/src/lab/newReader/book3d/print.ts b/app/src/lab/newReader/book3d/print.ts
+index f9a77cb4de..6ff07bdd39 100644
+--- a/app/src/lab/newReader/book3d/print.ts
++++ b/app/src/lab/newReader/book3d/print.ts
+@@ -32,12 +32,14 @@ function inverted(from: CanvasImageSource, width: number, height: number) {
+   return c
+ }
+ 
++/** Chrome sets a line on a whole CSS pixel, Safari on a device's. */
++const SNAP = (k: number) => navigator.vendor?.startsWith('Apple') ? k : 1
+ const SKIP = 'script, style, .lab-visually-hidden, .lab-page-measure'
+ const range = document.createRange()
+ const SPACES = 'letterSpacing' in CanvasRenderingContext2D.prototype, CAPS = 'fontVariantCaps' in CanvasRenderingContext2D.prototype
+ 
+ /** Paints what stands under `roots` on the page `box` at `k` device pixels to the pixel. `late`: a drawing came in after. */
+-export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], box: PageBox, k: number, { night, ground, late, signs = [] }: { night: boolean; ground: string; late: () => void; signs?: readonly Sign[] }) {
++export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], box: PageBox, k: number, { night, ground, late, signs = [], snap = false }: { night: boolean; ground: string; late: () => void; /** Lines stand on whole pixels, as the browser sets them: for a picture that gives way to the page itself. */ snap?: boolean; signs?: readonly Sign[] }) {
+   canvas.width = Math.round(box.width * k); canvas.height = Math.round(box.height * k)
+   const x = canvas.getContext('2d', { alpha: false })!
+   x.setTransform(canvas.width / box.width, 0, 0, canvas.height / box.height, 0, 0)
+@@ -81,7 +83,7 @@ export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[],
+   const put = (text: string, at: DOMRect, [up, down]: [number, number]) => {
+     if (!text || at.bottom > end) return
+     // A head may be scaled to its line (NrChapterHead): its box says by how much.
+-    const by = at.height / (up + down), left = at.left - box.left, foot = at.top - box.top + at.height * up / (up + down)
++    const by = at.height / (up + down), left = at.left - box.left, low = at.top - box.top + at.height * up / (up + down), foot = snap ? Math.round((at.top - box.top + Math.round(up)) * SNAP(k)) / SNAP(k) : low
+     if (Math.abs(by - 1) < .06) { write(text, left, foot); return }
+     x.save(); x.translate(left, foot); x.scale(by, by); write(text, 0, 0); x.restore()
+   }
+diff --git a/app/src/lab/newReader/core/NrFoot.tsx b/app/src/lab/newReader/core/NrFoot.tsx
+index e8bcb79809..646b2709c0 100644
+--- a/app/src/lab/newReader/core/NrFoot.tsx
++++ b/app/src/lab/newReader/core/NrFoot.tsx
+@@ -6,10 +6,13 @@
+ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+ import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
+ import { readerNumber } from '../../../i18n/readerCopy'
++import { usePhoneSheet } from './phoneSheet'
+ import { nrDisplayPin } from '../nrDisplayPin'
+ import { desktopFootText, phoneFootText, pinnedFoot, type NrFootNumbers } from './text'
+ 
+-export function NrFoot({ phone, numbers, onToggle, hidden = false, off = false, extra }: {
++const TOLD = 'tinct:phone-sheet-told'
++
++export function NrFoot({ phone, numbers, onToggle, hidden = false, off = false, away = false, extra }: {
+   phone: boolean
+   numbers: NrFootNumbers | null
+   onToggle: () => void
+@@ -17,6 +20,8 @@ export function NrFoot({ phone, numbers, onToggle, hidden = false, off = false,
+   hidden?: boolean
+   /** No foot at all (full screen, F036). */
+   off?: boolean
++  /** The phone's page as one sheet (phoneSheet.ts): the number leaves with the bar. */
++  away?: boolean
+   /** A quiet line that takes the foot's place (S6, R-154), or the audio ribbon's room (S5). */
+   extra?: ReactNode
+ }) {
+@@ -41,17 +46,26 @@ export function NrFoot({ phone, numbers, onToggle, hidden = false, off = false,
+   const numeral = shown ? readerNumber(lang, shown.mode === 'book' ? shown.bookPage : shown.page) : ''
+   const lastNumeral = useRef('')
+   if (fresh) lastNumeral.current = numeral
+-  const compact = phone && !detail
++  const sheet = usePhoneSheet() && phone, compact = phone && !detail && !sheet
++  // What the empty page does not say by itself, once: how the bar comes back.
++  const [tell, setTell] = useState(false)
++  useEffect(() => {
++    if (!sheet || !away) { setTell(false); return }
++    try { if (localStorage.getItem(TOLD)) return; localStorage.setItem(TOLD, '1') } catch { return }
++    setTell(true)
++  }, [sheet, away])
++  const way = shown ? shown.mode === 'book' ? shown.bookPercent : shown.chapterPercent : 0
+   const other = numbers?.mode === 'book' ? 'nr.showChapterProgress' : 'nr.showBookProgress'
+   // The line is `nr-progress` (STATE-PAGE.md § 6): what stands in the place of the progress text stands inside it.
+-  return <div className={`nr-foot is-${phone ? 'phone' : 'desktop'}`} data-testid="nr-progress">
++  return <div className={`nr-foot is-${phone ? 'phone' : 'desktop'}${sheet && away ? ' is-away' : ''}`} data-testid="nr-progress">
++    {tell && !extra && <span className="nr-foot-tell">Tap here for the menu</span>}
+     {extra ?? <button type="button" className="nr-progress"
+       aria-expanded={phone ? !!detail : undefined}
+       aria-label={compact ? text : text ? `${text}. ${t(other)}` : undefined}
+       onClick={() => {
+         if (!compact) onToggle()
+         if (phone) setDetail(n => n + 1)
+-      }}>{compact && text ? lastNumeral.current : text}</button>}
++      }}>{compact && text ? lastNumeral.current : text}{sheet && text && <span className="nr-foot-way" aria-hidden="true"><i style={{ width: `${way}%` }} /></span>}</button>}
+   </div>
+ }
+ 
+diff --git a/app/src/lab/newReader/core/phoneSheet.ts b/app/src/lab/newReader/core/phoneSheet.ts
+new file mode 100644
+index 0000000000..161a762f09
+--- /dev/null
++++ b/app/src/lab/newReader/core/phoneSheet.ts
+@@ -0,0 +1,32 @@
++/**
++ * The phone's page as one sheet of paper (proposal, 1 Jan 2027; docs/design/phone-page-2027-01-01). Off unless asked for:
++ * `?sheet=1` turns it on for this device and `?sheet=0` off. What changes: the paper's stock and light (realism/phoneSheet.css),
++ * the page under the finger bends instead of folding flat (audio/pageCurl.ts), and the quiet bar and the page number leave
++ * the screen. A tap in the middle, or on the top edge, brings them back, as it always has.
++ */
++import { useSyncExternalStore } from 'react'
++
++const KEY = 'tinct:phone-sheet'
++let on: boolean | null = null
++const told = new Set<() => void>()
++
++export function phoneSheetOn(): boolean {
++  if (on !== null) return on
++  if (typeof window === 'undefined') return false
++  const asked = new URLSearchParams(window.location.search).get('sheet')
++  try {
++    if (asked === '1' || asked === '0') localStorage.setItem(KEY, asked)
++    on = asked ? asked === '1' : localStorage.getItem(KEY) === '1'
++  } catch { on = asked === '1' }
++  document.documentElement.toggleAttribute('data-nr-sheet', on)
++  return on
++}
++/** Changes it in place: the reader keeps its page. */
++export function setPhoneSheet(value: boolean) {
++  on = value
++  try { localStorage.setItem(KEY, value ? '1' : '0') } catch { /* this visit only */ }
++  document.documentElement.toggleAttribute('data-nr-sheet', value)
++  for (const tell of told) tell()
++}
++export const usePhoneSheet = () => useSyncExternalStore(tell => { told.add(tell); return () => { told.delete(tell) } }, phoneSheetOn, () => false)
++if (typeof window !== 'undefined') window.addEventListener('nr-phone-sheet', event => setPhoneSheet(!!(event as CustomEvent<boolean>).detail))
+diff --git a/app/src/lab/newReader/newReaderStyles.ts b/app/src/lab/newReader/newReaderStyles.ts
+index bcbf9b1bac..32e11c53d2 100644
+--- a/app/src/lab/newReader/newReaderStyles.ts
++++ b/app/src/lab/newReader/newReaderStyles.ts
+@@ -10,6 +10,7 @@
+ import './tokens.css'
+ import './core/styles.css'
+ import './realism/styles.css'
++import './realism/phoneSheet.css'
+ import './panels/styles.css'
+ import './marking/styles.css'
+ import './ai/styles.css'
+diff --git a/app/src/lab/newReader/realism/paper-sheet.webp b/app/src/lab/newReader/realism/paper-sheet.webp
+new file mode 100644
+index 0000000000000000000000000000000000000000..22dbb7187f891f01aeeb7b1a4c71ce8e7058de94
+GIT binary patch
+literal 16224
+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
+KpU#PL0002;A8(QX
+
+literal 0
+HcmV?d00001
+
+diff --git a/app/src/lab/newReader/realism/phoneSheet.css b/app/src/lab/newReader/realism/phoneSheet.css
+new file mode 100644
+index 0000000000..40436994f0
+--- /dev/null
++++ b/app/src/lab/newReader/realism/phoneSheet.css
+@@ -0,0 +1,58 @@
++/* The phone's page as one sheet of paper (core/phoneSheet.ts): only under html[data-nr-sheet]. */
++
++/* One fine stock, lit from the upper left, multiplied over the theme's own colour. White is paper white, not screen white. */
++html[data-nr-sheet][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-settled="true"]:not([data-theme="dark"]):not([data-eink="true"]) {
++  --nr-paper-grain: url('./paper-sheet.webp');
++  --nr-phone-base: #f6f0e1;
++  --nr-fibre: initial;
++  --nr-stock: initial;
++  --nr-stock-blend: multiply;
++}
++html[data-nr-sheet][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-settled="true"]:is([data-theme="light"], [data-theme="white"]):not([data-eink="true"]) { --nr-phone-base: #fdfaf3; }
++/* The first paint, before the tile is in, has the finished page's average colour. */
++html[data-nr-sheet][data-new-reader="1"]:has(.lab[data-new-reader="1"][data-nr-layout="phone"]:is([data-theme="light"], [data-theme="white"]):not([data-eink="true"])),
++html[data-nr-sheet][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"]:is([data-theme="light"], [data-theme="white"]):not([data-eink="true"]) { --nr-paper: #f9f6ef; }
++
++/* A single sheet has no neighbour at its edge: no dark line there. In its place a broad, soft light over the whole page,
++   which stays where it is while pages move under it. It only ever darkens, away from the light: a veil of white would grey
++   the words under it. */
++html[data-nr-sheet][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-layout][data-nr-layout]:not([data-eink="true"]) :is(.nr-room, .nr-header.is-phone) { --nr-phone-fold: initial; }
++html[data-nr-sheet][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-eink="true"]) .nr-room::before { background: none; }
++html[data-nr-sheet][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-eink="true"])::after {
++  content: '';
++  position: fixed;
++  inset: 0;
++  z-index: 3;
++  pointer-events: none;
++  background:
++    radial-gradient(150% 110% at 18% 8%, rgba(96,72,38,0) 52%, rgba(96,72,38,.065) 100%);
++}
++html[data-nr-sheet][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"][data-theme="dark"]:not([data-eink="true"])::after {
++  background: radial-gradient(150% 110% at 18% 8%, rgba(0,0,0,0) 50%, rgba(0,0,0,.16) 100%);
++}
++
++/* The bar lies on the page, with no ground of its own to show as a band; while reading, it is not there. */
++html[data-nr-sheet][data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-layout][data-nr-layout][data-nr-layout] > .nr-header.is-phone { background: none; }
++html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.is-phone :is(.nr-header-line, .nr-header-icons),
++html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone > .nr-progress { transition: opacity 220ms ease, visibility 0s linear 0s; }
++html[data-nr-sheet][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.is-phone.is-quiet .nr-header-line { opacity: 0; transition: opacity 320ms ease; }
++html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone.is-away > .nr-progress { opacity: 0; visibility: hidden; transition: opacity 320ms ease, visibility 0s linear 320ms; }
++/* With the bar, the foot says where you are: the page number's own words, and how far in as a line. */
++html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone .nr-foot-way {
++  position: absolute; left: 50%; top: 25px; width: 132px; height: 2px; margin-left: -66px; border-radius: 1px; overflow: hidden;
++  background: color-mix(in srgb, var(--nr-ink) 12%, transparent);
++}
++html[data-nr-sheet] .nr-foot-way > i { display: block; height: 100%; background: color-mix(in srgb, var(--nr-ink) 50%, transparent); }
++
++/* Said once on a device, where the number was. */
++html[data-nr-sheet] .nr-foot-tell { position: absolute; top: 0; font: italic 400 15px/17px var(--nr-font-book); color: var(--nr-ink); opacity: 0; pointer-events: none; animation: nr-foot-tell 5.2s ease .5s both; }
++@keyframes nr-foot-tell { 0%, 100% { opacity: 0 } 8%, 88% { opacity: .8 } }
++
++/* The bending page (audio/pageCurl.ts). */
++html[data-nr-sheet] .nr-curl { position: absolute; inset: 0; width: 100%; height: 100%; }
++html[data-nr-sheet] .nr-curl-press { position: absolute; inset: 0; opacity: 0; }
++@media (prefers-reduced-motion: reduce) { html[data-nr-sheet] .lab .nr-header.is-phone :is(.nr-header-line, .nr-header-icons), html[data-nr-sheet] .lab .nr-foot.is-phone > .nr-progress { transition: none !important; } }
++
++/* At night a page being turned keeps the colour of the page it copies: production's rule for its words misses the copies,
++   and they went brown under the finger and grey again when the page lay. */
++html[data-nr-sheet] .lab[data-new-reader="1"][data-theme="dark"] .nr-slide-page .lab-hearing-line :is(.lab-hearing-word, .lab-word-fragment) { color: inherit; }
