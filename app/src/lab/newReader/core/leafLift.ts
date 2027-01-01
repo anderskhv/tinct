@@ -47,6 +47,23 @@ export function lift(turner: NrLeafTurn, tools: LiftTools, direction: Direction,
   return take(turner, tools, layer, { folding, held, unfolding, forward }, beside.turn, soft, y)
 }
 
+/**
+ * The two pages of the spread beside this one, as copies laid where a leaf's pages lie (the 3D book prints them ahead,
+ * in idle time, so a leaf turned quickly never shows plain paper: book3d/attach.ts `lookAhead`). The page the leaf
+ * uncovers first, then the one on its back. Nothing of the reader changes: the picture is deaf, and gone again at once.
+ */
+export function besidePages(turner: NrLeafTurn, tools: LiftTools, direction: Direction): [HTMLElement, HTMLElement] | null {
+  const { copyPage } = tools
+  const layer = turner.layer, wrap = layer?.parentElement
+  const soft = (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf
+  if (!layer || !wrap || !soft || turner.pulled || turner.held) return null
+  const beside = turner.props.pull?.beside(direction)
+  if (!beside || beside === 'wait') return null
+  const forward = direction > 0, foldSide: Side = forward ? 'right' : 'left', heldSide: Side = forward ? 'left' : 'right'
+  const [under, back] = picture(turner, tools, wrap, beside, picture => [foldSide, heldSide].map(side => copyPage(picture.host, side, true, { soft, marks: picture.marks.parentElement! })))
+  return under && back ? [under, back] : null
+}
+
 /** Puts the leaf in the hand. */
 function take(turner: NrLeafTurn, { quiet, copyPrint, bindingAtRest }: LiftTools, layer: HTMLElement, parts: CurlParts, turn: () => void, soft: SoftLeaf, y: number, binding = bindingAtRest): LiftedLeaf {
   const { folding } = parts, width = parseFloat(folding.style.width), height = parseFloat(folding.style.height)

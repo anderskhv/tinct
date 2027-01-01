@@ -21,6 +21,8 @@
  *    turns a leaf once it lies open (it was swallowed).
  * 8. (the click's ring "taller than the highlight"), Chromium and WebKit: while a pressed word's definition is on its way
  *    its traced ring is the passage's wash box within 1 px, with the wash's corners.
+ * 9. (pages "blank while turning quickly"; Folio's never are): five presses 200 ms apart show no frame in which a page
+ *    lying there or a leaf in the air is plain paper, the spreads beside being printed ahead in idle time.
  *
  * Headless Chromium draws WebGL in software (SwiftShader): nothing here times a frame, only counts.
  * Built dist served on 127.0.0.1; the AI route answers with a canned stream; every other host stubbed.
@@ -176,6 +178,27 @@ try {
   ok('the pointer at each edge, high, half-way and low, lifts it', lifted === 6, { lifted, missed })
   ok('an edge lifted prints nothing', after.prints === held.prints && after.leafPrints === held.leafPrints, { prints: after.prints - held.prints, leafPrints: after.leafPrints - held.leafPrints })
   ok('an edge lifted moves no word', (await words()) === still)
+
+  // ---- 9. Five quick presses
+  await page.waitForFunction(() => !window.__book3d.stage.airborne, null, { timeout: 60000 }).catch(() => {})
+  await page.waitForTimeout(2500) // the spreads beside are printed in idle time
+  await page.evaluate(() => {
+    const B = window.__book3d, seen = window.__blank = { frames: 0, blank: 0, at: [] }
+    const look = () => { if (window.__blankStop) return; const S = B.stage; seen.frames++
+      const aloft = (S.aloft ?? []).filter(t => t?.userData?.blank).length, lying = [0, 1].filter(sd => S.showing(sd)?.userData?.blank).length
+      if (aloft || lying) { seen.blank++; if (seen.at.length < 6) seen.at.push([seen.frames, aloft, lying]) }
+      requestAnimationFrame(look) }
+    requestAnimationFrame(look)
+  })
+  const burstFrom = await folio()
+  for (let i = 0; i < 5; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(200) }
+  await page.waitForFunction(() => !window.__book3d.stage.airborne, null, { timeout: 60000 }).catch(() => {})
+  await page.waitForTimeout(1500)
+  const blank = await page.evaluate(() => { window.__blankStop = true; return window.__blank })
+  // How many leaves five quick presses turn is not asserted here: headless software rendering takes longer than 200 ms over
+  // a spread, so presses fall together. Every one of them that turned a leaf is seen.
+  ok('five quick presses turn leaves', (await folio()) > burstFrom, { from: burstFrom, to: await folio() })
+  ok('five quick presses: no frame shows a page or a leaf as plain paper', blank.frames >= 3 && blank.blank === 0, blank)
   console.log('counts', JSON.stringify(await counts()))
 } catch (error) {
   ok('ran', false, String(error?.stack ?? error).slice(0, 600))
