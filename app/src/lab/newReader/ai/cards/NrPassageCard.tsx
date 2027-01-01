@@ -19,7 +19,7 @@ import { NR_ASK_WIDTH } from './placement'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../../i18n/readerCopy'
-import { parseContextualLookup } from '../../../../components/reader/contextualLookup'
+import { parseContextualLookup, splitDefinition } from '../../../../components/reader/contextualLookup'
 import type { NrCardPlacement } from '../seam'
 import { NrAiCard, type NrAiCardProps, type NrCardAnchor } from './NrAiCard'
 import { NrStars, NrStreamCaret, NrWait } from '../states/NrWait'
@@ -164,11 +164,24 @@ export function NrDefineBody({ word, lookup, dictionary }: { word: string; looku
     <div className="nr-define-sense is-here">{named.text}</div>
   </div>
   const { here, sense } = nrDefineShown(lookup, dictionary)
+  const { pos, sense: shown } = nrDefinePos(lookup, here ? sense : null)
   return <div className="nr-card-answer is-define" data-testid="nr-card-answer">
-    <div className="nr-define-word">{word}</div>
+    <div className="nr-define-word">{word}{pos && <> <span className="nr-define-pos" data-testid="nr-define-pos"><span aria-hidden="true">·</span> {pos}</span></>}</div>
     {/* The sense starts its line: no "here" before it (owner, Anders, 18 Dec 2026: "we should drop the colored 'here'"). */}
-    {sense && <div className={`nr-define-sense${here ? ' is-here' : ''}`}>{sense}</div>}
+    {sense && <div className={`nr-define-sense${here ? ' is-here' : ''}`}>{here ? shown : sense}</div>}
   </div>
+}
+
+/** The part of speech the lookup's definition opens with ("Noun. A resin …"), for beside the headword, and the card's
+ *  sense without it (Anders, 1 Jan 2027: "put noun up next to the word itself in a smaller font and grey"). Only a
+ *  label the prompt's own form gives is taken (splitDefinition: capitalised, then a stop); anything else stays text. */
+export function nrDefinePos(lookup: string, sense: string | null): { pos: string; sense: string | null } {
+  const parsed = lookup ? parseContextualLookup(lookup) : null
+  if (parsed?.kind !== 'definition') return { pos: '', sense }
+  const { pos, label } = splitDefinition(parsed.definition)
+  if (!pos) return { pos: '', sense }
+  const rest = sense && sense.startsWith(label) ? sense.slice(label.length).trim() : sense
+  return { pos: pos.charAt(0).toUpperCase() + pos.slice(1), sense: rest || sense }
 }
 
 export interface NrPassageCardProps {

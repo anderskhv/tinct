@@ -51,7 +51,8 @@ try {
         if (!n.textContent.includes(text)) continue
         const range = document.createRange()
         range.selectNodeContents(n)
-        const line = range.getClientRects()[0], box = el.getBoundingClientRect()
+        // The note and its thread scroll as one part, the field pinned under it (Anders, 1 Jan 2027): seen in that part.
+        const line = range.getClientRects()[0], box = (el.closest('.nr-note-scroll') ?? el).getBoundingClientRect()
         return line && line.top >= box.top - 1 && line.bottom <= box.bottom + 1
       }
       return false

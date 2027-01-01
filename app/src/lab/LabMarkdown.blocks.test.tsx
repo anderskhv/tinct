@@ -14,6 +14,11 @@ it('renders headings as a bold line and numbered lists as lists, never "##" or "
   expect([...container.querySelectorAll('ol li')].map(node => node.textContent)).toEqual(['It reframes judgment.', 'It sets up chapter 3.'])
 })
 
+it('numbers a list split by paragraphs from its own numbers, not 1 each time (S5, 1 Jan 2027)', () => {
+  const { container } = render(<LabMarkdown>{'Three routes:\n\n1. **Pluperfect**: had formed.\n\n2. **Purposes**: topical.\n\nA note between.\n\n3. **Complementary**: both.'}</LabMarkdown>)
+  expect([...container.querySelectorAll('ol')].map(list => list.getAttribute('start'))).toEqual([null, '2', '3'])
+})
+
 it('keeps word spans while an answer arrives', () => {
   const { container } = render(<LabMarkdown words>{'## A heading\n1. first item'}</LabMarkdown>)
   expect(container.querySelectorAll('.tc-w').length).toBe(4)
