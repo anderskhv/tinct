@@ -450,13 +450,19 @@ for (const layout of LAYOUTS.filter(item => !item.margin)) {
       const pressed = await page.evaluate(() => {
         const line = document.querySelector('.nr-wait-u'), box = line?.getBoundingClientRect()
         const trace = line?.querySelector('svg rect')
+        const wash = [...document.querySelectorAll('.lab-card-passage-line')].find(el => el.getBoundingClientRect().height > 2)
         return { cards: document.querySelectorAll('[data-testid="nr-card"]').length, bar: !!document.querySelector('[data-testid="nr-selection-bar"]'),
           box: box?.toJSON(), animation: trace && getComputedStyle(trace).animationName, single: line?.querySelectorAll('svg *').length === 1,
-          live: document.querySelector('[data-testid="nr-wait-live"]')?.textContent }
+          live: document.querySelector('[data-testid="nr-wait-live"]')?.textContent,
+          wash: wash?.getBoundingClientRect().toJSON(), rx: Number(trace?.getAttribute('rx')), radius: wash ? parseFloat(getComputedStyle(wash).borderTopLeftRadius) || 0 : null }
       })
-      ok(`${tag} Define W1: a single moving stroke encloses the word, with no card or bar`, pressed.cards === 0 && !pressed.bar && pressed.single &&
-        pressed.animation === 'nr-ink-trace' && Math.abs(pressed.box.left - word.left + 2) <= 1 && Math.abs(pressed.box.right - word.right - 2) <= 1 &&
-        Math.abs(pressed.box.top - word.top) <= 2 && Math.abs(pressed.box.bottom - word.bottom) <= 2 && pressed.live === 'Preparing the answer', { word, ...pressed })
+      // Owner video, 1 Jan 2027 ("the circle is taller than the highlight"): where the passage's wash lies under the word
+      // the stroke goes round the wash itself, within 1 px, with its corners; else round the word, cleared by 2 px.
+      const round = pressed.wash
+        ? ['left', 'right', 'top', 'bottom'].every(k => Math.abs(pressed.box[k] - pressed.wash[k]) <= 1) && pressed.rx === pressed.radius
+        : Math.abs(pressed.box.left - word.left + 2) <= 1 && Math.abs(pressed.box.right - word.right - 2) <= 1 && Math.abs(pressed.box.top - word.top) <= 2 && Math.abs(pressed.box.bottom - word.bottom) <= 2
+      ok(`${tag} Define W1: a single moving stroke encloses the word (its wash, where it has one), with no card or bar`, pressed.cards === 0 && !pressed.bar && pressed.single &&
+        pressed.animation === 'nr-ink-trace' && round && pressed.live === 'Preparing the answer', { word, ...pressed })
       await cardRises(page, `${tag} Define (a pressed word)`, layout, 'wish the sailors ill', null)
       await closeCard(page)
     }
