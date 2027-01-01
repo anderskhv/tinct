@@ -30,6 +30,7 @@ import { useNrPanelOpen } from '../../panels/NrPanelFrame'
 import { useSheetSwipe } from '../../panels/useSheetSwipe'
 import { consumeDismissGesture } from '../../../../utils/consumeDismissGesture'
 import { NrStars } from '../states/NrWait'
+import { NrSearchingLine, NrWebSources, nrIsWebSearchStatus, nrWebSourcesOf } from '../states/NrWebSources'
 import { composerKey, cutQuote, lastQuestion } from '../../../../../public/lab/chat-thread.js'
 import { NrChatField } from './NrChatField'
 import { nrChatFailureLine, nrChatNoticeKind, nrDictationNotice } from './notices'
@@ -115,8 +116,10 @@ export function nrChatChapterTitle(number: number, title: string, bookId?: strin
 }
 
 /** An answer: production's Markdown, with a "> " block drawn as the quoted passage (italic, its own paragraph). */
-export function NrChatAnswerBody({ content }: { content: string }) {
-  const blocks = content.trim().split(/\n{2,}/).filter(Boolean)
+export function NrChatAnswerBody({ content, onSearchAgain }: { content: string; onSearchAgain?: () => void }) {
+  // Chat's web search line at the answer's foot (webSources.ts): drawn apart, in the interface font.
+  const web = nrWebSourcesOf(content)
+  const blocks = (web.sources.length || web.searchFailure ? web.body : content).trim().split(/\n{2,}/).filter(Boolean)
   const parts: ReactNode[] = []
   let prose: string[] = []
   const flush = () => {
@@ -131,7 +134,7 @@ export function NrChatAnswerBody({ content }: { content: string }) {
     } else prose.push(block)
   }
   flush()
-  return <>{parts}</>
+  return <>{parts}<NrWebSources part={web} place="chat" onRetry={onSearchAgain} /></>
 }
 
 /** The ⁂ and its label, as one string for the DOM ("⁂ Chat") and two for the eye. */
@@ -332,9 +335,9 @@ export function NrChatPanel(props: NrChatPanelProps) {
     return () => window.removeEventListener('pointerdown', outside, true)
   }, [phone, minimized, place])
 
-  const submit = () => {
+  const submit = (asked?: string) => {
     if (typedLoading) return
-    const value = draft.trim()
+    const value = (asked ?? draft).trim()
     if (!value) { setLocalError(t('card.followPlaceholder')); return }
     setLocalError(null)
     if (freshFromRef.current === null) freshFromRef.current = turns.length
@@ -383,12 +386,17 @@ export function NrChatPanel(props: NrChatPanelProps) {
         <p className="nr-chat-question" data-testid="nr-chat-question">{turn.content}</p>
       </div>
       return <div key={turn.id} className={`nr-chat-answer${live ? ' is-live' : ''}`} data-testid="nr-chat-answer" data-turn-id={turn.id}>
-        <NrChatAnswerBody content={turn.content} />
+        <NrChatAnswerBody content={turn.content} onSearchAgain={!live && turns[row.index - 1]?.role === 'user' ? () => submit(turns[row.index - 1].content) : undefined} />
       </div>
     })}
     {waiting && <div className="nr-chat-answer is-waiting">
-      <span className="nr-chat-wait-dots" data-testid="nr-wait-dots" role="status" aria-label="Answer on the way"><NrStars /></span>
-      {typedStatus && <p className="nr-chat-wait-line" data-testid="nr-wait-line" aria-live="polite">{typedStatus}</p>}
+      {nrIsWebSearchStatus(typedStatus)
+        // A web search: its one quiet line in place of the stars (the approved search-state mockup).
+        ? <NrSearchingLine place="chat" />
+        : <>
+          <span className="nr-chat-wait-dots" data-testid="nr-wait-dots" role="status" aria-label="Answer on the way"><NrStars /></span>
+          {typedStatus && <p className="nr-chat-wait-line" data-testid="nr-wait-line" aria-live="polite">{typedStatus}</p>}
+        </>}
     </div>}
     {failedHere && <div className="nr-chat-answer is-failed">
       <p className="nr-chat-quiet" data-testid="nr-notice" data-notice={nrChatNoticeKind(answerNotice)}>
@@ -413,7 +421,7 @@ export function NrChatPanel(props: NrChatPanelProps) {
     value={draft} placeholder={placeholder} fieldRef={setField}
     dictation={dictationState} voice={conversationState}
     onChange={value => onDraftChange(value)}
-    onSend={submit}
+    onSend={() => submit()}
     onRecall={() => { const last = lastQuestion(turns); if (last) onDraftChange(last) }}
     onMic={onMic} onTalk={onVoiceMode} onStopVoice={onStopVoice}
     // Return sends in every layout, as in the cards' fields (shift-Return breaks the line).

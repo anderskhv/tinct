@@ -69,6 +69,11 @@ import { supabaseInsertMinimal, type SupabaseEnv } from './supabase'
  *  - claude-haiku-5-5 now also serves the book reader's lookups, Catch me up,
  *    text repair and the shelf classifier (same two rate cards as above).
  * Every older key stays, so rows written before the upgrade reprice the same.
+ *  - Anthropic's server-side web search (Chat, behind CHAT_WEB_SEARCH): $10
+ *    per 1,000 searches ($0.01 each), billed per search whatever it returns,
+ *    plus the result tokens as ordinary input (claude-api skill: "web searches
+ *    at $10 per 1,000"). Counted from `usage.server_tool_use.web_search_requests`
+ *    and added to that call's row.
  */
 export const AI_PRICING_VERSION = '2027-01-01'
 
@@ -97,6 +102,8 @@ export const AI_PRICING = {
   } as Record<string, AnthropicRates>,
   /** Rates used for an Anthropic model this table does not name. */
   anthropicFallback: SONNET_5,
+  /** Anthropic's web search tool, per search (any model). */
+  anthropicWebSearchPerCall: 0.01,
   xai: {
     voicePerMinute: 0.08,
     ttsPerMChars: 15,
@@ -124,6 +131,8 @@ export interface AnthropicUsage {
   output_tokens?: number
   cache_creation_input_tokens?: number
   cache_read_input_tokens?: number
+  /** Server tools the call ran (Anthropic's web search), each billed on its own. */
+  server_tool_use?: { web_search_requests?: number }
 }
 
 const round5 = (value: number) => Math.round(value * 100_000) / 100_000
@@ -145,7 +154,12 @@ export function anthropicCostUsd(model: string, usage: AnthropicUsage): number {
     + count(usage.output_tokens) * rates.outputPerMTok
     + count(usage.cache_read_input_tokens) * rates.cacheReadPerMTok
     + count(usage.cache_creation_input_tokens) * rates.cacheWritePerMTok
-  ) / 1_000_000)
+  ) / 1_000_000 + anthropicWebSearches(usage) * AI_PRICING.anthropicWebSearchPerCall)
+}
+
+/** How many web searches one call ran (billed per search). */
+export function anthropicWebSearches(usage: AnthropicUsage | null | undefined): number {
+  return count(usage?.server_tool_use?.web_search_requests)
 }
 
 export function talkCostUsd(seconds: number): number {

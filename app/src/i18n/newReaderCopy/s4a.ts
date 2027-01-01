@@ -19,4 +19,11 @@ export const NR_COPY_S4A = {
   // stands until its answer is whole).
   'nr.ai.preparing': { en: 'Preparing the answer', da: 'Svaret er på vej' },
   'nr.ai.ready': { en: 'The answer is ready', da: 'Svaret er klar' },
+  // Chat's web search (1 Jan 2027): the line under a searched answer, its site names linked (webSources.ts), and the
+  // plain line when the search failed or did not run, with a retry. System UI font, sentence case.
+  'nr.ai.webSources': { en: 'Sources', da: 'Kilder' },
+  'nr.ai.webSearchFailed': { en: 'The web search failed.', da: 'Søgningen på nettet mislykkedes.' },
+  'nr.ai.webSearchLimited': { en: 'The web search did not run: too many searches in a minute.', da: 'Der blev ikke søgt på nettet: for mange søgninger på et minut.' },
+  'nr.ai.webSearchAgain': { en: 'Search again', da: 'Søg igen' },
+  'nr.ai.webSearchAskAgain': { en: 'Ask again to retry.', da: 'Spørg igen for at prøve en gang til.' },
 } as const satisfies Record<string, ReaderCopyRow>

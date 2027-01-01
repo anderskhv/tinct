@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { COMPANION_MODEL } from './companionModel'
-import { chapterRangeLabel, handleChat, handleLabChat as handleLabChatRoute, HELD_TEXT_RELEASE_CHARS, heldTextReadyToRelease, MAX_SYSTEM_PROMPT_LENGTH, MAX_TOOL_ROUNDS, toolStatusText } from './worker/routes/chat'
+import { chapterRangeLabel, handleChat, handleLabChat as handleLabChatRoute, HELD_TEXT_RELEASE_CHARS, heldTextReadyToRelease, MAX_SYSTEM_PROMPT_LENGTH, MAX_TOOL_ROUNDS, toolStatusText, WEB_SEARCH_ASKED_LINE, WEB_SEARCH_LIMITED_LINE } from './worker/routes/chat'
+import { splitSourcesLine } from './companion/webSources'
 import { CHAT_STREAM_IDLE_MS } from './worker/lib/chatUpstream'
 import { createAllowanceGate } from './worker/lib/aiAllowance'
 
@@ -1355,5 +1356,226 @@ describe('the model upgrade (1 Jan 2027): exact request bodies', () => {
     expect(raw).not.toContain('event: message_stop')
     expect(raw).not.toContain('schema_enforcement_failed')
     expect(raw).toContain('event: error')
+  })
+})
+
+describe("Chat's web search by Anthropic (1 Jan 2027, behind CHAT_WEB_SEARCH)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  const signedIn = async () => ({ id: userId, email: 'reader@example.com' })
+  const book = { bookId: 'bible', editionKey: 'kjv-en', chapterNumber: 782 }
+
+  /** The provider's rounds in order; every request body and every ledger row kept. Nothing reaches a real API. */
+  function provider(rounds: Array<string[] | Record<string, unknown>>) {
+    const bodies: Array<Record<string, unknown>> = []
+    const ledger: Array<Record<string, unknown>> = []
+    const openai: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.includes('/rest/v1/profiles')) return Response.json([{ messages_used_this_period: 0, message_balance: 0, subscription_status: 'active', subscription_period_end: null, created_at: '2026-06-01T12:00:00Z' }])
+      if (url.includes('/rest/v1/ai_usage_events')) { ledger.push(...[JSON.parse(String(init?.body))].flat()); return new Response(null, { status: 201 }) }
+      if (url.includes('/rest/v1/')) return Response.json({})
+      if (url.startsWith('https://api.openai.com/')) { openai.push(url); return Response.json({ error: 'unexpected' }, { status: 500 }) }
+      if (url !== 'https://api.anthropic.com/v1/messages') return Response.json({ error: 'unexpected fetch' }, { status: 500 })
+      bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>)
+      const round = rounds[Math.min(bodies.length - 1, rounds.length - 1)]
+      return Array.isArray(round) ? sseResponse(round) : Response.json(round)
+    }))
+    return { bodies, ledger, openai }
+  }
+
+  async function ask(question: string, options: { flag?: boolean; stream?: boolean; limit?: boolean } = {}) {
+    const { ctx, pending } = makeExecutionContext()
+    const rateLimit = async (key: string) => !(options.limit && key.startsWith('source-research:'))
+    const response = await handleChat(chatRequest({ ...(options.stream === false ? {} : { stream: true }), messages: [{ role: 'user', content: question }], book }),
+      { ...env, OPENAI_API_KEY: 'openai-key', ASSETS: bibleAssets(JEREMIAH, { total: 1189 }).assets, ...(options.flag === false ? {} : { CHAT_WEB_SEARCH: '1' }) },
+      ctx, signedIn, rateLimit)
+    const raw = options.stream === false ? JSON.stringify(await response.json()) : await readAll(response)
+    await Promise.all(pending)
+    return raw
+  }
+
+  const start = () => sse('message_start', { message: { usage: { input_tokens: 50 } } })
+  const text = (index: number, value: string, citations: unknown[] = []) => [
+    sse('content_block_start', { index, content_block: { type: 'text', text: '', ...(citations.length ? { citations: [] } : {}) } }),
+    ...citations.map(citation => sse('content_block_delta', { index, delta: { type: 'citations_delta', citation } })),
+    sse('content_block_delta', { index, delta: { type: 'text_delta', text: value } }),
+    sse('content_block_stop', { index }),
+  ]
+  const search = (index: number, query: string) => [
+    sse('content_block_start', { index, content_block: { type: 'server_tool_use', id: `srvtoolu_${index}`, name: 'web_search', input: {} } }),
+    sse('content_block_delta', { index, delta: { type: 'input_json_delta', partial_json: JSON.stringify({ query }) } }),
+    sse('content_block_stop', { index }),
+  ]
+  const results = (index: number, content: unknown) => [
+    sse('content_block_start', { index, content_block: { type: 'web_search_tool_result', tool_use_id: `srvtoolu_${index - 1}`, content } }),
+    sse('content_block_stop', { index }),
+  ]
+  const stop = (reason: string, searches = 0) => [
+    sse('message_delta', { delta: { stop_reason: reason }, usage: { output_tokens: 40, ...(searches ? { server_tool_use: { web_search_requests: searches } } : {}) } }),
+    sse('message_stop', {}),
+  ]
+  const plain = (answer: string) => [start(), ...text(0, answer), ...stop('end_turn')].flat()
+  const keller = { type: 'web_search_result_location', url: 'https://www.britannica.com/biography/Timothy-Keller', title: 'Timothy Keller | Britannica', encrypted_index: 'x', cited_text: 'Keller…' }
+  const times = { type: 'web_search_result_location', url: 'https://www.nytimes.com/2023/05/19/keller.html', title: 'Tim Keller, pastor', encrypted_index: 'y', cited_text: 'He wrote…' }
+  const found = [{ type: 'web_search_result', url: keller.url, title: keller.title, encrypted_content: 'e', page_age: null }]
+  const KELLER_LINE = 'Sources: [britannica.com](https://www.britannica.com/biography/Timothy-Keller "Timothy Keller | Britannica")'
+  const toolNames = (body: Record<string, unknown>) => (body.tools as Array<{ name: string }>).map(tool => tool.name)
+  const lastSystem = (body: Record<string, unknown>) => { const system = body.system as Array<{ text: string }>; return system[system.length - 1].text }
+
+  it('is off by default: no web search, no rule, the OpenAI source search as before', async () => {
+    const { bodies } = provider([plain('Zedekiah moved him.')])
+    await ask('What has Tim Keller said about this?', { flag: false })
+    expect(toolNames(bodies[0])).toEqual(['read_chapter', 'find_in_book', 'search_reading_sources'])
+    expect(JSON.stringify(bodies[0].system)).not.toContain('web_search tool')
+  })
+
+  it('never reaches a guest, even with the switch on', async () => {
+    const { bodies } = provider([plain('Zedekiah moved him.')])
+    const { ctx, pending } = makeExecutionContext()
+    await readAll(await handleLabChat(labChatRequest({ stream: true, messages: [{ role: 'user', content: 'What has Keller said about this?' }], book }),
+      { ANTHROPIC_API_KEY: 'key', ASSETS: bibleAssets(JEREMIAH, { total: 1189 }).assets, CHAT_WEB_SEARCH: '1' } as Parameters<typeof handleLabChatRoute>[1], ctx, async () => true))
+    await Promise.all(pending)
+    expect(toolNames(bodies[0])).toEqual(['read_chapter', 'find_in_book'])
+    expect(JSON.stringify(bodies[0].system)).not.toContain('web_search')
+  })
+
+  it('a book-only question: the tool and its rule are offered, the model answers from the book, no search and no Sources line', async () => {
+    const { bodies, openai } = provider([plain('Zedekiah moved him to the court of the prison.')])
+    const view = clientView(await ask('Where is Jeremiah held in this chapter?'))
+    expect(view.text).toBe('Zedekiah moved him to the court of the prison.')
+    expect(view.statuses).toEqual([])
+    expect(bodies).toHaveLength(1)
+    expect(bodies[0].tools).toEqual([
+      expect.objectContaining({ name: 'read_chapter' }), expect.objectContaining({ name: 'find_in_book' }),
+      { type: 'web_search_20260318', name: 'web_search', max_uses: 2 },
+    ])
+    expect(bodies[0]).toMatchObject({ model: 'claude-sonnet-5-6', output_config: { effort: 'medium' } })
+    expect(bodies[0]).not.toHaveProperty('tool_choice')
+    const rule = lastSystem(bodies[0])
+    expect(rule).toContain("Web search: today's date is")
+    expect(rule).toContain('what Tim Keller has said about this passage')
+    expect(rule).toContain('Never search to explain, define, summarise or interpret the text, and never to check a quotation from this book')
+    expect(rule).toContain('never put the reader\'s notes, highlighted passages, personal details or unrelated conversation in it')
+    expect(rule).not.toContain(WEB_SEARCH_ASKED_LINE)
+    expect(openai).toEqual([])
+  })
+
+  it('"don\'t search": the reader\'s no is not a request to search, and the rule tells the model to respect it', async () => {
+    const { bodies } = provider([plain('From the text alone: the field is a pledge.')])
+    await ask("Don't search the web, just tell me what the field means here.")
+    expect(lastSystem(bodies[0])).toContain('Do not search when the reader asks you not to.')
+    expect(lastSystem(bodies[0])).not.toContain(WEB_SEARCH_ASKED_LINE)
+  })
+
+  it('the Keller request: "Searching the web…" while it runs, the process note dropped, the answer with its Sources line last, searches billed', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const { bodies, ledger } = provider([[
+      start(),
+      ...text(0, 'Let me look that up.'),
+      ...search(1, 'Timothy Keller Jeremiah 32 buying a field'),
+      ...results(2, found),
+      ...text(3, 'Keller read the field as a sign of hope: '),
+      ...text(4, 'he called it buying property in a war zone.', [keller, times, keller]),
+      ...stop('end_turn', 1),
+    ].flat()])
+    const raw = await ask('What has Tim Keller said about Jeremiah buying the field?')
+    const view = clientView(raw)
+    expect(bodies).toHaveLength(1)
+    expect(view.statuses).toEqual(['Searching the web…'])
+    expect(view.order[0]).toBe('status')
+    expect(view.text).toBe('Keller read the field as a sign of hope: he called it buying property in a war zone.'
+      + `\n\n${KELLER_LINE} · [nytimes.com](https://www.nytimes.com/2023/05/19/keller.html "Tim Keller, pastor")`)
+    expect(raw.match(/event: message_stop/g)).toHaveLength(1)
+    expect(raw.trimEnd().endsWith('event: message_stop\ndata: {"type":"message_stop"}')).toBe(true)
+    // One search at $0.01 on top of the tokens; the ledger stores cost and counts, never the query.
+    const row = ledger.find(entry => entry.provider === 'anthropic')!
+    expect(row.cost_usd).toBeCloseTo((50 * 2 + 40 * 10) / 1e6 + 0.01, 6)
+    expect(JSON.stringify(ledger)).not.toContain('Keller')
+    const searchLog = log.mock.calls.map(call => String(call[0])).find(line => line.includes('chat_web_search'))!
+    expect(JSON.parse(searchLog)).toEqual({ event: 'chat_web_search', searches: 1, errors: 0, outcome: 'answered' })
+  })
+
+  it('the S3 wording (real quotes, not a paraphrase) is offered the search, and an explicit "look it up" asks for it first', async () => {
+    const { bodies } = provider([plain('Here is what he wrote.'), plain('Here is what he wrote.')])
+    await ask('Can you give me his real quotes about this instead of a summary?')
+    expect(toolNames(bodies[0])).toContain('web_search')
+    expect(lastSystem(bodies[0])).toContain('real quotations and where they were published')
+    await ask('Please look it up online: what has Keller said about this chapter?')
+    expect(lastSystem(bodies[1])).toContain(WEB_SEARCH_ASKED_LINE)
+  })
+
+  it('a failed search comes back as a result, not an exception: the model answers, and the answer ends "Source search: failed"', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    provider([[
+      start(),
+      ...search(0, 'Keller Jeremiah 32'),
+      ...results(1, { type: 'web_search_tool_result_error', error_code: 'unavailable' }),
+      ...text(2, 'The web search failed just now, so ask again to retry. In the chapter, the field is a pledge that Judah will be restored.'),
+      ...stop('end_turn', 1),
+    ].flat()])
+    const view = clientView(await ask('What has Keller said about this?'))
+    expect(view.statuses).toEqual(['Searching the web…'])
+    expect(view.text).toBe('The web search failed just now, so ask again to retry. In the chapter, the field is a pledge that Judah will be restored.\n\nSource search: failed')
+    expect(splitSourcesLine(view.text).searchFailure).toBe('failed')
+    const searchLog = log.mock.calls.map(call => String(call[0])).find(line => line.includes('chat_web_search'))!
+    expect(JSON.parse(searchLog)).toMatchObject({ searches: 1, errors: 1 })
+  })
+
+  it('rate-limited: no tool, the model is told to say so, and an asked-for search ends "Source search: did not run"', async () => {
+    const { bodies, openai } = provider([plain('The search did not run this time; ask again in a minute.'), plain('He is held in the court of the prison.')])
+    const view = clientView(await ask('Search online for what Keller said about this.', { limit: true }))
+    expect(toolNames(bodies[0])).toEqual(['read_chapter', 'find_in_book'])
+    expect(lastSystem(bodies[0])).toBe(WEB_SEARCH_LIMITED_LINE)
+    expect(view.text).toBe('The search did not run this time; ask again in a minute.\n\nSource search: did not run')
+    expect(splitSourcesLine(view.text).searchFailure).toBe('limited')
+    // An ordinary question past the limit gets no line.
+    const second = clientView(await ask('Where is Jeremiah held?', { limit: true }))
+    expect(second.text).toBe('He is held in the court of the prison.')
+    expect(openai).toEqual([])
+  })
+
+  it('a paused turn (pause_turn) goes back unchanged with no new user turn, and the reader sees one whole answer', async () => {
+    const { bodies } = provider([
+      [start(), ...search(0, 'Keller Jeremiah field'), ...results(1, found), ...stop('pause_turn', 1)].flat(),
+      [start(), ...text(0, 'Keller called it a down payment on hope.', [keller]), ...stop('end_turn', 1)].flat(),
+    ])
+    const raw = await ask('What has Keller said about the field?')
+    const view = clientView(raw)
+    expect(bodies).toHaveLength(2)
+    const sent = bodies[1].messages as Array<{ role: string; content: Array<{ type: string }> | string }>
+    expect(sent).toHaveLength(2)
+    expect(sent[1].role).toBe('assistant')
+    expect((sent[1].content as Array<{ type: string }>).map(block => block.type)).toEqual(['server_tool_use', 'web_search_tool_result'])
+    expect(sent[1].content[0]).toMatchObject({ type: 'server_tool_use', name: 'web_search', input: { query: 'Keller Jeremiah field' } })
+    expect(bodies[1].tools).toEqual(bodies[0].tools)
+    expect(bodies[1]).not.toHaveProperty('tool_choice')
+    expect(view.statuses).toEqual(['Searching the web…'])
+    expect(view.text).toBe(`Keller called it a down payment on hope.\n\n${KELLER_LINE}`)
+    expect(raw.match(/event: message_stop/g)).toHaveLength(1)
+    expect(raw).not.toContain('pause_turn')
+  })
+
+  it('without streaming, the answer carries its Sources line too', async () => {
+    provider([{ id: 'msg', type: 'message', role: 'assistant', stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 10, server_tool_use: { web_search_requests: 1 } }, content: [
+      { type: 'server_tool_use', id: 'srvtoolu_1', name: 'web_search', input: { query: 'Keller' } },
+      { type: 'web_search_tool_result', tool_use_id: 'srvtoolu_1', content: found },
+      { type: 'text', text: 'Keller called it hope.', citations: [keller] },
+    ] }])
+    const data = JSON.parse(await ask('What has Keller said?', { stream: false })) as { content: Array<{ type: string; text: string }> }
+    expect(data.content).toEqual([{ type: 'text', text: `Keller called it hope.\n\n${KELLER_LINE}` }])
+  })
+
+  it('the Sources line is part of the answer text the reader saves, so the saved thread shows it again', async () => {
+    provider([[start(), ...text(0, 'Keller called it hope.', [keller]), ...stop('end_turn', 1)].flat()])
+    const saved = clientView(await ask('What has Keller said?')).text
+    expect(splitSourcesLine(saved)).toEqual({
+      body: 'Keller called it hope.',
+      sources: [{ label: 'britannica.com', url: keller.url, title: keller.title }],
+      searchFailure: null,
+    })
   })
 })

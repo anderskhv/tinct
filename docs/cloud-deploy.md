@@ -81,7 +81,7 @@ Already on production Worker unless standing up a new account:
 cd app
 npx wrangler secret put ANTHROPIC_API_KEY
 npx wrangler secret put XAI_API_KEY      # Grok native speech-to-speech (Talk)
-npx wrangler secret put OPENAI_API_KEY   # typed-chat and voice source research only
+npx wrangler secret put OPENAI_API_KEY   # source research only: Talk, Fact-check, PDF Ask, and typed Chat while CHAT_WEB_SEARCH is off
 npx wrangler secret put SUPABASE_URL
 npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 npx wrangler secret put STRIPE_SECRET_KEY

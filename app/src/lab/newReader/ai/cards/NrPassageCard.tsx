@@ -24,6 +24,7 @@ import type { NrCardPlacement } from '../seam'
 import { NrAiCard, type NrAiCardProps, type NrCardAnchor } from './NrAiCard'
 import { NrStars, NrStreamCaret, NrWait } from '../states/NrWait'
 import { NrCardFailure } from './NrCardFailure'
+import { NrSearchingLine, NrWebSources, nrIsWebSearchStatus, nrWebSourcesOf } from '../states/NrWebSources'
 import { nrAiNotice, nrReadOnline, type NrAiAction } from '../states/nrAiNotice'
 
 export type NrPassageKind = 'explain' | 'simplify' | 'evaluate' | 'counterpoint' | 'define' | 'ask' | 'primer' | 'summary'
@@ -52,20 +53,24 @@ export function nrAnswerParts(text: string): { paragraphs: string[]; sources: st
 
 export function NrAnswer({ text, streaming = false }: { text: string; streaming?: boolean }) {
   const t = useReaderText()
-  const { paragraphs, sources } = nrAnswerParts(text)
+  // Chat's web search line at the answer's foot (webSources.ts), drawn apart; a card's retry is its own field.
+  const web = nrWebSourcesOf(text)
+  const searched = web.sources.length > 0 || web.searchFailure !== null
+  const { paragraphs, sources } = nrAnswerParts(searched ? web.body : text)
   return <>
     <div className="nr-card-answer" data-testid="nr-card-answer">
-      {paragraphs.map((paragraph, i) => <p key={i}><NrInline text={paragraph} />{streaming && i === paragraphs.length - 1 && !sources.length && <NrStreamCaret />}</p>)}
+      {paragraphs.map((paragraph, i) => <p key={i}><NrInline text={paragraph} />{streaming && i === paragraphs.length - 1 && !sources.length && !searched && <NrStreamCaret />}</p>)}
     </div>
     {sources.length > 0 && <div className="nr-card-sources">
       {sources.map((source, i) => <div key={i} className="nr-card-source" data-testid="nr-card-source"><span className="nr-card-source-word">{t('nr.ai.source')} · </span><NrInline text={source} /></div>)}
     </div>}
+    {searched && <NrWebSources part={web} place="card" />}
   </>
 }
 
 // Measure the real typeset reply in its own column. Keep partial lines out of sight and
 // out of the accessibility tree until the first screen is full. Once revealed, never hide it again.
-function FirstReply({ text, pending }: { text: string; pending: boolean }) {
+function FirstReply({ text, pending, waitLine = null }: { text: string; pending: boolean; waitLine?: string | null }) {
   const t = useReaderText()
   const probe = useRef<HTMLDivElement>(null)
   const [full, setFull] = useState(false)
@@ -89,13 +94,17 @@ function FirstReply({ text, pending }: { text: string; pending: boolean }) {
   if (!waiting) return <NrAnswer text={text} />
   return <>
     <div className="nr-ask-probe" aria-hidden="true" ref={probe}><NrAnswer text={text} /></div>
-    <div className="nr-ask-stars" role="status" aria-label={t('nr.ai.preparing')}><NrStars /></div>
+    {nrIsWebSearchStatus(waitLine) && !text.trim()
+      ? <div className="nr-ask-stars is-searching" role="status" aria-label={t('nr.ai.preparing')}><NrSearchingLine place="card" /></div>
+      : <div className="nr-ask-stars" role="status" aria-label={t('nr.ai.preparing')}><NrStars /></div>}
   </>
 }
 
 /** The wait inside a card that stands: the moving stars where the answer will be. */
-export function NrCardStars() {
+export function NrCardStars({ line = null }: { line?: string | null } = {}) {
   const t = useReaderText()
+  // A web search's wait is its one quiet line in place of the stars, as in the chat (the approved search-state mockup).
+  if (nrIsWebSearchStatus(line)) return <div className="nr-wait nr-ask-stars is-searching" role="status" aria-label={t('nr.ai.preparing')}><NrSearchingLine place="card" /></div>
   return <div className="nr-wait nr-ask-stars" role="status" aria-label={t('nr.ai.preparing')}><NrStars /></div>
 }
 
@@ -242,6 +251,8 @@ export function NrPassageCard({ kind, immediate = false, placement, anchor, pass
   // A submitted desktop question owns its final card immediately. Keep phone sheet behaviour separate.
   const firstOnWay = !immediate && !direct && kind === 'ask' && pending && !shownTurns.some(turn => turn.role === 'assistant')
   const stars = <NrCardStars />
+  // A question's wait: a web search shows its line ("⁂ Searching the web…") in place of the stars.
+  const askStars = <NrCardStars line={waitLine} />
   const waitingForReply = pending && lastIsQuestion && (!direct || immediate)
   const answered = asked && !firstOnWay
   // Explain has no ⁂ (rule 11.7); Ask gains it with its question (F102 against F103); define, like Explain, has none (owner, 16 Dec 2026).
@@ -259,7 +270,7 @@ export function NrPassageCard({ kind, immediate = false, placement, anchor, pass
         {shownTurns.map((turn, i) => turn.role === 'user'
           ? <p key={turn.id} className="nr-card-question" data-testid="nr-card-question">{turn.content}</p>
           : <NrAnswer key={turn.id} text={turn.content} streaming={pending && i === shownTurns.length - 1} />)}
-        {waitingForReply ? stars : direct && pending && lastIsQuestion && <FirstReply text={arriving ? allTurns[allTurns.length - 1].content : ''} pending={pending} />}
+        {waitingForReply ? askStars : direct && pending && lastIsQuestion && <FirstReply text={arriving ? allTurns[allTurns.length - 1].content : ''} pending={pending} waitLine={waitLine} />}
         {!pending && lastIsQuestion && turnFailure}
       </>
     }
@@ -276,7 +287,7 @@ export function NrPassageCard({ kind, immediate = false, placement, anchor, pass
     {shownTurns.map((turn, i) => turn.role === 'user'
       ? <p key={turn.id} className="nr-card-question" data-testid="nr-card-question">{turn.content}</p>
       : <NrAnswer key={turn.id} text={turn.content} streaming={pending && i === shownTurns.length - 1} />)}
-    {waitingForReply && stars}
+    {waitingForReply && askStars}
     {!pending && lastIsQuestion && turnFailure}
   </div> : null
   // A card that failed is its notice and Try again alone: there is nothing to follow up on (owner, Anders, 18 Dec
