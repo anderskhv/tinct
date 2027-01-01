@@ -6,19 +6,18 @@ patch as it is, and ask before changing how anything looks or behaves.
 `phone-page.patch` applies to main at `74c5f4ff21` (release bundle 1 Jan): `git apply --index phone-page.patch`. What it looks like: the
 try page "Tinct phone page". Why it is so: `README.md` beside this.
 
-## Three parts, one number
+## Two parts, one number
 `PHONE_PAGE_OUT` in `app/src/lab/phonePage.ts` says what every phone has.
 
 | | What a reader gets | Needs |
 |---|---|---|
 | `0` | Today's page. **Ships so.** | |
-| `1` | Warm paper, the page that bends, text from the top, one figure at the foot, the pills when asked for | Anders has used it on his iPhone |
+| `1` | Warm paper, the page that bends, text from the top, one figure at the foot, the pills when asked for, a double tap that takes the paragraph | Anders has used it on his iPhone |
 | `2` | and Scroll beside Book in Appearance (Book stays the default) | part 1 live and quiet |
-| `3` | and Light in Appearance (Plain stays the default) | as part 2 |
 
 A release of a part is that one number, and nothing else, in its own pull request. The patch itself can go in an ordinary bundle with `0`.
 
-- **On one device:** `/reader?phonePage=1` (or `2`, `3`, `0`), kept there. `?phonePage=off` forgets it.
+- **On one device:** `/reader?phonePage=1` (or `2`, `0`), kept there. `?phonePage=off` forgets it.
 - **Phones only**, by the screen's short side (as the 3D book tells them). An upright iPad and a narrow window keep today's page.
 
 ## Back without a release
@@ -51,7 +50,7 @@ patched build and untouched main gave the same result in every one run on both. 
 | `phone-lastline` | Wants flat paper colour below the text; the sheet has a grain and a faint shade | A wider tolerance below the text, no ink |
 | `phone-keyboard` | AI settings stands 14 px above the foot once the keyboard is gone | 14 px, for that card only |
 | `touch` | Wants the number to open the progress line | The number goes page, chapter, book |
-| `phone-page` | Seeded on, its "off" part sees it on | Nothing: run unseeded it passes, 27 of 27 |
+| `phone-page` | Seeded on, its "off" part sees it on | Nothing: run unseeded it passes, 24 of 24 |
 
 Also not passing, and the same on untouched main here (this machine's browser and speed, or what the check waits for): `phone-opening`,
 `phone-sheet-holds-page`, `page-foot` and `own-title-line` (both run out of time), and parts of `phone-fold` and `phone-sideways-paper`. So for those four
@@ -70,6 +69,10 @@ settings card turned white over a cream strip with the keyboard up; an upright i
 4. `held` tried on staging, and a phone seen going back to today's page.
 
 ## Known, and left
+- Double tap (Anders, 1 Jan 2027: "like for desktop"): in Scroll anywhere on the text; in Book only in the middle third, where a tap looks a
+  word up. The outer thirds turn pages, and waiting there for a second tap would slow every turn. A looked-up word waits 50 ms, as in the
+  3D book; the word's card may start to rise before the second tap replaces it. Its define request is then wasted, as on the desktop.
+- Light (Plain, Window, Evening lamp) was built and taken out again the same day: without a room or a direction that moves it is a tint.
 - Title pages still fold flat.
 - While the voice reads, the pills stand above the player and cover the last lines until they go.
 - Sideways is today's. So a phone in Book still changes to Scroll when it is turned (Anders: less important; never two pages there).

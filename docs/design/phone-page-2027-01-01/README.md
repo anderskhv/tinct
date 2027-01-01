@@ -1,7 +1,7 @@
 # The phone's page, from today's reader
 
 1 January 2027. Built and tested, switched off, **not released**. `HANDOVER.md` has the switch, the order of release and what is still owed.
-`/reader?phonePage=1` shows the page, `2` adds Scroll, `3` adds Light, `0` is today's. `phone-page.patch` applies to main at `74c5f4ff21`.
+`/reader?phonePage=1` shows the page, `2` adds Scroll, `0` is today's. `phone-page.patch` applies to main at `74c5f4ff21`.
 
 ## Already there, kept
 Swipe to fold, tap to slide. Print showing through the page's back while it turns. The bar that fades as you read. Menus, highlights,
@@ -40,11 +40,7 @@ notes, opening and finish.
 - **Sideways is left as it is.** Two pages are ruled out (too little space) and one wide page is less important (Anders, 1 January 2027).
   So a phone in Book still changes to Scroll when it is turned.
 
-## Light, and the pills on scrolling up (round 6)
-- Appearance has **Light** under Theme: Plain (the default), Window, Evening lamp, the 3D book's two lights by their names there.
-  `?light=plain|window|lamp`, kept on the device (`tinct:phone-light`), only from part 3, and not in e-ink. One still layer
-  (`realism/phoneLight.css` on the sheet's own `.lab::after`): pages turn and scroll under it, nothing is drawn anew. It has a night of its own.
-  No room, table or book edges, and no tilting the phone for the light.
+## The pills on scrolling up (round 6)
 - In Scroll the pills also come when the reader scrolls back up some four lines (112 px), or reaches the book's start; a few pixels to
   reread a line do not bring them. Reading on sends them away. Jumps, the voice's own scrolling and chapters growing above do not count.
 
@@ -62,8 +58,12 @@ place. The landing moves no line. 852 new-reader and shared-reader unit tests pa
 308 px wide phone. Not checked: Safari on a real iPhone, and its speed there.
 
 ## Made ready (round 7)
-"can you make this concept as ready as possible - but again, not to be released rn". One switch with three parts, a way back without a
+"can you make this concept as ready as possible - but again, not to be released rn". One switch in parts, a way back without a
 release, phones only, its own browser check, and the repo's phone checks run with it off and on: see `HANDOVER.md`. In Scroll the text
 also fades before it reaches the phone's clock.
+
+## Light out, double tap in (round 8)
+Anders: "No light direction changes? Not so sure. [C]ut the light"; "We shud also have double tap highlight a [paragraph] like for desktop".
+Light is gone, code and all. Two quick taps take the paragraph and open the selection's own menu; one tap still looks the word up.
 
 `try-page/` makes the page that compares the two.

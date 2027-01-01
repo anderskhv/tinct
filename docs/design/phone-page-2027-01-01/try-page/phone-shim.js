@@ -26,7 +26,7 @@
   // Its books: a usual one, the longest there is, and a thin one.
   var BOOKS = { meditations: { title: 'Meditations', by: 'Marcus Aurelius', on: 'Carry on, Book 2', chapter: 2, edition: 'original-en' }, bible: { title: 'The Bible', by: 'King James Version', on: 'Carry on, Psalm 23', chapter: 501, edition: 'kjv-en' }, 'the-manual': { title: 'The Manual', by: 'Epictetus', on: 'Carry on, halfway', chapter: 20, edition: 'original-en' } }
   var bookId = BOOKS[told('book', '')] ? told('book', '') : 'meditations', B = BOOKS[bookId]
-  var at = new URL('https://reader.local/reader?' + (first ? '' : 'book=' + bookId + '&chapter=' + (+told('chapter', 0) || B.chapter) + '&' + (bookId === 'bible' ? 'edition=kjv-en&' : '')) + 'newReader=1&sharedReader=1&opening=2&book3d=0' + (told('read', '') ? '&read=' + told('read', '') : '') + (told('light', '') ? '&light=' + told('light', '') : '') + '&phonePage=' + (sheet === '0' ? 0 : 3) + (shelf && view === 'scroll' ? '&view=margin' : ''))
+  var at = new URL('https://reader.local/reader?' + (first ? '' : 'book=' + bookId + '&chapter=' + (+told('chapter', 0) || B.chapter) + '&' + (bookId === 'bible' ? 'edition=kjv-en&' : '')) + 'newReader=1&sharedReader=1&opening=2&book3d=0' + (told('read', '') ? '&read=' + told('read', '') : '') + '&phonePage=' + (sheet === '0' ? 0 : 2) + (shelf && view === 'scroll' ? '&view=margin' : ''))
   if (first) window.sessionStorage.setItem('tinct:lab-reader-handoff', JSON.stringify({ kind: 'open-reader', bookId: bookId, primaryEditionKey: B.edition, startFresh: true, resumeLatest: true, savedPlace: { bookId: bookId, chapterNumber: 1, paragraphIndex: 0, wordIndex: 0 }, firstOpening: true }))
   if (shelf) document.documentElement.setAttribute('data-book3d-arrive', '')
   function away() { note('That leaves the book. This page has only the reader.') }
@@ -183,7 +183,7 @@
     ;[].forEach.call(b.children, function (x, i) { x.onclick = function () {
       if (i === now()) return
       if (i === 0) { say('nr-phone-read', 'book'); setTimeout(function () { sheet = '0'; say('nr-phone-page', 0); window.dispatchEvent(new Event('resize')) }, 60); return }
-      var was = sheet; sheet = 'foot'; if (was === '0') { say('nr-phone-page', 3); window.dispatchEvent(new Event('resize')) }
+      var was = sheet; sheet = 'foot'; if (was === '0') { say('nr-phone-page', 2); window.dispatchEvent(new Event('resize')) }
       setTimeout(function () { say('nr-phone-read', i === 2 ? 'scroll' : 'book') }, was === '0' ? 500 : 0)
     } })
     mark(); document.body.append(b)

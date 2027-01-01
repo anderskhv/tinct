@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/verify.yml b/.github/workflows/verify.yml
-index 1f7a7c37f4..6af903bdc6 100644
+index 1f7a7c37f4..a10bfd0c1a 100644
 --- a/.github/workflows/verify.yml
 +++ b/.github/workflows/verify.yml
 @@ -123,15 +123,15 @@ jobs:
@@ -358,9 +358,9 @@ index 1f7a7c37f4..6af903bdc6 100644
          if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
          run: node scripts/check-new-reader-phone-standalone.mjs --out artifacts/new-reader/phone-standalone
 +      # Anders, 1 Jan 2027: the phone's page as one sheet, in parts that go out one after another (lab/phonePage.ts). Off, it
-+      # leaves no trace; on, the pills, Scroll and Light do as they were approved, and the reader's place holds through
++      # leaves no trace; on, the pills, Scroll and the double tap do as they were approved, and the reader's place holds through
 +      # Book, Scroll, a reload and Book again.
-+      - name: The phone's page as one sheet (off without a trace; pills, Scroll, Light; Chromium and WebKit)
++      - name: The phone's page as one sheet (off without a trace; pills, Scroll, double tap; Chromium and WebKit)
 +        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
 +        run: node scripts/check-new-reader-phone-page.mjs --out artifacts/new-reader/phone-page
        # Owner, 11 Dec 2026, on a real iPhone: "you can't highlight across a page boundary" (DESIGN-RULES.md 11.4a).
@@ -508,20 +508,20 @@ index 1f7a7c37f4..6af903bdc6 100644
            C=docs/design/reader-redesign/build/compare
 diff --git a/app/scripts/check-new-reader-phone-page.mjs b/app/scripts/check-new-reader-phone-page.mjs
 new file mode 100644
-index 0000000000..19717df17d
+index 0000000000..743f9051bc
 --- /dev/null
 +++ b/app/scripts/check-new-reader-phone-page.mjs
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,145 @@
 +#!/usr/bin/env node
 +/**
-+ * The phone's page as one sheet, in its three parts (lab/phonePage.ts; Anders, 1 Jan 2027). On a built dist,
++ * The phone's page as one sheet, in its two parts (lab/phonePage.ts; Anders, 1 Jan 2027). On a built dist,
 + * every /api/ and other host stubbed, Chromium and WebKit:
 + *   0. off, as it ships: no mark of it on the page, none of its files fetched, no switch asked for;
 + *   1. the page: text from the top, one figure at the foot that goes page, chapter, book; the pills come at the foot,
-+ *      press nothing under the finger, and go with the next page; Appearance offers neither Scroll nor Light;
++ *      press nothing under the finger, and go with the next page; Appearance offers no Scroll;
 + *   2. Scroll: Appearance offers it; the reader's word stays through Book, Scroll, a reload and Book again; the pills go
 + *      on reading on, stay away for a small step back, and come on scrolling back up;
-+ *   3. Light: no line of the text moves, and ink on paper keeps a contrast of 7 to 1 in every corner.
++ *   3. a double tap takes the paragraph, in Book and in Scroll.
 + * That an iPad and a computer keep today's page, and the way back without a release: phonePage.newReader.test.ts.
 + *
 + *   node scripts/check-new-reader-phone-page.mjs [--out dir]     (READER_ENGINES=chromium,webkit)
@@ -563,7 +563,7 @@ index 0000000000..19717df17d
 +    await page.locator('.nr-panel [data-option="white"]').waitFor()
 +    await page.waitForTimeout(400)
 +  }
-+  const offers = page => page.evaluate(() => ['layout', 'light'].filter(id => document.querySelector(`.nr-panel [data-label="${id}"]`)))
++  const offers = page => page.evaluate(() => ['layout'].filter(id => document.querySelector(`.nr-panel [data-label="${id}"]`)))
 +  const shut = async page => { await page.keyboard.press('Escape'); await page.waitForTimeout(400); await page.keyboard.press('Escape'); await page.waitForTimeout(600) }
 +  /** The same place for a reader: the same paragraph, within two lines. */
 +  const near = (a, b) => { const [p, w] = a.split(':').map(Number), [q, v] = b.split(':').map(Number); return p === q && Math.abs(w - v) <= 12 }
@@ -572,11 +572,11 @@ index 0000000000..19717df17d
 +  {
 +    const { page, context, asked, errors } = await open(null)
 +    await page.waitForTimeout(800)
-+    const marks = await page.evaluate(() => ({ sheet: document.documentElement.hasAttribute('data-nr-sheet'), light: document.documentElement.hasAttribute('data-nr-light'), kept: Object.keys(localStorage).filter(key => key.startsWith('tinct:phone-')) }))
-+    ok(`${engine} off: no mark of it`, !marks.sheet && !marks.light && !marks.kept.length, marks)
++    const marks = await page.evaluate(() => ({ sheet: document.documentElement.hasAttribute('data-nr-sheet'), kept: Object.keys(localStorage).filter(key => key.startsWith('tinct:phone-')) }))
++    ok(`${engine} off: no mark of it`, !marks.sheet && !marks.kept.length, marks)
 +    ok(`${engine} off: nothing of it is fetched, no switch asked for`, !asked.some(url => /pageCurl|paper-sheet|reader-switches/.test(url)), asked.filter(url => /pageCurl|paper-sheet|reader-switches/.test(url)))
 +    await appearance(page)
-+    ok(`${engine} off: Appearance offers neither Scroll nor Light`, !(await offers(page)).length, await offers(page))
++    ok(`${engine} off: Appearance offers no Scroll`, !(await offers(page)).length, await offers(page))
 +    ok(`${engine} off: no page error`, !errors.length, errors)
 +    await context.close()
 +  }
@@ -596,7 +596,7 @@ index 0000000000..19717df17d
 +    ok(`${engine} page: elsewhere along the foot the pills come, and nothing under the finger is pressed`, !(await quiet(page)) && await place(page) === before && /^page /.test(await foot(page)), await foot(page))
 +    await shot(page, 'pills')
 +    await appearance(page)
-+    ok(`${engine} page: Appearance offers neither Scroll nor Light yet`, !(await offers(page)).length, await offers(page))
++    ok(`${engine} page: Appearance offers no Scroll yet`, !(await offers(page)).length, await offers(page))
 +    ok(`${engine} page: no page error`, !errors.length, errors)
 +    await context.close()
 +  }
@@ -606,7 +606,7 @@ index 0000000000..19717df17d
 +    const scrolled = () => page.evaluate(() => document.querySelector('.lab').dataset.nrPhoneScroll === '1')
 +    const began = await place(page)
 +    await appearance(page)
-+    ok(`${engine} Scroll: Appearance offers it, and no Light yet`, (await offers(page)).join() === 'layout', await offers(page))
++    ok(`${engine} Scroll: Appearance offers it`, (await offers(page)).join() === 'layout', await offers(page))
 +    await page.locator('.nr-panel').getByText('Scroll', { exact: true }).tap()
 +    await until('the long page', scrolled); await page.waitForTimeout(1200)
 +    ok(`${engine} Scroll: opens at the reader's place`, near(began, await place(page)), [began, await place(page)])
@@ -633,34 +633,21 @@ index 0000000000..19717df17d
 +    ok(`${engine} Scroll: no page error`, !errors.length, errors)
 +    await context.close()
 +  }
-+  // 3 · Light
-+  {
-+    const { page, context, errors } = await open(3, { 'tinct:phone-sheet-told': '1' })
-+    const lines = () => page.evaluate(() => [...document.querySelectorAll('.lab-page-wrap[data-nr-surface] > .lab-passage [data-testid="lab-word"]')].slice(0, 400).map(word => { const at = word.getBoundingClientRect(); return `${at.left.toFixed(1)},${at.top.toFixed(1)}` }).join(' '))
-+    const plain = await lines()
-+    for (const [name, id] of [['Window', 'window'], ['Evening lamp', 'lamp']]) {
-+      await appearance(page)
-+      await page.getByRole('radio', { name, exact: true }).tap()
-+      ok(`${engine} Light: ${name} is on`, await page.evaluate(id => document.documentElement.dataset.nrLight === id, id))
-+      await shut(page); await page.waitForTimeout(700)
-+      ok(`${engine} Light: ${name} moves no line`, await lines() === plain)
-+      await shot(page, `light-${id}`)
-+      const picture = (await page.screenshot()).toString('base64')
-+      const contrast = await page.evaluate(async data => {
-+        const image = new Image(); image.src = 'data:image/png;base64,' + data; await image.decode()
-+        const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height
-+        const x = canvas.getContext('2d'); x.drawImage(image, 0, 0)
-+        const light = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4
-+        return [[20, 90], [200, 90], [20, 560], [200, 560]].map(([left, top]) => {
-+          const d = x.getImageData(left, top, 170, 120).data, seen = []
-+          for (let i = 0; i < d.length; i += 4) seen.push(.2126 * light(d[i]) + .7152 * light(d[i + 1]) + .0722 * light(d[i + 2]))
-+          seen.sort((a, b) => a - b)
-+          return +((seen[Math.floor(seen.length * .6)] + .05) / (seen[Math.floor(seen.length * .004)] + .05)).toFixed(1)
-+        })
-+      }, picture)
-+      ok(`${engine} Light: ${name} keeps the words clear in every corner`, contrast.every(value => value >= 7), contrast)
-+    }
-+    ok(`${engine} Light: no page error`, !errors.length, errors)
++  // A double tap takes the paragraph; one tap still looks the word up. In Book in the middle of the page, in Scroll anywhere.
++  for (const [name, read, at] of [['Book', 'book', .5], ['Scroll', 'scroll', .22]]) {
++    const { page, context, errors } = await open(2, { 'tinct:phone-sheet-told': '1', 'tinct:phone-read': read })
++    const find = () => page.evaluate(at => {
++      const words = [...document.querySelectorAll('.lab-passage [data-testid="lab-word"]')].map(word => ({ word, box: word.getBoundingClientRect() })).filter(({ box }) => box.top > innerHeight * .35 && box.top < innerHeight * .6 && box.width > 24 && Math.abs(box.left + box.width / 2 - innerWidth * at) < 24)
++      const box = words[0]?.box
++      return box && { x: box.left + box.width / 2, y: box.top + box.height / 2 }
++    }, at)
++    const before = await place(page), word = await find()
++    const first = page.touchscreen.tap(word.x, word.y); await new Promise(done => setTimeout(done, 140)); await Promise.all([first, page.touchscreen.tap(word.x + 4, word.y + 3)])
++    await page.waitForTimeout(1200)
++    const state = await page.evaluate(() => ({ menu: !!document.querySelector('.nr-sel-button.is-ask'), cards: document.querySelectorAll('.nr-card').length, words: document.querySelectorAll('.lab-passage .is-selecting, .lab-passage .is-selected').length }))
++    ok(`${engine} double tap, ${name}: takes the paragraph, no word's card left, no page turned`, state.menu && !state.cards && state.words > 20 && await place(page) === before, state)
++    await shot(page, `double-${read}`)
++    ok(`${engine} double tap, ${name}: no page error`, !errors.length, errors)
 +    await context.close()
 +  }
 +  await browser.close()
@@ -671,22 +658,18 @@ index 0000000000..19717df17d
 +console.log(`${results.length - bad}/${results.length}`)
 +process.exit(bad ? 1 : 0)
 diff --git a/app/src/i18n/readerCopy.ts b/app/src/i18n/readerCopy.ts
-index 6f63b1ead9..2306cb7f40 100644
+index 6f63b1ead9..3716716e9a 100644
 --- a/app/src/i18n/readerCopy.ts
 +++ b/app/src/i18n/readerCopy.ts
-@@ -92,6 +92,11 @@ export const READER_COPY = {
+@@ -92,6 +92,7 @@ export const READER_COPY = {
    'sheet.layoutScroll': { en: 'Scroll', da: 'Margen' },
    'sheet.layoutBook': { en: 'Book', da: 'To sider' },
    'sheet.layoutScrollHint': { en: 'One long page, with room for passage cards beside it.', da: 'Løbende tekst med plads til kort i margenen.' },
 +  'sheet.layoutScrollPhoneHint': { en: 'One long page. Scroll to read on.', da: 'Én lang side. Rul for at læse videre.' },
-+  'sheet.light': { en: 'Light', da: 'Lys' },
-+  'sheet.lightPlain': { en: 'Plain', da: 'Uden' },
-+  'sheet.lightWindow': { en: 'Window', da: 'Vindue' },
-+  'sheet.lightLamp': { en: 'Evening lamp', da: 'Aftenlampe' },
    'sheet.layoutBookHint': { en: 'Turn the pages of the book.', da: 'Bladr gennem to sider ad gangen.' },
    'sheet.themePaper': { en: 'Paper', da: 'Bog' },
    'sheet.themeLight': { en: 'Light', da: 'Lys' },
-@@ -308,6 +313,7 @@ export const READER_COPY = {
+@@ -308,6 +309,7 @@ export const READER_COPY = {
    'foot.bookPages': { en: '{page} / {total} of book · {percent}%', da: '{page} / {total} i bogen · {percent} %' },
    'foot.chapterPercent': { en: '{percent}% of chapter', da: '{percent} % af kapitlet' },
    'foot.bookPercent': { en: '{percent}% of book', da: '{percent} % af bogen' },
@@ -695,7 +678,7 @@ index 6f63b1ead9..2306cb7f40 100644
    'foot.chapterPosition': { en: 'Chapter position', da: 'Sted i kapitlet' },
    'foot.bookPosition': { en: 'Book position', da: 'Sted i bogen' },
 diff --git a/app/src/lab/LabApp.tsx b/app/src/lab/LabApp.tsx
-index 50bfab64f7..cdca452943 100644
+index 50bfab64f7..2b698a2018 100644
 --- a/app/src/lab/LabApp.tsx
 +++ b/app/src/lab/LabApp.tsx
 @@ -343,6 +343,9 @@ import type { NrNeighbour } from './newReader/audio/NrPageSlide'
@@ -703,7 +686,7 @@ index 50bfab64f7..cdca452943 100644
  import type { FrontFold } from './newReader/opening/frontFold'
  import { newReaderCarried } from './newReader/newReaderFlag'
 +import { swallowClick } from './swallowClick'
-+import { askPhonePageHeld, phoneScrollOffered, setPhoneScroll, usePhoneScroll } from './phonePage'
++import { askPhonePageHeld, phoneSheetOn, phoneScrollOffered, setPhoneScroll, usePhoneScroll } from './phonePage'
 +import { watchPhoneScroll } from './phoneScrollBar'
  
  const PHONE_QUERY = LAB_PHONE_QUERY
@@ -761,7 +744,24 @@ index 50bfab64f7..cdca452943 100644
    const savePlaceReader = useMemo<SavePlaceReader | null>(() => savePlaceOn ? { bookId: book.bookId || 'bible', bookTitle: book.bookTitle || '', finished: finishedChapters, reserveRoom: savePlaceRoom, scrolling: continuousReader } : null,
      [savePlaceOn, savePlaceRoom, continuousReader, book.bookId, book.bookTitle, finishedChapters])
    // Decided once, at the first render: before this load's own reading session is written.
-@@ -7918,6 +7949,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -6149,6 +6180,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+   // A new passage or view invalidates an open note, as it does a selection card.
+   useLayoutEffect(() => { setOpenFootnote(null) }, [book.bookId, book.chapterNumber, readerParagraphs, readerEditionKey, desktopCompareActive, initialResolving, phoneAskOpen, frontispieceVisible])
+ 
++  /** The phone page's double tap: the first tap's card goes as the paragraph is taken. */
++  const dropWordCardRef = useRef<() => void>(() => {})
+   const handleSelectRange = useCallback((range: LabHighlightRange, clientX: number, clientY: number, side?: 'compare', intent?: 'lookup' | 'word', highlightId?: string, context?: { chapterNumber: number; chapterLabel: string; paragraphs: string[] }) => {
+     if (initialResolving || frontispieceVisible || phoneAskOpen) return
+     // On a phone, a plain word tap must not rediscover a note or saved answer here.
+@@ -6265,6 +6298,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     }
+     // The new reader draws a word's definition as the Define card, not production's dark popover (owner, 16 Dec 2026).
+     if (nr && mode === 'define' && nrOpenDefineRef.current(nextSelection)) return
++    if (!intent) dropWordCardRef.current()
+     selectionPopupRef.current = nextSelection
+     setSelectionPopup(nextSelection)
+   }, [nr, define, highlightsApi, primaryCharacters, compareCharacters, book, prefs.primaryEdition, prefs.compareEdition, mobileCompareActive, initialResolving, frontispieceVisible, phoneAskOpen])
+@@ -7918,6 +7952,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      && !initialResolving && !chapterCoverTitle && !modern.wait && !readerLoadError && !nrPhoneEditionWait
    const nrPhonePaged = !!nr && showPhoneChrome && measuredPaging && !desktopPaging && !mobileCompareActive
      && !chapterCoverTitle && !readerLoadError && !initialResolving && !modern.wait
@@ -770,7 +770,7 @@ index 50bfab64f7..cdca452943 100644
    // This chapter's own last page, as painted: read on from here, it is the page a swipe back uncovers.
    useEffect(() => {
      if (!nrPhonePaged || userBook || nativeMeasuredContent !== readerParagraphs || !readingPages.length) return
-@@ -7940,6 +7973,29 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -7940,6 +7976,29 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      if (direction) onPageTurn?.(direction)
      return !!onPageTurn
    }, [])
@@ -800,7 +800,7 @@ index 50bfab64f7..cdca452943 100644
    const nrPhonePagedRef = useRef(false)
    nrPhonePagedRef.current = nrPhonePaged
    const nrNeighbour = useCallback((direction: 1 | -1) => nrNeighbourRef.current(direction), [])
-@@ -7957,9 +8013,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -7957,9 +8016,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
        onPageTurn: undefined, onSelectionPageTurn: undefined, onSelectRange: undefined, onSelectingChange: undefined, onCrossChapterSelecting: undefined, onToggleControls: undefined, onSeekToWord: undefined }
      const pages = labNavPageList(pagesStableRef.current, workingPagesRef.current, readingPagesRef.current)
      const index = Math.max(0, Math.min(readingPageIndexRef.current, Math.max(0, pages.length - 1))) + direction
@@ -814,7 +814,7 @@ index 50bfab64f7..cdca452943 100644
          page: cloneElement(passage, { ...deaf, readingPage: pages[index], chapterEnd: index === pages.length - 1 && !book.chaptersProvisional ? passageChapterEnd() : undefined }) }
      }
      // Back from the book's first page: its title page, as it last stood.
-@@ -7972,8 +8030,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -7972,8 +8033,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
        const number = prevLabChapter(book.chapters, book.chapterNumber), ending = number == null ? undefined : nrEndings.current.get(number)
        if (number == null || !ending || ending.key !== nrEndingKey(number) || !nrSeam || nrHalfBackRef.current
          || (book.bookTitle === LAB_COPY.bookTitle && bibleBookOpeningTitle(book.chapters, book.chapterNumber))) return null
@@ -826,7 +826,7 @@ index 50bfab64f7..cdca452943 100644
          page: <NewReaderSeamContext.Provider value={{ ...nrSeam, liveChapter: number, nextFacing: false }}>{cloneElement(passage, { ...deaf, readingPage: ending.page, chapterPages: [ending.page], paragraphs: ending.paragraphs, chapterTitle: ending.title,
            chapterNumber: number, highlights: highlightsApi.highlights.filter(mark => mark.chapterNumber === number), markedIndexes: new Set<number>(), footnotes: undefined, focusParagraph: null, discussedParagraph: null,
            chapterEnd: passageChapterEnd(number, ending.title) })}</NewReaderSeamContext.Provider> }
-@@ -8261,7 +8320,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -8261,7 +8323,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      // A chapter link replaces any title-page Primer left open over the first chapter.
      if (nr) setBookAction(null)
      setChapterNotes({
@@ -835,7 +835,7 @@ index 50bfab64f7..cdca452943 100644
        title,
        ...(as ? { as } : {}),
        ...(at === 'end' ? { atEnd: true } : {}),
-@@ -8345,7 +8404,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -8345,7 +8407,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      // Reading angle: AI settings' This book with the caret in the angle, the existing flow (16 Nov 2026).
      if (id === 'angle') { openReadingAngleRef.current(); return }
      // The Librarian row's body sends its mode; a bare 'librarian' never leaves the reader.
@@ -844,7 +844,12 @@ index 50bfab64f7..cdca452943 100644
      // Notebook: the existing Contents list of highlights and notes (no position write: Contents suspends them).
      if (id === 'notebook') { setReaderControlsVisible(true); setContentsNotebook(true); setTocOpen(true); return }
      if (privateBook) {
-@@ -8570,8 +8629,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -8566,12 +8628,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+     phoneAnswerRef.current = null
+     dictation.stop()
+   }, [dictation, highlightsApi])
++  dropWordCardRef.current = () => { if (phoneSheetOn() && phoneCardRef.current?.kind === 'define') closePhoneCard() }
+   // A rail card belongs to Margin. Leaving that layout folds its presentation;
    // the retained source entry, conversation and per-card draft remain available.
    const previousMarginLayout = useRef(continuousReader)
    useLayoutEffect(() => {
@@ -855,7 +860,7 @@ index 50bfab64f7..cdca452943 100644
      if (!leaving) return
      if (desktopOpenId) delete desktopDraftsRef.current[desktopOpenId]
      closePhoneCard()
-@@ -8580,9 +8639,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -8580,9 +8643,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      setDesktopContinuationId(null)
      setChapterNotes(null)
      setDraft('')
@@ -867,7 +872,7 @@ index 50bfab64f7..cdca452943 100644
      const timer = window.setTimeout(() => {
        const text = phoneNote.trim()
        if (phoneCard.kind === 'note') {
-@@ -8596,7 +8655,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -8596,7 +8659,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      return () => window.clearTimeout(timer)
    // Only editing a desktop note schedules a write; persistence changes do not restart it.
    // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -876,7 +881,7 @@ index 50bfab64f7..cdca452943 100644
    /** The bin: a note's words go (and a highlight made only for it); any other card is put away. */
    const deletePhoneCard = (current = phoneCardRef.current) => {
      if (current?.kind === 'note') {
-@@ -8628,7 +8687,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -8628,7 +8691,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      setDraft('')
      setNotebookCard(null)
      // The new reader draws a passage's card in its notes column itself (newReader/ai, R-101), not in the rail.
@@ -885,7 +890,7 @@ index 50bfab64f7..cdca452943 100644
        if (desktopOpenId) delete desktopDraftsRef.current[desktopOpenId]
        const id = desktopCardId(card)
        setDesktopOpenId(id); setDesktopContinuationId(id.startsWith('mc_') ? id : null)
-@@ -8667,13 +8726,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -8667,13 +8730,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
    }
    useLayoutEffect(() => {
      if (showPhoneChrome || !phoneCard || !['note', 'chapter-note', 'ask'].includes(phoneCard.kind)) return
@@ -901,7 +906,7 @@ index 50bfab64f7..cdca452943 100644
    menuMarginChatRef.current = () => {
      closePhoneCard()
      setNotebookCard(null)
-@@ -8923,7 +8982,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -8923,7 +8986,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      const known: Record<string, ReaderCopyKey> = { explain: 'card.explain', simplify: 'card.simplify', factcheck: 'nr.more.factcheck' as ReaderCopyKey, counterpoint: 'card.counterpoint', define: 'card.define', ask: 'card.ask', primer: 'card.primer', summary: 'card.summary', recap: 'card.summary' }
      return known[kind] ? ui(known[kind]) : kind.charAt(0).toUpperCase() + kind.slice(1)
    }
@@ -910,7 +915,7 @@ index 50bfab64f7..cdca452943 100644
      // Notes made in another edition too, at their passage in this one (crossEditionMarks; read-through bug 9: they fell
      // back to production's folded rail cards, with no "made in" line).
      const notes = [...highlightsApi.allHighlights.filter(mark => mark.bookId === (book.bookId || 'bible') && (!mark.editionKey || mark.editionKey === readerEditionKey)),
-@@ -9268,13 +9327,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -9268,13 +9331,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
        } : null,
        // The simple first page (16 Nov 2026): until the reader first uses Ask, Explain or Simplify.
        firstVisit,
@@ -927,7 +932,7 @@ index 50bfab64f7..cdca452943 100644
    marginCatchUpRef.current = () => marginPills?.onCatchUp?.()
    marginPhoneNoteRef.current = (chapterNumber: number) => {
      if (!(marginPhone || sharedReader)) return false
-@@ -9524,7 +9583,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -9524,7 +9587,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      const keptName = PHONE_CARD_NAMES[card.kind]
      if (card.kind === 'note' || card.kind === 'chapter-note') {
        return (
@@ -936,7 +941,7 @@ index 50bfab64f7..cdca452943 100644
            // "Ask" (Anders, 20 Nov 2026): the note's own field is gone (#879); this opens an Ask card about the note, with
            // the note on top and its question field ready. Nothing is sent until the reader asks, and the field is not
            // focused: no card field takes the focus by itself (iPhone feedback, 20 Oct 2026).
-@@ -9537,14 +9596,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -9537,14 +9600,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
            openPhoneCard({kind:'ask', passage, openedAt})
            setDraft('')
          }}>{ui('bar.ask')}</button></div> : undefined}>
@@ -953,7 +958,7 @@ index 50bfab64f7..cdca452943 100644
            <WithDraft store={draftStore}>{draft => <PhoneQuizBody
              request={onDelta => phoneCompanion(passage, 'quiz', onDelta)}
              mark={(question, answer, turns) => phoneCompanion({ ...passage, text: '' }, 'quiz_check', () => {}, { question: question.q, expected: question.answer, why: question.why, answer, turns })}
-@@ -9614,7 +9673,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -9614,7 +9677,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
        )
        : <PhoneStreamAnswer key={`${card.kind}:${card.openedAt}`} request={onDelta => phoneCompanion(card.passage, card.kind === 'explain' ? undefined : card.kind, onDelta)} onReady={keep} plain={card.kind === 'simplify'} />
      return (
@@ -962,7 +967,7 @@ index 50bfab64f7..cdca452943 100644
          foot={follow(card.passage, card.kind === 'ask' ? ui('bar.askLabel') : undefined)}>
          {desktopNoteConversionRef.current.get(card.openedAt) && turns[0]?.content !== desktopNoteConversionRef.current.get(card.openedAt)!.text && <div className="lab-pcard-you"><LabInlineMarkdown>{desktopNoteConversionRef.current.get(card.openedAt)!.text}</LabInlineMarkdown></div>}
          <PhonePassageBody lead={lead} turns={turns} pending={pending} />
-@@ -10043,7 +10102,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10043,7 +10106,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
    const unitRailId = (notes: NonNullable<typeof chapterNotes>) => `mc_unit_${notes.as === 'summary' ? 'summary' : notes.request.kind === 'end' ? 'recap' : notes.request.kind}_${notes.request.chapterNumber}_${notes.request.editionKey}`
    useEffect(() => {
      // The new reader draws the chapter's card in its notes column itself (newReader/ai, R-103).
@@ -971,7 +976,7 @@ index 50bfab64f7..cdca452943 100644
      const id = unitRailId(chapterNotes)
      if (chapterNotes.railAnchor) desktopUnitAnchorsRef.current.set(id, chapterNotes.railAnchor)
      if (phoneCardRef.current?.kind === 'note' || phoneCardRef.current?.kind === 'chapter-note') closePhoneCard()
-@@ -10053,7 +10112,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10053,7 +10116,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      setDesktopContinuationId(id)
    // A deliberate pill activation opens or minimises its retained unit card.
    // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -980,7 +985,7 @@ index 50bfab64f7..cdca452943 100644
    // Ask starts without an AI answer. Promote it into the same source-card store
    // only when a complete response exists, retaining its source and full thread.
    // The new reader's Ask card (every layout) is promoted the same way, but only when it was asked about a passage: an
-@@ -10061,7 +10120,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10061,7 +10124,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
    useEffect(() => {
      if (!(continuousReader || nrAi) || ask.typedLoading) return
      const nrAsks = nrAi ? nrAskCardsRef.current.filter(card => card.passage.chapterNumber === book.chapterNumber) : []
@@ -989,7 +994,7 @@ index 50bfab64f7..cdca452943 100644
        if (card.kind !== 'ask') continue
        const nrCard = nrAsks.includes(card)
        const turns = ask.turns.filter(turn => !turn.shownExplanation && !turn.cancelled && turn.conversationId === `mc_react_${card.openedAt}`)
-@@ -10082,7 +10141,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10082,7 +10145,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      }
    // The store mutation is guarded by completed content equality.
    // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -998,7 +1003,7 @@ index 50bfab64f7..cdca452943 100644
    const chapterBoundaryAnchors = useMemo(() => ({start:marginChapterBoundary(readerParagraphs),end:marginChapterBoundary(readerParagraphs,true)}), [readerParagraphs])
    const sourceForFreeUnit = (id:string) => () => {
      const y=desktopUnitPositionsRef.current.get(id)
-@@ -10092,7 +10151,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10092,7 +10155,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
    }
    useEffect(() => {
      // The new reader draws catch me up in its notes column itself (newReader/ai, R-104).
@@ -1007,7 +1012,7 @@ index 50bfab64f7..cdca452943 100644
      if (phoneCardRef.current?.kind === 'note' || phoneCardRef.current?.kind === 'chapter-note') closePhoneCard()
      const id=`mc_unit_catchup_${book.chapterNumber}_${readerEditionKey}`
      desktopUnitAnchorsRef.current.set(id,{paragraphIndex:placeRef.current.paragraphIndex,fromWord:placeRef.current.wordIndex ?? 0})
-@@ -10100,7 +10159,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10100,7 +10163,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      setDesktopCatchup(true); setDesktopCatchupAsSummary(false); setDesktopOpenId(id); setDesktopContinuationId(id); setSuperSheet(null)
    // A menu activation is a free unit companion at this reading position, even if a boundary is virtualised away.
    // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1016,7 +1021,7 @@ index 50bfab64f7..cdca452943 100644
    const marginConversations = ask.conversations.map(inReaderEdition).filter(item => item.bookId === (book.bookId || 'bible') && item.card && !item.card.gone && item.chapterNumber === book.chapterNumber && (!item.card.anchor || item.card.anchor.editionKey === readerEditionKey))
    // A Catch me up card sorts by the place it was opened at, like every card by its passage (Anders, 10 Nov 2026:
    // ordered first, it pushed every earlier passage's card below it into one stack).
-@@ -10165,14 +10224,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10165,14 +10228,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
    // Not over a cover, a title page, a menu or the account; a refusal answers what the reader just did, so it waits for nothing but those cards.
    const planNoteShown = planNote && superSheet === null && !initialResolving && !frontispieceVisible
      && (planNote.kind === 'limit' || (!nrFrontOpenRef.current && !commandOverlay && !phoneAskOpen && !desktopAskOpen && !callOpen)) ? planNote : null
@@ -1033,7 +1038,7 @@ index 50bfab64f7..cdca452943 100644
      id: item.id, label: marginActionLabel(item.card!.kind),
      source: sourceForMargin(item.card!.anchor || (item.card!.data as {freeAnchor?: MarginSourceAnchor; unitAnchor?:MarginSourceAnchor} | undefined)?.freeAnchor || (item.card!.data as {unitAnchor?:MarginSourceAnchor} | undefined)?.unitAnchor, item.card!.kind === 'recap'), order: item.card!.kind === 'recap' ? 1e12 - 2 : item.card!.kind === 'primer' ? -2 : (item.card!.anchor?.paragraphIndex ?? (item.card!.data as {freeAnchor?: {paragraphIndex:number}} | undefined)?.freeAnchor?.paragraphIndex ?? 0) * 100000 + (item.card!.anchor?.fromWord ?? (item.card!.data as {freeAnchor?: {fromWord:number}} | undefined)?.freeAnchor?.fromWord ?? 0) + item.startTimestamp / 1e16,
      free: !item.card!.anchor, open: desktopOpenId === item.id, ...foldedPreview(item.card!.kind, item.messages, raw => marginAnswerPreview(item.card!.kind, raw)), sourceText: item.card!.text,
-@@ -10183,7 +10242,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10183,7 +10246,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
        <PhoneFollowField draft={draftStore} active={desktopOpenId === item.id} onChange={setDraft} onSend={question => discussSavedCard(item.id, question, item.card!.text)} onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={() => { ask.primeVoice(); requestAnimationFrame(() => handleTalk()) }} disabled={ask.typedLoading} />
      </LabDesktopCard>,
    })) : []
@@ -1042,7 +1047,7 @@ index 50bfab64f7..cdca452943 100644
      const id = desktopCardId(live)
      const passage = 'passage' in live ? live.passage : null
      const range = passage?.ranges?.find(part => part.chapterNumber === book.chapterNumber)?.range
-@@ -10202,7 +10261,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10202,7 +10265,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
        }, content: renderPhoneCard(live),
      })
    }
@@ -1051,7 +1056,7 @@ index 50bfab64f7..cdca452943 100644
      const id = `highlight:${mark.id}`
      if (liveIds.has(id)) continue
      const passage: PhonePassage = { text: mark.text || '', paragraphIndex: mark.paragraphIndex, chapterNumber: mark.chapterNumber, chapterLabel: book.chapterLabel, editionKey: mark.editionKey || readerEditionKey, paragraphs: book.paragraphs, ranges: [{ chapterNumber: mark.chapterNumber, range: mark }] }
-@@ -10376,7 +10435,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10376,7 +10439,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
    // which pushed them down beside a later chapter (13 Nov 2026, own EPUB with short front matter).
    const bookCardBand = bookScroll && book.chapters[0] != null && book.chapters[0].number !== book.chapterNumber
      && (bookScrollUnitNow?.chapters[0]?.number === book.chapters[0].number) ? -1e16 : 0
@@ -1060,7 +1065,7 @@ index 50bfab64f7..cdca452943 100644
      const id = `mc_book_${kind}_${book.bookId || 'bible'}`
      const title = book.bookTitle || 'This book'
      const close = () => { setDesktopBookCards(current => current.filter(item => item !== kind)); if (desktopOpenId === id) setDesktopOpenId(null) }
-@@ -10396,7 +10455,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10396,7 +10459,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
                onClose={() => setDesktopOpenId(null)} onChat={text => continueCatchUp('chat', text)} onTalk={text => continueCatchUp('talk', text)} follow={follow}
                onReady={text => setDesktopBookPreviews(current => current.summary === text ? current : { ...current, summary: text })} /> })
    }
@@ -1069,7 +1074,7 @@ index 50bfab64f7..cdca452943 100644
      const id = unitRailId(notes), kind = notes.request.kind === 'end' || notes.request.kind === 'sofar' ? 'recap' : 'primer'
      // 'sofar' is a chapter's Summary from its start card: at the chapter's start, named for the action.
      const atStart = notes.request.kind !== 'end' || (notes.as === 'summary' && !notes.atEnd)
-@@ -10407,7 +10466,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10407,7 +10470,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
          onReady={beats => saveUnitRailAnswer(id, kind, chapterNotesText(notes.title, beats), notes.request.chapterNumber)}
          follow={beats => <>{unitRailThread(id)}<PhoneFollowField draft={draftStore} active={desktopOpenId === id} onChange={setDraft} onSend={question => { if (beats) saveUnitRailAnswer(id, kind, chapterNotesText(notes.title, beats)); discussSavedCard(id, question) }} onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={() => continueChapterNotes('talk', notes.title, beats)} disabled={ask.typedLoading} /></>} /> })
    }
@@ -1078,7 +1083,7 @@ index 50bfab64f7..cdca452943 100644
      const id = `mc_unit_catchup_${book.chapterNumber}_${readerEditionKey}`
      desktopMarginEntries.push({ id, label: ui(desktopCatchupAsSummary ? 'card.summary' : 'card.catchUp'), source: () => sourceForMargin(desktopUnitAnchorsRef.current.get(id))() ?? sourceForFreeUnit(id)(), order: catchUpOrder(id), open: desktopOpenId === id, free: true,
        preview: marginConversations.find(item => item.id === id)?.messages.find(message => message.role === 'assistant')?.content,
-@@ -10417,14 +10476,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -10417,14 +10480,14 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
          onReady={text => saveUnitRailAnswer(id, 'catchup', text)}
          follow={shown => <>{unitRailThread(id)}<PhoneFollowField draft={draftStore} active={desktopOpenId === id} onChange={setDraft} onSend={question => { saveUnitRailAnswer(id, 'catchup', shown()); discussSavedCard(id, question) }} onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={() => continueCatchUp('talk', shown())} disabled={ask.typedLoading} /></>} /> })
    }
@@ -1095,7 +1100,7 @@ index 50bfab64f7..cdca452943 100644
      const id = `mc_unit_catchup_${book.chapterNumber}_${readerEditionKey}`
      desktopMarginEntries.push({ id, label: ui(desktopCatchupAsSummary ? 'card.summary' : 'card.catchUp'), source: () => sourceForMargin(desktopUnitAnchorsRef.current.get(id))() ?? sourceForFreeUnit(id)(), order: catchUpOrder(id), open: desktopOpenId === id, free: true,
        preview: marginConversations.find(item => item.id === id)?.messages.find(message => message.role === 'assistant')?.content,
-@@ -11052,7 +11111,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -11052,7 +11115,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
      frame = requestAnimationFrame(tick)
      return () => cancelAnimationFrame(frame)
    }, [book.chapterNumber, readingPages, readingPageIndex, cancelNrChapterTurn])
@@ -1113,7 +1118,7 @@ index 50bfab64f7..cdca452943 100644
      mode: readerProgressMode,
      page: chapterProgress.currentPage,
      pages: chapterProgress.totalPages,
-@@ -11790,6 +11858,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -11790,6 +11862,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
        data-reading-scroll={readingScrollActive ? 'true' : undefined}
        data-continuous-reader={continuousReader ? 'true' : undefined}
        data-margin-room={continuousReader ? marginRoom : undefined}
@@ -1121,7 +1126,7 @@ index 50bfab64f7..cdca452943 100644
        data-page-turn-zones={pageTurnAffordance.tapZones === 'all' ? undefined : pageTurnAffordance.tapZones}
        data-theme={resolvedTheme}
        data-lab-layout={showPhoneChrome ? 'phone' : 'desktop'}
-@@ -12289,7 +12358,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -12289,7 +12362,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
                } }
              : null}
            pdfSource={sharedReader && ownPdf ? {onOriginalPages:()=>openPdfPages()} : undefined}
@@ -1132,7 +1137,7 @@ index 50bfab64f7..cdca452943 100644
              ? { active: desktopCompareActive ? 'compare' : continuousReader ? 'margin' : 'two-page',
                  compareAvailable: desktopCompareChoiceAvailable,
                  onChoose: layout => {
-@@ -12334,7 +12405,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -12334,7 +12409,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
              ? figure => openPdfPages({ chapterNumber: figure.chapterNumber!, paragraphIndex: figure.paragraphIndex!, wordIndex: 0 })
              : undefined} />
        )}
@@ -1141,7 +1146,7 @@ index 50bfab64f7..cdca452943 100644
          // The Margin reader shows Catch me up as a margin card (the effect above), never also as this sheet (10 Nov 2026).
          // A reader's own book: one cumulative recap, built from this device's text a chapter at a time.
          <LabOwnCatchUpSheet
-@@ -12350,7 +12421,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -12350,7 +12425,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
            {...(showPhoneChrome ? catchUpFollowProps : {})}
          />
        )}
@@ -1150,7 +1155,7 @@ index 50bfab64f7..cdca452943 100644
          key={catchUpOpenedAt}
          placement={nrCentredScroll ? 'page' : nrAi.nrCardPlacement(nrLayout)}
          anchor={nrLayout === 'margin' || nrLayout === 'sideways' ? nrCatchUpAnchor(book.chapterNumber) : undefined}
-@@ -12379,7 +12450,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -12379,7 +12454,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
            onTalk={() => { dictation.stop(); continueCatchUp('talk', shown()) }} disabled={ask.typedLoading} />}</WithDraft>}
          thread={pillCardThread(catchUpOpenedAt, nrCardsWaitWhole)}
        />}
@@ -1159,7 +1164,7 @@ index 50bfab64f7..cdca452943 100644
          // Read-only over the reader: it takes the place once, at open, and never writes one.
          <LabCatchUpSheet
            bookId={book.bookId || 'bible'} editionKey={readerEditionKey} bookTitle={book.bookTitle}
-@@ -12396,7 +12467,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -12396,7 +12471,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
            {...(showPhoneChrome ? catchUpFollowProps : {})}
          />
        )}
@@ -1168,7 +1173,7 @@ index 50bfab64f7..cdca452943 100644
          // The whole book's Primer or Summary (start actions): a card over the page, which it never moves.
          const title = book.bookTitle || 'This book'
          const name = bookAction.kind === 'primer' ? BOOK_PRIMER_TITLE : bookAction.kind === 'characters' ? BOOK_CHARACTERS_TITLE : BOOK_SUMMARY_TITLE
-@@ -12421,7 +12492,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -12421,7 +12496,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
            readToken={readSupabaseAccessToken} onClose={close} onChat={text => continueCatchUp('chat', text)} onTalk={text => continueCatchUp('talk', text)}
            onTopUp={() => { close(); setSuperSheet('account') }} card={marginPhone ? { label: `${shownName} · ${title}` } : undefined} {...phoneFollow} />
        })()}
@@ -1177,7 +1182,7 @@ index 50bfab64f7..cdca452943 100644
          <LabChapterNotesSheet
            key={JSON.stringify(chapterNotes.request)}
            request={chapterNotes.request}
-@@ -12969,7 +13040,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -12969,7 +13044,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
              onChooseEdition={privateBook ? undefined : () => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
              onRetry={() => { const failed = nrFailedChapterRef.current; setReaderLoadError(''); if (failed) void goToChapter(failed.number, failed.landing) }}
              onBack={() => { nrFailedChapterRef.current = null; setReaderLoadError('') }} />}
@@ -1186,7 +1191,7 @@ index 50bfab64f7..cdca452943 100644
          </div>
          )}
          {desktopVoiceOpen && !callMinimized && !nrChat && (
-@@ -13028,7 +13099,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -13028,7 +13103,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
          <button type="button" onClick={listen.dismissNarration} aria-label="Dismiss audio error">×</button>
        </div>}
        {/* S6: in the new reader these offers are one quiet line in the foot (nrNotice), not floating buttons. */}
@@ -1195,7 +1200,7 @@ index 50bfab64f7..cdca452943 100644
        {!nr && notebookReturn && notebookReturn.bookId === (book.bookId || 'bible') && notebookReturn.editionKey === prefs.primaryEdition
          && !initialResolving && !contentsTarget && !tocOpen && !phoneAsk && !desktopAskOpen && !notebookCard && (
          <button type="button" className="lab-back-to-audio" data-testid="lab-notebook-return" onClick={() => {
-@@ -13063,6 +13134,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -13063,6 +13138,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
            <button type="button" className="lab-listen-pill is-primary" data-testid="lab-listen-from-here" onClick={listenFromHere}><span aria-hidden="true">▶</span> Listen from here</button>
          </div>
        )}
@@ -1205,7 +1210,7 @@ index 50bfab64f7..cdca452943 100644
        {showReaderRail && !continuousReader && (
          <nav className={`lab-page-turn ${showPhoneChrome ? 'is-phone-rail' : ''}`} data-testid="lab-page-turn" aria-label="Page">
            {(!chapterCoverTitle && !!currentOpeningTitle) || readingPageIndex > 0 || canPrevChapter ? (
-@@ -13084,7 +13158,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -13084,7 +13162,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
              // S6: a quiet line takes the progress text's place (R-154); the title pages and the phone's End have no foot.
              // While the audio ribbon is up it takes the foot's place (rules 5.8, 7.3): the line is not drawn at all.
              // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
@@ -1214,7 +1219,7 @@ index 50bfab64f7..cdca452943 100644
                hidden={!footProgressLabel || (nrPhonePaged && enteredForwardRef.current === book.chapterNumber && !nrPageLaidOut && !nrPhoneChapterWait) || (ownPdf && showPhoneChrome && measuredPaging && nativeMeasuredContent !== readerParagraphs)} off={nrPhoneEditionWait || (fullscreen && !showPhoneChrome)}
                extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? undefined} />
                {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>
-@@ -13556,7 +13630,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -13556,7 +13634,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
            onDismiss={dismissSelectionPopup}
          />
        )}
@@ -1223,7 +1228,7 @@ index 50bfab64f7..cdca452943 100644
        {phoneCard && nrQuizNew(phoneCard) && renderNrQuizCard(phoneCard)}
        {nrAi && phoneCard && nrPassageKindOf(phoneCard) && renderNrPassageCard(phoneCard)}
        {nrAi && nrSavedCard && renderNrSavedCard()}
-@@ -13587,7 +13661,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -13587,7 +13665,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
        })()}
        {nrMarking && nrNoteOpen && nrOpenNote && !(nrNoteOpen.fromNotebook && contentsTarget) && (() => {
          const NrNoteCard = nrMarking.NrNoteCard
@@ -1232,7 +1237,7 @@ index 50bfab64f7..cdca452943 100644
          const mark = nrOpenNote
          return <NrNoteCard key={mark.id} markId={mark.id} part={nrNoteOpen.part} fromMarker={nrNoteOpen.fromMarker} fromNotebook={nrNoteOpen.fromNotebook}
            layout={showPhoneChrome ? 'phone' : continuousReader && !nrCentredScroll ? 'margin' : 'spread'}
-@@ -13653,7 +13727,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -13653,7 +13731,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
              text: item.kind === 'note' ? (nrNoteMarks.find(mark => mark.id === item.id)?.note ?? '').trim() : nrAnswerOf(item.id) }))
          return <NrChooser choices={choices} onClose={() => setNrChoice(null)} onPick={id => { setNrChoice(null); nrOpenNumberRef.current(id, 0) }} />
        })()}
@@ -1241,7 +1246,7 @@ index 50bfab64f7..cdca452943 100644
          const NrMarginNotes = nrMarking.NrMarginNotes
          return <NrMarginNotes items={nrMarginNoteItems} bare={nrLayout === 'sideways' || nrCentredScroll} inset={nrCentredScroll} openId={nrNoteOpen?.id ?? nrOpenAiCardId() ?? nrUnitCardIdRef.current()} openNew={!nrNoteOpen && !nrSavedCard} onMove={nrMoveNote}
            onRemove={nrRemoveAiCard} onFold={highlightsApi.setFolded}
-@@ -13663,9 +13737,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -13663,9 +13741,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
            nrOpenNumberRef.current(id, 0)
          }} />
        })()}
@@ -1255,10 +1260,27 @@ index 50bfab64f7..cdca452943 100644
        {checkoutCancelledPill && !highlightUndoNotice && <div className="source-margin-undo" role="status" data-testid="lab-checkout-cancelled">{CARDS_COPY.checkoutCancelled}</div>}
        <LabFigurePreview chapterNumber={book.chapterNumber} figures={book.figures ?? []} enabled={!showPhoneChrome} />
 diff --git a/app/src/lab/LabPassage.tsx b/app/src/lab/LabPassage.tsx
-index 194d5e34ec..1dc038d817 100644
+index 194d5e34ec..a6f9328605 100644
 --- a/app/src/lab/LabPassage.tsx
 +++ b/app/src/lab/LabPassage.tsx
-@@ -1415,6 +1415,8 @@ export function LabPassage({
+@@ -17,6 +17,7 @@ import { buildVerseAlignment, needsVerseAlignment, verseGroups } from './labVers
+ import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+ import { LAB_COPY } from './labCopy'
+ import { swallowClick } from './swallowClick'
++import { usePhoneSheet } from './phonePage'
+ import type { PlacedFootnote } from './labFootnotes'
+ import {
+   buildHighlightRange,
+@@ -38,6 +39,8 @@ import { labLongPressCancelledByMove, labLongPressMs, labNativeSelectionBlocksTu
+ 
+ /** How long a clicked word waits for a second click in the 3D book before it is looked up. */
+ const WORD_WAIT_MS = 50
++/** On the phone's page a second tap this soon after the first, this near it, takes the paragraph. */
++const DOUBLE_TAP_MS = 320, DOUBLE_TAP_PX = 28
+ 
+ /** Drag-to-select page turns: the strip at the top and bottom of the page
+  *  that turns it, and how long the finger rests there first. 24px / 700ms
+@@ -1415,6 +1418,8 @@ export function LabPassage({
        dragRef.current = null
        setLocalSelecting(null)
        if (range?.text.trim()) {
@@ -1267,6 +1289,62 @@ index 194d5e34ec..1dc038d817 100644
          if (savedHighlight) onSelectRange(range, event.clientX, event.clientY, drag.comparison ? 'compare' : undefined, 'lookup', savedHighlight.id)
          else {
            const { clientX, clientY } = event
+@@ -1422,7 +1427,10 @@ export function LabPassage({
+           // With the 3D book a word waits a moment for a second click, so that taking the paragraph asks for no definition:
+           // 50 ms (Anders, 1 Jan 2027: 260 ms made every word feel slow). A second click after that takes the paragraph in
+           // place of the word (widerRef).
+-          if (drag.pointerType === 'mouse' && book3dUp()) { if (!nrMarking?.nrTakeDismissClick()) lookRef.current = window.setTimeout(look, WORD_WAIT_MS) }
++          if (wordTap && phone && sheet) {
++            tapRef.current = { at: event.timeStamp, x: clientX, y: clientY, paragraphIndex: drag.start.paragraphIndex, comparison: !!drag.comparison }
++            lookRef.current = window.setTimeout(look, WORD_WAIT_MS)
++          } else if (drag.pointerType === 'mouse' && book3dUp()) { if (!nrMarking?.nrTakeDismissClick()) lookRef.current = window.setTimeout(look, WORD_WAIT_MS) }
+           else look()
+         }
+       }
+@@ -1486,6 +1494,43 @@ export function LabPassage({
+     return () => { press(); for (const type of ['pointerdown', 'keydown', 'wheel'] as const) window.removeEventListener(type, press, true); window.removeEventListener('click', wider, true) }
+   }, [])
+ 
++  // On the phone's page a double tap does the same, for the paragraph (Anders, 1 Jan 2027). The first tap's card may be up
++  // by the second, over the word or not: the second is taken before it reaches anything, and the paragraph is the first's.
++  const tapRef = useRef<{ at: number; x: number; y: number; paragraphIndex: number; comparison: boolean } | null>(null)
++  const tappedRef = useRef<((tap: NonNullable<typeof tapRef.current>) => void) | null>(null)
++  tappedRef.current = tap => {
++    const source = tap.comparison ? compareParagraphs : paragraphs
++    const range = source?.[tap.paragraphIndex] && buildHighlightRange(source, { paragraphIndex: tap.paragraphIndex, wordIndex: 0 }, { paragraphIndex: tap.paragraphIndex, wordIndex: Math.max(0, tokenizeHearingWords(source[tap.paragraphIndex]).length - 1) })
++    if (range) onSelectRange?.(range, tap.x, tap.y, tap.comparison ? 'compare' : undefined)
++  }
++  const sheet = usePhoneSheet()
++  useEffect(() => {
++    if (!sheet) return
++    let taken: { x: number; y: number; tap: NonNullable<typeof tapRef.current> } | null = null
++    const hear = (event: PointerEvent | TouchEvent) => {
++      if (event.type === 'pointerdown') {
++        const press = event as PointerEvent, tap = tapRef.current
++        taken = null
++        tapRef.current = null
++        if (!tap) return
++        window.clearTimeout(lookRef.current)
++        if (press.pointerType === 'mouse' || press.timeStamp - tap.at > DOUBLE_TAP_MS || Math.hypot(press.clientX - tap.x, press.clientY - tap.y) > DOUBLE_TAP_PX) return
++        taken = { x: press.clientX, y: press.clientY, tap }
++      }
++      if (!taken) return
++      event.stopImmediatePropagation()
++      if (event.type === 'pointerup') {
++        const { x, y, tap } = taken, up = event as PointerEvent
++        // Its touchend and click are still to come, and are this tap's own.
++        swallowClick()
++        if (Math.hypot(up.clientX - x, up.clientY - y) <= 10) tappedRef.current?.(tap)
++      } else if (event.type === 'pointercancel') taken = null
++    }
++    const TYPES = ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend'] as const
++    for (const type of TYPES) window.addEventListener(type, hear, { capture: true, passive: true })
++    return () => { window.clearTimeout(lookRef.current); for (const type of TYPES) window.removeEventListener(type, hear, true) }
++  }, [sheet])
++
+   const onPointerCancel = () => {
+     onCrossChapterSelecting?.(null)
+     cancelEdge()
 diff --git a/app/src/lab/newReader/audio/NrPageSlide.tsx b/app/src/lab/newReader/audio/NrPageSlide.tsx
 index 7cb8886cd7..433c4bd8a4 100644
 --- a/app/src/lab/newReader/audio/NrPageSlide.tsx
@@ -1772,48 +1850,23 @@ index c14eeb0844..5e3ec7d74d 100644
      return t('nr.footBook', { page: formatNumber(numbers.bookPage), total: formatNumber(numbers.bookPages), percent: numbers.bookPercent })
    }
 diff --git a/app/src/lab/newReader/newReaderStyles.ts b/app/src/lab/newReader/newReaderStyles.ts
-index bcbf9b1bac..f94f32bbce 100644
+index bcbf9b1bac..6d1320659f 100644
 --- a/app/src/lab/newReader/newReaderStyles.ts
 +++ b/app/src/lab/newReader/newReaderStyles.ts
-@@ -10,6 +10,9 @@
+@@ -10,6 +10,8 @@
  import './tokens.css'
  import './core/styles.css'
  import './realism/styles.css'
 +import './realism/phoneSheet.css'
 +import './realism/phoneScroll.css'
-+import './realism/phoneLight.css'
  import './panels/styles.css'
  import './marking/styles.css'
  import './ai/styles.css'
 diff --git a/app/src/lab/newReader/panels/NrSettings.tsx b/app/src/lab/newReader/panels/NrSettings.tsx
-index b7f645cd88..28401a86fe 100644
+index b7f645cd88..bf084208a4 100644
 --- a/app/src/lab/newReader/panels/NrSettings.tsx
 +++ b/app/src/lab/newReader/panels/NrSettings.tsx
-@@ -33,11 +33,23 @@ import { nrDifficultyDots } from './model'
- import { nrComparePartners, nrEditionTitle } from '../editions/comparePartners'
- import { countHandledFailure, loadNewReaderLater, useNewReaderLater } from '../../newReaderSeam'
- import { book3dOn } from '../../book3dSeam'
-+import { PHONE_LIGHTS, phoneLightOffered, setPhoneLight, usePhoneLight } from '../../phonePage'
- 
- // Without them (offline, or a file a deploy has replaced) Aa has its own rows only.
- const book3dRows = (name: 'NrBook3dLook' | 'NrBook3dAdvanced') => lazy<() => ReactNode>(() => import('../book3d/NrBook3dRows').then(rows => ({ default: rows[name] })).catch(() => { countHandledFailure(); return { default: () => null } }))
- const Book3dLook = book3dRows('NrBook3dLook'), Book3dAdvanced = book3dRows('NrBook3dAdvanced')
- 
-+/** The phone's light, named as the 3D book names its own. */
-+function PhoneLightRow() {
-+  const light = usePhoneLight(), t = useReaderText()
-+  return <>
-+    <Label id="light">{t('sheet.light')}</Label>
-+    <div className="nr-pl" role="radiogroup" aria-label={t('sheet.light')}>
-+      {PHONE_LIGHTS.map(id => <button type="button" key={id} role="radio" aria-checked={light === id} className={`is-${id}${light === id ? ' is-on' : ''}`} onClick={() => setPhoneLight(id)}><i aria-hidden="true" /><span>{t(id === 'plain' ? 'sheet.lightPlain' : id === 'window' ? 'sheet.lightWindow' : 'sheet.lightLamp')}</span></button>)}
-+    </div>
-+  </>
-+}
-+
- export interface NrSettingsProps extends LabV2SheetProps {
-   fullscreenControl?: ReactNode
-   phone: boolean
-@@ -153,7 +165,7 @@ export function NrSettings(props: NrSettingsProps) {
+@@ -153,7 +153,7 @@ export function NrSettings(props: NrSettingsProps) {
    const restore = () => { if (book3d) void import('../book3d/book3dSettings').then(own => own.setBook3d(own.BOOK3D_DEFAULTS)).catch(countHandledFailure); onPrefs(restoreLabAppearance(prefs)) }
    // ── Appearance ─────────────────────────────────────────────────────────────────────────────────────────────────
    const appearance = <>
@@ -1822,7 +1875,7 @@ index b7f645cd88..28401a86fe 100644
        <Label id="layout">{t('sheet.layout')}</Label>
        <div className="nr-s-group" role="radiogroup" aria-label={t('sheet.layout')}>
          {/* Book (two-page) first, the desktop's default (owner ruling, Anders, 10 Dec 2026), then Scroll, then Compare (16 Dec 2026). */}
-@@ -162,7 +174,7 @@ export function NrSettings(props: NrSettingsProps) {
+@@ -162,7 +162,7 @@ export function NrSettings(props: NrSettingsProps) {
            // S7 (F326): Compare is greyed, not removed, when the two versions cannot be compared; the reason stands at the foot.
            const off = layout === 'compare' && !!compareBlocked
            const name = t(layout === 'two-page' ? 'sheet.layoutBook' : layout === 'compare' ? 'sheet.layoutCompare' : 'sheet.layoutScroll')
@@ -1831,14 +1884,6 @@ index b7f645cd88..28401a86fe 100644
            return <button type="button" key={layout} role="radio" className={`nr-s-row is-layout${off ? ' is-off' : ''}`} data-testid="nr-option" data-option={layout} aria-checked={on}
              aria-disabled={off || undefined} onClick={() => { if (!off) props.readerLayout!.onChoose(layout) }}>
              <i className={`nr-s-mini is-${layout}`} aria-hidden="true"><b /><b /><u /></i>
-@@ -189,6 +201,7 @@ export function NrSettings(props: NrSettingsProps) {
-       </button>}
-     </div>
-     {book3d && <Suspense fallback={null}><Book3dLook /></Suspense>}
-+    {phone && phoneLightOffered() && !eink && <PhoneLightRow />}
-     <Label id="text-size">{t('sheet.textSize')}</Label>
-     <Slider setting="text-size" label={t('sheet.textSize')} value={prefs.fontSize} min={LAB_MIN_FONT_SIZE} max={LAB_MAX_FONT_SIZE} step={0.1}
-       start={<span className="nr-s-aa" aria-hidden="true">A</span>} end={<span className="nr-s-aa is-big" aria-hidden="true">A</span>}
 diff --git a/app/src/lab/newReader/realism/paper-sheet.webp b/app/src/lab/newReader/realism/paper-sheet.webp
 new file mode 100644
 index 0000000000000000000000000000000000000000..22dbb7187f891f01aeeb7b1a4c71ce8e7058de94
@@ -2161,50 +2206,6 @@ KpU#PL0002;A8(QX
 literal 0
 HcmV?d00001
 
-diff --git a/app/src/lab/newReader/realism/phoneLight.css b/app/src/lab/newReader/realism/phoneLight.css
-new file mode 100644
-index 0000000000..c97c90fe26
---- /dev/null
-+++ b/app/src/lab/newReader/realism/phoneLight.css
-@@ -0,0 +1,38 @@
-+/* The light on the phone's page (lab/phonePage.ts, PHONE_LIGHTS): the sheet's own still layer (phoneSheet.css, .lab::after) with
-+   the 3D book's window or lamp in it. It lies over page, turn and scroll alike and never moves, so nothing is drawn anew
-+   while the paper goes by. It darkens more than it lightens: ink stays ink. */
-+html[data-nr-sheet][data-new-reader="1"][data-nr-light="lamp"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-eink="true"])::after {
-+  background: radial-gradient(125% 88% at 26% 14%, rgb(255 200 84 / 13%) 0%, rgb(240 164 44 / 15%) 34%, rgb(164 92 8 / 20%) 68%, rgb(92 46 0 / 30%) 100%);
-+  animation: nr-light-lamp .6s ease;
-+}
-+/* Daylight through a window of six panes, from the upper left: its bars fall across the page, out of focus. */
-+html[data-nr-sheet][data-new-reader="1"][data-nr-light="window"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"]:not([data-eink="true"])::after {
-+  background:
-+    linear-gradient(112deg, transparent 27%, rgb(58 62 78 / 7.5%) 35%, rgb(58 62 78 / 7.5%) 37%, transparent 45%, transparent 63%, rgb(58 62 78 / 7.5%) 71%, rgb(58 62 78 / 7.5%) 73%, transparent 81%),
-+    linear-gradient(168deg, transparent 40%, rgb(58 62 78 / 7%) 46%, rgb(58 62 78 / 7%) 48%, transparent 54%),
-+    radial-gradient(135% 105% at 8% 10%, rgb(255 246 214 / 8%) 0%, rgb(70 68 76 / 2%) 42%, rgb(58 56 68 / 16%) 100%);
-+  animation: nr-light-window .6s ease;
-+}
-+/* At night the lamp is a warm pool on the dark page, and the window a little of the sky. */
-+html[data-nr-sheet][data-new-reader="1"][data-nr-light="lamp"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"][data-theme="dark"]:not([data-eink="true"])::after {
-+  background: radial-gradient(120% 82% at 26% 14%, rgb(255 176 84 / 13%) 0%, rgb(226 132 44 / 7%) 40%, rgb(0 0 0 / 10%) 72%, rgb(0 0 0 / 30%) 100%);
-+}
-+html[data-nr-sheet][data-new-reader="1"][data-nr-light="window"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"][data-theme="dark"]:not([data-eink="true"])::after {
-+  background:
-+    linear-gradient(112deg, transparent 27%, rgb(0 0 0 / 15%) 36%, transparent 45%, transparent 63%, rgb(0 0 0 / 15%) 72%, transparent 81%),
-+    linear-gradient(168deg, transparent 40%, rgb(0 0 0 / 14%) 47%, transparent 54%),
-+    radial-gradient(130% 100% at 8% 10%, rgb(150 178 226 / 11%) 0%, rgb(130 160 210 / 4%) 48%, rgb(0 0 0 / 24%) 100%);
-+}
-+@keyframes nr-light-lamp { from { opacity: 0 } }
-+@keyframes nr-light-window { from { opacity: 0 } }
-+@media (prefers-reduced-motion: reduce) { html[data-nr-light] .lab.lab.lab.lab::after { animation: none !important; } }
-+
-+/* Its choice, in Appearance under Theme: three small pages, each in its light. */
-+.nr-pl { display: grid; margin-top: 7px; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
-+.nr-pl > button { display: grid; gap: 6px; justify-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 11px; line-height: 14px; opacity: 1; cursor: pointer; }
-+.nr-pl i { width: 100%; height: 44px; border-radius: 9px; background-color: #fbf7ed; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 12%); }
-+.nr-pl > .is-window i { background-image: linear-gradient(112deg, transparent 27%, rgb(58 62 78 / 20%) 36%, transparent 45%, transparent 60%, rgb(58 62 78 / 20%) 69%, transparent 78%), linear-gradient(90deg, transparent 30%, rgb(52 54 74 / 24%)); }
-+.nr-pl > .is-lamp i { background-image: radial-gradient(90% 130% at 28% 18%, rgb(255 205 120 / 30%), rgb(214 134 44 / 34%) 50%, rgb(104 54 12 / 62%)); }
-+[data-new-reader="1"] .nr-pl > :not(.is-on) span { color: var(--nr-label, color-mix(in srgb, currentColor 62%, transparent)); }
-+.nr-pl > .is-on i { box-shadow: 0 0 0 2px var(--nr-bar, #fff), 0 0 0 3.5px var(--nr-accent, #1f4a5c); }
-+.nr-pl > button:focus-visible { outline: 2px solid var(--nr-focus-ring, #1f4a5c); outline-offset: 3px; border-radius: 9px; }
 diff --git a/app/src/lab/newReader/realism/phoneScroll.css b/app/src/lab/newReader/realism/phoneScroll.css
 new file mode 100644
 index 0000000000..9961c1a80f
@@ -2392,10 +2393,10 @@ index 0000000000..450ec2bfbd
 +html[data-nr-sheet="foot"][data-new-reader="1"][data-nr-open~="sheet"] .lab.lab .nr-foot.nr-foot.is-phone > .nr-progress { opacity: 0; visibility: hidden; }
 diff --git a/app/src/lab/phonePage.newReader.test.ts b/app/src/lab/phonePage.newReader.test.ts
 new file mode 100644
-index 0000000000..2b289e38d3
+index 0000000000..fbc553363d
 --- /dev/null
 +++ b/app/src/lab/phonePage.newReader.test.ts
-@@ -0,0 +1,118 @@
+@@ -0,0 +1,114 @@
 +// @vitest-environment jsdom
 +import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 +import { BACK_UP, watchPhoneScroll } from './phoneScrollBar'
@@ -2408,21 +2409,20 @@ index 0000000000..2b289e38d3
 +  return import('./phonePage')
 +}
 +const screenOf = (width: number, height: number, touches: number) => { Object.defineProperty(window, 'screen', { configurable: true, value: { width, height } }); Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: touches }) }
-+beforeEach(() => { screenOf(390, 844, 5); localStorage.clear(); html.removeAttribute('data-nr-sheet'); html.removeAttribute('data-nr-light') })
++beforeEach(() => { screenOf(390, 844, 5); localStorage.clear(); html.removeAttribute('data-nr-sheet') })
 +afterEach(() => { vi.useRealTimers() })
 +
 +describe('the phone page’s parts', () => {
 +  it('is off for every reader, and then leaves no mark', async () => {
 +    const page = await opening()
 +    expect(page.PHONE_PAGE_OUT).toBe(0)
-+    expect([page.phoneSheetOn(), page.phoneScroll(), page.phoneScrollOffered(), page.phoneLightOffered()]).toEqual([false, false, false, false])
++    expect([page.phoneSheetOn(), page.phoneScroll(), page.phoneScrollOffered()]).toEqual([false, false, false])
 +    expect(html.hasAttribute('data-nr-sheet')).toBe(false)
-+    expect(html.hasAttribute('data-nr-light')).toBe(false)
 +  })
 +  it('lets the parts out one after another', async () => {
-+    for (const [part, offered] of [[1, [true, false, false]], [2, [true, true, false]], [3, [true, true, true]]] as const) {
++    for (const [part, offered] of [[1, [true, false]], [2, [true, true]]] as const) {
 +      const page = await opening(`?phonePage=${part}`)
-+      expect([page.phoneSheetOn(), page.phoneScrollOffered(), page.phoneLightOffered()]).toEqual(offered)
++      expect([page.phoneSheetOn(), page.phoneScrollOffered()]).toEqual(offered)
 +    }
 +  })
 +  it('keeps a device’s own choice until it is told to forget it', async () => {
@@ -2431,15 +2431,12 @@ index 0000000000..2b289e38d3
 +    expect((await opening('?phonePage=off')).phonePart()).toBe(0)
 +    expect((await opening()).phonePart()).toBe(0)
 +  })
-+  it('never scrolls or lights a page whose part is not out, whatever the device kept', async () => {
-+    localStorage.setItem('tinct:phone-read', 'scroll'); localStorage.setItem('tinct:phone-light', 'lamp')
++  it('never scrolls a page whose part is not out, whatever the device kept', async () => {
++    localStorage.setItem('tinct:phone-read', 'scroll')
 +    const page = await opening('?phonePage=1')
 +    expect(page.phoneSheetOn()).toBe(true)
 +    expect(page.phoneScroll()).toBe(false)
-+    expect(html.hasAttribute('data-nr-light')).toBe(false)
-+    const all = await opening('?phonePage=3')
-+    expect(all.phoneScroll()).toBe(true)
-+    expect(html.getAttribute('data-nr-light')).toBe('lamp')
++    expect((await opening('?phonePage=2')).phoneScroll()).toBe(true)
 +  })
 +  it('works where the browser keeps nothing', async () => {
 +    const broken = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('no storage') })
@@ -2516,23 +2513,23 @@ index 0000000000..2b289e38d3
 +})
 diff --git a/app/src/lab/phonePage.ts b/app/src/lab/phonePage.ts
 new file mode 100644
-index 0000000000..8bc9ad041a
+index 0000000000..3a93620318
 --- /dev/null
 +++ b/app/src/lab/phonePage.ts
-@@ -0,0 +1,135 @@
+@@ -0,0 +1,104 @@
 +/**
-+ * The phone's page as one sheet of paper (docs/design/phone-page-2027-01-01). Three parts, let out one after another:
++ * The phone's page as one sheet of paper (docs/design/phone-page-2027-01-01). Two parts, let out one after another:
 + *   1  the page: the paper (realism/phoneSheet.css), the page that bends under the finger (audio/pageCurl.ts), the quiet
-+ *      figure at the foot, and the bar as pills of glass that come when they are asked for;
-+ *   2  Scroll on an upright phone, beside Book, in Appearance (realism/phoneScroll.css);
-+ *   3  Light in Appearance (realism/phoneLight.css).
-+ * `PHONE_PAGE_OUT` is what every reader has: 0, today's page. `?phonePage=0…3` chooses for this device and is kept there
++ *      figure at the foot, the bar as pills of glass that come when they are asked for, and a double tap that takes the
++ *      paragraph (LabPassage.tsx, as the 3D book's double click);
++ *   2  Scroll on an upright phone, beside Book, in Appearance (realism/phoneScroll.css).
++ * `PHONE_PAGE_OUT` is what every reader has: 0, today's page. `?phonePage=0…2` chooses for this device and is kept there
 + * (tests, a trial on a real phone); `?phonePage=off` forgets it. Below part 1 nothing of it shows or is fetched. It is the
 + * phone's alone: an iPad held upright and a narrow window on a computer share the phone's layout and keep today's page.
 + */
 +import { useSyncExternalStore } from 'react'
 +
-+export type PhonePart = 0 | 1 | 2 | 3
++export type PhonePart = 0 | 1 | 2
 +export const PHONE_PAGE_OUT: PhonePart = 0
 +/** As the 3D book tells a phone (book3dSeam.ts): by its screen's short side, upright or not. */
 +const onPhone = () => { const short = Math.min(window.screen?.width ?? 0, window.screen?.height ?? 0); return short > 0 && short <= 500 && navigator.maxTouchPoints > 0 }
@@ -2544,7 +2541,7 @@ index 0000000000..8bc9ad041a
 +const kept = (key: string) => { try { return localStorage.getItem(key) } catch { return null } }
 +const keep = (key: string, value: string | null) => { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value) } catch { /* this visit only */ } }
 +const asked = (name: string) => typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get(name)
-+const part = (value: string | null): PhonePart | null => value !== null && /^[0-3]$/.test(value) ? Number(value) as PhonePart : null
++const part = (value: string | null): PhonePart | null => value !== null && /^[0-2]$/.test(value) ? Number(value) as PhonePart : null
 +
 +/** What a device shows: its own choice first; else what is out, unless it is held back (`askPhonePageHeld`). */
 +export const phonePartOf = (own: string | null, held: string | null, out: PhonePart = PHONE_PAGE_OUT): PhonePart => part(own) ?? (held === '1' ? 0 : out)
@@ -2552,7 +2549,7 @@ index 0000000000..8bc9ad041a
 +let now: PhonePart | null = null
 +function show(value: PhonePart) {
 +  now = value
-+  if (value) { document.documentElement.setAttribute('data-nr-sheet', 'foot'); phoneLight() }
++  if (value) document.documentElement.setAttribute('data-nr-sheet', 'foot')
 +  else document.documentElement.removeAttribute('data-nr-sheet')
 +}
 +export function phonePart(): PhonePart {
@@ -2624,37 +2621,6 @@ index 0000000000..8bc9ad041a
 +  tellAll()
 +}
 +export const usePhoneScroll = () => useSyncExternalStore(subscribe, phoneScroll, () => false)
-+
-+/** The light on the phone's page: none of its own, or one of the 3D book's two (book3d/book3dSettings.ts), by their names there.
-+ *  A still layer over the page: pages turn and scroll under it. `?light=window|lamp`, kept on this device. */
-+export const PHONE_LIGHTS = ['plain', 'window', 'lamp'] as const
-+export type PhoneLight = typeof PHONE_LIGHTS[number]
-+const LIGHT = 'tinct:phone-light'
-+let light: PhoneLight | null = null
-+export const phoneLightOffered = () => phonePart() >= 3
-+const lightOf = (value: string | null): PhoneLight => PHONE_LIGHTS.find(one => one === value) ?? 'plain'
-+function shine() {
-+  const lit = phoneLightOffered() ? light : 'plain'
-+  if (!lit || lit === 'plain') document.documentElement.removeAttribute('data-nr-light')
-+  else document.documentElement.setAttribute('data-nr-light', lit)
-+}
-+export function phoneLight(): PhoneLight {
-+  if (typeof window === 'undefined') return 'plain'
-+  if (light === null) {
-+    const here = asked('light')
-+    if (here !== null) keep(LIGHT, here)
-+    light = lightOf(here ?? kept(LIGHT))
-+  }
-+  shine()
-+  return light
-+}
-+export function setPhoneLight(value: PhoneLight) {
-+  light = value
-+  keep(LIGHT, value)
-+  shine()
-+  tellAll()
-+}
-+export const usePhoneLight = () => useSyncExternalStore(subscribe, () => light ?? phoneLight(), () => 'plain' as const)
 diff --git a/app/src/lab/phoneScrollBar.ts b/app/src/lab/phoneScrollBar.ts
 new file mode 100644
 index 0000000000..806ce8cc8f
