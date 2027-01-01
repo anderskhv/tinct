@@ -8761,7 +8761,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     dictation.stop()
     void ask.sendTyped(question, undefined, undefined, { conversationId: id, highlightedText: text,
       onAccepted: () => {
-        if (continuousReader) {
+        // A saved card opened again answers its follow-up in itself, as a new card does (sendPhoneFollow): it never
+        // opens Chat (Anders, 1 Jan 2027: a reopened card's follow-up "went really bananas" on the spread).
+        if (continuousReader || showPhoneChrome || nrAiRef.current) {
           setDraft('')
           return
         }
@@ -8770,6 +8772,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         setDesktopContinuationId(id); setContentsConversation(saved); setDraft('')
         setPhoneAskOpen(showPhoneChrome); setDesktopAskOpen(!showPhoneChrome)
       } })
+  }
+  // A saved conversation's turns that its stored messages do not hold yet: a follow-up's answer while it arrives (it is
+  // recorded only once it is whole). A reopened card draws them after its messages, so the answer streams in the card.
+  const savedLiveTurns = (conversation: ChatConversation) => {
+    const stored = new Set(conversation.messages.map(message => message.id))
+    return ask.turns.filter(turn => turn.conversationId === conversation.id && !stored.has(turn.id) && !turn.shownExplanation && !turn.cancelled && turn.content.trim())
+      .map(turn => ({ id: turn.id, role: turn.role, content: turn.content }))
   }
   // A card's own turns. The new reader takes them by the card's conversation in every layout, never Talk's: on the spread
   // every turn since the card opened was taken, so a Talk held while a card was open wrote its transcript into the card
@@ -9801,7 +9810,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // paragraph. It should just open a slim text field where the pop-up was"). The bar's Ask button still opens the card.
   const nrSlimAsk = sharedReader && nrAi ? {
     start: (seed: string) => { dictation.stop(); setDraft(seed) },
-    field: () => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField autoFocus value={draft} placeholder={ui('bar.askLabel')}
+    field: () => <WithDraft store={draftStore}>{draft => <nrAi.NrAskField autoFocus noSpellcheck value={draft} placeholder={ui('bar.askLabel')}
       onChange={text => { dictation.stop(); setDraft(text) }}
       onSend={question => {
         const selection = selectionPopup
@@ -9966,7 +9975,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const messages = saved.messages.filter(message => message.content?.trim())
     const firstAnswer = messages.findIndex(message => message.role === 'assistant')
     const answer = firstAnswer >= 0 ? nrUnitBody(savedCard.kind, messages[firstAnswer].content, true) : ''
-    const rest = messages.slice(firstAnswer + 1).map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content }))
+    const live = savedLiveTurns(saved)
+    const rest = [...messages.slice(firstAnswer + 1).map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content })), ...live]
     const anchorRange = { chapterNumber: savedCard.anchor.chapterNumber, range: savedCard.anchor }
     const anchor = nrPassageAnchor(`saved:${savedCard.id}`, [anchorRange])
     // Held sideways, the card comes out of its ringed number, beside its passage (F027; R-045). Elsewhere it hangs on
@@ -9979,8 +9989,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       passage={savedCard.text ?? ''}
       request={() => Promise.resolve(answer)}
       under={madeInKey ? <p className="nr-card-made-in" data-testid="nr-card-made-in">{nrMadeIn(madeInKey)}</p> : undefined}
-      turns={kind === 'ask' ? messages.map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content })) : rest}
-      pending={ask.typedLoading}
+      turns={kind === 'ask' ? [...messages.map((message, i) => ({ id: `${saved.id}:${i}`, role: message.role as 'user' | 'assistant', content: message.content })), ...live] : rest}
+      // Its own answer only: the wait shows while this conversation's question waits, never another card's or Chat's.
+      pending={ask.typedLoading && (live.length > 0 || messages[messages.length - 1]?.role === 'user')}
       onClose={() => setNrSavedCard(null)}
       onRemove={continuousReader ? () => nrRemoveAiCard(savedCard.id) : undefined}
       field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField noTalk={nrLayout === 'phone' || nrLayout === 'sideways'} big={nrLayout === 'phone'} value={draft}
@@ -13450,7 +13461,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               dictation.stop()
               void ask.sendTyped(question, undefined, undefined, { highlightedText: passage.text, conversationId,
                 sourceLocation: { chapterNumber: passage.chapterNumber, chapterLabel: passage.chapterLabel, paragraphIndex: passage.paragraphIndex },
-                onAccepted: () => { leaveSelectionInfo(); setContentsConversation(saved); setDesktopContinuationId(conversationId); setDraft(''); setPhoneAskOpen(true) },
+                onAccepted: () => {
+                  // The new reader's person card answers in itself, as every card does (Anders, 1 Jan 2027).
+                  if (nrAiRef.current) { setDraft(''); return }
+                  leaveSelectionInfo(); setContentsConversation(saved); setDesktopContinuationId(conversationId); setDraft(''); setPhoneAskOpen(true)
+                },
               })
             }, onMic: handleMic, micOn: dictation.state !== 'idle',
             onTalk: () => { keep(); setDesktopContinuationId(conversationId); ask.primeVoice(); requestAnimationFrame(() => handleTalk()) },
@@ -13466,7 +13481,21 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           placement={nrAi.nrCardPlacement(nrLayout, nrCentredScroll)} anchor={nrPassageAnchor(`character:${key}`, passage.ranges ?? [])}
           onClose={() => leaveSelectionInfo()} field={marginPhone ? follow(character.card) : undefined}>
           <PhoneCharacterBody character={character} single renderFollow={() => null} />
-          {!marginPhone && <button type="button" className="nr-notebook-passage" onClick={() => leaveSelectionInfo(true)}>{ui('bar.more')}</button>}
+          {(() => {
+            // Its follow-ups, asked in it: this person's conversation after the entry it keeps.
+            const thread = ask.turns.filter(turn => turn.conversationId === `mc_react_character_${selectionPopup.openedAt ?? 0}_${character.card.id}` && !turn.cancelled && turn.content.trim())
+            const from = thread.findIndex(turn => turn.role === 'user')
+            const asked = from < 0 ? [] : thread.slice(from)
+            return asked.length ? <>
+              {asked.map((turn, i) => turn.role === 'user'
+                ? <p key={turn.id} className="nr-card-question" data-testid="nr-card-question">{turn.content}</p>
+                : <nrAi.NrAnswer key={turn.id} text={turn.content} streaming={ask.typedLoading && i === asked.length - 1} />)}
+              {ask.typedLoading && asked[asked.length - 1].role === 'user' && <nrAi.NrCardStars />}
+            </> : null
+          })()}
+          {/* The reader's AI mark, not a "More" link: it opens the passage's AI actions (Anders, 1 Jan 2027). */}
+          {!marginPhone && <button type="button" className="nr-person-ai" data-testid="nr-person-ai" aria-label={ui('bar.askLabel')} title={ui('bar.askLabel')}
+            onClick={() => leaveSelectionInfo(true)}><span aria-hidden="true">⁂</span></button>}
         </nrAi.NrAiCard>
         return <LabPhoneCard label={phoneCardLabel('People', selectionPopup.chapterLabel)} kind="character" testId="lab-phone-character" onClose={() => leaveSelectionInfo()}>
           <PhoneCharacterBody key={key} character={character} renderFollow={follow} />
@@ -13582,8 +13611,6 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             const openedAt = nrNoteOpen.askAt ?? 0
             const noteTurns = phoneCardTurns(openedAt).filter(turn => turn.content.trim())
             const lastIsUser = noteTurns[noteTurns.length - 1]?.role === 'user'
-            const noteChapter = selectionChapters.find(chapter => chapter.chapterNumber === mark.chapterNumber)
-            const passageContext = mark.text?.trim() || noteChapter?.paragraphs[mark.paragraphIndex] || ''
             return <>
               {noteTurns.length > 0 && <div className="nr-note-turns">
                 {noteTurns.map((turn, i) => turn.role === 'user'
@@ -13591,6 +13618,13 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
                   : <nrAi.NrAnswer key={turn.id} text={turn.content} streaming={ask.typedLoading && i === noteTurns.length - 1} />)}
                 {ask.typedLoading && lastIsUser && <nrAi.NrWait />}
               </div>}
+            </>
+          })() : undefined}
+          askField={nrNoteOpen.ask && nrAi ? (() => {
+            const openedAt = nrNoteOpen.askAt ?? 0
+            const noteChapter = selectionChapters.find(chapter => chapter.chapterNumber === mark.chapterNumber)
+            const passageContext = mark.text?.trim() || noteChapter?.paragraphs[mark.paragraphIndex] || ''
+            return <>
               <WithDraft store={draftStore}>{draft => <nrAi.NrAskField autoFocus big={nrLayout === 'phone'} value={draft}
                 onChange={text => { dictation.stop(); setDraft(text) }}
                 onSend={question => {
@@ -13647,7 +13681,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const follow = (question: string) => {
           ask.revealConversation(saved.id)
           void ask.sendTyped(question, undefined, undefined, { conversationId: saved.id, highlightedText: saved.card?.text,
-            onAccepted: () => { setNotebookCard(null); setContentsConversation(saved); setDesktopContinuationId(saved.id); setDraft(''); setPhoneAskOpen(showPhoneChrome); setDesktopAskOpen(!showPhoneChrome) } })
+            onAccepted: () => {
+              // The new reader's card answers in itself, as a reopened card on the page does (discussSavedCard).
+              if (nrAiRef.current) { setDraft(''); return }
+              setNotebookCard(null); setContentsConversation(saved); setDesktopContinuationId(saved.id); setDraft(''); setPhoneAskOpen(showPhoneChrome); setDesktopAskOpen(!showPhoneChrome)
+            } })
         }
         // A definition's headword already names a one-word selection.
         const quote = saved.card?.text && !(action === 'define' && headwordRepeatsSelection(saved.card.text, saved.messages.find(message => message.role === 'assistant')?.content))
@@ -13659,13 +13697,24 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           const kind = action === 'factcheck' ? 'evaluate' : action === 'recap' ? 'summary'
             : (['explain', 'simplify', 'evaluate', 'counterpoint', 'define', 'primer', 'summary', 'catch-up', 'quiz'] as const).find(name => name === action) ?? 'ask'
           const edition = saved.card?.anchor?.editionKey
+          // Its follow-ups, asked here, are drawn here: the stored messages after the answers it opened with, then the
+          // answer still arriving (savedLiveTurns).
+          const now = ask.conversations.find(item => item.id === saved.id) ?? saved
+          const opened = saved.messages.length
+          const thread = [...now.messages.slice(opened).filter(message => message.content?.trim()).map(message => ({ id: message.id, role: message.role, content: message.content })), ...savedLiveTurns(now)]
+          const lastAsked = thread[thread.length - 1]?.role === 'user'
           return <nrAi.NrAiCard key={saved.id} kind={kind} label={label} mark={kind !== 'explain' && kind !== 'define'} placement={showPhoneChrome ? 'sheet' : 'panel'} onClose={close}
+            asked={thread.filter(turn => turn.role === 'user').length}
             account={nrAiAccount} field={kind !== 'quiz' && <WithDraft store={draftStore}>{draft => <nrAi.NrAskField value={draft} onChange={setDraft}
               onSend={follow} disabled={ask.typedLoading} big={showPhoneChrome} textOnly />}</WithDraft>}>
             {quote && <p className="nr-card-quote">{quote}</p>}
             {answers.map((message, index) => <div key={message.id} data-testid="nr-notebook-answer">{kind === 'define'
               ? <SavedDefineAnswer selection={saved.card?.text || ''} content={message.content} first={index === 0} />
               : <nrAi.NrAnswer text={message.content} streaming={false} />}</div>)}
+            {thread.map((turn, index) => turn.role === 'user'
+              ? <p key={turn.id} className="nr-card-question" data-testid="nr-card-question">{turn.content}</p>
+              : <nrAi.NrAnswer key={turn.id} text={turn.content} streaming={ask.typedLoading && index === thread.length - 1} />)}
+            {ask.typedLoading && lastAsked && <nrAi.NrCardStars />}
             {edition && edition !== readerEditionKey && <p className="nr-card-made-in" data-testid="nr-card-made-in">{nrMadeIn(edition)}</p>}
             <button type="button" className="nr-notebook-passage" onClick={showPassage}>Show passage</button>
           </nrAi.NrAiCard>

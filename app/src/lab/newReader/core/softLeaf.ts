@@ -16,6 +16,7 @@
  */
 import type { CurlParts } from './NrLeafCurl'
 import { plateOutline, spreadClip } from './leafClip'
+import { book3dUp } from '../../book3dSeam'
 
 const TURN_MS = 560
 const SAMPLES = 40
@@ -599,7 +600,8 @@ const measure = (tries = 0) => {
   window.clearTimeout(resized)
   resized = window.setTimeout(() => {
     const layer = document.querySelector<HTMLElement>('.nr-leaf-layer'), page = layer?.parentElement?.querySelector<HTMLElement>(':scope > .nr-book .nr-page.is-right')
-    if (!layer || !page || !wanted(layer)) { if (tries < 20) measure(tries + 1); return }
+    // Under the 3D book this leaf is not the one that turns (book3d/attach.ts): its shadows wait until it is.
+    if (!layer || !page || !wanted(layer) || book3dUp()) { if (tries < 20) measure(tries + 1); return }
     const { width, height } = page.getBoundingClientRect()
     void idle().then(() => ready(width, height))
   }, 200)
@@ -608,5 +610,5 @@ measure()
 const book = document.querySelector('.nr-book')
 if (book && typeof ResizeObserver === 'function') new ResizeObserver(() => measure()).observe(book)
 
-export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount; whole: typeof whole; tooSlow: typeof tooSlow; followEdge: typeof followEdge; gripAt: typeof gripAt; ready: typeof ready; /** A hand is at a page's edge: what a pull needs is drawn now. */ near: () => void; /** The shadows of both turns are drawn (scripts/check-new-reader-soft-leaf.mjs waits for it). */ shaded: () => boolean }
+export type SoftLeaf = { wanted: typeof wanted; survey: typeof survey; shows: typeof shows; restroke: typeof restroke; mount: typeof mount; whole: typeof whole; tooSlow: typeof tooSlow; followEdge: typeof followEdge; gripAt: typeof gripAt; ready: typeof ready; /** A hand is at a page's edge: what a pull needs is drawn now. */ near: () => void; /** The shadows of both turns are drawn (scripts/check-new-reader-soft-leaf.mjs waits for it). */ shaded: () => boolean; /** The 3D book's leaf (book3d/attach.ts): it prints the reader's own pages, and needs no copies of them. */ book3d?: true }
 Object.assign(window, { nrSoftLeaf: { wanted, survey, shows, restroke, mount, whole, tooSlow, followEdge, gripAt, ready, near: () => { handNear = true }, shaded: () => { const turns = [...shadows].filter(([key]) => key.endsWith(',1')); return turns.length > 1 && turns.every(([, shadow]) => shadow.sheet) } } satisfies SoftLeaf })

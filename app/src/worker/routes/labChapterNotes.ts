@@ -12,7 +12,7 @@
  * alone is rate-limited and reserved against the signed-out daily AI ceiling,
  * exactly as `/api/lab-catch-up`.
  */
-import { COMPANION_MODEL, RECAP_FAST_MODEL } from '../../companionModel'
+import { COMPANION_MODEL, RECAP_FAST_MODEL, RECAP_FAST_REQUEST } from '../../companionModel'
 import { recapCoverageThrough } from '../../recapSummary'
 import {
   CHAPTER_NOTES_CACHE_TTL_SECONDS,
@@ -448,8 +448,8 @@ export async function handleLabChapterNotes(
       max_tokens: maxTokens,
       system,
       messages: [{ role: 'user', content }],
-      // Sonnet takes its depth from effort (as labRecap's summaries); Haiku takes none.
-      ...(model === RECAP_FAST_MODEL ? {} : { output_config: { effort: 'low' as const } }),
+      // Both models take their depth from effort (as labRecap's summaries); the small one also runs without thinking.
+      ...(model === RECAP_FAST_MODEL ? RECAP_FAST_REQUEST : { output_config: { effort: 'low' as const } }),
     }, apiKey)
     if (!response.ok) {
       const resting = await restingCause(response)
