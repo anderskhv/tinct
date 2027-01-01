@@ -1,4 +1,4 @@
-import { book3dOn, book3dUp } from './book3dSeam'
+import { book3dOn, book3dUp, leafFirst } from './book3dSeam'
 import { pageLocation } from './readerFrame'
 import { readingChatTurns, readingChatFocusTurn, freshAskConversation, freshAskTurns, type FreshAsk } from './readingChatTurns'
 import { useReadingScrollActivity } from './sharedReader/useReadingScrollActivity'
@@ -7070,12 +7070,16 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Every turn the reader asks for (a key, a tap, a swipe, an arrow) comes through here: a page pulled over by hand and still
   // falling lands first, so its turn is made too and this one counts from it.
   const turnPage = useCallback((direction: number) => {
-    nrLandLeaf.current()
-    // The turn before this one goes into another chapter, which has not come yet: this one is made from there.
-    if (nrTurnsToCome.current.wait(direction)) return
-    if (direction < 0 && nrEndBackRef.current) { nrEndBackRef.current(); return }
-    if (direction > 0) goNextRef.current()
-    else nrGoPrevRef.current()
+    const turn = () => {
+      nrLandLeaf.current()
+      // The turn before this one goes into another chapter, which has not come yet: this one is made from there.
+      if (nrTurnsToCome.current.wait(direction)) return
+      if (direction < 0 && nrEndBackRef.current) { nrEndBackRef.current(); return }
+      if (direction > 0) goNextRef.current()
+      else nrGoPrevRef.current()
+    }
+    // The 3D book's leaf may go first, the page turning under it as it lies (book3dSeam.ts leafFirst).
+    leafFirst(direction, turn, () => flushSync(turn))
   }, [])
 
   // Keyboard page turns, matching the classic Reader: ArrowRight / PageDown /

@@ -19,9 +19,10 @@
  *   P5  While the leaf of P1 is in the air, no more texture is sent to the graphics card than the window has pixels
  *       (Folio: 0.4 to 1 times its window; ours sent 4.5 to 7.5 times, in page-sized pieces).
  *
- * P4 and P5 are not met on main as of 1 Jan 2027 (the turn starts on the click; the two new faces are printed and sent
- * whole on the way). They are printed with their numbers and fail the check only with BOOK3D_PARITY_STRICT=1, until the
- * changes that meet them are in; P1 to P3 always fail it.
+ * P4 is not met on main as of 1 Jan 2027 (the turn starts on the click). It is printed with its numbers and fails the
+ * check only with BOOK3D_PARITY_STRICT=1, until the change that meets it is in; P1 to P3 and P5 always fail it. P5 is
+ * met since the leaf goes with faces printed and sent ahead, in the still moments before (attach.ts lookAhead,
+ * takeTurn): its turn is made once those are there, as a reader's is who has looked at the page.
  *
  *   npm run build && node scripts/check-new-reader-book3d-folio-parity.mjs
  */
@@ -60,6 +61,8 @@ try {
   const short = ({ curve, ...rest }) => rest
 
   // ---- P1, P2, P5: a key turn
+  // The book has lain still for a moment, as under a reader: the spread ahead is printed.
+  await page.waitForFunction(() => window.__book3d.ahead?.includes(1), null, { timeout: 90000, polling: 200 }).catch(() => {})
   await park()
   const from = await book.at()
   const key = await watch(book, 'keydown', () => page.keyboard.press('ArrowRight'), { quiet: 400 })
@@ -79,7 +82,7 @@ try {
   ok('P2 the page that lands is the still it stays', !key.failed && key.sharpAfterLandMs <= BUDGET.stillAfterMs && key.crispAtLand >= BUDGET.crisp, { sharpAfterLandMs: key.sharpAfterLandMs, crispAtLand: key.crispAtLand })
   ok('P2 the turn went one spread on', (await book.at()) - from === 1, { from, to: await book.at() })
   const windows = key.failed ? null : +(key.loadedMPx * 1e6 / (VIEW.width * VIEW.height)).toFixed(2)
-  ok('P5 no more texture sent while the leaf is in the air than the window has pixels', windows !== null && windows <= BUDGET.loadedWindows, { loads: key.loadsInAir, megapixels: key.loadedMPx, windows }, true)
+  ok('P5 no more texture sent while the leaf is in the air than the window has pixels', windows !== null && windows <= BUDGET.loadedWindows, { loads: key.loadsInAir, megapixels: key.loadedMPx, windows })
 
   // ---- P3: five quick keys
   await park()
