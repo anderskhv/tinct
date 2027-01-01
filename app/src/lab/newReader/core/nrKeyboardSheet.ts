@@ -43,6 +43,21 @@ export function watchWritingRoom(update: () => void) {
   }
 }
 
+/**
+ * How far above its containing block's foot the sheet stands so that its foot is the foot of what the reader sees
+ * (the visual viewport's, which is the keyboard's top). A sheet fixed to the window measures from the window's foot, as
+ * labKeyboardInsetPx does. A sheet laid in the document measures from its layer's foot, which moves with the document:
+ * in Safari on an iPhone the chat's layer lies in the document (realism/NrPaperBleed.tsx), Safari scrolls the document
+ * to show the field it focuses, and an inset measured from the window put the chat above the screen and showed the
+ * page's text over the keyboard, not the field being typed in (Anders's iPhone, 31 Dec 2026).
+ */
+export function nrSheetInsetPx(sheet: HTMLElement, viewport: VisualViewport | null | undefined = window.visualViewport): number {
+  const seen = viewport && viewport.height > 0 ? viewport.offsetTop + viewport.height : window.innerHeight
+  const layer = getComputedStyle(sheet).position === 'fixed' ? null : sheet.offsetParent
+  const foot = layer ? layer.getBoundingClientRect().bottom - (parseFloat(getComputedStyle(layer).borderBottomWidth) || 0) : window.innerHeight
+  return Math.round(foot - seen)
+}
+
 /** The scrolling box that holds the field inside the sheet (the sheet itself when it scrolls as a whole). */
 function scrollerOf(field: HTMLElement, sheet: HTMLElement): HTMLElement | null {
   for (let node: HTMLElement | null = field.parentElement; node; node = node === sheet ? null : node.parentElement) {
@@ -83,7 +98,7 @@ export function useNrKeyboardSheet(ref: RefObject<HTMLElement | null>, active: b
       const room = Math.round(viewport && viewport.height > 0 ? viewport.height : window.innerHeight)
       if (!typing && inset < KEYBOARD_MIN_PX) rest = Math.max(rest, window.innerHeight)
       const keyboard = typing && (inset > KEYBOARD_MIN_PX || rest - room > KEYBOARD_MIN_PX)
-      sheet.style.setProperty('--nr-kb-inset', `${keyboard ? inset : 0}px`)
+      sheet.style.setProperty('--nr-kb-inset', `${keyboard ? nrSheetInsetPx(sheet, viewport) : 0}px`)
       sheet.style.setProperty('--nr-kb-room', `${room}px`)
       if (keyboard) sheet.style.setProperty('--nr-kb-fill', getComputedStyle(sheet).backgroundColor)
       sheet.toggleAttribute(NR_KEYBOARD_ATTR, keyboard)
@@ -99,6 +114,8 @@ export function useNrKeyboardSheet(ref: RefObject<HTMLElement | null>, active: b
     viewport?.addEventListener('resize', apply)
     viewport?.addEventListener('scroll', apply)
     window.addEventListener('resize', apply)
+    // Safari scrolls the document to show the field, and the visual viewport need not report it.
+    window.addEventListener('scroll', apply, { passive: true })
     sheet.addEventListener('focusin', focus)
     sheet.addEventListener('focusout', blur)
     sheet.addEventListener('input', input)
@@ -107,6 +124,7 @@ export function useNrKeyboardSheet(ref: RefObject<HTMLElement | null>, active: b
       viewport?.removeEventListener('resize', apply)
       viewport?.removeEventListener('scroll', apply)
       window.removeEventListener('resize', apply)
+      window.removeEventListener('scroll', apply)
       sheet.removeEventListener('focusin', focus)
       sheet.removeEventListener('focusout', blur)
       sheet.removeEventListener('input', input)

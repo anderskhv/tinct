@@ -1,5 +1,5 @@
 import { ChatUpstreamError, fetchChatUpstream as fetchAnthropic, logChatFailure, providerErrorType, readChatChunk, safeChatError } from '../lib/chatUpstream'
-import { COMPANION_MODEL, parseCompanionEffort, type CompanionEffort } from '../../companionModel'
+import { COMPANION_EFFORT_TYPED, COMPANION_MODEL, parseCompanionEffort, type CompanionEffort } from '../../companionModel'
 import { NEVER_CHARGED_AI_FEATURES, allowanceUsedBody, allowsAiFeature, createAllowanceGate, loadInternalAccount, type AllowanceGate, type AllowanceView } from '../lib/aiAllowance'
 import {
   createBookRetrieval,
@@ -16,7 +16,9 @@ import { supabaseRpc, type SupabaseEnv } from '../lib/supabase'
 import { searchReadingSources } from './voiceResearch'
 import {
   COMPANION_INTENT_EFFORT,
+  COMPANION_LOOKUP_EFFORT,
   COMPANION_LOOKUP_INTENTS,
+  COMPANION_LOOKUP_THINKING,
   buildCompanionSystem,
   buildCompanionSystemParts,
   buildMarginSystemParts,
@@ -46,6 +48,7 @@ import { bookAssets } from './publicBooks'
 import { primerFailure } from '../../companion/primerParse'
 import { FACTCHECK_OPENING_ROUTE, MARGIN_SONNET_MODEL, factcheckDocFirst, factcheckVerdictEffort, type MarginThinking } from '../../companion/marginRoutes'
 import { FACTCHECK_OPENING_ROUND, FACTCHECK_VERDICT_ROUND } from '../../companion/marginPrompts'
+import { sourceSearchLine, WEB_SEARCH_STATUS, type SearchSource, type SourceSearchOutcome } from '../../companion/webSources'
 
 export type ChatEnv = SupabaseEnv & {
   ANTHROPIC_API_KEY?: string
@@ -56,6 +59,17 @@ export type ChatEnv = SupabaseEnv & {
   /** Added (`pd-`) books' editions live here (publicBooks.ts bookAssets). */
   PUBLIC_BOOKS?: R2Bucket
   AUDIO_BUCKET?: R2Bucket
+  /**
+   * Chat's web search by Anthropic (web_search server tool) in the book reader's Chat/Ask for signed-in readers, in
+   * place of the OpenAI source search: '1' turns it on. Off by default (unset): it ships dark until an admin turns web
+   * search on for the organisation in the Anthropic Console (Anders, 1 Jan 2027).
+   */
+  CHAT_WEB_SEARCH?: string
+}
+
+/** Whether the book reader's Chat/Ask may search the web (the server switch above). */
+export function chatWebSearchOn(env: Pick<ChatEnv, 'CHAT_WEB_SEARCH'>): boolean {
+  return env.CHAT_WEB_SEARCH === '1'
 }
 
 type VerifiedUser = { id: string; email: string }
@@ -114,6 +128,8 @@ type AnthropicUsage = {
   output_tokens?: number
   cache_creation_input_tokens?: number
   cache_read_input_tokens?: number
+  /** Server tools the call ran (the web search), each billed on its own (aiUsage.ts). */
+  server_tool_use?: { web_search_requests?: number }
 }
 
 type ParsedChatBody = {
@@ -186,6 +202,42 @@ type AnthropicToolDefinition = {
   input_schema: Record<string, unknown>
   strict: true
 }
+
+/** A tool Anthropic runs itself (the web search): no schema, nothing for the Worker to execute. */
+type ServerToolDefinition = { type: string; name: string; max_uses?: number }
+type ChatTool = AnthropicToolDefinition | ServerToolDefinition
+
+/**
+ * Chat's web search (Anders, 1 Jan 2027: "do it selectively as it takes time"): Anthropic's server tool, at most two
+ * searches per answer. Offered only with CHAT_WEB_SEARCH on, to a signed-in reader's Chat/Ask, never to a guest, a
+ * PDF margin action or Talk (those keep the OpenAI source search, voiceResearch.ts). Billed $10 per 1,000 searches.
+ */
+export const WEB_SEARCH_TOOL: ServerToolDefinition = Object.freeze({ type: 'web_search_20260318', name: 'web_search', max_uses: 2 })
+
+export { WEB_SEARCH_STATUS }
+
+/**
+ * When to search, added after the system prompt's cached part: only for facts from outside the book, never for
+ * ordinary discussion of it (Anders, 1 Jan 2027). Today's date grounds "current" facts. The query goes to a public
+ * search, so it names the public topic and person and carries nothing private.
+ */
+export function webSearchRule(today: string): string {
+  return [
+    `Web search: today's date is ${today}. You have a web_search tool. Searching makes the reader wait several seconds, so use it only for facts from outside this book that you cannot state reliably from memory:`,
+    'the exact words or documented views of a named person (for example, what Tim Keller has said about this passage), real quotations and where they were published, citations, and recent or current facts.',
+    'Never search to explain, define, summarise or interpret the text, and never to check a quotation from this book: the open edition and the book tools settle those.',
+    'Do not search when the reader asks you not to.',
+    'Each query goes to a public search engine: name the public topic, work and person outright (resolve "this", "he" or "it" from the conversation), keep it short, and never put the reader\'s notes, highlighted passages, personal details or unrelated conversation in it.',
+    'Search at most twice. Attribute what you found to its source in your own words; never present a quotation as exact unless a search result shows it. The app lists the links under your answer, so write no Sources line and no URLs.',
+    'If a search fails, say so plainly in one sentence, say the reader can ask again to retry, and answer only what you can state reliably.',
+  ].join(' ')
+}
+
+/** Added to the rule when the reader's own words ask for a search ("look online", "check sources"). */
+export const WEB_SEARCH_ASKED_LINE = 'The reader asked you to search: search before you answer.'
+
+/** In place of the rule when the reader's short-term search limit is spent: no tool, and a plain word if it mattered. */
+export const WEB_SEARCH_LIMITED_LINE = 'Web search is not available for this question: the reader has reached the short-term search limit. If the question needs a search (the reader asked for one, or for the exact words of a named person), say plainly in one sentence that the search did not run this time and that they can ask again in a minute to retry, then answer only what you can state reliably. Never claim to have searched or checked a source.'
 
 /**
  * Tools the companion may call to look outside the chapter in front of the
@@ -335,14 +387,23 @@ function streamAnthropicResponse(response: Response, request: Request, env: Chat
 }
 
 /**
- * A margin answer that is not a whole answer: refused (`refusal`), or cut off
+ * A margin answer that is not a whole answer: refused (`refusal`), cut off
  * by its output bound (`cut_off`, stop reason `max_tokens`: thinking counts
  * toward the bound, and an empty or half-written card was saved on 15 Oct
- * 2026). Either is an error the card shows with its retry, never charged.
+ * 2026), or a strict tool call the model could not fit to its schema
+ * (`schema_failed`, stop reason `schema_enforcement_failed`, new with the
+ * Sonnet upgrade of 1 Jan 2027: the response is discarded). Each is an error
+ * the card shows with its retry, never charged.
  */
-export function marginStopError(stopReason: string | null | undefined): 'refusal' | 'cut_off' | null {
-  return stopReason === 'refusal' ? 'refusal' : stopReason === 'max_tokens' ? 'cut_off' : null
+export function marginStopError(stopReason: string | null | undefined): 'refusal' | 'cut_off' | 'schema_failed' | null {
+  return stopReason === 'refusal' ? 'refusal'
+    : stopReason === 'max_tokens' ? 'cut_off'
+    : stopReason === SCHEMA_ENFORCEMENT_FAILED ? 'schema_failed'
+    : null
 }
+
+/** The stop reason of a strict tool call or structured output that never matched its schema: discard the response. */
+export const SCHEMA_ENFORCEMENT_FAILED = 'schema_enforcement_failed'
 
 /** The error type in a failure body (safeChatError's `error.type`), or null. */
 function bodyErrorType(body: unknown): string | null {
@@ -478,11 +539,35 @@ interface ClientSink {
   open?: () => boolean
 }
 
+/**
+ * Whether a round's stop events reach the reader: not when the loop goes on (a tool call) and not when the round is
+ * discarded (a strict tool call that missed its schema; the loop sends an error instead). The client ends the answer
+ * at message_stop.
+ */
+function endsAnswer(stopReason: string | null): boolean {
+  return stopReason !== 'tool_use' && stopReason !== 'pause_turn' && stopReason !== SCHEMA_ENFORCEMENT_FAILED
+}
+
+/** A round's hooks beyond its text: a server tool (the web search) starting, and a web citation arriving. */
+interface RoundHooks {
+  onServerToolUse?: (name: string) => void
+  /** A web search's result arrived: a list of pages, or an error (an object in place of the list, never an exception). */
+  onWebSearchResult?: (failed: boolean) => void
+  onCitation?: (citation: SearchSource) => void
+}
+
+/** A web search result cited in a text block, as a source (url and title); null for any other citation. */
+function webCitation(value: unknown): SearchSource | null {
+  const citation = value && typeof value === 'object' ? value as { type?: unknown; url?: unknown; title?: unknown } : null
+  if (!citation || citation.type !== 'web_search_result_location' || typeof citation.url !== 'string') return null
+  return { url: citation.url, title: typeof citation.title === 'string' ? citation.title : '' }
+}
+
 /** Consume one streamed Anthropic round, forwarding text to the client and collecting tool calls. */
 async function consumeStreamedRound(
   response: Response,
   sink: ClientSink | null,
-  options: { firstRound: boolean; onText: () => void; onUsage?: (usage: AnthropicUsage, stopReason: string | null) => void; cacheLog?: CacheLogLabel },
+  options: { firstRound: boolean; onText: () => void; onUsage?: (usage: AnthropicUsage, stopReason: string | null) => void; cacheLog?: CacheLogLabel } & RoundHooks,
 ): Promise<RoundOutcome> {
   const seen: { usage: AnthropicUsage | null; stopReason: string | null } = { usage: null, stopReason: null }
   try {
@@ -495,7 +580,7 @@ async function consumeStreamedRound(
 async function consumeStreamedRoundInner(
   response: Response,
   sink: ClientSink | null,
-  options: { firstRound: boolean; onText: () => void; cacheLog?: CacheLogLabel },
+  options: { firstRound: boolean; onText: () => void; cacheLog?: CacheLogLabel } & RoundHooks,
   seen: { usage: AnthropicUsage | null; stopReason: string | null },
 ): Promise<RoundOutcome> {
   if (!response.body) {
@@ -517,6 +602,9 @@ async function consumeStreamedRoundInner(
       const value = (next as AnthropicUsage)[field]
       if (typeof value === 'number') { usage[field] = value; seen.usage = usage }
     }
+    // Web searches are billed per search; message_delta carries the round's running count.
+    const searches = (next as AnthropicUsage).server_tool_use?.web_search_requests
+    if (typeof searches === 'number') { usage.server_tool_use = { web_search_requests: searches }; seen.usage = usage }
   }
   try {
     for await (const { event, data } of readSseEvents(response.body)) {
@@ -532,17 +620,24 @@ async function consumeStreamedRoundInner(
         }
         case 'content_block_start': {
           const block = (data.content_block as ContentBlock | undefined) ?? { type: 'text', text: '' }
-          if (block.type === 'tool_use') {
-            blocks[index] = { type: 'tool_use', id: String((block as ToolUseBlock).id ?? ''), name: String((block as ToolUseBlock).name ?? ''), input: {} }
+          if (block.type === 'tool_use' || block.type === 'server_tool_use') {
+            blocks[index] = { type: block.type, id: String((block as ToolUseBlock).id ?? ''), name: String((block as ToolUseBlock).name ?? ''), input: {} }
             jsonBuffers.set(index, '')
+            // A server tool (the web search) runs at Anthropic inside this round: the loop shows its status line.
+            if (block.type === 'server_tool_use') options.onServerToolUse?.(String((block as ToolUseBlock).name ?? ''))
           } else {
-            blocks[index] = block.type === 'text' ? { type: 'text', text: String((block as TextBlock).text ?? '') } : block
+            const startCitations = block.type === 'text' && Array.isArray((block as { citations?: unknown }).citations) ? (block as unknown as { citations: unknown[] }).citations : []
+            blocks[index] = block.type === 'text'
+              ? { type: 'text', text: String((block as TextBlock).text ?? ''), ...(startCitations.length ? { citations: [...startCitations] } : {}) }
+              : block
+            for (const citation of startCitations) { const source = webCitation(citation); if (source) options.onCitation?.(source) }
+            if (block.type === 'web_search_tool_result') options.onWebSearchResult?.(!Array.isArray((block as { content?: unknown }).content))
             if (sink && block.type === 'text') sink.write(event, data)
           }
           break
         }
         case 'content_block_delta': {
-          const delta = (data.delta as { type?: string; text?: string; partial_json?: string; thinking?: string; signature?: string } | undefined) ?? {}
+          const delta = (data.delta as { type?: string; text?: string; partial_json?: string; thinking?: string; signature?: string; citation?: unknown } | undefined) ?? {}
           const block = blocks[index]
           if (delta.type === 'text_delta' && typeof delta.text === 'string') {
             if (block && block.type === 'text') (block as TextBlock).text += delta.text
@@ -560,12 +655,18 @@ async function consumeStreamedRoundInner(
           } else if (delta.type === 'signature_delta' && typeof delta.signature === 'string' && block?.type === 'thinking') {
             const record = block as Record<string, unknown>
             record.signature = `${typeof record.signature === 'string' ? record.signature : ''}${delta.signature}`
+          } else if (delta.type === 'citations_delta' && delta.citation && block?.type === 'text') {
+            // Kept on the block, so a paused turn goes back as it came; a web result becomes a source.
+            const record = block as Record<string, unknown>
+            record.citations = [...(Array.isArray(record.citations) ? record.citations : []), delta.citation]
+            const source = webCitation(delta.citation)
+            if (source) options.onCitation?.(source)
           }
           break
         }
         case 'content_block_stop': {
           const block = blocks[index]
-          if (block && block.type === 'tool_use') {
+          if (block && (block.type === 'tool_use' || block.type === 'server_tool_use')) {
             const raw = jsonBuffers.get(index) ?? ''
             try {
               (block as ToolUseBlock).input = raw.trim() ? JSON.parse(raw) : {}
@@ -581,12 +682,12 @@ async function consumeStreamedRoundInner(
           const delta = (data.delta as { stop_reason?: string | null } | undefined) ?? {}
           mergeUsage(data.usage)
           if (typeof delta.stop_reason === 'string') { stopReason = delta.stop_reason; seen.stopReason = stopReason }
-          if (sink && stopReason !== 'tool_use') sink.write(event, data)
+          if (sink && endsAnswer(stopReason)) sink.write(event, data)
           break
         }
         case 'message_stop': {
           completed = true
-          if (sink && stopReason !== 'tool_use') sink.write(event, data)
+          if (sink && endsAnswer(stopReason)) sink.write(event, data)
           break
         }
         case 'error': {
@@ -644,7 +745,7 @@ function roundPayload(input: {
   stream: boolean
   forceText: boolean
   effort: CompanionEffort | null
-  tools: readonly AnthropicToolDefinition[]
+  tools: readonly ChatTool[]
   /** A margin route's thinking setting (marginRoutes.ts); unset sends no field. */
   thinking?: MarginThinking
 }): Record<string, unknown> {
@@ -735,7 +836,9 @@ interface ToolLoopInput {
   stream: boolean
   effort: CompanionEffort | null
   retrieval: BookRetrieval
-  tools: readonly AnthropicToolDefinition[]
+  tools: readonly ChatTool[]
+  /** Chat's web search was wanted but the reader's search limit is spent: the answer ends with a "did not run" line. */
+  webSearchLimited?: boolean
   research?: (input: unknown) => Promise<ToolOutcome>
   onFirstText: () => void
   timing: ChatRequestTiming
@@ -922,6 +1025,11 @@ function textDelta(data: Record<string, unknown>): string {
   return data.type === 'content_block_delta' && delta?.type === 'text_delta' ? (delta.text ?? '') : ''
 }
 
+/** The content index of the streamed sources line: after any block a round can have. */
+const WEB_SOURCES_BLOCK_INDEX = 1000
+/** A paused server-tool turn (`pause_turn`) is sent back to continue at most this often per answer. */
+export const MAX_PAUSE_RESUMES = 2
+
 /**
  * Runs the Anthropic call with the book tools, executing tool calls
  * server-side for up to MAX_TOOL_ROUNDS rounds, then one forced-text round.
@@ -934,8 +1042,34 @@ async function runToolLoop(input: ToolLoopInput, outerSink: ClientSink | null, f
   // a new paragraph instead of running on from the last word.
   let textShown = false
   let breakBeforeNextText = false
+  // Chat's web search: the pages the answer cites, as one "Sources:" line at its foot (its last text), or a plain
+  // line when every search failed or the search did not run (webSources.ts). Only urls the search returned.
+  const sources: SearchSource[] = []
+  let webSearches = 0
+  let webSearchErrors = 0
+  let sourcesWritten = false
+  const sourcesText = (): string => {
+    if (sourcesWritten) return ''
+    const outcome: SourceSearchOutcome | null = sources.length ? 'found'
+      : webSearchErrors > 0 ? 'failed'
+      : input.webSearchLimited && webSearches === 0 ? 'limited'
+      : null
+    const line = outcome ? sourceSearchLine({ outcome, sources }) : ''
+    if (!line) return ''
+    sourcesWritten = true
+    return `\n\n${line}`
+  }
   const sink: ClientSink | null = outerSink ? {
     write(event, data) {
+      // Only an answer's final stop reaches the reader (endsAnswer): its sources go out just before it.
+      if (data.type === 'message_delta') {
+        const line = sourcesText()
+        if (line) {
+          outerSink.write('content_block_start', { type: 'content_block_start', index: WEB_SOURCES_BLOCK_INDEX, content_block: { type: 'text', text: '' } })
+          outerSink.write('content_block_delta', { type: 'content_block_delta', index: WEB_SOURCES_BLOCK_INDEX, delta: { type: 'text_delta', text: line } })
+          outerSink.write('content_block_stop', { type: 'content_block_stop', index: WEB_SOURCES_BLOCK_INDEX })
+        }
+      }
       if (textDelta(data)) {
         if (breakBeforeNextText) {
           breakBeforeNextText = false
@@ -1034,6 +1168,9 @@ async function runToolLoop(input: ToolLoopInput, outerSink: ClientSink | null, f
     })
   }
 
+  let pauses = 0
+  let resumingPause = false
+  let firstResponseUsed = false
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
     // Public-source lookup is deliberately bounded to one attempt (research()
     // refuses a second). Book tools stay available after it, so a question
@@ -1042,10 +1179,14 @@ async function runToolLoop(input: ToolLoopInput, outerSink: ClientSink | null, f
     // same unavailable tool once looped until the stream ended with no
     // reader-facing answer. The tool list itself never changes between
     // rounds, which keeps the cached prefix and earlier rounds valid.
-    const forceText = round === MAX_TOOL_ROUNDS || sourceSearchRepeated
+    // A paused turn is continued as it was asked, never with tools switched off.
+    const forceText = !resumingPause && (round === MAX_TOOL_ROUNDS || sourceSearchRepeated)
+    resumingPause = false
     let outcome: RoundOutcome
     let response: Response
-    if (round === 0 && firstResponse) {
+    if (round === 0 && firstResponse && !firstResponseUsed) {
+      // Only once: a paused turn that resumes at round 0 asks the provider again.
+      firstResponseUsed = true
       response = firstResponse
     } else {
       const providerStartedAt = Date.now()
@@ -1103,12 +1244,29 @@ async function runToolLoop(input: ToolLoopInput, outerSink: ClientSink | null, f
         cacheLog: input.margin,
         onText: forceText ? noteText : () => {},
         onUsage: (usage, stopReason) => input.meter?.anthropic(usage, undefined, input.margin && marginStopError(stopReason) ? { neverCharged: true } : undefined),
+        // The web search runs inside this round: text held before it was a process note ("Let me look that up."),
+        // never the answer, so it is dropped; text already shown stays, and the answer starts a new paragraph.
+        onServerToolUse: name => {
+          if (name === 'web_search') webSearches += 1
+          if (!released) { held.length = 0; heldText = '' }
+          if (textShown) breakBeforeNextText = true
+          writeStatus(WEB_SEARCH_STATUS)
+        },
+        onCitation: source => { sources.push(source) },
+        onWebSearchResult: failed => { if (failed) webSearchErrors += 1 },
       })
     } else {
       const data = await response.json() as { content?: ContentBlock[]; stop_reason?: string | null; usage?: AnthropicUsage }
       logAnthropicCacheUsage(round === 0 ? 'chat' : 'chat_tool_round', data.usage, input.margin)
       input.meter?.anthropic(data.usage, undefined, input.margin && marginStopError(data.stop_reason) ? { neverCharged: true } : undefined)
       outcome = { ok: true, content: Array.isArray(data.content) ? data.content : [], stopReason: data.stop_reason ?? null, message: data as Record<string, unknown> }
+      for (const block of outcome.content) {
+        const citations = block.type === 'text' && Array.isArray((block as { citations?: unknown }).citations) ? (block as unknown as { citations: unknown[] }).citations : []
+        for (const citation of citations) { const source = webCitation(citation); if (source) sources.push(source) }
+        // Web searches: how many ran and how many came back as an error result, which the model answers around.
+        if (block.type === 'server_tool_use' && (block as { name?: unknown }).name === 'web_search') webSearches += 1
+        if (block.type === 'web_search_tool_result' && !Array.isArray((block as { content?: unknown }).content)) webSearchErrors += 1
+      }
     }
     if (!outcome.ok) return outcome
     // A margin request checks the stop reason before reading any content.
@@ -1117,10 +1275,38 @@ async function runToolLoop(input: ToolLoopInput, outerSink: ClientSink | null, f
       logChatFailure('stream', stopError)
       return { ok: false, status: 502, body: safeChatError(stopError) }
     }
+    // A strict tool call that missed its schema is discarded: never run, never shown as a whole answer.
+    if (outcome.stopReason === SCHEMA_ENFORCEMENT_FAILED) {
+      logChatFailure('stream', 'schema_failed')
+      return { ok: false, status: 502, body: safeChatError('schema_failed'), cause: 'schema_failed' }
+    }
+    // A long server-tool turn pauses (`pause_turn`): sent back unchanged, with no new user turn, it continues.
+    if (outcome.stopReason === 'pause_turn') {
+      if (pauses < MAX_PAUSE_RESUMES) {
+        pauses += 1
+        resumingPause = true
+        if (textShown) breakBeforeNextText = true
+        messages.push({ role: 'assistant', content: outcome.content })
+        round -= 1
+        continue
+      }
+      // Paused once too often: what was written is the answer; with nothing written, a retryable error.
+      logWebSearch(webSearches, webSearchErrors, 'paused')
+      if (!textOf(outcome.content) && !textShown) return { ok: false, status: 502, body: safeChatError('incomplete_stream'), cause: 'pause_limit' }
+      if (input.stream && sink) {
+        noteText()
+        for (const { event, data } of held.splice(0)) sink.write(event, data)
+        sink.write('message_delta', { type: 'message_delta', delta: { stop_reason: 'end_turn', stop_sequence: null } })
+        sink.write('message_stop', { type: 'message_stop' })
+        return outcome
+      }
+    }
     const calls = toolUseBlocks(outcome.content)
     if (outcome.stopReason !== 'tool_use' || calls.length === 0 || forceText) {
+      if (webSearches) logWebSearch(webSearches, webSearchErrors, 'answered')
       if (!input.stream) {
-        const finalText = textOf(outcome.content)
+        const line = sourcesText()
+        const finalText = `${textOf(outcome.content)}${textOf(outcome.content) ? line : ''}`
         if (finalText) noteText()
         const message = { ...(outcome.message ?? {}), content: [{ type: 'text', text: finalText }], stop_reason: outcome.stopReason }
         return { ok: true, content: message.content, stopReason: outcome.stopReason, message }
@@ -1152,6 +1338,11 @@ async function runToolLoop(input: ToolLoopInput, outerSink: ClientSink | null, f
     messages.push({ role: 'user', content: results })
   }
   return { ok: false, status: 502, body: { error: 'Chat request failed' } }
+}
+
+/** Chat's web searches, metadata only: counts and how the answer ended, never a query or a page. */
+function logWebSearch(searches: number, errors: number, outcome: 'answered' | 'paused'): void {
+  console.log(JSON.stringify({ event: 'chat_web_search', searches, errors, outcome }))
 }
 
 // ===== API: Chat =====
@@ -1353,7 +1544,21 @@ export async function handleChat(
       const askedToSearch = Boolean(companion?.intent === 'ask' && !companion.pdf
         && !(parseBookRef(companionBookRef(companion)) && env.ASSETS)
         && explicitlyRequestsSourceSearch([{ role: 'user', content: rawLatestUserText(rawMessages) }]))
-      const sourceSearch = Boolean(companion && (companionUsesSourceSearch(companion) || askedToSearch) && userId && env.OPENAI_API_KEY)
+      // Chat's web search (1 Jan 2027, off unless CHAT_WEB_SEARCH=1): a signed-in reader's Chat/Ask in the book reader,
+      // never a guest, a PDF margin action or a chapter action. It takes the OpenAI source search's place there; a
+      // reader's own book that asks to look online takes it too. Fact-check and the PDF reader's Ask keep OpenAI.
+      const webSearchReady = chatWebSearchOn(env) && Boolean(userId) && !marginRoute
+        && (!companion || (companion.intent === 'ask' && !companion.pdf))
+      const ownBookWebSearch = askedToSearch && webSearchReady
+      const sourceSearch = Boolean(companion && (companionUsesSourceSearch(companion) || (askedToSearch && !webSearchReady)) && userId && env.OPENAI_API_KEY)
+      // The search's rule after the cached part of the prompt, or, with the reader's short-term search limit (the
+      // source search's: 6 questions a minute) spent, no tool and a line that says so plainly.
+      const webSearchSetup = async (base: AnthropicSystemParam) => {
+        const limited = !(await checkRateLimit(`source-research:${userId}`, env.RATE_LIMIT, 6))
+        const asked = explicitlyRequestsSourceSearch(safeMessages)
+        const line = limited ? WEB_SEARCH_LIMITED_LINE : `${webSearchRule(companionToday())}${asked ? ` ${WEB_SEARCH_ASKED_LINE}` : ''}`
+        return { system: withVolatileLine(base, line), limited, asked }
+      }
       const buildExtras: CompanionBuildExtras = {
         image: companion?.intent === 'ask' ? latestImage : passageImages.length > 0,
         sourceSearch,
@@ -1411,12 +1616,14 @@ export async function handleChat(
         ? companionMaxTokens(companion)
         : Math.min(Math.max(1, body.max_tokens || 1024), MAX_TOKENS_CAP)
       const stream = body.stream === true
-      // Explain, Define, Simplify, define_sense and quiz_check go to the
-      // smaller model, which takes no effort setting.
+      // Explain, Define, Simplify and define_sense go to the smaller model at
+      // effort low with thinking off (COMPANION_LOOKUP_EFFORT).
       // The PDF reader's margin sends both models an explicit effort (marginRoutes.ts).
+      // Every request names its effort: the models' default is medium (1 Jan 2027).
       const lookup = Boolean(companion && COMPANION_LOOKUP_INTENTS.has(companion.intent))
       const model = marginRoute ? marginRoute.model : companion ? companionModelFor(companion.intent) : CHAT_MODEL
-      const effort = marginRoute ? marginRoute.effort : lookup ? null : companion ? COMPANION_INTENT_EFFORT[companion.intent] : parseCompanionEffort(body.effort)
+      const effort = marginRoute ? marginRoute.effort : lookup ? COMPANION_LOOKUP_EFFORT : companion ? COMPANION_INTENT_EFFORT[companion.intent] : parseCompanionEffort(body.effort) ?? COMPANION_EFFORT_TYPED
+      const thinking: MarginThinking | undefined = marginRoute ? marginRoute.thinking : lookup ? COMPANION_LOOKUP_THINKING : undefined
 
       // Validate message structure and truncate per-message to the cap.
       // Long histories accumulate over a session; rather than reject the whole
@@ -1510,6 +1717,21 @@ export async function handleChat(
         }
       }
 
+      // A reader's own book that asks to look online, with Chat's web search on: the loop with only the web search.
+      if (ownBookWebSearch && companion) {
+        const setup = await webSearchSetup(system)
+        if (!setup.limited) {
+          timing.path = 'source_checked'
+          timing.contextReadyMs = Date.now() - timing.startedAt
+          return await handleBookGroundedChat({
+            request, env, ctx, apiKey, book: null, system: setup.system, safeMessages, maxTokens, stream, effort, charge,
+            timing, meter, trailChapters: [], webSearch: true,
+          })
+        }
+        // Limit spent: the plain answer below, told to say the search did not run.
+        system = setup.system
+      }
+
       // Fact-check with a source search: the tool loop with only
       // search_reading_sources, prefetched with a query from the passage.
       if (sourceSearch && companion) {
@@ -1545,19 +1767,25 @@ export async function handleChat(
         // as two blocks with the breakpoint after the stable one (instructions
         // and chapter), so moving to another paragraph or page reuses the
         // cached chapter; the reader's place follows uncached.
-        const groundedSystem: AnthropicSystemParam = companionParts?.volatile
+        const bookSystem: AnthropicSystemParam = companionParts?.volatile
           ? [
               { type: 'text' as const, text: companionParts.stable, cache_control: { type: 'ephemeral' as const } },
               { type: 'text' as const, text: companionParts.volatile },
             ]
           : system
+        // Chat's web search (webSearchReady) takes the source search's place in this loop; its rule goes after the
+        // cached part of the prompt, so the cached chapter stays the same.
+        const setup = webSearchReady ? await webSearchSetup(bookSystem) : null
+        const webSearch = Boolean(setup && !setup.limited)
         return await handleBookGroundedChat({
-          request, env, ctx, apiKey, book, system: groundedSystem, safeMessages, maxTokens, stream, effort, charge,
+          request, env, ctx, apiKey, book, system: setup ? setup.system : bookSystem, safeMessages, maxTokens, stream, effort, charge,
           timing,
           meter,
           trailChapters,
-          researchKey: userId ? env.OPENAI_API_KEY : undefined,
-          researchGate: userId && env.OPENAI_API_KEY
+          ...(webSearch ? { webSearch: true } : {}),
+          ...(setup?.limited && setup.asked ? { webSearchLimited: true } : {}),
+          researchKey: userId && !setup ? env.OPENAI_API_KEY : undefined,
+          researchGate: userId && !setup && env.OPENAI_API_KEY
             ? () => checkRateLimit(`source-research:${userId}`, env.RATE_LIMIT, 6)
             : undefined,
         })
@@ -1573,7 +1801,7 @@ export async function handleChat(
       const response = await fetchAnthropic(apiKey, {
         model,
         max_tokens: maxTokens,
-        ...thinkingConfig(marginRoute?.thinking),
+        ...thinkingConfig(thinking),
         ...(searchPrefix ? { tools: [SOURCE_SEARCH_TOOL], tool_choice: { type: 'none' } } : {}),
         system,
         messages: safeMessages,
@@ -1696,6 +1924,10 @@ async function handleBookGroundedChat(input: {
   thinking?: MarginThinking
   /** Fact-check's doc-first opening (ToolLoopInput.opening). */
   opening?: FactcheckOpening
+  /** Chat's web search (chatWebSearchOn): the book tools and Anthropic's web search, in place of the source search. */
+  webSearch?: boolean
+  /** Chat's web search was wanted and asked for, but the reader's search limit is spent (ToolLoopInput.webSearchLimited). */
+  webSearchLimited?: boolean
 }): Promise<Response> {
   const { request, env, ctx } = input
   const retrieval = input.book
@@ -1723,13 +1955,17 @@ async function handleBookGroundedChat(input: {
     stream: input.stream,
     effort: input.effort,
     retrieval,
-    tools: !input.book ? [SOURCE_SEARCH_TOOL] : input.researchKey ? [...BOOK_TOOLS, SOURCE_SEARCH_TOOL] : BOOK_TOOLS,
+    tools: input.webSearch ? (input.book ? [...BOOK_TOOLS, WEB_SEARCH_TOOL] : [WEB_SEARCH_TOOL])
+      : !input.book ? [SOURCE_SEARCH_TOOL]
+      : input.researchKey ? [...BOOK_TOOLS, SOURCE_SEARCH_TOOL]
+      : BOOK_TOOLS,
+    ...(input.webSearchLimited ? { webSearchLimited: true } : {}),
     onFirstText: () => { markFirstChatText(input.timing); if (!input.margin) chargeOnce() },
     timing: input.timing,
     meter: input.meter,
     ...(input.opening ? { opening: input.opening } : {}),
   }
-  if (input.researchKey) {
+  if (input.researchKey && !input.webSearch) {
     let used = false
     const research = async (raw: unknown): Promise<ToolOutcome> => {
       if (used) return input.margin ? { content: MARGIN_SEARCH_DONE_RESULT } : { content: 'Source search is limited to one focused lookup per question.', isError: true }

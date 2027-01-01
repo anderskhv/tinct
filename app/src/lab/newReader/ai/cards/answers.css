@@ -192,6 +192,10 @@
 /* ── Ask: the quoted passage, the question (measurements.md "Card: ask") ───────────────────────────────────── */
 [data-new-reader="1"] :is(.nr-card-question, .nr-card-quote) { margin: 6px 0 0; font: italic 400 15px/1.4 var(--nr-font-book); }
 [data-new-reader="1"] .nr-card-question { color: var(--nr-meta); }
+/* The reader's own question reads apart from the answers round it, still quietly (Anders, 1 Jan 2027, S7: "subtle but
+   slightly less so"): EB Garamond italic in the ink a shade lighter than the answer's, with a little more room above. */
+[data-new-reader="1"] .nr-card .nr-card-question { font-style: italic; color: color-mix(in srgb, var(--nr-ink) 70%, var(--nr-paper, #f4ecdd)); }
+[data-new-reader="1"] .nr-card .nr-card-question:not(:first-child) { margin-top: 14px; }
 [data-new-reader="1"] .nr-card-quote { padding-left: 10px; border-left: 2px solid #d9cfbb; color: #5c5447; }
 [data-new-reader="1"][data-theme="dark"] .nr-card-quote { border-left-color: rgba(255,255,255,.16); color: var(--nr-meta); }
 /* The answer follows its question at once on a page or sheet, 7px under it in the notes column (reference .cb p, .mc7 .cb p; F103, F105). */

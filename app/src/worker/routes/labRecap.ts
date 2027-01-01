@@ -16,7 +16,7 @@
  * the lab's anonymous free-action rule is enforced by the client, as for
  * `/api/lab-chat` — and each IP is rate-limited like the lab chat.
  */
-import { COMPANION_MODEL, RECAP_FAST_MODEL } from '../../companionModel'
+import { COMPANION_MODEL, RECAP_FAST_MODEL, RECAP_FAST_REQUEST } from '../../companionModel'
 import {
   LAB_RECAP_ROUTE,
   RECAP_CACHE_TTL_SECONDS,
@@ -329,7 +329,7 @@ export async function handleLabRecap(
       max_tokens: maxTokens,
       system,
       messages: [{ role: 'user', content }],
-      ...(parsed.brief ? RECAP_ENTRY_TOOL_PAYLOAD : { output_config: { effort: 'low' as const } }),
+      ...(parsed.brief ? { ...RECAP_FAST_REQUEST, ...RECAP_ENTRY_TOOL_PAYLOAD } : { output_config: { effort: 'low' as const } }),
     }, apiKey)
     if (!response.ok) {
       if (response.status === 402 || response.status === 429) return jsonResponse(aiRestingBody(providerRestingCause(response.status)), 503, request)

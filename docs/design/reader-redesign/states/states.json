@@ -15265,6 +15265,11 @@
      "shows": "Phone paper stopped below the title and the text area was rounded down.",
      "build": "“paper going all the way up” and “can't we fit one more line on mobile?” Preserve the full text area, including 687px in F087, aligned title and compact card fields.",
      "rule": "Anders, 19 Dec 2026"
+    },
+    {
+     "shows": "The text of a note in italic",
+     "build": "Upright, as book text; emphasis the reader adds stays italic, and the empty field's prompt stays italic. Stored notes are not rewritten",
+     "rule": "rule 11 (Anders, 1 Jan 2027)"
     }
    ]
   },
@@ -17345,6 +17350,11 @@
      "shows": "The card carries its own ground and the arrow is a separate square.",
      "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
      "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
+    },
+    {
+     "shows": "Define: the word, then its sense",
+     "build": "The part of speech beside the word, smaller and grey (\"reveries · Noun\"), then the sense",
+     "rule": "rule 13 (Anders, 1 Jan 2027)"
     }
    ]
   },
@@ -17542,6 +17552,11 @@
      "shows": "A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it.",
      "build": "“I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside.",
      "rule": "Anders, 24 Dec 2026"
+    },
+    {
+     "shows": "Define: the word, then its sense",
+     "build": "The part of speech beside the word, smaller and grey (\"reveries · Noun\"), then the sense",
+     "rule": "rule 13 (Anders, 1 Jan 2027)"
     }
    ]
   },
@@ -17714,6 +17729,11 @@
      "shows": "Phone cards at their December heights (about 41%, Define 25%, the primer, summary and catch-up as high as their text); in Scroll the quiz waits with a moving line under Quiz me and no card",
      "build": "Phone cards stand at 60% of the screen and Define at 29%, from the press, the three stars going round while the answer comes. In Scroll the card stands in the margin with its stars. The moving line is the book's alone. F110, F254 and F283 keep their pixel comparison against pictures redrawn from this build",
      "rule": "Anders, 25 Dec 2026"
+    },
+    {
+     "shows": "Define: the word, then its sense",
+     "build": "The part of speech beside the word, smaller and grey (\"reveries · Noun\"), then the sense",
+     "rule": "rule 13 (Anders, 1 Jan 2027)"
     }
    ]
   },
@@ -19470,6 +19490,11 @@
      "shows": "The card carries its own ground and the arrow is a separate square.",
      "build": "Anders, 23 Dec 2026, the arrow “should be part of the box, not disconnected from it”.",
      "rule": "The card and its point are one sheet of the same paper, cut to one outline; the card itself has no second ground."
+    },
+    {
+     "shows": "The reader's question in the grey of the card's meta line",
+     "build": "In italic, in the ink a shade lighter than the answer's (70 % ink on the paper), so it reads apart from the answer, still quietly",
+     "rule": "rule 18 (Anders, 1 Jan 2027)"
     }
    ]
   },
@@ -19871,6 +19896,11 @@
      "shows": "A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it.",
      "build": "“I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside.",
      "rule": "Anders, 24 Dec 2026"
+    },
+    {
+     "shows": "The reader's question in the grey of the card's meta line",
+     "build": "In italic, in the ink a shade lighter than the answer's (70 % ink on the paper), so it reads apart from the answer, still quietly",
+     "rule": "rule 18 (Anders, 1 Jan 2027)"
     }
    ]
   },
@@ -20169,6 +20199,11 @@
      "shows": "Phone cards at their December heights (about 41%, Define 25%, the primer, summary and catch-up as high as their text); in Scroll the quiz waits with a moving line under Quiz me and no card",
      "build": "Phone cards stand at 60% of the screen and Define at 29%, from the press, the three stars going round while the answer comes. In Scroll the card stands in the margin with its stars. The moving line is the book's alone. F110, F254 and F283 keep their pixel comparison against pictures redrawn from this build",
      "rule": "Anders, 25 Dec 2026"
+    },
+    {
+     "shows": "The reader's question in the grey of the card's meta line",
+     "build": "In italic, in the ink a shade lighter than the answer's (70 % ink on the paper), so it reads apart from the answer, still quietly",
+     "rule": "rule 18 (Anders, 1 Jan 2027)"
     }
    ]
   },
@@ -46581,6 +46616,11 @@
      "shows": "A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it.",
      "build": "“I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside.",
      "rule": "Anders, 24 Dec 2026"
+    },
+    {
+     "shows": "The reader's question in the grey of the card's meta line",
+     "build": "In italic, in the ink a shade lighter than the answer's (70 % ink on the paper), so it reads apart from the answer, still quietly",
+     "rule": "rule 18 (Anders, 1 Jan 2027)"
     }
    ]
   },
@@ -46762,6 +46802,11 @@
      "shows": "Phone cards at their December heights (about 41%, Define 25%, the primer, summary and catch-up as high as their text); in Scroll the quiz waits with a moving line under Quiz me and no card",
      "build": "Phone cards stand at 60% of the screen and Define at 29%, from the press, the three stars going round while the answer comes. In Scroll the card stands in the margin with its stars. The moving line is the book's alone. F110, F254 and F283 keep their pixel comparison against pictures redrawn from this build",
      "rule": "Anders, 25 Dec 2026"
+    },
+    {
+     "shows": "The reader's question in the grey of the card's meta line",
+     "build": "In italic, in the ink a shade lighter than the answer's (70 % ink on the paper), so it reads apart from the answer, still quietly",
+     "rule": "rule 18 (Anders, 1 Jan 2027)"
     }
    ]
   },
@@ -51495,6 +51540,11 @@
      "shows": "Phone cards at their December heights (about 41%, Define 25%, the primer, summary and catch-up as high as their text); in Scroll the quiz waits with a moving line under Quiz me and no card",
      "build": "Phone cards stand at 60% of the screen and Define at 29%, from the press, the three stars going round while the answer comes. In Scroll the card stands in the margin with its stars. The moving line is the book's alone. F110, F254 and F283 keep their pixel comparison against pictures redrawn from this build",
      "rule": "Anders, 25 Dec 2026"
+    },
+    {
+     "shows": "The reader's question in the grey of the card's meta line",
+     "build": "In italic, in the ink a shade lighter than the answer's (70 % ink on the paper), so it reads apart from the answer, still quietly",
+     "rule": "rule 18 (Anders, 1 Jan 2027)"
     }
    ]
   },
@@ -59011,6 +59061,11 @@
      "shows": "The converted document and its quiz used the earlier flat sheet.",
      "build": "“the layout should be like the new, the new scroll reader”. Keep the text, notes and quiz aligned to the new roller.",
      "rule": "Anders, 21 Dec 2026"
+    },
+    {
+     "shows": "The source line \"From your PDF · Plato, Symposium\" stands in the chapter's primer line's place: no \"Primer · Summary\" under an own PDF's chapter title",
+     "build": "\"Primer · Summary\" under the source line, as under every library and own chapter's title; the chapter head is 37px taller in the margin reader and the drawn initial and the text under it stand that much lower",
+     "rule": "rule 8.1 (Anders, 31 Dec 2026: \"in an imported book you don't get the primer and summary pills but you should\"; CLAUDE.md, own books feel like the Tinct library)"
     }
    ]
   },

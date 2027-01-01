@@ -109,7 +109,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
 describe('the margin route table (Anders, 15 Oct 2026)', () => {
   it('is exactly this', () => {
     expect(MARGIN_HAIKU_MODEL).toBe('claude-haiku-5-5')
-    expect(MARGIN_SONNET_MODEL).toBe('claude-sonnet-5-5')
+    expect(MARGIN_SONNET_MODEL).toBe('claude-sonnet-5-6')
     expect(MARGIN_ROUTES).toEqual({
       // Haiku's lookups think not at all; the rest think adaptively with room for it (cut off 4 in 5, 15 Oct).
       explain: { model: 'claude-haiku-5-5', effort: 'low', maxTokens: 800, thinking: { type: 'disabled' } },
@@ -117,14 +117,14 @@ describe('the margin route table (Anders, 15 Oct 2026)', () => {
       define: { model: 'claude-haiku-5-5', effort: 'low', maxTokens: 800, thinking: { type: 'disabled' } },
       define_sense: { model: 'claude-haiku-5-5', effort: 'low', maxTokens: 400, thinking: { type: 'disabled' } },
       // Quiz me on Sonnet with adaptive thinking (Anders, 20 Oct 2026; the Haiku speed trial QUIZ_THINKING_OFF is off).
-      quiz_check: { model: 'claude-sonnet-5-5', effort: 'low', maxTokens: 3000 },
+      quiz_check: { model: 'claude-sonnet-5-6', effort: 'low', maxTokens: 3000 },
       related: { model: 'claude-haiku-5-5', effort: 'low', maxTokens: 800, thinking: { type: 'disabled' } },
       factcheck: { model: 'claude-haiku-5-5', effort: 'medium', maxTokens: 8000 },
       // Counterpoint's thinking-off trial is off again (night run final, 16 Oct: 3.80 -> 3.26, an empty answer cut off).
       counterpoint: { model: 'claude-haiku-5-5', effort: 'low', maxTokens: 6000 },
-      quiz: { model: 'claude-sonnet-5-5', effort: 'medium', maxTokens: 8000 },
-      primer: { model: 'claude-sonnet-5-5', effort: 'medium', maxTokens: 8000 },
-      ask: { model: 'claude-sonnet-5-5', effort: 'medium', maxTokens: 1800 },
+      quiz: { model: 'claude-sonnet-5-6', effort: 'medium', maxTokens: 8000 },
+      primer: { model: 'claude-sonnet-5-6', effort: 'medium', maxTokens: 8000 },
+      ask: { model: 'claude-sonnet-5-6', effort: 'medium', maxTokens: 1800 },
     })
     // Every route that thinks adaptively has a key with no thinking field at all, and Sonnet never turns it off.
     for (const [key, route] of Object.entries(MARGIN_ROUTES)) {
@@ -580,6 +580,15 @@ describe('pricing the new models', () => {
     const long = { input_tokens: 1_000, output_tokens: 500, cache_read_input_tokens: 120_000 }
     expect(anthropicCostUsd('claude-haiku-5-5', long)).toBeCloseTo((1_000 * 0.5 + 500 * 2.5 + 120_000 * 0.05) / 1e6, 8)
   })
+
+  it('prices Sonnet 5.6 (1 Jan 2027): $2 in, $10 out, cache reads $0.10, writes $2.50; older keys unchanged', () => {
+    const usage = { input_tokens: 1_000, output_tokens: 500, cache_read_input_tokens: 10_000, cache_creation_input_tokens: 2_000 }
+    expect(anthropicCostUsd('claude-sonnet-5-6', usage)).toBeCloseTo((1_000 * 2 + 500 * 10 + 10_000 * 0.1 + 2_000 * 2.5) / 1e6, 8)
+    // Rows written before the upgrade reprice as they did.
+    expect(anthropicCostUsd('claude-sonnet-5', usage)).toBeCloseTo((1_000 * 2 + 500 * 10 + 10_000 * 0.2 + 2_000 * 2.5) / 1e6, 8)
+    expect(anthropicCostUsd('claude-haiku-4-5', usage)).toBeCloseTo((1_000 * 1 + 500 * 5 + 10_000 * 0.1 + 2_000 * 1.25) / 1e6, 8)
+    expect(anthropicCostUsd('claude-haiku-4-5-20251001', usage)).toBe(anthropicCostUsd('claude-haiku-4-5', usage))
+  })
 })
 
 describe('the book reader is unchanged', () => {
@@ -653,6 +662,17 @@ describe('the book reader is unchanged', () => {
     const explainBefore = 'Then at most three short paragraphs of useful detail, most important first. Skip any paragraph that only adds background.'
     let unchanged: Record<string, unknown> = { ...body, system: typeof system === 'string' ? shorter(system) : system.map(block => ({ ...block, text: shorter(block.text) })) }
     if (name === 'explain') unchanged = { ...unchanged, messages: (unchanged.messages as Array<{ role: string; content: unknown }>).map(message => typeof message.content === 'string' ? { ...message, content: message.content.replace(explainNow, explainBefore) } : message) }
+    // Jan1: the model upgrade (Anders, 1 Jan 2027): the new model ids, and the lookups on the small model name effort
+    // low with thinking off (it thinks by default). Put back, every other field of the request remains frozen.
+    const lookup = name === 'explain' || name === 'define'
+    expect(unchanged.model).toBe(lookup ? 'claude-haiku-5-5' : 'claude-sonnet-5-6')
+    if (lookup) {
+      expect(unchanged.output_config).toEqual({ effort: 'low' })
+      expect(unchanged.thinking).toEqual({ type: 'disabled' })
+      const { output_config: _effort, thinking: _thinking, ...rest } = unchanged
+      unchanged = rest
+    } else expect(unchanged).not.toHaveProperty('thinking')
+    unchanged = { ...unchanged, model: lookup ? 'claude-haiku-4-5' : 'claude-sonnet-5' }
     if (name !== 'explain' && name !== 'define') {
       // Oct29: a chat answer's bound is 4096 (1024 cut long answers off mid-word); all other fields remain frozen.
       expect(unchanged.max_tokens).toBe(4096)

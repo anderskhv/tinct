@@ -124,9 +124,12 @@ describe('signed-out companion route', () => {
     }), { ANTHROPIC_API_KEY: 'k' }, ctx().ctx, async () => true, async () => true)
     expect(response.status).toBe(200)
     expect(bodies[0].max_tokens).toBe(COMPANION_MAX_TOKENS.explain)
-    // Haiku 4.5 rejects an effort setting.
+    // The small model (1 Jan 2027): effort low with thinking off, so the bound is all answer; never a sampling parameter.
     expect(bodies[0].model).toBe(COMPANION_LOOKUP_MODEL)
-    expect(bodies[0].output_config).toBeUndefined()
+    expect(bodies[0].model).toBe('claude-haiku-5-5')
+    expect(bodies[0].output_config).toEqual({ effort: 'low' })
+    expect(bodies[0].thinking).toEqual({ type: 'disabled' })
+    for (const key of ['temperature', 'top_p', 'top_k', 'tool_choice']) expect(bodies[0]).not.toHaveProperty(key)
     expect(bodies[0].tools).toBeUndefined()
     expect(bodies[0].system).toBe(buildLabAskInstructions({ ...context, lookups: false }, { nearby: COMPANION_NEARBY_PARAGRAPHS }))
     expect(bodies[0].messages).toEqual([{ role: 'user', content: `${LAB_EXPLAIN_PROMPT}\n\n<selected_passage>\nAthena spoke.\n</selected_passage>` }])

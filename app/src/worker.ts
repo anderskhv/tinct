@@ -24,6 +24,7 @@ import { keepMaking } from './worker/lib/narrationLease'
 import { handleOwnAudio, handleOwnEnsure } from './worker/routes/ownBookNarration'
 import { handleOwnCatchUp } from './worker/routes/ownCatchUp'
 import { handleOwnTextRepair } from './worker/routes/ownTextRepair'
+import { deleteOwnBookWithLayout, handlePdfLayout } from './worker/routes/pdfLayout'
 import {
   handleBalance,
   handleCancelSubscription,
@@ -166,6 +167,8 @@ interface Env {
   OWN_BOOK_NARRATION_GLOBAL_MONTHLY_USD?: string
   /** "1": recognising the text of scanned own PDFs (lib/ownOcr.ts). Off when absent; every OCR route is then 404. */
   OWN_PDF_OCR?: string
+  /** "1" turns on the PDF layout labeller (routes/pdfLayout.ts); off by default. */
+  PDF_LAYOUT?: string
   OWN_PDF_OCR_MONTHLY_PAGES?: string
   OWN_PDF_OCR_TRIAL_MONTHLY_PAGES?: string
   OWN_PDF_OCR_MONTHLY_USD?: string
@@ -182,6 +185,8 @@ interface Env {
   PUBLIC_BOOKS?: R2Bucket
   /** "1": a model places added books the rules cannot. Production only; off by default. */
   PUBLIC_BOOK_AI_CLASSIFY?: string
+  /** Anthropic's web search in the book reader's Chat/Ask ('1' on; unset, off): chat.ts chatWebSearchOn. */
+  CHAT_WEB_SEARCH?: string
   /** "1": queue painted xAI covers for added books. Production only; off by default. */
   PUBLIC_BOOK_PAINTED_COVERS?: string
   /** "1": offer and generate paid Modern English editions of added books (routes/publicBookModern.ts). Off by default. */
@@ -416,7 +421,9 @@ const worker = {
     if (sharePage) return sharePage
 
     if (url.pathname === '/api/user-books' || url.pathname.startsWith('/api/user-books/')) {
-      return handleUserBooks(request, env, { verifyUser: req => verifyUser(env, req), checkRateLimit, premiumAccess: userId => loadPremiumAccess(env, userId), premiumTier: userId => loadPremiumTier(env, userId) })
+      const userBooks = () => handleUserBooks(request, env, { verifyUser: req => verifyUser(env, req), checkRateLimit, premiumAccess: userId => loadPremiumAccess(env, userId), premiumTier: userId => loadPremiumTier(env, userId) })
+      // A deleted book's layout labels go with it (routes/pdfLayout.ts).
+      return request.method === 'DELETE' ? deleteOwnBookWithLayout(request, env.USER_BOOKS, req => verifyUser(env, req), userBooks) : userBooks()
     }
 
     if (url.pathname === '/api/public-books' || url.pathname.startsWith('/api/public-books/')) {
@@ -502,6 +509,8 @@ const worker = {
     if (url.pathname === '/api/own-catch-up') return handleOwnCatchUp(request, env, ctx, { verifyUser, checkRateLimit, allowsAi: allowsAi('catch_up') })
     // Scanning errors in a converted own PDF: flagged paragraphs only, fixed by small edits (ownTextRepair.ts).
     if (url.pathname === '/api/own-text-repair') return handleOwnTextRepair(request, env, ctx, { verifyUser, checkRateLimit, reserveGuestSpend })
+    // Layout labels for a reader's own PDF: blocks' text and geometry, labelled once per file (pdfLayout.ts); off unless PDF_LAYOUT is "1".
+    if (url.pathname === '/api/pdf-layout' || url.pathname.startsWith('/api/pdf-layout/')) return handlePdfLayout(request, env, ctx, { verifyUser, checkRateLimit, reserveGuestSpend, premiumAccess: userId => loadPremiumAccess(env, userId) })
     if (url.pathname.startsWith('/api/narration/')) {
       return handleNarration(request, env, ctx, { verifyUser, verifySiteAdmin, checkRateLimit: createRateLimiter(env, { throwOnUnavailable: true }) })
     }

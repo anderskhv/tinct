@@ -355,12 +355,12 @@
    }
   },
   {
-   "name": "your question above the answer",
+   "name": "your question above the answer [Anders 1 Jan 2027: the question a shade nearer the answer's ink, ERRATA]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"ask\"] [data-testid=\"nr-card-question\"]",
    "text": "What magic does he mean?",
    "style": {
     "font-style": "italic",
-    "color": "token:nr-meta"
+    "color": "color-mix(in srgb, var(--nr-ink) 70%, var(--nr-paper, #f4ecdd))"
    }
   },
   {

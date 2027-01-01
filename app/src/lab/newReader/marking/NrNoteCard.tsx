@@ -48,6 +48,8 @@ export interface NrNoteCardProps {
   onAsk?: () => void
   /** Inline Ask UI rendered inside the note card itself (owner ruling, Anders, 14 Dec 2026). */
   askInline?: ReactNode
+  /** The inline Ask's follow-up field: pinned at the card's foot, under the one scrolling part. */
+  askField?: ReactNode
   /** S7 (rule 15.9; F296): "made in the original · 1851" when the note was written in another edition. */
   madeIn?: string | null
   /** The card dragged by its label row (a long press on the phone) and let go over another line: the note moves there. */
@@ -76,6 +78,12 @@ const noteFrames = [
   { transform: 'scale(.49,.19)', opacity: .95, offset: .29 },
   { transform: 'scale(1)', opacity: 1 },
 ]
+
+/** The card's one scrolling part, when it has an Ask thread; otherwise a box that lays nothing out (display: contents).
+ *  The same element either way, so the note's field is never mounted again when Ask opens. */
+function Scroll({ on, children }: { on: boolean; children: ReactNode }) {
+  return <div className={on ? 'nr-note-scroll' : 'nr-note-main'} data-testid={on ? 'nr-note-scroll' : undefined}>{children}</div>
+}
 
 export function NrNoteCard(props: NrNoteCardProps) {
   const t = useReaderText()
@@ -129,11 +137,11 @@ export function NrNoteCard(props: NrNoteCardProps) {
   // scrollIntoView would also move the page containing this note.
   const lastQuestion = useRef<Element | null>(null)
   useLayoutEffect(() => {
-    const thread = ref.current?.querySelector<HTMLElement>('.nr-note-turns')
+    const thread = ref.current?.querySelector<HTMLElement>('.nr-note-scroll')
     const question = thread?.querySelector('.nr-card-question:last-of-type')
     if (!thread || !question || lastQuestion.current === question) return
     lastQuestion.current = question
-    thread.scrollTop += question.getBoundingClientRect().top - thread.getBoundingClientRect().top
+    thread.scrollTop += question.getBoundingClientRect().top - thread.getBoundingClientRect().top - 8
   }, [props.askInline])
   // A new note opens with the cursor in it (R-094); a saved one opens to be read.
   const focused = useRef(false)
@@ -347,6 +355,9 @@ export function NrNoteCard(props: NrNoteCardProps) {
           <button type="button" className="nr-card-icon nr-card-x" data-testid="nr-card-close" aria-label={t('card.close')} title={t('card.close')} onClick={dismiss}>×</button>
         </span>
       </div>
+      {/* With an Ask thread, the note, its tools and the thread scroll as one, the follow-up field pinned at the foot
+          (Anders, 1 Jan 2027, S1: "fix this scroll bar situation", two scroll areas in one card). */}
+      <Scroll on={!!props.askInline}>
       <div className="nr-note-body">
         <div ref={field} className="nr-note-input" data-testid="nr-card-input" data-placeholder={t('note.placeholder')} aria-label={t('nr.note.label' as ReaderCopyKey)} />
         {props.madeIn && <p className="nr-card-made-in" data-testid="nr-card-made-in">{props.madeIn}</p>}
@@ -364,6 +375,8 @@ export function NrNoteCard(props: NrNoteCardProps) {
         </button>}
       </div>
       {props.askInline && <div className="nr-note-ask-inline" data-testid="nr-note-ask-inline">{props.askInline}</div>}
+      </Scroll>
+      {props.askInline && props.askField && <div className="nr-note-ask-inline nr-note-ask-foot">{props.askField}</div>}
     </div>
   )
   if (props.layout === 'margin' && scrollHost) return createPortal(card, scrollHost)

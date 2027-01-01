@@ -122,11 +122,11 @@
    "count": 1
   },
   {
-   "name": "the text of your note",
+   "name": "the text of your note [Anders 1 Jan 2027: a note is upright, ERRATA]",
    "selector": "[data-testid=\"nr-card\"][data-kind=\"note\"] [data-testid=\"nr-card-input\"]",
    "text": "He makes running away to sea sound like a cure. Narcissus is the key he hands us: we go to the water to look at ourselves.",
    "style": {
-    "font-style": "italic",
+    "font-style": "normal",
     "color": "token:nr-ink-note"
    }
   },
@@ -169,6 +169,15 @@
     21
    ],
    "reason": "ERRATA F081, rule 11.6: the label reads \"your note\""
+  },
+  {
+   "rect": [
+    20,
+    712,
+    350,
+    66
+   ],
+   "reason": "ERRATA F081 (Anders, 1 Jan 2027): the note is upright; emphasis the reader adds stays italic"
   }
  ]
 }

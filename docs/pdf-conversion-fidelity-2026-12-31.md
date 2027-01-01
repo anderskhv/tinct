@@ -121,6 +121,62 @@ Tables, figures and maths (classes 1, 4, 7) hurt the most words, but almost all 
 
 Each will raise a baseline score. Once one lands, the baseline goes up with `--write-baseline`.
 
+## Step 2: the layout labeller (1 Jan 2027)
+
+A reader's own PDF can now be converted with page-layout labels from the AI. It is off by default, behind the Worker var `PDF_LAYOUT="1"`.
+
+**How it works.**
+
+- The device groups each page's text rows into blocks (`public/lab/addbook/js/pdf-layout.js`). It sends each block's text (its start and end when long), position, size and face. It never sends the file or page images.
+- The Worker (`src/worker/routes/pdfLayout.ts`) asks the model named by `PDF_LAYOUT_MODEL` in `src/companionModel.ts`, 8 pages a batch:
+  - structured output (JSON schema), low effort, the fixed instructions cached;
+  - a refusal, a reply cut at `max_tokens` or a malformed reply gives no labels, and nothing is kept.
+- The Worker keeps the answer with the account, under `u/{id}/layout/{hex}/`. It holds block ids, labels and a per-page signature, never text, so a book is labelled once. The labels are deleted with the book (`deleteOwnBookWithLayout`) and with the account. The privacy policy says so (1 Jan 2027).
+- Limits and metering:
+  - Premium only (trial included) and signed in only;
+  - 600 pages per book and 40 requests a minute;
+  - the shared AI ceiling applies;
+  - calls are metered as feature `ocr`, book `userbook`.
+- The device checks every answer again:
+  - an unknown label counts as body;
+  - an order must name every block of the page once;
+  - a page whose blocks changed (`sig`) is ignored.
+- The converter (`pdf-text.js` 5c) uses the labels:
+  - `note` becomes the chapter's Notes, below body size and in the page's lower part only. A note's number set apart opens it.
+  - `header`, `footer` and `page_number` are dropped only for a block of at most two lines and 15 words in the outer 15% band.
+  - `epigraph` is kept (as short lines when set so).
+  - `contents` is dropped only on a page with three or more such lines.
+  - `order` places regions; a table's or figure's blocks keep the converter's own order inside them.
+- Labels apply only to a book's first conversion under the current rules. A book already read keeps its text and its places.
+- Without labels (flag off, no Premium, offline, error, 30 s deadline), the converter is byte-for-byte as before. A unit test pins this.
+
+**Fidelity with hand labels** (`node scripts/pdf-layout-eval.mjs`; label files in `addbooks/web/test/pdf-corpus/labels/`; only the labelled pages differ):
+
+| PDF | pages labelled | score without → with | coverage without → with | words dropped |
+| --- | ---: | --- | --- | --- |
+| arxiv-2305.00566 (footnotes) | 12 | 0.901 → 0.995 | 0.901 → 0.996 | 621 → 28 |
+| crs-R45153 (footnotes) | 14 | 0.973 → 0.997 | 0.975 → 0.999 | 221 → 11 |
+| ia-middlemarch-1872-v3 (epigraphs, heads) | 16 | 0.953 → 0.980 | 0.960 → 0.987 | 114 → 37 |
+| arxiv-2304.06845 (two columns, tables) | 5 | 0.663 → 0.787 | 0.814 → 0.822 | 1161 → 1113 (moved 847 → 178) |
+| langsci-grammatical-theory (heads, contents) | 8 | 0.838 → 0.895 | 0.942 → 0.942 | 331 → 331 (extra 492 → 111) |
+
+The corpus baseline (`node scripts/pdf-fidelity.mjs`, no labels) is unchanged: 26 of 26 pass.
+
+**Known limits.**
+
+- PLOS sidebars: `textRows` joins a sidebar line and an abstract line on the same baseline into one row, so no label can separate them.
+- Verse quoted inside running text in small type stays dropped: a body label does not override the small-type rule.
+- The Add a book viewer's own "Tinct text" (`reader.js`) converts without labels for now. Only the reader's own-book path (`userBookStore`) asks for them.
+
+**Real-model evaluation (grant workflow only).** Nothing here calls the API in development.
+
+1. The grant workflow's prompt (`.github/workflows/claude.yml`) only allows `app/scripts/primer-eval.mjs`. Anders adds an exception on main first, in the same words: "…and app/scripts/pdf-layout-eval.mjs --live when Anders's comment asks for it by name (always pass --max-usd 2 or lower)".
+2. Then, on the labeller PR or an issue, comment:
+
+   > @claude run `cd app && npm ci && node scripts/pdf-layout-eval.mjs --live --max-usd 2 --report /tmp/layout.json` and post the printed "Layout labels, real model" table and `/tmp/layout.live.json` as a comment. Commit the label files it writes to `addbooks/web/test/pdf-corpus/labels/model/` on a new branch and open a PR. Change nothing else.
+
+The run labels every corpus PDF with the Worker's own request and scores each one without and with labels. A book scoring lower or covering less fails its test, which is the gate before turning `PDF_LAYOUT` on. At $0.10/$0.50 per million tokens, the whole corpus should cost well under $1. The cap stops it at $2.
+
 ## Appendix: how the classes were counted
 
 Every passage in the 24 reports (`node scripts/pdf-fidelity.mjs --report out.json`, with all passages kept) was assigned to one class:
