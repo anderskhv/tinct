@@ -96,3 +96,28 @@ it('keeps every part of an explicit cross-chapter mark through legacy cleanup',(
  localStorage.removeItem('tinct-lab-highlights-tap-cleanup-v1')
  expect(readLabHighlights()).toHaveLength(2)
 })
+
+it('an edit, a delete and its undo made in the King James keep a Berean Standard page note\'s own anchor (Anders, 1 Jan 2027)', async () => {
+ const { readFileSync } = await import('node:fs')
+ const { join } = await import('node:path')
+ const genesis1 = (edition: string): string[] => JSON.parse(readFileSync(join(__dirname, `../../public/data/editions-chapters/bible-${edition}/ch0001.json`), 'utf8')).paragraphs
+ // Beside a line inside verse 4 (paragraph 2 in the Berean Standard; paragraph 0, word 59 in the King James).
+ const stored = { id: 'note-v4', bookId: 'bible', editionKey: 'bsb-en', chapterNumber: 1, paragraphIndex: 2, fromWord: 18, endParagraphIndex: 2, toWord: 18,
+   text: '', note: 'written in the Berean Standard', spreadPoint: { x: 0.93, dy: 0 }, color: 'gold' as const, updatedAt: 1000 }
+ const anchor = ({ editionKey, chapterNumber, paragraphIndex, fromWord, endParagraphIndex, toWord, spreadPoint }: typeof stored) => ({ editionKey, chapterNumber, paragraphIndex, fromWord, endParagraphIndex, toWord, spreadPoint })
+ localStorage.setItem('tinct-lab-highlights', JSON.stringify([stored]))
+ const { result } = renderHook(() => useLabHighlights(1, { bookId: 'bible', editionKey: 'kjv-en', paragraphs: genesis1('kjv-en'), compareEditionKey: 'bsb-en', compareParagraphs: genesis1('bsb-en') }))
+ // Shown in the King James at its projected place…
+ expect(result.current.chapterHighlights).toEqual([{ ...stored, paragraphIndex: 0, fromWord: 59, endParagraphIndex: 0, toWord: 59 }])
+ // …edited there: the one stored record takes the text and keeps the Berean Standard's anchor, not the projected one.
+ act(() => { result.current.setNote('note-v4', 'edited in the King James') })
+ expect(readLabHighlights()).toHaveLength(1)
+ expect(readLabHighlights()[0]).toMatchObject({ id: 'note-v4', note: 'edited in the King James', ...anchor(stored) })
+ // Deleted there and brought back by undo: the Berean Standard's anchor again.
+ act(() => { result.current.remove('note-v4') })
+ expect(readLabHighlights()).toHaveLength(0)
+ act(() => { result.current.undo() })
+ expect(readLabHighlights()).toHaveLength(1)
+ expect(readLabHighlights()[0]).toMatchObject({ note: 'edited in the King James', ...anchor(stored) })
+ expect(result.current.chapterHighlights[0]).toMatchObject({ paragraphIndex: 0, fromWord: 59, toWord: 59 })
+})
