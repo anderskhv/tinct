@@ -7,6 +7,7 @@
 // The CSS of the surfaces this module alone mounts arrives with it (styles.lazy.css says which rules).
 import './markingTools.css'
 import './styles.lazy.css'
+import './notePage.css'
 import { ensureHighlightOverride } from './highlightOverride'
 import { nrInstallDismissGuard } from './nrDismissGuard'
 
@@ -23,6 +24,8 @@ export { paragraphPrefix } from './paragraphPrefix'
 export { nativeSelectionWords, paintedSelectionWords, holdPaintedSelection, releaseHeldSelection } from './nrSelection'
 export { NrMarginNumbers, NrPrintedNumbers, numberMarks, type NrNumbered } from './NrMarginNumbers'
 export { NrNoteCard, type NrNoteCardProps } from './NrNoteCard'
+export { NrNotePage } from './NrNotePage'
+export { noteWhere } from './noteWhere'
 export { NrChooser, type NrChoice, type NrChooserProps } from './NrChooser'
 export { NrMarginNotes, type NrMarginNoteItem } from './NrMarginNotes'
 export { NrSpreadMarginNote, NR_SPREAD_MARGIN_MIN, type NrSpreadMarginLine } from './NrSpreadMarginNote'

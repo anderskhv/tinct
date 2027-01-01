@@ -1169,7 +1169,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const [desktopOpenId, setDesktopOpenId] = useState<string | null>(null)
   // The new reader (newReader/marking, slice S3): the note card open on the spread (its mark and the page part it
   // opened from), and the quiet undo line after a removal (R-111).
-  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number; fromMarker?: boolean; fromNotebook?: boolean; created?: boolean; ask?: boolean; askAt?: number; spreadPoint?: LabHighlightRange['spreadPoint']; clickY?: number } | null>(null)
+  const [nrNoteOpen, setNrNoteOpen] = useState<{ id: string; part: number; fromMarker?: boolean; fromNotebook?: boolean; created?: boolean; ask?: boolean; askAt?: number; page?: boolean; pageAsk?: boolean; spreadPoint?: LabHighlightRange['spreadPoint']; clickY?: number } | null>(null)
   // The chooser over a stack of margin numbers (newReader/marking NrChooser; F082): the ids it lists, or null.
   const [nrChoice, setNrChoice] = useState<string[] | null>(null)
   // What opens a margin number's card (set where the numbers are drawn; the chooser's rows open through it).
@@ -13586,7 +13586,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           onOpen={(id, part) => nrOpenNumberRef.current(id, part)} onMove={nrMoveNote} />)
       })()}
       {nrMarking && nrNoteOpen && nrOpenNote && !(nrNoteOpen.fromNotebook && contentsTarget) && (() => {
-        const NrNoteCard = nrMarking.NrNoteCard
+        // A long note opened as a page (Anders, 1 Jan 2027; marking/NrNotePage.tsx): the same note, over the reader.
+        const NrNoteCard = nrNoteOpen.page ? nrMarking.NrNotePage : nrMarking.NrNoteCard
+        const noteAsk = sharedReader && !FREE_MODE && !!nrAi
         const numbered = continuousReader ? nrMarginNoteItems : nrMarking.numberMarks(nrNumbered.filter(item => item.chapterNumber === nrOpenNote.chapterNumber))
         const mark = nrOpenNote
         return <NrNoteCard key={mark.id} markId={mark.id} part={nrNoteOpen.part} fromMarker={nrNoteOpen.fromMarker} fromNotebook={nrNoteOpen.fromNotebook}
@@ -13596,13 +13598,24 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           clickY={nrNoteOpen.clickY} spreadPoint={nrNoteOpen.spreadPoint ?? mark.spreadPoint}
           value={mark.note || ''} paragraphIndex={mark.paragraphIndex} fromWord={mark.fromWord} endParagraphIndex={mark.endParagraphIndex} toWord={mark.toWord}
           chapterNumber={mark.chapterNumber}
+          onPage={ask => {
+            setDraft('')
+            setNrNoteOpen(current => current ? { ...current, page: true, pageAsk: ask, ...(noteAsk ? { ask: true, askAt: current.askAt ?? Date.now() } : null) } : current)
+          }}
+          {...(nrNoteOpen.page ? (() => {
+            const chapter = selectionChapters.find(item => item.chapterNumber === mark.chapterNumber)
+            return {
+              where: nrMarking.noteWhere(ui('nr.note.yours' as ReaderCopyKey), chapter?.chapterLabel ?? (mark.chapterNumber === book.chapterNumber ? book.chapterLabel : ''), chapter?.paragraphs, mark),
+              quote: mark.text?.trim() || null,
+            }
+          })() : null)}
           // S7 (rule 15.9; F296): a note shown in another edition says where it was made.
           madeIn={mark.editionKey && mark.editionKey !== readerEditionKey ? nrMadeIn(mark.editionKey) : null}
           onChange={note => highlightsApi.setNote(mark.id, note)}
           onMove={line => nrMoveNote(mark.id, line)}
           onClose={nrCloseNote}
           onDelete={() => { const marks = nrMarksOf(mark.id); highlightsApi.remove(mark.id); setNrNoteOpen(null); nrRemoved('note', marks) }}
-          onAsk={sharedReader && !FREE_MODE && nrAi ? () => {
+          onAsk={noteAsk ? () => {
             setDraft('')
             setNrNoteOpen(current => current ? { ...current, ask: true, askAt: current.askAt ?? Date.now() } : current)
           } : undefined}
@@ -13625,7 +13638,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
             const noteChapter = selectionChapters.find(chapter => chapter.chapterNumber === mark.chapterNumber)
             const passageContext = mark.text?.trim() || noteChapter?.paragraphs[mark.paragraphIndex] || ''
             return <>
-              <WithDraft store={draftStore}>{draft => <nrAi.NrAskField autoFocus big={nrLayout === 'phone'} value={draft}
+              <WithDraft store={draftStore}>{draft => <nrAi.NrAskField autoFocus={!nrNoteOpen.page || !!nrNoteOpen.pageAsk} big={nrLayout === 'phone'} value={draft}
                 onChange={text => { dictation.stop(); setDraft(text) }}
                 onSend={question => {
                   dictation.stop()

@@ -5,7 +5,9 @@ import { scrollOrigin, scrollCardTop } from '../core/nrScrollOrigin'
  * line when it would otherwise pass the page's foot; the text never moves. One card in every layout (owner ruling
  * 10 Dec 2026, F079 and F081): its head is the label "Note" (sentence case, no number) and a × that closes it back into
  * its number; its foot holds B, I, list, delete (production's bin) and "⁂ ask". The note is production's note field
- * (notes/noteEditor.ts, Markdown), saved as the reader types. A long note scrolls inside, capped at 250px.
+ * (notes/noteEditor.ts, Markdown), saved as the reader types. A long note does not scroll inside the card (Anders,
+ * 1 Jan 2027, S1 and the approved mockup "Long note opens as a page"): past the card's height it fades at the foot, and
+ * an open-as-page control appears beside ×. That control, and "⁂ Ask" on a long note, open NrNotePage.tsx.
  *
  * Where (measurements.md § 2 "Card: your note, spread"): 400px wide, its right edge 8px past the text column's right
  * edge, 12px from the passage; the 17px arrow points at the passage.
@@ -20,6 +22,7 @@ import type { ReaderCopyKey } from '../../../i18n/readerCopy'
 import { consumeDismissGesture } from '../../../utils/consumeDismissGesture'
 import { startNoteDrag, type NoteDropLine } from './noteDrag'
 import { nrWritingRoom, useNrKeyboardSheet, watchWritingRoom } from '../core/nrKeyboardSheet'
+import { nrNotePageFrom } from './NrNotePage'
 
 export interface NrNoteCardProps {
   /** Where it opens: under its passage on the spread; in the notes column of the margin reader (full width to right
@@ -54,6 +57,11 @@ export interface NrNoteCardProps {
   madeIn?: string | null
   /** The card dragged by its label row (a long press on the phone) and let go over another line: the note moves there. */
   onMove?: (line: NoteDropLine) => void
+  /** Opens the note as a page (NrNotePage.tsx). `ask`: from "⁂ Ask" on a long note, so the caret goes to the Ask field. */
+  onPage?: (ask: boolean) => void
+  /** The page's first line, "Your note · Genesis 2:1–3", and the passage the note is on (NrNotePage only). */
+  where?: string
+  quote?: string | null
 }
 
 const CARD_W = 400
@@ -62,6 +70,8 @@ const GAP = 12
 const POINT_GAP = 8
 /** From the box's top to the middle of its head label (measured from the margin card: 2px, then half its 30px head). */
 const HEAD_AT = 17
+/** The note's height in the card (styles.lazy.css .nr-note-body max-height). */
+const NOTE_CAP = 250
 
 function inRange(props: NrNoteCardProps, paragraph: number, word: number): boolean {
   if (props.paragraphIndex === props.endParagraphIndex && props.fromWord === props.toWord) {
@@ -112,6 +122,32 @@ export function NrNoteCard(props: NrNoteCardProps) {
     exit.onfinish = exit.oncancel = () => { if (ref.current === card) closeRef.current() }
   }
   const [, setState] = useState<NoteEditorState>({ bold: false, italic: false, bullet: false })
+  // Taller than the card gives it: the note fades at the foot and the open-as-page control is shown.
+  const [long, setLong] = useState(false)
+  const hasThread = !!props.askInline
+  useLayoutEffect(() => {
+    const input = field.current, body = input?.parentElement
+    if (!input || !body) return
+    const measure = () => {
+      // In the card's one scrolling part (an Ask thread) the note stands whole: long there is past the plain card's cap.
+      setLong(hasThread ? input.offsetHeight > NOTE_CAP : body.scrollHeight > body.clientHeight + 1)
+      const hidden = body.scrollHeight - body.clientHeight
+      body.dataset.fade = hasThread || hidden < 2 ? '' : body.scrollTop < 1 ? 'foot' : body.scrollTop > hidden - 1 ? 'head' : 'both'
+    }
+    measure()
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
+    observer?.observe(input); observer?.observe(body)
+    // The caret is followed while the reader types (the browser moves the clipped box); read again, it starts at the top.
+    const rest = () => { body.scrollTop = 0; measure() }
+    body.addEventListener('scroll', measure, { passive: true })
+    input.addEventListener('blur', rest)
+    return () => { observer?.disconnect(); body.removeEventListener('scroll', measure); input.removeEventListener('blur', rest) }
+  }, [hasThread])
+  const openPage = (ask: boolean) => {
+    if (!props.onPage) return
+    nrNotePageFrom(ref.current?.getBoundingClientRect() ?? null, !ask && document.activeElement === field.current)
+    props.onPage(ask)
+  }
   const [place, setPlace] = useState<{ left: number; top: number; width?: number; scroll?: boolean; above: boolean; arrow: number; tip?: number; rise?: number } | null>(null)
   const placed = !!place
   useLayoutEffect(() => {
@@ -325,7 +361,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
   const run = (name: 'bold' | 'italic' | 'bullet') => () => editor.current?.command(name)
   const hold = (event: { preventDefault(): void }) => event.preventDefault()
   const card = (
-    <div ref={ref} className={`nr-card nr-note-card is-${props.layout ?? 'spread'}${place?.above ? ' is-above' : ' is-below'}`} data-testid="nr-card" data-kind="note"
+    <div ref={ref} className={`nr-card nr-note-card is-${props.layout ?? 'spread'}${place?.above ? ' is-above' : ' is-below'}${long ? ' is-long' : ''}`} data-testid="nr-card" data-kind="note"
       data-compare={props.layout === 'phone' ? undefined : 'anchored'} data-anchor={props.markId} data-anchor-line={props.layout === 'margin' ? undefined : 'last'}
       role="dialog" aria-label={t('nr.note.label' as ReaderCopyKey)}
       style={{
@@ -355,6 +391,10 @@ export function NrNoteCard(props: NrNoteCardProps) {
         } : undefined}>
         <span className="nr-card-label" data-testid="nr-card-label">{t('nr.note.label' as ReaderCopyKey)}</span>
         <span className="nr-card-tools">
+          {long && props.onPage && <button type="button" className="nr-card-icon nr-note-expand" data-testid="nr-note-expand" aria-label={t('nr.note.openPage' as ReaderCopyKey)} title={t('nr.note.openPage' as ReaderCopyKey)}
+            onPointerDown={hold} onMouseDown={hold} onClick={() => openPage(false)}>
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M10.5 3.5h4v4M14.5 3.5l-4.8 4.8M7.5 14.5h-4v-4M3.5 14.5l4.8-4.8" /></svg>
+          </button>}
           <button type="button" className="nr-card-icon nr-card-x" data-testid="nr-card-close" aria-label={t('card.close')} title={t('card.close')} onClick={dismiss}>×</button>
         </span>
       </div>
@@ -373,7 +413,7 @@ export function NrNoteCard(props: NrNoteCardProps) {
         <button type="button" className="nr-note-tool is-remove" data-testid="nr-card-remove" aria-label={t('card.deleteNote')} title={t('card.deleteNote')} onClick={props.onDelete}>
           <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 5h11M7.2 5V3.4h3.6V5M5 5l.8 9.6h6.4L13 5" /></svg>
         </button>
-        {props.onAsk && <button type="button" className="nr-note-tool is-ask" data-testid="nr-note-tool" data-tool="ask" onClick={props.onAsk}>
+        {props.onAsk && <button type="button" className="nr-note-tool is-ask" data-testid="nr-note-tool" data-tool="ask" onClick={long && props.onPage ? () => openPage(true) : props.onAsk}>
           <span className="nr-note-ast" aria-hidden="true">⁂</span> <span>{t('bar.ask')}</span>
         </button>}
       </div>

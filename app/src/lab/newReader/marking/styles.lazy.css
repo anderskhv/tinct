@@ -101,7 +101,13 @@
 /* In the margin reader the open card's line runs where its number stood: the number steps aside until the card closes. */
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-margin-notes .nr-margin-note.is-open:not(.is-new) .nr-margin-note-number { visibility: hidden; }
 [data-new-reader="1"] .lab[data-new-reader="1"] :is(.nr-note-card, .nr-chooser) .nr-card-tools { margin-left: auto; display: flex; gap: 6px; }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-body { position: relative; max-height: 250px; overflow-y: auto; margin-top: 26px; }
+/* A long note has no scroll area of its own in the card (Anders, 1 Jan 2027, S1 and the approved mockup "Long note
+   opens as a page"): past 250 px it fades at the foot, and the open-as-page control appears beside × (NrNoteCard.tsx).
+   While the reader types, the clipped box follows the caret, and the side with more text fades (data-fade). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-body { position: relative; max-height: 250px; overflow: hidden; margin-top: 26px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-body[data-fade="foot"] { -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-body[data-fade="head"] { -webkit-mask-image: linear-gradient(transparent, #000 20%); mask-image: linear-gradient(transparent, #000 20%); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-body[data-fade="both"] { -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-tools { display: flex; align-items: center; gap: 16px; height: 18px; margin-top: 26px; font: 700 13.5px var(--nr-font-ui); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-ast { letter-spacing: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-undo-sep { color: var(--nr-quiet-sep-room); }
