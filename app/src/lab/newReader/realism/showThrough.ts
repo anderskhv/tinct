@@ -20,7 +20,7 @@
  */
 import { copyPrint, prepareLeafPrint, pulledPrint, PRINT_CONTEXT, type Impression } from './copyPrint'
 import { chapterPageSegments, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage } from '../../labHearing'
-import { book3dOn } from '../../book3dSeam'
+import { book3dOn, book3dUp } from '../../book3dSeam'
 import { verseLineRanges } from '../../labVerseLines'
 
 /** What the paginator shows on this spread: its pages, the page on the left (or, with `right`, alone on the right). */
@@ -263,6 +263,9 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
   const pending = new WeakSet<HTMLCanvasElement>()
   const flatten = (canvas: HTMLCanvasElement, key?: string) => {
     if (pending.has(canvas)) return
+    // Under the 3D book its picture (toBlob) is taken once the leaf has landed: reading the canvas back from the graphics
+    // card stalled the turn the book was drawing (1 Jan 2027).
+    if (book3dUp() && document.querySelector('.lab[data-nr-b3-turn]')) { window.setTimeout(() => flatten(canvas, key), 250); return }
     pending.add(canvas)
     const current = () => !off && (canvas.isConnected || (key !== undefined && ready.get(key) === canvas))
     canvas.toBlob(async blob => {
