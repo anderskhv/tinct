@@ -221,6 +221,7 @@ function free(): Picture {
 const night = () => root?.dataset.theme === 'dark'
 const scale = () => { const box = boxes![1], fill = (window.innerHeight / box.height) * .95; return Math.min(Math.max(2, stage!.DPR) * Math.max(1, fill) * Math.min(stage!.zoom, 3) * 1.12, stage!.maxTexture / Math.max(box.height, box.width)) }
 function paint(p: Picture, roots: Element[], box: PageBox, k: number, print: string, signs: Sign[] = []) {
+  stage?.hitch()
   const draw = () => {
     fresh(p)
     const size = [p.canvas.width, p.canvas.height], gen = ++p.gen
@@ -622,6 +623,10 @@ let opening: Promise<void> | null = null
 let quietTill = 0
 const quiet = () => { quietTill = performance.now() + 650 }
 const hushed = (e: Event) => on && (!!opening || !!stage?.shut || e.timeStamp < quietTill)
+/** A turning key pressed while the book comes or opens: it turns once the book lies open (Anders, 1 Jan 2027: "the first
+ * few clicks with arrows doesnt move it"). One at most; a key is never lost to the quiet after the book opens. */
+let keyLater: { key: string; shiftKey: boolean } | null = null
+const keyNow = () => { const k = keyLater; keyLater = null; if (k && on && !opening && !stage?.shut) window.dispatchEvent(new KeyboardEvent('keydown', { ...k, bubbles: true, cancelable: true })) }
 /** The shut book is opened, once it lies there. */
 function openUp(): Promise<void> {
   return opening ??= (async () => {
@@ -629,7 +634,7 @@ function openUp(): Promise<void> {
     if (!landed) await new Promise(done => window.setTimeout(done, 200)) // it is seen to lie there
     if (stage && on) { window.setTimeout(comes, SWING * .7); await stage.move('open', 1, SWING) }
     landed = null; opening = null; quiet()
-    comes(); later()
+    comes(); later(); keyNow()
   })()
 }
 let coverOf = '', covered: Promise<void> = Promise.resolve()
@@ -727,6 +732,7 @@ function fail(error?: unknown) {
 }
 /** The book, or the scroll, is taken off the table, which stays for the next: nothing of it is made again. */
 function away(forOther = false) {
+  keyLater = null
   if (!forOther) unswap()
   if (!on && !rolled) return
   if (rolled) furled(-1, -1)
@@ -739,6 +745,7 @@ function away(forOther = false) {
 }
 /** Back to the reader as it was. */
 function leave() {
+  keyLater = null
   if (!on && !stage) return
   unswap()
   on = rolled = false; seen.clear(); coverOf = ''; opening = null; furled(-1, -1)
@@ -990,6 +997,10 @@ function grips(now: boolean) {
 function hands() {
   for (const type of ['pointerdown', 'mousedown', 'click', 'keydown'] as const) window.addEventListener(type, e => {
     if (!e.isTrusted || !hushed(e) || !(e instanceof KeyboardEvent ? /^(Arrow|Page| $|Enter$)/.test(e.key) : onBook(e.target) || (e.target as Element)?.closest?.('.nr-front'))) return
+    if (e instanceof KeyboardEvent) {
+      if (!opening && !stage?.shut) return // only the quiet after opening: the key is the reader's
+      if (/^(Arrow(Left|Right)|Page(Up|Down)| )$/.test(e.key) && !e.repeat) keyLater = { key: e.key, shiftKey: e.shiftKey }
+    }
     if (type !== 'pointerdown') e.preventDefault()
     e.stopImmediatePropagation()
   }, true)
