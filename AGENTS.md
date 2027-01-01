@@ -95,6 +95,10 @@ Interpretation rules:
 - If a change touches position, pagination, sync, or chapter navigation, trace the actual data flow before patching.
 - Automated browser checks must use an isolated headless context with audio muted or disabled. Do not take focus, navigate shared personal browser tabs, request microphone access, or produce audible playback. Physical or audible UI testing requires an explicitly agreed testing window.
 
+### Small spend never blocks (Anders, 2027-01-01)
+
+"Never stop deploy because of small amounts, less than 50 USD." A cost under $50 (a check's API or service use, an eval through the `Claude (grant)` workflow, a raised check-only pool) needs no yes: spend it, finish the task or release, then tell Anders what it cost. Over $50, ask first. This does not lift the zero-Anthropic-spend rule for development outside the grant workflow, and reader- or guest-facing limits still need Anders.
+
 ## Privacy
 
 The notice at `app/public/privacy.html` (tinct.app/privacy) is a promise to
