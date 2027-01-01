@@ -47,6 +47,8 @@ const FADE_MS = 200
 const SLOW = 160
 /** While the frames come slower than this, ms, the turn moves only so far in each, for its first 8 at most. */
 const STEP = 40
+/** How far into its turn the 3D book's leaf is when it is first drawn, ms: one frame of a 60 Hz screen. */
+const FIRST = 1000 / 60
 /** The desktop's own leaf (softLeaf.ts), once it is in and where it turns; else NrLeafCurl's. */
 const softLeaf = (layer: HTMLElement | null) => { const soft = (window as { nrSoftLeaf?: SoftLeaf }).nrSoftLeaf; return soft && layer && soft.wanted(layer) ? soft : null }
 /** A held spread nobody turned or lifted goes by itself after this. The reader decides long before (NR_TURN_WAIT_MS). */
@@ -438,6 +440,7 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     if (!bare) prepareLeafPrint.get(layer)?.(folding, held, unfolding)
     const parts = { folding, held, unfolding, forward }
     const soft = softLeaf(layer)
+    const onStage = !!soft?.book3d && !this.pulled
     this.turning(true)
     const lift = (start: () => Animation[], soft: SoftLeaf | null, now = false) => {
       const mark = () => {
@@ -454,20 +457,27 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
       if (!bare) { if (now) mark(); else requestAnimationFrame(mark); this.keepUp(layer, wrap, foldSide, heldSide, soft) }
       // The snapshots are already in place. Start every track on the same
       // paint tick, unless a newer turn or unmount has taken their place.
-      requestAnimationFrame(() => {
+      const go = () => {
         if (!layer.contains(held)) return
         this.run(start())
-        begin(soft, this.running)
-      })
+        begin(soft, this.running, onStage)
+      }
+      // The 3D book's leaf is drawn by its stage, which has nothing of the page to wait for: its time runs from the task
+      // that cut it, so the first frame drawn after shows it already lifting (Folio, 1 Jan 2027: its leaf is seen moving
+      // in the second frame after a key; ours lay still until the third).
+      if (onStage) go(); else requestAnimationFrame(go)
     }
     // The turn's time runs once its frames come in time. Its first, lying flat, takes a Mac 50 to 140 ms to draw, and a
     // machine without a graphics card as long again for the next few: with the time running, that one showed 3 frames of
     // a turn (GitHub, 27 Dec 2026). Where the first comes in time, everything is as if it had run from the start.
-    const begin = (soft: SoftLeaf | null, turning: Animation[]) => {
+    const begin = (soft: SoftLeaf | null, turning: Animation[], ahead = false) => {
       // One already stopped is held by something else (a check looking at one moment): left alone.
       const waiting = turning.filter(animation => animation.playState !== 'paused')
       for (const animation of waiting) animation.pause()
       let last = performance.now(), frame = 0, at = 0
+      // On the stage the leaf is a frame's worth on its way in the first frame it is drawn in: one drawn at its very
+      // start looks exactly like the page lying still.
+      if (ahead) { at = FIRST; for (const animation of waiting) animation.currentTime = at }
       const next = () => {
         if (this.running !== turning) return
         const took = performance.now() - last
