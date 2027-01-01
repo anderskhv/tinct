@@ -15,6 +15,12 @@ export const COMPANION_MODEL = 'claude-sonnet-5'
  */
 export const RECAP_FAST_MODEL = 'claude-haiku-4-5-20251001'
 
+/**
+ * The PDF layout labeller (pdfLayout.ts): a label for each block of a reader's own PDF, a few pages a request.
+ * A classification, so the fast model at low effort, with structured output (no sampling parameters, no prefill).
+ */
+export const PDF_LAYOUT_MODEL = 'claude-haiku-5-5'
+
 export type CompanionEffort = 'low' | 'medium' | 'high'
 
 /** Spoken answers: latency first. */

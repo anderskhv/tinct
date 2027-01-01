@@ -33,6 +33,12 @@
 //      its own (U+FFFC + its id, as an EPUB's pictures: app/src/lab/labFigures.ts), its caption
 //      beneath it, the text it holds out of the running text (kept as its `alt`). One holding running
 //      text is not taken. Without regions (a device that cannot draw them) the text is as converter 2's.
+//   5c. Layout labels (step 2, js/pdf-layout.js), only when a labeller answered (Premium, signed in, online; the
+//      Worker's /api/pdf-layout, off behind a server flag): a block labelled a note goes to the chapter's Notes; a
+//      running head or foot or a page number in the page's outer band is furniture; an epigraph is kept though set
+//      small; a printed contents page leaves the text; a page's reading order, when given, orders its regions.
+//      Every label is checked against the page first (a note in the upper part of a page, or furniture away from its
+//      edges, is read as before), and a page without labels converts exactly as without a labeller.
 //   6. Each paragraph keeps the page it starts on (pages[i]) and where it runs onto the next
 //      page ([paragraph, word, page] in pageBreaks), so a place converts between this edition
 //      and the PDF's pages both ways (placeOf / pageOf; app/src/lab/userBook/pdfAnchors.ts).
@@ -125,7 +131,7 @@
     const slots = new Set();
     for (const p of pages) for (const r of p.rows) if (!api.isPageNumber(r.text) && isFurniture(p, r) && edge(p, r)) slots.add(Math.round(r.y - p.y0) + '|' + r.size);
     const inSlot = (p, r) => edge(p, r) && r.words <= 12 && slots.has(Math.round(r.y - p.y0) + '|' + r.size);
-    const kept = pages.map(p => ({ ...p, rows: p.rows.filter(r => keep(p, r) || (!isFurniture(p, r) && !inSlot(p, r) && r.text.trim())) }));
+    const kept = pages.map(p => ({ ...p, rows: p.rows.filter(r => keep(p, r) || keptNote(p, r, api) || (!isFurniture(p, r) && !inSlot(p, r) && !labelledFurniture(p, r) && r.text.trim())) }));
     const body = api.bodyOf(kept.flatMap(p => p.rows));
     if (!body) return { lines: [], body: null, scanned: false };
     const scanned = isScan(kept.flatMap(p => p.rows), body);
@@ -145,7 +151,7 @@
       // A scan's page set small throughout (an index, a bibliographical note; Problems of Philosophy, 30 Oct 2026 corpus) is
       // text, not the lettering inside a figure: its own body size tells small from smaller.
       const local = scanned ? api.bodyOf(rows) : null, small = (local && local.chars >= 300 && local.size < body.size ? local.size : body.size) * 0.8;
-      const ordered = sameBaseline(readingOrder([...rows.map(r => ({ ...r, text: r.text.replace(BRACKET_PIECES, ' ').replace(/\s+/g, ' ').trim() })).filter(r => r.text), ...pictures].sort((a, b) => b.y - a.y || a.x - b.x), p.x0 || 0, p.w || 612), body);
+      const ordered = byRank(sameBaseline(readingOrder([...rows.map(r => ({ ...r, text: r.text.replace(BRACKET_PIECES, ' ').replace(/\s+/g, ' ').trim() })).filter(r => r.text), ...pictures].sort((a, b) => b.y - a.y || a.x - b.x), p.x0 || 0, p.w || 612), body), p);
       // Separately set verse above a signed attribution. Require a consistent
       // left edge, a gap above the verse and multiple mid-sentence capitals.
       const verse = new Set();
@@ -177,6 +183,9 @@
           ordered[i - 1]?.y - r.y > body.size * 1.65 && (!ordered[i + 1] || r.y - ordered[i + 1].y > body.size * 1.65)) {
           out.push({ ...r, n: p.n, text: '* * *', kind: 'line' }); continue;
         }
+        // Layout labels (5c): a note block, checked against the page, goes to the chapter's notes; an epigraph stays.
+        if (r.label === 'note' && !r.figure && labelledNote(p, r, body)) { out.push({ ...r, n: p.n, kind: 'foot' }); caption = null; inFoot = false; continue }
+        if (r.label === 'epigraph' && !r.figure) { out.push({ ...r, n: p.n, kind: r.lineSet ? 'line' : 'body' }); caption = null; inFoot = false; continue }
         if (labels.has(i)) continue;
         if (r.figure) { out.push({ ...r, n: p.n, kind: 'figure' }); caption = null; inFoot = false; continue }
         const low = r.y - p.y0 < p.h * 0.25;
@@ -185,7 +194,8 @@
         if (CAPTION.test(r.text) && r.size <= body.size * 1.05) {
           // A table's or a diagram's cells set just above its caption (not at the column's margin,
           // a few words each) are part of it.
-          while (out.length > start && isCell(out.at(-1), r, left, body)) { const cell = out.pop(); r = { ...r, y: Math.max(r.y, cell.y) } }
+          // A line labelled a table's (5c) stays: the labels place the table whole, so its cells are not taken as the caption's.
+          while (out.length > start && out.at(-1).label !== 'table' && isCell(out.at(-1), r, left, body)) { const cell = out.pop(); r = { ...r, y: Math.max(r.y, cell.y) } }
           caption = r; continue;
         }
         if (caption && r.size === caption.size && caption.y - r.y < r.size * 1.8 && r.col === caption.col) { caption = r; continue }
@@ -215,6 +225,29 @@
     }
     return { lines: out, body, scanned };
   }
+  // Layout labels (5c). A running head or foot or a page number is furniture only in the page's outer band (15%) and
+  // short: a labeller's slip never takes running text. A note is one in the page's lower part (below its top 40%) and
+  // not set larger than the body. A contents line is short and on a page with at least three of them (fromPages).
+  const FURNITURE_LABELS = new Set(['header', 'footer', 'page_number']);
+  const labelledFurniture = (p, r) => FURNITURE_LABELS.has(r.label) && r.words <= 15 && (r.y - p.y0 > p.h * 0.85 || r.y - p.y0 < p.h * 0.15);
+  const labelledNote = (p, r, body) => r.size <= body.size * 1.02 && r.y - p.y0 < p.h * 0.6;
+  // A note's own number set apart ("2" beside "Weber states…") is not a page number: a labelled note line in the page's
+  // lower part stays, unless it is a lone number in the outer band with no note text beside it (noteMark).
+  const keptNote = (p, r, api) => r.label === 'note' && r.y - p.y0 < p.h * 0.6 && !!r.text.trim() && (r.noteMark || !(edge(p, r) && api.isPageNumber(r.text)));
+  // A page's lines in its labelled reading order (rank: the block's place in it), else as they are. A line without a
+  // rank (a picture) keeps its place after the line before it. Each line's column is where its block starts (blocks
+  // starting within a tenth of the page of one another are one column), so a paragraph runs on from the foot of one
+  // column to the head of the next as it does between columns the converter found itself.
+  function byRank(rows, p) {
+    if (!rows.some(r => Number.isInteger(r.rank))) return rows;
+    const starts = [...new Set(rows.filter(r => Number.isFinite(r.blockX)).map(r => r.blockX))].sort((a, b) => a - b), cols = new Map();
+    let col = -1, from = -Infinity;
+    for (const x of starts) { if (x - from > (p.w || 612) * 0.1) { col++; from = x } cols.set(x, 'c' + col) }
+    let last = -1;
+    const keyed = rows.map((r, i) => { if (Number.isInteger(r.rank)) last = r.rank; return { r, key: Number.isInteger(r.rank) ? r.rank : last + 0.5, i } });
+    return keyed.sort((a, b) => a.key - b.key || a.i - b.i).map(k => cols.has(k.r.blockX) ? { ...k.r, col: cols.get(k.r.blockX) } : k.r);
+  }
+
   // A scan's text layer: words in their own boxes (textRows' ocr), or one font throughout a long book, its line sizes
   // wandering (an OCR layer set line by line: In the Land of the Blue Gown) or not (Problems of Philosophy's, set by mupdf;
   // 31 Oct 2026). A born-digital book has its bold and italic faces.
@@ -747,7 +780,7 @@
       if (l.kind === 'figure') { const fig = { text: l.text, kind: null, page: l.n, breaks: [], figure: l.figure }; if (cur && cur.kind !== 'heading' && l.figure?.kind !== 'equation') waiting.push(fig); else { flush(); paras.push(fig) } continue }
       if (l.kind === 'line' || l.kind === 'byline') { flush(); paras.push({ text: l.text, kind: l.kind, page: l.n, breaks: [] }); continue }
       if (l.kind === 'foot') {
-        if (!note || FOOTNOTE_MARK.test(l.text) || l.n !== note.last.n) { if (note) notes.push(note); note = { text: l.text, page: l.n, breaks: [], last: l } }
+        if (!note || FOOTNOTE_MARK.test(l.text) || l.noteStart || l.n !== note.last.n) { if (note) notes.push(note); note = { text: l.text, page: l.n, breaks: [], last: l } }
         else { note.text = joinLine(note.text, l.text, hyphenated); note.last = l }
         continue;
       }
@@ -1158,7 +1191,11 @@
     // Converter 11: a contents of numbered labels gives the chapters and parts (labelContents), and leaves the text.
     const structure = rules >= 11 ? labelContents(documented.lines.filter(l => !junk.has(l) && !noise(l)), pages) : null;
     const chapterScan = structure ? { ...scan, entries: structure.entries } : scan;
-    let lines = documented.lines.filter(l => !lists.has(l.n) && !junk.has(l) && !noise(l) && !(structure && (structure.pages.has(l.n) || structure.drop.has(l)))).map(l => scanned && /\^| [1lV] /.test(l.text) ? { ...l, text: bang(l.text, true) } : l).filter(l => l.text);
+    // Layout labels (5c): a printed contents page's short lines leave the text (the reader has its own contents).
+    const contentsCount = new Map();
+    for (const l of documented.lines) if (l.label === 'contents') contentsCount.set(l.n, (contentsCount.get(l.n) || 0) + 1);
+    const labelledContents = l => l.label === 'contents' && l.words <= 16 && contentsCount.get(l.n) >= 3;
+    let lines = documented.lines.filter(l => !lists.has(l.n) && !junk.has(l) && !noise(l) && !labelledContents(l) && !(structure && (structure.pages.has(l.n) || structure.drop.has(l)))).map(l => scanned && /\^| [1lV] /.test(l.text) ? { ...l, text: bang(l.text, true) } : l).filter(l => l.text);
     if (!lines.some(l => l.kind === 'body')) return null;
     // Converter 11: hyphens an earlier layout left inside the lines of an English text (staleHyphens).
     let lineEnd = null;
@@ -1258,7 +1295,10 @@
   // stages are performance measures: 'tinct:pdf-text:pages' (text and regions), 'tinct:pdf-text:model'.
   const now = () => global.performance?.now?.() ?? Date.now();
   const measure = (name, start) => { try { global.performance?.measure?.(name, { start }) } catch {} };
-  async function convert(pdf, { rules = PDF_TEXT_CONVERTER, scan, items, regions, pixels = null, live = () => true, concurrency = 4, pace = null, onProgress } = {}) {
+  // options.labels(pages), when given: the layout labeller (5c; app/src/lab/userBook/pdfLayoutLabels.ts), asked with each
+  // page's blocks (js/pdf-layout.js payload) and answering { pages: [{ page, sig, labels: [{ id, label }], order }] } or
+  // null. Anything it throws, or a page it does not answer, converts as without it.
+  async function convert(pdf, { rules = PDF_TEXT_CONVERTER, scan, items, regions, pixels = null, live = () => true, concurrency = 4, pace = null, onProgress, labels = null } = {}) {
     if (!scan || !(scan.textPages > 0)) return null;
     const api = S();
     const count = pdf.numPages, pages = new Array(count), started = now();
@@ -1283,7 +1323,10 @@
     if (stop) return null;
     measure('tinct:pdf-text:pages', started);
     const built = now(), asks = pixels ? [] : null;
-    let edition = fromPages(pages, scan, null, asks, rules);
+    // Labels only under the current rules: a book kept under earlier rules converts as it did, its places unmoved.
+    const { pages: model, applied } = await labelled(pages, rules === PDF_TEXT_CONVERTER ? labels : null, live);
+    if (!live()) return null;
+    let edition = fromPages(model, scan, null, asks, rules);
     // Drop caps read from the page where the device can draw it: the edition is made again with their letters.
     if (asks?.length && live()) {
       const letters = new Map();
@@ -1297,10 +1340,24 @@
         } catch { /* a page that cannot be drawn keeps its words */ }
       }
       if (!live()) return null;
-      if ([...letters.values()].some(clearCap)) edition = fromPages(pages, scan, letters, null, rules);
+      if ([...letters.values()].some(clearCap)) edition = fromPages(model, scan, letters, null, rules);
     }
+    // A text made with layout labels says so (their version), so it can be told from one made without.
+    if (edition && applied) edition.layout = global.TinctPdfLayout.LAYOUT_VERSION;
     measure('tinct:pdf-text:model', built);
     return edition;
+  }
+
+  // The pages with the labeller's labels on their rows (js/pdf-layout.js annotate), or as they are.
+  async function labelled(pages, labels, live) {
+    const layout = global.TinctPdfLayout;
+    if (typeof labels !== 'function' || !layout || !live()) return { pages, applied: 0 };
+    try {
+      const sent = layout.payload(pages);
+      if (!sent.pages.length) return { pages, applied: 0 };
+      const answer = await labels(sent.pages);
+      return answer ? layout.annotate(pages, sent.blocks, answer) : { pages, applied: 0 };
+    } catch { return { pages, applied: 0 } }
   }
 
   /* ---------- Places: text <-> page (app/src/lab/userBook/pdfAnchors.ts, the same rules) ---------- */

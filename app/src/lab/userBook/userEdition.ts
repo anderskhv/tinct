@@ -164,6 +164,8 @@ export interface UserBookEdition {
   ocrLayout?: { pages: number; columns: number; equations: number }
   /** Its scanning errors have been through the repair pass (ownTextRepair.ts OWN_TEXT_REPAIR_VERSION). */
   textRepair?: number
+  /** A PDF's text made with layout labels (pdf-layout.js LAYOUT_VERSION; pdfLayoutLabels.ts): notes kept, furniture dropped, regions ordered. */
+  layout?: number
 }
 
 /** The rule sets an edition from `source` may have been made with (absent: an EPUB). */
