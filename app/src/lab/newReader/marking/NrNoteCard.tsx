@@ -135,13 +135,15 @@ export function NrNoteCard(props: NrNoteCardProps) {
       body.dataset.fade = hasThread || hidden < 2 ? '' : body.scrollTop < 1 ? 'foot' : body.scrollTop > hidden - 1 ? 'head' : 'both'
     }
     measure()
+    // Once more when the card has been placed and painted: it is measured before it has its place.
+    const frame = requestAnimationFrame(measure)
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
     observer?.observe(input); observer?.observe(body)
     // The caret is followed while the reader types (the browser moves the clipped box); read again, it starts at the top.
     const rest = () => { body.scrollTop = 0; measure() }
     body.addEventListener('scroll', measure, { passive: true })
     input.addEventListener('blur', rest)
-    return () => { observer?.disconnect(); body.removeEventListener('scroll', measure); input.removeEventListener('blur', rest) }
+    return () => { cancelAnimationFrame(frame); observer?.disconnect(); body.removeEventListener('scroll', measure); input.removeEventListener('blur', rest) }
   }, [hasThread])
   const openPage = (ask: boolean) => {
     if (!props.onPage) return
@@ -223,7 +225,9 @@ export function NrNoteCard(props: NrNoteCardProps) {
         setPlace({ left: 0, top: window.innerHeight - card.offsetHeight, above: false, arrow: 40 })
         return
       }
-      const columns = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="nr-text"]')).filter(column => column.getBoundingClientRect().width > 0)
+      // Compare's text column has no box of its own (display: contents), only its words have: it counts all the same,
+      // or a note's card in Compare found no words and was never placed (2 Jan 2027).
+      const columns = Array.from(document.querySelectorAll<HTMLElement>('[data-testid="nr-text"]')).filter(column => column.getBoundingClientRect().width > 0 || getComputedStyle(column).display === 'contents')
       const selector = props.centredScroll
         ? `[data-chapter="${props.chapterNumber}"] [data-paragraph-index][data-word-index]`
         : '[data-testid="lab-word"], [data-testid="lab-opening-word"]'
@@ -273,7 +277,12 @@ export function NrNoteCard(props: NrNoteCardProps) {
         setPlace({ left: viewLeft, top: props.clickY !== undefined ? Math.max(8, Math.min(props.clickY - HEAD_AT, window.innerHeight - card.offsetHeight - 8)) : level, width: colWidth, above: false, arrow: 40 })
         return
       }
-      const column = part.column.getBoundingClientRect()
+      // Compare's column has no box: the box of the words it holds on screen (its page's text block).
+      const column = part.column.getBoundingClientRect().width > 0 ? part.column.getBoundingClientRect() : (() => {
+        const boxes = Array.from(part.column.querySelectorAll<HTMLElement>('[data-testid="lab-word"]')).map(word => word.getBoundingClientRect()).filter(box => box.width > 0)
+        const left = Math.min(...boxes.map(box => box.left)), top = Math.min(...boxes.map(box => box.top))
+        return new DOMRect(left, top, Math.max(...boxes.map(box => box.right)) - left, Math.max(...boxes.map(box => box.bottom)) - top)
+      })()
       if (props.centredScroll) {
         const room = nrWritingRoom()
         const head = Math.max(room.top, card.closest('.lab')?.querySelector('[data-testid="nr-header"]')?.getBoundingClientRect().bottom ?? 0) + 12
