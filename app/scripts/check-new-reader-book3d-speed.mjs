@@ -9,13 +9,17 @@
  *    once it lies both faces are the pages' own prints, whole.
  * 3. A two-finger swipe with its macOS glide (wheel events 16 ms apart, time-stamped as a trackpad's) turns one leaf,
  *    and so does one whose glide wobbles and pauses; a second, clearly new swipe turns one more.
+ * 4. "Paper, not board" (item 5, 1 Jan 2027): the pointer at a page's edge, high, half-way and low, on both pages, lifts
+ *    that edge and prints nothing, and no word of either page moves (the lift is the paper's, in the shader).
+ * 5. Safari (item 23): in Playwright WebKit each page shown, settled after turns on, back and after a resize, is printed
+ *    at its own size: its outer margin is blank paper (a page drawn twice its size, its corner only, has print there).
  *
  * Headless Chromium draws WebGL in software (SwiftShader): nothing here times a frame, only counts.
  * Built dist served on 127.0.0.1; the AI route answers with a canned stream; every other host stubbed.
  *
  *   npm run build && node scripts/check-new-reader-book3d-speed.mjs
  */
-import { chromium } from '@playwright/test'
+import { chromium, webkit } from '@playwright/test'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { markInternal } from './lib/internalTraffic.cjs'
@@ -135,11 +139,75 @@ try {
   await leavesOf('one swipe with a long glide', () => swipe(LONG, i => i > 15 ? 40 : 16), 1)
   await leavesOf('one swipe whose glide wobbles and pauses 200 ms', () => swipe(WOBBLE, i => i === 12 ? 200 : 16), 1)
   await leavesOf('two clearly separate swipes', async () => { await swipe(GLIDE.map(d => d * 1.4)); await page.waitForTimeout(600); await swipe(GLIDE.map(d => d * 1.4)) }, 2)
+
+  // ---- 4. The pointer at a page's edge
+  await page.mouse.move(720, 40); await page.waitForTimeout(600); await settle()
+  const words = () => page.evaluate(() => window.__book3d.placed.map(p => p.el.style.transform).join('|'))
+  const still = await words(), held = await counts()
+  let lifted = 0; const missed = []
+  for (const sd of [1, 0]) {
+    const edge = await page.evaluate(sd => [window.__book3d.stage.seenAt(sd, sd, 0), window.__book3d.stage.seenAt(sd, sd, 1)], sd)
+    for (const f of [0.12, 0.5, 0.88]) {
+      const x = (edge[0][0] + edge[1][0]) / 2 + (sd ? 16 : -16), y = edge[0][1] + (edge[1][1] - edge[0][1]) * f
+      await page.mouse.move(x, y, { steps: 3 })
+      if (await page.waitForFunction(() => window.__book3d.stage.edge.v > 0.5, null, { timeout: 4000, polling: 50 }).then(() => true, () => false)) lifted++; else missed.push({ sd, f, x: Math.round(x), y: Math.round(y), under: await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? `${e.tagName}.${e.className}`.slice(0, 80) : null }, [x, y]) })
+    }
+    await page.mouse.move(720, 40); await page.waitForTimeout(500)
+  }
+  const after = await counts()
+  ok('the pointer at each edge, high, half-way and low, lifts it', lifted === 6, { lifted, missed })
+  ok('an edge lifted prints nothing', after.prints === held.prints && after.leafPrints === held.leafPrints, { prints: after.prints - held.prints, leafPrints: after.leafPrints - held.leafPrints })
+  ok('an edge lifted moves no word', (await words()) === still)
   console.log('counts', JSON.stringify(await counts()))
 } catch (error) {
   ok('ran', false, String(error?.stack ?? error).slice(0, 600))
 } finally {
   await browser.close()
+}
+
+// ---- 5. Safari: every page at its own size
+try {
+  const safari = await markInternal(await webkit.launch({ headless: true }))
+  try {
+    const context = await readerContext(safari, origin, { init: { handoff: handoffAt('bible', 1, 0, 0), local: {} } })
+    await context.addInitScript(() => { sessionStorage.setItem('tinct:book3d-opened', 'bible') })
+    const page = await context.newPage()
+    page.on('pageerror', error => ok('WebKit: no page error', false, error.message))
+    await page.goto(`${origin}/reader?book=bible&sharedReader=1&newReader=1&book3d=1&layout=desktop&view=two-page`)
+    await readerReady(page)
+    const stands = await page.waitForFunction(() => window.__book3d?.on === true, null, { timeout: 60000 }).then(() => true, () => false)
+    ok('WebKit: the 3D book stands', stands)
+    // What the reader sees in each page's outer margin (a band inside it, the foot and head left out): the share of it
+    // that is dark. Blank paper there; a page drawn twice its size, its corner only, has its print running through it.
+    const margins = async () => {
+      const shot = (await page.screenshot({ timeout: 90000 })).toString('base64')
+      return page.evaluate(async shot => {
+        const img = new Image(); img.src = `data:image/png;base64,${shot}`; await img.decode()
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height
+        const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0)
+        const k = img.width / innerWidth, S = window.__book3d.stage
+        return [[0, 0.025, 0.065], [1, 0.935, 0.975]].map(([sd, a, b]) => {
+          let dark = 0, all = 0
+          for (let i = 0; i <= 8; i++) for (let j = 0; j <= 60; j++) {
+            const [px, py] = S.seenAt(sd, a + (b - a) * i / 8, 0.1 + 0.78 * j / 60), d = x.getImageData(Math.round(px * k), Math.round(py * k), 1, 1).data
+            all++; if ((d[0] + d[1] + d[2]) / 3 < 110) dark++
+          }
+          return +(dark / all).toFixed(4)
+        })
+      }, shot)
+    }
+    const seen = []
+    for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'resize', 'ArrowRight']) {
+      if (key === 'resize') await page.setViewportSize({ width: 1280, height: 820 }); else await page.keyboard.press(key)
+      await page.waitForFunction(() => !window.__book3d.stage.airborne, null, { timeout: 60000 }).catch(() => {})
+      await page.waitForTimeout(1500); seen.push(await margins())
+    }
+    const shown = seen.flat().filter(v => v !== null)
+    ok('WebKit: every page shown, after turns on, back and a resize, has a blank outer margin (printed at its own size)', shown.length === 10 && shown.every(v => v < 0.01), seen)
+  } finally { await safari.close() }
+} catch (error) {
+  ok('WebKit ran', false, String(error?.stack ?? error).slice(0, 600))
+} finally {
   close()
 }
 console.log(failed ? `${failed} failed` : 'all passed')
