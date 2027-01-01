@@ -67,7 +67,7 @@
   box-sizing: border-box;
   font: 400 calc(var(--nr-text-spread-size) * var(--nr-window-scale, 1)) / 1.5 var(--nr-font-book);
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing :is(button, a) { pointer-events: auto; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-front.is-landing :is(button, a, select) { pointer-events: auto; }
 
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-front-book {
   position: absolute;

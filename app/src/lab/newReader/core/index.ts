@@ -17,6 +17,7 @@ export { NrLeafTurn, pullsPages, type NrTurn, type NrPull, type NrBeside } from 
 export { spreadBeside, type Spread, type SpreadBeside, type ChapterPages } from './spreadBeside'
 export { NrPanelShell, nrPanelJoins, NR_PANEL_JOIN, type NrPanelShellProps } from './NrPanelShell'
 export { NrFoot, NrScrollProgress } from './NrFoot'
+export { NrScrollPages } from './NrScrollPages'
 export { NrChapterHead } from './NrChapterHead'
 export { NrChapterEnd } from './NrChapterEnd'
 export { NrLoadingLeaf } from './NrLoadingLeaf'

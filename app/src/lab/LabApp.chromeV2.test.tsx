@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { LabApp } from './LabApp'
 import { fallbackLabSource, resetLabBibleManifestCache, resetLabChapterTextCache } from './labSource'
@@ -572,6 +572,24 @@ describe('the transport', () => {
     expect(screen.getByTestId('lab-v2-play').getAttribute('aria-label')).toBe('Pause')
     // Today's bottom bar, not a second panel.
     expect(screen.getByTestId('lab-phone-bar')).toBeTruthy()
+  })
+
+  it('keeps Pause through the gap between two recordings once the voice has sounded', async () => {
+    const audio = stubAudio()
+    renderPhone()
+    fireEvent.click(screen.getByTestId('lab-v2-play'))
+    await waitFor(() => expect(screen.getByTestId('lab-v2-play').getAttribute('aria-label')).toBe('Pause'))
+    const emit = (type: string) => act(() => { for (const fn of [...audio.listeners.get(type) ?? []]) fn() })
+    emit('playing')
+    // The first recording ends; the next one is started but has not sounded yet.
+    let starts = 0
+    audio.play = () => { starts++; audio.paused = false; return new Promise<void>(() => {}) }
+    audio.currentTime = 20; audio.paused = true
+    emit('ended')
+    await waitFor(() => expect(starts).toBeGreaterThan(0))
+    const play = screen.getByTestId('lab-v2-play')
+    expect(play.getAttribute('aria-label')).toBe('Pause')
+    expect(play.getAttribute('aria-busy')).toBeNull()
   })
 
   it('reads speed · back · pause · forward · Talk', async () => {

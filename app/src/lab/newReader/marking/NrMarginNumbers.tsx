@@ -135,10 +135,11 @@ export function NrMarginNumbers({ items, chapterNumber, layoutKey, onOpen, onCho
     // Fonts, the page turn and the text arriving move the lines.
     const late = window.setTimeout(schedule, 120)
     window.addEventListener('resize', schedule)
+    window.addEventListener('nr-book-moved', schedule) // the 3D book leans or is nearer (book3d/)
     document.fonts?.addEventListener?.('loadingdone', schedule)
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null
     root.querySelectorAll('[data-testid="nr-text"]').forEach(column => observer?.observe(column))
-    return () => { cancelAnimationFrame(frame); window.clearTimeout(late); window.removeEventListener('resize', schedule); document.fonts?.removeEventListener?.('loadingdone', schedule); observer?.disconnect() }
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(late); window.removeEventListener('resize', schedule); window.removeEventListener('nr-book-moved', schedule); document.fonts?.removeEventListener?.('loadingdone', schedule); observer?.disconnect() }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [host, key, layoutKey, chapterNumber])
   // Every render of the reader may have moved or replaced the pages (a turn, a chapter arriving): measure again after
