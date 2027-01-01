@@ -1265,3 +1265,95 @@ describe('streaming text release and lookup status', () => {
     expect(view.text).toBe('I could not verify specific sources just now.')
   })
 })
+
+describe('the model upgrade (1 Jan 2027): exact request bodies', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const SAMPLING = ['temperature', 'top_p', 'top_k']
+
+  function captureStream(rounds: string[][]) {
+    const bodies: Array<Record<string, unknown>> = []
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input)
+      if (url.includes('/rest/v1/profiles')) return Response.json([{ messages_used_this_period: 0, message_balance: 0, subscription_status: 'active', subscription_period_end: null, created_at: '2026-06-01T12:00:00Z' }])
+      if (url.includes('/rest/v1/')) return Response.json({})
+      if (url !== 'https://api.anthropic.com/v1/messages') return Response.json({ error: 'unexpected fetch' }, { status: 500 })
+      bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>)
+      return sseResponse(rounds[Math.min(bodies.length - 1, rounds.length - 1)])
+    }))
+    return bodies
+  }
+  const answer = (text: string) => [
+    sse('message_start', { message: { usage: { input_tokens: 5 } } }),
+    sse('content_block_start', { index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } }),
+    sse('content_block_delta', { index: 0, delta: { type: 'signature_delta', signature: 'sig' } }),
+    sse('content_block_stop', { index: 0 }),
+    sse('content_block_start', { index: 1, content_block: { type: 'text', text: '' } }),
+    sse('content_block_delta', { index: 1, delta: { type: 'text_delta', text } }),
+    sse('content_block_stop', { index: 1 }),
+    sse('message_delta', { delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 9 } }),
+    sse('message_stop', {}),
+  ]
+
+  it('book reader Chat: the new Sonnet at effort medium, no thinking field, no sampling parameters, no forced tool', async () => {
+    const bodies = captureStream([answer('Zedekiah moved him.')])
+    const { ctx, pending } = makeExecutionContext()
+    const response = await handleLabChat(labChatRequest({ stream: true,
+      messages: [{ role: 'user', content: 'Where is Jeremiah held?' }], book: { bookId: 'bible', editionKey: 'kjv-en', chapterNumber: 782 },
+    }), { ANTHROPIC_API_KEY: 'key', ASSETS: bibleAssets(JEREMIAH, { total: 1189 }).assets }, ctx, async () => true)
+    const view = clientView(await readAll(response))
+    await Promise.all(pending)
+    expect(view.text).toBe('Zedekiah moved him.')
+    expect(bodies).toHaveLength(1)
+    expect(bodies[0].model).toBe('claude-sonnet-5-6')
+    expect(bodies[0].model).toBe(COMPANION_MODEL)
+    expect(bodies[0].output_config).toEqual({ effort: 'medium' })
+    expect(bodies[0]).not.toHaveProperty('thinking')
+    expect(bodies[0]).not.toHaveProperty('tool_choice')
+    for (const key of SAMPLING) expect(bodies[0]).not.toHaveProperty(key)
+    expect((bodies[0].tools as Array<{ name: string }>).map(tool => tool.name)).toEqual(['read_chapter', 'find_in_book'])
+  })
+
+  it('a signed-in plain request names its effort: low for a spoken answer, medium when none is sent', async () => {
+    for (const [sent, expected] of [['low', 'low'], [undefined, 'medium']] as const) {
+      const bodies = captureStream([answer('Athena.')])
+      const { ctx, pending } = makeExecutionContext()
+      const response = await handleChat(chatRequest({ stream: true, ...(sent ? { effort: sent } : {}), messages: [{ role: 'user', content: 'Who speaks?' }] }),
+        env, ctx, async () => ({ id: userId, email: 'reader@example.com' }), async () => true)
+      await readAll(response)
+      await Promise.all(pending)
+      expect(bodies[0]).toMatchObject({ model: 'claude-sonnet-5-6', output_config: { effort: expected } })
+      expect(bodies[0]).not.toHaveProperty('thinking')
+      for (const key of SAMPLING) expect(bodies[0]).not.toHaveProperty(key)
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it('discards a strict tool call that missed its schema: an error, never a finished answer or a tool run', async () => {
+    const { assets, fetches } = bibleAssets(JEREMIAH, { total: 1189 })
+    const bodies = captureStream([[
+      sse('message_start', { message: { usage: { input_tokens: 5 } } }),
+      sse('content_block_start', { index: 0, content_block: { type: 'text', text: '' } }),
+      sse('content_block_delta', { index: 0, delta: { type: 'text_delta', text: 'Jeremiah is in the court of the prison, as chapter 37 says. ' } }),
+      sse('content_block_stop', { index: 0 }),
+      sse('content_block_start', { index: 1, content_block: { type: 'tool_use', id: 't1', name: 'read_chapter', input: {} } }),
+      sse('content_block_delta', { index: 1, delta: { type: 'input_json_delta', partial_json: '{"chap' } }),
+      sse('content_block_stop', { index: 1 }),
+      sse('message_delta', { delta: { stop_reason: 'schema_enforcement_failed' } }),
+      sse('message_stop', {}),
+    ]])
+    const { ctx, pending } = makeExecutionContext()
+    const response = await handleLabChat(labChatRequest({ stream: true,
+      messages: [{ role: 'user', content: 'Where is Jeremiah held?' }], book: { bookId: 'bible', editionKey: 'kjv-en', chapterNumber: 782 },
+    }), { ANTHROPIC_API_KEY: 'key', ASSETS: assets }, ctx, async () => true)
+    const raw = await readAll(response)
+    await Promise.all(pending)
+    expect(bodies).toHaveLength(1)
+    expect(fetches.some(path => path.includes('ch0'))).toBe(false)
+    expect(raw).not.toContain('event: message_stop')
+    expect(raw).not.toContain('schema_enforcement_failed')
+    expect(raw).toContain('event: error')
+  })
+})

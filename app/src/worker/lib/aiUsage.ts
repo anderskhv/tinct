@@ -59,11 +59,24 @@ import { supabaseInsertMinimal, type SupabaseEnv } from './supabase'
  *    cache write): up to 100K tokens $0.10 input / $0.50 output, above it
  *    $0.50 / $2.50; cache reads 0.1x input, 5-minute writes 1.25x.
  */
-export const AI_PRICING_VERSION = '2026-10-15'
+/*
+ * Version 2027-01-01 adds the upgraded reader models (claude-api skill's
+ * migration guide, cached 2027-01-01; re-check the live pricing page before any
+ * invoice):
+ *  - claude-sonnet-5-6 (the companion and the margin's Sonnet): $2/MTok input,
+ *    $10/MTok output, cache read $0.10 (0.05x input), 5-minute cache write
+ *    1.25x ($2.50).
+ *  - claude-haiku-5-5 now also serves the book reader's lookups, Catch me up,
+ *    text repair and the shelf classifier (same two rate cards as above).
+ * Every older key stays, so rows written before the upgrade reprice the same.
+ */
+export const AI_PRICING_VERSION = '2027-01-01'
 
 export interface AnthropicRates { inputPerMTok: number; outputPerMTok: number; cacheReadPerMTok: number; cacheWritePerMTok: number }
 
 const SONNET_5: AnthropicRates = { inputPerMTok: 2, outputPerMTok: 10, cacheReadPerMTok: 0.2, cacheWritePerMTok: 2.5 }
+/** Sonnet 5.6: Sonnet 5's prices except cache reads, at $0.10. */
+const SONNET_5_6: AnthropicRates = { inputPerMTok: 2, outputPerMTok: 10, cacheReadPerMTok: 0.1, cacheWritePerMTok: 2.5 }
 /** Haiku 4.5 list price ($1 / $5 per MTok); Catch me up's recaps. Not re-checked against the live pricing page. */
 const HAIKU_4_5: AnthropicRates = { inputPerMTok: 1, outputPerMTok: 5, cacheReadPerMTok: 0.1, cacheWritePerMTok: 1.25 }
 /** Haiku 5.5, prompts of up to HAIKU_5_5_LONG_PROMPT_TOKENS tokens; above that, HAIKU_5_5_LONG. */
@@ -77,6 +90,7 @@ export const AI_PRICING = {
     'claude-sonnet-5': SONNET_5,
     'claude-sonnet-5.5': SONNET_5,
     'claude-sonnet-5-5': SONNET_5,
+    'claude-sonnet-5-6': SONNET_5_6,
     'claude-haiku-5-5': HAIKU_5_5,
     'claude-haiku-4-5-20251001': HAIKU_4_5,
     'claude-haiku-4-5': HAIKU_4_5,

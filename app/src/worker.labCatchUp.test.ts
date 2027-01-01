@@ -150,7 +150,9 @@ describe('POST /api/lab-catch-up', () => {
     expect(apiKey).toBe('k')
     // A part of several chapters is a group: the block prompt.
     expect(payload).toMatchObject({ model: RECAP_FAST_MODEL, max_tokens: CATCH_UP_BLOCK_MAX_TOKENS, system: CATCH_UP_BLOCK_SYSTEM_PROMPT })
-    expect(payload).not.toHaveProperty('output_config')
+    // The small model (1 Jan 2027): effort low, thinking off, the entry tool named; never a sampling parameter.
+    expect(payload).toMatchObject({ output_config: { effort: 'low' }, thinking: { type: 'disabled' }, tool_choice: { type: 'tool', name: 'write_entry' } })
+    for (const key of ['temperature', 'top_p', 'top_k']) expect(payload).not.toHaveProperty(key)
     const content = (payload.messages as Array<{ content: string }>)[0].content
     expect(content).toContain('Anna Karenina, Part 1')
     expect(content).toContain('snow is falling')

@@ -2,6 +2,7 @@ import { textOfRange, cleanExcerpt } from './textRange'
 import type { RecapSummary } from './recap'
 import type { ReadingSession, StoredRecapSummary } from './types'
 import { internalTrafficHeaders } from '../utils/internalTraffic'
+import { COMPANION_MODEL } from '../companionModel'
 
 export const RECAP_SUMMARY_PROMPT_VERSION = 'recap-summary-v1'
 export const RECAP_SUMMARY_ROUTE = '/api/chat'
@@ -9,7 +10,8 @@ export const RECAP_SUMMARY_ROUTE = '/api/chat'
 export const SUMMARY_RETRY_AFTER_MS = 60 * 60 * 1000
 /** Total attempts per session, automatic and manual together. */
 export const SUMMARY_MAX_ATTEMPTS = 3
-const SUMMARY_MODEL = 'claude-sonnet-4-6'
+/** The model the chat route answers with (it ignores the body's `model`): the provenance when the reply names none. */
+const SUMMARY_MODEL = COMPANION_MODEL
 const MAX_PASSAGE_CHARS = 12_000
 
 type FetchLike = (input: string, init: RequestInit) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>

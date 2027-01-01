@@ -1,3 +1,4 @@
+import { COMPANION_MODEL } from '../../companionModel'
 import { AccountDeletedError } from '../lib/deletedAccounts'
 import { estimateAiCostMicros, type ReserveGuestSpend } from '../lib/aiSpend'
 import type { CheckRateLimit } from '../lib/rateLimit'
@@ -28,7 +29,19 @@ function clientIp(request: Request): string {
     || 'unknown'
 }
 
-const CHAT_MODEL = 'claude-sonnet-4-6'
+/**
+ * The reading companion's model (companionModel.ts). It always thinks, and thinking counts toward `max_tokens`, so
+ * the bound leaves room for it above the JSON answer; effort low keeps the evaluation quick (1 Jan 2027).
+ */
+const CHAT_MODEL = COMPANION_MODEL
+export const ISSUE_EVALUATION_MAX_TOKENS = 8000
+export const ISSUE_EVALUATION_EFFORT = 'low'
+
+/** The evaluation's answer: the text blocks only (a reply can begin with thinking blocks); '' for a refusal or a cut-off reply. */
+export function issueEvaluationText(data: { content?: Array<{ type?: string; text?: string }>; stop_reason?: string | null } | null): string {
+  if (!data || data.stop_reason === 'refusal' || data.stop_reason === 'max_tokens') return ''
+  return (data.content ?? []).filter(block => block?.type === 'text' && typeof block.text === 'string').map(block => block.text).join('').trim()
+}
 
 // ===== Auto-Evaluation Pipeline =====
 
@@ -435,13 +448,16 @@ JSON response shape (every field required):
       },
       body: JSON.stringify({
         model: CHAT_MODEL,
-        max_tokens: 2048,
+        max_tokens: ISSUE_EVALUATION_MAX_TOKENS,
         system: systemPrompt,
         messages: [{ role: 'user', content: userPrompt }],
+        output_config: { effort: ISSUE_EVALUATION_EFFORT },
       }),
     })
-    const claudeData = await claudeRes.json() as { content: { text: string }[] }
-    const raw = claudeData.content?.[0]?.text || '{}'
+    const claudeData = await claudeRes.json() as Parameters<typeof issueEvaluationText>[0]
+    const raw = issueEvaluationText(claudeData)
+    // No answer (a refusal, a cut-off reply, an error body): a person reviews it.
+    if (!raw) throw new Error('No evaluation text')
     // Strip markdown fences if Claude wraps in ```json ... ```
     const cleaned = raw.replace(/^```json\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim()
     evaluation = JSON.parse(cleaned)

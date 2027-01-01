@@ -1,5 +1,5 @@
 import { ChatUpstreamError, fetchChatUpstream as fetchAnthropic, logChatFailure, providerErrorType, readChatChunk, safeChatError } from '../lib/chatUpstream'
-import { COMPANION_MODEL, parseCompanionEffort, type CompanionEffort } from '../../companionModel'
+import { COMPANION_EFFORT_TYPED, COMPANION_MODEL, parseCompanionEffort, type CompanionEffort } from '../../companionModel'
 import { NEVER_CHARGED_AI_FEATURES, allowanceUsedBody, allowsAiFeature, createAllowanceGate, loadInternalAccount, type AllowanceGate, type AllowanceView } from '../lib/aiAllowance'
 import {
   createBookRetrieval,
@@ -16,7 +16,9 @@ import { supabaseRpc, type SupabaseEnv } from '../lib/supabase'
 import { searchReadingSources } from './voiceResearch'
 import {
   COMPANION_INTENT_EFFORT,
+  COMPANION_LOOKUP_EFFORT,
   COMPANION_LOOKUP_INTENTS,
+  COMPANION_LOOKUP_THINKING,
   buildCompanionSystem,
   buildCompanionSystemParts,
   buildMarginSystemParts,
@@ -335,14 +337,23 @@ function streamAnthropicResponse(response: Response, request: Request, env: Chat
 }
 
 /**
- * A margin answer that is not a whole answer: refused (`refusal`), or cut off
+ * A margin answer that is not a whole answer: refused (`refusal`), cut off
  * by its output bound (`cut_off`, stop reason `max_tokens`: thinking counts
  * toward the bound, and an empty or half-written card was saved on 15 Oct
- * 2026). Either is an error the card shows with its retry, never charged.
+ * 2026), or a strict tool call the model could not fit to its schema
+ * (`schema_failed`, stop reason `schema_enforcement_failed`, new with the
+ * Sonnet upgrade of 1 Jan 2027: the response is discarded). Each is an error
+ * the card shows with its retry, never charged.
  */
-export function marginStopError(stopReason: string | null | undefined): 'refusal' | 'cut_off' | null {
-  return stopReason === 'refusal' ? 'refusal' : stopReason === 'max_tokens' ? 'cut_off' : null
+export function marginStopError(stopReason: string | null | undefined): 'refusal' | 'cut_off' | 'schema_failed' | null {
+  return stopReason === 'refusal' ? 'refusal'
+    : stopReason === 'max_tokens' ? 'cut_off'
+    : stopReason === SCHEMA_ENFORCEMENT_FAILED ? 'schema_failed'
+    : null
 }
+
+/** The stop reason of a strict tool call or structured output that never matched its schema: discard the response. */
+export const SCHEMA_ENFORCEMENT_FAILED = 'schema_enforcement_failed'
 
 /** The error type in a failure body (safeChatError's `error.type`), or null. */
 function bodyErrorType(body: unknown): string | null {
@@ -478,6 +489,15 @@ interface ClientSink {
   open?: () => boolean
 }
 
+/**
+ * Whether a round's stop events reach the reader: not when the loop goes on (a tool call) and not when the round is
+ * discarded (a strict tool call that missed its schema; the loop sends an error instead). The client ends the answer
+ * at message_stop.
+ */
+function endsAnswer(stopReason: string | null): boolean {
+  return stopReason !== 'tool_use' && stopReason !== SCHEMA_ENFORCEMENT_FAILED
+}
+
 /** Consume one streamed Anthropic round, forwarding text to the client and collecting tool calls. */
 async function consumeStreamedRound(
   response: Response,
@@ -581,12 +601,12 @@ async function consumeStreamedRoundInner(
           const delta = (data.delta as { stop_reason?: string | null } | undefined) ?? {}
           mergeUsage(data.usage)
           if (typeof delta.stop_reason === 'string') { stopReason = delta.stop_reason; seen.stopReason = stopReason }
-          if (sink && stopReason !== 'tool_use') sink.write(event, data)
+          if (sink && endsAnswer(stopReason)) sink.write(event, data)
           break
         }
         case 'message_stop': {
           completed = true
-          if (sink && stopReason !== 'tool_use') sink.write(event, data)
+          if (sink && endsAnswer(stopReason)) sink.write(event, data)
           break
         }
         case 'error': {
@@ -1117,6 +1137,11 @@ async function runToolLoop(input: ToolLoopInput, outerSink: ClientSink | null, f
       logChatFailure('stream', stopError)
       return { ok: false, status: 502, body: safeChatError(stopError) }
     }
+    // A strict tool call that missed its schema is discarded: never run, never shown as a whole answer.
+    if (outcome.stopReason === SCHEMA_ENFORCEMENT_FAILED) {
+      logChatFailure('stream', 'schema_failed')
+      return { ok: false, status: 502, body: safeChatError('schema_failed'), cause: 'schema_failed' }
+    }
     const calls = toolUseBlocks(outcome.content)
     if (outcome.stopReason !== 'tool_use' || calls.length === 0 || forceText) {
       if (!input.stream) {
@@ -1411,12 +1436,14 @@ export async function handleChat(
         ? companionMaxTokens(companion)
         : Math.min(Math.max(1, body.max_tokens || 1024), MAX_TOKENS_CAP)
       const stream = body.stream === true
-      // Explain, Define, Simplify, define_sense and quiz_check go to the
-      // smaller model, which takes no effort setting.
+      // Explain, Define, Simplify and define_sense go to the smaller model at
+      // effort low with thinking off (COMPANION_LOOKUP_EFFORT).
       // The PDF reader's margin sends both models an explicit effort (marginRoutes.ts).
+      // Every request names its effort: the models' default is medium (1 Jan 2027).
       const lookup = Boolean(companion && COMPANION_LOOKUP_INTENTS.has(companion.intent))
       const model = marginRoute ? marginRoute.model : companion ? companionModelFor(companion.intent) : CHAT_MODEL
-      const effort = marginRoute ? marginRoute.effort : lookup ? null : companion ? COMPANION_INTENT_EFFORT[companion.intent] : parseCompanionEffort(body.effort)
+      const effort = marginRoute ? marginRoute.effort : lookup ? COMPANION_LOOKUP_EFFORT : companion ? COMPANION_INTENT_EFFORT[companion.intent] : parseCompanionEffort(body.effort) ?? COMPANION_EFFORT_TYPED
+      const thinking: MarginThinking | undefined = marginRoute ? marginRoute.thinking : lookup ? COMPANION_LOOKUP_THINKING : undefined
 
       // Validate message structure and truncate per-message to the cap.
       // Long histories accumulate over a session; rather than reject the whole
@@ -1573,7 +1600,7 @@ export async function handleChat(
       const response = await fetchAnthropic(apiKey, {
         model,
         max_tokens: maxTokens,
-        ...thinkingConfig(marginRoute?.thinking),
+        ...thinkingConfig(thinking),
         ...(searchPrefix ? { tools: [SOURCE_SEARCH_TOOL], tool_choice: { type: 'none' } } : {}),
         system,
         messages: safeMessages,
