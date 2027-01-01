@@ -378,7 +378,7 @@ index f9a77cb4de..6ff07bdd39 100644
      x.save(); x.translate(left, foot); x.scale(by, by); write(text, 0, 0); x.restore()
    }
 diff --git a/app/src/lab/newReader/core/NrFoot.tsx b/app/src/lab/newReader/core/NrFoot.tsx
-index e8bcb79809..646b2709c0 100644
+index e8bcb79809..71b094d153 100644
 --- a/app/src/lab/newReader/core/NrFoot.tsx
 +++ b/app/src/lab/newReader/core/NrFoot.tsx
 @@ -6,10 +6,13 @@
@@ -410,7 +410,7 @@ index e8bcb79809..646b2709c0 100644
    const lastNumeral = useRef('')
    if (fresh) lastNumeral.current = numeral
 -  const compact = phone && !detail
-+  const sheet = usePhoneSheet() && phone, compact = phone && !detail && !sheet
++  const sheet = !!usePhoneSheet() && phone, compact = phone && !detail && !sheet
 +  // What the empty page does not say by itself, once: how the bar comes back.
 +  const [tell, setTell] = useState(false)
 +  useEffect(() => {
@@ -437,42 +437,50 @@ index e8bcb79809..646b2709c0 100644
  
 diff --git a/app/src/lab/newReader/core/phoneSheet.ts b/app/src/lab/newReader/core/phoneSheet.ts
 new file mode 100644
-index 0000000000..161a762f09
+index 0000000000..f8eb0d4172
 --- /dev/null
 +++ b/app/src/lab/newReader/core/phoneSheet.ts
-@@ -0,0 +1,32 @@
+@@ -0,0 +1,40 @@
 +/**
 + * The phone's page as one sheet of paper (proposal, 1 Jan 2027; docs/design/phone-page-2027-01-01). Off unless asked for:
-+ * `?sheet=1` turns it on for this device and `?sheet=0` off. What changes: the paper's stock and light (realism/phoneSheet.css),
++ * `?sheet=foot` or `?sheet=top` turns it on for this device (where its pills stand) and `?sheet=0` off. What changes: the paper's stock and light (realism/phoneSheet.css),
 + * the page under the finger bends instead of folding flat (audio/pageCurl.ts), and the quiet bar and the page number leave
-+ * the screen. A tap in the middle, or on the top edge, brings them back, as it always has.
++ * the screen. Asked for, by a tap in the margin, the bar comes as the 3D book's pills of glass, and a menu is its pill opened out.
 + */
 +import { useSyncExternalStore } from 'react'
 +
 +const KEY = 'tinct:phone-sheet'
-+let on: boolean | null = null
++/** Where the pills stand when they are asked for; false: today's page. */
++export type PhoneSheet = false | 'foot' | 'top'
++const of = (value: unknown): PhoneSheet => value === 'top' ? 'top' : value === 'foot' || value === '1' || value === true ? 'foot' : false
++let on: PhoneSheet | null = null
 +const told = new Set<() => void>()
++function show(value: PhoneSheet) {
++  on = value
++  if (value) document.documentElement.setAttribute('data-nr-sheet', value)
++  else document.documentElement.removeAttribute('data-nr-sheet')
++}
 +
-+export function phoneSheetOn(): boolean {
++export function phoneSheet(): PhoneSheet {
 +  if (on !== null) return on
 +  if (typeof window === 'undefined') return false
-+  const asked = new URLSearchParams(window.location.search).get('sheet')
++  let asked = new URLSearchParams(window.location.search).get('sheet')
 +  try {
-+    if (asked === '1' || asked === '0') localStorage.setItem(KEY, asked)
-+    on = asked ? asked === '1' : localStorage.getItem(KEY) === '1'
-+  } catch { on = asked === '1' }
-+  document.documentElement.toggleAttribute('data-nr-sheet', on)
-+  return on
++    if (asked !== null) localStorage.setItem(KEY, asked)
++    else asked = localStorage.getItem(KEY)
++  } catch { /* this visit only */ }
++  show(of(asked))
++  return on!
 +}
++export const phoneSheetOn = () => !!phoneSheet()
 +/** Changes it in place: the reader keeps its page. */
-+export function setPhoneSheet(value: boolean) {
-+  on = value
-+  try { localStorage.setItem(KEY, value ? '1' : '0') } catch { /* this visit only */ }
-+  document.documentElement.toggleAttribute('data-nr-sheet', value)
++export function setPhoneSheet(value: unknown) {
++  show(of(value))
++  try { localStorage.setItem(KEY, on || '0') } catch { /* this visit only */ }
 +  for (const tell of told) tell()
 +}
-+export const usePhoneSheet = () => useSyncExternalStore(tell => { told.add(tell); return () => { told.delete(tell) } }, phoneSheetOn, () => false)
-+if (typeof window !== 'undefined') window.addEventListener('nr-phone-sheet', event => setPhoneSheet(!!(event as CustomEvent<boolean>).detail))
++export const usePhoneSheet = () => useSyncExternalStore(tell => { told.add(tell); return () => { told.delete(tell) } }, phoneSheet, () => false as const)
++if (typeof window !== 'undefined') window.addEventListener('nr-phone-sheet', event => setPhoneSheet((event as CustomEvent).detail))
 diff --git a/app/src/lab/newReader/newReaderStyles.ts b/app/src/lab/newReader/newReaderStyles.ts
 index bcbf9b1bac..32e11c53d2 100644
 --- a/app/src/lab/newReader/newReaderStyles.ts
@@ -809,10 +817,10 @@ HcmV?d00001
 
 diff --git a/app/src/lab/newReader/realism/phoneSheet.css b/app/src/lab/newReader/realism/phoneSheet.css
 new file mode 100644
-index 0000000000..40436994f0
+index 0000000000..1eb1ddb75a
 --- /dev/null
 +++ b/app/src/lab/newReader/realism/phoneSheet.css
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,124 @@
 +/* The phone's page as one sheet of paper (core/phoneSheet.ts): only under html[data-nr-sheet]. */
 +
 +/* One fine stock, lit from the upper left, multiplied over the theme's own colour. White is paper white, not screen white. */
@@ -846,12 +854,76 @@ index 0000000000..40436994f0
 +  background: radial-gradient(150% 110% at 18% 8%, rgba(0,0,0,0) 50%, rgba(0,0,0,.16) 100%);
 +}
 +
-+/* The bar lies on the page, with no ground of its own to show as a band; while reading, it is not there. */
-+html[data-nr-sheet][data-new-reader="1"]:not([data-nr-open]) .lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-layout][data-nr-layout][data-nr-layout] > .nr-header.is-phone { background: none; }
-+html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.is-phone :is(.nr-header-line, .nr-header-icons),
++/* ── The pills ──────────────────────────────────────────────────────────────────────────────────────────────
++   While reading there is no bar. Asked for, it comes as the 3D book's two pieces of glass (book3d/book3d.css): where you
++   are, and what you can do. They stand in the page's own margin, at the foot under the thumb or at the top, and cover no line. */
++html[data-nr-sheet] { --nr-ps-pill: 40px; --nr-ps-in: 14px; --nr-ps-y: calc(var(--nr-safe-top, 0px) + 6px); --nr-ps-shift: -8px; }
++html[data-nr-sheet="foot"] { --nr-ps-y: calc(var(--lab-vvh, 100svh) - 53px - var(--nr-ps-over, 0px)); --nr-ps-shift: 8px; }
++html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] {
++  --nr-ps-glass: rgb(250 245 234 / 76%);
++  --nr-ps-menu: rgb(250 246 237 / 92%);
++  --nr-ps-edge: 0 0 0 .5px rgb(60 40 10 / 20%), 0 6px 20px rgb(60 40 10 / 17%), inset 0 .5px 0 rgb(255 255 255 / 70%);
++}
++html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"][data-theme="dark"] {
++  --nr-ps-glass: color-mix(in srgb, #3a3a39 78%, transparent); --nr-ps-menu: color-mix(in srgb, #323231 93%, transparent);
++  --nr-ps-edge: 0 0 0 .5px rgb(255 255 255 / 13%), 0 6px 20px rgb(0 0 0 / 42%);
++}
++html[data-nr-sheet][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"][data-nr-layout][data-nr-layout] > .nr-header.nr-header.is-phone {
++  position: fixed; top: var(--nr-ps-y); left: 0; right: 0; height: var(--nr-ps-pill); padding: 0 var(--nr-ps-in); gap: 10px;
++  background: none !important; box-shadow: none !important; zoom: 1;
++}
++html[data-nr-sheet][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.nr-header.is-phone :is(.nr-header-line, .nr-header-icons) {
++  position: relative; right: auto; box-sizing: border-box; display: flex; align-items: center; height: var(--nr-ps-pill); border-radius: 21px; opacity: 1; visibility: visible; translate: 0 0;
++  background: var(--nr-ps-glass); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--nr-ps-edge);
++  transition: opacity .2s ease, translate .26s cubic-bezier(.2,.8,.2,1);
++}
++html[data-nr-sheet][data-new-reader="1"] .lab.lab[data-new-reader="1"] .nr-header.nr-header.is-phone .nr-header-line { flex: 0 1 auto; padding: 0 6px 0 18px; }
++html[data-nr-sheet][data-new-reader="1"] .lab.lab[data-new-reader="1"] .nr-header.nr-header.is-phone .nr-header-icons { flex: none; margin-left: auto; padding: 0 22px; gap: 30px; }
++html[data-nr-sheet][data-new-reader="1"] .lab.lab[data-new-reader="1"] .nr-header.nr-header.is-phone .nr-header-pill { margin-right: 0; padding-right: 12px; background: none; }
++html[data-nr-sheet][data-new-reader="1"] .lab.lab[data-new-reader="1"] .nr-header.nr-header.is-phone .nr-pill-chevron { opacity: 1; }
++html[data-nr-sheet][data-new-reader="1"]:not([data-nr-open]) .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.nr-header.is-phone.is-quiet :is(.nr-header-line, .nr-header-icons) { opacity: 0; translate: 0 var(--nr-ps-shift); pointer-events: none; }
++
++/* While the voice reads, its player has the foot: the pills stand above it. Away, they leave the lines there to the finger. */
++html[data-nr-sheet="foot"]:has(.nr-ribbon) { --nr-ps-over: 54px; }
++html[data-nr-sheet="foot"][data-new-reader="1"]:has(.nr-ribbon) .lab.lab[data-new-reader="1"][data-nr-layout="phone"] > .nr-header.nr-header.is-phone.is-quiet { pointer-events: none; }
++
++/* What opens from a pill is that pill opened out: it widens to the menu's width, the other steps aside, and the menu comes
++   from its edge, one piece of glass. Nothing dims the page. */
++html[data-nr-sheet][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-scrim:is(.is-drop, .is-sheet, .is-audio, .is-edition) { background: transparent; }
++html[data-nr-sheet][data-new-reader="1"] .nr-scrim.is-drop { top: 0; }
++html[data-nr-sheet][data-new-reader="1"] { --nr-tm-phone-w: 244px; }
++html[data-nr-sheet][data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.nr-header.is-phone :is(.nr-header-line, .nr-header-icons) { background: var(--nr-ps-menu); }
++html[data-nr-sheet][data-new-reader="1"][data-nr-open~="drop"]:not([data-nr-open~="full"]) .lab.lab[data-new-reader="1"] .nr-header.nr-header.is-phone .nr-header-icons { width: var(--nr-tm-phone-w); justify-content: flex-end; animation: nr-ps-wide-t .26s cubic-bezier(.2,.8,.2,1); }
++html[data-nr-sheet][data-new-reader="1"][data-nr-open~="drop"]:not([data-nr-open~="full"]) .lab.lab[data-new-reader="1"] .nr-header.nr-header.is-phone .nr-header-line,
++html[data-nr-sheet][data-new-reader="1"][data-nr-open~="full"] .lab.lab[data-new-reader="1"] .nr-header.nr-header.is-phone .nr-header-icons { position: absolute; opacity: 0; pointer-events: none; }
++html[data-nr-sheet][data-new-reader="1"][data-nr-open~="full"] .lab.lab[data-new-reader="1"] .nr-header.nr-header.is-phone .nr-header-icons { right: var(--nr-ps-in); }
++html[data-nr-sheet][data-new-reader="1"][data-nr-open~="full"] .lab.lab[data-new-reader="1"] .nr-header.nr-header.is-phone .nr-header-line { flex: 1 1 auto; }
++@keyframes nr-ps-wide-t { from { width: 110px } }
++html[data-nr-sheet][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-panel.nr-panel.is-drop {
++  --nr-panel: transparent; box-sizing: border-box; left: auto; right: var(--nr-ps-in); width: var(--nr-tm-phone-w); top: calc(var(--nr-ps-y) + var(--nr-ps-pill)); bottom: auto; border: 0; background: var(--nr-ps-menu);
++  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: var(--nr-ps-edge); border-radius: 0 0 21px 21px;
++  clip-path: inset(0 -30px -40px); animation: nr-ps-open .26s cubic-bezier(.2,.8,.2,1);
++}
++html[data-nr-sheet][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-panel.nr-panel.is-drop.is-full { left: var(--nr-ps-in); width: auto; bottom: 26px; overflow: hidden; }
++html[data-nr-sheet][data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.nr-header.is-phone :is(.nr-header-line, .nr-header-icons) { border-radius: 21px 21px 0 0; clip-path: inset(-30px -30px 0); }
++html[data-nr-sheet][data-new-reader="1"] .nr-panel.is-drop > .nr-panel-join { display: none; }
++@keyframes nr-ps-open { from { clip-path: inset(0 -30px 100%); opacity: .4 } }
++/* At the foot the menu grows upwards from its pill. */
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-panel.nr-panel.is-drop { top: auto; bottom: calc(100% - var(--nr-ps-y)); bottom: calc(100lvh - var(--nr-ps-y)); border-radius: 21px 21px 0 0; clip-path: inset(-40px -30px 0); animation-name: nr-ps-rise; }
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-panel.nr-panel.is-drop.is-full { top: calc(var(--nr-safe-top, 0px) + 40px); }
++html[data-nr-sheet="foot"][data-new-reader="1"][data-nr-open~="drop"] .lab.lab[data-new-reader="1"] .nr-header.nr-header.is-phone :is(.nr-header-line, .nr-header-icons) { border-radius: 0 0 21px 21px; clip-path: inset(0 -30px -30px); }
++@keyframes nr-ps-rise { from { clip-path: inset(100% -30px 0); opacity: .4 } }
++/* A settings card stands free, of the same glass, with the page in view: what you change, you see. */
++html[data-nr-sheet][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-panel.nr-panel.is-phone.is-sheet:not([data-nr-keyboard]) {
++  left: 10px; right: 10px; bottom: 14px; max-height: 58vh; border-radius: 24px; padding-bottom: 12px; background: var(--nr-ps-menu);
++  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: var(--nr-ps-edge);
++}
++
++/* The page number comes and goes with them. */
 +html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone > .nr-progress { transition: opacity 220ms ease, visibility 0s linear 0s; }
-+html[data-nr-sheet][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.is-phone.is-quiet .nr-header-line { opacity: 0; transition: opacity 320ms ease; }
 +html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone.is-away > .nr-progress { opacity: 0; visibility: hidden; transition: opacity 320ms ease, visibility 0s linear 320ms; }
++/* The pills at the foot, it stands in the top margin. */
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone:not(.is-away):has(> .nr-progress) { top: calc(var(--nr-safe-top, 0px) + 13px); }
 +/* With the bar, the foot says where you are: the page number's own words, and how far in as a line. */
 +html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone .nr-foot-way {
 +  position: absolute; left: 50%; top: 25px; width: 132px; height: 2px; margin-left: -66px; border-radius: 1px; overflow: hidden;
@@ -866,8 +938,10 @@ index 0000000000..40436994f0
 +/* The bending page (audio/pageCurl.ts). */
 +html[data-nr-sheet] .nr-curl { position: absolute; inset: 0; width: 100%; height: 100%; }
 +html[data-nr-sheet] .nr-curl-press { position: absolute; inset: 0; opacity: 0; }
-+@media (prefers-reduced-motion: reduce) { html[data-nr-sheet] .lab .nr-header.is-phone :is(.nr-header-line, .nr-header-icons), html[data-nr-sheet] .lab .nr-foot.is-phone > .nr-progress { transition: none !important; } }
++@media (prefers-reduced-motion: reduce) { html[data-nr-sheet] .lab.lab .nr-header.is-phone :is(.nr-header-line, .nr-header-icons), html[data-nr-sheet] .lab.lab .nr-foot.is-phone > .nr-progress, html[data-nr-sheet] .lab.lab .nr-panel.is-drop { transition: none !important; animation: none !important; } }
 +
 +/* At night a page being turned keeps the colour of the page it copies: production's rule for its words misses the copies,
 +   and they went brown under the finger and grey again when the page lay. */
 +html[data-nr-sheet] .lab[data-new-reader="1"][data-theme="dark"] .nr-slide-page .lab-hearing-line :is(.lab-hearing-word, .lab-word-fragment) { color: inherit; }
++/* The narrowest phones: the contents' head keeps its cross inside the glass. */
++@media (max-width: 345px) { html[data-nr-sheet][data-new-reader="1"] .lab.lab[data-new-reader="1"] .nr-panel.is-drop.is-full .nr-c.is-phone .nr-c-switch:not(.is-search) { gap: 10px; padding: 0 4px 0 20px; } }
