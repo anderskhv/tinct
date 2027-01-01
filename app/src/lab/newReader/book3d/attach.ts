@@ -116,10 +116,17 @@ function lieDown() {
     const parent = card.offsetParent, fixed = getComputedStyle(card).position === 'fixed'
     if (parent && !fixed && !home_.has(parent)) home_.set(parent, parent.getBoundingClientRect())
     const home = fixed || !parent ? null : home_.get(parent)!, x = card.offsetLeft + (home?.left ?? 0), y = card.offsetTop + (home?.top ?? 0)
-    const u = Math.min(card.offsetWidth, Math.max(0, parseFloat(card.style.getPropertyValue('--nr-arrow-x')) || card.offsetWidth / 2)), v = card.matches('.is-above, [data-side="above"]') ? card.offsetHeight : 0
+    // A note's card hangs by its pointer's tip on the note's icon (NrNoteCard: its transform origin), not by the arrow's
+    // foot, which stops short of the icon and is held off the card's corners (item 8): the card turns about the icon.
+    const tip = tipOf(card)
+    const u = tip ? tip[0] : Math.min(card.offsetWidth, Math.max(0, parseFloat(card.style.getPropertyValue('--nr-arrow-x')) || card.offsetWidth / 2)), v = tip ? tip[1] : card.matches('.is-above, [data-side="above"]') ? card.offsetHeight : 0
     const sd: Side = x + u < innerWidth / 2 ? 0 : 1
     if (!glasses[sd]) continue
-    const [X, Y] = onPage(glasses[sd], x + u, y + v), was = pins.get(card)
+    let [X, Y] = onPage(glasses[sd], x + u, y + v)
+    // Where the print has the icon (signsOf), so that the icon drawn, the one pressed and the tip are one spot.
+    const icon = tip ? iconSpot(card, sd, X, Y) : null
+    if (icon) [X, Y] = icon
+    const was = pins.get(card)
     // Placed again beside its words where they are now seen, it is still at the same spot of the page.
     const pin = leans && was && Math.hypot(was.X - X, was.Y - Y) < 60 ? was : { X, Y, sd }
     pins.set(card, pin)
@@ -129,6 +136,26 @@ function lieDown() {
     const m = times([1, 0, -x, 0, 1, -y, 0, 0, 1], times(plane(glasses[pin.sd]), times(inverse(flat_), [1, 0, bx, 0, 1, by, 0, 0, 1]))).map((n, _i, all) => n / all[8])
     card.style.setProperty('--nr-b3-lies', `matrix3d(${[m[0], m[3], 0, m[6], m[1], m[4], 0, m[7], 0, 0, 1, 0, m[2], m[5], 0, 1].map(n => +n.toFixed(8)).join()})`); card.dataset.nrB3Lies = ''
   }
+}
+/** The tip of a note card's pointer, in the card's own pixels: its transform origin (NrNoteCard), or none. */
+function tipOf(card: HTMLElement): [number, number] | null {
+  if (!card.matches('.nr-note-card')) return null
+  const m = card.style.transformOrigin.match(/^(-?[\d.]+)px (?:(-?[\d.]+)px|calc\(100% \+ (-?[\d.]+)px\))$/)
+  if (!m) return null
+  return [Number(m[1]), m[2] !== undefined ? Number(m[2]) : card.offsetHeight + Number(m[3])]
+}
+/** The page spot the print gives the note's icon nearest (X, Y) on this side, if one is within reach. */
+function iconSpot(card: HTMLElement, sd: Side, X: number, Y: number): [number, number] | null {
+  const id = card.dataset.anchor
+  if (!id) return null
+  let best: [number, number] | null = null, near = 40
+  for (const el of document.querySelectorAll<HTMLElement>(`.nr-margin-numbers > .nr-margin-number[data-kind="note"][data-anchor="${CSS.escape(id)}"].is-${NAMES[sd]}`)) {
+    const spot = spots.get(`${el.dataset.anchor}:${el.dataset.part}`)
+    if (!spot) continue
+    const d = Math.hypot(spot.x - X, spot.y - Y)
+    if (d < near) { near = d; best = [spot.x, spot.y] }
+  }
+  return best
 }
 /** A view as a plane's own matrix, row by row. */
 const plane = (m: number[]) => [m[0], m[4], m[12], m[1], m[5], m[13], m[3], m[7], m[15]]
