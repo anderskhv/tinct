@@ -41,6 +41,15 @@ notes, opening and finish.
 - **Sideways is left as it is.** Two pages are ruled out (too little space) and one wide page is less important (Anders, 1 January 2027).
   So a phone in Book still changes to Scroll when it is turned.
 
+## Light, and the pills on scrolling up (round 6)
+- Appearance has **Light** under Theme: Plain (the default), Window, Evening lamp, the 3D book's two lights by their names there.
+  `?light=plain|window|lamp`, kept on the device (`tinct:phone-light`), only with the sheet on, and not in e-ink. One still layer
+  (`realism/phoneLight.css` on the sheet's own `.lab::after`): pages turn and scroll under it, nothing is drawn anew. It has a night of its own.
+  No room, table or book edges, and no tilting the phone for the light.
+- In Scroll the pills also come when the reader scrolls back up some four lines (112 px), or reaches the book's start; a few pixels to
+  reread a line do not bring them. Reading on sends them away. Jumps, the voice's own scrolling and chapters growing above do not count.
+- "Light" and its three names are English only so far, as they are in the 3D book.
+
 ## Found in this round
 - The pills round had broken a reader's own PDF on an upright phone: the curl's code was loaded for everyone. It now comes only with the sheet
   on. Eight tests in `sharedReader/pdf` caught it; the earlier round had not run them.
