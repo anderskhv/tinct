@@ -36,6 +36,9 @@ import { presentationLineRanges, isVerseSet, verseLineStarts, verseSpeakerEnd, i
 import { verseWordText } from './labVerseWord'
 import { labLongPressCancelledByMove, labLongPressMs, labNativeSelectionBlocksTurn, labPassageBlocksNativeTouch, labSelectionEdgeArmedAt, labSelectionEdgeDirection, labSwipeTurnDirection, labTapPageDirection, labTapTurnAllowed, labTextEntryFocused, type LabPageTurnDirection, type LabTapTurnZones } from './labChrome'
 
+/** How long a clicked word waits for a second click in the 3D book before it is looked up. */
+const WORD_WAIT_MS = 50
+
 /** Drag-to-select page turns: the strip at the top and bottom of the page
  *  that turns it, and how long the finger rests there first. 24px / 700ms
  *  was hard to reach on a full-width line (2026-09-19 phone QA). */
@@ -1416,8 +1419,10 @@ export function LabPassage({
         else {
           const { clientX, clientY } = event
           const look = () => onSelectRange(range, clientX, clientY, drag.comparison ? 'compare' : undefined, phone ? 'word' : 'lookup')
-          // With the 3D book a word waits a moment for a second click, so that taking the paragraph asks for no definition.
-          if (drag.pointerType === 'mouse' && book3dUp()) { if (!nrMarking?.nrTakeDismissClick()) lookRef.current = window.setTimeout(look, 260) }
+          // With the 3D book a word waits a moment for a second click, so that taking the paragraph asks for no definition:
+          // 50 ms (Anders, 1 Jan 2027: 260 ms made every word feel slow). A second click after that takes the paragraph in
+          // place of the word (widerRef).
+          if (drag.pointerType === 'mouse' && book3dUp()) { if (!nrMarking?.nrTakeDismissClick()) lookRef.current = window.setTimeout(look, WORD_WAIT_MS) }
           else look()
         }
       }

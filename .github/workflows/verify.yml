@@ -599,6 +599,12 @@ jobs:
       - name: The phone's page turns land on exact pages (7.1c)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-exact-turns.mjs
+      # Owner videos, 1 Jan 2027, with the 3D book on: highlights blinked, a turn "sat firm and then started to move",
+      # one swipe turned two or three pages. No print while a highlight is dragged, one when it is saved, none before
+      # the leaf lifts, and one leaf for one swipe and its glide.
+      - name: The 3D book prints no page while a highlight is dragged, and one swipe turns one leaf
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-new-reader-book3d-speed.mjs
       # Owner, 11 Dec 2026, iPhone Safari: "the last lines appearing and disappearing"; "bottom should be same color as
       # the rest". Safari's 100vh (the large viewport) taller than the window: pages fit the window, the slide shows the
       # page that stays, nothing under the page is another shade.

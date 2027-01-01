@@ -57,16 +57,25 @@ export function careSeed(highlightId: string, fragmentIndex: number): number {
   return careHash(highlightId + fragmentIndex)
 }
 
-let strokeId = 0
+/**
+ * The ids of one stroke's filter and gradients. They are the same every time the same stroke is drawn, so an unchanged
+ * highlight gives the same markup (the 3D book prints a page by its markup, book3d/print.ts: a new id on every paint
+ * was a new picture, printed without its stroke first, and the highlights blinked, owner video 1 Jan 2027). `key`
+ * names the stroke in the document (the reader's own: passage, highlight and fragment), so ids stay unique there;
+ * without one, the stroke's own values do.
+ */
+export function careStrokeId(key: string): string {
+  return 'tch' + careHash(key).toString(36) + '-' + key.length.toString(36)
+}
 
 /**
  * One stroke, drawn at true size w × h: the handoff's `stroke()`. `first` is the highlight's first fragment (the tip
  * lands there), `last` its last (the tip lifts there). The SVG is (w + 16) × (h + 4), origin at (−8, −2). Without
  * `hug` (the public reader) every value is as before. In the new reader, true hugs the selection to its words and
- * 'saved' also draws the softer, pressure-sensitive pass for a saved highlight.
+ * 'saved' also draws the softer, pressure-sensitive pass for a saved highlight. `key`: see careStrokeId.
  */
-export function careStroke(w: number, h: number, ink: CareInk, seed: number, first: boolean, last: boolean, hug: boolean | 'saved' = false): string {
-  const r = careRnd(seed), j = (n: number) => (r() - 0.5) * n, id = 'tch' + (strokeId++)
+export function careStroke(w: number, h: number, ink: CareInk, seed: number, first: boolean, last: boolean, hug: boolean | 'saved' = false, key?: string): string {
+  const r = careRnd(seed), j = (n: number) => (r() - 0.5) * n, id = careStrokeId(key ?? [seed, w, h, ink.rgb, ink.a, first, last, hug].join('|'))
   // Saved marks use the same individually seeded chisel ends with a more pronounced slant and less bow.
   // The ends (Anders, 1 Dec 2026; the handoff cut both ends straight at one slant, min(0.26 h, 8)). Each end leans its
   // own way and by its own amount: back, upright or forward (from −0.12 h to +0.2 h), never more than 15% of the
