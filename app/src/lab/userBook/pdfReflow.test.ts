@@ -214,6 +214,10 @@ describe('Registered books are untouched', () => {
     const source = (pattern: RegExp) => files.filter(path => pattern.test(readFileSync(path, 'utf8')))
       .map(path => path.slice(SRC.length).replace(/^\//, '')).sort()
     expect(source(/js\/pdf-text\.js\?v=|\bconvertPdf\(|import\('\.\/pdfEdition'\)/)).toEqual([
+      // The reader's own PDF converted in a worker (1 Jan 2027): the client and the worker's side of convertPdf, the
+      // same conversion off the main thread, started only from userBookStore.ts.
+      'lab/userBook/pdfConvertClient.ts',
+      'lab/userBook/pdfConvertProtocol.ts',
       'lab/userBook/pdfEdition.ts',
       // The fidelity corpus (31 Dec 2026): public-domain and CC PDFs converted in its own test and script, never by the app.
       'lab/userBook/pdfFidelityCorpus.ts',
@@ -227,6 +231,8 @@ describe('Registered books are untouched', () => {
       'lab/sharedReader/pdf/pdfOriginalFigures.ts',
       // Print draws the file's own pages for the browser's print window; never conversion.
       'lab/sharedReader/pdf/pdfPrint.ts',
+      // The main thread's drawing (crops, drop caps) for a conversion in the worker (1 Jan 2027).
+      'lab/userBook/pdfConvertClient.ts',
       'lab/userBook/pdfEdition.ts', 'lab/userBook/usePdfOriginalServices.ts',
       // A scan's page images drawn for the account to recognise (scanRecognition.ts, 3 Nov 2026): the raw page
       // engine only, never conversion.

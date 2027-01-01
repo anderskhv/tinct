@@ -452,7 +452,11 @@ for (const newReader of [false, true]) {
       ok(`${label}: the button is whole on the screen and tall enough to press`, box.height >= 44 && box.x >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height, box)
       const under = size === 'upright' && (await page.locator('.nr-pdf-rotate').boundingBox()).y
       await page.waitForFunction(() => window.TinctPdfText)
-      await page.evaluate(() => { const text = window.TinctPdfText, convert = text.convert
+      // The stand-in converter below is this page's: a conversion runs in a worker (pdfConvertClient.ts), so until Try
+      // again the worker is refused and the book converts on the main thread, as it does when a worker cannot start.
+      await page.evaluate(() => { const text = window.TinctPdfText, convert = text.convert, Real = window.Worker
+        window.__Worker = Real
+        window.Worker = class extends Real { constructor(url, options) { if (String(url).includes('pdfConvert')) throw new Error('fixture: no worker'); super(url, options) } }
         text.convert = (pdf, options) => window.__let ? convert(pdf, options) : new Promise((_, no) => { window.__no = no; options.onProgress?.(2, 3) }) })
       await button('Convert to Tinct typeset').tap()
       await page.getByTestId('nr-pdf-converting').filter({ hasText: 'Converting page 2 of 3' }).waitFor(); await page.waitForTimeout(400); await shot('2-converting')
@@ -461,8 +465,11 @@ for (const newReader of [false, true]) {
       await page.evaluate(() => window.__no(new Error('fixture')))
       await button('Try again').waitFor(); await page.waitForTimeout(400); await shot('3-failed')
       ok(`${label}: a failure is told in place`, await page.getByText('This PDF could not be converted.').first().isVisible() && await page.locator('[data-pdf-original="true"]').count() === 1)
-      await page.evaluate(() => { window.__let = true }); await button('Try again').tap()
+      // Which way it converted (pdfConvertClient.ts measures it), kept in the tab: the book opens in a new document.
+      await page.evaluate(() => new PerformanceObserver(list => { for (const entry of list.getEntries()) if (entry.name.startsWith('tinct:own-convert:pdf-')) sessionStorage.setItem('pdf-play-converted', (sessionStorage.getItem('pdf-play-converted') ?? '') + entry.name + ' ') }).observe({ type: 'measure' }))
+      await page.evaluate(() => { window.__let = true; window.Worker = window.__Worker }); await button('Try again').tap()
       ok(`${label}: Try again opens the Tinct book`, await page.waitForFunction(() => !document.querySelector('[data-pdf-original="true"]') && document.querySelectorAll('[data-testid="lab-word"]').length > 20, null, { timeout: 30000 }).then(() => true, () => false))
+      ok(`${label}: and converts it in the worker`, await page.evaluate(() => sessionStorage.getItem('pdf-play-converted')).then(made => made === 'tinct:own-convert:pdf-worker ' || made))
       await page.waitForTimeout(1200)
     })
   }

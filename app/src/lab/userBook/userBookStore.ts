@@ -364,11 +364,35 @@ async function recordFromAccount(key: string, owner: string, hex: string, previo
 const CONVERT_FAILED = 'This file could not be opened as an EPUB. Choose another file.'
 type Converted = { edition: UserBookEdition; images: Map<string, UserBookImage> } | { error: unknown }
 
-async function convertRecord(record: UserBookRecord, rules: number): Promise<Converted> {
+/**
+ * A yield to the page once this slice of work has run SLICE_MS: an EPUB's documents are read with the browser's
+ * DOMParser, which a worker does not have, so the conversion stays on the main thread in slices between documents
+ * and pictures, the page painting and answering the reader between them (WebKit drew nothing for 1.65 s while War
+ * and Peace converted; now its longest frame is about 270 ms). 40 ms, not less: 12 ms slices made WebKit take 2.4
+ * times as long, each yield costing it about a frame. A message, not a timer: a hidden tab's timers are slowed to a
+ * second or more, and the book would take minutes.
+ */
+export const SLICE_MS = 40
+export function slicedPace(now: () => number = () => performance.now()): () => Promise<void> {
+  let since = now()
+  return async () => {
+    if (now() - since < SLICE_MS) return
+    const scheduler = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler
+    if (typeof scheduler?.yield === 'function') await scheduler.yield()
+    else if (typeof MessageChannel === 'function') await new Promise<void>(resolve => { const channel = new MessageChannel(); channel.port1.onmessage = () => { channel.port1.close(); resolve() }; channel.port2.postMessage(null) })
+    else await new Promise<void>(resolve => setTimeout(resolve, 0))
+    since = now()
+  }
+}
+
+async function convertRecord(record: UserBookRecord, rules: number, onProgress?: (progress: PdfConversionProgress) => void): Promise<Converted> {
   try {
     // The converter loads only for a book not converted on this device yet.
     const { convertEpub } = await import('./epubEdition')
-    const converted = await convertEpub(new Uint8Array(record.bytes!), { fallbackTitle: String(record.title || record.name || '').replace(/\.epub$/i, ''), rules })
+    const start = performance.now()
+    const converted = await convertEpub(new Uint8Array(record.bytes!), { fallbackTitle: String(record.title || record.name || '').replace(/\.epub$/i, ''), rules, pace: slicedPace(), ...(onProgress ? { onProgress } : {}) })
+    // A performance measure (as pdf-text.js's stages): how long the conversion took, for the browser checks.
+    try { performance.measure('tinct:own-convert:epub', { start }) } catch { /* no User Timing */ }
     return { edition: converted.edition, images: converted.images }
   } catch (error) {
     return { error }
@@ -442,14 +466,14 @@ export async function openUserBook(hex: string, options: { onProgress?: (progres
     edition = null
   }
   if (!edition) {
-    let converted = await convertRecord(record, rules)
+    let converted = await convertRecord(record, rules, options.onProgress)
     // The copy on this device is damaged (no longer an EPUB): the account's copy replaces it.
     // A file refused for what it is (DRM, an unsupported kind) is the same file in the account.
     if ('error' in converted && !fromAccount && !['drm', 'unsupported'].includes(refusalCode(converted) ?? '')) {
       const downloaded = await recordFromAccount(key, owner, hex, record, account)
       if (downloaded && downloaded !== 'pdf') {
         record = downloaded
-        converted = await convertRecord(record, rules)
+        converted = await convertRecord(record, rules, options.onProgress)
       }
     }
     if ('error' in converted) {
@@ -511,7 +535,8 @@ const PAGES_ONLY_MESSAGE = ''
 export type OcrEditionLoader = (hex: string) => Promise<UserBookEdition | null>
 const loadOcrEdition: OcrEditionLoader = async hex => fetchOcrEdition(hex, await ownBookToken())
 export type PdfConverter = (bytes: ArrayBuffer, options: { rules?: number; onProgress?: (progress: PdfConversionProgress) => void; fileName?: string; stored?: unknown; phoneKind?: { primer: (kinds: readonly string[]) => string | null }; labels?: LayoutLabeller | null }) => Promise<ConvertedPdf>
-const convertPdfBytes: PdfConverter = async (bytes, options) => (await import('./pdfEdition')).convertPdf(bytes, options)
+// In a worker, the main thread left free to draw and answer the reader (pdfConvertClient.ts; the main thread when it cannot).
+const convertPdfBytes: PdfConverter = async (bytes, options) => (await import('./pdfConvertClient')).convertPdfOffMain(bytes, options)
 
 /**
  * A PDF this device keeps, as its Tinct text: the stored conversion when it is
