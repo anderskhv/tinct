@@ -169,15 +169,15 @@
   if (told('finger', '') === '1') {
     Object.defineProperty(PointerEvent.prototype, 'pointerType', { configurable: true, get: function () { return 'touch' } })
     document.addEventListener('dragstart', function (e) { e.preventDefault() }, true)
-    document.addEventListener('DOMContentLoaded', function () { var c = document.createElement('style'); c.textContent = '.lab-page-turn,.lab-page-turn-btn{display:none!important}.lab-passage,.lab-passage *{user-select:none;-webkit-user-select:none}'; document.head.append(c) })
+    document.addEventListener('DOMContentLoaded', function () { var c = document.createElement('style'); c.textContent = '.lab-page-turn-btn{display:none!important}.lab-passage,.lab-passage *{user-select:none;-webkit-user-select:none}'; document.head.append(c) })
   }
   document.addEventListener('DOMContentLoaded', function () {
     if (shelf) showShelf()
     if (told('swap', '') !== '1') return
     var b = document.createElement('div')
     b.id = 'try-swap'; b.setAttribute('role', 'radiogroup'); b.setAttribute('aria-label', 'Which page')
-    b.innerHTML = '<button type="button" role="radio">Today</button><button type="button" role="radio">Foot</button><button type="button" role="radio">Top</button>'
-    var WAYS = ['0', 'foot', 'top']
+    b.innerHTML = '<button type="button" role="radio">Today</button><button type="button" role="radio">Proposed</button>'
+    var WAYS = ['0', 'foot']
     function mark() { [].forEach.call(b.children, function (x, i) { x.setAttribute('aria-checked', String(WAYS[i] === sheet)) }) }
     ;[].forEach.call(b.children, function (x, i) { x.onclick = function () { sheet = WAYS[i]; mark(); window.dispatchEvent(new CustomEvent('nr-phone-sheet', { detail: sheet })); window.dispatchEvent(new Event('resize')) } })
     mark(); document.body.append(b)

@@ -19,7 +19,11 @@ notes, opening and finish.
   The page number comes with them. The next page turn takes them away.
 - **A menu is its pill opened out.** t and Contents grow from their pill as one piece of glass. Settings and Reading now are cards of the
   same glass. Nothing dims the page. All of it is the existing bar and panels restyled: no wiring changed.
-- **Foot or top.** Both are built, to compare. Recommended: the foot, where the thumb is.
+- **At the foot, and the text from the top** (round 3: "pills at bottom ... the book shud start all the way at the top"). The top margin is
+  24 px, or 6 px under a status bar. One line more per page (390 x 760: 23 to 24; under a 50 px status bar 21 to 22). The page number
+  moved into the left pill. Each card takes the pills' place. `?sheet=top` is still built, for comparison; the try page shows the foot only.
+- **The price.** While the voice reads, the pills stand above the player and cover the last lines until they go. A tap on the top edge no
+  longer has a strip of its own.
 
 ## Left out on purpose
 Table, cover edges, page stack, tilt, print showing through at rest (ruled out for phones, 18 December).

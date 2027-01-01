@@ -817,10 +817,10 @@ HcmV?d00001
 
 diff --git a/app/src/lab/newReader/realism/phoneSheet.css b/app/src/lab/newReader/realism/phoneSheet.css
 new file mode 100644
-index 0000000000..1eb1ddb75a
+index 0000000000..0b025f572b
 --- /dev/null
 +++ b/app/src/lab/newReader/realism/phoneSheet.css
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,141 @@
 +/* The phone's page as one sheet of paper (core/phoneSheet.ts): only under html[data-nr-sheet]. */
 +
 +/* One fine stock, lit from the upper left, multiplied over the theme's own colour. White is paper white, not screen white. */
@@ -922,8 +922,6 @@ index 0000000000..1eb1ddb75a
 +/* The page number comes and goes with them. */
 +html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone > .nr-progress { transition: opacity 220ms ease, visibility 0s linear 0s; }
 +html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone.is-away > .nr-progress { opacity: 0; visibility: hidden; transition: opacity 320ms ease, visibility 0s linear 320ms; }
-+/* The pills at the foot, it stands in the top margin. */
-+html[data-nr-sheet="foot"][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone:not(.is-away):has(> .nr-progress) { top: calc(var(--nr-safe-top, 0px) + 13px); }
 +/* With the bar, the foot says where you are: the page number's own words, and how far in as a line. */
 +html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone .nr-foot-way {
 +  position: absolute; left: 50%; top: 25px; width: 132px; height: 2px; margin-left: -66px; border-radius: 1px; overflow: hidden;
@@ -945,3 +943,22 @@ index 0000000000..1eb1ddb75a
 +html[data-nr-sheet] .lab[data-new-reader="1"][data-theme="dark"] .nr-slide-page .lab-hearing-line :is(.lab-hearing-word, .lab-word-fragment) { color: inherit; }
 +/* The narrowest phones: the contents' head keeps its cross inside the glass. */
 +@media (max-width: 345px) { html[data-nr-sheet][data-new-reader="1"] .lab.lab[data-new-reader="1"] .nr-panel.is-drop.is-full .nr-c.is-phone .nr-c-switch:not(.is-search) { gap: 10px; padding: 0 4px 0 20px; } }
++
++/* ── The pills at the foot: nothing stands at the top, so the text begins there ────────────────────────────────
++   The top margin is the page's side margin's equal. Under a status bar the bar is most of that margin already. */
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] { --nr-phone-top: max(6px, calc(24px * var(--nr-window-scale, 1) - var(--nr-safe-top, 0px))); }
++html[data-nr-sheet="foot"] { --nr-ps-pill: 44px; --nr-ps-y: calc(var(--lab-vvh, 100svh) - 50px - var(--nr-ps-over, 0px)); }
++html[data-nr-sheet="foot"][data-new-reader="1"]:not([data-nr-open~="drop"]) .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.nr-header.is-phone :is(.nr-header-line, .nr-header-icons) { border-radius: 22px; }
++/* The left pill says where you are, whole: book and chapter, and under them the page. */
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"]:has(.nr-foot > .nr-progress) .nr-header.nr-header.is-phone .nr-header-line { min-width: 172px; padding-bottom: 15px; }
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.nr-foot.is-phone:has(> .nr-progress) { position: fixed; z-index: 184; top: calc(var(--nr-ps-y) + 20px); left: calc(var(--nr-ps-in) + 18px); right: auto; width: auto; display: block; }
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.nr-foot.is-phone > .nr-progress { font-size: 12px; line-height: 15px; text-align: left; white-space: nowrap; }
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone .nr-foot-way { display: none; }
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.nr-foot.is-phone.is-away:has(> .nr-foot-tell) { left: 0; right: 0; display: flex; justify-content: center; top: calc(var(--lab-vvh, 100svh) - 43px); }
++html[data-nr-sheet="foot"][data-new-reader="1"][data-nr-open~="drop"]:not([data-nr-open~="full"]) .lab.lab .nr-foot.nr-foot.is-phone > .nr-progress { opacity: 0; visibility: hidden; transition: none; }
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-panel.nr-panel.is-drop.is-full { top: calc(var(--nr-safe-top, 0px) + 24px); }
++/* Its touch is its own line and what lies under it: the title and the chapter keep theirs above. */
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.nr-foot.is-phone > .nr-progress::before { inset: 4px -18px -12px; }
++/* A card stands where the pills were: they do not show through or under it. */
++html[data-nr-sheet="foot"][data-new-reader="1"][data-nr-open~="sheet"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.nr-header.is-phone :is(.nr-header-line, .nr-header-icons),
++html[data-nr-sheet="foot"][data-new-reader="1"][data-nr-open~="sheet"] .lab.lab .nr-foot.nr-foot.is-phone > .nr-progress { opacity: 0; visibility: hidden; }
