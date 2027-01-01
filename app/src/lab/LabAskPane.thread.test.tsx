@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LabAskPane } from './LabAskPane'
 import type { LabAskTurn } from './labAsk'
 import { HINT_TEXT, PRESS_FADE_MS, PRESS_HOLD_MS, threadHtml } from '../../public/lab/chat-thread.js'
@@ -18,6 +18,10 @@ afterEach(() => {
   try { sessionStorage.clear() } catch { /* none */ }
 })
 
+// The thread names a day without its year only within the current year: the clock is held in the fixtures' year,
+// so the dates read as they were written on any day the suite runs (it failed on 1 Jan 2027 with the year added).
+const NOW = new Date(2026, 11, 31, 12).getTime()
+beforeEach(() => { vi.useFakeTimers({ now: NOW, toFake: ['Date'] }) })
 const DAY1 = new Date(2026, 9, 3, 10, 24).getTime()
 const DAY2 = new Date(2026, 9, 9, 9, 5).getTime()
 const LABELS = { 1: 'The Window · 1', 2: 'The Window · 2' }
@@ -73,7 +77,7 @@ describe('the hover / press row', () => {
     expect(css).toMatch(/\.tc \.tc-acts \{[^}]*display:\s*none/)
     expect(css).toMatch(/\.tc-turn:hover \.tc-acts/)
     expect(css).toMatch(/\.tc-turn\[data-pressed\] \.tc-acts/)
-    vi.useFakeTimers()
+    vi.useFakeTimers({ now: NOW })
     render(pane({ phoneSheet: true }))
     const older = screen.getAllByTestId('lab-ask-turn-assistant')[0]
     expect(older.hasAttribute('data-pressed')).toBe(false)
