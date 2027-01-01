@@ -83,8 +83,17 @@ try {
   await page.mouse.move(edge.x, edge.y)
   await page.waitForTimeout(1500)
   const HELD = 150
-  const press = await watch(book, 'pointerdown', async () => { await page.mouse.down(); await page.waitForTimeout(HELD * book.slow); await page.mouse.up() }, { quiet: 400 })
-  ok('P4 a pressed edge is seen moving while it is still held, by the 3rd frame drawn', !press.failed && press.firstMotionMs < HELD && press.firstMotionFrames <= BUDGET.pressFrames, { firstMotionMs: press.firstMotionMs, firstMotionFrames: press.firstMotionFrames, heldMs: HELD })
+  // Held 150 ms of the page's time, and until it has drawn three frames: software WebGL at times draws nothing for a few
+  // hundred of the page's ms, and a press let go before a frame was drawn says nothing. Seen while held: the frame it
+  // first moves in was drawn before the click was heard.
+  const press = await watch(book, 'pointerdown', async () => {
+    await page.mouse.down()
+    await page.waitForFunction(ms => { const b = window.__bench, down = b.input.find(([type]) => type === 'pointerdown'); return !!down && b.draws >= down[2] + 3 && performance.now() - down[1] >= ms }, HELD, { timeout: 120000, polling: 50 }).catch(async () => { throw new Error(`the pressed edge drew too few frames: ${JSON.stringify(await page.evaluate(() => ({ on: window.__book3d.on, draws: window.__bench.draws, input: window.__bench.input.map(([type, , n]) => [type, n]), edge: window.__book3d.stage?.edge, still: window.__book3d.stage?.still })))}`) })
+    await page.mouse.up()
+  }, { quiet: 400 })
+  const heard = await page.evaluate(() => { const i = window.__bench.input, at = type => i.find(([t]) => t === type)?.[2] ?? null; return { down: at('pointerdown'), click: at('click') } })
+  const held = !press.failed && heard.click !== null && heard.down + press.firstMotionFrames <= heard.click
+  ok('P4 a pressed edge is seen moving while it is still held, by the 3rd frame drawn', held && press.firstMotionFrames <= BUDGET.pressFrames, { firstMotionMs: press.firstMotionMs, firstMotionFrames: press.firstMotionFrames, framesDrawnBeforeTheClick: heard.click - heard.down, heldMs: HELD })
 } catch (error) {
   ok('ran', false, String(error?.stack ?? error).slice(0, 600))
 } finally {

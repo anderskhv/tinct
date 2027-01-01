@@ -37,7 +37,7 @@ const LIFT_FROM = 0.7
  * and is a frame's worth on its way in the frame the press is first drawn in (Folio's edge peels at pointer down, 1 Jan
  * 2027; ours waited for the click).
  */
-const PEEL = 1.7, PEEL_RATE = 16
+const PEEL = 2.4, PEEL_RATE = 20
 
 export interface Box { left: number; top: number; right: number; bottom: number }
 /** A leaf on its way. `share`: 0…1 of its turn, asked for every frame; null once nobody holds it any more. */

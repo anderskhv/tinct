@@ -10,8 +10,8 @@
  *   F1  ArrowRight: the leaf is seen moving by the 2nd frame drawn after the key (Folio: the 1st or 2nd; ours the 3rd),
  *       it is over within 820 ms of its first motion, and it goes one spread on.
  *   F2  A press on the page's outer edge, let go after 60 ms: the edge is seen peeling by the 2nd frame drawn after the
- *       press, before it is let go (Folio: 28 to 39 ms after the press; ours waited for the click).
- *   F3  That turn is over within 860 ms of its first motion (Folio: 860; ours 1040 to 1050), the page that lands is the
+ *       press, a frame drawn before the click is heard (Folio: 28 to 39 ms after the press; ours waited for the click).
+ *   F3  That turn is over within 860 ms of the press (Folio: 860; ours 1040 to 1050), the page that lands is the
  *       still it stays (Folio: nothing changes after; ours went on for 140 ms), and it goes one spread on.
  *   F4  A click turn: the edge pressed and held until it lies still, then let go: the leaf is seen moving by the 2nd frame
  *       drawn after the click.
@@ -47,6 +47,8 @@ const ENGINES = (process.env.READER_ENGINES || 'chromium,webkit').split(',').map
 // A smaller window than the measurement's: a frame costs less to draw, and what is counted (frames, the page's own
 // milliseconds, shares of the book's pixels) does not depend on its size.
 const K = 2 / 3, VIEW = { width: 1440 * K, height: 900 * K }
+// The book with its pages' outer edges in the picture (the measurement's crop ends inside them), without the bars above and below.
+const CROP = { ...cropOf(K), x: Math.round(40 * K), w: Math.round(1360 * K) }
 const served = await serveDist(dist)
 const launch = engine => engine === 'webkit' ? webkit.launch({ headless: true }) : chromium.launch({ headless: true, args: ['--mute-audio', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) })
 let failed = 0
@@ -57,7 +59,7 @@ const short = ({ curve, ...rest }) => rest
 if (ENGINES.includes('chromium') && !process.argv.includes('--counted')) {
   const browser = await markInternal(await launch('chromium'))
   try {
-    const book = await openOurs(browser, served, { view: VIEW, crop: cropOf(K) })
+    const book = await openOurs(browser, served, { view: VIEW, crop: CROP })
     const { page } = book
     const park = async () => { await page.mouse.move(VIEW.width / 2, 30 * K); await page.waitForTimeout(400) }
     const landed = async () => { await page.waitForFunction(() => !window.__book3d.stage.airborne && !document.querySelector('.nr-leaf-layer')?.childElementCount, null, { timeout: 60000 }).catch(() => {}); await page.waitForTimeout(1200) }
@@ -81,11 +83,23 @@ if (ENGINES.includes('chromium') && !process.argv.includes('--counted')) {
     await page.mouse.move(edge.x, edge.y)
     await page.waitForTimeout(1500)
     from = await book.at()
-    const press = await watch(book, 'pointerdown', async () => { await page.mouse.down(); await page.waitForTimeout(BUDGET.heldMs * book.slow); await page.mouse.up() }, { quiet: 400 })
+    // Held for 60 ms of the page's time, and until it has drawn two frames: a moment in which software WebGL draws
+    // nothing (they come, and last a few hundred of the page's ms) is not a press let go before a frame was seen.
+    const press = await watch(book, 'pointerdown', async () => {
+      await page.mouse.down()
+      await page.waitForFunction(ms => { const b = window.__bench, down = b.input.find(([type]) => type === 'pointerdown'); return !!down && b.draws >= down[2] + 2 && performance.now() - down[1] >= ms }, BUDGET.heldMs, { timeout: 120000, polling: 50 }).catch(async () => { throw new Error(`the pressed edge drew too few frames: ${JSON.stringify(await page.evaluate(() => ({ on: window.__book3d.on, draws: window.__bench.draws, input: window.__bench.input.map(([type, , n]) => [type, n]), edge: window.__book3d.stage?.edge, still: window.__book3d.stage?.still })))}`) })
+      await page.mouse.up()
+    }, { quiet: 400 })
+    // Before it is let go: the frame it is first seen in was drawn before the click was heard (frames counted, so a
+    // moment the browser draws nothing in cannot stand for the press being late).
+    const heard = await page.evaluate(() => { const i = window.__bench.input, of = type => i.find(([t]) => t === type), down = of('pointerdown'), click = of('click'); return { down: down?.[2] ?? null, click: click?.[2] ?? null, heldMs: down && click ? click[1] - down[1] : null } })
+    const held = !press.failed && heard.click !== null && heard.down + press.firstMotionFrames <= heard.click
     await landed()
     console.log('press', JSON.stringify(short(press)))
-    ok('F2 a pressed edge is seen peeling by the 2nd frame drawn, before it is let go', !press.failed && press.firstMotionFrames <= BUDGET.firstFrames && press.firstMotionMs < BUDGET.heldMs, { firstMotionFrames: press.firstMotionFrames, firstMotionMs: press.firstMotionMs, heldMs: BUDGET.heldMs, failed: press.failed })
-    ok('F3 the pressed-edge turn is over within 860 ms of its first motion', !press.failed && press.airMs <= BUDGET.pressAirMs, { airMs: press.airMs })
+    ok('F2 a pressed edge is seen peeling by the 2nd frame drawn, before it is let go', !press.failed && press.firstMotionFrames <= BUDGET.firstFrames && held, { firstMotionFrames: press.firstMotionFrames, firstMotionMs: press.firstMotionMs, framesDrawnBeforeTheClick: heard.click - heard.down, heldMs: Math.round(heard.heldMs), failed: press.failed })
+    // Folio's 860 ms is with the press held 60 ms: what the turn takes from the click, and those 60.
+    const air = press.failed || heard.heldMs === null ? null : Math.round(press.landMs - heard.heldMs + BUDGET.heldMs)
+    ok('F3 the pressed-edge turn is over within 860 ms of the press, held 60 ms', air !== null && air <= BUDGET.pressAirMs, { airMs: air, fromTheClick: air === null ? null : air - BUDGET.heldMs, heldHereMs: Math.round(heard.heldMs ?? 0) })
     ok('F3 and the page that lands is the still it stays', !press.failed && press.sharpAfterLandMs <= BUDGET.stillAfterMs, { sharpAfterLandMs: press.sharpAfterLandMs, offAtLand: press.offAtLand })
     ok('F3 and goes one spread on', (await book.at()) - from === 1, { from, to: await book.at() })
 
@@ -111,7 +125,7 @@ async function counted(engine) {
   const name = engine === 'webkit' ? 'WebKit' : 'Chromium'
   const browser = await markInternal(await launch(engine))
   try {
-    const book = await openOurs(browser, served, { view: VIEW, crop: cropOf(K) })
+    const book = await openOurs(browser, served, { view: VIEW, crop: CROP })
     const { page } = book
     const park = async () => { await page.mouse.move(VIEW.width / 2, 30 * K); await page.waitForTimeout(400) }
     const landed = async () => { await page.waitForFunction(() => !window.__book3d.stage.airborne && !document.querySelector('.nr-leaf-layer')?.childElementCount, null, { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(1200) }
