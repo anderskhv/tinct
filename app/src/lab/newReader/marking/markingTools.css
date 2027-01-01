@@ -108,11 +108,12 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input {
   min-height: 21px;
   outline: none;
-  font: italic 400 16px var(--nr-font-book);
+  /* Upright, so the Italic button shows what it does (Anders, 1 Jan 2027); the placeholder stays italic. */
+  font: 400 16px var(--nr-font-book);
   color: var(--nr-ink-note);
   white-space: pre-wrap;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input:empty::before { content: attr(data-placeholder); color: var(--nr-placeholder); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input:empty::before { content: attr(data-placeholder); font-style: italic; color: var(--nr-placeholder); }
 /* The bullet button's lines (notes/noteEditor.ts `data-depth` 0–3) show their bullet, as production's note field draws
    them (notes/notes.css): without it the button seemed to do nothing while the notes column showed "- …" (one-shot P). */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-input { --tn-indent: 1.15em; }

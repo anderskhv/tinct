@@ -30,7 +30,7 @@
  * book needs an account). Ledger rows carry the marker
  * book id "userbook", never the book. Logs carry token counts only.
  */
-import { RECAP_FAST_MODEL } from '../../companionModel'
+import { RECAP_FAST_MODEL, RECAP_FAST_REQUEST } from '../../companionModel'
 import {
   OWN_CATCH_UP_MAX_CHAPTER_CHARS,
   OWN_CATCH_UP_MAX_CHAPTER_NUMBER,
@@ -355,6 +355,7 @@ async function askModel(request: Request, env: OwnCatchUpEnv, ctx: ExecutionCont
       max_tokens: input.maxTokens,
       system: input.system,
       messages: [{ role: 'user', content: input.content }],
+      ...RECAP_FAST_REQUEST,
       ...RECAP_ENTRY_TOOL_PAYLOAD,
     }, apiKey)
     if (!response.ok) {

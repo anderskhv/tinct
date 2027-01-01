@@ -3,7 +3,9 @@
  * own scripts: the pdf.js the viewer ships, its scan (pdf-scan.js: title,
  * author, chapters and the default edition) and pdf-text.js (the text in
  * reading order, as paragraphs with their pages). Loaded only when a PDF
- * opens in the reader without a stored conversion; nothing is sent anywhere.
+ * opens in the reader without a stored conversion; nothing is sent anywhere, except
+ * the pages' text and geometry to the layout labeller when the account has it
+ * (Premium, the server flag on; `labels`, pdfLayoutLabels.ts).
  *
  * The same file converts the same way on every device: the scan kept with the
  * book (when of the current version) or a new one, its chapter titles in
@@ -13,6 +15,7 @@ import { normalizeChapterTitle } from '../../../public/lab/chapter-title.js'
 import type { UserBookEdition } from './userEdition'
 import type { UserBookImage } from './epubEdition'
 import type { PdfLayoutDefault } from './pdfEditions'
+import type { LayoutLabeller } from './pdfLayoutLabels'
 import { layerLines, pdfFidelity, type FidelityReport, type LayerItem, type LayerLine } from './pdfFidelity'
 
 /**
@@ -68,7 +71,7 @@ interface Engine {
   pdfjs: { getDocument: (options: unknown) => { promise: Promise<PdfDocument> }; GlobalWorkerOptions: { workerSrc: string }; Util?: { transform: (a: number[], b: number[]) => number[] } }
   scan: { current: (scan: unknown) => boolean; scan: (pdf: PdfDocument, options: { fileName: string; live?: () => boolean }) => Promise<PdfScan | null> }
   text: {
-    convert: (pdf: PdfDocument, options: { rules?: number; scan: PdfScan; items?: (n: number) => Promise<unknown[]>; regions?: RegionsOf; pixels?: unknown; onProgress?: (done: number, total: number) => void }) => Promise<UserBookEdition | null>
+    convert: (pdf: PdfDocument, options: { rules?: number; scan: PdfScan; items?: (n: number) => Promise<unknown[]>; regions?: RegionsOf; pixels?: unknown; onProgress?: (done: number, total: number) => void; labels?: LayoutLabeller | null }) => Promise<UserBookEdition | null>
     /** A scan's drop caps drawn from the page (pdf-text.js drawnPixels), read as letters; null without a document. */
     drawnPixels?: (pdf: PdfDocument) => unknown
   }
@@ -118,7 +121,7 @@ export interface ReaderLayoutApi {
   phoneEdition: (kind: string, layout?: PdfLayout | null) => 'text' | 'pages'
 }
 
-type Global = typeof globalThis & { pdfjsLib?: Engine['pdfjs']; TinctPdfScan?: Engine['scan']; TinctPdfText?: Engine['text']; TinctPdfRegions?: RegionsApi; TinctMargin?: Engine['margin']; TinctReadingOrder?: ReadingOrderApi; TinctReaderLayout?: ReaderLayoutApi }
+type Global = typeof globalThis & { TinctPdfLayout?: unknown; pdfjsLib?: Engine['pdfjs']; TinctPdfScan?: Engine['scan']; TinctPdfText?: Engine['text']; TinctPdfRegions?: RegionsApi; TinctMargin?: Engine['margin']; TinctReadingOrder?: ReadingOrderApi; TinctReaderLayout?: ReaderLayoutApi }
 
 function script(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -143,7 +146,8 @@ export function loadPdfEngine(): Promise<Engine> {
     // here, so a phone does not go to the viewer and back), and the crops' rules, shared with the viewer (its figure
     // chips, a formula selected whole). Without them the text converts as before.
     const optional = (ready: unknown, file: string) => (ready ? Promise.resolve() : script(`${BASE}js/${file}?v=${tag}`).catch(() => {}))
-    await Promise.all([optional(g.TinctReadingOrder, 'reading-order.js'), optional(g.TinctReaderLayout, 'reader-layout.js'), optional(g.TinctPdfRegions, 'pdf-regions.js'), optional(g.TinctMargin, 'margin.js')])
+    // The layout labels' blocks (pdf-layout.js): without it the converter reads every page without labels.
+    await Promise.all([optional(g.TinctReadingOrder, 'reading-order.js'), optional(g.TinctReaderLayout, 'reader-layout.js'), optional(g.TinctPdfRegions, 'pdf-regions.js'), optional(g.TinctMargin, 'margin.js'), optional(g.TinctPdfLayout, 'pdf-layout.js')])
     if (!g.pdfjsLib || !g.TinctPdfScan || !g.TinctPdfText) throw new Error('PDF engine unavailable')
     if (!g.pdfjsLib.GlobalWorkerOptions.workerSrc) g.pdfjsLib.GlobalWorkerOptions.workerSrc = `${BASE}vendor/pdfjs/pdf.worker.min.js`
     return { pdfjs: g.pdfjsLib, scan: g.TinctPdfScan, text: g.TinctPdfText, regions: g.TinctPdfRegions, margin: g.TinctMargin, order: g.TinctReadingOrder, layout: g.TinctReaderLayout }
@@ -225,9 +229,11 @@ export async function phoneKindOf(pdf: PdfDocument, engine: Pick<Engine, 'order'
 
 /**
  * Convert a PDF's bytes to its Tinct text. `stored`: the scan kept with the
- * book, used when it is of the current version.
+ * book, used when it is of the current version. `labels`: the layout labeller
+ * (pdfLayoutLabels.ts), asked with the pages' blocks; without it, or when it
+ * answers nothing, the text is as without labels.
  */
-export async function convertPdf(bytes: ArrayBuffer, options: { rules?: number; onProgress?: (progress: PdfConversionProgress) => void; fileName?: string; stored?: unknown; engine?: () => Promise<Engine>; crops?: CropOptions | false; phoneKind?: { primer: (kinds: readonly string[]) => string | null } } = {}): Promise<ConvertedPdf> {
+export async function convertPdf(bytes: ArrayBuffer, options: { rules?: number; onProgress?: (progress: PdfConversionProgress) => void; fileName?: string; stored?: unknown; engine?: () => Promise<Engine>; crops?: CropOptions | false; phoneKind?: { primer: (kinds: readonly string[]) => string | null }; labels?: LayoutLabeller | null } = {}): Promise<ConvertedPdf> {
   options.onProgress?.({ stage: 'loading' })
   const engine = await (options.engine ?? loadPdfEngine)()
   // pdf.js takes over (detaches) the buffer it is given: it reads a copy.
@@ -248,7 +254,7 @@ export async function convertPdf(bytes: ArrayBuffer, options: { rules?: number; 
       try { layer[n - 1] = layerLines({ n, view: page.view, items: list }) } catch { layer[n - 1] = [] }
       return list
     }
-    const edition = scan.textPages > 0 ? await engine.text.convert(pdf, { rules: options.rules, scan, items, ...(regions ? { regions } : {}), pixels: options.crops !== false ? engine.text.drawnPixels?.(pdf) ?? null : null, onProgress: (done, total) => options.onProgress?.({ stage: 'text', done, total }) }) : null
+    const edition = scan.textPages > 0 ? await engine.text.convert(pdf, { rules: options.rules, scan, items, ...(regions ? { regions } : {}), pixels: options.crops !== false ? engine.text.drawnPixels?.(pdf) ?? null : null, onProgress: (done, total) => options.onProgress?.({ stage: 'text', done, total }), ...(options.labels ? { labels: options.labels } : {}) }) : null
     // Scored once the whole text is made; a check that fails leaves the conversion as it is.
     let fidelity: FidelityReport | undefined
     if (edition) { try { fidelity = pdfFidelity(Array.from({ length: pdf.numPages }, (_, i) => layer[i] ?? []), edition) } catch { fidelity = undefined } }

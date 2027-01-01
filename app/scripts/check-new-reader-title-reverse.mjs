@@ -28,6 +28,8 @@ const engraved = page => page.evaluate(() => {
 })
 /** Past the longest of the turns (the title page's, drawn by script, 0.8 s): a key pressed during it is not taken. */
 const settled = page => page.waitForTimeout(1500)
+/** Frames read over the turns: more than this, or the check has not looked. */
+const MIN_FRAMES = 60, EXTRA_PAIRS = 4
 
 async function run(engine, book) {
   const browser = await engine.launch({ headless: true, ...(engine === chromium ? { args: ['--mute-audio'] } : {}) })
@@ -59,8 +61,17 @@ async function run(engine, book) {
     await at('ArrowLeft', first, 'back from the next page')
     await at('ArrowLeft', '.lab[data-nr-fly="flyleaf"]')
     await at('ArrowRight', '.lab[data-nr-fly="first"]', 'the title page turned again')
+    // At least MIN_FRAMES frames are read, however fast the runner draws: a slow one draws fewer a turn (verify
+    // 53059950446, WebKit: 59 over the five turns), so the title page is turned back and over again, the turn the part's
+    // title once appeared on, until there are enough (at most EXTRA_PAIRS more times).
+    let turns = 5
+    for (let pair = 0; pair < EXTRA_PAIRS && (await seen(page)).frames <= MIN_FRAMES; pair++) {
+      await at('ArrowLeft', '.lab[data-nr-fly="flyleaf"]')
+      await at('ArrowRight', '.lab[data-nr-fly="first"]', `the title page turned over once more (${pair + 1})`)
+      turns += 2
+    }
     const { frames, title } = await seen(page)
-    check(frames > 60 && title === 0, `${name}: no part title on it in any frame of the five turns (${title} of ${frames})`)
+    check(frames > MIN_FRAMES && title === 0, `${name}: no part title on it in any frame of the ${turns} turns (${title} of ${frames}${frames > MIN_FRAMES ? '' : `, under the ${MIN_FRAMES + 1} frames needed`})`)
 
     await page.goto(`${origin}/reader?book=${book}&chapter=1&newReader=1&sharedReader=1`, { waitUntil: 'domcontentloaded' })
     await page.waitForSelector(`.lab[data-reader-ready="true"] [data-nr-opening="right"]`, { timeout: 20_000 })

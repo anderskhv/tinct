@@ -158,6 +158,9 @@ describe('POST /api/own-text-repair', () => {
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ items: [{ id: 'c0p1', text: 'He spoke of Jesus.' }] })
     expect(w.calls[0]).toMatchObject({ tool_choice: { type: 'tool', name: 'repaired_paragraphs' } })
+    // The small model (1 Jan 2027): effort low, thinking off; a named tool is still accepted there.
+    expect(w.calls[0]).toMatchObject({ model: 'claude-haiku-5-5', output_config: { effort: 'low' }, thinking: { type: 'disabled' } })
+    for (const key of ['temperature', 'top_p', 'top_k']) expect(w.calls[0]).not.toHaveProperty(key)
     await Promise.all(w.ctx.waited)
     expect(w.ledger[0]).toMatchObject({ feature: 'ocr', book_id: 'userbook' })
   })

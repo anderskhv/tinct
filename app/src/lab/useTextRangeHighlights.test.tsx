@@ -255,3 +255,36 @@ it('takes its runs again when the words move to other elements under the same in
   view.rerender(<Page lead={['For', 'Ahab', 'was']} />)
   expect(painted()).toEqual(['Khan of the plank'])
 })
+
+it('keeps a saved highlight\'s stroke as it is while a selection moves beside it, with ids of its own in each passage (3D blink, 1 Jan 2027)', () => {
+  const registry = new Map<string, { ranges: Range[] }>()
+  vi.stubGlobal('CSS', { highlights: registry, escape: (s: string) => s })
+  vi.stubGlobal('Highlight', class { ranges: Range[]; constructor(...ranges: Range[]) { this.ranges = ranges } })
+  const originalRects = Object.getOwnPropertyDescriptor(Range.prototype, 'getClientRects')
+  Object.defineProperty(Range.prototype, 'getClientRects', { configurable: true, value: () => [{ left: 0, right: 35, top: 0, bottom: 24, width: 35, height: 24 }] as unknown as DOMRectList })
+  try {
+    function Marked({ selecting }: { selecting: number }) {
+      const ref = useRef<HTMLElement>(null)
+      useTextRangeHighlights(ref)
+      const word = (i: number, saved: boolean) => <span key={i} data-testid="lab-word" data-paragraph-index="0" data-word-index={i} data-highlight-id={saved ? 'hl-1' : undefined} className={[saved ? 'is-hl-sage' : '', selecting === i ? 'is-selecting' : ''].join(' ')}>w{i} </span>
+      return <article ref={ref}><p className="lab-hearing-line" style={{ fontSize: "16px" }}>{[0, 1, 2, 3].map(i => word(i, i < 2))}</p></article>
+    }
+    const view = render(<><Marked selecting={3} /></>)
+    const strokes = () => [...view.container.querySelectorAll<HTMLElement>('.lab-highlight-stroke')]
+    const [stroke] = strokes()
+    expect(stroke).toBeTruthy()
+    const markup = stroke.innerHTML
+    view.rerender(<><Marked selecting={2} /></>)
+    // The same element, untouched: nothing of the page changed for the 3D book to print again.
+    expect(strokes()[0]).toBe(stroke)
+    expect(stroke.innerHTML).toBe(markup)
+    // Two passages with the same highlight draw the same shape under ids of their own: an id names one drawing in the document.
+    const two = render(<><Marked selecting={3} /><Marked selecting={3} /></>)
+    const ids = [...two.container.querySelectorAll('.lab-highlight-stroke svg [id]')].map(el => el.id)
+    expect(ids.length).toBeGreaterThan(0)
+    expect(new Set(ids).size).toBe(ids.length)
+  } finally {
+    if (originalRects) Object.defineProperty(Range.prototype, 'getClientRects', originalRects)
+    else Reflect.deleteProperty(Range.prototype, 'getClientRects')
+  }
+})

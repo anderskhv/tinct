@@ -304,6 +304,8 @@ export function NrSpreadBook({ left, right, progress = 0, motion, through, front
     const key = `${box.x.toFixed(1)},${box.y.toFixed(1)},${box.w.toFixed(1)}x${box.h.toFixed(1)}@${dpr}|${paper}|${coverTop}|${coverBottom}|${room}|${check.dark ? 0 : 1}|${step}|${sKey},${dxKey}${foot > 0 ? `|foot${foot}` : ''}${grain?.key ?? ''}`
     const drawn = plateDrawn(book.dataset.nrPlate)
     if (!force && drawn && lastDrawKeyRef.current === key) return false
+    // The 3D book lies over the plate (book3d.css): it is drawn again when the book goes (`data-nr-b3`, below), not at every turn.
+    if (!force && drawn && check.root.hasAttribute('data-nr-b3')) return false
     // The canvas is laid out (transparent, under the CSS book) before it is drawn: its size is the window's.
     if (!drawn) setPlateState('painting')
     const W = Math.round(canvas.clientWidth * dpr)
@@ -609,7 +611,7 @@ export function NrSpreadBook({ left, right, progress = 0, motion, through, front
     const root = book.closest<HTMLElement>('.lab[data-new-reader="1"]')
     const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(schedule) : null
     if (mo) {
-      if (root) mo.observe(root, { attributes: true, attributeFilter: ['data-nr-settled', 'data-theme', 'data-eink', 'data-nr-layout', 'data-nr-ribbon', 'data-book-id', 'style'] })
+      if (root) mo.observe(root, { attributes: true, attributeFilter: ['data-nr-settled', 'data-theme', 'data-eink', 'data-nr-layout', 'data-nr-ribbon', 'data-book-id', 'style', 'data-nr-b3'] })
       mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-eink', 'data-nr-book-opening', 'style'] })
     }
     // A fullscreen change can resize the spread without a window resize.
