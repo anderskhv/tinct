@@ -85,6 +85,34 @@ async function ink(page, p) {
 /** The field's foot stands on the sheet's bottom padding (to 2px), nothing of the conversation is under a finger in the
  *  strip below it, and nothing is drawn there. */
 const read = async page => { const p = await page.evaluate(probe); return { ...p, ink: await ink(page, p) } }
+/** Until the sheet has finished moving: none of its own animations running (its 280 ms rise) and the sheet and its field
+ *  at the same place for REST_FRAMES frames in a row. A slow runner draws the rise late and slowly (verify 53059950446,
+ *  WebKit: read 800 ms after the answer with the sheet still 246px short of its place); reading only once it stands
+ *  reads what a reader sees. A sheet that never stands fails after SETTLE_MS. */
+const REST_FRAMES = 3, SETTLE_MS = 10000
+const atRest = page => page.evaluate(({ frames, ms }) => new Promise(resolve => {
+  const start = performance.now()
+  let last = '', still = 0, drawn = 0
+  const look = () => {
+    drawn++
+    const card = document.querySelector('[data-testid="nr-card"].is-sheet')
+    const field = card?.querySelector('.nr-ask')
+    const moving = card ? card.getAnimations().filter(animation => animation.playState === 'running').map(animation => animation.animationName || animation.transitionProperty || 'animation') : []
+    const at = card && field ? [card.getBoundingClientRect(), field.getBoundingClientRect()].map(r => `${r.top.toFixed(1)},${r.bottom.toFixed(1)}`).join(' ') : ''
+    still = at && at === last && !moving.length ? still + 1 : 0
+    last = at
+    const waited = Math.round(performance.now() - start)
+    if (still >= frames) return resolve({ still: true, waited, drawn })
+    if (waited > ms) return resolve({ still: false, waited, drawn, at, moving })
+    requestAnimationFrame(look)
+  }
+  requestAnimationFrame(look)
+}), { frames: REST_FRAMES, ms: SETTLE_MS })
+const restedRead = async (page, label) => {
+  const rest = await atRest(page)
+  if (!rest.still) ok(`${label}: the sheet came to rest within ${SETTLE_MS / 1000} s (it was still moving)`, false, rest)
+  return read(page)
+}
 const pinned = p => !!p?.field && Math.abs(p.gap) <= 2 && !p.hits.length && p.ink.lightest - p.ink.darkest <= 24
 
 async function run(engine) {
@@ -158,7 +186,7 @@ async function run(engine) {
   }, n, { timeout: 30000 }).then(() => true, () => false)
   ok(`${name}: Explain's long answer arrives`, await answered(1))
   await page.waitForTimeout(800)
-  const explained = await read(page)
+  const explained = await restedRead(page, `${name}: after Explain`)
   ok(`${name}: after Explain the field stands at the sheet's foot, nothing under it`, pinned(explained), explained)
 
   await page.locator('[data-testid="nr-card-input"]').first().pressSequentially('And how does Paul read it?')
@@ -197,7 +225,7 @@ async function run(engine) {
   })
   await page.waitForTimeout(600)
   const keyed = await page.evaluate(() => ({ keyboard: document.querySelector('[data-testid="nr-card"]')?.hasAttribute('data-nr-keyboard') }))
-  const kp = await read(page)
+  const kp = await restedRead(page, `${name}: with the keyboard up`)
   ok(`${name}: with the keyboard up${keyed.keyboard ? '' : ' (not raised here)'}, the field stays at the sheet's foot, nothing under it`, pinned(kp), { ...kp, ...keyed })
   await shot('keyboard')
   ok(`${name}: no page error`, errors.length === 0, errors)
