@@ -182,6 +182,8 @@ interface Env {
   PUBLIC_BOOKS?: R2Bucket
   /** "1": a model places added books the rules cannot. Production only; off by default. */
   PUBLIC_BOOK_AI_CLASSIFY?: string
+  /** Anthropic's web search in the book reader's Chat/Ask ('1' on; unset, off): chat.ts chatWebSearchOn. */
+  CHAT_WEB_SEARCH?: string
   /** "1": queue painted xAI covers for added books. Production only; off by default. */
   PUBLIC_BOOK_PAINTED_COVERS?: string
   /** "1": offer and generate paid Modern English editions of added books (routes/publicBookModern.ts). Off by default. */

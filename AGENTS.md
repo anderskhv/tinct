@@ -117,7 +117,8 @@ Standing commitments (changing any of these is Anders's decision):
   cookies, no third-party analytics or advertising scripts. Analytics are
   first-party only.
 - Reader data goes only to the providers the notice names: Supabase, Cloudflare,
-  Anthropic, xAI, OpenAI (source checks only), Stripe, Brevo and Google
+  Anthropic (including Chat's web search), xAI, OpenAI (source checks in
+  Talk, Fact-check and PDF Ask, and Chat's until its web search is on), Stripe, Brevo and Google
   sign-in. AI calls send only what the feature needs (passage, messages,
   recent reading history), never opt into provider training, and OpenAI
   requests ask not to store. Narration requests carry book text only.
@@ -265,7 +266,15 @@ over one browser WebSocket; see `docs/voice-grok-2026-09-18.md`.
   demonstrated issue. Reference text (position, excerpt, recent turns) is data
   appended under its own header, never instructions.
 - No user-facing model selection or comparison lab. Rollback is a revert of the
-  Grok commit; `OPENAI_API_KEY` remains for typed chat and source research.
+  Grok commit; `OPENAI_API_KEY` remains for source research (Talk, Fact-check,
+  PDF Ask, and typed Chat while `CHAT_WEB_SEARCH` is off).
+- Chat's web search (1 Jan 2027): with the Worker var `CHAT_WEB_SEARCH=1`, the
+  book reader's Chat/Ask for signed-in readers uses Anthropic's `web_search`
+  server tool (max 2 per answer, $10 per 1,000 searches, the source-research
+  rate limit) in place of the OpenAI source search, and answers end with a
+  "Sources" line of the cited sites. Off by default: an admin must first turn
+  web search on for the organisation in the Anthropic Console. `chat.ts`
+  `webSearchRule`, `companion/webSources.ts`.
 - Real-provider check (bounded, a few cents): build, `npx wrangler dev` with
   `app/.dev.vars` holding `XAI_API_KEY`, then
   `node scripts/grok-voice-smoke.mjs http://127.0.0.1:8787 <question.wav> [resume.wav]`

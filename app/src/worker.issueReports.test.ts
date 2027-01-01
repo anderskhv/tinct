@@ -165,14 +165,26 @@ describe('issue report evaluation never applies a fix', () => {
 
   it('sends a high-confidence AI fix to review instead of applying it', async () => {
     const corrected = paragraph.replace('beh ager', 'eager')
-    const calls = supabaseFake({ content: [{ text: JSON.stringify({ is_error: true, confidence: 0.99, proposed_action: 'apply', explanation: 'Typo.', corrected_paragraph: corrected, related_corrections: [] }) }] })
+    // The model thinks before it answers (1 Jan 2027): the answer is the text block, not the first block.
+    const calls = supabaseFake({ stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '', signature: 'sig' }, { type: 'text', text: JSON.stringify({ is_error: true, confidence: 0.99, proposed_action: 'apply', explanation: 'Typo.', corrected_paragraph: corrected, related_corrections: [] }) }] })
     const sendEmail = await report('was beh ager', 'eager', { id: 'reader-1', email: 'r@example.com' }, { checkRateLimit: async () => true })
     expect(calls.some(call => call.url.includes('/edition_patches') && call.method !== 'GET')).toBe(false)
     expect(calls.some(call => call.url.includes('/pending_audio_regen'))).toBe(false)
     expect(calls.some(call => call.url.includes('/profiles'))).toBe(false)
     const update = calls.find(call => call.method === 'PATCH' && call.url.includes('/issue_reports'))!
     expect(update.body).toMatchObject({ status: 'pending_review', proposed_fix: corrected, ai_confidence: 0.99 })
+    // The companion's model, with room to think and its effort named; no thinking field (the model refuses `disabled`).
+    const claude = calls.find(call => call.url === 'https://api.anthropic.com/v1/messages')!.body as Record<string, unknown>
+    expect(claude).toMatchObject({ model: 'claude-sonnet-5-6', max_tokens: 8000, output_config: { effort: 'low' } })
+    for (const key of ['thinking', 'temperature', 'top_p', 'top_k', 'tool_choice']) expect(claude).not.toHaveProperty(key)
     expect(sendEmail).toHaveBeenCalledWith(expect.anything(), 'contact@tinct.app', expect.stringContaining('[Review]'), expect.stringContaining('Approve fix'))
+  })
+
+  it('sends a refused or empty evaluation to a person (needs_review), never a guess', async () => {
+    const calls = supabaseFake({ stop_reason: 'refusal', content: [{ type: 'thinking', thinking: '', signature: 'sig' }] })
+    await report('was beh ager', 'eager', { id: 'reader-1', email: 'r@example.com' }, { checkRateLimit: async () => true })
+    const update = calls.find(call => call.method === 'PATCH' && call.url.includes('/issue_reports'))!
+    expect(update.body).toEqual({ status: 'needs_review' })
   })
 
   it('leaves an anonymous report for a person when the signed-out ceiling is spent', async () => {
