@@ -318,7 +318,7 @@ import { useHeardBookTitle } from './useHeardBookTitle'
 import { continueHandoff } from '../preReader/continueHandoff'
 import { ownQuickBookRows, quickBookCompletedIds, quickBookPositions, quickBookRows, withOwnBookRows, type QuickAddedBooks, type QuickBookCatalogueEntry, type QuickBookRow } from '../preReader/quickBookSwitcher'
 import { ownContinueReading, readOwnShelf } from './userBook/ownShelf'
-import { keepContinueListing, noteContinueTurn, ownPlaceAt, readContinueGate } from '../preReader/continueGate'
+import { keepContinueListing, noteContinueTurn, ownPlaceAt, readContinueGate, syncContinueGate } from '../preReader/continueGate'
 import { ownReadingNowWithAccount } from './userBook/ownSync'
 import { loadShelfMembership, readShelfMembership, readShelfChoices } from '../libraryTwoSaved'
 import { coverArtSrc, resolveBookCover } from '../../public/lab/book-cover.js'
@@ -3179,12 +3179,23 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : Promise.resolve(registered)
     // The reader's own books being read join the list exactly like Tinct's books
     // (userBook/ownShelf.ts: this account's records on this device; nothing is sent).
+    let catalogueRows: { catalogue: QuickBookCatalogueEntry[]; added: QuickAddedBooks } = { catalogue: fallback, added: registered }
     let tinctRows = rowsForQuickCatalogue(fallback, registered)
     let ownRows: QuickBookRow[] = []
     const paint = () => setBookSwitcherRows(withOwnBookRows(tinctRows, ownRows))
     paint()
     setBookSwitcherLoading(true)
     const owner = signedIn ? (authUser?.id ?? readCachedSupabaseUser()?.id ?? null) : null
+    // The account's Continue gate, as the library reconciles it (libraryTwoReading.ts): a book that earned its place
+    // on another device or browser is listed here too. An iPhone home-screen app keeps its own storage, apart from
+    // Safari's, so a book read there first was on the library's Reading now but missing here (1 Jan 2027: The Story
+    // of the Iliad could be opened from the library but not picked here). Free mode sends nothing (freeMode.ts).
+    if (owner && !FREE_MODE) {
+      void syncContinueGate(owner).then(() => {
+        tinctRows = rowsForQuickCatalogue(catalogueRows.catalogue, catalogueRows.added)
+        paint()
+      }, () => { /* offline: this device's gate, as before */ })
+    }
     // This device's own books paint at once; the account's (a book added or read on
     // another device) follow, exactly as the library lists them (ownSync.ts).
     let ownSettled = false
@@ -3201,6 +3212,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const payload = await response.json() as { books?: QuickBookCatalogueEntry[] }
         if (!Array.isArray(payload.books)) throw new Error('Invalid catalogue')
         const [added] = await Promise.all([addedReady, membershipReady])
+        catalogueRows = { catalogue: payload.books, added }
         tinctRows = rowsForQuickCatalogue(payload.books, added)
         paint()
       })
