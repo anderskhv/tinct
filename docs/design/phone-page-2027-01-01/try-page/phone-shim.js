@@ -26,7 +26,7 @@
   // Its books: a usual one, the longest there is, and a thin one.
   var BOOKS = { meditations: { title: 'Meditations', by: 'Marcus Aurelius', on: 'Carry on, Book 2', chapter: 2, edition: 'original-en' }, bible: { title: 'The Bible', by: 'King James Version', on: 'Carry on, Psalm 23', chapter: 501, edition: 'kjv-en' }, 'the-manual': { title: 'The Manual', by: 'Epictetus', on: 'Carry on, halfway', chapter: 20, edition: 'original-en' } }
   var bookId = BOOKS[told('book', '')] ? told('book', '') : 'meditations', B = BOOKS[bookId]
-  var at = new URL('https://reader.local/reader?' + (first ? '' : 'book=' + bookId + '&chapter=' + (+told('chapter', 0) || B.chapter) + '&' + (bookId === 'bible' ? 'edition=kjv-en&' : '')) + 'newReader=1&sharedReader=1&opening=2&book3d=0&sheet=' + sheet + (shelf && view === 'scroll' ? '&view=margin' : ''))
+  var at = new URL('https://reader.local/reader?' + (first ? '' : 'book=' + bookId + '&chapter=' + (+told('chapter', 0) || B.chapter) + '&' + (bookId === 'bible' ? 'edition=kjv-en&' : '')) + 'newReader=1&sharedReader=1&opening=2&book3d=0' + (told('read', '') ? '&read=' + told('read', '') : '') + '&sheet=' + sheet + (shelf && view === 'scroll' ? '&view=margin' : ''))
   if (first) window.sessionStorage.setItem('tinct:lab-reader-handoff', JSON.stringify({ kind: 'open-reader', bookId: bookId, primaryEditionKey: B.edition, startFresh: true, resumeLatest: true, savedPlace: { bookId: bookId, chapterNumber: 1, paragraphIndex: 0, wordIndex: 0 }, firstOpening: true }))
   if (shelf) document.documentElement.setAttribute('data-book3d-arrive', '')
   function away() { note('That leaves the book. This page has only the reader.') }
@@ -176,13 +176,19 @@
     if (told('swap', '') !== '1') return
     var b = document.createElement('div')
     b.id = 'try-swap'; b.setAttribute('role', 'radiogroup'); b.setAttribute('aria-label', 'Which page')
-    b.innerHTML = '<button type="button" role="radio">Today</button><button type="button" role="radio">Proposed</button>'
-    var WAYS = ['0', 'foot']
-    function mark() { [].forEach.call(b.children, function (x, i) { x.setAttribute('aria-checked', String(WAYS[i] === sheet)) }) }
-    ;[].forEach.call(b.children, function (x, i) { x.onclick = function () { sheet = WAYS[i]; mark(); window.dispatchEvent(new CustomEvent('nr-phone-sheet', { detail: sheet })); window.dispatchEvent(new Event('resize')) } })
+    b.innerHTML = '<button type="button" role="radio">Today</button><button type="button" role="radio">Book</button><button type="button" role="radio">Scroll</button>'
+    function now() { var r = document.querySelector('.lab'); return sheet === '0' ? 0 : r && r.dataset.nrPhoneScroll ? 2 : 1 }
+    function mark() { var at = now(); [].forEach.call(b.children, function (x, i) { x.setAttribute('aria-checked', String(i === at)) }) }
+    function say(name, value) { window.dispatchEvent(new CustomEvent(name, { detail: value })) }
+    ;[].forEach.call(b.children, function (x, i) { x.onclick = function () {
+      if (i === now()) return
+      if (i === 0) { say('nr-phone-read', 'book'); setTimeout(function () { sheet = '0'; say('nr-phone-sheet', '0'); window.dispatchEvent(new Event('resize')) }, 60); return }
+      var was = sheet; sheet = 'foot'; if (was === '0') { say('nr-phone-sheet', 'foot'); window.dispatchEvent(new Event('resize')) }
+      setTimeout(function () { say('nr-phone-read', i === 2 ? 'scroll' : 'book') }, was === '0' ? 500 : 0)
+    } })
     mark(); document.body.append(b)
     // It comes and goes with the reader's bar, so that a page being read is only the page.
-    setInterval(function () { var h = document.querySelector('.nr-header.is-phone'); b.classList.toggle('is-away', !h || h.classList.contains('is-quiet') || document.documentElement.hasAttribute('data-nr-open')) }, 120)
+    setInterval(function () { mark(); var h = document.querySelector('.nr-header.is-phone'); b.classList.toggle('is-away', !h || h.classList.contains('is-quiet') || document.documentElement.hasAttribute('data-nr-open')) }, 120)
     if (!three) return
     if (!wide) return
     var s = document.createElement('button')

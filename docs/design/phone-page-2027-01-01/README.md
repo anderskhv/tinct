@@ -28,12 +28,30 @@ notes, opening and finish.
 - **The price.** While the voice reads, the pills stand above the player and cover the last lines until they go. A tap on the top edge no
   longer has a strip of its own.
 
+## Scroll, upright (round 5)
+1 January 2027: "should we introduce scroll mode on mobile too? so we have book and scroll for both mobile and desktop?"
+- Appearance offers Book and Scroll on the phone, in the desktop's words. Book is the default. `?read=scroll` or `?read=book`, kept on the
+  device (`tinct:phone-read`); only with the sheet on. Changing keeps the place, both ways.
+- It is the desktop's scrolling reader (`BookScrollReader`) under the phone's own pills and cards. `LabApp` now tells two things apart:
+  `continuousReader` (the text scrolls) and `marginReader` (there is a margin for cards). The phone has the first and not the second.
+- One long sheet: the paper moves with its words, chapters follow with room between them, and the text runs out softly above the number.
+- The number is the percent of the chapter or of the book; there are no pages. A tap on a word defines it, as in Book. A tap on blank
+  paper (the sides, the strip at the foot) brings the pills; reading on sends them away.
+- The End is the foot of the same sheet, and "Close scroll" goes on to the finish as on the desktop.
+- **Sideways is left as it is.** Two pages are ruled out (too little space) and one wide page is less important (Anders, 1 January 2027).
+  So a phone in Book still changes to Scroll when it is turned.
+
+## Found in this round
+- The pills round had broken a reader's own PDF on an upright phone: the curl's code was loaded for everyone. It now comes only with the sheet
+  on. Eight tests in `sharedReader/pdf` caught it; the earlier round had not run them.
+- The tap that brings the pills at the foot also pressed the page line under it, in Book too. Fixed.
+
 ## Left out on purpose
 Table, cover edges, page stack, tilt, print showing through at rest (ruled out for phones, 18 December).
 
 ## Checked
 Chromium at phone size, light and dark: on, back, put back, three quick swipes (same pages as today), chapter change, switching in
-place. The landing moves no line. 496 new-reader unit tests pass. Round 2: pills, t, Contents, Appearance, Reading now and listening, light and dark; a
+place. The landing moves no line. 852 new-reader and shared-reader unit tests pass (round 5). Round 2: pills, t, Contents, Appearance, Reading now and listening, light and dark; a
 308 px wide phone. Not checked: Safari on a real iPhone, and its speed there.
 
 ## Before it goes live

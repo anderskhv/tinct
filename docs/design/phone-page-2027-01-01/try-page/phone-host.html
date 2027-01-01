@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tinct phone page</title>
-<meta name="claude:search" content="A proposal for Tinct's phone reader, open in Meditations. On a phone it fills the screen, with a switch between today's page and the proposed one. On a wider screen they stand side by side as phones. The proposed page has warmer paper and nothing on screen while reading; the text begins at the top of the screen, and glass pills with the menus come at the foot when asked for.">
+<meta name="claude:search" content="A proposal for Tinct's phone reader, open in Meditations. On a phone it fills the screen, with a switch between today's page and the two proposed ones: Book, with pages to turn, and Scroll, one long page. On a wider screen they stand side by side as phones. The proposed pages have warmer paper and nothing on screen while reading; the text begins at the top of the screen, and glass pills with the menus come at the foot when asked for.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{background:#2a2622;color:#efe8da;font:16px/1.5 system-ui,sans-serif}
 iframe{display:block;border:0;background:#f9f6ef}
 body.one iframe{position:fixed;inset:0;width:100%;height:100%}
-.two{min-height:100%;display:flex;flex-wrap:wrap;gap:28px 56px;align-items:center;justify-content:center;padding:28px 8px}
+.two{min-height:100%;display:flex;flex-wrap:wrap;gap:28px 40px;align-items:center;justify-content:center;padding:28px 8px}
 figure{margin:0;display:grid;gap:14px;justify-items:center}
 figcaption{font:500 20px/1.2 "EB Garamond",Georgia,serif}
 .phone{width:402px;height:min(786px,calc(100vh - 110px));min-height:600px;padding:6px;border-radius:44px;background:#0c0b0a;box-shadow:0 0 0 1px #4a443c,0 24px 50px rgb(0 0 0/40%)}
@@ -19,7 +19,7 @@ figcaption{font:500 20px/1.2 "EB Garamond",Georgia,serif}
   if (innerWidth < 700) { document.body.className = 'one'; document.body.append(frame('sheet=foot;swap=1;')) }
   else {
     const two = Object.assign(document.createElement('div'), { className: 'two' })
-    for (const [title, name] of [['Today', 'sheet=0;finger=1;'], ['Proposed', 'sheet=foot;finger=1;']]) {
+    for (const [title, name] of [['Today', 'sheet=0;finger=1;'], ['Book', 'sheet=foot;read=book;finger=1;'], ['Scroll', 'sheet=foot;read=scroll;finger=1;']]) {
       const f = document.createElement('figure'), p = document.createElement('div'), c = document.createElement('figcaption')
       p.className = 'phone'; p.append(frame(name)); c.textContent = title; f.append(c, p); two.append(f)
     }
