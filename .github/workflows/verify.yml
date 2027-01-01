@@ -593,6 +593,12 @@ jobs:
       - name: The phone's page turn never blinks (M-07)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: READER_ENGINES=chromium node scripts/check-new-reader-phone-blink.mjs
+      # Anders, 1 Jan 2027, an iPhone recording in Dark: "a weird color switch on mobile right after the page lands". The
+      # turning page (slide and fold) has the page's colours, the landing changes none, and nothing changes after it, in
+      # Dark and Light, a library book and an own book, Chromium and WebKit.
+      - name: The phone's page turn lands on the page's own colours (M-07)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        run: node scripts/check-new-reader-phone-turn-color.mjs
       # Owner, 11 Dec 2026, on a real iPhone: "a line appears then disappears; the bottom of the page has too little
       # text". From a chapter's first page, each turn lands on an exactly laid-out page and nothing changes it after
       # (DESIGN-RULES.md 7.1c; Chromium with the iPhone 13 profile).
