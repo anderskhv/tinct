@@ -1,5 +1,5 @@
 diff --git a/app/src/lab/LabApp.tsx b/app/src/lab/LabApp.tsx
-index e5d6960c08..a4fdcb58cd 100644
+index e5d6960c08..99ae9eabb8 100644
 --- a/app/src/lab/LabApp.tsx
 +++ b/app/src/lab/LabApp.tsx
 @@ -7940,6 +7940,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
@@ -10,7 +10,33 @@ index e5d6960c08..a4fdcb58cd 100644
    const nrPhonePagedRef = useRef(false)
    nrPhonePagedRef.current = nrPhonePaged
    const nrNeighbour = useCallback((direction: 1 | -1) => nrNeighbourRef.current(direction), [])
-@@ -12958,7 +12959,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -7957,9 +7958,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+       onPageTurn: undefined, onSelectionPageTurn: undefined, onSelectRange: undefined, onSelectingChange: undefined, onCrossChapterSelecting: undefined, onToggleControls: undefined, onSeekToWord: undefined }
+     const pages = labNavPageList(pagesStableRef.current, workingPagesRef.current, readingPagesRef.current)
+     const index = Math.max(0, Math.min(readingPageIndexRef.current, Math.max(0, pages.length - 1))) + direction
++    const feet = (page: number, chapter: number, whole: number) => ({ page: readerNumber(uiLang, page), chapter: ui('foot.chapterPercent', { percent: chapter }), book: ui('foot.bookPercent', { percent: whole }) })
+     if (pages[index]) {
+-      const figure = labBookPageEstimate({ currentPage: index + 1, totalPages: pages.length, chapterNumber: book.chapterNumber, chapterWeights: book.chapters, wordsPerPage: measuredWordsPerPage, bookWordCount }).page
+-      return { chapter: book.chapterNumber, foot: footProgressLabel ? readerNumber(uiLang, readerProgressMode === 'book' ? figure : index + 1) : null, turn,
++      const estimate = labBookPageEstimate({ currentPage: index + 1, totalPages: pages.length, chapterNumber: book.chapterNumber, chapterWeights: book.chapters, wordsPerPage: measuredWordsPerPage, bookWordCount }), figure = estimate.page
++      const into = labChapterPageStartPercent({ paragraphs: readerParagraphs, pages, pageIndex: index, reachesEnd: index >= pages.length - 1 })
++      return { chapter: book.chapterNumber, foot: footProgressLabel ? readerNumber(uiLang, readerProgressMode === 'book' ? figure : index + 1) : null, feet: footProgressLabel ? feet(index + 1, into, estimate.percent) : undefined, turn,
+         page: cloneElement(passage, { ...deaf, readingPage: pages[index], chapterEnd: index === pages.length - 1 && !book.chaptersProvisional ? passageChapterEnd() : undefined }) }
+     }
+     // Back from the book's first page: its title page, as it last stood.
+@@ -7972,8 +7975,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+       const number = prevLabChapter(book.chapters, book.chapterNumber), ending = number == null ? undefined : nrEndings.current.get(number)
+       if (number == null || !ending || ending.key !== nrEndingKey(number) || !nrSeam || nrHalfBackRef.current
+         || (book.bookTitle === LAB_COPY.bookTitle && bibleBookOpeningTitle(book.chapters, book.chapterNumber))) return null
+-      const figure = readerProgressMode === 'book' ? labBookPageEstimate({ currentPage: ending.total, totalPages: ending.total, chapterNumber: number, chapterWeights: book.chapters, wordsPerPage: measuredWordsPerPage, bookWordCount }).page : ending.total
+-      return { chapter: number, foot: footProgressLabel ? readerNumber(uiLang, figure) : null, turn,
++      const estimate = labBookPageEstimate({ currentPage: ending.total, totalPages: ending.total, chapterNumber: number, chapterWeights: book.chapters, wordsPerPage: measuredWordsPerPage, bookWordCount })
++      const figure = readerProgressMode === 'book' ? estimate.page : ending.total
++      return { chapter: number, foot: footProgressLabel ? readerNumber(uiLang, figure) : null, feet: footProgressLabel ? feet(ending.total, 100, estimate.percent) : undefined, turn,
+         page: <NewReaderSeamContext.Provider value={{ ...nrSeam, liveChapter: number, nextFacing: false }}>{cloneElement(passage, { ...deaf, readingPage: ending.page, chapterPages: [ending.page], paragraphs: ending.paragraphs, chapterTitle: ending.title,
+           chapterNumber: number, highlights: highlightsApi.highlights.filter(mark => mark.chapterNumber === number), markedIndexes: new Set<number>(), footnotes: undefined, focusParagraph: null, discussedParagraph: null,
+           chapterEnd: passageChapterEnd(number, ending.title) })}</NewReaderSeamContext.Provider> }
+@@ -12958,7 +12962,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
              onChooseEdition={privateBook ? undefined : () => { setSuperMenuOpen(false); setSuperSheet('mainEdition') }}
              onRetry={() => { const failed = nrFailedChapterRef.current; setReaderLoadError(''); if (failed) void goToChapter(failed.number, failed.landing) }}
              onBack={() => { nrFailedChapterRef.current = null; setReaderLoadError('') }} />}
@@ -19,7 +45,7 @@ index e5d6960c08..a4fdcb58cd 100644
          </div>
          )}
          {desktopVoiceOpen && !callMinimized && !nrChat && (
-@@ -13073,7 +13074,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
+@@ -13073,7 +13077,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook,
              // S6: a quiet line takes the progress text's place (R-154); the title pages and the phone's End have no foot.
              // While the audio ribbon is up it takes the foot's place (rules 5.8, 7.3): the line is not drawn at all.
              // Free mode on the phone (S7b, rule 7.11): the switch "original · modern" stands at the foot beside the line.
@@ -29,21 +55,24 @@ index e5d6960c08..a4fdcb58cd 100644
                extra={modernReadyShown ? <nr.NrModernReady onSwitch={modernSwitchBack} /> : nrUndoLine ?? nrNoticeLine ?? undefined} />
                {showPhoneChrome && FREE_MODE && <nr.NrFreeSwitch phone editions={bookEditions} current={prefs.primaryEdition} both={false} onChoose={chooseFreeModeView} />}</>
 diff --git a/app/src/lab/newReader/audio/NrPageSlide.tsx b/app/src/lab/newReader/audio/NrPageSlide.tsx
-index 7cb8886cd7..e24feb1dce 100644
+index 7cb8886cd7..174a55a32e 100644
 --- a/app/src/lab/newReader/audio/NrPageSlide.tsx
 +++ b/app/src/lab/newReader/audio/NrPageSlide.tsx
 @@ -6,6 +6,8 @@ import { handSpeed, LAB_PAGE_LONG_PRESS_MS, labSwipePageDirection, labTapPageDir
  import { buildFold, drawFold, foldTurns, foldUnder, FOLD_START, settleFold, type FoldAt, type FoldParts } from './pageFold'
  import type { NrPaperPress } from '../marking/NrPaperNotes'
  import { paperStock, warmPaper } from './slidePaper'
-+import { phoneSheetOn } from '../core/phoneSheet'
++import { phoneFoot, phoneSheetOn, type PhoneFoot } from '../core/phoneSheet'
 +import { takeCurl, warmCurl, type Curl } from './pageCurl'
  
  /**
   * The page change on the phone and the one-pane layouts (spec/MOTION.md M-07). One slide for every source: key, tap,
-@@ -63,7 +65,7 @@ export interface NrNeighbour { page?: ReactNode;
+@@ -61,9 +63,9 @@ interface Paper { background: string; blend?: string; stock?: HTMLCanvasElement
+ export interface NrNeighbour { page?: ReactNode;
+   /** The book's title pages lie over the reader, outside its page: pictures of the page folded (`here`) and of the one beside it, ready made. */
    here?: HTMLElement; picture?: HTMLElement;
-   /** The chapter it is in. */ chapter: number; /** Its numeral at the foot. */ foot: string | null; turn: () => void }
+-  /** The chapter it is in. */ chapter: number; /** Its numeral at the foot. */ foot: string | null; turn: () => void }
++  /** The chapter it is in. */ chapter: number; /** Its numeral at the foot. */ foot: string | null; /** What the foot of the page as one sheet says there (core/phoneSheet.ts). */ feet?: Record<PhoneFoot, string>; turn: () => void }
  
 -interface SlideProps { chapter?: number; /** What else is printed on a page (its notes' marks), for its picture. */ print?: (wrap: HTMLElement, chapter: number | undefined, top: number) => HTMLElement[]; neighbour?: (direction: 1 | -1) => NrNeighbour | null; /** Turn from the page's outer margin; false: the page takes no turns now. */ onEdge?: (direction: 1 | -1 | 0) => boolean; turn: NrSlideTurn | null; holdChapter?: boolean; /** The way a held page leaves once its chapter is there; null: a jump. */ chapterTurn?: NrSlideTurn['direction'] | null }
 +interface SlideProps { chapter?: number; /** What else is printed on a page (its notes' marks), for its picture. */ print?: (wrap: HTMLElement, chapter: number | undefined, top: number) => HTMLElement[]; neighbour?: (direction: 1 | -1) => NrNeighbour | null; /** Turn from the page's outer margin; false: the page takes no turns now. */ /** The page's middle, or its foot, tapped where there is no word (core/phoneSheet.ts): the bar comes or goes. */ onBar?: () => void; onEdge?: (direction: 1 | -1 | 0) => boolean; turn: NrSlideTurn | null; holdChapter?: boolean; /** The way a held page leaves once its chapter is there; null: a jump. */ chapterTurn?: NrSlideTurn['direction'] | null }
@@ -55,7 +84,7 @@ index 7cb8886cd7..e24feb1dce 100644
    /** React's own element; the layer is this one, or in the document one of its own (`lift`). */
    private anchor: HTMLDivElement | null = null
 -  private running: Animation[] = []
-+  private running: Array<Pick<Animation, 'finished' | 'cancel'>> = []
++  private running: Array<{ finished: Promise<unknown>; cancel: () => void }> = []
    /** The turn whose new page is still to be copied (componentDidUpdate's microtask). */
    private pending: number | null = null
    /** The old page held over a chapter on its way. */
@@ -93,28 +122,32 @@ index 7cb8886cd7..e24feb1dce 100644
      if (press.margin && !this.fold && event.type === 'pointerup') {
        const dx = event.clientX - press.x, dy = event.clientY - press.y, still = Math.max(Math.abs(dx), Math.abs(dy)) <= 10
        const direction = still ? !press.edge && event.timeStamp - press.at <= 500 ? labTapPageDirection(press.x, 0, window.innerWidth) : null : labSwipePageDirection(dx, dy)
-+      const foot = press.edge && !!press.target?.closest('.nr-foot.is-phone.is-away')
++      const under = press.target as Element | null, foot = press.edge && !!under?.closest('.nr-foot.is-phone.is-away') && !under.closest('button')
        this.press = null
        if (direction) this.props.onEdge?.(direction)
 +      else if (still && phoneSheetOn() && event.timeStamp - press.at <= 500 && (foot || !press.edge)) this.props.onBar?.()
        return
      }
      // A touch claimed from Safari at the screen's edge has no click of its own.
-@@ -376,6 +380,13 @@ export class NrPageSlide extends Component<SlideProps> {
+@@ -376,6 +380,17 @@ export class NrPageSlide extends Component<SlideProps> {
      }
      const here = beside.here ? this.frontSheet(beside.here, this.paper(0), box.top) : copyPage(wrap, this.paper(0), box.top, this.props.print?.(wrap, this.props.chapter, box.top))
      if (!other || !here) { layer.replaceChildren(); return false }
 +    const turned = { direction, at: { edge: direction > 0 ? width : -width, y: 0, tilt: 0 }, from: Math.sign(dx) * FOLD_START, chapter: beside.chapter, home: this.props.chapter, turn: beside.turn, width, height: box.height }
-+    // The proposed page bends; the bar is no part of it. The title pages fold as they do.
++    // The proposed page bends; the bar is no part of it, the quiet figure at its foot is. The title pages fold as they do.
 +    if (phoneSheetOn() && !beside.here && !beside.picture) {
++      const feet = this.edges().filter(edge => edge.classList.contains('nr-foot')), quietFeet = feet.filter(edge => edge.classList.contains('is-away'))
++      if (!quietFeet.some(edge => edge.classList.contains('is-telling'))) this.printEdges(here, null, box.top, quietFeet)
++      this.printEdges(other, beside, box.top, feet)
 +      const root = layer.closest<HTMLElement>('.lab'), night = root?.dataset.theme === 'dark'
 +      const curl = takeCurl(layer, direction > 0 ? here : other, direction > 0 ? other : here, this.paper(2).stock ?? null, night, root ? getComputedStyle(root).backgroundColor : '#000', width, box.height)
-+      if (curl) { this.fold = { ...turned, parts: null, curl }; curl.draw(turned.at); this.calm(); return true }
++      if (curl) { this.fold = { ...turned, parts: null, curl }; curl.draw(turned.at); this.calm(); for (const edge of quietFeet) edge.setAttribute('data-nr-folding', ''); return true }
++      for (const sheet of [here, other]) for (const edge of sheet.querySelectorAll(':scope > .nr-foot')) edge.remove()
 +    }
      if (!beside.here) this.printEdges(here, null, box.top)
      if (!beside.picture) this.printEdges(other, beside, box.top)
      // The way back to the library stands in the corner of both.
-@@ -389,7 +400,7 @@ export class NrPageSlide extends Component<SlideProps> {
+@@ -389,7 +404,7 @@ export class NrPageSlide extends Component<SlideProps> {
      const through = front.querySelector(':scope > :is(.lab-page-wrap, .nr-front)')?.cloneNode(true)
      if (through) back.append(through)
      const parts = buildFold(under, front, back, width, box.height)
@@ -123,7 +156,33 @@ index 7cb8886cd7..e24feb1dce 100644
      layer.append(parts.root)
      this.calm()
      for (const shade of layer.querySelectorAll('.nr-slide-fold')) shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SHADE_OUT_MS, fill: 'both' })
-@@ -431,19 +442,20 @@ export class NrPageSlide extends Component<SlideProps> {
+@@ -414,13 +429,23 @@ export class NrPageSlide extends Component<SlideProps> {
+     return sheet
+   }
+ 
+-  private printEdges(sheet: HTMLElement, beside: NrNeighbour | null, top: number) {
+-    for (const edge of this.edges()) {
++  private printEdges(sheet: HTMLElement, beside: NrNeighbour | null, top: number, edges = this.edges()) {
++    for (const edge of edges) {
+       const box = edge.getBoundingClientRect(), copy = edge.cloneNode(true) as HTMLElement
+       copy.setAttribute('data-nr-sliding', '')
+       Object.assign(copy.style, { position: 'absolute', left: `${box.left}px`, top: `${box.top - top}px`, right: 'auto', bottom: 'auto', width: `${box.width}px`, height: `${box.height}px`, margin: '0', transform: 'none' })
+       if (beside) {
+         if (edge.classList.contains('nr-foot')) copy.replaceChildren(...beside.foot === null ? [] : [Object.assign(document.createElement('button'), { className: 'nr-progress', textContent: beside.foot })])
++        // A page turned to has no bar on it: its foot is the quiet figure, in its own place.
++        if (phoneSheetOn()) {
++          if (edge.classList.contains('nr-header')) copy.classList.add('is-quiet')
++          if (edge.classList.contains('nr-foot')) {
++            copy.classList.remove('is-telling'); copy.classList.add('is-away')
++            if (beside.feet) copy.replaceChildren(Object.assign(document.createElement('button'), { className: 'nr-progress', textContent: beside.feet[phoneFoot()] }))
++            const floor = this.surface?.getBoundingClientRect().bottom ?? window.innerHeight
++            Object.assign(copy.style, { left: '0', top: `${floor - 43 - top}px`, width: '100%', height: '17px' })
++          }
++        }
+         // Into another chapter the bar's chapter name changes as the page lands, as it does after a slide.
+       }
+       sheet.append(quiet(copy))
+@@ -431,19 +456,20 @@ export class NrPageSlide extends Component<SlideProps> {
      this.press = null
      const fold = this.fold
      if (!fold || fold.landing) return
@@ -148,7 +207,7 @@ index 7cb8886cd7..e24feb1dce 100644
      this.landTimer = window.setTimeout(() => { if (this.fold === fold) this.clear() }, LANDING_MS)
    }
  
-@@ -568,6 +580,7 @@ export class NrPageSlide extends Component<SlideProps> {
+@@ -568,6 +594,7 @@ export class NrPageSlide extends Component<SlideProps> {
        for (const edge of this.edges(true)) edge.removeAttribute('data-nr-folding')
        this.layer?.closest('.lab')?.removeAttribute('data-nr-front-fold')
      }
@@ -378,14 +437,14 @@ index f9a77cb4de..6ff07bdd39 100644
      x.save(); x.translate(left, foot); x.scale(by, by); write(text, 0, 0); x.restore()
    }
 diff --git a/app/src/lab/newReader/core/NrFoot.tsx b/app/src/lab/newReader/core/NrFoot.tsx
-index e8bcb79809..71b094d153 100644
+index e8bcb79809..d7cf7151ba 100644
 --- a/app/src/lab/newReader/core/NrFoot.tsx
 +++ b/app/src/lab/newReader/core/NrFoot.tsx
 @@ -6,10 +6,13 @@
  import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
  import { useReaderLanguage, useReaderText } from '../../../i18n/useReaderCopy'
  import { readerNumber } from '../../../i18n/readerCopy'
-+import { usePhoneSheet } from './phoneSheet'
++import { nextPhoneFoot, usePhoneFoot, usePhoneSheet } from './phoneSheet'
  import { nrDisplayPin } from '../nrDisplayPin'
  import { desktopFootText, phoneFootText, pinnedFoot, type NrFootNumbers } from './text'
  
@@ -400,12 +459,12 @@ index e8bcb79809..71b094d153 100644
    hidden?: boolean
    /** No foot at all (full screen, F036). */
    off?: boolean
-+  /** The phone's page as one sheet (phoneSheet.ts): the number leaves with the bar. */
++  /** The phone's page as one sheet (phoneSheet.ts): the bar is away, and the foot is one quiet figure. */
 +  away?: boolean
    /** A quiet line that takes the foot's place (S6, R-154), or the audio ribbon's room (S5). */
    extra?: ReactNode
  }) {
-@@ -41,17 +46,26 @@ export function NrFoot({ phone, numbers, onToggle, hidden = false, off = false,
+@@ -41,17 +46,33 @@ export function NrFoot({ phone, numbers, onToggle, hidden = false, off = false,
    const numeral = shown ? readerNumber(lang, shown.mode === 'book' ? shown.bookPage : shown.page) : ''
    const lastNumeral = useRef('')
    if (fresh) lastNumeral.current = numeral
@@ -418,29 +477,37 @@ index e8bcb79809..71b094d153 100644
 +    try { if (localStorage.getItem(TOLD)) return; localStorage.setItem(TOLD, '1') } catch { return }
 +    setTell(true)
 +  }, [sheet, away])
++  // The bar away, the foot is one figure: the page, or how far into the chapter or the book. A tap goes on to the next.
++  const counts = usePhoneFoot(), quiet = sheet && away
++  const figure = !shown ? '' : counts === 'page' ? readerNumber(lang, shown.page) : counts === 'chapter' ? t('foot.chapterPercent', { percent: shown.chapterPercent }) : t('foot.bookPercent', { percent: shown.bookPercent })
++  const lastFigure = useRef('')
++  if (figure) lastFigure.current = figure
 +  const way = shown ? shown.mode === 'book' ? shown.bookPercent : shown.chapterPercent : 0
    const other = numbers?.mode === 'book' ? 'nr.showChapterProgress' : 'nr.showBookProgress'
    // The line is `nr-progress` (STATE-PAGE.md § 6): what stands in the place of the progress text stands inside it.
 -  return <div className={`nr-foot is-${phone ? 'phone' : 'desktop'}`} data-testid="nr-progress">
-+  return <div className={`nr-foot is-${phone ? 'phone' : 'desktop'}${sheet && away ? ' is-away' : ''}`} data-testid="nr-progress">
-+    {tell && !extra && <span className="nr-foot-tell">Tap here for the menu</span>}
-     {extra ?? <button type="button" className="nr-progress"
+-    {extra ?? <button type="button" className="nr-progress"
++  return <div className={`nr-foot is-${phone ? 'phone' : 'desktop'}${quiet ? ' is-away' : ''}${tell ? ' is-telling' : ''}`} data-testid="nr-progress">
++    {tell && !extra && <span className="nr-foot-tell" onAnimationEnd={() => setTell(false)}>Tap here for the menu</span>}
++    {extra ?? (quiet ? <button key="quiet" type="button" className="nr-progress" data-counts={counts}
++      aria-label={text ? `${counts === 'page' ? text : lastFigure.current}${counts === 'book' ? '' : `. ${t(counts === 'page' ? 'nr.showChapterProgress' : 'nr.showBookProgress')}`}` : undefined}
++      onClick={nextPhoneFoot}>{text && lastFigure.current}</button> : <button type="button" className="nr-progress"
        aria-expanded={phone ? !!detail : undefined}
        aria-label={compact ? text : text ? `${text}. ${t(other)}` : undefined}
        onClick={() => {
          if (!compact) onToggle()
          if (phone) setDetail(n => n + 1)
 -      }}>{compact && text ? lastNumeral.current : text}</button>}
-+      }}>{compact && text ? lastNumeral.current : text}{sheet && text && <span className="nr-foot-way" aria-hidden="true"><i style={{ width: `${way}%` }} /></span>}</button>}
++      }}>{compact && text ? lastNumeral.current : text}{sheet && text && <span className="nr-foot-way" aria-hidden="true"><i style={{ width: `${way}%` }} /></span>}</button>)}
    </div>
  }
  
 diff --git a/app/src/lab/newReader/core/phoneSheet.ts b/app/src/lab/newReader/core/phoneSheet.ts
 new file mode 100644
-index 0000000000..f8eb0d4172
+index 0000000000..0600d310dd
 --- /dev/null
 +++ b/app/src/lab/newReader/core/phoneSheet.ts
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,56 @@
 +/**
 + * The phone's page as one sheet of paper (proposal, 1 Jan 2027; docs/design/phone-page-2027-01-01). Off unless asked for:
 + * `?sheet=foot` or `?sheet=top` turns it on for this device (where its pills stand) and `?sheet=0` off. What changes: the paper's stock and light (realism/phoneSheet.css),
@@ -481,6 +548,22 @@ index 0000000000..f8eb0d4172
 +}
 +export const usePhoneSheet = () => useSyncExternalStore(tell => { told.add(tell); return () => { told.delete(tell) } }, phoneSheet, () => false as const)
 +if (typeof window !== 'undefined') window.addEventListener('nr-phone-sheet', event => setPhoneSheet((event as CustomEvent).detail))
++
++/** What the page's foot counts while nothing else is on the page: a tap on it goes on to the next. Kept on this device. */
++export type PhoneFoot = 'page' | 'chapter' | 'book'
++const FOOT = 'tinct:phone-foot', FEET: readonly PhoneFoot[] = ['page', 'chapter', 'book']
++let foot: PhoneFoot | null = null
++export function phoneFoot(): PhoneFoot {
++  if (foot) return foot
++  try { foot = FEET.find(one => one === localStorage.getItem(FOOT)) ?? 'page' } catch { foot = 'page' }
++  return foot
++}
++export function nextPhoneFoot() {
++  foot = FEET[(FEET.indexOf(phoneFoot()) + 1) % FEET.length]
++  try { localStorage.setItem(FOOT, foot) } catch { /* this visit only */ }
++  for (const tell of told) tell()
++}
++export const usePhoneFoot = () => useSyncExternalStore(tell => { told.add(tell); return () => { told.delete(tell) } }, phoneFoot, () => 'page' as const)
 diff --git a/app/src/lab/newReader/newReaderStyles.ts b/app/src/lab/newReader/newReaderStyles.ts
 index bcbf9b1bac..32e11c53d2 100644
 --- a/app/src/lab/newReader/newReaderStyles.ts
@@ -817,10 +900,10 @@ HcmV?d00001
 
 diff --git a/app/src/lab/newReader/realism/phoneSheet.css b/app/src/lab/newReader/realism/phoneSheet.css
 new file mode 100644
-index 0000000000..0b025f572b
+index 0000000000..a78655b8f7
 --- /dev/null
 +++ b/app/src/lab/newReader/realism/phoneSheet.css
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,145 @@
 +/* The phone's page as one sheet of paper (core/phoneSheet.ts): only under html[data-nr-sheet]. */
 +
 +/* One fine stock, lit from the upper left, multiplied over the theme's own colour. White is paper white, not screen white. */
@@ -919,9 +1002,14 @@ index 0000000000..0b025f572b
 +  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: var(--nr-ps-edge);
 +}
 +
-+/* The page number comes and goes with them. */
-+html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone > .nr-progress { transition: opacity 220ms ease, visibility 0s linear 0s; }
-+html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone.is-away > .nr-progress { opacity: 0; visibility: hidden; transition: opacity 320ms ease, visibility 0s linear 320ms; }
++/* Without the bar the foot is one quiet figure in the middle of the margin: the page, or the percent of chapter or book. */
++html[data-nr-sheet] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone:not(.is-away) > .nr-progress { animation: nr-foot-in .24s ease; }
++@keyframes nr-foot-in { from { opacity: 0 } }
++html[data-nr-sheet] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone.is-away > .nr-progress { min-width: 64px; text-align: center; white-space: nowrap; }
++html[data-nr-sheet] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone.is-telling > .nr-progress { opacity: 0; pointer-events: none; }
++/* A tap on it goes on to the next figure; anywhere else along the foot brings the pills. */
++html[data-nr-sheet] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone.is-away::before { content: ''; position: absolute; inset: -11px 0 -26px; }
++html[data-nr-sheet] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone.is-away > .nr-progress::before { inset: -11px -8px -26px; }
 +/* With the bar, the foot says where you are: the page number's own words, and how far in as a line. */
 +html[data-nr-sheet] .lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone .nr-foot-way {
 +  position: absolute; left: 50%; top: 25px; width: 132px; height: 2px; margin-left: -66px; border-radius: 1px; overflow: hidden;
@@ -929,8 +1017,8 @@ index 0000000000..0b025f572b
 +}
 +html[data-nr-sheet] .nr-foot-way > i { display: block; height: 100%; background: color-mix(in srgb, var(--nr-ink) 50%, transparent); }
 +
-+/* Said once on a device, where the number was. */
-+html[data-nr-sheet] .nr-foot-tell { position: absolute; top: 0; font: italic 400 15px/17px var(--nr-font-book); color: var(--nr-ink); opacity: 0; pointer-events: none; animation: nr-foot-tell 5.2s ease .5s both; }
++/* Said once on a device, where the menu's pill will stand. */
++html[data-nr-sheet] .nr-foot-tell { position: absolute; top: 0; right: var(--nr-phone-side, 26px); font: italic 400 15px/17px var(--nr-font-book); color: var(--nr-ink); opacity: 0; pointer-events: none; animation: nr-foot-tell 5.2s ease .5s both; }
 +@keyframes nr-foot-tell { 0%, 100% { opacity: 0 } 8%, 88% { opacity: .8 } }
 +
 +/* The bending page (audio/pageCurl.ts). */
@@ -951,14 +1039,13 @@ index 0000000000..0b025f572b
 +html[data-nr-sheet="foot"][data-new-reader="1"]:not([data-nr-open~="drop"]) .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.nr-header.is-phone :is(.nr-header-line, .nr-header-icons) { border-radius: 22px; }
 +/* The left pill says where you are, whole: book and chapter, and under them the page. */
 +html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"]:has(.nr-foot > .nr-progress) .nr-header.nr-header.is-phone .nr-header-line { min-width: 172px; padding-bottom: 15px; }
-+html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.nr-foot.is-phone:has(> .nr-progress) { position: fixed; z-index: 184; top: calc(var(--nr-ps-y) + 20px); left: calc(var(--nr-ps-in) + 18px); right: auto; width: auto; display: block; }
-+html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.nr-foot.is-phone > .nr-progress { font-size: 12px; line-height: 15px; text-align: left; white-space: nowrap; }
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.nr-foot.is-phone:not(.is-away):has(> .nr-progress) { position: fixed; z-index: 184; top: calc(var(--nr-ps-y) + 20px); left: calc(var(--nr-ps-in) + 18px); right: auto; width: auto; display: block; }
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.nr-foot.is-phone:not(.is-away) > .nr-progress { font-size: 12px; line-height: 15px; text-align: left; white-space: nowrap; }
 +html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.is-phone .nr-foot-way { display: none; }
-+html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.nr-foot.is-phone.is-away:has(> .nr-foot-tell) { left: 0; right: 0; display: flex; justify-content: center; top: calc(var(--lab-vvh, 100svh) - 43px); }
 +html[data-nr-sheet="foot"][data-new-reader="1"][data-nr-open~="drop"]:not([data-nr-open~="full"]) .lab.lab .nr-foot.nr-foot.is-phone > .nr-progress { opacity: 0; visibility: hidden; transition: none; }
 +html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-panel.nr-panel.is-drop.is-full { top: calc(var(--nr-safe-top, 0px) + 24px); }
 +/* Its touch is its own line and what lies under it: the title and the chapter keep theirs above. */
-+html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.nr-foot.is-phone > .nr-progress::before { inset: 4px -18px -12px; }
++html[data-nr-sheet="foot"][data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-foot.nr-foot.is-phone:not(.is-away) > .nr-progress::before { inset: 4px -18px -12px; }
 +/* A card stands where the pills were: they do not show through or under it. */
 +html[data-nr-sheet="foot"][data-new-reader="1"][data-nr-open~="sheet"] .lab.lab[data-new-reader="1"][data-nr-layout="phone"] .nr-header.nr-header.is-phone :is(.nr-header-line, .nr-header-icons),
 +html[data-nr-sheet="foot"][data-new-reader="1"][data-nr-open~="sheet"] .lab.lab .nr-foot.nr-foot.is-phone > .nr-progress { opacity: 0; visibility: hidden; }

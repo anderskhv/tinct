@@ -12,11 +12,14 @@ notes, opening and finish.
 - **Paper.** The 3D book's sheet as one 16 KB tile, in a warm white. No dark line at the page's edge. A faint shade away from the light.
 - **The turn.** The swiped page rolls over a soft cylinder instead of creasing flat. Same hand, same thresholds, same rule for when it
   turns (`pageFold.ts`). One small shader, no 3D library; without WebGL today's fold stays.
-- **While reading, nothing but the page.** Title, chapter and page number are gone until asked for.
+- **While reading, the page and one quiet number.** Title and chapter are gone until asked for. The foot has the page number (round 4:
+  "we should show page numbers that can turn into % chapter/book"); a tap on it goes on to the percent of the chapter, then of the book,
+  then back, and the choice is kept on the device (`tinct:phone-foot`). It is printed on the page: it bends and leaves with it.
+  Anywhere else along the foot brings the pills.
 - **Asked for, glass pills** (round 2: "the real gain could be the pills menu that only shows up when you request it"). A tap on the
   foot, the top edge or a blank spot in the middle brings the 3D book's pills: book and chapter; play and t. They stand in the page's
   margin and cover no line, except while the voice reads with the pills at the foot: then they stand above the player, over the last line.
-  The page number comes with them. The next page turn takes them away.
+  The full page line comes with them, in the left pill. The next page turn takes them away.
 - **A menu is its pill opened out.** t and Contents grow from their pill as one piece of glass. Settings and Reading now are cards of the
   same glass. Nothing dims the page. All of it is the existing bar and panels restyled: no wiring changed.
 - **At the foot, and the text from the top** (round 3: "pills at bottom ... the book shud start all the way at the top"). The top margin is
