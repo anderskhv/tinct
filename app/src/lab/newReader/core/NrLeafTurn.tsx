@@ -265,6 +265,10 @@ interface LeafTurnProps {
 }
 export interface Picture { beside: NrBeside; host: HTMLElement; marks: HTMLElement; numbers?: ReactNode }
 
+/** The spread beside the one that lies, as copies of its two pages (leafLift.ts besidePages), for the 3D book. */
+type BesidePages = (direction: Direction) => [HTMLElement, HTMLElement] | null
+const besideHook = (now: BesidePages | null) => { if (now) (window as { nrBesidePages?: BesidePages }).nrBesidePages = now; else delete (window as { nrBesidePages?: BesidePages }).nrBesidePages }
+
 export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | null }> {
   state: { picture: Picture | null } = { picture: null }
   pulled: Pulled | null = null
@@ -346,7 +350,12 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     if (!this.layer) return
     if (this.props.pull) this.props.pull.land.current = () => { if (this.pulled?.at === 'falling') this.land(this.pulled) }
     // Once the first page has settled: the reader's first bundle carries none of it.
-    const load = () => { if (!this.gone) void import('./leafLift').then(({ pullEdge, lift }) => { if (!this.gone && this.layer) { this.lift = lift; this.unhear = pullEdge(this.layer, this.port) } }).catch(() => {}) }
+    const load = () => { if (!this.gone) void import('./leafLift').then(({ pullEdge, lift, besidePages }) => {
+      if (this.gone || !this.layer) return
+      this.lift = lift; this.unhear = pullEdge(this.layer, this.port)
+      // The 3D book's pages ahead (book3d/attach.ts lookAhead): the spread beside, only where a hand could pull it.
+      besideHook(direction => !this.gone && softLeaf(this.layer)?.book3d && pullsPages() && this.props.pull?.free(direction) ? besidePages(this, LIFT_TOOLS, direction) : null)
+    }).catch(() => {}) }
     if (typeof requestIdleCallback === 'function') requestIdleCallback(load, { timeout: 3000 }); else window.setTimeout(load, 1200)
   }
 
@@ -601,7 +610,7 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     this.sized.observe(book)
   }
 
-  componentWillUnmount() { this.gone = true; if (this.props.pull) this.props.pull.land.current = () => {}; this.unhear?.(); this.clear() }
+  componentWillUnmount() { this.gone = true; besideHook(null); if (this.props.pull) this.props.pull.land.current = () => {}; this.unhear?.(); this.clear() }
 
   /** While copies of the marks turn with their pages, the marks themselves are out of sight (marking/styles.lazy.css). */
   turning(on: boolean) {
