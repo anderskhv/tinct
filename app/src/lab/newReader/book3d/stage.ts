@@ -58,6 +58,8 @@ const VS = [0, 0.05, 0.16, 0.5, 0.84, 0.95, 1]
 /** A leaf's rows up the page: close enough that an edge taken up under the pointer bends smoothly (glsl.ts, PRESS). */
 const VL = Array.from({ length: 21 }, (_, r) => r / 20), MID = VL.indexOf(0.5)
 const AIRBORNE = 4
+/** Safari (WebKit): the drawing buffer keeps one size while the book moves. */
+const STEADY = typeof navigator !== 'undefined' && /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent)
 
 export type Stage = ReturnType<typeof createStage>
 
@@ -452,7 +454,9 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     resting = !other && !seen && !leaves && !air.length && passing >= 1
     lit(ts, dt)
     const moving = leaves || passing < 1 || seen
-    if (moving && gap > 27 && gap < 400) { if (++slow > 4 && quality !== 0.5) { quality = quality === 1 ? 0.72 : 0.5; slow = 0 } } else if (gap < 20) slow = Math.max(0, slow - 1)
+    // Where frames come late the picture is drawn smaller while it moves; Safari keeps its size (item 23: a resize there
+    // mid-turn is among what may have drawn a page twice its size).
+    if (moving && gap > 27 && gap < 400 && !STEADY) { if (++slow > 4 && quality !== 0.5) { quality = quality === 1 ? 0.72 : 0.5; slow = 0 } } else if (gap < 20) slow = Math.max(0, slow - 1)
     const want = moving ? quality : 1
     res(want)
     gl.render(scene, cam); frames++

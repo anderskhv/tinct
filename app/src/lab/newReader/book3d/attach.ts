@@ -160,6 +160,18 @@ let clock = 0
 const empty = (c?: HTMLCanvasElement | null) => { if (c) c.width = c.height = 0 }
 const drop = (t?: CanvasTexture | null) => { if (t) { t.dispose(); empty(t.image as HTMLCanvasElement) } }
 const ofTexture = (t: Texture) => pictures.find(p => p.texture === t)
+/**
+ * Safari (WebKit) drew a page about twice its size, its top left corner only, for seconds after a turn (item 23): a
+ * pooled canvas drawn again was read, for the texture and for drawImage alike, as a part of itself scaled by its print's
+ * own scale, though every stroke had gone on it at the right place. There a print always goes on a canvas of its own,
+ * and the texture is made again for it; elsewhere the canvas is drawn again and its texture made again only when its
+ * size changes.
+ */
+const WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent)
+function fresh(p: Picture) {
+  if (!WEBKIT || (p.canvas.width <= 4 && p.canvas.height <= 4)) return
+  const old = p.canvas; p.canvas = document.createElement('canvas'); p.texture.image = p.canvas; p.texture.dispose(); empty(old)
+}
 const used = (p: Picture) => flying.has(p.texture) || stage!.showing(0) === p.texture || stage!.showing(1) === p.texture || stage!.was(0) === p.texture || stage!.was(1) === p.texture
 /** Pictures of a zoomed page are large: only those in use are kept, and one or two of the ordinary size to draw the next on. */
 function trim() {
@@ -183,6 +195,7 @@ const night = () => root?.dataset.theme === 'dark'
 const scale = () => { const box = boxes![1], fill = (window.innerHeight / box.height) * .95; return Math.min(Math.max(2, stage!.DPR) * Math.max(1, fill) * Math.min(stage!.zoom, 3) * 1.12, stage!.maxTexture / Math.max(box.height, box.width)) }
 function paint(p: Picture, roots: Element[], box: PageBox, k: number, print: string, signs: Sign[] = []) {
   const draw = () => {
+    fresh(p)
     const size = [p.canvas.width, p.canvas.height], gen = ++p.gen
     if (p.lateAsked) { cancelAnimationFrame(p.lateAsked); p.lateAsked = 0 }
     // A drawing that comes in late has the page printed again, once in a frame however many came, and only if the
