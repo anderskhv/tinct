@@ -107,8 +107,13 @@ async function run(engine, book3d) {
         asked.length === 1 && asked[0].scope === 'book:Genesis' && asked[0].kind === 'primer' && (await view(page)).halves.length === 2, asked)
       await page.keyboard.press('Escape'); await page.waitForTimeout(800)
     }
-    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(2500)
-    const turned = await view(page)
+    await page.keyboard.press('ArrowRight')
+    // The turn is judged when its spread has settled, not after a fixed pause: in the 3D book the pages' own elements
+    // are laid on the leaves by a transform after the text is printed, which took 1.2 to 1.7 s here and 3.3 to 4.4 s at
+    // 4x CPU throttling (a CI runner: verify run 53157695662 read it at 2.5 s). The assertion below is unchanged.
+    const turnedAt = Date.now()
+    let turned = await view(page)
+    while (Date.now() - turnedAt < 15000 && new Set(turned.heads.map(head => head.side)).size < 2) { await page.waitForTimeout(250); turned = await view(page) }
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${tag.replace(/\W+/g, '-')}-${book.name}-chapter-1.png`) })
     const headSides = [...new Set(turned.heads.map(head => head.side))].sort().join()
     const lineSides = [...new Set(turned.lines.filter(line => /Primer · Summary/.test(line.text)).map(line => line.side))].sort().join()
