@@ -108,3 +108,16 @@ describe('cross-edition marks', () => {
     expect(crossEditionMarks({ bookId: 'bible', editionKey: 'kjv-en', chapters: new Set([975]), conversations: [item], highlights: [], sources, target: () => ['¹ Nothing here.'], projector }).cards).toEqual([])
   })
 })
+
+describe('notes on no words across editions (Anders, 1 Jan 2027: "notes need to copy over like highlights")', () => {
+  it('shows a Berean Standard page note in the King James at its verse, with its spot and its id', () => {
+    const v8 = verse(bsb, 8)
+    const note: LabHighlight = { id: 'paper', bookId: 'bible', editionKey: 'bsb-en', chapterNumber: 975, color: 'gold', note: 'written beside verse 8', text: '',
+      paragraphIndex: v8.paragraphIndex, fromWord: v8.fromWord, endParagraphIndex: v8.paragraphIndex, toWord: v8.fromWord, spreadPoint: { x: .93, dy: -.01 } }
+    const out = crossEditionMarks({ bookId: 'bible', editionKey: 'kjv-en', chapters: new Set([975]), conversations: [], highlights: [note],
+      sources, target: () => kjv, projector: createCrossEditionProjector('bible') }).highlights
+    expect(out).toHaveLength(1)
+    const k8 = verse(kjv, 8)
+    expect(out[0]).toEqual({ ...note, paragraphIndex: k8.paragraphIndex, fromWord: k8.fromWord, endParagraphIndex: k8.paragraphIndex, toWord: k8.fromWord })
+  })
+})

@@ -89,6 +89,21 @@ function middleOf(word: HTMLElement): number {
   return rect ? (rect.top + rect.bottom) / 2 : 0
 }
 
+/**
+ * Where a note's word stands: its own box, or, for a verse number folded into a chapter's initial (no width, only its
+ * line), the next word drawn on that same line of its paragraph. A word on another page has neither.
+ */
+function lineRect(words: HTMLElement[], word: HTMLElement, paragraphIndex: number, wordIndex: number): DOMRect | undefined {
+  const rects = [...word.getClientRects()]
+  const own = rects.find(at => at.width > 0)
+  if (own || !rects[0]?.height) return own
+  const line = rects[0], mid = (line.top + line.bottom) / 2
+  return words.filter(el => Number(el.dataset.paragraphIndex) === paragraphIndex && Number(el.dataset.wordIndex) > wordIndex)
+    .sort((a, b) => Number(a.dataset.wordIndex) - Number(b.dataset.wordIndex))
+    .map(el => [...el.getClientRects()].find(at => at.width > 0))
+    .find(at => at && Math.abs((at.top + at.bottom) / 2 - mid) < Math.max(line.height, at.height) / 2)
+}
+
 /** A note on no words: one made on blank paper, or in the margin of the desktop. */
 export const isPaperNote = (item: Pick<NrNumbered, 'paragraphIndex' | 'endParagraphIndex' | 'fromWord' | 'toWord'>) =>
   item.paragraphIndex === item.endParagraphIndex && item.fromWord === item.toWord
@@ -103,7 +118,7 @@ export function placePaperNotes(wrap: Element | null | undefined, items: readonl
   let rects: DOMRect[] | undefined
   for (const item of items) {
     const word = words.find(el => Number(el.dataset.paragraphIndex) === item.paragraphIndex && Number(el.dataset.wordIndex) === item.fromWord)
-    const rect = word?.getClientRects()[0]
+    const rect = word && lineRect(words, word, item.paragraphIndex, item.fromWord)
     if (!word || !rect || !inView(page, rect)) continue
     const mid = (rect.top + rect.bottom) / 2, point = item.spreadPoint
     // A spot on a picture's page has no page of its own here.
