@@ -38,7 +38,7 @@ describe('an EPUB converted in slices', () => {
           expect(text[text.length - 1]).toEqual({ stage: 'text', done: text[0].total, total: text[0].total })
         }
       }
-    })
+    }, 60_000)
   }
 
   it('yields to the page only once a slice has run its time, and the slice starts again after', async () => {

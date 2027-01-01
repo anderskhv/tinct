@@ -345,7 +345,8 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-notes.is-in-scroll .nr-margin-note {
   position: absolute;
 }
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine { font-size: 16.5px; line-height: 23.1px; font-style: italic; color: var(--nr-ink-note); }
+/* Your note is written upright, so Italic in its card shows (Anders, 1 Jan 2027: "always italic", Italic could not undo it). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note.is-mine { font-size: 16.5px; line-height: 23.1px; font-style: normal; color: var(--nr-ink-note); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-note:focus-visible { outline: 2px solid var(--nr-focus-ring); outline-offset: 2px; }
 [data-new-reader="1"][data-nr-margin-notes="1"] .lab[data-new-reader="1"] .source-margin-item.is-folded,
 [data-new-reader="1"][data-nr-margin-notes="1"] .lab[data-new-reader="1"] .source-margin-leaders { display: none; }
@@ -399,6 +400,19 @@
   overflow-wrap: anywhere;
 }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-ask-inline .nr-ask { margin-top: 8px; }
+/* One scrolling part (Anders, 1 Jan 2027, S1): with an Ask thread the note, its tools and the thread scroll together,
+   and the follow-up field stands under them at the card's foot. Without one, the wrapper lays nothing out. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-main { display: contents; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-scroll {
+  max-height: min(52dvh, 460px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-scroll .nr-note-body,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card:has(.nr-note-turns) .nr-note-scroll .nr-note-body,
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-scroll .nr-note-turns { max-height: none; overflow: visible; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-note-ask-inline.nr-note-ask-foot { margin-top: 0; padding-top: 0; border-top: 0; }
 /* On the upright iPad's centred page the card is held under the room over the keyboard (NrNoteCard sets its max-height):
    a column in which the note and the Ask thread give way and scroll, so the head, the tools row and the Ask field stay
    whole inside it and nothing spills out under the keyboard (second review of #1227). Not by scrolling the card: its
@@ -410,6 +424,10 @@
    is dropped so nothing moves. */
 [data-new-reader="1"]:not([data-eink="true"]) .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-card.nr-note-card.is-spread > .nr-card-head.nr-card-head { margin-bottom: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > .nr-note-body { flex: 0 1 auto; min-height: 0; overscroll-behavior: contain; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > .nr-note-scroll { flex: 0 1 auto; min-height: 0; max-height: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > .nr-note-main > .nr-note-body { flex: 0 1 auto; min-height: 0; overscroll-behavior: contain; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > .nr-note-ask-foot::before { content: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > .nr-note-main > .nr-note-tools { flex-shrink: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > .nr-note-ask-inline { display: contents; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > .nr-note-ask-inline > * { flex-shrink: 0; }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-margin-room="tablet-portrait"] .nr-note-card.is-spread > .nr-note-ask-inline::before { content: ""; display: block; flex-shrink: 0; margin: 10px 0; border-top: 1px solid var(--nr-label-line); }
@@ -419,6 +437,11 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.nr-note-card.is-phone {
   left: 0 !important;
   right: 0;
+  /* It stands on the window's foot by itself, as every phone sheet does. Placed from its height (NrNoteCard.tsx), it
+     kept the height it had on the keyboard once the keyboard went down, and its foot hung 12px under the screen
+     (check-new-reader-phone-keyboard.mjs, Safari's scroll to the field). */
+  top: auto !important;
+  bottom: 0;
   width: auto;
   padding: 16px 22px 24px;
   border-radius: var(--nr-r-sheet-answer) var(--nr-r-sheet-answer) 0 0;

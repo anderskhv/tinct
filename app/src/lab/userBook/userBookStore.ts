@@ -21,6 +21,7 @@ import { belowFidelityFloor, fidelitySummary } from './pdfFidelityFloor'
 import type { EpubView } from './epubView'
 import { ocrDefaultEdition } from './ocrEdition'
 import type { ConvertedPdf, PdfScan, PdfConversionProgress } from './pdfEdition'
+import type { LayoutLabeller } from './pdfLayoutLabels'
 import { healUserEdition } from './chapterAuthors'
 import { OWN_COVER_VERSION } from './ownShelf'
 import { canDrawCover, drawCover } from './userBookCover'
@@ -533,7 +534,7 @@ const PAGES_ONLY_MESSAGE = ''
 /** The account's recognised (OCR) Tinct text of a scanned PDF (ownAccount.ts fetchOcrEdition); injectable for tests. */
 export type OcrEditionLoader = (hex: string) => Promise<UserBookEdition | null>
 const loadOcrEdition: OcrEditionLoader = async hex => fetchOcrEdition(hex, await ownBookToken())
-export type PdfConverter = (bytes: ArrayBuffer, options: { rules?: number; onProgress?: (progress: PdfConversionProgress) => void; fileName?: string; stored?: unknown; phoneKind?: { primer: (kinds: readonly string[]) => string | null } }) => Promise<ConvertedPdf>
+export type PdfConverter = (bytes: ArrayBuffer, options: { rules?: number; onProgress?: (progress: PdfConversionProgress) => void; fileName?: string; stored?: unknown; phoneKind?: { primer: (kinds: readonly string[]) => string | null }; labels?: LayoutLabeller | null }) => Promise<ConvertedPdf>
 // In a worker, the main thread left free to draw and answer the reader (pdfConvertClient.ts; the main thread when it cannot).
 const convertPdfBytes: PdfConverter = async (bytes, options) => (await import('./pdfConvertClient')).convertPdfOffMain(bytes, options)
 
@@ -654,6 +655,16 @@ function recogniseScanInBackground(key: string, owner: string, hex: string, reco
   }, SCAN_RECOGNITION_DELAY_MS)
 }
 
+/** The layout labeller for a signed-in reader (the account decides Premium and whether it is on); null signed out. */
+async function layoutLabels(hex: string, rules: number): Promise<LayoutLabeller | null> {
+  try {
+    const token = await ownBookToken()
+    if (!token) return null
+    const { layoutLabeller } = await import('./pdfLayoutLabels')
+    return layoutLabeller({ book: hex, rules, token })
+  } catch { return null }
+}
+
 async function openPdfBook(hex: string, owner: string, record: UserBookRecord, options: { onProgress?: (progress: PdfConversionProgress) => void; convert?: PdfConverter; ocr?: OcrEditionLoader; page?: number | null; desktop?: boolean; sharedReader?: boolean } = {}): Promise<UserBookOpenResult> {
   const key = 'pdf:' + hex
   const scan = record.scan as { v?: unknown; layout?: { default?: string }; textPages?: unknown; pages?: unknown } | null | undefined
@@ -700,7 +711,11 @@ async function openPdfBook(hex: string, owner: string, record: UserBookRecord, o
     // On a phone with nothing told yet, the converter tells the document's kind too (the viewer's rule), so the
     // phone's open rule is applied below without a trip to the viewer and back.
     const tell = phone && pdfEditionUntold(hex, layout ?? 'text', undefined, sourceOptions) ? { phoneKind: { primer: (kinds: readonly string[]) => keptPdfPrimerKind(hex, kinds) } } : {}
-    try { made = await (options.convert ?? convertPdfBytes)(record.bytes, { rules: conversionRules(record.edition, storedPlaceConverter(hex), 'pdf'), fileName: record.name, stored: record.scan, ...tell, ...(options.onProgress ? { onProgress: options.onProgress } : {}) }) } catch { made = null }
+    const rules = conversionRules(record.edition, storedPlaceConverter(hex), 'pdf')
+    // Layout labels (pdfLayoutLabels.ts) only for a first conversion under the current rules: a text already kept (and read)
+    // is made again without them, so its words, and the places and highlights on them, stay where they were.
+    const labels = !previous && !record.edition && rules === CURRENT_CONVERTER.pdf ? await layoutLabels(hex, rules) : null
+    try { made = await (options.convert ?? convertPdfBytes)(record.bytes, { rules, fileName: record.name, stored: record.scan, ...tell, ...(labels ? { labels } : {}), ...(options.onProgress ? { onProgress: options.onProgress } : {}) }) } catch { made = null }
     // Its pages still open in the viewer, which says what it can of a damaged file.
     if (!made) return { ok: false, reason: 'pages_only', failed: true, message: PAGES_ONLY_MESSAGE }
     layout = made.scan.layout?.default ?? layout

@@ -5,12 +5,13 @@
  * about 15 ms, so these make no long task) and a drop cap's pixels, from its own copy of the document.
  *
  * Anything that stops the worker (it cannot start, never says it is ready, fails or throws) converts the book on the
- * main thread instead, from the start: the same result, only slower to the page. An option the worker does not know
- * (a converter option added later, such as PR #1285's layout `labels`) keeps the main thread too, until the worker
- * carries it.
+ * main thread instead, from the start: the same result, only slower to the page. The layout labeller (`labels`,
+ * pdfLayoutLabels.ts) is asked from the main thread, where its token and fetch are. An option the worker does not know
+ * (a converter option added later) keeps the main thread, until the worker carries it.
  */
 import { convertPdf, deviceCrops, loadPdfEngine, pageCropper, addbookScriptTag, type ConvertedPdf, type CropOptions, type Engine, type PdfConversionProgress, type PdfDocument, type PdfTextItem } from './pdfEdition'
 import type { UserBookImage } from './epubEdition'
+import type { LayoutLabeller } from './pdfLayoutLabels'
 import { PDF_CONVERT_TAG, type ConvertRequest, type MainMessage, type Port, type WorkerMessage } from './pdfConvertProtocol'
 
 export interface ConvertOptions {
@@ -19,6 +20,7 @@ export interface ConvertOptions {
   fileName?: string
   stored?: unknown
   phoneKind?: { primer: (kinds: readonly string[]) => string | null }
+  labels?: LayoutLabeller | null
 }
 /** What runs the worker, and the main thread's engine and crops; injectable for tests. */
 export interface ConvertEnvironment {
@@ -30,7 +32,7 @@ export interface ConvertEnvironment {
   readyMs: number
 }
 
-const KNOWN = new Set(['rules', 'onProgress', 'fileName', 'stored', 'phoneKind'])
+const KNOWN = new Set(['rules', 'onProgress', 'fileName', 'stored', 'phoneKind', 'labels'])
 export const READY_MS = 10_000
 
 export const browserEnvironment: ConvertEnvironment = {
@@ -97,6 +99,7 @@ async function inWorker(worker: NonNullable<ReturnType<ConvertEnvironment['spawn
       const image = pixels ? await pixels(args[0] as number, args[1]) as { data?: Uint8Array } | null : null
       return { value: image, transfer: image?.data?.buffer ? [image.data.buffer as ArrayBuffer] : [] }
     }
+    if (fn === 'labels') return { value: options.labels ? await options.labels(args[0] as Parameters<LayoutLabeller>[0]) : null, transfer: [] }
     if (fn === 'drawn') return { value: crop ? await crop.drawn() : true, transfer: [] }
     throw new Error(fn)
   }
@@ -134,7 +137,7 @@ async function inWorker(worker: NonNullable<ReturnType<ConvertEnvironment['spawn
     const copy = bytes.slice(0)
     const request: ConvertRequest = {
       tinct: PDF_CONVERT_TAG, type: 'convert', bytes: copy, rules: options.rules, fileName: options.fileName, stored: options.stored, tag: env.tag(),
-      regions: !!crop, pixels: !!pixels, has: { order: !!engine.order, layout: !!engine.layout },
+      regions: !!crop, pixels: !!pixels, ...(options.labels ? { labels: true } : {}), has: { order: !!engine.order, layout: !!engine.layout },
       ...(options.phoneKind ? { primer: { kind: engine.layout ? options.phoneKind.primer(engine.layout.KINDS) : null } } : {}),
     }
     post(request, [copy])

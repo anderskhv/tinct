@@ -1,8 +1,9 @@
 /**
  * A reader who asks the companion to look online (30 Dec 2026). "look online", "search the web", "check online",
  * "google it" are a request to check sources, as "check specific sources" already was: the same OpenAI source search
- * runs before the answer (privacy.html: "when you ask the companion to check sources, your recent questions are sent to
- * OpenAI to run a web search"), and the answer cites what it found as links. A reader's own book (no registry id) had no
+ * runs before the answer (privacy.html: "Until Chat's web search runs through Anthropic, a source check in Chat sends your
+ * recent questions to OpenAI too"), and the answer cites what it found as links. With CHAT_WEB_SEARCH on (1 Jan 2027)
+ * Anthropic's web search runs instead. A reader's own book (no registry id) had no
  * search at all in the book reader's chat, so the request went unanswered.
  * Every provider call is mocked; nothing reaches Anthropic or OpenAI.
  */
@@ -122,6 +123,20 @@ describe('an explicit request to look online', () => {
     expect(openai).toHaveLength(0)
     expect(anthropic[0].tools).toBeUndefined()
     expect(systemText(anthropic[0])).not.toContain(OWN_TEXT_SOURCES_LINE)
+  })
+
+  it("with Chat's web search on (CHAT_WEB_SEARCH=1), asks Anthropic's web search instead of OpenAI", async () => {
+    const { anthropic, openai } = stubFetch()
+    const pending: Promise<unknown>[] = []
+    const ctx = { waitUntil: (p: Promise<unknown>) => { pending.push(Promise.resolve(p)) } } as unknown as ExecutionContext
+    const request = new Request('https://tinct.app/api/chat', { method: 'POST', body: JSON.stringify(ask('look online pls')), headers: { 'content-type': 'application/json' } })
+    const response = await handleChat(request, { ...env, CHAT_WEB_SEARCH: '1' } as typeof env, ctx, reader, allow, gateOff)
+    await response.text()
+    await Promise.all(pending)
+    expect(openai).toHaveLength(0)
+    expect(anthropic[0].tools).toEqual([{ type: 'web_search_20260318', name: 'web_search', max_uses: 2 }])
+    expect(systemText(anthropic[0])).not.toContain(OWN_TEXT_SOURCES_LINE)
+    expect(systemText(anthropic[0])).toContain('The reader asked you to search: search before you answer.')
   })
 
   it('never searches for a signed-out reader', async () => {

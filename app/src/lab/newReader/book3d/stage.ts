@@ -451,14 +451,14 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
       if (now) {
         if (!now.held && now.p > l.p) l.pace = mix(l.pace || (now.p - l.p) / dt, (now.p - l.p) / dt, 0.3)
         l.p = now.p
-        const t = Math.max(now.held ? now.p : ease2(now.p), l.from), aimed = now.held ? 0.42 : mix(0.46, -0.3, ease(clamp(now.p / 0.66)))
+        const t = now.held ? Math.max(now.p, l.from) : l.from + (1 - l.from) * leaves(now.p), aimed = now.held ? 0.42 : mix(0.46, -0.3, ease(clamp(now.p / 0.66)))
         l.t = l.forward ? t : 1 - t
         l.lv += (((l.forward ? 1 : -1) * aimed - l.lead) * 190 - l.lv * 19) * dt; l.lead += l.lv * dt
       } else {
         // Nobody holds it: a newer turn has begun. It goes on by itself.
         if (l.free === null) l.free = l.p
         l.pace += (2.4 - l.pace) * (1 - Math.exp(-dt * 9)); l.free = Math.min(1, l.free + dt * l.pace)
-        const t = Math.max(ease2(l.free), l.from); l.t = l.forward ? t : 1 - t; l.lead *= Math.exp(-dt * 6)
+        const t = l.from + (1 - l.from) * leaves(l.free); l.t = l.forward ? t : 1 - t; l.lead *= Math.exp(-dt * 6)
         if (l.free >= 1) drop(l, true)
       }
     }
@@ -644,6 +644,10 @@ const swing = (p: number) => p < 0.45 ? 0.5 * (p / 0.45) ** 1.8 : 1 - 0.5 * ((1 
 const glide = (p: number) => p < 0.4 ? 0.5 * (p / 0.4) ** 2 : 1 - 0.5 * ((1 - p) / 0.6) ** 3
 /** Two rolls set going, and coming to rest: sooner off than a board, as they are light. */
 const rollOut = (p: number) => p < 0.3 ? 0.4 * (p / 0.3) ** 2 : 1 - 0.6 * ((1 - p) / 0.7) ** 3.1111
-/** Lifted, carried over, let down. */
-const ease2 = (p: number) => { const e = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2; return mix(p, e, 0.62) }
+/**
+ * A leaf turned: it leaves at once, at one and a half times its mean pace, and slows all the way over until it lies
+ * (half an ease-out, half a smoothstep). Taken on from where the pointer had lifted it, with no pause. The board's
+ * cubic in-out (1 Jan 2027) sat for a quarter of the turn and then went: the "resistance" the owner felt.
+ */
+export const leaves = (p: number) => { p = clamp(p); return 0.5 * (1 - (1 - p) ** 3) + 0.5 * p * p * (3 - 2 * p) }
 function onLine(L: Line, q: number) { const at = clamp(q), i = Math.max(1, S.findIndex(s => s >= at)), f = (at - S[i - 1]) / (S[i] - S[i - 1]); return [mix(L[i - 1][0], L[i][0], f), mix(L[i - 1][1], L[i][1], f)] as const }

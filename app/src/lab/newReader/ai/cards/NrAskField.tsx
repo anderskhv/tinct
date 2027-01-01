@@ -40,7 +40,9 @@ export function NrSendIcon() {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>
 }
 
-export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTalk, placeholder, label, disabled = false, autoFocus = false, big = false, noTalk = false, textOnly = false }: NrAskFieldProps & {
+export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTalk, placeholder, label, disabled = false, autoFocus = false, big = false, noTalk = false, textOnly = false, noSpellcheck = false }: NrAskFieldProps & {
+  /** No red spell-check underline: the selection bar's slim Ask line (Anders, 1 Jan 2027, S8). */
+  noSpellcheck?: boolean
   /** The phone sheet's taller field (measurements.md "Ask field (big)"). */
   big?: boolean
   /** A field with microphone and send only: the quiz's answer field (rule 11.10; F336). */
@@ -104,6 +106,7 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
       data-testid="nr-card-input"
       rows={1}
       autoComplete="off"
+      spellCheck={noSpellcheck ? false : undefined}
       enterKeyHint="send"
       placeholder={shownPlaceholder}
       aria-label={label ?? placeholder ?? t('card.followPlaceholder')}

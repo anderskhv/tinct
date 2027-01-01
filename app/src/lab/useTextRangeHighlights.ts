@@ -75,6 +75,10 @@ type Mounted = {
   inputs: readonly unknown[] | null
   runs: Run[]
   layers: HTMLElement[]
+  /** What each painted layer was drawn from: a layer drawn from the same values again is kept as it is (reconcile). */
+  drawn: WeakMap<HTMLElement, string>
+  /** Names this passage's strokes in the document (careStrokeId). */
+  prefix: string
   registry: Registry
   /** The paper the last paint drew for: careful-hand strokes on paper or on Night, or today's flat fills (e-ink). */
   careful: CarePaper | null
@@ -193,7 +197,7 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
     if (!mounted) {
       ensureSharedStyle()
       root.classList.add('has-text-range-highlights')
-      const created: Mounted = { root, observer: null, onReflow: () => {}, frame: 0, signature: '', layoutKey, inputs: null, runs: [], layers: [], registry, careful: null, rescan: () => {}, awaitingMarking: null }
+      const created: Mounted = { root, observer: null, onReflow: () => {}, frame: 0, signature: '', layoutKey, inputs: null, runs: [], layers: [], drawn: new WeakMap(), prefix, registry, careful: null, rescan: () => {}, awaitingMarking: null }
       // Continued-tail alignment and reflow move the rows: measure them again.
       created.onReflow = () => schedulePaint(created)
       created.observer = typeof ResizeObserver === 'function' ? new ResizeObserver(created.onReflow) : null
@@ -385,8 +389,10 @@ const paintRanges = (mounted: Mounted): void => onFlatPage(() => paintFlatRanges
 
 function paintFlatRanges(mounted: Mounted): void {
   const { root } = mounted
-  mounted.layers.splice(0).forEach(layer => layer.remove())
-  if (!root.isConnected || !mounted.runs.length) return
+  if (!root.isConnected || !mounted.runs.length) { mounted.layers.splice(0).forEach(layer => layer.remove()); return }
+  /** The layers this paint draws, each by what it is drawn from, in the order they were always appended. */
+  const wanted: Want[] = []
+  const want = (line: Element, drawn: string, make: () => HTMLElement) => wanted.push({ line, drawn, make })
   const careful = drawsCarefulHand(root)
   // The new reader draws the same strokes in its own inks (newReaderInks.ts, in the first page's code), so saved
   // highlights are drawn in their inks in the text's first frame. Its marking module (newReaderMarkingSeam.ts: a note's
@@ -400,7 +406,7 @@ function paintFlatRanges(mounted: Mounted): void {
   for (const { line, color, range, id, selecting } of mounted.runs) {
     if (typeof range.getClientRects !== 'function' || !line.isConnected) continue
     const box = line.getBoundingClientRect(), fontSize = parseFloat(getComputedStyle(line).fontSize)
-    const rects = [...range.getClientRects(), ...generatedHyphenRects(line, range)]
+    const rects = [...textRects(range, mounted.layers), ...generatedHyphenRects(line, range)]
     const rows = highlightRows(rects, fontSize).map(r => ({ left: r.left, top: r.top, width: r.right - r.left, height: r.bottom - r.top, seam: false }))
     if (careful && id && !selecting) {
       // The new reader draws a passage that has a note with its underline, not the marker (newReader/marking/marks.ts).
@@ -412,7 +418,7 @@ function paintFlatRanges(mounted: Mounted): void {
           continue
         }
         const open = !!line.querySelector(`[data-highlight-id="${CSS.escape(id)}"][data-nr-open]`)
-        for (const row of rows) { const layer = nr.noteUnderlineLayer(row, box, id, open); line.append(layer); mounted.layers.push(layer) }
+        for (const row of rows) want(line, noteDrawn(row, box, id, open), () => nr.noteUnderlineLayer(row, box, id, open))
         continue
       }
       for (const row of rows) strokes.push({ id, line, box, fontSize, color, row })
@@ -424,7 +430,7 @@ function paintFlatRanges(mounted: Mounted): void {
       const start = range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement
       const savedId = start?.closest('[data-highlight-id]')?.getAttribute('data-highlight-id') ?? null
       if (savedId && nr.lineHasNote(line, savedId)) {
-        for (const row of rows) { const layer = nr.noteUnderlineLayer(row, box, savedId, true); line.append(layer); mounted.layers.push(layer) }
+        for (const row of rows) want(line, noteDrawn(row, box, savedId, true), () => nr.noteUnderlineLayer(row, box, savedId, true))
         // And the selection itself, as on any other words (Anders, 24 Dec 2026).
         for (const row of rows) strokes.push({ id: 'nr-first-pass', line, box, fontSize, color, row, firstPass: true })
         continue
@@ -434,14 +440,16 @@ function paintFlatRanges(mounted: Mounted): void {
     }
     const paint: PaintRow[] = [...rows, ...highlightSeams(rects, fontSize, 1 / (window.devicePixelRatio || 1)).map(r => ({ ...r, seam: true }))]
     for (const seam of paint) {
-      const layer = document.createElement('span')
-      layer.className = seam.seam ? 'lab-highlight-seam' : 'lab-highlight-fill'
-      layer.setAttribute('aria-hidden', 'true')
       const [token, light, dark] = COLORS[color as keyof typeof COLORS]
       const fallback = root.closest('.is-night') ? dark : light
-      Object.assign(layer.style, { left: `${seam.left - box.left}px`, top: `${seam.top - box.top}px`, width: `${seam.width}px`, height: `${seam.height}px`, background: `var(--highlight-${token},${fallback})` })
-      line.append(layer)
-      mounted.layers.push(layer)
+      const style = { left: `${seam.left - box.left}px`, top: `${seam.top - box.top}px`, width: `${seam.width}px`, height: `${seam.height}px`, background: `var(--highlight-${token},${fallback})` }
+      want(line, `fill|${seam.seam}|${Object.values(style).join('|')}`, () => {
+        const layer = document.createElement('span')
+        layer.className = seam.seam ? 'lab-highlight-seam' : 'lab-highlight-fill'
+        layer.setAttribute('aria-hidden', 'true')
+        Object.assign(layer.style, style)
+        return layer
+      })
     }
   }
   // One stroke per line fragment at its true size (careHighlight.ts, the handoff's stroke() and draw()).
@@ -455,6 +463,8 @@ function paintFlatRanges(mounted: Mounted): void {
     // Where the theme names no ink (tokens missing), today's inks rather than nothing.
     const ink = (inNewReader ? markerInk(root, color, firstPass) : null) ?? inks[color as keyof typeof inks] ?? inks.warm
     const at = careStrokeBox({ left: row.left - box.left, top: row.top - box.top, bottom: row.top + row.height - box.top, width: row.width }, fontSize)
+    const first = k === 0, last = lastIndex.get(id) === index, hug = inNewReader && !firstPass ? 'saved' as const : inNewReader
+    want(line, `stroke|${id}|${k}|${at.left}|${at.top}|${at.width}|${at.height}|${ink.rgb}|${ink.a}|${careSeed(id, k)}|${first}|${last}|${hug}`, () => {
     const layer = document.createElement('span')
     layer.className = 'lab-highlight-stroke'
     layer.setAttribute('aria-hidden', 'true')
@@ -466,10 +476,62 @@ function paintFlatRanges(mounted: Mounted): void {
     // one in the old design"): careStroke draws them inside the fragment (`hug`), and the layer is still cut at the
     // fragment's edges (the SVG's 8px margins), from the first paint, before the marking module is there.
     if (inNewReader) layer.style.clipPath = 'inset(0 8px 0 8px)'
-    layer.innerHTML = careStroke(at.width, at.height, ink, careSeed(id, k), k === 0, lastIndex.get(id) === index, inNewReader && !firstPass ? 'saved' : inNewReader)
-    line.append(layer)
-    mounted.layers.push(layer)
+    layer.innerHTML = careStroke(at.width, at.height, ink, careSeed(id, k), first, last, hug, `${mounted.prefix}|${id}|${k}`)
+    return layer
+    })
   })
+  reconcile(mounted, wanted)
+}
+
+type Want = { line: Element; drawn: string; make: () => HTMLElement }
+
+/**
+ * A run's boxes, without the painted layers it may hold. A run whose words React has replaced holds the line itself
+ * between its ends (a live Range keeps to the parent of what is removed), and with it the layers appended there: they
+ * were always taken away before the runs were measured, and stay now (reconcile), so their boxes are left out here.
+ */
+function textRects(range: Range, layers: readonly HTMLElement[]): DOMRect[] {
+  const rects = [...range.getClientRects()]
+  const inside = layers.filter(layer => { try { return layer.isConnected && range.intersectsNode(layer) } catch { return false } })
+  if (!inside.length) return rects
+  const same = (a: DOMRect, b: DOMRect) => Math.abs(a.left - b.left) < 0.01 && Math.abs(a.top - b.top) < 0.01 && Math.abs(a.right - b.right) < 0.01 && Math.abs(a.bottom - b.bottom) < 0.01
+  const theirs = inside.flatMap(layer => [layer, ...layer.querySelectorAll('*')].flatMap(el => [...el.getClientRects()]))
+  return rects.filter(rect => !theirs.some(box => same(rect, box)))
+}
+const noteDrawn = (row: { left: number; top: number; width: number; height: number }, box: DOMRect, id: string, open: boolean) =>
+  `note|${id}|${open}|${row.left - box.left}|${row.top - box.top}|${row.width}|${row.height}`
+
+/**
+ * The layers wanted now, in the lines they belong to, in the order they were always appended. A layer drawn from the
+ * same values as one already there is that one, left alone: a selection dragged past saved highlights, or the same
+ * paint again a frame later, changes nothing in the page (each change was a new stroke, and the 3D book printed the
+ * page again, 1 Jan 2027). Where anything is new, each line's layers stand in the order as before.
+ */
+function reconcile(mounted: Mounted, wanted: Want[]): void {
+  const had = new Map<string, HTMLElement[]>()
+  for (const layer of mounted.layers) {
+    const drawn = mounted.drawn.get(layer)
+    if (drawn !== undefined && layer.parentElement) (had.get(drawn) ?? had.set(drawn, []).get(drawn)!).push(layer)
+  }
+  const kept = new Set<HTMLElement>(), made = new Set<HTMLElement>()
+  const next = wanted.map(({ line, drawn, make }) => {
+    const same = had.get(drawn)?.find(layer => layer.parentElement === line && !kept.has(layer))
+    if (same) { kept.add(same); return same }
+    const layer = make()
+    mounted.drawn.set(layer, drawn); made.add(layer)
+    return layer
+  })
+  for (const layer of mounted.layers) if (!kept.has(layer)) layer.remove()
+  const lines = new Map<Element, HTMLElement[]>()
+  next.forEach((layer, i) => { const line = wanted[i].line; (lines.get(line) ?? lines.set(line, []).get(line)!).push(layer) })
+  for (const [line, layers] of lines) {
+    const staying = layers.filter(layer => kept.has(layer))
+    const standing = [...line.children].filter(child => kept.has(child as HTMLElement))
+    const firstNew = layers.findIndex(layer => made.has(layer))
+    const inOrder = staying.every((layer, i) => standing[i] === layer) && (firstNew < 0 || layers.slice(firstNew).every(layer => made.has(layer)))
+    if (inOrder) { for (const layer of layers) if (made.has(layer)) line.append(layer) } else line.append(...layers)
+  }
+  mounted.layers = next
 }
 
 function unmount(mounted: Mounted | null, prefix: string): void {

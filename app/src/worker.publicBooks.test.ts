@@ -19,7 +19,7 @@ import {
   type PublicBooksDeps,
 } from './worker/routes/publicBooks'
 import { findWorkInStream, objectEnd, resetCatalogueLookupCache } from './worker/lib/publicBookCatalogue'
-import { classifyByRules, classifyWork, eraOf, HOUSES, SHELVES } from './worker/lib/publicBookClassify'
+import { anthropicShelfChooser, classifyByRules, classifyWork, eraOf, HOUSES, SHELVES } from './worker/lib/publicBookClassify'
 import { documentLetters, epubSourceLetters, letters, verifyEditionAgainstSource } from './worker/lib/epubSource'
 import { COVER_CLAIM_MS, XAI_IMAGE_MODEL, XAI_IMAGE_OPTIONS, coverContentType, coverPrompt, processCoverJobs, spineToneFromPixels } from './worker/lib/publicBookCovers'
 import { readFileSync } from 'node:fs'
@@ -1009,5 +1009,20 @@ describe('when Project Gutenberg is down (2026-11-26)', () => {
     expect((await g.prepare('pg:99999')).status).toBe(429)
     expect(g.counts.get(`public-book-day:${USER}`)).toBe(0)
     expect(g.downloads).toEqual([])
+  })
+})
+
+describe('the shelf classifier request (1 Jan 2027)', () => {
+  it('asks the small model at effort low with thinking off, and reads the text block only', async () => {
+    const bodies: Array<Record<string, unknown>> = []
+    const fetchImpl = (async (_url: RequestInfo | URL, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body)))
+      return Response.json({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'novel-russian\n' }] })
+    }) as typeof fetch
+    const choose = anthropicShelfChooser('k', fetchImpl)
+    const shelves = [{ id: 'novel-russian', title: 'Russian novels', sub: 'x' }]
+    expect(await choose({ title: 'Anna Karenina', author: 'Tolstoy', year: 1878, subjects: [], shelves })).toBe('novel-russian')
+    expect(bodies[0]).toMatchObject({ model: 'claude-haiku-5-5', max_tokens: 20, output_config: { effort: 'low' }, thinking: { type: 'disabled' } })
+    for (const key of ['temperature', 'top_p', 'top_k', 'tool_choice']) expect(bodies[0]).not.toHaveProperty(key)
   })
 })

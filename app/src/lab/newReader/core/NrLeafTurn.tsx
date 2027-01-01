@@ -18,6 +18,8 @@ import type { SoftLeaf } from './softLeaf'
  * React changes it, componentDidUpdate copies the new page that comes down. Copies are inert and carry no test ids
  * except `nr-text` on their book text (build/COMPARE.md § 5: a copy of book text is book text).
  *
+ * With the 3D book the leaf is the book's own (book3d/attach.ts, TURN_MS, 700 ms), printed from the reader's pages: the
+ * copies here are then bare placeholders (`bare`), unless a hand pulls the page. Without it:
  * On a desktop the leaf is the soft one (softLeaf.ts, 560 ms, 26 Dec 2026). On a touch tablet, and until that file is
  * in, it is NrLeafCurl's. Forward, 620 ms: one leaf, the old right page on its front and the new left page on its back, turns over the spine
  * with a gentle curl in its paper margins, lifting slowly and settling (NrLeafCurl; owner ruling 10 Dec 2026). The old
@@ -231,6 +233,13 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false, pulled?: { so
   return leaf
 }
 
+/** A page's place in the layer while the 3D book turns it from its own print (NrLeafTurn.bare). */
+function stub(side: Side): HTMLElement {
+  const leaf = document.createElement('div')
+  leaf.className = `nr-leaf is-${side}`
+  return leaf
+}
+
 /** The whole old spread, for the reduced-motion fade. */
 function copySpread(wrap: HTMLElement): HTMLElement | null {
   const left = copyPage(wrap, 'left')
@@ -310,6 +319,7 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
       if (held && held.direction === turn.direction) return { ...held, nonce: turn.nonce, hold: false }
       // A turn while one runs: the first ends at once (its copies are not copied into the next).
       if (mode === 'fade') return { nonce: turn.nonce, direction: turn.direction, old: { left: null, right: null }, spread: copySpread(wrap) }
+      if (this.bare()) return { nonce: turn.nonce, direction: turn.direction, old: { left: stub('left'), right: stub('right') }, spread: null }
       return { nonce: turn.nonce, direction: turn.direction, old: { left: copyPage(wrap, 'left'), right: copyPage(wrap, 'right') }, spread: null }
     }
     if (hold && hold.nonce !== previous.hold?.nonce) {
@@ -318,11 +328,18 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
       if (mode === 'none') return null
       this.clear()
       if (mode === 'fade') return { nonce: hold.nonce, direction: hold.direction, old: { left: null, right: null }, spread: copySpread(wrap), hold: true }
+      if (this.bare()) return { nonce: hold.nonce, direction: hold.direction, old: { left: stub('left'), right: stub('right') }, spread: null, hold: true }
       return { nonce: hold.nonce, direction: hold.direction, old: { left: copyPage(wrap, 'left'), right: copyPage(wrap, 'right') }, spread: null, hold: true }
     }
     // The hold lifted with no turn after it: the arriving chapter shows as it stands.
     if (!hold && previous.hold && this.held) this.clear()
     return null
+  }
+
+  /** The 3D book turns this leaf from its own prints, and no hand holds the page: the copies are not seen, nor made. */
+  private bare(): boolean {
+    const soft = softLeaf(this.layer)
+    return !!soft?.book3d && !this.pulled && !this.layer?.querySelector(':scope > .is-under')
   }
 
   componentDidMount() {
@@ -413,11 +430,12 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
     const heldSide: Side = forward ? 'left' : 'right'
     const folding = snapshot.old[foldSide]
     const held = snapshot.old[heldSide]
-    const unfolding = copyPage(wrap, heldSide, true)
+    const bare = !folding?.childElementCount && !held?.childElementCount && this.bare()
+    const unfolding = bare ? stub(heldSide) : copyPage(wrap, heldSide, true)
     if (!folding || !held || !unfolding) return
     let marked: ArrayLike<HTMLElement> & Iterable<HTMLElement> = unfolding.querySelector('.lab-highlight-stroke')
       ? unfolding.querySelectorAll<HTMLElement>('.lab-hearing-line:has(> .lab-highlight-stroke)') : []
-    prepareLeafPrint.get(layer)?.(folding, held, unfolding)
+    if (!bare) prepareLeafPrint.get(layer)?.(folding, held, unfolding)
     const parts = { folding, held, unfolding, forward }
     const soft = softLeaf(layer)
     this.turning(true)
@@ -433,8 +451,7 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
         const marks = copyMarks(wrap, heldSide)
         if (marks.length) for (const inner of layer.querySelectorAll('.nr-strip.is-arriving > .nr-leaf-inner')) inner.append(...marks.filter(mark => soft?.shows(inner, mark) ?? true).map(mark => mark.cloneNode(true)))
       }
-      if (now) mark(); else requestAnimationFrame(mark)
-      this.keepUp(layer, wrap, foldSide, heldSide, soft)
+      if (!bare) { if (now) mark(); else requestAnimationFrame(mark); this.keepUp(layer, wrap, foldSide, heldSide, soft) }
       // The snapshots are already in place. Start every track on the same
       // paint tick, unless a newer turn or unmount has taken their place.
       requestAnimationFrame(() => {

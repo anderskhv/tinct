@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { nrNumberPlace, nrPagePlace, nrPassageTip } from './placement'
-import { nrAnswerParts, nrDefineSenses, nrPassageCardWidth } from './NrPassageCard'
+import { nrAnswerParts, nrDefinePos, nrDefineSenses, nrPassageCardWidth } from './NrPassageCard'
 import { nrCardPlacement } from '../seam'
 
 const line = (left: number, top: number, right: number, bottom: number) => ({ left, top, right, bottom })
@@ -116,6 +116,16 @@ describe('the passage cards', () => {
     const senses = nrDefineSenses(lookup, ['daydreams: being lost in thought.', 'a fanciful idea or notion.'])
     expect(senses.here).toBe('daydreams: being lost in thought.')
     expect(senses.others).toEqual(['a fanciful idea or notion.'])
+  })
+  it('takes the part of speech off the sense, for beside the headword (Anders, 1 Jan 2027)', () => {
+    const book = JSON.stringify({ kind: 'definition', definition: 'Noun. An aromatic resin or gum.' })
+    expect(nrDefinePos(book, 'Noun. An aromatic resin or gum.')).toEqual({ pos: 'Noun', sense: 'An aromatic resin or gum.' })
+    const here = JSON.stringify({ kind: 'definition', definition: 'Verb (archaic): To hasten. Here, he runs.' })
+    expect(nrDefinePos(here, 'he runs.')).toEqual({ pos: 'Verb (archaic)', sense: 'he runs.' })
+    // Only the prompt's own form is taken: a lower-case opening, a person, or plain text stay as they are.
+    expect(nrDefinePos(JSON.stringify({ kind: 'definition', definition: 'noun. a thing.' }), 'noun. a thing.')).toEqual({ pos: '', sense: 'noun. a thing.' })
+    expect(nrDefinePos(JSON.stringify({ kind: 'definition', definition: 'Noun.' }), 'Noun.')).toEqual({ pos: '', sense: 'Noun.' })
+    expect(nrDefinePos(JSON.stringify({ kind: 'place', name: 'Havilah', description: 'A land.' }), null)).toEqual({ pos: '', sense: null })
   })
   it('sizes each card as the frames draw it', () => {
     expect(nrPassageCardWidth('explain', true)).toBe(400)

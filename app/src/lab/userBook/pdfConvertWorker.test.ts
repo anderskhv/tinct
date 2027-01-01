@@ -101,6 +101,25 @@ describe('a PDF converted in the worker', () => {
   }, 120_000)
 })
 
+describe('the layout labeller (pdfLayoutLabels.ts) asked from the main thread', () => {
+  // Hand labels in the labeller's own answer format (pdf-corpus/labels): the text they make, the same both ways.
+  for (const name of ['arxiv-2305.00566', 'crs-R45153']) {
+    it(`${name}: the labelled edition is the same, and the labeller is asked the same pages`, async () => {
+      const fixture = JSON.parse(readFileSync(CORPUS_DIR + 'labels/' + name + '.json', 'utf8')) as { file: string; pages: unknown[] }
+      const asked: string[] = []
+      const labels = async (pages: unknown[]) => { asked.push(JSON.stringify(pages)); return { pages: fixture.pages } as never }
+      const plain = await convertPdf(bytesOf(fixture.file), { fileName: fixture.file, engine, crops: false })
+      const onMain = await convertPdf(bytesOf(fixture.file), { fileName: fixture.file, engine, crops: false, labels })
+      const inWorker = await convertPdfOffMain(bytesOf(fixture.file), { fileName: fixture.file, labels }, env(() => channelWorker()))
+      expect(lastPdfConversionPath).toBe('worker')
+      expect(json(onMain)).not.toBe(json(plain))
+      expect(json(inWorker)).toBe(json(onMain))
+      expect(asked).toHaveLength(2)
+      expect(asked[1]).toBe(asked[0])
+    }, 120_000)
+  }
+})
+
 describe('when the worker cannot convert', () => {
   const file = 'scotus-19-1392.pdf'
   const options = { fileName: file }
@@ -141,7 +160,7 @@ describe('when the worker cannot convert', () => {
 
   it('keeps the main thread for an option the worker does not carry (a later converter option)', async () => {
     let spawned = false
-    const made = await convertPdfOffMain(bytesOf(file), { ...options, labels: null, later: { ask: () => null } } as never, env(() => { spawned = true; return channelWorker() }))
+    const made = await convertPdfOffMain(bytesOf(file), { ...options, later: { ask: () => null } } as never, env(() => { spawned = true; return channelWorker() }))
     expect(spawned).toBe(false)
     expect(lastPdfConversionPath).toBe('main')
     expect(json(made)).toBe(await expected())

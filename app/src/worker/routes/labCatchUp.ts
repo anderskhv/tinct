@@ -19,7 +19,7 @@
  *   4. generation, written to both, which alone is rate-limited per IP and reserved against
  *      the signed-out daily AI ceiling, exactly as `/api/lab-recap`.
  */
-import { RECAP_FAST_MODEL } from '../../companionModel'
+import { RECAP_FAST_MODEL, RECAP_FAST_REQUEST } from '../../companionModel'
 import {
   CATCH_UP_BLOCK_LIMIT,
   CATCH_UP_CACHE_TTL_SECONDS,
@@ -322,6 +322,7 @@ export async function enforceCatchUpLength(input: {
         max_tokens: CATCH_UP_SHORTEN_MAX_TOKENS,
         system: shortenSystem,
         messages: [{ role: 'user', content }],
+        ...RECAP_FAST_REQUEST,
         ...RECAP_ENTRY_TOOL_PAYLOAD,
       })
       if (!response.ok) return { summary: trimmed, rewritten: false }
@@ -565,6 +566,7 @@ export async function handleLabCatchUp(
       max_tokens: maxTokens,
       system,
       messages: [{ role: 'user', content }],
+      ...RECAP_FAST_REQUEST,
       ...RECAP_ENTRY_TOOL_PAYLOAD,
     }, apiKey)
     if (!response.ok) {

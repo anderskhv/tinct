@@ -5,12 +5,14 @@
  * pixels) is asked of the main thread, which draws it as it does today (pdfConvertClient.ts).
  *
  * The messages, tagged `tinct: 'pdf-convert'` (pdf.js's own handler in the worker ignores them, and they ignore its):
- *   main -> worker: convert { bytes, rules, fileName, stored, tag, regions, pixels, primer, has }; reply { id, ok, value | error }
- *   worker -> main: ready; progress { progress }; call { id, fn: 'regions' | 'pixels' | 'drawn', args }; done { result }; failed { error }
+ *   main -> worker: convert { bytes, rules, fileName, stored, tag, regions, pixels, labels, primer, has }; reply { id, ok, value | error }
+ *   worker -> main: ready; progress { progress }; call { id, fn: 'regions' | 'pixels' | 'drawn' | 'labels', args }; done { result }; failed { error }
+ * The layout labeller (pdfLayoutLabels.ts, PR #1285) asks the account from the main thread too: its token and fetch stay there.
  */
 import { convertPdf, loadPdfEngine, type ConvertedPdf, type Engine, type PageDrawer, type PdfConversionProgress, type PdfTextItem } from './pdfEdition'
 
 export const PDF_CONVERT_TAG = 'pdf-convert'
+export type CallName = 'regions' | 'pixels' | 'drawn' | 'labels'
 
 /** The optional scripts the main thread has: the worker converts with the same (their absence changes the phone's rule). */
 export interface EngineParts { order: boolean; layout: boolean }
@@ -26,6 +28,8 @@ export interface ConvertRequest {
   /** Whether the main thread draws crops and drop caps (as convertPdf would there). */
   regions: boolean
   pixels: boolean
+  /** A layout labeller was given (pdfLayoutLabels.ts): the worker asks it through the main thread. */
+  labels?: boolean
   /** The phone's rule was asked for (`phoneKind`): the kept primer's kind, read on the main thread. */
   primer?: { kind: string | null }
   has: EngineParts
@@ -34,7 +38,7 @@ export type ConvertedInWorker = Omit<ConvertedPdf, 'images'>
 export type WorkerMessage =
   | { tinct: typeof PDF_CONVERT_TAG; type: 'ready' }
   | { tinct: typeof PDF_CONVERT_TAG; type: 'progress'; progress: PdfConversionProgress }
-  | { tinct: typeof PDF_CONVERT_TAG; type: 'call'; id: number; fn: 'regions' | 'pixels' | 'drawn'; args: unknown[] }
+  | { tinct: typeof PDF_CONVERT_TAG; type: 'call'; id: number; fn: CallName; args: unknown[] }
   | { tinct: typeof PDF_CONVERT_TAG; type: 'done'; result: ConvertedInWorker }
   | { tinct: typeof PDF_CONVERT_TAG; type: 'failed'; error: string }
 export type MainMessage = ConvertRequest | { tinct: typeof PDF_CONVERT_TAG; type: 'reply'; id: number; ok: boolean; value?: unknown; error?: string }
@@ -55,7 +59,7 @@ export function serveConversions(port: Port, load: (tag?: string) => Promise<Eng
   let next = 0
   const waiting = new Map<number, (reply: { ok: boolean; value?: unknown; error?: string }) => void>()
   const post = (message: WorkerMessage, transfer: Transferable[] = []) => port.postMessage(message, transfer)
-  const call = (fn: 'regions' | 'pixels' | 'drawn', args: unknown[]) => new Promise<unknown>((resolve, reject) => {
+  const call = (fn: CallName, args: unknown[]) => new Promise<unknown>((resolve, reject) => {
     const id = ++next
     waiting.set(id, reply => { waiting.delete(id); if (reply.ok) resolve(reply.value); else reject(new Error(reply.error || fn)) })
     post({ tinct: PDF_CONVERT_TAG, type: 'call', id, fn, args })
@@ -79,6 +83,7 @@ export function serveConversions(port: Port, load: (tag?: string) => Promise<Eng
         const made = await convertPdf(data.bytes, {
           rules: data.rules, fileName: data.fileName, stored: data.stored, engine: async () => engine, draw,
           ...(primer ? { phoneKind: { primer: () => primer.kind } } : {}),
+          ...(data.labels ? { labels: (pages: unknown[]) => call('labels', [pages]) as Promise<never> } : {}),
           onProgress: progress => post({ tinct: PDF_CONVERT_TAG, type: 'progress', progress }),
         })
         const { images: _images, ...result } = made
