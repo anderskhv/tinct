@@ -179,6 +179,10 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false, pulled?: { so
     left: `${wrapBox.left - pageBox.left}px`, top: `${wrapBox.top - pageBox.top}px`,
     width: `${wrapBox.width}px`, height: `${wrapBox.height}px`,
   })
+  // A page leaving keeps the text size it was set at: beside the docked chat the wrap's size is fitted to each spread
+  // (chatAside.ts) and changes as the new spread arrives, so the old page's lines would rewrap under the leaf. The page
+  // arriving follows the wrap, as the live page it lands on does. Set on the inner box, which the soft leaf's strips copy.
+  if (!arriving) inner.style.setProperty('--nr-scale', getComputedStyle(wrap).getPropertyValue('--nr-scale'))
   const pageCopy = quiet(page.cloneNode(true) as HTMLElement)
   // The live page keeps its print while a copy of it is in the hand: it may lie back down.
   if (pulled) copyPrint(page, pageCopy)

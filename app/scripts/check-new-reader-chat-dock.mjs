@@ -7,7 +7,8 @@
  *       squeezed one. Its box is the room left of the 280 px column less 28 px on either side, full height (y 76,
  *       H − 130), at 1440 × 900 and 1280 × 800, in Book and Dark; nothing on the way from a text column to the reader's
  *       root is transformed or scaled and every column is as wide on screen as it is laid out; no stand-in lines; every
- *       word stands inside its column; the type is the size it was; the plate is drawn at the docked box (Book: leather
+ *       word stands inside its column; each page keeps the words it had, its type no larger than it was and at or above
+ *       the floor (option D, 1 Jan 2027: it was the size it was); the plate is drawn at the docked box (Book: leather
  *       left of the pages); the place is kept open and closed; closed again the pages hold the words they held
  *   T1  "page turns are bad when chat is up": a turn beside the column, its animations held and stepped (9 frames,
  *       forward and back). In every frame every strip of the turning leaf stands inside the book's box and is unscaled
@@ -143,7 +144,11 @@ for (const [width, height] of [[1440, 900], [1280, 800]]) {
     ok(`${label}: the docked book is the room left of the column less 28 px either side, full height`, Math.abs(s.book.x - x) < 1 && Math.abs(s.book.w - w) < 1 && Math.abs(s.book.y - rest.book.y) < 0.6 && Math.abs(s.book.h - rest.book.h) < 0.6 && Math.abs(s.book.y - 76) < 0.6 && Math.abs(s.book.h - (height - 130)) < 0.6, { book: s.book, want: { x, w }, rest: rest.book })
     ok(`${label}: nothing is squeezed: no transform from a text column up, every column as wide on screen as laid out, no stand-in lines, the text drawn in its own ink`,
       s.transformed.length === 0 && s.cols.length === 2 && s.cols.every(c => Math.abs(c.shown - c.laid) < 1) && s.lines === 0 && s.fill === s.ink, { transformed: s.transformed, cols: s.cols, lines: s.lines, fill: s.fill, ink: s.ink })
-    ok(`${label}: every word stands inside its column, at the size it was`, s.words > 100 && s.outside === 0 && s.font === rest.font, { words: s.words, outside: s.outside, font: s.font, was: rest.font })
+    // Option D (Anders, 1 Jan 2027; core/chatAside.ts): each page keeps its words beside chat, set at the largest size that
+    // holds them, never below the floor (72 % of the size without chat, at least 13 px); it was the size it had, the
+    // chapter laid out again for the narrower page. The words and sizes themselves: check-new-reader-chat-aside.mjs.
+    const px = v => parseFloat(v), floor = Math.min(px(rest.font), Math.max(13, px(rest.font) * 0.72))
+    ok(`${label}: every word stands inside its column, each page with the words it had, at or above the floor and no larger than it was`, s.words > 100 && s.outside === 0 && px(s.font) <= px(rest.font) + 0.01 && px(s.font) >= floor - 0.01 && await pageWords(page) === words, { words: s.words, outside: s.outside, font: s.font, was: rest.font, floor })
     ok(`${label}: the plate is drawn at the docked box${theme === 'book' ? ' (the board\'s rim left of the pages as at rest)' : ''}`, s.plate === 'ready' && !!s.paper && s.paper[3] > 200 && (theme !== 'book' || (!!s.leather && s.leather[3] > 40 && Math.abs(s.leather[3] - rest.leather[3]) < 30)), { plate: s.plate, leather: s.leather, atRest: rest.leather, paper: s.paper })
     ok(`${label}: the next tab stands on the docked book's edge, the foot line under its middle, neither in the column`, !!s.next && s.next.x + s.next.w <= s.chat.x && s.next.x + s.next.w >= s.book.x + s.book.w - 2 && !!s.foot && Math.abs(s.foot.x + s.foot.w / 2 - (s.book.x + s.book.w / 2)) < 2, { next: s.next, foot: s.foot, chat: s.chat })
     ok(`${label}: the place is kept docked`, before.paragraph !== null && same(before, await place(page)), { before, docked: await place(page) })

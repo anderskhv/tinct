@@ -1,5 +1,5 @@
 {
- "about": "Median minutes of each new-reader check step in verify (ci-shards.mjs packs the parts by these). Measured from the first attempts of 12 verify runs, 30-31 Dec 2026 (52766986580 to 52943236653). A step not listed counts defaultMinutes (the mean step takes 1.9). To refresh: the median of each step's minutes in recent verify runs (REST: actions/runs/<id>/jobs, the new-reader jobs' steps). Phone sheets on the keyboard: 2.7 scaled by its local run time after the Safari mode and own-PDF session were added (316 s against 167 s on the same build, 1 Jan 2027), until CI measures it.",
+ "about": "Median minutes of each new-reader check step in verify (ci-shards.mjs packs the parts by these). Measured from the first attempts of 12 verify runs, 30-31 Dec 2026 (52766986580 to 52943236653). A step not listed counts defaultMinutes (the mean step takes 1.9). To refresh: the median of each step's minutes in recent verify runs (REST: actions/runs/<id>/jobs, the new-reader jobs' steps). Phone sheets on the keyboard: 2.7 scaled by its local run time after the Safari mode and own-PDF session were added (316 s against 167 s on the same build, 1 Jan 2027), until CI measures it. Chat aside (1 Jan 2027): flat 1.5 and 3D 2.5, from local runs of 88 s and 145 s on a loaded 4-core machine, until CI measures them.",
  "defaultMinutes": 2,
  "minutes": {
   "Package check, every reference resolves": 0,
@@ -132,6 +132,8 @@
   "The Bible opens from the shelf on its title page with the version picker, as every book does (Chromium, WebKit)": 1.4,
   "Refresh keeps the title and first two turns on phone and desktop": 0.9,
   "\"Finding your place\" always ends and keeps the newer place (Chromium, WebKit)": 6,
-  "Read aloud never saves over a newer place another tab stored (Chromium, WebKit)": 1.1
+  "Read aloud never saves over a newer place another tab stored (Chromium, WebKit)": 1.1,
+  "Beside the docked chat each page keeps its words, fitted at or above the floor (flat book, Chromium and WebKit)": 1.5,
+  "Beside the docked chat the 3D book's pages keep their words, printed once per open and close (1280, Chromium and WebKit)": 2.5
  }
 }

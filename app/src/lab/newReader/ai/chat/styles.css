@@ -77,9 +77,10 @@
    never larger than the book's own text at the reader's size setting (owner feedback 18 Dec 2026: "the font is also
    too big in chat in this view, should be same as explain cards etc.. not bigger than the text itself"; it was 16.5 px
    on 24.3). The quoted passage, the question's bubble and the chapter divider come down with it. The phone's card is
-   not changed (its cards are 16.5 px too). */
+   not changed (its cards are 16.5 px too). Beside the spread the book's text may be fitted smaller (option D,
+   core/chatAside.ts sets --nr-aside-scale on the .lab), and the chat follows it. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-chat.is-desktop {
-  --nr-chat-size: min(15px, calc(var(--nr-text-spread-size) * var(--nr-scale, 1)));
+  --nr-chat-size: min(15px, calc(var(--nr-text-spread-size) * var(--nr-aside-scale, var(--nr-scale, 1))));
 }
 [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="margin"] .nr-chat.is-desktop {
   --nr-chat-size: min(15px, calc(var(--nr-text-margin-size) * var(--nr-scale, 1)));
@@ -354,10 +355,24 @@
    full height. The reader sets the chapter again for the narrower page (as on a window resize) at the reader's place,
    and the board, the stacks, the turn tabs and the foot line follow the box. No transform: the docked book is a book
    at that width, its turning leaf and its marks included. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-chat-dock][data-nr-layout="spread"],
-[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-chat-dock][data-nr-layout="spread"] .nr-front.is-spread {
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-chat-dock][data-nr-layout="spread"]:not([data-nr-aside-probe]),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-chat-dock][data-nr-layout="spread"]:not([data-nr-aside-probe]) .nr-front.is-spread {
   --nr-book-w: min(1712px, calc(100vw - 280px - 56px));
   --nr-book-x: calc((100vw - 280px - var(--nr-book-w)) / 2);
+}
+/* Each page keeps its words beside chat (option D, Anders, 1 Jan 2027; core/chatAside.ts). The pagers' hidden box keeps
+   the size it has without chat, so the pages hold what they held; the words on show take the fitted size from the page
+   wrap (--nr-scale, set there), and the measuring box keeps the reader's own. `data-nr-aside-probe` is on the root only
+   while the size without chat is read after a window resize, in one synchronous read: it lifts the docked box (above)
+   and the pin. */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-chat-aside="fit"]:not([data-nr-aside-probe]) .lab-page-wrap[data-nr-surface] .lab-desktop-measure {
+  right: auto;
+  bottom: auto;
+  width: var(--nr-aside-measure-w);
+  height: var(--nr-aside-measure-h);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"][data-nr-chat-aside] .lab-page-wrap[data-nr-surface] .lab-desktop-measure {
+  --nr-scale: calc(var(--nr-setting-scale, 1) * var(--nr-window-scale, 1));
 }
 /* The next tab stands on the docked book's own right edge, never in the column; the foot line is centred under the book. */
 @media (hover: hover) and (pointer: fine) {

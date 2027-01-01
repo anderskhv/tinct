@@ -385,8 +385,15 @@ html[data-new-reader="1"]:has(.lab[data-new-reader="1"][data-nr-layout="phone"]:
    are taller than they are wide. */
 [data-book3d][data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-nr-pane]):not(.is-fullscreen), [data-book3d][data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-nr-pane]):not(.is-fullscreen) .nr-front.is-spread { --nr-book-h: calc(100dvh - 72px); --nr-book-y: 18px; }
 @media (min-width: 1070px) {
-  [data-book3d][data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-nr-pane]):not(.is-fullscreen):not([data-nr-chat-dock]), [data-book3d][data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-nr-pane]):not(.is-fullscreen):not([data-nr-chat-dock]) .nr-front.is-spread {
+  [data-book3d][data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-nr-pane]):not(.is-fullscreen):not([data-nr-chat-dock]), [data-book3d][data-new-reader="1"] .lab[data-new-reader="1"]:is([data-nr-layout="spread"], [data-nr-layout="compare"]):not([data-nr-pane]):not(.is-fullscreen):not([data-nr-chat-dock]) .nr-front.is-spread,
+  [data-book3d][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:not([data-nr-pane]):not(.is-fullscreen)[data-nr-aside-probe], [data-book3d][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:not([data-nr-pane]):not(.is-fullscreen)[data-nr-aside-probe] .nr-front.is-spread {
     --nr-book-w: min(1712px, 100vw - 128px, 1.8 * var(--nr-book-h));
+    --nr-margin-outer: 64px; --nr-margin-inner: 48px;
+  }
+  /* Beside the docked chat (core/chatAside.ts) the 3D book keeps its margins, and is never wider than it is without chat:
+     where the room left holds it whole, nothing changes but where it stands. */
+  [data-book3d][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"][data-nr-chat-dock]:not([data-nr-pane]):not(.is-fullscreen):not([data-nr-aside-probe]), [data-book3d][data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"][data-nr-chat-dock]:not([data-nr-pane]):not(.is-fullscreen):not([data-nr-aside-probe]) .nr-front.is-spread {
+    --nr-book-w: min(1712px, 100vw - 280px - 56px, 1.8 * var(--nr-book-h));
     --nr-margin-outer: 64px; --nr-margin-inner: 48px;
   }
 }

@@ -39,7 +39,7 @@ const TURN_MS = 700
  * What the book has done, for the checks (scripts/check-new-reader-book3d-speed.mjs) and for a trace: pages printed,
  * prints held back until their ink was decoded, ink that came in after a print, prints for a font that came.
  */
-const counts = { prints: 0, leafPrints: 0, held: 0, late: 0, fonts: 0, shownUnfinished: 0 }
+const counts = { prints: 0, leafPrints: 0, held: 0, late: 0, fonts: 0, shownUnfinished: 0, reused: 0 }
 /** The last faces shown, each side's leaf number and whether it was printed whole (check-new-reader-book3d-speed.mjs). */
 const faces: [number, number, number, boolean][] = []
 type Side = 0 | 1
@@ -237,7 +237,8 @@ function onPage(v: number[], X: number, Y: number) {
 function live(sd: Side): { roots: Element[]; print: string; signs: Sign[] } {
   const roots = placed.filter(p => p.sd === sd && p.el.isConnected).map(p => p.el)
   const signs = titleUp() ? [] : signsOf(sd)
-  const print = printKey(roots.map(el => el.outerHTML).join('')) + token('--nr-paper') + boxes![sd].width + roots.map(el => getComputedStyle(el.querySelector('[data-testid="lab-word"]') ?? el).visibility).join() // words still held back are printed once they are seen
+  // The text size beside the docked chat (core/chatAside.ts) is the wrap's, not the page's markup: a page set at another size is another print.
+  const print = printKey(roots.map(el => el.outerHTML).join('')) + token('--nr-paper') + boxes![sd].width + (wrapOf()?.style.getPropertyValue('--nr-scale') ?? '') + roots.map(el => getComputedStyle(el.querySelector('[data-testid="lab-word"]') ?? el).visibility).join() // words still held back are printed once they are seen
   return { roots, signs, print: print + signs.map(({ el, x, y }) => `|${el.className}${el.textContent} ${x} ${y}`).join('') }
 }
 function face(sd: Side, p: Picture | undefined) {
@@ -248,6 +249,9 @@ function pictureOf(sd: Side, same = false): Picture {
   const { roots, print, signs } = live(sd)
   const known = ofTexture(stage!.showing(sd))
   if (known && known.print === print && Math.abs(known.k / scale() - 1) < .12) return known
+  // The same page printed a moment ago and not in use (chat closed again, core/chatAside.ts): that print, not another.
+  const kept = pictures.find(q => q !== known && !used(q) && q.print === print && !q.missing && !q.texture.userData.blank && Math.abs(q.k / scale() - 1) < .12)
+  if (kept) { kept.at = ++clock; counts.reused++; return kept }
   // The same page with a new mark: it stays as it is until its ink is decoded, and is then printed once, whole.
   const ink = same && known && !known.texture.userData.blank ? inkReady(roots) : null
   if (ink) { counts.held++; void ink.then(later); return known! }
