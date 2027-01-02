@@ -222,7 +222,14 @@ function aheadFor(dir: 1 | -1, underText: string, backText: string): Ahead | nul
   ahead = []
   return Math.abs(a.k - scale()) < 0.01 && shows(a.texts[0], underText) && shows(a.texts[1], backText) ? a : null
 }
+/**
+ * Off in release 1 (2 Jan 2027): with the spreads beside printed ahead, the page at times stopped answering for minutes
+ * under software drawing (3 of 7 opens; none of 3 with this off, none of 3 before it came in). It returns rebuilt with
+ * #1305; until then a leaf turned quickly takes the path from before: its pages are printed as it goes.
+ */
+const LOOK_AHEAD: boolean = false
 function lookAhead() {
+  if (!LOOK_AHEAD) return
   const ask = ++aheadAsked
   const idle = (then: () => void) => typeof requestIdleCallback === 'function' ? requestIdleCallback(then, { timeout: 250 }) : window.setTimeout(then, 40)
   const next = (dirs: (1 | -1)[]) => idle(() => {

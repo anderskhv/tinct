@@ -24,6 +24,8 @@
  *    its traced ring is the passage's wash box within 1 px, with the wash's corners.
  * 9. (pages "blank while turning quickly"; Folio's never are): five presses 200 ms apart show no frame in which a page
  *    lying there or a leaf in the air is plain paper, the spreads beside being printed ahead in idle time.
+ *    Release 1 ships with printing ahead off (attach.ts LOOK_AHEAD): the presses still turn leaves; the plain-paper line
+ *    is printed, not asserted, until #1305 brings both back.
  *
  * Headless Chromium draws WebGL in software (SwiftShader): nothing here times a frame, only counts.
  * Built dist served on 127.0.0.1; the AI route answers with a canned stream; every other host stubbed.
@@ -214,7 +216,9 @@ try {
   // How many leaves five quick presses turn is not asserted here: headless software rendering takes longer than 200 ms over
   // a spread, so presses fall together. Every one of them that turned a leaf is seen.
   ok('five quick presses turn leaves', (await folio()) > burstFrom, { from: burstFrom, to: await folio() })
-  ok('five quick presses: no frame shows a page or a leaf as plain paper', blank.frames >= 3 && blank.blank === 0, blank)
+  // Not asserted in release 1: "no frame shows a page or a leaf as plain paper" needs the pages printed ahead, which is off
+  // (attach.ts LOOK_AHEAD) until #1305 brings it back, and this line with it. What was seen is printed.
+  console.log('five quick presses, plain paper seen', JSON.stringify(blank))
   console.log('counts', JSON.stringify(await counts()))
 } catch (error) {
   ok('ran', false, String(error?.stack ?? error).slice(0, 600))
