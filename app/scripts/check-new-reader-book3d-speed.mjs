@@ -125,15 +125,18 @@ try {
   const folio = () => page.evaluate(() => Math.max(...[...document.querySelectorAll('.nr-page .nr-folio')].map(e => Number(e.textContent.match(/\d+/)?.[0] ?? 0))))
   const before = await folio()
   await page.evaluate(() => {
-    const S = window.__book3d.stage, seen = window.__sharp = { small: false, atRest: null }
+    // The stage as it is in each frame (B.stage, as the look above): the first frame seen with no leaf in the air after one was.
+    const B = window.__book3d, seen = window.__sharp = { small: false, atRest: null }
     let was = false
-    const look = () => { if (S.airborne) { was = true; if (!S.crisp) seen.small = true } else if (was) { seen.atRest = S.crisp; return } requestAnimationFrame(look) }
+    const look = () => { const S = B.stage; if (S?.airborne) { was = true; if (!S.crisp) seen.small = true } else if (S && was) { seen.atRest = S.crisp; return } requestAnimationFrame(look) }
     requestAnimationFrame(look)
   })
   await page.keyboard.press('ArrowRight')
   await page.waitForFunction(() => window.__turn, null, { timeout: 30000 }).catch(() => {})
   ok('the leaf is in the air before its new faces are printed', (await page.evaluate(() => window.__turn))?.printed === 0, await page.evaluate(() => window.__turn))
   await page.waitForFunction(() => !window.__book3d.stage.airborne, null, { timeout: 60000 }).catch(() => {})
+  // The frame after the leaf landed has been seen: under load the leaf was down and all of this read before another frame came (atRest null).
+  await page.waitForFunction(() => window.__sharp.atRest !== null, null, { timeout: 60000 }).catch(() => {})
   await settle()
   const lies = await page.evaluate(() => { const B = window.__book3d; return [0, 1].map(sd => { const p = B.pictures.find(q => q.texture === B.stage.showing(sd)); return p ? { whole: !p.missing && !!p.print && !p.texture.userData.blank, leaf: p.texture.userData.leaf } : null }) })
   ok('the pages it turned to lie there, printed whole', lies.every(f => f?.whole) && lies[0].leaf === lies[1].leaf - 1, lies)
