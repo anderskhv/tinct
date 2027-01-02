@@ -123,15 +123,15 @@ jobs:
         with:
           fetch-depth: 2
       - name: Package check, every reference resolves
-        if: ${{ matrix.shard == 1 }}
+        if: ${{ matrix.shard == 7 }}
         working-directory: .
         run: python3 -I docs/design/reader-redesign/build/check/check-refs.py
       - name: Package check, every fixture validates
-        if: ${{ matrix.shard == 1 }}
+        if: ${{ matrix.shard == 7 }}
         working-directory: .
         run: node docs/design/reader-redesign/build/check/validate-fixtures.mjs
       - name: Package check, STATES.md matches states.json
-        if: ${{ matrix.shard == 1 }}
+        if: ${{ matrix.shard == 7 }}
         working-directory: .
         run: python3 -I docs/design/reader-redesign/build/check/make-states-md.py --check
       - uses: ./.github/actions/prepare
@@ -151,24 +151,24 @@ jobs:
           fc-match system-ui
           fc-match -v serif | grep -E 'hinting|hintstyle|rgba'
       - name: The state page's fixtures
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         run: node --test scripts/reader-states/fixtures.test.mjs
       - name: The switch is off by default and works on and off
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
         run: node scripts/check-new-reader-off.mjs
       - name: The place is shared by the old and the new reader (P13)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-place.mjs
       # 28 Dec 2026: in Scroll the title page stayed over a chapter chosen in Contents, and the place was not saved.
       - name: A place chosen from the title page opens and is saved
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: READER_ENGINES=chromium node scripts/check-new-reader-title-jump.mjs --only desktop-scroll,ipad-upright,phone,phone-sideways
       # 28 Dec 2026: a book first opened on a phone held sideways had no top bar for the whole of chapter 1.
       - name: The top bar comes back after the title page
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
         run: READER_ENGINES=chromium node scripts/check-new-reader-first-bar.mjs
       - name: The compare script tests itself
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --self-test --out /tmp/compare-self-test
       - name: Start the state page
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
@@ -181,58 +181,58 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
         run: node scripts/check-new-reader-opening.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/opening
       - name: A page turned back to in the previous chapter is still there after a reload
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         run: node scripts/check-new-reader-turn-back.mjs --base http://127.0.0.1:3210
       - name: Back is the exact reverse of forward on the two-page spread
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: |
           node scripts/check-spread-back.mjs --only=manual
           node scripts/check-spread-back.mjs --only=hamlet
       # Anders, 25 Dec 2026, on his own iPad: "doesnt open well". Safari's engine by touch, sideways and upright.
       - name: A book opens properly on an iPad, sideways and upright
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: node scripts/check-new-reader-ipad-opening.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/ipad-opening
       # The reader over the library (Anders, 25 Dec 2026): the flight in every frame, and Back, Forward, a reload, the place,
       # the Library button and links are what they are for a reader with a page of its own.
       - name: The reader opens over the library, and leaves it as a page would
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-frame.mjs --base http://127.0.0.1:3210
       # Anders, 26 Dec 2026: "Inferno all the sudden appears on a blank page on a page turn".
       - name: The page facing a book's first chapter never changes
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
         run: node scripts/check-new-reader-title-reverse.mjs --base http://127.0.0.1:3210
       # Anders, 26 Dec 2026: "the left page looks empty when you see it first" (Safari).
       - name: The page that turns carries its words in Safari
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-turn-words.mjs --base http://127.0.0.1:3210
       # Anders, 26 Dec 2026: "we have to maintain the see through - keeping the highlights, notes on the pages as they turn".
       - name: The desktop's soft leaf carries everything that stands on its pages
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
         run: node scripts/check-new-reader-soft-leaf.mjs --base http://127.0.0.1:3210
       # Anders, 27 Dec 2026, on a page pulled over by its edge: "soft looks nice".
       - name: A page pulled by its edge shows the page it turns to, and moves nothing until it has turned
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-peel.mjs --base http://127.0.0.1:3210
       # Anders, 28 Dec 2026: the title page comes up in the hand as every other page does.
       - name: The title page is pulled over onto the book's first page
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: |
           node scripts/check-new-reader-peel-title.mjs --base http://127.0.0.1:3210
           node scripts/check-new-reader-peel-title.mjs --base http://127.0.0.1:3210 --webkit --only on
       # Anders, 26 Dec 2026, on his iPhone: "the very first book opening didnt work"; "I can't peel the pick version page".
       - name: The phone's first opening draws its book, and its title page folds
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: node scripts/check-new-reader-phone-front.mjs --base http://127.0.0.1:3210
       # Leather book step 6 (Anders, 16 Dec 2026; docs/design/leather-book-2026-12-11/delight PROPOSAL § 4): the phone's
       # opening, S.phonemorph, against the reference pixel for pixel (24 frames) and, in the app on an iPhone 15 profile in
       # Chromium and WebKit, frame by frame with the manual clock; it lands on the title page; reduced motion; no leather.
       - name: The phone's book opening matches the reference (leather book step 6)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-phone-opening.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/phone-opening
       # Both book openings frame by frame from the library's tap, Chromium and WebKit: no flash, the reader never before the
       # opening (Anders, 17 Dec 2026, M1); contact sheets in the artifacts.
       - name: The book openings have no flash and show in order, frame by frame
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         # WebKit's frames come out of its recorded video, which needs ffmpeg; the runner has none (17 Dec 2026).
         run: |
           command -v ffmpeg > /dev/null || sudo apt-get install -y --no-install-recommends ffmpeg
@@ -241,38 +241,38 @@ jobs:
       # contrast on the text columns within 2 % in every theme (2.10), the leather and paper grain fetched only after
       # settle with no layout shift (V3) and never on a handheld, in Dark or e-ink, and the turning leaf on the same paper.
       - name: The library-drawn opening flies the full-size cover, one picture throughout (owner 18 Dec 2026)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
         run: node scripts/check-new-reader-opening-cover.mjs
       - name: The leather book's gates (2.10 contrast, textures after settle, the leaf's paper)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-leather.mjs --after http://127.0.0.1:3210 --only gates --out artifacts/new-reader/leather
       # The desktop book (owner, Anders, 16 Dec 2026): the turning leaf keeps the page's height, the book 12 px lower,
       # the plate cross-fades in only once drawn (audit 2 F4), drawn once and put back by a copy; and the baked paper
       # gain in pages-shade.webp decodes to the old in-browser gain's pixels.
       - name: The desktop book (leaf height, placement, plate hand-over and redraws; owner 16 Dec 2026)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
         run: node scripts/check-new-reader-desktop-book.mjs --base http://127.0.0.1:3210/reader
       # Owner feedback 18 Dec 2026: three themes (White, Paper, Dark) with every stored theme read as one of them and none
       # rewritten; the paper stock under the type on the spread, the phone and in Scroll, with the ink's contrast on it;
       # show-through on the two-page spread only; the pastedown flat inside the board; the fold unchanged at a turn's
       # first frame.
       - name: The paper (themes, stock, show-through, pastedown, the turn's fold; owner 18 Dec 2026)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-paper.mjs --base http://127.0.0.1:3210
       # Owner, Anders, 16 Dec 2026 (Philippians 1:27, a last line cut at the page's foot): on the spread, every word of
       # every page of a sample of chapters lies inside its page's text area (two windows, default and odd Aa settings).
       - name: No line cut at the foot of a page (owner 16 Dec 2026)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-page-foot.mjs --quick
       - name: The plate's baked paper gain is the old in-browser gain, pixel for pixel
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/bake-plate-gain.mjs --check
       # When the book's look itself changes (newReader/realism/), against the base build: nothing outside the book's
       # surfaces moves (masked pixel diff, desktop layouts at 1440 × 900 and 1280 × 800 in every theme; the phone and
       # tablet identical in full), the page turn adds no long frames on the spread and in Compare, and the CPU time to the
       # ready mark does not rise (V3).
       - name: The leather book against the base build (masked pixel diff, turn frame timing, ready time)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         working-directory: .
         run: |
           if git diff --quiet HEAD^1 HEAD -- app/src/lab/newReader/realism; then echo "The book's look (newReader/realism/) is unchanged: nothing to diff."; exit 0; fi
@@ -285,7 +285,7 @@ jobs:
           node scripts/check-new-reader-leather.mjs --after http://127.0.0.1:3210 --before http://127.0.0.1:3213 --only turns --out artifacts/new-reader/leather-turns
           node scripts/check-new-reader-leather.mjs --after http://127.0.0.1:3210 --before http://127.0.0.1:3213 --only ready --out artifacts/new-reader/leather-ready
       - name: Every fixture boots
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --boot --out artifacts/new-reader/boot
       # The design pictures were rendered by Chromium in its full headless mode (COMPARE.md § "Where it runs"); the
       # headless shell Playwright launches by default rasterises text a little differently. compare.cjs takes the
@@ -300,25 +300,25 @@ jobs:
       # The slices' picture measures only report (--pictures-report-only; Anders, 29 Dec 2026, DECISIONS.md): their
       # assertions (missing buttons or text), text regions and page errors still fail the step.
       - name: Compare S1 (core reading)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --pictures-report-only --slice S1 --out artifacts/new-reader/S1
       - name: S1 initials are the generator's
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         working-directory: app/scripts/initials
         run: python3 -I make.py --check initials.json
       - name: S1 typesetting on the new page
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
         run: node scripts/check-new-reader-typeset.mjs
       - name: S1 accessibility and speed (A1, A2, A4, A6, A9, A10, V2, V3, V4, V9)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-s1.mjs
       - name: The two-page book is never empty while a chapter is laid out, and no page turns over it (Chromium, WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: |
           node scripts/check-new-reader-empty-pages.mjs
           node scripts/check-new-reader-empty-pages.mjs --webkit
       - name: A page turn into another chapter turns like any other page on the spread (rules 5.3, 5.7)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: |
           node scripts/check-new-reader-chapter-turn.mjs
           node scripts/check-new-reader-chapter-typesetting.mjs
@@ -330,199 +330,199 @@ jobs:
           node scripts/check-new-reader-feedback-dec23.mjs
           node scripts/check-new-reader-feedback-dec23.mjs --webkit
       - name: A failed or late first chapter fetch never leaves the reader empty (D16)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
         run: node scripts/check-new-reader-text-retry.mjs
       - name: The spread's folios, pairing and chapter figure; the Bible's chapter openings (read-through bugs 5-8, 10, 11)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         run: node scripts/check-new-reader-spread-bible.mjs
       - name: The margin reader opens a Bible chapter at its first word; the initial's lines (read-through 2 bugs A, B, F)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-margin-bible.mjs
       - name: The desktop panel shell's joins and one colour (rules 9.2b, 9.2c)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
         run: node scripts/check-new-reader-panel-shell.mjs
       - name: Compare S2 (panels)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --pictures-report-only --slice S2 --out artifacts/new-reader/S2
       - name: S2 every panel's joins, one colour with the bar, and closing (rules 9.2b, 9.2c)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: node scripts/check-new-reader-panels.mjs
       # S7 is built in parts (progress/S7.md): the frames it has built so far must pass; the whole slice joins as
       # "--slice S7" once the frames waiting on S2, S3 and S4 are in.
       - name: Compare S7 (frames built so far)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --pictures-report-only --only F032,F033,F034,F035,F117,F118,F119,F120,F121,F122,F123,F124,F125,F126,F127,F132,F133,F177,F273,F274,F287,F288,F289,F290,F291,F292,F293,F294,F295,F296,F297,F298,F299,F300,F304,F305,F306,F307,F308,F309,F310,F323,F324,F325,F326,F327,F328,F329,F330,F331,F332,F333,F334,F335,F336,F337,F338,F339,F340,F341,F342,F343,F344,F345 --out artifacts/new-reader/S7
       - name: S7 place checks (P4 edition change, P2c Compare, P7)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-place-s7.mjs
       - name: S7 place checks of the panes (P2 narrow window and tablet)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-place-s7b.mjs
       - name: Scroll opens on its own chapter when the new reader's files come late, and the first scroll saves it
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-opens-in-place.mjs
       # 23 Dec 2026: the saved place moved to a chapter before its text had loaded, and stayed there when it failed.
       - name: A chapter that fails to load keeps the place (page turn, jump, audio hand-over; Chromium, WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
         run: node scripts/check-failed-chapter-keeps-place.mjs
       - name: Letter chapters keep the address above the initial (Chromium, WebKit, Firefox where installed)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-letter-initial.mjs
       # Owner feedback 18 Dec 2026: beside the docked chat the book is set again at the narrower width (no squeeze, no
       # stand-in lines: the two checks of those lines, dock-hyphens and dock-lines, went with them; ERRATA), its turn
       # and its marks are a book's at that width, the bar's menus open over the column, each turn tab shows only in its
       # own zone, chat opens clean with its history above, and the desktop field is slim.
       - name: The book beside the docked chat, the turn tabs' zones, chat opening clean (owner 18 Dec 2026)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
         run: node scripts/check-new-reader-chat-dock.mjs
       - name: A Bible book's title page hangs its Primer and Summary card on its own link
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
         run: node scripts/check-new-reader-title-primer.mjs
       - name: A biblical book's title page asks for the whole book's Primer and Summary, generated once (spread, phone; API stubbed)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
         run: node scripts/check-new-reader-bible-book-primer.mjs
       # Anders, 18 Dec 2026 ("generate by book and store"): the title page's Summary is one summary of the whole book.
       - name: The title page's Summary is one whole-book card from one request, no ranges (spread, Scroll, phone; API stubbed)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
         run: node scripts/check-new-reader-book-summary.mjs
       # Release 2, 16 Dec 2026: the 42 added books (pd-) in the new design. Their files as reviewed, the holds, the
       # difficulty table; then a novel, an essay collection and a translation on the spread and the phone, with today's
       # R2 record and the corrected one (fixtures stand in for R2): byline, edition pill, difficulty, Primer and People.
       - name: Added books show their byline, edition, difficulty, Primer and People (pd-)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-added-books-new-design.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/added-books
       - name: Plays and set-apart lines (speakers, stage directions, headings, bylines, lines)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
         run: node scripts/check-new-reader-typeset-plays.mjs
       # One-shot 16 Dec 2026, group A: Margin → Two-page/Compare opens on the page of the Margin reader's first whole
       # line, every switch keeps the place, and a deep link to a chapter that does not exist keeps the saved place.
       - name: Layout switches keep the place seen; a missing chapter keeps the saved place (A1, A2)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         run: node scripts/check-new-reader-layout-place.mjs --engines chromium,webkit
       # Anders's recording, 1 Jan 2027: Book → Scroll showed a frame of the bare margin surface (flat bar, leather edge)
       # and a blank sheet before the text. Every frame of Book ↔ Scroll and Compare → Scroll, 3D on and off.
       # One browser per part: each run takes about two minutes (the 3D book draws in software here).
       - name: Book ↔ Scroll goes straight between the two new-design layouts (no bare margin frame, no blank sheet; place and address kept; Chromium)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         run: node scripts/check-new-reader-scroll-switch.mjs --engines chromium
       - name: Book ↔ Scroll goes straight between the two new-design layouts (no bare margin frame, no blank sheet; place and address kept; WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
         run: node scripts/check-new-reader-scroll-switch.mjs --engines webkit
       # Anders, 17 Dec 2026: a desktop window narrowed to the phone layout keeps the desktop's settings (theme, face),
       # from the first paint of a reload too; layout follows the width, settings the device; the paragraph stays.
       - name: A narrowing desktop window keeps its settings and its place (layout by width, settings by device)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
         run: node scripts/check-new-reader-narrow-window.mjs --engines chromium,webkit
       # Owner ruling, Anders, 10 Dec 2026: the desktop default is the spread, an own PDF's the margin reader; a stored
       # choice wins; Two-page first in Aa; the place is kept.
       - name: Default desktop layouts (spread; own PDF in the margin reader; stored choice wins; place kept)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-default-layouts.mjs --base http://127.0.0.1:3210
       # Leather book step 5 (Anders, 16 Dec 2026): Scroll mode's rollers, unroll and bar against the design reference.
       - name: Scroll mode on the leather book (rollers, unroll, bar; timing against the reference)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
         run: node scripts/check-new-reader-scroll-design.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/scroll
       # The owner's ruling of 10 Dec 2026: side by side through the chooser, "Read one edition" out of Compare at the
       # same place, Compare in Aa from the original, and the margin bar hiding to the thin line after Compare.
       - name: S7 the compare flow and the margin bar's thin line (owner ruling 10 Dec 2026)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-new-reader-compare-flow.mjs
       # Anders, 1 Jan 2027: in Compare a biblical book opens on its half-title on each page, never a block across the spine.
       - name: Compare opens a biblical book on its half-title on each page, then chapter 1 in both (Chromium, 3D, WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
         run: node scripts/check-new-reader-compare-half-title.mjs
       - name: Compare S3 (selecting, highlights, notes, cards, share)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --pictures-report-only --slice S3 --out artifacts/new-reader/S3
       - name: S3 marking (select, highlight, note, remove, undo, reload; three layouts; a note from the spread's margin)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         run: node scripts/check-new-reader-marking.mjs
       - name: A note can ask and receive replies and a second note belongs to the facing chapter
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-new-reader-note-facing.mjs
       # Production read-through, 10 Dec 2026, bugs 2, 4 and 9: a Bible edition change keeps the verse (and a reload),
       # an invalid synced place opens at its verse, and marks and cards made in another edition are drawn on their own
       # words or clause, with "made in the original · 1851", on the spread, in the margin reader and on the phone.
       - name: Edition changes keep the place and the marks (Bible verse; cross-edition marks; three layouts)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
         run: node scripts/check-new-reader-edition-place-marks.mjs
       # Anders, 1 Jan 2027 ("notes need to copy over like highlights, etc.. between versions"): a page note and a
       # passage note made in the Berean Standard show in the King James at their verse; an edit, a delete and its undo
       # there keep the one stored record and its own anchor; back in the Berean Standard the edit is shown.
       - name: Notes follow the edition, as highlights do (Book, Scroll, 3D, phone; Chromium)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-new-reader-notes-follow-editions.mjs
         env:
           BROWSERS: chromium
       - name: Notes follow the edition, as highlights do (Book, Scroll, 3D, phone; WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
         run: node scripts/check-new-reader-notes-follow-editions.mjs
         env:
           BROWSERS: webkit
       # Owner ruling 10 Dec 2026 ("Ask should also land in the margin"): a typed Ask about a passage is saved with its
       # anchor, numbered beside the passage, kept over a reload and reopened from its number (spread, margin reader).
       - name: S4 a typed Ask lands in the margin (F103; spread, margin reader)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
         run: node scripts/check-new-reader-ask-margin.mjs
       # Owner ruling, Anders, 16 Dec 2026 ("slim field where the pop-up was"): typing over a selection opens the Ask field
       # alone in the bar's place (no label, no quote), the caret after the letter, the passage still painted; sent, the
       # request carries the selection and the Ask card answers; Escape or an empty outside press returns to the bar.
       - name: Type-to-ask opens a slim field where the bar was (spread, margin reader)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
         run: node scripts/check-new-reader-slim-ask.mjs
       # Production read-through 2, 11 Dec 2026 (bugs C and D): with the AI route answering slowly (a stream of about six
       # seconds), one Explain, Define or Ask sends exactly one request, signed in (a tap joins the speculative Explain,
       # also after the bar closed and the same words were selected again) and signed out, on the spread, in the margin
       # reader and on the phone; opening a book sends no paid AI request.
       - name: One AI action, one request, while the answer streams (Explain, Define, Ask; three layouts; signed in and out)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
         run: node scripts/check-new-reader-ai-one-request.mjs
       # Live words while dictating, signed in (Anders, 11 Dec 2026): a fake browser recognition's interim results show
       # in the Ask field as spoken, the stubbed xAI transcript replaces them on stop; without recognition, as before.
       - name: Dictation shows the words live, signed in (spread, phone; with and without browser recognition)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
         run: node scripts/check-new-reader-dictation-live.mjs
       # Production read-through, 10 Dec 2026 (bugs 1 and 3): the Explain card's × in the notes column takes its click,
       # no empty note is ever saved by a margin click, and every text in the margin meets WCAG AA in all four themes.
       - name: Margin reader cards (the card's ×, empty notes, a covered note, contrast in four themes)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-margin-cards.mjs
       # Anders, 24 Dec 2026: Ask knows the note, straight lines, notes make room for the open card, Scroll's cards at once.
       - name: Notes and cards, seven corrections (24 Dec 2026)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: READER_ENGINES=chromium node scripts/check-new-reader-notes-dec24.mjs
       - name: 'Cards, notes and settings (one-shot D, 16 Dec 2026: hairline above the Ask field, a note opens at the click, the bullet, settings cards swipe away, contents search focus and Escape, the phone chat card)'
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
         run: node scripts/check-new-reader-cards-notes.mjs
       # The CSS of surfaces only a lazy module mounts (the selection bar, note card, AI cards) loads with that module, not
       # in the eager stylesheet (S1 V2's 120 KB budget unchanged): with the marking and AI chunks held back 3 s, each
       # surface has its full computed style the moment it appears (one-shot release, 16 Dec 2026).
       - name: Lazy modules' surfaces arrive styled (selection bar, note card, Explain card; chunks held back)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: node scripts/check-new-reader-lazy-css.mjs
       - name: Word card is the Explain card (computed surface, label, body in Book and Dark; desktop and phone)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         run: node scripts/check-new-reader-word-card.mjs
       - name: 'An open note is drawn once (one-shot P, 16 Dec 2026: one card, one text layer, one "Note", the bullet opens no second card and shows its bullet; margin reader incl. two-page → margin, spread, phone)'
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-new-reader-note-once.mjs
       # One-shot O1 (Anders, 16 Dec 2026, James 2: "you cant really scroll to see the bottom of a card"): a long answer in
       # Ask (and its follow-up) and Explain scrolls to its last line by wheel, finger and keys, the line whole above the
       # field, and keeps the reader's place as it grows (spread, margin reader, Bible, tablet both ways, phone sheet).
       - name: A card's long answer scrolls to its last line (one-shot O1; page, notes column, sheet)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-new-reader-card-scroll.mjs
       # Anders, 30 Dec 2026, iPhone Safari (Hebrews 11): scrolling the phone's AI card folded Safari's bars and the page
       # behind jumped. A move the answer cannot take is cancelled before the document scrolls; the dimmed layer pans
       # nothing; swipes, a window changing height as the bars do, and dragging the card shut leave the page and place.
       - name: 'The phone AI card holds its gestures: the document never scrolls, the page behind never moves (Chromium, WebKit)'
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-phone-sheet-holds-page.mjs
       # Anders, 30 Dec 2026, iPhone: after a follow-up in an Explain sheet the field stood mid-sheet, answer text under it
       # (the sheet's foot, 24px plus the home-bar safe area, was covered only 24px deep). The field stays at the foot and
       # nothing is drawn under it while the follow-up streams, after it, scrolled either way and with the keyboard up.
       - name: 'The phone AI sheet keeps its follow-up field at its foot, nothing drawn under it (Explain, follow-up streaming)'
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         run: node scripts/check-new-reader-sheet-ask-pinned.mjs
       # Wait, then rise (Anders, 18 Dec 2026: "not a fan of the load icon at the bottom of cards and then the cards
       # springing up"): with every AI answer held back 2.5 s, no card stands on the phone or the spread while it waits,
@@ -530,70 +530,70 @@ jobs:
       # off works, a follow-up keeps the sheet's height. Since the owner's feedback of 18 Dec 2026 the margin reader
       # (Scroll) waits the same way (no loading bar), and a question sent from a field waits as a ring around its arrow.
       - name: 'An AI card waits on what was pressed, then appears once, whole (phone, spread, margin reader; a ring around a send arrow)'
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-card-wait.mjs --out artifacts/new-reader/card-wait
       # Owner feedback, Anders, 18 Dec 2026, on the margin reader and the AI cards: a saved card opens once (never the
       # rail's card under it), the card's trims, notes printed in the column while scrolling, Primer and Summary keep
       # their lines, AI underlines only for the line pointed at, a note dragged by its transform with no line in the
       # text, notes whole with a fold, bins named Remove, and a card on the next chapter's opening on the spread.
       - name: 'Margin reader and AI cards, owner feedback 18 Dec 2026 (one card, trims, printed notes, Primer and Summary stay, underlines, drag, whole notes, bins, next-chapter card)'
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
         run: node scripts/check-new-reader-margin-feedback.mjs --out artifacts/new-reader/margin-feedback
       # One-shot O2 (Anders, 16 Dec 2026: "clicks right after actions are not opening define cards, rather would have to
       # click twice"): a word clicked 150 or 450ms after Highlight, a colour, Explain's × or Escape, a note or Copy opens
       # no define card; the next click does; a plain click with nothing open defines at once (spread, margin, phone).
       - name: The first click after an action only dismisses (one-shot O2; spread, margin reader, phone)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
         run: node scripts/check-new-reader-define-after-action.mjs
       # Define answers for the use that was pressed (Anders, 18 Dec 2026, Colossians 3:8 "wrath" answered as verse 6's
       # "wrath of God"): a word that stands twice in one paragraph sends the pressed use marked in its sentence, each
       # press its own request; the card shows a definition with no "Here," line (today's reader and the new one).
       - name: Define marks the pressed use of a word (today's reader; new reader spread, margin reader, phone)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: node scripts/check-define-occurrence.mjs
       - name: 'Selecting an explained passage (owner, 16 Dec 2026: the bar alone, the AI underline whole, a highlight one tap away and both marks drawn; margin, spread, phone)'
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
         run: node scripts/check-new-reader-explained-select.mjs
       - name: 'Drag a note to another line (P2, Anders 16 Dec 2026: margin reader by its line, spread by its number, phone by a long press on the card; Escape and letting go off the text put it back; a reload keeps it)'
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
         run: node scripts/check-new-reader-note-drag.mjs
       - name: Own books keep a note on blank paper and every mark after it (reload, second device; 28 Dec 2026)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: node scripts/check-own-book-paper-note.mjs --engines chromium
       - name: Own books' whole-book primer (EPUB, pasted text, PDF; made through the stubbed primer route, kept, reopened)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
         run: node scripts/check-new-reader-own-book-primer.mjs
       # Production bug, Anders 16 Dec 2026 ("asking a follow-up on a primer does nothing just clears the text field"): a
       # follow-up in a chapter's Primer or Summary, the whole book's Primer and Catch me up is asked once, about the
       # chapter, with what the card showed, and the question and its streamed answer show in the card (three layouts).
       - name: Primer, Summary and Catch me up follow-ups answer in their card (spread, margin reader, phone)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
         run: node scripts/check-new-reader-primer-followup.mjs
       - name: S4 chat and Talk keep the place (C1-C4; spread, margin reader, phone)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
         run: node scripts/check-new-reader-chat-talk-place.mjs
       # C opens and closes Chat, T starts and ends Talk, on desktop and tablet (Anders, 16 Dec 2026); microphone and Talk stubbed.
       - name: C and T open Chat and start Talk (typing, selection, panels and modifiers keep their keys; palette on; not on the phone)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
         run: node scripts/check-new-reader-chat-talk-keys.mjs
       # One Escape closes the field's surface (Anders, 16 Dec 2026: "escape should always close the fields"): every text field
       # (Chat, Ask, type-to-ask, the follow-ups of Explain, Define, Primer, Summary and a saved card, the note editor, a margin
       # note, contents search, AI settings) on the margin reader, the spread, a tablet and the phone with a keyboard; the page
       # does not move, an unsent Chat or Ask line is there again on reopen, and an Escape while an IME composes closes nothing.
       - name: One Escape closes the field's chat, card or panel (four layouts; drafts kept; not while composing)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
         run: node scripts/check-new-reader-esc.mjs
       # The S4 frames that pass today (progress/S4.md "Frames", with the owner-approved check corrections of 9 Dec 2026,
       # and F064, F079, F081, F104 after the owner's rulings of 10 Dec 2026); the rest are listed there with what differs.
       - name: Compare S4 (AI cards, chat, Talk, settings, allowance)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
         run: node ../docs/design/reader-redesign/build/compare/compare.cjs --base http://127.0.0.1:3210/reader --pictures-report-only --only F018,F021,F022,F025,F026,F027,F028,F029,F030,F031,F036,F055,F056,F057,F059,F060,F062,F063,F064,F067,F069,F070,F077,F078,F079,F080,F081,F082,F083,F085,F086,F087,F088,F089,F090,F091,F092,F093,F094,F095,F096,F097,F102,F103,F104,F105,F106,F107,F108,F109,F110,F134,F135,F136,F171,F172,F173,F174,F175,F176,F178,F179,F180,F181,F182,F183,F184,F185,F186,F187,F188,F189,F190,F191,F192,F193,F194,F195,F196,F197,F198,F199,F200,F201,F202,F203,F204,F205,F206,F207,F208,F209,F210,F211,F212,F252,F253,F254,F255,F256,F257,F258,F259,F260,F261,F268,F269,F275,F276,F277,F278,F279,F280,F281,F282,F283,F284,F285,F286,F315,F316,F317,F318,F319,F320 --out artifacts/new-reader/S4
       # S5: listening is reading (P10), the ribbon's panels move no page (P5), the guest's five minutes (T1), and the
       # ribbon's "AI narration · chapter" kept inside its room, and the voice over saved highlights (H1: no paragraph
       # backdrop, the deeper pass inside a highlight). The job installs Chromium only: the phone cases run in Chromium
       # with the iPhone's viewport and touch.
       - name: S5 audio (P10, P5, T1, the ribbon's label, H1 highlights)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
         env:
           TINCT_PHONE_CHROMIUM: '1'
         run: node scripts/check-new-reader-audio.mjs
@@ -601,47 +601,61 @@ jobs:
       # plate), the header is ■ only while the voice is going, and an unreachable narration service says "Audio couldn't
       # start · Retry". Run with the narration answered here and with every /api/ failing.
       - name: Play on the spread, no veil and ▶/■ that tells the truth (F3)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
         run: node scripts/check-new-reader-play-veil.mjs
       # Anders, 25 Dec 2026: held blank paper on the phone makes a note where the finger is, and its mark stays there
       # (after closing, a turn, a reload, under a fold); a held word is still selected, a tap turns, a swipe folds.
       - name: Notes on the phone's blank paper
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-paper-note.mjs --engines chromium
       # Owner, 10 Dec 2026, on a real iPhone: the phone's page turn lost its last line for a moment and the text jumped.
       # The slide's first and last frames against the page before and after, the copy's words against the page's, and
       # the page standing still after the turn (Chromium with the iPhone's viewport and touch, 390 × 844 and 390 × 664).
       - name: The phone's page turn shows the page complete and still (M-07)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-phone-turn.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/phone-turn
       # Anders, 24 Dec 2026, a recording from his iPhone: "page turns are not looking great on mobile, its blinking". Both
       # sheets carry drawn paper (no image to decode), bar and foot included, and a new chapter slides in too.
       - name: The phone's page turn never blinks (M-07)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: READER_ENGINES=chromium node scripts/check-new-reader-phone-blink.mjs
       # Anders, 1 Jan 2027, an iPhone recording in Dark: "a weird color switch on mobile right after the page lands". The
       # turning page (slide and fold) has the page's colours, the landing changes none, and nothing changes after it, in
       # Dark and Light, a library book and an own book, Chromium and WebKit.
       - name: The phone's page turn lands on the page's own colours (M-07)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
         run: node scripts/check-new-reader-phone-turn-color.mjs
       # Owner, 11 Dec 2026, on a real iPhone: "a line appears then disappears; the bottom of the page has too little
       # text". From a chapter's first page, each turn lands on an exactly laid-out page and nothing changes it after
       # (DESIGN-RULES.md 7.1c; Chromium with the iPhone 13 profile).
       - name: The phone's page turns land on exact pages (7.1c)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-exact-turns.mjs
       # Owner videos, 1 Jan 2027, with the 3D book on: highlights blinked, a turn "sat firm and then started to move",
       # one swipe turned two or three pages. No print while a highlight is dragged, one when it is saved, none before
       # the leaf lifts, and one leaf for one swipe and its glide.
       - name: The 3D book prints no page while a highlight is dragged, and one swipe turns one leaf
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: node scripts/check-new-reader-book3d-speed.mjs
+      # Owner, 1 Jan 2027: "a super 3d reader as fast as folio (at least)". Folio was measured once beside ours
+      # (scripts/measure-book3d-vs-folio.mjs); its numbers are fixed budgets here and its site is never loaded. In slow
+      # motion, so frames are counted and not a runner's milliseconds: a key's leaf is seen moving by the 2nd frame
+      # drawn, lands within 900 ms as the still it stays, and five quick keys turn at least four leaves.
+      - name: The 3D book answers a key as soon as Folio does (fixed budgets, slow motion)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        run: node scripts/check-new-reader-book3d-folio-parity.mjs
+      # Owner, 1 Jan 2027: "it sits firm and then starts to move, whereas Folio feels smoother". Folio's edge peels at
+      # the press and its page lies still once it has landed. In slow motion and by frames counted (Chromium, WebKit):
+      # a pressed edge peels by the 2nd frame drawn, before it is let go; that turn is over within 860 ms and nothing
+      # changes after it lands; a drift, a drag, a selection and a finger's long press leave no edge lifted.
+      - name: The 3D book's edge peels at the press, and a turned page lies still (fixed budgets, slow motion)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: node scripts/check-new-reader-book3d-turn-feel.mjs
       # Owner, 11 Dec 2026, iPhone Safari: "the last lines appearing and disappearing"; "bottom should be same color as
       # the rest". Safari's 100vh (the large viewport) taller than the window: pages fit the window, the slide shows the
       # page that stays, nothing under the page is another shade.
       - name: The phone's last lines stay through a turn; the foot is the page's paper
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
         # WebKit too (29 Dec 2026): the last-line slips reach Anders on Safari, and this ran Chromium alone.
         env:
           TINCT_PHONE_WEBKIT: '1'
@@ -655,15 +669,15 @@ jobs:
         run: node scripts/check-new-reader-phone-standalone.mjs --out artifacts/new-reader/phone-standalone
       # Owner, 11 Dec 2026, on a real iPhone: "you can't highlight across a page boundary" (DESIGN-RULES.md 11.4a).
       - name: A phone highlight runs across a page boundary as one range (11.4a)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-cross-page-highlight.mjs
       # Owner, 30 Dec 2026, iPhone, Revelation 19: "When you do an explain across page the pop up takes you back to the previous page".
       - name: A phone selection carried over a page turn stays on the page it was let go on, whole, and Explain takes all of it (Chromium and WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
         run: node scripts/check-new-reader-cross-page-explain.mjs
       # Owner, 16 Dec 2026, Philippians 2 on the desktop spread: "I can't highlight across a page in two page spread".
       - name: A spread highlight runs on to the next spread and back, by drag, Shift+Arrow and Shift+click (11.4a)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         env:
           TINCT_SPREAD_WEBKIT: '1'
         run: node scripts/check-new-reader-spread-crosspage.mjs
@@ -672,7 +686,7 @@ jobs:
       # reader's inks after a load and a refresh, with the marking chunk held back, in the spread and the margin reader;
       # and in the text's first frame (within 100 ms), with the marking chunk held back 3 s. Chromium and WebKit.
       - name: Saved highlights keep the new reader's inks through a refresh, from the first paint
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
         env:
           TINCT_WEBKIT: '1'
         run: node scripts/check-new-reader-highlight-inks.mjs
@@ -682,7 +696,7 @@ jobs:
       # them, the 16 Dec ruling), the same after a reload, a page turn and a resize; a verse number in a highlight
       # has no box and one stroke runs through it; verse numbers are the text's ink in every theme; e-ink stays flat.
       - name: The highlighter is the drawn one, and verse numbers keep their handling and take the text's ink
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
         run: node scripts/check-new-reader-drawn-highlighter.mjs
       # Owner, iPhone Safari, 18 Dec 2026 ("The iOS blue still comes at highlights"; "the production version we have
       # right now, I never see anything blue when I use Safari, but in ours I do"): on a touch screen the new reader
@@ -690,138 +704,138 @@ jobs:
       # the lift, once highlighted, on a tapped highlight); its own selection paint is there; a desktop pointer keeps
       # the document's selection. WebKit and Chromium, iPhone profile.
       - name: A touch screen keeps no browser selection in the book text, as the old reader (no iOS blue)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
         run: node scripts/check-new-reader-touch-selection.mjs
       - name: On a phone held sideways every card, list and panel is whole on the screen, closes, and keeps the place
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-sideways-cards.mjs
       - name: Share as image holds a long passage on every screen, with Close, Copy and Download in reach and readable
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-share-sheet.mjs
       - name: A long press takes the word under the finger, and the bar covers none of it (phone and iPad, opened and turned)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-press-word.mjs
       - name: A swipe that begins slowly turns the page, a held press selects (Chromium, WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-swipe-not-press.mjs
       - name: On a phone held sideways the browser selects none of the book's words, so iOS lays no menu over the bar
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
         run: node scripts/check-new-reader-sideways-own-selection.mjs
       # Owner, Anders, 28 Dec 2026 ("agree to (3) being the right one"): on an upright iPad in Scroll a library or
       # converted book's page stands centred; notes are numbers beside the text, cards open over it and the text never
       # rewraps; Summary's field stays over the keyboard; Catch me up opens its card. Chromium and WebKit, iPad profile.
       - name: An upright iPad centres the Scroll page, with note numbers beside it and cards over it
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
         run: node scripts/check-new-reader-ipad-scroll.mjs
       # Owner ruling, Anders, 11 Dec 2026, on Notes from Underground ("Notes from Underground · Part…"): "more 'Notes
       # From...' and then more space for chapter". At 390, 360, 340 and 308 px, lit and quiet, the chapter reads whole and the title
       # gives way, nothing overlaps and nothing moves between lit and quiet (DESIGN-RULES.md 7.1).
       - name: The phone's top bar puts the chapter first (7.1)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
         run: node scripts/check-new-reader-phone-header.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/phone-header
       # Owner, Anders, 12 Dec 2026, iPhone Safari (Proverbs 29, dark): one more line fits on each page; AI settings was no
       # card and had no way out; Contents misses its quick navigation and should title chapters, not first lines; a card
       # could not be swiped away after a follow-up (DESIGN-RULES.md 7.1e, 7.5a, 7.5b, 10.5; Chromium, iPhone 13 profile, real touch).
       # 19 Dec 2026: Contents' navigation is the path Bible › Old Testament › … (no chips); AI settings is Appearance's card (7.5d).
       - name: The phone's second round (lines per page, AI settings card, Contents path, a card after a follow-up)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
         run: node scripts/check-new-reader-phone-round2.mjs
       # Owner, Anders, 19 Dec 2026, iPhone: the keyboard covered an Explain card's follow-up field and the page behind
       # showed one highlighted word. Every phone sheet's text field (card follow-up, Ask, Define, note, Chat, AI settings)
       # stays above a simulated keyboard (iOS: a shorter visual viewport; Android: a shorter window), the page is not laid
       # out again and the place is kept (DESIGN-RULES.md 17.5; core/nrKeyboardSheet.ts, ported from PR #915 and #971).
       - name: Phone sheets stand on the keyboard, their field in view, the page behind untouched (17.5)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 14 }}
         run: node scripts/check-new-reader-phone-keyboard.mjs --webkit-peter --out artifacts/new-reader/phone-keyboard
       # Owner, Anders, 16 Dec 2026 (one-shot, group E): iOS's blue selection over a highlight; 44 px hit areas on touch;
       # pinch zoom; the t menu on a phone held sideways; a quiet loading line on a slow connection; the margin reader's
       # top bar flickering while he read (WebKit and Chromium).
       - name: Touch, access and the short phone (selection, hit areas, zoom, sideways menu, loading line, flicker)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-touch.mjs --base http://127.0.0.1:3210 --out artifacts/new-reader/touch
       # 28 Dec 2026, turning an iPad: the book stood empty for seconds after a turn. While a chapter is laid out for the
       # page's new shape the loading bars stand on it, the place is kept, and a phone turned back upright never shows
       # another page first. Chromium and WebKit.
       - name: Turning an iPad or a phone never leaves an empty book or a wrong page
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
         run: node scripts/check-new-reader-turn-wait.mjs
       # Owner, Anders, 18 Dec 2026 (iPhone, Poetics): "there's a character gallery when there's no characters - let's cut
       # that for books that don't have characters". The title page's whole-book line on the phone and the spread: no
       # gallery on Poetics, the Ethics and On Liberty; the gallery, opening the book's people, on a novel, a play and a
       # dialogue (src/lab/labBookCharacters.ts).
       - name: The Character gallery only on books with characters (title page; phone, spread)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-character-gallery.mjs --out artifacts/new-reader/character-gallery
       # Same day: "You can't see the load icon for audio loading when you wait just looks empty". At 390 x 844 with touch,
       # the narration answered late: the ribbon's ring is drawn in ink (contrast and pixels), "Cancel" beside it, from the
       # tap to the answer; the bar's play control turns a ring while the voices are asked for. Chromium and WebKit, Light and Dark.
       - name: The wait for the voice shows on the phone (the ribbon's ring in ink, the bar's wait; Chromium, WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
         run: node scripts/check-new-reader-audio-wait.mjs --out artifacts/new-reader/audio-wait
       # 28 Dec 2026 (Anders's iPhone): one failed download in the first minute after Play stopped the voice for good.
       - name: A recording whose download fails is loaded again, and the voice goes on (Chromium, WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-narration-download-fails.mjs
       # 29 Dec 2026 (Anders): the voice says a chapter's number and name before its first sentence, made on request.
       # Mid-chapter Play unannounced; on into the next chapter, Play at a chapter's start and after a jump: announcement,
       # rest, first sentence; a failed announcement never stops the book.
       - name: A chapter's announcement before its first sentence, never mid-chapter, never in the way (Chromium, WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-chapter-announcement.mjs
       # Same day: "my first book opening on phone was rather choppy, my second one was smooth", and the same asked for the
       # desktop. Behind ?opening=2, a first opening in a fresh profile and a later one, on the phone and in the desktop's
       # Book and Scroll modes: the book does not move before the reader is laid out, and under the motion nothing comes
       # over the network and no task runs over 50 ms, the first time as the second (the HTTP cache is on: no routing).
       - name: A first book opening does a later one's work under the motion (phone, Book mode, Scroll mode; ?opening=2)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-opening-first.mjs --out artifacts/new-reader/opening-first
       - name: A book tapped on the shelf opens as that book when its page loads twice (Chromium, WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 7 }}
         run: node scripts/check-new-reader-opening-cut-short.mjs
       - name: A direct link loaded again before its first place is saved opens the link again (Chromium, WebKit)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
         run: node scripts/check-link-reloaded-at-once.mjs
       - name: 'Print: notes beside their words in both designs, and the reader keeps its place'
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 13 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 11 }}
         run: |
           node scripts/check-print.mjs
           node scripts/check-print.mjs --webkit
       - name: Finish and return on the last page and at the bottom of a long scroll
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 2 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
         run: |
           node scripts/check-new-reader-finish.mjs
           node scripts/check-new-reader-finish.mjs --webkit
       - name: Crossing into a preloaded chapter preserves every word at both text sizes
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-new-reader-chapter-ahead.mjs
       # 28 Dec 2026: the Bible, opened from the shelf, never saved a new reader's place: it was held back for a title page
       # the Bible does not have. The Bible, a book with a title page, a play and an own EPUB, tapped on the library's shelf.
       - name: A book tapped on the shelf saves the place from the first page read, and reopens there (Chromium, WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
         run: node scripts/check-new-reader-shelf-place.mjs
       - name: A book taken off the shelf opens as a new book from the library and links, /reader does not continue it; Contents and Notebook keep what was read (Chromium, WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
         run: node scripts/check-removed-book-starts-fresh.mjs
       - name: On a phone the own book read last opens first; one read on another device is offered, never jumped to (Chromium, WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 5 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
         run: node scripts/check-own-book-first-phone.mjs
       # Anders, 30 Dec 2026, on the desktop: "the bible also doesnt open on the edition picker but straight on genesis 1".
       # The Bible tapped on the shelf lands on its title page with the version picker after Book mode's board swings open,
       # as Frankenstein does; a returning reader reopens the place read. 1440 × 900, Chromium and WebKit.
       - name: The Bible opens from the shelf on its title page with the version picker, as every book does (Chromium, WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
         run: node scripts/check-new-reader-bible-opening.mjs
       - name: Refresh keeps the title and first two turns on phone and desktop
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 4 }}
         run: node scripts/check-new-reader-first-refresh.mjs
       - name: '"Finding your place" always ends and keeps the newer place (Chromium, WebKit)'
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 8 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 10 }}
         run: node scripts/check-new-reader-finding-place.mjs
       - name: Read aloud never saves over a newer place another tab stored (Chromium, WebKit)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 6 }}
         run: node scripts/check-voice-newer-place.mjs
       - name: Old reader unchanged (COMPARE.md § 8)
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') && matrix.shard == 6 }}
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name == 'pull_request' && startsWith(github.head_ref, 'reader-redesign/') && matrix.shard == 3 }}
         working-directory: .
         run: |
           C=docs/design/reader-redesign/build/compare
