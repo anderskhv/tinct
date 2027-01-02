@@ -572,6 +572,7 @@ function warmNewOpening(id){
  try{const book=bookById(id);if(book&&!book.paper&&!openArt.has(id)){const im=new Image();im.decoding='async';im.src=coverSource(book,COVER_OPEN_PX).src;im.decode().then(()=>{openArt.set(id,im);}).catch(()=>{});}}catch{}
  // The second opening: the reader's files are fetched at the first hover, not only when the library is idle.
  if(openingTwo())warmReader();
+ book3dAhead();
  if(newOpeningPage)return;newOpeningPage=true;
  if(NEW_OPENING_SCRIPT)fetch(NEW_OPENING_SCRIPT).catch(()=>{});
  try{if(HTMLScriptElement.supports?.('speculationrules')){const rules=document.createElement('script');rules.type='speculationrules';rules.textContent=JSON.stringify({prefetch:[{source:'list',urls:[newReaderHref('/reader')]}]});document.head.append(rules);}else{const link=document.createElement('link');link.rel='prefetch';link.href=newReaderHref('/reader');document.head.append(link);}}catch{}
@@ -602,7 +603,7 @@ function warmReader(){
  }).catch(()=>{});
 }
 function stopReaderWarm(){readerWarmStop?.abort();}
-(window.requestIdleCallback||(fn=>setTimeout(fn,1500)))(()=>{warmNewOpening(featured?.id);warmReader();});
+(window.requestIdleCallback||(fn=>setTimeout(fn,1500)))(()=>{warmNewOpening(featured?.id);warmReader();book3dAhead();});
 // The library's scene stands still while the reader takes over: its frames would only take the main thread from the tap.
 let sceneHeld=false;
 function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFrame);ambientFrame=0;for(const video of document.querySelectorAll('#hero video'))try{video.pause();}catch{}}else refreshAmbient();}
@@ -614,7 +615,43 @@ function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFra
 var leatherModule;
 function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261223size');}
 function bookFlight(){return import('./book-flight.js?v=20261226clock');}
-function readerFrame(){return import('./reader-frame.js?v=20261225frame');}
+function readerFrame(){return import('./reader-frame.js?v=20270102book3d');}
+// The 3D book (src/lab/book3dSeam.ts, newReader/book3d/): where the reader will show it, a book opened in Book mode is not
+// flown as a flat book. Its cover stays up on the shelf, the reader lays the 3D book under it in the frame, and leans in to
+// it and opens it there (reader-frame.js `book3d`). The reader's own switch decides (built as lab/book3d-activation.js);
+// it is fetched at the first hover or when the library is idle, never for the first paint, and only with the new reader on.
+var book3dModule;
+function book3dActivation(){return book3dModule??=import('/lab/book3d-activation.js?v=20270102book3d').catch(()=>null);}
+let book3dKnown=false;
+async function book3dShows(){if(!newReaderOn())return false;try{return book3dKnown=!!(await book3dActivation())?.book3dOpens();}catch{return book3dKnown=false;}}
+// Its code and pictures are fetched ahead only here, where it will be shown (lab/book3d-warm.json: verify-bundle keeps
+// them out of what every reader fetches ahead).
+let book3dWarmed=false;
+function warmBook3d(){
+ if(book3dWarmed)return;book3dWarmed=true;
+ const net=navigator.connection;if(net&&(net.saveData||/(^|-)2g$/.test(net.effectiveType||'')))return;
+ fetch('/lab/book3d-warm.json').then(res=>res.ok?res.json():null).then(async list=>{for(const url of list?.files||[]){if(leaving)return;await fetch(url,{priority:'low'}).then(res=>res.ok?res.arrayBuffer():null).catch(()=>null);}}).catch(()=>{});
+}
+function book3dAhead(){try{if(leatherShelf()&&framedOpening())book3dShows().then(on=>{if(on)warmBook3d();});}catch{}}
+/** The reader's address with `book3d=1`, when this page's own address asked for the 3D book: the frame has no other way to know. */
+function book3dHref(href,forced){if(!forced)return href;try{const url=new URL(href,location.href);url.searchParams.set('book3d','1');return url.pathname+url.search+url.hash;}catch{return href;}}
+/** The reader in its frame for the 3D book: the cover stays risen where it stands, and is the place the book comes from and goes back to. */
+async function openBook3dFrame(book,canvas,href){
+ const [{hostReader},activation]=await Promise.all([readerFrame(),book3dActivation()]);
+ // Nothing of the flat opening is handed over: the reader's page draws no flown book, no shelf and no plate.
+ for(const key of ['tinct:opening','tinct:desk-shelf'])try{sessionStorage.removeItem(key);}catch{}
+ // The book is laid where its cover stands on the shelf, not where the press lifted it to: the row cuts a lifted cover
+ // off at its head, and the 3D book cannot be cut. The cover is let down again meanwhile, as gently as it rose.
+ if(openingRise&&openingFrom?.canvas===canvas){try{openingRise.reverse();}catch{}}else openingTap(canvas);
+ const rect=()=>{if(!canvas.isConnected)return null;const r=shelfRect(canvas);return r.w<8||r.h<8||r.y+r.h<=0||r.y>=innerHeight||r.x+r.w<=0||r.x>=innerWidth?null:{left:r.x,top:r.y,width:r.w,height:r.h};};
+ readerHost=hostReader(book3dHref(href,!!activation?.book3dForced()),{
+  book3d:{bookId:book.id,rect},
+  shown(){dropTap();},
+  closed(){readerHost=null;dropTap();canvas.style.visibility='';newOpening=null;openingReader=false;leaving=false;document.body.classList.remove('leaving');holdScene(false);
+   // As after a return from the back/forward cache: the shelves read the place just saved.
+   dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));},
+ });
+}
 // ?openingFrame=0 keeps the opening that changes page (and =1 brings this one back), on this device.
 function framedOpening(){try{const asked=new URLSearchParams(location.search).get('openingFrame');if(asked==='0'||asked==='1')localStorage.setItem('tinct:opening-frame',asked);return localStorage.getItem('tinct:opening-frame')!=='0'&&openingTwo();}catch{return true;}}
 var readerHost=null;
@@ -707,6 +744,8 @@ async function leatherFlight(book,canvas,{source,theme,vt,href,ret=false,scroll=
  // D12 (Anders, 17 Dec 2026): the library navigates at the tap and the reader's page flies the book while it loads
  // (newReader/opening/openingRun.ts startFlight), so the flight, the load and the board's swing run as one motion. Only a
  // frame-by-frame capture (?animClock=manual) still draws the flight here.
+ // The 3D book: nothing is flown here (openBook3dFrame).
+ if(!scroll&&framedOpening()&&new URLSearchParams(location.search).get('animClock')!=='manual'&&await book3dShows()){try{await openBook3dFrame(book,canvas,href);return;}catch{}}
  if(openingTwo()&&new URLSearchParams(location.search).get('animClock')!=='manual'){
   // The shelf as it stands, without the tapped cover: the reader keeps it behind the book until the cover opens.
   const ahead=deskShotFor(canvas),shot=ahead&&await ahead.ready.catch(()=>null),deskInfo=ahead?.info||{};
@@ -810,7 +849,10 @@ function makeDeskShot(canvas){
 function deskAhead(canvas,type,event){
  clearTimeout(deskTimer);
  try{if(reduced.matches||newOpening||leaving||!openingTwo()||!leatherShelf()||!(opensBookMode(canvas.dataset.book,innerWidth,innerHeight)||opensBookMode(canvas.dataset.book,innerWidth,innerHeight,'margin')))return;}catch{return;}
- if(type==='pointerdown'){if(event.button!==0)return;if(event.pointerType==='mouse'&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&opensBookMode(canvas.dataset.book,innerWidth,innerHeight))pressTap(canvas);makeDeskShot(canvas);return;}
+ // For the 3D book no picture of the shelf is made: the library itself stays under the cover until the book lies there.
+ const flat=!(book3dKnown&&framedOpening()&&opensBookMode(canvas.dataset.book,innerWidth,innerHeight));
+ if(type==='pointerdown'){if(event.button!==0)return;if(event.pointerType==='mouse'&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&opensBookMode(canvas.dataset.book,innerWidth,innerHeight))pressTap(canvas);if(flat)makeDeskShot(canvas);return;}
+ if(!flat)return;
  deskTimer=setTimeout(()=>{if(canvas.isConnected&&canvas.closest('button,a')?.matches(':hover,:focus-visible'))makeDeskShot(canvas);},120);
 }
 async function openNewReaderBook(book,canvas){

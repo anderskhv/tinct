@@ -12,10 +12,11 @@ import { addLibraryReadingStructures } from './src/preReader/libraryReadingStruc
 import { legacyLabPageRedirect } from './src/lab/labRoute'
 import { accountPageRedirect } from './src/cards/cardRoutes'
 import { buildReaderBootScript, buildReaderOpeningScript } from './scripts/readerBootScript'
-import { newReaderFirstPageFiles, readerWarmList, type WarmChunk } from './scripts/readerWarmList'
+import { book3dWarmList, newReaderFirstPageFiles, readerWarmList, type WarmChunk } from './scripts/readerWarmList'
 import { PHONE_LEATHER_SRC } from './src/lab/newReader/opening/phoneShelf'
 import { buildSharedReaderActivation } from './scripts/build-shared-reader-activation.mjs'
 import { buildNewReaderActivation } from './scripts/build-new-reader-activation.mjs'
+import { buildBook3dActivation } from './scripts/build-book3d-activation.mjs'
 
 const serializedPreReaderCatalogue = JSON.stringify(addLibraryReadingStructures(
   serializePreReaderCatalogue(),
@@ -200,6 +201,15 @@ export default defineConfig(({ mode, command }) => {
       },
     },
     {
+      // The 3D book's switch for the static Library, emitted the same way: the library opens a book as the reader will
+      // show it (src/book3dActivation.ts; library_2/app.js `book3dShows`).
+      name: 'book3d-activation',
+      apply: 'build',
+      async generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'lab/book3d-activation.js', source: await buildBook3dActivation() })
+      },
+    },
+    {
       // Each edition file's content tag (scripts/edition-versions.ts): the reader asks for book text under it.
       name: 'edition-versions',
       apply: 'build',
@@ -238,6 +248,13 @@ export default defineConfig(({ mode, command }) => {
           for (const match of text.matchAll(/assets\/[\w.-]+\.(?:webp|svg|png|jpe?g)|assets\/marble\.worker-[\w-]+\.js/g)) if (bundle[match[0]] && !pictures.includes(`/${match[0]}`)) pictures.push(`/${match[0]}`)
         }
         this.emitFile({ type: 'asset', fileName: 'lab/reader-warm.json', source: JSON.stringify({ ...list, opening: [face, PHONE_LEATHER_SRC], openingDesk: pictures }) })
+        // The 3D book's files, in a list of their own: fetched ahead only where the reader will show it (library_2/app.js warmBook3d).
+        const threeD = book3dWarmList(bundle as unknown as Record<string, WarmChunk>, fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8'))
+        for (const file of [...threeD]) {
+          const item = (bundle as Record<string, { type: string; code?: string }>)[file.slice(1)]
+          for (const match of (item?.type === 'chunk' ? item.code ?? '' : '').matchAll(/assets\/[\w.-]+\.(?:webp|svg|png|jpe?g)/g)) if (bundle[match[0]] && !threeD.includes(`/${match[0]}`) && !pictures.includes(`/${match[0]}`)) threeD.push(`/${match[0]}`)
+        }
+        this.emitFile({ type: 'asset', fileName: 'lab/book3d-warm.json', source: JSON.stringify({ files: threeD }) })
       },
     },
     {

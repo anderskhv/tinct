@@ -14,6 +14,13 @@ export interface ReaderFrameHost {
   address(url: string, state: unknown): void
   title(text: string): void
   back(): boolean
+  /**
+   * The library opened this book for the 3D book (newReader/book3d/attach.ts): its cover stays up on the shelf and the
+   * frame unseen until the book lies under it. `rect`: where that cover stands now, in the window; `lies`: the book lies
+   * there, or the reader has its page without one (`gone`: no 3D book after all), so the frame may be shown; `seen`:
+   * settles once it is.
+   */
+  book3d?: { bookId: string; rect(): { left: number; top: number; width: number; height: number } | null; lies(): void; gone(): void; seen(): Promise<void> }
   /** The book the frame was opened with, for a frame that loads again (firstVisitHistory.ts). */
   opening?: OpeningEntry & { intent?: ReaderHandoffIntent }
 }

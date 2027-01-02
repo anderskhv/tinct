@@ -10,6 +10,7 @@ import {
   Matrix3, Matrix4, Mesh, NearestFilter, PerspectiveCamera, PlaneGeometry, RepeatWrapping, Scene, ShaderMaterial, Shape, Sphere, Texture, TextureLoader,
   SRGBColorSpace, UnsignedIntType, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer, type IUniform, type Side,
 } from 'three'
+import { SOFTWARE_RENDERER } from './software'
 import { DEPTH_FRAG, DEPTH_VERT, FRAG, VERT } from './glsl'
 import { paperSheet } from './paper'
 import { LAY, NS, S, Section, USUAL, openSky, type Line } from './shape'
@@ -75,7 +76,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   if (!context) throw new Error('no WebGL 2')
   // Drawn by the processor, a page takes a second: such a machine keeps the flat book.
   const card = context.getExtension('WEBGL_debug_renderer_info')
-  if (!tell.anyway && card && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(context.getParameter(card.UNMASKED_RENDERER_WEBGL)))) throw new Error('drawn in software')
+  if (!tell.anyway && card && SOFTWARE_RENDERER.test(String(context.getParameter(card.UNMASKED_RENDERER_WEBGL)))) throw new Error('drawn in software')
   const gl = new WebGLRenderer({ canvas, context })
   gl.debug.onShaderError = (context, program) => { throw new Error(`shader: ${context.getProgramInfoLog(program)}`) } // else the pages would be empty, their words unseen
   gl.outputColorSpace = LinearSRGBColorSpace // The shader does it, with the print's own soft shoulder.

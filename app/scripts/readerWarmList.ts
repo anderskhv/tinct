@@ -63,6 +63,39 @@ export function readerWarmList(bundle: Record<string, WarmChunk | { type: 'asset
   return { files, newReader: closure(newReader, seen) }
 }
 
+/**
+ * The 3D book's own bundles and stylesheets (src/lab/newReader/book3d/, with what only they import, the 3D library
+ * among it): everything the reader's graph reaches through a 3D module and `readerWarmList` leaves out. Written by the
+ * build as `lab/book3d-warm.json`, a list of its own that the library fetches only on a device where the reader will
+ * show the 3D book (library_2/app.js `warmBook3d`); what every reader fetches ahead (`lab/reader-warm.json`, the service
+ * worker) never names them (verify-bundle).
+ */
+export function book3dWarmList(bundle: Record<string, WarmChunk | { type: 'asset'; fileName: string }>, indexHtml: string): string[] {
+  const chunks = new Map(Object.values(bundle).filter((item): item is WarmChunk => item.type === 'chunk').map(chunk => [chunk.fileName, chunk]))
+  const { files, newReader } = readerWarmList(bundle, indexHtml), listed = new Set([...files, ...newReader])
+  const out: string[] = [], looked = new Set<string>()
+  const queue = [...listed].map(file => chunks.get(file.slice(1))).filter((chunk): chunk is WarmChunk => !!chunk)
+  const take = (chunk: WarmChunk) => {
+    const name = `/${chunk.fileName}`
+    if (listed.has(name) || out.includes(name)) return
+    out.push(name)
+    for (const css of chunk.viteMetadata?.importedCss ?? []) if (!listed.has(`/${css}`) && !out.includes(`/${css}`)) out.push(`/${css}`)
+    for (const dep of chunk.imports ?? []) { const next = chunks.get(dep); if (next) take(next) }
+    queue.push(chunk) // a 3D bundle's own on-demand bundles are the 3D book's too
+  }
+  while (queue.length) {
+    const chunk = queue.shift()!
+    if (looked.has(chunk.fileName)) continue
+    looked.add(chunk.fileName)
+    const threeD = out.includes(`/${chunk.fileName}`)
+    for (const name of chunk.dynamicImports ?? []) {
+      const next = chunks.get(name)
+      if (next && (threeD || (next.moduleIds ?? []).some(id => BOOK_3D_MODULE.test(id)))) take(next)
+    }
+  }
+  return out
+}
+
 /** The modules the new reader awaits before its first page (src/lab/newReaderSeam.ts loadNewReaderCore). */
 const NEW_READER_FIRST_PAGE = [
   /[\\/]src[\\/]lab[\\/]newReader[\\/]core[\\/]index\.tsx?$/,

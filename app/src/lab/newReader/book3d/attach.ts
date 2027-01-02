@@ -23,6 +23,7 @@ import { marbleMade } from '../delight/edges'
 import type { ReaderOpening, ReaderOpeningOptions } from '../delight/readerOpening'
 import { coverArtSrc } from '../../../../public/lab/book-cover.js'
 import { book3dForced, book3dGivesUp, book3dStands, setBook3dCaughtUp, setFlatPage, setLeafFirst } from '../../book3dSeam'
+import { libraryHost } from '../../readerFrame'
 import { inkReady, paintPage, type PageBox, type Sign } from './print'
 import { printKey } from './printKey'
 import { book3dDark, book3dSettings, onBook3d, setBook3d, tableOf } from './book3dSettings'
@@ -624,21 +625,33 @@ function opensNow() {
 }
 /** From the library: the book is seen where its cover stood on the shelf, and leant in to (see `flyIn`). */
 let landed: Promise<void> | null = null
-type Arrival = { rect?: Shelf | null; bookId?: string }
+type Arrival = { rect?: Shelf | null | (() => Shelf | null); bookId?: string }
 /**
- * What opens the book for the reader holds it shut (`data-book3d-arrive` on <html>) and says with `nr-book3d-arrive` that a book is
- * taken: from where its cover stands, or none for a scroll. Said before this file was there, it is in `window.nrBook3dArrival`.
- * `data-book3d-arrive="now"`: the book is on its way already, so it is waited for three seconds, and then opened where it lies.
+ * The library this reader stands in, when it opened the book for the 3D book (public/lab/library_2/reader-frame.js `book3d`):
+ * it keeps the cover up on its shelf and this page unseen until the book lies under that cover (`lies`), shows this page,
+ * and says when it is seen (`seen`): only then is the book leant in to.
  */
-const held = document.documentElement.dataset.book3dArrive
+const shelf = (() => { try { return libraryHost()?.book3d ?? null } catch { return null } })()
+let told = false
+/** Once: the library may show this page. `as`: the book lies under its cover, or there is no such book to wait for. */
+const tellLibrary = (as: 'lies' | 'gone') => { if (told) return; told = true; try { shelf?.[as]() } catch { /* the library has gone */ } }
+/**
+ * What opens the book for the reader holds it shut (`data-book3d-arrive` on <html>, or the library's frame) and says with
+ * `nr-book3d-arrive` that a book is taken: from where its cover stands, or none for a scroll. Said before this file was there, it
+ * is in `window.nrBook3dArrival`. `data-book3d-arrive="now"`: the book is on its way already, so it is waited for three seconds,
+ * and then opened where it lies.
+ */
+const held = shelf ? '' : document.documentElement.dataset.book3dArrive
 if (held !== undefined) landed = new Promise<void>(there => { let come = false; const take = ({ rect, bookId }: Arrival) => {
   if (come) return
   come = true
   delete document.documentElement.dataset.book3dArrive
   const ready = async () => { for (let i = 0; i < 200 && !dead && !(on || rolled); i++) await new Promise(next => window.setTimeout(next, 40)) }
-  void ready().then(() => rect && on ? flyIn(rect, bookId) : undefined).catch(() => {}).then(() => there())
+  // Where the cover stands is asked for when the book is there to be laid under it: the shelf's book has risen by then.
+  const at = () => typeof rect === 'function' ? rect() : rect
+  void ready().then(() => { const from = on ? at() : null; return from ? flyIn(from, bookId) : undefined }).catch(() => {}).then(() => { tellLibrary('lies'); there() })
 }
-  const said = (window as { nrBook3dArrival?: Arrival }).nrBook3dArrival
+  const said = shelf ? { rect: () => shelf.rect(), bookId: shelf.bookId } : (window as { nrBook3dArrival?: Arrival }).nrBook3dArrival
   if (said) { take(said); return }
   window.addEventListener('nr-book3d-arrive', e => take((e as CustomEvent<Arrival>).detail ?? {}), { once: true })
   if (held === 'now') window.setTimeout(take, 3000, {})
@@ -753,18 +766,29 @@ function dressCover() {
   const wait = new Promise<void>(done => window.setTimeout(done, 1500))
   covered = Promise.race([wait, coverArt(id, width, height).then(made => stage?.cover(made), () => {})])
 }
-/** `rect`: where its cover stands on the shelf, in this window. The book lies on the table just there, as large; then it is leant in to. */
-async function flyIn(rect: Shelf, _bookId = '', ms = 750) {
+/**
+ * `rect`: where its cover stands on the shelf, in this window. The book lies on the table just there, as large; then it is
+ * leant in to. In the library's frame nothing is said before what was on the table has faded (the table alone, as this
+ * page first drew it), and the book is not leant in to before the library says this page is seen.
+ */
+async function flyIn(rect: Shelf, _bookId = '', ms = LEAN) {
   await Promise.all([warmed, covered])
   if (!stage || !on) return
-  if (calm()) { window.dispatchEvent(new Event('nr-book3d-lies')); return }
+  if (calm()) { window.dispatchEvent(new Event('nr-book3d-lies')); tellLibrary('lies'); return }
   void stage.from(rect)
+  if (shelf) for (const from = performance.now(); performance.now() - from < 3000 && (document.querySelector('.nr-b3-still') || document.documentElement.dataset.book3dWait !== undefined);) await new Promise(done => requestAnimationFrame(done))
   await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+  if (!stage || !on) return
   window.dispatchEvent(new Event('nr-book3d-lies')) // the shelf may go: the same book lies under its cover
-  await new Promise(done => window.setTimeout(done, 120))
+  tellLibrary('lies')
+  if (shelf) await Promise.race([shelf.seen(), new Promise(done => window.setTimeout(done, 2500))]).catch(() => {})
+  else await new Promise(done => window.setTimeout(done, 120))
+  if (!stage || !on) return
   void stage.move('near', 1, ms)
-  await new Promise(done => window.setTimeout(done, ms * .74)) // its cover begins to lift as it comes to rest
+  await new Promise(done => window.setTimeout(done, ms * LIFTS)) // its cover begins to lift as it comes to rest
 }
+/** Leaning in to the book from its shelf, ms, and how far into that its cover begins to lift. */
+const LEAN = 750, LIFTS = .74
 type Shelf = { left: number; top: number; width: number; height: number }
 /**
  * A first opening as the reader plays it (delight/flyController.ts): the same calls the photographed book answers
@@ -820,7 +844,7 @@ function leafOver(forward: boolean, change: () => void) {
   })
 }
 /** `nr-book3d-gone`: whoever holds a book for it goes on without. */
-function giveUp() { dead = true; window.dispatchEvent(new Event('nr-book3d-gone')); delete (window as { nrBookOpening?: unknown }).nrBookOpening; book3dGivesUp() }
+function giveUp() { dead = true; tellLibrary('gone'); window.dispatchEvent(new Event('nr-book3d-gone')); delete (window as { nrBookOpening?: unknown }).nrBookOpening; book3dGivesUp() }
 /** Whatever goes wrong with the 3D book, the reader goes on with its own: its place and its page are the reader's all along. */
 function fail(error?: unknown) {
   if (error) console.warn('book3d', error)
