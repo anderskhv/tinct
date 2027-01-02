@@ -53,13 +53,17 @@ let last: ChatAsideState | null = null
 export const chatAsideState = (): ChatAsideState | null => (aside ? last : null)
 
 const measureOf = (wrap: HTMLElement) => wrap.querySelector<HTMLElement>(MEASURE)
-const px = (value: number) => `${Math.round(value * 100) / 100}px`
+const px = (value: number) => `${value}px`
 
 /** The size the pagers measure in, as the box now stands. */
 function measureSize(wrap: HTMLElement): { width: number; height: number } | null {
   const box = measureOf(wrap)
   if (!box || box.clientWidth < 10 || box.clientHeight < 10) return null
-  return { width: box.clientWidth, height: box.clientHeight }
+  // To the fraction of a pixel: a box pinned a fraction off (clientWidth, clientHeight round) measured the chapter anew,
+  // missing the map laid out ahead for it, and a chapter turn waited on that (1920 x 600, 2 Jan 2027).
+  // Its layout size, not as a transform shows it (the 3D book).
+  const css = getComputedStyle(box)
+  return { width: parseFloat(css.width), height: parseFloat(css.height) }
 }
 
 function pin(root: HTMLElement, size: { width: number; height: number }) {

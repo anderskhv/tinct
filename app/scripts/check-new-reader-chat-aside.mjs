@@ -16,6 +16,7 @@
  *   D4  (Chromium, flat, 1440) the window narrowed to 1280 while chat is open: the pages fit again, at or above the
  *       floor, beside the column, at the place; closed, they hold the words they showed.
  *   D5  (Chromium, flat, 1440, reduced motion) chat closed: the book has its full width at once.
+ *   D1  also: the pagers' measuring boxes docked equal the box without chat, unrounded.
  *   D6  (3D, chat open) a font arriving mid-read: no paper shown; every stale print replaced within 5 frames of its reprint.
  *
  * Built dist served on 127.0.0.1; every other host stubbed; no AI request is made (chat is only opened).
@@ -71,6 +72,8 @@ const state = page => page.evaluate(() => {
   const folio = Math.max(0, ...[...document.querySelectorAll('.nr-page .nr-folio')].map(e => Number(e.textContent.match(/\d+/)?.[0] ?? 0)))
   return {
     place: `${root?.dataset.chapter}:${root?.dataset.place}`, pages, rightmost, folio,
+    // The pagers' measuring boxes, unrounded: docked, each must stand exactly as without chat, or a page break could move.
+    measures: [...document.querySelectorAll('.lab-desktop-measure')].map(m => { const css = getComputedStyle(m); return [parseFloat(css.width), parseFloat(css.height)] }), // layout size, not as a 3D transform shows it
     chat: chat ? { left: chat.left, width: chat.width } : null,
     aside: root?.getAttribute('data-nr-chat-aside') ?? null, dock: root?.getAttribute('data-nr-chat-dock') ?? null,
     counts: B?.counts ? { ...B.counts } : null, faces: B?.faces ? B.faces.length : 0,
@@ -158,6 +161,7 @@ async function atWidth(engine, mode, width, page) {
     ok(`${label} D1: every page's lines end inside its box, nothing scrolls`, fits(open), open.pages.map(p => ({ over: p.over, scrolls: p.scrolls })))
     ok(`${label} D1: no word is under the chat column`, !!open.chat && open.rightmost > 0 && open.rightmost <= open.chat.left, { rightmost: open.rightmost, chat: open.chat })
     ok(`${label} D1: the place is kept`, open.place === rest.place, { open: open.place, closed: rest.place })
+    ok(`${label} D1: the pagers measure in exactly the box they have without chat (to the fraction of a pixel)`, open.measures.length > 0 && rest.measures.length > 0 && open.measures.every(m => m[0] === rest.measures[0][0] && m[1] === rest.measures[0][1]), { open: open.measures, closed: rest.measures })
     ok(`${label} D1: docked, pages kept (data-nr-chat-aside="fit")`, open.dock === 'open' && open.aside === 'fit', { dock: open.dock, aside: open.aside })
     if (three) {
       const prints = pagePrints(rest, open)
