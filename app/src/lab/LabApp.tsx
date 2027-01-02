@@ -367,6 +367,8 @@ const LISTEN_PILLS_SETTLE_MS = 500
 const LAB_HEAD_FIRST_HOLD_MS = 3000
 /** The longest the old spread is held for a chapter to be laid out, ms; then the bars of a chapter on its way take its place. */
 const NR_TURN_WAIT_MS = 2000
+/** Turns waiting in line (LabApp `nrTurnsToCome`): how many at most, how often the line is looked at, and when one is given up. */
+const NR_TURNS_TO_COME = 12, NR_TURNS_LOOK_MS = 40, NR_TURN_GIVEN_UP_MS = 4000
 /** How often a held page turn asks the paginator whether the page it wants is laid out yet. */
 const LAB_HEAD_FIRST_POLL_MS = 60
 /** Whether the map on screen is a head-first map whose rest is still being laid out (LabNativePaginator `headFirst`). */
@@ -1788,7 +1790,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   /** Chapters gone into on the way to where one turn back leads (retreatOver): the same turn, not another. */
   const nrSameTurnRef = useRef(0)
   /** Turns asked for while one into another chapter is under way on the spread; they follow it, unless the reader goes elsewhere. */
-  const nrTurnsToCome = useRef({ turns: [] as { direction: number; asked: number; at: number }[], wait: (_direction: number): boolean => false })
+  const nrTurnsToCome = useRef({ turns: [] as { direction: number; asked: number; waited: number }[], wait: (_direction: number): boolean => false, look: () => {}, timer: 0, looked: 0, made: false, frames: 0, frame: -1, drawing: false, into: 0 })
   /** Lands a page falling into its turn (NrLeafTurn), before a key turns the next. */
   const nrLandLeaf = useRef(() => {})
 
@@ -11108,27 +11110,85 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   /** The 3D book, turned faster than its pages are laid out: the spread this turn goes to is not ready. It waits for it, not turned over blank pages. */
   const nrTurnUnready = (direction: number) => nrFar && nrLayout === 'spread' && !nrFrontShown && !nrFront && !nrEndOpen && !nrOpeningBusy && !nrLoadingChapter && !readerLoadError && !book.chaptersProvisional && !modern.wait
     && (!nrPairingSettled || !pagesStableRef.current || nrSpreadBeside(direction > 0 ? 1 : -1).kind === 'wait')
+  // Turns the open book cannot make yet wait in line and are made in the order asked, each once (2 Jan 2027: quick keys
+  // were lost). One waits while the turn before it goes into another chapter that has not come, or has come and is
+  // not laid out (a key let through there turned in a map that was then replaced, and its turn was gone), while the 3D
+  // book's next spread is not ready, and behind any turn that waits. The line is looked at on every render and, as
+  // what it waits for is mostly held in refs, every NR_TURNS_LOOK_MS while a turn waits. A turn is given up, and all
+  // behind it, only for a reason, noted for the checks in `window.__nrTurnKeys` when a check has set it:
+  //   layout     the book is no longer open as a spread;
+  //   error      the chapter turned into failed to load (the place stays, check-failed-chapter-keeps-place);
+  //   loading    its text is late and the loading page stands: nothing is turned from there;
+  //   elsewhere  the reader has since gone to another place (a jump, a chapter chosen): `asked` is no longer theirs;
+  //   stuck      the book could not turn for NR_TURN_GIVEN_UP_MS, counted from when this turn came first in line;
+  //              only time in which the line was looked at and the page drew counts (NR_TURNS_LOOK_MS a frame at
+  //              most): a key pressed while the page was busy, as when the 3D book prints its first pages, is not old
+  //              when it is first seen, and a held spread, which turns on a frame, is not stuck where frames come slowly;
+  //   full       NR_TURNS_TO_COME wait already (a key held down repeats 30 times a second).
+  const nrTurnNote = (what: string, detail?: object) => { (window as unknown as { __nrTurnKeys?: object[] }).__nrTurnKeys?.push({ what, at: Math.round(performance.now()), ...detail }) }
+  /** A turn into another chapter is under way: the chapter is on its way, or has come and its held spread has yet to turn (at most NR_TURN_WAIT_MS). */
+  const nrTurnHeld = () => { const turn = nrChapterTurnRef.current; return !!turn && (nrChapterAwaited() || turn.chapter === book.chapterNumber) }
+  // The chapter a page turn has just gone into, until its spread is settled: its pages are still those of a first count,
+  // which a turn would be made on and lost with (a chapter from the cache is here, and its held turn made, before the
+  // next key 80 ms on). Only a chapter turned into: while a newer place is found (`initialResolving` too) a key is not
+  // kept to be made after it (check-new-reader-finding-place, "twice"), nor where the new reader's spread is not the page.
+  {
+    const line = nrTurnsToCome.current, turn = nrChapterTurnRef.current
+    if (turn && turn.chapter === book.chapterNumber) line.into = turn.chapter
+    if (!nr || nrSpreadSettled || nrLoadingChapter || readerLoadError || line.into !== book.chapterNumber) line.into = 0
+  }
+  const nrSpreadUnsettled = () => !!nrTurnsToCome.current.into
   const [, nrLookAgain] = useState(0)
   nrTurnsToCome.current.wait = direction => {
-    if (!desktopSpread || !(nrChapterTurnRef.current && nrChapterAwaited()) && !nrTurnUnready(direction)) return false
-    const { turns } = nrTurnsToCome.current
-    if (turns.length < 3) turns.push({ direction, asked: nrPullNow.current.asked(), at: performance.now() })
+    const line = nrTurnsToCome.current, { turns } = line
+    if (!desktopSpread) return false
+    if (!turns.length && !nrTurnHeld() && !nrSpreadUnsettled() && !nrTurnUnready(direction)) { nrTurnNote('straight', { direction }); return false }
+    if (turns.length >= NR_TURNS_TO_COME) { nrTurnNote('given up', { why: 'full', turns: 1 }); return true }
+    if (!turns.length) line.looked = performance.now()
+    if (!line.drawing) {
+      line.drawing = true
+      const drawn = () => { line.frames += 1; if (line.turns.length) requestAnimationFrame(drawn); else line.drawing = false }
+      requestAnimationFrame(drawn)
+    }
+    turns.push({ direction, asked: nrPullNow.current.asked(), waited: 0 })
+    nrTurnNote('waits', { direction, behind: turns.length - 1 })
+    if (!line.timer) line.timer = window.setTimeout(() => nrTurnsToCome.current.look(), NR_TURNS_LOOK_MS)
     return true
   }
-  useEffect(() => {
-    const { turns } = nrTurnsToCome.current
+  nrTurnsToCome.current.look = () => {
+    const line = nrTurnsToCome.current, { turns } = line
+    window.clearTimeout(line.timer)
+    line.timer = 0
     if (!turns.length) return
-    if (!desktopSpread || readerLoadError || nrLoadingChapter || turns[0].asked !== nrPullNow.current.asked() || performance.now() - turns[0].at > 4000) { turns.length = 0; return }
-    // A second at most: then it turns to what there is.
-    const late = performance.now() - turns[0].at > 1000
-    if (nrFar && !late) window.setTimeout(() => nrLookAgain(n => n + 1), 1001 - (performance.now() - turns[0].at))
-    if (nrChapterTurnRef.current || nrChapterAwaited() || !late && nrTurnUnready(turns[0].direction)) return
-    if (!nrPairingSettled || !pagesStableRef.current) return
-    const { direction } = turns.shift()!
-    nrLandLeaf.current()
-    if (nrFar && late) { if (direction > 0) goNextRef.current(); else nrGoPrevRef.current() } else turnPage(direction)
-    for (const turn of turns) turn.asked = nrPullNow.current.asked()
-  })
+    const first = turns[0], now = performance.now()
+    const waited = first.waited += line.frame === line.frames ? 0 : Math.min(now - line.looked, NR_TURNS_LOOK_MS)
+    line.looked = now
+    line.frame = line.frames
+    const why = !desktopSpread ? 'layout' : readerLoadError ? 'error' : nrLoadingChapter ? 'loading' : first.asked !== nrPullNow.current.asked() ? 'elsewhere' : waited > NR_TURN_GIVEN_UP_MS ? 'stuck' : null
+    if (why) {
+      nrTurnNote('given up', { why, turns: turns.length, ...(why === 'stuck' ? { waitedFor: nrTurnHeld() ? 'the chapter turn' : nrChapterAwaited() ? 'the chapter' : nrSpreadUnsettled() ? 'the spread to settle' : !pagesStableRef.current ? 'the pages' : 'the next spread' } : null) })
+      turns.length = 0
+      return
+    }
+    // One turn a render: the next is made from the book as the turn before it left it. The 3D book waits a second at
+    // most for its next spread: then it turns to what there is.
+    if (!line.made && !nrTurnHeld() && !nrChapterAwaited() && !nrSpreadUnsettled() && pagesStableRef.current && !(waited <= 1000 && nrTurnUnready(first.direction))) {
+      const { direction } = turns.shift()!
+      line.made = true
+      nrLookAgain(n => n + 1)
+      nrTurnNote('made', { direction, behind: turns.length })
+      nrLandLeaf.current()
+      if (direction < 0 && nrEndBackRef.current) nrEndBackRef.current()
+      else if (direction > 0) goNextRef.current()
+      else nrGoPrevRef.current()
+      // Those behind it are asked from where it went, and the next one's wait starts now.
+      for (const turn of turns) turn.asked = nrPullNow.current.asked()
+      if (turns.length) turns[0].waited = 0
+    }
+    if (turns.length) line.timer = window.setTimeout(() => nrTurnsToCome.current.look(), NR_TURNS_LOOK_MS)
+  }
+  useEffect(() => { nrTurnsToCome.current.made = false; nrTurnsToCome.current.look() })
+  useEffect(() => () => window.clearTimeout(nrTurnsToCome.current.timer), [])
   // The chapter's text is late (its loading leaf shows, N-11) or failed (N-64): lift the held spread, no turn.
   useEffect(() => {
     if (nrLoadingChapter || readerLoadError) cancelNrChapterTurn()
