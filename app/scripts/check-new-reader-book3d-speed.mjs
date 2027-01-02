@@ -12,7 +12,8 @@
  * 4. "Paper, not board" (item 5, 1 Jan 2027): the pointer at a page's edge, high, half-way and low, on both pages, lifts
  *    that edge and prints nothing, and no word of either page moves (the lift is the paper's, in the shader).
  * 5. Safari (item 23): in Playwright WebKit each page shown, settled after turns on, back and after a resize, is printed
- *    at its own size: its outer margin is blank paper (a page drawn twice its size, its corner only, has print there).
+ *    at its own size: its outer margin is blank paper (a page drawn twice its size, its corner only, has print there);
+ *    and so with a note's card open over it, and after Escape.
  * 6. Owner video, 1 Jan 2027 ("the page blurs and takes some time to unblur"): the first frame after a key turn with no
  *    leaf in the air is drawn at the screen's full size. Written before measuring: 0 frames late, as a page that has
  *    come to rest is read at once (the live build drew ~0.5 s of frames small: the book's thickness easing to its new
@@ -288,6 +289,24 @@ try {
     }
     const shown = seen.flat().filter(v => v !== null)
     ok('WebKit: every page shown, after turns on, back and a resize, has a blank outer margin (printed at its own size)', shown.length === 10 && shown.every(v => v < 0.01), seen)
+    // A note's card opened over the page, and closed with Escape (batch 3, 1 Jan 2027: in WebKit the pages were drawn again
+    // about 2.3 times their size while a note's card was open, and stayed so after Escape).
+    const at = await page.evaluate(() => { const w = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.top > 300 && r.bottom < innerHeight - 100 }); if (w.length < 5) return null; const a = w[0].getBoundingClientRect(), b = w[4].getBoundingClientRect(); return { x0: a.left + 2, y0: a.top + a.height / 2, x1: b.right - 2, y1: b.top + b.height / 2 } })
+    let noted = false, why = ''
+    if (at) {
+      await page.mouse.move(at.x0, at.y0); await page.mouse.down()
+      for (let i = 1; i <= 12; i++) await page.mouse.move(at.x0 + (at.x1 - at.x0) * i / 12, at.y0 + (at.y1 - at.y0) * i / 12)
+      await page.mouse.up()
+      noted = await page.waitForSelector('[data-testid="nr-selection-bar"]', { timeout: 20000 }).then(() => page.click('[data-testid="nr-selection-note"]', { timeout: 20000 })).then(() => page.waitForSelector('[data-testid="nr-card"][data-kind="note"]', { timeout: 20000 })).then(() => true, error => { why = String(error?.message ?? error).split('\n')[0]; return false })
+    }
+    ok('WebKit: a note\'s card opens over the 3D book', noted, { at, why })
+    if (noted) {
+      await page.keyboard.type('Two accounts side by side.'); await page.waitForTimeout(2000)
+      const open = await margins()
+      await page.keyboard.press('Escape'); await page.waitForTimeout(2000)
+      const closed = await margins()
+      ok('WebKit: with a note\'s card open, and after Escape, every page is at its own size (blank outer margin)', [...open, ...closed].every(v => v !== null && v < 0.01), { open, closed })
+    }
   } finally { await safari.close() }
 } catch (error) {
   ok('WebKit ran', false, String(error?.stack ?? error).slice(0, 600))
