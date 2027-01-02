@@ -23,6 +23,7 @@ import { marbleMade } from '../delight/edges'
 import type { ReaderOpening, ReaderOpeningOptions } from '../delight/readerOpening'
 import { coverArtSrc } from '../../../../public/lab/book-cover.js'
 import { book3dForced, book3dGivesUp, book3dStands, setBook3dCaughtUp, setFlatPage, setLeafFirst } from '../../book3dSeam'
+import { libraryHost } from '../../readerFrame'
 import { inkReady, paintPage, type PageBox, type Sign } from './print'
 import { printKey } from './printKey'
 import { book3dDark, book3dSettings, onBook3d, setBook3d, tableOf } from './book3dSettings'
@@ -466,7 +467,7 @@ function refresh() {
   if (!open()) return
   if (turning() || !laidOut()) return
   if (!on && ![0, 1].every(sd => { const box = pageOf(sd as Side)?.getBoundingClientRect(); return box && box.width >= 80 && box.height >= 80 })) return // before anything of it is held still
-  const first = !on, from = first ? rolled ? swap() : everStood ? null : [still()] : null, shut = landing() && flown() === 'pending'
+  const first = !on, from = first ? rolled ? swap() : everStood || entrance ? null : [still()] : null, shut = landing() && flown() === 'pending'
   if (first) { away(true); hold(from) }
   let stands = false
   flat++
@@ -586,7 +587,7 @@ function open(early = false) {
     canvas = document.createElement('canvas'); canvas.className = `nr-b3-stage${early ? ' is-early' : ''}`; canvas.setAttribute('aria-hidden', 'true'); (early ? document.body : root!).prepend(canvas)
     // A tablet takes the drawing away from a page behind others: it is made again when the page is seen. Lost four times within a minute, or broken, it is not.
     stage = createStage(canvas, { moved: look, furled, get calm() { return reduced.matches }, anyway: book3dForced(), lost: error => { const t = performance.now(); losses = [...losses.filter(at => t - at < 60000), t]; if (error || losses.length > 3) fail(error); else { leave(); window.setTimeout(later, 300) } } })
-    warmed = stage.warm()
+    warmed = entrance ? Promise.race([stage.warm(), entrance.expired]) : stage.warm()
     void makePaper().then(() => { stage?.paperMade(); paperTile(url => root?.style.setProperty('--nr-b3-paper-tile', `url(${url})`)) }, fail)
     fitButton = Object.assign(document.createElement('button'), { className: 'nr-b3-fit', type: 'button', textContent: 'Whole book', hidden: true })
     fitButton.onclick = () => zoomTo(1, innerWidth / 2, innerHeight / 2)
@@ -643,9 +644,12 @@ if (held !== undefined) landed = new Promise<void>(there => { let come = false; 
   window.addEventListener('nr-book3d-arrive', e => take((e as CustomEvent<Arrival>).detail ?? {}), { once: true })
   if (held === 'now') window.setTimeout(take, 3000, {})
 })
+// The table replaces the library in place. No shelf rectangle, camera move or photograph of the old table.
+let entrance = libraryHost()?.fade
 let everStood = false
 function arrive(shut: boolean) {
-  const opens = shut || !!landed || (!everStood && !calm() && opensNow())
+  if (entrance && entrance.bookId === root!.dataset.bookId) stage!.dimEntrance()
+  const opens = shut || !!entrance || !!landed || (!everStood && !calm() && opensNow())
   everStood = true
   void stage!.move('open', opens ? 0 : 1, 0)
 }
@@ -728,9 +732,21 @@ const keyNow = () => { const k = keyLater; keyLater = null; if (k && on && !open
 /** The shut book is opened, once it lies there. */
 function openUp(): Promise<void> {
   return opening ??= (async () => {
+    const standing = stage
     await Promise.all([warmed, landed, covered])
+    if (entrance) {
+      // A cover upload wakes the stage. Give it its draw before fading the frame in, then keep the usual beat.
+      await Promise.race([new Promise(done => requestAnimationFrame(done)), entrance.expired])
+      if (stage !== standing || !on) return
+      if (root?.dataset.bookId === entrance.bookId) entrance.ready()
+      await entrance.shown
+      if (stage !== standing || !on) return
+    }
     if (!landed) await new Promise(done => window.setTimeout(done, 200)) // it is seen to lie there
+    if (stage !== standing) return // a context rebuild has its own opening
     if (stage && on) { window.setTimeout(comes, SWING * .7); await stage.move('open', 1, SWING) }
+    if (stage !== standing) return
+    entrance = undefined
     landed = null; opening = null; quiet()
     comes(); later(); keyNow(); lookAhead()
   })()

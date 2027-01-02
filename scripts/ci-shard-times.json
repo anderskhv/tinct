@@ -1,7 +1,9 @@
 {
- "about": "Median minutes of each new-reader check step in verify (ci-shards.mjs packs the parts by these). Measured from the first attempts of 12 verify runs, 30-31 Dec 2026 (52766986580 to 52943236653). A step not listed counts defaultMinutes (the mean step takes 1.9). To refresh: the median of each step's minutes in recent verify runs (REST: actions/runs/<id>/jobs, the new-reader jobs' steps). Phone sheets on the keyboard: 2.7 scaled by its local run time after the Safari mode and own-PDF session were added (316 s against 167 s on the same build, 1 Jan 2027), until CI measures it. The long-note steps: 5.3 and 6.6 min in verify run 53212197879 (1 Jan 2027), kept here to the half minute. The big-Ask and Define pop-up steps (2 Jan 2027): estimated from the long-note steps, which run the same matrix, until CI measures them.",
+ "about": "Median minutes of each new-reader check step in verify (ci-shards.mjs packs the parts by these). Measured from the first attempts of 12 verify runs, 30-31 Dec 2026 (52766986580 to 52943236653). A step not listed counts defaultMinutes (the mean step takes 1.9). To refresh: the median of each step's minutes in recent verify runs (REST: actions/runs/<id>/jobs, the new-reader jobs' steps). Phone sheets on the keyboard: 2.7 scaled by its local run time after the Safari mode and own-PDF session were added (316 s against 167 s on the same build, 1 Jan 2027), until CI measures it. The long-note steps: 5.3 and 6.6 min in verify run 53212197879 (1 Jan 2027), kept here to the half minute. The big-Ask and Define pop-up steps (2 Jan 2027): estimated from the long-note steps, which run the same matrix, until CI measures them. The 3D library strips took 11.7 and 6.6 minutes in run 53355778942. Budgeted separately with room for stepping every WebKit fade frame.",
  "defaultMinutes": 2,
  "minutes": {
+  "The library fades to the shut 3D book and opens at the right place (Chromium)": 12,
+  "The library fades to the shut 3D book and opens at the right place (WebKit)": 8,
   "Package check, every reference resolves": 0,
   "Package check, every fixture validates": 0,
   "Package check, STATES.md matches states.json": 0,
