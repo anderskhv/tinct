@@ -75,7 +75,7 @@
 /* Define's pop-up under its word in Scroll (the approved mockup, 1 Jan 2027): the word a little larger, its meaning at 17/1.45. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-pop .nr-define-word { margin-bottom: 4px; font-size: 21px; line-height: 1.2; }
 /* The question a Define was asked, in the card it becomes: a rule at its left, as the mockup draws it. */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card[data-kind="define"] .nr-card-question { margin-bottom: 8px; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--nr-meta) 35%, transparent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card[data-kind="define"]:not(.is-sheet) .nr-card-question { margin-bottom: 8px; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--nr-meta) 35%, transparent); }
 /* The pop-up is a slip of the book's paper laid on the sheet, as a card on a page of the book is (the rules above for
    the spread): square corners, a hairline edge, a low shadow, and a ruled line to write on. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-page.is-pop {

@@ -352,7 +352,7 @@
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask].is-card.is-below .nr-sel-ask-arrow { top: -6px; bottom: auto; clip-path: polygon(0 0, 100% 0, 0 100%); }
 [data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-selection-bar[data-slim-ask].is-card { filter: none; border: 1px solid #000; }
 /* A question an Ask card opens with reads apart from its answer: a rule at its left (the same mockup). */
-[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card[data-kind="ask"] .nr-card-question { margin-bottom: 8px; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--nr-meta) 35%, transparent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card[data-kind="ask"]:not(.is-sheet) .nr-card-question { margin-bottom: 8px; padding-left: 10px; border-left: 2px solid color-mix(in srgb, var(--nr-meta) 35%, transparent); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-card .nr-card-head[data-draggable] { cursor: grab; }
 
 /* ── The margin reader's notes column, owner feedback 18 Dec 2026 ────────────────────────────────────────────────────
