@@ -197,6 +197,17 @@ jobs:
       - name: The reader opens over the library, and leaves it as a page would
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
         run: node scripts/check-new-reader-frame.mjs --base http://127.0.0.1:3210
+      # Anders, 2 Jan 2027: a book opened from the library into the 3D book, "one smooth continuous motion... no surprise
+      # frames". Every frame stepped (16.7 ms of the page's time each) and pictured: the cover stays on its shelf, the
+      # reader is unseen until its shut 3D book lies on the cover, the library fades to the book's table with the book
+      # still, then it is leant in to and opens; nothing of the flat opening in any frame; leaving goes straight to the
+      # library and the book reopens at its place. Chromium also: a narrow window, the Scroll layout (never a 3D book).
+      - name: A book opens from the library into the 3D book in one motion (Chromium, every frame)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: node scripts/check-new-reader-book3d-library-open.mjs --base http://127.0.0.1:3210 --engine chromium
+      - name: A book opens from the library into the 3D book in one motion (WebKit, every frame)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 1 }}
+        run: node scripts/check-new-reader-book3d-library-open.mjs --base http://127.0.0.1:3210 --engine webkit
       # Anders, 26 Dec 2026: "Inferno all the sudden appears on a blank page on a page turn".
       - name: The page facing a book's first chapter never changes
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 15 }}

@@ -635,15 +635,17 @@ function warmBook3d(){
 function book3dAhead(){try{if(leatherShelf()&&framedOpening())book3dShows().then(on=>{if(on)warmBook3d();});}catch{}}
 /** The reader's address with `book3d=1`, when this page's own address asked for the 3D book: the frame has no other way to know. */
 function book3dHref(href,forced){if(!forced)return href;try{const url=new URL(href,location.href);url.searchParams.set('book3d','1');return url.pathname+url.search+url.hash;}catch{return href;}}
-/** The reader in its frame for the 3D book: the cover stays risen where it stands, and is the place the book comes from and goes back to. */
+/** The reader in its frame for the 3D book: the cover stays on its shelf, and is the place the 3D book is laid on. */
 async function openBook3dFrame(book,canvas,href){
  const [{hostReader},activation]=await Promise.all([readerFrame(),book3dActivation()]);
  // Nothing of the flat opening is handed over: the reader's page draws no flown book, no shelf and no plate.
  for(const key of ['tinct:opening','tinct:desk-shelf'])try{sessionStorage.removeItem(key);}catch{}
  // The book is laid where its cover stands on the shelf, not where the press lifted it to: the row cuts a lifted cover
  // off at its head, and the 3D book cannot be cut. The cover is let down again meanwhile, as gently as it rose.
- if(openingRise&&openingFrom?.canvas===canvas){try{openingRise.reverse();}catch{}}else openingTap(canvas);
- const rect=()=>{if(!canvas.isConnected)return null;const r=shelfRect(canvas);return r.w<8||r.h<8||r.y+r.h<=0||r.y>=innerHeight||r.x+r.w<=0||r.x>=innerWidth?null:{left:r.x,top:r.y,width:r.w,height:r.h};};
+ if(openingRise&&openingFrom?.canvas===canvas){const rise=openingRise;rise.finished.then(()=>{if(openingRise===rise)rise.reverse();},()=>{});}else openingTap(canvas);
+ // (measured when asked for: the shelves may have been scrolled since the press; only while the cover is still coming
+ // down is it where the press found it)
+ const rect=()=>{if(!canvas.isConnected)return null;const r=openingRise&&openingRise.playState!=='finished'?shelfRect(canvas):rectOf(canvas);return r.w<8||r.h<8||r.y+r.h<=0||r.y>=innerHeight||r.x+r.w<=0||r.x>=innerWidth?null:{left:r.x,top:r.y,width:r.w,height:r.h};};
  readerHost=hostReader(book3dHref(href,!!activation?.book3dForced()),{
   book3d:{bookId:book.id,rect},
   shown(){dropTap();},

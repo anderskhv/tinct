@@ -649,7 +649,10 @@ if (held !== undefined) landed = new Promise<void>(there => { let come = false; 
   const ready = async () => { for (let i = 0; i < 200 && !dead && !(on || rolled); i++) await new Promise(next => window.setTimeout(next, 40)) }
   // Where the cover stands is asked for when the book is there to be laid under it: the shelf's book has risen by then.
   const at = () => typeof rect === 'function' ? rect() : rect
-  void ready().then(() => { const from = on ? at() : null; return from ? flyIn(from, bookId) : undefined }).catch(() => {}).then(() => { tellLibrary('lies'); there() })
+  // With no cover to lie under (scrolled away, or no 3D book after all) the library still shows this page first: the
+  // book is not opened while it is unseen.
+  const seen = () => { if (!shelf || told) return undefined; tellLibrary('lies'); return Promise.race([shelf.seen(), new Promise(done => window.setTimeout(done, 2500))]).catch(() => {}) }
+  void ready().then(() => { const from = on ? at() : null; return from ? flyIn(from, bookId) : seen() }).catch(() => {}).then(() => { tellLibrary('lies'); there() })
 }
   const said = shelf ? { rect: () => shelf.rect(), bookId: shelf.bookId } : (window as { nrBook3dArrival?: Arrival }).nrBook3dArrival
   if (said) { take(said); return }
