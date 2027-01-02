@@ -249,6 +249,21 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
   const blocksRef = useRef<BookScrollBlock[] | null>(null)
   const wordsRef = useRef(new Map<number, ChapterWords>())
   const invalidate = () => { blocksRef.current = null; wordsRef.current.clear() }
+  /**
+   * The inset inside the scroller's content (its top padding). Scroll mode takes the top bar off the screen by letting
+   * the scroller reach the top of the window and putting the bar's height inside it as padding, and takes it back when
+   * the bar returns: no line moves on screen and scrollTop is untouched, but every distance down the content is longer
+   * by the inset while it is there. Distances measured under another inset are measured again, and the hold is kept
+   * without it, so a word held with the bar away is put back in the same place with the bar there. It was put back the
+   * bar's height lower: the page jumped 56 px when a neighbouring chapter finished laying out, or the window was
+   * resized, after keyboard focus, the pointer or a panel had brought the bar back (2 Jan 2027).
+   */
+  const insetRef = useRef(0)
+  const contentInset = (host: HTMLElement) => {
+    const inset = parseFloat(getComputedStyle(host).paddingTop) || 0
+    if (inset !== insetRef.current) { insetRef.current = inset; invalidate() }
+    return inset
+  }
   const blockNode = useCallback((chapter: number) =>
     hostRef.current?.querySelector<HTMLElement>(`[data-book-scroll-chapter="${chapter}"]`) ?? null, [])
   const blocks = () => {
@@ -301,6 +316,7 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
   const captureHold = () => {
     const host = hostRef.current
     if (!host) return
+    const inset = contentInset(host)
     const chapter = chapterAtReadingLine(blocks(), host.scrollTop + lineOffset(host)) ?? liveRef.current
     const words = wordsOf(chapter)
     const landed = visibleRef.current
@@ -313,9 +329,9 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
     // next scroll then saved as the place (28 Dec 2026).
     const opening = first && first.anchor.paragraphIndex === 0 && first.anchor.wordIndex === 0
       ? blocks().find(item => item.chapterNumber === chapter && item.top >= host.scrollTop - 2) : undefined
-    if (first && !opening) { hold.current = { chapter, anchor: first.anchor, y: first.top }; return }
+    if (first && !opening) { hold.current = { chapter, anchor: first.anchor, y: first.top - inset }; return }
     const block = opening ?? blocks().find(item => item.chapterNumber === chapter)
-    hold.current = block ? { chapter, anchor: null, y: block.top } : null
+    hold.current = block ? { chapter, anchor: null, y: block.top - inset } : null
   }
   /**
    * Put the held word back where it was. Its place is kept in content coordinates, so a scroll the
@@ -327,7 +343,7 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
     if (!host || !held) return 0
     const node = held.anchor ? wordNode(held.chapter, held.anchor) : blockNode(held.chapter)
     if (!node) return 0
-    const y = node.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop
+    const y = node.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop - contentInset(host)
     const delta = y - held.y
     if (Math.abs(delta) < .5) return 0
     held.y = y
@@ -578,6 +594,8 @@ export function BookScrollReader({ passage: passageProps, epoch, anchor, unit, t
     const movement = host.scrollTop - lastScrollTop.current
     lastScrollTop.current = host.scrollTop
     const own = liveRef.current
+    // A scroll that took Scroll mode's bar away or brought it back changed the inset before this runs: measure anew.
+    contentInset(host)
     // Nothing was scrolled: if the text moved under the page since the last look, put it back first.
     if (sync) reanchor()
     const words = wordsOf(own)
