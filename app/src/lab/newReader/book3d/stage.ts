@@ -529,21 +529,26 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   return {
     get frames() { return frames }, get still() { return !running }, edge, get zoom() { return goal.zoom }, get tilt() { return goal.pitch }, get airborne() { return air.length }, /** The faces of the leaves in the air (checks). */ get aloft() { return air.flatMap(l => [l.front, l.back]) }, now, goal, cam,
     wake, stir,
-    /** The book rests and the graphics card has drawn every frame it was given: then, or after half a minute. Asked with a fence, never by waiting for it. */
-    caughtUp(): Promise<void> {
+    /**
+     * The book rests and the graphics card has drawn every frame it was given: true then, false after half a minute
+     * without (the book kept moving, or the card is still drawing). Asked with a fence, never by waiting for it.
+     */
+    caughtUp(): Promise<boolean> {
       const g = gl.getContext() as WebGL2RenderingContext, from = performance.now()
-      if (typeof g.fenceSync !== 'function') return Promise.resolve()
+      if (typeof g.fenceSync !== 'function') return Promise.resolve(true)
       return new Promise(done => {
         const ask = () => {
-          if (!ready || g.isContextLost() || performance.now() - from > 30_000) { done(); return }
+          if (!ready || g.isContextLost()) { done(true); return }
+          if (performance.now() - from > 30_000) { done(false); return }
           if (running) { window.setTimeout(ask, 120); return }
           const fence = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0), drawn = frames
           g.flush()
           const look = () => {
             const state = fence && !g.isContextLost() ? g.clientWaitSync(fence, 0, 0) : g.ALREADY_SIGNALED
             if (state === g.TIMEOUT_EXPIRED && performance.now() - from < 30_000) { window.setTimeout(look, 60); return }
+            if (state === g.TIMEOUT_EXPIRED) { if (fence) g.deleteSync(fence); done(false); return }
             if (fence) g.deleteSync(fence)
-            if (frames !== drawn || running) ask(); else done()
+            if (frames !== drawn || running) ask(); else done(true)
           }
           window.setTimeout(look, 0)
         }

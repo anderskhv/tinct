@@ -1405,7 +1405,7 @@ function watch() {
 }
 setFlatPage(measure => active() ? flatly(measure) : measure())
 setLeafFirst(takeTurn)
-setBook3dCaughtUp(() => stage ? stage.caughtUp() : Promise.resolve())
+setBook3dCaughtUp(() => stage ? stage.caughtUp() : Promise.resolve(true))
 Object.assign(window, { nrBookOpening: bookOpening, nrTurnToEnd: turnToEnd })
 if (document.documentElement.dataset.book3dWait !== undefined) setTable()
 else void makePaper().catch(() => {})

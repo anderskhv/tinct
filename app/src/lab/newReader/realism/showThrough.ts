@@ -287,7 +287,13 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
     })
     // And once the book rests with every frame of it drawn: a canvas read back sooner waits on the main thread for the
     // frames still to be drawn (2 Jan 2027: 8 to 17 s each where drawing is slow, after every turn and every spread printed ahead).
-    if (book3dUp()) void book3dCaughtUp().then(() => { if (current()) take(); else pending.delete(canvas) })
+    // Not caught up in half a minute (the book kept moving, or the card is still drawing): it stays a canvas and asks
+    // again, while it is still this page's. Taken then all the same, it stopped the page for 14 to 35 s (2 Jan 2027).
+    if (book3dUp()) void book3dCaughtUp().then(up => {
+      if (up && current()) { take(); return }
+      pending.delete(canvas)
+      if (!up && current()) window.setTimeout(() => flatten(canvas, key), 1000)
+    })
     else take()
   }
   const jobs: (() => void)[] = []
