@@ -441,3 +441,14 @@ When the companion searches the web for an answer in Chat or in an AI card (book
 | A search that did not run (the short-term limit) | "The web search did not run: too many searches in a minute." |
 | Chat's retry, after either | "Search again" |
 | A card's retry, after either (its own field asks again) | "Ask again to retry." |
+
+## A long note opens as a page (Anders, 1 Jan 2027; the mockup he approved)
+
+A note taller than its card fades at the card's foot and has no scroll area of its own; a control beside the card's × opens it as a page over the reader, the note on the left at the book's reading size and Ask in a column on the right. ×, Escape and a press outside close it. "⁂ Ask" on a long note's card opens the page with the caret in the Ask field.
+
+| Where | Words |
+|---|---|
+| The control beside the card's × | "Open as a page" |
+| The page's × | "Close note" |
+| Over the note, before its place ("Your note · Genesis 2:1") | "Your note" |
+| The Ask column's heading | "Ask about this note" |
