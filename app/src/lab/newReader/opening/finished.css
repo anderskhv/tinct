@@ -9,6 +9,9 @@ dialog.nr-finished {
   border: none; overflow: auto; overscroll-behavior: contain;
   color: var(--nr-ink); font: 18px/1.4 var(--nr-font-book); text-align: center;
   background: var(--nr-room-spread);
+  /* The dialog sits inside The End's page, whose text the 3D book paints itself and makes transparent there
+     (book3d.css); that fill is inherited, so the closing words set their own ink back. */
+  -webkit-text-fill-color: currentColor;
 }
 .nr-finished::backdrop { background: transparent; }
 .nr-finish-stage {
