@@ -418,6 +418,11 @@ jobs:
       - name: Default desktop layouts (spread; own PDF in the margin reader; stored choice wins; place kept)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 9 }}
         run: node scripts/check-new-reader-default-layouts.mjs --base http://127.0.0.1:3210
+      # 2 Jan 2027: the page jumped down by the bar's height (56 px) when the text was put back in place after the bar
+      # had returned without a scroll. It showed as compare frame F132 (S7) failing now and then on main.
+      - name: Scroll mode, the page does not jump when the top bar comes back (held word, bar away and back)
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 3 }}
+        run: node scripts/check-new-reader-scroll-bar-hold.mjs --base http://127.0.0.1:3210
       # Leather book step 5 (Anders, 16 Dec 2026): Scroll mode's rollers, unroll and bar against the design reference.
       - name: Scroll mode on the leather book (rollers, unroll, bar; timing against the reference)
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.shard == 12 }}
