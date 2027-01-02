@@ -244,6 +244,7 @@
 [data-nr-scroll="1"] :is(.book-scroll-chapter,.continuous-reader-window):has(> .nr-scroll-next.is-book) .nr-end-line :is(.is-next,.nr-sep:has(+ .is-next)) { display: none; }
 @media (prefers-reduced-motion:no-preference) {
   [data-nr-scroll="1"] .nr-scroll-next.is-book:is(:hover,:focus-visible) { transform: translateY(-4px); }
-  [data-nr-scroll="1"] .nr-half-title.is-top { animation: nr-open-scroll 360ms ease-out; }
+  /* Not on a switch from Book or Compare (data-nr-scroll-switch, delight/index.ts): there the title page is already read, not opened. */
+  [data-nr-scroll="1"]:not([data-nr-scroll-switch]) .nr-half-title.is-top { animation: nr-open-scroll 360ms ease-out; }
   @keyframes nr-open-scroll { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0 0 0); } }
 }

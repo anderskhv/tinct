@@ -18,6 +18,15 @@
 .lab[data-nr-b3] .nr-margin-number { scale: var(--nr-b3-zoom, 1); transform-origin: 50% 50%; }
 /* Above the reader's own foot (.lab-bottom-chrome), which else takes its press. */
 .nr-b3-fit { position: fixed; z-index: 91; left: 50%; bottom: 14px; translate: -50% 0; padding: 8px 14px; border: 0; border-radius: 99px; background: var(--nr-bar, #f4f1ea); color: var(--nr-ink, #14110d); font: 500 12.5px/1 system-ui, sans-serif; box-shadow: 0 4px 18px rgb(0 0 0 / 28%); cursor: pointer; }
+/* The page's print is never dimmed for an open card (marking/styles.css, rule 5.6: the page's own text is, in 200 ms), nor
+   caught part-way through that fade: it was printed wherever the fade stood, so a card shut left the page printed faded
+   until something else printed it again. One selector per element, as there. */
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3-printing] .nr-running-head,
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3-printing] .nr-folio,
+[data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3-printing] [data-testid="nr-paragraph"] { transition: none !important; }
+[data-new-reader="1"][data-nr-card-open] .lab.lab[data-new-reader="1"][data-nr-b3-printing] .nr-running-head,
+[data-new-reader="1"][data-nr-card-open] .lab.lab[data-new-reader="1"][data-nr-b3-printing] .nr-folio,
+[data-new-reader="1"][data-nr-card-open] .lab.lab[data-new-reader="1"][data-nr-b3-printing] [data-testid="nr-paragraph"] { opacity: 1 !important; }
 [data-new-reader="1"] .lab.lab[data-new-reader="1"][data-nr-b3-printing] .lab-passage.lab-passage .lab-hearing-word.lab-hearing-word:is(.is-spoken, .is-current, .is-upcoming, .is-line) { color: var(--nr-ink) !important; transition: none !important; }
 .nr-b3-fit::after { content: ''; position: absolute; inset: -8px; }
 .nr-b3-fit[hidden] { display: none; }

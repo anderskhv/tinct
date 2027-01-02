@@ -104,6 +104,22 @@ const fromMenu = async (page, row) => {
 }
 const visible = (page, selector) => page.evaluate(selector => [...document.querySelectorAll(selector)].some(el => el.getClientRects().length > 0), selector)
 const answered = (page, kind) => page.waitForFunction(kind => [...document.querySelectorAll(`[data-testid="nr-card"][data-kind="${kind}"]`)].some(el => el.textContent.includes('cure')), kind, { timeout: 15000 })
+/**
+ * The control of the chapter on screen. The Margin reader also mounts the chapters around it (chapter 22, then 21,
+ * above chapter 23, as their texts arrive), each with its own primer line; a plain click takes the first in the page,
+ * so the check pressed an off-screen chapter's line, and Playwright scrolled the book there, once chapter 22 or 21
+ * had come in (1 Jan 2027: E2 "before": null). A reader presses the line they see.
+ */
+async function clickInView(page, selector) {
+  const locator = page.locator(selector)
+  await locator.first().waitFor({ state: 'attached', timeout: 8000 })
+  const at = await locator.evaluateAll(nodes => nodes.findIndex(node => {
+    const r = node.getBoundingClientRect()
+    return r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth
+  }))
+  if (at < 0) throw new Error(`no ${selector} on screen`)
+  await locator.nth(at).click({ timeout: 8000 })
+}
 const cardField = kind => `[data-testid="nr-card"][data-kind="${kind}"] textarea`
 
 /**
@@ -148,9 +164,9 @@ const CASES = [
       await page.waitForSelector(cardField('define'), { timeout: 15000 })
     } },
   { id: 'primer', name: 'Primer follow-up field', surface: '[data-testid="nr-card"][data-kind="primer"]', field: cardField('primer'),
-    open: async page => { await page.click('[data-testid="nr-primer-line-primer"]', { timeout: 8000 }); await answered(page, 'primer') } },
+    open: async page => { await clickInView(page, '[data-testid="nr-primer-line-primer"]'); await answered(page, 'primer') } },
   { id: 'summary', name: 'Summary follow-up field', surface: '[data-testid="nr-card"][data-kind="summary"]', field: cardField('summary'),
-    open: async page => { await page.click('[data-testid="nr-primer-line-summary"]', { timeout: 8000 }); await answered(page, 'summary') } },
+    open: async page => { await clickInView(page, '[data-testid="nr-primer-line-summary"]'); await answered(page, 'summary') } },
   { id: 'note', name: 'Note editor (selection → note)', surface: '[data-testid="nr-card"][data-kind="note"]', field: '[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-input"][contenteditable="true"]', saved: true,
     open: async page => { if (!await select(page)) throw new Error('no selection bar'); await page.click('[data-testid="nr-selection-note"]'); await page.waitForSelector('[data-testid="nr-card-input"][contenteditable="true"]', { timeout: 8000 }) } },
   { id: 'margin-note', name: 'Margin note (a click in the margin)', surface: '[data-testid="nr-card"][data-kind="note"]', field: '[data-testid="nr-card"][data-kind="note"] [data-testid="nr-card-input"][contenteditable="true"]', saved: true, layouts: ['margin'],

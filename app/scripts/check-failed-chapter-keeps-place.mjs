@@ -132,7 +132,8 @@ async function openReader(browser, surface, start) {
   const at = Date.now() - 60000
   const place = { bookId: BOOK, headerBook: 'Moby-Dick', chapterNumber: start.chapter, sequentialChapter: start.chapter, paragraphIndex: start.paragraph, wordIndex: start.word ?? 0, primaryEditionKey: EDITION, readerMode: 'read', updatedAt: at, deviceId: 'qa', rev: 1 }
   const record = { owner: USER, books: { [BOOK]: place }, recentChapters: {}, finished: {}, hidden: {}, lastSettledBookId: BOOK, lastSettledAt: at, updatedAt: at, deviceId: 'qa' }
-  const world = { blocked: true, held: null, uploads: [], account: record, errors: [] }
+  // `reader`: the one page the texts are back for (the reopened book); the page that failed stays cut off meanwhile.
+  const world = { blocked: true, held: null, reader: null, uploads: [], account: record, errors: [] }
   const context = await browser.newContext({ serviceWorkers: 'block', ...surface.options })
   await context.route('**/*', async route => {
     const request = route.request(), url = new URL(request.url())
@@ -153,14 +154,16 @@ async function openReader(browser, surface, start) {
     if (url.pathname.startsWith('/api/')) return json({}, 404)
     const chapter = /moby-dick.*\/(?:p|ch)(\d{4})\.json/.exec(url.pathname)
     const beyond = chapter ? Number(chapter[1]) > LAST_READABLE : url.pathname === `/data/editions/${BOOK}-${EDITION}.json`
-    if (beyond && world.blocked) return route.abort().catch(() => {})
+    const from = (() => { try { return request.frame().page() } catch { return null } })()
+    if (beyond && world.blocked && !(world.reader && from === world.reader)) return route.abort().catch(() => {})
     if (beyond && world.held) await world.held
     return route.continue().catch(() => {})
   })
   await context.addInitScript(seed, { edition: EDITION, user: USER, authKey: `sb-${supabase}-auth-token`, record })
   const url = `${origin}/reader?book=${BOOK}&${surface.query}`
-  const load = async () => {
+  const load = async ({ readable = false } = {}) => {
     const page = await context.newPage()
+    if (readable) world.reader = page
     page.setDefaultTimeout(20000)
     page.on('pageerror', error => world.errors.push(error.message))
     await page.goto(url, { waitUntil: 'domcontentloaded' })
@@ -212,13 +215,15 @@ async function afterFailure(tag, reader, page, before, from, surface, { voice = 
   }
   check(`${tag}: the account never heard of the failed chapter`, world.uploads.every(chapter => chapter === from) && world.account.books[BOOK].sequentialChapter === from, world.uploads)
 
-  // With the texts back, so a wrong place opens and is seen, instead of failing in its turn.
-  world.blocked = false
-  const again = await load()
+  // With the texts back, so a wrong place opens and is seen, instead of failing in its turn. Back for the reopened
+  // page only: the page that failed is still open, and it fetches the whole edition again on its own a few seconds
+  // after a failure; had the texts been back for it too, it would hold chapter ${from + 1} from then on, and the
+  // "try again" below would open it instead of failing (WebKit, verify 53161366081 attempt 2, 1 Jan 2027).
+  const again = await load({ readable: true })
   const reopened = await look(again)
   check(`${tag}: reopened, the book is where it was`, reopened.screen.chapter === from && (voice || (scrolls ? reopened.screen.place === before.screen.place && reopened.placeInView : reopened.screen.first === before.screen.first)), { before: before.screen, reopened: reopened.screen })
   await again.close()
-  world.blocked = true
+  world.reader = null
   if (!surface.nr) return
 
   const kept = await look(page)

@@ -153,8 +153,25 @@ for (const { width, height, fontSize, label } of [
   const session = await phone({ book: 'moby-dick', chapter: 1, signedIn: true })
   const { page } = session
   const panel = '[data-testid="nr-panel"][data-panel="ai-settings"]'
+  // For the dump below only (2 Jan 2027: on CI the t was tapped on a lit bar with nothing over it, and no menu came;
+  // the picture alone could not say whether the tap was swallowed, or the menu opened and was closed again). The last
+  // presses, clicks and history steps the page saw, and each time the menu's rows or the bar's quiet state changed.
+  await page.evaluate(() => {
+    const log = window.__round2Log = []
+    const note = what => { log.push(`${Math.round(performance.now())} ${what}`); if (log.length > 60) log.shift() }
+    for (const type of ['pointerdown', 'click', 'popstate']) window.addEventListener(type, event => note(`${type} ${event.target?.getAttribute?.('data-testid') ?? event.target?.tagName ?? ''}${event.defaultPrevented ? ' (prevented)' : ''} layer=${history.state?.tinctReaderLayer ?? 0}`), true)
+    let rows = 0, quiet = null
+    new MutationObserver(() => {
+      const nowRows = document.querySelectorAll('[data-testid="nr-menu-row"]').length
+      const nowQuiet = document.querySelector('[data-testid="nr-header"]')?.getAttribute('data-quiet') ?? null
+      if (nowRows !== rows) { rows = nowRows; note(`menu rows ${rows}`) }
+      if (nowQuiet !== quiet) { quiet = nowQuiet; note(`bar quiet=${quiet}`) }
+    }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-quiet'] })
+  })
   const openFromProfile = async () => {
     const t = await page.getByTestId('nr-header-t').boundingBox().catch(() => null)
+    // The bar and the history entry as the tap is sent (read in the page, in one task).
+    const atTap = await page.evaluate(() => ({ at: Math.round(performance.now()), quiet: document.querySelector('[data-testid="nr-header"]')?.getAttribute('data-quiet') ?? null, layer: history.state?.tinctReaderLayer ?? 0 })).catch(() => null)
     await page.getByTestId('nr-header-t').tap()
     await page.waitForSelector('[data-testid="nr-menu-row"]').catch(async error => {
       // On a timeout the picture and the state of the bar, the menu and any sheet go with the CI artifacts
@@ -168,9 +185,12 @@ for (const { width, height, fontSize, label } of [
         return { t: box, under: at, quiet: header?.getAttribute('data-quiet'), menu: !!document.querySelector('[data-testid="nr-menu"]'), menuRows: document.querySelectorAll('[data-testid="nr-menu-row"]').length,
           panels: [...document.querySelectorAll('[data-testid="nr-panel"]')].map(el => el.getAttribute('data-panel')), scrims: document.querySelectorAll('[data-testid="nr-scrim"]').length,
           sheets: [...document.querySelectorAll('.is-sheet, [role="dialog"]')].map(el => `${el.tagName}.${String(el.className).split(' ')[0]} ${el.getAttribute('data-testid') ?? ''}`), active: document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName,
-          html: [...document.documentElement.attributes].map(a => `${a.name}=${a.value}`).join(' ') }
+          html: [...document.documentElement.attributes].map(a => `${a.name}=${a.value}`).join(' '),
+          now: Math.round(performance.now()), layer: history.state?.tinctReaderLayer ?? 0, log: window.__round2Log ?? null }
       }, t).catch(e => ({ error: String(e) }))
+      state.atTap = atTap
       fs.writeFileSync(path.join(dump, 'menu-timeout.json'), JSON.stringify(state, null, 1))
+      console.log(`the menu did not open: ${JSON.stringify(state)}`)
       throw error
     })
     await page.locator('[data-row="profile"]').tap()

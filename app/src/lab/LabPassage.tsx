@@ -34,10 +34,12 @@ import type { ChapterHearingPage } from './labHearing'
 import { followGranularity, followWordRole, type FollowParagraph, type FollowTarget } from './labFollow'
 import { presentationLineRanges, isVerseSet, verseLineStarts, verseSpeakerEnd, isInternalVerseBreak } from './labVerseLines'
 import { verseWordText } from './labVerseWord'
-import { labLongPressCancelledByMove, labLongPressMs, labNativeSelectionBlocksTurn, labPassageBlocksNativeTouch, labSelectionEdgeArmedAt, labSelectionEdgeDirection, labSwipeTurnDirection, labTapPageDirection, labTapTurnAllowed, labTextEntryFocused, type LabPageTurnDirection, type LabTapTurnZones } from './labChrome'
+import { labLongPressCancelledByMove, labLongPressMs, labPressFramesToWait, labNativeSelectionBlocksTurn, labPassageBlocksNativeTouch, labSelectionEdgeArmedAt, labSelectionEdgeDirection, labSwipeTurnDirection, labTapPageDirection, labTapTurnAllowed, labTextEntryFocused, type LabPageTurnDirection, type LabTapTurnZones } from './labChrome'
 
 /** How long a clicked word waits for a second click in the 3D book before it is looked up. */
 const WORD_WAIT_MS = 50
+/** How long a press that is due waits for frames that do not come (the browser holding them back). */
+const LAB_PRESS_FRAME_WAIT_MS = 50
 
 /** Drag-to-select page turns: the strip at the top and bottom of the page
  *  that turns it, and how long the finger rests there first. 24px / 700ms
@@ -995,6 +997,7 @@ export function LabPassage({
 
   useEffect(() => () => {
     if (longPressRef.current) clearTimeout(longPressRef.current)
+    longPressRef.current = null
     cancelEdge()
   }, [])
 
@@ -1002,6 +1005,7 @@ export function LabPassage({
     dragRef.current = null
     setLocalSelecting(null)
     if (longPressRef.current) clearTimeout(longPressRef.current)
+    longPressRef.current = null
     cancelEdge()
   }
   // New text ends a selection in progress.
@@ -1209,7 +1213,19 @@ export function LabPassage({
         if (native?.anchorNode && articleRef.current?.contains(native.anchorNode)) native.removeAllRanges()
         setLocalSelecting(buildHighlightRange(drag.comparison ? compareParagraphs : paragraphs, selectionPlace, selectionPlace))
       }
-      longPressRef.current = setTimeout(press, labLongPressMs(touchScroll))
+      // The timer says only that the press is due. A move the finger made in time may still be waiting its turn: the
+      // browser hands moves over once a frame, and after a long task in no fixed order with the timer and the frame (2 Jan
+      // 2027: the word lit up under a swipe whose move, made at 134 ms, was heard after the timer). So the press is taken
+      // on the next frame, or the one after when the timer itself came late, and a move heard before then decides by its
+      // own clock in onPointerMove. The short timer stands in where no frame comes.
+      const pressMs = labLongPressMs(touchScroll), armed = performance.now()
+      longPressRef.current = setTimeout(() => {
+        let frames = labPressFramesToWait(performance.now() - armed - pressMs)
+        const take = () => { if (longPressRef.current !== wait) return; longPressRef.current = null; press() }
+        const frame = () => { if (longPressRef.current !== wait) return; if (--frames > 0) requestAnimationFrame(frame); else take() }
+        const wait = longPressRef.current = setTimeout(take, LAB_PRESS_FRAME_WAIT_MS)
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(frame)
+      }, pressMs)
     }
   }
 

@@ -93,8 +93,9 @@ function say(text: string) {
 export interface NrWaitInput {
   /** The pressed control; null when there is none to show it on (a word pressed in the text). */
   control: Element | null
-  /** Without a control: the passage's own line, when it is one line (a pressed word). */
-  line?: () => NrRect | null
+  /** Without a control: the passage's own line, when it is one line (a pressed word). With `radius`, the box is the
+   * passage's own wash, which the trace then follows exactly (no padding, its corners). */
+  line?: () => (NrRect & { radius?: number }) | null
   /** The live region's words: on its way, and ready. */
   preparing: string
   ready: string
@@ -124,19 +125,21 @@ export function nrWaitBegin(input: NrWaitInput): (outcome: 'ready' | 'off') => v
     line.append(trace)
   }
   const place = () => {
-    const box = control ? (control.isConnected ? (ring ? control.getBoundingClientRect() : inkBox(control)) : null) : input.line?.() ?? null
+    const box: (NrRect & { radius?: number }) | null = control ? (control.isConnected ? (ring ? control.getBoundingClientRect() : inkBox(control)) : null) : input.line?.() ?? null
     if (!box || box.right - box.left <= 0) { line.style.display = 'none'; return }
     line.style.display = ''
     if (trace) {
       // A word has no button padding. Clear the first and last glyph
       // without changing text metrics or drawing across adjacent lines.
-      const pad = control ? 0 : 2
+      const washed = !control && box.radius !== undefined
+      const pad = control || washed ? 0 : 2
       const w = box.right - box.left + pad * 2, h = box.bottom - box.top
       line.style.left = `${box.left - pad}px`
       line.style.top = `${box.top}px`
       line.style.width = `${w}px`
       line.style.height = `${h}px`
       const segment = trace.firstElementChild!
+      segment.setAttribute('rx', String(washed ? Math.min(box.radius!, h / 2) : 6))
       segment.setAttribute('width', String(Math.max(0, w - 1)))
       segment.setAttribute('height', String(Math.max(0, h - 1)))
       return

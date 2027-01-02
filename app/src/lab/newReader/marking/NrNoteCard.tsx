@@ -198,7 +198,10 @@ export function NrNoteCard(props: NrNoteCardProps) {
         .filter(part => part.words.length)
       const part = parts[Math.min(props.part, parts.length - 1)]
       if (!part) { setPlace(null); return }
-      const lines = part.words.flatMap(word => Array.from(word.getClientRects())).filter(rect => rect.width && rect.height)
+      const rects = part.words.flatMap(word => Array.from(word.getClientRects()))
+      let lines = rects.filter(rect => rect.width && rect.height)
+      // A note on no words held by a verse number folded into a chapter's initial: the number has no width, only its line.
+      if (!lines.length && props.paragraphIndex === props.endParagraphIndex && props.fromWord === props.toWord) lines = rects.filter(rect => rect.height)
       if (!lines.length) { setPlace(null); return }
       const first = lines[0], last = lines[lines.length - 1]
       // In the margin the card's head is level with its line, so one straight line joins them (Anders, 24 Dec 2026).
