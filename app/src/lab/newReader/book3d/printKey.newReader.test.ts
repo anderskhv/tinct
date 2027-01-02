@@ -18,6 +18,10 @@ describe('the 3D book\'s print key', () => {
     expect(printKey(line(word('In', ' is-hl-rose') + word('the'), saved + stroke('hl-2', 'M0,0 L4,0')))).not.toBe(printKey(still))
     expect(printKey(line(word('In') + word('the'), stroke('hl-1', 'M0,0 L12,0')))).not.toBe(printKey(still))
   })
+  it('is the same with and without an open card\'s passage named on its paragraphs: a card shut leaves nothing to print at the next drag', () => {
+    const para = (on: boolean) => `<p class="lab-hearing-line" data-testid="nr-paragraph" data-paragraph="5"${on ? ' data-nr-on=""' : ''}>${word('And')}</p>`
+    expect(printKey(para(false) + para(true))).toBe(printKey(para(false) + para(false)))
+  })
   it('leaves out the voice\'s trail and where the page is seen, as before', () => {
     expect(printKey(line(word('In', ' is-spoken') + word('the'), saved))).toBe(printKey(still))
     expect(printKey(`<div style="transform: matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1);">${still}</div>`)).toBe(printKey(`<div>${still}</div>`))
