@@ -159,7 +159,7 @@ for (const phone of [false, true]) for (const view of phone ? ['margin'] : ['mar
       // 2027, approved mockup "Define as a pop-up in Scroll"; check-new-reader-define-popup.mjs holds its measures).
       // So its shell is the card's over the page, not the margin card's: paper of its own, a shadow, the label row.
       ok(`${name}: Define is the pop-up under its word, on paper of its own with a shadow`, define.pop && !/rgba\(0, 0, 0, 0\)|transparent/.test(define.surface['background-color']) && define.surface['box-shadow'] !== 'none', { pop: define.pop, surface: define.surface })
-      ok(`${name}: the Define pop-up has a label row, "Define", in the Explain label's family`, define.label?.text === 'Define' && define.label['font-family'] === explain.label?.['font-family'], { explain: explain.label, define: define.label })
+      ok(`${name}: the Define pop-up has a label row, "Define", in the Explain label's face`, define.label?.text === 'Define' && !same('label', explain.label && { ...explain.label, text: 'Define' }, define.label).length, { explain: explain.label, define: define.label })
     } else {
     ok(`${name}: the Define card's paper, radius, shadow and padding are the Explain card's`, !same('surface', explain.surface, define.surface).length, same('surface', explain.surface, define.surface))
     ok(`${name}: the Define card has a label row, "Define", in the Explain label's face`, define.label?.text === 'Define' && !same('label', explain.label && { ...explain.label, text: 'Define' }, define.label).length,

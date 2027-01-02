@@ -1169,6 +1169,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Define pop-ups of this visit in Scroll and the definitions they showed: one that is asked something is kept.
   const nrDefineCardsRef = useRef<Extract<PhoneCard, { kind: 'define' }>[]>([])
   const nrDefineAnswersRef = useRef(new Map<number, string>())
+  // A definition that arrived: the promotion of an asked Define looks again (its answer can come first).
+  const [nrDefineArrived, setNrDefineArrived] = useState(0)
+  // The card whose question was just sent from a field the reader typed in (the slim Ask, a Define pop-up): the
+  // card that takes its place puts the caret in its follow-up field.
+  const nrSentFromFieldRef = useRef<number | null>(null)
   const [desktopOpenId, setDesktopOpenId] = useState<string | null>(null)
   // The new reader (newReader/marking, slice S3): the note card open on the spread (its mark and the page part it
   // opened from), and the quiet undo line after a removal (R-111).
@@ -9834,6 +9839,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const openedAt = Date.now()
         // A question that had grown the field into a card: the Ask card stands where that card stood.
         const stood = box()
+        nrSentFromFieldRef.current = openedAt
         openPhoneCard({ kind: 'ask', passage, openedAt, ...(stood?.card ? { from: { left: stood.left, top: stood.top, bottom: stood.bottom, below: stood.below, word: stood.word } } : null) })
         // A guest past the free questions: the card keeps the question and says so (as the card's own field).
         if (!nrGuestGate(`ask:${openedAt}`, question)) return
@@ -9856,6 +9862,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (open?.openedAt != null && `react_${open.openedAt}` === id) closePhoneCard()
     // An Ask of this visit is not saved again from its turns once it is removed.
     nrAskCardsRef.current = nrAskCardsRef.current.filter(card => `react_${card.openedAt}` !== id)
+    // Nor is a Define that was asked something: its card and its definition are forgotten with it.
+    for (const card of nrDefineCardsRef.current) if (`react_${card.openedAt}` === id) nrDefineAnswersRef.current.delete(card.openedAt)
+    nrDefineCardsRef.current = nrDefineCardsRef.current.filter(card => `react_${card.openedAt}` !== id)
     if (item) deleteMarginConversationRef.current(item)
   }
   const renderNrPassageCard = (card: PhoneCard) => {
@@ -9872,7 +9881,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     const defineAsked = definePop && turns.length > 0
     const keep = (answer: string) => {
       phoneAnswerRef.current = { card, answer, kept: false }
-      if (card.kind === 'define') { const shown = nrDefineAnswersRef.current; shown.set(card.openedAt, answer); if (shown.size > 24) shown.delete(shown.keys().next().value!); if (definePop && !nrDefineCardsRef.current.includes(card)) nrDefineCardsRef.current = [...nrDefineCardsRef.current.slice(-7), card] }
+      if (card.kind === 'define') { const shown = nrDefineAnswersRef.current; if (shown.get(card.openedAt) !== answer && answer.trim()) setNrDefineArrived(count => count + 1); shown.set(card.openedAt, answer); if (shown.size > 24) shown.delete(shown.keys().next().value!); if (definePop && !nrDefineCardsRef.current.includes(card)) nrDefineCardsRef.current = [...nrDefineCardsRef.current.slice(-7), card] }
       // Define is never saved (R-120); Ask is saved with its turns once they are complete (the promotion below).
       if (!sharedReader || card.kind === 'ask' || card.kind === 'define' || !answer.trim()) return
       const range = passage.ranges?.find(part => part.chapterNumber === passage.chapterNumber)?.range
@@ -9916,9 +9925,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       field={<WithDraft store={draftStore}>{draft => <nrAi.NrAskField noTalk={nrLayout === 'phone' || nrLayout === 'sideways'} big={nrLayout === 'phone' && nrGuestLine !== key} value={draft}
         // An Ask card's first question on its way (phone and pages): the card stays as it stood, the question shown in its field.
         placeholder={card.kind === 'define' && !defineAsked ? ui('nr.ai.defineAsk') : card.kind === 'ask' && !turns.length ? ui('bar.askLabel') : undefined}
-        autoFocus={card.kind === 'ask' && !turns.length}
+        autoFocus={(card.kind === 'ask' && !turns.length) || nrSentFromFieldRef.current === card.openedAt}
         onChange={text => { dictation.stop(); setDraft(text) }}
-        onSend={text => { if (nrGuestGate(key, text)) sendPhoneFollow(word ? { ...passage, text: word } : passage, text) }}
+        onSend={text => { if (definePop && !defineAsked) nrSentFromFieldRef.current = card.openedAt; if (nrGuestGate(key, text)) sendPhoneFollow(word ? { ...passage, text: word } : passage, text) }}
         onMic={handleMic} micOn={dictation.state !== 'idle'} onTalk={nrTalkAbout(passage)} disabled={ask.typedLoading} />}</WithDraft>} />
   }
   // A saved AI card opened again from its margin number (R-110): the same answer, never asked again.
@@ -10124,7 +10133,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       const shown = turns.filter(turn => turn.id !== `${id}:1`)
       const savedTurns = [{ role: 'assistant' as const, content: definition.trim(), at: card.openedAt }, ...shown.map(turn => ({ id: turn.id, role: turn.role, content: turn.content, at: turn.timestamp }))]
       const existing = ask.conversations.find(item => item.id === id)
-      if (existing?.card && existing.messages.slice(-savedTurns.length).map(message => message.content).join('\n') === savedTurns.map(turn => turn.content.trim()).join('\n')) continue
+      if (existing?.card && existing.messages.slice(-savedTurns.length).map(message => message.content.trim()).join('\n') === savedTurns.map(turn => turn.content.trim()).join('\n')) continue
       const range = card.passage.ranges?.find(part => part.chapterNumber === card.passage.chapterNumber)?.range
       if (!range) continue
       ask.saveCard({ source: userBook ? { kind: 'own-text', bookId: userBook.bookId, ownHex: userBook.hex, converter: userBook.edition.converter, editionKey: ownSourceEditionKey(userBook.edition) as 'own' | 'own-en' | 'own-da' } : { kind: 'catalogue', bookId: book.bookId || 'bible' },
@@ -10134,7 +10143,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     }
   // The store mutation is guarded by completed content equality.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ask.turns, ask.typedLoading])
+  }, [ask.turns, ask.typedLoading, nrDefineArrived])
   const chapterBoundaryAnchors = useMemo(() => ({start:marginChapterBoundary(readerParagraphs),end:marginChapterBoundary(readerParagraphs,true)}), [readerParagraphs])
   const sourceForFreeUnit = (id:string) => () => {
     const y=desktopUnitPositionsRef.current.get(id)

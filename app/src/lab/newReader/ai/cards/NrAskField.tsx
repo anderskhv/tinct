@@ -13,7 +13,7 @@
  * words in the field, send ends it and sends them as soon as they are in. The words show in the field as the dictation
  * gives them (the browser's own recognition gives them while the reader speaks).
  */
-import { useContext, useEffect, useId, useLayoutEffect, useRef } from 'react'
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useCallback } from 'react'
 import { WritingLabel } from '../../../WritingLabel'
 import { useReaderText } from '../../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../../i18n/readerCopy'
@@ -61,7 +61,7 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
   useLayoutEffect(() => { if (onWay) card?.hold() }, [onWay, card])
   const shownPlaceholder = recordingNow ? t('nr.dict.listening') : placeholder ?? t('card.followPlaceholder')
   // The field grows with what is typed, from one line; the frame's single line is its resting height (CSS min-height).
-  useLayoutEffect(() => {
+  const fit = useCallback(() => {
     const el = field.current
     if (!el) return
     el.style.height = 'auto'
@@ -72,7 +72,18 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
     el.style.height = `${Math.min(most, need)}px`
     // Past its most lines it scrolls inside, the caret kept in view by the browser.
     if (maxLines) el.style.overflowY = need > most + 1 ? 'auto' : ''
-  }, [value, big, maxLines]) // a field that stops being big (a guest's kept question, F277) is measured again
+  }, [maxLines])
+  useLayoutEffect(fit, [fit, value, big]) // a field that stops being big (a guest's kept question, F277) is measured again
+  // Its width can change under the same words (the slim field becoming the card): the lines wrap anew, so it is
+  // measured again; otherwise it kept the height of the narrower field, a line too many or too few.
+  useLayoutEffect(() => {
+    const el = field.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    let width = el.clientWidth
+    const observer = new ResizeObserver(() => { if (el.clientWidth !== width) { width = el.clientWidth; fit() } })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [fit])
   // The card it stands in may still be hidden while it finds its place: NrAiCard puts the caret here once it is shown
   // (data-nr-autofocus). Here for a field that is already visible.
   useLayoutEffect(() => {

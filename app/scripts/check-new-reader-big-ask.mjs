@@ -19,7 +19,8 @@
  *       as Ask cards do there. The question heads the card with a rule at its left, the answer arrives in that card
  *       without it moving, and the follow-up field comes last.
  *   B5  × on the field's card closes it with no card and no request. Escape returns to the selection's bar.
- *   B6  The reader's place (first word on screen, every word's box, the scroll offset) is the same throughout.
+ *   B6  The reader's place (first word on screen, every word's box, the scroll offset, the stored position) is the
+ *       same throughout.
  *   The iPhone and the upright iPad have the phone's bar and no typing over a selection: Ask still opens the Ask
  *   card with its field, and no card grows in the bar.
  *
@@ -71,14 +72,17 @@ const place = page => page.evaluate(() => {
     .filter(({ box }) => box.width > 0 && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth)
   const name = ({ word }) => `${word.closest('[data-chapter]')?.getAttribute('data-chapter') ?? ''}:${word.dataset.paragraphIndex}:${word.dataset.wordIndex}`
   const scroller = document.querySelector('.continuous-reader')
+  // The stored place (localStorage): each book's chapter, paragraph and word.
+  const position = (() => { try { const all = JSON.parse(localStorage.getItem('tinct-lab-position') || 'null'); return JSON.stringify(Object.entries(all?.books ?? {}).map(([id, at]) => `${id}:${at.chapterNumber}:${at.paragraphIndex}:${at.wordIndex}`)) } catch { return 'unreadable' } })()
   return {
+    position,
     first: words.length ? name(words[0]) : null, count: words.length,
     boxes: words.map(item => `${name(item)}@${Math.round(item.box.left)},${Math.round(item.box.top)}`).join(' '),
     scrollTop: scroller ? Math.round(scroller.scrollTop) : null,
   }
 })
-const samePlace = (a, b) => a.first !== null && a.first === b.first && a.count === b.count && a.boxes === b.boxes && a.scrollTop === b.scrollTop
-const placeDiff = (a, b) => ({ first: [a.first, b.first], count: [a.count, b.count], scrollTop: [a.scrollTop, b.scrollTop], boxes: a.boxes === b.boxes })
+const samePlace = (a, b) => a.first !== null && a.first === b.first && a.count === b.count && a.boxes === b.boxes && a.scrollTop === b.scrollTop && a.position === b.position
+const placeDiff = (a, b) => ({ first: [a.first, b.first], count: [a.count, b.count], scrollTop: [a.scrollTop, b.scrollTop], boxes: a.boxes === b.boxes, position: [a.position, b.position] })
 
 /** Drag over five words in the upper half of the text, with room under them for a card. */
 async function select(page, c) {
@@ -301,6 +305,7 @@ for (const browserName of BROWSERS) {
       const done = await askCard(page)
       await shot(page, '5-answer')
       ok(`${label} B4: the answer arrives in that card, which has not moved`, answered && !!done && !!waiting && near(done.left, waiting.left, 1) && (c.margin || sentFrom.below || !waiting.stood ? near(done.top, waiting.top, 1) || (!waiting.stood && near(done.bottom, waiting.bottom, 1)) : near(done.bottom, waiting.bottom, 1)) && !done.stars, { waiting: waiting && [waiting.left, waiting.top, waiting.bottom], done: done && [done.left, done.top, done.bottom] })
+      ok(`${label} B4: the caret is in the card's follow-up field, ready for the next question`, await page.evaluate(() => { const at = document.activeElement; return at?.tagName === 'TEXTAREA' && !!at.closest('[data-testid="nr-card"][data-kind="ask"]') }), await page.evaluate(() => document.activeElement?.dataset?.testid || document.activeElement?.tagName))
       ok(`${label} B4: the follow-up field comes last`, !!done && done.fieldLast && done.placeholder === 'Ask a follow-up', done)
       // Its words: a verse's number is painted as a figure on the page and set as a superscript in the request.
       const letters = text => squash(text.replace(/[^\p{L}\s]/gu, ' '))
@@ -321,9 +326,26 @@ for (const browserName of BROWSERS) {
       if (full) {
         // B5: × closes the field's card with nothing left; Escape returns to the bar.
         ok(`${label} B5: a second selection opens the bar`, await select(page, c))
-        await page.keyboard.type(SHORT + MORE)
+        // Typed a letter at a time until the field is the card, and not a letter more: the card is wider than the
+        // slim field, so the words wrap anew, and the field is as tall as its words need (not the slim field's count).
+        for (const letter of SHORT + MORE) {
+          await page.keyboard.type(letter)
+          if (await page.evaluate(() => document.querySelector('[data-testid="nr-selection-bar"]')?.classList.contains('is-card'))) break
+        }
         await page.waitForFunction(() => document.querySelector('[data-testid="nr-selection-bar"]')?.classList.contains('is-card'), null, { timeout: 8000 }).catch(() => {})
-        await page.waitForTimeout(400)
+        await page.waitForTimeout(500)
+        const fits = await page.evaluate(() => {
+          const field = document.querySelector('[data-testid="nr-selection-bar"] textarea')
+          if (!field) return null
+          const twin = field.cloneNode(true)
+          twin.removeAttribute('id'); twin.value = field.value
+          twin.style.cssText = `${field.style.cssText}; height: auto; position: absolute; visibility: hidden; width: ${field.getBoundingClientRect().width}px`
+          field.parentElement.appendChild(twin)
+          const need = twin.scrollHeight + 2
+          twin.remove()
+          return { height: Math.round(field.getBoundingClientRect().height), need, line: parseFloat(getComputedStyle(field).lineHeight) }
+        })
+        ok(`${label} B2: as it becomes the card the field is as tall as its words need`, !!fits && Math.abs(fits.height - fits.need) <= 2, fits)
         await page.getByTestId('nr-big-ask-close').click()
         await page.waitForTimeout(600)
         ok(`${label} B5: × closes the card: no bar, no Ask card, no request`, await page.locator('[data-testid="nr-selection-bar"], [data-testid="nr-card"][data-kind="ask"]').count() === 0 && requests.length === 1)

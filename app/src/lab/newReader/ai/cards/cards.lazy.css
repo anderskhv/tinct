@@ -98,6 +98,10 @@
 /* In Scroll the part of speech is set as the mockup sets it, in the pop-up and in the card it becomes: "noun", italic, no point before it. */
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card:is(.is-pop, .is-column[data-kind="define"]) .nr-define-pos { margin-left: 4px; font-style: italic; text-transform: lowercase; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card:is(.is-pop, .is-column[data-kind="define"]) .nr-define-pos > span[aria-hidden] { display: none; }
+/* Its label is the margin card's label (italic, the notes column's quiet ink), so Define reads the same in both places. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-page.is-pop .nr-card-label { font-size: 14px; font-style: italic; color: #564e43; }
+[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-card.is-page.is-pop .nr-card-label { color: #a8a8a8; }
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-card.is-page.is-pop .nr-card-label { color: #000; }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-card.is-pop .nr-card-answer { font-size: 17px; line-height: 1.45; }
 /* On the 3D design the paper slip sets its own answer type (book3d.css): the pop-up keeps the mockup's there too. */
 [data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.is-pop.is-pop.is-pop.is-pop.is-pop .nr-card-answer { font-size: 17px; line-height: 1.45; }
