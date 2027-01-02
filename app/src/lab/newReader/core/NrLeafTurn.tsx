@@ -8,6 +8,7 @@ import { bindingAtRest, leafClip, mountCurl } from './NrLeafCurl'
 import { NrBookPages, type NrLeaf } from './NrSpreadBook'
 import type { Direction, PullPort } from './leafPull'
 import type { SoftLeaf } from './softLeaf'
+import { chatAsideSettle } from './chatAside'
 
 /**
  * The page turn on the spread (spec/MOTION.md M-06; DESIGN-RULES.md 5.7). One turn for every source: key, click,
@@ -179,6 +180,10 @@ function copyPage(wrap: HTMLElement, side: Side, arriving = false, pulled?: { so
     left: `${wrapBox.left - pageBox.left}px`, top: `${wrapBox.top - pageBox.top}px`,
     width: `${wrapBox.width}px`, height: `${wrapBox.height}px`,
   })
+  // A page leaving keeps the text size it was set at: beside the docked chat the wrap's size is fitted to each spread
+  // (chatAside.ts) and changes as the new spread arrives, so the old page's lines would rewrap under the leaf. The page
+  // arriving follows the wrap, as the live page it lands on does. Set on the inner box, which the soft leaf's strips copy.
+  if (!arriving) inner.style.setProperty('--nr-scale', getComputedStyle(wrap).getPropertyValue('--nr-scale'))
   const pageCopy = quiet(page.cloneNode(true) as HTMLElement)
   // The live page keeps its print while a copy of it is in the hand: it may lie back down.
   if (pulled) copyPrint(page, pageCopy)
@@ -406,6 +411,8 @@ export class NrLeafTurn extends Component<LeafTurnProps, { picture: Picture | nu
       this.landedTimer = window.setTimeout(() => { if (this.pulled?.at === 'landed') this.clear() }, LANDED_MS)
     }
     if (!snapshot || !layer || !wrap) return
+    // Beside the docked chat the arriving spread takes its own text size before it is copied (chatAside.ts).
+    chatAsideSettle()
     this.watchSize(wrap)
     const { x, y } = onPixels(wrap)
     Object.assign(layer.style, { left: x ? `${-x}px` : '', top: y ? `${-y}px` : '' })

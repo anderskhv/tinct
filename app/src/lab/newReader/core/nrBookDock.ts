@@ -13,12 +13,16 @@
  * spacing, a line's hyphen, the drawn initial's place; the turning leaf was cut in the unsqueezed book's coordinates;
  * and marks measured while squeezed stayed that size. A real page at the narrower width has none of these.
  *
+ * Since 1 Jan 2027 (option D, chatAside.ts) the narrower book keeps the pages it had: the same words on each page, the
+ * lines rewrapped at the largest text size that holds them, never below a floor.
+ *
  * Opening: the book is set at the narrower width at once and the column slides in beside it. Closing: the column
  * slides out first (500 ms), then the book is set at its full width, so the column never lies over the wider book.
  * Reduced motion: both at once.
  */
 
 import { getPlateDockController } from '../realism/plateDock'
+import { chatAsideFit, chatAsidePrepare, chatAsideRelease } from './chatAside'
 
 export const NR_DOCK_WIDTH = 280
 export const NR_DOCK_GAP = 28
@@ -69,7 +73,10 @@ export function nrBookDockOpen(): boolean {
   if (dock && dock.root !== root) nrBookDockRelease()
   if (dock) { stop(dock); dock.phase = 'open'; dock.wrap = wrap } // opened again while the column was leaving
   else dock = { root, wrap, phase: 'open', timer: null }
+  // Each page keeps its words beside chat (chatAside.ts): the pagers' box keeps its size, read before the book narrows.
+  chatAsidePrepare(root, wrap)
   root.setAttribute('data-nr-chat-dock', 'open')
+  chatAsideFit()
   // CSS sets the live passage at its new measure synchronously. Match
   // the plate in this same paint, even if a recent turn deferred progress.
   getPlateDockController(root)?.redrawImmediate({ s: 1, dx: 0 })
@@ -93,6 +100,7 @@ export function nrBookDockRelease() {
   dock = null
   stop(current)
   current.root.removeAttribute('data-nr-chat-dock')
+  chatAsideRelease()
   if (current.root.isConnected) getPlateDockController(current.root)?.redrawImmediate({ s: 1, dx: 0 })
 }
 
