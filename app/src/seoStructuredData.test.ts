@@ -48,6 +48,17 @@ describe('the home page (/)', () => {
     expect(html).toContain(`<div class="hero-copy"><h1 class="home-h1">${HOME_H1}</h1>`)
   })
 
+  it('keeps the h1 for search engines and screen readers but does not show it (Anders, 2 Jan 2027)', () => {
+    const css = read(join(process.cwd(), 'public/lab/library_2/styles.css'))
+    const rules = css.match(/\.hero-copy \.home-h1\{[^}]*\}/g) ?? []
+    expect(rules).toHaveLength(1)
+    expect(rules[0]).toContain('position:absolute')
+    expect(rules[0]).toContain('clip:rect(0,0,0,0)')
+    expect(rules[0]).toContain('width:1px')
+    expect(rules[0]).toContain('overflow:hidden')
+    expect(rules[0]).not.toMatch(/display:none|visibility:hidden/)
+  })
+
   it('links every shelf hub and every book page as plain HTML (SEO Week 1)', async () => {
     const html = await home()
     const books = [...html.matchAll(/<a href="\/read\/([a-z0-9-]+)">/g)].map(match => match[1])
