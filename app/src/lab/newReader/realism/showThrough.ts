@@ -20,7 +20,7 @@
  */
 import { copyPrint, prepareLeafPrint, pulledPrint, PRINT_CONTEXT, type Impression } from './copyPrint'
 import { chapterPageSegments, segmentWordTexts, tokenizeHearingWords, type ChapterHearingPage } from '../../labHearing'
-import { book3dOn, book3dUp } from '../../book3dSeam'
+import { book3dCaughtUp, book3dOn, book3dUp } from '../../book3dSeam'
 import { verseLineRanges } from '../../labVerseLines'
 
 /** What the paginator shows on this spread: its pages, the page on the left (or, with `right`, alone on the right). */
@@ -268,7 +268,7 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
     if (book3dUp() && document.querySelector('.lab[data-nr-b3-turn]')) { window.setTimeout(() => flatten(canvas, key), 250); return }
     pending.add(canvas)
     const current = () => !off && (canvas.isConnected || (key !== undefined && ready.get(key) === canvas))
-    canvas.toBlob(async blob => {
+    const take = () => canvas.toBlob(async blob => {
       if (!blob || !current()) return
       const img = new Image(canvas.width, canvas.height)
       img.className = 'nr-ghost'
@@ -285,6 +285,10 @@ export function attachShowThrough(book: HTMLElement, through: () => NrThrough | 
       if (key !== undefined) remember(key, img)
       if (!layer?.firstElementChild) release()
     })
+    // And once the book rests with every frame of it drawn: a canvas read back sooner waits on the main thread for the
+    // frames still to be drawn (2 Jan 2027: 8 to 17 s each where drawing is slow, after every turn and every spread printed ahead).
+    if (book3dUp()) void book3dCaughtUp().then(() => { if (current()) take(); else pending.delete(canvas) })
+    else take()
   }
   const jobs: (() => void)[] = []
   let idle: number | undefined

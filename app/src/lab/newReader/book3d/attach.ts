@@ -22,7 +22,7 @@ import { drawCover } from '../delight/cover'
 import { marbleMade } from '../delight/edges'
 import type { ReaderOpening, ReaderOpeningOptions } from '../delight/readerOpening'
 import { coverArtSrc } from '../../../../public/lab/book-cover.js'
-import { book3dForced, book3dGivesUp, book3dStands, setFlatPage, setLeafFirst } from '../../book3dSeam'
+import { book3dForced, book3dGivesUp, book3dStands, setBook3dCaughtUp, setFlatPage, setLeafFirst } from '../../book3dSeam'
 import { inkReady, paintPage, type PageBox, type Sign } from './print'
 import { printKey } from './printKey'
 import { book3dDark, book3dSettings, onBook3d, setBook3d, tableOf } from './book3dSettings'
@@ -222,6 +222,7 @@ function aheadFor(dir: 1 | -1, underText: string, backText: string): Ahead | nul
   if (i < 0) return null
   const [a] = ahead.splice(i, 1)
   ahead = []
+  if (root!.hasAttribute('data-nr-chat-dock')) return null
   return a.from.endsWith(`|${token('--nr-paper')}|${night()}`) && Math.abs(a.k - scale()) < 0.01 && shows(a.texts[0], underText) && shows(a.texts[1], backText) ? a : null
 }
 /** What a spread printed ahead was printed beside, and as: another spread, paper, size or theme since, and it is not that spread's. */
@@ -236,7 +237,8 @@ function lookAhead() {
   const ask = looking = aheadAsked
   const idle = () => new Promise<void>(then => { if (typeof requestIdleCallback === 'function') requestIdleCallback(() => then(), { timeout: 250 }); else window.setTimeout(then, 40) })
   const wait = (ms: number) => new Promise<void>(then => { window.setTimeout(then, ms) })
-  const atRest = () => active() && !!boxes && !pressing && !turning() && !opening && !stage!.shut
+  // Not with the chat docked: there each spread is fitted to its own size (--nr-scale), and a print made beside this one would be the next one's at the wrong size.
+  const atRest = () => active() && !!boxes && !pressing && !turning() && !opening && !stage!.shut && performance.now() - turnAsked > 300 && !root!.hasAttribute('data-nr-chat-dock')
   const mine = () => ask === aheadAsked && on && !!stage
   /** A still moment with the book at rest: false when the book is no longer this one. */
   const still = async () => { for (;;) { await idle(); if (!mine()) return false; if (atRest()) return true; await wait(150) } }
@@ -264,6 +266,10 @@ function lookAhead() {
       let whole = true
       for (const [p, copy, sd] of [[held.under, pages[0], foldSide], [held.back, pages[1], heldSide]] as const) {
         if (!await still() || !same() || !ahead.includes(held)) { whole = false; break }
+        // Its highlights' strokes are decoded first, here in idle time: the print has them, and the page is not printed
+        // again when they come (a highlight seen a second after its page, counts.late).
+        const ink = inkReady([copy])
+        if (ink) { await Promise.race([ink, wait(3000)]); if (!await still() || !same() || !ahead.includes(held)) { whole = false; break } }
         if (!print(p, copy, sd).missing) continue
         const coming = [...copy.querySelectorAll('img')].filter(img => !img.complete)
         await Promise.race([Promise.all(coming.map(img => new Promise<void>(then => { img.addEventListener('load', () => then(), { once: true }); img.addEventListener('error', () => then(), { once: true }) }))), wait(3000)])
@@ -390,7 +396,8 @@ const backs = new Map<string, CanvasTexture>(), BACKS = matchMedia('(pointer: co
 const nameOf = (words: string) => words.replace(/\s+/g, '') + boxes![1].width
 function small(from: CanvasImageSource, mirrored: boolean, alpha = 1) {
   const canvas = document.createElement('canvas'), { width, height } = boxes![1]
-  canvas.width = Math.min(900, Math.round(width)); canvas.height = Math.round(canvas.width * height / width)
+  // Under half a megapixel: it may be sent to the graphics card with a leaf in the air.
+  canvas.width = Math.min(900, Math.round(width), Math.floor(Math.sqrt(480_000 * width / height))); canvas.height = Math.round(canvas.width * height / width)
   const x = canvas.getContext('2d', { alpha: false })!
   x.fillStyle = '#fff'; x.fillRect(0, 0, canvas.width, canvas.height); x.globalAlpha = alpha; x.imageSmoothingQuality = 'high'
   if (mirrored) { x.translate(canvas.width, 0); x.scale(-1, 1) }
@@ -685,7 +692,9 @@ function hold(all: Still[] | null) {
   }
 }
 function fadeFrom(all: Still[] | null) {
-  for (const c of all ?? []) if (c) { c.style.animationPlayState = ''; window.setTimeout(lift, 420, c) }
+  // Each picture goes when its own fade has run, in step with the words' fade-in (book3d.css): a timer ran on while a busy
+  // main thread held the first frame of both fades, and took the picture away before the words had begun to come.
+  for (const c of all ?? []) if (c) { c.style.animationPlayState = ''; const fade = c.getAnimations?.()[0]; if (fade) void fade.finished.then(() => lift(c), () => lift(c)); window.setTimeout(lift, fade ? 2500 : 420, c) }
   if (all && all === swapping) { swapping = null; window.clearTimeout(swapOver); root!.setAttribute('data-nr-b3-lays', 'in'); window.setTimeout(() => { if (!swapping) root?.removeAttribute('data-nr-b3-lays') }, 420) }
 }
 /** The book, or the scroll, is there: the reader is seen. */
@@ -925,9 +934,20 @@ const standsAs = () => `${root?.dataset.bookId}|${root?.dataset.nrLayout}|${plac
 const FIRST_BLOCKED = '.nr-card, .nr-panel, .nr-selbar, [data-testid="nr-selection-bar"], .lab-passage:is(.is-hearing, .is-inline-hearing), .lab-highlight-stroke[data-highlight-id="nr-first-pass"]'
 /** As NrLeafTurn's FIRST and STEP: how far in the leaf is when first drawn, and the most it moves in a frame that came late, ms. */
 const FIRST_MS = 1000 / 60, STEP_MS = 40
+/**
+ * Off (2 Jan 2027). With it, a single turn's leaf is up 1 ms after the key (100 ms without), but a second key within a
+ * second of the first then pays the first turn's commit as well: its leaf was 110 to 150 ms later than without. It
+ * comes back when a second leaf can go first too (the spread two ahead printed, a turn of the reader's own to offer it).
+ */
+const LEAF_FIRST: boolean = false
+/** When the reader was last asked to turn: its leaf is asked for a task later, and nothing is printed ahead in between. */
+let turnAsked = -1e9
 function takeTurn(direction: number, turn: () => void): boolean {
+  turnAsked = performance.now()
+  if (!LEAF_FIRST) return false
   if (first) {
     // Asked for while the leaf is on its way: the reader turns now, under the leaf, and this turn is made from there.
+    // Its own leaf waits for that: its pages are printed before it flies, never plain paper in the air.
     first.waiting.push(turn)
     commitFirst()
     return true
@@ -986,10 +1006,10 @@ function commitFirst() {
   f.turn()
   // The turn is made before it returns, and its leaf asked for in a task after (adoptFirst). One into another chapter
   // is made when that chapter stands (LabApp turnPage), the old spread held over the reader's page till then
-  // (NrLeafTurn `hold`, ten seconds at most): the leaf's pages lie printed as long. Where no turn is made at all, the
-  // pages the reader has are shown again.
+  // (NrLeafTurn `hold`, ten seconds at most); one the reader is not ready for waits its turn there (four seconds at
+  // most). The leaf's pages lie printed as long. Where no turn comes of it, the pages the reader has are shown again.
   const from = performance.now()
-  const wait = () => { f.timer = window.setTimeout(() => { if (first !== f) return; if (layerOf()?.childElementCount && performance.now() - from < 11_000) wait(); else lostFirst(f) }, 1500) }
+  const wait = () => { f.timer = window.setTimeout(() => { if (first !== f) return; const waited = performance.now() - from; if (waited < (layerOf()?.childElementCount ? 11_000 : 4500)) wait(); else lostFirst(f) }, 500) }
   if (first === f) wait()
 }
 /** The reader did not turn to the pages the leaf showed: it has its own printed, whatever they are. */
@@ -1037,7 +1057,9 @@ function adoptFirst(layer: HTMLElement, forward: boolean): (() => Animation[]) |
 }
 /** Anything pressed, or the window left, while the leaf is on its way: the reader is at its new page before it is handled. */
 function firstHands() {
-  const now = () => { if (first && !first.committed) { try { commitFirst() } catch (error) { fail(error) } } }
+  // Its turn made and no page come of it yet (none held over the reader's either): what is pressed is pressed on the
+  // pages the reader has, so those are shown.
+  const now = () => { try { if (first && !first.committed) commitFirst(); else if (first && first.landed && !layerOf()?.childElementCount) lostFirst(first) } catch (error) { fail(error) } }
   for (const type of ['pointerdown', 'keydown'] as const) window.addEventListener(type, e => { if (first && e.isTrusted && !(e instanceof KeyboardEvent && /^(Arrow(Left|Right)|Page(Up|Down)| |Shift|Control|Alt|Meta)$/.test(e.key))) now() }, true)
   window.addEventListener('pagehide', now)
   document.addEventListener('visibilitychange', () => { if (document.hidden) now() })
@@ -1088,6 +1110,19 @@ const mountLeaf = (layer: HTMLElement, { folding, held, unfolding, forward }: Cu
   layer.append(timer)
   const words = [textOf(0), textOf(1)], came = [...stood]
   let track: Animation | null = null, last = 0, onward = !pulled // a pulled leaf goes over only once it is let go that way
+  const landed = (over: boolean) => {
+    mark('nr-b3-leaf-down')
+    if (over) {
+      // What the leaf has on its two sides, each of its pages has behind it from now on.
+      if (!night() && boxes) { keepBack(pulled ? textOf(heldSide) : words[heldSide], small((front.image as HTMLCanvasElement), false)); if (came[foldSide]) keepBack(came[foldSide], small(back.canvas, false)) }
+      for (const sd of [0, 1] as const) stood[sd] = textOf(sd)
+    }
+    flying.delete(front); flying.delete(under.texture); flying.delete(back.texture)
+    if (!S.airborne) root?.removeAttribute('data-nr-b3-turn')
+    if (over) { S.said(heldSide, null, null); S.show(heldSide, back.texture); setBehind(heldSide) } else if (S.showing(foldSide) === under.texture) S.show(foldSide, front)
+    face(foldSide, ofTexture(S.showing(foldSide))); face(heldSide, ofTexture(S.showing(heldSide)))
+    later(); lookAhead()
+  }
   const voice = S.voiceOf(foldSide)
   S.show(foldSide, under.texture); if (!pulled) setBehind(foldSide); else S.behind(foldSide, null)
   S.said(foldSide, null, null)
@@ -1103,19 +1138,7 @@ const mountLeaf = (layer: HTMLElement, { folding, held, unfolding, forward }: Cu
       return onward ? null : 'back' // broken off by the next turn, however early: the reader has moved on, so the leaf goes over
     },
     ends: () => pulled ? onward || last > .97 : true,
-    landed: over => {
-      mark('nr-b3-leaf-down')
-      if (over) {
-        // What the leaf has on its two sides, each of its pages has behind it from now on.
-        if (!night() && boxes) { keepBack(pulled ? textOf(heldSide) : words[heldSide], small((front.image as HTMLCanvasElement), false)); if (came[foldSide]) keepBack(came[foldSide], small(back.canvas, false)) }
-        for (const sd of [0, 1] as const) stood[sd] = textOf(sd)
-      }
-      flying.delete(front); flying.delete(under.texture); flying.delete(back.texture)
-      if (!S.airborne) root?.removeAttribute('data-nr-b3-turn')
-      if (over) { S.said(heldSide, null, null); S.show(heldSide, back.texture); setBehind(heldSide) } else if (S.showing(foldSide) === under.texture) S.show(foldSide, front)
-      face(foldSide, ofTexture(S.showing(foldSide))); face(heldSide, ofTexture(S.showing(heldSide)))
-      later(); lookAhead()
-    },
+    landed,
   })
   return () => [track = timer.animate([{ opacity: 0 }, { opacity: 0 }], { duration: TURN_MS, fill: 'both', easing: 'linear' })]
 }
@@ -1382,8 +1405,9 @@ function watch() {
 }
 setFlatPage(measure => active() ? flatly(measure) : measure())
 setLeafFirst(takeTurn)
+setBook3dCaughtUp(() => stage ? stage.caughtUp() : Promise.resolve())
 Object.assign(window, { nrBookOpening: bookOpening, nrTurnToEnd: turnToEnd })
 if (document.documentElement.dataset.book3dWait !== undefined) setTable()
 else void makePaper().catch(() => {})
 lendLeaf(); hands(); firstHands(); edges(); watch()
-Object.assign(window, { __book3d: { counts, faces, get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, /** The ways a spread is printed ahead for the pages as they lie now (1 on, -1 back). */ get ahead() { return on && stage ? ahead.filter(a => a.from === aheadFrom() && Math.abs(a.k - scale()) < 0.01).map(a => a.dir) : [] }, get placed() { return placed }, get boxes() { return boxes }, flatly, flyIn, leafOver, set: setBook3d } })
+Object.assign(window, { __book3d: { counts, leafFirst: LEAF_FIRST, faces, get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, /** The ways a spread is printed ahead for the pages as they lie now (1 on, -1 back). */ get ahead() { return on && stage ? ahead.filter(a => a.from === aheadFrom() && Math.abs(a.k - scale()) < 0.01).map(a => a.dir) : [] }, get placed() { return placed }, get boxes() { return boxes }, flatly, flyIn, leafOver, set: setBook3d } })

@@ -62,7 +62,8 @@ export function paperTile(ready: (url: string) => void) {
   if (tile) { ready(tile); return }
   const canvas = document.createElement('canvas'), from = paperSheet()!.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, N, N).data
   canvas.width = canvas.height = N
-  const x = canvas.getContext('2d')!, out = x.createImageData(N, N), d = out.data
+  // Kept in memory: read back (toBlob) from the graphics card, it waited on the main thread for the book's first frames (1.2 s where drawing is slow).
+  const x = canvas.getContext('2d', { willReadFrequently: true })!, out = x.createImageData(N, N), d = out.data
   const at = (i: number, j: number) => from[(((j + N) % N) * N + ((i + N) % N)) * 4 + 1]
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const m = (j * N + i) * 4, slope = (at(i + 2, j) - at(i - 2, j)) * .8 + (at(i, j + 2) - at(i, j - 2)) * .6, fleck = from[m] - 128, v = slope * .30 + fleck * .6

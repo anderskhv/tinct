@@ -28,9 +28,17 @@
  * was measured; on main 1 and 2 fail for every turn (the reader laid its new spread out in the key's own task, 85 to
  * 120 ms of the processor, and printed both pages in the air).
  *
+ * The leaf going first (1, 7, and 2 counted from the key) is behind a switch, attach.ts LEAF_FIRST, off since 2 Jan 2027:
+ * a second key within a second of the first then paid the first turn's commit too. The page says which way it is
+ * (`__book3d.leafFirst`). With it off the reader turns its page at the key as it always did, and what is asserted is
+ * the leaf's time in the air: 3 and 4 from the leaf going up to the frame it lies in, and no page printed in that
+ * time; 5 without "after the leaf lay"; 6 as it is. 1 and 2 are printed, not asserted (the reader's turn, made at the
+ * key, lays out pages and renders under the leaf, as before), and 7 is not run (the place is saved at the key, as the
+ * position checks assert).
+ *
  * Built dist served on 127.0.0.1; every other host stubbed.
  *
- *   npm run build && node scripts/check-new-reader-book3d-main-thread.mjs
+ *   npm run build && node scripts/check-new-reader-book3d-main-thread.mjs [--only place]
  */
 import { chromium } from '@playwright/test'
 import path from 'node:path'
@@ -50,6 +58,7 @@ const ok = (label, pass, detail) => { if (!pass) failed++; console.log(`${pass ?
 const LOAD_MAX = 0.5
 /** ms: a long task, as the browser names it; and how soon after the key the leaf is in the air. */
 const LONG = 50
+const ONLY_PLACE = process.argv.includes('--only') && process.argv[process.argv.indexOf('--only') + 1] === 'place'
 
 /** What the page records of itself: long tasks, what is sent to the card, the stage's size, its marks, what is pressed. */
 const RECORD = () => {
@@ -107,6 +116,9 @@ try {
   await page.waitForFunction(() => !!localStorage.getItem('tinct:character-verdicts:v1'), null, { timeout: 180000, polling: 500 }).catch(() => console.log('the character check did not finish'))
   await page.evaluate(() => { window.__mt.dry = true })
   ok('the browser reports long tasks', await page.evaluate(() => !window.__mt.noLong))
+  // Whether the leaf goes before the reader's own turn (attach.ts LEAF_FIRST): what is asserted of a turn follows it.
+  const LEAF_FIRST = await page.evaluate(() => window.__book3d.leafFirst === true)
+  console.log(`     the leaf goes first: ${LEAF_FIRST}`)
 
   const folio = () => page.evaluate(() => Math.max(...[...document.querySelectorAll('.nr-page .nr-folio')].map(e => Number(e.textContent.match(/\d+/)?.[0] ?? 0))))
   const park = async () => { await page.mouse.move(720, 30); await page.waitForTimeout(200) }
@@ -116,7 +128,7 @@ try {
     return page.waitForFunction(dir => (window.__book3d.ahead ?? []).includes(dir), dir, { timeout: 90000, polling: 100 }).then(() => true, () => false)
   }
   /** The place the reader keeps: chapter, paragraph, word. */
-  const placeOf = on => on.evaluate(() => { try { const at = JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books?.bible; return at ? `${at.chapterNumber}:${at.paragraphIndex}:${at.wordIndex}` : null } catch { return null } })
+  const placeOf = on => on.evaluate(() => { try { const at = Object.values(JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books ?? {})[0]; return at ? `${at.chapterNumber}:${at.paragraphIndex}:${at.wordIndex}` : null } catch { return null } })
   const savedPlace = () => placeOf(page)
 
   /** One turn the way `dir`, asked for by `act`; what the page recorded from the act to well after the leaf lies. */
@@ -139,20 +151,23 @@ try {
     // The page's own marks, on its main thread, in the trace: the input, and the frame the leaf lies in.
     const marked = name => events.filter(e => e.name === name && String(e.cat).includes('blink.user_timing')), input = marked(`mt-${first}`)[0]
     const lies = input && marked('nr-b3-leaf-down').find(e => e.ts >= input.ts)
+    // With the leaf going first the turn is the key's to the frame the leaf lies in; without, the reader turns its page
+    // at the key as it always did, and what is asserted is the leaf's time in the air.
+    const from0 = LEAF_FIRST ? input : input && marked('nr-b3-leaf-up').find(e => e.ts >= input.ts)
     const busy = []
-    if (input && lies) {
+    if (from0 && lies) {
       let end = -1
       for (const e of events.filter(e => e.pid === input.pid && e.tid === input.tid && e.ph === 'X' && /RunTask$/.test(e.name)).sort((a, b) => a.ts - b.ts || b.dur - a.dur)) {
         if (e.ts < end) continue // one task under two names
         end = e.ts + (e.dur ?? 0)
-        if (end > input.ts && e.ts < lies.ts && Math.min(e.dur ?? 0, e.tdur ?? e.dur ?? 0) > LONG * 1000) busy.push([Math.round((e.ts - input.ts) / 1000), Math.round(e.dur / 1000), Math.round((e.tdur ?? e.dur) / 1000)])
+        if (end > from0.ts && e.ts < lies.ts && Math.min(e.dur ?? 0, e.tdur ?? e.dur ?? 0) > LONG * 1000) busy.push([Math.round((e.ts - from0.ts) / 1000), Math.round(e.dur / 1000), Math.round((e.tdur ?? e.dur) / 1000)])
       }
     }
     const log = await page.evaluate(first => {
       const m = window.__mt, B = window.__book3d, t0 = m.input.find(([type]) => type === first)?.[1]
       const at = name => m.marks.find(([n, t]) => n === name && t >= t0 - 1)?.[1]
       const up = at('nr-b3-leaf-up'), down = at('nr-b3-leaf-down'), turned = at('nr-b3-page-turned')
-      const inAir = list => list.filter(([t, d = 0]) => t + d > t0 && t < down)
+      const inAir = list => list.filter(([t, d = 0]) => t + d > (B.leafFirst ? t0 : up) && t < down)
       return {
         t0, up: up - t0, down: down - t0, turned: turned === undefined ? null : turned - t0, counts: { ...B.counts }, sharp: window.__sharp.atRest,
         long: inAir(m.long).map(([t, d]) => [Math.round(t - t0), Math.round(d)]), loads: inAir(m.loads).map(([, px]) => +(px / 1e6).toFixed(2)), sizes: inAir(m.sizes).length,
@@ -160,27 +175,35 @@ try {
       }
     }, first)
     const to = await folio(), placeAfter = await savedPlace()
-    const went = log.counts.first - before.first === 1
-    ok(`${label}: its pages were printed ahead, and the leaf went first`, ahead && went, { ahead, first: log.counts.first - before.first, lost: log.counts.firstLost - before.firstLost })
+    const went = !LEAF_FIRST || log.counts.first - before.first === 1
+    ok(`${label}: its pages were printed ahead${LEAF_FIRST ? ', and the leaf went first' : ''}`, ahead && went, { ahead, first: log.counts.first - before.first, lost: log.counts.firstLost - before.firstLost })
     ok(`${label}: no texture over ${LOAD_MAX} megapixels is sent while the leaf is in the air`, log.loads.every(px => px <= LOAD_MAX), { megapixels: log.loads })
     ok(`${label}: the drawing buffer is not resized in the air, and the leaf lies in a frame drawn at full size`, log.sizes === 0 && log.sharp === true, { resized: log.sizes, sharp: log.sharp })
     ok(`${label}: no page is printed while the leaf is in the air`, log.counts.leafPrints === before.leafPrints, { leafPrints: log.counts.leafPrints - before.leafPrints })
-    ok(`${label}: the reader turned one spread, after the leaf lay`, to === from + 2 * dir && log.turned !== null && log.turned >= log.down, { from, to, leafDown: Math.round(log.down), pageTurned: log.turned === null ? null : Math.round(log.turned) })
+    ok(`${label}: the reader turned one spread${LEAF_FIRST ? ', after the leaf lay' : ''}`, to === from + 2 * dir && (!LEAF_FIRST || log.turned !== null && log.turned >= log.down), { from, to, leafDown: Math.round(log.down), pageTurned: log.turned === null ? null : Math.round(log.turned) })
     ok(`${label}: the pages it turned to lie there, printed whole`, log.lies.every(f => f?.whole) && log.lies[0].leaf === log.lies[1].leaf - 1, log.lies)
     ok(`${label}: the place the reader keeps is the new page's`, placeBefore !== null && placeAfter !== placeBefore, { kept: placeBefore !== null })
-    ok(`${label}: no long task from the ${first === 'click' ? 'click' : 'key'} to the frame the leaf lies in`, went && !!input && !!lies && busy.length === 0, { 'at, ms, of the processor': busy, 'as the page saw them (at, ms)': log.long })
+    // Without the leaf going first the reader has turned its own page before the leaf flies, and what that turn sets
+    // off (the next pages laid out, LabDesktopPaginator; React's own later work) runs under the leaf, as it did before
+    // this check: counted and printed, asserted only with the leaf going first.
+    if (LEAF_FIRST) ok(`${label}: no long task from the ${first === 'click' ? 'click' : 'key'} to the frame the leaf lies in`, went && !!from0 && !!lies && busy.length === 0, { 'at, ms, of the processor': busy, 'as the page saw them (at, ms)': log.long })
+    else { ok(`${label}: the leaf's time in the air is in the trace`, !!from0 && !!lies); console.log(`     ${label}: long tasks under the leaf (at, ms, of the processor; not asserted, the reader's own work after its turn): ${JSON.stringify(busy)}`) }
+    console.log(`     ${label}: pages printed again for a drawing that came late: ${log.counts.late - before.late}`)
     return { soon: went && log.up >= 0 && log.up <= LONG, up: Math.round(log.up) }
   }
   /** Three turns of one kind: the leaf up at once in two of them at least. */
   async function turns(label, dir, first, act, before = async () => {}) {
     const runs = []
     for (let i = 0; i < 3; i++) { await before(i); runs.push(await turn(`${label} ${i + 1}`, dir, first, act)) }
-    ok(`${label}: the leaf is in the air within ${LONG} ms`, runs.filter(r => r.soon).length >= 2, runs.map(r => r.up))
+    if (LEAF_FIRST) ok(`${label}: the leaf is in the air within ${LONG} ms`, runs.filter(r => r.soon).length >= 2, runs.map(r => r.up))
+    else console.log(`     ${label}: ${first} to the leaf going up, ms: ${runs.map(r => r.up).join(', ')} (not asserted: the reader turns its page first)`)
   }
 
   // The way the reader goes is forward: one turn by the old road, after which the spread ahead is printed.
   await page.keyboard.press('ArrowRight')
   await rested(1)
+  // --only place: the last part alone (the turns before it take most of the check's time).
+  if (!ONLY_PLACE) {
 
   // ---- A key
   await turns('a key turn', 1, 'keydown', () => page.keyboard.press('ArrowRight'))
@@ -247,9 +270,13 @@ try {
     ok('the spread is printed ahead again on the new paper, and the turn after shows it', again && light.every(v => v > 150) && dark.every(v => v !== null && v < 90), { again, light, dark })
   }
 
+  }
+
   // ---- The place. The reader's page turns when the leaf lies: whatever is done while it is in the air, the place kept
-  // is the page the leaf went to, as it was when the turn was made at the key.
-  {
+  // is the page the leaf went to, as it was when the turn was made at the key. Only with the leaf going first: without,
+  // the turn is made at the key, and the place with it, as the reader's own position checks assert.
+  if (!LEAF_FIRST) console.log('     the place under a leaf gone first: not run, the leaf does not go first')
+  else {
     const URL3D = `${origin}/reader?book=bible&sharedReader=1&newReader=1&book3d=1&layout=desktop&view=two-page`
     const parts = at => at?.split(':').map(Number) ?? []
     const before = (a, b) => { const [ac, ap, aw] = parts(a), [bc, bp, bw] = parts(b); return ac < bc || (ac === bc && (ap < bp || (ap === bp && aw < bw))) }
@@ -333,7 +360,7 @@ try {
     // The page left with the leaf in the air (a tab closed, a link followed: the page is told it is hidden).
     at = await three(page)
     air = await up(page)
-    await page.goto('about:blank')
+    await page.goto(`${origin}/about.html`)
     await page.waitForTimeout(1000)
     await page.goto(URL3D); await open3d(page)
     ok('the page left with the leaf in the air: the place kept is the page it went to, and the reader opens there', at.told && flying(air) && air.place === at.A && await savedPlace() === at.B && await folioOf(page) === at.folioB, { air, place: await savedPlace(), folio: await folioOf(page), B: at.B, folioB: at.folioB })

@@ -30,6 +30,7 @@ import { NR_DOCK_EASE, NR_DOCK_MS } from './nrBookDock'
 import { NrFrontispiece } from '../opening/NrFrontispiece'
 import type { NrThrough } from '../realism/showThrough'
 import { LEATHER_QUERY } from '../realism/leatherQuery'
+import { book3dCaughtUp, book3dUp } from '../../book3dSeam'
 
 export interface NrLeaf {
   /** Nothing on the leaf: chapter 1's left page before the opening. */
@@ -538,6 +539,10 @@ export function NrSpreadBook({ left, right, progress = 0, motion, through, front
         const rt = await loadPlateRuntime()
         plateRuntimeRef.current = rt
         const [plate] = await Promise.all([rt.loadBookPlate(drawBoard, wantsDeepFoot(root)), rt.loadPaperStock(root, dark)])
+        // Under the 3D book the plate's first picture waits until the book rests with every frame of it drawn: drawn
+        // sooner, its canvas waited on the main thread for those frames (2 Jan 2027: one stall of 8 to 10 s about 5 s
+        // after opening, where drawing is slow; the 3D book lies over the plate all the while).
+        if (book3dUp() && !plateDrawn(book.dataset.nrPlate)) await book3dCaughtUp()
         if (cancelled || dockAnimatingRef.current) return
         loadedPlateRef.current = plate
         printsRef.current ??= rt.attachShowThrough(book, () => throughRef.current, () => isDesktopPlateEligible(book))

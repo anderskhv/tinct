@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const navigation = vi.hoisted(() => vi.fn())
 vi.mock('./lab/labAuthCompletion', async () => ({
@@ -42,6 +42,20 @@ async function flush() {
 /** The Worker's Google switch is off unless a test turns it on (lab/googleSignIn.ts). */
 const switchedOff = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ clientId: null }) } as unknown as Response)
 const workerFetch = vi.fn((_url: string, _init?: RequestInit): Promise<Response> => switchedOff())
+
+/**
+ * The sign-in page's module and all it imports are read and transformed once, here, and not inside the first test that
+ * imports them: on a loaded machine that alone took longer than a test's 5 s (1 to 2 Jan 2027: "is not ready until the
+ * e-ink stylesheet has loaded" timed out in 3 of 10 runs at load 30, in 22 of 50 at load 13 to 64). A test then measures
+ * only itself. The hook's own limit is the time that one reading may take on such a machine, not a test's: every test
+ * keeps the default. `beforeEach` gives each test the module anew (resetModules) and clears what this run left.
+ */
+const WARM_UP_MS = 120_000
+beforeAll(async () => {
+  vi.stubGlobal('fetch', workerFetch)
+  mountSignInShell()
+  try { await import('./labSignIn'); await flush() } finally { document.body.innerHTML = ''; document.documentElement.removeAttribute('data-sign-in-busy'); vi.unstubAllGlobals(); localStorage.clear(); sessionStorage.clear(); history.replaceState(null, '', '/') }
+}, WARM_UP_MS)
 
 beforeEach(() => {
   vi.stubGlobal('fetch', workerFetch)
@@ -551,6 +565,24 @@ describe('Google sign-in on tinct.app', () => {
   const kept = (extra: Record<string, unknown> = {}) => ({ state: 'state-1', verifier: 'v'.repeat(43), nonce: 'raw-nonce', returnTo: '/reader?book=bible#p12', redirectUri: `${location.origin}/auth/google/callback`, at: Date.now(), ...extra })
   const status = () => document.querySelector<HTMLElement>('[data-auth-status]')!
   const settle = async () => { for (let i = 0; i < 6; i++) { await flush(); await new Promise(resolve => setTimeout(resolve, 0)) } }
+  // The way to Google hashes twice (crypto.subtle.digest), off the page's thread: no number of rounds of `settle`
+  // says when that is done (CI, 1 Jan 2027: a loaded runner was still hashing, the test read a call that had not been
+  // made, and the flow it stored afterwards failed the next test). A test waits for the hashes themselves (`hashed`); and whatever a
+  // test has started is finished, and the flow it kept put away, before the next one begins.
+  let hashing: Promise<unknown>[] = []
+  let slowHash = 0
+  beforeEach(() => {
+    hashing = []; slowHash = 0
+    const digest = crypto.subtle.digest.bind(crypto.subtle)
+    vi.spyOn(crypto.subtle, 'digest').mockImplementation((...args: Parameters<SubtleCrypto['digest']>) => {
+      const wait = slowHash, done = wait ? new Promise(resolve => setTimeout(resolve, wait)).then(() => digest(...args)) : digest(...args)
+      hashing.push(done)
+      return done
+    })
+  })
+  /** Every hash asked for is done, and what waited for it has run: no clock is read, so no load can make it too short. */
+  const hashed = async () => { await settle(); for (let n = -1; n !== hashing.length;) { n = hashing.length; await Promise.allSettled(hashing); await settle() } }
+  afterEach(async () => { await hashed(); sessionStorage.clear() })
   async function back(hash: string, flow: Record<string, unknown> | null = kept()) {
     if (flow) sessionStorage.setItem('tinct:google-sign-in', JSON.stringify(flow))
     auth.getSession.mockResolvedValue({ data: { session: null } } as never)
@@ -631,7 +663,8 @@ describe('Google sign-in on tinct.app', () => {
     await import('./labSignIn')
     await settle()
     document.querySelector<HTMLButtonElement>('[data-oauth="google"]')!.click()
-    await settle()
+    await hashed()
+    expect(assign).toHaveBeenCalledTimes(1)
     expect(auth.signInWithOAuth).not.toHaveBeenCalled()
     const google = new URL(assign.mock.calls[0][0])
     const flow = JSON.parse(sessionStorage.getItem('tinct:google-sign-in')!)
@@ -652,9 +685,30 @@ describe('Google sign-in on tinct.app', () => {
     await import('./labSignIn')
     await settle()
     document.querySelector<HTMLButtonElement>('[data-oauth="google"]')!.click()
-    await settle()
+    await hashed()
     expect(auth.signInWithOAuth).toHaveBeenCalledWith({ provider: 'google', options: { redirectTo: `${location.origin}/sign-in?callback=oauth&returnTo=%2Flibrary` } })
     expect(sessionStorage.getItem('tinct:google-sign-in')).toBeNull()
+  })
+
+  it('goes to Google however long the hashing takes, and leaves nothing for the next test', async () => {
+    slowHash = 60 // (longer than six rounds of `settle`, which is what the test above once waited)
+    workerFetch.mockImplementation(async () => Response.json({ clientId: 'client-1.apps.googleusercontent.com' }))
+    const { googleNavigation } = await import('./lab/googleSignIn')
+    const assign = vi.spyOn(googleNavigation, 'assign').mockImplementation(() => {})
+    auth.getSession.mockResolvedValueOnce({ data: { session: null } } as never)
+    history.replaceState(null, '', '/sign-in?returnTo=%2Flibrary')
+    mountSignInShell()
+    await import('./labSignIn')
+    await settle()
+    document.querySelector<HTMLButtonElement>('[data-oauth="google"]')!.click()
+    expect(assign).not.toHaveBeenCalled() // (not in the click's own task: it is hashing)
+    await hashed()
+    expect(assign).toHaveBeenCalledTimes(1)
+    expect(JSON.parse(sessionStorage.getItem('tinct:google-sign-in')!).returnTo).toBe('/library')
+  })
+  it('starts with no flow kept, though the test before it went to Google', () => {
+    expect(sessionStorage.getItem('tinct:google-sign-in')).toBeNull()
+    expect(hashing).toEqual([])
   })
 
   it('finishes the return: exchange, signInWithIdToken with the raw nonce, then back to the exact place', async () => {

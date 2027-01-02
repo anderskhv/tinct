@@ -48,6 +48,13 @@ export const onFlatPage = <T>(measure: () => T): T => flatten ? flatten(measure)
  * main thread does nothing but draw it. `turnNow` is the same turn, made and committed before it returns, for when it is
  * made later than it was asked for. Without the 3D book, or where it does not take the turn, the turn is made at once.
  */
+/**
+ * The 3D book rests and the graphics card has drawn all it was given (stage.ts `caughtUp`). A canvas read back before
+ * that (the show-through's toBlob) waits for those frames on the main thread: seconds, where drawing is slow.
+ */
+let caughtUp: (() => Promise<void>) | null = null
+export const setBook3dCaughtUp = (wait: typeof caughtUp) => { caughtUp = wait }
+export const book3dCaughtUp = (): Promise<void> => caughtUp?.() ?? Promise.resolve()
 let leafGoesFirst: ((direction: number, turnNow: () => void) => boolean) | null = null
 export const setLeafFirst = (take: typeof leafGoesFirst) => { leafGoesFirst = take }
 export const leafFirst = (direction: number, turn: () => void, turnNow: () => void) => { if (!leafGoesFirst?.(direction, turnNow)) turn() }
