@@ -730,7 +730,8 @@ describe('lab passage headline pages', () => {
     fireEvent.pointerDown(word, { pointerId: 8, pointerType: 'touch', clientX: 195, clientY: 200 })
     act(() => { vi.advanceTimersByTime(159) })
     expect(select).not.toHaveBeenCalled()
-    act(() => { vi.advanceTimersByTime(1) })
+    // Due at 160 ms, taken on the frame after, once the moves waiting their turn are heard (2 Jan 2027).
+    act(() => { vi.advanceTimersByTime(1 + 16) })
     expect(word.className).toContain('is-selecting')
     fireEvent.pointerUp(word, { pointerId: 8, pointerType: 'touch', clientX: 195, clientY: 200 })
     expect(select).toHaveBeenCalledOnce()
@@ -2140,10 +2141,32 @@ it.each([[120, true], [50, false]])('distinguishes slow selection movement at %i
   const move = createEvent.pointerMove(word,{pointerId:42,pointerType:'touch',clientX:202,clientY:200})
   Object.defineProperty(move,'timeStamp',{value:1000+elapsed})
   fireEvent(word,move)
-  act(()=>vi.advanceTimersByTime(160))
+  act(()=>vi.advanceTimersByTime(160 + 16)) // the press is taken on the first frame after it is due
   expect(word.classList.contains('is-selecting')).toBe(expected)
   fireEvent.pointerUp(word,{pointerId:42,pointerType:'touch',clientX:202,clientY:200})
   expect(select).toHaveBeenCalledTimes(expected?1:0)
+  vi.useRealTimers()
+})
+
+// 2 Jan 2027: on a busy page the press's timer had its turn before a move the finger made in time was heard, and the
+// word lit up under the swipe. The press is taken on the frame after it is due; a move heard before then decides.
+it('never selects under a swipe whose move, made in time, is heard after the press was due', () => {
+  vi.useFakeTimers()
+  const select = vi.fn(), selecting = vi.fn()
+  render(<LabPassage chapterTitle="Test" paragraphs={['Tell me O Muse']} compareParagraphs={[]} compare={false} mode="reading" follow={{kind:'none'}} followParagraphs={[]} markedIndexes={new Set()} onSelectRange={select} onSelectingChange={selecting} readingPage={{paragraphIndex:0,from:0,to:4}} />)
+  const word = screen.getAllByTestId('lab-word')[1]
+  const down = createEvent.pointerDown(word, {pointerId:42,pointerType:'touch',clientX:180,clientY:200})
+  Object.defineProperty(down,'timeStamp',{value:1000})
+  fireEvent(word,down)
+  act(()=>vi.advanceTimersByTime(160))
+  const move = createEvent.pointerMove(word,{pointerId:42,pointerType:'touch',clientX:127,clientY:200})
+  Object.defineProperty(move,'timeStamp',{value:1134})
+  fireEvent(word,move)
+  act(()=>vi.advanceTimersByTime(200))
+  fireEvent.pointerUp(word,{pointerId:42,pointerType:'touch',clientX:20,clientY:200})
+  expect(selecting.mock.calls.filter(([range])=>range)).toEqual([])
+  expect(word.classList.contains('is-selecting')).toBe(false)
+  expect(select).not.toHaveBeenCalled()
   vi.useRealTimers()
 })
 
