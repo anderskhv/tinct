@@ -72,7 +72,19 @@ try {
     await page.mouse.up()
     return page.waitForSelector('[data-testid="nr-selection-bar"]', { timeout: 5000 }).then(() => true, () => false)
   }
-  const settle = () => page.waitForFunction(() => { const c = window.__book3d.counts; const now = `${c.prints}|${c.held}`; if (window.__settled !== now) { window.__settled = now; window.__settledAt = performance.now(); return false } return performance.now() - window.__settledAt > 700 }, null, { timeout: 20000, polling: 100 }).catch(() => {})
+  // Nothing printed or held back for 700 ms and for three animation frames, both counted from this call: what the page
+  // still owes is printed in a frame, and where frames come seconds apart (CI under load) 700 ms went by with none drawn,
+  // so a print owed from before (a card shut) was counted as the drag's, and a leaf just landed was read before it was seen.
+  let settles = 0
+  const settle = () => page.waitForFunction(call => {
+    const c = window.__book3d.counts, now = `${call}|${c.prints}|${c.held}`
+    if (window.__settled !== now) {
+      const frames = window.__settledFrames = { n: 0 }, tick = () => { if (window.__settledFrames === frames && ++frames.n < 3) requestAnimationFrame(tick) }
+      window.__settled = now; window.__settledAt = performance.now(); requestAnimationFrame(tick)
+      return false
+    }
+    return performance.now() - window.__settledAt > 700 && window.__settledFrames.n >= 3
+  }, ++settles, { timeout: 60000, polling: 100 }).catch(() => {})
   async function highlight(label, p) {
     const at = await wordsAt(p, 0, 9)
     if (!at) { ok(`${label}: words found`, false); return }
