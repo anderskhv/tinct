@@ -299,7 +299,10 @@ try {
     const seen = []
     for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'resize', 'ArrowRight']) {
       if (key === 'resize') await page.setViewportSize({ width: 1280, height: 820 }); else await page.keyboard.press(key)
-      await page.waitForFunction(() => !window.__book3d.stage.airborne, null, { timeout: 60000 }).catch(() => {})
+      // After a resize the book keeps its picture until the reader has laid its pages out for the new size (attach.ts
+      // resizeHeld, 2 Jan 2027): the page at its own size is the one shown after that.
+      if (key === 'resize') await page.waitForTimeout(300)
+      await page.waitForFunction(() => !window.__book3d.stage.airborne && !document.querySelector('.nr-b3-stage.is-held'), null, { timeout: 60000 }).catch(() => {})
       await page.waitForTimeout(1500); seen.push(await margins())
     }
     const shown = seen.flat().filter(v => v !== null)

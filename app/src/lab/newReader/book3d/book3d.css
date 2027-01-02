@@ -1,6 +1,8 @@
 /* The 3D book under the reader's own page. The page's words, marks and places stay the reader's; only their ink is drawn by the book. */
 .nr-b3-stage { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 .lab[data-nr-b3] .nr-b3-stage { opacity: 1; }
+/* The window has a new size and the reader is still laying its pages out for it (attach.ts resizeHeld): the picture the book has fills the new window in its own shape, not pulled out of it. */
+.nr-b3-stage.is-held { object-fit: cover; }
 .lab[data-nr-b3] .nr-book-plate-host, .lab[data-nr-b3] .nr-pull-hint { visibility: hidden !important; }
 .lab[data-nr-b3] .lab-page-wrap > :is(.nr-book, .nr-leaf-layer), .lab[data-nr-b3]:not([data-nr-b3-printing]) .lab-page-wrap > :is(.nr-half-title, .nr-part-title) { opacity: 0 !important; } /* a title is printed as it stands: seen while it is */
 /* What the reader lays over the words (a selection, the spoken word) falls on the lit paper. */

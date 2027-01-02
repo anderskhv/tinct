@@ -39,7 +39,7 @@ const TURN_MS = 700
  * What the book has done, for the checks (scripts/check-new-reader-book3d-speed.mjs) and for a trace: pages printed,
  * prints held back until their ink was decoded, ink that came in after a print, prints for a font that came.
  */
-const counts = { prints: 0, leafPrints: 0, held: 0, late: 0, fonts: 0, shownUnfinished: 0, ahead: 0, aheadPrints: 0, first: 0, firstLost: 0 }
+const counts = { prints: 0, leafPrints: 0, held: 0, late: 0, fonts: 0, shownUnfinished: 0, ahead: 0, aheadPrints: 0, first: 0, firstLost: 0, resizes: 0 }
 /** The last faces shown, each side's leaf number and whether it was printed whole (check-new-reader-book3d-speed.mjs). */
 const faces: [number, number, number, boolean][] = []
 type Side = 0 | 1
@@ -238,7 +238,7 @@ function lookAhead() {
   const idle = () => new Promise<void>(then => { if (typeof requestIdleCallback === 'function') requestIdleCallback(() => then(), { timeout: 250 }); else window.setTimeout(then, 40) })
   const wait = (ms: number) => new Promise<void>(then => { window.setTimeout(then, ms) })
   // Not with the chat docked: there each spread is fitted to its own size (--nr-scale), and a print made beside this one would be the next one's at the wrong size.
-  const atRest = () => active() && !!boxes && !pressing && !turning() && !opening && !stage!.shut && performance.now() - turnAsked > 300 && !root!.hasAttribute('data-nr-chat-dock')
+  const atRest = () => active() && !!boxes && !resized && !pressing && !turning() && !opening && !stage!.shut && performance.now() - turnAsked > 300 && !root!.hasAttribute('data-nr-chat-dock')
   const mine = () => ask === aheadAsked && on && !!stage
   /** A still moment with the book at rest: false when the book is no longer this one. */
   const still = async () => { for (;;) { await idle(); if (!mine()) return false; if (atRest()) return true; await wait(150) } }
@@ -451,6 +451,73 @@ function laidOut() {
   window.setTimeout(later, 100) // the reader says when it is ready (the observer hears data-reader-ready); this is only in case
   return false
 }
+// ---- A window being made larger or smaller ----------------------------------------------------------------------------
+/**
+ * While a window is dragged to a new size, or goes to full screen and back, the reader lays its pages out again and
+ * again: for each size on the way, and once more when the last one stands (its paginator measures in slices, and the
+ * drawn initial and a highlight's ink are decoded after that). Every one of those was printed and shown as it came
+ * (owner's recording, 2 Jan 2027: the old spread, another spread without its highlights, the highlights, the chapter's
+ * first spread without its initial, the initial, then other words on the right page; two sizes' words over each other
+ * on the way back). Now the book keeps the picture it has, as it lies, until
+ *
+ *  - no new size has come for RESIZE_QUIET,
+ *  - the reader is ready, its paginator has measured (`.lab-page-measure.is-measuring` is gone) and no face is on its way,
+ *  - what stands on the pages has been the same for RESIZE_STEADY, and
+ *  - every drawing the two pages are printed with is decoded (resizeInk),
+ *
+ * and is then placed and printed once, with no fade from the old print to the new (they are not the same lines). Never
+ * held longer than RESIZE_CAP after the last new size. The reader's place is the reader's own all along.
+ */
+const RESIZE_QUIET = 280, RESIZE_STEADY = 180, RESIZE_CAP = 4000
+let resized = 0, steady = '', steadyAt = 0, resizeTimer = 0, dry: HTMLCanvasElement | null = null
+/** What the hold did, for a check that fails (check-new-reader-book3d-resize.mjs): the last forty. */
+const resizeTrace: string[] = []
+const traced = (what: string) => { resizeTrace.push(`${Math.round(performance.now())} ${what} ${innerWidth}x${innerHeight}`); if (resizeTrace.length > 40) resizeTrace.shift() }
+const resizeLater = (ms: number) => { window.clearTimeout(resizeTimer); resizeTimer = window.setTimeout(later, ms) }
+function resizeBegins() {
+  if (!on || !stage || !canvas) return
+  if (!resized) traced('held')
+  resized = performance.now(); steady = ''
+  canvas.classList.add('is-held') // the picture it has keeps its shape in the new window (book3d.css)
+  counts.resizes++
+}
+function resizeEnds(why = 'let go') {
+  if (!resized) return
+  traced(why)
+  resized = 0; steady = ''; window.clearTimeout(resizeTimer); canvas?.classList.remove('is-held')
+}
+/** The window has a new size and the reader is not yet done with it: nothing is placed or printed. */
+function resizeHeld() {
+  if (!resized) return false
+  const now = performance.now(), since = now - resized
+  if (since > RESIZE_CAP) { traced('too long'); return false }
+  if (since < RESIZE_QUIET) { resizeLater(RESIZE_QUIET - since + 8); return true }
+  // A face still on its way has every page printed again when it comes (watch, `loadingdone`): it is waited for too.
+  const measuring = root!.dataset.readerReady === 'false' || !!root!.querySelector('.lab-page-measure.is-measuring') || document.fonts?.status === 'loading'
+  const as = measuring ? '' : `${innerWidth} ${innerHeight} ${pageOf(1)?.getBoundingClientRect().width} ${wrapOf()?.textContent}`
+  if (!as || as !== steady) { if (as) traced(`stands ${Math.round(pageOf(1)?.offsetWidth ?? 0)}`); steady = as; steadyAt = now; resizeLater(60); return true }
+  if (now - steadyAt < RESIZE_STEADY) { resizeLater(60); return true }
+  return false
+}
+/**
+ * Whether a drawing the two pages are printed with is still being decoded (the chapter's initial, a highlight's stroke,
+ * a note's icon, a picture): they are asked for by a print a twentieth of the size, on a canvas nobody sees, and the
+ * pages wait for them. Called with the pages surveyed.
+ */
+function resizeInk() {
+  if (!resized || performance.now() - resized > RESIZE_CAP || titleUp()) return false
+  dry ??= document.createElement('canvas')
+  const marks = [...document.querySelectorAll<HTMLElement>('.nr-margin-numbers > .nr-margin-number:not([data-nr-carried])')].filter(el => el.getClientRects().length).map(el => ({ el, x: 0, y: 0 }))
+  let owed = 0
+  root!.toggleAttribute('data-nr-b3-printing', true)
+  try {
+    for (const sd of [0, 1] as const) owed += paintPage(dry, placed.filter(p => p.sd === sd && p.el.isConnected).map(p => p.el), boxes![sd], .05, { night: night(), ground: token('--nr-paper'), late: nothing, signs: sd ? marks : [], ink: token('--nr-ink') })
+  } catch { owed = 0 } finally { root!.toggleAttribute('data-nr-b3-printing', false) }
+  // The print itself may be what asks for a face (a canvas's first use of it).
+  const waits = owed > 0 || document.fonts?.status === 'loading'
+  if (waits) resizeLater(60)
+  return waits
+}
 function refresh() {
   if (!dead && document.documentElement.dataset.eink === 'true') { fail(); return }
   if (dead || !root?.isConnected) return
@@ -464,14 +531,19 @@ function refresh() {
     return
   }
   if (!open()) return
-  if (turning() || !laidOut()) return
+  if (turning()) return
+  if (!on) resizeEnds('not on')
+  else if (resizeHeld()) return
+  if (!laidOut()) return
   if (!on && ![0, 1].every(sd => { const box = pageOf(sd as Side)?.getBoundingClientRect(); return box && box.width >= 80 && box.height >= 80 })) return // before anything of it is held still
   const first = !on, from = first ? rolled ? swap() : everStood ? null : [still()] : null, shut = landing() && flown() === 'pending'
   if (first) { away(true); hold(from) }
-  let stands = false
+  let stands = false, cut = false
   flat++
   try {
-  if (stands = survey()) {
+  if ((stands = survey()) && !first && resizeInk()) stands = false
+  if (stands) {
+    cut = resized > 0; resizeEnds()
     if (backsOf !== root!.dataset.bookId) { backsOf = root!.dataset.bookId ?? ''; titleBack?.dispose(); endBack?.dispose(); titleBack = endBack = null } // another book's
     const wrap = wrapOf()!.getBoundingClientRect(), W = window.innerWidth, Hh = window.innerHeight
     const beside = wrap.right > W - 140 ? 48 : 12 // a docked chat keeps its room
@@ -481,7 +553,7 @@ function refresh() {
     if (first) { arrive(shut); lookAhead() }
     embody(); stage!.place(room, boxes![1], progress, first); seenFrom = `${innerWidth} ${innerHeight}`
     if (!chat) keepRoom(room, boxes![1], progress)
-    if (!shut) show(first)
+    if (!shut) show(first || cut)
     laidAs = root!.dataset.nrLayout ?? ''
     dressed(); dressCover()
   }
@@ -830,7 +902,7 @@ function fail(error?: unknown) {
 }
 /** The book, or the scroll, is taken off the table, which stays for the next: nothing of it is made again. */
 function away(forOther = false) {
-  keyLater = null
+  keyLater = null; resizeEnds('away')
   if (!forOther) unswap()
   if (!on && !rolled) return
   if (rolled) furled(-1, -1)
@@ -843,7 +915,7 @@ function away(forOther = false) {
 }
 /** Back to the reader as it was. */
 function leave() {
-  keyLater = null; ahead = []; aheadAsked++
+  keyLater = null; ahead = []; aheadAsked++; resizeEnds('left')
   if (!on && !stage) return
   unswap()
   on = rolled = false; seen.clear(); coverOf = ''; opening = null; furled(-1, -1)
@@ -1367,6 +1439,8 @@ function hands() {
 let numbersTimer = 0, cardsAsked = 0
 /** Cards lie down again once in a frame, however many of their parts changed. */
 const cardsMoved = () => { if (!cardsAsked) cardsAsked = requestAnimationFrame(() => { cardsAsked = 0; if (on) lieDown() }) }
+/** How many of the page's faces are in. */
+const loadedFaces = () => { let n = 0; document.fonts?.forEach(face => { if (face.status === 'loaded') n++ }); return n }
 const inWord = (node: Node) => (node instanceof Element ? node : node.parentElement)?.closest('.lab-hearing-word')
 function watch() {
   const found = document.querySelector<HTMLElement>('.lab[data-new-reader="1"]')
@@ -1402,13 +1476,16 @@ function watch() {
     if (records.some(r => r.attributeName === 'data-nr-layout')) for (const ms of [900, 2600]) window.setTimeout(later, ms) // looked over once more when all of it is in
     if (word) hear()
   }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'src', 'data-theme', 'data-nr-layout', 'data-nr-settled', 'data-nr-ribbon', 'data-nr-scroll', 'data-nr-scroll-open', 'data-nr-front', 'data-nr-fly', 'data-nr-fly-boot', 'data-reader-ready', 'data-eink', 'data-nr-surface', 'data-tail-full', 'data-testid', 'data-print'] })
-  window.addEventListener('resize', () => { stage?.settle(); later(); window.setTimeout(later, 250) })
+  window.addEventListener('resize', () => { stage?.settle(); resizeBegins(); later(); window.setTimeout(later, 250) })
   // Seen again after another app or tab: a browser may have let go of the picture meanwhile, and nothing else draws it.
   for (const [from, type] of [[document, 'visibilitychange'], [window, 'pageshow']] as const) from.addEventListener(type, () => { if (!document.hidden) stage?.wake() })
   // On paper stands the chapter laid out for it (print/printPaper.ts); asked for before that is there, the reader's own page, with its ink.
   window.addEventListener('beforeprint', () => { if (!document.querySelector('.tinct-print')) leave() })
   window.addEventListener('afterprint', () => later())
-  document.fonts?.addEventListener?.('loadingdone', () => { counts.fonts++; for (const p of pictures) p.print = ''; later() })
+  // Only when a face has come that was not there: Safari says `loadingdone` again for faces it already has (seen three
+  // seconds after a window was made smaller, 2 Jan 2027), and both pages were printed again and faded in, the same as before.
+  let facesIn = loadedFaces()
+  document.fonts?.addEventListener?.('loadingdone', () => { const now = loadedFaces(); if (now === facesIn) return; facesIn = now; counts.fonts++; for (const p of pictures) p.print = ''; later() })
   // A link or button in the page is not printed again for the pointer over it: both pages were, on the way in and out (1 Jan 2027).
   onBook3d(() => { if (stage) choose(); if (on) lieDown() })
   // What opens from the bar hangs from its own pill (book3d.css): where that pill stands is told before the press does its work.
@@ -1430,4 +1507,4 @@ Object.assign(window, { nrBookOpening: bookOpening, nrTurnToEnd: turnToEnd })
 if (document.documentElement.dataset.book3dWait !== undefined) setTable()
 else void makePaper().catch(() => {})
 lendLeaf(); hands(); firstHands(); edges(); watch()
-Object.assign(window, { __book3d: { counts, leafFirst: LEAF_FIRST, faces, get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, /** The ways a spread is printed ahead for the pages as they lie now (1 on, -1 back). */ get ahead() { return on && stage ? ahead.filter(a => a.from === aheadFrom() && Math.abs(a.k - scale()) < 0.01).map(a => a.dir) : [] }, get placed() { return placed }, get boxes() { return boxes }, flatly, flyIn, leafOver, set: setBook3d } })
+Object.assign(window, { __book3d: { counts, leafFirst: LEAF_FIRST, faces, resizeTrace, get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, /** The ways a spread is printed ahead for the pages as they lie now (1 on, -1 back). */ get ahead() { return on && stage ? ahead.filter(a => a.from === aheadFrom() && Math.abs(a.k - scale()) < 0.01).map(a => a.dir) : [] }, get placed() { return placed }, get boxes() { return boxes }, flatly, flyIn, leafOver, set: setBook3d } })
