@@ -12,13 +12,16 @@ const arrived = view => {
   return Boolean(shelf?.complete && shelf.naturalWidth && doc.querySelector('.flybook') || doc?.querySelector('.lab[data-reader-ready="true"]'));
 };
 
-export function hostReader(href, { shown, closed }) {
+// Entry must never outlast Back. The deadline matches book3dWaits in the reader, measured from the click.
+const FADE_MS = 180, READY_MS = 6000;
+export function hostReader(href, { shown, closed, fade = null }) {
   const root = document.documentElement, title = document.title;
   const frame = document.createElement('iframe');
   frame.title = 'Reader';
   frame.allow = 'autoplay; fullscreen; microphone; clipboard-read; clipboard-write; screen-wake-lock; web-share';
   frame.dataset.tinctReader = '';
   frame.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100%;border:0;z-index:2147483600;opacity:.001;pointer-events:none;';
+  if (fade) frame.style.opacity = '0';
   const style = document.createElement('style');
   // Nothing of the library is painted under the open book; it keeps its layout, so Back finds it as it was. The room it
   // keeps for its scrollbar is given up meanwhile: the book was cut off there, a dark strip at the window's right.
@@ -28,9 +31,16 @@ export function hostReader(href, { shown, closed }) {
   const playing = [];
   const view = () => { try { return frame.contentWindow; } catch { return null; } };
   const leave = () => { gone = true; location.assign(href); };
+  let reveal, expire, animation, deadline;
+  const entrance = fade && {
+    bookId: fade.bookId,
+    ready() { show(); },
+    shown: new Promise(done => { reveal = done; }),
+    expired: new Promise(done => { expire = done; }),
+  };
   // The reader reads this before it draws anything (readerFrame.ts).
   window.__tinctReaderFrame = {
-    frame,
+    frame, fade: entrance,
     /** The reader's own address and title are this window's. */
     address(url, own) { if (state === 'open') history.replaceState({ ...own, tinctReader: true }, '', url); },
     title(text) { if (state === 'open') document.title = text; },
@@ -47,20 +57,40 @@ export function hostReader(href, { shown, closed }) {
     if (state !== 'loading' || gone) return;
     state = 'open';
     const reader = view();
-    history.pushState({ ...reader.history.state, tinctReader: true }, '', reader.location.pathname + reader.location.search + reader.location.hash);
-    frame.style.opacity = ''; frame.style.pointerEvents = '';
+    const url = reader.location.href === 'about:blank' ? href : reader.location.pathname + reader.location.search + reader.location.hash;
+    history.pushState({ ...reader.history.state, tinctReader: true }, '', url);
+    if (!fade) frame.style.opacity = '';
+    frame.style.pointerEvents = '';
     frame.focus(); reader.focus();
     if (reader.document.title) document.title = reader.document.title;
     // One more frame under it: the reader's first is sure to be on screen before this page's book goes.
-    setTimeout(() => {
+    const finish = () => {
       if (state !== 'open') return;
+      if (fade) {
+        frame.style.opacity = '';
+        fade.veil.remove();
+        reveal();
+      }
       shown(); root.classList.add('reader-open');
       for (const video of document.querySelectorAll('video')) if (!video.paused) { playing.push(video); video.pause(); }
-    }, 120);
+    };
+    if (!fade) { setTimeout(finish, 120); return; }
+    animation = frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: 'linear' });
+    animation.finished.then(finish, finish);
+    // A throttled frame may stop delivering animation events.
+    setTimeout(() => { if (state === 'open' && frame.style.opacity === '0') { animation.cancel(); finish(); } }, FADE_MS + 100);
   };
   const started = performance.now();
   const look = () => {
     if (state !== 'loading' || gone) return;
+    if (fade) {
+      // The stage calls ready after its first covered frame. If it gave up (including a missing chunk),
+      // reveal the reader as soon as its page is available. Neither case replays a consumed handoff.
+      const doc = view()?.document, lab = doc?.querySelector('.lab[data-reader-ready="true"]');
+      if (lab && (doc.documentElement.dataset.book3d === undefined || lab.dataset.nrLayout === 'phone')) show();
+      else requestAnimationFrame(look);
+      return;
+    }
     let there = false;
     try { there = arrived(view()); } catch { leave(); return; }
     if (there) { view().requestAnimationFrame(() => view()?.requestAnimationFrame(() => requestAnimationFrame(show))); return; }
@@ -77,6 +107,10 @@ export function hostReader(href, { shown, closed }) {
   const close = () => {
     if (state === 'closed') return;
     state = 'closed';
+    if (fade) {
+      clearTimeout(deadline);
+      animation?.cancel(); fade.veil.remove(); expire(); reveal();
+    }
     const reader = view();
     try { reader.dispatchEvent(new reader.PageTransitionEvent('pagehide', { persisted: false })); } catch { /* removal still says so */ }
     try { for (const media of reader.document.querySelectorAll('audio, video')) media.pause(); } catch { /* none */ }
@@ -88,10 +122,11 @@ export function hostReader(href, { shown, closed }) {
     closed();
     const end = () => { frame.remove(); style.remove(); };
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    frame.animate([{ opacity: 1 }, { opacity: 0 }], { duration: still ? 0 : 180, easing: 'ease-out', fill: 'forwards' }).finished.then(end, end);
+    frame.animate([{ opacity: 1 }, { opacity: 0 }], { duration: still ? 0 : FADE_MS, easing: 'ease-out', fill: 'forwards' }).finished.then(end, end);
   };
   frame.src = href;
   document.body.append(frame);
+  if (fade) deadline = setTimeout(() => { expire(); show(); }, Math.max(0, READY_MS - (performance.now() - fade.at)));
   requestAnimationFrame(look);
   return {
     /** A history step in this window: true when it was the reader's. */

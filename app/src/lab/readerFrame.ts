@@ -11,6 +11,8 @@ import type { OpeningEntry } from './firstVisitHistory'
  */
 export interface ReaderFrameHost {
   frame: HTMLIFrameElement
+  /** One iframe, from the library click through the direct opening. Expiry releases shader waits too. */
+  fade?: { bookId: string; ready(): void; shown: Promise<void>; expired: Promise<void> }
   address(url: string, state: unknown): void
   title(text: string): void
   back(): boolean

@@ -21,7 +21,7 @@ import {enabled as addEnabled,warmFreeSearch,borrowFromCatalogue,renderSearchGro
 import {openHandoffFiles,peekPasteHandoff} from '../addbook/js/file-handoff.js?v=20261109bulk';
 // The new reader's switch (docs/design/reader-redesign/build/FLAG.md § 3): read and stripped from the address here, so
 // a book opened from the library carries it into the reader. It decides the opening motion only (DESIGN-RULES 1.2a).
-import {applyNewReaderFromUrl,newReaderEnabled} from '/lab/new-reader-activation.js?v=20261208s6';
+import {applyNewReaderFromUrl,newReaderEnabled,book3dOn,book3dForced,book3dDrawsWell} from '/lab/new-reader-activation.js?v=20261208s6';
 import {sharedReaderEnabled as sharedReaderOn,SHARED_READER_DEFAULT} from '/lab/shared-reader-activation.js?v=20261023activate';
 try{applyNewReaderFromUrl();}catch{}
 let newReaderOnce=null;
@@ -287,7 +287,7 @@ function updateHeroAction(){const continuing=heroContinues();$('read-featured').
 async function openFeatured(){
  const button=newReaderOn()?$('read-featured'):null;
  // A first opening leaves this page a second or more after the tap: the button shows it was taken until the page goes, or the book could not open.
- if(!heroContinues()){button?.setAttribute('aria-busy','true');await openBook(featured,$('hero-book').querySelector('canvas'));if(!newOpening&&!leaving)button?.removeAttribute('aria-busy');return;}
+ if(!heroContinues()||(button&&!reduced.matches&&fadesToBook(featured.id))){button?.setAttribute('aria-busy','true');await openBook(featured,$('hero-book').querySelector('canvas'));if(!newOpening&&!leaving)button?.removeAttribute('aria-busy');return;}
  if(button?.getAttribute('aria-busy')==='true')return;
  button?.setAttribute('aria-busy','true');
  try{
@@ -614,16 +614,29 @@ function holdScene(held){sceneHeld=held;if(held){cancelAnimationFrame(ambientFra
 var leatherModule;
 function leatherBook(){return leatherModule??=import('./leather-book.js?v=20261223size');}
 function bookFlight(){return import('./book-flight.js?v=20261226clock');}
-function readerFrame(){return import('./reader-frame.js?v=20261225frame');}
+function readerFrame(){return import('./reader-frame.js?v=20270102fade');}
 // ?openingFrame=0 keeps the opening that changes page (and =1 brings this one back), on this device.
 function framedOpening(){try{const asked=new URLSearchParams(location.search).get('openingFrame');if(asked==='0'||asked==='1')localStorage.setItem('tinct:opening-frame',asked);return localStorage.getItem('tinct:opening-frame')!=='0'&&openingTwo();}catch{return true;}}
 var readerHost=null;
+// Use the stage's WebGL test before committing to a flight. Hover normally pays for this once, before the click.
+if(newReaderOn())book3dOn();
+function fadesToBook(id){
+ return leatherShelf()&&opensBookMode(id,innerWidth,innerHeight)&&framedOpening()&&book3dOn()&&book3dDrawsWell(book3dForced());
+}
+function dimLibrary(){
+ const veil=el('div');veil.dataset.readerDim='';
+ veil.style.cssText='position:fixed;inset:0;z-index:2147483599;background:black;opacity:.6';
+ document.body.append(veil);
+ veil.animate([{opacity:0},{opacity:.6}],{duration:500,easing:'ease-out'});
+ return {veil,at:performance.now()};
+}
 /** The reader in its frame, from the flight in the air to Back. The library underneath stays as it was left. */
-async function openReaderFrame(href,lifted,canvas){
+async function openReaderFrame(href,lifted,canvas,fade=null){
  const {hostReader}=await readerFrame();
  readerHost=hostReader(href,{
-  shown(){lifted.remove();dropTap();},
-  closed(){readerHost=null;lifted.remove();dropTap();canvas.style.visibility='';newOpening=null;openingReader=false;leaving=false;document.body.classList.remove('leaving');holdScene(false);
+  fade,
+  shown(){lifted?.remove();dropTap();},
+  closed(){readerHost=null;lifted?.remove();dropTap();canvas.style.visibility='';newOpening=null;openingReader=false;leaving=false;document.body.classList.remove('leaving');holdScene(false);
    // As after a return from the back/forward cache: the shelves read the place just saved.
    dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));},
  });
@@ -810,6 +823,7 @@ function makeDeskShot(canvas){
 function deskAhead(canvas,type,event){
  clearTimeout(deskTimer);
  try{if(reduced.matches||newOpening||leaving||!openingTwo()||!leatherShelf()||!(opensBookMode(canvas.dataset.book,innerWidth,innerHeight)||opensBookMode(canvas.dataset.book,innerWidth,innerHeight,'margin')))return;}catch{return;}
+ if(fadesToBook(canvas.dataset.book))return;
  if(type==='pointerdown'){if(event.button!==0)return;if(event.pointerType==='mouse'&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&opensBookMode(canvas.dataset.book,innerWidth,innerHeight))pressTap(canvas);makeDeskShot(canvas);return;}
  deskTimer=setTimeout(()=>{if(canvas.isConnected&&canvas.closest('button,a')?.matches(':hover,:focus-visible'))makeDeskShot(canvas);},120);
 }
@@ -821,8 +835,9 @@ async function openNewReaderBook(book,canvas){
  // The flight and the trip back use its unpressed bounds. Never wait for this animation to finish.
  const press=canvas&&!reduced.matches&&document.documentElement.dataset.eink!=='true'&&openingTwo()&&new URLSearchParams(location.search).get('animClock')!=='manual';
  const tapRect=press?shelfRect(canvas):null;
- if(press)openingTap(canvas,leatherShelf()&&opensBookMode(book.id,innerWidth,innerHeight));
- const done=()=>{newOpening=null;leaving=false;dropTap();};
+ const fade=press&&fadesToBook(book.id)?dimLibrary():null;
+ if(press&&!fade)openingTap(canvas,leatherShelf()&&opensBookMode(book.id,innerWidth,innerHeight));
+ const done=()=>{fade?.veil.remove();newOpening=null;leaving=false;dropTap();};
  let href;try{href=await readerDestination(book,null,{catalogue:window.__library2CatalogueShared});if(!opensReader(href))throw new Error('Reader unavailable');}catch{done();notice('This book could not open. Please try again.');return;}
  href=newReaderHref(href);
  // A book with no place on this device: readerDestination hands over the first chapter's first word.
@@ -834,6 +849,12 @@ async function openNewReaderBook(book,canvas){
  const row=canvas?.closest('#shelves .book-row');
  rememberVisit({featured:featured.id,returnRow:row?{label:row.getAttribute('aria-label'),top:row.getBoundingClientRect().top,left:row.scrollLeft}:null});
  const eink=document.documentElement.dataset.eink==='true';
+ if(fade){
+  holdScene(true);clearDeskOpening();
+  if(book3dForced()){const url=new URL(href,location.origin);url.searchParams.set('book3d','1');href=url.pathname+url.search+url.hash;}
+  try{await openReaderFrame(href,null,canvas,{...fade,bookId:book.id});}catch{fade.veil.remove();location.assign(href);}
+  return;
+ }
  // The leather book flies for a return too (the design's S.fromlib 'return'): the reader opens it onto the reader's page.
  if(!first&&canvas&&!eink&&leatherShelf()&&!reduced.matches&&opensBookMode(book.id,innerWidth,innerHeight)){holdScene(true);try{await leatherFlight(book,canvas,{source:tapRect||rectOf(canvas),theme:newOpeningTheme(),vt:typeof window.PageSwapEvent==='function'&&!!window.CSS?.supports?.('view-transition-name: a'),href,ret:true});return;}catch{}}
  if(!first||!canvas||eink){document.body.classList.add('leaving');location.assign(href);return;}
