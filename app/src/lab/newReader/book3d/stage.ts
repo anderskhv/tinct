@@ -330,19 +330,21 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   function look() {
     cam.aspect = vw / vh
     if (long) { // straight down on the sheet: its words are the reader's own, lying flat on it. The table under it is seen as with the book on it: the same boards in the same places.
-      overBook(true); const book = onTable(); share.uWoodEye.value.copy(cam.position)
+      overBook(true); const book = onTable(_book); share.uWoodEye.value.copy(cam.position)
       cam.position.set(0, 0, vh / (2 * TANF * SCALE)); cam.up.set(0, 1, 0); cam.lookAt(0, 0, 0); cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld()
-      share.uWood.value.copy(book.invert().multiply(onTable())); return
+      share.uWood.value.copy(book.invert().multiply(onTable(_seen))); return
     }
     overBook(); share.uWood.value.identity(); share.uWoodEye.value.copy(cam.position)
   }
+  // Kept from frame to frame: a frame of a turn makes nothing for the collector to take away.
+  const _book = new Matrix3(), _seen = new Matrix3(), _X = new Vector3(), _Y = new Vector3(), _Z = new Vector3(), _L = new Vector3()
   /** From a spot of the table to where it is seen. */
-  function onTable() { const e = _m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements, z = table.position.z; return new Matrix3().set(e[0], e[4], e[12] + z * e[8], e[1], e[5], e[13] + z * e[9], e[3], e[7], e[15] + z * e[11]) }
+  function onTable(to: Matrix3) { const e = _m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements, z = table.position.z; return to.set(e[0], e[4], e[12] + z * e[8], e[1], e[5], e[13] + z * e[9], e[3], e[7], e[15] + z * e[11]) }
   /** The eye over the book; `plainly`: open, and not zoomed. */
   function overBook(plainly = false) {
     const open = plainly ? 1 : part.open, pitch = (now.pitch * Math.PI) / 180, yaw = (now.yaw * Math.PI) / 180, f = fit(pitch, yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy_ = Math.sin(yaw), [sx, sy] = shift()
     // From above the head of the book its head comes nearer. The eye's own right, up and back:
-    const X = new Vector3(cy, 0, -sy_), Y = new Vector3(-sy_ * sp, cp, -cy * sp), Z = new Vector3(sy_ * cp, sp, cy * cp)
+    const X = _X.set(cy, 0, -sy_), Y = _Y.set(-sy_ * sp, cp, -cy * sp), Z = _Z.set(sy_ * cp, sp, cy * cp)
     // Shut, the book lies where its right half does: the eye is over that, a little further off, and comes along as it opens.
     const C = X.multiplyScalar(f.x + (1 - open) * (W + RIM + sec.slide[1]) / 2).addScaledVector(Y, f.y)
     cam.position.copy(C).addScaledVector(Z, f.d * (1 + 0.13 * (1 - open) + 0.15 * Math.sin(Math.PI * open))); cam.up.copy(Y); cam.lookAt(C)
@@ -384,9 +386,24 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   const heard = ['', '']
   function wake(ms = 0) { resting = false; awakeTo = Math.max(awakeTo, performance.now() + ms); if (!running && ready) { running = true; last = performance.now(); requestAnimationFrame(frame) } }
   const stir = () => { if (tired > 3) return; stirred = performance.now(); if (!running) wake() }
-  /** A new size wipes the canvas, so it is only ever set in a frame, just before it is drawn. */
-  let sized = ''
-  function res(k: number) { const size = `${vw} ${vh} ${k}`; if (size === sized) return; sized = size; gl.setPixelRatio(DPR * k); gl.setSize(vw, vh, false); roll.material.uniforms.uHigh.value = gl.domElement.height; crisp = k === 1 }
+  /**
+   * How large the picture is drawn: `k` of the window each way. The drawing buffer itself keeps the window's size (a new
+   * size wipes the canvas and has the browser make a new buffer, 30 to 57 ms with a leaf in the air, twice a turn:
+   * going small and coming back). A smaller picture is drawn into the buffer's near corner, and the canvas is laid
+   * out so much larger that the corner fills the window: a change of size is then a rectangle and two lengths.
+   * The buffer's own size is only set where the window's has changed, in a frame, just before it is drawn.
+   */
+  let sized = '', buffered = ''
+  function res(k: number) {
+    const size = `${vw} ${vh} ${k}`
+    if (size === sized) return
+    sized = size
+    if (buffered !== `${vw} ${vh}`) { buffered = `${vw} ${vh}`; gl.setPixelRatio(DPR); gl.setSize(vw, vh, false) }
+    const c = gl.domElement, w = Math.max(1, Math.round(c.width * k)), h = Math.max(1, Math.round(c.height * k))
+    gl.setViewport(0, 0, w / DPR, h / DPR) // the corner the buffer's rows are counted from: the canvas's lower left
+    c.style.width = k === 1 ? '' : `${vw * c.width / w}px`; c.style.height = k === 1 ? '' : `${vh * c.height / h}px`; c.style.top = k === 1 ? '' : 'auto'
+    roll.material.uniforms.uHigh.value = h; crisp = k === 1
+  }
   function follow(k: keyof typeof now, dt: number, rate: number, e: number) {
     if (Math.abs(now[k] - goal[k]) < e || tell.calm) { const same = now[k] === goal[k]; now[k] = goal[k]; return !same }
     now[k] += (goal[k] - now[k]) * (1 - Math.exp(-dt * rate)); return true
@@ -407,7 +424,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     sun.position.copy(L); sun.up.set(0, 1, 0); sun.lookAt(aim); sun.near = Math.max(1, dist - reach * 1.25); sun.far = dist + reach * 3
     const tn = Math.min(1.7, reach / Math.max(4, dist - 7)); sun.fov = (Math.atan(tn) * 360) / Math.PI; sun.updateProjectionMatrix(); sun.updateMatrixWorld()
     share.uSun.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); share.uTan.value = tn; share.uNear.value = sun.near; share.uFar.value = sun.far
-    share.uKey.value.set(cur.key[0], cur.key[1], cur.key[2]).multiplyScalar(now.dim / Math.max(0.35, L.clone().sub(aim).normalize().z) ** mix(1, 0.8, cur.fall)); share.uSky.value.set(cur.sky[0], cur.sky[1], cur.sky[2]).multiplyScalar(now.dim)
+    share.uKey.value.set(cur.key[0], cur.key[1], cur.key[2]).multiplyScalar(now.dim / Math.max(0.35, _L.copy(L).sub(aim).normalize().z) ** mix(1, 0.8, cur.fall)); share.uSky.value.set(cur.sky[0], cur.sky[1], cur.sky[2]).multiplyScalar(now.dim)
     share.uSize.value = cur.size; share.uPane.value = cur.pane; share.uFall.value = cur.fall
     const l = (-W - RIM - sec.slide[0]) * Math.max(0, Math.cos(Math.PI * (1 - part.open))), r = W + RIM + sec.slide[1]; share.uBook.value.set((r - l) / 2, H / 2 + RIM, 0); share.uMid.value.x = (l + r) / 2; share.uMid.value.y = bare ? 1e4 : 0
     if (long && !bare) { const rl = rolled(), y1 = Math.min((vh / 2 - long.top) / SCALE, rl?.[0].y ?? 1e9), y0 = Math.max((vh / 2 - long.bottom) / SCALE, rl?.[1].y ?? -1e9); share.uBook.value.set((long.right - long.left) / 2 / SCALE, Math.min(200, (y1 - y0) / 2), 0.2); share.uMid.value.x = ((long.left + long.right) / 2 - vw / 2) / SCALE; share.uMid.value.y = (y1 + y0) / 2 }
@@ -518,6 +535,27 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   return {
     get frames() { return frames }, get still() { return !running }, edge, get zoom() { return goal.zoom }, get tilt() { return goal.pitch }, get airborne() { return air.length }, /** The faces of the leaves in the air (checks). */ get aloft() { return air.flatMap(l => [l.front, l.back]) }, now, goal, cam,
     wake, stir,
+    /** The book rests and the graphics card has drawn every frame it was given: then, or after half a minute. Asked with a fence, never by waiting for it. */
+    caughtUp(): Promise<void> {
+      const g = gl.getContext() as WebGL2RenderingContext, from = performance.now()
+      if (typeof g.fenceSync !== 'function') return Promise.resolve()
+      return new Promise(done => {
+        const ask = () => {
+          if (!ready || g.isContextLost() || performance.now() - from > 30_000) { done(); return }
+          if (running) { window.setTimeout(ask, 120); return }
+          const fence = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0), drawn = frames
+          g.flush()
+          const look = () => {
+            const state = fence && !g.isContextLost() ? g.clientWaitSync(fence, 0, 0) : g.ALREADY_SIGNALED
+            if (state === g.TIMEOUT_EXPIRED && performance.now() - from < 30_000) { window.setTimeout(look, 60); return }
+            if (fence) g.deleteSync(fence)
+            if (frames !== drawn || running) ask(); else done()
+          }
+          window.setTimeout(look, 0)
+        }
+        ask()
+      })
+    },
     /** The book's room on the screen, its page's size in reading pixels, and how far into it you are. */
     place(at: Box, page: { width: number; height: number }, progress: number, first: boolean) {
       const as = [at.left, at.right, at.top, at.bottom, page.width, page.height, progress, window.innerWidth, window.innerHeight].join()
@@ -564,7 +602,9 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
       if (!ready) return null
       const kept = { bare, zoom: now.zoom, ox: now.ox, oy: now.oy }
       if (empty) { bare = true; Object.assign(now, { zoom: 1, ox: 0, oy: 0 }); there(); for (const { f, b } of pool) f.visible = b.visible = false } else if (!long && !bare) { shape(); dress() }
-      look(); if (empty) lit(last || performance.now()); gl.render(scene, cam)
+      look(); if (empty) lit(last || performance.now())
+      if (buffered === `${vw} ${vh}`) res(1) // the whole of it, not a smaller one in its corner
+      gl.render(scene, cam)
       if (empty) { ({ bare } = kept); Object.assign(now, { zoom: kept.zoom, ox: kept.ox, oy: kept.oy }); there(); look(); sectionKey = longKey = ''; wake() }
       const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; c.getContext('2d', { alpha: false })!.drawImage(canvas, 0, 0); return c },
     /** Scroll: the sheet's place in the window, moved with the reader's own. */
