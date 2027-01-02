@@ -86,10 +86,10 @@
     // Templates that may reach real readers (comma-separated), whatever the switches above and
     // LIFECYCLE_TEST_GATE say; test addresses get any template. Empty: no lifecycle email reaches a
     // reader. Approved names: new-design-2026-12, trial-ending (docs/lifecycle-emails/README.md "Switches").
-    "LIFECYCLE_ALLOWED_TEMPLATES": "",
+    "LIFECYCLE_ALLOWED_TEMPLATES": "new-design-2026-12",
     // Announcement campaign sent to every account, every 10 minutes until done (also needs the
     // template in LIFECYCLE_ALLOWED_TEMPLATES). Only after Anders's yes.
-    "LIFECYCLE_ANNOUNCE": "",
+    "LIFECYCLE_ANNOUNCE": "new-design-2026-12",
     // Campaigns sent once, as a test, to the owner only (the single site admin's own account).
     "LIFECYCLE_OWNER_TEST": "new-design-2026-12,trial-ending"
   },
