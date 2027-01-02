@@ -533,7 +533,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   const px = (v: Vector3) => { v.project(cam); return [((v.x + 1) / 2) * vw, ((1 - v.y) / 2) * vh] as const }
 
   return {
-    get frames() { return frames }, get still() { return !running }, edge, get zoom() { return goal.zoom }, get tilt() { return goal.pitch }, get airborne() { return air.length }, /** The faces of the leaves in the air (checks). */ get aloft() { return air.flatMap(l => [l.front, l.back]) }, now, goal, cam,
+    get frames() { return frames }, get still() { return !running }, edge, get zoom() { return goal.zoom }, get tilt() { return goal.pitch }, get airborne() { return air.length }, /** The faces of the leaves in the air (checks). */ get aloft() { return air.flatMap(l => [l.front, l.back]) }, /** A page's old print is still fading into its new one (checks). */ get fading() { return pages.some(p => p.material.uniforms.uFade.value > 0) }, now, goal, cam,
     wake, stir,
     /**
      * The book rests and the graphics card has drawn every frame it was given: true then, false after half a minute
