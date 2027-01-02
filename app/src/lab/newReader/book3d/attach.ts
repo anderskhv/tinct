@@ -459,6 +459,8 @@ function refresh() {
   if (root.querySelector('.nr-load-error')) book3dStands() // what went wrong is seen at once
   if (scrolls()) { unroll(); return }
   if (!eligible()) {
+    // Tall tablets use a single flat page. A settled flat layout will never signal 'lies'.
+    if (shelf && !told && root.dataset.nrSettled === 'true' && (root.dataset.nrLayout === 'phone' || !paneTakesBook3d(root.dataset.nrPane))) { fail(); return }
     if (root.dataset.nrSettled !== 'true' && stage) return // the table waits for the book
     away()
     if (root.dataset.nrSettled === 'true' || root.dataset.nrLanding || root.dataset.nrFront === 'open') book3dStands()
@@ -467,7 +469,7 @@ function refresh() {
   if (!open()) return
   if (turning() || !laidOut()) return
   if (!on && ![0, 1].every(sd => { const box = pageOf(sd as Side)?.getBoundingClientRect(); return box && box.width >= 80 && box.height >= 80 })) return // before anything of it is held still
-  const first = !on, from = first ? rolled ? swap() : everStood ? null : [still()] : null, shut = landing() && flown() === 'pending'
+  const first = !on, from = first ? rolled ? swap() : everStood || shelf ? null : [still()] : null, shut = landing() && flown() === 'pending'
   if (first) { away(true); hold(from) }
   let stands = false
   flat++
@@ -489,7 +491,7 @@ function refresh() {
   } finally { flat-- }
   if (!stands) return
   if (first) {
-    on = true; grips(true); choose(true); settle(from)
+    on = true; grips(true); choose(true); settle(from); firstSpread?.()
   }
   look(); voice()
   if (!shut && stage!.shut) openUp()
@@ -550,7 +552,7 @@ function unroll() {
   dressed(38 * 22)
   const opens = !everStood || !!landed // a book opened as a scroll rolls out; the reader's own switch from Book only changes what lies there
   void stage!.move('open', 1, 0); void stage!.move('furl', opens ? 0 : 1, 0)
-  rolled = everStood = true
+  rolled = everStood = true; firstSpread?.()
   laySheet(); choose(true); settle(from)
   // While it waits rolled up the reader may still move its page: its words stay where the rolls part.
   const waits = opens ? window.setInterval(() => furled(furls[0], furls[1]), 50) : 0
@@ -584,11 +586,27 @@ function open(early = false) {
     return true
   }
   try {
-    canvas = document.createElement('canvas'); canvas.className = `nr-b3-stage${early ? ' is-early' : ''}`; canvas.setAttribute('aria-hidden', 'true'); (early ? document.body : root!).prepend(canvas)
+    const listener: Parameters<typeof createStage>[1] = {
+      moved: look, furled, get calm() { return reduced.matches }, anyway: book3dForced(),
+      lost(error) {
+        const t = performance.now()
+        losses = [...losses.filter(at => t - at < 60000), t]
+        if (error || losses.length > 3 || (shelf && !told)) fail(error)
+        else { leave(); window.setTimeout(later, 300) }
+      },
+    }
+    const prepared = shelf?.takeStage?.(listener)
+    canvas = prepared?.canvas ?? document.createElement('canvas'); canvas.className = `nr-b3-stage${early ? ' is-early' : ''}`; canvas.setAttribute('aria-hidden', 'true'); (early ? document.body : root!).prepend(canvas)
     // A tablet takes the drawing away from a page behind others: it is made again when the page is seen. Lost four times within a minute, or broken, it is not.
-    stage = createStage(canvas, { moved: look, furled, get calm() { return reduced.matches }, anyway: book3dForced(), lost: error => { const t = performance.now(); losses = [...losses.filter(at => t - at < 60000), t]; if (error || losses.length > 3) fail(error); else { leave(); window.setTimeout(later, 300) } } })
-    warmed = stage.warm()
-    void makePaper().then(() => { stage?.paperMade(); paperTile(url => root?.style.setProperty('--nr-b3-paper-tile', `url(${url})`)) }, fail)
+    stage = prepared?.stage ?? createStage(canvas, listener)
+    warmed = prepared?.warmed ?? stage.warm()
+    const standing = stage
+    void (prepared?.paper ?? makePaper()).then(() => {
+      if (stage !== standing) return
+      if (!prepared) standing.paperMade()
+      const tile = prepared?.paperTile ?? paperTile
+      tile(url => root?.style.setProperty('--nr-b3-paper-tile', `url(${url})`))
+    }, fail)
     fitButton = Object.assign(document.createElement('button'), { className: 'nr-b3-fit', type: 'button', textContent: 'Whole book', hidden: true })
     fitButton.onclick = () => zoomTo(1, innerWidth / 2, innerHeight / 2)
     if (!early) root!.append(fitButton)
@@ -612,6 +630,8 @@ function lastRoom(): { room: Room; page: { width: number; height: number }; prog
 function setTable() {
   book3dDark(document.documentElement.dataset.theme === 'dark')
   if (!open(true)) return
+  // No table-only frame or synchronous picture() readback under the library.
+  if (shelf) return
   const { room, page, progress } = lastRoom()
   stage!.onlyTable(); stage!.place(room, page, progress, true); stage!.onlyTable()
   chooseLook(true)
@@ -633,6 +653,7 @@ type Arrival = { rect?: Shelf | null | (() => Shelf | null); bookId?: string }
  */
 const shelf = (() => { try { return libraryHost()?.book3d ?? null } catch { return null } })()
 let told = false
+let firstSpread: (() => void) | undefined
 /** Once: the library may show this page. `as`: the book lies under its cover, or there is no such book to wait for. */
 const tellLibrary = (as: 'lies' | 'gone') => { if (told) return; told = true; try { shelf?.[as]() } catch { /* the library has gone */ } }
 /**
@@ -646,13 +667,19 @@ if (held !== undefined) landed = new Promise<void>(there => { let come = false; 
   if (come) return
   come = true
   delete document.documentElement.dataset.book3dArrive
-  const ready = async () => { for (let i = 0; i < 200 && !dead && !(on || rolled); i++) await new Promise(next => window.setTimeout(next, 40)) }
+  const ready = async () => {
+    if (shelf) return new Promise<void>(resolve => { firstSpread = resolve })
+    for (let i = 0; i < 200 && !dead && !(on || rolled); i++) await new Promise(next => window.setTimeout(next, 40)) }
   // Where the cover stands is asked for when the book is there to be laid under it: the shelf's book has risen by then.
   const at = () => typeof rect === 'function' ? rect() : rect
   // With no cover to lie under (scrolled away, or no 3D book after all) the library still shows this page first: the
   // book is not opened while it is unseen.
   const seen = () => { if (!shelf || told) return undefined; tellLibrary('lies'); return Promise.race([shelf.seen(), new Promise(done => window.setTimeout(done, 2500))]).catch(() => {}) }
-  void ready().then(() => { const from = on ? at() : null; return from ? flyIn(from, bookId) : seen() }).catch(() => {}).then(() => { tellLibrary('lies'); there() })
+  void ready().then(() => {
+    if (dead) return
+    const from = on ? at() : null
+    return from ? flyIn(from, bookId) : seen()
+  }).catch(error => { if (shelf) fail(error) }).then(() => { tellLibrary('lies'); there() })
 }
   const said = shelf ? { rect: () => shelf.rect(), bookId: shelf.bookId } : (window as { nrBook3dArrival?: Arrival }).nrBook3dArrival
   if (said) { take(said); return }
@@ -755,7 +782,10 @@ let coverOf = '', covered: Promise<void> = Promise.resolve()
 const picture = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src })
 /** Its cover: the book's painting set in its leather, as the reader's photographed book has it (delight/cover.ts). */
 async function coverArt(id: string, width: number, height: number) {
-  const { top, bottom } = leatherCoverForBook(id, '#2a3a2f', '#1d2a22'), [art, leather] = await Promise.all([picture(coverArtSrc(id, { twoX: true })), picture(leatherGrain)])
+  const { top, bottom } = leatherCoverForBook(id, '#2a3a2f', '#1d2a22'), [art, leather] = await Promise.all([
+    (shelf?.bookId === id && shelf.art) || picture(coverArtSrc(id, { twoX: true })),
+    shelf?.leather ?? picture(leatherGrain),
+  ])
   const made = document.createElement('canvas'), x = made.getContext('2d')!
   made.height = 1400; made.width = Math.round(1400 * width / height)
   x.fillStyle = top; x.fillRect(0, 0, made.width, made.height)
@@ -784,10 +814,8 @@ async function flyIn(rect: Shelf, _bookId = '', ms = LEAN) {
     // (measured on the cover as it is painted, 1400 px tall: coverArt)
     const { width, height } = stage.coverSize, H = 1400, W = H * width / height, face = coverFace(W, H, rect.width / rect.height), k = rect.height / face.height
     void stage.from({ left: rect.left - face.left * k, top: rect.top - face.top * k, width: W * k, height: H * k }, LAMP_FAR)
-    // The picture of the flat page that fades over a book first standing is not waited for: this page is unseen.
-    for (const c of document.querySelectorAll<HTMLCanvasElement>('.nr-b3-still')) lift(c)
-    for (const from = performance.now(); performance.now() - from < 3000 && document.documentElement.dataset.book3dWait !== undefined;) await new Promise(done => requestAnimationFrame(done))
   } else void stage.from(rect)
+  // setTable is invisible here. The next render draws the aligned closed board.
   await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
   if (!stage || !on) return
   window.dispatchEvent(new Event('nr-book3d-lies')) // the shelf may go: the same book lies under its cover
@@ -795,6 +823,7 @@ async function flyIn(rect: Shelf, _bookId = '', ms = LEAN) {
   if (shelf) await Promise.race([shelf.seen(), new Promise(done => window.setTimeout(done, 2500))]).catch(() => {})
   else await new Promise(done => window.setTimeout(done, 120))
   if (!stage || !on) return
+  if (shelf) { await stage.move('near', 1, ms); return }
   void stage.move('near', 1, ms)
   await new Promise(done => window.setTimeout(done, ms * LIFTS)) // its cover begins to lift as it comes to rest
 }
@@ -857,7 +886,7 @@ function leafOver(forward: boolean, change: () => void) {
   })
 }
 /** `nr-book3d-gone`: whoever holds a book for it goes on without. */
-function giveUp() { dead = true; tellLibrary('gone'); window.dispatchEvent(new Event('nr-book3d-gone')); delete (window as { nrBookOpening?: unknown }).nrBookOpening; book3dGivesUp() }
+function giveUp() { dead = true; firstSpread?.(); tellLibrary('gone'); window.dispatchEvent(new Event('nr-book3d-gone')); delete (window as { nrBookOpening?: unknown }).nrBookOpening; book3dGivesUp() }
 /** Whatever goes wrong with the 3D book, the reader goes on with its own: its place and its page are the reader's all along. */
 function fail(error?: unknown) {
   if (error) console.warn('book3d', error)
@@ -1410,7 +1439,14 @@ function watch() {
   if (!found) {
     // A page without the new reader (a reader's PDF, an error before it) keeps nothing of the stage.
     if (stage && document.documentElement.dataset.book3dWait === undefined) leave()
-    window.setTimeout(watch, 120); return
+    if (shelf) {
+      const observer = new MutationObserver(() => {
+        if (dead) { observer.disconnect(); return }
+        if (document.querySelector('.lab[data-new-reader="1"]')) { observer.disconnect(); watch() }
+      })
+      observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-new-reader'] })
+    } else window.setTimeout(watch, 120)
+    return
   }
   root = found
   root.addEventListener('click', e => { if (rolled && e.target instanceof Element && e.target.closest('[data-option="two-page"], [data-option="compare"]:not([aria-disabled])')) swap() }, true)
@@ -1463,8 +1499,16 @@ function watch() {
 setFlatPage(measure => active() ? flatly(measure) : measure())
 setLeafFirst(takeTurn)
 setBook3dCaughtUp(() => stage ? stage.caughtUp() : Promise.resolve(true))
-Object.assign(window, { nrBookOpening: bookOpening, nrTurnToEnd: turnToEnd })
-if (document.documentElement.dataset.book3dWait !== undefined) setTable()
-else void makePaper().catch(() => {})
-lendLeaf(); hands(); firstHands(); edges(); watch()
-Object.assign(window, { __book3d: { counts, leafFirst: LEAF_FIRST, faces, get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, /** The ways a spread is printed ahead for the pages as they lie now (1 on, -1 back). */ get ahead() { return on && stage ? ahead.filter(a => a.from === aheadFrom() && Math.abs(a.k - scale()) < 0.01).map(a => a.dir) : [] }, get placed() { return placed }, get boxes() { return boxes }, flatly, flyIn, leafOver, set: setBook3d } })
+if (shelf) {
+  window.addEventListener('nr-book3d-cancel', () => fail(), { once: true })
+  // A stage made in the parent outlives removal of the iframe unless disposed.
+  window.addEventListener('nr-book3d-dispose', () => { dead = true; leave() }, { once: true })
+}
+if (shelf && document.documentElement.dataset.book3d === undefined) dead = true
+if (!dead) {
+  Object.assign(window, { nrBookOpening: bookOpening, nrTurnToEnd: turnToEnd })
+  if (document.documentElement.dataset.book3dWait !== undefined) setTable()
+  else void makePaper().catch(() => {})
+  lendLeaf(); hands(); firstHands(); edges(); watch()
+  Object.assign(window, { __book3d: { counts, leafFirst: LEAF_FIRST, faces, get stage() { return stage }, get on() { return on }, zoomTo, refresh, pictures, /** The ways a spread is printed ahead for the pages as they lie now (1 on, -1 back). */ get ahead() { return on && stage ? ahead.filter(a => a.from === aheadFrom() && Math.abs(a.k - scale()) < 0.01).map(a => a.dir) : [] }, get placed() { return placed }, get boxes() { return boxes }, flatly, flyIn, leafOver, set: setBook3d } })
+}

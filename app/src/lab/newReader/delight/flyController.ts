@@ -14,6 +14,7 @@
 import { readerOpening, warmEndpaper, type ReaderOpening } from './readerOpening'
 import { openingTwo } from '../opening/openingTwo'
 import { LEATHER_QUERY } from '../realism/leatherQuery'
+import { libraryHost } from '../../readerFrame'
 import { BOARD_SWING_MS } from '../opening/openingScene'
 
 /** The second opening's swing (D12): the board's 600–1800 ms of S.open played in 700 ms, from the moment the book lands. */
@@ -108,6 +109,13 @@ export function flyController(hooks: FlyHooks) {
   const mount = async (variant: 'after' | 'return' = 'after'): Promise<ReaderOpening | null> => {
     const root = h.root()
     if (!root || !s) return null
+    // A cold 3D chunk can arrive after the title page. Choosing the flat
+    // plate here used to wait for a plate the 3D book never paints.
+    if (libraryHost()?.book3d) {
+      while (document.documentElement.dataset.book3d !== undefined && !('nrBookOpening' in window)) {
+        await new Promise(resolve => requestAnimationFrame(resolve))
+      }
+    }
     const three = (window as { nrBookOpening?: typeof readerOpening }).nrBookOpening // the 3D book opens itself (book3d/attach.ts)
     if (three) { if (variant === 'after') leafTitle = liveTitle(); return three({ root, bookId: s.bookId, reduced: s.reduced, variant, onPages: (pages) => { if (variant === 'after') show(stage === 'back' && pages === 'first' ? 'back' : pages) } }) }
     const plate = two ? ':is([data-nr-plate="painting"], [data-nr-plate="fading"], [data-nr-plate="ready"]) > .nr-book-plate' : '[data-nr-plate="ready"] > .nr-book-plate'

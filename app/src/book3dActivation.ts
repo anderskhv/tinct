@@ -18,7 +18,7 @@ export function book3dDraws(): boolean {
     const anyway = book3dForced(), gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !anyway })
     if (gl) {
       const card = gl.getExtension('WEBGL_debug_renderer_info')
-      draws = anyway || !(card && SOFTWARE_RENDERER.test(String(gl.getParameter(card.UNMASKED_RENDERER_WEBGL))))
+      draws = anyway || !(SOFTWARE_RENDERER.test(String(gl.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : gl.RENDERER))))
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     }
   } catch { draws = false }

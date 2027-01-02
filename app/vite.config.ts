@@ -204,6 +204,9 @@ export default defineConfig(({ mode, command }) => {
       // The 3D book's switch for the static Library, emitted the same way: the library opens a book as the reader will
       // show it (src/book3dActivation.ts; library_2/app.js `book3dShows`).
       name: 'book3d-activation',
+      buildStart() {
+        this.emitFile({ type: 'chunk', id: path.resolve(process.cwd(), 'src/lab/newReader/book3d/prepare.ts'), name: 'prepareBook3d', preserveSignature: 'strict' })
+      },
       apply: 'build',
       async generateBundle() {
         this.emitFile({ type: 'asset', fileName: 'lab/book3d-activation.js', source: await buildBook3dActivation() })
@@ -254,7 +257,9 @@ export default defineConfig(({ mode, command }) => {
           const item = (bundle as Record<string, { type: string; code?: string }>)[file.slice(1)]
           for (const match of (item?.type === 'chunk' ? item.code ?? '' : '').matchAll(/assets\/[\w.-]+\.(?:webp|svg|png|jpe?g)/g)) if (bundle[match[0]] && !threeD.includes(`/${match[0]}`) && !pictures.includes(`/${match[0]}`)) threeD.push(`/${match[0]}`)
         }
-        this.emitFile({ type: 'asset', fileName: 'lab/book3d-warm.json', source: JSON.stringify({ files: threeD }) })
+        const prepare = Object.values(bundle).find(item => item.type === 'chunk' && item.name === 'prepareBook3d')
+        if (!prepare) throw new Error('Missing isolated 3D stage entry')
+        this.emitFile({ type: 'asset', fileName: 'lab/book3d-warm.json', source: JSON.stringify({ files: threeD, prepare: '/' + prepare.fileName }) })
       },
     },
     {

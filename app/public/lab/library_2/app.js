@@ -287,7 +287,9 @@ function updateHeroAction(){const continuing=heroContinues();$('read-featured').
 async function openFeatured(){
  const button=newReaderOn()?$('read-featured'):null;
  // A first opening leaves this page a second or more after the tap: the button shows it was taken until the page goes, or the book could not open.
- if(!heroContinues()){button?.setAttribute('aria-busy','true');await openBook(featured,$('hero-book').querySelector('canvas'));if(!newOpening&&!leaving)button?.removeAttribute('aria-busy');return;}
+ // Continue from the featured cover uses the same framed route as a shelf return.
+ const framed=button&&leatherShelf()&&!reduced.matches&&framedOpening()&&opensBookMode(featured.id,innerWidth,innerHeight);
+ if(!heroContinues()||(framed&&await book3dShows())){button?.setAttribute('aria-busy','true');await openBook(featured,$('hero-book').querySelector('canvas'));if(!newOpening&&!leaving)button?.removeAttribute('aria-busy');return;}
  if(button?.getAttribute('aria-busy')==='true')return;
  button?.setAttribute('aria-busy','true');
  try{
@@ -626,12 +628,34 @@ let book3dKnown=false;
 async function book3dShows(){if(!newReaderOn())return false;try{return book3dKnown=!!(await book3dActivation())?.book3dOpens();}catch{return book3dKnown=false;}}
 // Its code and pictures are fetched ahead only here, where it will be shown (lab/book3d-warm.json: verify-bundle keeps
 // them out of what every reader fetches ahead).
-let book3dWarmed=false;
+let stageDownload, preparedStage, warmingStage=false;
 function warmBook3d(){
- if(book3dWarmed)return;book3dWarmed=true;
+ if(warmingStage||preparedStage||leaving||reduced.matches)return;
  const net=navigator.connection;if(net&&(net.saveData||/(^|-)2g$/.test(net.effectiveType||'')))return;
- fetch('/lab/book3d-warm.json').then(res=>res.ok?res.json():null).then(async list=>{for(const url of list?.files||[]){if(leaving)return;await fetch(url,{priority:'low'}).then(res=>res.ok?res.arrayBuffer():null).catch(()=>null);}}).catch(()=>{});
+ warmingStage=true;
+ // Only the standalone renderer runs. The reader and its boot script are never
+ // evaluated here. Module preloads fetch and parse, including the cold chunk dependencies.
+ stageDownload??=fetch('/lab/book3d-warm.json').then(res=>res.json()).then(list=>{
+  for(const url of list.files){
+   if(!/^\/assets\/[\w.-]+\.(js|css)$/.test(url))continue;
+   const link=document.createElement('link');
+   if(url.endsWith('.js'))link.rel='modulepreload';else{link.rel='preload';link.as='style';}
+   link.crossOrigin='';link.fetchPriority='low';link.href=url;document.head.append(link);
+  }
+  if(!/^\/assets\/prepareBook3d-[\w-]+\.js$/.test(list.prepare))throw Error('Missing 3D stage');
+  return import(list.prepare);
+ });
+ Promise.all([stageDownload,book3dActivation()]).then(([module,activation])=>{
+  if(!leaving&&activation?.book3dOpens())preparedStage=module.prepare(activation.book3dForced());
+ }).catch(()=>{stageDownload=null;}).finally(()=>{warmingStage=false;});
 }
+function takeStage(listener){
+ const ready=preparedStage;preparedStage=null;
+ const stage=ready?.take(listener);
+ if(!stage)ready?.dispose();
+ return stage;
+}
+addEventListener('pagehide',()=>{preparedStage?.dispose();preparedStage=null;});
 function book3dAhead(){try{if(leatherShelf()&&framedOpening())book3dShows().then(on=>{if(on)warmBook3d();});}catch{}}
 /** The reader's address with `book3d=1`, when this page's own address asked for the 3D book: the frame has no other way to know. */
 function book3dHref(href,forced){if(!forced)return href;try{const url=new URL(href,location.href);url.searchParams.set('book3d','1');return url.pathname+url.search+url.hash;}catch{return href;}}
@@ -652,11 +676,11 @@ async function openBook3dFrame(book,canvas,href){
   const gx=Math.max(4,r.w*.045),m=Math.max(6,Math.min(r.w,r.h)*.085),aw=r.w/r.h;let ph=r.h-m*2.25,pw=ph*aw;if(pw>r.w-gx-2*m){pw=r.w-gx-2*m;ph=pw/aw;}
   return {left:r.x+gx+(r.w-gx-pw)/2,top:r.y+(r.h-ph)/2-m*.14,width:pw,height:ph};};
  readerHost=hostReader(book3dHref(href,!!activation?.book3dForced()),{
-  book3d:{bookId:book.id,rect},
+  book3d:{bookId:book.id,rect,takeStage,art:openArt.get(book.id)||textures.get(book.id),leather:binding?.grain},
   shown(){dropTap();},
-  closed(){readerHost=null;dropTap();canvas.style.visibility='';newOpening=null;openingReader=false;leaving=false;document.body.classList.remove('leaving');holdScene(false);
+  closed(){readerHost=null;$('read-featured').removeAttribute('aria-busy');dropTap();canvas.style.visibility='';newOpening=null;openingReader=false;leaving=false;document.body.classList.remove('leaving');holdScene(false);
    // As after a return from the back/forward cache: the shelves read the place just saved.
-   dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));},
+   dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));book3dAhead();},
  });
 }
 // ?openingFrame=0 keeps the opening that changes page (and =1 brings this one back), on this device.

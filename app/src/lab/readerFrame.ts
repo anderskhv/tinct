@@ -1,4 +1,5 @@
 import type { ReaderHandoffIntent } from '../preReader/catalogue'
+import type { prepare } from './newReader/book3d/prepare'
 import type { OpeningEntry } from './firstVisitHistory'
 
 /**
@@ -20,7 +21,12 @@ export interface ReaderFrameHost {
    * there, or the reader has its page without one (`gone`: no 3D book after all), so the frame may be shown; `seen`:
    * settles once it is.
    */
-  book3d?: { bookId: string; rect(): { left: number; top: number; width: number; height: number } | null; lies(): void; gone(): void; seen(): Promise<void> }
+  book3d?: {
+    art?: HTMLImageElement | ImageBitmap
+    leather?: CanvasImageSource
+    takeStage?: ReturnType<typeof prepare>['take']
+    bookId: string
+    rect(): { left: number; top: number; width: number; height: number } | null; lies(): void; gone(): void; seen(): Promise<void> }
   /** The book the frame was opened with, for a frame that loads again (firstVisitHistory.ts). */
   opening?: OpeningEntry & { intent?: ReaderHandoffIntent }
 }

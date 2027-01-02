@@ -119,7 +119,7 @@ const SEEN = book => {
     wants3d: doc?.documentElement ? doc.documentElement.dataset.book3d !== undefined : false,
     took: lab ? lab.dataset.nrB3 !== undefined : false,
     stills: doc ? doc.querySelectorAll('.nr-b3-still').length : 0,
-    stage: stage ? { shut: !!stage.shut, still: !!stage.still, frames: stage.frames } : null,
+    stage: stage ? { light: stage.lightProgress, shut: !!stage.shut, still: !!stage.still, frames: stage.frames } : null,
     page, board,
     place: lab?.dataset.place ?? null,
     bookId: lab?.dataset.bookId ?? null,
@@ -298,6 +298,8 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
     check(`${label}: the library handed the reader no flat opening`, log.some(s => s.host3d), 'no 3D hand-over in the frame host')
     // 3. The book lies under the cover when the reader is first seen.
     const firstSeen = log.findIndex(s => s.opacity >= .01 && s.frame)
+    n.clickToFadeMs = Math.round(firstSeen * FRAME)
+    check(`${label}: the reader fade starts within 300 ms of the click (stepped clock)`, firstSeen > 0 && n.clickToFadeMs <= 300, `${n.clickToFadeMs} ms`)
     const at = log[firstSeen], under = at?.bookFace && at.face ? Math.max(...['left', 'top', 'right', 'bottom'].map(k => Math.abs(at.bookFace[k] - at.face[k]))) : null
     n.coverToBookPx = under === null ? null : +under.toFixed(2)
     check(`${label}: the shut book's painting lies on the cover's painting when the reader is first seen, every side within 2 px`, under !== null && under <= 2 && at.stage?.shut === true && at.stills === 0, `off by ${under === null ? 'no book' : under.toFixed(2)} px${at?.stills ? `, ${at.stills} stills` : ''}; cover's painting ${JSON.stringify(at?.face && Object.values(at.face).map(v => +v.toFixed(1)))}, book's ${JSON.stringify(at?.bookFace && Object.values(at.bookFace).map(v => +v.toFixed(1)))}`)
@@ -314,6 +316,10 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
     const width = s => { if (!s.page) return null; let sum = 0; for (let i = 0; i < 4; i++) { const [x0, y0] = s.page[i], [x1, y1] = s.page[(i + 1) % 4]; sum += x0 * y1 - x1 * y0 } return Math.sqrt(Math.abs(sum) / 2) }
     const heldStill = log.slice(firstSeen, full + 1).every(s => s.page && Math.max(...s.page.flatMap((p, i) => [Math.abs(p[0] - at.page[i][0]), Math.abs(p[1] - at.page[i][1])])) < .5)
     check(`${label}: the book holds still while the library fades`, heldStill)
+    const light = log.slice(full).map(s => s.stage?.light)
+    check(`${label}: the light rises throughout the lean without a step`, light[0] === 0 && light.at(-1) === 1 &&
+      light.every((v, i) => !i || (v >= light[i - 1] && v - light[i - 1] < .06)) &&
+      light.filter(v => v > 0 && v < 1).length >= 40)
     const after = log.slice(full).filter(s => s.page), widths = after.map(width)
     let back = 0, jump = 0
     for (let i = 1; i < after.length; i++) {
@@ -377,6 +383,62 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
   const place = async page => (await seen(page, '')).place
 
   try {
+    // Real time, including fetching and compiling. The stepped clock below measures
+    // animation, not wall time. Do not mask a software renderer with a fake GPU here.
+    for (const cold of [true, false]) {
+      const page = await fresh({ flat: true })
+      const BOOK = 'king-lear'
+      if (cold) {
+        // A slow chunk after the title page has mounted must not choose the flat plate.
+        await page.route('**/assets/attach-*.js', async route => { await sleep(350); await route.continue() })
+      }
+      await library(page)
+      const selector = cold ? '#hero-book canvas' : `#shelves canvas[data-book="${BOOK}"]`
+      const cover = cold ? page.locator(selector).first() : await aim(page, BOOK, selector)
+      await cover.waitFor({ state: 'visible' })
+      const id = await cover.getAttribute('data-book')
+      check('the library has not booted a reader before the click', !inner(page) && !!id)
+      await page.evaluate(() => {
+        document.addEventListener('click', () => {
+          const ms = window.__times = {}, from = performance.now()
+          const sample = () => {
+            const frame = document.querySelector('[data-tinct-reader]'), dim = document.querySelector('[data-tinct-reader-dim]')
+            const stage = frame?.contentWindow?.__book3d?.stage
+            const t = Math.round(performance.now() - from)
+            if (dim && Number(getComputedStyle(dim).opacity) > 0) ms.dim ??= t
+            if (frame && Number(getComputedStyle(frame).opacity) >= .01) ms.fade ??= t
+            if (stage?.lightProgress > 0 && ms.fade != null) ms.lean ??= t
+            if (stage && ms.lean != null && !stage.shut &&
+                frame.contentDocument.querySelector('.lab[data-reader-ready="true"][data-nr-b3]')) ms.open = t
+            else if (t < 30000) requestAnimationFrame(sample)
+          }
+          requestAnimationFrame(sample)
+        }, { capture: true, once: true })
+      })
+      await cover.click()
+      const opened = await page.waitForFunction(() => window.__times?.open, null, { timeout: 30000 }).then(() => true, () => false)
+      const actual = await seen(page, id), ms = await page.evaluate(() => window.__times)
+      const label = `${cold ? 'cold featured with 350 ms script delay' : 'warm shelf'}, real clock`
+      numbers[`${name} ${label}`] = ms
+      check(`${label}: the selected book opens in its frame`, opened && actual.frame && actual.bookId === id && actual.took && actual.opacity === 1 && !actual.flat.length, JSON.stringify({ id, actual: actual.bookId, ms }))
+      await page.context().close()
+    }
+    if (name === 'chromium') {
+      const page = await fresh(), book = 'king-lear'
+      // The library passed the probe but the reader cannot load its renderer.
+      await page.route('**/assets/attach-*.js', route => route.abort())
+      await library(page)
+      await (await aim(page, book)).click()
+      await page.waitForFunction(book => {
+        const f = document.querySelector('[data-tinct-reader]'), doc = f?.contentDocument
+        const lab = doc?.querySelector('.lab[data-reader-ready="true"]')
+        return lab?.dataset.bookId === book && !doc.documentElement.hasAttribute('data-book3d') &&
+          !doc.documentElement.hasAttribute('data-book3d-wait') && Number(getComputedStyle(f).opacity) === 1
+      }, book, { timeout: 30000 })
+      const s = await seen(page, book)
+      check('Chromium: a failed 3D import shows the correct flat book', s.frame && s.bookId === book && s.ready && !s.took)
+      await page.context().close()
+    }
     // ---- A short book with no place, 1440 wide, light: every frame pictured; left by Back; reopened at its place -------
     if (!process.argv.includes('--rest')) {
       const page = await fresh(), BOOK = 'king-lear'

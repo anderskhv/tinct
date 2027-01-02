@@ -36,9 +36,9 @@ import { installStaleChunkRecovery } from './utils/staleChunkRecovery'
 import { startMarginPreviewFrame } from './lab/marginPreview/marginPreviewFrame'
 import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnabled } from './lab/sharedReader/sharedReaderFlag'
 import { FREE_MODE } from './lab/freeMode/freeMode'
-import { installReaderFrame, pageLocation } from './lab/readerFrame'
+import { installReaderFrame, libraryHost, pageLocation } from './lab/readerFrame'
 import { applyNewReaderFromUrl, newReaderEnabled } from './lab/newReader/newReaderFlag'
-import { book3dGivesUp, book3dOn } from './lab/book3dSeam'
+import { book3dGivesUp, book3dOn, book3dWaits } from './lab/book3dSeam'
 import { countHandledFailure, loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
 installStaleChunkRecovery(window, readerRecoveryCount)
 // Before anything reads or writes the address (lab/readerFrame.ts).
@@ -83,12 +83,20 @@ if (pathname === '/reader') applyNewReaderFromUrl()
 const newReader = sharedReader && newReaderEnabled((() => { try { return window.localStorage } catch { return null } })())
 // The 3D book (newReader/book3d/): only where it was asked for.
 if (newReader && book3dOn()) {
-  if (isEink) book3dGivesUp()
+  const host = libraryHost()
+  // A hosted flat flight has already committed to the flat renderer.
+  if (isEink || (host && !host.book3d)) book3dGivesUp()
   else {
     document.documentElement.dataset.book3d = ''
     // Missing after a release, it may also come as nothing (staleChunkRecovery.ts): the reader goes on without, and is not loaded again.
     const without = () => { countHandledFailure(); book3dGivesUp() }
-    void import('./lab/newReader/book3d/book3dStart').then(file => { if (!file) without() }, without)
+    // The library has already chosen a desktop Book opening. Start the large
+    // chunk alongside the reader, without a nested import round trip.
+    if (host?.book3d) {
+      book3dWaits()
+      window.addEventListener('nr-book3d-cancel', book3dGivesUp, { once: true })
+      void import('./lab/newReader/book3d/attach').then(file => { if (!file) without() }, without)
+    } else void import('./lab/newReader/book3d/book3dStart').then(file => { if (!file) without() }, without)
   }
 }
 // The head script marks <html> before the first paint; the native app has no head script.

@@ -76,7 +76,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   if (!context) throw new Error('no WebGL 2')
   // Drawn by the processor, a page takes a second: such a machine keeps the flat book.
   const card = context.getExtension('WEBGL_debug_renderer_info')
-  if (!tell.anyway && card && SOFTWARE_RENDERER.test(String(context.getParameter(card.UNMASKED_RENDERER_WEBGL)))) throw new Error('drawn in software')
+  if (!tell.anyway && SOFTWARE_RENDERER.test(String(context.getParameter(card ? card.UNMASKED_RENDERER_WEBGL : context.RENDERER)))) throw new Error('drawn in software')
   const gl = new WebGLRenderer({ canvas, context })
   gl.debug.onShaderError = (context, program) => { throw new Error(`shader: ${context.getProgramInfoLog(program)}`) } // else the pages would be empty, their words unseen
   gl.outputColorSpace = LinearSRGBColorSpace // The shader does it, with the print's own soft shoulder.
@@ -178,7 +178,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   /** near: 0 the shut book is seen from as far off, and as far aside, as its cover stood on the shelf … 1 from the reader's place. */
   let far = { z: 1, x: 0, y: 0, X: 0, Y: 0 }
   /** How much of its light the table has while the book is seen from its shelf (near 0); all of it once leant in to (near 1). */
-  let lampFar = 1
+  let lampFar = 1, lightProgress = 1
   const now = { pitch: 0, yaw: 0, read: 0.5, zoom: 1, ox: 0, oy: 0, side: 0, dim: 1 }, goal = { ...now }
   /** The page the pointer has come to the edge of: how far up it is (v), the height it is at (skew: where the lift is, y: where the pointer is), and far: where the paper further along has got to. */
   const edge = { v: 0, to: 0, side: 1, skew: 0, y: 0, far: 0 }
@@ -427,7 +427,9 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     sun.position.copy(L); sun.up.set(0, 1, 0); sun.lookAt(aim); sun.near = Math.max(1, dist - reach * 1.25); sun.far = dist + reach * 3
     const tn = Math.min(1.7, reach / Math.max(4, dist - 7)); sun.fov = (Math.atan(tn) * 360) / Math.PI; sun.updateProjectionMatrix(); sun.updateMatrixWorld()
     share.uSun.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); share.uTan.value = tn; share.uNear.value = sun.near; share.uFar.value = sun.far
-    const lamp = part.near < 1 ? mix(lampFar, 1, part.near) : 1
+    // The camera glides quickly through the first half of the distance. Let
+    // perceived brightness rise over the whole lean, in display space.
+    const lamp = lightProgress < 1 ? mix(Math.sqrt(lampFar), 1, lightProgress) ** 2 : 1
     share.uKey.value.set(cur.key[0], cur.key[1], cur.key[2]).multiplyScalar(lamp * now.dim / Math.max(0.35, _L.copy(L).sub(aim).normalize().z) ** mix(1, 0.8, cur.fall)); share.uSky.value.set(cur.sky[0], cur.sky[1], cur.sky[2]).multiplyScalar(lamp * now.dim)
     share.uSize.value = cur.size; share.uPane.value = cur.pane; share.uFall.value = cur.fall
     const l = (-W - RIM - sec.slide[0]) * Math.max(0, Math.cos(Math.PI * (1 - part.open))), r = W + RIM + sec.slide[1]; share.uBook.value.set((r - l) / 2, H / 2 + RIM, 0); share.uMid.value.x = (l + r) / 2; share.uMid.value.y = bare ? 1e4 : 0
@@ -467,8 +469,12 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     for (const k of ['open', 'furl', 'near'] as const) {
       const m = motion[k]
       if (part[k] === m.to && !m.done) continue
+      // Shader uploads and a busy main thread can cost hundreds of ms. Never
+      // catch up a library lean (or its light) in one or two drawings.
+      if (k === 'near' && lampFar < 1 && m.at && gap > 40) m.at += gap - 40
       m.at ||= ts
       const p = m.ms ? clamp((ts - m.at) / m.ms) : 1, e = k === 'open' ? swing(p) : k === 'near' ? glide(p) : rollOut(p)
+      if (k === 'near') lightProgress = p
       part[k] = p >= 1 ? m.to : mix(m.from, m.to, e); sectionKey = ''; busy = seen = swung = true
       if (p >= 1) { const { done } = m; m.done = null; done?.() }
     }
@@ -537,6 +543,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   const px = (v: Vector3) => { v.project(cam); return [((v.x + 1) / 2) * vw, ((1 - v.y) / 2) * vh] as const }
 
   return {
+    get lightProgress() { return lightProgress },
     get frames() { return frames }, get still() { return !running }, edge, get zoom() { return goal.zoom }, get tilt() { return goal.pitch }, get airborne() { return air.length }, /** The faces of the leaves in the air (checks). */ get aloft() { return air.flatMap(l => [l.front, l.back]) }, now, goal, cam,
     wake, stir,
     /**
@@ -594,7 +601,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
       const m = motion[what], done = m.done
       m.done = null; done?.()
       m.from = part[what]; m.to = to; m.at = 0; m.ms = tell.calm ? 0 : ms
-      if (!m.ms) { part[what] = to; sectionKey = ''; longKey = ''; wake(); return Promise.resolve() }
+      if (!m.ms) { if (what === 'near') lightProgress = to; part[what] = to; sectionKey = ''; longKey = ''; wake(); return Promise.resolve() }
       return new Promise<void>(ok => { m.done = ok; wake() })
     },
     /**
