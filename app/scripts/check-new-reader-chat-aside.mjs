@@ -16,6 +16,7 @@
  *   D4  (Chromium, flat, 1440) the window narrowed to 1280 while chat is open: the pages fit again, at or above the
  *       floor, beside the column, at the place; closed, they hold the words they showed.
  *   D5  (Chromium, flat, 1440, reduced motion) chat closed: the book has its full width at once.
+ *   D6  (3D, chat open) a font arriving mid-read: no paper shown; every stale print replaced within 5 frames of its reprint.
  *
  * Built dist served on 127.0.0.1; every other host stubbed; no AI request is made (chat is only opened).
  *
@@ -163,6 +164,26 @@ async function atWidth(engine, mode, width, page) {
       ok(`${label} D1: the 3D book prints each page at most once for the open`, prints <= 2, { prints, reused: open.counts.reused - rest.counts.reused, fonts: open.counts.fonts - rest.counts.fonts })
       const faces = await page.evaluate(t => window.__book3d.faces.filter(f => f[0] >= t), openedAt)
       ok(`${label} D1: no page shown unprinted`, faces.every(f => f[3]) && open.counts.shownUnfinished === rest.counts.shownUnfinished, faces)
+      // D6: a font arriving mid-read (WebKit loads one as chat opens) never shows paper: each print stays until its new
+      // print takes its place, within a few frames of that print (book3d/attach.ts, stale prints).
+      const font = await page.evaluate(() => new Promise(done => {
+        const B = window.__book3d, at = performance.now(), prints = B.counts.prints, faces = B.faces.length
+        const showing = () => [0, 1].map(sd => B.pictures.find(p => p.texture === B.stage.showing(sd)))
+        document.fonts.dispatchEvent(new Event('loadingdone'))
+        const seen = []
+        let frame = 0, printedAt = -1
+        const look = () => {
+          frame++
+          const now = showing()
+          seen.push(now.map(p => (p ? (p.print ? (p.stale ? 'stale' : 'print') : 'paper') : 'none')).join('/'))
+          if (printedAt < 0 && B.counts.prints > prints) printedAt = frame
+          if (printedAt >= 0 && now.every(p => p && p.print && !p.stale)) return done({ frames: frame, printedAt, seen: [...new Set(seen)], faces: B.faces.slice(faces), ms: Math.round(performance.now() - at) })
+          if (frame > 240) return done({ frames: frame, printedAt, seen: [...new Set(seen)], faces: B.faces.slice(faces), timedOut: true })
+          requestAnimationFrame(look)
+        }
+        requestAnimationFrame(look)
+      }))
+      ok(`${label} D6: a font arriving mid-read shows no paper, and each stale print is replaced within 5 frames of the reprint`, !font.timedOut && font.seen.every(v => !/paper|none/.test(v)) && font.faces.every(f => f[3]) && font.frames - font.printedAt <= 5, font)
     }
 
     // ---- D2
@@ -203,7 +224,7 @@ async function atWidth(engine, mode, width, page) {
     const after = await state(page)
     ok(`${label} D3: closed, the pages hold the words they showed beside chat, at the place`, JSON.stringify(words(after)) === JSON.stringify(words(turned)) && after.place === turned.place && after.pages.every(p => p.size === base), { after: words(after), turned: words(turned), place: [after.place, turned.place] })
   } catch (error) {
-    ok(`${label}: ran`, false, String(error?.stack ?? error).slice(0, 400))
+    ok(`${label}: ran`, false, String(error?.stack ?? error).slice(0, 2000))
   }
 }
 
@@ -228,7 +249,7 @@ async function resize(engine) {
     ok(`${label} D4: closed, the pages hold the words they showed`, JSON.stringify(words(after)) === JSON.stringify(words(now)) && after.place === now.place, { after: words(after), docked: words(now) })
     ok(`${label}: no page error`, errors.length === 0, errors)
   } catch (error) {
-    ok(`${label}: ran`, false, String(error?.stack ?? error).slice(0, 400))
+    ok(`${label}: ran`, false, String(error?.stack ?? error).slice(0, 2000))
   } finally { await context.close() }
 }
 
@@ -246,7 +267,7 @@ async function reduced(engine) {
     ok(`${label} D5: closed, the book has its full width at once, as it was`, at.dock === null && at.aside === null && JSON.stringify(back.pages) === JSON.stringify(rest.pages), { at, back: back.pages, rest: rest.pages })
     ok(`${label}: no page error`, errors.length === 0, errors)
   } catch (error) {
-    ok(`${label}: ran`, false, String(error?.stack ?? error).slice(0, 400))
+    ok(`${label}: ran`, false, String(error?.stack ?? error).slice(0, 2000))
   } finally { await context.close() }
 }
 

@@ -44,7 +44,11 @@ const counts = { prints: 0, leafPrints: 0, held: 0, late: 0, fonts: 0, shownUnfi
 const faces: [number, number, number, boolean][] = []
 type Side = 0 | 1
 const NAMES = ['left', 'right'] as const
-interface Picture { canvas: HTMLCanvasElement; texture: CanvasTexture; print: string; k: number; at: number; again: (() => void) | null; /** Each print's number: what a drawing that comes in late was asked for. */ gen: number; lateAsked: number; missing: number }
+interface Picture { canvas: HTMLCanvasElement; texture: CanvasTexture; print: string; k: number; at: number; again: (() => void) | null; /** Each print's number: what a drawing that comes in late was asked for. */ gen: number; lateAsked: number; missing: number
+  /** Printed before a font came: still shown, printed again when next asked (never blanked to paper). */
+  stale: boolean
+  /** The page box and text size it was printed for (shapeOf): a new mark is held back only on a print of this shape. */
+  shape: string }
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => reduced.matches
 let root: HTMLElement | null = null, canvas: HTMLCanvasElement | null = null, stage: Stage | null = null, on = false, dead = false
@@ -174,13 +178,15 @@ function free(): Picture {
   if (!p || pictures.length < 5) {
     const canvas = document.createElement('canvas'), texture = new CanvasTexture(canvas)
     texture.colorSpace = SRGBColorSpace; texture.anisotropy = Math.min(16, stage!.anisotropy); texture.minFilter = LinearMipmapLinearFilter
-    p = { canvas, texture, print: '', k: 0, at: 0, again: null, gen: 0, lateAsked: 0, missing: 0 }; pictures.push(p)
+    p = { canvas, texture, print: '', k: 0, at: 0, again: null, gen: 0, lateAsked: 0, missing: 0, stale: false, shape: '' }; pictures.push(p)
   }
   p.at = ++clock
   return p
 }
 const night = () => root?.dataset.theme === 'dark'
 const scale = () => { const box = boxes![1], fill = (window.innerHeight / box.height) * .95; return Math.min(Math.max(2, stage!.DPR) * Math.max(1, fill) * Math.min(stage!.zoom, 3) * 1.12, stage!.maxTexture / Math.max(box.height, box.width)) }
+/** The page box and the text size beside the docked chat (core/chatAside.ts) a print is made for. */
+const shapeOf = (box: PageBox) => `${box.width}x${box.height}|${wrapOf()?.style.getPropertyValue('--nr-scale') ?? ''}`
 function paint(p: Picture, roots: Element[], box: PageBox, k: number, print: string, signs: Sign[] = []) {
   const draw = () => {
     const size = [p.canvas.width, p.canvas.height], gen = ++p.gen
@@ -192,7 +198,7 @@ function paint(p: Picture, roots: Element[], box: PageBox, k: number, print: str
     root!.toggleAttribute('data-nr-b3-printing', true) // the words in the page's own ink: not the voice's trail, nor a theme's ink still fading into the next
     try { p.missing = paintPage(p.canvas, roots, box, k, { night: night(), ground: token('--nr-paper'), signs, late }) } finally { root!.toggleAttribute('data-nr-b3-printing', false) }
     if (p.canvas.width !== size[0] || p.canvas.height !== size[1]) p.texture.dispose()
-    p.texture.needsUpdate = true; p.k = k; p.print = print
+    p.texture.needsUpdate = true; p.k = k; p.print = print; p.stale = false; p.shape = shapeOf(box)
     stage?.wake()
   }
   p.texture.userData.leaf = leafOf(roots); delete p.texture.userData.blank
@@ -248,12 +254,14 @@ function face(sd: Side, p: Picture | undefined) {
 function pictureOf(sd: Side, same = false): Picture {
   const { roots, print, signs } = live(sd)
   const known = ofTexture(stage!.showing(sd))
-  if (known && known.print === print && Math.abs(known.k / scale() - 1) < .12) return known
+  if (known && known.print === print && !known.stale && Math.abs(known.k / scale() - 1) < .12) return known
   // The same page printed a moment ago and not in use (chat closed again, core/chatAside.ts): that print, not another.
-  const kept = pictures.find(q => q !== known && !used(q) && q.print === print && !q.missing && !q.texture.userData.blank && Math.abs(q.k / scale() - 1) < .12)
+  const kept = pictures.find(q => q !== known && !used(q) && q.print === print && !q.stale && !q.missing && !q.texture.userData.blank && Math.abs(q.k / scale() - 1) < .12)
   if (kept) { kept.at = ++clock; counts.reused++; return kept }
-  // The same page with a new mark: it stays as it is until its ink is decoded, and is then printed once, whole.
-  const ink = same && known && !known.texture.userData.blank ? inkReady(roots) : null
+  // The same page with a new mark: it stays as it is until its ink is decoded, and is then printed once, whole. Only a
+  // print of this page's shape stays: beside the docked chat the box and size change, and the old print, drawn onto the
+  // new box, stood squeezed for as long as the ink took (WebKit, 1 Jan 2027).
+  const ink = same && known && !known.texture.userData.blank && known.shape === shapeOf(boxes![sd]) ? inkReady(roots) : null
   if (ink) { counts.held++; void ink.then(later); return known! }
   const p = paint(free(), roots, boxes![sd], scale(), print, signs)
   if (p.missing) counts.shownUnfinished++
@@ -829,6 +837,10 @@ const mountLeaf = (layer: HTMLElement, { folding, held, unfolding, forward }: Cu
       }
       flying.delete(front); flying.delete(under.texture); flying.delete(back.texture)
       if (!S.airborne) root?.removeAttribute('data-nr-b3-turn')
+      // A face still plain paper as the leaf lies (its print is asked for a frame after the lift, and a busy main thread
+      // can let the whole turn pass first) is printed now: a page is never shown as bare paper (WebKit, 2 Jan 2027: seconds).
+      const printNow = (sd: Side, p: Picture) => { if (!stage || !boxes || !p.texture.userData.blank) return; counts.leafPrints++; flatly(() => { const { roots, print, signs } = live(sd); paint(p, roots, boxes![sd], scale(), print, signs) }) }
+      if (over) { printNow(heldSide, back); printNow(foldSide, under) }
       if (over) { S.said(heldSide, null, null); S.show(heldSide, back.texture); setBehind(heldSide) } else if (S.showing(foldSide) === under.texture) S.show(foldSide, front)
       face(foldSide, ofTexture(S.showing(foldSide))); face(heldSide, ofTexture(S.showing(heldSide)))
       later()
@@ -840,7 +852,7 @@ const mountLeaf = (layer: HTMLElement, { folding, held, unfolding, forward }: Cu
 const afterFrame = (then: () => void) => requestAnimationFrame(() => { const { port1, port2 } = new MessageChannel(); port1.onmessage = () => { port1.close(); try { then() } catch (error) { fail(error) } }; port2.postMessage(null) })
 /** A page not yet printed: plain paper, a few pixels, until its print comes. */
 function paper(p: Picture): Picture {
-  p.gen++; p.print = ''; p.again = null; p.missing = 0
+  p.gen++; p.print = ''; p.again = null; p.missing = 0; p.stale = false; p.shape = ''
   const size = [p.canvas.width, p.canvas.height]
   p.canvas.width = 4; p.canvas.height = 4
   const x = p.canvas.getContext('2d', { alpha: false })!
@@ -1069,7 +1081,9 @@ function watch() {
   // On paper stands the chapter laid out for it (print/printPaper.ts); asked for before that is there, the reader's own page, with its ink.
   window.addEventListener('beforeprint', () => { if (!document.querySelector('.tinct-print')) leave() })
   window.addEventListener('afterprint', () => later())
-  document.fonts?.addEventListener?.('loadingdone', () => { counts.fonts++; for (const p of pictures) p.print = ''; later() })
+  // A font come: every print is printed again when next asked, and shows until its new print takes its place (a blanked
+  // print showed paper, 1 Jan 2027).
+  document.fonts?.addEventListener?.('loadingdone', () => { counts.fonts++; for (const p of pictures) if (p.print) p.stale = true; later() })
   // A link or button in the page is not printed again for the pointer over it: both pages were, on the way in and out (1 Jan 2027).
   onBook3d(() => { if (stage) choose(); if (on) lieDown() })
   // What opens from the bar hangs from its own pill (book3d.css): where that pill stands is told before the press does its work.
