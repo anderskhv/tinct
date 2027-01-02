@@ -38,8 +38,14 @@ export async function serveDist(dist) {
     if (!path.extname(pathname)) { res.writeHead(200, { 'content-type': 'text/html' }); fs.createReadStream(path.join(dist, 'app.html')).pipe(res); return }
     res.writeHead(404); res.end()
   })
+  // Node closes a kept-alive connection that has been idle for 5 s. A check that rests longer than that and then asks
+  // again over Playwright's own client (route.fetch keeps its connections alive) can send on the connection as the
+  // server closes it: "route.fetch: read ECONNRESET" (check-new-reader-phone-standalone, verify run 53256796657). The
+  // server here never closes first: a check's connections stay open for as long as the check runs.
+  server.keepAliveTimeout = 30 * 60 * 1000
+  server.headersTimeout = server.keepAliveTimeout + 60 * 1000
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-  return { origin: `http://127.0.0.1:${server.address().port}`, close: () => server.close() }
+  return { origin: `http://127.0.0.1:${server.address().port}`, close: () => { server.close(); server.closeAllConnections?.() } }
 }
 
 /** A context that reaches only `origin`; Supabase answers as for a signed-out reader. */
