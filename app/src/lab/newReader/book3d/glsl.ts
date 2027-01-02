@@ -61,6 +61,7 @@ uniform vec4 uRead, uFrom, uWordA, uWordB, uWash; uniform float uSaid; // what t
 #define PI 3.14159265
 #define SHEET 11.
 #define RELIEF .04
+#define NIGHT_TABLE .1
 #ifdef EDGE
 #define OFF .22
 #else
@@ -168,7 +169,7 @@ void main(){
   float st = step(.5,fract(vU.x*13.)); alb = mix(vec3(.30,.26,.21),vec3(.52,.46,.36),st)*(.8+.2*sin(vU.x*13.*6.2831)); ao = vO; f0=.04; rough=.5;
 #endif
 #ifdef RIBBON
-  float th = .9+.1*sin(vU.x*70.); alb = vec3(.20,.022,.03)*th; f0=.05; rough=.5; ao = vO;
+  float th = .9+.1*sin(vU.x*70.); alb = (uNight > .5 ? vec3(.035,.02,.02) : vec3(.20,.022,.03))*th; f0=.05; rough=.5; ao = vO;
 #endif
 #ifdef TABLE
   vec2 p = Q.xy; vec3 bn = vec3(0.); f0 = 0.; rough = .5;
@@ -206,7 +207,8 @@ void main(){
   if(uCoil > .5 && abs(vB.x) > .4999){ float q = length(vB.yz); alb *= .74 + .26*smoothstep(.0,.6,abs(fract(q*7. + atan(vB.y,vB.z)/6.2832)*2.-1.)); } // the turns of a roll, at its ends
 #endif
 #ifdef COVER
-  alb = texture2D(uMap, vU).rgb; vec2 lp = vB.xy*vec2(18.,22.)*.16; N = bump(N, uGrain, lp, .7); f0 = .04; rough = .5; ao = vO;
+  alb = texture2D(uMap, vU).rgb; if(uNight > .5) alb = mix(vec3(dot(alb, vec3(.2126,.7152,.0722))), alb, .3)*.32; // at night the painting is in the dark too
+  vec2 lp = vB.xy*vec2(18.,22.)*.16; N = bump(N, uGrain, lp, .7); f0 = .04; rough = .5; ao = vO;
 #endif
   vec2 pn; float nl = dot(N,L); float gl = dot(normalize(G),L);
   float seen = lampSeen(gl>0. ? vP : vP + L*.5, gl>0. ? normalize(G) : -normalize(G), deep, pn);
@@ -225,8 +227,8 @@ void main(){
   vec3 key = uKey*w*seen;
   vec3 c = alb*(uSky*ao + key*lit);
 #ifdef EDGE
-  if(uNight > .5) c *= .3; // a dark page's block is dark too
-  c += (uNight > .5 ? .3 : 1.)*alb*vec3(1.,.93,.82)*(uKey*.16 + uSky*.35)*ao; // the table and the board throw light back at the edges
+  if(uNight > .5) c *= .045; // a dark page's block is dark too: a little above the table, below the page
+  c += (uNight > .5 ? .045 : 1.)*alb*vec3(1.,.93,.82)*(uKey*.16 + uSky*.35)*ao; // the table and the board throw light back at the edges
 #endif
 #ifdef PAPER
   c += alb*(uKey*.24 + uSky*.10)*thru*(1.-lit*seen);        // the lit room round a leaf in the air
@@ -240,5 +242,8 @@ void main(){
     c *= mix(vec3(1.), vec3(.93,.915,.89), exp(-d*1.5)); c *= mix(vec3(.70,.66,.60), vec3(1.), smoothstep(.0,.05,d)); }
 #endif
   if(f0>0.) c += specC*key*ggx(N,V,L,rough,f0) + specC*uSky*f0*ao*.5*pow(1.-max(dot(N,V),0.),2.);
+#ifdef TABLE
+  if(uNight > .5) c *= NIGHT_TABLE; // the table at night: near black, under the dark page (#1f1f1f); its grain still there
+#endif
   gl_FragColor = vec4(show(c),1.);
 }`
