@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { newReaderFirstPageFiles, readerWarmList, type WarmChunk } from '../scripts/readerWarmList'
+import { book3dWarmList, newReaderFirstPageFiles, readerWarmList, type WarmChunk } from '../scripts/readerWarmList'
 
 const chunk = (fileName: string, extra: Partial<WarmChunk> = {}): WarmChunk => ({ fileName, type: 'chunk', imports: [], dynamicImports: [], moduleIds: [], ...extra })
 
@@ -30,6 +30,11 @@ describe('the reader files the library warms (scripts/readerWarmList.ts)', () =>
       'assets/rows-L.js': chunk('assets/rows-L.js', { moduleIds: ['/app/src/lab/newReader/book3d/NrBook3dRows.tsx'] }),
     }
     expect(readerWarmList(with3d, html)).toEqual(readerWarmList(bundle, html))
+    // Those are a list of their own, for the devices that will show it (library_2/app.js warmBook3d): the 3D bundles, what
+    // only they import and their styles; nothing the other two lists already name.
+    const shared = { ...with3d, 'assets/attach-K.js': { ...with3d['assets/attach-K.js'], imports: ['assets/shared-E.js', 'assets/three-M.js'] }, 'assets/three-M.js': chunk('assets/three-M.js') }
+    expect(book3dWarmList(shared, html)).toEqual(['/assets/book3dStart-J.js', '/assets/rows-L.js', '/assets/attach-K.js', '/assets/attach-K.css', '/assets/three-M.js'])
+    expect(book3dWarmList(bundle, html)).toEqual([])
   })
   it('fails the build without the reader entry', () => {
     expect(() => readerWarmList({ 'lab/x.js': bundle['lab/x.js'] }, html)).toThrow(/no reader entry/)
