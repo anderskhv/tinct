@@ -1,5 +1,5 @@
 {
- "about": "Median minutes of each new-reader check step in verify (ci-shards.mjs packs the parts by these). Measured from the first attempts of 12 verify runs, 30-31 Dec 2026 (52766986580 to 52943236653). A step not listed counts defaultMinutes (the mean step takes 1.9). To refresh: the median of each step's minutes in recent verify runs (REST: actions/runs/<id>/jobs, the new-reader jobs' steps). Phone sheets on the keyboard: 2.7 scaled by its local run time after the Safari mode and own-PDF session were added (316 s against 167 s on the same build, 1 Jan 2027), until CI measures it. The long-note steps (part 15, 2 Jan 2027): estimated from local runs on a loaded machine, until CI measures them.",
+ "about": "Median minutes of each new-reader check step in verify (ci-shards.mjs packs the parts by these). Measured from the first attempts of 12 verify runs, 30-31 Dec 2026 (52766986580 to 52943236653). A step not listed counts defaultMinutes (the mean step takes 1.9). To refresh: the median of each step's minutes in recent verify runs (REST: actions/runs/<id>/jobs, the new-reader jobs' steps). Phone sheets on the keyboard: 2.7 scaled by its local run time after the Safari mode and own-PDF session were added (316 s against 167 s on the same build, 1 Jan 2027), until CI measures it. The long-note steps: 5.3 and 6.6 min in verify run 53212197879 (1 Jan 2027), kept here to the half minute. The big-Ask and Define pop-up steps (2 Jan 2027): estimated from the long-note steps, which run the same matrix, until CI measures them.",
  "defaultMinutes": 2,
  "minutes": {
   "Package check, every reference resolves": 0,
@@ -139,6 +139,10 @@
   "The 3D book's edge peels at the press, and a turned page lies still (fixed budgets, slow motion)": 9.7,
   "A long note opens as a page (Book 1280, 1440, 1920; 3D; Scroll; Compare; iPad; iPhone; Light and Dark; Chromium)": 8,
   "A long note opens as a page (Book 1280, 1440, 1920; 3D; Scroll; Compare; iPad; iPhone; Light and Dark; WebKit)": 9,
+  "A big Ask becomes a card (Book 1280, 1440, 1920; 3D; Scroll; Compare; iPad; iPhone; Light and Dark; Chromium)": 5,
+  "A big Ask becomes a card (Book 1280, 1440, 1920; 3D; Scroll; Compare; iPad; iPhone; Light and Dark; WebKit)": 6,
+  "Define is a pop-up in Scroll, kept once asked (Scroll 1280, 1440, 1920; 3D; iPad; Book; Light and Dark; Chromium)": 4,
+  "Define is a pop-up in Scroll, kept once asked (Scroll 1280, 1440, 1920; 3D; iPad; Book; Light and Dark; WebKit)": 5,
   "The 3D book's turn leaves the main thread alone (no long task, no page-sized texture in the air)": 8.5
  }
 }
