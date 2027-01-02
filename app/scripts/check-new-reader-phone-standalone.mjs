@@ -96,8 +96,7 @@ async function phoneContext(browser, engineName, phone, book, hex) {
     if (url.origin === origin) {
       // WebKit: env(safe-area-inset-*) written as the Home Screen app's insets, in every stylesheet and script.
       if (engineName === 'webkit' && phone.standalone && /\.(css|js)$/.test(url.pathname)) {
-        // A connection reset between the check and its own server is tried again (Playwright retries ECONNRESET only).
-        const response = await route.fetch({ maxRetries: 2 })
+        const response = await route.fetch()
         return route.fulfill({ response, body: (await response.text()).replace(ENV, (_, side) => { context.rewritten[side] = (context.rewritten[side] ?? 0) + 1; return `${inset(side)}px` }) })
       }
       return route.continue()
