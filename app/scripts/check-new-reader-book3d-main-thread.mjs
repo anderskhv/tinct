@@ -18,6 +18,11 @@
  * 7. The place. With the leaf in the air (the clock slowed, so it stays there): the book switcher opened, the page
  *    reloaded as the leaf lies, Scroll chosen, a chapter pressed in the contents, the page left (as when its tab is
  *    closed). Each time the place kept is the page the leaf went to, and the reader opens there again.
+ * 8. At rest after turns the page goes on answering (2 Jan 2027: the show-through's picture was read back from the
+ *    graphics card once the wait for the card had given up, half a minute after the turns, and the page stopped for 13
+ *    to 35 s; the speed check's first edge lift then missed its time). In a page of its own, drawn for real in
+ *    software: two turns, then 50 s at rest with the pointer lifting a page's edge every few seconds. A heartbeat
+ *    every 100 ms is never more than 5 s late. The watch is longer than the half minute the wait lasts.
  *
  * How it is measured. Headless Chromium draws WebGL in software, a second a frame: every draw call is dropped here
  * (the stage's own work for a frame is all still done), so what is timed is the main thread, as on a machine whose card
@@ -38,7 +43,7 @@
  *
  * Built dist served on 127.0.0.1; every other host stubbed.
  *
- *   npm run build && node scripts/check-new-reader-book3d-main-thread.mjs [--only place]
+ *   npm run build && node scripts/check-new-reader-book3d-main-thread.mjs [--only place|rest]
  */
 import { chromium } from '@playwright/test'
 import path from 'node:path'
@@ -58,7 +63,7 @@ const ok = (label, pass, detail) => { if (!pass) failed++; console.log(`${pass ?
 const LOAD_MAX = 0.5
 /** ms: a long task, as the browser names it; and how soon after the key the leaf is in the air. */
 const LONG = 50
-const ONLY_PLACE = process.argv.includes('--only') && process.argv[process.argv.indexOf('--only') + 1] === 'place'
+const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : '', ONLY_PLACE = ONLY === 'place', ONLY_REST = ONLY === 'rest'
 
 /** What the page records of itself: long tasks, what is sent to the card, the stage's size, its marks, what is pressed. */
 const RECORD = () => {
@@ -202,8 +207,8 @@ try {
   // The way the reader goes is forward: one turn by the old road, after which the spread ahead is printed.
   await page.keyboard.press('ArrowRight')
   await rested(1)
-  // --only place: the last part alone (the turns before it take most of the check's time).
-  if (!ONLY_PLACE) {
+  // --only place, --only rest: that part alone (the turns before it take most of the check's time).
+  if (!ONLY_PLACE && !ONLY_REST) {
 
   // ---- A key
   await turns('a key turn', 1, 'keydown', () => page.keyboard.press('ArrowRight'))
@@ -276,7 +281,7 @@ try {
   // is the page the leaf went to, as it was when the turn was made at the key. Only with the leaf going first: without,
   // the turn is made at the key, and the place with it, as the reader's own position checks assert.
   if (!LEAF_FIRST) console.log('     the place under a leaf gone first: not run, the leaf does not go first')
-  else {
+  else if (!ONLY_REST) {
     const URL3D = `${origin}/reader?book=bible&sharedReader=1&newReader=1&book3d=1&layout=desktop&view=two-page`
     const parts = at => at?.split(':').map(Number) ?? []
     const before = (a, b) => { const [ac, ap, aw] = parts(a), [bc, bp, bw] = parts(b); return ac < bc || (ac === bc && (ap < bp || (ap === bp && aw < bw))) }
@@ -364,6 +369,37 @@ try {
     await page.waitForTimeout(1000)
     await page.goto(URL3D); await open3d(page)
     ok('the page left with the leaf in the air: the place kept is the page it went to, and the reader opens there', at.told && flying(air) && air.place === at.A && await savedPlace() === at.B && await folioOf(page) === at.folioB, { air, place: await savedPlace(), folio: await folioOf(page), B: at.B, folioB: at.folioB })
+  }
+  // ---- 8. At rest after turns: the page goes on answering
+  if (!ONLY_PLACE) {
+    const REST_MS = 50_000, LATE_MS = 5000
+    const context = await readerContext(browser, origin, { init: { handoff: handoffAt('bible', 1, 0, 0), local: {} } })
+    await context.addInitScript(() => { sessionStorage.setItem('tinct:book3d-opened', 'bible') })
+    const page = await context.newPage()
+    page.on('pageerror', error => ok('at rest: no page error', false, error.message))
+    await page.goto(`${origin}/reader?book=bible&sharedReader=1&newReader=1&book3d=1&layout=desktop&view=two-page`)
+    await readerReady(page)
+    const stands = await page.waitForFunction(() => window.__book3d?.on === true, null, { timeout: 60000 }).then(() => true, () => false)
+    ok('at rest: the 3D book stands, drawn for real', stands)
+    if (stands) {
+      const lain = () => page.waitForFunction(() => !window.__book3d.stage.airborne && !document.querySelector('.nr-leaf-layer > *'), null, { timeout: 120000 }).catch(() => {})
+      await page.waitForTimeout(3000)
+      for (let i = 0; i < 2; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(1500); await lain() }
+      await page.evaluate(() => { const beat = window.__beat = { last: performance.now(), late: [], beats: 0 }; setInterval(() => { const now = performance.now(); beat.beats++; if (now - beat.last > 1000) beat.late.push([Math.round(beat.last), Math.round(now - beat.last)]); beat.last = now }, 100) })
+      const from = Date.now()
+      let lifts = 0
+      while (Date.now() - from < REST_MS) {
+        const edge = await page.evaluate(() => [window.__book3d.stage.seenAt(1, 1, 0), window.__book3d.stage.seenAt(1, 1, 1)])
+        await page.mouse.move((edge[0][0] + edge[1][0]) / 2 + 16, edge[0][1] + (edge[1][1] - edge[0][1]) * (lifts % 2 ? 0.5 : 0.12), { steps: 3 })
+        lifts++
+        await page.waitForTimeout(4000)
+        await page.mouse.move(720, 40); await page.waitForTimeout(2500)
+      }
+      const beat = await page.evaluate(() => { const b = window.__beat; return { beats: b.beats, late: b.late, now: Math.round(performance.now() - b.last) } })
+      const worst = Math.max(beat.now, 0, ...beat.late.map(([, ms]) => ms))
+      ok(`at rest after two turns, ${REST_MS / 1000} s with ${lifts} edge lifts: the page's heartbeat is never over ${LATE_MS / 1000} s late`, beat.beats > 50 && worst <= LATE_MS, { worstMs: worst, lateOver1s: beat.late, beats: beat.beats, watchedMs: Date.now() - from })
+    }
+    await context.close()
   }
 } catch (error) {
   ok('the check ran', false, String(error?.stack ?? error).slice(0, 600))

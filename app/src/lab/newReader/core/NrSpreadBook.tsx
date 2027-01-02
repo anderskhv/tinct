@@ -539,10 +539,11 @@ export function NrSpreadBook({ left, right, progress = 0, motion, through, front
         const rt = await loadPlateRuntime()
         plateRuntimeRef.current = rt
         const [plate] = await Promise.all([rt.loadBookPlate(drawBoard, wantsDeepFoot(root)), rt.loadPaperStock(root, dark)])
-        // Under the 3D book the plate's first picture waits until the book rests with every frame of it drawn: drawn
+        // Under the 3D book every picture of the plate waits until the book rests with every frame of it drawn: drawn
         // sooner, its canvas waited on the main thread for those frames (2 Jan 2027: one stall of 8 to 10 s about 5 s
-        // after opening, where drawing is slow; the 3D book lies over the plate all the while).
-        if (book3dUp() && !plateDrawn(book.dataset.nrPlate)) await book3dCaughtUp()
+        // after opening, and one of 29 to 37 s after turns, where drawing is slow; the 3D book lies over the plate all
+        // the while). Not caught up in half a minute: it is asked for again, not drawn.
+        if (book3dUp() && !await book3dCaughtUp()) { if (!cancelled) deferAfterTurn(1000); return }
         if (cancelled || dockAnimatingRef.current) return
         loadedPlateRef.current = plate
         printsRef.current ??= rt.attachShowThrough(book, () => throughRef.current, () => isDesktopPlateEligible(book))
