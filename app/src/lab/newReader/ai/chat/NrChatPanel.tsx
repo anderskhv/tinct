@@ -454,6 +454,12 @@ export function NrChatPanel(props: NrChatPanelProps) {
   useLayoutEffect(() => {
     if (!docked) return
     nrBookDockOpen()
+    // The 3D book: the pill the column hangs from is as wide as the column, and the column as the pill (book3d.css
+    // --nr-b3-chat). The pill's own width is told once, as it stands before it opens out (attach.ts tells it at a press on
+    // the bar; chat opened from the keyboard has had none).
+    const root = document.querySelector<HTMLElement>('.lab[data-nr-b3]')
+    const icons = root?.querySelector<HTMLElement>('.nr-header-icons')
+    if (root && icons && !root.style.getPropertyValue('--nr-b3-icons') && !root.querySelector('.nr-panel.is-desktop:not([data-panel="chat"])')) root.style.setProperty('--nr-b3-icons', `${icons.offsetWidth}px`)
     const layer = dockRef.current
     const parent = layer?.parentElement ?? null
     return () => {
@@ -502,13 +508,19 @@ export function NrChatPanel(props: NrChatPanelProps) {
   }
   if (place === 'dock') {
     const x = Math.max(0, size.width - NR_DOCK_WIDTH)
-    // Square full-height docked chat column (owner ruling, Anders, 14 Dec 2026): flush right, full height to window
-    // bottom, square corners (no curved join, ONLY for chat), minimal lines (top-bar hairline + left vertical border).
+    // The docked chat column, full height to the window's foot and flush right, hangs from the bar as the bar's menus do
+    // (Anders, 2 Jan 2027, superseding the square column of 14 Dec 2026): one surface with the bar, joined to it by the
+    // menus' 16px curve on its open side (core/NrPanelShell.tsx), with their shadow. The column stands under the menus
+    // and the bar (ai/chat/styles.css), so its joint is drawn over the bar's hairline by a strip of its own, which moves
+    // with it. In the 3D book it is the pill's own glass, come down from the pill's foot (book3d/book3d.css).
     return <div className="nr-panel-layer" data-nr-from="line" data-nr-chat-place="dock" ref={dockRef}>
       <div className="nr-panel is-desktop is-flush-right is-docked" data-testid="nr-panel" data-panel="chat" role="dialog" aria-label={t('menu.chat')}
         style={{ left: x, width: size.width - x }}>
         <div className="nr-panel-body">{body}</div>
       </div>
+      {x > 0.5 && <div className="nr-chat-dock-joint" data-testid="nr-chat-dock-joint" aria-hidden="true" style={{ left: x, width: size.width - x }}>
+        <span className="nr-panel-join is-left" data-testid="nr-panel-join" />
+      </div>}
     </div>
   }
   const height = empty ? undefined : Math.max(240, size.height - 56 - NR_CHAT_FOOT)

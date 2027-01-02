@@ -374,16 +374,32 @@
 [data-new-reader="1"] .lab[data-nr-chat-dock] :is(.lab-bottom-chrome, .lab-page-turn, .nr-foot) { pointer-events: none; }
 [data-new-reader="1"] .lab[data-nr-chat-dock] .lab-bottom-chrome :is(button, a, [role="button"]) { pointer-events: auto; }
 
-/* The docked chat column (owner ruling, Anders, 14 Dec 2026: full height to window bottom, square corners ONLY for
-   chat, minimal lines — single top-bar hairline + left vertical border, no curved join, × only). */
+/* The docked chat column: full height to the window's foot, flush right, × only (owner ruling, 14 Dec 2026), hung from
+   the bar as its menus are (Anders, 2 Jan 2027): their left side's hairline, their shadow on the page, cut at the bar. */
 [data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-panel[data-panel="chat"] {
   top: var(--nr-header-h);
   bottom: 0;
   border-radius: 0;
   border-width: 0 0 0 1px;
-  box-shadow: none;
+  box-shadow: var(--nr-bar-shadow);
+  clip-path: inset(0 -140px 0 -140px);
   animation: nr-chat-dock-in var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1) both;
 }
+/* Its joint with the bar, as a menu's (core/styles.css "The desktop panel shell"): over the bar's hairline, a strip of the
+   bar's surface as wide as the column, and the menus' 16px curve at its open side, the hairline drawn along it. The
+   column stands under the bar (it must stay under the menus), so the strip stands over the bar, and moves with the column. */
+[data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-chat-dock-joint {
+  position: fixed;
+  top: calc(var(--nr-header-h) - 1px);
+  height: 1px;
+  z-index: 60;
+  background: var(--nr-bar);
+  pointer-events: none;
+  animation: nr-chat-dock-in var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1) both;
+}
+[data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"][data-leaving] > .nr-chat-dock-joint { animation: nr-chat-dock-out var(--nr-dock-ms, 500ms) cubic-bezier(.22, .8, .24, 1) both; }
+/* Where a menu's join stands: inside the panel's 1px side, so the curve's hairline runs on into that side. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-chat-dock-joint > .nr-panel-join.is-left { top: 0; left: -15px; }
 /* The bar's menus (edition, audio, Appearance, the t) open over the docked column, never under it (owner feedback
    18 Dec 2026: "when chat is open you can't see appearance and other menus.. they should come on top of chat"): the
    column stands under the menus' catcher (39) and the menus (61); it stood at 61 too and, later in the page, over them. */
@@ -406,7 +422,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   [data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-panel[data-panel="chat"],
-  [data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"][data-leaving] > .nr-panel[data-panel="chat"] { animation-duration: 1ms; }
+  [data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"][data-leaving] > .nr-panel[data-panel="chat"],
+  [data-new-reader="1"] .nr-panel-layer[data-nr-chat-place="dock"] > .nr-chat-dock-joint { animation-duration: 1ms; }
   [data-new-reader="1"] .lab[data-new-reader="1"][data-nr-layout="spread"]:is([data-nr-chat-dock], :has(.nr-panel-layer[data-nr-chat-place="dock"])) .nr-header.is-desktop { transition: none; }
 }
 
