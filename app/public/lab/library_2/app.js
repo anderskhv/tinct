@@ -629,6 +629,13 @@ async function book3dShows(){if(!newReaderOn())return false;try{return book3dKno
 // Its code and pictures are fetched ahead only here, where it will be shown (lab/book3d-warm.json: verify-bundle keeps
 // them out of what every reader fetches ahead).
 let stageDownload, preparedStage, warmingStage=false;
+const stageFiles=[];
+function preloadStageFile(doc,url){
+ const link=doc.createElement('link');
+ if(url.endsWith('.js'))link.rel='modulepreload';else{link.rel='preload';link.as='style';}
+ link.crossOrigin='';if(doc===document)link.fetchPriority='low';link.href=url;doc.head.append(link);
+}
+function preloadStage(doc){for(const url of stageFiles)preloadStageFile(doc,url);}
 function warmBook3d(){
  if(warmingStage||preparedStage||leaving||reduced.matches)return;
  const net=navigator.connection;if(net&&(net.saveData||/(^|-)2g$/.test(net.effectiveType||'')))return;
@@ -638,9 +645,8 @@ function warmBook3d(){
  stageDownload??=fetch('/lab/book3d-warm.json').then(res=>res.json()).then(list=>{
   for(const url of list.files){
    if(!/^\/assets\/[\w.-]+\.(js|css)$/.test(url))continue;
-   const link=document.createElement('link');
-   if(url.endsWith('.js'))link.rel='modulepreload';else{link.rel='preload';link.as='style';}
-   link.crossOrigin='';link.fetchPriority='low';link.href=url;document.head.append(link);
+   if(!stageFiles.includes(url))stageFiles.push(url);
+   preloadStageFile(document,url);
   }
   if(!/^\/assets\/prepareBook3d-[\w-]+\.js$/.test(list.prepare))throw Error('Missing 3D stage');
   return import(list.prepare);
@@ -676,7 +682,7 @@ async function openBook3dFrame(book,canvas,href){
   const gx=Math.max(4,r.w*.045),m=Math.max(6,Math.min(r.w,r.h)*.085),aw=r.w/r.h;let ph=r.h-m*2.25,pw=ph*aw;if(pw>r.w-gx-2*m){pw=r.w-gx-2*m;ph=pw/aw;}
   return {left:r.x+gx+(r.w-gx-pw)/2,top:r.y+(r.h-ph)/2-m*.14,width:pw,height:ph};};
  readerHost=hostReader(book3dHref(href,!!activation?.book3dForced()),{
-  book3d:{bookId:book.id,rect,takeStage,art:openArt.get(book.id)||textures.get(book.id),leather:binding?.grain},
+  book3d:{bookId:book.id,rect,takeStage,preloadStage,art:openArt.get(book.id)||textures.get(book.id),leather:binding?.grain},
   shown(){dropTap();},
   closed(){readerHost=null;$('read-featured').removeAttribute('aria-busy');dropTap();canvas.style.visibility='';newOpening=null;openingReader=false;leaving=false;document.body.classList.remove('leaving');holdScene(false);
    // As after a return from the back/forward cache: the shelves read the place just saved.

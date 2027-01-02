@@ -22,11 +22,16 @@ export interface ReaderFrameHost {
    * settles once it is.
    */
   book3d?: {
+    preloadStage?(doc: Document): void
     art?: HTMLImageElement | ImageBitmap
     leather?: CanvasImageSource
     takeStage?: ReturnType<typeof prepare>['take']
     bookId: string
-    rect(): { left: number; top: number; width: number; height: number } | null; lies(): void; gone(): void; seen(): Promise<void> }
+    rect(): { left: number; top: number; width: number; height: number } | null
+    lies(): void
+    gone(): void
+    seen(): Promise<void>
+  }
   /** The book the frame was opened with, for a frame that loads again (firstVisitHistory.ts). */
   opening?: OpeningEntry & { intent?: ReaderHandoffIntent }
 }

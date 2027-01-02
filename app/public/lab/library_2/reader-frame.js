@@ -95,7 +95,7 @@ export function hostReader(href, { shown, closed, book3d = null }) {
     ...(book3d ? { book3d: {
       bookId: book3d.bookId,
       rect: () => { try { return book3d.rect(); } catch { return null; } },
-      art: book3d.art, leather: book3d.leather, takeStage: book3d.takeStage,
+      preloadStage: book3d.preloadStage, art: book3d.art, leather: book3d.leather, takeStage: book3d.takeStage,
       lies() { lies = true; }, gone() { flat = true; },
       seen: (told => () => told)(new Promise(done => { seen = done; })),
     } } : {}),

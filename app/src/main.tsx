@@ -38,7 +38,7 @@ import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnable
 import { FREE_MODE } from './lab/freeMode/freeMode'
 import { installReaderFrame, libraryHost, pageLocation } from './lab/readerFrame'
 import { applyNewReaderFromUrl, newReaderEnabled } from './lab/newReader/newReaderFlag'
-import { book3dGivesUp, book3dOn, book3dWaits } from './lab/book3dSeam'
+import { book3dGivesUp, book3dOn } from './lab/book3dSeam'
 import { countHandledFailure, loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
 installStaleChunkRecovery(window, readerRecoveryCount)
 // Before anything reads or writes the address (lab/readerFrame.ts).
@@ -90,13 +90,12 @@ if (newReader && book3dOn()) {
     document.documentElement.dataset.book3d = ''
     // Missing after a release, it may also come as nothing (staleChunkRecovery.ts): the reader goes on without, and is not loaded again.
     const without = () => { countHandledFailure(); book3dGivesUp() }
-    // The library has already chosen a desktop Book opening. Start the large
-    // chunk alongside the reader, without a nested import round trip.
     if (host?.book3d) {
-      book3dWaits()
       window.addEventListener('nr-book3d-cancel', book3dGivesUp, { once: true })
-      void import('./lab/newReader/book3d/attach').then(file => { if (!file) without() }, without)
-    } else void import('./lab/newReader/book3d/book3dStart').then(file => { if (!file) without() }, without)
+      // Each frame has its own module map. Parse the warmed chunks alongside the reader.
+      host.book3d.preloadStage?.(document)
+    }
+    void import('./lab/newReader/book3d/book3dStart').then(file => { if (!file) without() }, without)
   }
 }
 // The head script marks <html> before the first paint; the native app has no head script.
