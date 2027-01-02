@@ -59,7 +59,16 @@ const SPACES = 'letterSpacing' in CanvasRenderingContext2D.prototype, CAPS = 'fo
  * Paints what stands under `roots` on the page `box` at `k` device pixels to the pixel. `late`: a drawing came in after.
  * Returns how many drawings were not there yet (they come with `late`).
  */
-export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], box: PageBox, k: number, { night, ground, late, signs = [] }: { night: boolean; ground: string; late: () => void; signs?: readonly Sign[] }): number {
+/** The words the voice has a hand on: read, being read, or still to come. */
+const TRAIL = '.lab-hearing-word:is(.is-spoken, .is-current, .is-upcoming, .is-line)'
+/** The word the voice is at: the reader does not show it under the 3D book (book3d.css), which washes it on the page itself. */
+const SPOKEN = '[data-testid="nr-audio-word"]'
+/**
+ * `ink`: the page's own ink. The words the voice has a hand on are printed in it, not in the voice's trail or a colour
+ * still fading into the next. (It was a rule for a page being printed, on the reader's root: switching it on and off
+ * had the browser work out every element's style again, twice a print, 50 to 80 ms.)
+ */
+export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], box: PageBox, k: number, { night, ground, late, signs = [], ink }: { night: boolean; ground: string; late: () => void; signs?: readonly Sign[]; ink?: string }): number {
   missing = 0
   canvas.width = Math.round(box.width * k); canvas.height = Math.round(box.height * k)
   const x = canvas.getContext('2d', { alpha: false })!
@@ -67,6 +76,13 @@ export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], 
   x.fillStyle = night ? ground : '#fff'; x.fillRect(0, 0, box.width, box.height)
   x.textBaseline = 'alphabetic'
   const metrics = new Map<string, [number, number]>()
+  const trailed = !!ink && roots.some(root => root.matches(TRAIL) || !!root.querySelector(TRAIL))
+  /** The colour a word is printed in: its own, or the page's ink where it has the voice's. */
+  const inkOf = (el: Element | null, style: CSSStyleDeclaration) => {
+    if (!trailed || !el) return style.color
+    const word = el.closest(TRAIL)
+    return word && (word === el || getComputedStyle(word).color === style.color) ? ink! : style.color
+  }
 
   const marks = (el: Element) => {
     for (const layer of el.querySelectorAll<HTMLElement>('.lab-highlight-stroke, .lab-highlight-fill, .lab-highlight-seam')) {
@@ -112,7 +128,8 @@ export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], 
     const data = node.data
     if (!data.trim()) return
     let face = faceOf(style)
-    x.fillStyle = style.color; x.globalAlpha = alpha
+    const colour = inkOf(node.parentElement, style)
+    x.fillStyle = colour; x.globalAlpha = alpha
     const shown = (s: string) => { const t = s.replace(/\u00ad/g, ''); if (style.fontVariantCaps === 'all-small-caps' && !CAPS) return t.toLowerCase(); return style.textTransform === 'uppercase' ? t.toUpperCase() : style.textTransform === 'lowercase' ? t.toLowerCase() : t }
     // A chapter's drawn initial is styled by ::first-letter alone.
     const block = node.parentElement!.closest('p, h1, h2, h3, div'), first = block && /drop|initial|first/.test(block.className) ? getComputedStyle(block, '::first-letter') : null
@@ -123,8 +140,8 @@ export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], 
       const lead = data.search(/\S/), end = lead + (data.slice(lead).match(/^[\p{P}]*\p{L}/u)?.[0].length ?? 1)
       range.setStart(node, lead); range.setEnd(node, end)
       const at = range.getBoundingClientRect(), f = faceOf(initial)
-      x.fillStyle = initial.color; put(shown(data.slice(lead, end)), at, f)
-      face = faceOf(style); x.fillStyle = style.color; skip = end
+      x.fillStyle = initial.color === style.color ? colour : initial.color; put(shown(data.slice(lead, end)), at, f)
+      face = faceOf(style); x.fillStyle = colour; skip = end
     }
     for (const m of data.matchAll(/\S+/g)) {
       let s = m.index!, e = s + m[0].length
@@ -171,7 +188,7 @@ export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], 
       try { x.drawImage(style.filter.includes('invert') ? inverted(el, at.width * k, at.height * k) : el, at.left - box.left, at.top - box.top, at.width, at.height) } catch { /* not loaded */ }
       return
     }
-    const mine = alpha * Number(style.opacity)
+    const mine = alpha * (el.matches(SPOKEN) ? 1 : Number(style.opacity))
     if (mine < .01) return
     // The title page's choices are boxes with a ground and an edge; its engraving is a mask over a tone.
     if (el.closest('.nr-front-title')) {
@@ -212,7 +229,7 @@ export function paintPage(canvas: HTMLCanvasElement, roots: readonly Element[], 
       let after = getComputedStyle(el, '::after').content.match(/^"(.+)"$/)?.[1]
       // A planned break's soft hyphen is seen only where the line does break there.
       if (after === '\u00ad') { const next = el.nextSibling; if (next) range.selectNodeContents(next); const then = next ? range.getClientRects()[0] : null; after = then && last && then.top > last.top + 4 ? '-' : undefined }
-      if (after && last) { const face = faceOf(style), wide = x.measureText(after).width; x.fillStyle = style.color; x.globalAlpha = mine; put(after, new DOMRect(last.right - wide, last.top, wide, last.height), face) }
+      if (after && last) { const face = faceOf(style), wide = x.measureText(after).width; x.fillStyle = inkOf(el, style); x.globalAlpha = mine; put(after, new DOMRect(last.right - wide, last.top, wide, last.height), face) }
     }
   }
   for (const root of roots) marks(root)
