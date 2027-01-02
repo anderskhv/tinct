@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const navigation = vi.hoisted(() => vi.fn())
 vi.mock('./lab/labAuthCompletion', async () => ({
@@ -42,6 +42,20 @@ async function flush() {
 /** The Worker's Google switch is off unless a test turns it on (lab/googleSignIn.ts). */
 const switchedOff = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ clientId: null }) } as unknown as Response)
 const workerFetch = vi.fn((_url: string, _init?: RequestInit): Promise<Response> => switchedOff())
+
+/**
+ * The sign-in page's module and all it imports are read and transformed once, here, and not inside the first test that
+ * imports them: on a loaded machine that alone took longer than a test's 5 s (1 to 2 Jan 2027: "is not ready until the
+ * e-ink stylesheet has loaded" timed out in 3 of 10 runs at load 30, in 22 of 50 at load 13 to 64). A test then measures
+ * only itself. The hook's own limit is the time that one reading may take on such a machine, not a test's: every test
+ * keeps the default. `beforeEach` gives each test the module anew (resetModules) and clears what this run left.
+ */
+const WARM_UP_MS = 120_000
+beforeAll(async () => {
+  vi.stubGlobal('fetch', workerFetch)
+  mountSignInShell()
+  try { await import('./labSignIn'); await flush() } finally { document.body.innerHTML = ''; document.documentElement.removeAttribute('data-sign-in-busy'); vi.unstubAllGlobals(); localStorage.clear(); sessionStorage.clear(); history.replaceState(null, '', '/') }
+}, WARM_UP_MS)
 
 beforeEach(() => {
   vi.stubGlobal('fetch', workerFetch)
