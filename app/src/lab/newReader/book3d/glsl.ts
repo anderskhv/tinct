@@ -1,10 +1,52 @@
 // One set of light for everything drawn: a soft room, and one real lamp or window with size, whose shadows are sharp
 // where things touch and soften with distance.
+/**
+ * A leaf's edge taken up under the pointer (item 5, "paper, not board"): only the paper near where the pointer is comes
+ * up, most at the edge, less into the page and away along it, and none at the far corner. uPress: the height up the
+ * page the pointer is at (cm from the middle), how far it is up (0…1), where the paper further along the edge has got
+ * to (it follows a little later), and the share of the page's width from the fold where the lift begins. uLeaf.z: the
+ * page's width in cm. The paper does not stretch: what comes up is drawn in toward the fold by as much.
+ */
+export const PRESS = /* glsl */ `
+uniform vec4 uPress; uniform vec4 uLeaf;
+#define PRESS_UP 1.05
+#define PRESS_WIDE 4.4
+// the lift at s (share of the width from the fold) and y (cm up from the middle), and its slope across and up
+vec3 pressAt(float s, float y){
+  if(abs(uPress.y) < 1e-4) return vec3(0.);
+  float L = max(.5, (1.-uPress.w)*uLeaf.z), a = clamp((s-uPress.w)/(1.-uPress.w), 0., 1.);
+  float c = mix(uPress.x, uPress.z, smoothstep(1., 7., abs(y-uPress.x))), q = (y-c)/PRESS_WIDE, g = exp(-q*q);
+  float k = abs(uPress.y), A = PRESS_UP*k*g;
+  return vec3(A*a*a, A*2.*a/L, -PRESS_UP*k*a*a*g*2.*q/PRESS_WIDE);
+}
+// the point and its normal, the paper taken up: off the page it lies on (the way it turns: the leaf's front for a leaf
+// going forward, its back for one coming back, the sign of uPress.y), and in toward the fold by what that used of its length
+void pressed(inout vec3 P, inout vec3 N, vec2 st){
+  vec3 h = pressAt(st.x, P.y); if(h.x <= 0.) return;
+  float w = sign(uPress.y); vec3 T = normalize(cross(vec3(0.,1.,0.), N) + 1e-5), Y = vec3(0.,1.,0.);
+  float L = max(.5, (1.-uPress.w)*uLeaf.z), a = clamp((st.x-uPress.w)/(1.-uPress.w), 0., 1.);
+  P += w*N*h.x - T*(h.y*h.y*L*a/6.);
+  N = normalize(N - w*(T*h.y + Y*h.z));
+}`
+
 export const VERT = /* glsl */ `
 attribute float aO;
 varying vec3 vP; varying vec3 vN; varying vec2 vU; varying float vO; varying vec3 vB;
-void main(){ vec4 w = modelMatrix * vec4(position,1.); vP = w.xyz; vN = mat3(modelMatrix) * normal; vU = uv; vO = aO; vB = position;
+#ifdef PAPER
+${PRESS}
+#endif
+void main(){ vec3 p = position, n = normal;
+#ifdef PAPER
+  pressed(p, n, uv);
+#endif
+  vec4 w = modelMatrix * vec4(p,1.); vP = w.xyz; vN = mat3(modelMatrix) * n; vU = uv; vO = aO; vB = p;
   gl_Position = projectionMatrix * viewMatrix * w; }`
+
+/** What the lamp sees: depth only, a leaf's lifted edge included, so its shadow lifts with it. */
+export const DEPTH_VERT = /* glsl */ `
+${PRESS}
+void main(){ vec3 p = position, n = normal; pressed(p, n, uv); gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(p,1.); }`
+export const DEPTH_FRAG = /* glsl */ `void main(){ gl_FragColor = vec4(1.); }`
 
 export const FRAG = /* glsl */ `
 precision highp float;

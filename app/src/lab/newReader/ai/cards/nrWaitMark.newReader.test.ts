@@ -68,6 +68,22 @@ describe('the wait shown on what was pressed', () => {
     } finally { end('off') }
   })
 
+  it('goes round a pressed word’s wash exactly: its box, no padding, its corners (owner video, 1 Jan 2027)', () => {
+    const end = nrWaitBegin({ control: null, line: () => ({ left: 200, top: 305, right: 286, bottom: 328, radius: 0 }), preparing: 'Preparing', ready: 'Ready', onAgain: null })
+    try {
+      const trace = root.querySelector<HTMLElement>('.nr-wait-u.is-trace')!
+      expect([trace.style.left, trace.style.top, trace.style.width, trace.style.height]).toEqual(['200px', '305px', '86px', '23px'])
+      expect(trace.querySelector('rect')?.getAttribute('rx')).toBe('0')
+    } finally { end('off') }
+    // Without a wash, the word's own box, cleared by 2 px at each end, with round corners as before.
+    const word = nrWaitBegin({ control: null, line: () => ({ left: 200, top: 300, right: 286, bottom: 329 }), preparing: 'Preparing', ready: 'Ready', onAgain: null })
+    try {
+      const trace = root.querySelector<HTMLElement>('.nr-wait-u.is-trace')!
+      expect([trace.style.left, trace.style.width]).toEqual(['198px', '90px'])
+      expect(trace.querySelector('rect')?.getAttribute('rx')).toBe('6')
+    } finally { word('off') }
+  })
+
   it('says nothing more when the answer is called off, and ends once', () => {
     const end = nrWaitBegin({ control: explain, preparing: 'Preparing the answer', ready: 'The answer is ready', onAgain: null })
     end('off')

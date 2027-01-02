@@ -115,7 +115,12 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
     fx.style.transformOrigin = '0 0'
     fx.style.scale = w === G.W && h === G.H ? '' : `${w / G.W} ${h / G.H}`
   })
-  if (fit) fit.observe(block)
+  // The watch starts in the next frame, never here. This runs after awaits whose promises the browser settles itself
+  // (a decoded picture): WebKit can run it in the middle of delivering other observers' notifications, and a block put
+  // under watch there, no deeper than the elements just reported, is "undelivered": the page error "ResizeObserver loop
+  // completed with undelivered notifications" (1 Jan 2027: Frankenstein's letters, about 1 desktop opening in 25, where
+  // the address lines' observer reports in most frames). A frame callback is never inside that delivery.
+  const watch = fit ? requestAnimationFrame(() => fit.observe(block)) : 0
   const board = new LeafView({ G, w: lw, h: lh, top: -G.ov.t, n: 24, castShadow: false, front: imageFace(front, lw, lh), back: imageFace(inside, lw, lh), parent: fx })
   board.root.classList.add('board')
   const paste = imageFace(inside, lw, lh); paste.classList.add('pastedown'); paste.style.cssText += `;left:${G.mid - lw}px;top:${-G.ov.t}px`
@@ -164,6 +169,7 @@ export async function mountBookOpening(o: BookOpeningOptions): Promise<BookOpeni
     rest: () => frame(OPEN_REST),
     dispose: () => {
       stopInk?.()
+      cancelAnimationFrame(watch)
       if (fit) fit.disconnect()
       fx.remove()
       for (const u of [left.url, right.url, inside]) if (u.startsWith('blob:')) URL.revokeObjectURL(u)

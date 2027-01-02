@@ -1470,6 +1470,16 @@ export function labLongPressMs(touchScroll: boolean): number {
 }
 
 /**
+ * How many frames a press that is due waits before it takes the word, so that a move the finger made in time is heard
+ * first (LabPassage). One frame costs the reader nothing: the selection could not be painted sooner. A timer that came
+ * late says the page was busy, and what piled up behind the long task is handed over in no fixed order: one frame more.
+ */
+export const LAB_PRESS_LATE_MS = 16
+export function labPressFramesToWait(timerLateMs: number): number {
+  return timerLateMs > LAB_PRESS_LATE_MS ? 2 : 1
+}
+
+/**
  * Whether the passage cancels a native touch event (which stops the browser
  * panning and its own long-press selection).
  *

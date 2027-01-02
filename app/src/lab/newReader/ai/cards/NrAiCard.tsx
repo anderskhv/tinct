@@ -267,7 +267,17 @@ export function NrAiCard({ answerSheet = false, kind, placement: surface, label,
         // Pressed again before the card stands, the answer is called off; a standing card is closed as ever.
         onAgain: standing ? null : () => close.current(),
         // A word pressed in the text (Define): the stroke follows the word itself.
-        line: kind === 'define' && !standing ? () => { const lines = anchorRef.current?.lines?.(); return lines && Math.abs(lines.first.top - lines.last.top) < 4 ? { left: lines.first.left, right: lines.last.right, top: lines.first.top + trim, bottom: lines.last.bottom } : null } : undefined,
+        // Where the passage's wash lies under the word, the stroke goes round the wash itself: the same top, foot and
+        // corners (Anders, 1 Jan 2027: the ring stood taller than the highlight, the word's box being the font's).
+        line: kind === 'define' && !standing ? () => {
+          const lines = anchorRef.current?.lines?.()
+          if (!lines || Math.abs(lines.first.top - lines.last.top) >= 4) return null
+          const wash = [...anchorRef.current?.element()?.closest('.lab-hearing-line')?.querySelectorAll<HTMLElement>(':scope > .lab-card-passage-line') ?? []]
+            .map(el => ({ el, r: el.getBoundingClientRect() }))
+            .find(({ r }) => r.height > 2 && Math.abs(r.bottom - lines.first.bottom) < 6 && r.left < lines.last.right && r.right > lines.first.left)
+          if (wash) return { left: wash.r.left, right: wash.r.right, top: wash.r.top, bottom: wash.r.bottom, radius: parseFloat(getComputedStyle(wash.el).borderTopLeftRadius) || 0 }
+          return { left: lines.first.left, right: lines.last.right, top: lines.first.top + trim, bottom: lines.last.bottom }
+        } : undefined,
       })
     }, 90)
     return () => { window.clearTimeout(timer); end?.(markingRef.current ? 'off' : 'ready') }

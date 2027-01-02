@@ -7,10 +7,10 @@
  */
 import {
   BufferAttribute, BufferGeometry, Color, CylinderGeometry, DataTexture, DepthTexture, DoubleSide, DynamicDrawUsage, ExtrudeGeometry, BackSide, CanvasTexture, FrontSide, LinearMipmapLinearFilter, LinearSRGBColorSpace,
-  Matrix3, Matrix4, Mesh, MeshBasicMaterial, NearestFilter, PerspectiveCamera, PlaneGeometry, RepeatWrapping, Scene, ShaderMaterial, Shape, Sphere, Texture, TextureLoader,
+  Matrix3, Matrix4, Mesh, NearestFilter, PerspectiveCamera, PlaneGeometry, RepeatWrapping, Scene, ShaderMaterial, Shape, Sphere, Texture, TextureLoader,
   SRGBColorSpace, UnsignedIntType, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer, type IUniform, type Side,
 } from 'three'
-import { FRAG, VERT } from './glsl'
+import { DEPTH_FRAG, DEPTH_VERT, FRAG, VERT } from './glsl'
 import { paperSheet } from './paper'
 import { LAY, NS, S, Section, USUAL, openSky, type Line } from './shape'
 // Not imports: a picture the reader imports as well would become a file of its own for every reader.
@@ -27,13 +27,18 @@ const REST = 3
 /** Degrees: below 0 you look from the left, above from the right. */
 export const TURN = [-22, 22] as const
 export const MAX_ZOOM = 4
-/** How much of its turn a leaf makes when the pointer comes to its edge. */
-const LIFT = 0.02
+/**
+ * Where a page's edge comes up under the pointer: the share of its width from the fold where the paper begins to rise
+ * (glsl.ts, PRESS). The whole leaf once turned by 2% of its turn here, as a board would (item 5, 1 Jan 2027).
+ */
+const LIFT_FROM = 0.7
 
 export interface Box { left: number; top: number; right: number; bottom: number }
 /** A leaf on its way. `share`: 0…1 of its turn, asked for every frame; null once nobody holds it any more. */
 export interface Flight { front: Texture; back: Texture; forward: boolean; skew: number; share: () => { p: number; held: boolean } | 'over' | 'back' | null; /** Whether it ends turned over: a leaf let go may be on its way back. */ ends: () => boolean; landed: (over: boolean) => void; /** What the voice has said of the page it is taken from. */ voice?: Record<string, number | Vector4> }
-interface Leaf extends Flight { from: number; t: number; lead: number; lv: number; free: number | null; p: number; pace: number }
+/** A leaf's edge as the pointer had taken it up: it is let down over the first part of the turn, as the turn takes over. */
+interface Press { y: number; far: number; v: number }
+interface Leaf extends Flight { from: number; t: number; lead: number; lv: number; free: number | null; p: number; pace: number; press: Press | null }
 
 interface Lit { lamp: number[]; key: number[]; sky: number[]; size: number; pane: number; fall: number }
 const LIGHTS: Record<Light, Lit & { span: number }> = {
@@ -49,8 +54,12 @@ const FOV = 25, TANF = Math.tan((FOV * Math.PI) / 360)
 /** The page's height, in the book's own cm. */
 const H = 22
 const BOARD = 0.24, RIM = 0.2, JOINT = 0.55, LAPTOP_PAGE = 700
-const VS = [0, 0.05, 0.16, 0.5, 0.84, 0.95, 1], VL = [0, 0.1, 0.24, 0.4, 0.5, 0.6, 0.76, 0.9, 1]
+const VS = [0, 0.05, 0.16, 0.5, 0.84, 0.95, 1]
+/** A leaf's rows up the page: close enough that an edge taken up under the pointer bends smoothly (glsl.ts, PRESS). */
+const VL = Array.from({ length: 21 }, (_, r) => r / 20), MID = VL.indexOf(0.5)
 const AIRBORNE = 4
+/** Safari (WebKit): the drawing buffer keeps one size while the book moves. */
+const STEADY = typeof navigator !== 'undefined' && /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent)
 
 export type Stage = ReturnType<typeof createStage>
 
@@ -69,7 +78,9 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   const SH = Math.min(gl.capabilities.maxTextureSize, 2048)
   const shadow = new WebGLRenderTarget(SH, SH, { depthTexture: new DepthTexture(SH, SH, UnsignedIntType) })
   shadow.depthTexture!.minFilter = shadow.depthTexture!.magFilter = NearestFilter
-  const depthOnly = new MeshBasicMaterial({ side: DoubleSide, colorWrite: false })
+  // What the lamp sees: a leaf's lifted edge lifts its shadow too (each paper's own uPress, set as it is drawn).
+  const depthOnly = new ShaderMaterial({ vertexShader: DEPTH_VERT, fragmentShader: DEPTH_FRAG, side: DoubleSide, colorWrite: false, uniforms: { uPress: { value: new Vector4() }, uLeaf: { value: new Vector4(0, 0, 18, 22) } } })
+  const unpressed = new Vector4()
   const u = <T>(value: T): IUniform<T> => ({ value })
   const white = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true
   const loader = new TextureLoader()
@@ -94,7 +105,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     uBook: u(new Vector3()), uMid: u({ x: 0, y: 0 }), uPitch: u(0), uTable: u(0), uNight: u(0), uWash: u(new Vector4(1, 1, 1, 0)),
   }
   const mat = (kind: string, own: Record<string, IUniform> = {}, side: Side = FrontSide) => new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { [kind]: 1 }, side,
-    uniforms: { ...share, uMap: u(white), uWas: u(white), uFade: u(0), uBack: u(white), uTableA: u(new Vector3(1, 1, 1)), uThrough: u(0), uCoil: u(0), uSaid: u(0), uRead: u(new Vector4()), uFrom: u(new Vector4()), uWordA: u(new Vector4()), uWordB: u(new Vector4()), uRecto: u(1), uFlip: u(0), uLeaf: u(new Vector4()), ...own } })
+    uniforms: { ...share, uMap: u(white), uWas: u(white), uFade: u(0), uBack: u(white), uTableA: u(new Vector3(1, 1, 1)), uThrough: u(0), uCoil: u(0), uSaid: u(0), uRead: u(new Vector4()), uFrom: u(new Vector4()), uWordA: u(new Vector4()), uWordB: u(new Vector4()), uRecto: u(1), uFlip: u(0), uLeaf: u(new Vector4()), uPress: u(new Vector4()), ...own } })
 
   // ---- Geometry that follows the section
   function grid(a: number, b: number, flip = false) {
@@ -104,7 +115,11 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     g.setIndex(idx); g.boundingSphere = new Sphere(new Vector3(), 80)
     return g
   }
-  const mesh = (g: BufferGeometry, m: ShaderMaterial) => { const o = new Mesh(g, m); o.frustumCulled = false; scene.add(o); return o }
+  const mesh = (g: BufferGeometry, m: ShaderMaterial) => {
+    const o = new Mesh(g, m); o.frustumCulled = false; scene.add(o)
+    o.onBeforeRender = () => { if (scene.overrideMaterial !== depthOnly) return; const own = (o.material as ShaderMaterial).uniforms; depthOnly.uniforms.uPress.value.copy(own.uPress?.value ?? unpressed); depthOnly.uniforms.uLeaf.value.copy(own.uLeaf?.value ?? unpressed); depthOnly.uniformsNeedUpdate = true }
+    return o
+  }
   const pages = [0, 1].map(sd => mesh(grid(NS, VS.length, !sd), mat('PAPER', { uRecto: u(sd) })))
   const edgeM = mat('EDGE', {}, DoubleSide), leather = mat('LEATHER', { uGrain: u(grainOf(leatherGrain, 128)) }, DoubleSide)
   // A face seen exactly side-on can poke through the page above it: these always give way.
@@ -156,7 +171,8 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   /** near: 0 the shut book is seen from as far off, and as far aside, as its cover stood on the shelf … 1 from the reader's place. */
   let far = { z: 1, x: 0, y: 0, X: 0, Y: 0 }
   const now = { pitch: 0, yaw: 0, read: 0.5, zoom: 1, ox: 0, oy: 0, side: 0, dim: 1 }, goal = { ...now }
-  const edge = { v: 0, to: 0, side: 1, skew: 0, y: 0 } // the page the pointer has come to the edge of
+  /** The page the pointer has come to the edge of: how far up it is (v), the height it is at (skew: where the lift is, y: where the pointer is), and far: where the paper further along has got to. */
+  const edge = { v: 0, to: 0, side: 1, skew: 0, y: 0, far: 0 }
   let long: Box | null = null, cutAs = '', longKey = '', furling = false
   let light: Light = 'window', from = structured('window'), to = from, passing = 1, cur = from
   function structured(k: Light): Lit { const l = LIGHTS[k]; return { lamp: [...l.lamp], key: [...l.key], sky: [...l.sky], size: l.size, pane: l.pane, fall: l.fall } }
@@ -171,11 +187,15 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
 
   // ---- The section made into triangles
   /** The leaves off the page: those turning, or the one whose edge is up. */
-  function aloft(): (Pick<Leaf, 'front' | 'back' | 'forward' | 'skew' | 't' | 'lead'> & { voice?: Voice; said?: number })[] {
+  function aloft(): (Pick<Leaf, 'front' | 'back' | 'forward' | 'skew' | 't' | 'lead' | 'press'> & { voice?: Voice; said?: number })[] {
     if (air.length || edge.v < 0.003 || long) return air
-    const right = edge.side > 0, t = edge.v * LIFT
-    return [{ front: right ? rest[1] : behind[0], back: right ? behind[1] : rest[0], forward: right, skew: (right ? 1 : -1) * edge.skew * edge.v * 0.35, t: right ? t : 1 - t, lead: (right ? 0.5 : -0.5) * edge.v, said: right ? 1 : 0 }]
+    // The leaf lies where it lies: only its paper near the pointer comes up (glsl.ts, PRESS), so nothing of the words moves.
+    const right = edge.side > 0
+    return [{ front: right ? rest[1] : behind[0], back: right ? behind[1] : rest[0], forward: right, skew: 0, t: right ? 0 : 1, lead: 0, said: right ? 1 : 0, press: held() }]
   }
+  const held = (): Press => ({ y: edge.skew * H / 2, far: edge.far * H / 2, v: edge.v })
+  /** How far up the paper under the pointer still is: all of it lying, none once a fifth of the turn is made. */
+  const pressOf = (l: { press: Press | null; t: number; forward: boolean }) => l.press ? l.press.v * (1 - ease(clamp((l.forward ? l.t : 1 - l.t) / 0.22))) : 0
   let sectionKey = ''
   function shape() {
     const air = aloft()
@@ -208,7 +228,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
         for (let i = 1; i < NS; i++) { const dx = row[i][0] - px, dz = row[i][1] - pz, q = up * Math.min(1, S[i] * 14) / (Math.hypot(dx, dz) || 1); [px, pz] = row[i]; row[i][0] -= dz * q; row[i][1] += dx * q }
       }
     })
-    const lines = air.map((_, k) => pool[k].rows[4])
+    const lines = air.map((_, k) => pool[k].rows[MID])
     for (const sd of [0, 1]) {
       const g = pages[sd].geometry, { position: p, normal: n, uv, aO } = g.attributes, L = top[sd], O = across[sd]
       for (let i = 0; i < NS; i++) {
@@ -234,7 +254,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
       if (sd) boards[1].position.x = sec.slide[1]
     }
     air.forEach((l, k) => {
-      const pl = pool[k], { position: p, normal: n, uv, aO } = pl.g.attributes, M = VL.length, seesFront = l.t < 0.5, L = pl.rows[4]
+      const pl = pool[k], { position: p, normal: n, uv, aO } = pl.g.attributes, M = VL.length, seesFront = l.t < 0.5, L = pl.rows[MID]
       for (let r = 0; r < M; r++) for (let i = 0; i < NS; i++) { const m = i * M + r, P = pl.rows[r][i]; P3(p, m, P[0], (VL[r] - 0.5) * H, P[1]); uv.setXY(m, S[i], VL[r]) }
       for (let i = 0; i < NS; i++) {
         const a = L[Math.max(0, i - 1)], c = L[Math.min(NS - 1, i + 1)], q = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / q, nz = (c[0] - a[0]) / q, mine = L.slice(i)
@@ -280,7 +300,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   function dress() {
     const air = aloft()
     pages.forEach((p, sd) => { p.material.uniforms.uMap.value = rest[sd]; p.material.uniforms.uBack.value = behind[sd]; partOf(p.material.uniforms.uLeaf.value, rest[sd]) })
-    air.forEach((l, k) => { const { f, b } = pool[k]; f.material.uniforms.uMap.value = b.material.uniforms.uBack.value = l.front; b.material.uniforms.uMap.value = f.material.uniforms.uBack.value = l.back; const own = air.length === 1 && !l.forward && l.front === behind[0] ? l.back : l.front, voice = l.voice ?? (l.said === undefined ? silent : voiceOf(l.said)); speak(f.material, l.forward ? voice : silent); speak(b.material, l.forward ? silent : voice); partOf(f.material.uniforms.uLeaf.value, own); partOf(b.material.uniforms.uLeaf.value, own) })
+    air.forEach((l, k) => { const { f, b } = pool[k], up = pressOf(l); for (const m of [f.material, b.material]) if (up > 1e-4 && l.press) m.uniforms.uPress.value.set(l.press.y, l.forward ? up : -up, l.press.far, LIFT_FROM); else m.uniforms.uPress.value.set(0, 0, 0, LIFT_FROM); f.material.uniforms.uMap.value = b.material.uniforms.uBack.value = l.front; b.material.uniforms.uMap.value = f.material.uniforms.uBack.value = l.back; const own = air.length === 1 && !l.forward && l.front === behind[0] ? l.back : l.front, voice = l.voice ?? (l.said === undefined ? silent : voiceOf(l.said)); speak(f.material, l.forward ? voice : silent); speak(b.material, l.forward ? silent : voice); partOf(f.material.uniforms.uLeaf.value, own); partOf(b.material.uniforms.uLeaf.value, own) })
   }
 
   // ---- The eye
@@ -353,7 +373,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   }
 
   // ---- One frame
-  let last = 0, running = false, awakeTo = 0, quality = 1, slow = 0, crisp = true, sway = 0, stirred = -1e9, alive = 0, frames = 0, tired = 0
+  let last = 0, running = false, awakeTo = 0, quality = 1, slow = 0, crisp = true, hitched = false, sway = 0, stirred = -1e9, alive = 0, frames = 0, tired = 0
   let resting = false, stands = '', dressedAs = ''
   const heard = ['', '']
   function wake(ms = 0) { resting = false; awakeTo = Math.max(awakeTo, performance.now() + ms); if (!running && ready) { running = true; last = performance.now(); requestAnimationFrame(frame) } }
@@ -406,11 +426,14 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     if (stepLeaves(dt, ts)) busy = true
     let seen = follow('pitch', dt, 16, 4e-3)
     if (follow('yaw', dt, 16, 4e-3)) seen = true
+    let swung = seen // the book itself turns, or comes nearer: not the paper settling after a turn
     if (follow('read', dt, 4, 1e-4)) seen = true
-    if (!air.length && (Math.abs(edge.to - edge.v) > 2e-3 || Math.abs(edge.y - edge.skew) > 4e-3)) {
-      const k = tell.calm ? 1 : 1 - Math.exp(-dt * (edge.to ? 9 : 12)); edge.v += (edge.to - edge.v) * k; edge.skew += (edge.y - edge.skew) * k; busy = true
-    } else if (!air.length) { edge.v = edge.to; edge.skew = edge.y }
-    for (const k of ['zoom', 'ox', 'oy'] as const) if (follow(k, dt, 22, k === 'zoom' ? 1e-3 : 0.1)) seen = true
+    if (!air.length && (Math.abs(edge.to - edge.v) > 2e-3 || Math.abs(edge.y - edge.skew) > 4e-3 || Math.abs(edge.y - edge.far) > 4e-3)) {
+      // Under the pointer the paper follows at once; further along the edge a little later, as paper does.
+      const k = tell.calm ? 1 : 1 - Math.exp(-dt * (edge.to ? 9 : 12)), near = tell.calm ? 1 : 1 - Math.exp(-dt * 18), along = tell.calm ? 1 : 1 - Math.exp(-dt * 5)
+      edge.v += (edge.to - edge.v) * k; edge.skew += (edge.y - edge.skew) * near; edge.far += (edge.y - edge.far) * along; busy = true
+    } else if (!air.length) { edge.v = edge.to; edge.skew = edge.far = edge.y }
+    for (const k of ['zoom', 'ox', 'oy'] as const) if (follow(k, dt, 22, k === 'zoom' ? 1e-3 : 0.1)) seen = swung = true
     if (follow('side', dt, 12, 2e-3)) busy = true
     if (follow('dim', dt, 6, 2e-3)) busy = true
     if (seen) busy = true
@@ -419,7 +442,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
       if (part[k] === m.to && !m.done) continue
       m.at ||= ts
       const p = m.ms ? clamp((ts - m.at) / m.ms) : 1, e = k === 'open' ? swing(p) : k === 'near' ? glide(p) : rollOut(p)
-      part[k] = p >= 1 ? m.to : mix(m.from, m.to, e); sectionKey = ''; busy = seen = true
+      part[k] = p >= 1 ? m.to : mix(m.from, m.to, e); sectionKey = ''; busy = seen = swung = true
       if (p >= 1) { const { done } = m; m.done = null; done?.() }
     }
     pages.forEach(({ material: { uniforms: { uFade, uWas } } }, sd) => { if (uFade.value > 0) { uFade.value = Math.max(0, uFade.value - dt / 0.28); busy = true } else if (was[sd] !== white) uWas.value = was[sd] = white })
@@ -431,11 +454,18 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     dress(); look()
     resting = !other && !seen && !leaves && !air.length && passing >= 1
     lit(ts, dt)
-    const moving = leaves || passing < 1 || seen
-    if (moving && gap > 27 && gap < 400) { if (++slow > 4 && quality !== 0.5) { quality = quality === 1 ? 0.72 : 0.5; slow = 0 } } else if (gap < 20) slow = Math.max(0, slow - 1)
-    const want = moving ? quality : 1
-    res(want)
+    // Where frames come late the picture is drawn smaller while a leaf is in the air or the book itself moves; Safari
+    // keeps its size (item 23: a resize there mid-turn is among what may have drawn a page twice its size). A leaf that
+    // has landed is drawn whole in that frame (Anders, 1 Jan 2027: "the page blurs and takes some time to unblur": the
+    // book's thickness easing to the new place kept it small for half a second after every turn). A frame late because
+    // a page was printed or sent to the GPU says nothing of how fast the book is drawn (hitch).
+    const moving = air.length > 0 || swung
+    if (hitched) hitched = false
+    else if (moving && gap > 27 && gap < 400 && !STEADY) { if (++slow > 4 && quality !== 0.5) { quality = quality === 1 ? 0.72 : 0.5; slow = 0 } } else if (gap < 20) slow = Math.max(0, slow - 1)
+    res(moving ? quality : 1)
+    const drawn = performance.now()
     gl.render(scene, cam); frames++
+    if (performance.now() - drawn > 8) hitched = true // a texture went up in it
     if (seen || leaves) tell.moved()
     if (busy) requestAnimationFrame(frame)
     else { running = false; if (!crisp) { res(1); gl.render(scene, cam) } }
@@ -469,7 +499,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   function drop(l: Leaf, over: boolean) {
     const at = air.indexOf(l); if (at < 0) return
     if (over) for (const o of l.forward ? air.slice(0, at) : air.slice(at + 1).reverse()) drop(o, o.ends())
-    if (!air.some(o => o !== l)) { edge.v = over ? 0 : l.from / LIFT; edge.side = l.forward ? 1 : -1 }
+    if (!air.some(o => o !== l)) { edge.v = over ? 0 : pressOf(l); edge.side = l.forward ? 1 : -1 }
     air.splice(air.indexOf(l), 1); sectionKey = ''; l.landed(over)
   }
   let gone = false
@@ -480,7 +510,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   const px = (v: Vector3) => { v.project(cam); return [((v.x + 1) / 2) * vw, ((1 - v.y) / 2) * vh] as const }
 
   return {
-    get frames() { return frames }, get still() { return !running }, edge, get zoom() { return goal.zoom }, get tilt() { return goal.pitch }, get airborne() { return air.length }, now, goal, cam,
+    get frames() { return frames }, get still() { return !running }, edge, get zoom() { return goal.zoom }, get tilt() { return goal.pitch }, get airborne() { return air.length }, /** The faces of the leaves in the air (checks). */ get aloft() { return air.flatMap(l => [l.front, l.back]) }, now, goal, cam,
     wake, stir,
     /** The book's room on the screen, its page's size in reading pixels, and how far into it you are. */
     place(at: Box, page: { width: number; height: number }, progress: number, first: boolean) {
@@ -546,7 +576,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     /** The pointer is at a page's outer edge (−1 left, 1 right), at this height of it (−1 foot … 1 head), or at none. */
     lift(side: -1 | 0 | 1, y = 0) {
       if (!side) { if (edge.to) { edge.to = 0; wake() } return }
-      if (side !== edge.side) { edge.side = side; edge.v = 0; edge.skew = y }
+      if (side !== edge.side || edge.v < 0.003) { edge.side = side; edge.v = 0; edge.skew = edge.far = y }
       edge.to = 1; edge.y = y; wake()
     },
     /** `softly`: the same page, drawn again (a mark, the print from behind): it comes in over the old one. */
@@ -560,9 +590,14 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     /** The other side of the leaf this page is on, as far as it is known: it is seen a little through the paper. */
     behind(sd: number, t: Texture | null) { if (behind[sd] !== (t ?? white)) { behind[sd] = t ?? white; wake() } },
     wash(rgba: readonly number[]) { share.uWash.value.set(...(rgba as [number, number, number, number])) },
+    /** A page was printed: the next frame is late for that, not for the drawing. */
+    hitch() { hitched = true },
+    /** Drawn at the full size of the screen now (checks). */
+    get crisp() { return crisp },
     fly(flight: Flight) {
-      const l: Leaf = { ...flight, from: 0, t: flight.forward ? 0 : 1, lead: 0, lv: 0, free: null, p: 0, pace: 0 }
-      if (!air.length && edge.v > 0 && (edge.side > 0) === flight.forward) { l.from = edge.v * LIFT; l.t = flight.forward ? l.from : 1 - l.from; l.lead = (flight.forward ? 0.5 : -0.5) * edge.v }
+      const l: Leaf = { ...flight, from: 0, t: flight.forward ? 0 : 1, lead: 0, lv: 0, free: null, p: 0, pace: 0, press: null }
+      // The edge the pointer had up goes on from just as it was: its lift is let down as the turn takes over (pressOf).
+      if (!air.length && edge.v > 0.003 && (edge.side > 0) === flight.forward) l.press = held()
       if (flight.forward) air.push(l); else air.unshift(l)
       sectionKey = ''; stir()
       return { over: (over: boolean) => drop(l, over) }

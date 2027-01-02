@@ -39,7 +39,7 @@ const TURN_MS = 700
  * What the book has done, for the checks (scripts/check-new-reader-book3d-speed.mjs) and for a trace: pages printed,
  * prints held back until their ink was decoded, ink that came in after a print, prints for a font that came.
  */
-const counts = { prints: 0, leafPrints: 0, held: 0, late: 0, fonts: 0, shownUnfinished: 0 }
+const counts = { prints: 0, leafPrints: 0, held: 0, late: 0, fonts: 0, shownUnfinished: 0, ahead: 0, aheadPrints: 0 }
 /** The last faces shown, each side's leaf number and whether it was printed whole (check-new-reader-book3d-speed.mjs). */
 const faces: [number, number, number, boolean][] = []
 type Side = 0 | 1
@@ -116,10 +116,17 @@ function lieDown() {
     const parent = card.offsetParent, fixed = getComputedStyle(card).position === 'fixed'
     if (parent && !fixed && !home_.has(parent)) home_.set(parent, parent.getBoundingClientRect())
     const home = fixed || !parent ? null : home_.get(parent)!, x = card.offsetLeft + (home?.left ?? 0), y = card.offsetTop + (home?.top ?? 0)
-    const u = Math.min(card.offsetWidth, Math.max(0, parseFloat(card.style.getPropertyValue('--nr-arrow-x')) || card.offsetWidth / 2)), v = card.matches('.is-above, [data-side="above"]') ? card.offsetHeight : 0
+    // A note's card hangs by its pointer's tip on the note's icon (NrNoteCard: its transform origin), not by the arrow's
+    // foot, which stops short of the icon and is held off the card's corners (item 8): the card turns about the icon.
+    const tip = tipOf(card)
+    const u = tip ? tip[0] : Math.min(card.offsetWidth, Math.max(0, parseFloat(card.style.getPropertyValue('--nr-arrow-x')) || card.offsetWidth / 2)), v = tip ? tip[1] : card.matches('.is-above, [data-side="above"]') ? card.offsetHeight : 0
     const sd: Side = x + u < innerWidth / 2 ? 0 : 1
     if (!glasses[sd]) continue
-    const [X, Y] = onPage(glasses[sd], x + u, y + v), was = pins.get(card)
+    let [X, Y] = onPage(glasses[sd], x + u, y + v)
+    // Where the print has the icon (signsOf), so that the icon drawn, the one pressed and the tip are one spot.
+    const icon = tip ? iconSpot(card, sd, X, Y) : null
+    if (icon) [X, Y] = icon
+    const was = pins.get(card)
     // Placed again beside its words where they are now seen, it is still at the same spot of the page.
     const pin = leans && was && Math.hypot(was.X - X, was.Y - Y) < 60 ? was : { X, Y, sd }
     pins.set(card, pin)
@@ -129,6 +136,26 @@ function lieDown() {
     const m = times([1, 0, -x, 0, 1, -y, 0, 0, 1], times(plane(glasses[pin.sd]), times(inverse(flat_), [1, 0, bx, 0, 1, by, 0, 0, 1]))).map((n, _i, all) => n / all[8])
     card.style.setProperty('--nr-b3-lies', `matrix3d(${[m[0], m[3], 0, m[6], m[1], m[4], 0, m[7], 0, 0, 1, 0, m[2], m[5], 0, 1].map(n => +n.toFixed(8)).join()})`); card.dataset.nrB3Lies = ''
   }
+}
+/** The tip of a note card's pointer, in the card's own pixels: its transform origin (NrNoteCard), or none. */
+function tipOf(card: HTMLElement): [number, number] | null {
+  if (!card.matches('.nr-note-card')) return null
+  const m = card.style.transformOrigin.match(/^(-?[\d.]+)px (?:(-?[\d.]+)px|calc\(100% \+ (-?[\d.]+)px\))$/)
+  if (!m) return null
+  return [Number(m[1]), m[2] !== undefined ? Number(m[2]) : card.offsetHeight + Number(m[3])]
+}
+/** The page spot the print gives the note's icon nearest (X, Y) on this side, if one is within reach. */
+function iconSpot(card: HTMLElement, sd: Side, X: number, Y: number): [number, number] | null {
+  const id = card.dataset.anchor
+  if (!id) return null
+  let best: [number, number] | null = null, near = 40
+  for (const el of document.querySelectorAll<HTMLElement>(`.nr-margin-numbers > .nr-margin-number[data-kind="note"][data-anchor="${CSS.escape(id)}"].is-${NAMES[sd]}`)) {
+    const spot = spots.get(`${el.dataset.anchor}:${el.dataset.part}`)
+    if (!spot) continue
+    const d = Math.hypot(spot.x - X, spot.y - Y)
+    if (d < near) { near = d; best = [spot.x, spot.y] }
+  }
+  return best
 }
 /** A view as a plane's own matrix, row by row. */
 const plane = (m: number[]) => [m[0], m[4], m[12], m[1], m[5], m[13], m[3], m[7], m[15]]
@@ -160,7 +187,82 @@ let clock = 0
 const empty = (c?: HTMLCanvasElement | null) => { if (c) c.width = c.height = 0 }
 const drop = (t?: CanvasTexture | null) => { if (t) { t.dispose(); empty(t.image as HTMLCanvasElement) } }
 const ofTexture = (t: Texture) => pictures.find(p => p.texture === t)
-const used = (p: Picture) => flying.has(p.texture) || stage!.showing(0) === p.texture || stage!.showing(1) === p.texture || stage!.was(0) === p.texture || stage!.was(1) === p.texture
+/**
+ * Safari (WebKit) drew a page about twice its size, its top left corner only, for seconds after a turn (item 23): a
+ * pooled canvas drawn again was read, for the texture and for drawImage alike, as a part of itself scaled by its print's
+ * own scale, though every stroke had gone on it at the right place. There a print always goes on a canvas of its own,
+ * and the texture is made again for it; elsewhere the canvas is drawn again and its texture made again only when its
+ * size changes.
+ */
+const WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent)
+function fresh(p: Picture) {
+  if (!WEBKIT || (p.canvas.width <= 4 && p.canvas.height <= 4)) return
+  const old = p.canvas; p.canvas = document.createElement('canvas'); p.texture.image = p.canvas; p.texture.dispose(); empty(old)
+}
+const used = (p: Picture) => ahead.some(a => a.under === p || a.back === p) || flying.has(p.texture) || stage!.showing(0) === p.texture || stage!.showing(1) === p.texture || stage!.was(0) === p.texture || stage!.was(1) === p.texture
+// ---- Pages ahead ----------------------------------------------------------------------------------------------------------
+/**
+ * The spreads beside the one that lies, printed in idle time (Anders, 1 Jan 2027: turned quickly, the new pages showed
+ * plain paper until their prints came; Folio's never do). NrLeafTurn lays the spread beside as the reader would, deaf
+ * (window.nrBesidePages, leafLift.ts besidePages); each of its two pages is printed here, the way the reader last went, and
+ * kept until a leaf goes that way. A leaf takes them only if the pages it turns to are the ones printed (aheadFor).
+ */
+type Ahead = { dir: 1 | -1; under: Picture; back: Picture; texts: [string, string]; k: number }
+let ahead: Ahead[] = [], aheadAsked = 0
+/** The pointer is down on the page's words; what it held back from printing (pictureOf, paint's `again`). */
+let pressing = false, printAfterPress = false
+const pressedAgain = new Set<Picture>()
+const squash = (text: string) => text.replace(/\s+/g, '')
+/** The copy's words hold the live page's (its middle: a folio or running head may be written otherwise). */
+const shows = (copy: string, live: string) => { const w = squash(live); if (w.length < 24) return false; const at = w.length >> 2; return copy.includes(w.slice(at, at + 60)) }
+function aheadFor(dir: 1 | -1, underText: string, backText: string): Ahead | null {
+  const i = ahead.findIndex(a => a.dir === dir)
+  if (i < 0) return null
+  const [a] = ahead.splice(i, 1)
+  ahead = []
+  return Math.abs(a.k - scale()) < 0.01 && shows(a.texts[0], underText) && shows(a.texts[1], backText) ? a : null
+}
+/**
+ * Off in release 1 (2 Jan 2027): with the spreads beside printed ahead, the page at times stopped answering for minutes
+ * under software drawing (3 of 7 opens; none of 3 with this off, none of 3 before it came in). It returns rebuilt with
+ * #1305; until then a leaf turned quickly takes the path from before: its pages are printed as it goes.
+ */
+const LOOK_AHEAD: boolean = false
+function lookAhead() {
+  if (!LOOK_AHEAD) return
+  const ask = ++aheadAsked
+  const idle = (then: () => void) => typeof requestIdleCallback === 'function' ? requestIdleCallback(then, { timeout: 250 }) : window.setTimeout(then, 40)
+  const next = (dirs: (1 | -1)[]) => idle(() => {
+    if (ask !== aheadAsked || !active() || !boxes || !dirs.length) return
+    if (pressing) { window.setTimeout(() => { if (ask === aheadAsked) next(dirs) }, 300); return } // never while a selection is drawn
+    const [dir, ...rest] = dirs
+    if (ahead.some(a => a.dir === dir)) { next(rest); return }
+    const make = (window as { nrBesidePages?: (direction: 1 | -1) => [HTMLElement, HTMLElement] | null }).nrBesidePages
+    if (!make) { window.setTimeout(() => { if (ask === aheadAsked) lookAhead() }, 700); return } // the reader's pull is not in yet
+    const layer = wrapOf()?.querySelector<HTMLElement>(':scope > .nr-leaf-layer')
+    let pages: [HTMLElement, HTMLElement] | null = null
+    try { pages = layer && make ? make(dir) : null } catch { pages = null }
+    if (pages && layer && ask === aheadAsked) {
+      const foldSide: Side = dir > 0 ? 1 : 0, heldSide: Side = dir > 0 ? 0 : 1, k = scale()
+      layer.append(...pages)
+      try {
+        const [under, back] = ([[pages[0], foldSide], [pages[1], heldSide]] as const).map(([copy, sd]) => {
+          const { width, height } = boxes![sd], at = copy.getBoundingClientRect(), p = free()
+          ahead.push({ dir, under: p, back: p, texts: ['', ''], k }) // held while the other is drawn
+          counts.aheadPrints++
+          return paint(p, [copy], { left: at.left, top: at.top, width, height }, k, '', [], true)
+        })
+        ahead = ahead.filter(a => a.k !== k || a.dir !== dir)
+        if (!under.missing && !back.missing) ahead.push({ dir, under, back, texts: [squash(pages[0].textContent ?? ''), squash(pages[1].textContent ?? '')], k })
+      } finally { for (const page of pages) page.remove() }
+    }
+    next(rest)
+  })
+  // Only the way the reader last went: two prints a turn, in place of the two the leaf would make (a turn back prints as before).
+  next([forwardFirst ? 1 : -1])
+}
+let forwardFirst = true
+
 /** Pictures of a zoomed page are large: only those in use are kept, and one or two of the ordinary size to draw the next on. */
 function trim() {
   let spare = 2
@@ -181,14 +283,16 @@ function free(): Picture {
 }
 const night = () => root?.dataset.theme === 'dark'
 const scale = () => { const box = boxes![1], fill = (window.innerHeight / box.height) * .95; return Math.min(Math.max(2, stage!.DPR) * Math.max(1, fill) * Math.min(stage!.zoom, 3) * 1.12, stage!.maxTexture / Math.max(box.height, box.width)) }
-function paint(p: Picture, roots: Element[], box: PageBox, k: number, print: string, signs: Sign[] = []) {
+function paint(p: Picture, roots: Element[], box: PageBox, k: number, print: string, signs: Sign[] = [], ahead = false) {
+  stage?.hitch()
   const draw = () => {
+    fresh(p)
     const size = [p.canvas.width, p.canvas.height], gen = ++p.gen
     if (p.lateAsked) { cancelAnimationFrame(p.lateAsked); p.lateAsked = 0 }
     // A drawing that comes in late has the page printed again, once in a frame however many came, and only if the
     // picture still shows what it was asked for: one taken for another page since (the pool) is left alone.
     const late = () => { if (p.gen !== gen || p.lateAsked) return; p.lateAsked = requestAnimationFrame(() => { p.lateAsked = 0; if (p.gen !== gen || !p.again) return; counts.late++; p.print = ''; p.again() }) }
-    counts.prints++
+    if (!ahead) counts.prints++
     root!.toggleAttribute('data-nr-b3-printing', true) // the words in the page's own ink: not the voice's trail, nor a theme's ink still fading into the next
     try { p.missing = paintPage(p.canvas, roots, box, k, { night: night(), ground: token('--nr-paper'), signs, late }) } finally { root!.toggleAttribute('data-nr-b3-printing', false) }
     if (p.canvas.width !== size[0] || p.canvas.height !== size[1]) p.texture.dispose()
@@ -196,7 +300,7 @@ function paint(p: Picture, roots: Element[], box: PageBox, k: number, print: str
     stage?.wake()
   }
   p.texture.userData.leaf = leafOf(roots); delete p.texture.userData.blank
-  p.again = () => { if (roots.every(el => el.isConnected)) flatly(draw); else later() }
+  p.again = () => { if (pressing) { pressedAgain.add(p); return } if (roots.every(el => el.isConnected)) flatly(draw); else later() }
   draw()
   stage!.texture(p.texture)
   return p
@@ -249,6 +353,10 @@ function pictureOf(sd: Side, same = false): Picture {
   const known = ofTexture(stage!.showing(sd))
   if (known && known.print === print && Math.abs(known.k / scale() - 1) < .12) return known
   // The same page with a new mark: it stays as it is until its ink is decoded, and is then printed once, whole.
+  // While the pointer is down on the words (a selection being drawn), the page that lies there is not printed again: its
+  // new marks wait for the pointer to come up (CI, 1 Jan 2027: a late mark, an AI card's icon or ink decoded late,
+  // printed the page mid-drag under load). A page that is not the same one (a turn) is printed as ever.
+  if (pressing && same && known && !known.texture.userData.blank) { printAfterPress = true; return known }
   const ink = same && known && !known.texture.userData.blank ? inkReady(roots) : null
   if (ink) { counts.held++; void ink.then(later); return known! }
   const p = paint(free(), roots, boxes![sd], scale(), print, signs)
@@ -342,7 +450,7 @@ function refresh() {
     const chat = root!.hasAttribute('data-nr-chat-dock') // its bar stays: the book stands under it
     const room = { left: Math.max(12, wrap.left - 48), right: Math.min(W - 12, wrap.right + beside), top: chat ? 54 : 12, bottom: Hh - 15 } // the player lies over its foot, and moves nothing
     const progress = parseFloat(wrapOf()!.querySelector<HTMLElement>(':scope > .nr-book')?.style.getPropertyValue('--nr-book-progress') || '0')
-    if (first) { arrive(shut) }
+    if (first) { arrive(shut); lookAhead() }
     embody(); stage!.place(room, boxes![1], progress, first); seenFrom = `${innerWidth} ${innerHeight}`
     if (!chat) keepRoom(room, boxes![1], progress)
     if (!shut) show(first)
@@ -555,7 +663,9 @@ function hold(all: Still[] | null) {
   }
 }
 function fadeFrom(all: Still[] | null) {
-  for (const c of all ?? []) if (c) { c.style.animationPlayState = ''; window.setTimeout(lift, 420, c) }
+  // Each picture goes when its own fade has run, in step with the words' fade-in (book3d.css): a timer ran on while a busy
+  // main thread held the first frame of both fades, and took the picture away before the words had begun to come.
+  for (const c of all ?? []) if (c) { c.style.animationPlayState = ''; const fade = c.getAnimations?.()[0]; if (fade) void fade.finished.then(() => lift(c), () => lift(c)); window.setTimeout(lift, fade ? 2500 : 420, c) }
   if (all && all === swapping) { swapping = null; window.clearTimeout(swapOver); root!.setAttribute('data-nr-b3-lays', 'in'); window.setTimeout(() => { if (!swapping) root?.removeAttribute('data-nr-b3-lays') }, 420) }
 }
 /** The book, or the scroll, is there: the reader is seen. */
@@ -582,6 +692,10 @@ let opening: Promise<void> | null = null
 let quietTill = 0
 const quiet = () => { quietTill = performance.now() + 650 }
 const hushed = (e: Event) => on && (!!opening || !!stage?.shut || e.timeStamp < quietTill)
+/** A turning key pressed while the book comes or opens: it turns once the book lies open (Anders, 1 Jan 2027: "the first
+ * few clicks with arrows doesnt move it"). One at most; a key is never lost to the quiet after the book opens. */
+let keyLater: { key: string; shiftKey: boolean } | null = null
+const keyNow = () => { const k = keyLater; keyLater = null; if (k && on && !opening && !stage?.shut) window.dispatchEvent(new KeyboardEvent('keydown', { ...k, bubbles: true, cancelable: true })) }
 /** The shut book is opened, once it lies there. */
 function openUp(): Promise<void> {
   return opening ??= (async () => {
@@ -589,7 +703,7 @@ function openUp(): Promise<void> {
     if (!landed) await new Promise(done => window.setTimeout(done, 200)) // it is seen to lie there
     if (stage && on) { window.setTimeout(comes, SWING * .7); await stage.move('open', 1, SWING) }
     landed = null; opening = null; quiet()
-    comes(); later()
+    comes(); later(); keyNow(); lookAhead()
   })()
 }
 let coverOf = '', covered: Promise<void> = Promise.resolve()
@@ -687,6 +801,7 @@ function fail(error?: unknown) {
 }
 /** The book, or the scroll, is taken off the table, which stays for the next: nothing of it is made again. */
 function away(forOther = false) {
+  keyLater = null
   if (!forOther) unswap()
   if (!on && !rolled) return
   if (rolled) furled(-1, -1)
@@ -699,6 +814,7 @@ function away(forOther = false) {
 }
 /** Back to the reader as it was. */
 function leave() {
+  keyLater = null; ahead = []; aheadAsked++
   if (!on && !stage) return
   unswap()
   on = rolled = false; seen.clear(); coverOf = ''; opening = null; furled(-1, -1)
@@ -772,6 +888,7 @@ const active = () => on && !!stage && !!boxes
 let mounted: { forward: boolean } | null = null, mountedOn: HTMLElement | null = null
 const mountLeaf = (layer: HTMLElement, { folding, held, unfolding, forward }: CurlParts, grip: number): (() => Animation[]) => {
   const S = stage!, foldSide: Side = forward ? 1 : 0, heldSide: Side = forward ? 0 : 1, pulled = layer.querySelector<HTMLElement>(':scope > .is-under')
+  forwardFirst = forward
   S.clear(forward)
   mounted = { forward }; mountedOn = layer; root!.setAttribute('data-nr-b3-turn', '')
   const front = S.showing(foldSide)
@@ -788,7 +905,14 @@ const mountLeaf = (layer: HTMLElement, { folding, held, unfolding, forward }: Cu
     // under it first, its back (seen only past the middle) next. Until then each is plain paper (1 Jan 2027: the two
     // prints before the first frame were the "resistance" at the start of a turn).
     flatly(survey)
-    ;[under, back] = [foldSide, heldSide].map(sd => { const p = paper(free()); flying.add(p.texture); return p })
+    // Printed ahead, in idle time (lookAhead): the leaf goes with both its faces, however quickly it is turned.
+    const a = aheadFor(forward ? 1 : -1, textOf(foldSide), textOf(heldSide)), burst = S.airborne > 0
+    if (a) {
+      under = a.under; back = a.back; flying.add(under.texture); flying.add(back.texture); counts.ahead++
+      // They are these pages' prints (their words were checked): known by the pages' own keys, so they are not printed again once they lie.
+      under.print = live(foldSide).print; back.print = live(heldSide).print
+    }
+    else [under, back] = [foldSide, heldSide].map(sd => { const p = paper(free()); flying.add(p.texture); return p })
     const then = [textOf(0), textOf(1)]
     const print = (sd: Side, p: Picture) => {
       // The reader has moved on to other pages since: they are not this leaf's. The page that lies there is printed when it is seen.
@@ -797,7 +921,11 @@ const mountLeaf = (layer: HTMLElement, { folding, held, unfolding, forward }: Cu
       flatly(() => { const { roots, print, signs } = live(sd); paint(p, roots, boxes![sd], scale(), print, signs) })
       delete p.texture.userData.blank
     }
-    afterFrame(() => { print(foldSide, under); afterFrame(() => print(heldSide, back)) })
+    // Not printed ahead (pressed again before the idle time came): while a leaf is still in the air both faces are printed
+    // now, as the reader will have moved on before the frames after; else in the frames after, the leaf lifting first.
+    if (!a && burst) { print(foldSide, under); print(heldSide, back) }
+    else if (!a) afterFrame(() => { print(foldSide, under); afterFrame(() => print(heldSide, back)) })
+    lookAhead() // the spread after this one, before the next press
   }
   const timer = document.createElement('i')
   layer.append(timer)
@@ -827,7 +955,7 @@ const mountLeaf = (layer: HTMLElement, { folding, held, unfolding, forward }: Cu
       if (!S.airborne) root?.removeAttribute('data-nr-b3-turn')
       if (over) { S.said(heldSide, null, null); S.show(heldSide, back.texture); setBehind(heldSide) } else if (S.showing(foldSide) === under.texture) S.show(foldSide, front)
       face(foldSide, ofTexture(S.showing(foldSide))); face(heldSide, ofTexture(S.showing(heldSide)))
-      later()
+      later(); lookAhead()
     },
   })
   return () => [track = timer.animate([{ opacity: 0 }, { opacity: 0 }], { duration: TURN_MS, fill: 'both', easing: 'linear' })]
@@ -948,8 +1076,21 @@ function grips(now: boolean) {
   for (const [type, hear, how] of gripped) if (now) window.addEventListener(type, hear as EventListener, how); else window.removeEventListener(type, hear as EventListener, how)
 }
 function hands() {
+  window.addEventListener('pointerdown', e => { if (e.isTrusted && e.button === 0 && active() && onBook(e.target)) pressing = true }, true)
+  const letUp = () => {
+    if (!pressing) return
+    pressing = false
+    const again = [...pressedAgain]; pressedAgain.clear()
+    for (const p of again) p.again?.()
+    if (printAfterPress) { printAfterPress = false; later() }
+  }
+  for (const type of ['pointerup', 'pointercancel', 'blur'] as const) window.addEventListener(type, letUp, true)
   for (const type of ['pointerdown', 'mousedown', 'click', 'keydown'] as const) window.addEventListener(type, e => {
     if (!e.isTrusted || !hushed(e) || !(e instanceof KeyboardEvent ? /^(Arrow|Page| $|Enter$)/.test(e.key) : onBook(e.target) || (e.target as Element)?.closest?.('.nr-front'))) return
+    if (e instanceof KeyboardEvent) {
+      if (!opening && !stage?.shut) return // only the quiet after opening: the key is the reader's
+      if (/^(Arrow(Left|Right)|Page(Up|Down)| )$/.test(e.key) && !e.repeat) keyLater = { key: e.key, shiftKey: e.shiftKey }
+    }
     if (type !== 'pointerdown') e.preventDefault()
     e.stopImmediatePropagation()
   }, true)
@@ -1040,7 +1181,7 @@ function watch() {
     let page = false, word = false, numbers = false
     for (const r of records) {
       const el = r.target as Element
-      if (el === root) { if (r.attributeName === 'data-theme' || r.attributeName === 'data-nr-layout' || r.attributeName === 'data-nr-settled' || r.attributeName === 'data-nr-ribbon' || r.attributeName === 'data-nr-scroll' || r.attributeName === 'data-nr-scroll-open' || r.attributeName === 'data-nr-front' || r.attributeName === 'data-nr-fly' || r.attributeName === 'data-nr-fly-boot' || r.attributeName === 'data-reader-ready' || r.attributeName === 'data-eink') page = true; continue }
+      if (el === root) { if (r.attributeName === 'data-theme' || r.attributeName === 'data-nr-layout' || r.attributeName === 'data-nr-settled' || r.attributeName === 'data-nr-ribbon' || r.attributeName === 'data-nr-scroll' || r.attributeName === 'data-nr-scroll-open' || r.attributeName === 'data-nr-front' || r.attributeName === 'data-nr-fly' || r.attributeName === 'data-nr-fly-boot' || r.attributeName === 'data-reader-ready' || r.attributeName === 'data-eink') { page = true; if (r.attributeName === 'data-theme' || r.attributeName === 'data-nr-layout' || r.attributeName === 'data-eink') ahead = [] }; continue }
       if (r.attributeName === 'style' && placed.some(p => p.el === el)) continue
       if (el instanceof Element && el.closest('.nr-header')) continue
       if (r.type === 'childList' && !on && document.documentElement.dataset.book3dWait !== undefined) page = true

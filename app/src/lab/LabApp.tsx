@@ -318,7 +318,7 @@ import { useHeardBookTitle } from './useHeardBookTitle'
 import { continueHandoff } from '../preReader/continueHandoff'
 import { ownQuickBookRows, quickBookCompletedIds, quickBookPositions, quickBookRows, withOwnBookRows, type QuickAddedBooks, type QuickBookCatalogueEntry, type QuickBookRow } from '../preReader/quickBookSwitcher'
 import { ownContinueReading, readOwnShelf } from './userBook/ownShelf'
-import { keepContinueListing, noteContinueTurn, ownPlaceAt, readContinueGate } from '../preReader/continueGate'
+import { keepContinueListing, noteContinueTurn, ownPlaceAt, readContinueGate, syncContinueGate } from '../preReader/continueGate'
 import { ownReadingNowWithAccount } from './userBook/ownSync'
 import { loadShelfMembership, readShelfMembership, readShelfChoices } from '../libraryTwoSaved'
 import { coverArtSrc, resolveBookCover } from '../../public/lab/book-cover.js'
@@ -390,6 +390,18 @@ const PlanNoteView = lazy(() => import('./PlanNoteView'))
 const BookPrint = lazy(() => import('./print/BookPrint'))
 /** A refusal at zero, as useLabAsk words it. */
 const isAllowanceNotice = (notice: string | null | undefined) => !!notice && (/AI credits/i.test(notice) || notice === LAB_COPY.balanceEmpty)
+/**
+ * Scroll mode's lazy entry (newReader/delight), kept once it is in. A switch to Scroll mounts it in the commit that shows
+ * the margin reader, so no frame shows the bare margin surface (its flat bar, its leather edge) before the scroll is
+ * drawn (Anders's recording, 1 Jan 2027). Fetched ahead once the desktop reader has settled; a switch made before it is in
+ * waits for it (chooseSharedDesktopLayout).
+ */
+let delightModule: typeof import('./newReader/delight') | null = null
+let delightLoad: Promise<typeof import('./newReader/delight')> | null = null
+function loadDelight(): Promise<typeof import('./newReader/delight')> {
+  delightLoad ??= import('./newReader/delight').then(module => { delightModule = module; return module }, (error) => { delightLoad = null; throw error })
+  return delightLoad
+}
 let accountCardsModule: Promise<typeof import('../cards/openCards')> | null = null
 function loadAccountCards(): Promise<typeof import('../cards/openCards')> {
   accountCardsModule ??= import('../cards/openCards').catch((error) => {
@@ -2766,6 +2778,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // It is taken when the reader turns Compare on (chooseSharedDesktopLayout), never from a render: a render with Compare
   // not yet on (its text still on its way) had set it to the margin reader.
   const nrBeforeCompareRef = useRef<'margin' | 'two-page'>('two-page')
+  /** The reader's latest layout choice, counted: a switch to Scroll waiting for its code applies only if still the latest. */
+  const layoutAskedRef = useRef(0)
   // In Compare the edition panel's rows read one edition: Compare closes at the reader's place (the layout switch
   // carries it) and the chosen edition is read alone, as production's Main version choice keeps the paragraph.
   const nrReadOneEdition = (key: string) => {
@@ -2773,6 +2787,18 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
     if (key !== prefs.primaryEdition) sheetPrefs(labPrefsForMainEdition(prefs, key, book.bookId || 'bible', bookEditions, getBook(book.bookId || 'bible')?.year))
   }
   const chooseSharedDesktopLayout = (layout: 'margin' | 'two-page' | 'compare') => {
+    // Each choice supersedes any earlier one still waiting for Scroll's code.
+    const asked = ++layoutAskedRef.current
+    // Scroll is drawn in the same frame as the margin reader appears: its code first, when it is not in yet. Applied only
+    // if Scroll is still the reader's latest choice when the code arrives; if it cannot be fetched, the reader stays in
+    // its layout and the next choice of Scroll asks for it again (loadDelight forgets a failed fetch).
+    if (layout === 'margin' && nr && !showPhoneChrome && !delightModule) {
+      void loadDelight().then(() => { if (layoutAskedRef.current === asked) chooseSharedDesktopLayoutRef.current(layout) }, () => {})
+      return
+    }
+    applySharedDesktopLayout(layout)
+  }
+  const applySharedDesktopLayout = (layout: 'margin' | 'two-page' | 'compare') => {
     if (layout === 'compare' && !desktopCompareEnabled) {
       if (desktopCompareChoiceAvailable) { setCompareFromLayout(true); setSuperSheet('compareEdition') }
       return
@@ -3161,12 +3187,23 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : Promise.resolve(registered)
     // The reader's own books being read join the list exactly like Tinct's books
     // (userBook/ownShelf.ts: this account's records on this device; nothing is sent).
+    let catalogueRows: { catalogue: QuickBookCatalogueEntry[]; added: QuickAddedBooks } = { catalogue: fallback, added: registered }
     let tinctRows = rowsForQuickCatalogue(fallback, registered)
     let ownRows: QuickBookRow[] = []
     const paint = () => setBookSwitcherRows(withOwnBookRows(tinctRows, ownRows))
     paint()
     setBookSwitcherLoading(true)
     const owner = signedIn ? (authUser?.id ?? readCachedSupabaseUser()?.id ?? null) : null
+    // The account's Continue gate, as the library reconciles it (libraryTwoReading.ts): a book that earned its place
+    // on another device or browser is listed here too. An iPhone home-screen app keeps its own storage, apart from
+    // Safari's, so a book read there first was on the library's Reading now but missing here (1 Jan 2027: The Story
+    // of the Iliad could be opened from the library but not picked here). Free mode sends nothing (freeMode.ts).
+    if (owner && !FREE_MODE) {
+      void syncContinueGate(owner).then(() => {
+        tinctRows = rowsForQuickCatalogue(catalogueRows.catalogue, catalogueRows.added)
+        paint()
+      }, () => { /* offline: this device's gate, as before */ })
+    }
     // This device's own books paint at once; the account's (a book added or read on
     // another device) follow, exactly as the library lists them (ownSync.ts).
     let ownSettled = false
@@ -3183,6 +3220,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         const payload = await response.json() as { books?: QuickBookCatalogueEntry[] }
         if (!Array.isArray(payload.books)) throw new Error('Invalid catalogue')
         const [added] = await Promise.all([addedReady, membershipReady])
+        catalogueRows = { catalogue: payload.books, added }
         tinctRows = rowsForQuickCatalogue(payload.books, added)
         paint()
       })
@@ -4979,7 +5017,12 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // measured at is carried with it so a resized leaf re-measures on its own.
   useEffect(() => { wordsPerPageRef.current = null }, [readerLayoutKey])
   const isOnline = readOnline(online)
-  const frontispieceVisible = chapterCoverTitle != null
+  // Desktop Compare (Anders, 1 Jan 2027): a biblical book opens on its half-title, one on each page, the left edition's
+  // on the left and the right edition's on the right, each inside its page; the page turn forward lands on chapter 1 in
+  // both. It keeps the book-opening cover's state (chapterCoverTitle: not a place, place writes held) but is drawn by the
+  // new reader as a spread of the book, with its header, rail and cards, never the legacy cover's block across the spine.
+  const nrCompareCover = !!nr && chapterCoverTitle != null && desktopPaging && desktopCompareActive && !privateBook && (book.bookId || 'bible') === 'bible'
+  const frontispieceVisible = chapterCoverTitle != null && !nrCompareCover
   // The chapter heading appears once, naming the chapter that will be read:
   // not the local guess a cloud record may replace, not the placeholder label
   // of a handoff whose chapter is still loading. A signed-out boot from the
@@ -6478,6 +6521,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   }, [handleMobileCompare, mobileCompareActive, mobileCompareEnabled, rememberCompareView])
   const toggleDesktopCompareByReader = useCallback(() => {
     if (!desktopCompareEnabled) return
+    layoutAskedRef.current += 1 // a later choice than a Scroll still waiting for its code
     rememberCompareView(!desktopCompareActive)
     if (sharedReader) {
       const layout = !desktopCompareActive ? 'compare' : privateDesktopClassic ? 'two-page' : 'margin'
@@ -11185,13 +11229,23 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   if (!nrScrollSheet) nrScrollUp.current = false
   else if (readerReady) nrScrollUp.current = true
   const nrScrollOn = nrScrollSheet && nrScrollUp.current
-  useEffect(() => {
+  // The book this page has shown in another layout: Scroll reached from there is a switch, not an arrival, so it does
+  // not unroll (the rollers growing over an empty table were a blank page between the two layouts).
+  const nrOtherLayoutShown = useRef<string | null>(null)
+  if (readerReady && nr && nrLayout !== 'margin') nrOtherLayoutShown.current = book.bookId || 'bible'
+  // Fetched ahead on a desktop reader, so a later switch to Scroll draws it at once (loadDelight).
+  useEffect(() => { if (nr && nrSettledNow && !isPhone) void loadDelight().catch(() => {}) }, [nr, nrSettledNow, isPhone])
+  // Mounted and taken down in the commit that shows or leaves the margin reader (a layout effect, before the frame is
+  // drawn): neither the bare margin surface nor the rollers over the next layout is ever seen.
+  useLayoutEffect(() => {
     const root = labRootRef.current
     if (!nrScrollOn || !root) return
     const told = (event: Event) => { const d = (event as CustomEvent<{ quiet: boolean; gone?: boolean }>).detail; setNrScrollTold(d.gone ? null : { quiet: d.quiet }) }
     root.addEventListener('nr-scroll-bar', told)
     let off: (() => void) | undefined, gone = false
-    void import('./newReader/delight').then(d => { if (!gone) off = d.scrollMode(root, () => nrScrollReader.current) }, () => {})
+    const reader = () => ({ ...nrScrollReader.current, switched: nrOtherLayoutShown.current === (nrScrollReader.current.book.bookId || 'bible') })
+    if (delightModule) off = delightModule.scrollMode(root, reader)
+    else void loadDelight().then(d => { if (!gone) off = d.scrollMode(root, reader) }, () => {})
     return () => { gone = true; off?.(); root.removeEventListener('nr-scroll-bar', told); setNrScrollTold(null) }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nrScrollOn, book.bookId])
@@ -11203,6 +11257,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   // Sideways Scroll already supplies this title through headBefore. A legacy cover would hide the scroll and header.
   if (nrHalfBook || nrScrollSheet || (nr && nrLayout === 'sideways')) nrHalfTitleRef.current.spread = true
   const [nrHalfPage, setNrHalfPage] = useState<number | null>(null)
+  // Desktop Compare's half-titles (nrCompareCover, above).
+  const nrCompareHalf = nr && nrCompareCover ? nr.bibleBookOf(book.sections, book.chapterNumber) : null
   // NrHalfTitlePage comes with editions/later (after the first page, S1 V2): until then the page is not drawn or turned to.
   const nrHalfShown = nrHalfOpens && !!nrLater && nrHalfPage === book.chapterNumber && !nrFrontShown && !nrLoadingChapter && !initialResolving
   // A biblical book's chapter 1 on the phone asks for editions/later as soon as the page is up, so its title page is there
@@ -12671,6 +12727,7 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               }}
               onToggleControls={() => setReaderControlsVisible(visible => !visible)}
               verticalSwipeTurns={showPhoneChrome}
+              bare={!!nrCompareHalf}
             />
           ) : bookScroll && bookScrollUnitNow ? ((initialResolving && !nr) || handoffWritesSuspended ? null : <BookScrollReader
             cards={marginConversations.flatMap(item => item.card?.anchor && cardInMargin(item.card.kind, item.messages) ? [{ id: item.id, paragraphIndex: item.card.anchor.paragraphIndex, wordIndex: item.card.anchor.fromWord,
@@ -13019,6 +13076,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
               />
             </div>
           )}
+          {nr && nrCompareHalf && (['left', 'right'] as const).map(side => <nr.NrHalfTitle key={side} book={nrCompareHalf} side={side}
+            onPrimer={(number, name) => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true, name)} onSummary={(number, name) => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name)} />)}
           {nrSpreadLeaves && nr && nrBibleBook && nrOpensBibleBook && nrChapterOneOnRight && !nrSingle && <nr.NrHalfTitle book={nrBibleBook} side="left"
             onPrimer={(number, name) => openChapterNotesRef.current('primer', number, 'pill', undefined, undefined, true, name)} onSummary={(number, name) => openChapterNotesRef.current(CHAPTER_SUMMARY_KIND, number, 'pill', 'summary', undefined, true, name)} />}
           {nrSpreadLeaves && nr && nrHalfTitleNext && !nrSingle && <nr.NrHalfTitle book={nrHalfTitleNext} side="right"

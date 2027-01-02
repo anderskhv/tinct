@@ -154,6 +154,34 @@ describe('a biblical book\'s half-title (N-58)', () => {
     expect(bibleFullTitle('Matthew')).toBe('The Gospel according to Matthew')
     expect(bibleFullTitle('Not a book')).toBeNull()
   })
+  // Anders, 1 Jan 2027 ("1 yes"): the italic line only where it adds something beyond the book's name.
+  it('shortens the books of Moses to their place among them', () => {
+    expect(['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy'].map(bibleFullTitle)).toEqual([
+      'The First Book of Moses', 'The Second Book of Moses', 'The Third Book of Moses', 'The Fourth Book of Moses', 'The Fifth Book of Moses'])
+  })
+  it('keeps a line that names an author or a kind, cut to its core', () => {
+    expect(bibleFullTitle('John')).toBe('The Gospel according to John')
+    expect(bibleFullTitle('Romans')).toBe('The Epistle of Paul to the Romans')
+    expect(bibleFullTitle('James')).toBe('The General Epistle of James')
+    expect(bibleFullTitle('Acts')).toBe('The Acts of the Apostles')
+    expect(bibleFullTitle('Revelation')).toBe('The Revelation of John')
+    expect(bibleFullTitle('Lamentations')).toBe('The Lamentations of Jeremiah')
+  })
+  it('drops a line that only repeats the name', () => {
+    for (const name of ['Ruth', 'Isaiah', '1 Samuel', '2 Kings', 'Psalms', 'Proverbs', 'Song of Solomon', 'Malachi']) expect(bibleFullTitle(name)).toBeNull()
+  })
+  it('gives every one of the 66 books a line that is not its name alone, or none', () => {
+    const books = ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy', 'Joshua', 'Judges', 'Ruth', '1 Samuel', '2 Samuel', '1 Kings', '2 Kings',
+      '1 Chronicles', '2 Chronicles', 'Ezra', 'Nehemiah', 'Esther', 'Job', 'Psalms', 'Proverbs', 'Ecclesiastes', 'Song of Solomon', 'Isaiah', 'Jeremiah',
+      'Lamentations', 'Ezekiel', 'Daniel', 'Hosea', 'Joel', 'Amos', 'Obadiah', 'Jonah', 'Micah', 'Nahum', 'Habakkuk', 'Zephaniah', 'Haggai', 'Zechariah',
+      'Malachi', 'Matthew', 'Mark', 'Luke', 'John', 'Acts', 'Romans', '1 Corinthians', '2 Corinthians', 'Galatians', 'Ephesians', 'Philippians',
+      'Colossians', '1 Thessalonians', '2 Thessalonians', '1 Timothy', '2 Timothy', 'Titus', 'Philemon', 'Hebrews', 'James', '1 Peter', '2 Peter',
+      '1 John', '2 John', '3 John', 'Jude', 'Revelation']
+    expect(books).toHaveLength(66)
+    const lines = books.map(bibleFullTitle)
+    expect(lines.filter(Boolean)).toHaveLength(33)
+    for (const line of lines) if (line) expect(line).not.toMatch(/^The Book of |, called /)
+  })
   it('counts the chapters in both languages', () => {
     expect(en('nr.halfTitle.chapters', { n: 28 })).toBe('28 chapters')
     expect(da('nr.halfTitle.chapters', { n: 28 })).toBe('28 kapitler')
