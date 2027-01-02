@@ -67,13 +67,30 @@ function scrollerOf(field: HTMLElement, sheet: HTMLElement): HTMLElement | null 
   return null
 }
 
-/** Brings the focused field fully into its sheet's view (a few px under its foot), scrolling only the sheet. */
+/** The caret's box in a field of formatted text (a note), or null where the browser gives none. */
+function caretBox(field: HTMLElement): { top: number; bottom: number } | null {
+  const selection = window.getSelection()
+  const range = selection && selection.rangeCount ? selection.getRangeAt(0) : null
+  if (!range || !field.contains(range.endContainer)) return null
+  const end = range.cloneRange()
+  end.collapse(false)
+  const rect = end.getClientRects()[0] ?? end.getBoundingClientRect()
+  if (rect && (rect.height > 0 || rect.top !== 0)) return { top: rect.top, bottom: rect.bottom }
+  // An empty line has no caret box in some browsers: its own box stands for it.
+  const node = end.endContainer instanceof Element ? (end.endContainer.childNodes[end.endOffset - 1] ?? end.endContainer) : end.endContainer.parentElement
+  const line = node instanceof Element && node !== field ? node.getBoundingClientRect() : null
+  return line && line.height > 0 ? { top: line.top, bottom: line.bottom } : null
+}
+
+/** Brings the focused field fully into its sheet's view (a few px under its foot), scrolling only the sheet. A note
+ *  can be taller than the room over the keyboard: there it is the caret that is brought into view, not the note's
+ *  foot, which took the line being typed off the screen (review of the long note's page, 2 Jan 2027). */
 export function nrRevealField(sheet: HTMLElement): void {
   const field = document.activeElement as HTMLElement | null
   if (!field || !sheet.contains(field) || !labTextEntryFocused(field)) return
   const scroller = scrollerOf(field, sheet)
   if (!scroller) return
-  const box = scroller.getBoundingClientRect(), at = field.getBoundingClientRect()
+  const box = scroller.getBoundingClientRect(), at = (field.isContentEditable ? caretBox(field) : null) ?? field.getBoundingClientRect()
   const below = at.bottom + 8 - box.bottom
   const above = box.top - at.top
   if (below > 0) scroller.scrollTop += below

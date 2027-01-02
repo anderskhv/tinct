@@ -13599,7 +13599,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
           value={mark.note || ''} paragraphIndex={mark.paragraphIndex} fromWord={mark.fromWord} endParagraphIndex={mark.endParagraphIndex} toWord={mark.toWord}
           chapterNumber={mark.chapterNumber}
           onPage={ask => {
-            setDraft('')
+            // A follow-up half typed in the card's open Ask comes along to the page.
+            if (!nrNoteOpen.ask) setDraft('')
             setNrNoteOpen(current => current ? { ...current, page: true, pageAsk: ask, ...(noteAsk ? { ask: true, askAt: current.askAt ?? Date.now() } : null) } : current)
           }}
           {...(nrNoteOpen.page ? (() => {

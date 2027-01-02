@@ -19,6 +19,8 @@
  *       with one request; the thread scrolls in its own column.
  *   L5  ×, Escape and a press outside each close it. "⁂ Ask" on the long note's card opens the page with the caret in
  *       the Ask field.
+ *   L7  The phone, its keyboard up: typing in the long note's second paragraph keeps the caret in the room over
+ *       the keyboard. (L5 also holds Tab to the page and the focus back on the note's mark when it closes.)
  *   L6  The reader's place: the first word on screen, every word's box and the scroll offset are the same before the
  *       page opens, while it is open (also after the wheel is turned over it) and after it closes.
  *
@@ -221,7 +223,7 @@ for (const browserName of BROWSERS) {
       // L2: typed past the card's height, it gets the control, the caret still in view.
       await press(page, c, short.getByTestId('nr-card-input'))
       await page.keyboard.press('Control+End')
-      for (let i = 0; i < 14; i++) { await page.keyboard.press('Enter'); await page.keyboard.type(`line ${i + 1}`) }
+      for (let i = 0; i < 30; i++) { await page.keyboard.press('Enter'); await page.keyboard.type(`line ${i + 1}`) }
       await page.waitForTimeout(500)
       const grown = await page.evaluate(() => {
         const card = [...document.querySelectorAll('[data-testid="nr-card"][data-kind="note"]')].find(el => el.getBoundingClientRect().width > 0)
@@ -379,9 +381,21 @@ for (const browserName of BROWSERS) {
       await openPage(page, c)
       const again = await look(page)
       ok(`${label} L5: opened again, the page shows the edited note`, again.note?.includes('Edited on the page.'), again.note?.slice(-60))
+      // Tab stays on the page (a modal dialog): the reader under it never takes the focus.
+      const stops = []
+      for (let i = 0; i < 30; i++) {
+        await page.keyboard.press(i < 24 ? 'Tab' : 'Shift+Tab')
+        stops.push(await page.evaluate(() => { const at = document.activeElement; return { inside: !!at?.closest('[data-testid="nr-note-page"]'), name: at?.dataset?.testid || at?.tagName } }))
+      }
+      ok(`${label} L5: Tab and Shift+Tab stay on the page, and move through it`, stops.every(stop => stop.inside) && new Set(stops.map(stop => stop.name)).size >= 3, stops.map(stop => `${stop.inside ? '' : 'OUT '}${stop.name}`).join(' '))
       await page.keyboard.press('Escape')
       ok(`${label} L5: Escape closes the page`, await pageGone(page))
-      await page.waitForTimeout(400)
+      await page.waitForTimeout(800)
+      const back = await page.evaluate(id => {
+        const marks = [...document.querySelectorAll('button[data-anchor]')].filter(el => el.dataset.anchor === id && el.getClientRects().length > 0), at = document.activeElement
+        return { marks: marks.length, onMark: marks.includes(at), at: at?.dataset?.testid || at?.className || at?.tagName }
+      }, LONG)
+      ok(`${label} L5: closed, the focus is back on the note's mark`, back.marks === 0 ? !/lab-page-(next|prev)/.test(String(back.at)) : back.onMark, back)
       // A press outside closes it (where the page leaves the reader in view).
       if (!c.phone) {
         await openPage(page, c)
@@ -400,6 +414,41 @@ for (const browserName of BROWSERS) {
       await page.keyboard.press('Escape')
       await pageGone(page)
       await page.waitForTimeout(500)
+      // L7: the phone's keyboard is up (the room the reader sees is 430 high): typing in the note's second paragraph
+      // keeps that line in view. The note's foot was brought to the page's foot, the caret some 1,400 px above it.
+      if (c.phone) {
+        await openPage(page, c)
+        await page.evaluate(() => { Object.defineProperty(visualViewport, 'height', { value: 430, configurable: true }); visualViewport.dispatchEvent(new Event('resize')) })
+        const second = page.getByTestId('nr-note-page-body').getByTestId('nr-card-input').locator(':scope > *').nth(2)
+        await second.scrollIntoViewIfNeeded()
+        const line = await second.boundingBox()
+        await page.touchscreen.tap(line.x + 30, line.y + 10)
+        await page.waitForTimeout(500)
+        const caret = () => page.evaluate(() => {
+          const range = getSelection().rangeCount ? getSelection().getRangeAt(0).cloneRange() : null
+          const input = document.querySelector('[data-testid="nr-note-page-body"] [data-testid="nr-card-input"]')
+          if (!range || !input.contains(range.endContainer)) return null
+          range.collapse(false)
+          const box = range.getClientRects()[0] ?? range.getBoundingClientRect(), sheet = document.querySelector('[data-testid="nr-note-page"]').getBoundingClientRect()
+          return { top: Math.round(box.top), bottom: Math.round(box.bottom), room: visualViewport.height, sheetTop: Math.round(sheet.top), sheetBottom: Math.round(sheet.bottom),
+            keyboard: document.querySelector('[data-testid="nr-note-page"]').hasAttribute('data-nr-keyboard'), text: input.children[2]?.textContent.slice(0, 40), paragraph: [...input.children].findIndex(el => el.contains(range.endContainer)) }
+        })
+        const inView = at => !!at && at.keyboard && at.paragraph === 2 && at.top >= Math.max(0, at.sheetTop) && at.bottom <= at.room && at.sheetBottom <= at.room + 1
+        const tapped = await caret()
+        ok(`${label} L7: keyboard up, the caret tapped into the second paragraph is in the room over the keyboard`, inView(tapped), tapped)
+        await page.keyboard.type('Zq')
+        await page.waitForTimeout(900)
+        const typed = await caret()
+        ok(`${label} L7: and stays there as the reader types`, inView(typed), typed)
+        const kept = await stored(page, LONG)
+        ok(`${label} L7: what was typed there is saved`, !!kept && kept.includes('Zq') && !!typed?.text?.includes('Zq') && kept.includes(typed.text.slice(0, 20)), kept && { at: kept.indexOf('Zq'), typed: typed?.text })
+        await page.keyboard.press('Backspace'); await page.keyboard.press('Backspace')
+        await page.evaluate(() => { document.activeElement?.blur?.(); delete visualViewport.height; visualViewport.dispatchEvent(new Event('resize')) })
+        await page.waitForTimeout(300)
+        await press(page, c, page.getByTestId('nr-note-page-close'))
+        await pageGone(page)
+        await page.waitForTimeout(500)
+      }
       const end = await place(page)
       ok(`${label} L6: the reader's place is the same at the end`, samePlace(held, end), placeDiff(held, end))
       }

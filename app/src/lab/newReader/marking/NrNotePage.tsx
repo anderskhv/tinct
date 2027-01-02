@@ -16,6 +16,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createNoteEditor, type NoteEditorHandle, type NoteEditorState } from '../../notes/noteEditor'
 import { useReaderText } from '../../../i18n/useReaderCopy'
 import type { ReaderCopyKey } from '../../../i18n/readerCopy'
+import { consumeDismissGesture } from '../../../utils/consumeDismissGesture'
 import { useNrKeyboardSheet } from '../core/nrKeyboardSheet'
 import type { NrNoteCardProps } from './NrNoteCard'
 
@@ -94,9 +95,41 @@ export function NrNotePage(props: NrNoteCardProps) {
     exit.onfinish = exit.oncancel = () => { if (ref.current === page) closeRef.current() }
   }
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); dismiss() } }
+    const onKey = (event: KeyboardEvent) => {
+      // Escape that ends a composition (an IME's candidate list) is not Escape for the page.
+      if (event.isComposing) return
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); dismiss(); return }
+      // The page is a modal dialog: Tab stays on it, so nothing under the scrim (a page turn) takes the focus.
+      const page = ref.current
+      if (event.key !== 'Tab' || !page || closing.current) return
+      const stops = Array.from(page.querySelectorAll<HTMLElement>('button, textarea, input, [contenteditable="true"], [tabindex]'))
+        .filter(el => el.tabIndex >= 0 && !(el as HTMLButtonElement).disabled && el.getClientRects().length > 0)
+      const first = stops[0], last = stops[stops.length - 1], active = document.activeElement
+      if (!first) { event.preventDefault(); page.focus({ preventScroll: true }); return }
+      if (!page.contains(active) || active === page) { event.preventDefault(); (event.shiftKey ? last : first).focus({ preventScroll: true }) }
+      else if (event.shiftKey && active === first) { event.preventDefault(); last.focus({ preventScroll: true }) }
+      else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus({ preventScroll: true }) }
+    }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Closed, the focus goes back to the note's number beside the text (its mark), not to the top of the document.
+  useEffect(() => {
+    const id = props.markId
+    return () => {
+      // The mark can take the focus once it is drawn as closed again, which is a frame or a few later (WebKit).
+      let tries = 0
+      const back = () => {
+        const active = document.activeElement
+        if (active && active !== document.body && active.isConnected) return
+        const mark = Array.from(document.querySelectorAll<HTMLElement>('button[data-anchor]')).find(el => el.dataset.anchor === id && el.getClientRects().length > 0)
+        mark?.focus({ preventScroll: true })
+        if (document.activeElement !== mark && ++tries < 8) window.setTimeout(back, 60)
+      }
+      requestAnimationFrame(back)
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -123,7 +156,7 @@ export function NrNotePage(props: NrNoteCardProps) {
   const ask = !!props.askField
   return (<>
     <div className="nr-note-page-scrim" data-testid="nr-note-page-scrim" aria-hidden="true"
-      onPointerDown={event => { event.preventDefault(); event.stopPropagation(); dismiss() }} onPointerUp={stop} onClick={stop} onWheel={stop} />
+      onPointerDown={event => { consumeDismissGesture(event.nativeEvent); event.stopPropagation(); dismiss() }} onPointerUp={stop} onClick={stop} onWheel={stop} />
     <div ref={ref} className={`nr-note-page is-${props.layout === 'phone' ? 'phone' : 'desk'}${ask ? ' has-ask' : ''}`} data-testid="nr-note-page" data-anchor={props.markId}
       role="dialog" aria-modal="true" aria-label={where} tabIndex={-1}
       onPointerDown={stop} onPointerUp={stop} onClick={stop} onWheel={stop} onTouchStart={stop} onTouchMove={stop} onTouchEnd={stop}>
