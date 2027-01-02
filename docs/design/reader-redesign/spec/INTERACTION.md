@@ -203,7 +203,7 @@ Rules that hold for all five rows: a second result for the same passage opens in
 |---|---|---|---|
 | R-118 | A define card has no heading: it starts with the word, gives the sense that fits the passage first, other senses below, then the ask field. It looks the same on every device. | F091, F092, F093 | DR 11.8, 11.9 |
 | R-119 | A people card is production's character card for one person. It opens exactly as production opens it today: the reader selects a character's name. It is styled exactly like the define card: no heading, it starts with the name, × only. No frame draws one. The gallery of everyone ("People so far"), the link to it inside the card and its entry in More are removed. | — | DR 11.8, 11.8a, §14; prod `app/src/lab/LabApp.tsx:4686`, `:8984-8986`; `app/src/components/reader/SelectionPopup.tsx:466` |
-| R-120 | Define and people cards close with × only: no delete, no minimise. They are never saved: they leave no number, no underline, and no entry in notes & highlights. The word's thin pass fades when the card closes (M-18). | F091, F093 | DR 11.8, 11.8a |
+| R-120 | Define and people cards close with × only: no delete, no minimise. They are never saved: they leave no number, no underline, and no entry in notes & highlights. The word's thin pass fades when the card closes (M-18). One exception since 1 Jan 2027: in Scroll a Define that was asked a question is kept as a margin card ("Define as a pop-up in Scroll" below). | F091, F093 | DR 11.8, 11.8a |
 | R-121 | A follow-up asked from a define card's ask field becomes an Ask on that word and is saved like any Ask (R-110). | F091 | (designer default) |
 
 ## 14. Contents, notes & highlights, search
@@ -452,3 +452,11 @@ A note taller than its card fades at the card's foot and has no scroll area of i
 | The page's × | "Close note" |
 | Over the note, before its place ("Your note · Genesis 2:1") | "Your note" |
 | The Ask column's heading | "Ask about this note" |
+
+## A big Ask becomes a card (Anders, 1 Jan 2027; the mockup he approved)
+
+A question typed over a selection starts in the slim field in the selection's bar. Past one line the same field becomes an Ask card in place: the book's paper, a ruled line to write on, × at the top right, the label "Ask" at the foot, no spell-check underline. The edge facing the passage does not move. It grows to eight lines, then the field scrolls inside. Sent, the Ask card stands where it stood (in Scroll: in the margin, as Ask cards do), the question at its head with a rule at its left.
+
+## Define as a pop-up in Scroll (Anders, 1 Jan 2027; the mockup he approved)
+
+In Scroll on a desktop a word's Define is a small pop-up under the word, 380 wide: the word, its part of speech beside it ("noun": smaller, italic, grey), the meaning, and the field "Ask about this word". Escape, × and a click elsewhere close it and nothing is kept. A question sent from it moves it into the margin as a Define card (the word, the meaning, the question with a rule at its left, the answer, "Ask a follow-up", the bin), which is kept like an Explain card.

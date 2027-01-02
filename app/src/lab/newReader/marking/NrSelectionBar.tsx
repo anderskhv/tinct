@@ -25,6 +25,9 @@ import { NrMoreList, type NrMoreRowId } from './NrMoreList'
 
 export type NrBarVariant = 'desk' | 'phone'
 
+/** The slim Ask field's box on screen: the Ask card a sent question opens takes its place when it had become a card. */
+export interface NrSlimAskBox { left: number; top: number; bottom: number; width: number; below: boolean; card: boolean; word: { left: number; top: number } | null }
+
 export interface NrSelectionBarProps {
   variant: NrBarVariant
   /** A saved highlight was clicked: the dots and "Remove" (R-098). */
@@ -71,7 +74,14 @@ export interface NrSelectionBarProps {
    * should just open a slim text field where the pop-up was"). Typing over the selection replaces the bar, in place, by
    * the Ask field alone: `start` takes the typed letter into the field's draft, `field` draws it (NrAskField; its send
    * opens the Ask card with the question asked). The Ask button still opens the full Ask card (`onAsk`). */
-  slimAsk?: { start: (seed: string) => void; field: () => ReactNode }
+  slimAsk?: {
+    start: (seed: string) => void
+    /** `box`: where the field stands as it is sent, and whether it had grown into the card (below). */
+    field: (box: () => NrSlimAskBox | null) => ReactNode
+    /** The Ask card's width here: the field takes it once it is a card (Anders, 1 Jan 2027, mockup "Big ask becomes a
+     *  card": a question past one line turns the slim field into an Ask card in place, the same field, caret kept). */
+    cardWidth?: () => number
+  }
   /** Typing over the selection starts a question (the shared reader's type-to-ask): Ask opens with what was typed in its
    * field (owner ruling 11 Dec 2026, as production). */
   typeToAsk?: boolean
@@ -157,7 +167,19 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
         const height = el.offsetHeight
         const top = (slim.below ? slim.top : slim.top + slim.height - height) + dy
         const room = el.closest('[data-margin-room="tablet-portrait"]') ? nrWritingRoom() : null
-        setPlace({ left: slim.left + dx, top: room ? Math.max(room.top + 12, Math.min(top, room.bottom - height - 12)) : top, below: slim.below })
+        // Past one line the field is a card (it stays one): as wide as the Ask card, kept inside the window.
+        const field = el.querySelector<HTMLTextAreaElement>('textarea')
+        const isCard = cardRef.current || (!!field && field.offsetHeight > slim.height + 6)
+        if (isCard && !cardRef.current) { cardRef.current = true; setAskCard(true) }
+        const width = isCard ? Math.min(props.slimAsk?.cardWidth?.() ?? slim.width, window.innerWidth - 24) : slim.width
+        const left = isCard ? Math.max(12, Math.min(slim.left + dx, window.innerWidth - width - 12)) : slim.left + dx
+        if (isCard) {
+          // The point stands on the passage's line that faces the card: its first word there.
+          const line = slim.below ? words.filter(item => Math.abs(item.getBoundingClientRect().bottom - words[words.length - 1].getBoundingClientRect().bottom) < 6)[0] : words[0]
+          const at = line ? line.getBoundingClientRect().left + 24 - left : 40
+          el.style.setProperty('--nr-arrow-x', `${Math.round(Math.max(18, Math.min(width - 30, at)))}px`)
+        }
+        setPlace({ left, top: room ? Math.max(room.top + 12, Math.min(top, room.bottom - height - 12)) : top, below: slim.below })
         return
       }
       if (phone) {
@@ -296,6 +318,15 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
   const seedRef = useRef('')
   // Where the bar stood when typing began (the slim field takes that box) and the passage's first word then.
   const slimFrom = useRef<{ left: number; top: number; width: number; height: number; below: boolean; word: DOMRect } | null>(null)
+  // The field has grown into the card. A ref too: the placement reads it between renders.
+  const [askCard, setAskCard] = useState(false)
+  const cardRef = useRef(false)
+  const slimBox = useCallback((): NrSlimAskBox | null => {
+    const el = ref.current
+    if (!el || !slimFrom.current) return null
+    const box = el.getBoundingClientRect(), word = paintedSelectionWords()[0]?.getBoundingClientRect()
+    return { left: box.left, top: box.top, bottom: box.bottom, width: box.width, below: slimFrom.current.below, card: cardRef.current, word: word ? { left: word.left, top: word.top } : null }
+  }, [])
 
   function openAsk(seed?: string) {
     // The Ask button, and a bar without the slim field (the phone, no AI): the full Ask card, as before.
@@ -311,6 +342,8 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
   const closeAsk = useCallback(() => {
     slimFrom.current = null
     seedRef.current = ''
+    cardRef.current = false
+    setAskCard(false)
     setAskOpen(false)
     // Back to the selection: the bar takes the keys again (its own type-to-ask among them).
     requestAnimationFrame(() => ref.current?.focus({ preventScroll: true }))
@@ -449,7 +482,7 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
     <div
       {...props.containerProps}
       ref={setRef}
-      className={`nr-selection-bar is-${variant}${place?.below ? ' is-below' : ''}${saved ? ' is-saved' : ''}${askOpen ? ' is-asking' : ''}${moreOpen ? ' is-more-open' : ''}`}
+      className={`nr-selection-bar is-${variant}${place?.below ? ' is-below' : ''}${saved ? ' is-saved' : ''}${askOpen ? ' is-asking' : ''}${askOpen && askCard ? ' is-card' : ''}${moreOpen ? ' is-more-open' : ''}`}
       data-slim-ask={askOpen ? '' : undefined}
       data-testid="nr-selection-bar"
       // Anchored to the selection (COMPARE.md § 5, difference 3), except while the phone's More card stands in its
@@ -459,11 +492,19 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       data-bar-state={saved ? 'existing' : marked ? 'colors' : 'menu'}
       role="toolbar"
       aria-label={askOpen ? t('bar.askLabel') : t('bar.selection')}
-      style={{ top: place?.top ?? -999, left: place?.left ?? 16, visibility: place ? undefined : 'hidden', ...(askOpen && slimFrom.current ? { width: slimFrom.current.width } : {}) }}
+      style={{ top: place?.top ?? -999, left: place?.left ?? 16, visibility: place ? undefined : 'hidden', ...(askOpen && slimFrom.current ? { width: askCard ? Math.min(props.slimAsk?.cardWidth?.() ?? slimFrom.current.width, window.innerWidth - 24) : slimFrom.current.width } : {}) }}
       onPointerDown={keep}
       onMouseDown={keep}
     >
-      {askOpen && props.slimAsk ? <div className="nr-sel-ask" data-testid="nr-slim-ask">{props.slimAsk.field()}</div> : body}
+      {askOpen && props.slimAsk ? <>
+        {/* The field's own element is the same before and after (keyed by its place): the card's parts are added
+            round it, so no keystroke is lost and the caret stays where it was. */}
+        <i className="nr-sel-ask-arrow" aria-hidden="true" />
+        <div className="nr-sel-ask" data-testid="nr-slim-ask" data-card={askCard ? '' : undefined}>{props.slimAsk.field(slimBox)}</div>
+        {askCard && <span className="nr-sel-ask-label" data-testid="nr-big-ask-label">{t('bar.ask')}</span>}
+        {askCard && <button type="button" className="nr-sel-ask-x" data-testid="nr-big-ask-close" aria-label={t('card.close')} title={t('card.close')}
+          onClick={() => dismissRef.current?.()}>×</button>}
+      </> : body}
       {tip && <span className="nr-tooltip" data-testid="nr-tooltip" role="tooltip" style={{ left: tip.x }}>{tip.text}</span>}
       {more}
     </div>

@@ -10,7 +10,7 @@ import { NR_ASK_WIDTH } from './placement'
  *   "source · {title}" (nr.ai.sourceLine, so Danish reads "kilde ·").
  * - Counterpoint, Simplify: "⁂ counterpoint", "⁂ simplify".
  * - Define: the Explain card's shell with the label "define" (owner, 16 Dec 2026, over rule 11.8's no-heading); the word, the sense that fits the passage first marked "here", the dictionary's
- *   other senses numbered, then "Ask about this word" (R-118). Never saved (R-120).
+ *   other senses numbered, then "Ask about this word" (R-118). Never saved (R-120), but for one asked a question in Scroll (`pop`).
  * - Ask: "ask" with the quoted passage while the reader types; once asked "⁂ ask", the question in italic above the
  *   answer (F102–F110).
  *
@@ -232,6 +232,8 @@ export interface NrPassageCardProps {
   onShown?: () => void
   /** The notes column's bin (NrAiCard). */
   onRemove?: () => void
+  /** Define as a small pop-up under its word (Scroll on a desktop, before it is asked anything): 380 wide. */
+  pop?: boolean
 }
 
 /** Widths on a page, from the frames (measurements.md § 2; F088 400, F091 420, F094 440, F095 460, F102 420, F103 440).
@@ -248,9 +250,12 @@ export function nrPassageCardWidth(kind: NrPassageKind, answered: boolean, pane?
   return answered ? 460 : 440
 }
 
+/** The Define pop-up's width in Scroll (the approved mockup). */
+export const NR_DEFINE_POP_WIDTH = 380
+
 const LABEL = { explain: 'bar.explain', simplify: 'bar.simplify', evaluate: 'nr.more.factcheck' as ReaderCopyKey, counterpoint: 'more.counterpoint', define: 'more.define', ask: 'bar.ask', primer: 'card.primer', summary: 'card.summary' } as const
 
-export function NrPassageCard({ kind, immediate = false, placement, anchor, passage, request, onReady, word, dictionary, turns = [], pending = false, waitLine, field, failure, after, under, onClose, account, turnFailure, kept = false, pane = null, onShown, onRemove }: NrPassageCardProps) {
+export function NrPassageCard({ kind, immediate = false, placement, anchor, passage, request, onReady, word, dictionary, turns = [], pending = false, waitLine, field, failure, after, under, onClose, account, turnFailure, kept = false, pane = null, onShown, onRemove, pop = false }: NrPassageCardProps) {
   const t = useReaderText()
   const stream = useNrStream(kind === 'ask' ? null : request ?? null, onReady)
   // An answer is added whole (owner ruling, Anders, 18 Dec 2026): no dots, no words arriving in the card. In the
@@ -311,8 +316,8 @@ export function NrPassageCard({ kind, immediate = false, placement, anchor, pass
     : stream.state === 'loading' || stream.state === 'streaming' || (kind === 'define' && dictionary === null && stream.state === 'ready' && needsDictionary(stream.answer))
   // On the phone and in the notes column a question on its way is the card alone, no field, until the answer comes
   // (F110, F109 against F108 on the spread).
-  return <NrAiCard answerSheet={immediate && placement === 'sheet' && !offlineFailed} kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark}
-    anchor={anchor} asked={firstOnWay ? 0 : shownTurns.filter(turn => turn.role === 'user').length} askFirst={kind === 'ask' && !answered} width={nrPassageCardWidth(kind, kind === 'ask' ? answered || kept : true, pane)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} waiting={firstOnWay || (!immediate && kind !== 'ask' && loading)} loading={immediate && loading} account={account} onShown={onShown} onRemove={onRemove}
+  return <NrAiCard answerSheet={immediate && placement === 'sheet' && !offlineFailed} kind={kind} placement={placement} label={t(LABEL[kind])} mark={mark} pop={pop && kind === 'define'}
+    anchor={anchor} asked={firstOnWay ? 0 : shownTurns.filter(turn => turn.role === 'user').length} askFirst={kind === 'ask' && !answered} width={pop && kind === 'define' ? NR_DEFINE_POP_WIDTH : nrPassageCardWidth(kind, kind === 'ask' ? answered || kept : true, pane)} onClose={onClose} busy={stream.state === 'loading' && kind !== 'ask'} waiting={firstOnWay || (!immediate && kind !== 'ask' && loading)} loading={immediate && loading} account={account} onShown={onShown} onRemove={onRemove}
     lead={kind === 'ask' && !answered && passage ? <p className="nr-card-quote" data-testid="nr-card-quote" data-compare="flow">“{passage}”</p> : null}
     field={offlineFailed ? null : field} after={after}>
     {body}
