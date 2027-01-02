@@ -83,7 +83,7 @@ try {
     await page.waitForTimeout(300)
     const dragged = await counts()
     ok(`${label}: selected`, selected)
-    ok(`${label}: no page printed while the selection is dragged`, dragged.prints === before.prints, { prints: dragged.prints - before.prints })
+    ok(`${label}: no page printed while the selection is dragged`, dragged.prints === before.prints, { prints: dragged.prints - before.prints, ...(dragged.prints === before.prints ? {} : { before, dragged }) })
     await page.click('[data-testid="nr-selection-highlight"]', { timeout: 5000 })
     await settle()
     const saved = await counts()
@@ -114,9 +114,10 @@ try {
   const folio = () => page.evaluate(() => Math.max(...[...document.querySelectorAll('.nr-page .nr-folio')].map(e => Number(e.textContent.match(/\d+/)?.[0] ?? 0))))
   const before = await folio()
   await page.evaluate(() => {
-    const S = window.__book3d.stage, seen = window.__sharp = { small: false, atRest: null }
+    // stage, frames, inAir and sameStage say why atRest is null when it is: no book there, no frame, or another book built since.
+    const S = window.__book3d.stage, seen = window.__sharp = { small: false, atRest: null, stage: !!S, frames: 0, inAir: 0, sameStage: null }
     let was = false
-    const look = () => { if (S.airborne) { was = true; if (!S.crisp) seen.small = true } else if (was) { seen.atRest = S.crisp; return } requestAnimationFrame(look) }
+    const look = () => { seen.frames++; seen.sameStage = S === window.__book3d.stage; if (S.airborne) { was = true; seen.inAir++; if (!S.crisp) seen.small = true } else if (was) { seen.atRest = S.crisp; return } requestAnimationFrame(look) }
     requestAnimationFrame(look)
   })
   await page.keyboard.press('ArrowRight')

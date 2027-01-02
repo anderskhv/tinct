@@ -167,7 +167,7 @@ export const MOVED = 0.0002, LANDED = 0.01, STILL = 0.0005
  * One act, seen in slow motion: what the canvas held after each frame from the act to stillness. `first` names the input
  * event the clock starts at; every time is the page's slowed time, in ms.
  */
-export async function watch(book, first, act, { quiet = 500, longest = 2500 } = {}) {
+export async function watch(book, first, act, { quiet = 500, longest = 2500, until = 'still' } = {}) {
   const { page, cdp } = book, SLOW = book.slow
   const still = async (ms, cap) => { const end = Date.now() + cap * SLOW; while (Date.now() < end && await page.evaluate(() => window.__bench.quiet()) < ms * SLOW) await page.waitForTimeout(200) }
   await page.evaluate(() => window.__bench.reset(true))
@@ -176,6 +176,28 @@ export async function watch(book, first, act, { quiet = 500, longest = 2500 } = 
   await page.evaluate(slow => window.__bench.slow(slow), SLOW)
   await still(150, 1000)
   await act()
+  if (until === 'motion') {
+    // Only how soon it moves: watched until it does (400 ms of the page's time at most), then let go at full speed.
+    const end = Date.now() + 400 * SLOW
+    let seen = null
+    while (!seen && Date.now() < end) {
+      await page.waitForTimeout(250)
+      seen = await page.evaluate(({ first, MOVED }) => {
+        const b = window.__bench, heard = b.input.find(([type]) => type === first)
+        if (!heard || !b.seen.length) return null
+        const moved = b.weigh(heard[1]).find(w => w.base > MOVED)
+        return moved ? { at: moved.at, frames: moved.n - heard[2] } : null
+      }, { first, MOVED })
+    }
+    await page.evaluate(() => window.__bench.slow(1))
+    await cdp.send('Animation.setPlaybackRate', { playbackRate: 1 })
+    // Still watched while it finishes: each frame is read as it is drawn, so none is left waiting to be drawn when the
+    // next act is watched (left unwatched, the frames of the rest of a turn were still being drawn 27 s later).
+    const rest = 3 * (book.frameCost ?? 1500) + 500, stop = Date.now() + 120000
+    while (Date.now() < stop && await page.evaluate(() => window.__bench.quiet()) < rest) await page.waitForTimeout(300)
+    await page.evaluate(() => { window.__bench.watching = false })
+    return seen ? { firstMotionMs: round(seen.at, 1), firstMotionFrames: seen.frames } : { failed: 'nothing moved' }
+  }
   await page.waitForTimeout(100 * SLOW)
   await still(quiet, longest)
   const log = await page.evaluate(first => {

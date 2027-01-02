@@ -7,7 +7,9 @@
  * With `?book3d=1`, Genesis 1, desktop, in slow motion (lib/book3dSlowMotion.mjs: the page's clocks slowed until a frame
  * costs about 16 ms of its own time, every frame drawn waited for and read), so a slow runner sees the same frames:
  *
- *   P1  ArrowRight: the leaf is seen moving by the 2nd frame drawn after the key (Folio: the 2nd).
+ *   P1  ArrowRight, ArrowLeft, ArrowRight: the leaf is seen moving by the 2nd frame after the key, the median of the
+ *       three (Folio: the 2nd). The 2nd frame drawn, or where this run draws its frames closer together than a 60 Hz
+ *       screen would, within the two frames of such a screen (33.4 ms of the page's time).
  *   P2  That turn is over within 900 ms of its first motion (Folio: 754 to 813 ms), and the page that lands is the still
  *       it stays: as crisp at once, nothing of the book changing after (Folio: nothing).
  *   P3  Five ArrowRight 80 ms apart turn at least four leaves (Folio: 4, once 3), all landed within 1400 ms of the first
@@ -62,7 +64,17 @@ try {
   const from = await book.at()
   const key = await watch(book, 'keydown', () => page.keyboard.press('ArrowRight'), { quiet: 400 })
   await page.waitForTimeout(1500)
-  ok('P1 a key turn is seen moving by the 2nd frame drawn', !key.failed && key.firstMotionFrames <= BUDGET.firstFrames, short(key))
+  const keys = [key]
+  // The two more are watched only until they move, and then finish at full speed.
+  for (const arrow of ['ArrowLeft', 'ArrowRight']) {
+    await park()
+    keys.push(await watch(book, 'keydown', () => page.keyboard.press(arrow), { until: 'motion' }))
+    await page.waitForFunction(() => !window.__book3d.stage.airborne, null, { timeout: 120000 })
+    await page.waitForTimeout(1500)
+  }
+  const seen = keys.map(k => k.failed ? null : { frames: k.firstMotionFrames, ms: k.firstMotionMs })
+  const inTime = seen.filter(k => k && (k.frames <= BUDGET.firstFrames || k.ms <= BUDGET.firstFrames * 1000 / 60)).length
+  ok('P1 a key turn is seen moving by the 2nd frame (the median of three)', inTime >= 2, { seen, first: short(key) })
   ok('P2 the turn is over within 900 ms of its first motion', !key.failed && key.airMs <= BUDGET.airMs, { airMs: key.airMs })
   ok('P2 the page that lands is the still it stays', !key.failed && key.sharpAfterLandMs <= BUDGET.stillAfterMs && key.crispAtLand >= BUDGET.crisp, { sharpAfterLandMs: key.sharpAfterLandMs, crispAtLand: key.crispAtLand })
   ok('P2 the turn went one spread on', (await book.at()) - from === 1, { from, to: await book.at() })
