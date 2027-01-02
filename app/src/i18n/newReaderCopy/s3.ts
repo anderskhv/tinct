@@ -24,6 +24,11 @@ export const NR_COPY_S3 = {
   'nr.more.pageHint': { en: 'Where this sits in the printed book', da: 'Hvor det står i den trykte bog' },
   // The note card (DESIGN-RULES.md 11.6; F077, F084).
   'nr.note.label': { en: 'Note', da: 'Note' },
+  // A long note opened as a page (Anders, 1 Jan 2027; marking/NrNotePage.tsx).
+  'nr.note.openPage': { en: 'Open as a page', da: 'Åbn som side' },
+  'nr.note.closePage': { en: 'Close note', da: 'Luk noten' },
+  'nr.note.yours': { en: 'Your note', da: 'Din note' },
+  'nr.note.askAbout': { en: 'Ask about this note', da: 'Spørg om denne note' },
   // The quiet undo line (INTERACTION.md R-111; F085–F087, F137).
   'nr.undo.noteRemoved': { en: 'note removed', da: 'noten er fjernet' },
   'nr.undo.highlightRemoved': { en: 'highlight removed', da: 'fremhævningen er fjernet' },

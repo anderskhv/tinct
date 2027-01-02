@@ -125,13 +125,18 @@ async function checkTallNote(browser) {
   })
   await page.getByTestId('nr-selection-note').tap()
   const card = page.locator('.nr-note-card')
-  await card.locator('.nr-note-input').fill('Why does the narrator go to sea, and what does the water promise him? '.repeat(24))
+  // Ask is opened in the card while the note is short, and the note then grows tall under it: since 2 Jan 2027 "Ask"
+  // on a note already taller than its card opens the note as a page instead (check-new-reader-long-note.mjs), so a
+  // tall note meets a thread in the card only this way round.
+  await card.locator('.nr-note-input').fill('Why does the narrator go to sea?')
   await page.evaluate(() => {
     Object.defineProperty(visualViewport, 'height', { value: 430, configurable: true })
     visualViewport.dispatchEvent(new Event('resize'))
   })
   await card.locator('[data-testid="nr-note-tool"][data-tool="ask"]').tap()
   const field = card.locator('.nr-note-ask-inline .nr-ask-input')
+  await field.waitFor({ timeout: 8000 })
+  await card.locator('.nr-note-input').fill('Why does the narrator go to sea, and what does the water promise him? '.repeat(24))
   await field.fill('What does the sea stand for here?')
   await field.press('Enter')
   await card.locator('.nr-note-turns').getByText(/turns to the sea/).first().waitFor({ timeout: 8000 })

@@ -784,7 +784,7 @@ function leafOver(forward: boolean, change: () => void) {
     let from = 0
     S.fly({
       voice: S.voiceOf(foldSide), front: forward ? front : back, back: forward ? back : front, forward, skew: .3,
-      share: () => { const t = performance.now(); from ||= t; const p = (t - from) / TURN_MS; return p >= 1 ? 'over' : { p, held: false } },
+      share: () => { const t = performance.now(); from ||= t - 1000 / 60; const p = (t - from) / TURN_MS; return p >= 1 ? 'over' : { p, held: false } },
       ends: () => true,
       landed: () => { for (const t of [front, held, under, back]) flying.delete(t); if (!S.airborne) root?.removeAttribute('data-nr-b3-turn'); S.show(heldSide, titleUp() && !heldSide && marble ? marble.texture : back); quiet(); later(); done() },
     })
@@ -1000,12 +1000,15 @@ function lendLeaf() {
 
 // ---- A page's edge, and the window's --------------------------------------------------------------------------------------------
 /** Which page the pointer is at the outer edge of, or beside, and how high up it. */
-function edgeAt(e: PointerEvent): { way: 1 | -1; y: number } | null {
-  if (e.pointerType !== 'mouse' || !active() || turning() || stage!.zoom > 1.02 || !onBook(e.target) || !(getSelection()?.isCollapsed ?? true)) return null
+function edgeAt(e: PointerEvent, pressed = false): { way: 1 | -1; y: number } | null {
+  // A finger has no place to rest: it is at an edge only while it presses there, on bare paper, and not where Safari takes a swipe for its own.
+  const finger = e.pointerType !== 'mouse'
+  if (finger && (!pressed || Math.min(e.clientX, innerWidth - e.clientX) < 20 || !(e.target instanceof Element) || e.target.closest('.lab-hearing-line, .nr-half-title, .nr-part-title, input, textarea, select, [contenteditable="true"], [role="button"]'))) return null
+  if (!active() || turning() || stage!.zoom > 1.02 || !onBook(e.target) || !(getSelection()?.isCollapsed ?? true)) return null
   if ((e.target as Element).closest('button:not(.lab-page-turn-btn), a, .nr-margin-number') || document.documentElement.hasAttribute('data-nr-pulling') || root!.querySelector('.nr-card, .nr-selbar, .nr-panel, .lab-highlight-stroke[data-highlight-id="nr-first-pass"]')) return null
   const way = e.clientX > innerWidth / 2 ? 1 : -1, sd = way > 0 ? 1 : 0, [rim, top] = stage!.seenAt(sd, sd, 0), [low, foot] = stage!.seenAt(sd, sd, 1)
   const out = (e.clientX - (way > 0 ? Math.min(rim, low) : Math.max(rim, low))) * way
-  if (out < -22 || out > 64 || e.clientY < top || e.clientY > foot) return null
+  if (out < (finger ? -58 : -22) || out > 64 || e.clientY < top || e.clientY > foot) return null
   const button = root!.querySelector<HTMLButtonElement>(way > 0 ? '.lab-page-next' : '.lab-page-prev')
   return button && !button.disabled && button.getAttribute('aria-disabled') !== 'true' ? { way, y: 1 - 2 * (e.clientY - top) / (foot - top) } : null
 }
@@ -1023,30 +1026,47 @@ function folioAt(e: PointerEvent): Side | null {
 }
 function edges() {
   let press: { way: 1 | -1 | 0; sd: Side; x: number; y: number } | null = null
+  /** A pressed edge is up further than one the pointer rests at (stage.ts, PEEL), from the press until it is let go, turned or drawn in. */
+  let peeled = false, peelOver = 0
   const at = (e: PointerEvent | null) => {
+    if (peeled && e?.buttons) return // still pressed: a hand drawing it inward takes it as it is
     const number = !!e && !e.buttons && e.pointerType === 'mouse' && folioAt(e) !== null, edge = e && !e.buttons && !number ? edgeAt(e) : null
     root?.toggleAttribute('data-nr-b3-number', number)
     stage?.lift(edge?.way ?? 0, edge?.y)
     root?.toggleAttribute('data-nr-b3-lift', !!edge)
   }
+  /** Let go, or taken for something else: the edge lies as the pointer now has it. A leaf in the air has taken it along. */
+  const unpeel = (e: PointerEvent | null) => { if (!peeled) return; peeled = false; window.clearTimeout(peelOver); if (!stage?.airborne) at(e) }
+  /** The turn a click asked for never came: the edge does not stay up. */
+  const peelEnds = () => { window.clearTimeout(peelOver); peelOver = window.setTimeout(() => { peeled = false; if (stage && !stage.airborne && stage.edge.to > 1) stage.lift(0) }, 1200) }
   window.addEventListener('pointermove', e => {
     if (!root || !stage) return
+    if (peeled && !e.buttons && e.pointerType === 'mouse') unpeel(e) // let go where the browser could not say
     if (press) { if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 5) press = null; return }
     at(e)
   }, { capture: true, passive: true })
   document.documentElement.addEventListener('pointerleave', () => { at(null) })
-  window.addEventListener('keydown', () => at(null), true)
-  // A click where the edge is up turns the page, and does nothing else there; one on a page's number has it tell how far in the reader is. Drawn inward, it is leafPull's.
-  window.addEventListener('pointerdown', e => { if (e.button !== 0 || !e.isPrimary) { press = null; return } const sd = folioAt(e), edge = sd === null ? edgeAt(e) : null, at = { x: e.clientX, y: e.clientY }; press = sd !== null ? { way: 0, sd, ...at } : edge && { way: edge.way, sd: 0, ...at }; if (press) e.stopPropagation() }, true)
+  window.addEventListener('keydown', () => { peeled = false; at(null) }, true)
+  // A press on a page's edge peels it at once; a click there turns the page, and does nothing else there; one on a page's number has it tell how far in the reader is. Drawn inward, it is leafPull's.
+  window.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !e.isPrimary) { press = null; unpeel(null); return }
+    const sd = folioAt(e), edge = sd === null ? edgeAt(e, true) : null, at = { x: e.clientX, y: e.clientY }
+    press = sd !== null ? { way: 0, sd, ...at } : edge && e.pointerType === 'mouse' ? { way: edge.way, sd: 0, ...at } : null
+    if (edge) { peeled = true; window.clearTimeout(peelOver); stage!.lift(edge.way, edge.y, true) }
+    if (press) e.stopPropagation()
+  }, true)
   window.addEventListener('mousedown', e => { if (press) { e.preventDefault(); e.stopPropagation() } }, true)
   for (const type of ['pointerup', 'mouseup'] as const) window.addEventListener(type, e => { if (press) e.stopPropagation() }, true)
-  window.addEventListener('pointercancel', () => { press = null }, true)
+  window.addEventListener('pointerup', e => { if (press?.way) peelEnds(); else unpeel(e) }, true)
+  window.addEventListener('pointercancel', () => { press = null; unpeel(null) }, true)
+  window.addEventListener('contextmenu', () => unpeel(null), true)
+  window.addEventListener('blur', e => { if (e.target === window) unpeel(null) })
   window.addEventListener('click', e => {
     const was = press
     press = null
     if (!was || !e.detail) return
     e.preventDefault(); e.stopImmediatePropagation()
-    if (was.way) turnPage(was.way); else window.dispatchEvent(new CustomEvent('nr-book3d-number', { detail: was.sd }))
+    if (was.way) { peeled = false; peelEnds(); turnPage(was.way) } else window.dispatchEvent(new CustomEvent('nr-book3d-number', { detail: was.sd }))
   }, true)
 }
 

@@ -1,5 +1,5 @@
 {
- "about": "Median minutes of each new-reader check step in verify (ci-shards.mjs packs the parts by these). Measured from the first attempts of 12 verify runs, 30-31 Dec 2026 (52766986580 to 52943236653). A step not listed counts defaultMinutes (the mean step takes 1.9). To refresh: the median of each step's minutes in recent verify runs (REST: actions/runs/<id>/jobs, the new-reader jobs' steps). Phone sheets on the keyboard: 2.7 scaled by its local run time after the Safari mode and own-PDF session were added (316 s against 167 s on the same build, 1 Jan 2027), until CI measures it.",
+ "about": "Median minutes of each new-reader check step in verify (ci-shards.mjs packs the parts by these). Measured from the first attempts of 12 verify runs, 30-31 Dec 2026 (52766986580 to 52943236653). A step not listed counts defaultMinutes (the mean step takes 1.9). To refresh: the median of each step's minutes in recent verify runs (REST: actions/runs/<id>/jobs, the new-reader jobs' steps). Phone sheets on the keyboard: 2.7 scaled by its local run time after the Safari mode and own-PDF session were added (316 s against 167 s on the same build, 1 Jan 2027), until CI measures it. The long-note steps (part 15, 2 Jan 2027): estimated from local runs on a loaded machine, until CI measures them.",
  "defaultMinutes": 2,
  "minutes": {
   "Package check, every reference resolves": 0,
@@ -134,6 +134,10 @@
   "The Bible opens from the shelf on its title page with the version picker, as every book does (Chromium, WebKit)": 1.4,
   "Refresh keeps the title and first two turns on phone and desktop": 0.9,
   "\"Finding your place\" always ends and keeps the newer place (Chromium, WebKit)": 6,
-  "Read aloud never saves over a newer place another tab stored (Chromium, WebKit)": 1.1
+  "Read aloud never saves over a newer place another tab stored (Chromium, WebKit)": 1.1,
+  "The 3D book answers a key as soon as Folio does (fixed budgets, slow motion)": 8,
+  "The 3D book's edge peels at the press, and a turned page lies still (fixed budgets, slow motion)": 9.7,
+  "A long note opens as a page (Book 1280, 1440, 1920; 3D; Scroll; Compare; iPad; iPhone; Light and Dark; Chromium)": 8,
+  "A long note opens as a page (Book 1280, 1440, 1920; 3D; Scroll; Compare; iPad; iPhone; Light and Dark; WebKit)": 9
  }
 }

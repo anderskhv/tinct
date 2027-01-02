@@ -1,0 +1,156 @@
+/* A long note opened as a page (marking/NrNotePage.tsx; Anders, 1 Jan 2027, approved mockup "Long note opens as a
+   page"). A sheet of the book's paper over the reader, the note at reading size on the left, "Ask about this note" in a
+   column on the right. An overlay: the reader under it is not laid out again. The mockup's 1440 × 900 figures: the sheet
+   1272 × 724 at 84, 104; the right column 400; the left's padding 46 64 24 74; the right's 46 30 22 28. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-scrim {
+  position: fixed; inset: 0; z-index: 240;
+  background: rgba(40, 32, 20, .16);
+  animation: nr-note-page-scrim 200ms ease both;
+}
+@keyframes nr-note-page-scrim { from { opacity: 0; } }
+[data-new-reader="1"][data-theme="dark"] .lab[data-new-reader="1"] .nr-note-page-scrim { background: rgba(0, 0, 0, .34); }
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-note-page-scrim { background: none; animation: none; }
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page {
+  --nr-note-page-w: min(1272px, calc(100vw - 168px));
+  --nr-note-page-h: min(724px, calc(100dvh - 176px));
+  --nr-note-page-paper: var(--nr-paper-lift, var(--nr-paper));
+  position: fixed; z-index: 241;
+  left: calc((100vw - var(--nr-note-page-w)) / 2);
+  top: calc((100dvh - var(--nr-note-page-h)) / 2 + 16px);
+  width: var(--nr-note-page-w);
+  height: var(--nr-note-page-h);
+  box-sizing: border-box;
+  border-radius: 2px;
+  background: var(--nr-paper-grain, none) 0 0 / 716px 716px, var(--nr-note-page-paper);
+  background-blend-mode: multiply;
+  box-shadow: 0 0 0 .5px rgb(0 0 0 / 10%), 0 2px 4px rgb(30 18 6 / 20%), 6px 18px 40px rgb(30 18 6 / 35%);
+  color: var(--nr-ink);
+  transform-origin: 0 0;
+  outline: none;
+  text-align: left;
+}
+[data-new-reader="1"][data-eink="true"] .lab[data-new-reader="1"] .nr-note-page { box-shadow: none; border: 1px solid #000; background: var(--nr-paper); }
+/* Your note's rule, as on its card. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--nr-note-mine-rule); pointer-events: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page * { box-sizing: border-box; }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-note-page-x {
+  appearance: none; -webkit-appearance: none;
+  position: absolute; right: 10px; top: 10px; z-index: 2;
+  display: grid; place-items: center;
+  width: 28px; height: 28px; min-width: 0; min-height: 0; margin: 0; padding: 0;
+  border: 0; border-radius: 6px; background: none; box-shadow: none;
+  font: 400 20px/1 var(--nr-font-ui); color: var(--nr-meta); opacity: .62;
+  cursor: pointer;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-note-page-x:hover { opacity: 1; background: color-mix(in srgb, var(--nr-ink) 6%, transparent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] button.nr-note-page-x:focus-visible { opacity: 1; outline: 1.5px solid var(--nr-accent); outline-offset: 1px; }
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-sheet { display: grid; grid-template-columns: minmax(0, 1fr); height: 100%; min-height: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page.has-ask .nr-note-page-sheet { grid-template-columns: minmax(0, 1fr) clamp(300px, 31.5%, 400px); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-left { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 46px clamp(28px, 4.4vw, 64px) 24px clamp(34px, 5.1vw, 74px); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-where { flex: none; margin: 0 0 6px; font: italic 400 15px/1.3 var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-quote {
+  flex: none; max-width: 620px; margin: 0 0 22px; padding-left: 12px;
+  border-left: 2px solid var(--nr-note-mine-underline);
+  font: italic 400 16px/1.45 var(--nr-font-book); color: var(--nr-meta);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-where:last-of-type { margin-bottom: 22px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-body {
+  flex: 1 1 auto; min-height: 0; max-width: 640px;
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--nr-meta) 30%, transparent) transparent;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page .nr-note-input {
+  min-height: 3em;
+  font: 400 var(--nr-note-page-size, 19.5px)/1.5 var(--nr-font-book);
+  color: var(--nr-ink-note);
+  overflow-wrap: anywhere;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page .nr-note-tools {
+  flex: none; max-width: 640px; height: auto; gap: 14px;
+  margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid var(--nr-head-line);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page .nr-note-tool { min-width: 22px; font-size: 15px; line-height: 20px; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page .nr-note-tool:not(.is-bold) { font-weight: 500; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page .nr-note-tool.is-italic { font: italic 400 17px/20px var(--nr-font-book); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page .nr-note-tool.is-remove { height: 20px; color: var(--nr-meta); }
+
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-right { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding: 46px 30px 22px 28px; border-left: 1px solid var(--nr-head-line); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-ask-head { flex: none; margin: 0; padding: 0 0 12px; font: 400 13px/1.3 var(--nr-font-book); color: var(--nr-meta); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-ask-head .nr-note-ast { margin-right: .55em; font-size: 15px; color: var(--nr-accent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-thread {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--nr-meta) 30%, transparent) transparent;
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-thread .nr-note-turns { max-height: none; overflow: visible; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-thread .nr-card-answer { margin-top: 0; font: 400 17px/1.45 var(--nr-font-book); color: var(--nr-ink); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-thread .nr-card-answer p { margin: 0 0 10px; }
+/* The reader's question stands apart from the answer by its rule (feedback item 18). */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-thread .nr-card-question {
+  margin: 0 0 10px; padding-left: 10px;
+  border-left: 2px solid color-mix(in srgb, var(--nr-meta) 35%, transparent);
+  font: italic 400 16px/1.4 var(--nr-font-book);
+  color: color-mix(in srgb, var(--nr-ink) 70%, var(--nr-paper, #f4ecdd));
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-thread .nr-card-answer + .nr-card-question { margin-top: 16px; }
+/* The ruled follow-up line. */
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-field { flex: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-field .nr-ask { margin-top: 10px; background: none; box-shadow: none; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-field .nr-ask textarea.nr-ask-input {
+  min-height: 32px; padding: 5px 74px 5px 1px;
+  border: 0; border-bottom: 1px solid var(--nr-field-line); border-radius: 0;
+  background: none;
+  font: normal 400 16px/21px var(--nr-font-book);
+}
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-field .nr-ask textarea.nr-ask-input::placeholder { font-size: 15px; font-style: italic; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-field .nr-ask textarea.nr-ask-input:focus { border-bottom-color: var(--nr-accent); }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-field .nr-ask .nr-ask-buttons { top: 4px; right: 0; gap: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-field .nr-ask:not(.is-recording) button.nr-ask-button { display: grid; place-items: center; width: 21px; height: 22px; padding: 0; }
+[data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-field .nr-ask .nr-ask-button svg { width: 14px; height: 14px; }
+
+/* One column where two do not fit (a phone, a tablet held upright, a low window): the page scrolls as a whole, the
+   note, its tools and the thread in one scroll area, the Ask field held at its foot. */
+@media (max-width: 899px), (max-height: 559px) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page {
+    --nr-note-page-w: min(720px, calc(100vw - 80px));
+    --nr-note-page-h: calc(100dvh - 112px);
+    top: 72px;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page .nr-note-page-sheet { display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: 44px 44px 0; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-left { display: block; flex: none; padding: 0 0 18px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page:not(.has-ask) .nr-note-page-left { flex: 1 0 auto; display: flex; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page:not(.has-ask) .nr-note-page-body { flex: 1 0 auto; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-body { max-width: none; overflow: visible; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page .nr-note-input { min-height: 6em; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page .nr-note-tools { max-width: none; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-right { flex: 1 0 auto; padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--nr-head-line); }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-thread { flex: 1 0 auto; overflow: visible; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-field {
+    position: sticky; bottom: 0; z-index: 1;
+    margin: 0 -2px; padding: 0 2px 16px;
+    background: var(--nr-paper-grain, none) 0 0 / 716px 716px, var(--nr-note-page-paper);
+    background-blend-mode: multiply;
+  }
+}
+/* The phone: the page is the whole window, under your note's rule at its head, and stands on the keyboard. */
+@media (max-width: 699px), (max-height: 559px) {
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page {
+    left: 0; top: 0; width: 100vw; height: 100dvh;
+    border-radius: 0; box-shadow: none;
+  }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page::before { right: 0; bottom: auto; width: auto; height: 3px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page .nr-note-page-sheet { padding: calc(44px + env(safe-area-inset-top, 0px)) 22px 0; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] button.nr-note-page-x { top: calc(8px + env(safe-area-inset-top, 0px)); right: 8px; width: 40px; height: 40px; font-size: 22px; }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page-field { padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+  [data-new-reader="1"] .lab[data-new-reader="1"] .nr-note-page[data-nr-keyboard] { top: auto; bottom: var(--nr-kb-inset, 0px); height: var(--nr-kb-room, 100dvh); }
+}
+
+/* The 3D book's slip (book3d/book3d.css) stands × alone at the card's corner: the open-as-page control stands beside
+   it, and a long note's first line gives way to the pair. */
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-note-card:is(.is-spread, .is-margin) > .nr-card-head .nr-note-expand { position: absolute; z-index: 2; left: auto; right: 35px; top: 7px; width: 28px; height: 28px; margin: 0; display: grid; place-items: center; opacity: .62; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-note-card:is(.is-spread, .is-margin) > .nr-card-head .nr-note-expand:is(:hover, :focus-visible) { opacity: 1; }
+[data-new-reader="1"]:not([data-eink="true"]) .lab.lab.lab.lab[data-new-reader="1"][data-nr-b3][data-nr-layout] .nr-card.nr-card.nr-note-card.is-long:is(.is-spread, .is-margin) .nr-note-body::before { content: ""; float: right; width: 30px; height: 22px; }
