@@ -177,6 +177,8 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
   const part = { open: 1, furl: 1, near: 1 }
   /** near: 0 the shut book is seen from as far off, and as far aside, as its cover stood on the shelf … 1 from the reader's place. */
   let far = { z: 1, x: 0, y: 0, X: 0, Y: 0 }
+  /** How much of its light the table has while the book is seen from its shelf (near 0); all of it once leant in to (near 1). */
+  let lampFar = 1
   const now = { pitch: 0, yaw: 0, read: 0.5, zoom: 1, ox: 0, oy: 0, side: 0, dim: 1 }, goal = { ...now }
   /** The page the pointer has come to the edge of: how far up it is (v), the height it is at (skew: where the lift is, y: where the pointer is), and far: where the paper further along has got to. */
   const edge = { v: 0, to: 0, side: 1, skew: 0, y: 0, far: 0 }
@@ -425,7 +427,8 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
     sun.position.copy(L); sun.up.set(0, 1, 0); sun.lookAt(aim); sun.near = Math.max(1, dist - reach * 1.25); sun.far = dist + reach * 3
     const tn = Math.min(1.7, reach / Math.max(4, dist - 7)); sun.fov = (Math.atan(tn) * 360) / Math.PI; sun.updateProjectionMatrix(); sun.updateMatrixWorld()
     share.uSun.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); share.uTan.value = tn; share.uNear.value = sun.near; share.uFar.value = sun.far
-    share.uKey.value.set(cur.key[0], cur.key[1], cur.key[2]).multiplyScalar(now.dim / Math.max(0.35, _L.copy(L).sub(aim).normalize().z) ** mix(1, 0.8, cur.fall)); share.uSky.value.set(cur.sky[0], cur.sky[1], cur.sky[2]).multiplyScalar(now.dim)
+    const lamp = part.near < 1 ? mix(lampFar, 1, part.near) : 1
+    share.uKey.value.set(cur.key[0], cur.key[1], cur.key[2]).multiplyScalar(lamp * now.dim / Math.max(0.35, _L.copy(L).sub(aim).normalize().z) ** mix(1, 0.8, cur.fall)); share.uSky.value.set(cur.sky[0], cur.sky[1], cur.sky[2]).multiplyScalar(lamp * now.dim)
     share.uSize.value = cur.size; share.uPane.value = cur.pane; share.uFall.value = cur.fall
     const l = (-W - RIM - sec.slide[0]) * Math.max(0, Math.cos(Math.PI * (1 - part.open))), r = W + RIM + sec.slide[1]; share.uBook.value.set((r - l) / 2, H / 2 + RIM, 0); share.uMid.value.x = (l + r) / 2; share.uMid.value.y = bare ? 1e4 : 0
     if (long && !bare) { const rl = rolled(), y1 = Math.min((vh / 2 - long.top) / SCALE, rl?.[0].y ?? 1e9), y0 = Math.max((vh / 2 - long.bottom) / SCALE, rl?.[1].y ?? -1e9); share.uBook.value.set((long.right - long.left) / 2 / SCALE, Math.min(200, (y1 - y0) / 2), 0.2); share.uMid.value.x = ((long.left + long.right) / 2 - vw / 2) / SCALE; share.uMid.value.y = (y1 + y0) / 2 }
@@ -594,8 +597,12 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
       if (!m.ms) { part[what] = to; sectionKey = ''; longKey = ''; wake(); return Promise.resolve() }
       return new Promise<void>(ok => { m.done = ok; wake() })
     },
-    /** The shut book is seen just where and as large as its cover stood on the shelf, on the table there; `move('near', 1, ms)` then leans in to it. */
-    from(rect: { left: number; top: number; width: number; height: number }) {
+    /**
+     * The shut book is seen just where and as large as its cover stood on the shelf, on the table there; `move('near', 1, ms)`
+     * then leans in to it. `lamp`: how much of its light the table has there (a dark library's book), all of it once leant in to.
+     */
+    from(rect: { left: number; top: number; width: number; height: number }, lamp = 1) {
+      lampFar = lamp
       part.near = 1
       const at = this.shutAt(), X = (at[0][0] + at[2][0]) / 2, Y = (at[0][1] + at[2][1]) / 2
       far = { z: rect.height / ((at[3][1] + at[2][1] - at[0][1] - at[1][1]) / 2), x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, X, Y }

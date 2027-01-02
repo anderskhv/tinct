@@ -9,12 +9,13 @@
  * draws a frame in seconds; stepped, that costs time and changes nothing seen.
  *
  * Opening, in each frame from the press to half a second after the book lies open:
- *  1. the cover answers the press within 6 frames (100 ms);
+ *  1. the press is answered within 6 frames (100 ms);
  *  2. nothing of the flat opening is anywhere: no book flown over the library, and in the reader no flown book, no shelf
  *     picture, no plate (`#nr-opening`, `.flybook`, `[data-nr-opening-shelf]`), and no flat page seen that the 3D book
  *     has not taken;
- *  3. the reader is not seen before its book lies shut on the cover: as tall as the cover and its middle on the cover's,
- *     within 2 px (the book is wider than a cover is, by its own shape);
+ *  3. the library's light goes down from the press on and only goes down; the reader is not seen before its book lies
+ *     shut with its painting on the cover's painting, every side within 2 px, and is seen within 12 frames (200 ms) of
+ *     the 3D book having the page (no wait is made: 2 frames to draw it, 3 for the library to look, a 40 ms poll);
  *  4. the library gives way in one fade that only rises, the book still meanwhile; then the book comes nearer without a
  *     step back and only opens, no corner of its page stepping more than 4 % of the window in a frame;
  *  5. in the pictures: no frame differs from the one before in more than 20 % of the window (a cut, a second book, a
@@ -24,7 +25,8 @@
  * only fades and is gone within 15 frames, the library answers a press again, and the book reopens at the place it was
  * left at.
  * Chromium and WebKit at 1440 wide, a short book with no place and then with one (`--engine chromium|webkit` runs one);
- * in Chromium also a narrow window (1000 wide), dark, a long book, and the Scroll layout: the scroll's own opening, never
+ * in Chromium also a narrow window (1000 wide), dark, a long book; the library's featured book (a plain cover, no
+ * leather round it); and the Scroll layout: the scroll's own opening, never
  * a 3D book. With reduced motion the book opens with no animation; where the 3D book is not shown the flat opening is
  * handed over as before.
  *
@@ -100,7 +102,13 @@ const SEEN = book => {
   let page = null, board = null
   try { if (stage) { page = [stage.seenAt(1, 0, 0), stage.seenAt(1, 1, 0), stage.seenAt(1, 1, 1), stage.seenAt(1, 0, 1)].map(p => [p[0], p[1]]) } } catch { page = null }
   try { if (stage?.shut && window.__wantBoard) { const at = stage.shutAt(); board = { left: Math.min(at[0][0], at[3][0]), right: Math.max(at[1][0], at[2][0]), top: Math.min(at[0][1], at[1][1]), bottom: Math.max(at[2][1], at[3][1]) } } } catch { board = null }
+  // The painting on a cover `w` by `h` (delight/cover.ts coverFace; the library's leather covers and the 3D book's board).
+  const faceOf = (box, aw) => { const w = box.right - box.left, h = box.bottom - box.top, gx = Math.max(4, w * .045), m = Math.max(6, Math.min(w, h) * .085); let ph = h - m * 2.25, pw = ph * aw; if (pw > w - gx - 2 * m) { pw = w - gx - 2 * m; ph = pw / aw } const left = box.left + gx + (w - gx - pw) / 2, top = box.top + (h - ph) / 2 - m * .14; return { left, top, right: left + pw, bottom: top + ph } }
+  const shelfFace = r ? cover.dataset.leather === '1' ? faceOf(r, r.width / r.height) : { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null
+  const veil = document.querySelector('[data-tinct-reader-dim]')
   return {
+    face: shelfFace, bookFace: board && shelfFace ? faceOf(board, (shelfFace.right - shelfFace.left) / (shelfFace.bottom - shelfFace.top)) : null,
+    dim: veil ? Number(getComputedStyle(veil).opacity) : 0,
     cover: r ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null,
     flight: !!document.querySelector('.nr-opening'),
     frame: !!frame, opacity: frame ? Number(getComputedStyle(frame).opacity) : inside ? 1 : 0,
@@ -218,8 +226,8 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
     await page.goto(`${BASE}/library?${query}`)
     await page.waitForFunction(() => document.documentElement.classList.contains('library-ready') && !document.querySelector('[data-tinct-reader]'), null, { timeout: 60000 })
   }
-  const aim = async (page, book) => {
-    const cover = page.locator(`#shelves canvas[data-book="${book}"]`).first()
+  const aim = async (page, book, selector = `#shelves canvas[data-book="${book}"]`) => {
+    const cover = page.locator(selector).first()
     await cover.waitFor({ state: 'attached', timeout: 30000 })
     await cover.evaluate(node => { node.scrollIntoView({ block: 'center' }); window.__cover = node })
     await page.waitForTimeout(1500)
@@ -233,8 +241,8 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
    * One opening, stepped. `shots`: a picture of every frame (else the numbers alone, and a picture of the frames named).
    * Returns the frames, with what each held.
    */
-  const opening = async (page, book, { shots = true, tag = '' } = {}) => {
-    const cover = await aim(page, book), view = page.viewportSize()
+  const opening = async (page, book, { shots = true, tag = '', selector } = {}) => {
+    const cover = await aim(page, book, selector), view = page.viewportSize()
     const box = await cover.boundingBox()
     await hold(page)
     const log = []
@@ -275,9 +283,12 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
     const landedAt = (() => { let i = log.length - 1; while (i > 0 && log[i - 1].stage && !log[i - 1].stage.shut && log[i - 1].opacity === 1) i--; return i })()
     check(`${label}: the book lies open and still in the end`, !!last.stage && !last.stage.shut && last.opacity === 1 && last.ready, JSON.stringify({ stage: last.stage, opacity: last.opacity, frames: n.frames }))
     // 1. The press is answered.
-    const moved = log.findIndex((s, i) => i > 0 && s.cover && log[0].cover && (Math.abs(s.cover.top - log[0].cover.top) > .2 || Math.abs(s.cover.right - s.cover.left - (log[0].cover.right - log[0].cover.left)) > .2 || s.flight))
+    const moved = log.findIndex((s, i) => i > 0 && s.cover && log[0].cover && (Math.abs(s.cover.top - log[0].cover.top) > .2 || Math.abs(s.cover.right - s.cover.left - (log[0].cover.right - log[0].cover.left)) > .2 || s.flight || s.dim > .005))
     n.firstMotionFrames = moved
-    check(`${label}: the cover answers the press within 6 frames`, moved > 0 && moved <= 6, `frame ${moved}`)
+    check(`${label}: the press is answered within 6 frames (the cover moves, or the library's light begins to go down)`, moved > 0 && moved <= 6, `frame ${moved}`)
+    const dims = log.filter(s => s.frame && s.opacity < .01), deepens = dims.every((s, i) => i === 0 || s.dim >= dims[i - 1].dim - 1e-6)
+    n.dimAtHandOver = dims.length ? +dims[dims.length - 1].dim.toFixed(2) : null
+    check(`${label}: the library's light only goes down while the book is waited for`, dims.length > 0 && deepens && dims[Math.min(dims.length - 1, 3)].dim > 0, `${n.dimAtHandOver} when the reader is first seen`)
     // 2. Nothing of the flat opening.
     const flown = log.filter(s => s.flight).length, flat = log.filter(s => s.opacity >= .01 && s.flat.length), bare = log.filter(s => s.opacity >= .01 && s.frame && (!s.took || !s.stage))
     n.flownFrames = flown; n.flatFrames = flat.length; n.untakenFrames = bare.length
@@ -287,9 +298,13 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
     check(`${label}: the library handed the reader no flat opening`, log.some(s => s.host3d), 'no 3D hand-over in the frame host')
     // 3. The book lies under the cover when the reader is first seen.
     const firstSeen = log.findIndex(s => s.opacity >= .01 && s.frame)
-    const at = log[firstSeen], under = at?.board && at.cover ? Math.max(Math.abs(at.board.top - at.cover.top), Math.abs(at.board.bottom - at.cover.bottom), Math.abs(at.board.left + at.board.right - at.cover.left - at.cover.right) / 2) : null
+    const at = log[firstSeen], under = at?.bookFace && at.face ? Math.max(...['left', 'top', 'right', 'bottom'].map(k => Math.abs(at.bookFace[k] - at.face[k]))) : null
     n.coverToBookPx = under === null ? null : +under.toFixed(2)
-    check(`${label}: the shut book lies on the cover when the reader is first seen: as tall, its middle on the cover's, within 2 px`, under !== null && under <= 2 && at.stage?.shut === true && at.stills === 0, `off by ${under === null ? 'no book' : under.toFixed(2)} px${at?.stills ? `, ${at.stills} stills` : ''}; cover ${JSON.stringify(at?.cover && Object.values(at.cover).map(v => +v.toFixed(1)))}, book ${JSON.stringify(at?.board && [at.board.left, at.board.top, at.board.right, at.board.bottom].map(v => +v.toFixed(1)))}`)
+    check(`${label}: the shut book's painting lies on the cover's painting when the reader is first seen, every side within 2 px`, under !== null && under <= 2 && at.stage?.shut === true && at.stills === 0, `off by ${under === null ? 'no book' : under.toFixed(2)} px${at?.stills ? `, ${at.stills} stills` : ''}; cover's painting ${JSON.stringify(at?.face && Object.values(at.face).map(v => +v.toFixed(1)))}, book's ${JSON.stringify(at?.bookFace && Object.values(at.bookFace).map(v => +v.toFixed(1)))}`)
+    // No wait is made: from the frame the 3D book has the page to the frame the reader is first seen.
+    const tookAt = log.findIndex(s => s.took && s.stage)
+    n.tookToSeenFrames = tookAt < 0 ? null : firstSeen - tookAt
+    check(`${label}: the reader is seen within 12 frames (200 ms) of its 3D book having the page`, tookAt >= 0 && firstSeen - tookAt <= 12, `${n.tookToSeenFrames} frames`)
     // 4. One fade that only rises, the book still; then the book only nearer and only open.
     const fade = log.slice(firstSeen).filter(s => s.frame), rises = fade.every((s, i) => i === 0 || s.opacity >= fade[i - 1].opacity - 1e-6)
     const full = log.findIndex((s, i) => i >= firstSeen && s.opacity === 1)
@@ -414,6 +429,16 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
       const strip = run.log.filter(s => s.shot !== null)
       await sheet(strip.filter((_, i) => i % Math.max(1, Math.ceil(strip.length / 40)) === 0).map(s => ({ shot: s.shot, label: `frame ${run.log.indexOf(s)}` })), `${name}-open-${options.width}-${options.dark ? 'dark' : 'light'}.png`)
       await judge(label, run)
+      await forget()
+      await page.context().close()
+    }
+    // ---- The library's featured book, its large plain cover (no leather round it): the same motion from it -----------------
+    if (name === 'chromium' && !process.argv.includes('--rest')) {
+      const page = await fresh()
+      await library(page)
+      await page.evaluate(() => scrollTo(0, 0))
+      const run = await opening(page, '', { shots: false, selector: '#hero-book canvas', tag: 'open-hero' })
+      await judge('the featured book', run, { pictures: false })
       await forget()
       await page.context().close()
     }

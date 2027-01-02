@@ -18,7 +18,7 @@ import type { SoftLeaf } from '../core/softLeaf'
 import type { CurlParts } from '../core/NrLeafCurl'
 import { leatherFor } from './leather'
 import { leatherCoverForBook } from '../realism/covers'
-import { drawCover } from '../delight/cover'
+import { drawCover, coverFace } from '../delight/cover'
 import { marbleMade } from '../delight/edges'
 import type { ReaderOpening, ReaderOpeningOptions } from '../delight/readerOpening'
 import { coverArtSrc } from '../../../../public/lab/book-cover.js'
@@ -778,8 +778,16 @@ async function flyIn(rect: Shelf, _bookId = '', ms = LEAN) {
   await Promise.all([warmed, covered])
   if (!stage || !on) return
   if (calm()) { window.dispatchEvent(new Event('nr-book3d-lies')); tellLibrary('lies'); return }
-  void stage.from(rect)
-  if (shelf) for (const from = performance.now(); performance.now() - from < 3000 && (document.querySelector('.nr-b3-still') || document.documentElement.dataset.book3dWait !== undefined);) await new Promise(done => requestAnimationFrame(done))
+  if (shelf) {
+    // `rect` is the cover's painting in the library: the book is laid so that its own painting is just there, as large
+    // (its boards round it are its own). The table has little of its light yet: the library behind was dimmed as far.
+    // (measured on the cover as it is painted, 1400 px tall: coverArt)
+    const { width, height } = stage.coverSize, H = 1400, W = H * width / height, face = coverFace(W, H, rect.width / rect.height), k = rect.height / face.height
+    void stage.from({ left: rect.left - face.left * k, top: rect.top - face.top * k, width: W * k, height: H * k }, LAMP_FAR)
+    // The picture of the flat page that fades over a book first standing is not waited for: this page is unseen.
+    for (const c of document.querySelectorAll<HTMLCanvasElement>('.nr-b3-still')) lift(c)
+    for (const from = performance.now(); performance.now() - from < 3000 && document.documentElement.dataset.book3dWait !== undefined;) await new Promise(done => requestAnimationFrame(done))
+  } else void stage.from(rect)
   await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
   if (!stage || !on) return
   window.dispatchEvent(new Event('nr-book3d-lies')) // the shelf may go: the same book lies under its cover
@@ -792,6 +800,8 @@ async function flyIn(rect: Shelf, _bookId = '', ms = LEAN) {
 }
 /** Leaning in to the book from its shelf, ms, and how far into that its cover begins to lift. */
 const LEAN = 750, LIFTS = .74
+/** The table's light while the book lies on its shelf in a dimmed library (reader-frame.js BOOK3D_DIM): it comes up as the book is leant in to. */
+const LAMP_FAR = .18
 type Shelf = { left: number; top: number; width: number; height: number }
 /**
  * A first opening as the reader plays it (delight/flyController.ts): the same calls the photographed book answers

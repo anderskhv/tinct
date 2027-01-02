@@ -645,7 +645,12 @@ async function openBook3dFrame(book,canvas,href){
  if(openingRise&&openingFrom?.canvas===canvas){const rise=openingRise;rise.finished.then(()=>{if(openingRise===rise)rise.reverse();},()=>{});}else openingTap(canvas);
  // (measured when asked for: the shelves may have been scrolled since the press; only while the cover is still coming
  // down is it where the press found it)
- const rect=()=>{if(!canvas.isConnected)return null;const r=openingRise&&openingRise.playState!=='finished'?shelfRect(canvas):rectOf(canvas);return r.w<8||r.h<8||r.y+r.h<=0||r.y>=innerHeight||r.x+r.w<=0||r.x>=innerWidth?null:{left:r.x,top:r.y,width:r.w,height:r.h};};
+ const rect=()=>{if(!canvas.isConnected)return null;const r=openingRise&&openingRise.playState!=='finished'?shelfRect(canvas):rectOf(canvas);if(r.w<8||r.h<8||r.y+r.h<=0||r.y>=innerHeight||r.x+r.w<=0||r.x>=innerWidth)return null;
+  // The cover's painting: the whole of a plain cover, and on a leather one where the binding sets it (the same rule as
+  // the reader's, src/lab/newReader/delight/cover.ts coverFace). The 3D book is laid with its own painting just there.
+  if(canvas.dataset.leather!=='1')return {left:r.x,top:r.y,width:r.w,height:r.h};
+  const gx=Math.max(4,r.w*.045),m=Math.max(6,Math.min(r.w,r.h)*.085),aw=r.w/r.h;let ph=r.h-m*2.25,pw=ph*aw;if(pw>r.w-gx-2*m){pw=r.w-gx-2*m;ph=pw/aw;}
+  return {left:r.x+gx+(r.w-gx-pw)/2,top:r.y+(r.h-ph)/2-m*.14,width:pw,height:ph};};
  readerHost=hostReader(book3dHref(href,!!activation?.book3dForced()),{
   book3d:{bookId:book.id,rect},
   shown(){dropTap();},

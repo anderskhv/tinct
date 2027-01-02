@@ -11,6 +11,16 @@ import { marblePixels } from './marblePixels'
 export interface Leather { top: string; bottom: string }
 
 /** Draws the front board into `x` (a 2D context already scaled to CSS px). `unit`: the height `u` is measured against. */
+/**
+ * Where the painting stands on a cover `w` by `h`, the painting `aw` wide for its height: as `drawCover` sets it. The 3D
+ * book is laid so that this is the cover pressed in the library (book3d/attach.ts `flyIn`).
+ */
+export function coverFace(w: number, h: number, aw: number) {
+  const gx = Math.max(4, w * .045), m = Math.max(6, Math.min(w, h) * .085)
+  let ph = h - m * 2.25, pw = ph * aw
+  if (pw > w - gx - 2 * m) { pw = w - gx - 2 * m; ph = pw / aw }
+  return { left: gx + (w - gx - pw) / 2, top: (h - ph) / 2 - m * .14, width: pw, height: ph }
+}
 export function drawCover(x: CanvasRenderingContext2D, w: number, h: number, { art, colours, leather, unit = h, stamp }: { art: CanvasImageSource & { width: number; height: number }; colours: Leather; leather: CanvasImageSource; unit?: number; stamp?: string }): void {
   x.save()
   const r = Math.min(w, h) * .014, { top, bottom } = colours, u = unit / 808

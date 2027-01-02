@@ -24,6 +24,13 @@ const flatAfterAll = view => {
 /** The library gives way to the book's table in so long: the book lies still under its cover meanwhile. */
 export const BOOK3D_FADE_MS = 160;
 
+/**
+ * For the 3D book the library's light goes down at the press, at once and whatever is still to be fetched: the book's
+ * table then comes up out of that dark as the book is leant in to (attach.ts LAMP_FAR), one change of scene with no
+ * jump of brightness. How dark, and in how long.
+ */
+export const BOOK3D_DIM = .58, BOOK3D_DIM_MS = 520;
+
 export function hostReader(href, { shown, closed, book3d = null }) {
   const root = document.documentElement, title = document.title;
   const frame = document.createElement('iframe');
@@ -38,6 +45,15 @@ export function hostReader(href, { shown, closed, book3d = null }) {
   document.head.append(style);
   let state = 'loading', gone = false, lies = false, seen = () => {};
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let veil = null;
+  if (book3d && !still()) {
+    veil = document.createElement('div');
+    veil.setAttribute('data-tinct-reader-dim', '');
+    veil.style.cssText = 'position:fixed;inset:0;z-index:2147483599;background:#000;opacity:0;pointer-events:none;';
+    document.body.append(veil);
+    veil.animate([{ opacity: 0 }, { opacity: BOOK3D_DIM }], { duration: BOOK3D_DIM_MS, easing: 'ease-out', fill: 'forwards' });
+  }
+  const undim = () => { veil?.remove(); veil = null; };
   const playing = [];
   const view = () => { try { return frame.contentWindow; } catch { return null; } };
   const leave = () => { gone = true; location.assign(href); };
@@ -74,6 +90,7 @@ export function hostReader(href, { shown, closed, book3d = null }) {
       // The book lies under its cover: the library fades to the book's table round it, and only then is it leant in to.
       const up = () => {
         frame.style.opacity = '';
+        undim();
         if (state !== 'open') return;
         shown(); root.classList.add('reader-open');
         for (const video of document.querySelectorAll('video')) if (!video.paused) { playing.push(video); video.pause(); }
@@ -115,6 +132,7 @@ export function hostReader(href, { shown, closed, book3d = null }) {
   const close = () => {
     if (state === 'closed') return;
     state = 'closed';
+    undim();
     const reader = view();
     try { reader.dispatchEvent(new reader.PageTransitionEvent('pagehide', { persisted: false })); } catch { /* removal still says so */ }
     try { for (const media of reader.document.querySelectorAll('audio, video')) media.pause(); } catch { /* none */ }
