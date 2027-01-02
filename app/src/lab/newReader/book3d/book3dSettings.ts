@@ -36,7 +36,10 @@ let dark = false
 /** Told by the book when the theme changes (attach.ts), and by Aa as it is drawn. */
 export function book3dDark(is: boolean) { if (is !== dark) { dark = is; now = { ...book3dSettings() }; for (const tell of told) tell() } }
 /** The table that is out: each of light and dark keeps its own. */
-export const tableOf = (s: Book3dSettings, night = dark): BookTable => night ? s.darkTable : s.table
+/** Dark is dark everywhere (Anders, 2 Jan 2027): under the dark theme only a dark table is offered, and a light one kept from before is Slate. */
+export const NIGHT_TABLES: readonly BookTable[] = ['walnut', 'slate']
+export const tablesOffered = (night = dark) => night ? BOOK_TABLES.filter(t => NIGHT_TABLES.includes(t.id)) : BOOK_TABLES
+export const tableOf = (s: Book3dSettings, night = dark): BookTable => night ? (NIGHT_TABLES.includes(s.darkTable) ? s.darkTable : 'slate') : s.table
 export const chooseTable = (table: BookTable) => setBook3d(dark ? { darkTable: table } : { table })
 export const onBook3d = (tell: () => void) => { told.add(tell); return () => { told.delete(tell) } }
 export const useBook3d = () => useSyncExternalStore(onBook3d, book3dSettings)

@@ -55,6 +55,12 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 export const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
 const linear = (color: string) => { const c = new Color(color); return new Vector3(c.r, c.g, c.b) }
+/**
+ * Dark is dark everywhere (Anders, 2 Jan 2027: "red pages and the tables are not dark"): at night the board's leather is
+ * the same leather, all but black and its colour nearly gone, so that the dark pages are the brightest thing there.
+ */
+export const NIGHT_LEATHER = { saturation: 0.15, lightness: 0.03 }
+const nightLeather = (color: string) => { const c = new Color(color), hsl = { h: 0, s: 0, l: 0 }; c.getHSL(hsl); c.setHSL(hsl.h, hsl.s * NIGHT_LEATHER.saturation, Math.min(hsl.l, NIGHT_LEATHER.lightness)); return new Vector3(c.r, c.g, c.b) }
 
 const FOV = 25, TANF = Math.tan((FOV * Math.PI) / 360)
 /** The page's height, in the book's own cm. */
@@ -683,7 +689,7 @@ export function createStage(canvas: HTMLCanvasElement, tell: { moved: () => void
       if (as === dressedAs) return
       dressedAs = as
       share.uGrain.value = warm ? (warmTile ??= grainOf(warmGrain)) : paperTile; share.uTile.value = 1 / tile; share.uMean.value = warm ? 0.965 : 0.982; share.uTooth.value = warm ? 1.4 : 1.8
-      share.uTint.value.copy(linear(tint)); share.uTrail.value.copy(linear(trail)); share.uNight.value = night ? 1 : 0; leather.uniforms.uTableA.value.copy(linear(cover)); goal.dim = night ? 0.72 : 1; wake()
+      share.uTint.value.copy(linear(tint)); share.uTrail.value.copy(linear(trail)); share.uNight.value = night ? 1 : 0; leather.uniforms.uTableA.value.copy(night ? nightLeather(cover) : linear(cover)); goal.dim = night ? 0.72 : 1; wake()
     },
     tiltTo(v: number, side: number, instant = false) { goal.pitch = clamp(v, ...TILT); goal.yaw = clamp(side, ...TURN); if (instant) { now.pitch = goal.pitch; now.yaw = goal.yaw } stir() },
     /** The spot under (x, y) stays under it. */

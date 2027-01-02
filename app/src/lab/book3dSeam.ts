@@ -9,12 +9,12 @@ export const book3dForced = () => new URLSearchParams(window.location.search).ge
 /** It cannot be drawn or fetched here, or the display is e-ink: the reader is what it was, for this visit, laid out for its own page again. */
 export function book3dGivesUp() { page = false; book3dStands(); delete document.documentElement.dataset.book3d; window.dispatchEvent(new Event('resize')) }
 /** The flat book is not shown first: unseen until the 3D one stands, or it is known that this page has none; never for long. */
-const TONES = { linen: '#b9ab93', oak: '#b08d64', walnut: '#50301f', marble: '#d2d0cb', slate: '#3a3d40' }
+const TONES = { linen: '#b9ab93', oak: '#b08d64', walnut: '#50301f', marble: '#d2d0cb', slate: '#3a3d40' }, NIGHT_TONE = '#141414' // Dark: the table is near black whatever was chosen (stage.ts, NIGHT_TABLE)
 let waited = 0
 export function book3dWaits() {
   const night = document.documentElement.dataset.theme === 'dark', plain = night ? 'slate' : 'oak'
   const table = (() => { try { return JSON.parse(window.localStorage.getItem('tinct:book3d') ?? '{}')[night ? 'darkTable' : 'table'] as keyof typeof TONES } catch { return undefined } })()
-  document.documentElement.style.setProperty('--nr-b3-tone', TONES[table ?? plain] ?? TONES[plain])
+  document.documentElement.style.setProperty('--nr-b3-tone', night ? NIGHT_TONE : TONES[table ?? plain] ?? TONES[plain])
   document.documentElement.dataset.book3dWait = ''
   waited = window.setTimeout(book3dStands, 6000)
 }

@@ -1,6 +1,6 @@
 /** The 3D book's rows in Aa, drawn with Aa's own parts: the table, the light and where it comes from under Theme, the tilt in Advanced. */
 import type { ReactNode } from 'react'
-import { BOOK_LIGHTS, BOOK_TABLES, chooseTable, setBook3d, tableOf, useBook3d } from './book3dSettings'
+import { BOOK_LIGHTS, chooseTable, setBook3d, tableOf, tablesOffered, useBook3d } from './book3dSettings'
 import './rows.css'
 
 const Label = ({ children }: { children: string }) => <p className="nr-s-label" data-testid="nr-settings-label">{children}</p>
@@ -18,7 +18,7 @@ export function NrBook3dLook() {
   return <>
     <Label>Table</Label>
     <div className="nr-b3-tables" role="radiogroup" aria-label="Table">
-      {BOOK_TABLES.map(({ id, name, swatch }) => <button type="button" key={id} role="radio" aria-checked={table === id} className={`nr-b3-table${table === id ? ' is-on' : ''}`} onClick={() => chooseTable(id)}>
+      {tablesOffered().map(({ id, name, swatch }) => <button type="button" key={id} role="radio" aria-checked={table === id} className={`nr-b3-table${table === id ? ' is-on' : ''}`} onClick={() => chooseTable(id)}>
         <i style={{ background: swatch }} aria-hidden="true" /><span>{name}</span>
       </button>)}
     </div>
