@@ -259,7 +259,14 @@ for (const [name, engine] of [['chromium', chromium], ['webkit', webkit]]) {
     let lying = 0, still = 0, dead = 0
     const LIMIT = 900
     for (let i = 0; i < LIMIT; i++) {
-      await step(page)
+      // A missing child paint can strand a step before TRACE gets a sample.
+      // Keep the last complete frame in the log without changing its timing.
+      const slow = setTimeout(() => {
+        const prev = log.at(-1)
+        console.log('Waiting for opening paint', JSON.stringify({ name, tag, frame: i + 1, opacity: prev.opacity,
+          dim: prev.dim, stage: prev.stage, ready: prev.ready, took: prev.took, wants3d: prev.wants3d }))
+      }, 5000)
+      try { await step(page) } finally { clearTimeout(slow) }
       const early = i < 12, before = log[log.length - 1]
       // While the cover waits for its book nothing is drawn anew: the wait is stepped through with a picture now and then.
       const waiting = !early && before.opacity < .01 && !before.flight

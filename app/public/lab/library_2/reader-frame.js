@@ -33,6 +33,13 @@ export function hostReader(href, { shown, closed, book3d = null }) {
   frame.allow = 'autoplay; fullscreen; microphone; clipboard-read; clipboard-write; screen-wake-lock; web-share';
   frame.dataset.tinctReader = '';
   frame.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100%;border:0;z-index:2147483600;opacity:.001;pointer-events:none;';
+  // A nearly transparent frame must still be composited during startup. Keep
+  // a layer for the canvas and release the hint as soon as the fade finishes.
+  if (book3d) {
+    frame.style.willChange = 'opacity';
+    // A nonzero alpha after 8-bit quantization keeps the child drawing.
+    frame.style.opacity = String(1 / 255);
+  }
   const style = document.createElement('style');
   // Nothing of the library is painted under the open book; it keeps its layout, so Back finds it as it was. The room it
   // keeps for its scrollbar is given up meanwhile: the book was cut off there, a dark strip at the window's right.
@@ -113,13 +120,27 @@ export function hostReader(href, { shown, closed, book3d = null }) {
       // The book lies under its cover: the library fades to the book's table round it, and only then is it leant in to.
       const up = () => {
         frame.style.opacity = '';
+        frame.style.willChange = '';
         undim();
         if (state !== 'open') return;
         shown(); root.classList.add('reader-open');
         for (const video of document.querySelectorAll('video')) if (!video.paused) { playing.push(video); video.pause(); }
         seen();
       };
-      frame.animate([{ opacity: .001 }, { opacity: 1 }], { duration: still() ? 0 : BOOK3D_FADE_MS, easing: 'linear' }).finished.then(up, up);
+      if (still()) { up(); return; }
+      // A compositor animation can finish while the GPU is uploading the
+      // first spread. Only advance on actual host paints. Keep the final
+      // painting on its cover until the table is completely visible.
+      let elapsed = 0, last = performance.now();
+      const fade = now => {
+        if (state !== 'open') return;
+        elapsed += Math.max(0, Math.min(20, now - last));
+        last = now;
+        if (elapsed >= BOOK3D_FADE_MS) { up(); return; }
+        frame.style.opacity = String((1 + 254 * elapsed / BOOK3D_FADE_MS) / 255);
+        requestAnimationFrame(fade);
+      };
+      requestAnimationFrame(fade);
       return;
     }
     frame.style.opacity = '';
