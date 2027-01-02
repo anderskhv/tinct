@@ -1,6 +1,6 @@
 # CMO memory: Tinct marketing state
 
-**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 15 Dec 2026.
+**Read this first in any marketing, SEO or growth conversation with Anders. Update it at the end of each one** (overwrite stale lines, keep it short). Last updated: 2 Jan 2027.
 
 ## How Anders likes to work
 - **Plain language, short answers,** a clear recommendation rather than a survey of options. "Explain like I'm 13" when he asks.
@@ -57,6 +57,7 @@ Checked live on desktop and phone: the redesigned page (#968) works (demo cycles
 
 ## State on main and next SEO steps (15 Dec 2026)
 - **One memory again (15 Dec):** this file now holds both agents' notes (merged from `claude/exciting-cannon-kfcpoe`). Every marketing agent reads and updates this one file on main.
+- **Homepage h1 hidden (Anders, 2 Jan 2027):** "Read classic books in modern English" stays the page's only h1 for search engines and screen readers, but is no longer shown above the featured book. Watch GSC for the homepage query "classic books in modern English" after the change.
 - **Shipped on main since 7 Dec (verified live 15 Dec):** sitemap index (core 156, priority 1,265, chapters 610, nudansk 1,127 = 3,158 URLs); IndexNow runs in green deploys (ran 15 Dec 06:48); chapter/scene titles "{Book} {Unit}: {heading}"; homepage title "Tinct: classics in modern English beside the original" with cover and hub links; `sameAs` for Instagram, TikTok, YouTube; wave 4 allowlist (Iliad, Republic, Divine Comedy, Symposium, Meditations, Jungle Book, A Little Princess, The Manual); new photographic reader. GSC on 10 Dec: 286 indexed vs 4,520 not. First directory/blog batch sent (AlternativeTo, The Reader Life, A Humble Place, MindRoar, Open Culture).
 - **Not shipped:** the account box at the end of scene/chapter pages (still "No account needed"); a reading-time page.
 - **Next SEO steps given 15 Dec, ranked:** (1) no more structural changes until the read-out; baseline now, read-out ~29 Dec (GSC indexed count, impressions by page type, Bing URLs known, Copilot citations); (2) outreach batch 2 (Online Books Page, Gettysburg library, three Substacks: all five pages opened and real), after fixing the drafts so they say the modern English is drafted with AI; (3) a "War and Peace in 365 days" page before 1 Jan: Tinct's edition has exactly 365 chapters; (4) Show HN Tue 5 or Wed 6 Jan, after the account box ships; (5) more Shakespeare scene pages (5 of 26 plays) after the read-out. Product Hunt stays on hold.
