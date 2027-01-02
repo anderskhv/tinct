@@ -35,8 +35,10 @@ describe('sign-out and the new reader switch', () => {
   it('keeps the 3D book’s switch and its table, light and tilt', () => {
     localStorage.setItem('tinct:book3d-on', '1')
     localStorage.setItem('tinct:book3d', '{"table":"oak"}')
+    localStorage.setItem('tinct:book3d-remote-off', '1')
     clearLocalUserData()
     expect(localStorage.getItem('tinct:book3d-on')).toBe('1')
     expect(localStorage.getItem('tinct:book3d')).toBe('{"table":"oak"}')
+    expect(localStorage.getItem('tinct:book3d-remote-off')).toBe('1')
   })
 })

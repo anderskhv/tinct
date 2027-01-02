@@ -1,7 +1,11 @@
 /**
- * The 3D book's switch: `?book3d=1` turns it on for this device, `?book3d=0` off again. Off unless asked for, and then
- * nothing of it is fetched: the reader is exactly what it was.
+ * The 3D book's switch. On by default where it is supported (`book3dSupported`); `?book3d=0` turns it off for this
+ * device and `?book3d=1` on again (both kept). The remote off switch (book3dSwitch.ts) turns it off for everyone and
+ * beats the default and anything this device kept; only `?book3d=1` in the address itself beats it, so that a fix can
+ * be tried, and Tinct's own 3D checks run, while it is off. Where it is off nothing of it is fetched: the reader is
+ * exactly what it was.
  */
+import { book3dRemoteOff } from './book3dSwitch'
 const KEY = 'tinct:book3d-on'
 let page: boolean | null = null
 /** Asked for in this address itself: then it is shown on any machine, however slow it draws. */
@@ -21,14 +25,32 @@ export function book3dWaits() {
 export function book3dStands() { window.clearTimeout(waited); delete document.documentElement.dataset.book3dWait }
 /** A phone reads the flat reader, upright and sideways: nothing of the 3D book is fetched or changes there (its short side, as labDesktopLayout has it). */
 const onPhone = () => { const short = Math.min(window.screen?.width ?? 0, window.screen?.height ?? 0); return short > 0 && short <= 500 && navigator.maxTouchPoints > 0 }
+/**
+ * Where it is on without being asked for: not a phone (above), not reduced motion (the leaf's turn is motion; `?book3d=1`
+ * still shows it, calmed), WebGL 2 is there at all, and the browser is not driven by automation. Tinct's own checks
+ * draw in software, and Playwright's WebKit names its renderer "Apple GPU" whatever draws, so no probe can tell; a check
+ * that tests the 3D book asks for it in the address, as before. Whether a reader's machine draws it well enough is found
+ * out cheaply before any of it is fetched (book3dDrawsWell.ts): a software renderer has the flat book.
+ */
+export function book3dSupported(): boolean {
+  try {
+    if (typeof WebGL2RenderingContext === 'undefined' || navigator.webdriver) return false
+    return !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  } catch { return false }
+}
 export function book3dOn(): boolean {
   if (page !== null) return page
   if (typeof window === 'undefined') return false
   const asked = new URLSearchParams(window.location.search).get('book3d')
+  let kept: string | null = null
   try {
     if (asked === '1' || asked === '0') window.localStorage.setItem(KEY, asked)
-    page = (asked ?? window.localStorage.getItem(KEY)) === '1'
-  } catch { page = asked === '1' }
+    kept = window.localStorage.getItem(KEY)
+  } catch { /* the address alone */ }
+  const chosen = asked === '1' || asked === '0' ? asked : kept
+  page = asked === '1' ? true
+    : chosen === '0' || book3dRemoteOff() ? false
+      : chosen === '1' || book3dSupported()
   if (onPhone()) page = false
   return page
 }

@@ -3,10 +3,13 @@ import { beforeEach, expect, it, vi } from 'vitest'
 
 // The 3D book is fetched beside the reader, and a reader that cannot have it goes on without.
 const book = vi.fn((): object => ({}))
+let switchOn: boolean | null = true
 
 beforeEach(() => {
   vi.resetModules(); book.mockReset(); book.mockReturnValue({})
   vi.doMock('./attach', () => book()) // for each test anew: a mock once made is kept through resetModules
+  switchOn = true
+  vi.doMock('../../book3dSwitch', () => ({ askBook3dSwitch: () => Promise.resolve(switchOn), book3dRemoteOff: () => false }))
   localStorage.setItem('tinct:book3d-on', '1'); delete document.documentElement.dataset.book3dWait
   document.documentElement.dataset.book3d = ''
   document.body.innerHTML = '<div class="lab" data-nr-layout="spread"></div>'
@@ -52,4 +55,30 @@ it('does not keep a reader\'s own book waiting: a PDF has no 3D book', async () 
     await vi.waitFor(() => expect(book).toHaveBeenCalledTimes(1))
     expect(document.documentElement.dataset.book3dWait).toBeUndefined()
   } finally { history.replaceState(null, '', '/') }
+})
+
+it('does not ask the remote switch when the address asks for it (?book3d=1)', async () => {
+  switchOn = false
+  history.replaceState(null, '', '/reader?book3d=1')
+  try {
+    await import('../../book3dSeam')
+    await import('./book3dStart')
+    await vi.waitFor(() => expect(book).toHaveBeenCalledTimes(1))
+  } finally { history.replaceState(null, '', '/') }
+})
+
+it('is never fetched while the remote switch is off: the flat book, unveiled', async () => {
+  switchOn = false
+  const { book3dOn } = await import('../../book3dSeam')
+  await import('./book3dStart')
+  await vi.waitFor(() => expect(book3dOn()).toBe(false))
+  await pause()
+  expect(book).not.toHaveBeenCalled()
+  expect(document.documentElement.dataset.book3dWait).toBeUndefined()
+})
+
+it('is fetched when the switch cannot be read: the default holds', async () => {
+  switchOn = null
+  await import('./book3dStart')
+  await vi.waitFor(() => expect(book).toHaveBeenCalledTimes(1))
 })

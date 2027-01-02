@@ -19,6 +19,7 @@
     "deploy:staging": "bash scripts/release.sh staging",
     "release:promote": "bash scripts/release.sh promote",
     "rollback": "bash scripts/release.sh rollback",
+    "switch:book3d": "bash scripts/release.sh switch-book3d",
     "build:android": "CAPACITOR=true vite build && node scripts/android/prepare-assets.mjs && npx cap sync android",
     "android:open": "npx cap open android",
     "android:run": "npm run build:android && npx cap run android",

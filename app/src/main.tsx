@@ -38,7 +38,9 @@ import { sharedReaderContinueSearch, sharedReaderDestination, sharedReaderEnable
 import { FREE_MODE } from './lab/freeMode/freeMode'
 import { installReaderFrame, pageLocation } from './lab/readerFrame'
 import { applyNewReaderFromUrl, newReaderEnabled } from './lab/newReader/newReaderFlag'
-import { book3dGivesUp, book3dOn } from './lab/book3dSeam'
+import { book3dForced, book3dGivesUp, book3dOn } from './lab/book3dSeam'
+import { askBook3dSwitch, book3dRemoteOff } from './lab/book3dSwitch'
+import { drawsWell } from './lab/book3dDrawsWell'
 import { countHandledFailure, loadNewReaderCore, readerRecoveryCount, ReaderLoadRecovery } from './lab/newReaderSeam'
 installStaleChunkRecovery(window, readerRecoveryCount)
 // Before anything reads or writes the address (lab/readerFrame.ts).
@@ -81,16 +83,19 @@ const sharedReader = pathname === '/reader' && sharedReaderEnabled(window.locati
 // Off unless this device turned it on (?newReader=1); it needs the shared reader.
 if (pathname === '/reader') applyNewReaderFromUrl()
 const newReader = sharedReader && newReaderEnabled((() => { try { return window.localStorage } catch { return null } })())
-// The 3D book (newReader/book3d/): only where it was asked for.
+// The 3D book (newReader/book3d/): on where it is supported, unless this device or the remote switch turned it off (book3dSeam.ts).
+// Whether this machine draws it well (book3dDrawsWell.ts, a throwaway WebGL context) is decided here, before the first render and
+// before anything of the book is fetched, so the reader is laid out once, as it will stay; nothing waits for a file.
 if (newReader && book3dOn()) {
-  if (isEink) book3dGivesUp()
+  if (isEink || (!book3dForced() && !drawsWell())) book3dGivesUp()
   else {
     document.documentElement.dataset.book3d = ''
+    if (!book3dForced()) void askBook3dSwitch() // the stage alone waits for it, in book3dStart
     // Missing after a release, it may also come as nothing (staleChunkRecovery.ts): the reader goes on without, and is not loaded again.
     const without = () => { countHandledFailure(); book3dGivesUp() }
     void import('./lab/newReader/book3d/book3dStart').then(file => { if (!file) without() }, without)
   }
-}
+} else if (newReader && !isEink && book3dRemoteOff()) void askBook3dSwitch() // switched off for everyone: is it back on?
 // The head script marks <html> before the first paint; the native app has no head script.
 if (newReader) document.documentElement.setAttribute('data-new-reader', '1')
 // Its face (newReaderSeam.ts), requested at once and awaited before the first render, so today's face never paints first.

@@ -5,6 +5,7 @@
 #   npm run rollback                  return production to the previous deployment
 #   npm run rollback -- <version-id>  return production to a specific version
 #   npm run deploy:staging            the built dist/, unchanged, to the staging rehearsal (tinct-staging)
+#   npm run switch:book3d -- off|on|status   the 3D book's remote off switch (KV key switch:book3d, production)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -68,8 +69,25 @@ case "$cmd" in
       npx wrangler rollback --yes --message "rollback to previous deployment"
     fi
     ;;
+  switch-book3d)
+    # The 3D book's remote off switch (src/worker/routes/readerSwitches.ts): the KV key switch:book3d in production's
+    # RATE_LIMIT namespace. No Worker version is made, so no release is involved; readers see it within ~2 minutes.
+    # TINCT_SWITCH_ENV=staging turns staging's instead.
+    what="${1:-status}"
+    env_args=()
+    if [ "${TINCT_SWITCH_ENV:-}" = staging ]; then env_args=(--env staging); fi
+    case "$what" in
+      off) npx wrangler kv key put switch:book3d off --binding RATE_LIMIT --remote "${env_args[@]}"; echo "3D book: switched OFF for everyone (readers see it within about 2 minutes)" ;;
+      on) npx wrangler kv key delete switch:book3d --binding RATE_LIMIT --remote "${env_args[@]}"; echo "3D book: switch removed, the default (on where supported) is back within about 2 minutes" ;;
+      status)
+        value=$(npx wrangler kv key get switch:book3d --binding RATE_LIMIT --remote "${env_args[@]}" 2>/dev/null || true)
+        if [ "$(printf '%s' "$value" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')" = off ]; then echo "3D book switch: off"; else echo "3D book switch: on (key value: ${value:-none})"; fi
+        ;;
+      *) echo "usage: npm run switch:book3d -- off | on | status" >&2; exit 2 ;;
+    esac
+    ;;
   *)
-    echo "usage: release.sh upload | promote <version-id> | staging | rollback [version-id]" >&2
+    echo "usage: release.sh upload | promote <version-id> | staging | rollback [version-id] | switch-book3d off|on|status" >&2
     exit 2
     ;;
 esac

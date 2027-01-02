@@ -237,6 +237,24 @@ This wraps `wrangler rollback --yes` with the `.env` credential. Cloudflare refu
 
 **Deploy without your Mac:** add `CLOUDFLARE_API_TOKEN` (Workers deploy token) to GitHub Actions secrets and/or Cursor Cloud environment secrets. See `docs/cloud-deploy.md` and `.github/workflows/deploy.yml`.
 
+### 3D book remote off switch (2 Jan 2027)
+
+The 3D book is on by default where it is supported (desktop and tablet layouts with WebGL 2 on a hardware renderer; not phones, e-ink, reduced motion, software renderers or automated browsers: `src/lab/book3dSeam.ts` `book3dSupported`, `src/lab/book3dDrawsWell.ts`). `?book3d=0` turns it off for one device, `?book3d=1` on. To switch it **off for everyone without a release** (something wrong with the 3D book):
+
+```bash
+cd app
+npm run switch:book3d -- off      # everyone gets the flat book
+npm run switch:book3d -- status   # on / off
+npm run switch:book3d -- on       # back to the default (removes the key)
+```
+
+It writes the KV key `switch:book3d` (value `off`) in production's `RATE_LIMIT` namespace with the `.env` / Actions Cloudflare credential (`scripts/release.sh switch-book3d`; `TINCT_SWITCH_ENV=staging` turns staging's). **Fallback, dashboard:** Cloudflare → Storage & databases → Workers KV → the production namespace bound as `RATE_LIMIT` (id `a050ad22456246a7a2c2507ed8948e62`) → add entry, key `switch:book3d`, value `off`; delete the entry to turn it back on. Either way no Worker version is made, so the next repair release's accepted-reader pin is not disturbed (unlike a dashboard variable).
+
+- **Takes effect** within about 2 minutes: KV's spread (up to 60 s) plus the Worker's 60 s edge copy of `GET /api/reader-switches` (`src/worker/routes/readerSwitches.ts`) and the browser's 60 s. A reader already in a book keeps what is on the screen until the next page load.
+- **On the device:** the first visit after "off" shows the flat book (the 3D stage waits for the answer; the first paint never does); "off" is then kept (`tinct:book3d-remote-off`), so later visits fetch nothing of the 3D book and ask again each time; "on" clears it.
+- **Fails safe:** an answer that cannot be read (error, offline, over 3 s) is the default. The switch beats the default and anything a device kept; only `?book3d=1` in the address itself beats it, so a fix can be tried on production and the acceptance checks that ask for the 3D book still run while it is off.
+- Checks: `check-new-reader-book3d-default.mjs` (verify), `src/lab/book3dSwitch.test.ts`, `src/worker/routes/readerSwitches.test.ts`.
+
 ### Completion checklist (mandatory unless Anders says local-only)
 
 Do not ask Anders to verify production. Do ask before releasing (Hard Rules: release buckets). When app/lab work is done:
@@ -373,7 +391,7 @@ If any lacks headroom, fix it **in the same bundle**. Never merge into a known w
 
 **3. One bundle, not a queue.** When Anders says ship, everything with green CI goes out in one bundle: one merge, one deploy, one acceptance. Split a bundle only for a stated risk, such as a migration, a payment or email change, or a reading-position change. Serial deploys multiply runner waits, pool usage and rollback chances.
 
-**4. Runners first.** Before merging, cancel queued PR `verify` runs that aren't part of the bundle, so acceptance gets runners at once. Each bundle's own CI covers them later. Push once; no speculative pushes while a release is in flight. Runner budget (measured 31 Dec 2026): the account ran 40 Linux jobs at once on 30 Dec and only 20 on 31 Dec (5 macOS). One pull request's full `verify` holds 28 for about 24 min (`new-reader` in 16 parts packed by measured time to about 20 min each, `scripts/ci-shards.mjs`; 14 parts until 2 Jan 2027, when the long-note, big-Ask and Define checks were added; a part over its budget fails the `app` job's test, and `--pack` repacks); a deploy holds at most 7 (its acceptance groups). So one full `verify` can already fill the runners, and a deploy waits until a part ends (at most about 21 min): hence this rule. A failed part is rerun alone with Re-run failed jobs (about 21 min), never the whole run.
+**4. Runners first.** Before merging, cancel queued PR `verify` runs that aren't part of the bundle, so acceptance gets runners at once. Each bundle's own CI covers them later. Push once; no speculative pushes while a release is in flight. Runner budget (measured 31 Dec 2026): the account ran 40 Linux jobs at once on 30 Dec and only 20 on 31 Dec (5 macOS). One pull request's full `verify` holds 29 for about 24 min (`new-reader` in 17 parts packed by measured time to about 20 min each, `scripts/ci-shards.mjs`; 14 parts until 2 Jan 2027, when the long-note, big-Ask and Define checks were added, then 16, and 17 with the 3D-book-default check; a part over its budget fails the `app` job's test, and `--pack` repacks); a deploy holds at most 7 (its acceptance groups). So one full `verify` can already fill the runners, and a deploy waits until a part ends (at most about 21 min): hence this rule. A failed part is rerun alone with Re-run failed jobs (about 21 min), never the whole run.
 
 **5. Rollbacks not caused by code get fixed, not waited out.** If a rollback's cause is a cap, a runner or test bookkeeping, fix that cause and re-release the same bundle at once. Never re-run acceptance jobs on a rolled-back run: production serves the previous version, so they would test the wrong release. Start a fresh deploy.
 

@@ -164,9 +164,11 @@ if (leaked.length) {
 }
 console.log(`✓ state page: no ${FIXTURE_GLOBAL} in dist`)
 
-// The 3D book (src/lab/newReader/book3d/) is fetched only by a device that asked for it. Whatever its files are called, none
-// may be in what the service worker or the library fetches ahead for everyone.
-const ahead = ['sw.js', 'lab/reader-warm.json'].flatMap(list => {
+// The 3D book (src/lab/newReader/book3d/) is fetched only by a device that will show it (on by default where supported since
+// 2 Jan 2027, lab/book3dSeam.ts), and only once it is decided (book3dStart.ts). Whatever its files are called, none may be in
+// what the service worker or the library fetches ahead for everyone, nor in what the reader's page itself loads or preloads
+// (app.html), which phones and every machine without it load too.
+const ahead = ['sw.js', 'lab/reader-warm.json', 'app.html'].flatMap(list => {
   const file = path.join(distDir, list)
   if (!fs.existsSync(file)) return []
   return [...fs.readFileSync(file, 'utf8').matchAll(/assets\/([\w.-]+\.(?:js|css))/g)].map(match => [list, match[1]])

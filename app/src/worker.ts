@@ -1,3 +1,4 @@
+import { handleReaderSwitches, READER_SWITCHES_PATH } from './worker/routes/readerSwitches'
 import type { ReaderPositionCoordinator } from './worker/readerPositionCoordinator'
 import { handleRecapPreparation } from './worker/routes/recapPreparation'
 import type { RecapPreparationCoordinator } from './worker/recapPreparationCoordinator'
@@ -413,6 +414,8 @@ const worker = {
     if (isEmailLinkRequest(url, env)) return handleEmailLink(request, env)
     // Google sign-in on tinct.app: config switch, Google's redirect_uri, and the code exchange.
     if (isGoogleAuthPath(url.pathname)) return handleGoogleAuth(request, env, { checkRateLimit })
+    // The reader's remote switches (the 3D book's off switch), turned in KV without a release.
+    if (url.pathname === READER_SWITCHES_PATH) return handleReaderSwitches(request, env, ctx)
 
     if (url.pathname === '/api/share' || url.pathname.startsWith('/api/share/')) {
       return handleShareApi(request, env, ctx, { verifyUser: req => verifyUser(env, req), checkRateLimit })

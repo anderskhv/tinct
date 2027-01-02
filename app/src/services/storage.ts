@@ -109,6 +109,8 @@ const PRESERVED_KEYS: ReadonlySet<string> = new Set([
   // properties of the device, not of the reader, so signing out keeps them. Added 2026-12-31.
   'tinct:book3d-on',
   'tinct:book3d',
+  // The remote off switch, as last read (lab/book3dSwitch.ts): the same for every reader. Added 2027-01-02.
+  'tinct:book3d-remote-off',
 ])
 
 /**
