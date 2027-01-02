@@ -30,6 +30,10 @@
  *   S1  "the font is also too big in chat …, should be same as explain cards etc.. not bigger than the text itself":
  *       in the docked column and the margin reader's column, at the default and the smallest text size and in Dark,
  *       answers and questions are min(15 px, the book's text) on a 1.4 line; the quoted passage and the divider smaller
+ *   J1  "chat is connected to the pill the same way the menus are" (2 Jan 2027): at 1440 and 1920 (flat) and 1440 (3D),
+ *       Book and Dark, the docked column meets the bar as Appearance does: flat, over the bar's hairline with the same
+ *       16 px join at its open side (same place, same size) and the same shadow, the bar's foot inside it the panel's own
+ *       surface; 3D, at the pill's foot, as wide as the pill, square there, with the menu's corners and shadow
  *
  *   node scripts/check-new-reader-chat-dock.mjs [--base http://127.0.0.1:3210/reader] [--shots <dir>]
  */
@@ -436,6 +440,49 @@ for (const [state, name] of [['F184', 'docked column'], ['F179', 'margin column'
   softCheck(Math.abs(h - 30) < 0.6, 'Chat dock F1: the empty docked chat\'s field is one line, 30 px high (its placeholder wrapped it to 58 px)', { h })
   ok('F1: no page error', errors.length === 0, errors)
   await context.close()
+}
+
+// ---- J1: the docked column hangs from the bar (the 3D book's pill) as the bar's menus do (Anders, 2 Jan 2027) ----
+{
+  /** The joint of whatever hangs from the bar now: the bar's or pill's foot, the panel's box and corners, its joins, its shadow. */
+  const joint = (page, chat) => page.evaluate(chat => {
+    const r = e => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom } }
+    const panel = chat ? document.querySelector('.nr-panel-layer[data-nr-chat-place="dock"]:not([data-leaving]) > .nr-panel[data-panel="chat"]') : document.querySelector('.nr-panel.is-desktop:not([data-panel="chat"])')
+    if (!panel) return null
+    const layer = panel.parentElement, header = document.querySelector('[data-testid="nr-header"]'), icons = document.querySelector('.nr-header-icons')
+    const join = [...layer.querySelectorAll('[data-testid="nr-panel-join"]')].filter(j => getComputedStyle(j).display !== 'none' && j.getBoundingClientRect().width > 0).map(r)
+    const p = r(panel), cs = getComputedStyle(panel), ic = getComputedStyle(icons)
+    // What shows at the bar's foot just inside the panel's open side: the panel's own surface (a menu, or the column's strip)
+    // painted over the bar and its hairline (by the stacking order: neither takes the pointer there, so no hit test tells it).
+    const fx = p.l + 30, fy = r(header).b - 0.5, hz = Number(getComputedStyle(header).zIndex) || 0
+    const over = el => { const z = Number(getComputedStyle(el).zIndex); return Number.isFinite(z) && (z > hz || (z === hz && !!(header.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))) }
+    const foot = [layer, ...layer.querySelectorAll('*')].find(el => { const b = el.getBoundingClientRect(); return b.left <= fx && b.right >= fx && b.top <= fy && b.bottom >= fy && over(el) && getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)' })
+    return { three: !!document.querySelector('.lab[data-nr-b3]'), header: r(header), icons: r(icons), panel: p, join, radius: [cs.borderTopLeftRadius, cs.borderTopRightRadius], shadow: cs.boxShadow,
+      pill: [ic.borderBottomLeftRadius, ic.borderBottomRightRadius], footIsPanel: !!foot }
+  }, chat)
+  /** The menu's joint and the column's, each told from its own panel: where the join meets the panel, how the panel meets the bar. */
+  const shape = j => j && (j.three
+    ? { top: +(j.panel.t - j.icons.b).toFixed(2), left: +(j.panel.l - j.icons.l).toFixed(2), right: +(j.panel.r - j.icons.r).toFixed(2), radius: j.radius.join(' '), pill: j.pill.join(' '), shadow: j.shadow }
+    : { top: +(j.panel.t - j.header.b).toFixed(2) <= 0 ? 'at the bar' : 'below', join: j.join.map(b => ({ top: +(b.t - j.header.b).toFixed(2), meets: +(b.r - j.panel.l).toFixed(2), w: +(b.r - b.l).toFixed(2), h: +(b.b - b.t).toFixed(2) })).slice(0, 1), foot: j.footIsPanel, shadow: j.shadow })
+  for (const [width, three] of [[1440, false], [1920, false], [1440, true]]) for (const theme of ['book', 'dark']) {
+    const label = `J1 ${three ? '3D ' : ''}${width} ${theme}`
+    const { context, page, errors } = await open(three ? 'F315&book3d=1' : 'F315', { viewport: { width, height: 900 }, theme })
+    if (three) await page.waitForFunction(() => window.__book3d?.on === true, null, { timeout: 60000 }).catch(() => {})
+    await page.mouse.move(width - 120, 28); await page.waitForTimeout(400)
+    await page.click('[data-testid="nr-header-aa"]')
+    await page.waitForTimeout(700)
+    const menu = await joint(page, false)
+    await page.keyboard.press('Escape'); await page.waitForTimeout(500)
+    await openChat(page)
+    await page.waitForTimeout(700)
+    const column = await joint(page, true)
+    const [want, got] = [shape(menu), shape(column)]
+    if (three && !menu?.three) { ok(`${label}: the 3D book stands on the state page`, false); await context.close(); continue }
+    ok(`${label}: the docked column meets the ${three ? 'pill' : 'bar'} as Appearance does (${three ? 'at the pill\'s foot, as wide, square there' : 'over the hairline, the same 16 px join at its open side, the same shadow'})`,
+      !!want && !!got && JSON.stringify(got) === JSON.stringify(want) && (three || (got.join.length === 1 && got.foot)), { menu: want, column: got })
+    ok(`${label}: no page error`, errors.length === 0, errors)
+    await context.close()
+  }
 }
 
 await browser.close()

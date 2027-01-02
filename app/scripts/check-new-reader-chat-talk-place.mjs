@@ -241,7 +241,9 @@ for (const theme of ['book', 'light', 'dark']) {
     await page.waitForTimeout(400)
     const panel = await box(page, '[data-testid="nr-panel"][data-panel="chat"]')
     ok(`${label} the column runs full height to the window's bottom [owner ruling 14 Dec 2026]`, !!panel && Math.abs(panel.y - 56) <= 1.5 && Math.abs(panel.y + panel.height - height) <= 2, { panel, height })
-    ok(`${label} the column has square corners and no curved join (ONLY for chat; owner ruling 14 Dec 2026)`, await page.evaluate(() => { const style = getComputedStyle(document.querySelector('[data-testid="nr-panel"][data-panel="chat"]')); return style.borderBottomLeftRadius === '0px' && style.borderBottomRightRadius === '0px' && style.borderLeftWidth === '1px' }) && await page.locator('[data-testid="nr-panel"][data-panel="chat"] [data-testid="nr-panel-join"]').count() === 0)
+    // Its foot is square (owner ruling 14 Dec 2026); it meets the bar by the menus' curve on its open side (Anders, 2 Jan 2027,
+    // replacing the 14 Dec "no curved join"; check-new-reader-chat-dock.mjs J1 measures that joint against Appearance's).
+    ok(`${label} the column's foot corners are square, its open side a hairline, and it meets the bar by one curved join as the menus do`, await page.evaluate(() => { const style = getComputedStyle(document.querySelector('[data-testid="nr-panel"][data-panel="chat"]')); return style.borderBottomLeftRadius === '0px' && style.borderBottomRightRadius === '0px' && style.borderLeftWidth === '1px' }) && await page.locator('[data-testid="nr-panel"][data-panel="chat"] [data-testid="nr-panel-join"]').count() === 0 && await page.locator('[data-testid="nr-chat-dock-joint"] [data-testid="nr-panel-join"]').count() === 1)
     ok(`${label} chat has × only (no minimise button) and no border under head [owner ruling 14 Dec 2026]`, await page.locator('[data-testid="nr-chat-minimise"]').count() === 0 && await page.evaluate(() => getComputedStyle(document.querySelector('.nr-chat-head')).borderBottomWidth === '0px'))
     const open = await bar()
     ok(`${label} the bar is --nr-bar while chat is docked (9.2a, 9.2c)`, open.now === open.token, open)
