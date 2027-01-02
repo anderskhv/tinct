@@ -48,7 +48,8 @@ export interface NrSeam {
    * biblical book; no head draws it (rule 5.3a, owner round 1). Null or absent: the head is built from the title as for
    * every book. */
   headLines?: (title: string, chapterNumber: number) => { book: string; unit: string; name: string | null } | null
-  /** S7: a reader's own PDF names its source in the primer line's place: "from your pdf · Plato, Symposium" (N-63). */
+  /** A reader's own PDF read as one piece: its author, under its first section's title only (N-63, as revised by Anders,
+   * 2 Jan 2027: no chapter repeats the upload's source). */
   headSource?: string | null
   /** An imported article keeps its byline and its Primer and Summary controls. */
   articleAuthor?: string

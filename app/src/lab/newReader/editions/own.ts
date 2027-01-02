@@ -1,7 +1,7 @@
 /**
  * A reader's own book in the new reader (DESIGN-RULES.md 4.8; NEW-BEHAVIOUR.md N-63; STATES.md F330–F337): the head of
- * a section that has a name only ("CHAPTER 1." over "The Gathering."), and the source line of a PDF's Tinct text
- * ("from your pdf · Plato, Symposium") in the primer line's place. Pure; interface words through `t`.
+ * a section that has a name only ("CHAPTER 1." over "The Gathering."). No chapter head repeats the upload's source
+ * ("From your PDF · …" stood under every chapter title until Anders, 2 Jan 2027). Pure; interface words through `t`.
  */
 import type { ReaderText } from '../../../i18n/readerCopy'
 import { repeatsNumber } from '../core/text'
@@ -31,12 +31,4 @@ export function ownHeadLines(title: string, chapterNumber: number, bookTitle: st
  */
 export function ownHeadNumber(chapters: ReadonlyArray<{ number: number; title: string }>, chapterNumber: number): number {
   return chapterNumber - chapters.filter(chapter => chapter.number < chapterNumber && FRONT_MATTER.test(chapter.title.trim())).length
-}
-
-/** "from your pdf · Plato, Symposium" (stored so; small caps by CSS). The title alone when the PDF names no author. */
-export function ownPdfSource(edition: { title?: string; author?: string } | null | undefined, t: ReaderText): string | null {
-  const title = edition?.title?.trim()
-  if (!title) return null
-  const author = edition?.author?.trim()
-  return `${t('nr.pdf.source')} · ${author ? `${author}, ${title}` : title}`
 }

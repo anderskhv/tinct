@@ -54,7 +54,6 @@ export const NR_COPY_S7 = {
   'nr.pdf.leave': { en: 'You can leave this page; the book appears on your shelf when it is ready.', da: 'Du kan godt forlade siden; bogen kommer på din hylde, når den er klar.' },
   'nr.pdf.openPages': { en: 'Open the original PDF', da: 'Åbn den originale PDF' },
   'nr.pdf.backToBooks': { en: 'Back to your books', da: 'Tilbage til dine bøger' },
-  'nr.pdf.source': { en: 'From your PDF', da: 'Fra din PDF' },
   'nr.pdf.rotate': { en: 'Turn your phone sideways to read the original PDF.', da: 'Vend telefonen på siden for at læse den originale PDF.' },
   'nr.pdf.rotateOr': { en: 'Or turn your phone sideways to read the original PDF.', da: 'Eller vend telefonen på siden for at læse den originale PDF.' },
   'nr.pdf.convertNote': { en: 'It can take a while, and some details may be lost.', da: 'Det kan tage lidt tid, og nogle detaljer kan gå tabt.' },
