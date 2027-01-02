@@ -15,6 +15,9 @@
  * 5. The reader then turns its own page, once: it is one spread on, the 3D book shows those pages printed whole, and
  *    the place the reader saves is the new page's.
  * 6. Pages printed ahead are not kept through a change of theme: the turn after one shows pages printed on the new paper.
+ * 7. The place. With the leaf in the air (the clock slowed, so it stays there): the book switcher opened, the page
+ *    reloaded as the leaf lies, Scroll chosen, a chapter pressed in the contents, the page left (as when its tab is
+ *    closed). Each time the place kept is the page the leaf went to, and the reader opens there again.
  *
  * How it is measured. Headless Chromium draws WebGL in software, a second a frame: every draw call is dropped here
  * (the stage's own work for a frame is all still done), so what is timed is the main thread, as on a machine whose card
@@ -78,6 +81,11 @@ const RECORD = () => {
   try { new PerformanceObserver(list => { for (const e of list.getEntries()) log.long.push([e.startTime, e.duration]) }).observe({ type: 'longtask' }) } catch { log.noLong = true }
   try { new PerformanceObserver(list => { for (const e of list.getEntries()) log.marks.push([e.name, e.startTime]) }).observe({ type: 'mark' }) } catch { /* then nothing is marked, and the check says so */ }
   for (const type of ['keydown', 'click']) window.addEventListener(type, e => { if (e.isTrusted) { log.input.push([type, performance.now()]); performance.mark(`mt-${type}`) } }, { capture: true, passive: true })
+  // The page's clock, slowed: a leaf then stays in the air long enough for something to be done under it.
+  const real = performance.now.bind(performance)
+  let base = 0, since = 0, rate = 1
+  performance.now = () => base + (real() - since) / rate
+  log.slow = to => { const now = real(); base += (now - since) / rate; since = now; rate = to }
   log.reset = () => { for (const k of ['long', 'loads', 'sizes', 'marks', 'input']) log[k].length = 0 }
 }
 
@@ -107,7 +115,9 @@ try {
     await page.waitForFunction(() => { const B = window.__book3d; return B.on && !B.stage.airborne && !document.querySelector('.nr-leaf-layer > *') }, null, { timeout: 60000 }).catch(() => {})
     return page.waitForFunction(dir => (window.__book3d.ahead ?? []).includes(dir), dir, { timeout: 90000, polling: 100 }).then(() => true, () => false)
   }
-  const savedPlace = () => page.evaluate(() => { for (const key of Object.keys(localStorage)) { if (!/position|reading-memory|place/i.test(key)) continue; const v = localStorage.getItem(key); if (v && /"bible"|bible/.test(key + v)) return v.length + ':' + v.slice(0, 4000) } return null })
+  /** The place the reader keeps: chapter, paragraph, word. */
+  const placeOf = on => on.evaluate(() => { try { const at = JSON.parse(localStorage.getItem('tinct-lab-position') || 'null')?.books?.bible; return at ? `${at.chapterNumber}:${at.paragraphIndex}:${at.wordIndex}` : null } catch { return null } })
+  const savedPlace = () => placeOf(page)
 
   /** One turn the way `dir`, asked for by `act`; what the page recorded from the act to well after the leaf lies. */
   async function turn(label, dir, first, act) {
@@ -235,6 +245,98 @@ try {
     await page.waitForTimeout(1200)
     const dark = await ground()
     ok('the spread is printed ahead again on the new paper, and the turn after shows it', again && light.every(v => v > 150) && dark.every(v => v !== null && v < 90), { again, light, dark })
+  }
+
+  // ---- The place. The reader's page turns when the leaf lies: whatever is done while it is in the air, the place kept
+  // is the page the leaf went to, as it was when the turn was made at the key.
+  {
+    const URL3D = `${origin}/reader?book=bible&sharedReader=1&newReader=1&book3d=1&layout=desktop&view=two-page`
+    const parts = at => at?.split(':').map(Number) ?? []
+    const before = (a, b) => { const [ac, ap, aw] = parts(a), [bc, bp, bw] = parts(b); return ac < bc || (ac === bc && (ap < bp || (ap === bp && aw < bw))) }
+    const folioOf = on => on.evaluate(() => Math.max(...[...document.querySelectorAll('.nr-page .nr-folio')].map(e => Number(e.textContent.match(/\d+/)?.[0] ?? 0))))
+    const lain = on => on.waitForFunction(() => { const B = window.__book3d; return B?.on && !B.stage.airborne && !document.querySelector('.nr-leaf-layer > *') }, null, { timeout: 60000 }).catch(() => {})
+    /** A turn that is only to get somewhere, on any tab. */
+    const step = async (on, key) => { await lain(on); await on.waitForTimeout(400); const from = await folioOf(on); await on.keyboard.press(key); await on.waitForFunction(from => Math.max(...[...document.querySelectorAll('.nr-page .nr-folio')].map(e => Number(e.textContent.match(/\d+/)?.[0] ?? 0))) !== from, from, { timeout: 30000 }).catch(() => {}); await lain(on); await on.waitForTimeout(800) }
+    /** Three spreads running from the next one, A, B, C: their places and A's and B's numbers; the reader is left on A, come to by a turn forward (so B is the spread printed ahead). */
+    const three = async on => {
+      await step(on, 'ArrowRight'); const A = await placeOf(on), folioA = await folioOf(on)
+      await step(on, 'ArrowRight'); const B = await placeOf(on), folioB = await folioOf(on)
+      await step(on, 'ArrowRight'); const C = await placeOf(on)
+      for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowRight']) await step(on, key)
+      return { A, B, C, folioA, folioB, told: !!A && !!B && !!C && before(A, B) && before(B, C) && await placeOf(on) === A }
+    }
+    /** From B back to A by a turn forward (back two, on one). */
+    const again = async on => { for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowRight']) await step(on, key) }
+    /** On A with B printed ahead: the key, the clock slowed so the leaf stays up; what is so a quarter second after. */
+    const up = async on => {
+      await lain(on)
+      const ahead = await on.waitForFunction(() => window.__book3d.ahead.includes(1), null, { timeout: 90000, polling: 100 }).then(() => true, () => false)
+      await on.mouse.move(720, 30); await on.waitForTimeout(600)
+      const first = await on.evaluate(() => { window.__mt.slow(12); return window.__book3d.counts.first })
+      await on.keyboard.press('ArrowRight')
+      await on.waitForTimeout(250)
+      return { ahead, ...await on.evaluate(first => ({ went: window.__book3d.counts.first - first === 1, inAir: window.__book3d.stage.airborne > 0 }), first), place: await placeOf(on) }
+    }
+    const down = async on => { await on.evaluate(() => window.__mt?.slow(1)).catch(() => {}); await on.waitForFunction(() => { const B = window.__book3d; return !B?.stage || (!B.stage.airborne && !document.querySelector('.nr-leaf-layer > *')) }, null, { timeout: 30000 }).catch(() => {}); await on.waitForTimeout(1500) }
+    const open3d = async on => { await readerReady(on); await on.waitForFunction(() => window.__book3d?.on === true, null, { timeout: 45000 }).catch(() => {}); await on.evaluate(() => { window.__mt.dry = true }); await on.waitForTimeout(1500) }
+    const flying = air => air.ahead && air.went && air.inAir
+
+    await page.evaluate(() => { document.querySelector('.lab').dataset.theme = 'light' })
+    let at = await three(page)
+    ok('the places of three spreads running are told apart', at.told, at)
+
+    // The book switcher opened under the leaf.
+    let air = await up(page)
+    await page.mouse.move(720, 30, { steps: 3 }); await page.waitForTimeout(300)
+    await page.click('[data-testid="nr-header-title"]', { timeout: 8000 }).catch(() => {})
+    const atPress = await savedPlace()
+    await down(page)
+    ok('the book switcher opened with the leaf in the air: the place is the page it went to', flying(air) && air.place === at.A && atPress === at.B && await savedPlace() === at.B, { air, atPress, after: await savedPlace(), B: at.B })
+    await page.keyboard.press('Escape'); await page.waitForTimeout(800)
+
+    // Reloaded as the leaf lies.
+    await again(page)
+    air = await up(page)
+    await page.evaluate(() => window.__mt.slow(1))
+    await page.waitForFunction(() => window.__mt.marks.some(([name]) => name === 'nr-b3-leaf-down'), null, { timeout: 30000, polling: 'raf' }).catch(() => {})
+    await page.reload(); await open3d(page)
+    ok('reloaded as the leaf lies: the reader opens on the page it went to', air.ahead && air.went && air.place === at.A && await savedPlace() === at.B && await folioOf(page) === at.folioB, { air, place: await savedPlace(), folio: await folioOf(page), B: at.B, folioB: at.folioB })
+
+    // Scroll chosen under the leaf.
+    at = await three(page)
+    air = await up(page)
+    await page.mouse.move(720, 30, { steps: 3 }); await page.waitForTimeout(300)
+    await page.click('[data-testid="nr-header-aa"]', { timeout: 8000 }).catch(() => {})
+    await page.click('[data-testid="nr-option"][data-option="margin"]', { timeout: 15000 }).catch(() => {})
+    await page.evaluate(() => window.__mt.slow(1)); await page.waitForTimeout(3500)
+    const scrolled = await savedPlace(), layout = await page.evaluate(() => document.querySelector('.lab')?.dataset.nrLayout)
+    ok('Scroll chosen with the leaf in the air: the place is on the pages it went to', at.told && flying(air) && air.place === at.A && layout !== 'spread' && !!scrolled && !before(scrolled, at.B) && before(scrolled, at.C), { air, layout, scrolled, ...at })
+    await page.keyboard.press('Escape').catch(() => {})
+    await page.evaluate(() => localStorage.removeItem('tinct:reader-desktop-layout'))
+    await page.goto(URL3D); await open3d(page)
+
+    // A chapter chosen from the contents under the leaf.
+    at = await three(page)
+    air = await up(page)
+    await page.mouse.move(720, 30, { steps: 3 }); await page.waitForTimeout(300)
+    await page.click('[data-testid="nr-header-chapter"]', { timeout: 8000 }).catch(() => {})
+    const opened = await savedPlace()
+    const row = page.locator('[data-testid="nr-contents-row"]:not(.is-front)').nth(4)
+    await row.waitFor({ timeout: 8000 }).catch(() => {})
+    const named = Number(await row.getAttribute('data-chapter', { timeout: 3000 }).catch(() => null))
+    await row.click({ timeout: 8000 }).catch(() => {})
+    await down(page); await page.waitForTimeout(2500)
+    const chosen = await savedPlace()
+    ok('the contents opened and a chapter pressed with the leaf in the air: the page it went to is kept first, and never the page before it again', at.told && flying(air) && air.place === at.A && opened === at.B && !!chosen && chosen !== at.A && (chosen === at.B || parts(chosen)[0] !== parts(at.B)[0] || !before(chosen, at.B)), { air, opened, chosen, named, A: at.A, B: at.B })
+    await page.keyboard.press('Escape').catch(() => {}); await lain(page)
+
+    // The page left with the leaf in the air (a tab closed, a link followed: the page is told it is hidden).
+    at = await three(page)
+    air = await up(page)
+    await page.goto('about:blank')
+    await page.waitForTimeout(1000)
+    await page.goto(URL3D); await open3d(page)
+    ok('the page left with the leaf in the air: the place kept is the page it went to, and the reader opens there', at.told && flying(air) && air.place === at.A && await savedPlace() === at.B && await folioOf(page) === at.folioB, { air, place: await savedPlace(), folio: await folioOf(page), B: at.B, folioB: at.folioB })
   }
 } catch (error) {
   ok('the check ran', false, String(error?.stack ?? error).slice(0, 600))
