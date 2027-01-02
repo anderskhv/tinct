@@ -1,6 +1,7 @@
-import { editionWholeUrl } from '../../data/editionUrls'
+import { EDITION_CONTENT_TAG, editionWholeUrl } from '../../data/editionUrls'
 import { loadEditionVersions } from '../../data/editionVersions'
 import { CHAPTER_SHARDED_EDITION_IDS } from '../../data/editionShardRegistry'
+import { sha256Hex } from './sha256'
 export interface PassagePoint { chapterNumber: number; paragraphIndex: number; offset: number }
 interface Snapshot { availableAt: PassagePoint; name: string; subtitle: string; body: string }
 interface Character { id: string; kind: string; storyRole: string; roleVisibleAt: PassagePoint; firstMention: PassagePoint; snapshots: Snapshot[] }
@@ -9,7 +10,12 @@ export interface CharacterEdition { sourceSha256: string; paragraphHashes: Recor
 export interface CharacterAsset { schemaVersion: number; bookId: string; language: string; normalization: string; offsetUnit: string; editions: Record<string, CharacterEdition> }
 export interface ReleasedCard { id: string; kind: string; role: string | null; name: string; subtitle: string; body: string }
 export interface CharacterSelection { card: ReleasedCard; cutoff: PassagePoint; gallery: { card: ReleasedCard; inPassage: boolean }[] }
-export interface VerifiedCharacters { edition: CharacterEdition; paragraphs: Record<string, string[]> }
+/**
+ * `paragraphs`: the reviewed text, normalised, when the check ran here. `vouched`: the build ran it instead
+ * (characterPackageKey), so no text was fetched and `paragraphs` is empty; the paragraph a reader presses is then
+ * compared with the package's own hash of it (isReviewedParagraph).
+ */
+export interface VerifiedCharacters { edition: CharacterEdition; paragraphs: Record<string, string[]>; vouched?: true }
 export const normalizeParagraph = (text: string) => text.replace(/\n/g, ' ').replace(/ {2,}/g, ' ')
 export const comparePoint = (a: PassagePoint, b: PassagePoint) => a.chapterNumber - b.chapterNumber || a.paragraphIndex - b.paragraphIndex || a.offset - b.offset
 /** Every byte's two hex digits. A long novel is checked in thousands of digests; formatting each byte afresh was most of that work. */
@@ -19,6 +25,13 @@ export async function sha256(data: string | ArrayBuffer): Promise<string> {
   let hex = ''
   for (const byte of new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))) hex += HEX[byte]
   return hex
+}
+/** Whether the text on the page is, character for character, the paragraph the package was reviewed against. */
+function isReviewedParagraph(data: VerifiedCharacters, chapterNumber: number, paragraphIndex: number, text: string): boolean {
+  const shown = normalizeParagraph(text)
+  if (!data.vouched) return shown === data.paragraphs[chapterNumber]?.[paragraphIndex]
+  const reviewed = data.edition.paragraphHashes[chapterNumber]?.[paragraphIndex]
+  return !!reviewed && sha256Hex(shown) === reviewed
 }
 const EN = ['original-en', 'modern-en']
 /**
@@ -170,6 +183,12 @@ export const characterReleases: Record<string, { editions: string[]; revision: s
 /** Public path of the character package a reader needs for one edition. */
 export const characterAssetPath = (bookId: string, editionKey: string) =>
   characterReleases[bookId]?.perEdition ? `/data/characters/${bookId}.v1.${editionKey}.json` : `/data/characters/${bookId}.v1.json`
+/**
+ * A package's name in the build's content-tag map (scripts/edition-versions.ts, src/data/editionVersions.ts). The build
+ * names a package there only when every edition it was released for passes verifyCharacters against the text shipped
+ * beside it, so a named package needs neither the edition's text nor the check in the browser.
+ */
+export const characterPackageKey = (bookId: string, editionKey: string) => characterAssetPath(bookId, editionKey).slice('/data/'.length)
 const supportedEditions = (bookId: string): string[] | undefined => characterReleases[bookId]?.editions
 /**
  * The verdict a full check reached for one text version, kept on this device (the new reader only, loadCharacters'
@@ -268,12 +287,35 @@ async function editionTextUrl(bookId: string, editionKey: string): Promise<strin
     : typeof __BUILD_VERSION__ === 'string' ? __BUILD_VERSION__ : 'dev'
   return editionWholeUrl(bookId, editionKey, fallback, await loadEditionVersions())
 }
-/** `remember` (the new reader): the check's verdict is kept per text version, so it runs once per version (verifyCharacters). */
+const vouchedLoads = new Map<string, Promise<CharacterAsset | null>>()
+/** The package under the tag the build gave it, asked for once for both its editions; null unless it is those very bytes. */
+function loadTagged(url: string, tag: string): Promise<CharacterAsset | null> {
+  if (!vouchedLoads.has(url)) {
+    const pending = fetch(url).then(async response => {
+      if (!response.ok) return null
+      const raw = await response.arrayBuffer()
+      return (await sha256(raw)).startsWith(tag) ? JSON.parse(new TextDecoder().decode(raw)) as CharacterAsset : null
+    }).catch(() => null)
+    vouchedLoads.set(url, pending)
+    void pending.then(asset => { if (!asset) vouchedLoads.delete(url) })
+  }
+  return vouchedLoads.get(url)!
+}
+/** The package the build vouched for, or null when it named none or the bytes served are not the ones it checked. */
+async function loadVouched(bookId: string, editionKey: string): Promise<VerifiedCharacters | null> {
+  const tag = (await loadEditionVersions())?.[characterPackageKey(bookId, editionKey)]
+  if (!tag || !EDITION_CONTENT_TAG.test(tag)) return null
+  const edition = (await loadTagged(`${characterAssetPath(bookId, editionKey)}?v=${tag}`, tag))?.editions?.[editionKey]
+  return edition ? { edition, paragraphs: {}, vouched: true } : null
+}
+/** `remember` (the new reader): a package the build vouched for is used as it is (loadVouched); for any other the check's verdict is kept per text version, so it runs once per version (verifyCharacters). */
 export function loadCharacters(bookId?: string, editionKey?: string, remember = false): Promise<VerifiedCharacters | null> {
   if (!bookId || !editionKey || !supportedEditions(bookId)?.includes(editionKey)) return Promise.resolve(null)
   const key = `${bookId}:${editionKey}`
   if (!loads.has(key)) loads.set(key, (async () => {
     try {
+      const vouched = remember ? await loadVouched(bookId, editionKey) : null
+      if (vouched) return vouched
       const [asset, source] = await Promise.all([loadAsset(`${characterAssetPath(bookId, editionKey)}?v=${characterReleases[bookId].revision}`), editionTextUrl(bookId, editionKey).then(url => fetch(url))])
       if (!asset || !source.ok) return null
       return await verifyCharacters(asset, bookId, editionKey, await source.arrayBuffer(), remember)
@@ -289,7 +331,7 @@ export function releasedCard(edition: CharacterEdition, id: string, cutoff: Pass
   return { id, kind: character.kind, role: comparePoint(character.roleVisibleAt, cutoff) <= 0 ? character.storyRole : null, name: snapshot.name, subtitle: snapshot.subtitle, body: snapshot.body }
 }
 export function resolveCharacter(data: VerifiedCharacters | null, chapterNumber: number, paragraphIndex: number, start: number, end: number, text: string, existingHighlight = false): CharacterSelection | null {
-  if (!data || existingHighlight || start < 0 || end <= start || normalizeParagraph(text) !== data.paragraphs[chapterNumber]?.[paragraphIndex]) return null
+  if (!data || existingHighlight || start < 0 || end <= start || !isReviewedParagraph(data, chapterNumber, paragraphIndex, text)) return null
   const mentions = data.edition.mentions.filter(m => m.chapterNumber === chapterNumber && m.paragraphIndex === paragraphIndex)
   let matches = mentions.filter(m => m.startOffset <= start && m.endOffset >= end && text !== '')
   // The reader selects whitespace tokens, so a dash can join a reviewed name
@@ -325,7 +367,7 @@ const mentionName = (text: string) => text.replace(/[’']s$/, '')
  * Keep the released-card cutoff so ambiguity notices reveal no later details.
  */
 export function namesakesAt(data: VerifiedCharacters | null, chapterNumber: number, paragraphIndex: number, start: number, end: number, text: string): NamesakeNotice | null {
-  if (!data || start < 0 || end <= start || normalizeParagraph(text) !== data.paragraphs[chapterNumber]?.[paragraphIndex]) return null
+  if (!data || start < 0 || end <= start || !isReviewedParagraph(data, chapterNumber, paragraphIndex, text)) return null
   if (resolveCharacter(data, chapterNumber, paragraphIndex, start, end, text)) return null
   const name = mentionName(normalizeParagraph(text).slice(start, end))
   if (!/^\p{Lu}\p{Ll}/u.test(name)) return null
