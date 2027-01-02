@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { hostReader } from '../public/lab/library_2/reader-frame.js'
+import type { ReaderFrameHost } from './lab/readerFrame'
+
+type Opening = Pick<NonNullable<ReaderFrameHost['book3d']>, 'bookId' | 'rect'>
+const { hostReader } = await vi.importActual<{
+  hostReader(href: string, options: { shown(): void; closed(): void; book3d: Opening }): void
+}>('../public/lab/library_2/reader-frame.js')
 
 const key = 'tinct:lab-reader-handoff'
 const handoff = JSON.stringify({ kind: 'open-reader', bookId: 'king-lear', primaryEditionKey: 'original-en' })
@@ -19,7 +24,7 @@ const start = () => {
     reader.document.write('<html><body><main class="lab" data-book-id="king-lear" data-reader-ready="true"></main></body></html>')
     reader.document.close()
   }
-  return { shown, ready, reader, host: (window as any).__tinctReaderFrame }
+  return { shown, ready, reader, host: (window as Window & { __tinctReaderFrame?: ReaderFrameHost }).__tinctReaderFrame! }
 }
 
 beforeEach(() => {
@@ -49,7 +54,7 @@ it('a flat decision opens the same ready book without waiting for an iframe anim
 
 it('a failed context before first render does not reveal an empty document', async () => {
   const { host, ready, shown } = start()
-  host.book3d.gone()
+  host.book3d!.gone()
   await vi.advanceTimersByTimeAsync(250)
   expect(shown).not.toHaveBeenCalled()
   ready()
@@ -63,4 +68,38 @@ it('the independent deadline restores the exact consumed handoff before leaving 
   expect(shown).not.toHaveBeenCalled()
   expect(sessionStorage.getItem(key)).toBe(handoff)
   expect(document.querySelector('[data-tinct-reader]')).toBeNull()
+})
+
+it('cancels a hung renderer in place when the selected page is ready', async () => {
+  const { ready, shown, reader } = start()
+  ready()
+  const root = reader.document.documentElement
+  root.dataset.book3d = root.dataset.book3dWait = ''
+  const cancel = vi.fn(() => {
+    delete root.dataset.book3d
+    delete root.dataset.book3dWait
+  })
+  reader.addEventListener('nr-book3d-cancel', cancel)
+  await vi.advanceTimersByTimeAsync(7900)
+  expect(shown).not.toHaveBeenCalled()
+  await vi.advanceTimersByTimeAsync(200)
+  expect(cancel).toHaveBeenCalledOnce()
+  expect(shown).toHaveBeenCalledOnce()
+  expect(document.querySelector('[data-tinct-reader]')).not.toBeNull()
+  expect(sessionStorage.getItem(key)).toBeNull()
+})
+
+it('never reveals a different book even when the frame claims it is ready', async () => {
+  const { ready, shown, reader, host } = start()
+  ready()
+  const lab = reader.document.querySelector<HTMLElement>('.lab')!
+  lab.dataset.bookId = 'hamlet'
+  lab.dataset.nrB3 = ''
+  reader.document.documentElement.dataset.book3d = ''
+  host.book3d!.lies()
+  await vi.advanceTimersByTimeAsync(250)
+  expect(shown).not.toHaveBeenCalled()
+  lab.dataset.bookId = 'king-lear'
+  await vi.advanceTimersByTimeAsync(250)
+  expect(shown).toHaveBeenCalledOnce()
 })
