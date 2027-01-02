@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { bibleChapterLabel, bibleHeadLines, bibleTitleParts, BIBLE_SHORT_NAMES } from './bible'
-import { ownHeadLines, ownHeadNumber, ownPdfSource } from './own'
+import { ownHeadLines, ownHeadNumber } from './own'
 import { difficultyDots } from './NrEditionPanel'
 import { bibleBookOf, bibleFullTitle, opensBibleBook } from './halfTitle'
 import { ownPhoneTitle } from './NrPdfPages'
@@ -118,11 +118,6 @@ describe('a reader\'s own PDF (N-63)', () => {
     const chapters = [{ number: 1, title: 'Dedication' }, { number: 2, title: 'The Gathering' }, { number: 3, title: 'Preface' }, { number: 4, title: 'The Feast' }]
     expect(chapters.map(chapter => ownHeadNumber(chapters, chapter.number))).toEqual([1, 1, 2, 2])
     expect(ownHeadNumber([{ number: 1, title: 'One' }, { number: 2, title: 'Two' }], 2)).toBe(2)
-  })
-  it('names its source in the primer line\'s place, in the reader\'s language', () => {
-    expect(ownPdfSource({ title: 'Symposium', author: 'Plato' }, en)).toBe('From your PDF · Plato, Symposium')
-    expect(ownPdfSource({ title: 'Symposium', author: '' }, da)).toBe('Fra din PDF · Symposium')
-    expect(ownPdfSource({ title: '' }, en)).toBeNull()
   })
 })
 

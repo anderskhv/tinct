@@ -9694,6 +9694,8 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
   const nrPassageKindOf = (card: PhoneCard | null): NrPassageKind | null => !card ? null
     : card.kind === 'explain' || card.kind === 'simplify' || card.kind === 'counterpoint' || card.kind === 'define' || card.kind === 'ask' ? card.kind
     : card.kind === 'factcheck' ? 'evaluate' : null
+  /** An open passage card that holds the top bar lit: not Define or Ask, which leave the bar as it was (NrHeader). */
+  const nrLightsBar = (kind: NrPassageKind | null) => !!kind && kind !== 'define' && kind !== 'ask'
   const nrPassageAnchors = useRef(new Map<string, NonNullable<Parameters<NonNullable<typeof nrAi>['NrPassageCard']>[0]['anchor']>>())
   /** The card's line: the passage's words on screen (LabPassage's `lab-word` spans), first and last line. */
   const nrPassageAnchor = (key: string, ranges: { chapterNumber: number; range: { paragraphIndex: number; fromWord: number; endParagraphIndex?: number; toWord: number } }[],
@@ -10890,8 +10892,11 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
       : undefined,
     creditLines: privateBook ? chapterNumber => chapterNumber === book.chapters[0]?.number ? titleCreditLines(nrChapterParagraphs(chapterNumber)) : 0 : undefined,
     articleAuthor: linkedArticle ? userBook?.edition.author?.trim() : undefined,
-    headSource: ownPdf && userBook ? (book.chapterNumber === 1 && userBook.edition.author && (/^Pages \d+[-–]\d+$/i.test(userBook.edition.chapters[0]?.title ?? '') || userBook.edition.chapters[0]?.title === nrBookTitle)
-      ? userBook.edition.author : nr.ownPdfSource(userBook.edition, ui)) : null,
+    // A PDF read as one piece (its first section a page range or the book's own title) names its author under that
+    // title, once, as an article does. No chapter repeats the upload's source (Anders, 2 Jan 2027: the "From your PDF ·
+    // Author, Title" line under every chapter title is gone; a library chapter has its title and Primer · Summary only).
+    headSource: ownPdf && userBook?.edition.author && (/^Pages \d+[-–]\d+$/i.test(userBook.edition.chapters[0]?.title ?? '') || userBook.edition.chapters[0]?.title === nrBookTitle)
+      ? userBook.edition.author : null,
     ownPdf,
     endExtra: chapterNumber => nrEndExtraRef.current(chapterNumber),
     chapterCard: nrChapterCard,
@@ -12037,8 +12042,9 @@ export function LabApp({ pathname, search, online, source, authToken, userBook, 
         controlsLit={readerControlsVisible}
         scrollTold={nrScrollTold}
         // An AI card lights the bar, except on the phone held sideways, which reads with no bar (F027: the card open
-        // from its number, the bar away).
-        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || nrEditionOpen || !!nrChapterCard || !!nrAiSettings || !!(nrAi && nrLayout !== 'sideways' && (nrSavedCard || nrPassageKindOf(phoneCard)))}
+        // from its number, the bar away). Define and Ask leave the bar as it was (Anders, 2 Jan 2027: "menu pills
+        // shouldnt pop when you click define"): a word looked up or a question begun is still reading.
+        panelOpen={tocOpen || bookSwitcherOpen || superSheet != null || nrEditionOpen || !!nrChapterCard || !!nrAiSettings || !!(nrAi && nrLayout !== 'sideways' && (nrSavedCard || nrLightsBar(nrPassageKindOf(phoneCard))))}
         cardOpen={!!nrAi && nrLayout === 'sideways' && !!(nrSavedCard || nrPassageKindOf(phoneCard))}
         phoneLit={phoneReaderControlsVisible}
         onPhoneReveal={() => setReaderControlsVisible(true)}

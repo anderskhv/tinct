@@ -168,7 +168,7 @@ html[data-new-reader="1"] .lab[data-new-reader="1"] :is(.lab-page-wrap[data-nr-s
 /* The ready line is a little taller than the progress figures it replaces: 21.75px, centred where they stand (F300). */
 [data-new-reader="1"] .nr-foot.is-desktop:has(.nr-modern-ready) { height: 21.75px; margin-top: -3.75px; align-items: center; }
 
-/* ── A reader's own PDF (N-63; F332): the source line in the primer line's place ──────────────────────────────── */
+/* ── A reader's own PDF read as one piece (N-63; F332): its author under its title, once ──────────────────── */
 [data-new-reader="1"] .nr-pdf-source {
   margin: calc(14px * var(--u) * var(--nr-scale)) 0 0;
   font: 400 calc(13px * var(--nr-scale)) var(--nr-font-book);

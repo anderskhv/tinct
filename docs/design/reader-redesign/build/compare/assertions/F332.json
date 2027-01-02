@@ -78,21 +78,21 @@
    }
   },
   {
-   "name": "chapter head [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title] [Anders 31 Dec 2026: Primer · Summary under the source line]",
+   "name": "chapter head [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title] [Anders 31 Dec 2026: Primer · Summary under the title] [Anders 2 Jan 2027: no source line, 31px shorter]",
    "selector": "[data-testid=\"nr-chapter-head\"]",
    "box": {
     "x": 218,
     "y": 176,
     "width": 744,
-    "height": 153
+    "height": 122
    }
   },
   {
-   "name": "drawn initial [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title] [Anders 31 Dec 2026: Primer · Summary under the source line]",
+   "name": "drawn initial [owner round 1, 9 Dec 2026] [owner ruling 10 Dec 2026: notes closer to the text] [leather book step 3, Anders 16 Dec 2026: no rule under the chapter title] [Anders 31 Dec 2026: Primer · Summary under the title] [Anders 2 Jan 2027: no source line, 31px shorter]",
    "selector": "[data-testid=\"nr-initial\"]",
    "box": {
     "x": 218,
-    "y": 376.5,
+    "y": 345.5,
     "width": 79,
     "height": 79
    }
@@ -150,13 +150,12 @@
    "count": 0
   },
   {
-   "name": "the source line (N-63 \"from your pdf · {author}, {title}\") [owner ruling 10 Dec 2026]",
+   "name": "no source line under the chapter title (Anders, 2 Jan 2027: \"From your PDF\" repeated under every chapter; N-63)",
    "selector": "[data-testid=\"nr-pdf-source\"]",
-   "text": "From your PDF · Plato, Symposium",
-   "domText": "From your PDF · Plato, Symposium"
+   "count": 0
   },
   {
-   "name": "the chapter's Primer · Summary under the source line (Anders, 31 Dec 2026; rule 8.1)",
+   "name": "the chapter's Primer · Summary under its title (Anders, 31 Dec 2026; rule 8.1)",
    "selector": "[data-testid=\"nr-chapter-head\"] [data-testid=\"nr-primer-line\"]",
    "contains": "Primer"
   },
