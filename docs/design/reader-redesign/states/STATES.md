@@ -5974,6 +5974,7 @@ Caption on the board: Margin reader
 | Scroll reserved a band above the paper and cast heavy chapter shadows. | “When you scroll the top bar should not just go transparent, it should not be there” and “the shades around  chapter ends are not great”. Use the full height while reading and lighter paper edges behind panels. | Anders, 19 Dec 2026 |
 | A card in the notes column stood above its line, joined to it by a bent line; the open note's number lay across it. | “I think we shud mainly go for straight lines over these s curves unless we have many cards stacked and we need s curves”. The card's label is level with its line and one straight line joins them. The bend stays only where a card has to open higher than its line. The open card's number steps aside. | Anders, 24 Dec 2026 |
 | Define: the word, then its sense | The part of speech beside the word, smaller and grey ("reveries · Noun"), then the sense | rule 13 (Anders, 1 Jan 2027) |
+| Scroll: the Define card in the notes column, level with the word, on the margin's own surface, closed by "–" | A pop-up under the word in the text column: 380 wide, on paper with a hairline and a shadow, "×" to close, the part of speech beside the word in the mockup's form ("reveries *noun*"). A question sent from it moves it to the margin as a card that is kept | Mockup "Define as a pop-up in Scroll" (Anders, 1 Jan 2027) |
 
 **Code.**
 - app/src/components/reader/useDefine.ts, DefinitionFallback.tsx, contextualLookup.ts
