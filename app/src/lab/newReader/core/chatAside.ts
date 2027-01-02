@@ -23,7 +23,7 @@
  *
  * Only the two-page spread on desktop; Compare, the margin reader and phones keep their chat as it was.
  */
-import { tellReflowNow } from './reflowNow'
+import { tellReflowNow } from '../../reflowNowSeam'
 import { onFlatPage } from '../../book3dSeam'
 import { markFullContinuedTails } from '../../LabPassage'
 import { chatAsideFloor, fitChatAsideSize, type ChatAsideFit } from './chatAsideFit'

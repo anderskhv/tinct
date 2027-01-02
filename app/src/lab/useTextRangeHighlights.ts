@@ -4,7 +4,7 @@ import { CARE_INKS, CARE_INKS_NIGHT, careSeed, careStroke, careStrokeBox } from 
 import { useId, useLayoutEffect, useRef, type RefObject } from 'react'
 import { newReaderMarking, newReaderMarkingSettled, onNewReaderMarking } from './newReaderMarkingSeam'
 import { lineHasNote, markerInk } from './newReaderInks'
-import { reflowingNow } from './newReader/core/reflowNow'
+import { reflowingNow } from './reflowNowSeam'
 
 type PaintRect = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom' | 'height'>
 /** Full-sized line fragments; raised verse glyphs do not grow the band. */
@@ -200,7 +200,7 @@ export function useTextRangeHighlights(ref: RefObject<HTMLElement | null>, layou
       root.classList.add('has-text-range-highlights')
       const created: Mounted = { root, observer: null, onReflow: () => {}, frame: 0, signature: '', layoutKey, inputs: null, runs: [], layers: [], drawn: new WeakMap(), prefix, registry, careful: null, rescan: () => {}, awaitingMarking: null }
       // Continued-tail alignment and reflow move the rows: measure them again.
-      // Told the lines moved in this very task (a turn beside the docked chat, newReader/core/reflowNow.ts): at once.
+      // Told the lines moved in this very task (a turn beside the docked chat, reflowNowSeam.ts): at once.
       created.onReflow = () => (reflowingNow() ? paintNow(created) : schedulePaint(created))
       created.observer = typeof ResizeObserver === 'function' ? new ResizeObserver(created.onReflow) : null
       created.observer?.observe(root)
