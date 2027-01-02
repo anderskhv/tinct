@@ -32,6 +32,10 @@ export function hostReader(href, { shown, closed, fade = null }) {
   const view = () => { try { return frame.contentWindow; } catch { return null; } };
   const leave = () => { gone = true; location.assign(href); };
   let reveal, expire, animation, deadline;
+  // Arm the deadline on the compositor before the first WebGL draw can block this window's timers.
+  // Readiness replaces it with an immediate fade only while the delayed one has yet to start.
+  const dissolve = delay => frame.animate([{ opacity: 0 }, { opacity: 1 }],
+    { duration: FADE_MS, delay, easing: 'linear', fill: 'forwards' });
   const entrance = fade && {
     bookId: fade.bookId,
     ready() { show(); },
@@ -65,8 +69,9 @@ export function hostReader(href, { shown, closed, fade = null }) {
     if (reader.document.title) document.title = reader.document.title;
     // One more frame under it: the reader's first is sure to be on screen before this page's book goes.
     const finish = () => {
-      if (state !== 'open') return;
+      if (state !== 'open' || (fade && frame.style.opacity !== '0')) return;
       if (fade) {
+        animation.cancel();
         frame.style.opacity = '';
         fade.veil.remove();
         reveal();
@@ -75,10 +80,13 @@ export function hostReader(href, { shown, closed, fade = null }) {
       for (const video of document.querySelectorAll('video')) if (!video.paused) { playing.push(video); video.pause(); }
     };
     if (!fade) { setTimeout(finish, 120); return; }
-    animation = frame.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: 'linear' });
+    if (animation.effect.getComputedTiming().progress === null) {
+      animation.cancel();
+      animation = dissolve(0);
+    }
     animation.finished.then(finish, finish);
     // A throttled frame may stop delivering animation events.
-    setTimeout(() => { if (state === 'open' && frame.style.opacity === '0') { animation.cancel(); finish(); } }, FADE_MS + 100);
+    setTimeout(finish, FADE_MS + 100);
   };
   const started = performance.now();
   const look = () => {
@@ -126,7 +134,11 @@ export function hostReader(href, { shown, closed, fade = null }) {
   };
   frame.src = href;
   document.body.append(frame);
-  if (fade) deadline = setTimeout(() => { expire(); show(); }, Math.max(0, READY_MS - (performance.now() - fade.at)));
+  if (fade) {
+    const remaining = Math.max(0, READY_MS - (performance.now() - fade.at));
+    animation = dissolve(remaining);
+    deadline = setTimeout(() => { expire(); show(); }, remaining);
+  }
   requestAnimationFrame(look);
   return {
     /** A history step in this window: true when it was the reader's. */

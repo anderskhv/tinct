@@ -42,6 +42,7 @@ const CLOCK = () => {
     hold()
     c.now += ms
     for (const a of held) {
+      if (a.playState === 'idle') { held.delete(a); continue }
       try {
         const to = Number(a.currentTime ?? 0) + ms, end = a.effect?.getComputedTiming().endTime
         if (Number.isFinite(end) && to >= end) { a.finish(); held.delete(a) } else a.currentTime = to
@@ -50,7 +51,6 @@ const CLOCK = () => {
     for (const [id, it] of [...timers].sort((a, b) => a[1].due - b[1].due)) if (it.due <= c.now && timers.has(id)) ring(id)
     return new Promise(done => request(() => { draw(); request(() => done()) }))
   }
-  c.free = () => { if (!c.stepped) return; c.off = real() - c.now; c.stepped = false; const run = waiting; waiting = new Map(); for (const callback of run.values()) request(() => callback(now())); for (const a of held) { try { a.play() } catch { /* gone */ } } held.clear(); for (const id of timers.keys()) arm(id) }
   // A reader that starts in a frame of a stepped library is stepped from its first line.
   try { if (parent !== window && parent.__clk?.stepped) c.hold() } catch { /* another origin */ }
 }
@@ -89,10 +89,15 @@ async function library(browser, theme, mode = 'strip') {
     addEventListener('click', () => { window.clicked = performance.now() }, true)
     Element.prototype.animate = function (keys, opts) {
       const a = animate.call(this, keys, opts)
+      // Waiting until the next real frame to pause can miss the whole fade while software GL draws.
+      if (window.__clk.stepped) { a.pause(); a.currentTime = 0 }
       if (this.matches('[data-tinct-reader]')) {
-        const at = performance.now(), t = { start: at - window.clicked, duration: a.effect.getTiming().duration }
-        window.timings.push(t)
-        a.finished.then(() => { t.elapsed = performance.now() - at }, () => {})
+        const click = window.clicked, { duration, delay } = a.effect.getTiming()
+        const at = performance.now()
+        a.finished.then(() => {
+          const start = (a.startTime ?? at) + delay
+          window.timings.push({ start: start - click, duration, elapsed: performance.now() - start })
+        }, () => {}) // readiness cancelled the scheduled fallback
       }
       return a
     }
@@ -143,14 +148,18 @@ async function strip(page, theme, selector) {
     const s = await read(page)
     assert(!s.flight, 'flat flight at frame ' + i)
     if (s.opacity > 0) assert(s.stage && !s.flat && s.book === book, JSON.stringify({ i, book, s }))
-    // Sample the whole viewport for a cut, and the two outer strips of table for light independent of the turning board.
+    // Sample the whole viewport for a cut. The board sweeps past the side edges, so measure the light
+    // on the exposed table in the four corners (40 x 20 px each), clear of the board and its moving shadow.
     {
       const image = sharp(await page.screenshot({ timeout: 90000 })).resize(144, 90).greyscale()
       const pixels = await image.raw().toBuffer()
       let all = 0, edge = 0
-      pixels.forEach((v, j) => { all += v; if (j % 144 < 4 || j % 144 >= 140) edge += v })
+      pixels.forEach((v, j) => {
+        all += v
+        if ((j < 288 || j >= 88 * 144) && (j % 144 < 4 || j % 144 >= 140)) edge += v
+      })
       s.mean = all / pixels.length
-      s.light = edge / 720
+      s.light = edge / 32
     }
     log.push(s)
     if (s.opacity === 1 && s.angle === 1 && s.ready) break
@@ -158,6 +167,7 @@ async function strip(page, theme, selector) {
   const fade = log.findIndex(s => s.opacity > 0), full = log.findIndex(s => s.opacity === 1)
   const swing = log.findIndex((s, i) => i >= full && s.angle > 0), last = log.at(-1)
   const { duration } = await page.evaluate(() => window.timings[0])
+  console.log('handover', log.slice(Math.max(0, fade - 1), full + 2).map(s => [s.opacity, s.mean]))
   console.log(theme, book, { fade, full, swing, land: log.length - 1, duration, last })
   assert(log[1].dim > 0 && fade > 0 && log[fade - 1].dim > 0 && Math.max(...log.map(s => s.dim)) <= .601)
   assert(full > fade && duration > 0 && duration <= 180 && (full - fade) * frameMs <= 180)
@@ -218,9 +228,12 @@ async function timed(browser, name) {
 async function fallback(browser, mode) {
   const page = await library(browser, 'light', mode)
   let loads = 0
-  page.on('framenavigated', f => { if (f.parentFrame() && f.url().startsWith(origin + '/reader')) loads++ })
+  // framenavigated includes replaceState. Only a document request actually reloads the reader.
+  page.on('request', req => { if (req.resourceType() === 'document' && new URL(req.url()).pathname === '/reader') loads++ })
   await (await aim(page, shelf)).click()
   if (mode === 'timeout') {
+    await until(page, () => document.querySelector('[data-tinct-reader]')?.contentDocument?.location.pathname === '/reader')
+    await page.evaluate(() => { window.originalReader = document.querySelector('[data-tinct-reader]').contentDocument })
     await until(page, () => window.timings.length > 0)
     const timing = await page.evaluate(() => timings[0])
     console.log('deadline with late attach', timing)
@@ -228,6 +241,7 @@ async function fallback(browser, mode) {
     await page.waitForTimeout(9000)
     await until(page, () => document.querySelector('[data-tinct-reader]')?.contentDocument.querySelector('.lab[data-reader-ready="true"]'))
     assert.equal(loads, 1)
+    assert(await page.evaluate(() => window.originalReader === document.querySelector('[data-tinct-reader]').contentDocument))
     assert.equal((await read(page)).book, 'king-lear')
   } else {
     await until(page, () => document.querySelector('.nr-opening') || document.querySelector('[data-tinct-reader]'))
@@ -245,7 +259,8 @@ async function fallback(browser, mode) {
   await page.context().close()
 }
 
-for (const engine of [chromium, webkit]) {
+const engines = { chromium, webkit }
+for (const engine of process.argv[2] ? [engines[process.argv[2]]] : Object.values(engines)) {
   const name = engine.name()
   const browser = await markInternal(await engine.launch({ headless: true, args: name === 'chromium' ? ['--mute-audio', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] : [] }))
   try {
