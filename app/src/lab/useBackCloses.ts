@@ -19,6 +19,8 @@ interface Layer { id: number; close: () => void }
 const open: Layer[] = []
 let pushed = 0
 let skipPop = false
+// The address when a closed panel's entries were popped: the entry Back lands on keeps it (see onPopState).
+let carried: string | null = null
 let scheduled = false
 let listening = false
 let nextId = 0
@@ -38,6 +40,7 @@ function reconcile(): void {
       const extra = pushed - open.length
       pushed = open.length
       skipPop = true
+      carried = location.pathname + location.search + location.hash
       history.go(-extra)
     }
   } catch { /* history unavailable: Back keeps its old behaviour */ }
@@ -50,7 +53,16 @@ function schedule(): void {
 }
 
 function onPopState(): void {
-  if (skipPop) { skipPop = false; return }
+  if (skipPop) {
+    skipPop = false
+    // A panel's entry was only a place for Back to close it. What the reader changed in the address while it was open
+    // (a layout chosen in Appearance: `view=`) stays: the entry under it still held the address from before the panel,
+    // so Scroll chosen from Book read `?view=two-page` again (1 Jan 2027).
+    const kept = carried
+    carried = null
+    try { if (kept && kept !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', kept) } catch { /* the address as it is */ }
+    return
+  }
   if (pushed === 0) return
   pushed -= 1
   // The entry is gone; closing the top panel unregisters it, which leaves
@@ -88,6 +100,7 @@ export function resetBackCloses(): void {
   open.length = 0
   pushed = 0
   skipPop = false
+  carried = null
   scheduled = false
   leaving = false
 }

@@ -130,6 +130,9 @@ describe('word highlight boundaries', () => {
   })
 })
 
+// A press that is due is taken on the next frame, once the moves waiting their turn are heard (2 Jan 2027).
+const FRAME_MS = 16
+
 /**
  * Real paragraphs whose words open with a straight single quote. Words are a
  * whitespace split, so every word after the first had a space before it in the
@@ -941,7 +944,7 @@ describe('touch selection owns the gesture', () => {
       fireEvent.pointerDown(word, { pointerType: 'touch', clientX: 100, clientY: 200 })
       expect(fireEvent.touchStart(word, { touches: [{ clientX: 100, clientY: 200 }] })).toBe(false)
       expect(fireEvent(word, new Event('selectstart', { bubbles: true, cancelable: true }))).toBe(false)
-      act(() => vi.advanceTimersByTime(170))
+      act(() => vi.advanceTimersByTime(170 + FRAME_MS))
       expect(word.classList.contains('is-selecting')).toBe(true)
       fireEvent.pointerMove(word, { pointerType: 'touch', clientX: 388, clientY: 200 })
       expect(fireEvent.touchMove(word, { touches: [{ clientX: 388, clientY: 200 }] })).toBe(false)
@@ -985,7 +988,7 @@ describe('touch selection owns the gesture', () => {
       const word = screen.getAllByTestId('lab-word')[1]
       fireEvent.pointerDown(word, { pointerType: 'touch', clientX: 100, clientY: 200 })
       expect(fireEvent.touchStart(word, { touches: [{ clientX: 100, clientY: 200 }] })).toBe(true)
-      act(() => vi.advanceTimersByTime(430))
+      act(() => vi.advanceTimersByTime(430 + FRAME_MS))
       expect(word.classList.contains('is-selecting')).toBe(true)
       expect(fireEvent.touchMove(word, { touches: [{ clientX: 104, clientY: 200 }] })).toBe(false)
       fireEvent.pointerUp(word, { pointerType: 'touch', clientX: 100, clientY: 200 })
@@ -1018,7 +1021,7 @@ it('extends across a page only after a deliberate edge hold, retaining the origi
    vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({ left: 0, right: 390, top: 0, bottom: 700, width: 390, height: 700 } as DOMRect)
    const first = screen.getAllByTestId('lab-word')[0]
    fireEvent.pointerDown(first, { pointerType: 'touch', clientX: 100, clientY: 200 })
-   act(() => vi.advanceTimersByTime(170))
+   act(() => vi.advanceTimersByTime(170 + FRAME_MS))
    fireEvent.pointerMove(first, { pointerType: 'touch', clientX: 100, clientY: 695 })
    act(() => vi.advanceTimersByTime(LAB_EDGE_HOLD_MS - 1))
    expect(turn).not.toHaveBeenCalled()
@@ -1044,7 +1047,7 @@ it('never turns back a page when a selection starts on the first line and drags 
    const words = screen.getAllByTestId('lab-word')
    // The page's first word sits inside the top page-turn zone.
    fireEvent.pointerDown(words[0], { pointerType: 'touch', clientX: 60, clientY: 20 })
-   act(() => vi.advanceTimersByTime(170))
+   act(() => vi.advanceTimersByTime(170 + FRAME_MS))
    expect(words[0].classList.contains('is-selecting')).toBe(true)
    for (const x of [70, 80, 90, 100, 140]) fireEvent.pointerMove(words[1], { pointerType: 'touch', clientX: x, clientY: 21 })
    act(() => vi.advanceTimersByTime(LAB_EDGE_HOLD_MS * 4))
@@ -1055,7 +1058,7 @@ it('never turns back a page when a selection starts on the first line and drags 
    expect(select.mock.calls[0][0].text).toBe('four five')
    // A later selection that leaves the zone and comes back still reaches the previous page.
    fireEvent.pointerDown(words[0], { pointerType: 'touch', clientX: 60, clientY: 20 })
-   act(() => vi.advanceTimersByTime(170))
+   act(() => vi.advanceTimersByTime(170 + FRAME_MS))
    fireEvent.pointerMove(words[1], { pointerType: 'touch', clientX: 100, clientY: 300 })
    fireEvent.pointerMove(words[1], { pointerType: 'touch', clientX: 100, clientY: 10 })
    act(() => vi.advanceTimersByTime(LAB_EDGE_HOLD_MS))
@@ -1111,7 +1114,7 @@ it('turns one page per visit to the edge: a finger that stays put never turns a 
    vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({ left: 0, right: 390, top: 0, bottom: 700, width: 390, height: 700 } as DOMRect)
    const first = screen.getAllByTestId('lab-word')[0]
    fireEvent.pointerDown(first, { pointerType: 'touch', clientX: 100, clientY: 200 })
-   act(() => vi.advanceTimersByTime(170))
+   act(() => vi.advanceTimersByTime(170 + FRAME_MS))
    fireEvent.pointerMove(first, { pointerType: 'touch', clientX: 100, clientY: 700 - LAB_EDGE_ZONE_PX + 1 })
    act(() => vi.advanceTimersByTime(LAB_EDGE_HOLD_MS))
    expect(turn).toHaveBeenCalledTimes(1)
@@ -1140,7 +1143,7 @@ it('reports the range under the finger while selecting, and null when the select
    const words = screen.getAllByTestId('lab-word')
    expect(selecting).toHaveBeenLastCalledWith(null)
    fireEvent.pointerDown(words[1], { pointerType: 'touch', clientX: 100, clientY: 200 })
-   act(() => vi.advanceTimersByTime(170))
+   act(() => vi.advanceTimersByTime(170 + FRAME_MS))
    expect(selecting.mock.calls.at(-1)?.[0]?.text).toBe('two')
    fireEvent.pointerMove(words[3], { pointerType: 'touch', clientX: 200, clientY: 200 })
    expect(selecting.mock.calls.at(-1)?.[0]?.text).toBe('two three four')
@@ -1171,7 +1174,7 @@ it.each(['mouse', 'touch'])('catches a short last word beside a wrapped word wit
     vi.spyOn(words[1], 'getClientRects').mockReturnValue([rect(60,140,40)] as unknown as DOMRectList)
     vi.spyOn(words[2], 'getClientRects').mockReturnValue([rect(0,180,100)] as unknown as DOMRectList)
     fireEvent.pointerDown(words[0], { pointerType, clientX: 150, clientY: 110 })
-    act(() => vi.advanceTimersByTime(170))
+    act(() => vi.advanceTimersByTime(170 + FRAME_MS))
     fireEvent.pointerMove(surface, { pointerType, clientX: 110, clientY: 150 })
     fireEvent.pointerUp(surface, { pointerType, clientX: 110, clientY: 150 })
     expect(select.mock.calls[0][0].text).toBe('splitword final')
@@ -1188,7 +1191,7 @@ it('paints a hyphenated tail while waiting at the page edge without duplicating 
     vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, right: 390, bottom: 700, width: 390, height: 700 } as DOMRect)
     const first = screen.getAllByTestId('lab-word')[0], fragment = screen.getByTestId('lab-word-fragment')
     fireEvent.pointerDown(first, { pointerType: 'touch', clientX: 100, clientY: 200 })
-    act(() => vi.advanceTimersByTime(170))
+    act(() => vi.advanceTimersByTime(170 + FRAME_MS))
     fireEvent.pointerMove(fragment, { pointerType: 'touch', clientX: 100, clientY: 695 })
     act(() => vi.advanceTimersByTime(LAB_EDGE_HOLD_MS - 1))
     expect(fragment.classList.contains('is-selecting')).toBe(true)

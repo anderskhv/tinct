@@ -172,9 +172,9 @@
 /* ── Dark: the bar, More and the tooltip keep their tokens; the dots keep their colours (rule 3.2) ─────────────── */
 
 /* Dark: the book text and the words over a stroke in the Dark ink (rule 3.2; F073 "Text keeps its dark-theme ink over
-   the stroke"). Production's Night word colour would otherwise stand. */
-[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] [data-testid="nr-text"],
-[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] [data-testid="nr-text"] .lab-hearing-word { color: var(--nr-ink); }
+   the stroke"). Production's Night word colour would otherwise stand. A turning page's copy of it too (core/quietPageCopy.ts). */
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] :is([data-testid="nr-text"], [data-nr-copy-text]),
+[data-new-reader="1"] .lab[data-new-reader="1"][data-theme="dark"] :is([data-testid="nr-text"], [data-nr-copy-text]) .lab-hearing-word { color: var(--nr-ink); }
 [data-new-reader="1"] .lab[data-new-reader="1"] .nr-margin-number {
   position: fixed;
   width: var(--nr-margin-number-w);

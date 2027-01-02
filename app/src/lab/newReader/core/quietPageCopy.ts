@@ -15,6 +15,10 @@ export function quietPageCopy(copy: HTMLElement): HTMLElement {
   }
   for (const element of [copy, ...copy.querySelectorAll<HTMLElement>('[id], [data-testid], [tabindex], button, a')]) {
     if (element.hasAttribute('id') && !element.id.startsWith('nr-copy-')) element.removeAttribute('id')
+    // A copy of the book's text keeps what styles it (marking/styles.css: the Dark ink), without the test id the checks
+    // look for: without it a turning page's words stood in production's warmer Night ink, and brightened as the page
+    // landed (Anders, 1 Jan 2027, on his iPhone: "a weird color switch on mobile right after the page lands").
+    if (element.getAttribute('data-testid') === 'nr-text') element.setAttribute('data-nr-copy-text', '')
     element.removeAttribute('data-testid')
     element.removeAttribute('tabindex')
     if (element.tagName === 'BUTTON' || element.tagName === 'A') element.setAttribute('tabindex', '-1')
