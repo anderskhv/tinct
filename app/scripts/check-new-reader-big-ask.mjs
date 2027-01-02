@@ -84,8 +84,21 @@ const place = page => page.evaluate(() => {
 const samePlace = (a, b) => a.first !== null && a.first === b.first && a.count === b.count && a.boxes === b.boxes && a.scrollTop === b.scrollTop && a.position === b.position
 const placeDiff = (a, b) => ({ first: [a.first, b.first], count: [a.count, b.count], scrollTop: [a.scrollTop, b.scrollTop], boxes: a.boxes === b.boxes, position: [a.position, b.position] })
 
+/** The book has come to rest: the words to press stand where they stood. The 3D book fits itself again as its leather
+ *  and paper arrive (WebKit most of all): a place or a press measured before that is measured on another layout. */
+async function rest(page) {
+  const spot = () => page.evaluate(() => {
+    const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')]
+      .filter(word => { const r = word.getBoundingClientRect(); return r.width && r.top > 210 && r.bottom < innerHeight - 380 && r.left > 0 && r.right < innerWidth })
+    const r = words[12]?.getBoundingClientRect()
+    return r ? `${words.length}:${Math.round(r.left * 2)}:${Math.round(r.top * 2)}:${Math.round(r.width * 2)}` : null
+  })
+  for (let same = 0, last = null, end = Date.now() + 15000; same < 5 && Date.now() < end; await page.waitForTimeout(150)) { const now = await spot(); same = now && now === last ? same + 1 : 0; last = now }
+}
+let selectSeen = null
 /** Drag over five words in the upper half of the text, with room under them for a card. */
 async function select(page, c) {
+  await rest(page)
   const at = await page.evaluate(() => {
     const words = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')]
       .filter(word => { const r = word.getBoundingClientRect(); return r.width && r.top > 210 && r.bottom < innerHeight - 380 && r.left > 0 && r.right < innerWidth })
@@ -99,6 +112,13 @@ async function select(page, c) {
   await page.mouse.move(at.x0, at.y0); await page.mouse.down()
   await page.mouse.move((at.x0 + at.x1) / 2, at.y1, { steps: 4 }); await page.mouse.move(at.x1, at.y1, { steps: 4 }); await page.mouse.up()
   const shown = await page.waitForSelector('[data-testid="nr-selection-bar"] [data-testid="nr-selection-ask"]', { timeout: 8000 }).then(() => true, () => false)
+  // What the page shows when no bar came, for the next reader of a red line.
+  selectSeen = shown ? null : await page.evaluate(at => {
+    const under = (x, y) => { const el = document.elementFromPoint(x, y); return el ? `${el.tagName}.${String(el.className).slice(0, 60)}[${el.dataset?.testid ?? ''}]` : null }
+    return { pressed: at, spotNow: (() => { const w = [...document.querySelectorAll('[data-testid="nr-text"] [data-testid="lab-word"]')].filter(word => { const r = word.getBoundingClientRect(); return r.width && r.top > 210 && r.bottom < innerHeight - 380 && r.left > 0 && r.right < innerWidth }); const r = w[12]?.getBoundingClientRect(); return r ? [w.length, Math.round(r.left), Math.round(r.top)] : null })(),
+      underStart: under(at.x0, at.y0), underEnd: under(at.x1, at.y1), painted: document.querySelectorAll('.is-selecting').length, native: String(getSelection()).slice(0, 80),
+      bar: !!document.querySelector('[data-testid="nr-selection-bar"]'), cards: document.querySelectorAll('[data-testid="nr-card"]').length, marking: document.documentElement.getAttribute('data-nr-marking'), ready: document.querySelector('[data-testid="lab-root"]')?.dataset.readerReady }
+  }, at).catch(error => String(error))
   await page.waitForTimeout(400)
   return shown
 }
@@ -185,7 +205,7 @@ for (const browserName of BROWSERS) {
       await page.goto(`${origin}/reader?${c.query}&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
       await readerReady(page)
       await page.waitForFunction(() => document.documentElement.getAttribute('data-nr-marking') !== 'loading', null, { timeout: 90000 })
-      // While the book still opens, a press only ends the opening motion (MOTION.md 0.6): the selection waits for it.
+      // If the book is opening (it is not on a plain load, as here), a press only ends that motion (MOTION.md 0.6).
       await page.waitForFunction(() => !window.__tinctOpening, null, { timeout: 40000 })
       await page.waitForTimeout(1800)
       const root = await page.evaluate(() => ({ theme: document.querySelector('[data-testid="lab-root"]')?.dataset.theme, layout: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-layout') }))
@@ -216,8 +236,9 @@ for (const browserName of BROWSERS) {
         continue
       }
 
+      await rest(page)
       const before = await place(page)
-      ok(`${label}: a selection opens the bar`, await select(page, c))
+      ok(`${label}: a selection opens the bar`, await select(page, c), selectSeen)
       const selected = await painted(page)
       const barAt = await bar(page)
 

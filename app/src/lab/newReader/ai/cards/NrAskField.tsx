@@ -80,9 +80,17 @@ export function NrAskField({ value, onChange, onSend, onMic, micOn = false, onTa
     const el = field.current
     if (!el || typeof ResizeObserver === 'undefined') return
     let width = el.clientWidth
-    const observer = new ResizeObserver(() => { if (el.clientWidth !== width) { width = el.clientWidth; fit() } })
+    let frame = 0
+    // The new height is set in the next frame, not inside the observer's own delivery: changing the observed box
+    // there is what WebKit reports as "ResizeObserver loop completed with undelivered notifications".
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth === width) return
+      width = el.clientWidth
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => { frame = 0; fit() })
+    })
     observer.observe(el)
-    return () => observer.disconnect()
+    return () => { observer.disconnect(); cancelAnimationFrame(frame) }
   }, [fit])
   // The card it stands in may still be hidden while it finds its place: NrAiCard puts the caret here once it is shown
   // (data-nr-autofocus). Here for a field that is already visible.

@@ -109,6 +109,9 @@ async function checkTallNote(browser) {
   await readerReady(page)
   await page.evaluate(() => document.fonts.ready)
   await page.waitForSelector('.lab[data-place="3:0"]')
+  // The marking module arrives a moment after the reader says ready (data-nr-marking="loading" meanwhile): a press
+  // made before it is there opens no bar (seen in WebKit: two presses of three, 2 Jan 2027), so the press waits for it.
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-nr-marking') !== 'loading', null, { timeout: 60000 })
   await page.evaluate(async () => {
     const words = [...document.querySelectorAll('.continuous-reader [data-testid="lab-word"]')]
       .map(word => word.getClientRects()[0]).filter(box => box && box.width > 8 && box.y > innerHeight * .4 && box.bottom < innerHeight - 50)

@@ -178,6 +178,21 @@ for (const browserName of BROWSERS) {
       await page.waitForFunction(() => !window.__tinctOpening, null, { timeout: 40000 })
       await page.waitForTimeout(1500)
     }
+    // A press where the thing stands, once it stands still. Never Playwright's own click on a card's part: while a
+    // card is still finding its place that click scrolls the reader to reach it, which moved the reader's place in
+    // this check (seen as one native scroll with no call from the page, 2 Jan 2027).
+    const press = async locator => {
+      await locator.waitFor({ timeout: 15000 })
+      let box = null
+      for (let same = 0, end = Date.now() + 10000; same < 3 && Date.now() < end; await page.waitForTimeout(120)) {
+        const now = await locator.boundingBox()
+        same = box && now && Math.abs(now.x - box.x) < .5 && Math.abs(now.y - box.y) < .5 ? same + 1 : 0
+        box = now
+      }
+      const view = page.viewportSize()
+      if (!box || box.x < 0 || box.y < 0 || box.x + box.width > view.width || box.y + box.height > view.height) throw new Error(`not in view to be pressed: ${JSON.stringify(box)}`)
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    }
     const define = async () => {
       const at = await aWord(page)
       if (!at) return null
@@ -234,7 +249,7 @@ for (const browserName of BROWSERS) {
         ok(`${label} D2: and leaves nothing in the margin`, (await lines(page)).length === linesBefore.length, await lines(page))
         await page.waitForTimeout(700)
         await define()
-        await page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-close"]').first().click()
+        await press(page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-close"]').first())
         ok(`${label} D2: × closes it`, await noCard(page))
         await page.waitForTimeout(700)
         await define()
@@ -251,7 +266,7 @@ for (const browserName of BROWSERS) {
       // D3: asked, it becomes a card in the margin.
       const asked = requests.length
       const input = page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-input"]').first()
-      await input.click()
+      await press(input)
       await page.keyboard.type(QUESTION)
       await shot(page, '2-typing')
       await page.keyboard.press('Enter')
@@ -271,7 +286,7 @@ for (const browserName of BROWSERS) {
       ok(`${label} D6: the reader's place is the same beside the card`, samePlace(before, await place(page)), placeDiff(before, await place(page)))
 
       // D4: kept.
-      await page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-close"]').first().click()
+      await press(page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-close"]').first())
       await noCard(page)
       await page.waitForTimeout(600)
       const kept = await lines(page)
@@ -283,7 +298,7 @@ for (const browserName of BROWSERS) {
         const again = await lines(page)
         ok(`${label} D4: after a reload the line is still there`, again.some(line => /Define/.test(line)), again)
         const lookupsThen = requests.length
-        await page.locator('[data-testid="nr-margin-note"][data-kind="ai"]', { hasText: 'Define' }).first().click()
+        await press(page.locator('[data-testid="nr-margin-note"][data-kind="ai"]', { hasText: 'Define' }).first())
         await page.waitForFunction(text => [...document.querySelectorAll('[data-testid="nr-card"][data-kind="define"]')].some(el => el.getBoundingClientRect().width > 0 && el.textContent.includes(text)), 'The last line of the answer.', { timeout: 15000 }).catch(() => {})
         await page.waitForTimeout(700)
         const reopened = await defineCard(page)
@@ -291,11 +306,12 @@ for (const browserName of BROWSERS) {
         ok(`${label} D4: it opens again with the word, the meaning, the question and the answer`, !!reopened && reopened.column && reopened.headword === at.text && reopened.pos === 'Noun' && reopened.whole.includes(MEANING) && reopened.question === QUESTION && reopened.whole.includes('The last line of the answer.'), reopened && { headword: reopened.headword, pos: reopened.pos, question: reopened.question, whole: reopened.whole.slice(0, 300) })
         ok(`${label} D4: without asking anything again`, requests.length === lookupsThen, { before: lookupsThen, after: requests.length })
         // D5: the bin.
-        await page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-remove"]').first().click()
+        await press(page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-remove"]').first())
         await noCard(page)
         await page.waitForTimeout(600)
         const gone = await lines(page)
         ok(`${label} D5: the bin removes the card and its line`, !gone.some(line => /Define/.test(line)), gone)
+        ok(`${label} D6: the reader's place is the same after the reload and the bin`, samePlace(before, await place(page)), placeDiff(before, await place(page)))
       }
       if (full) {
         const count = list => list.filter(line => /Define/.test(line)).length
@@ -306,41 +322,43 @@ for (const browserName of BROWSERS) {
         const early = page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-input"]').first()
         const fieldUp = await early.waitFor({ timeout: 4000 }).then(() => true, () => false)
         if (fieldUp) {
-          await early.click(); await page.keyboard.type(`${QUESTION} `); await page.keyboard.press('Enter')
+          await press(early); await page.keyboard.type(`${QUESTION} `); await page.keyboard.press('Enter')
           await page.waitForFunction(text => [...document.querySelectorAll('[data-testid="nr-card"][data-kind="define"]')].some(el => el.getBoundingClientRect().width > 0 && el.textContent.includes(text)), 'The last line of the answer.', { timeout: 20000 }).catch(() => {})
           await page.waitForFunction(text => [...document.querySelectorAll('[data-testid="nr-card"][data-kind="define"]')].some(el => el.getBoundingClientRect().width > 0 && el.textContent.includes(text)), MEANING, { timeout: 20000 }).catch(() => {})
           await page.waitForTimeout(1200)
           const late = await defineCard(page)
-          await page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-close"]').first().click()
+          await press(page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-close"]').first())
           await noCard(page)
           await page.waitForTimeout(700)
           ok(`${label} D4: asked before its meaning arrived, the Define is kept once the meaning is there`, count(await lines(page)) === 1 && !!late?.whole.includes(MEANING), { lines: await lines(page), card: late?.whole.slice(0, 260), column: late?.column })
         } else ok(`${label} D4: a Define still looking its word up has its field (asked before the meaning arrives)`, false, 'no field while the lookup runs')
         slowLookup = 0
-        await page.locator('[data-testid="nr-margin-note"][data-kind="ai"]', { hasText: 'Define' }).first().click()
-        await page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-remove"]').first().click({ timeout: 10000 }).catch(() => {})
+        ok(`${label} D6: the reader's place is the same after a Define asked before its meaning`, samePlace(before, await place(page)), placeDiff(before, await place(page)))
+        await press(page.locator('[data-testid="nr-margin-note"][data-kind="ai"]', { hasText: 'Define' }).first())
+        await press(page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-remove"]').first())
         await noCard(page)
         await page.waitForTimeout(700)
         // D5, in one visit: a Define asked, binned, stays binned when a second Define is asked something.
         const ask = async text => {
           const field = page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-input"]').first()
-          await field.click(); await page.keyboard.type(text); await page.keyboard.press('Enter')
+          await press(field); await page.keyboard.type(text); await page.keyboard.press('Enter')
           await page.waitForFunction(text => [...document.querySelectorAll('[data-testid="nr-card"][data-kind="define"]')].some(el => el.getBoundingClientRect().width > 0 && el.classList.contains('is-column') && el.textContent.includes(text)), 'The last line of the answer.', { timeout: 20000 }).catch(() => {})
           await page.waitForTimeout(900)
         }
         await page.waitForTimeout(700)
         await define(); await ask(QUESTION)
         const first = await lines(page)
-        await page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-remove"]').first().click()
+        await press(page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-remove"]').first())
         await noCard(page)
         await page.waitForTimeout(700)
         const binned = await lines(page)
         await define(); await ask('And in this sentence?')
-        await page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-close"]').first().click()
+        await press(page.locator('[data-testid="nr-card"][data-kind="define"] [data-testid="nr-card-close"]').first())
         await noCard(page)
         await page.waitForTimeout(700)
         const second = await lines(page)
         ok(`${label} D5: a Define binned in this visit stays binned when a second one is asked: one Define line`, count(first) === 1 && count(binned) === 0 && count(second) === 1, { first, binned, second })
+        ok(`${label} D6: the reader's place is the same after two Defines in one visit`, samePlace(before, await place(page)), placeDiff(before, await place(page)))
         await page.reload({ waitUntil: 'domcontentloaded' })
         await ready()
         ok(`${label} D5: and after a reload there is still one`, count(await lines(page)) === 1, await lines(page))
