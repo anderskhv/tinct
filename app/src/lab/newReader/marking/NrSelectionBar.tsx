@@ -497,13 +497,13 @@ export const NrSelectionBar = forwardRef<HTMLDivElement, NrSelectionBarProps>(fu
       onMouseDown={keep}
     >
       {askOpen && props.slimAsk ? <>
-        {/* The card's own parts stand by from the start, shown once the field is a card: nothing is mounted at the
-            switch, so no keystroke is lost and the caret stays where it was. */}
+        {/* The field's own element is the same before and after (keyed by its place): the card's parts are added
+            round it, so no keystroke is lost and the caret stays where it was. */}
         <i className="nr-sel-ask-arrow" aria-hidden="true" />
         <div className="nr-sel-ask" data-testid="nr-slim-ask" data-card={askCard ? '' : undefined}>{props.slimAsk.field(slimBox)}</div>
-        <span className="nr-sel-ask-label" data-testid="nr-big-ask-label" aria-hidden={!askCard}>{t('bar.ask')}</span>
-        <button type="button" className="nr-sel-ask-x" data-testid="nr-big-ask-close" aria-label={t('card.close')} title={t('card.close')} tabIndex={askCard ? 0 : -1}
-          onClick={() => dismissRef.current?.()}>×</button>
+        {askCard && <span className="nr-sel-ask-label" data-testid="nr-big-ask-label">{t('bar.ask')}</span>}
+        {askCard && <button type="button" className="nr-sel-ask-x" data-testid="nr-big-ask-close" aria-label={t('card.close')} title={t('card.close')}
+          onClick={() => dismissRef.current?.()}>×</button>}
       </> : body}
       {tip && <span className="nr-tooltip" data-testid="nr-tooltip" role="tooltip" style={{ left: tip.x }}>{tip.text}</span>}
       {more}

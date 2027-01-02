@@ -181,6 +181,8 @@ for (const browserName of BROWSERS) {
       await page.goto(`${origin}/reader?${c.query}&sharedReader=1&newReader=1`, { waitUntil: 'domcontentloaded' })
       await readerReady(page)
       await page.waitForFunction(() => document.documentElement.getAttribute('data-nr-marking') !== 'loading', null, { timeout: 90000 })
+      // While the book still opens, a press only ends the opening motion (MOTION.md 0.6): the selection waits for it.
+      await page.waitForFunction(() => !window.__tinctOpening, null, { timeout: 40000 })
       await page.waitForTimeout(1800)
       const root = await page.evaluate(() => ({ theme: document.querySelector('[data-testid="lab-root"]')?.dataset.theme, layout: document.querySelector('[data-testid="lab-root"]')?.getAttribute('data-nr-layout') }))
       ok(`${label}: the reader is in the ${theme} theme${c.compare ? ' and Compare' : ''}`, root.theme === theme && (!c.compare || root.layout === 'compare'), root)

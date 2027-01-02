@@ -169,6 +169,8 @@ for (const browserName of BROWSERS) {
     const ready = async () => {
       await readerReady(page)
       await page.waitForFunction(() => document.documentElement.getAttribute('data-nr-marking') !== 'loading', null, { timeout: 90000 })
+      // While the book still opens, a press only ends the opening motion (MOTION.md 0.6): the selection waits for it.
+      await page.waitForFunction(() => !window.__tinctOpening, null, { timeout: 40000 })
       await page.waitForTimeout(1500)
     }
     const define = async () => {
